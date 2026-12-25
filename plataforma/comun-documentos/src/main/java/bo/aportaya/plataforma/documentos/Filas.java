@@ -1,4 +1,4 @@
-package bo.aportaya.plataforma.archivos.documento;
+package bo.aportaya.plataforma.documentos;
 
 import java.util.List;
 import java.util.function.Consumer;

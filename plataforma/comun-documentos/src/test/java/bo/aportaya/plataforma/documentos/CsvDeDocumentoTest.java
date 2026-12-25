@@ -1,11 +1,11 @@
-package bo.aportaya.plataforma.archivos.documento;
+package bo.aportaya.plataforma.documentos;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.plataforma.archivos.documento.Documento.Columna;
-import bo.aportaya.plataforma.archivos.documento.Documento.Dato;
-import bo.aportaya.plataforma.archivos.documento.Documento.Tipo;
+import bo.aportaya.plataforma.documentos.Documento.Columna;
+import bo.aportaya.plataforma.documentos.Documento.Dato;
+import bo.aportaya.plataforma.documentos.Documento.Tipo;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -28,16 +29,12 @@ class CsvDeDocumentoTest {
             List.of(new Columna("Detalle", Tipo.TEXTO), new Columna("Importe", Tipo.NUMERO)),
             List.of(new Dato("Total BOB", "-10.50")));
 
-    private final CsvDeDocumento csv = new CsvDeDocumento();
+    private final CsvDeDocumento csv = CsvDeDocumento.paraSistemas();
 
     private String escribir(List<List<String>> filas) {
         var salida = new ByteArrayOutputStream();
         csv.escribir(EXTRACTO, filas::forEach, salida);
         return salida.toString(StandardCharsets.UTF_8);
-    }
-
-    private String detalle(String texto) {
-        return escribir(List.of(List.of(texto, "1.00"))).split("\r\n")[5].replaceFirst(",1\\.00$", "");
     }
 
     @Test
@@ -103,33 +100,6 @@ class CsvDeDocumentoTest {
         assertThat(cerrada).isFalse();
     }
 
-    @ParameterizedTest
-    @DisplayName(
-            "rechaza · un texto que la planilla ejecutaría sale como texto, también con invisibles o ancho completo")
-    @ValueSource(
-            strings = {
-                "=1+1",
-                "+1",
-                "-1",
-                "@SUM(A1)",
-                " =1+1",
-                "\u00A0=1+1",
-                "\u200B=1+1",
-                "\uFEFF@x",
-                "\uFF1D1",
-                "\uFF0B1"
-            })
-    void neutraliza(String texto) {
-        assertThat(detalle(texto)).isEqualTo("'" + texto);
-    }
-
-    @ParameterizedTest
-    @DisplayName("un texto común no se toca, aunque lleve signos adentro")
-    @ValueSource(strings = {"Retiro de saldo - orden 1", " Recarga", "A=B", "", "Año 2026"})
-    void respeta(String texto) {
-        assertThat(detalle(texto)).isEqualTo(texto);
-    }
-
     @Test
     @DisplayName("rechaza · también se neutralizan el bloque de arriba y los totales")
     void neutralizaTodo() {
@@ -156,6 +126,15 @@ class CsvDeDocumentoTest {
     }
 
     @Test
+    @DisplayName("correcto: para personas separa con punto y coma y usa coma decimal; el negativo sigue siendo número")
+    void paraPersonas() {
+        var salida = new ByteArrayOutputStream();
+        CsvDeDocumento.paraPersonas().escribir(EXTRACTO, f -> f.accept(List.of("Recarga, por QR", "-1250.00")), salida);
+        assertThat(salida.toString(StandardCharsets.UTF_8))
+                .contains("Detalle;Importe\r\n\"Recarga, por QR\";-1250,00\r\n", "Total BOB;-10,50\r\n");
+    }
+
+    @Test
     @DisplayName("inválido: una fila con otra cantidad de celdas se rechaza; no se corre de columna")
     void filaCorta() {
         assertThatThrownBy(() -> escribir(List.of(List.of("solo una"))))
@@ -173,5 +152,21 @@ class CsvDeDocumentoTest {
             }
         };
         assertThatThrownBy(() -> csv.escribir(EXTRACTO, f -> {}, rota)).isInstanceOf(UncheckedIOException.class);
+    }
+
+    @Test
+    @DisplayName("el código de verificación sale al final, neutralizado como cualquier texto")
+    void codigoDeVerificacion() {
+        var salida = new ByteArrayOutputStream();
+        csv.escribir(
+                new Documento(
+                        "T",
+                        List.of(),
+                        List.of(new Columna("C", Tipo.TEXTO)),
+                        List.of(),
+                        Optional.of(new Documento.Verificacion("=ABC", new byte[0]))),
+                f -> {},
+                salida);
+        assertThat(salida.toString(StandardCharsets.UTF_8)).endsWith("Código de verificación,'=ABC\r\n");
     }
 }

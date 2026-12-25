@@ -1,4 +1,4 @@
-package bo.aportaya.plataforma.archivos.documento;
+package bo.aportaya.plataforma.documentos;
 
 import java.io.FilterOutputStream;
 import java.io.IOException;
@@ -34,6 +34,12 @@ final class SalidaMedida extends FilterOutputStream {
         out.write(b, desde, cuantos);
         resumen.update(b, desde, cuantos);
         bytes += cuantos;
+    }
+
+    /** No cierra la salida: es de quien la abrio, y hay librerias que cierran lo que se les da. */
+    @Override
+    public void close() throws IOException {
+        flush();
     }
 
     long bytes() {
