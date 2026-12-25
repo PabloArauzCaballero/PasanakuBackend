@@ -510,6 +510,11 @@ for s in conversaciones notificaciones; do docker logs "$(docker ps --format '{{
 
 Tiene que salir: `0` dos veces.
 
+**Avisar a todo el personal, apenas se reabre:** cerrar sesión en el backoffice y volver a entrar. Quien siga con la sesión de antes va a ver rechazos
+en algunas pantallas hasta que se renueve sola, hasta 14 minutos. No es una falla del pase.
+
+Desde ahora, asignar los roles `ANALISTA_CUMPLIMIENTO` o `COMPLIANCE_ANALYST` pide la aprobación de **otra persona**.
+
 **Interruptores.** El valor que cada servicio leyó de verdad, no el que dice Coolify:
 
 ```bash
@@ -530,7 +535,7 @@ nombra: sin espacios, mayúsculas ni comillas.
       Con ese aviso a la vista, el saldo se tiene que seguir viendo.
 - [ ] Iniciar un grupo.
 - [ ] Activar un autenticador.
-- [ ] En el backoffice: entrar y abrir el libro de asientos.
+- [ ] En el backoffice, **con una sesión nueva**: entrar y abrir el libro de asientos.
 - [ ] **Alta de un cliente nuevo, completa:** registrarse en la app con datos inventados, subir el documento y las fotos, aprobarlo desde Cumplimiento,
       y volver a entrar. Tiene que quedar activo y con su billetera.
 - [ ] **Dar un rol** a una persona de prueba del personal desde el backoffice. Si es un rol de riesgo alto, tiene que pedir una segunda persona.
