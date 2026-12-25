@@ -109,6 +109,27 @@ class CU139ComprasAMediasTest extends BaseDeCompras {
     }
 
     @Test
+    @DisplayName(
+            "concurrencia: dos avisos de liberación a la vez, mientras núcleo contesta la compra: el stock vuelve una vez")
+    void liberadaMientrasSeCompra() {
+        String clave = clave();
+        nucleo.enElMedio = () -> {
+            UUID retencion = UUID.randomUUID();
+            nucleo.retenciones.put(nucleo.clavesDeRetencion.getLast(), retencion);
+            String aviso = "{\"retencionId\":\"" + retencion + "\",\"referenciaTipo\":\"COMPRA_A_ALIADO\","
+                    + "\"referenciaId\":\"" + idPorClave(clave) + "\"}";
+            var cerraron = java.util.stream.Stream.generate(() -> java.util.concurrent.CompletableFuture.supplyAsync(
+                            () -> consumidor.procesar(UUID.randomUUID(), UUID.randomUUID(), aviso)))
+                    .limit(2)
+                    .toList();
+            assertThat(cerraron.stream().filter(java.util.concurrent.CompletableFuture::join))
+                    .hasSize(1);
+        };
+        assertThat(comprar(clave, oferta, "120.00").estado()).isEqualTo("LIBERADA");
+        assertThat(stockReservado(oferta)).isZero();
+    }
+
+    @Test
     @DisplayName("compensa: si el saldo se aparta cuando la compra ya se cerró, se devuelve en el momento")
     void apartadaTarde() {
         String clave = clave();

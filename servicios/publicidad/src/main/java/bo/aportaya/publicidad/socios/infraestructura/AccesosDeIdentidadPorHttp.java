@@ -9,7 +9,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -47,7 +47,8 @@ public class AccesosDeIdentidadPorHttp implements AccesosDeIdentidad {
 
     @Override
     public Invitacion invitar(Invitado invitado, UUID socioId, String clave) {
-        Map<String, Object> cuerpo = new HashMap<>();
+        // En orden fijo: un reintento con la misma clave tiene que mandar los mismos bytes.
+        Map<String, Object> cuerpo = new LinkedHashMap<>();
         cuerpo.put("correo", invitado.correo());
         cuerpo.put("nombre", invitado.nombre());
         cuerpo.put("socioComercialId", socioId.toString());

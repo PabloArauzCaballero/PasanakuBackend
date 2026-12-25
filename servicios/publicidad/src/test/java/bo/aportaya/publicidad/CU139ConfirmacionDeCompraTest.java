@@ -69,7 +69,8 @@ class CU139ConfirmacionDeCompraTest extends BaseDeCompras {
     }
 
     @Test
-    @DisplayName("Dada una compra sin la confirmación con segundo factor · Cuando llega a núcleo, que es quien sabe si la exige · Entonces publicidad pasa su respuesta")
+    @DisplayName(
+            "Dada una compra sin la confirmación con segundo factor · Cuando llega a núcleo, que es quien sabe si la exige · Entonces publicidad pasa su respuesta")
     void convivencia() {
         nucleo.exigeConfirmacion = false;
         assertThat(comprarCon(UUID.randomUUID().toString(), null).estado()).isEqualTo("RETENIDA");
