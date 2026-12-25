@@ -2,7 +2,7 @@
 
 > **AVANCE: 40 / 41 — 97,6 %.**
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225-h2`, sobre #977
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225`, sobre `dev` 09133123a (que ya tiene #977)
 - Peldaño de evidencia alcanzado: `TESTED`; el corte de tarifas y de núcleo, `VERIFIED` con servicios
   reales. El evento del reverso sale del pacto: falta verlo con un reverso de núcleo real.
 
@@ -54,7 +54,7 @@
 ### H6.S2.M1 — El corte con la consulta real de núcleo
 - Qué anda: todo el lado de publicidad, con PostgreSQL real y núcleo simulado.
 - Qué no anda: nada conocido. Mientras núcleo no tenga la ruta contesta 404: publicidad no cierra nada, sigue preguntando y a los 20 intentos la compra aparece entre las trabadas.
-- Qué falta exactamente: la ruta en núcleo (E1, rama -h41) y repetir el corte con los servicios reales.
+- Qué falta exactamente: la ruta en núcleo (E1, rama -h43) y repetir el corte con los servicios reales.
 - Dónde quedó: en la rama; compila y pasa sus pruebas.
 
 ## Pendiente
@@ -62,7 +62,15 @@ ninguna dentro de este plan
 
 ## Evidencia
 ```text
-sobre la unión con #977 (9f85a84bc):
+sobre la unión con dev 09133123a (25/12/2026, 13:50 hora de Bolivia), fallos 0 en todo:
+publicidad: integrationTest 404 · webTest 206 · test 131 · contractTest 23 · testBarrido 2
+tarifas: integrationTest 227 · webTest 114 · test 83 · testBarrido 2
+cumplimiento 431 · 142 · 49 · 2 y notificaciones 291 · 63 · 183 · 2
+contratos de todos los servicios, comun-web y barrido general: en verde · identidad: no se repitió, la rama no la toca
+esquema: aplicar.sql dos veces, salida 0 y 0 · SIN DERIVA desde dev (77481 objetos) · prueba de humo: salida 0
+portal: typecheck y lint salida 0 · 162 passed (Vitest) · 62 passed (Playwright)
+
+antes, sobre la unión con #977 (9f85a84bc):
 publicidad: integrationTest 388 · webTest 206 · test 130 · contractTest 17 · testBarrido 2, fallos 0 
 publicidad, después de H6: integrationTest 396 · webTest 206 · test 131 · contractTest 23 · testBarrido 2, fallos 0
 publicidad, después de H7: integrationTest 403 · webTest 206 · test 131 · contractTest 23 · testBarrido 2, fallos 0

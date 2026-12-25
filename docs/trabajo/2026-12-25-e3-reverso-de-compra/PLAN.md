@@ -99,7 +99,7 @@ Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reinte
 | H5.S1.M7 | Un retiro autorizado se ve «Procesando», sin prometer un plazo (E1) | el mismo texto que en proceso; «En retiro» no dice cuántos días | `yarn workspace @aportaya/portal-socios test` → verde | HECHO |
 
 ## H6 — Una falla de la billetera no es un rechazo (condición 181, TEST)
-**CA:** Dada una compra cuya respuesta se perdió (corte, 401, 403, 429 o 5xx), cuando la billetera vuelve, entonces la compra se cierra sola con lo que de verdad pasó; nunca hay dos saldos apartados ni una compra rechazada con el suyo apartado. **DoD:** los comandos de la tabla. **Estado:** A MEDIAS — falta la consulta en núcleo (E1, rama -h41); hecho contra un doble declarado
+**CA:** Dada una compra cuya respuesta se perdió (corte, 401, 403, 429 o 5xx), cuando la billetera vuelve, entonces la compra se cierra sola con lo que de verdad pasó; nunca hay dos saldos apartados ni una compra rechazada con el suyo apartado. **DoD:** los comandos de la tabla. **Estado:** A MEDIAS — falta la consulta en núcleo (E1, rama -h43); hecho contra un doble declarado
 
 ### H6.S1 — Publicidad
 **CA:** ver H6. **DoD:** los comandos de la tabla. **Estado:** HECHO
@@ -118,7 +118,7 @@ Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reinte
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H6.S2.M1 | El corte con la consulta real de núcleo | la compra pasa a RETENIDA sola, una retención | `recorridos_t2.py <TMP> r5` con la rama -h41 de E1 | A MEDIAS: el lado de publicidad está hecho y probado con PostgreSQL real y núcleo simulado en los tres niveles del contrato (correcto, límite e inválido); falta la ruta de núcleo |
+| H6.S2.M1 | El corte con la consulta real de núcleo | la compra pasa a RETENIDA sola, una retención | `recorridos_t2.py <TMP> r5` con la rama -h43 de E1 | A MEDIAS: el lado de publicidad está hecho y probado con PostgreSQL real y núcleo simulado en los tres niveles del contrato (correcto, límite e inválido); falta la ruta de núcleo |
 
 ## H7 — Ninguna compra queda en silencio (pedido de la orquestadora, con E12)
 **CA:** Dada una compra, cuando le pasa algo que importa, entonces quien compró y quienes atienden las ventas de esa sucursal pueden recibir un aviso, una sola vez; si queda en confirmación, a quien compró se le dice que no compre de nuevo. **DoD:** los comandos de la tabla. **Estado:** HECHO
