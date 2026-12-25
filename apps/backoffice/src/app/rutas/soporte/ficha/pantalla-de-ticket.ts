@@ -20,6 +20,8 @@ import { TEXTO_MAXIMO, traducir, type Prioridad } from '../dominio/cu161-tickets
 import { CATEGORIAS, ESTADOS, PRIORIDADES, REFERENCIAS, textosDeSoporte } from '../textos'
 import { AvisoDeSuspension } from './aviso-de-suspension'
 import { DialogoDeActo, type Acto, type DatosDelActo } from './dialogo-de-acto'
+import { ElegirRespuesta } from './elegir-respuesta'
+import { EncuestaDelTicket } from './encuesta-del-ticket'
 import { HiloDelTicket } from './hilo-del-ticket'
 import { PanelInterno } from './panel-interno'
 import { ReclamoDeEntrega } from './reclamo-de-entrega'
@@ -34,7 +36,7 @@ const MINUTO = 60_000
 @Component({
   selector: 'ap-pantalla-de-ticket',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, AvisoDeSuspension, Boton, CabeceraDePagina, ChipEstado, CodigoCopiable, DialogoDeActo, Esqueleto, EstadoDeError, Fecha, HiloDelTicket, Icono, PanelInterno, ReclamoDeEntrega, Redactor, RouterLink, Tarjeta, Vencimiento],
+  imports: [Alerta, AvisoDeSuspension, Boton, CabeceraDePagina, ChipEstado, CodigoCopiable, DialogoDeActo, ElegirRespuesta, EncuestaDelTicket, Esqueleto, EstadoDeError, Fecha, HiloDelTicket, Icono, PanelInterno, ReclamoDeEntrega, Redactor, RouterLink, Tarjeta, Vencimiento],
   providers: [AvisosDeSoporte],
   templateUrl: './pantalla-de-ticket.html',
   styleUrl: './pantalla-de-ticket.css',
@@ -114,6 +116,13 @@ export class PantallaDeTicket {
   }
 
   protected readonly retomar = () => this.ficha.cambiarEstado('EN_ATENCION')
+
+  protected usarRespuesta(texto: string): void {
+    const junto = [this.respuesta().trim(), texto].filter(Boolean).join('\n\n')
+    const entra = junto.length <= TEXTO_MAXIMO
+    this.fallo.set(entra ? null : textosDeSoporte.respuestas.noEntra)
+    if (entra) this.respuesta.set(junto)
+  }
 
   protected abrir(acto: Acto): void {
     this.fallo.set(null)
