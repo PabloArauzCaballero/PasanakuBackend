@@ -1,4 +1,4 @@
-> **AVANCE: 8 / 10 — 80,0 %.**
+> **AVANCE: 8 / 11 — 72,7 %.**
 
 # Reporte — La pantalla de una cuenta suspendida (E4, condición 70)
 
@@ -25,6 +25,7 @@ Ninguna.
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H1.S2.M5 | TODO | «Ver cómo va» para un pago en proceso: el dato llega con la -h4 de E2 |
+| H1.S2.M6 | TODO | Que la -h15 de E5 entre a `dev`; va apagado en todos los entornos (CU-134 A-4) |
 | H1.S3.M3 | TODO | Que E17 publique `GET /identidad/medidas-cuenta/mia` y que E1 -h21 esté en la unión |
 
 ## Evidencia
@@ -44,5 +45,5 @@ Ninguna.
 
 ## Decisiones y ambigüedades
 - Una causal que la app no conoce no se nombra. A confirmar con E17 los textos de las cuatro.
-- Falta un canal de ayuda para quien está suspendido: soporte le está cerrado. A decidir por la orquestadora con E5.
+- Quien está suspendido no tiene canal de ayuda en la app: el de E5 existe y va apagado (CU-134 A-4).
 - Si una cuenta suspendida puede pagar lo decide el usuario; no cambia la pantalla.

@@ -9,7 +9,8 @@
 - OUT: el servidor (E17 publica «mi medida», E1 abre el pago), la pantalla de aportar (E2), el chat de soporte (E5).
 - Ambigüedades:
   - ¿Puede pagar? Lo decide el usuario; la pantalla le pregunta al servidor y no lo adivina. E1 lo deja en dos interruptores.
-  - ¿Por dónde pide ayuda? Soporte está cerrado para una sesión limitada y la app no tiene otro canal. A confirmar con la orquestadora y E5.
+  - ¿Por dónde pide ayuda? Resuelto: E5 lo deja hecho y apagado; CU-134 A-4 (Pablo, 2026-11-26) lo bloquea mientras no se decida otra cosa.
+  - ¿Puede pagar? Resuelto por A-4: solo la cuota y con saldo; cargar queda bloqueado. La pantalla ya lo cumple.
   - Campos de «mi medida»: los acordados por mensaje con E17. A verificar cuando la publique.
 
 ## H1 — La persona entiende qué pasa y puede defenderse
@@ -35,6 +36,7 @@
 | H1.S2.M3 | Responder y apelar | Corte conserva lo escrito; reintentar usa la misma clave | ídem | HECHO |
 | H1.S2.M4 | Mis cuotas, según lo que abra el servidor | Abierto: se pagan; cerrado: lo dice sin error | ídem | HECHO |
 | H1.S2.M5 | Una cuota con el pago en proceso ofrece «Ver cómo va» y no pagar otra vez | No se ofrece un segundo pago | `cuenta_suspendida_test.dart` | TODO: `procesando` llega con la -h4 de E2 |
+| H1.S2.M6 | Botón de soporte solo si el servidor lo tiene encendido | `listarMisTickets` 403 `AP-SEG-02`: sin botón ni promesa; encendido: abre, lee y contesta, sin foto ni cierre | `cuenta_suspendida_test.dart` | TODO: se conecta cuando la -h15 de E5 esté en `dev`; hoy va apagado en todos los entornos (CU-134 A-4) |
 
 ### H1.S3 — Cierre
 **CA:** se ve bien y funciona con los servicios reales. **DoD:** capturas y recorrido. **Estado:** A MEDIAS: falta el recorrido real
