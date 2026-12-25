@@ -238,13 +238,15 @@ llegó y cuánto tardó cada paso. Es la base del debido proceso.
 ### `ConstanciaAvisoExpediente` / `constancia_aviso_expediente` — **append-only**
 
 **Qué es.** La prueba de que a la persona se le guardó el aviso de su expediente, y hasta cuándo puede responder contando
-desde ese momento. Hay a lo sumo una por expediente y tipo: la que habilita el descargo y la que habilita la apelación.
+desde ese momento. Hay una por plazo (el de descargo y el de apelación) y por
+origen: que el aviso se guardó, o que la persona abrió su caso en la app.
 
 **Para qué sirve (negocio).** El plazo para defenderse corre desde que la persona pudo enterarse, no desde que el sistema
 abrió el expediente. Si el aviso se demoró tres días, esos tres días no se le descuentan.
 
 **Por qué debe existir.** Sin constancia el plazo no corre y el expediente nunca queda firme: nadie queda restringido por
-algo que no se le comunicó. La primera constancia fija la fecha; una repetida no la mueve.
+algo que no se le comunicó. Repetir un origen no mueve su fecha. Si constan los dos, vale
+la fecha más tardía: es la última que se le mostró a la persona.
 
 ---
 

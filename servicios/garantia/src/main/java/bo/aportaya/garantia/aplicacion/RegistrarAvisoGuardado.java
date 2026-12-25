@@ -6,6 +6,7 @@ import bo.aportaya.garantia.dominio.InicioDelPlazo;
 import bo.aportaya.garantia.dominio.PlazoDelExpediente;
 import bo.aportaya.garantia.infraestructura.ApelacionRepositorio;
 import bo.aportaya.garantia.infraestructura.ConstanciasDeAviso;
+import bo.aportaya.garantia.infraestructura.ConstanciasDeAviso.Origen;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CalendarioHabil;
@@ -105,6 +106,7 @@ public class RegistrarAvisoGuardado {
                             dsl,
                             expediente.id(),
                             aviso.tipo(),
+                            Origen.AVISO,
                             aviso.guardadoEn(),
                             limite(aviso, desde, dias),
                             aviso.eventoId(),

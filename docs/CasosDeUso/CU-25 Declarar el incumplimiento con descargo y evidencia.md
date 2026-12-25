@@ -336,6 +336,10 @@ Entonces el plazo para apelar corre entero desde ahi
 Dado un expediente abierto sin constancia de su aviso
 Cuando termina el primer dia habil
 Entonces ya aparece en la lista para que lo revise una persona, y el que tiene constancia no
+
+Dada una persona que abrio su caso en la app y recibio el aviso tres dias despues, con una fecha posterior
+Cuando presenta su descargo dentro de la fecha que le dijo el aviso
+Entonces el descargo entra, antes no se la puede restringir y un aviso repetido no estira el plazo
 ```
 
 ## Ver también

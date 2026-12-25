@@ -4640,11 +4640,11 @@ El registro reputacional se mantiene. Si el deudor aparece años después querie
 
 ### `constancia_aviso_expediente`
 
-**Qué es.** La prueba de que a la persona se le guardó el aviso de su expediente, y hasta cuándo puede responder contando desde ese momento. Hay a lo sumo una por expediente y tipo: la que habilita el descargo y la que habilita la apelación.
+**Qué es.** La prueba de que a la persona se le guardó el aviso de su expediente, y hasta cuándo puede responder contando desde ese momento. Hay una por plazo (el de descargo y el de apelación) y por origen: que el aviso se guardó, o que la persona abrió su caso en la app.
 
 **Para qué sirve.** El plazo para defenderse corre desde que la persona pudo enterarse, no desde que el sistema abrió el expediente. Si el aviso se demoró tres días, esos tres días no se le descuentan.
 
-**Por qué existe.** Sin constancia el plazo no corre y el expediente nunca queda firme: nadie queda restringido por algo que no se le comunicó. La primera constancia fija la fecha; una repetida no la mueve.
+**Por qué existe.** Sin constancia el plazo no corre y el expediente nunca queda firme: nadie queda restringido por algo que no se le comunicó. Repetir un origen no mueve su fecha. Si constan los dos, vale la fecha más tardía: es la última que se le mostró a la persona.
 
 **Casos de uso que la nombran.** CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverApelacion`, `resolverDescargo`, `consultarTitularDelParticipante`)
 
@@ -4655,6 +4655,7 @@ El registro reputacional se mantiene. Si el deudor aparece años después querie
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
 | `registro_id` | UUID | Referencia por clave foránea a la entidad `registro_incumplimiento`. | UUID, obligatoria, referencia a `registro_incumplimiento`, índice b-tree. | NINGUNA |
 | `tipo` | VARCHAR(25) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(25), obligatoria. | NINGUNA |
+| `origen` | VARCHAR(10) | Atributo que representa origen en el modelo de `constancia_aviso_expediente`. | VARCHAR(10), obligatoria. | NINGUNA |
 | `guardado_en` | TIMESTAMPTZ | Marca temporal o fecha de guardado en `constancia_aviso_expediente`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `limite` | TIMESTAMPTZ | Atributo que representa limite en el modelo de `constancia_aviso_expediente`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `evento_id` | UUID | Identificador de referencia para el concepto de evento en `constancia_aviso_expediente`. | UUID, obligatoria. | NINGUNA |

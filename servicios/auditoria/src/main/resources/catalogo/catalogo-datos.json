@@ -112,7 +112,7 @@
    "descripcion": "Garantía, Incumplimiento, Cobranza y Sanciones. El grupo no se detiene, pero la deuda no se perdona sola.",
    "tablas": 36,
    "tablasDeNegocio": 31,
-   "columnas": 391,
+   "columnas": 392,
    "relaciones": 88,
    "appendOnly": 6,
    "conDatosPersonales": 1,
@@ -36826,9 +36826,9 @@
    "servicio": "garantia",
    "appendOnly": true,
    "negocio": {
-    "queEs": "La prueba de que a la persona se le guardó el aviso de su expediente, y hasta cuándo puede responder contando desde ese momento. Hay a lo sumo una por expediente y tipo: la que habilita el descargo y la que habilita la apelación.",
+    "queEs": "La prueba de que a la persona se le guardó el aviso de su expediente, y hasta cuándo puede responder contando desde ese momento. Hay una por plazo (el de descargo y el de apelación) y por origen: que el aviso se guardó, o que la persona abrió su caso en la app.",
     "negocio": "El plazo para defenderse corre desde que la persona pudo enterarse, no desde que el sistema abrió el expediente. Si el aviso se demoró tres días, esos tres días no se le descuentan.",
-    "porQue": "Sin constancia el plazo no corre y el expediente nunca queda firme: nadie queda restringido por algo que no se le comunicó. La primera constancia fija la fecha; una repetida no la mueve."
+    "porQue": "Sin constancia el plazo no corre y el expediente nunca queda firme: nadie queda restringido por algo que no se le comunicó. Repetir un origen no mueve su fecha. Si constan los dos, vale la fecha más tardía: es la última que se le mostró a la persona."
    },
    "reglas": [
     "uq_constancia_aviso_expediente_tipo",
@@ -36865,6 +36865,16 @@
      "negocio": "Subtipo o modalidad específica que determina las reglas operativas aplicables al registro.",
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(25), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "origen",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa origen en el modelo de constancia_aviso_expediente.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria.",
      "sensibilidad": "NINGUNA"
     },
     {

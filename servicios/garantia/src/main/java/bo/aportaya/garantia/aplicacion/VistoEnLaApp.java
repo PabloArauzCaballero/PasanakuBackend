@@ -4,6 +4,7 @@ import bo.aportaya.garantia.dominio.AvisoGuardado.Tipo;
 import bo.aportaya.garantia.dominio.Firmeza.Situacion;
 import bo.aportaya.garantia.dominio.PlazoDelExpediente;
 import bo.aportaya.garantia.infraestructura.ConstanciasDeAviso;
+import bo.aportaya.garantia.infraestructura.ConstanciasDeAviso.Origen;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio.Expediente;
 import bo.aportaya.plataforma.dominio.CalendarioHabil;
@@ -19,7 +20,7 @@ import org.springframework.stereotype.Component;
 /**
  * R-GAR-21 · abrir el propio expediente tambien prueba que la persona se entero, aunque ningun aviso le haya llegado (una
  * cuenta suspendida sin correo comprobado no puede abrir su bandeja). Si ya constaba, no mueve la fecha; si no, el plazo
- * corre entero desde ahora. Queda en el historial, para distinguirla de un aviso entregado.
+ * corre entero desde ahora. Si despues llega el aviso con una fecha posterior, vale esa.
  *
  * <p>Solo el detalle: ver la lista no alcanza. Corre como sistema, dentro de la transaccion de la lectura, y despues de
  * comprobar que el expediente es de quien lo abre.
@@ -64,6 +65,7 @@ public class VistoEnLaApp {
                 dsl,
                 mio.id(),
                 descargo ? Tipo.DESCARGO_HABILITADO : Tipo.DESCARGO_RESUELTO,
+                Origen.APP,
                 ahora,
                 PlazoDelExpediente.limite(ahora, descargo ? diasDeDescargo : diasDeApelacion, calendario),
                 UUID.randomUUID(),

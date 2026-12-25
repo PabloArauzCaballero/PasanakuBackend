@@ -89,6 +89,9 @@ MiExpediente:
 | H2.S2.M3 | Botón «Avisar de nuevo» en el backoffice | Riesgos lo usa sin llamar a la API a mano | `expedientes-sin-aviso.spec.ts` y `expedientes-sin-aviso.e2e.ts` | HECHO |
 | H2.S2.M4 | «Anular» con motivo y segunda persona | Cierra a favor de la persona | por definir | TODO |
 | H2.S2.M5 | Abrir el expediente propio en la app deja constancia (decisión de la orquestadora) | Una sola vez, aunque se abra dos veces a la vez; la lista no cuenta | `CU25MisExpedientesTest` | HECHO |
+| H2.S2.M6 | «Expedientes sin aviso» desde el primer día hábil, con antigüedad y foco | Abierto el lunes, aparece al terminar el martes | `PrimerDiaSinAvisoTest`, `CU25AvisarDeNuevoTest`, E2E del backoffice | HECHO |
+| H2.S2.M7 | Si constan el aviso y la app, vale la fecha más tardía (R5) | El descargo dentro de la fecha del aviso entra | `CU25MisExpedientesTest` | HECHO |
+| H2.S2.M8 | Repetir el recorrido hasta que el caso salga de la lista | Con el aviso guardado, no aparece más | recorrido con servicios reales | TODO |
 
 ### H2.S3 — El aviso lleva al caso
 **CA:** tocar el aviso abre «Tus casos». **DoD:** pruebas de destinos en app y servidor

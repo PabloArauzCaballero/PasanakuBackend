@@ -8,22 +8,31 @@ import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclaracion;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDescargo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaResolucion;
+import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor.EntradaRestriccion;
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente.ExpedienteNoEncontrado;
 import bo.aportaya.garantia.aplicacion.ConsultarMisExpedientes;
+import bo.aportaya.garantia.aplicacion.RegistrarAvisoGuardado;
 import bo.aportaya.garantia.aplicacion.VistoEnLaApp;
+import bo.aportaya.garantia.dominio.AvisoGuardado;
+import bo.aportaya.garantia.dominio.AvisoGuardado.Tipo;
 import bo.aportaya.garantia.dominio.Firmeza.Situacion;
 import bo.aportaya.garantia.dominio.PlazoDelExpediente;
+import bo.aportaya.garantia.infraestructura.ApelacionRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.LecturaDeExpedientes;
 import bo.aportaya.garantia.infraestructura.LecturaDeMisExpedientes;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Duration;
+import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
@@ -220,5 +229,67 @@ class CU25MisExpedientesTest extends BaseDeGarantia {
             assertThat(c.apelarHasta())
                     .isEqualTo(PlazoDelExpediente.limite(RELOJ.ahora().atOffset(ZoneOffset.UTC), 5, SIN_FERIADOS));
         });
+    }
+
+    private AvisoGuardado aviso(UUID expediente, UUID persona, OffsetDateTime cuando, OffsetDateTime mostrada) {
+        return new AvisoGuardado(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                Tipo.DESCARGO_HABILITADO,
+                expediente,
+                persona,
+                cuando,
+                Optional.of(mostrada));
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una persona que abrio su caso en la app y recibio el aviso tres dias despues, con una fecha posterior · Cuando presenta su descargo dentro de la fecha que le dijo el aviso · Entonces el descargo entra, antes no se la puede restringir y un aviso repetido no estira el plazo")
+    void valeLaFechaMasTardia() {
+        UUID yo = fixtura.usuario();
+        ContextoSesion suyo = contextoDe(yo);
+        UUID expediente = abrir(yo, expedienteSinAvisoCU);
+        var limiteDeLaApp = leer(expediente, suyo).descargoHasta();
+        var avisos = new RegistrarAvisoGuardado(
+                new Datos(dsl), new ExpedienteRepositorio(), new ApelacionRepositorio(), RELOJ, SIN_FERIADOS, 5, 5);
+
+        RELOJ.desplazar(Duration.ofDays(3));
+        var tercerDia = RELOJ.ahora().atOffset(ZoneOffset.UTC);
+        var mostrada = PlazoDelExpediente.limite(tercerDia, 5, SIN_FERIADOS);
+        RegistrarAvisoGuardado.Resultado primero =
+                transaccion.execute(t -> avisos.registrar(aviso(expediente, yo, tercerDia, mostrada)));
+        assertThat(primero).isEqualTo(RegistrarAvisoGuardado.Resultado.REGISTRADO);
+        RELOJ.desplazar(Duration.ofDays(6));
+        var sextoDia = RELOJ.ahora().atOffset(ZoneOffset.UTC);
+        RegistrarAvisoGuardado.Resultado repetido = transaccion.execute(t -> avisos.registrar(
+                aviso(expediente, yo, sextoDia, PlazoDelExpediente.limite(sextoDia, 5, SIN_FERIADOS))));
+        assertThat(repetido).isEqualTo(RegistrarAvisoGuardado.Resultado.YA_CONSTABA);
+
+        RELOJ.desplazar(Duration.ofDays(7));
+        assertThat(RELOJ.ahora().atOffset(ZoneOffset.UTC))
+                .isAfter(limiteDeLaApp)
+                .isBefore(mostrada);
+        assertThat(leer(expediente, suyo).descargoHasta()).isEqualTo(mostrada);
+        assertThatThrownBy(() -> transaccion.execute(t -> restriccionCU.restringir(
+                        new EntradaRestriccion(expediente, "LIMITADO", "Cuota impaga", Optional.empty()),
+                        ComoElServicio.operador(contextoDe(fixtura.usuario())))))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .hasMessageContaining("todavia no esta firme");
+        assertThat(rechazaLaBase(
+                        """
+                        INSERT INTO garantia.lista_restriccion_interna
+                            (usuario_id, registro_origen_id, motivo, nivel_restriccion, monto_adeudado, incluido_en)
+                        VALUES (?, ?, 'Directo', 'LIMITADO', 300.00, now() + interval '7 days')
+                        """,
+                        yo,
+                        expediente))
+                .as("en la base tambien vale la mas tardia, aunque la otra ya vencio")
+                .contains("R-GAR-21");
+        var tarde = new CU25DeclararIncumplimiento(
+                new Datos(dsl), new ExpedienteRepositorio(), new Outbox("garantia"), RELOJ, SIN_FERIADOS, 5, 5);
+        assertThat(transaccion
+                        .execute(t -> tarde.presentarDescargo(new EntradaDescargo(expediente, "Pague", "[]"), suyo))
+                        .esNuevo())
+                .isTrue();
     }
 }

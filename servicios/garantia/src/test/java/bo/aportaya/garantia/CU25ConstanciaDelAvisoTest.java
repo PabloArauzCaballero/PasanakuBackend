@@ -192,8 +192,8 @@ class CU25ConstanciaDelAvisoTest extends BaseDeExpediente {
                                 d -> d.execute(
                                         """
                                 INSERT INTO garantia.constancia_aviso_expediente
-                                    (registro_id, tipo, guardado_en, limite, evento_id)
-                                VALUES (?, 'DESCARGO_HABILITADO', now(), now() + interval '9 years', ?)
+                                    (registro_id, tipo, origen, guardado_en, limite, evento_id)
+                                VALUES (?, 'DESCARGO_HABILITADO', 'AVISO', now(), now() + interval '9 years', ?)
                                 """,
                                         c.expedienteId(),
                                         UUID.randomUUID()))))

@@ -251,6 +251,7 @@ package "Expediente de Incumplimiento" {
     - id: UUID
     - registroId: UUID
     - tipo: String <<DESCARGO_HABILITADO | DESCARGO_RESUELTO>>
+    - origen: String <<APP | AVISO>>
     - guardadoEn: DateTime
     - limite: DateTime
     - eventoId: UUID
@@ -984,6 +985,7 @@ entity "constancia_aviso_expediente" as constaviso {
   --
   # registro_id : UUID <<FK, IDX>>
   tipo : VARCHAR(25) <<CK>>
+  origen : VARCHAR(10) <<CK>>
   guardado_en : TIMESTAMPTZ
   limite : TIMESTAMPTZ
   evento_id : UUID

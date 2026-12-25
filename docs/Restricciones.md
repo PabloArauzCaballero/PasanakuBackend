@@ -3590,7 +3590,7 @@ CREATE TRIGGER tg_notificacion_supresion
 | R-GAR-17 | La apelación de un descargo rechazado no la resuelve el imputado ni quien resolvió ese descargo (cuatro ojos reales) | Debido proceso (regla 91.4, 91.2.5; F1.S2.M1) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-18 | Todo importe de las tablas de garantía que sobreviven al modelo A (deuda, subrogación, abono de recuperación, movimiento del fondo, castigo y quita) es mayor o igual que cero: el signo lo da el tipo o la cuenta, no el número | Dinero (regla 91.2.2; F1.L2.M11) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-19 | El reverso que llega antes que su recargo queda registrado una sola vez por transacción original, y solo lo ve el sistema | Exactitud del dinero (regla 91.1.4, 98.3.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
-| R-GAR-21 | El plazo de descargo y el de apelación corren desde que consta que el aviso a la persona se guardó (vale la fecha más tardía entre la del aviso y la de su registro; una anterior al hecho o futura se rechaza): hay una sola constancia por expediente y tipo, la escribe solo el sistema, no se edita ni se borra, y la lee también el titular. Nadie se restringe por un expediente sin el plazo cumplido o con un descargo o una apelación sin resolver | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
+| R-GAR-21 | El plazo de descargo y el de apelación corren desde que consta que el aviso a la persona se guardó (vale la fecha más tardía entre la del aviso y la de su registro; una anterior al hecho o futura se rechaza): hay una sola constancia por expediente, tipo y origen (aviso guardado o caso abierto en la app), si constan los dos vale el límite más tardío, la escribe solo el sistema, no se edita ni se borra, y la lee también el titular. Nadie se restringe por un expediente sin el plazo cumplido o con un descargo o una apelación sin resolver | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 
 ```sql
 -- R-GAR-01 · notificar es lo que hace correr el plazo, y el plazo se persiste
@@ -3707,10 +3707,10 @@ CREATE POLICY pol_reverso_sin_recargo_alta ON reverso_sin_recargo
   FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
 
 -- R-GAR-21 · sin constancia del aviso el plazo no corre (regla 91.4). La escribe solo el sistema, al recibir de
--- notificaciones que el aviso quedó guardado; la lee el titular del expediente o quien lo gestiona. La primera fija la
--- fecha: el único impide una segunda y la tabla es append-only (scripts/modelo.py).
+-- notificaciones que el aviso quedó guardado; la lee el titular del expediente o quien lo gestiona. Una por
+-- origen: el único impide repetirla y la tabla es append-only (scripts/modelo.py). Con dos, vale el límite más tardío.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_constancia_aviso_expediente_tipo
-  ON constancia_aviso_expediente (registro_id, tipo);
+  ON constancia_aviso_expediente (registro_id, tipo, origen);
 ALTER TABLE constancia_aviso_expediente
   ADD CONSTRAINT ck_constancia_aviso_limite_posterior CHECK (limite > guardado_en AND limite > registrada_en);
 ALTER TABLE constancia_aviso_expediente ENABLE ROW LEVEL SECURITY;
@@ -3763,11 +3763,10 @@ BEGIN
   SELECT a.estado INTO apelacion FROM garantia.apelacion_sancion a
     JOIN garantia.sancion s ON s.id = a.sancion_id
    WHERE s.registro_id = NEW.registro_origen_id ORDER BY a.presentada_en DESC LIMIT 1;
-  SELECT EXISTS (
-    SELECT 1 FROM garantia.constancia_aviso_expediente c
-     WHERE c.registro_id = NEW.registro_origen_id AND c.limite < NEW.incluido_en
-       AND c.tipo = CASE WHEN descargo IS NULL THEN 'DESCARGO_HABILITADO' ELSE 'DESCARGO_RESUELTO' END)
-    INTO limite_cumplido;
+  SELECT COALESCE(max(c.limite) < NEW.incluido_en, false) INTO limite_cumplido
+    FROM garantia.constancia_aviso_expediente c
+   WHERE c.registro_id = NEW.registro_origen_id
+     AND c.tipo = CASE WHEN descargo IS NULL THEN 'DESCARGO_HABILITADO' ELSE 'DESCARGO_RESUELTO' END;
   IF COALESCE(descargo, 'RECHAZADO') <> 'RECHAZADO'
      OR COALESCE(apelacion, 'DESISTIDA') NOT IN ('RECHAZADA', 'DESISTIDA')
      OR (apelacion IS DISTINCT FROM 'RECHAZADA' AND NOT limite_cumplido) THEN
