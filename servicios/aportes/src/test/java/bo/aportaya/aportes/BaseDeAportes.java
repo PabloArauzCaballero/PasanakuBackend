@@ -5,6 +5,7 @@ import bo.aportaya.aportes.aplicacion.CU19AprobarReembolso;
 import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
+import bo.aportaya.aportes.aplicacion.CanalesDeReembolso;
 import bo.aportaya.aportes.aplicacion.DevolucionDeUnPago;
 import bo.aportaya.aportes.aplicacion.InteresEnElReembolso;
 import bo.aportaya.aportes.dominio.ProveedorDeSecretoWebhook;
@@ -51,6 +52,9 @@ abstract class BaseDeAportes {
     protected static bo.aportaya.aportes.aplicacion.AcreditacionDeOrdenDeCobro acreditacionDeOrden;
     protected static CU19ReembolsarPago reembolsoCU;
     protected static CU19AprobarReembolso aprobacionCU;
+    /** Como nace: solo lo pagado con la billetera. */
+    protected static final CanalesDeReembolso CANALES = new CanalesDeReembolso(false);
+
     protected static InteresEnElReembolso interesCU;
     protected static CU99EnrutarProveedor proveedorCU;
     protected static CU100RecibirWebhookPasarela webhookCU;
@@ -85,6 +89,7 @@ abstract class BaseDeAportes {
                 obligaciones,
                 consumidos,
                 outbox,
+                CANALES,
                 Reloj.delSistema(),
                 Duration.ofDays(7));
         // `grupos` es un doble declarado: contesta con la fila que sembro la fixtura.
@@ -97,6 +102,7 @@ abstract class BaseDeAportes {
                 pagos,
                 obligaciones,
                 interesCU,
+                CANALES,
                 outbox,
                 new AuditoriaRepositorio(),
                 new DevolucionDeUnPago(obligaciones, BaseDeCalendario.mora(Reloj.delSistema())),

@@ -205,6 +205,8 @@ DE_DESARROLLO = {
     # nucleo-financiero · reversar a mano un pago con QR: apagado hasta que se decida como se hace.
     "REVERSO_DE_PAGO_CON_QR_HABILITADO": "false",
     "REVERSO_DE_CUOTA_CON_QR_HABILITADO": "false",
+    # aportes · reembolsar una cuota que no se pago con la billetera.
+    "REEMBOLSO_DE_OTROS_CANALES_HABILITADO": "false",
     # conversaciones · con la cuenta suspendida se pide ayuda a soporte. Apagado: CU-134 A-4 (Pablo, 2026-11-26) no lo permite.
     "CUENTA_SUSPENDIDA_PIDE_SOPORTE": "false",
     # nucleo-financiero · consumo de socios (MKT Ola 2 L2, decision B): asienta en el mayor el pago al socio, su retiro y la
@@ -671,6 +673,8 @@ DE_ENTORNO = {
     # nucleo-financiero · reversar a mano un pago con QR: apagado hasta que se decida como se hace.
     "REVERSO_DE_PAGO_CON_QR_HABILITADO": "${REVERSO_DE_PAGO_CON_QR_HABILITADO:-false}",
     "REVERSO_DE_CUOTA_CON_QR_HABILITADO": "${REVERSO_DE_CUOTA_CON_QR_HABILITADO:-false}",
+    # aportes · reembolsar una cuota que no se pago con la billetera.
+    "REEMBOLSO_DE_OTROS_CANALES_HABILITADO": "${REEMBOLSO_DE_OTROS_CANALES_HABILITADO:-false}",
     # nucleo-financiero · consumo de socios (MKT Ola 2 L2): ENCENDIDO por omision desde el 2026-12-25. Apagado, la compra en
     # la tienda y el retiro del negocio mueven plata sin asiento, y nadie lo cargaba en TEST. Produccion no queda abierta:
     # sin CUENTAS_LOGICAS_APTO_PRODUCCION=true el servicio no arranca (GuardiaDeCuentasLogicas). Apagarlo con el consumo de

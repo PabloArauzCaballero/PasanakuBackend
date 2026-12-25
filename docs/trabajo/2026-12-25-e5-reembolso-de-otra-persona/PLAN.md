@@ -25,6 +25,15 @@
 | H1.S1.M4 | La lista lo dice antes de intentarlo | `TENES_PARTE` y sin botón de aprobar ni rechazar | integración y unitaria → PASS | HECHO |
 | H1.S1.M5 | Revisar las demás autorizaciones de dinero | lista con lo que tiene y lo que falta | informe a la orquestadora | HECHO |
 
+### H1.S2 — Solo se reembolsa lo que se pagó con la billetera
+**CA:** Dada una cuota que no se pagó con la billetera, cuando se pide o se aprueba su reembolso, entonces se rechaza y sigue pagada.
+**DoD:** integración, web y backoffice. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | Rechazo al pedir y al aprobar, con interruptor apagado | AP-CU19-20; ni la cuota ni el libro cambian | `CU19CanalSinReembolsoTest` → PASS | HECHO |
+| H1.S2.M2 | Un pedido de antes se rechaza o se retira, y la lista lo dice | sin botón de autorizar | integración y unitaria → PASS | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

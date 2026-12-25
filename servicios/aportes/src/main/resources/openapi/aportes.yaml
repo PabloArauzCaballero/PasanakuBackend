@@ -33,6 +33,7 @@
 #   AP-CU19-07  CUOTA_DEVUELTA_AL_CIERRE · vuelve con el reparto al terminar el grupo (R-BIL-51)
 #   AP-CU19-08  MOTIVO_INSUFICIENTE   · el rechazo no explica que paso
 #   AP-CU19-09  TIENE_PARTE           · quien pago la cuota, o es su titular, no decide su reembolso (R-BIL-57)
+#   AP-CU19-20  CANAL_SIN_REEMBOLSO   · el pago no salio de la billetera: no se pide ni se aprueba su reembolso
 #
 # CU-99 · Dar de alta un proveedor de pago y enrutar el cobro
 #   AP-CU99-01  CODIGO_DUPLICADO      · dos proveedores con el mismo codigo parten el
@@ -1476,7 +1477,7 @@ components:
         montoDelPago: { type: string, pattern: '^\d+\.\d{2}$' }
         otrosReembolsos: { type: string, pattern: '^\d+\.\d{2}$', description: Los demas reembolsos de ese pago, hechos o pedidos }
         queda: { type: string, pattern: '^\d+\.\d{2}$', description: Lo libre del pago despues de todos, este incluido }
-        impedimento: { type: string, enum: [LA_PEDISTE, TENES_PARTE], description: Por que quien mira no puede aprobarlo }
+        impedimento: { type: string, enum: [LA_PEDISTE, TENES_PARTE, CANAL_SIN_REEMBOLSO], description: Por que quien mira no puede aprobarlo }
     EntradaReembolso:
       type: object
       additionalProperties: false

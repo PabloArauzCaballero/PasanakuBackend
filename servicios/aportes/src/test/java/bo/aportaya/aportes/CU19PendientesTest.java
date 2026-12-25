@@ -26,8 +26,8 @@ import org.junit.jupiter.api.Test;
 /** CU-19 · la lectura de reembolsos pendientes, con {@code svc_aportes} y el rol de quien autoriza. */
 class CU19PendientesTest extends BaseDeAportes {
 
-    private final ReembolsosPendientes pendientes =
-            new ReembolsosPendientes(new Datos(dsl), new ReembolsosPendientesRepositorio(), new PagoRepositorio());
+    private final ReembolsosPendientes pendientes = new ReembolsosPendientes(
+            new Datos(dsl), new ReembolsosPendientesRepositorio(), new PagoRepositorio(), CANALES);
 
     @AfterEach
     void limpiar() {

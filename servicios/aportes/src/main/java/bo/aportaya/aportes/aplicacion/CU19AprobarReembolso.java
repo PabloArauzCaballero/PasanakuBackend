@@ -2,6 +2,7 @@ package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.dominio.PagoReembolsable;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
+import bo.aportaya.aportes.infraestructura.CanalDelPagoRepositorio;
 import bo.aportaya.aportes.infraestructura.CierreDeAportesRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
@@ -31,6 +32,7 @@ public class CU19AprobarReembolso {
     private final PagoRepositorio pagos;
     private final ObligacionRepositorio obligaciones;
     private final InteresEnElReembolso interes;
+    private final CanalesDeReembolso canales;
     private final Outbox outbox;
     private final AuditoriaRepositorio auditoria;
     private final DevolucionDeUnPago devolucion;
@@ -42,6 +44,7 @@ public class CU19AprobarReembolso {
             PagoRepositorio pagos,
             ObligacionRepositorio obligaciones,
             InteresEnElReembolso interes,
+            CanalesDeReembolso canales,
             Outbox outbox,
             AuditoriaRepositorio auditoria,
             DevolucionDeUnPago devolucion,
@@ -51,6 +54,7 @@ public class CU19AprobarReembolso {
         this.pagos = pagos;
         this.obligaciones = obligaciones;
         this.interes = interes;
+        this.canales = canales;
         this.outbox = outbox;
         this.auditoria = auditoria;
         this.devolucion = devolucion;
@@ -79,6 +83,9 @@ public class CU19AprobarReembolso {
                         CodigoError.de(19, 4), "Quien aprueba un reembolso no puede ser quien lo solicito.");
             }
             interes.exigirQueNoTengaParte(dsl, reembolso.pagoId(), titular, ctx.usuarioId());
+            if (pagos.ejecutadoPor(dsl, reembolsoId).isEmpty()) { // el reintento de uno ya hecho contesta lo de siempre
+                canales.exigir(CanalDelPagoRepositorio.de(dsl, reembolso.pagoId()));
+            }
             // R8-23 · candado de la obligacion ANTES de ejecutar; la ejecucion exige el pago vigente en su escritura.
             var pago = pagos.ver(dsl, reembolso.pagoId()).orElseThrow();
             var obligacion = obligaciones.bloquear(dsl, pago.obligacionId()).orElseThrow();

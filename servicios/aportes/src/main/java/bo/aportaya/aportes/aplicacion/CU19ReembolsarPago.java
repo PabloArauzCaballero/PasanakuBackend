@@ -3,6 +3,7 @@ package bo.aportaya.aportes.aplicacion;
 import bo.aportaya.aportes.dominio.MotivoDeReembolso;
 import bo.aportaya.aportes.dominio.PagoReembolsable;
 import bo.aportaya.aportes.dominio.TipoDeDisputa;
+import bo.aportaya.aportes.infraestructura.CanalDelPagoRepositorio;
 import bo.aportaya.aportes.infraestructura.CierreDeAportesRepositorio;
 import bo.aportaya.aportes.infraestructura.DisputaPagoRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
@@ -43,6 +44,7 @@ public class CU19ReembolsarPago {
     private final ObligacionRepositorio obligaciones;
     private final Consumidos consumidos;
     private final Outbox outbox;
+    private final CanalesDeReembolso canales;
     private final Reloj reloj;
     private final Duration plazoDeDisputa;
 
@@ -53,6 +55,7 @@ public class CU19ReembolsarPago {
             ObligacionRepositorio obligaciones,
             Consumidos consumidos,
             Outbox outbox,
+            CanalesDeReembolso canales,
             Reloj reloj,
             @Value("${aportaya.reembolso.plazo-de-disputa}") Duration plazoDeDisputa) {
         this.datos = datos;
@@ -61,6 +64,7 @@ public class CU19ReembolsarPago {
         this.obligaciones = obligaciones;
         this.consumidos = consumidos;
         this.outbox = outbox;
+        this.canales = canales;
         this.reloj = reloj;
         this.plazoDeDisputa = plazoDeDisputa;
     }
@@ -112,6 +116,7 @@ public class CU19ReembolsarPago {
 
             PagoReembolsable.exigir(pago.estado());
             exigirSinCerrar(dsl, pago.id());
+            canales.exigir(CanalDelPagoRepositorio.de(dsl, pago.id()));
 
             // F1.L1.M12 · AP-CU19-02: se devuelve en la moneda en que se pago, sin conversion implicita.
             if (entrada.monto().moneda() != pago.monto().moneda()) {

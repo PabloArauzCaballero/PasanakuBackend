@@ -1,4 +1,4 @@
-> **AVANCE: 5 / 5 — 100,0 %.**
+> **AVANCE: 7 / 7 — 100,0 %.**
 
 # Reporte — El reembolso de una cuota lo aprueba otra persona que la que la pagó
 
@@ -10,6 +10,7 @@
 |---|---|---|---|
 | H1.S1.M1–M3 | Ni quien pagó ni el titular de la cuota aprueban su reembolso, ni rechazan el que pidió otra persona; si no se sabe de quién es, no se decide | `:servicios:aportes:integrationTest` | PASS, `evidencia/01-suites.txt` |
 | H1.S1.M4 | La lista «Por autorizar» lo dice y no ofrece los botones | `ng test` | PASS |
+| H1.S2.M1–M2 | Una cuota que no se pagó con la billetera no se pide ni se aprueba (AP-CU19-20), con interruptor apagado | `CU19CanalSinReembolsoTest` | PASS |
 | H1.S1.M5 | Revisión de las demás autorizaciones de dinero | lectura y pruebas | informada a la coordinación |
 
 ## A medias

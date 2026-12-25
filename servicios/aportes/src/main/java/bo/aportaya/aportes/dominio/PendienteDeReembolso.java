@@ -13,4 +13,5 @@ public record PendienteDeReembolso(
         Dinero montoDelPago,
         UUID solicitadoPor,
         OffsetDateTime solicitadoEn,
-        UUID quienPago) {}
+        UUID quienPago,
+        String canal) {}
