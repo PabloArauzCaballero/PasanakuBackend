@@ -34,3 +34,22 @@ nucleo-financiero/build/test-results/integrationTest -> 852 pruebas, 0 fallas, 0
 
 # Contra la tarifas real
 E1 TARIFAS REAL pago por QR -> [PASIVO debe=120.00 haber=0.00 BOB, INGRESO debe=0.00 haber=6.00 BOB, PASIVO debe=0.00 haber=114.00 BOB]
+
+# Ultima regresion, con #991 (c7db680a5) integrado
+$ ./gradlew :servicios:nucleo-financiero:{check,testBarrido,webTest,integrationTest,jacocoTestCoverageVerification}
+BUILD SUCCESSFUL
+nucleo-financiero/build/test-results/test -> 161 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 179 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omitidas
+  CU11RetiroSimultaneoTest: 8 pruebas, 0 fallas
+  CU12ClaveCompartidaTest: 22 pruebas, 0 fallas
+  CU12ContraTarifasRealTest: 5 pruebas, 0 fallas
+  CU12PactoTarifasTest: 4 pruebas, 0 fallas
+  CU13ContraTarifasRealTest: 3 pruebas, 0 fallas
+  CU13PactoTarifasTest: 3 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest -> 860 pruebas, 0 fallas, 0 omitidas
+
+# Cotizacion pedida antes por otra cuenta, contra la tarifas real
+E1 R-TAR-23 retiro: plantada por 1.00; retiro de 100.00 -> neto 97.00
+E1 R-TAR-23 QR: plantada por 1.00; pago de 120.00 -> negocio 114.00/0.00
+E1 TARIFAS REAL pago por QR -> [PASIVO debe=120.00 haber=0.00 BOB, INGRESO debe=0.00 haber=6.00 BOB, PASIVO debe=0.00 haber=114.00 BOB]
