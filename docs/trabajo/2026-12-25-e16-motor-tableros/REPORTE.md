@@ -1,9 +1,9 @@
 # Reporte — Motor de tableros del negocio (E16)
 
-> **AVANCE: 23 / 48 — 47,9 %.**
+> **AVANCE: 26 / 48 — 54,2 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md)
-- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `734fc2559`, aprobadas por R6; `-h6` `cbcdcc825`, aprobada por R5; `-h7` `0b0aa3ccd`, corregida y a la espera de R5; `-h8` `cead1c3c6` (primera parte de Finanzas), sobre `-h7`, la revisa R2 después
+- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `734fc2559`, aprobadas por R6; `-h6` `cbcdcc825` y `-h7` `0b0aa3ccd`, aprobadas por R5; `-h8` `cead1c3c6` (Tesorería), la revisa R2; `-h9` `fedc76467` (evolución), sobre `-h8`, sin revisar
 - Peldaño de evidencia: `TESTED` en H1.S1, en lo cerrado de H1.S2 y en las descargas; el resto, sin código
 
 ## Completado
@@ -32,6 +32,7 @@
 | H3.S1.M12 | Una descarga lenta no deja sin PDF a los demás | `*TurnosDePdf*` | `evidencia/h4-pdf.txt` |
 | H1.S3.M1 | Tesorería ve el dinero de clientes, la custodia, la cobertura y lo pendiente, por moneda (`-h8`) | `*CUIndicadoresDeTesoreria*` | cuadra con el mayor, `evidencia/h8-tesoreria.txt` |
 | H1.S3.M7 | Lo entregado a participantes, desde el asiento de cada entrega (`-h8`) | `*CUIndicadoresDeTesoreria*` | ídem |
+| H1.S3.M2, M3, M6 | Cada número muestra su evolución, el mismo mes del año pasado y desde cuándo hay datos (`-h9`) | `tableros-por-rol.e2e.ts`, `packages/ui`, `*CUOcultamiento*` | `evidencia/h9-evolucion.txt` |
 
 ## A medias
 ninguna
@@ -50,6 +51,7 @@ ninguna
 Artifact de capturas: ninguno. Se generan con el comando de arriba en `.playwright/backoffice/visual/l13/`, y todavía no hay PR ni corrida de CI donde publicarlas.
 
 ## No cubierto
+- El gráfico no se probó con un lector de pantalla real ni en el celular con el dedo: sí con teclado, con axe y en capturas.
 - La suite completa de `auditoria` corrió antes de sumar las dos pruebas de rol real; después se corrieron las dirigidas.
 - El CI no corrió. Del backoffice se corrieron las pruebas de configuración, explicaciones y tableros, no todas.
 - Las pruebas visuales usan respuestas simuladas. La del tablero se corrió para Finanzas; Comercial y Sistemas no se repitieron.

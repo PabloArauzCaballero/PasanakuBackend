@@ -87,11 +87,11 @@
 | H1.S3.M1 | Tesorería desde el mayor, por moneda: seis indicadores nuevos (`-h8`) | Cada total coincide con la consulta directa | `:servicios:nucleo-financiero:integrationTest --tests '*Indicadores*'` → `evidencia/h8-tesoreria.txt` | HECHO |
 | H1.S3.M7 | Lo entregado a participantes, desde el mayor (`-h8`) | Dos entregas de 450, una revertida días después: 900, −450 y 450 en el mes | mismo comando → `evidencia/h8-tesoreria.txt` | HECHO |
 | H1.S3.M8 | Dominancia: un importe no se publica si una sola persona aporta una parte dominante. Umbral configurable, con su fuente citada. Condición de PRODUCCIÓN, después de Finanzas | Con cinco personas y una con casi todo, el mes no sale, y dice por qué sin decir cuántas son | prueba en cada servicio y en `*CUAtaque*` | TODO |
-| H1.S3.M2 | Gráficos accesibles en `packages/ui` | Tabla equivalente, teclado y dos temas | pruebas de accesibilidad | TODO |
-| H1.S3.M3 | Pantalla de Finanzas con evolución y comparación | Los cuatro estados resueltos | prueba y capturas en tres anchos | TODO |
+| H1.S3.M2 | Gráfico de evolución accesible en `packages/ui` (`-h9`) | Un hueco corta la línea, se recorre con el teclado y la tabla trae lo mismo, en los dos temas | `yarn ng test` de `packages/ui` → `evidencia/h9-evolucion.txt` | HECHO |
+| H1.S3.M3 | Pantalla de Finanzas con evolución y comparación (`-h9`) | Cada número muestra su línea, el período anterior y el mismo mes del año pasado | `tableros-por-rol.e2e.ts` y capturas en tres anchos → `evidencia/h9-evolucion.txt` | HECHO |
 | H1.S3.M4 | Clic que lleva a la lista, según permiso | Sin permiso no hay enlace ni acceso | prueba de extremo a extremo | TODO |
 | H1.S3.M5 | Los indicadores que componen a otro, y los desgloses, se ocultan juntos | Con una sola parte oculta, el total o la parte siguiente también se oculta | prueba de integración | TODO |
-| H1.S3.M6 | La pantalla dice desde qué día hay datos | «Personas que entraron» muestra la fecha de su primer valor | prueba de la pantalla | TODO |
+| H1.S3.M6 | La pantalla dice desde qué período hay datos (`-h9`) | La fecha es la del primer valor que ESE cargo puede ver | `:servicios:auditoria:integrationTest --tests '*CUOcultamiento*'` y prueba de la pantalla | HECHO |
 
 ## H2 — Armador
 **CA:** Dado alguien que no es de sistemas, cuando elige indicadores, gráfico, período y filtros, entonces guarda su tablero y lo comparte con un cargo.

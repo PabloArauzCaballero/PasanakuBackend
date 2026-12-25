@@ -1,0 +1,8 @@
+Rama -h9, commit fedc76467, sobre -h8 cead1c3c6 (datos sinteticos, respuestas simuladas en las pruebas de pantalla)
+GRAFICO (packages/ui, 255 pruebas; axe sin violaciones en los dos temas)
+marzo sin dato -> dos lineas, no un cero | valor entre dos huecos -> punto | cambio de formula -> no se une, y lo explica
+flechas, Inicio y Fin recorren los periodos; el lector recibe "marzo de 2026: Sin datos publicados"; la tabla trae las 13 filas
+PANTALLA (tableros-por-rol.e2e.ts): Finanzas 6 de 6 en la version final; Sistemas 5 de 5 antes de dos retoques de estilo
+Capturas de Finanzas miradas: tableta claro y escritorio oscuro. Backoffice 1.940 pruebas, tipos y lint
+SERVIDOR datosDesde: con un mes viejo de una sola persona, las areas leen 2044-01 y el libro 2043-12
+auditoria 95/107/152, 0 fallas, con cobertura y limites de tamano
