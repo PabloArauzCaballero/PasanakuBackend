@@ -134,6 +134,13 @@ export const rutasOperacion: Routes = [
     title: 'Entregas · AportaYa',
     canMatch: [requiereAlguno('ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR')],
   },
+  {
+    // CU-22 · condición 181 · `listarEntregasDetenidas`; pedir exige ENTREGA_EJECUTAR y confirmar ENTREGA_AUTORIZAR (otra persona).
+    path: 'entregas-detenidas',
+    loadComponent: () => import('./entregas-detenidas/entregas-detenidas').then((m) => m.EntregasDetenidas),
+    title: 'Entregas detenidas · AportaYa',
+    canMatch: [requiereAlguno('ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR', 'AUDITORIA_LEER')],
+  },
   // `estado/` es de F6 (ficha F6, estructura congelada): la ficha se lo asigna al shell
   // aunque viva dentro del dominio `operacion` que B1 posee. Es la única entrada de esta
   // lista que F6 agrega; el resto de `operacion.routes.ts` lo llena B1.

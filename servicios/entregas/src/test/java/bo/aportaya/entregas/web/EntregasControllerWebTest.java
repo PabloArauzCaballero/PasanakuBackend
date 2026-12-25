@@ -65,6 +65,9 @@ class EntregasControllerWebTest {
     private bo.aportaya.entregas.aplicacion.ConsultarMiCobro consultarMiCobro;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.RetomarEntregaFallida retomas;
+
+    @MockitoBean
     private bo.aportaya.entregas.aplicacion.ConsultarEntregas consultasDeEntregas;
 
     @MockitoBean
