@@ -87,6 +87,7 @@ export const ErroresCU65 = {
   POSICION_DEUDORA_SIN_PLAN:'AP-CU65-02',
   RETIRO_RECHAZADO_POR_GRUPO:'AP-CU65-03',
   TURNO_EN_CURSO:          'AP-CU65-04',
+  CUOTAS_POR_CONFIRMAR:    'AP-CU65-05',
 } as const
 ```
 
@@ -96,6 +97,7 @@ export const ErroresCU65 = {
 | `POSICION_DEUDORA_SIN_PLAN` | Cobró su turno y quiere irse sin plan de pago ni garantía |
 | `RETIRO_RECHAZADO_POR_GRUPO` | El acuerdo requerido por el reglamento fue rechazado |
 | `TURNO_EN_CURSO` | El período de su turno está abierto y todavía no se entregó: hasta saber si cobró no se sabe si le deben o si debe |
+| `CUOTAS_POR_CONFIRMAR` | Hay un período abierto cuyas cuotas aportes todavía no confirmó: no figuran en lo que debe. La confirmación corre cada hora |
 
 **Cómo se sabe quién cobró y si el grupo arrancó (2026-12-25).** `entregas.turno_entregado` marca el turno `COBRADO` y el período
 `LIQUIDADO`. Un grupo arrancó cuando alguno de sus períodos abrió; el nombre de su estado no alcanza, porque iniciar lo deja

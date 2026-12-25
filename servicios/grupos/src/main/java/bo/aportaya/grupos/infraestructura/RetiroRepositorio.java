@@ -128,14 +128,32 @@ public class RetiroRepositorio {
     /**
      * Lo que {@code grupos} sabe del ciclo y nadie mas: si ya arranco, si el turno de esta persona se esta entregando ahora, y
      * las cuotas de los periodos que todavia no abrieron ({@code aportes} solo conoce las de los que abrieron).
+     * {@code cuotasSinConfirmar}: hay un periodo abierto cuyas cuotas {@code aportes} no habia confirmado cuando se le pregunto
+     * cuanto debe; esas no estan ni en su respuesta ni en {@code porAbrir}.
      */
-    public record Ciclo(boolean arranco, boolean suTurnoEstaEnCurso, java.math.BigDecimal porAbrir, String moneda) {}
+    public record Ciclo(
+            boolean arranco,
+            boolean suTurnoEstaEnCurso,
+            boolean yaCobro,
+            boolean cuotasSinConfirmar,
+            java.math.BigDecimal porAbrir,
+            String moneda) {}
+
+    /** Toma los turnos de esta persona: el aviso de que cobro espera, y {@link #cicloDe} lee lo que de verdad paso. */
+    public void tomarSusTurnos(DSLContext dsl, UUID participanteId) {
+        dsl.fetch(
+                """
+                SELECT t.id FROM grupos.turno t JOIN grupos.cupo c ON c.id = t.cupo_id
+                 WHERE c.participante_id = ? ORDER BY t.id FOR UPDATE OF t
+                """,
+                participanteId);
+    }
 
     /**
      * «Arranco» sale de los periodos y no solo del estado: iniciar deja al grupo {@code CONFORMADO} con el periodo 1 abierto, y
      * leer solo {@code EN_CURSO} hacia pasar por no arrancado a un grupo a mitad de ciclo.
      */
-    public Ciclo cicloDe(DSLContext dsl, UUID participanteId) {
+    public Ciclo cicloDe(DSLContext dsl, UUID participanteId, OffsetDateTime aportesLeidosEn) {
         var f = dsl.fetchOne(
                 """
                 SELECT g.moneda,
@@ -147,6 +165,13 @@ public class RetiroRepositorio {
                                  JOIN grupos.periodo pe ON pe.id = t.periodo_id
                                 WHERE c.participante_id = p.id AND t.estado <> 'COBRADO'
                                   AND pe.estado IN ('ABIERTO', 'EN_GRACIA')) AS su_turno,
+                       EXISTS (SELECT 1 FROM grupos.turno t
+                                 JOIN grupos.cupo c ON c.id = t.cupo_id
+                                WHERE c.participante_id = p.id AND t.estado = 'COBRADO') AS ya_cobro,
+                       EXISTS (SELECT 1 FROM grupos.periodo pe
+                                WHERE pe.grupo_id = g.id AND pe.estado IN ('ABIERTO', 'EN_GRACIA')
+                                  AND (pe.cuotas_confirmadas IS NULL
+                                       OR pe.cuotas_confirmadas_en > ?::timestamptz)) AS sin_confirmar,
                        g.monto_aporte
                          * (SELECT count(*) FROM grupos.periodo pe WHERE pe.grupo_id = g.id AND pe.estado = 'PROGRAMADO')
                          * (SELECT count(*) FROM grupos.cupo c WHERE c.participante_id = p.id) AS por_abrir
@@ -154,10 +179,13 @@ public class RetiroRepositorio {
                   JOIN grupos.participante p ON p.grupo_id = g.id
                  WHERE p.id = ?
                 """,
+                aportesLeidosEn,
                 participanteId);
         return new Ciclo(
                 f.get("arranco", Boolean.class),
                 f.get("su_turno", Boolean.class),
+                f.get("ya_cobro", Boolean.class),
+                f.get("sin_confirmar", Boolean.class),
                 f.get("por_abrir", java.math.BigDecimal.class),
                 f.get("moneda", String.class));
     }

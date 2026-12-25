@@ -148,11 +148,6 @@ public class Consultas {
     }
 
     @Transactional(readOnly = true)
-    public boolean yaCobroSuTurno(UUID participanteId, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> consultas.yaCobroSuTurno(dsl, participanteId));
-    }
-
-    @Transactional(readOnly = true)
     public boolean yaEsParticipante(UUID grupoId, UUID usuarioId, ContextoSesion ctx) {
         // El organizador no ve las filas ajenas de participante por RLS.
         // Esta consulta sólo devuelve un booleano a la emisión de invitaciones.

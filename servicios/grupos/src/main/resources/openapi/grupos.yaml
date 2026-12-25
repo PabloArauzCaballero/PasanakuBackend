@@ -13,7 +13,8 @@ info:
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
-    3.1.0 (2026-12-25, compatible): solicitarRetiro agrega AP-CU65-04 (su turno se esta entregando) y AP-CU65-02 cuenta
+    3.1.0 (2026-12-25, compatible): solicitarRetiro agrega AP-CU65-04 (su turno se esta entregando), AP-CU65-05 (un
+    periodo recien abierto sin sus cuotas confirmadas) y AP-CU65-02 cuenta
     tambien las cuotas de los periodos que todavia no abrieron. No cambia ningun campo.
 
     2.0.0 (2026-12-02, ADR-059) es INCOMPATIBLE (reglas 96.4.1 y 98.1.3): el orden de cobro lo fija la calificacion
@@ -601,6 +602,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU65-01 PARTICIPANTE_NO_ACTIVO · AP-CU65-02 POSICION_DEUDORA_SIN_PLAN
           # AP-CU65-03 RETIRO_RECHAZADO_POR_GRUPO · AP-CU65-04 TURNO_EN_CURSO (su turno se esta entregando)
+          # AP-CU65-05 CUOTAS_POR_CONFIRMAR (un periodo recien abierto cuyas cuotas aportes todavia no confirmo)
         '403':
           description: Quien llama no es participante activo del grupo, o el `participanteId` deprecado no es el suyo (AP-SEG-01)
           content:

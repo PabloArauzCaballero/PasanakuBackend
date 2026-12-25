@@ -1,58 +1,21 @@
 package bo.aportaya.grupos;
 
-import static bo.aportaya.plataforma.dominio.Moneda.BOB;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.grupos.aplicacion.CU65Retirarse;
-import bo.aportaya.grupos.aplicacion.CU65Retirarse.EntradaRetiro;
 import bo.aportaya.grupos.aplicacion.CU65Retirarse.SalidaRetiro;
-import bo.aportaya.grupos.aplicacion.CierreDelCicloDelGrupo;
-import bo.aportaya.grupos.aplicacion.MarcarTurnoCobrado;
 import bo.aportaya.grupos.aplicacion.MarcarTurnoCobrado.Resultado;
-import bo.aportaya.grupos.aplicacion.MarcarTurnoCobrado.TurnoEntregado;
 import bo.aportaya.grupos.dominio.PosicionAlRetirarse.Momento;
-import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
 import bo.aportaya.grupos.infraestructura.ConsultasRepositorio;
-import bo.aportaya.grupos.infraestructura.RetiroRepositorio;
-import bo.aportaya.grupos.infraestructura.TurnoRepositorio;
-import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
-import java.util.function.Supplier;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** Un grupo de tres desde el inicio real (CU-69) hasta que termina, sobre PostgreSQL y con el rol {@code svc_grupos}. */
-class CU65CicloCompletoTest extends BaseDeInicio {
-
-    private record Turno(UUID id, UUID periodoId, UUID participanteId) {}
-
-    private MarcarTurnoCobrado marcar;
-    private CierreDelCicloDelGrupo cierre;
-    private CU65Retirarse retirarse;
-
-    @BeforeEach
-    void preparar() {
-        var datos = new Datos(dsl);
-        marcar = new MarcarTurnoCobrado(datos, new TurnoRepositorio());
-        cierre = new CierreDelCicloDelGrupo(
-                datos,
-                new CalendarioDelGrupoRepositorio(),
-                new TurnoRepositorio(),
-                Reloj.delSistema(),
-                new Outbox("grupos"));
-        retirarse = new CU65Retirarse(datos, new RetiroRepositorio(), new Outbox("grupos"), Reloj.delSistema());
-    }
+class CU65CicloCompletoTest extends BaseDeCicloCompleto {
 
     @Test
     @DisplayName(
@@ -113,7 +76,6 @@ class CU65CicloCompletoTest extends BaseDeInicio {
         UUID grupo = iniciado();
         Turno primero = turnos(grupo).get(0);
         entregar(grupo, primero, UUID.randomUUID());
-        assertThat(yaCobro(primero)).isTrue();
         var dosCuotas = (java.math.BigDecimal)
                 dslFixtura.fetchValue("SELECT monto_aporte * 2 FROM grupos.grupo WHERE id = ?", grupo);
 
@@ -187,91 +149,5 @@ class CU65CicloCompletoTest extends BaseDeInicio {
         assertThat(consultas.periodoAdmitePago(dslFixtura, primero.periodoId())).isTrue();
         dslFixtura.execute("UPDATE grupos.periodo SET estado = 'CANCELADO' WHERE id = ?", primero.periodoId());
         assertThat(consultas.periodoAdmitePago(dslFixtura, primero.periodoId())).isFalse();
-    }
-
-    // --- armado -------------------------------------------------------------------------------------------------
-
-    private UUID iniciado() {
-        UUID grupo = grupoAbierto(4, Set.of(1, 2, 3), Set.of());
-        dslFixtura.execute(
-                "UPDATE grupos.grupo SET fecha_inicio = ? WHERE id = ?",
-                LocalDate.now().plusDays(7),
-                grupo);
-        // El alta que deja CU-20: el historial del cierre se atribuye a quien creo el grupo.
-        dslFixtura.execute(
-                """
-                INSERT INTO grupos.alta_grupo (grupo_id, creador_id, clave_idempotencia, huella_solicitud, fondo_por_periodo)
-                VALUES (?, ?, gen_random_uuid(), repeat('a', 64), '0.00')
-                """,
-                grupo,
-                organizador);
-        comoServicio(() -> inicio.iniciar(grupo, UUID.randomUUID(), de(organizador)));
-        return grupo;
-    }
-
-    private List<Turno> turnos(UUID grupo) {
-        return dslFixtura
-                .fetch(
-                        """
-                        SELECT t.id, t.periodo_id, c.participante_id FROM grupos.turno t JOIN grupos.cupo c ON c.id = t.cupo_id
-                         WHERE t.grupo_id = ? ORDER BY t.orden_asignado
-                        """,
-                        grupo)
-                .map(f -> new Turno(f.get(0, UUID.class), f.get(1, UUID.class), f.get(2, UUID.class)));
-    }
-
-    private void abrir(Turno t) {
-        dslFixtura.execute("UPDATE grupos.periodo SET estado = 'ABIERTO' WHERE id = ?", t.periodoId());
-    }
-
-    private Resultado entregar(UUID grupo, Turno t, UUID evento) {
-        return comoServicio(
-                () -> marcar.procesar(new TurnoEntregado(evento, UUID.randomUUID(), grupo, t.periodoId(), t.id())));
-    }
-
-    private List<UUID> cerrar() {
-        return comoServicio(
-                () -> cierre.cerrarLosTerminados(new Traza(UUID.randomUUID().toString())));
-    }
-
-    private boolean yaCobro(Turno t) {
-        return new ConsultasRepositorio().yaCobroSuTurno(dslFixtura, t.participanteId());
-    }
-
-    private SalidaRetiro pedirRetiro(Turno t, String aportado) {
-        UUID titular = (UUID)
-                dslFixtura.fetchValue("SELECT usuario_id FROM grupos.participante WHERE id = ?", t.participanteId());
-        return comoServicio(() -> retirarse.solicitar(
-                new EntradaRetiro(
-                        t.participanteId(),
-                        "me mudo de ciudad",
-                        yaCobro(t),
-                        Dinero.de(aportado, BOB),
-                        Dinero.cero(BOB),
-                        Dinero.cero(BOB)),
-                ContextoSesion.de(
-                        titular, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()))));
-    }
-
-    private int liquidados(SalidaRetiro s) {
-        return contar(
-                "SELECT count(*)::int FROM grupos.evento_dominio WHERE tipo = 'grupos.retiro_liquidado' AND agregado_id = ?",
-                s.solicitudId());
-    }
-
-    private static ContextoSesion sistema() {
-        return ContextoSesion.deSistema(
-                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
-    }
-
-    private static String uno(String consulta, UUID id) {
-        return String.valueOf(dslFixtura.fetchValue(consulta, id));
-    }
-
-    private static <T> T comoServicio(Supplier<T> acto) {
-        return transaccion.execute(t -> {
-            dsl.execute("SET LOCAL ROLE svc_grupos");
-            return acto.get();
-        });
     }
 }
