@@ -45,6 +45,11 @@ final class SobreDeEvento {
         return UUID.fromString(cabecera("correlation_id"));
     }
 
+    /** Cuando paso, segun quien lo publico (ISO-8601). */
+    String ocurridoEn() {
+        return cabecera("occurred_at");
+    }
+
     UUID uuid(String campo) {
         if (!cuerpo.hasNonNull(campo) || cuerpo.get(campo).asText().isBlank()) {
             throw new IllegalArgumentException("El evento no trae " + campo);
@@ -69,6 +74,10 @@ final class SobreDeEvento {
             throw new IllegalArgumentException("El campo " + campo + " viene en blanco");
         }
         return java.util.Optional.of(nodo.asText());
+    }
+
+    boolean trae(String campo) {
+        return cuerpo.hasNonNull(campo);
     }
 
     /** Los elementos de un campo-lista; vacio si el evento no lo trae (eventos anteriores al campo). */

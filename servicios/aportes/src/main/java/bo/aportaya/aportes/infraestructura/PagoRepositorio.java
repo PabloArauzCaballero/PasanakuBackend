@@ -76,8 +76,7 @@ public class PagoRepositorio {
     }
 
     /**
-     * El pago que la pasarela dice haber confirmado, por la referencia que ella misma
-     * asigno (`CU21CobrarAporte.registrar` la guarda en el mismo INSERT).
+     * El pago que la pasarela dice haber confirmado, por la referencia que ella asigno (la guarda {@code CU21CobrarAporte}).
      *
      * <p><b>Simplificacion declarada</b> (ver {@code idempotencia-scope.md} y {@code carriles/PR4-seguridad.md} §H1.S2): el
      * modelo completo de {@code orden_cobro → intento_pago → webhook_pasarela → pago} que describe la skill de pagos QR no
@@ -231,13 +230,14 @@ public class PagoRepositorio {
                            AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h
                                           WHERE h.pago_id = pago.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
                                         pago.estado) IN ('ACREDITADO', 'CONCILIADO')
-                           AND NOT EXISTS (SELECT 1 FROM aportes.evento_consumido m WHERE m.id_evento = pago.id AND m.consumidor = ?)
+                           AND NOT EXISTS (SELECT 1 FROM aportes.evento_consumido m WHERE m.id_evento = pago.id AND m.consumidor IN (?, ?))
                         ON CONFLICT (reembolso_id, estado_anterior) DO NOTHING
                         """,
                         aprobadoPor,
                         ahora,
                         reembolsoId,
-                        ReversaDePagoRepositorio.MARCA_PAGO_NO_APLICADO)
+                        ReversaDePagoRepositorio.MARCA_PAGO_NO_APLICADO,
+                        CierreDeAportesRepositorio.MARCA_PAGO_CERRADO)
                 == 1;
     }
 

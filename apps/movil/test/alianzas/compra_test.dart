@@ -1,8 +1,12 @@
 import 'dart:convert';
 
+import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
+import 'package:aportaya_movil/dominio/operacion_a_confirmar.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/confirmacion_de_compra.dart';
+import 'package:aportaya_movil/pantallas/alianzas/fila_de_sucursal.dart';
 import 'package:aportaya_movil/pantallas/alianzas/pantalla_publicacion.dart';
 import 'package:aportaya_movil/proveedores/idempotencia.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
@@ -14,6 +18,7 @@ import 'package:go_router/go_router.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../comun.dart';
+import '../comun_retiro.dart';
 import 'doble_de_la_tienda.dart';
 
 /// CORR-C H5.S1.M4 · «Comprar con mi saldo» con hoja de confirmación (CU-139) contra el
@@ -73,7 +78,11 @@ Future<_Contador> _montar(
   ({Dio dio, DioAdapter adaptador}) simulado, {
   bool conCuenta = true,
   List<Map<String, dynamic>> sucursales = const [],
+  PedirConfirmacion? confirmar,
   int estadoDeSucursales = 200,
+  AlmacenEnMemoria? almacen,
+  String? token,
+  bool conLaHojaReal = false,
 }) async {
   final (:dio, :adaptador) = simulado;
   adaptador.onGet('/publicidad/catalogo/$_pub', (s) => s.reply(200, _oferta()));
@@ -96,9 +105,16 @@ Future<_Contador> _montar(
           }),
     queryParameters: {'moneda': 'BOB'},
   );
+  responderSegun(
+    dio,
+    '/billetera/compras/destino',
+    metodo: 'POST',
+    (o) => (200, {'destinoDeConfirmacion': 'destino-sintetico'}),
+  );
   final contador = _Contador();
   dio.interceptors.insert(0, contador);
   final sesion = await sesionActivaDePrueba();
+  if (token != null) await sesion.abrir(acceso: token);
   addTearDown(sesion.dispose);
   t.view.physicalSize = const Size(412, 1600);
   t.view.devicePixelRatio = 1;
@@ -120,9 +136,13 @@ Future<_Contador> _montar(
     ProviderScope(
       retry: (_, _) => null,
       overrides: [
-        almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
+        almacenSeguroProvider.overrideWithValue(almacen ?? AlmacenEnMemoria()),
         dioProvider.overrideWithValue(dio),
         sesionProvider.overrideWithValue(sesion),
+        if (!conLaHojaReal)
+          confirmacionDeCompraProvider.overrideWithValue(
+            confirmar ?? (_, _, _) async => 'evidencia-sintetica',
+          ),
       ],
       child: MaterialApp.router(
         theme: temaDesde(Tokens.claro, Brightness.light),
@@ -319,6 +339,133 @@ void main() {
     },
   );
 
+  group('segunda confirmación (doble del componente común)', () {
+    void responder(({Dio dio, DioAdapter adaptador}) d, List<int> estados) {
+      responderSegun(
+        d.dio,
+        '/publicidad/compras',
+        metodo: 'POST',
+        (_) => switch (estados.removeAt(0)) {
+          201 => (201, _salida()),
+          422 => (422, rechazo('AP-CU13-13')),
+          final e => (e, rechazo('AP-CU139-09')),
+        },
+      );
+    }
+
+    testWidgets(
+      'correcto: se ata a cuenta, destino, importe y a la MISMA clave de la compra',
+      (t) async {
+        final d = dioSimulado();
+        responder(d, [201]);
+        final pedidas = <OperacionAConfirmar>[];
+        final contador = await _montar(
+          t,
+          d,
+          confirmar: (_, l, aQuien) async {
+            expect(aQuien, 'Aliado de demostración 1');
+            pedidas.add(l);
+            return 'evidencia-1';
+          },
+        );
+        await _abrirHoja(t);
+        await t.tap(find.text('Comprar por Bs 85,00'));
+        await asentar(t);
+        final l = pedidas.single;
+        expect(
+          (l.cuentaBilleteraId, l.instrumentoDestinoId, l.monto, l.moneda),
+          (_cuenta, 'destino-sintetico', '85.00', 'BOB'),
+        );
+        expect(contador.claves.single, l.claveIdempotencia);
+        expect(contador.cuerpo?['evidenciaMfa'], 'evidencia-1');
+      },
+    );
+
+    testWidgets(
+      'límite: si se arrepiente no compra y sigue elegida la sucursal',
+      (t) async {
+        final contador = await _montar(
+          t,
+          dioSimulado(),
+          sucursales: [
+            sucursal(1),
+            sucursal(2, nombre: 'Sucursal Sur'),
+          ],
+          confirmar: (_, _, _) async => null,
+        );
+        await _abrirHoja(t);
+        await t.tap(
+          find.descendant(
+            of: find.byKey(const ValueKey('compra-confirmar')),
+            matching: find.text('Sucursal Sur'),
+          ),
+        );
+        await asentar(t);
+        await t.tap(find.text('Comprar por Bs 85,00'));
+        await asentar(t);
+        expect(contador.compras, 0);
+        expect(find.byKey(const ValueKey('compra-error')), findsNothing);
+        final marcada = t.widget<FilaDeSucursal>(
+          find.byWidgetPredicate(
+            (w) =>
+                w is FilaDeSucursal &&
+                !w.conHorario &&
+                w.sucursal.nombre == 'Sucursal Sur',
+          ),
+        );
+        expect(marcada.elegida, isTrue);
+      },
+    );
+
+    testWidgets(
+      'límite: tras un corte reintenta con la misma clave y evidencia, sin pedirla otra vez',
+      (t) async {
+        final d = dioSimulado();
+        responder(d, [503, 201]);
+        var veces = 0;
+        final contador = await _montar(
+          t,
+          d,
+          confirmar: (_, _, _) async => 'evidencia-${++veces}',
+        );
+        await _abrirHoja(t);
+        await t.tap(find.text('Comprar por Bs 85,00'));
+        await asentar(t);
+        await t.tap(find.text('Comprar por Bs 85,00'));
+        await asentar(t);
+        expect(veces, 1);
+        expect(contador.compras, 2);
+        expect(contador.claves.toSet(), hasLength(1));
+      },
+    );
+
+    testWidgets(
+      'inválido: AP-CU13-13 lo dice; el próximo intento pide otra confirmación con otra clave',
+      (t) async {
+        final d = dioSimulado();
+        responder(d, [422, 201]);
+        var veces = 0;
+        final contador = await _montar(
+          t,
+          d,
+          confirmar: (_, _, _) async => 'evidencia-${++veces}',
+        );
+        await _abrirHoja(t);
+        await t.tap(find.text('Comprar por Bs 85,00'));
+        await asentar(t);
+        expect(
+          find.textContaining('No se apartó nada de tu saldo'),
+          findsOneWidget,
+        );
+        await t.tap(find.text('Comprar por Bs 85,00'));
+        await asentar(t);
+        expect(veces, 2);
+        expect(contador.claves.toSet(), hasLength(2));
+        expect(contador.cuerpo?['evidenciaMfa'], 'evidencia-2');
+      },
+    );
+  });
+
   /// Repetir una clave devuelve la compra anterior con 201, en el estado que esté (R2, P1).
   Future<_Contador> comprarCon(WidgetTester t, String estado) async {
     final simulado = dioSimulado();
@@ -410,4 +557,136 @@ void main() {
       expect(contador.cuerpo?['sucursalId'], idDe(0xa01));
     },
   );
+
+  testWidgets(
+    'con otra compra del mismo producto en duda avisa; al insistir, compra',
+    (t) async {
+      final simulado = dioSimulado();
+      simulado.adaptador.onPost(
+        '/publicidad/compras',
+        (s) => s.reply(201, _salida()),
+        data: Matchers.any,
+      );
+      String parte(Object o) =>
+          base64Url.encode(utf8.encode(jsonEncode(o))).replaceAll('=', '');
+      final almacen = AlmacenEnMemoria();
+      await almacen.guardar(
+        'compra.en-duda.$_pub',
+        jsonEncode({
+          'clave': idDe(0xf01),
+          'contenido': '80.00|',
+          'persona': 'persona-1',
+          'desde': DateTime.now().toUtc().toIso8601String(),
+        }),
+      );
+      final contador = await _montar(
+        t,
+        simulado,
+        almacen: almacen,
+        token: '${parte({'alg': 'none'})}.${parte({'sub': 'persona-1'})}.x',
+      );
+      await _abrirHoja(t);
+      await t.tap(find.text('Comprar por Bs 85,00'));
+      await asentar(t);
+      expect(contador.compras, 0);
+      expect(
+        find.textContaining('no llegamos a saber si se hizo'),
+        findsOneWidget,
+      );
+      await t.tap(find.byKey(const ValueKey('compra-hacer-otra')));
+      await asentar(t);
+      expect(contador.compras, 1);
+      expect(contador.claves.single, isNot(idDe(0xf01)));
+    },
+  );
+
+  group('segunda confirmación con la hoja común de la app', () {
+    // La hoja de abajo muestra «cargando» mientras se confirma: nunca se queda quieta.
+    Future<void> pasos(WidgetTester t) async {
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    Future<void> escribir(WidgetTester t) async {
+      await t.enterText(
+        find
+            .descendant(
+              of: find.byType(CampoOTP),
+              matching: find.byType(TextField),
+            )
+            .first,
+        '123456',
+      );
+      await pasos(t);
+    }
+
+    Future<_Contador> abrir(
+      WidgetTester t, {
+      List<String> rechazos = const [],
+    }) async {
+      final d = dioSimulado();
+      conSegundoFactor(d.adaptador, rechazos: rechazos);
+      d.adaptador.onPost(
+        '/publicidad/compras',
+        (s) => s.reply(201, _salida()),
+        data: Matchers.any,
+      );
+      final contador = await _montar(t, d, conLaHojaReal: true);
+      await _abrirHoja(t);
+      await t.tap(find.text('Comprar por Bs 85,00'));
+      await pasos(t);
+      expect(find.text('Confirmá esta compra'), findsOneWidget);
+      expect(find.textContaining('Aliado de demostración 1'), findsWidgets);
+      expect(contador.compras, 0, reason: 'sin confirmar no sale nada');
+      return contador;
+    }
+
+    testWidgets('correcto: con el código, compra y manda la evidencia', (
+      t,
+    ) async {
+      final contador = await abrir(t);
+      await escribir(t);
+      if (find.text('Confirmar y comprar').evaluate().isNotEmpty) {
+        await t.tap(find.text('Confirmar y comprar'));
+        await pasos(t);
+      }
+      expect(contador.compras, 1);
+      expect(contador.cuerpo?['evidenciaMfa'], isNotEmpty);
+    });
+
+    testWidgets('límite: «Volver sin comprar» deja la hoja como estaba', (
+      t,
+    ) async {
+      final contador = await abrir(t);
+      await t.ensureVisible(find.text('Volver sin comprar'));
+      await t.tap(find.text('Volver sin comprar'));
+      await pasos(t);
+      expect(contador.compras, 0);
+      expect(find.text('Confirmá tu compra'), findsOneWidget);
+      expect(find.byKey(const ValueKey('compra-error')), findsNothing);
+    });
+
+    testWidgets('inválido: con un código equivocado no se compra', (t) async {
+      final contador = await abrir(t, rechazos: ['AP-CU04-04']);
+      Future<void> confirmar() async {
+        await escribir(t);
+        if (find.text('Confirmar y comprar').evaluate().isNotEmpty) {
+          await t.tap(find.text('Confirmar y comprar'));
+          await pasos(t);
+        }
+      }
+
+      await confirmar();
+      expect(contador.compras, 0);
+      expect(find.text('Confirmá esta compra'), findsOneWidget);
+      expect(find.textContaining('texto crudo'), findsNothing);
+      // De ahí se vuelve sin comprar y con lo elegido.
+      await t.ensureVisible(find.text('Volver sin comprar'));
+      await t.tap(find.text('Volver sin comprar'));
+      await pasos(t);
+      expect(contador.compras, 0);
+      expect(find.text('Confirmá tu compra'), findsOneWidget);
+    });
+  });
 }

@@ -1,0 +1,109 @@
+package bo.aportaya.grupos.infraestructura;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
+import org.jooq.DSLContext;
+import org.springframework.stereotype.Component;
+
+/** Lo que {@code grupos} sabe de un grupo que termino y hace falta para repartir lo que quedo (CU-215). */
+@Component
+public class RepartoDelGrupoRepositorio {
+
+    /** {@code bolsa}: lo que recibe un turno cuando aportan todos, una cuota por cada periodo del grupo. */
+    public record Terminado(UUID grupoId, BigDecimal bolsa, String moneda) {}
+
+    public record TurnoCobrado(UUID turnoId, int numero, UUID entregaId, UUID participanteId, UUID usuarioId) {}
+
+    /** {@code maximo}: lo que se calculo al irse, neto de lo que debia. */
+    public record Retirado(
+            UUID solicitudId,
+            UUID participanteId,
+            UUID usuarioId,
+            BigDecimal maximo,
+            java.util.Optional<BigDecimal> deuda) {}
+
+    /** Un turno cobrado antes de que se guardara de que entrega fue: no hay con que comparar la bolsa. */
+    private static final String SIN_DATO_DE_ENTREGA =
+            """
+            EXISTS (SELECT 1 FROM grupos.turno t WHERE t.grupo_id = g.id AND t.estado = 'COBRADO'
+                       AND (t.entrega_id IS NULL OR t.cobrado_por IS NULL))
+            """;
+
+    /** Terminados con alguien que se fue a los que les falta ese dato: no se reparten solos, los tiene que ver una persona. */
+    public int sinDatoDeEntrega(DSLContext dsl) {
+        return dsl.fetchOne(
+                        """
+                        SELECT count(*) FROM grupos.grupo g WHERE g.estado = 'FINALIZADO' AND %s
+                           AND EXISTS (SELECT 1 FROM grupos.participante p WHERE p.grupo_id = g.id AND p.estado = 'RETIRADO')
+                        """
+                                .formatted(SIN_DATO_DE_ENTREGA))
+                .get(0, Integer.class);
+    }
+
+    /**
+     * Los grupos {@code FINALIZADO} de los que nunca salio el aviso, tambien los que terminaron antes de que existiera. Tomados:
+     * otra replica sigue con los que quedan.
+     */
+    public List<Terminado> sinAvisar(DSLContext dsl, String tipoDeEvento, int limite) {
+        return dsl.fetch(
+                        """
+                        SELECT g.id, g.monto_aporte * g.num_periodos AS bolsa, g.moneda FROM grupos.grupo g
+                         WHERE g.estado = 'FINALIZADO'
+                           AND NOT EXISTS (SELECT 1 FROM grupos.evento_dominio e
+                                            WHERE e.agregado_id = g.id AND e.tipo = ?)
+                           AND NOT %s
+                         ORDER BY g.id
+                         LIMIT ?
+                         FOR UPDATE OF g SKIP LOCKED
+                        """
+                                .formatted(SIN_DATO_DE_ENTREGA),
+                        tipoDeEvento,
+                        limite)
+                .map(f -> new Terminado(
+                        f.get("id", UUID.class),
+                        f.get("bolsa", BigDecimal.class),
+                        f.get("moneda", String.class).trim()));
+    }
+
+    /** Los que se cobraron, con su entrega y con quien lo cobro. */
+    public List<TurnoCobrado> cobrados(DSLContext dsl, UUID grupoId) {
+        return dsl.fetch(
+                        """
+                        SELECT t.id, t.orden_asignado, t.entrega_id, p.id AS participante, p.usuario_id
+                          FROM grupos.turno t JOIN grupos.participante p ON p.id = t.cobrado_por
+                         WHERE t.grupo_id = ? AND t.estado = 'COBRADO' AND t.entrega_id IS NOT NULL
+                         ORDER BY t.orden_asignado
+                        """,
+                        grupoId)
+                .map(f -> new TurnoCobrado(
+                        f.get("id", UUID.class),
+                        f.get("orden_asignado", Integer.class),
+                        f.get("entrega_id", UUID.class),
+                        f.get("participante", UUID.class),
+                        f.get("usuario_id", UUID.class)));
+    }
+
+    /**
+     * Quienes se fueron sin haber cobrado, en el orden en que se fueron. Tambien quien no tenia nada a favor en ese momento: una
+     * cuota suya pudo debitarse despues, y eso lo sabe el libro.
+     */
+    public List<Retirado> retirados(DSLContext dsl, UUID grupoId) {
+        return dsl.fetch(
+                        """
+                        SELECT s.id, s.participante_id, p.usuario_id, s.liquidacion_calculada, s.deuda_al_irse
+                          FROM grupos.solicitud_retiro s JOIN grupos.participante p ON p.id = s.participante_id
+                         WHERE p.grupo_id = ? AND s.posicion IN ('ACREEDORA', 'NEUTRA')
+                           AND s.estado IN ('PENDIENTE', 'APROBADA') AND p.estado = 'RETIRADO'
+                           AND NOT EXISTS (SELECT 1 FROM grupos.turno t WHERE t.cobrado_por = p.id AND t.estado = 'COBRADO')
+                         ORDER BY s.solicitado_en, s.id
+                        """,
+                        grupoId)
+                .map(f -> new Retirado(
+                        f.get("id", UUID.class),
+                        f.get("participante_id", UUID.class),
+                        f.get("usuario_id", UUID.class),
+                        f.get("liquidacion_calculada", BigDecimal.class),
+                        java.util.Optional.ofNullable(f.get("deuda_al_irse", BigDecimal.class))));
+    }
+}

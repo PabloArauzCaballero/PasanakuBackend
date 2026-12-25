@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/organismos/chat/burbuja_de_mensaje.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
@@ -8,6 +9,7 @@ import 'package:aportaya_movil/pantallas/conversaciones/estado/hilo.dart';
 import 'package:aportaya_movil/pantallas/conversaciones/estado/producto_del_hilo.dart';
 import 'package:aportaya_movil/pantallas/conversaciones/estado/proveedores.dart';
 import 'package:aportaya_movil/pantallas/conversaciones/pantalla_de_conversacion.dart';
+import 'package:aportaya_movil/pantallas/conversaciones/presentacion/resumen.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,7 +31,7 @@ ProductoDelHilo _producto(int n) => (
   foto: null,
 );
 
-Conversacion _con({int ultimaSecuencia = 0, String? origen}) {
+Conversacion _con({int ultimaSecuencia = 0, String? origen, Mensaje? ultimo}) {
   final c = conversacionCon(id: 'c1');
   return Conversacion(
     conversacionId: c.conversacionId,
@@ -45,6 +47,7 @@ Conversacion _con({int ultimaSecuencia = 0, String? origen}) {
     noLeidos: 0,
     creadaEn: c.creadaEn,
     publicacionOrigenId: origen,
+    ultimoMensaje: ultimo,
   );
 }
 
@@ -76,6 +79,20 @@ void main() {
         'Producto 2',
       );
     });
+    test(
+      'límite: el aviso que deja el servidor al abrir no es haber hablado',
+      () {
+        abrir(
+          1,
+          en: _con(
+            ultimaSecuencia: 1,
+            origen: idDe(1),
+            ultimo: mensajeSintetico(1, esMio: true, tipo: 'SISTEMA'),
+          ),
+        );
+        expect(borrador(), '¿Sigue «1»?');
+      },
+    );
     test('límite: si ya hablaron de este producto no vuelve a sugerir', () {
       abrir(1, en: _con(ultimaSecuencia: 4, origen: idDe(1)));
       expect(borrador(), isEmpty);
@@ -88,6 +105,36 @@ void main() {
       expect(borrador(), '¿Tienen talle 40?');
     });
   });
+
+  testWidgets(
+    'el aviso del servidor no se muestra como escrito por la persona',
+    (t) async {
+      final aviso = mensajeSintetico(
+        1,
+        esMio: true,
+        tipo: 'SISTEMA',
+        texto: 'Consulta sobre un producto',
+      );
+      expect(resumenDe(aviso), 'Consulta sobre un producto');
+      telefono(t);
+      await t.pumpWidget(
+        montarChat(
+          const PantallaDeConversacion(conversacionId: 'c1'),
+          api: ApiFalsa()
+            ..conversacion = _con(ultimaSecuencia: 1)
+            ..mensajes = PaginaDeMensajes(
+              [aviso],
+              hayAnteriores: false,
+              hayPosteriores: false,
+            ),
+        ),
+      );
+      await asentar(t);
+      expect(find.text('Consulta sobre un producto'), findsOneWidget);
+      expect(find.byType(BurbujaDeMensaje), findsNothing);
+      expect(find.textContaining('Enviado'), findsNothing);
+    },
+  );
 
   group('la cinta del producto', () {
     Future<void> montar(WidgetTester t, {int estado = 200}) async {

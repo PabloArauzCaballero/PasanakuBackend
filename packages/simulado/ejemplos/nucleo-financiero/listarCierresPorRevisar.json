@@ -1,0 +1,60 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarCierresPorRevisar",
+  "metodo": "get",
+  "ruta": "/contabilidad/cierres-de-grupos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "cierreId": "4bc78119-cf6f-464b-84a8-c7521b36c764",
+            "grupoId": "c028b432-bcfa-405c-8cd2-446e7d23a48e",
+            "motivo": "FALTA_EL_ASIENTO_DE_UNA_ENTREGA",
+            "queda": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "recibidoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximo": "4d4c66c2-957f-4eba-8833-1878e2cbe57c"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximo": "4d4c66c2-957f-4eba-8833-1878e2cbe57c"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "cierreId": "4bc78119-cf6f-464b-84a8-c7521b36c764",
+            "grupoId": "c028b432-bcfa-405c-8cd2-446e7d23a48e",
+            "motivo": "FALTA_EL_ASIENTO_DE_UNA_ENTREGA",
+            "queda": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "recibidoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximo": "4d4c66c2-957f-4eba-8833-1878e2cbe57c"
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU24-01",
+        "mensaje": "Asiento descuadrado",
+        "detalle": {},
+        "trazaId": "traza-listarCierresPorRevisar-rechazo"
+      }
+    }
+  }
+}

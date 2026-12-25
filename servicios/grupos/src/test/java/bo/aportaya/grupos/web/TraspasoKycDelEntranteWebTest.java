@@ -65,7 +65,7 @@ class TraspasoKycDelEntranteWebTest extends BaseDeEtapaMinimaWeb {
         when(consultas.participanteDeOtro(eq(GRUPO), eq(ENTRANTE), any())).thenReturn(Optional.of(UUID.randomUUID()));
         when(afuera.estadoDePagos(any()))
                 .thenReturn(new HechosDeOtrosServicios.EstadoDePagos(
-                        true, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0, "BOB"));
+                        true, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0, false, "BOB"));
         when(cu64.ejecutar(any(), any())).thenReturn(UUID.randomUUID());
     }
 
@@ -141,5 +141,25 @@ class TraspasoKycDelEntranteWebTest extends BaseDeEtapaMinimaWeb {
 
         traspasar().andExpect(status().isCreated());
         verify(afuera, never()).nivelDeKycSiResponde(any());
+    }
+
+    @Test
+    @DisplayName("CU-64 · una cuota vencida que esta en gracia cuenta: el saliente no llega al dia al caso de uso")
+    void conCuotaVencidaEnGracia() throws Exception {
+        when(afuera.estadoDePagos(any()))
+                .thenReturn(new HechosDeOtrosServicios.EstadoDePagos(
+                        true,
+                        BigDecimal.ZERO,
+                        BigDecimal.ZERO,
+                        new BigDecimal("100.00"),
+                        BigDecimal.ZERO,
+                        1,
+                        false,
+                        "BOB"));
+        traspasar();
+        var entrada = org.mockito.ArgumentCaptor.forClass(CU64TraspasarCupo.EntradaTraspaso.class);
+        org.mockito.Mockito.verify(cu64).ejecutar(entrada.capture(), any());
+        org.assertj.core.api.Assertions.assertThat(entrada.getValue().salienteAlDia())
+                .isFalse();
     }
 }

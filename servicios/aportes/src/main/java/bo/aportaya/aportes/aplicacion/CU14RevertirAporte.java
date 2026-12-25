@@ -2,6 +2,7 @@ package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.dominio.SaldoDeLaObligacion;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
+import bo.aportaya.aportes.infraestructura.CierreDeAportesRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoEnProcesoRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
@@ -12,12 +13,11 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.Map;
+import java.util.ArrayList;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -38,7 +38,9 @@ import org.springframework.transaction.annotation.Transactional;
  *       otro {@code event_id}): las dos marcas {@code evento_consumido} van en la MISMA transaccion que el cambio.
  *   <li><b>Precondicion en la escritura</b>: el pago pasa a {@code REVERSADO} solo si seguia {@code ACREDITADO}, con el
  *       candado de la obligacion tomado antes de elegirlo.
- *   <li><b>No se revierte lo ya tocado por otro camino</b>: un pago con reembolsos queda para una persona.
+ *   <li><b>Solo cuenta como devuelto lo que se devolvio</b> (condicion 172): un reembolso pedido no frena la reversa, se cierra con
+ *       ella. Uno aprobado tampoco, si el aviso dice que pago se reverso: {@code nucleo} no reversa lo que ya reembolso (R-BIL-51),
+ *       asi que ese reembolso no salio ni va a salir.
  * </ul>
  */
 @Service
@@ -67,6 +69,7 @@ public class CU14RevertirAporte {
 
     public enum Resultado {
         REVERTIDO,
+        REEMBOLSO_DESHECHO,
         DUPLICADO,
         YA_REVERTIDO,
         NO_ES_UN_APORTE,
@@ -82,7 +85,8 @@ public class CU14RevertirAporte {
             UUID transaccionOriginalId,
             String origenTipo,
             UUID origenId,
-            Dinero monto) {}
+            Dinero monto,
+            Optional<UUID> pagoId) {}
 
     public record Salida(Resultado resultado, Optional<UUID> pagoId, Optional<String> estadoDeLaObligacion) {}
 
@@ -93,7 +97,8 @@ public class CU14RevertirAporte {
     private final Consumidos consumidos;
     private final AuditoriaRepositorio auditoria;
     private final Outbox outbox;
-    private final MoraDeCuotasVencidas mora;
+    private final DevolucionDeUnPago devolucion;
+    private final CierreDeReembolsos reembolsos;
     private final Reloj reloj;
     private final PagoEnProcesoRepositorio enProceso = new PagoEnProcesoRepositorio();
 
@@ -114,7 +119,9 @@ public class CU14RevertirAporte {
         this.consumidos = consumidos;
         this.auditoria = auditoria;
         this.outbox = outbox;
-        this.mora = mora;
+        this.devolucion = new DevolucionDeUnPago(obligaciones, mora);
+        this.reembolsos =
+                new CierreDeReembolsos(pagos, obligaciones, new CierreDeAportesRepositorio(), auditoria, reloj);
         this.reloj = reloj;
     }
 
@@ -133,6 +140,9 @@ public class CU14RevertirAporte {
             }
             // El candado de la obligacion serializa contra un cobro, un reembolso, una compensacion u otra reversa.
             var obligacion = obligaciones.bloquear(dsl, e.origenId());
+            if (obligacion.isEmpty() && reembolsos.reversado(dsl, e.origenId(), e.correlationId())) {
+                return sinEfecto(Resultado.REEMBOLSO_DESHECHO);
+            }
             if (obligacion.isEmpty()) {
                 return noAplicada(dsl, e, Resultado.OBLIGACION_INEXISTENTE, Optional.empty(), ahora);
             }
@@ -143,7 +153,7 @@ public class CU14RevertirAporte {
             if (reversas.originalYaAplicada(dsl, porOriginal(e.transaccionOriginalId()), CONSUMIDOR_POR_ORIGINAL)) {
                 return sinEfecto(Resultado.YA_REVERTIDO);
             }
-            var pagoId = reversas.vigenteDeImporte(dsl, obligacion.get().id(), e.monto());
+            var pagoId = reversas.vigenteDeImporte(dsl, obligacion.get().id(), e.monto(), e.pagoId());
             if (pagoId.isEmpty() && enProceso.hayEn(dsl, obligacion.get().id())) {
                 // El reverso llego antes que la confirmacion del debito (temas distintos, sin orden entre si): se
                 // reintenta.
@@ -154,9 +164,8 @@ public class CU14RevertirAporte {
                 // adivina cual tocar. Queda registrado para operaciones (R8-24).
                 return noAplicada(dsl, e, Resultado.SIN_PAGO_QUE_COINCIDA, Optional.empty(), ahora);
             }
-            boolean conReembolsos =
-                    !pagos.reembolsadoDe(dsl, pagoId.get(), e.monto().moneda()).esCero();
-            if (conReembolsos) {
+            if (e.pagoId().isEmpty() && reversas.conReembolsoAprobado(dsl, pagoId.get())) {
+                // Un aviso de antes, que no dice que pago se reverso: puede ser otro del mismo importe. No se adivina.
                 return noAplicada(dsl, e, Resultado.NO_REVERTIBLE, pagoId, ahora);
             }
             if (!consumidos.registrar(dsl, porOriginal(e.transaccionOriginalId()), CONSUMIDOR_POR_ORIGINAL)
@@ -167,7 +176,16 @@ public class CU14RevertirAporte {
                         "P-22: la original " + e.transaccionOriginalId() + " cambio bajo el candado; reversa abortada");
             }
 
-            var o = obligacion.get();
+            var cerrados = new ArrayList<>(reembolsos.cerrarPedidos(
+                    dsl, pagoId.get(), CierreDeReembolsos.ATENDIDO_POR_LA_REVERSA, e.correlationId()));
+            var deshechos = reembolsos.deshacerAprobados(
+                    dsl, obligacion.get(), pagoId.get(), CierreDeReembolsos.ATENDIDO_POR_LA_REVERSA, e.correlationId());
+            cerrados.addAll(deshechos);
+            reembolsos.avisar(dsl, outbox, obligacion.get(), cerrados, e.correlationId());
+
+            var o = deshechos.isEmpty()
+                    ? obligacion.get()
+                    : obligaciones.ver(dsl, e.origenId()).orElseThrow();
             var saldoDespues = new SaldoDeLaObligacion.Estado(
                     o.saldo().esperado(),
                     o.saldo().pagado().menos(e.monto()),
@@ -183,8 +201,8 @@ public class CU14RevertirAporte {
             }
 
             // R19-07 · si la gracia ya vencio, la cuota vuelve a EN_MORA por el unico punto que avisa (una vez por
-            // cuota).
-            String estadoNuevo = mora.alMoverElSaldo(
+            // cuota). La de quien ya se fue queda anulada: no se le vuelve a cobrar.
+            String estadoNuevo = devolucion.yaRestado(
                     dsl, o.id(), estadoSinMora, MoraDeCuotasVencidas.POR_REVERSA, e.correlationId());
 
             // Rastro append-only de una correccion automatica sobre dinero (regla 90.2.7): sin actor persona.
@@ -201,30 +219,8 @@ public class CU14RevertirAporte {
                             .formatted(o.id(), e.transaccionOriginalId()),
                     "Reversa CU-14 de la billetera (P-22)",
                     ahora);
-            // R8-25 · el hecho sale por outbox en la MISMA transaccion (como aporte_compensado): la cuota volvio a
-            // deberse.
-            // notificaciones le avisa a quien pago; si el recargo espera ese aviso sigue siendo DECISION_REQUIRED
-            // (Pablo).
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "aportes.aporte_revertido",
-                            "obligacion_aporte",
-                            o.id(),
-                            Map.of(
-                                    "pagoId", pagoId.get().toString(),
-                                    "obligacionId", o.id().toString(),
-                                    "transaccionOriginalId",
-                                            e.transaccionOriginalId().toString(),
-                                    "monto", e.monto().toString(),
-                                    "moneda", e.monto().moneda().name(),
-                                    "estadoDeLaObligacion", estadoNuevo,
-                                    "canal", reversas.canalDe(dsl, pagoId.get()),
-                                    "usuarioId",
-                                            pagos.quienPago(dsl, pagoId.get())
-                                                    .map(UUID::toString)
-                                                    .orElse("")),
-                            e.correlationId()));
+            // R8-25 · en la MISMA transaccion. Si el recargo espera ese aviso sigue siendo DECISION_REQUIRED (Pablo).
+            outbox.emitir(dsl, AvisoDeAporteRevertido.de(dsl, pagos, reversas, e, pagoId.get(), o.id(), estadoNuevo));
             return new Salida(Resultado.REVERTIDO, pagoId, Optional.of(estadoNuevo));
         });
     }
