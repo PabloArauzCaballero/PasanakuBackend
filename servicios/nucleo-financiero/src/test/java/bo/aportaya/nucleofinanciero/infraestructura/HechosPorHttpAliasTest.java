@@ -103,7 +103,7 @@ class HechosPorHttpAliasTest {
                     .as("" + fallo)
                     .isInstanceOfSatisfying(
                             ServicioNoDisponible.class,
-                            e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU12-21"));
+                            e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU12-19"));
         }
         server.stop(0);
         assertThatThrownBy(() -> hechos.usuarioDelAlias("ana.p")).isInstanceOf(ServicioNoDisponible.class);

@@ -57841,7 +57841,7 @@
       {
         "codigo": "HTTP_503",
         "http": 503,
-        "condicion": "`grupos` no respondio y no se sabe a quien va (AP-CU12-21). No es un rechazo ni se movio nada en este intento: repetir con la misma `Idempotency-Key` (cabecera Retry-After).",
+        "condicion": "`grupos` no respondio y no se sabe a quien va (AP-CU12-19). No es un rechazo ni se movio nada en este intento: repetir con la misma `Idempotency-Key` (cabecera Retry-After).",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -57972,7 +57972,7 @@
       {
         "codigo": "HTTP_503",
         "http": 503,
-        "condicion": "`grupos` no respondio y no se sabe a quien va (AP-CU12-21). No es un rechazo ni se movio nada en este intento: repetir con la misma `Idempotency-Key` (cabecera Retry-After).",
+        "condicion": "`grupos` no respondio y no se sabe a quien va (AP-CU12-19). No es un rechazo ni se movio nada en este intento: repetir con la misma `Idempotency-Key` (cabecera Retry-After).",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -59732,9 +59732,9 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
-        "codigo": "AP-CU12-21",
+        "codigo": "AP-CU12-19",
         "http": 503,
-        "condicion": "DESTINO_SIN_CONFIRMAR · 503: grupos no contesto a quien va; se repite con la misma clave (3.21.0)",
+        "condicion": "DESTINO_NO_VERIFICABLE · 503: grupos no contesto a quien va; se repite con la misma clave (3.21.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
