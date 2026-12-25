@@ -894,6 +894,7 @@ entity "clic_anuncio" as clicanun {
   costo : DECIMAL(10,4)
   moneda : CHAR(3)
   clave_idempotencia : VARCHAR(100) <<NULL>>
+  vista_cobrada : UUID <<NULL>>
 }
 
 entity "conversion_anuncio" as convanun {

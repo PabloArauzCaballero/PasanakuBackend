@@ -79,7 +79,7 @@ test('armar: sin identificadores, con la imagen a la vista y el aviso de lugar l
   await expect(page.getByRole('img', { name: 'Llevate dos panes por uno' })).toBeVisible()
   await recorrer(page, 'editor')
   await page.getByText('Paga solo cuando alguien lo toca').click()
-  await expect(page.getByText('lo máximo por día es aproximado')).toBeVisible()
+  await expect(page.getByText('ese toque no se cobra')).toBeVisible()
   await recorrer(page, 'editor-por-toque')
   await page.getByRole('button', { name: 'Subir una imagen' }).click()
   await expect(page.getByRole('dialog').getByText('La revisa otra persona.')).toBeVisible()

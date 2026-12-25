@@ -4515,6 +4515,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_por_cobrar_factura_publicidad
 | R-PUB-13 | Un documento vigente por tipo y socio (salvo OTRO) | Evidencia sin ambigüedad (D11) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-14 | Una importación de catálogo cuadra sus filas, solo se confirma sin errores y CONFIRMADA o DESCARTADA no cambian más | D12 · nada se publica sin vista previa | [[CU-144 Cargar el catálogo de un socio]] |
 | R-PUB-43 | Quien crea una campaña no la aprueba | Segregación de funciones | [[CU-111 Crear y aprobar una campaña publicitaria]] |
+| R-PUB-44 | Se cobra un solo toque por cada vista servida | Regla 91.2 (invariante en la base) · condición 113 | [[CU-113 Entregar un anuncio y medir su desempeño]] |
 | R-PUB-40 | Las líneas de una factura de publicidad suman su total y van en su moneda, al cerrar la transacción que las escribe | Regla 91.2 (invariante en la base) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 
 ```sql
@@ -4871,6 +4872,24 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_importacion_catalogo_terminal
   BEFORE UPDATE ON publicidad.importacion_catalogo
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_importacion_terminal();
+
+-- R-PUB-44 · un solo toque cobrado por vista servida
+-- La base pone la vista en `vista_cobrada` cuando el toque cuesta, y el índice no deja otra. Los toques de antes quedan en
+-- NULL: podía haber varios cobrados sobre la misma vista, y `clic_anuncio` es de solo agregar.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_vista_cobrada() RETURNS trigger AS $$
+BEGIN
+  NEW.vista_cobrada := CASE WHEN NEW.costo > 0 THEN NEW.impresion_id END;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_clic_anuncio_vista_cobrada ON clic_anuncio;
+CREATE TRIGGER tg_clic_anuncio_vista_cobrada
+  BEFORE INSERT ON clic_anuncio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_vista_cobrada();
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_clic_anuncio_vista_cobrada
+  ON clic_anuncio (vista_cobrada)
+  WHERE vista_cobrada IS NOT NULL;
 
 -- R-PUB-40 · las líneas de la factura suman su total, en su moneda
 -- Diferido: la factura y sus líneas se escriben en sentencias distintas de la misma transacción. Se dispara al

@@ -72,7 +72,6 @@ abstract class BaseDePublicidad {
         var anunciantes = new AnuncianteRepositorio();
         var campanas = new CampanaRepositorio();
         var creativas = new CreativaRepositorio();
-        var entregas = new EntregaRepositorio();
         var facturacion = new FacturacionRepositorio();
 
         // D25 (2026-12-10): publicidad ya no consulta a `organizador`; el duenio del anunciante es su `usuario_id`.
@@ -90,15 +89,25 @@ abstract class BaseDePublicidad {
         campanaCU = new CU111CrearCampana(datos, campanas, anunciantes, outbox, Reloj.delSistema());
         moderacionCU = new CU112ModerarPieza(
                 datos, creativas, outbox, Reloj.delSistema(), transaccion.getTransactionManager());
-        entregaCU = new CU113EntregarAnuncio(
+        entregaCU = entregaCon(Reloj.delSistema());
+        liquidacionCU = new CU114LiquidarPublicidad(datos, facturacion, anunciantes, outbox, Reloj.fijo(MES_CERRADO));
+    }
+
+    /** La entrega con otro reloj, para los bordes del dia. */
+    static CU113EntregarAnuncio entregaCon(Reloj reloj) {
+        var datos = new Datos(dsl);
+        var entregas = new EntregaRepositorio();
+        var campanas = new CampanaRepositorio();
+        var anunciantes = new AnuncianteRepositorio();
+        var outbox = new Outbox("publicidad");
+        return new CU113EntregarAnuncio(
                 datos,
                 entregas,
-                new EleccionDeAnuncio(new CandidatosRepositorio(), Reloj.delSistema()),
+                new EleccionDeAnuncio(new CandidatosRepositorio(), reloj),
                 campanas,
                 anunciantes,
                 outbox,
-                Reloj.delSistema());
-        liquidacionCU = new CU114LiquidarPublicidad(datos, facturacion, anunciantes, outbox, Reloj.fijo(MES_CERRADO));
+                reloj);
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

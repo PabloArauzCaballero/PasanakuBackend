@@ -15,4 +15,7 @@ Backoffice: 604 specs, tipos, lint y 10 E2E; capturas de «Espera lugar» mirada
 Cuadre: consumido de la campaña 0,0120 = consumido del mes de la cuenta 0,0120 = tres vistas de 0,0040.
 Redondeo: no hay. Los cargos tienen 4 decimales y se guardan con 4; al mostrar un disponible se trunca a 2, a favor de no prometer de más.
 
-Aviso de tope diario aproximado con cobro por toque, en el armado y en la ficha: 606 specs, tipos, lint, 10 E2E; capturas miradas.
+(Reemplazado, ver abajo) Aviso de tope diario aproximado con cobro por toque, en el armado y en la ficha: 606 specs, tipos, lint, 10 E2E; capturas miradas.
+
+Después, el tope del día quedó exacto y cada vista cobra a lo sumo un toque (R-PUB-44), igual que en -h3. Las pantallas ya no dicen «aproximado».
+publicidad: integrationTest 312 · test 124 · testBarrido 2. Las mismas 5 fallas de IdempotenciaPersistidaEnSubidasTest (esperan #977); 0 en lo demás.

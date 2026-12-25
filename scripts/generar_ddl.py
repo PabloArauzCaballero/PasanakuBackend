@@ -101,6 +101,8 @@ COLUMNAS_AGREGADAS = {
     ("campana_publicitaria", "creada_por"),
     # R-PUB-02 · de que mes es saldo_consumido_mes: con otro mes, lo consumido es cero. NULL en las cuentas de antes.
     ("cuenta_publicitaria", "mes_consumido"),
+    # R-PUB-44 · la vista que ese toque cobro. NULL en los toques sin costo y en los de antes, que podian repetirse.
+    ("clic_anuncio", "vista_cobrada"),
     ("pieza_creativa", "subida_por"),
     # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
     # filas de antes: no existia flujo de rechazo, ninguna quedo RECHAZADA.

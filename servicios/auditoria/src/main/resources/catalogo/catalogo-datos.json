@@ -200,7 +200,7 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 32,
    "tablasDeNegocio": 28,
-   "columnas": 289,
+   "columnas": 290,
    "relaciones": 56,
    "appendOnly": 5,
    "conDatosPersonales": 1,
@@ -83415,7 +83415,8 @@
     "porQue": "impresion_anuncio y clic_anuncio pueden crecer mucho más rápido que cualquier otra tabla del sistema. Se marcaron APPEND_ONLY desde ya. No se particionaron por fecha todavía porque conversion_anuncio las referencia por FK, y este modelo solo particiona tablas que nadie referencia (ver scripts/modelo.py, PARTICIONADAS, y la nota de bitacora_evento/notificacion sobre el mismo trade-off). Cuando el volumen lo justifique, la migración es mover esas FK a clave compuesta antes de particionar — está declarado como riesgo en el plan de implementación, no ignorado.\n\nCómo se factura, sin inventar un tercer libro: factura_publicidad es la liquidación de origen — cuánto gastó una cuenta publicitaria en un período — y dispara dos caminos que ya existen: factura_electronica (M11) para el comprobante fiscal ante el SIN, y cuenta_por_cobrar (M13) para el seguimiento de cobro. No hay un tercer sistema de facturación paralelo: publicidad reutiliza lo que la empresa ya tiene para cobrarle a alguien que no es un participante del pasanaku.\n\nPor qué la factura tiene líneas: el anunciante tiene que poder ver qué campaña le cuesta qué. Cada línea guarda el consumo exacto (cuatro decimales) y el monto al centavo. El total se redondea una sola vez y se reparte entre las campañas por piso; los centavos que sobran van de a uno a las de mayor consumo (a igual consumo, por identificador). La suma de las líneas es siempre el monto_total."
    },
    "reglas": [
-    "uq_clic_clave"
+    "uq_clic_clave",
+    "uq_clic_anuncio_vista_cobrada"
    ],
    "columnas": [
     {
@@ -83491,6 +83492,16 @@
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(100), opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vista_cobrada",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa vista cobrada en el modelo de clic_anuncio.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -83529,7 +83540,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, impresion_anuncio. La referencian conversion_anuncio. Reglas nombradas: uq_clic_clave.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, impresion_anuncio. La referencian conversion_anuncio. Reglas nombradas: uq_clic_clave, uq_clic_anuncio_vista_cobrada.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

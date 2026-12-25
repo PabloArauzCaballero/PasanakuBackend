@@ -36,8 +36,8 @@ describe('anuncios · ficha', () => {
     expect(await axe(f.nativeElement)).toHaveNoViolations()
   })
 
-  it('por toque dice que lo del día es aproximado', async () => {
-    expect(texto((await ficha([ARMAR], anuncio({ cobro: 'POR_TOQUE' }))).f)).toContain('lo máximo por día es aproximado')
+  it('por toque dice que lo que pasa de lo del día no se cobra', async () => {
+    expect(texto((await ficha([ARMAR], anuncio({ cobro: 'POR_TOQUE' }))).f)).toContain('ese toque no se cobra')
   })
 
   it('la imagen se pide una sola vez, y si falla se puede reintentar', async () => {

@@ -117,13 +117,13 @@ describe('anuncios · armar', () => {
     expect(p.ir).toHaveBeenCalledWith(['/publicidad/anuncios', ID])
   })
 
-  it('con cobro por toque avisa que lo del día es aproximado; por vistas, no', async () => {
+  it('con cobro por toque dice que lo que pasa de lo del día no se cobra; por vistas, no hace falta', async () => {
     const { f } = await editor()
-    expect(texto(f)).not.toContain('es aproximado')
+    expect(texto(f)).not.toContain('ese toque no se cobra')
     ;(document.querySelector('input[type=radio][value="POR_TOQUE"]') as HTMLInputElement).click()
     await esperar(f)
-    expect(texto(f)).toContain('lo máximo por día es aproximado')
-    expect(texto(f)).toContain('no se pasan nunca')
+    expect(texto(f)).toContain('Lo máximo por día se cumple siempre')
+    expect(texto(f)).toContain('ese toque no se cobra')
     expect(await axe(f.nativeElement)).toHaveNoViolations()
   })
 

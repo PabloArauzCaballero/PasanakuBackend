@@ -90,6 +90,18 @@ public class CandidatosRepositorio {
     }
 
     /**
+     * Lo que le queda hoy a un conjunto, con el bloqueado: dos toques a la vez no leen el mismo resto. Bloquear primero y
+     * sumar despues, en otra sentencia, es lo que hace que el segundo vea lo que gasto el primero.
+     */
+    public BigDecimal quedaHoy(DSLContext dsl, UUID conjuntoId, LocalDate dia) {
+        var diario = dsl.fetchOne(
+                        "SELECT presupuesto_diario FROM publicidad.conjunto_anuncios WHERE id = ? FOR UPDATE",
+                        conjuntoId)
+                .get(0, BigDecimal.class);
+        return diario.subtract(gastadoHoy(dsl, conjuntoId, dia)).max(BigDecimal.ZERO);
+    }
+
+    /**
      * Lo que un conjunto gasto hoy: la suma de sus impresiones y sus clics.
      *
      * <p>Los dos bordes del dia viajan como instantes ya calculados en la zona del negocio
@@ -100,6 +112,8 @@ public class CandidatosRepositorio {
      * 20:00 y la medianoche la consulta no veia NINGUNA impresion del dia — el presupuesto
      * diario se reiniciaba y la campana podia gastarlo dos veces. La prueba de CU-113 lo
      * caza; en el CI pasaba porque ahi la JVM es UTC.
+     *
+     * <p>Un toque cuenta en el dia en que se toca, no en el de la vista: es el mismo que mira la factura.
      *
      * <p>Las impresiones y los clics se suman por separado a proposito: con un
      * {@code LEFT JOIN} y las dos sumas en la misma consulta, una impresion con dos clics
@@ -129,7 +143,7 @@ public class CandidatosRepositorio {
                           JOIN publicidad.impresion_anuncio i ON i.id = cl.impresion_id
                           JOIN publicidad.anuncio a ON a.id = i.anuncio_id
                          WHERE a.conjunto_anuncios_id = ?
-                           AND i.mostrada_en >= ?::timestamptz AND i.mostrada_en < ?::timestamptz
+                           AND cl.clic_en >= ?::timestamptz AND cl.clic_en < ?::timestamptz
                         """,
                         conjuntoId,
                         desde,

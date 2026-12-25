@@ -7,6 +7,7 @@ import bo.aportaya.publicidad.dominio.SubastaDelEspacio.Candidato;
 import bo.aportaya.publicidad.infraestructura.CampanaRepositorio.Espacio;
 import bo.aportaya.publicidad.infraestructura.CandidatosRepositorio;
 import bo.aportaya.publicidad.infraestructura.CandidatosRepositorio.EnCarrera;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -50,6 +51,11 @@ public class EleccionDeAnuncio {
                 .toList());
         boolean esperando = lleno && suyos.stream().anyMatch(c -> c.candidato().puedeEntregar());
         return new Eleccion(ganador, vivos.stream().map(EnCarrera::candidato).toList(), ganador.isEmpty() && esperando);
+    }
+
+    /** Lo que le queda hoy a un conjunto, con el bloqueado. */
+    BigDecimal quedaHoy(DSLContext dsl, UUID conjuntoId) {
+        return candidatos.quedaHoy(dsl, conjuntoId, reloj.hoy());
     }
 
     /** El publico elegido, el tope por persona y, si lo pide la app, que haya una imagen propia para mostrar. */
