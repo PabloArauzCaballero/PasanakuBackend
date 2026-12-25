@@ -61,3 +61,6 @@ SEGUIR / SEGUIR
 PARAR / PARAR
 * restringidos sin constancia, con la tabla de #1065 (48d9ff8319), base sin casos: solo prueba que la consulta corre
 0 | 0
+* E11 reembolsos, sobre el esquema de dev: reembolsos_sin_aporte = 0
+* E11 grupos sin dato, sobre el esquema de dev: falla, falta turno.entrega_id (la crea su propia rama) -> pasa al paso 7
+* E18 medicion, sobre el esquema de dev, base sin operaciones: TOTAL = 0

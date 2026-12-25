@@ -99,6 +99,12 @@ SELECT o.estado, count(*) AS ordenes, o.moneda, sum(o.monto_solicitado) AS impor
 - **El dueño del esquema no es superusuario** (condición 131). Necesita `BYPASSRLS`, `CREATEDB` y `CREATEROLE`; lo ensayé así y el esquema entra dos veces. Tiene que haber creado él los roles, o tener permiso de administrarlos.
 - **Control de listas cerrado.** Con un perfil que no sea `local`, `cumplimiento` no usa las listas simuladas aunque la variable esté en `true`. Comprobar que su registro no diga `DOBLE DECLARADO`.
 - **Saldos contables** (condición 68, E15 `-h13`): antes del esquema, `despliegue/diagnosticos/saldos_contables_distintos_del_mayor.sql`, que solo lee. Si devuelve una fila, no se despliega.
+- **Orden entre servicios.** En TEST la entrada está cerrada y se despliegan juntos. En producción, el esquema va siempre primero, y después:
+  - cuota con segunda confirmación (E17): `grupos`, `identidad`, `aportes`, app;
+  - retiros de grupos (E11): `aportes`, `nucleo-financiero`, `grupos`;
+  - negocio frenado (condición 84): `publicidad` (E7) y después `nucleo-financiero` (E1). Al revés no se pierde plata, pero ningún negocio puede retirar;
+  - retención de una inversión (condición 130): `nucleo-financiero` e `inversiones` juntos (#1105), y el esquema en el mismo corte.
+- **Medición de operaciones** (E18): antes del esquema, Cumplimiento ve los dos cuadros del paso 3 de la guía y los acepta por escrito. Sin eso no se despliega. Después, `TOTAL` tiene que dar `0`.
 
 ## 9. Recargas con dinero real (condición 123)
 

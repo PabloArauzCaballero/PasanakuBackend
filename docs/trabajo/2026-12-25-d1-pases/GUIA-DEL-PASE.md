@@ -123,6 +123,8 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
   una app instalada vieja **no va a poder transferir ni comprar** hasta actualizarla, y no se mueve plata. La app misma le muestra «Hay una versión
   nueva de AportaYa. Actualizala». Repartir la app nueva recién después del pase.
 - **`CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` también va en `true`.** Ojo: al revés que las otras dos, **si no se carga ya vale `true`**.
+- **`CUOTA_EXIGIR_SEGUNDO_FACTOR` va en `true`, cargada a mano**, si el pase trae la confirmación de cuotas de E17 y la app `-h7` de E2. Es parte de la condición, no un ajuste opcional. Si falta la app, no se sigue con el pase:
+  la app vieja no podría pagar cuotas con saldo.
 - **Avisos de seguridad por correo: `CONTACTO_LLAVES`, `CONTACTO_LLAVE_VIGENTE=1` y `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api`.** Se cargan recién cuando la orquestadora
   confirme que el pase trae el reparto de correos por prioridad con tope diario (condición 103). Mientras no esté, **no se cargan y el pase no empieza**. Una sola
   variable alimenta a `identidad` y a `notificaciones`: no cargar valores distintos por servicio.
@@ -231,7 +233,7 @@ frenan: confirmar que es a propósito.
 El ensayo tiene que correr con los mismos valores que TEST. De las que no son secretas muestra el valor; de las demás, solo si están cargadas:
 
 ```bash
-docker exec coolify php artisan tinker --execute='$ver=explode(" ","PERFIL_SPRING SOCIOS_KYB_NIVEL_KYC_MINIMO CRIBADO_DOBLE_DISPONIBLE CUENTA_LOGICA_BANCO_PROPIO_BOB COMPRA_EXIGIR_SEGUNDO_FACTOR TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR SOCIOS_RETIROS_HABILITADOS SOCIOS_RETIROS_ENFRIAMIENTO ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA ENTREGAS_ACH_SIMULADO_HABILITADO ENTREGAS_METODO_DESEMBOLSO ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO RETIRO_DESEMBOLSO_MODO PILOTO_MAX_PERSONAS PILOTO_MAX_GRUPOS CONSUMO_DE_ASIENTOS_HABILITADO CONSUMO_DE_SOCIOS_HABILITADO CRIBADO_LISTAS_SIMULADAS EXIGIR_CUENTA_DE_SERVICIO INVERSIONES_ALIADO_MODO INVERSIONES_ORDENES_HABILITADAS MODELO_A_HABILITADO NOTIFICACIONES_DESPACHO_HABILITADO NOTIFICACIONES_CORREO_PROVEEDOR NOTIFICATION_EMAIL_PROVIDER IDENTIDAD_FACTOR_CORREO_OPERADOR IDENTIDAD_STEP_UP_V1_HASTA ENTREGAS_STEP_UP_EXIGIDO_DESDE SALDO_MAXIMO_BILLETERA_BOB SALDO_MAXIMO_BILLETERA_USD TRAZAS_HABILITADAS METRICAS_OTLP_HABILITADAS"); foreach(\App\Models\Application::find(13)->environment_variables()->orderBy("key")->get() as $v){ $x=trim((string)$v->value); echo $v->key."=".(in_array($v->key,$ver,true) ? $x : ($x==="" ? "(vacia)" : "(cargada)"))."\n"; }' 2>/dev/null | tee respaldos/valores-de-test.txt
+docker exec coolify php artisan tinker --execute='$ver=explode(" ","PERFIL_SPRING SOCIOS_KYB_NIVEL_KYC_MINIMO CRIBADO_DOBLE_DISPONIBLE CUENTA_LOGICA_BANCO_PROPIO_BOB COMPRA_EXIGIR_SEGUNDO_FACTOR TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR CUOTA_EXIGIR_SEGUNDO_FACTOR SOCIOS_RETIROS_HABILITADOS SOCIOS_RETIROS_ENFRIAMIENTO ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA ENTREGAS_ACH_SIMULADO_HABILITADO ENTREGAS_METODO_DESEMBOLSO ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO RETIRO_DESEMBOLSO_MODO PILOTO_MAX_PERSONAS PILOTO_MAX_GRUPOS CONSUMO_DE_ASIENTOS_HABILITADO CONSUMO_DE_SOCIOS_HABILITADO CRIBADO_LISTAS_SIMULADAS EXIGIR_CUENTA_DE_SERVICIO INVERSIONES_ALIADO_MODO INVERSIONES_ORDENES_HABILITADAS MODELO_A_HABILITADO NOTIFICACIONES_DESPACHO_HABILITADO NOTIFICACIONES_CORREO_PROVEEDOR NOTIFICATION_EMAIL_PROVIDER IDENTIDAD_FACTOR_CORREO_OPERADOR IDENTIDAD_STEP_UP_V1_HASTA ENTREGAS_STEP_UP_EXIGIDO_DESDE SALDO_MAXIMO_BILLETERA_BOB SALDO_MAXIMO_BILLETERA_USD TRAZAS_HABILITADAS METRICAS_OTLP_HABILITADAS"); foreach(\App\Models\Application::find(13)->environment_variables()->orderBy("key")->get() as $v){ $x=trim((string)$v->value); echo $v->key."=".(in_array($v->key,$ver,true) ? $x : ($x==="" ? "(vacia)" : "(cargada)"))."\n"; }' 2>/dev/null | tee respaldos/valores-de-test.txt
 ```
 
 Una variable que no figura toma el valor por omisión del código. Pasarle el archivo a T2 y a la orquestadora: no tiene claves ni datos personales, porque de lo que no está en la lista no muestra el valor.
@@ -521,8 +523,25 @@ sql -tAc "SELECT table_name || '.' || column_name || ': ' || coalesce(character_
 Tienen que salir las tres, y se anota cuánto dicen. Si dicen `150` no frena: el esquema nuevo las ensancha. El paso 3-B compara **todas** las columnas de la base, y después del paso 6
 las tres tienen que decir `255`.
 
+**Reembolsos, si el pase trae el paquete de E11.** Solo lee. Tiene que dar `0`; si no, **parar** y avisar a E11:
+
+```bash
+git -C repo fetch -q origin claude/e11-libro-asientos-20261225-h14
+git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-e11-retiro-con-cuota-vencida/evidencia/antes-de-desplegar.sql | sql -X
+```
+
+**Medición de operaciones, si el pase trae la entrega de E18.** Con los umbrales y la cotización que van a regir ya cargados. Solo lee y da solo números:
+
+```bash
+git -C repo fetch -q origin claude/e18-cribado-personas-20261225
+( umask 077; git -C repo show FETCH_HEAD:despliegue/ensayos/formularios_primera_corrida.sql | sql -X -v ON_ERROR_STOP=1 > respaldos/medicion-antes.txt ) && echo guardado
+```
+
+Pasarle los dos cuadros a Cumplimiento. En TEST es solo informativo. Si después cambian los umbrales o la cotización, se repite.
+
 **Topes de retiro, si el pase trae #1095.** Desde el pase, **quien ya superó su tope no puede retirar hasta el día o el mes siguiente**. Correr la consulta «Contar antes» de `docs/operacion/cupo-de-retiros.md`
-(la versión del pase) y guardar la salida en `respaldos/`. Si da más de cero, avisar a quien atiende reclamos antes de reabrir.
+(la versión del pase) y guardar la salida en `respaldos/`. Si da más de cero, avisar a quien atiende reclamos antes de reabrir: no es
+una falla. La persona ve `AP-CU40-02` (importe) o `AP-CU40-03` (cantidad), y el tope se renueva a la medianoche de La Paz.
 
 **Tamaño de las tablas**, para E10. Son conteos aproximados, sin datos de nadie:
 
@@ -693,6 +712,8 @@ git -C /opt/aportaya/repo archive FETCH_HEAD | tar -x -C /opt/aportaya/pase-nuev
 bash /opt/aportaya/pase-nuevo/despliegue/host/crear-topicos.sh aportaya-kafka
 ```
 
+Entran solos los del paquete de E11 (`aporte_cerrado`, `reembolso_rechazado`, `reparto_del_cierre` y `reparto_pagado`) y los de la condición 121, porque la lista sale del código.
+
 Tiene que salir la misma cantidad dos veces: `existentes: N de N`. Tarda unos siete minutos, y se puede repetir.
 
 ## Paso 6 · Construir y desplegar
@@ -857,6 +878,18 @@ Tiene que salir `SEGUIR` dos veces.
 ```bash
 sql -c "SELECT count(DISTINCT l.usuario_id) AS personas, count(*) AS restricciones FROM garantia.lista_restriccion_interna l WHERE l.retirado_en IS NULL AND (l.vigente_hasta IS NULL OR l.vigente_hasta > now()) AND l.registro_origen_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM garantia.constancia_aviso_expediente c WHERE c.registro_id = l.registro_origen_id)"
 ```
+
+**Grupos que no se reparten solos, si el pase trae el paquete de E11.** Va acá y no antes, porque lee una columna que crea el pase. Los que tengan alguien en `retirados` hay que mirarlos a mano: pasarle la lista a E11.
+
+```bash
+git -C repo fetch -q origin claude/e11-libro-asientos-20261225-h14
+git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-e11-reparto-del-cierre/evidencia/antes-de-desplegar.sql | sql -X
+```
+
+**Medición de operaciones, si el pase trae la entrega de E18.** Corre cada dos minutos, de a 10.000 operaciones. Cuando termine de ponerse al día, repetir la consulta del paso 3: `TOTAL` tiene que dar `0`, salvo por operaciones
+nuevas. Si no baja a `0`, no dar por bueno el pase y avisar a E18 y a Cumplimiento.
+
+**Pagos y cobros propios de la empresa, si el pase trae la condición 121.** Quedan esperando a propósito hasta que Contabilidad confirme cuál es el banco propio. No es una falla y no se pierde nada. Responsable: Contabilidad.
 
 **El cartel de listas simuladas** se tiene que ver en el backoffice, en la ficha de un negocio ya controlado. Si no se ve, avisar: alguien podría creer que el control fue real.
 
