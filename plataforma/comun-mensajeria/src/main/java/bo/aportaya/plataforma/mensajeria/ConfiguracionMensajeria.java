@@ -36,7 +36,9 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * tests no lo veian porque ponian el {@code KafkaTemplate} como configuracion de usuario. El orden lo fija
  * {@code afterName} y la carga el archivo {@code META-INF/spring/...AutoConfiguration.imports} de este modulo.
  */
-@AutoConfiguration(afterName = "org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration")
+@AutoConfiguration(
+        after = ConfiguracionDeHilos.class,
+        afterName = "org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration")
 @EnableScheduling
 @EnableSchedulerLock(defaultLockAtMostFor = "PT30S")
 public class ConfiguracionMensajeria {
@@ -170,11 +172,13 @@ public class ConfiguracionMensajeria {
             DSLContext dsl,
             KafkaTemplate<String, String> kafka,
             MeterRegistry metricas,
+            org.springframework.beans.factory.ObjectProvider<BrokerDisponible> broker,
             @Value("${aportaya.outbox.intentos-maximos:10}") int intentosMaximos,
             @Value("${aportaya.outbox.backoff-base:PT1S}") Duration backoffBase,
             @Value("${aportaya.outbox.backoff-tope:PT5M}") Duration backoffTope,
             @Value("${aportaya.outbox.timeout-publicacion:PT10S}") Duration timeoutPublicacion) {
-        return new Relevo(esquema, dsl, kafka, metricas, intentosMaximos, backoffBase, backoffTope, timeoutPublicacion);
+        return new Relevo(esquema, dsl, kafka, metricas, intentosMaximos, backoffBase, backoffTope, timeoutPublicacion)
+                .conBroker(broker.getIfAvailable(() -> BrokerDisponible.SIEMPRE));
     }
 
     /**

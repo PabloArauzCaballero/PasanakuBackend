@@ -10,6 +10,7 @@ import bo.aportaya.organizador.aplicacion.CU93SancionarOrganizador.SalidaSancion
 import bo.aportaya.organizador.dominio.DebidoProceso;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -32,7 +33,10 @@ class CU93RechazosTest extends BaseDeOrganizador {
     private Caso caso() {
         UUID usuario = fixtura.usuario();
         return new Caso(
-                usuario, fixtura.organizadorHabilitado(usuario), contextoDe(usuario), contextoDe(fixtura.usuario()));
+                usuario,
+                fixtura.organizadorHabilitado(usuario),
+                contextoDe(usuario),
+                ComoElServicio.operador(contextoDe(fixtura.usuario())));
     }
 
     private SalidaSancion sancionar(Caso c, String tipo) {
@@ -80,8 +84,8 @@ class CU93RechazosTest extends BaseDeOrganizador {
         // se entere.
         Caso c = caso();
         SalidaSancion salida = sancionar(c, "SUSPENSION");
-        var aplicada = dsl.fetchOne(
-                        "SELECT vigente_desde FROM organizador.sancion_organizador WHERE id = ?", salida.sancionId())
+        var aplicada = dslFixtura
+                .fetchOne("SELECT vigente_desde FROM organizador.sancion_organizador WHERE id = ?", salida.sancionId())
                 .get("vigente_desde", OffsetDateTime.class);
 
         assertThat(salida.puedeApelarHasta()).isEqualTo(aplicada.plus(PLAZO_PARA_APELAR));
@@ -92,7 +96,7 @@ class CU93RechazosTest extends BaseDeOrganizador {
         assertThat(vencido.admiteApelacionEn(OffsetDateTime.now(ZoneOffset.UTC)))
                 .isFalse();
 
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE organizador.sancion_organizador SET vigente_desde = now() - interval '30 days' WHERE id = ?",
                 salida.sancionId());
         assertThatThrownBy(() -> transaccion.execute(
@@ -115,7 +119,7 @@ class CU93RechazosTest extends BaseDeOrganizador {
                      coberturas_consumidas, puntaje_global, nivel_sugerido, accion_recomendada, evaluado_en)
                 VALUES ('%s', '2026-11', 1.00, 90.00, 4.00, 2.00, 0, 0, 80.00, 'ESTANDAR', 'MANTENER', now())"""
                         .formatted(c.organizadorId());
-        dsl.execute(insertar);
+        dslFixtura.execute(insertar);
 
         assertThat(rechazaLaBase(insertar)).contains("uq_evaluacion_org_periodo");
     }
@@ -168,7 +172,7 @@ class CU93RechazosTest extends BaseDeOrganizador {
         assertThatThrownBy(() -> transaccion.execute(t -> sancionCU.sancionar(
                         new EntradaSancion(
                                 c.organizadorId(), Optional.empty(), "SUSPENSION", "Me suspendo", Optional.empty()),
-                        c.suyo())))
+                        ComoElServicio.operador(contextoDe(c.usuario())))))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("Nadie se sanciona a si mismo");
         assertThatThrownBy(() -> transaccion.execute(t -> sancionCU.sancionar(

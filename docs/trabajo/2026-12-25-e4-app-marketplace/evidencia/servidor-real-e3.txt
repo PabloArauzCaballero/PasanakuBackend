@@ -1,0 +1,54 @@
+Código Dart de la app contra el servidor de E3 6d9a735dd (publicidad 3.0.0; stack local; S3 es un doble; datos sintéticos).
+La cuenta del comercio recibió, solo en la base descartable, el rol ANUNCIANTE y un TOTP.
+
+== servidor de E3 tal cual: el pago al comercio falla
+· saldo antes: OK disponible 510.00 · retenido 90.00
+· comprar sin sucursal: OK 
+· comprar: OK estado=RETENIDA monto=45.00
+· saldo con la compra apartada: OK disponible 420.00 · retenido 180.00
+· mis compras: RETENIDA vence=2027-01-01 02:04:40.851234Z puedeRetirar=true sucursal=Sopocachi
+· código de entrega: OK ocho dígitos, qr=true, vence=2026-12-25 02:14:41.040643Z
+· el negocio con un código equivocado: OK HTTP 422 AP-CU167-02
+· el negocio escanea el QR: OK HTTP 422 AP-CU139-10
+· la app se entera: OK PAGO_FALLIDO entregada=false entregadaEn=2026-12-25 02:04:41.154567Z
+· pedir otro código ya entregada: ERROR 422 AP-CU167-01 «Esta compra ya no espera una entrega. Deslizá hacia abajo para ver cómo está.»
+· cancelar ya entregada: ERROR 422 AP-CU139-06 «Esta compra ya se cerró. Revisá su estado en tus movimientos.»
+· saldo final: OK disponible 420.00 · retenido 180.00
+00:02 +1: All tests passed!
+tarifas: acceso denegado: el rol BACKOFFICE no tiene BILLETERA_OPERAR
+nucleo: AP-CU13-11 No se pudo saber la comision de la compra
+
+== con dos arreglos aplicados solo en la copia descartable
+--- a/servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU13PagarAlAliado.java
++++ b/servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU13PagarAlAliado.java
+-            Dinero comision = tarifas.costoDe(ORIGEN, retencion.id(), precio, "comision-" + retencion.id())
++            Dinero comision = tarifas.costoDe(ORIGEN, retencion.id(), precio, java.util.UUID.nameUUIDFromBytes(("comision-" + retencion.id()).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString())
+--- a/servicios/tarifas/src/main/java/bo/aportaya/tarifas/web/ComisionesController.java
++++ b/servicios/tarifas/src/main/java/bo/aportaya/tarifas/web/ComisionesController.java
++    @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo({"SERVICIO_PUBLICIDAD"})
+
+· listar: OK Juego de ollas de demostración 460.50 fotos=1 guardada=false | Teléfono de demostración 1250.00 fotos=1 guardada=false | Auriculares de demostración 320.00 fotos=1 guardada=false | Bolsa de verduras de demostración 40.00 fotos=1 guardada=false | Canasta familiar de demostración 85.00 fotos=1 guardada=false | Taza de demostración 45.00 fotos=1 guardada=false
+· botón Guardados visible: true
+· ficha: OK Taza de demostración fotos=1 cercania=null
+· guardar: OK 
+· lista de guardados: OK (Taza de demostración disponible=true)
+· quitar guardado: OK 0
+· hasta 10 km de La Paz: OK (Canasta familiar de demostración 1 km, Bolsa de verduras de demostración 1 km, Taza de demostración 2 km, Auriculares de demostración 8 km, Teléfono de demostración 8 km)
+· hasta 10 km de Santa Cruz: OK (Juego de ollas de demostración 1 km)
+· sucursales: OK (Sopocachi · La Paz · mapa=true · tramos=11)
+· saldo antes: OK disponible 150.00 · retenido 450.00
+· comprar sin sucursal: OK 
+· comprar: OK estado=RETENIDA monto=45.00
+· saldo con la compra apartada: OK disponible 60.00 · retenido 540.00
+· mis compras: RETENIDA vence=2027-01-01 02:08:18.436451Z puedeRetirar=true sucursal=Sopocachi
+· código de entrega: OK ocho dígitos, qr=true, vence=2026-12-25 02:18:18.632432Z
+· el negocio con un código equivocado: OK HTTP 422 AP-CU167-02
+· el negocio escanea el QR: OK HTTP 200 PAGADA
+· la app se entera: OK PAGADA entregada=true entregadaEn=2026-12-25 02:08:18.760135Z
+· pedir otro código ya entregada: ERROR 422 AP-CU167-01 «Esta compra ya no espera una entrega. Deslizá hacia abajo para ver cómo está.»
+· cancelar ya entregada: ERROR 422 AP-CU139-06 «Esta compra ya se cerró. Revisá su estado en tus movimientos.»
+· saldo final: OK disponible 60.00 · retenido 495.00
+00:02 +1: All tests passed!
+
+== movimientos y cuadre
+cuenta de la persona: total 555.00 = disponible 60.00 + retenido 495.00

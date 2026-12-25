@@ -8,6 +8,7 @@ import bo.aportaya.cumplimiento.aplicacion.CU02ElevarDiligencia.TopeNuevo;
 import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep.EntradaDeclaracion;
 import bo.aportaya.plataforma.dominio.ClaveIdempotencia;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -69,7 +70,7 @@ class CU02MonedaTest extends BaseDeCumplimiento {
                         ctx.usuarioId(),
                         "ESTANDAR",
                         List.of("CEDULA", "DOMICILIO")),
-                ctx));
+                ComoElServicio.operador(ctx)));
 
         assertThat(salida.limitesNuevos())
                 .filteredOn(t -> "APORTE".equals(t.concepto()) && "SEMANA".equals(t.ventana()))

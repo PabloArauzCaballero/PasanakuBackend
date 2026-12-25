@@ -6,6 +6,7 @@ import '../../../dominio/errores.dart';
 import '../../../proveedores/sesion.dart';
 import 'catalogo_de_aliados.dart';
 import 'errores_de_la_tienda.dart';
+import 'lectura_de_la_tienda.dart';
 
 /// El perfil público de un socio (CU-140, `GET /publicidad/socios/{id}`). `null` = el
 /// servidor respondió 404: no existe, no está activo o no tiene nada a la venta; la pantalla
@@ -41,12 +42,15 @@ class CatalogoDelSocio extends AsyncNotifier<EstadoDelCatalogo>
   @override
   Future<EstadoDelCatalogo> pedir(EstadoDelCatalogo previo) async {
     try {
-      final r = await DefaultApi(ref.read(dioProvider)).listarCatalogoDelSocio(
-        socioId: socioId,
-        limite: PaginasDeLaTienda.tamanoDePagina,
-        cursor: previo.proximoCursor,
-        orden: null,
-      );
+      final r = await ref
+          .read(dioProvider)
+          .get<Json>(
+            '/publicidad/socios/${Uri.encodeComponent(socioId)}/catalogo',
+            queryParameters: {
+              'limite': PaginasDeLaTienda.tamanoDePagina,
+              'cursor': ?previo.proximoCursor,
+            },
+          );
       return sumarPagina(previo, r.data!);
     } catch (e) {
       throw errorDeLaTienda(e);

@@ -11,6 +11,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -67,8 +68,8 @@ class CU25Test extends BaseDeGarantia {
     void criterio1() {
         Caso c = caso();
 
-        SalidaDeclaracion salida = transaccion.execute(
-                t -> expedienteCU.declarar(declaracion(c, "Tres recordatorios acusados, sin pago"), c.gestor()));
+        SalidaDeclaracion salida = transaccion.execute(t -> expedienteCU.declarar(
+                declaracion(c, "Tres recordatorios acusados, sin pago"), ComoElServicio.operador(c.gestor())));
 
         // HUECO DECLARADO: `ck_registro_incumplimiento_estado` no admite PRESUNTO ni
         // REGULARIZADO, y la columna se llama `fecha_limite_subsanacion`, no
@@ -99,7 +100,8 @@ class CU25Test extends BaseDeGarantia {
 
         // Sin evidencia no se declara: declarar un incumplimiento sin con que probarlo
         // deja al participante sin nada contra que defenderse.
-        assertThatThrownBy(() -> transaccion.execute(t -> expedienteCU.declarar(declaracion(c, "   "), c.gestor())))
+        assertThatThrownBy(() -> transaccion.execute(
+                        t -> expedienteCU.declarar(declaracion(c, "   "), ComoElServicio.operador(c.gestor()))))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("sin evidencia");
         assertThat(contar(
@@ -113,14 +115,14 @@ class CU25Test extends BaseDeGarantia {
             "Dado un participante que paga dentro del plazo de descargo · Cuando corre el cierre del plazo · Entonces el registro queda REGULARIZADO · Y no se habilita la cobertura del fondo")
     void criterio3() {
         Caso c = caso();
-        SalidaDeclaracion expediente =
-                transaccion.execute(t -> expedienteCU.declarar(declaracion(c, "Recordatorios acusados"), c.gestor()));
+        SalidaDeclaracion expediente = transaccion.execute(t ->
+                expedienteCU.declarar(declaracion(c, "Recordatorios acusados"), ComoElServicio.operador(c.gestor())));
         transaccion.execute(t -> expedienteCU.presentarDescargo(
                 new EntradaDescargo(expediente.expedienteId(), "Ya pague, adjunto comprobante", "[]"), c.suyo()));
 
         var resolucion = transaccion.execute(t -> expedienteCU.resolverDescargo(
                 new EntradaResolucion(expediente.expedienteId(), true, "Pago verificado dentro del plazo"),
-                c.gestor()));
+                ComoElServicio.operador(c.gestor())));
 
         // El estado equivalente que la DDL si admite es SUBSANADO (hueco H-2). Lo que
         // importa: el expediente queda cerrado y **no se habilita la cobertura**.
@@ -143,9 +145,10 @@ class CU25Test extends BaseDeGarantia {
             "Dado un registro confirmado · Cuando se intenta modificar una evidencia ya cargada · Entonces la base lo rechaza por append-only")
     void criterio4() {
         Caso c = caso();
-        SalidaDeclaracion expediente = transaccion.execute(
-                t -> expedienteCU.declarar(declaracion(c, "Log del sistema con los tres avisos"), c.gestor()));
-        UUID evidenciaId = dsl.fetchOne(
+        SalidaDeclaracion expediente = transaccion.execute(t -> expedienteCU.declarar(
+                declaracion(c, "Log del sistema con los tres avisos"), ComoElServicio.operador(c.gestor())));
+        UUID evidenciaId = dslFixtura
+                .fetchOne(
                         "SELECT id FROM garantia.evidencia_incumplimiento WHERE registro_id = ?",
                         expediente.expedienteId())
                 .get("id", UUID.class);
@@ -168,8 +171,10 @@ class CU25Test extends BaseDeGarantia {
         // cobran dos veces la misma falta a la misma persona.
         Caso c = caso();
 
-        SalidaDeclaracion a = transaccion.execute(t -> expedienteCU.declarar(declaracion(c, "Evidencia"), c.gestor()));
-        SalidaDeclaracion b = transaccion.execute(t -> expedienteCU.declarar(declaracion(c, "Evidencia"), c.gestor()));
+        SalidaDeclaracion a = transaccion.execute(
+                t -> expedienteCU.declarar(declaracion(c, "Evidencia"), ComoElServicio.operador(c.gestor())));
+        SalidaDeclaracion b = transaccion.execute(
+                t -> expedienteCU.declarar(declaracion(c, "Evidencia"), ComoElServicio.operador(c.gestor())));
 
         assertThat(b.expedienteId()).isEqualTo(a.expedienteId());
         assertThat(b.esNuevo()).isFalse();
@@ -185,8 +190,8 @@ class CU25Test extends BaseDeGarantia {
         // Dos descargos del mismo expediente: el segundo devuelve el que hay. Dos
         // abiertos permitirian dos resoluciones distintas del mismo caso.
         Caso c = caso();
-        SalidaDeclaracion expediente =
-                transaccion.execute(t -> expedienteCU.declarar(declaracion(c, "Evidencia"), c.gestor()));
+        SalidaDeclaracion expediente = transaccion.execute(
+                t -> expedienteCU.declarar(declaracion(c, "Evidencia"), ComoElServicio.operador(c.gestor())));
 
         var a = transaccion.execute(t -> expedienteCU.presentarDescargo(
                 new EntradaDescargo(expediente.expedienteId(), "Primero", "[]"), c.suyo()));
@@ -208,10 +213,10 @@ class CU25Test extends BaseDeGarantia {
         // que se acorta despues es un plazo que el imputado no puede planificar.
         Caso c = caso();
 
-        SalidaDeclaracion expediente =
-                transaccion.execute(t -> expedienteCU.declarar(declaracion(c, "Evidencia"), c.gestor()));
+        SalidaDeclaracion expediente = transaccion.execute(
+                t -> expedienteCU.declarar(declaracion(c, "Evidencia"), ComoElServicio.operador(c.gestor())));
 
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 "SELECT notificado_en, fecha_limite_subsanacion FROM garantia.registro_incumplimiento WHERE id = ?",
                 expediente.expedienteId());
         assertThat(fila.get("fecha_limite_subsanacion", java.time.OffsetDateTime.class))
@@ -237,14 +242,15 @@ class CU25Test extends BaseDeGarantia {
         // Vencido el plazo, el descargo no entra. Y quien resuelve no puede ser el
         // imputado: sin eso, el procedimiento existe solo en el papel.
         Caso c = caso();
-        SalidaDeclaracion expediente =
-                transaccion.execute(t -> expedienteCU.declarar(declaracion(c, "Evidencia"), c.gestor()));
+        SalidaDeclaracion expediente = transaccion.execute(
+                t -> expedienteCU.declarar(declaracion(c, "Evidencia"), ComoElServicio.operador(c.gestor())));
 
         assertThatThrownBy(() -> transaccion.execute(t -> expedienteCU.resolverDescargo(
-                        new EntradaResolucion(expediente.expedienteId(), true, "Me absuelvo"), c.suyo())))
+                        new EntradaResolucion(expediente.expedienteId(), true, "Me absuelvo"),
+                        ComoElServicio.operador(c.suyo()))))
                 .isInstanceOf(ErrorDeNegocio.class);
 
-        dsl.execute(
+        dslFixtura.execute(
                 "INSERT INTO garantia.historial_estado_incumplimiento (id, registro_id, estado_anterior, estado_nuevo, motivo, es_automatico, fecha_hora) VALUES (gen_random_uuid(), ?, 'NOTIFICADO', 'NOTIFICADO', 'sin cambio', true, now())",
                 expediente.expedienteId());
         assertThat(contar(

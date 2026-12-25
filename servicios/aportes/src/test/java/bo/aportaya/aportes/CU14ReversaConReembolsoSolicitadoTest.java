@@ -139,7 +139,7 @@ class CU14ReversaConReembolsoSolicitadoTest extends BaseDeReversaDeAporte {
         assertThat(revertir(reversoDe(r.transaccionOriginalId(), c.obligacion(), "437.00"))
                         .resultado())
                 .isEqualTo(Resultado.SIN_PAGO_QUE_COINCIDA);
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 "SELECT valor_nuevo::text FROM comun.bitacora_evento WHERE entidad = ? AND entidad_id = ?",
                 CU14RevertirAporte.ENTIDAD_NO_APLICADA,
                 r.transaccionOriginalId());
