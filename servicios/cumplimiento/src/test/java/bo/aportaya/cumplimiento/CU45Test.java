@@ -218,7 +218,7 @@ class CU45Test extends BaseDeCumplimiento {
 
     private ContextoSesion otraPersona() {
         return ContextoSesion.de(
-                fixtura.usuario(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+                fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     /**

@@ -28,11 +28,11 @@ for (const viewport of VIEWPORTS) {
       await page.emulateMedia({ colorScheme: tema })
       await json(page, /\/uif\/requerimientos(\?|$)/, { items: OFICIOS })
       await json(page, /\/uif\/requerimientos\/[^/]+\/respuesta$/, PREPARADA)
-      await iniciarSesionDePrueba(page, ['REQUERIMIENTO_AUTORIDAD_VER', 'REQUERIMIENTO_AUTORIDAD_GESTIONAR', 'REQUERIMIENTO_AUTORIDAD_APROBAR', 'AUDITORIA_LEER'])
+      await iniciarSesionDePrueba(page, ['CUMPLIMIENTO_REPORTAR', 'REQUERIMIENTO_AUTORIDAD_VER', 'REQUERIMIENTO_AUTORIDAD_GESTIONAR', 'REQUERIMIENTO_AUTORIDAD_APROBAR', 'AUDITORIA_LEER'])
       await navegarSinRecargar(page, '/cumplimiento/uif/requerimientos')
       const captura = (nombre: string) => page.screenshot({ path: `../../.playwright/backoffice/visual/requerimientos/${nombre}-${viewport.nombre}-${tema}.png`, animations: 'disabled' })
 
-      await expect(page.getByText('Vencido', { exact: true }).first()).toBeVisible()
+      await expect(page.getByText('Vencido', { exact: true }).filter({ visible: true }).first()).toBeVisible()
       await captura('bandeja')
       const aprobar = page.getByRole('button', { name: 'Revisar y aprobar la respuesta al oficio OF-SINT-2' })
       if (!(await aprobar.isVisible())) await page.getByRole('button', { name: /oficio OF-SINT-2/ }).first().click()

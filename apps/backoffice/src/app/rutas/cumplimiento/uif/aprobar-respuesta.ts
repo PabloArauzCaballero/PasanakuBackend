@@ -42,6 +42,7 @@ import { textosUif } from '../textos-uif'
     dl { display: grid; gap: var(--s1); }
     dt { font: var(--t-ayuda); color: var(--text-2); }
     dd { margin-bottom: var(--s2); overflow-wrap: anywhere; }
+    a { color: inherit; }
   `,
 })
 export class AprobarRespuesta {
