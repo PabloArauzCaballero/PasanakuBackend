@@ -135,8 +135,7 @@ class GruposRetiroWebTest {
         UUID retiro = UUID.randomUUID();
         when(consultas.participanteDe(any(), any(), any())).thenReturn(Optional.empty());
         when(cu65.yaPedido(eq(GRUPO), eq(UUID.fromString(CLAVE)), any()))
-                .thenReturn(Optional.of(
-                        new bo.aportaya.grupos.dominio.RetiroPedido(retiro, "ACREEDORA")));
+                .thenReturn(Optional.of(new bo.aportaya.grupos.dominio.RetiroPedido(retiro, "ACREEDORA")));
 
         retirar(Sesiones.como("PARTICIPANTE"), "{" + MOTIVO + "}")
                 .andExpect(status().isCreated())

@@ -19,3 +19,14 @@ TraspasoKycDelEntranteWebTest > CU-64 · una cuota vencida que esta en gracia cu
 
 Con el código repuesto: BUILD SUCCESSFUL
 verificar_{criterios,boveda,narrativas,matriz_negativa,seguridad,carriles,rol_real}: OK
+
+# 2026-12-25 · control unico de devoluciones (H3), suites completas con PostgreSQL y Kafka reales
+grupos              contractTest 10 · integrationTest 445 · test 154 · testBarrido 2 · webTest 240   = 851, 0 fallos, 0 salteadas
+aportes             contractTest 6 · integrationTest 384 · test 132 · testBarrido 4 · webTest 154    = 680, 0 fallos, 0 salteadas
+nucleo-financiero   contractTest 16 · integrationTest 955 · test 175 · testBarrido 4 · webTest 195   = 1345, 0 fallos, 0 salteadas
+entregas            contractTest 8 · integrationTest 269 · test 89 · testBarrido 2 · webTest 117     = 485, 0 fallos, 0 salteadas
+packages/simulado   616 pruebas, 0 fallos
+Esquema: base nueva, desde test (e74ddb1b6) y desde dev (117c01ee7), aplicado dos veces: 0 diferencias.
+
+Mutacion: con fn_bil_devolvible devolviendo siempre el importe original, sin descontar lo ya devuelto:
+  *CU14UnaSola* y *CU215Invariante*: 9 pruebas, 9 fallan. Repuesto, las 9 pasan.

@@ -75,8 +75,7 @@ final class MapeoDeGrupos {
             java.util.UUID solicitudId, String posicion) {
         var respuesta = new bo.aportaya.grupos.web.generado.modelo.SalidaRetiro();
         respuesta.setSolicitudId(solicitudId);
-        respuesta.setPosicion(
-                bo.aportaya.grupos.web.generado.modelo.SalidaRetiro.PosicionEnum.fromValue(posicion));
+        respuesta.setPosicion(bo.aportaya.grupos.web.generado.modelo.SalidaRetiro.PosicionEnum.fromValue(posicion));
         return org.springframework.http.ResponseEntity.status(org.springframework.http.HttpStatus.CREATED)
                 .body(respuesta);
     }
