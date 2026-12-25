@@ -74,6 +74,10 @@ Las órdenes en borrador anteriores a este cambio no dicen quién las creó y no
 
 Hasta conectar los asientos, el balance y el cierre del mes no incluyen compras, pagos, cobros de clientes ni depreciación.
 
+Un cobro mal cargado no se puede anular todavía: CU-210 cubre facturas, pagos y cuentas por cobrar. Va en la entrega 2, con su contra-asiento.
+
+La rama `-h3` sola falla en `h17-pago-a-proveedor`, que espera la opción de efectivo; está corregido en `-h5`.
+
 ## Decisiones y ambigüedades
 - «ERP completo» prevalece sobre «contable esencial»: lo respondió el usuario el 2026-08-14 y lo pide de nuevo hoy.
 - Una factura con fecha de un mes cerrado se carga y cuenta en el primer mes abierto. Lo decidió la orquestadora de forma provisional; a confirmar con Contabilidad.
