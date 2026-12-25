@@ -23,6 +23,7 @@ describe('rutasOperacion · permisos del contrato (lote L1)', () => {
     ['custodia', 'AUDITORIA_LEER'],
     ['cierres-diarios', 'AUDITORIA_LEER'],
     ['reversos', 'AUDITORIA_LEER'],
+    ['reembolsos-por-devolver', 'AUDITORIA_LEER'],
     ['desembolsos', 'AUDITORIA_LEER'],
     ['desembolsos', 'ENTREGA_EJECUTAR'],
     ['entregas', 'ENTREGA_EJECUTAR'],
