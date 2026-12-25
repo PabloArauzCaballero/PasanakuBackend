@@ -294,6 +294,10 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 146 | PRODUCCIÓN | Simulación pública de costos de solo lectura, con el mismo cálculo que cobra | E1 |
 | 147 | PRODUCCIÓN | El contrato, el tarifario y el servicio dicen y hacen lo mismo con la comisión por turno; espera decisión del usuario | E1 |
 | 148 | PRODUCCIÓN | El control de registros cuenta los que nacen después de generado el reporte de su mes; antes de activar #1107 | E18 |
+| 149 | PRODUCCIÓN | Un tercero no puede dejar afuera a un operador del backoffice probando claves | E17 |
+| 150 | PRODUCCIÓN | Una inversión no queda confirmada sin cobro cuando vence lo apartado; antes de reabrir inversiones | E11 |
+| 151 | PRODUCCIÓN | Antes de habilitar el traspaso de comisiones o un cierre de año, sus cuentas entran en el cálculo de custodia esperada | E16, E15 |
+| 152 | TEST | Varios envíos a la vez del mismo retiro de negocio no se traban entre sí (#1113) | E1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
