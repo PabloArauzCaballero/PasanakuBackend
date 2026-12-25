@@ -358,8 +358,6 @@ package "Creatividad y moderacion" {
     - rol: String <<ADMIN | VENTAS | ATENCION>>
     - registradoPor: UUID
     - creadoEn: DateTime
-    - version: Long
-    - versionDifundida: Long
   }
 
   class ImportacionCatalogo <<AR>> {
@@ -812,8 +810,6 @@ entity "representante_socio_comercial" as repsoc {
   rol : VARCHAR(10) <<CK, NULL>>
   # registrado_por : UUID <<FK>>
   creado_en : TIMESTAMPTZ
-  version : BIGINT <<NULL>>
-  version_difundida : BIGINT <<NULL>>
 }
 
 entity "expediente_kyb_socio" as expkyb {

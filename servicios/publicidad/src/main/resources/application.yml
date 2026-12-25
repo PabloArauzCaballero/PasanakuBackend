@@ -84,8 +84,6 @@ aportaya:
     clave: ${ARCHIVOS_CLAVE}
     bucket: ${ARCHIVOS_BUCKET:aportaya-archivos}
   socios:
-    # CU-145: cada cuanto se avisa quien representa a cada negocio (ADR-070 tolera 60 s de desfase en el chat).
-    difusion-de-miembros-intervalo: PT5S
     kyb:
       # CU-143 (A2-1): documentos que el expediente exige para APROBAR. Lista a confirmar con legal; es configuracion,
       # no codigo. Valores admitidos: NIT, MATRICULA_SEPREC, PODER_REPRESENTANTE, OTRO.
