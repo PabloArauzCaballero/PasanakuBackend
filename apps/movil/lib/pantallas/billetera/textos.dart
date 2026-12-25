@@ -168,7 +168,6 @@ abstract final class TextosBilletera {
 
   static const desde = 'Desde';
   static const hasta = 'Hasta';
-  static const generarExtracto = 'Generar extracto';
   static const sinExtracto = 'Todavía no generaste ningún extracto.';
   static const elegiUnPeriodo = 'Elegí un período';
   static const sinExtractoDetalle =
