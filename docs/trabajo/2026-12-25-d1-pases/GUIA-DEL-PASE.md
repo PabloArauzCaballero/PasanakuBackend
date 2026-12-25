@@ -1203,6 +1203,19 @@ docker ps -q --filter ancestor=aportaya/kong:test | head -1 | xargs -r docker in
 - Un contenedor de los sitios creado antes del pase guarda registros viejos, aunque esté detenido: avisar, con su nombre.
 - Tiene que decir `sin copiador de registros` y todo en `json-file` o `local`. Con `journald`, `syslog` u otro, los registros también quedan fuera del contenedor: avisar.
 - El gateway tiene que decir `KONG_LOG_LEVEL=crit`. Con ese nivel, un servicio caído se busca en su registro de accesos: `502` o `503`, con la dirección a la que llamó y el rid. La ruta no aparece en esas líneas: se encuentra con el rid en el registro del servicio, si llegó.
+- **Solo si hace falta para un diagnóstico**, el nivel del gateway se sube un rato. **Mientras dure, vuelve a escribir la consulta de los pedidos**: bajarlo apenas se termina. No reinicia el contenedor ni corta los ingresos, y si no tiene las claves de identidad no hace nada. Recrear el contenedor también lo deja en `crit`.
+
+```bash
+nivel_gateway() {
+  docker exec -e KONG_LOG_LEVEL="$1" "$(docker ps -q --filter ancestor=aportaya/kong:test | head -1)" bash -c '
+    cd /tmp/kong-aportaya
+    for f in kong.sincronizada.json kong.json; do grep -q "BEGIN PUBLIC KEY" "$f" 2>/dev/null && break; f=; done
+    [ -n "$f" ] || { echo "PARAR: no hay claves de identidad a mano; no se cambia nada"; exit 1; }
+    cp "$f" kong.nivel.json && KONG_DECLARATIVE_CONFIG=$PWD/kong.nivel.json kong reload && : > claves.huella'
+}
+# para subirlo:  nivel_gateway error        para bajarlo:  nivel_gateway crit
+```
+
 - Si el proxy muestra `accesslog`, avisar: por omisión escribe la dirección entera. Mirar también en Coolify, Servers > Proxy > Configuration, por si está en un archivo aparte.
 
 **Devoluciones, una sola vez y cuadradas.** Con la función del paso 3:
