@@ -25,3 +25,10 @@ nucleo-financiero/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omiti
 aportes            unitarias 126 · web 153 · barrido 4 · integracion 353 -> 0 fallas, 0 omitidas
 nucleo-financiero  unitarias 161 · web 169 · barrido 4 · integracion 747 -> 0 fallas, 0 omitidas
 BUILD SUCCESSFUL in 5m 31s
+
+== Repetida sobre #991 (971fd3e62) ==
+aportes            unitarias 126 · web 153 · barrido 4 · integracion 358 -> 0 fallas, 0 omitidas
+nucleo-financiero  unitarias 162 · web 169 · barrido 4 · integracion 765 -> 0 fallas, 0 omitidas
+tarifas            web 107 -> 0 fallas
+BUILD SUCCESSFUL in 7m 9s
+simulado 598/598 · verificadores (boveda, criterios, seguridad, matriz negativa, rol real y demas): rc=0
