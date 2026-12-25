@@ -1,0 +1,56 @@
+{
+  "servicio": "tarifas",
+  "operacion": "consultarDevolucionParaElReclamo",
+  "metodo": "get",
+  "ruta": "/comisiones/devoluciones/{devolucionId}/para-el-reclamo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "devolucionId": "10ec2927-ade3-4c37-8d0f-2510becf355e",
+        "reclamoId": "f0d787dc-8647-4060-8690-87bc771e883c",
+        "usuarioId": "f446c691-662d-4c29-826b-cab85a73d2ba",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "estado": "SOLICITADA"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "devolucionId": "10ec2927-ade3-4c37-8d0f-2510becf355e",
+        "reclamoId": "f0d787dc-8647-4060-8690-87bc771e883c",
+        "usuarioId": "f446c691-662d-4c29-826b-cab85a73d2ba",
+        "monto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "estado": "SOLICITADA"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "devolucionId": "10ec2927-ade3-4c37-8d0f-2510becf355e",
+        "reclamoId": "f0d787dc-8647-4060-8690-87bc771e883c",
+        "usuarioId": "f446c691-662d-4c29-826b-cab85a73d2ba",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "estado": "SOLICITADA"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU33-05",
+        "mensaje": "Devolucion no autorizable",
+        "detalle": {},
+        "trazaId": "traza-consultarDevolucionParaElReclamo-rechazo"
+      }
+    }
+  }
+}

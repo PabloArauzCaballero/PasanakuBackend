@@ -87,9 +87,9 @@ importe, está autorizada y no se usó en otro reclamo.
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | `tarifas` informa la devolución a `cumplimiento` por ruta interna | reclamo, persona, importe, moneda y estado; sin token de servicio 401 | web + pacto → PASS | TODO |
-| H3.S1.M2 | `responder` la comprueba en un solo lugar | cada discordancia se rechaza; si `tarifas` no contesta, no se cierra | integración → PASS | TODO |
-| H3.S1.M3 | Una devolución sirve para un solo reclamo | índice único en la base; dos a la vez, entra uno | integración → PASS | TODO |
+| H3.S1.M1 | `tarifas` informa la devolución a `cumplimiento` por ruta interna | reclamo, persona, importe, moneda y estado; sin token de servicio 401 | web + pacto → PASS | HECHO |
+| H3.S1.M2 | `responder` la comprueba en un solo lugar | cada discordancia se rechaza; si `tarifas` no contesta, no se cierra | integración → PASS | HECHO |
+| H3.S1.M3 | Una devolución sirve para un solo reclamo | índice único en la base; dos a la vez, entra uno | integración → PASS | HECHO |
 | H3.S1.M4 | Lo pendiente de autorizar muestra la fecha límite del reclamo, con alarma antes de vencer | se ve en «por autorizar» | unitaria + integración → PASS | TODO |
 
 ## Riesgos y bloqueos previstos

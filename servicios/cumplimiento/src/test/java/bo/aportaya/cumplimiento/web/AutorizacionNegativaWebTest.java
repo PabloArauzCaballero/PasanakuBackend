@@ -12,6 +12,7 @@ import bo.aportaya.cumplimiento.aplicacion.CU05AceptarContrato;
 import bo.aportaya.cumplimiento.aplicacion.CU05ConsultarContratosVigentes;
 import bo.aportaya.cumplimiento.aplicacion.CU46VerificarAlcance;
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
+import bo.aportaya.cumplimiento.aplicacion.CU52ResponderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.CU54RegistrarRiesgoOperativo;
 import bo.aportaya.cumplimiento.aplicacion.CU55GestionarIncidente;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejaDeReclamos;
@@ -89,6 +90,9 @@ class AutorizacionNegativaWebTest {
 
     @MockitoBean
     private CU52AtenderReclamo cu52;
+
+    @MockitoBean
+    private CU52ResponderReclamo respuestas;
 
     /** Ruta, y los roles que NO deben poder usarla (ninguno tiene el permiso de la ruta). */
     static Stream<Arguments> rutasDeFuncion() {

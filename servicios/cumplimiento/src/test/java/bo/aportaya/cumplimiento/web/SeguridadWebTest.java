@@ -6,6 +6,7 @@ import bo.aportaya.cumplimiento.aplicacion.CU05AceptarContrato;
 import bo.aportaya.cumplimiento.aplicacion.CU05ConsultarContratosVigentes;
 import bo.aportaya.cumplimiento.aplicacion.CU46VerificarAlcance;
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
+import bo.aportaya.cumplimiento.aplicacion.CU52ResponderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.CU54RegistrarRiesgoOperativo;
 import bo.aportaya.cumplimiento.aplicacion.CU55GestionarIncidente;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejaDeReclamos;
@@ -71,6 +72,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private CU52AtenderReclamo cu52;
+
+    @MockitoBean
+    private CU52ResponderReclamo respuestas;
 
     // Las colas del backoffice (carril A · H9) cuelgan del controlador: sin este doble no carga.
     @org.springframework.test.context.bean.override.mockito.MockitoBean

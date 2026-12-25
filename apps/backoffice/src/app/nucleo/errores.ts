@@ -74,6 +74,8 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU52-05': 'Ese reclamo no existe. Actualizá la bandeja.',
   'AP-CU52-06': 'Este reclamo ya tiene otra respuesta registrada. Actualizá la bandeja.',
   'AP-CU52-07': 'No pudimos seguir la bandeja de reclamos desde donde estaba. Volvé a la primera página.',
+  'AP-CU52-10': 'Esa devolución no corresponde a este reclamo. Tiene que ser de esta persona, por el mismo monto y ya autorizada.',
+  'AP-CU52-11': 'No pudimos comprobar la devolución. El reclamo sigue abierto: probá de nuevo en un momento.',
   'AP-CU50-01': 'Todavía no hay cierres diarios para conciliar contra ese día.',
   'AP-CU50-03': 'Ese día ya tiene una conciliación de esta cuenta con otros saldos. Revisala antes de repetir.',
   'AP-CU50-04': 'No pudimos seguir el historial de conciliaciones. Volvé a la primera página.',

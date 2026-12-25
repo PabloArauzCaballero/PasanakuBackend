@@ -14669,6 +14669,18 @@
         "http": null,
         "condicion": "FILTRO_DE_BANDEJA_INVALIDO · cursor a medias (despuesDeLimite sin despuesDeId o al",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-10",
+        "http": null,
+        "condicion": "DEVOLUCION_NO_CORRESPONDE · AP-CU52-11 DEVOLUCION_SIN_COMPROBAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-11",
+        "http": null,
+        "condicion": "DEVOLUCION_SIN_COMPROBAR · tarifas no contesto: el reclamo sigue abierto y se vuelve a probar",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -14888,6 +14900,18 @@
         "http": null,
         "condicion": "FILTRO_DE_BANDEJA_INVALIDO · cursor a medias (despuesDeLimite sin despuesDeId o al",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-10",
+        "http": null,
+        "condicion": "DEVOLUCION_NO_CORRESPONDE · AP-CU52-11 DEVOLUCION_SIN_COMPROBAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-11",
+        "http": null,
+        "condicion": "DEVOLUCION_SIN_COMPROBAR · tarifas no contesto: el reclamo sigue abierto y se vuelve a probar",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -15061,7 +15085,7 @@
     "modulo": "cumplimiento",
     "cu": "CU-52",
     "proposito": "Responder y cerrar un reclamo",
-    "explicacionNegocio": "Registra resultado y respuesta y cierra el reclamo (CU-52, paso 5). Un FAVORABLE con monto exige la devolucion ya ejecutada por tarifas (CU-33): sin ella, AP-CU52-03 (R-CON-04). Responder fuera de plazo se acepta y abre un hallazgo (AP-CU52-04 no es un rechazo).\nReintento seguro: si el reclamo ya esta cerrado por el MISMO responsable con el mismo resultado, texto y devolucion, devuelve el mismo recibo sin emitir otro evento. Cualquier otra respuesta sobre un reclamo cerrado es AP-CU52-06. Exige RECLAMO_ATENDER.",
+    "explicacionNegocio": "Registra resultado y respuesta y cierra el reclamo (CU-52, paso 5). Un FAVORABLE con monto exige la devolucion ya autorizada en tarifas (CU-33): sin ella, AP-CU52-03 (R-CON-04). Tiene que ser de ese reclamo y persona, por el mismo monto y moneda (AP-CU52-10, R-CON-10; un PARCIAL admite menos). Si no se pudo comprobar, el reclamo sigue abierto (AP-CU52-11). Responder fuera de plazo se acepta y abre un hallazgo (AP-CU52-04 no es un rechazo).\nReintento seguro: si el reclamo ya esta cerrado por el MISMO responsable con el mismo resultado, texto y devolucion, devuelve el mismo recibo sin emitir otro evento. Cualquier otra respuesta sobre un reclamo cerrado es AP-CU52-06. Exige RECLAMO_ATENDER.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `responderReclamo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -15221,6 +15245,18 @@
         "codigo": "AP-CU52-07",
         "http": null,
         "condicion": "FILTRO_DE_BANDEJA_INVALIDO · cursor a medias (despuesDeLimite sin despuesDeId o al",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-10",
+        "http": null,
+        "condicion": "DEVOLUCION_NO_CORRESPONDE · AP-CU52-11 DEVOLUCION_SIN_COMPROBAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-11",
+        "http": null,
+        "condicion": "DEVOLUCION_SIN_COMPROBAR · tarifas no contesto: el reclamo sigue abierto y se vuelve a probar",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -89248,6 +89284,132 @@
         "codigo": "HTTP_403",
         "http": 403,
         "condicion": "Sin REVERSO_AUTORIZAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "tarifas-y-comisiones",
+      "nombre": "La comisión de Pasanaku, de la cotización al cierre del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "tarifas-consultarDevolucionParaElReclamo",
+    "servicio": "tarifas",
+    "metodo": "GET",
+    "ruta": "/comisiones/devoluciones/{devolucionId}/para-el-reclamo",
+    "operationId": "consultarDevolucionParaElReclamo",
+    "modulo": "tarifas",
+    "cu": null,
+    "proposito": "De que reclamo y persona es una devolucion, por cuanto y en que estado",
+    "explicacionNegocio": "La lee `cumplimiento` antes de cerrar un reclamo a favor: el decide si corresponde. Una devolucion que no existe es 422 `AP-CU33-05` y no 404, para no confundirla con una ruta que falta. Exige la identidad de SERVICIO `SERVICIO_CUMPLIMIENTO`; ningun rol de persona abre esta ruta. No viaja quien la pidio, quien la autorizo ni su detalle.",
+    "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `consultarDevolucionParaElReclamo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "tarifas",
+        "tabla": "catalogo_hecho_generador",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `catalogo_hecho_generador` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarDevolucionParaElReclamo",
+      "campos": [
+        {
+          "nombre": "devolucionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro devolucionId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "DevolucionDeUnReclamo",
+      "campos": [
+        {
+          "nombre": "devolucionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo devolucionId de la operación"
+        },
+        {
+          "nombre": "reclamoId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "null si no nacio de un reclamo"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien pago la comision"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SOLICITADA, AUTORIZADA, EJECUTADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "devolucionId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "devolucionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "reclamoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "estado": "SOLICITADA"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La devolucion, en cualquier estado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin identidad de servicio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

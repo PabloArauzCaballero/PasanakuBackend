@@ -120,7 +120,7 @@ class CU52BandejaTest extends BaseDeCumplimiento {
     void loCerradoSaleDeLaVistaPorOmision() {
         UUID abierto = ingresar(null);
         UUID cerrado = ingresar(null);
-        transaccion.execute(t -> reclamoCU.responder(
+        transaccion.execute(t -> respuestaCU.responder(
                 new EntradaRespuesta(cerrado, "DESFAVORABLE", "Se reviso el cobro y corresponde.", null),
                 operador(fixtura.usuario())));
 

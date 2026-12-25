@@ -36,7 +36,7 @@ class CU53RechazosTest extends BaseDeCumplimiento {
                 new EntradaReclamo(
                         usuario, punto, "COMISION", "BILLETERA", null, "Cobro no reconocido en el extracto.", "APP"),
                 ctx));
-        transaccion.execute(t -> reclamoCU.responder(
+        transaccion.execute(t -> respuestaCU.responder(
                 new EntradaRespuesta(salida.reclamoId(), "DESFAVORABLE", "El cobro esta en el tarifario", null), ctx));
         return salida.reclamoId();
     }

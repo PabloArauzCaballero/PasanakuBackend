@@ -129,6 +129,7 @@ export class RespuestaAReclamo implements OnInit {
       return
     }
     if (e.codigo === 'AP-CU52-03') return this.errorDevolucion.set(T.faltaReparacion)
+    if (e.codigo === 'AP-CU52-10') return this.errorDevolucion.set(e.mensaje)
     this.aviso.set(e.codigo === 'AP-CU52-06' ? T.yaCerrado : e.mensaje)
   }
 }

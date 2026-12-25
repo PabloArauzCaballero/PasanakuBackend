@@ -139,7 +139,7 @@
       "contrato": {
         "ruta": "servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml",
         "titulo": "cumplimiento",
-        "version": "2.3.0",
+        "version": "2.4.0",
         "descripcion": "Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
         "rutas": 30
       },
@@ -592,9 +592,9 @@
       "contrato": {
         "ruta": "servicios/tarifas/src/main/resources/openapi/tarifas.yaml",
         "titulo": "tarifas",
-        "version": "5.5.0",
+        "version": "5.6.0",
         "descripcion": "Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 19
+        "rutas": 20
       },
       "fuentes": {
         "contrato": "openapi info",

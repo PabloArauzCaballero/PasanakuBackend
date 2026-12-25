@@ -2326,6 +2326,12 @@ ALTER TABLE tarea_de_reclamo
       AND (estado <> 'RESUELTA' OR (resuelta_en IS NOT NULL AND decision IS NOT NULL
                                     AND length(btrim(nota)) >= 20 AND resuelta_por <> rechazada_por))
   );
+
+-- R-CON-10 · una devolución repara un solo reclamo. El resto (de quién es, por cuánto y si está autorizada) lo sabe tarifas y lo
+-- comprueba CU-52 antes de cerrar: esta base no lee la ajena.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reclamo_cliente_devolucion
+  ON reclamo_cliente (devolucion_comision_id) WHERE devolucion_comision_id IS NOT NULL;
+
 CREATE OR REPLACE FUNCTION cumplimiento.fn_con_tarea_resuelta_final() RETURNS trigger AS $$
 BEGIN
   RAISE EXCEPTION 'R-CON-09: la tarea % ya se resolvio y no cambia', OLD.id;

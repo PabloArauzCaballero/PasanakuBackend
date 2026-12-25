@@ -33,6 +33,8 @@ aportaya:
     credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # H4.S5.M2: el consumo de limites y el nivel de la cuenta los da su dueno por contrato (regla 98.1.1).
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
+    # R-CON-10: antes de cerrar un reclamo a favor se comprueba su devolucion con quien la registra.
+    tarifas: ${URL_TARIFAS:http://tarifas:8080}
     # Donde cumplimiento entra con su cuenta de servicio (ADR-024, unico emisor).
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
   resiliencia:

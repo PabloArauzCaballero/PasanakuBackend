@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
+import bo.aportaya.cumplimiento.aplicacion.CU52ResponderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejaDeReclamos;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarEfectoDelReclamo;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -48,6 +49,9 @@ class ReclamoPropioWebTest {
 
     @MockitoBean
     private CU52AtenderReclamo cu52;
+
+    @MockitoBean
+    private CU52ResponderReclamo respuestas;
 
     private org.springframework.test.web.servlet.ResultActions pedir(String cuerpo) throws Exception {
         return mvc.perform(post("/reclamos/propios")

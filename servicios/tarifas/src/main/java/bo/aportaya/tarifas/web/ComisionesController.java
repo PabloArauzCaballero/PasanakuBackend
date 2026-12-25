@@ -10,9 +10,11 @@ import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.tarifas.aplicacion.CU30CotizarComision;
 import bo.aportaya.tarifas.aplicacion.CU33DevolverComision;
 import bo.aportaya.tarifas.aplicacion.CU33RechazarDevolucion;
+import bo.aportaya.tarifas.aplicacion.DevolucionParaElReclamo;
 import bo.aportaya.tarifas.aplicacion.DevolucionesPendientes;
 import bo.aportaya.tarifas.web.generado.ComisionesApi;
 import bo.aportaya.tarifas.web.generado.modelo.AceptarCotizacion200Response;
+import bo.aportaya.tarifas.web.generado.modelo.DevolucionDeUnReclamo;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaCotizacion;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaDevolucion;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaRechazo;
@@ -170,13 +172,26 @@ public class ComisionesController implements ComisionesApi {
 
     private ObjectProvider<DevolucionesPendientes> pendientes;
     private ObjectProvider<CU33RechazarDevolucion> rechazo;
+    private ObjectProvider<DevolucionParaElReclamo> paraElReclamo;
 
     /** Por setter: el constructor no cambia. */
     @Autowired
     void conPendientes(
-            ObjectProvider<DevolucionesPendientes> pendientes, ObjectProvider<CU33RechazarDevolucion> rechazo) {
+            ObjectProvider<DevolucionesPendientes> pendientes,
+            ObjectProvider<CU33RechazarDevolucion> rechazo,
+            ObjectProvider<DevolucionParaElReclamo> paraElReclamo) {
         this.pendientes = pendientes;
         this.rechazo = rechazo;
+        this.paraElReclamo = paraElReclamo;
+    }
+
+    // Lectura entre servicios, solo con identidad de SERVICIO (regla 98.6): ninguna persona la abre.
+    @Override
+    @Permiso("SERVICIO_CUMPLIMIENTO")
+    public ResponseEntity<DevolucionDeUnReclamo> consultarDevolucionParaElReclamo(UUID devolucionId) {
+        Traza.marcarCasoDeUso("CU-33", devolucionId.toString());
+        return ResponseEntity.ok(MapeoDeDevolucionesPendientes.deUnReclamo(
+                paraElReclamo.getObject().ver(devolucionId)));
     }
 
     @Override

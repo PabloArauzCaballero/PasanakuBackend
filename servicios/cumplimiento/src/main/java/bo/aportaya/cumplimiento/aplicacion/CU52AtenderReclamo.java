@@ -1,7 +1,6 @@
 package bo.aportaya.cumplimiento.aplicacion;
 
 import bo.aportaya.cumplimiento.dominio.PlazoDelReclamo;
-import bo.aportaya.cumplimiento.infraestructura.GobiernoRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.ReclamoIngresoRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.ReclamoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -33,8 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
  *       consultar es la forma en que un plazo se estira sin que nadie lo decida.
  *   <li>**La prorroga se comunica al cliente antes de que venza el plazo original.**
  *       Avisar despues no es avisar.
- *   <li>**Dar la razon con monto exige la devolucion** (R-CON-04). Un FAVORABLE sin plata
- *       de vuelta es darle la razon a alguien de mentira.
+ *   <li>**Dar la razon con monto exige la devolucion** (R-CON-04): {@link CU52ResponderReclamo}.
  * </ul>
  */
 @Service
@@ -43,7 +41,6 @@ public class CU52AtenderReclamo {
     private final Datos datos;
     private final ReclamoRepositorio reclamos;
     private final ReclamoIngresoRepositorio ingresos = new ReclamoIngresoRepositorio();
-    private final GobiernoRepositorio gobierno;
     private final Outbox outbox;
     private final Reloj reloj;
     private final CalendarioHabil calendario;
@@ -56,7 +53,6 @@ public class CU52AtenderReclamo {
     public CU52AtenderReclamo(
             Datos datos,
             ReclamoRepositorio reclamos,
-            GobiernoRepositorio gobierno,
             Outbox outbox,
             Reloj reloj,
             CalendarioHabil calendario,
@@ -64,7 +60,6 @@ public class CU52AtenderReclamo {
             @Value("${aportaya.reclamos.maximo-dias-de-prorroga}") int maximoDiasDeProrroga) {
         this.datos = datos;
         this.reclamos = reclamos;
-        this.gobierno = gobierno;
         this.outbox = outbox;
         this.reloj = reloj;
         this.calendario = calendario;
@@ -185,71 +180,6 @@ public class CU52AtenderReclamo {
                                             entrada.comunicadaAlCliente().toString()),
                             UUID.fromString(ctx.traza().id())));
             return null;
-        });
-    }
-
-    @Transactional
-    public SalidaReclamo responder(EntradaRespuesta entrada, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-
-        return datos.conContexto(ctx, dsl -> {
-            var reclamo = reclamos.porId(dsl, entrada.reclamoId())
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(52, 5), "Ese reclamo no existe."));
-
-            // AP-CU52-03 · R-CON-04. Se comprueba antes de escribir para poder explicar
-            // el rechazo, aunque ck_reclamo_reparacion tambien lo frenaria.
-            if ("FAVORABLE".equals(entrada.resultado())
-                    && reclamo.montoReclamado() != null
-                    && entrada.devolucionId() == null) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(52, 3),
-                        "Un reclamo favorable con monto exige la devolucion asociada (R-CON-04).");
-            }
-
-            OffsetDateTime limite =
-                    reclamo.plazoProrrogadoHasta() != null ? reclamo.plazoProrrogadoHasta() : reclamo.plazoRespuesta();
-
-            if (!reclamos.cerrar(
-                    dsl,
-                    entrada.reclamoId(),
-                    entrada.resultado(),
-                    entrada.respuesta(),
-                    entrada.devolucionId(),
-                    ctx.usuarioId(),
-                    ahora)) {
-                // Reintento seguro: la misma respuesta del mismo responsable es el recibo de antes.
-                if (ReintentoDeRespuesta.esLaMisma(dsl, entrada, ctx)) {
-                    return new SalidaReclamo(entrada.reclamoId(), null, limite, diasHabilesDeRespuesta, "CERRADO");
-                }
-                throw new ErrorDeNegocio(CodigoError.de(52, 6), "Ese reclamo ya estaba cerrado con otra respuesta.");
-            }
-            boolean fueraDePlazo = ahora.isAfter(limite);
-            if (fueraDePlazo) {
-                // AP-CU52-04: se responde igual, y el incumplimiento queda visible.
-                gobierno.abrirHallazgo(
-                        dsl,
-                        "REC-" + entrada.reclamoId().toString().substring(0, 8),
-                        "AUTOEVALUACION",
-                        "Reclamo respondido fuera del plazo comprometido (" + limite + ").",
-                        "MEDIA",
-                        "ATENCION_AL_CONSUMIDOR",
-                        ahora.toLocalDate(),
-                        ahora.toLocalDate().plusDays(30));
-            }
-
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "cumplimiento.reclamo_respondido",
-                            "reclamo_cliente",
-                            entrada.reclamoId(),
-                            Map.of(
-                                    "resultado", entrada.resultado(),
-                                    "fueraDePlazo", Boolean.toString(fueraDePlazo),
-                                    "conDevolucion", Boolean.toString(entrada.devolucionId() != null)),
-                            UUID.fromString(ctx.traza().id())));
-
-            return new SalidaReclamo(entrada.reclamoId(), null, limite, diasHabilesDeRespuesta, "CERRADO");
         });
     }
 

@@ -43,7 +43,7 @@ class CU53Test extends BaseDeCumplimiento {
                         "Me cobraron una comision que no figura en el tarifario publicado.",
                         "APP"),
                 ctx));
-        transaccion.execute(t -> reclamoCU.responder(
+        transaccion.execute(t -> respuestaCU.responder(
                 new EntradaRespuesta(salida.reclamoId(), "DESFAVORABLE", "El cobro esta en el tarifario", null), ctx));
         return salida.reclamoId();
     }

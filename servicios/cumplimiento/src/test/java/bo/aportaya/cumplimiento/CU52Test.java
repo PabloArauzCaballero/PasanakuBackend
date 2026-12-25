@@ -103,7 +103,7 @@ class CU52Test extends BaseDeCumplimiento {
 
         // R-CON-04: darle la razon a alguien y no devolverle la plata es darsela de
         // mentira.
-        assertThatThrownBy(() -> transaccion.execute(t -> reclamoCU.responder(
+        assertThatThrownBy(() -> transaccion.execute(t -> respuestaCU.responder(
                         new EntradaRespuesta(salida.reclamoId(), "FAVORABLE", "Tenia razon", null), ctx)))
                 .hasMessageContaining("exige la devolucion");
         assertThat(contar(
@@ -118,10 +118,10 @@ class CU52Test extends BaseDeCumplimiento {
         var salida = transaccion.execute(t -> reclamoCU.ingresar(reclamo(null), ctx));
         var respuesta = new EntradaRespuesta(salida.reclamoId(), "DESFAVORABLE", "El cobro esta en el tarifario", null);
 
-        var primera = transaccion.execute(t -> reclamoCU.responder(respuesta, ctx));
+        var primera = transaccion.execute(t -> respuestaCU.responder(respuesta, ctx));
         // Backoffice carril A · H3: el reintento identico del mismo responsable es el recibo de antes,
         // no un error (antes lanzaba "ya estaba cerrado", contra lo que dice el nombre de esta prueba).
-        var repetida = transaccion.execute(t -> reclamoCU.responder(respuesta, ctx));
+        var repetida = transaccion.execute(t -> respuestaCU.responder(respuesta, ctx));
         assertThat(repetida).isEqualTo(primera);
         assertThat(contar(
                         """
@@ -153,7 +153,7 @@ class CU52Test extends BaseDeCumplimiento {
             try {
                 var respuesta = respuestas.get(turno.getAndIncrement());
                 barrera.await();
-                transaccion.execute(t -> reclamoCU.responder(respuesta, ctx));
+                transaccion.execute(t -> respuestaCU.responder(respuesta, ctx));
             } catch (Exception e) {
                 errores.add(e);
             }
@@ -183,14 +183,14 @@ class CU52Test extends BaseDeCumplimiento {
         // devolucion la ejecuta tarifas contra un cargo realmente cobrado (R-TAR-11), y
         // este servicio solo la referencia (invariante 11).
         var conMonto = transaccion.execute(t -> reclamoCU.ingresar(reclamo("18.00"), ctx));
-        assertThatThrownBy(() -> transaccion.execute(t -> reclamoCU.responder(
+        assertThatThrownBy(() -> transaccion.execute(t -> respuestaCU.responder(
                         new EntradaRespuesta(conMonto.reclamoId(), "FAVORABLE", "Tenia razon", null), ctx)))
                 .hasMessageContaining("exige la devolucion");
 
         // Sin monto reclamado, un FAVORABLE cierra sin devolucion: no hay plata que
         // devolver, y exigir una seria inventar una deuda.
         var sinMonto = transaccion.execute(t -> reclamoCU.ingresar(reclamo(null), ctx));
-        transaccion.execute(t -> reclamoCU.responder(
+        transaccion.execute(t -> respuestaCU.responder(
                 new EntradaRespuesta(sinMonto.reclamoId(), "FAVORABLE", "Se corrige el dato", null), ctx));
 
         assertThat(contar(

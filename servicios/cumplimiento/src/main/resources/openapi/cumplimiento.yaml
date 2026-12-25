@@ -83,6 +83,8 @@
 #                                        devuelve el recibo, no este error)
 #   AP-CU52-07  FILTRO_DE_BANDEJA_INVALIDO · cursor a medias (despuesDeLimite sin despuesDeId o al
 #                                        reves) o un estado que no existe
+#   AP-CU52-10  DEVOLUCION_NO_CORRESPONDE · no es de ese reclamo y persona, no es por ese monto o no esta autorizada (R-CON-10)
+#   AP-CU52-11  DEVOLUCION_SIN_COMPROBAR · tarifas no contesto: el reclamo sigue abierto y se vuelve a probar
 #
 # CU-53 · Elevar un reclamo a segunda instancia
 #   AP-CU53-01  RECLAMO_NO_RESPONDIDO  · todavia en plazo de primera instancia
@@ -116,10 +118,14 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 2.3.0
+  version: 2.4.0
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    2.4.0 (2026-12-25) · `responderReclamo` comprueba la devolucion con `tarifas` (R-CON-10): AP-CU52-10 si no es la de ese reclamo y
+    AP-CU52-11 si no se pudo comprobar. Sin campos nuevos ni quitados.
 
 
     2.3.0 (2026-12-25) · aditivo: `GET /reclamos/usuarios/{usuarioId}/frena-deuda` (`consultarSiUnReclamoFrenaLaDeuda`), la
@@ -666,7 +672,9 @@ paths:
       summary: Responder y cerrar un reclamo
       description: >-
         Registra resultado y respuesta y cierra el reclamo (CU-52, paso 5). Un FAVORABLE con monto
-        exige la devolucion ya ejecutada por tarifas (CU-33): sin ella, AP-CU52-03 (R-CON-04).
+        exige la devolucion ya autorizada en tarifas (CU-33): sin ella, AP-CU52-03 (R-CON-04). Tiene que ser de ese reclamo y
+        persona, por el mismo monto y moneda (AP-CU52-10, R-CON-10; un PARCIAL admite menos). Si no se pudo comprobar, el
+        reclamo sigue abierto (AP-CU52-11).
         Responder fuera de plazo se acepta y abre un hallazgo (AP-CU52-04 no es un rechazo).
 
         Reintento seguro: si el reclamo ya esta cerrado por el MISMO responsable con el mismo
@@ -689,6 +697,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU52-03 FALTA_REPARACION · AP-CU52-05 RECLAMO_INEXISTENTE · AP-CU52-06 RECLAMO_YA_CERRADO
+          # AP-CU52-10 DEVOLUCION_NO_CORRESPONDE · AP-CU52-11 DEVOLUCION_SIN_COMPROBAR
         '403':
           description: Sin RECLAMO_ATENDER
         '401':

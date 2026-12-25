@@ -65,7 +65,7 @@ class CU52FrenoDeReclamoTest extends BaseDeCumplimiento {
         assertThat(frena(garantia)).isFalse();
         UUID reclamo = reclama();
         assertThat(frena(garantia)).isTrue();
-        transaccion.execute(t -> reclamoCU.responder(
+        transaccion.execute(t -> respuestaCU.responder(
                 new EntradaRespuesta(reclamo, "DESISTIDO", "La persona desistio", null),
                 sesion(persona, "PARTICIPANTE")));
         assertThat(frena(garantia)).isFalse();

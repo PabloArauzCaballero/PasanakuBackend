@@ -77,10 +77,13 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 5.5.0
+  version: 5.6.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    5.6.0 (2026-12-25) · aditivo: `consultarDevolucionParaElReclamo`, solo para la identidad de servicio de `cumplimiento` (R-CON-10).
 
 
     5.5.0 (2026-12-25) · DEVOLUCIONES PENDIENTES (CU-33), aditivo: `listarDevolucionesPendientes` y `rechazarDevolucionDeComision`. Nada de lo existente cambia.
@@ -331,6 +334,30 @@ paths:
           description: Sin REVERSO_AUTORIZAR
         '401':
           description: Sin sesion
+
+  /comisiones/devoluciones/{devolucionId}/para-el-reclamo:
+    get:
+      operationId: consultarDevolucionParaElReclamo    # CU-33 y CU-52, entre servicios
+      summary: De que reclamo y persona es una devolucion, por cuanto y en que estado
+      description: >-
+        La lee `cumplimiento` antes de cerrar un reclamo a favor: el decide si corresponde. Una devolucion que no existe es 422
+        `AP-CU33-05` y no 404, para no confundirla con una ruta que falta. Exige la identidad de SERVICIO `SERVICIO_CUMPLIMIENTO`;
+        ningun rol de persona abre esta ruta. No viaja quien la pidio, quien la autorizo ni su detalle.
+      parameters:
+        - { name: devolucionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La devolucion, en cualquier estado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DevolucionDeUnReclamo' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU33-05 DEVOLUCION_NO_AUTORIZABLE (inexistente)
+        '403':
+          description: Sin identidad de servicio
+        '401':
+          description: Sin token valido
 
   /comisiones/devoluciones/{devolucionId}/rechazo:
     post:
@@ -917,6 +944,16 @@ components:
         items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/DevolucionPendiente' } }
         proximoDespuesDe: { type: [string, 'null'], format: date-time }
         proximoDespuesDeId: { type: [string, 'null'], format: uuid }
+    DevolucionDeUnReclamo:
+      type: object
+      additionalProperties: false
+      required: [devolucionId, reclamoId, usuarioId, monto, estado]
+      properties:
+        devolucionId: { type: string, format: uuid }
+        reclamoId: { type: [string, 'null'], format: uuid, description: null si no nacio de un reclamo }
+        usuarioId: { type: string, format: uuid, description: Quien pago la comision }
+        monto: { $ref: '#/components/schemas/Dinero' }
+        estado: { type: string, enum: [SOLICITADA, AUTORIZADA, EJECUTADA, RECHAZADA] }
     DevolucionPendiente:
       type: object
       additionalProperties: false

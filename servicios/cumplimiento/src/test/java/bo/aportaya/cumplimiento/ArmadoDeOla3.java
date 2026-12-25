@@ -10,6 +10,7 @@ import bo.aportaya.cumplimiento.aplicacion.CU47EvaluarRiesgoDeProducto;
 import bo.aportaya.cumplimiento.aplicacion.CU48CalibrarReglas;
 import bo.aportaya.cumplimiento.aplicacion.CU49DesignarOficial;
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
+import bo.aportaya.cumplimiento.aplicacion.CU52ResponderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.CU53ElevarReclamo;
 import bo.aportaya.cumplimiento.aplicacion.CU56EjecutarPruebaDeContinuidad;
 import bo.aportaya.cumplimiento.aplicacion.CU94ElevarAlComite;
@@ -114,12 +115,20 @@ final class ArmadoDeOla3 {
         BaseDeCumplimiento.reclamoCU = new CU52AtenderReclamo(
                 datos,
                 reclamos,
-                gobierno,
                 outbox,
                 Reloj.delSistema(),
                 PoliticaDeCarril.TODOS_HABILES,
                 PoliticaDeCarril.DIAS_DE_RESPUESTA,
                 PoliticaDeCarril.MAXIMO_DIAS_DE_PRORROGA);
+        BaseDeCumplimiento.respuestaCU = new CU52ResponderReclamo(
+                datos,
+                reclamos,
+                gobierno,
+                BaseDeCumplimiento.DEVOLUCIONES,
+                outbox,
+                Reloj.delSistema(),
+                transacciones,
+                PoliticaDeCarril.DIAS_DE_RESPUESTA);
         BaseDeCumplimiento.instanciaCU =
                 new CU53ElevarReclamo(datos, reclamos, outbox, Reloj.delSistema(), URL_PUBLICA, DIAS_PARA_ELEVAR);
         BaseDeCumplimiento.continuidadCU = new CU56EjecutarPruebaDeContinuidad(

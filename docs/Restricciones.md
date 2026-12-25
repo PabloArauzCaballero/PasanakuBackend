@@ -2279,6 +2279,7 @@ CREATE TRIGGER tg_cribado_contraparte_transicion
 | R-CON-07 | Debe existir tarifario publicado vigente | ASFI | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
 | R-CON-08 | Los extractos se archivan con hash | ASFI | [[CU-15 Emitir extracto y certificado de saldo]] |
 | R-CON-09 | Una devolución rechazada deja una sola tarea en su reclamo: dice quién la toma y cómo se cierra, quien reclama no la ve, y quien rechazó no la cierra | Que lo prometido a la persona no se pierda (condición 160) | [[CU-52 Atender un reclamo en plazo]] |
+| R-CON-10 | Un reclamo se cierra a favor solo con una devolución de ese reclamo y esa persona, por el mismo monto y moneda, ya autorizada, y una devolución repara un solo reclamo | No contestarle «te lo devolvemos» a nadie sin que sea cierto (condición 184) | [[CU-52 Atender un reclamo en plazo]] |
 
 ```sql
 -- R-CON-01 · plazo guardado, nunca recalculado
@@ -2361,6 +2362,12 @@ ALTER TABLE tarea_de_reclamo
       AND (estado <> 'RESUELTA' OR (resuelta_en IS NOT NULL AND decision IS NOT NULL
                                     AND length(btrim(nota)) >= 20 AND resuelta_por <> rechazada_por))
   );
+
+-- R-CON-10 · una devolución repara un solo reclamo. El resto (de quién es, por cuánto y si está autorizada) lo sabe tarifas y lo
+-- comprueba CU-52 antes de cerrar: esta base no lee la ajena.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reclamo_cliente_devolucion
+  ON reclamo_cliente (devolucion_comision_id) WHERE devolucion_comision_id IS NOT NULL;
+
 CREATE OR REPLACE FUNCTION cumplimiento.fn_con_tarea_resuelta_final() RETURNS trigger AS $$
 BEGIN
   RAISE EXCEPTION 'R-CON-09: la tarea % ya se resolvio y no cambia', OLD.id;

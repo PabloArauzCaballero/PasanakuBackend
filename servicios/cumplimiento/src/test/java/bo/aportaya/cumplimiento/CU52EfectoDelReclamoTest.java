@@ -64,7 +64,7 @@ class CU52EfectoDelReclamoTest extends BaseDeCumplimiento {
 
     private void responder(UUID reclamo, String resultado) {
         transaccion.execute(t ->
-                reclamoCU.responder(new EntradaRespuesta(reclamo, resultado, "Respuesta de la entidad", null), ctx));
+                respuestaCU.responder(new EntradaRespuesta(reclamo, resultado, "Respuesta de la entidad", null), ctx));
     }
 
     private ConsultarEfectoDelReclamo.Resultado efecto(Optional<String> producto) {

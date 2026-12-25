@@ -14,6 +14,7 @@ export 'package:aportaya_cliente_tarifas/src/api/default_api.dart';
 export 'package:aportaya_cliente_tarifas/src/model/aceptar_cotizacion200_response.dart';
 export 'package:aportaya_cliente_tarifas/src/model/cambio_de_tarifario.dart';
 export 'package:aportaya_cliente_tarifas/src/model/costo_de_proveedor.dart';
+export 'package:aportaya_cliente_tarifas/src/model/devolucion_de_un_reclamo.dart';
 export 'package:aportaya_cliente_tarifas/src/model/devolucion_pendiente.dart';
 export 'package:aportaya_cliente_tarifas/src/model/dinero.dart';
 export 'package:aportaya_cliente_tarifas/src/model/entrada_cotizacion.dart';

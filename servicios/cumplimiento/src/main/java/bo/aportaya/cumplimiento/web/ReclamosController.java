@@ -1,6 +1,7 @@
 package bo.aportaya.cumplimiento.web;
 
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
+import bo.aportaya.cumplimiento.aplicacion.CU52ResponderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejaDeReclamos;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarEfectoDelReclamo;
 import bo.aportaya.cumplimiento.web.generado.ReclamosApi;
@@ -42,16 +43,19 @@ public class ReclamosController implements ReclamosApi {
     private final ConsultarEfectoDelReclamo efecto;
     private final ConsultarBandejaDeReclamos bandeja;
     private final CU52AtenderReclamo cu52;
+    private final CU52ResponderReclamo respuestas;
     private final SesionDeLaPeticion sesion;
 
     public ReclamosController(
             ConsultarEfectoDelReclamo efecto,
             ConsultarBandejaDeReclamos bandeja,
             CU52AtenderReclamo cu52,
+            CU52ResponderReclamo respuestas,
             SesionDeLaPeticion sesion) {
         this.efecto = efecto;
         this.bandeja = bandeja;
         this.cu52 = cu52;
+        this.respuestas = respuestas;
         this.sesion = sesion;
     }
 
@@ -118,7 +122,7 @@ public class ReclamosController implements ReclamosApi {
             UUID reclamoId, UUID idempotencyKey, EntradaRespuestaReclamo cuerpo) {
         Traza.marcarCasoDeUso("CU-52", reclamoId.toString());
         String resultado = cuerpo.getResultado().getValue();
-        var salida = cu52.responder(
+        var salida = respuestas.responder(
                 new CU52AtenderReclamo.EntradaRespuesta(
                         reclamoId, resultado, cuerpo.getRespuesta(), cuerpo.getDevolucionId()),
                 sesion.actual());

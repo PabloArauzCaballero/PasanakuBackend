@@ -25040,6 +25040,7 @@
     "ck_reclamo_prorroga_extendida",
     "ck_reclamo_reparacion",
     "ck_reclamo_conservacion",
+    "uq_reclamo_cliente_devolucion",
     "ix_reclamo_vencidos"
    ],
    "columnas": [
@@ -25411,7 +25412,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de auditoria.ticket_soporte, identidad.usuario, punto_reclamo, tarifas.devolucion_comision. La referencian instancia_reclamo, tarea_de_reclamo, tarifas.devolucion_comision. Reglas nombradas: ck_reclamo_cliente_moneda, ck_reclamo_plazo, ck_reclamo_dias, uq_reclamo_codigo, ck_reclamo_prorroga, ck_reclamo_prorroga_extendida, ck_reclamo_reparacion, ck_reclamo_conservacion, ix_reclamo_vencidos.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de auditoria.ticket_soporte, identidad.usuario, punto_reclamo, tarifas.devolucion_comision. La referencian instancia_reclamo, tarea_de_reclamo, tarifas.devolucion_comision. Reglas nombradas: ck_reclamo_cliente_moneda, ck_reclamo_plazo, ck_reclamo_dias, uq_reclamo_codigo, ck_reclamo_prorroga, ck_reclamo_prorroga_extendida, ck_reclamo_reparacion, ck_reclamo_conservacion, uq_reclamo_cliente_devolucion, ix_reclamo_vencidos.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

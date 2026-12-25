@@ -64,7 +64,7 @@ class CU52RespuestaTest extends BaseDeCumplimiento {
 
     private SalidaReclamo responder(UUID reclamo, String resultado, String texto, ContextoSesion ctx) {
         return transaccion.execute(
-                t -> reclamoCU.responder(new EntradaRespuesta(reclamo, resultado, texto, null), ctx));
+                t -> respuestaCU.responder(new EntradaRespuesta(reclamo, resultado, texto, null), ctx));
     }
 
     private int eventos(UUID reclamo) {
