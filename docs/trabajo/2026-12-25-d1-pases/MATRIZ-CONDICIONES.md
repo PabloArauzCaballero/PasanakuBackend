@@ -1,9 +1,9 @@
 # Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 82 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 83 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 84: 1 cerrada, 10 preparadas, 73 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 85: 1 cerrada, 10 preparadas, 74 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -93,6 +93,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 80 | La persona recibe aviso si su cobro, retiro o recarga se rechaza, y si se carga o cambia su cuenta de cobro | Abierta | No lo reproduje | E12 | TEST |
 | 81 | Los consentimientos de contratos quedan guardados y el borrado de datos se ejecuta | Abierta | No lo reproduje | E17 | Producción |
 | 82 | Hay alarmas de descuadres y de incidentes de transparencia | Abierta | No lo reproduje | E6 | Producción |
+| 83 | No se puede transferir a un grupo sin decir qué cuota: se rechaza y lleva a pagarla | Abierta | No lo reproduje. Falta sumar a la guía la consulta de E1 sobre transferencias viejas, para Tesorería | E1 | TEST |
 
 ## Fuera de la lista, y también frena
 
