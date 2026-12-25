@@ -29,7 +29,7 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | Variable | 🔒 | PR | Qué cargar | Si falta |
 |---|---|---|---|---|
 | `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` | no | #1037 | **`true` las dos** (condiciones 1, 2 y 16) | Quedan en `false`: se transfiere y se compra sin segunda confirmación |
-| `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` | no | #1073 (E1, dentro de #1149), E2 `-h7` | `false` al desplegar y **`true` en el paso 7-H**, con la app que trae `-h7` | Queda en `true`, y con la app anterior nadie puede registrar la cuenta donde cobra. En producción `false` impide arrancar |
+| `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` | no | #1073 (E1, dentro de #1149), E2 `-h7` | **`true`**, con la app nueva publicada antes de instalar (paso 5) | Queda en `true`. Con la app anterior nadie puede registrar la cuenta donde cobra. En producción `false` impide arrancar |
 | `CUOTA_EXIGIR_SEGUNDO_FACTOR` | no | E17 `-h7`, E2 `-h4` | `false` al desplegar y **`true` en el paso 7-H**, con la app nueva | Queda en `false`, y el pase no se da por cerrado |
 | `SOCIOS_RETIRO_EXIGIR_LIGADO` | no | #1113 | `false` hasta el portal nuevo de E9; después `true` | Queda en `false` |
 | `PAGO_AUTOMATICO_HABILITADO` | no | #1061 | Nada: queda en `false` (guía, «Lo que queda apagado») | Queda en `false` |

@@ -139,3 +139,11 @@ SELECT count(DISTINCT o.id) FROM nucleo_financiero.orden_recarga o
 ```
 
 3. Está desplegado el cambio de E6 que vuelve a preguntar por las órdenes vencidas.
+
+## 10. Reconocimiento de grupos cerrados (condición 167)
+
+Va después de TEST, y solo si #1150 (T1) está aprobado:
+
+- El esquema suma una tabla, `transparencia.logro_pendiente`. No toca filas existentes.
+- Un trabajo revisa cada hora los grupos con el reconocimiento pendiente.
+- Los grupos cerrados antes del cambio necesitan un reproceso, **después** de desplegar `transparencia`. Los pasos están en el `REPORTE.md` de ese PR.

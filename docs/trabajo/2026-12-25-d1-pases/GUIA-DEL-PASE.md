@@ -137,7 +137,7 @@ git -C repo fetch -q origin refs/pull/NUMERO/head && piezas repo FETCH_HEAD
 ```
 
 Tiene que salir `SEGUIR`. Con los interruptores en `true` y una pieza de menos, nadie podría transferir, comprar o registrar su cuenta para retirar. **No se resuelve apagándolos**: se para
-y se avisa. La cuota y la cuenta destino arrancan apagadas solo hasta el paso 7-H.
+y se avisa. La cuota arranca apagada solo hasta el paso 7-H.
 
 ## Paso 1 · Cargar las variables
 
@@ -150,8 +150,8 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
   nueva de AportaYa. Actualizala». La app nueva y el servidor nuevo se necesitan
   entre sí: la vieja no compra en el servidor nuevo, ni la nueva en el viejo. Por eso el APK está listo para bajar **antes** de desplegar, se despliega con la entrada cerrada y se
   reparte al terminar el paso 7, **antes de avisar que TEST volvió**.
-- **`CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` se carga en `false`, a mano, y pasa a `true` en el paso 7-H**, con la app que manda el código (E2 `-h7`) ya instalada. Ojo: al revés que las otras, **si no se carga vale `true`**, y con la app anterior nadie podría registrar su cuenta para cobrar.
-- **`CUOTA_EXIGIR_SEGUNDO_FACTOR` se carga en `false` y pasa a `true` en el paso 7-H**, con la app nueva ya instalada. Ese rato y el de la cuenta destino son las únicas excepciones: el pase no se da por cerrado mientras alguna siga en `false`.
+- **`CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` va en `true`** (si no se carga, también vale `true`). Con la app anterior nadie puede registrar su cuenta para cobrar: por eso el paso 5 espera la app nueva, con la `-h7` de E2, antes de instalar.
+- **`CUOTA_EXIGIR_SEGUNDO_FACTOR` se carga en `false` y pasa a `true` en el paso 7-H**, con la app nueva ya instalada. Ese rato es la única excepción: el pase no se da por cerrado mientras siga en `false`.
 - **Avisos de seguridad por correo: `CONTACTO_LLAVES`, `CONTACTO_LLAVE_VIGENTE=1` y `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api`.** Se cargan recién cuando la orquestadora
   confirme que el pase trae el reparto de correos por prioridad con tope diario (condición 103). Mientras no esté, **no se cargan y el pase no empieza**. Una sola
   variable alimenta a `identidad` y a `notificaciones`: no cargar valores distintos por servicio.
@@ -324,7 +324,7 @@ apagados
 
 Con `PARAR`, **no empezar** y avisar a la orquestadora: hay que saber desde cuándo estuvo encendido y qué se movió. No apagarlo sin avisar.
 
-**El perfil de TEST.** Las confirmaciones de la cuota y de la cuenta destino solo pueden empezar apagadas con perfil `local` o `test`; con otro, `aportes` y `entregas` no arrancan:
+**El perfil de TEST.** La confirmación de la cuota solo puede empezar apagada con perfil `local` o `test`; con otro, `aportes` no arranca:
 
 ```bash
 P=$(docker inspect "$(docker ps --format '{{.Names}}' | grep ^entregas- | head -1)" --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n 's/^SPRING_PROFILES_ACTIVE=//p')
@@ -881,6 +881,16 @@ git -C repo fetch -q origin test && git -C repo show FETCH_HEAD:despliegue/diagn
 
 Tiene que salir `IGUAL`, o solo menos personas en `S1`. Con otra diferencia, **parar** y avisar: el backoffice ya está cerrado y no se puede corregir desde ahí.
 
+**Esperar la app nueva antes de construir.** Se compila sola al fusionar y tarda unos 20 minutos; mientras, el paso 5-B se puede ir haciendo. El despliegue del paso 6 vuelve a abrir la entrada, así que la app
+tiene que estar publicada antes:
+
+```bash
+app_lista() { curl -sf "https://api.github.com/repos/PabloArauzCaballero/PasanakuBackend/releases?per_page=30" | awk -v c="$1" -F'"' '/"target_commitish"/ {ok = ($4 == c)} ok && /"browser_download_url".*\.apk"/ {print $4; n++} END {print n ? "SEGUIR" : "PARAR: la app de este codigo todavia no esta"}'; }
+git -C repo fetch -q origin test && app_lista "$(git -C repo rev-parse FETCH_HEAD)"
+```
+
+Con `PARAR`, repetir a los 5 minutos. Si pasó una hora, o la compilación falló, **no construir**: avisar a la orquestadora, con TEST todavía cerrado. Con `SEGUIR`, bajar esa app en el teléfono de prueba.
+
 ## Paso 5-B · Crear los canales de mensajes nuevos
 
 Van **antes** de los servicios. Si falta la cola de error de un canal, un solo mensaje ilegible lo deja detenido.
@@ -1045,7 +1055,7 @@ for c in $(docker ps --format '{{.Names}}'); do docker logs "$c" 2>&1 | grep -oE
 grep -E 'segundo-factor|consumo-de-|modelo-a|dinero-real|retiros.habilitados|doble-local' respaldos/interruptores-despues-del-pase.txt
 ```
 
-Tiene que decir `true` en los `exigir-segundo-factor` y en los `consumo-de-…`, y `false` en `modelo-a`, `dinero-real`, `retiros.habilitados` y
+Tiene que decir `true` en los `exigir-segundo-factor` (menos el de la cuota, hasta el paso 7-H) y en los `consumo-de-…`, y `false` en `modelo-a`, `dinero-real`, `retiros.habilitados` y
 `doble-local`. Si un servicio no arranca y su registro dice `Interruptores con un valor que no es exactamente true o false`, corregir en Coolify la variable que
 nombra: sin espacios, mayúsculas ni comillas.
 
@@ -1066,6 +1076,8 @@ nombra: sin espacios, mayúsculas ni comillas.
       otra la aprueba. Hacerlo con el backoffice nuevo y la sesión renovada: con una pestaña vieja la respuesta quedaría preparada y sin entregar.
 - [ ] **Dar un rol** a una persona de prueba del personal desde el backoffice. Si es un rol de riesgo alto, tiene que pedir una segunda persona.
 
+- [ ] Registrar o cambiar la cuenta para retirar: **sin código** (con una app sin actualizar) tiene que rechazarla y no guardar nada; con la app nueva pide el código, y entra.
+- [ ] **Reintentos** (condición 181). Con el teléfono: transferir, retirar y comprar, cortando la red apenas se confirma; cerrar la app, volver a abrirla y reintentar. Cada vez tiene que quedar **un solo movimiento** y el saldo bajar una vez.
 - [ ] **Intentar disolver un grupo de prueba y reemplazar a un integrante** (condición 185): los dos intentos tienen que ser rechazados, y el grupo queda igual. Si alguno avanza, **parar** y avisar: TEST no se reabre.
 
 Ninguna puede mostrar un error inesperado. Por último, repetir tres consultas del paso 3: asientos descuadrados en `0`; tipo de cambio, con `BOB a USD` en `SEGUIR`; y ancho de las columnas de avisos, en `255`.
@@ -1101,14 +1113,14 @@ La primera no tiene que mostrar nada. `identidad` tiene que decir `cpu=200000000
 
 **Avisos y expedientes viejos.** En el primer arranque, los oyentes nuevos (#1102) procesan también lo que quedó guardado en Kafka. Puede verse un pico de avisos o expedientes: no es una falla.
 
-**Confirmación para transferir y comprar** (freno, antes de reabrir). Lo que recibió cada contenedor; una variable vieja en `false` gana aunque el código nuevo pida confirmar:
+**Confirmación para transferir, comprar y cambiar la cuenta donde se cobra** (freno, antes de avisar que TEST volvió). Lo que recibió cada contenedor; una variable vieja en `false` gana aunque el código nuevo pida confirmar:
 
 ```bash
-seg() { grep -hE '^(TRANSFERENCIA|COMPRA)_EXIGIR_SEGUNDO_FACTOR=' | sort -u; }
-for c in $(docker ps --format '{{.Names}}'); do docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}'; done | seg | tee /dev/stderr | awk -F= '$2=="true"{b++} $2!="true"{m++} END{print (b==2 && !m) ? "SEGUIR" : "PARAR"}'
+seg() { grep -hE '^(TRANSFERENCIA|COMPRA|CUENTA_DESTINO)_EXIGIR_SEGUNDO_FACTOR=' | sort -u; }
+for c in $(docker ps --format '{{.Names}}'); do docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}'; done | seg | tee /dev/stderr | awk -F= '$2=="true"{b++} $2!="true"{m++} END{print (b==3 && !m) ? "SEGUIR" : "PARAR"}'
 ```
 
-Si dice `PARAR`, poner las dos en `true` en Coolify, redesplegar y repetir. La de la cuota se enciende aparte, en el paso 7-H.
+Si dice `PARAR`, poner las tres en `true` en Coolify, redesplegar y repetir. La de la cuota se enciende aparte, en el paso 7-H.
 
 **Un token por cada cuenta de servicio** (freno, antes de reabrir). Con lo que recibió cada contenedor:
 
@@ -1261,15 +1273,13 @@ Va **después** de desplegar, cuando las fotos nuevas ya se guardan limpias. Imp
 
 Pasarle los totales a la orquestadora. **No borrar nada:** si se eliminan las versiones viejas lo decide el usuario con ese número. No frena el pase.
 
-## Paso 7-H · Encender la confirmación de la cuota y la de la cuenta destino (freno para cerrar el pase)
+## Paso 7-H · Encender la confirmación de la cuota (freno para cerrar el pase)
 
 Con la app nueva ya instalada en el teléfono de prueba:
 
 1. En Coolify, `CUOTA_EXIGIR_SEGUNDO_FACTOR=true`, y redesplegar `grupos`, `aportes` e `identidad`, en ese orden.
 2. Desde la app nueva, pagar una cuota con saldo: tiene que pedir el código, y pagarse con él.
-3. En Coolify, `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR=true`, y redesplegar `entregas`. Solo si la app instalada trae la `-h7` de E2; si no, dejarla en `false`.
-4. Registrar o cambiar la cuenta para retirar: con una app sin actualizar tiene que rechazarla y no guardar nada; con la nueva pide el código, y entra.
-5. **Si alguna de las dos no se puede encender, el pase no está cerrado.** Avisar a la orquestadora.
+3. **Si no se puede encender, el pase no está cerrado.** Avisar a la orquestadora.
 
 ## Paso 8 · Volver a prender lo automático
 
@@ -1402,6 +1412,7 @@ Medido en Docker, en una máquina de 4 núcleos, con una base chica y sintética
 | Servicios nuevos hasta quedar sanos | 3 minutos 7 segundos |
 | **Corte, sin contar la construcción** | **3 minutos 44 segundos** |
 | Construcción de imágenes, que también es corte | No la medí en el servidor. Reservar al menos 1 hora |
+| Esperar la app nueva (paso 5), también con TEST cerrado | Entre 16 y 23 minutos en las tres últimas que salieron bien |
 | Vuelta atrás | 3 minutos 1 segundo, con las imágenes viejas ya construidas. Si hay que reconstruirlas, se suma ese tiempo |
 
 Las consultas del paso 3 están completas. Se vuelven a bajar el día del pase, por si cambiaron.

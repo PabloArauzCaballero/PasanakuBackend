@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 147: 1 cerrada, 25 preparadas, 121 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 152: 1 cerrada, 25 preparadas, 126 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -156,6 +156,11 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 179 | Ninguna cuota figura pagada sin su cobro en el libro, y las inversiones con el aliado y los retiros de negocios siguen apagados | Preparada | Guía, pasos 1-D, 3, 7 y 8. Probado con datos sintéticos (`evidencia/cuotas-sin-cobro.txt`); falta correrlo en TEST. No frena el despliegue, sí el cierre | D1 y quien opera TEST | TEST |
 | 178 | Deshacer el reverso de una cuota deja iguales el libro y la cuota | Abierta | E11 `-h17` (15d872bfd), sin PR. Consulta en la guía, antes y después; probada con datos sintéticos sobre el esquema de `test` | E11 | TEST |
 | 185 | Disolver un grupo y reemplazar a un integrante quedan apagados con su propio interruptor, y un intento se rechaza después de instalar | Abierta | Freno en la guía; falta el nombre del interruptor, que pasa E12. Sin esto no hay pase a `test` | E12, D1 | TEST |
+| 167 | El reconocimiento del grupo se evalúa cuando se cierra el último expediente abierto | Abierta | #1150 (T1), en revisión con R2. Pasos en `RIESGOS-MAIN.md`, sección 10 | T1 | Producción |
+| 181 | Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app | Abierta | Comprobación en el paso 7 de la guía. No lo reproduje | E1, E2, E3, E4, E6 | TEST |
+| 182 | Un servicio que no contesta se distingue siempre de un «no» en mensajes, alarmas y bandejas | Abierta | No lo reproduje | E6 y dueñas de cada servicio | Producción |
+| 183 | Un servicio que falla da un mensaje propio y 503, también en los registros | Abierta | No lo reproduje | E6 | TEST |
+| 184 | Un reclamo con devolución se cierra solo con la devolución de ese reclamo ya autorizada | Abierta | No lo reproduje | E5 | Producción |
 
 ## Fuera de la lista, y también frena
 
