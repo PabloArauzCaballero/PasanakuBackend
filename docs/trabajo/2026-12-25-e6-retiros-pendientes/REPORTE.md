@@ -41,4 +41,5 @@ fila no trae nombre, cuenta ni destino, y no se puede descargar. Prueba: 403 sin
 - Los filtros miran la página cargada, no todos los retiros; la ayuda del buscador lo dice.
 
 ## Decisiones y ambigüedades
+- El número de retiro se muestra entero y se puede copiar (revisión de R2): cortado con «…» no se leía con teclado ni al tocar.
 - La marca cuenta desde que se pidió, aunque el retiro siga en la espera de seguridad de la cuenta; esa fecha se muestra al lado.

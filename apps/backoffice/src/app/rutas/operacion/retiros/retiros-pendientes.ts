@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
+import { BotonCopiar } from '@aportaya/ui/boton-copiar/boton-copiar'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import type { ColumnaExportable } from '@aportaya/ui/exportar-listado/exportar'
@@ -28,7 +29,7 @@ const SIN_DESCARGA: ColumnaExportable<RetiroPendiente>[] = []
 @Component({
   selector: 'ap-retiros-pendientes',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CabeceraDePagina, ChipEstado, Fecha, ListadoPorCursorVista, Monto],
+  imports: [BotonCopiar, CabeceraDePagina, ChipEstado, Fecha, ListadoPorCursorVista, Monto],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Operación" [titulo]="t.titulo" [descripcion]="t.proposito" />
@@ -45,7 +46,7 @@ const SIN_DESCARGA: ColumnaExportable<RetiroPendiente>[] = []
             @case ('estado') { {{ estadoDe(r) }} }
             @case ('neto') { <ap-monto [monto]="r.neto.monto" [moneda]="r.neto.moneda" [etiqueta]="columna.titulo" /> }
             @case ('noAntesDe') { @if (enfriando(r)) { <ap-fecha [iso]="r.noAntesDe" /> } @else { {{ r.estado === 'EN_PROCESO' ? t.yaSeEnvio : t.yaPuedeSalir }} } }
-            @default { <span class="id" [attr.title]="r.ordenId">{{ r.ordenId }}</span> }
+            @default { <span class="id"><span class="numero">{{ r.ordenId }}</span><ap-boton-copiar [valor]="r.ordenId" [etiqueta]="'Copiar ' + r.ordenId" /></span> }
           }
         </ng-template>
       </ap-listado-por-cursor>
@@ -54,7 +55,9 @@ const SIN_DESCARGA: ColumnaExportable<RetiroPendiente>[] = []
   styles: `
     .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); min-width: 0; }
     .espera { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
-    .id { display: inline-block; max-width: 10ch; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; font-family: var(--mono); font-size: .92em; }
+    /* El número entero, partido en renglones: con «…» no se podía leer con teclado ni al tocar. */
+    .id { position: relative; display: inline-flex; align-items: center; } /* relative: el aviso oculto de «Copiado» no se escapa de la tabla. */
+    .numero { width: 19ch; white-space: normal; overflow-wrap: anywhere; font-family: var(--mono); font-size: .92em; }
   `,
 })
 export class RetirosPendientes {
