@@ -2,9 +2,12 @@
 #
 # PUBLICARLO ES UNA DECISION DEL USUARIO: este archivo solo lo deja listo. Pasos y riesgos en despliegue/GRAFANA.md.
 #
+# Es OTRO Grafana, no el del tunel: el del tunel vive en `aportaya-interna`, al lado de la base. Tiene su propio volumen. Con el
+# del tunel entraria la cuenta de aquel, porque usuario y clave solo valen la primera vez. La prueba del compose falla si se repite.
+#
 # Se entra solo con usuario y clave. Sin acceso anonimo, sin registro, sin tableros publicos y sin instalar plugins.
-# Prometheus no se publica: Grafana lo consulta por `aportaya-metricas`, una red que solo comparten ellos dos. NO esta en
-# `aportaya-interna`, para que la herramienta expuesta a internet no quede al lado de la base ni de los servicios.
+# Prometheus no se publica: Grafana lo consulta por `aportaya-metricas`, una red que solo comparten ellos dos. A internet mira
+# solo `borde`, un nginx que corta las rutas que no hacen falta. Grafana no esta ni en `aportaya-interna` ni en `coolify`.
 # Los nombres de los ajustes se comprobaron contra conf/defaults.ini de la imagen 13.3.1.
 name: aportaya-grafana
 
@@ -15,15 +18,54 @@ networks:
   publica:
     external: true
     name: coolify
+  # Solo `borde` y `grafana`.
+  propia: {}
 
 volumes:
   datos_grafana:
-    name: aportaya-datos-grafana
+    name: aportaya-datos-grafana-publico
 
 services:
+  # El dominio va en ESTE servicio, puerto 8080.
+  borde:
+    image: nginxinc/nginx-unprivileged:1.27-alpine
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.1"
+          memory: 64m
+    cpus: "0.1"
+    mem_limit: 64m
+    volumes:
+      - ./despliegue/observabilidad/grafana/coolify/borde.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      grafana:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/login || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks: [publica, propia]
+
   grafana:
     image: grafana/grafana:13.3.1
     restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        if [ "$${#GF_SECURITY_ADMIN_PASSWORD}" -lt 16 ] || [ "$${#GF_SECURITY_SECRET_KEY}" -lt 16 ]; then
+          echo "GRAFANA_ADMIN_PASSWORD y GRAFANA_SECRET_KEY llevan 16 caracteres o mas: Grafana no arranca" >&2; sleep 30; exit 1
+        fi
+        exec /run.sh
     read_only: true
     tmpfs:
       - /tmp
@@ -69,7 +111,10 @@ services:
       GF_CLOUD_MIGRATION_ENABLED: "false"
       GF_SUPPORT_BUNDLES_ENABLED: "false"
     volumes:
-      - ./despliegue/observabilidad/grafana/coolify:/etc/grafana/provisioning:ro
+      - ./despliegue/observabilidad/grafana/coolify/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./despliegue/observabilidad/grafana/coolify/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./despliegue/observabilidad/grafana/coolify/plugins:/etc/grafana/provisioning/plugins:ro
+      - ./despliegue/observabilidad/grafana/coolify/alerting:/etc/grafana/provisioning/alerting:ro
       - datos_grafana:/var/lib/grafana
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/api/health || exit 1"]
@@ -77,4 +122,4 @@ services:
       timeout: 5s
       retries: 18
       start_period: 20s
-    networks: [metricas, publica]
+    networks: [metricas, propia]
