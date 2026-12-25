@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
 /**
@@ -24,6 +25,14 @@ import org.springframework.stereotype.Component;
 public class BandejaRepositorio {
 
     public static final String AVISO_COMERCIAL = "AVISO_COMERCIAL";
+
+    /** El hecho del catalogo con el que se guarda un aviso comercial. */
+    public Optional<UUID> eventoComercial(DSLContext dsl) {
+        return dsl.select(DSL.field("id", UUID.class))
+                .from(DSL.table(DSL.name("notificaciones", "evento_notificable")))
+                .where(DSL.field("tipo", String.class).eq(AVISO_COMERCIAL))
+                .fetchOptional(0, UUID.class);
+    }
 
     /** {@code comercial} nulo trae los dos grupos. */
     public List<AvisoRecibido> listar(

@@ -10,6 +10,7 @@ import bo.aportaya.notificaciones.dominio.campanas.Contenido;
 import bo.aportaya.notificaciones.dominio.campanas.TextoDeCampana;
 import bo.aportaya.notificaciones.dominio.puertos.PermisosDeAvisosComerciales;
 import bo.aportaya.notificaciones.dominio.puertos.ProveedorDePush;
+import bo.aportaya.notificaciones.infraestructura.BandejaRepositorio;
 import bo.aportaya.notificaciones.infraestructura.CampanaPushRepositorio;
 import bo.aportaya.notificaciones.infraestructura.DestinatarioDeCampanaRepositorio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
@@ -147,7 +148,8 @@ abstract class BaseDeCampanas {
                 dueno,
                 proveedor,
                 new CanalesDePush(datos, transacciones),
-                new CampanaEnBandeja(new NotificacionRepositorio(), new SupresionRepositorio()),
+                new CampanaEnBandeja(
+                        new NotificacionRepositorio(), new BandejaRepositorio(), new SupresionRepositorio()),
                 reloj,
                 Duration.ofMinutes(6),
                 3);

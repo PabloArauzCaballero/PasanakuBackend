@@ -19,10 +19,13 @@ import org.springframework.stereotype.Component;
 public class CampanaEnBandeja {
 
     private final NotificacionRepositorio notificaciones;
+    private final BandejaRepositorio bandeja;
     private final SupresionRepositorio supresiones;
 
-    public CampanaEnBandeja(NotificacionRepositorio notificaciones, SupresionRepositorio supresiones) {
+    public CampanaEnBandeja(
+            NotificacionRepositorio notificaciones, BandejaRepositorio bandeja, SupresionRepositorio supresiones) {
         this.notificaciones = notificaciones;
+        this.bandeja = bandeja;
         this.supresiones = supresiones;
     }
 
@@ -30,8 +33,7 @@ public class CampanaEnBandeja {
         if (supresiones.estaSuprimidoElUsuario(dsl, envio.usuarioId(), "COMERCIAL")) {
             return;
         }
-        UUID evento = notificaciones
-                .eventoDeTipo(dsl, BandejaRepositorio.AVISO_COMERCIAL)
+        UUID evento = bandeja.eventoComercial(dsl)
                 .orElseThrow(() -> new IllegalStateException("Falta el hecho AVISO_COMERCIAL en el catalogo"));
         var registro = notificaciones.registrar(
                 dsl,

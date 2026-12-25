@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: notificaciones
-  version: 1.4.0
+  version: 1.6.0
   description: >-
     Servicio notificaciones. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -27,7 +27,7 @@ info:
     1.3.0 (2026-12-25) · E8 (ADR-086, aditivo): campanas push con prefijo propio `/campanas-push` (CU-180 a CU-182): armar,
     probar, aprobar entre dos personas, enviar, medir y el toque que informa la app.
 
-    1.4.0 (2026-12-25) · E8 (CU-184, aditivo): la bandeja de la persona, con prefijo propio `/bandeja`: leer sus avisos,
+    1.6.0 (2026-12-25) · E8 (CU-184, aditivo): la bandeja de la persona, con prefijo propio `/bandeja`: leer sus avisos,
     marcar uno o todos como leidos.
 
 servers:
