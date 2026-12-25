@@ -54,6 +54,7 @@ class AvisosDeSoporteResilienciaTest extends BaseDeTiempoReal {
     @BeforeAll
     static void levantar() throws Exception {
         String servidores = BaseDePrueba.kafka().getBootstrapServers();
+        apartarEventosAjenos();
         try (var admin = AdminClient.create(Map.of(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, servidores))) {
             if (!admin.listTopics().names().get().contains(TEMA)) {
                 admin.createTopics(List.of(new NewTopic(TEMA, 3, (short) 1)))
@@ -184,8 +185,7 @@ class AvisosDeSoporteResilienciaTest extends BaseDeTiempoReal {
                                 UUID.randomUUID());
                 return null;
             });
-            // La base es compartida con las demas pruebas y el relevo va por tandas: se releva hasta que salga ESTE
-            // evento, como hace en produccion cada segundo.
+            // Se releva hasta que salga ESTE evento, como hace en produccion cada segundo.
             long limite = System.nanoTime() + ESPERA.toNanos();
             while (contar(
                             "SELECT count(*) FROM conversaciones.evento_dominio WHERE agregado_id = ? AND estado = 'PUBLICADO'",
