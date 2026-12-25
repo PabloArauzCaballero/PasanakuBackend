@@ -21,7 +21,7 @@
 | H6.S1.M1–M7 | Correcciones de la revisión de R3 y de la orquestadora (tabla abajo) | `test_avisos.py` · `:servicios:notificaciones` · `promtool` | PASS |
 | H5.S1.M1–M3 | Variables documentadas, guardias en verde, PR abierto | [H5-guardias.txt](./evidencia/H5-guardias.txt) | PASS |
 | H8.S1.M1–M7, M9 | Ocho alarmas nuevas (ALR-11 a ALR-18), los dos ajustes de R3 y las críticas también por correo, contra un doble | `evidencia/H8-alarmas-de-dinero-y-sello.txt` | PASS |
-| H8.S1.M10 | ALR-11 mira cada par evento y consumidor: ve la devolución que no llegó a las billeteras y lo que pidieron los socios. «Sin medición» va en gris | `AlarmasDeDineroContratoTest`; reproducción de R3 como `rol_alarmas`; Grafana real | PASS |
+| H8.S1.M10 | ALR-11 mira cada par evento y consumidor: ve la devolución que no llegó a las billeteras y lo que pidieron los socios. «Sin medición» va en gris | `AlarmasDeDineroContratoTest`; `AlarmaDineroSinAsentarRepositorioTest` con base real, que falla con la función anterior; Grafana real | PASS |
 
 ## A medias
 ### H4.S1.M2 — Proponer y resolver cambios desde la pantalla

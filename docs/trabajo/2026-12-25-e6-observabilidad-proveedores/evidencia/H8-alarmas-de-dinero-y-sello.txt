@@ -58,3 +58,20 @@ ALR-18=2
      0
 (1 row)
 
+
+== AlarmaDineroSinAsentarRepositorioTest, PostgreSQL real, como rol_alarmas
+== con la funcion como estaba (sin los pares nuevos)
+AlarmaDineroSinAsentarRepositorioTest > una devolucion del fondo asentada cuenta mientras la plata no llegue a las billeteras FAILED
+    expected: 1
+     but was: 0
+AlarmaDineroSinAsentarRepositorioTest > una venta y un retiro reales de un negocio cuentan hasta que el libro los asienta FAILED
+    expected: 1
+     but was: 0
+> Task :servicios:nucleo-financiero:integrationTest FAILED
+BUILD FAILED in 17s
+33 actionable tasks: 1 executed, 32 up-to-date
+tests="2" skipped="0" failures="2" errors="0"
+== con la corregida
+BUILD SUCCESSFUL in 16s
+33 actionable tasks: 2 executed, 31 up-to-date
+tests="2" skipped="0" failures="0" errors="0"
