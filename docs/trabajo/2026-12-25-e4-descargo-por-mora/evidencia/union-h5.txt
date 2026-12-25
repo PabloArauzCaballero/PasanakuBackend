@@ -7,4 +7,6 @@ Esquema sobre la base con #1065, dos veces: rc=0. Humo en base nueva: 161 OK, 0 
 Union unica con #1097 (b0d230f7c): garantia 553, notificaciones 530, identidad 1035, 0 fallas; testBarrido PASS; app 2122; backoffice 1854.
 Esquema sobre bases existentes, con semillas y datos de prueba: dev (50f9183e2) y test (e74ddb1b6), la union dos veces, rc=0 en todas.
 Las dos terminan identicas a una base nueva (pg_dump sin comentarios: 0 diferencias). La base de TEST real no se toco.
-Falta el commit de E12: notificaciones descartaria el segundo recordatorio por repetido.
+Con el commit de E12 (faae39415): el recordatorio y el aviso de firme salen una vez por cada plazo. Vuelto a correr: garantia 553,
+notificaciones 535, 0 fallas; testBarrido PASS; generados sin diferencias. No cambia el esquema, la app ni el backoffice.
+Inventario de capturas (P3 de R2): las tres rutas de «Tus casos» quedan declaradas; inventario_test PASS.

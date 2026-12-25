@@ -85,6 +85,8 @@ final class LecturaDeExpedientes {
                 variables,
                 diasHabiles,
                 limite,
+                // Aditivo: un evento anterior no lo trae y se avisa una vez por expediente, como hasta ahora.
+                FIRME.equals(registro.topic()) && c.hasNonNull("fechaLimite") ? limite(c) : null,
                 "ACCESO_RECUPERADO".equals(c.path("motivoDelAviso").asText()) ? instante(c, "accesoDesde") : null);
     }
 
