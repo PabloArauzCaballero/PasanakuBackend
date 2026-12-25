@@ -50,6 +50,8 @@ Un archivo ajeno no se toca: se pide el cambio a su dueña con `send_message` y 
 17. Fondo de garantía: el reverso de un recargo que llega antes que el recargo deja el fondo con plata ya devuelta (error que ya estaba en `dev`, halló R3). Lo arregla E6 en `-h4`, revisa R1, y entra ANTES que el `earliest` de garantia. Correr la consulta que detecta fondos afectados.
 18. Transparencia: ningún grupo nuevo se sella (la ventana desde el origen supera los 366 días que admite el núcleo; halló T2). Lo arregla E10 en `-h2`, revisa R3. Reprocesar los eventos que quedaron en la cola muerta.
 19. Confirmar en el servidor de TEST que `CONSUMO_DE_ASIENTOS_HABILITADO` no esté en `false`: apagado, las entregas quedan sin asiento. En el compose de desarrollo viene apagado (T2 lo probó encendido: el asiento entra y cuadra).
+20. Datos personales de la semilla (#994): correr en TEST el conteo que R3 dejó en el PR; si las filas viejas están, reemplazarlas con el paso escrito ahí. Según `despliegue/TEST.md` esa semilla no entra en TEST, sin verificar en el servidor.
+21. Producción, no TEST: Contabilidad confirma el mapeo de cuentas (`CUENTAS_LOGICAS_APTO_PRODUCCION`). Sin eso el servicio de dinero no arranca, y E6 agrega que tampoco arranque con el consumo de asientos apagado.
 
 ## Trabajo
 
