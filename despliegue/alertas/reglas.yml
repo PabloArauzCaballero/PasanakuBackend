@@ -186,8 +186,9 @@ reglas:
     evento_notificable: OPERACION_COLA_MUERTA
     runbook: docs/operacion/alarmas/ALR-08-mensajes-en-cola-muerta.md
     fuente: prometheus
+    # `last_over_time`: mientras notificaciones se reinicia no hay medida, y sin medida la alarma no se da por resuelta.
     detector: |
-      max(aportaya_notificaciones_cola_muerta > :cola_muerta_maximo)
+      max(last_over_time(aportaya_notificaciones_cola_muerta[15m]) > :cola_muerta_maximo)
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

@@ -45,54 +45,54 @@
 
 ## H1 — Grafana con tableros
 **CA:** Dado el stack con servicios corriendo, cuando Sistemas entra con su clave, entonces ve cuatro tableros con datos; sin clave no ve nada.
-**DoD:** consultas de cada panel ejecutadas contra datos reales + capturas miradas. **Estado:** EN CURSO
+**DoD:** consultas de cada panel ejecutadas contra datos reales + capturas miradas. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Métrica de llamadas a proveedores | Cada llamada deja duración y resultado, sin datos personales | `:servicios:notificaciones:test --tests '*MedicionDeProveedores*'` | TODO |
-| H1.S1.M2 | Cuatro tableros generados y versionados | Regenerar no deja diferencias | `generar_tableros.py --verificar` | TODO |
-| H1.S1.M3 | Grafana en el compose desplegado y en el local | Sin anónimo, sin puerto público, sin clave no arranca | `test_generar_compose.py` + `docker compose config` | TODO |
-| H1.S1.M4 | Tableros con datos reales | Ningún panel falla y los de servicios tienen datos | `verificar_tableros.py` contra el stack | TODO |
-| H1.S1.M5 | Memoria y retención medidas | Hay cifras medidas y tope declarado | `docker stats` | TODO |
+| H1.S1.M1 | Métrica de llamadas a proveedores | Cada llamada deja duración y resultado, sin datos personales | `:servicios:notificaciones:test --tests '*MedicionDeProveedores*'` | HECHO |
+| H1.S1.M2 | Cuatro tableros generados y versionados | Regenerar no deja diferencias | `generar_tableros.py --verificar` | HECHO |
+| H1.S1.M3 | Grafana en el compose desplegado y en el local | Sin anónimo, sin puerto público, sin clave no arranca | `test_generar_compose.py` + `docker compose config` | HECHO |
+| H1.S1.M4 | Tableros con datos reales | Ningún panel falla y los de servicios tienen datos | `verificar_tableros.py` contra el stack | HECHO |
+| H1.S1.M5 | Memoria y retención medidas | Hay cifras medidas y tope declarado | `docker stats` | HECHO |
 
 ## H2 — Alarmas que avisan solas
 **CA:** Dada una cola detenida, cuando pasa una vuelta del evaluador, entonces los roles responsables tienen un aviso en la campana, una sola vez.
-**DoD:** ensayo con incidente inyectado y servicios reales. **Estado:** TODO
+**DoD:** ensayo con incidente inyectado y servicios reales. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Reglas por métricas: errores, proveedor y servicio sin métricas | Cada una con procedimiento y umbral provisorio | `AlarmasContratoTest` | TODO |
-| H2.S1.M2 | Modo continuo que avisa por la campana, con reintento | Un aviso por alarma aunque se reinicie | `test_evaluar_alarmas.py` | TODO |
-| H2.S1.M3 | Rol y permiso mínimos para emitir y para leer | Solo emite avisos de alerta; solo lee lo que usan las reglas | prueba web negativa + consulta de permisos | TODO |
-| H2.S1.M4 | Evaluador en el compose desplegado | Corre solo y declara su salud | `docker compose config` + ensayo | TODO |
+| H2.S1.M1 | Reglas por métricas: errores, proveedor y servicio sin métricas | Cada una con procedimiento y umbral provisorio | `AlarmasContratoTest` | HECHO |
+| H2.S1.M2 | Modo continuo que avisa por la campana, con reintento | Un aviso por alarma aunque se reinicie | `test_avisos.py` | HECHO |
+| H2.S1.M3 | Rol y permiso mínimos para emitir y para leer | Solo emite avisos de alerta; solo lee lo que usan las reglas | prueba web negativa + consulta de permisos | HECHO |
+| H2.S1.M4 | Evaluador en el compose desplegado | Corre solo y declara su salud | `docker compose config` + ensayo | HECHO |
 
 ## H3 — Proveedores: servidor
 **CA:** Dado un proveedor de mensajería, cuando una persona propone un cambio y otra lo aprueba, ambas con segundo factor, entonces se aplica una sola vez y queda registro.
-**DoD:** pruebas contra PostgreSQL real, con matriz negativa. **Estado:** TODO
+**DoD:** pruebas contra PostgreSQL real, con matriz negativa. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Tablas `cambio_proveedor` y `evidencia_step_up_mensajeria` | DDL generado sin diferencias | `generar_ddl.py` + `aplicar.sql` | TODO |
-| H3.S1.M2 | Medición por proveedor: adaptador, latencia, error, consumo, costo | Lo que no se midió viaja ausente | `*OperacionDeProveedores*` | TODO |
-| H3.S1.M3 | Proponer, aprobar y rechazar | Misma persona, evidencia ajena o reusada: rechazo | `*CambioDeProveedor*` | TODO |
+| H3.S1.M1 | Tablas `cambio_proveedor` y `evidencia_step_up_mensajeria` | DDL generado sin diferencias | `generar_ddl.py` + `aplicar.sql` | HECHO |
+| H3.S1.M2 | Medición por proveedor: adaptador, latencia, error, consumo, costo | Lo que no se midió viaja ausente | `*OperacionDeProveedores*` | HECHO |
+| H3.S1.M3 | Proponer, aprobar y rechazar | Misma persona, evidencia ajena o reusada: rechazo | `*CambioDeProveedor*` | HECHO |
 
 ## H4 — Proveedores: pantalla
 **CA:** Dado alguien que no es de sistemas, cuando abre Proveedores, entonces entiende cómo está cada uno y qué puede hacer.
-**DoD:** Vitest, axe y capturas en tres anchos y dos temas. **Estado:** TODO
+**DoD:** Vitest, axe y capturas en tres anchos y dos temas. **Estado:** A MEDIAS (H4.S1.M2: ver REPORTE.md)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Salud, prioridad, adaptador, latencia, error, consumo y costo | Sin dato se lee «Sin medición» | Vitest | TODO |
-| H4.S1.M2 | Proponer y resolver cambios | Dinero e identidad no ofrecen acciones | Vitest | TODO |
-| H4.S1.M3 | Enlace a los tableros | Sin dirección configurada se explica cómo entrar | Vitest | TODO |
-| H4.S1.M4 | Capturas miradas y corregidas | 3 anchos × 2 temas | Playwright | TODO |
+| H4.S1.M1 | Salud, prioridad, adaptador, latencia, error, consumo y costo | Sin dato se lee «Sin medición» | Vitest | HECHO |
+| H4.S1.M2 | Proponer y resolver cambios | Dinero e identidad no ofrecen acciones | Vitest | A MEDIAS |
+| H4.S1.M3 | Enlace a los tableros | Sin dirección configurada se explica cómo entrar | Vitest | HECHO |
+| H4.S1.M4 | Capturas miradas y corregidas | 3 anchos × 2 temas | Playwright | HECHO |
 
 ## H5 — Cierre
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | Variables de despliegue escritas | Cada una dice qué pasa si falta | `despliegue/TEST.md` | TODO |
-| H5.S1.M2 | Generados y regresión en verde | Guardias de CI sin diferencias | guardias + suites | TODO |
-| H5.S1.M3 | Reporte y PR a `dev` | Sin fusionar | enlace del PR | TODO |
+| H5.S1.M1 | Variables de despliegue escritas | Cada una dice qué pasa si falta | `despliegue/TEST.md` | HECHO |
+| H5.S1.M2 | Generados y regresión en verde | Guardias de CI sin diferencias | guardias + suites | HECHO |
+| H5.S1.M3 | Reporte y PR a `dev` | Sin fusionar | enlace del PR | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

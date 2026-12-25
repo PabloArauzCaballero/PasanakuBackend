@@ -26,8 +26,15 @@ export const porcentaje = (v: string) => `${v.replace(/\.?0+$/, '').replace('.',
 
 export const adaptadorDe = (p: ProveedorConOperacion): string => (p.operacion ? (ADAPTADOR[p.operacion.adaptador]?.nombre ?? p.operacion.adaptador) : SIN_MEDICION)
 
-/** El estado que vale es el que enruta (`operacion.encendido`): la columna `activo` de la base no manda para Gmail. */
-export const estadoDe = (p: ProveedorConOperacion): string => (p.operacion ? (p.operacion.encendido ? 'Encendido' : 'Apagado') : p.activo === 'Activo' ? 'Encendido' : 'Apagado')
+/**
+ * El estado que vale es el que enruta (`operacion.encendido`): la columna `activo` de la base no manda para Gmail. Por eso, sin la
+ * operación, el de mensajería no se sabe; el de los demás es el de su servicio.
+ */
+export function estadoDe(p: ProveedorConOperacion): string {
+  if (p.operacion) return p.operacion.encendido ? 'Encendido' : 'Apagado'
+  if (p.mensajeria || p.activo === undefined) return SIN_MEDICION
+  return p.activo === 'Activo' ? 'Encendido' : 'Apagado'
+}
 
 /** La salud nace en 100 sin haber mandado nada, y con el simulador siempre sube: ninguna de las dos mide a un tercero. */
 export function saludDe(p: ProveedorConOperacion): string {

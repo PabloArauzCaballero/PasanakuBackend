@@ -1,0 +1,105 @@
+> **AVANCE: 18 / 19 — 94,7 %.**
+
+# Reporte — E6 · Observabilidad (Grafana, alertas) y control de proveedores
+
+- PR: https://github.com/PabloArauzCaballero/PasanakuBackend/pull/979 (a `dev`, sin fusionar)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e6-observabilidad-proveedores-20261225`
+- Peldaño: servidor, alarmas y tableros `VERIFIED` en un stack levantado en el contenedor; pantalla `VERIFIED` contra dobles; el cambio de
+  proveedor de punta a punta queda en `TESTED` hasta que `identidad` acepte el acto.
+- **Falta algo para usarlo:** en un entorno real nadie puede confirmar todavía un cambio de proveedor. `identidad` rechaza el acto
+  (400 `AP-VAL-02`) porque su lista es cerrada, y ese servicio es de otro carril.
+- **No había selector de entorno dev/test/prod en Proveedores.** Se buscó en la pantalla, en su dominio y en sus textos. No se
+  sacó nada ni se inventó uno.
+
+## Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1–M5 | Cuatro tableros versionados con datos de cinco servicios reales; Grafana pide clave y no tiene puerto público | `verificar_tableros.py` | PASS: 41 consultas, 0 rotas, 3 sin series · [H1-tableros.txt](./evidencia/H1-tableros.txt) |
+| H2.S1.M1–M4 | Ocho alarmas que se evalúan solas cada minuto y avisan en la campana | stack con incidentes inyectados · `AlarmasContratoTest` 9/9 · `test_avisos.py` 11/11 | PASS: sonaron ALR-03, 05, 06, 07 y 08 · [H2-alarmas.txt](./evidencia/H2-alarmas.txt) |
+| H3.S1.M1–M3 | Proponer, aprobar y rechazar un cambio con dos personas; la base también lo impide | `:servicios:notificaciones:test webTest integrationTest` | PASS: 408 pruebas, 0 fallas · ciclo HTTP en [H3-ciclo-http.txt](./evidencia/H3-ciclo-http.txt) |
+| H4.S1.M1, M3, M4 | Salud, prioridad, conexión en uso, demora, fallas, mensajes y costo; enlace a los tableros | Vitest + Playwright con axe | PASS: 13/13 E2E, 3 anchos × 2 temas |
+| H5.S1.M1–M3 | Variables documentadas, guardias en verde, PR abierto | [H5-guardias.txt](./evidencia/H5-guardias.txt) | PASS |
+
+## A medias
+### H4.S1.M2 — Proponer y resolver cambios desde la pantalla
+- **Qué anda:** los diálogos, el motivo, el segundo factor y la aprobación de otra persona, contra dobles. El servidor real completó el
+  ciclo por HTTP con sesiones reales de `identidad` y la evidencia firmada por un doble (regla 65: correcto, límite e inválido).
+- **Qué no anda:** en un entorno real, pedir el código falla: `identidad` contesta 400 `AP-VAL-02`.
+- **Qué falta exactamente:** en `identidad`, agregar `CAMBIAR_PROVEEDOR_DE_MENSAJERIA` a los actos sin dinero y a los valores
+  permitidos de `acto`, y `aportaya-notificaciones` a los de `audiencia`, con su prueba de contrato. Es un agregado, no rompe a nadie.
+- **Dónde quedó:** esta rama; compila y sus pruebas pasan. El espejo de la pantalla está en `sistemas/dominio/paso-de-seguridad-v2.ts`.
+
+## Pendiente
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| ninguna microtarea sin empezar | — | — |
+
+## Evidencia
+```text
+$ ./gradlew :servicios:notificaciones:test :servicios:notificaciones:webTest :servicios:notificaciones:integrationTest
+RC=0 · 408 pruebas, 0 omitidas, 0 fallas, 0 errores
+$ ng test --watch=false            (suite completa del backoffice)
+Test Files  315 passed · Tests  1938 passed
+$ playwright test e2e/visual-proveedores.e2e.ts
+13 passed
+$ aplicar.sql + prueba_humo.sql sobre base vacía · semillas dos veces
+aplicar=0 · 159 ok, 0 falla · 53|86|279 → 53|86|279 (roles, permisos, asignaciones: la segunda corrida no agrega nada)
+```
+- Artifact de capturas: `backoffice-capturas-<sha>` del CI de este PR. Las de Grafana se miraron en el contenedor y no están en el CI.
+
+### Defectos propios encontrados al probar, ya corregidos
+| Qué pasaba | Cómo se vio | Arreglo |
+|---|---|---|
+| Con errores 500 reales el tablero decía 0 % | 60 errores provocados | La consulta cuenta también las series recién nacidas |
+| ALR-07 sonaba al reiniciar el recolector | reinicio del Collector | Ventana de cinco minutos |
+| ALR-08 se daba por resuelta al reiniciar `notificaciones`, con mensajes todavía pendientes | reinicio del servicio | No se publica nada hasta medir, y la regla tolera el hueco |
+| Con la consulta caída, la pantalla decía «Con simulador 0», «Apagado» y «no tiene configurada su dirección» | captura del estado parcial | Dice «—» y «Sin medición», y no afirma lo que no sabe |
+| El costo 0 de fábrica se leía como gratis | comparar lista y ficha | «Sin medición»; lo demás dice «estimado» |
+
+### Seguridad (regla 90.6)
+| Amenaza | Control | Prueba |
+|---|---|---|
+| Una sola persona apaga un canal | Dos sesiones distintas y `ck_cambio_proveedor_cuatro_ojos` en la base (R-NOT-05) | `CU83CambioDeProveedorTest`: por la aplicación y por la base |
+| Reusar o desviar un segundo factor | Atado a persona, acto y recurso; un solo uso, en una tabla sellada | Vencida, ajena, de otro acto, de otro recurso y repetida: rechazadas |
+| Entrar a Grafana sin permiso | Sin anónimo, sin registro, puerto solo en el propio servidor, no arranca con clave corta | Anónimo 401 · `admin/admin` 401 |
+| El evaluador como puerta a los datos | Rol propio que lee solo las columnas de las reglas, y cuenta que solo emite alertas | `permission denied` y `read-only transaction` en H2 |
+| Datos personales en métricas | Etiquetas: proveedor, canal, adaptador y resultado | `MedicionDeProveedoresTest` |
+
+Riesgo residual: la evidencia se ata al proveedor o al cambio, no a la acción (encender, apagar, prioridad); la acción la controla la
+segunda persona, que la ve antes de firmar.
+
+## No cubierto
+- Los 17 servicios a la vez: se midió con cinco. La memoria con todos hay que volver a mirarla en TEST.
+- El servidor de TEST (no se tocó) y un arranque por Coolify.
+- Un envío real por Gmail, Firebase o SMS: Gmail se ejercitó con credenciales falsas, para verlo fallar.
+- ALR-01, 02 y 04 no se inyectaron en este trabajo; su ensayo es el de `despliegue/ensayos/alarmas/`, que no se volvió a correr.
+- El guion que crea la cuenta `SERVICIO_ALARMAS` en TEST: revisada la sintaxis, sin ejecutar.
+- Lector de pantalla real.
+- Paneles sin series: eventos de Kafka no procesados (no hubo ninguno) y llamadas a proveedores de los últimos minutos al medir.
+
+## Desvíos del plan
+Archivos fuera de la lista literal del encargo, por necesidad:
+- `Dockerfile.esquema` y `aplicar-esquema.sh` (la imagen y la clave del evaluador), `scripts/modelo.py`, `generar_ddl.py`, semilla de roles
+  (`SERVICIO_ALARMAS`, `ALARMA_EMITIR`) y `sql/` generado; runbooks ALR-05 a 08; `AlarmasContratoTest`; dos líneas en `ci.yml`.
+- `servicios/auditoria`: **solo** tres catálogos JSON generados, que el CI exige al día. Ningún código.
+- Backoffice: `sistemas/dominio`, `sistemas/textos.ts` y la matriz de roles (un rol más).
+- `aprovisionar_cuentas_servicio_test.sh`: una línea para la cuenta de las alarmas.
+
+## Riesgos residuales y deuda
+- Si `identidad` o `notificaciones` están caídos, la alarma no llega a la campana: reintenta y el contenedor queda «no sano». Falta un
+  canal externo.
+- Si `notificaciones` se reinicia justo después de una tanda de fallas, ALR-06 puede perder esa tanda.
+- La bitácora central no recibe el cambio (auditoría es de otro carril). El rastro es la tabla `cambio_proveedor`.
+- Pagos e identidad no informan qué adaptador corre ni sus mediciones: la pantalla dice «Sin medición».
+- No hay pantalla para reprocesar mensajes en cola muerta; el procedimiento está en ALR-08.
+- SOPORTE no puede leer la campana (le falta un permiso): por eso se avisa también al rol de escalamiento.
+
+## Decisiones y ambigüedades
+| Pregunta | Supuesto tomado | A quién |
+|---|---|---|
+| ¿Quién agrega el acto en `identidad`? | No se tocó | Orquestadora |
+| ¿Se publica Grafana con dominio? | No: túnel | Pablo |
+| ¿Se pueden conmutar proveedores de dinero o de identidad? | No: solo lectura | Pablo y Cumplimiento |
+| ¿Apagado de emergencia por una sola persona? | No: siempre dos | Pablo |
+| ¿Se puede encender un canal que usa el simulador? | Sí, con advertencia: es lo que usa TEST | Pablo |
+| Umbrales de las alarmas | Provisorios (`apto_produccion: false`) | Operaciones y Tesorería |

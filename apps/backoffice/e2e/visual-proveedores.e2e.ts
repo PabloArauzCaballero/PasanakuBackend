@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { sinViolacionesGraves } from './apoyo/accesibilidad'
 import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
 
 /**
@@ -70,6 +71,7 @@ for (const viewport of VIEWPORTS) {
       await expect(page.getByText('Sin medición').first()).toBeVisible()
       await sinDesborde(page)
       await captura(page, 'lista', viewport, tema)
+      await sinViolacionesGraves(page, 'lista')
 
       const abrirFicha = page.getByRole('button', { name: /Ver la ficha de Gmail/ })
       await abrirFicha.focus()
@@ -77,9 +79,11 @@ for (const viewport of VIEWPORTS) {
       const cajon = page.getByRole('dialog')
       await expect(cajon.getByText('1,2 s')).toBeVisible()
       await captura(page, 'ficha', viewport, tema)
+      await sinViolacionesGraves(page, 'ficha')
       await cajon.getByRole('button', { name: 'Cambiar prioridad' }).click()
       await expect(page.getByLabel('Motivo', { exact: false }).first()).toBeVisible()
       await captura(page, 'pedir', viewport, tema)
+      await sinViolacionesGraves(page, 'pedir')
       expect(errores).toEqual([])
     })
 
@@ -88,11 +92,13 @@ for (const viewport of VIEWPORTS) {
       await page.getByRole('button', { name: 'Aprobar' }).click()
       await expect(page.getByRole('dialog')).toBeVisible()
       await captura(page, 'aprobar', viewport, tema)
+      await sinViolacionesGraves(page, 'aprobar')
       await page.keyboard.press('Escape')
       await expect(page.getByRole('dialog')).toBeHidden()
       await page.getByRole('button', { name: 'Rechazar' }).click()
       await expect(page.getByLabel('Por qué no')).toBeVisible()
       await captura(page, 'rechazar', viewport, tema)
+      await sinViolacionesGraves(page, 'rechazar')
       expect(errores).toEqual([])
     })
   }
