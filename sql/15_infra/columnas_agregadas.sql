@@ -116,6 +116,10 @@ ALTER TABLE publicidad.anunciante ADD COLUMN IF NOT EXISTS usuario_dueno_id UUID
 COMMENT ON COLUMN publicidad.anunciante.usuario_dueno_id IS 'NULL, IDX, M1';
 ALTER TABLE publicidad.clic_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN publicidad.clic_anuncio.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
+ALTER TABLE publicidad.conjunto_anuncios ADD COLUMN IF NOT EXISTS tope_por_persona_dia SMALLINT;
+ALTER TABLE publicidad.conjunto_anuncios DROP CONSTRAINT IF EXISTS ck_conjunto_anuncios_tope_por_persona_dia;
+ALTER TABLE publicidad.conjunto_anuncios ADD CONSTRAINT ck_conjunto_anuncios_tope_por_persona_dia CHECK (tope_por_persona_dia > 0);
+COMMENT ON COLUMN publicidad.conjunto_anuncios.tope_por_persona_dia IS 'NULL, CK: > 0';
 ALTER TABLE publicidad.impresion_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN publicidad.impresion_anuncio.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE publicidad.publicacion_comercial ADD COLUMN IF NOT EXISTS categoria_id UUID;

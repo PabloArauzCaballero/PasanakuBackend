@@ -20,7 +20,7 @@ Las **28 tablas** de este módulo. Justificación de negocio en [[14_publicidad_
 | [[campana_publicitaria]] | 11 | 2 | 2 |
 | [[segmento_audiencia]] | 6 | 1 | 1 |
 | [[espacio_publicitario]] | 6 | 0 | 1 |
-| [[conjunto_anuncios]] | 10 | 3 | 1 |
+| [[conjunto_anuncios]] | 11 | 3 | 1 |
 | [[pieza_creativa]] | 8 | 1 | 3 |
 | [[publicacion_comercial]] | 13 | 3 | 3 |
 | [[compra_a_aliado]] | 15 | 3 | 3 |

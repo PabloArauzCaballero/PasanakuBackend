@@ -7,7 +7,7 @@ clase: ConjuntoAnuncios
 modulo: "14 — Publicidad y Campañas"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 10
+columnas: 11
 fk_salientes: 3
 fk_entrantes: 1
 append_only: false
@@ -30,6 +30,7 @@ append_only: false
 | `moneda` | CHAR(3) | — | no | — |
 | `puja_maxima` | DECIMAL(10,2) | — | no | CK: > 0 |
 | `modelo_puja` | VARCHAR(10) | — | no | CK |
+| `tope_por_persona_dia` | SMALLINT | — | sí | NULL, CK: > 0 |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
 
 ## Claves foráneas salientes

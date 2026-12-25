@@ -623,7 +623,7 @@ entity "segmento_audiencia" as segaud {
   nombre : VARCHAR(100)
   criterios : JSONB
   reutilizable : BOOLEAN
-  # creado_por : UUID <<FK>>
+  # creado_por : UUID <<FK, NULL>>
   creado_en : TIMESTAMPTZ
 }
 
@@ -648,6 +648,7 @@ entity "conjunto_anuncios" as conjanun {
   moneda : CHAR(3)
   puja_maxima : DECIMAL(10,2) <<CK: > 0>>
   modelo_puja : VARCHAR(10) <<CK>>
+  tope_por_persona_dia : SMALLINT <<NULL, CK: > 0>>
   estado : VARCHAR(15) <<CK, IDX>>
 }
 

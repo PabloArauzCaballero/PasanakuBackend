@@ -40,14 +40,21 @@ public class CU113EntregarAnuncio {
 
     private final Datos datos;
     private final EntregaRepositorio entregas;
+    private final EleccionDeAnuncio eleccion;
     private final CampanaRepositorio campanas;
     private final Outbox outbox;
     private final Reloj reloj;
 
     public CU113EntregarAnuncio(
-            Datos datos, EntregaRepositorio entregas, CampanaRepositorio campanas, Outbox outbox, Reloj reloj) {
+            Datos datos,
+            EntregaRepositorio entregas,
+            EleccionDeAnuncio eleccion,
+            CampanaRepositorio campanas,
+            Outbox outbox,
+            Reloj reloj) {
         this.datos = datos;
         this.entregas = entregas;
+        this.eleccion = eleccion;
         this.campanas = campanas;
         this.outbox = outbox;
         this.reloj = reloj;
@@ -88,30 +95,25 @@ public class CU113EntregarAnuncio {
             if (!Boolean.TRUE.equals(espacio.activo())) {
                 return Salida.sinAnuncio("ESPACIO_INACTIVO");
             }
-            // AP-CU113-02 · el espacio tiene cupo finito y no se estira.
-            if (entregas.enEntrega(dsl, espacio.id()) >= espacio.capacidadMaximaSimultanea()) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(113, 2),
-                        "El espacio %s ya esta en su capacidad maxima.".formatted(espacio.codigo()));
-            }
-
-            // `reloj.hoy()` y no `ahora.toLocalDate()`: el presupuesto DIARIO de un
-            // anunciante boliviano se agota con el dia boliviano. `ahora` esta en UTC, asi
-            // que entre las 20:00 y la medianoche de La Paz daba el dia siguiente y el
-            // presupuesto del dia arrancaba de cero cuatro horas antes de tiempo.
-            var candidatos = entregas.candidatos(dsl, espacio.id(), reloj.hoy());
-            var ganador = SubastaDelEspacio.ganador(candidatos);
-            if (ganador.isEmpty()) {
+            var elegida = eleccion.elegir(dsl, espacio, entrada, ahora);
+            if (elegida.ganador().isEmpty()) {
                 // AP-CU113-01 · no es un error de cliente: el espacio no muestra nada.
-                agotarLosQueNoLlegan(dsl, candidatos);
+                agotarLosQueNoLlegan(dsl, elegida.vivos());
+                // AP-CU113-02 · el espacio tiene cupo finito y no se estira.
+                if (elegida.hayUnoEsperando() && !entrada.desdeLaApp()) {
+                    throw new ErrorDeNegocio(
+                            CodigoError.de(113, 2),
+                            "El espacio %s ya esta en su capacidad maxima.".formatted(espacio.codigo()));
+                }
                 return Salida.sinAnuncio("SIN_ANUNCIO_ELEGIBLE");
             }
 
-            var elegido = ganador.get();
+            var elegido = elegida.ganador().get();
             var origen = entregas.origenDelConjunto(dsl, elegido.conjuntoId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(113, 1), "Ese conjunto no existe."));
 
             entregas.marcarEnEntrega(dsl, elegido.anuncioId(), ahora);
+            entregas.renovarConjunto(dsl, elegido.conjuntoId());
             BigDecimal costo = elegido.costoDeLaImpresion();
             var nueva = entregas.registrarImpresion(
                     dsl,
@@ -237,7 +239,16 @@ public class CU113EntregarAnuncio {
     }
 
     /** Sin clave, cada llamada es una vista nueva (dos vistas del mismo banner son dos impresiones). */
-    public record Entrada(UUID espacioPublicitarioId, UUID usuarioId, String claveIdempotencia) {
+    public record Entrada(
+            UUID espacioPublicitarioId,
+            UUID usuarioId,
+            String claveIdempotencia,
+            String plataforma,
+            boolean desdeLaApp) {
+        public Entrada(UUID espacioPublicitarioId, UUID usuarioId, String claveIdempotencia) {
+            this(espacioPublicitarioId, usuarioId, claveIdempotencia, null, false);
+        }
+
         public Entrada(UUID espacioPublicitarioId, UUID usuarioId) {
             this(espacioPublicitarioId, usuarioId, null);
         }

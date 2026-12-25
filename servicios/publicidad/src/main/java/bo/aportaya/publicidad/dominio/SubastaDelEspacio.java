@@ -53,9 +53,13 @@ public final class SubastaDelEspacio {
             return costoDeImpresion(modeloPuja, pujaMaxima);
         }
 
-        /** Cierto si lo que costaria mostrarlo cabe en lo que le queda del dia. */
+        /**
+         * Cierto si lo que puede costar mostrarlo cabe en lo que le queda del dia. En CPC mostrarlo es gratis, pero trae
+         * un toque que si se cobra: sin plata para ese toque no se muestra, o el tope del dia no seria un tope.
+         */
         public boolean puedeEntregar() {
-            return costoDeLaImpresion().compareTo(disponibleHoy()) <= 0;
+            BigDecimal posible = costoDeLaImpresion().max(costoDeClic(modeloPuja, pujaMaxima));
+            return posible.compareTo(disponibleHoy()) <= 0;
         }
     }
 
@@ -65,6 +69,14 @@ public final class SubastaDelEspacio {
             return BigDecimal.ZERO.setScale(DECIMALES_DEL_COSTO, RoundingMode.UNNECESSARY);
         }
         return pujaMaxima.divide(POR_MIL, DECIMALES_DEL_COSTO, RoundingMode.HALF_UP);
+    }
+
+    /**
+     * Cierto si el precio por mil se reparte sin redondeo en cada vista. Con otro precio cada vista se cobra redondeada y
+     * mil vistas no suman lo que se acordo.
+     */
+    public static boolean cabeExactoPorVista(BigDecimal precioPorMil) {
+        return costoDeImpresion(CPM, precioPorMil).multiply(POR_MIL).compareTo(precioPorMil) == 0;
     }
 
     /** Lo que cuesta un clic: en CPC, la puja; en CPM el clic no se cobra aparte. */

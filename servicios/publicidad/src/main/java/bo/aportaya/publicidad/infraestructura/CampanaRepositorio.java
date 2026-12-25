@@ -15,8 +15,9 @@ public class CampanaRepositorio {
 
     private static final String ESQUEMA = "publicidad";
 
-    public UUID crear(
+    public void crear(
             DSLContext dsl,
+            UUID id,
             UUID cuentaPublicitariaId,
             String nombre,
             String objetivo,
@@ -25,7 +26,6 @@ public class CampanaRepositorio {
             OffsetDateTime inicio,
             OffsetDateTime fin) {
 
-        UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name(ESQUEMA, "campana_publicitaria")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("cuenta_publicitaria_id", UUID.class), cuentaPublicitariaId)
@@ -38,7 +38,6 @@ public class CampanaRepositorio {
                 .set(DSL.field("fecha_fin", OffsetDateTime.class), fin)
                 .set(DSL.field("estado", String.class), "EN_REVISION")
                 .execute();
-        return id;
     }
 
     public UUID agregarConjunto(
@@ -50,7 +49,8 @@ public class CampanaRepositorio {
             BigDecimal presupuestoDiario,
             String moneda,
             BigDecimal pujaMaxima,
-            String modeloPuja) {
+            String modeloPuja,
+            Integer topePorPersonaDia) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name(ESQUEMA, "conjunto_anuncios")))
@@ -60,6 +60,7 @@ public class CampanaRepositorio {
                 .set(DSL.field("espacio_publicitario_id", UUID.class), espacioId)
                 .set(DSL.field("nombre", String.class), nombre)
                 .set(DSL.field("presupuesto_diario", BigDecimal.class), presupuestoDiario)
+                .set(DSL.field("tope_por_persona_dia", Integer.class), topePorPersonaDia)
                 .set(DSL.field("moneda", String.class), moneda)
                 .set(DSL.field("puja_maxima", BigDecimal.class), pujaMaxima)
                 .set(DSL.field("modelo_puja", String.class), modeloPuja)
@@ -113,6 +114,16 @@ public class CampanaRepositorio {
                         .set(DSL.field("estado", String.class), "RECHAZADA")
                         .where(DSL.field("id", UUID.class).eq(campanaId))
                         .and(DSL.field("estado", String.class).eq("EN_REVISION"))
+                        .execute()
+                == 1;
+    }
+
+    /** Pausa o reanuda, solo desde el estado que se espera (regla 96.3.2). */
+    public boolean cambiarEstado(DSLContext dsl, UUID campanaId, String desde, String hacia) {
+        return dsl.update(DSL.table(DSL.name(ESQUEMA, "campana_publicitaria")))
+                        .set(DSL.field("estado", String.class), hacia)
+                        .where(DSL.field("id", UUID.class).eq(campanaId))
+                        .and(DSL.field("estado", String.class).eq(desde))
                         .execute()
                 == 1;
     }

@@ -83,7 +83,7 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 2.0.0
+  version: 2.1.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -1124,6 +1124,266 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   # =====================================================================================================
+  # ADR-087 · ANUNCIOS (2.1.0, aditivo). Prefijo propio `/anuncios`: la herramienta de quien no es de sistemas
+  # (CU-183) y lo que ve la app (CU-113). Lugares y publicos van en palabras; el costo NUNCA viaja a la app.
+  # =====================================================================================================
+  /anuncios/lugares:
+    get:
+      operationId: listarLugaresDeAnuncio            # CU-183
+      summary: CU-183 · Donde puede salir un anuncio, en palabras
+      description: >-
+        Solo los lugares que la app muestra de verdad. Pagar, retirar, confirmar y la billetera no son lugares de
+        anuncio (ADR-087). Exige PUBLICIDAD_CAMPANA_GESTIONAR, PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR.
+      responses:
+        '200':
+          description: Los lugares
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeLugares' }
+        '403': { description: Sin el permiso de la operacion }
+        '401': { description: Sin sesion }
+
+  /anuncios/publicos:
+    get:
+      operationId: listarPublicosDeAnuncio           # CU-183
+      summary: CU-183 · A quien se le puede mostrar, en palabras
+      description: >-
+        Solo los publicos que el servicio sabe comprobar. Los que usan el historial de compras aparecen cuando
+        `aportaya.publicidad.publicos-por-compras` esta encendido.
+      responses:
+        '200':
+          description: Los publicos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDePublicosDeAnuncio' }
+        '403': { description: Sin el permiso de la operacion }
+        '401': { description: Sin sesion }
+
+  /anuncios/imagenes:
+    get:
+      operationId: listarImagenesDeAnuncio           # CU-183
+      summary: CU-183 · Las imagenes de un anunciante, con su revision
+      parameters:
+        - { name: anuncianteId, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200':
+          description: De la mas nueva a la mas vieja
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeImagenes' }
+        '403': { description: Sin permiso o el anunciante no es suyo }
+        '401': { description: Sin sesion }
+    post:
+      operationId: subirImagenDeAnuncio              # CU-183
+      summary: CU-183 · Sube la imagen de un anuncio, que nace pendiente de revision
+      description: >-
+        JPG o PNG de hasta 2 MB y de 600 a 4096 pixeles por lado mayor. El tipo se decide por el contenido, nunca por la
+        extension ni el Content-Type (ADR-034). La misma Idempotency-Key devuelve la misma imagen.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [anuncianteId, titulo, archivo]
+              properties:
+                anuncianteId: { type: string, format: uuid }
+                titulo: { type: string, minLength: 1, maxLength: 60 }
+                texto: { type: string, maxLength: 120 }
+                archivo: { type: string, format: binary }
+      responses:
+        '201':
+          description: Guardada, en cola de revision
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImagenDeAnuncio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU183-01 IMAGEN_NO_ADMITIDA
+        '503': { description: El almacen de archivos no responde; no se guardo nada }
+        '403': { description: Sin permiso o el anunciante no es suyo }
+        '401': { description: Sin sesion }
+
+  /anuncios/imagenes/{piezaId}/contenido:
+    get:
+      operationId: verImagenDeAnuncio                # CU-183
+      summary: CU-183 · La imagen, para revisarla o previsualizarla
+      parameters:
+        - $ref: '#/components/parameters/PiezaId'
+      responses:
+        '200':
+          description: La imagen
+          content:
+            image/*:
+              schema: { type: string, format: binary }
+        '404': { description: No existe o no se subio como archivo }
+        '503': { description: El almacen de archivos no responde }
+        '403': { description: Sin permiso o la imagen no es suya }
+        '401': { description: Sin sesion }
+
+  /anuncios/campanas:
+    get:
+      operationId: listarAnuncios                    # CU-183
+      summary: CU-183 · Los anuncios con su desempeno, el que empieza mas tarde primero
+      description: >-
+        Una fila por campana con un anuncio. Con cero vistas el desempeno es SIN_MEDICION y no trae porcentaje. Exige
+        PUBLICIDAD_APROBAR_CAMPANA, PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: antesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: antesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina del listado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeAnuncios' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '403': { description: Sin el permiso de la operacion }
+        '401': { description: Sin sesion }
+    post:
+      operationId: crearAnuncio                      # CU-183
+      summary: CU-183 · Arma el anuncio entero y lo manda a revision
+      description: >-
+        Campana, conjunto y anuncio en una sola transaccion, con una imagen ya APROBADA. La misma Idempotency-Key
+        devuelve el mismo anuncio: no reserva el presupuesto dos veces. Otra persona lo aprueba en
+        `/publicidad/campanas/{campanaId}/aprobacion`.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAnuncioCompleto' }
+      responses:
+        '201':
+          description: EN_REVISION
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnuncioCompleto' }
+        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU183-02 IMAGEN_SIN_APROBAR · AP-CU183-03 DATOS_INVALIDOS
+        '403': { description: Sin permiso o la cuenta no es suya }
+        '401': { description: Sin sesion }
+
+  /anuncios/campanas/{campanaId}:
+    get:
+      operationId: verAnuncio                        # CU-183
+      summary: CU-183 · Un anuncio con su desempeno
+      parameters:
+        - $ref: '#/components/parameters/CampanaId'
+      responses:
+        '200':
+          description: El anuncio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnuncioCompleto' }
+        '404': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '403': { description: Sin permiso o la campana no es suya }
+        '401': { description: Sin sesion }
+
+  /anuncios/campanas/{campanaId}/pausa:
+    post:
+      operationId: pausarAnuncio                     # CU-183
+      summary: CU-183 · Deja de mostrarlo ya mismo
+      parameters:
+        - $ref: '#/components/parameters/CampanaId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: PAUSADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnuncioCompleto' }
+        '404': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '409':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU183-05 ESTADO_NO_PERMITE
+        '403': { description: Sin permiso o la campana no es suya }
+        '401': { description: Sin sesion }
+
+  /anuncios/campanas/{campanaId}/reanudacion:
+    post:
+      operationId: reanudarAnuncio                   # CU-183
+      summary: CU-183 · Lo vuelve a mostrar
+      parameters:
+        - $ref: '#/components/parameters/CampanaId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: ACTIVA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnuncioCompleto' }
+        '404': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '403': { description: Sin permiso o la campana no es suya }
+        '401': { description: Sin sesion }
+
+  /anuncios/lugares/{lugar}/vistas:
+    post:
+      operationId: mostrarAnuncio                    # CU-113
+      summary: CU-113 · El anuncio que le toca a esta persona en este lugar
+      description: >-
+        Lo pide la app cuando el lugar esta a la vista. Registra la vista y la cobra a quien anuncia. 204 cuando no hay
+        ninguno: es un resultado normal. La misma Idempotency-Key devuelve la misma vista. Exige PARTICIPANTE; la
+        persona sale de la sesion, nunca del cuerpo.
+      parameters:
+        - name: lugar
+          in: path
+          required: true
+          schema: { type: string, enum: [INICIO, GRUPOS] }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: plataforma, in: query, required: false, schema: { type: string, enum: [ANDROID, IPHONE] } }
+      responses:
+        '200':
+          description: El anuncio, siempre marcado como publicidad
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AnuncioParaMostrar' }
+        '204': { description: No hay anuncio para mostrar }
+        '404': { description: Ese lugar no muestra anuncios }
+        '403': { description: Sin el permiso de la operacion }
+        '401': { description: Sin sesion }
+
+  /anuncios/vistas/{impresionId}/imagen:
+    get:
+      operationId: verImagenDeLaVista                # CU-113
+      summary: CU-113 · La imagen del anuncio que esta persona esta viendo
+      parameters:
+        - $ref: '#/components/parameters/ImpresionId'
+      responses:
+        '200':
+          description: La imagen
+          content:
+            image/*:
+              schema: { type: string, format: binary }
+        '404': { description: No existe o la vista es de otra persona }
+        '503': { description: El almacen de archivos no responde }
+        '403': { description: Sin el permiso de la operacion }
+        '401': { description: Sin sesion }
+
+  /anuncios/vistas/{impresionId}/toque:
+    post:
+      operationId: tocarAnuncio                      # CU-113
+      summary: CU-113 · La persona toco el anuncio
+      description: Uno por vista, aunque llegue repetido o con otra clave. Solo sobre una vista propia.
+      parameters:
+        - $ref: '#/components/parameters/ImpresionId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '204': { description: Registrado }
+        '404': { description: No existe o la vista es de otra persona }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '403': { description: Sin el permiso de la operacion }
+        '401': { description: Sin sesion }
+
+  # =====================================================================================================
   # MKT OLA 2 · SOCIOS (1.4.0, aditivo). Prefijo propio `/socios` (modelo.PREFIJOS) para que el servidor
   # genere `SociosApi`, aparte de `PublicidadApi`: los lotes de la Ola 2 no tocan los archivos de la Ola 1.
   # Roles: operador = permiso PUBLICIDAD_ANUNCIANTES · portal = permiso PORTAL_SOCIO (rol ANUNCIANTE) MAS el
@@ -2141,6 +2401,114 @@ components:
       description: El id del vinculo `representante_socio_comercial` (no el del usuario).
       schema: { type: string, format: uuid }
   schemas:
+    ListaDeLugares:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/LugarDeAnuncio' } }
+    LugarDeAnuncio:
+      type: object
+      required: [codigo, nombre, descripcion, capacidad, ocupados]
+      properties:
+        codigo: { type: string, enum: [INICIO, GRUPOS] }
+        nombre: { type: string }
+        descripcion: { type: string }
+        capacidad: { type: integer, description: Cuantos anuncios se turnan a la vez }
+        ocupados: { type: integer, description: Cuantos se estan turnando ahora }
+    ListaDePublicosDeAnuncio:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/PublicoDeAnuncio' } }
+    PublicoDeAnuncio:
+      type: object
+      required: [codigo, nombre]
+      properties:
+        codigo: { type: string, enum: [TODAS, ANDROID, IPHONE, COMPRO_EN_LA_TIENDA, SIN_COMPRAS] }
+        nombre: { type: string }
+    ListaDeImagenes:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/ImagenDeAnuncio' } }
+    ImagenDeAnuncio:
+      type: object
+      required: [piezaCreativaId, titulo, estadoModeracion, creadaEn]
+      properties:
+        piezaCreativaId: { type: string, format: uuid }
+        titulo: { type: string }
+        texto: { type: [string, 'null'] }
+        estadoModeracion: { type: string, enum: [PENDIENTE, APROBADA, RECHAZADA] }
+        motivo: { type: [string, 'null'], description: Por que se rechazo }
+        creadaEn: { type: string, format: date-time }
+    EntradaAnuncioCompleto:
+      type: object
+      additionalProperties: false
+      required: [cuentaPublicitariaId, piezaCreativaId, nombre, lugar, publico, fechaInicio, fechaFin, moneda, presupuestoTotal, presupuestoDiario, cobro, precio, topePorPersonaDia]
+      properties:
+        cuentaPublicitariaId: { type: string, format: uuid }
+        piezaCreativaId: { type: string, format: uuid }
+        nombre: { type: string, minLength: 1, maxLength: 120 }
+        lugar: { type: string, enum: [INICIO, GRUPOS] }
+        publico: { type: string, enum: [TODAS, ANDROID, IPHONE, COMPRO_EN_LA_TIENDA, SIN_COMPRAS] }
+        fechaInicio: { type: string, format: date-time }
+        fechaFin: { type: string, format: date-time }
+        moneda: { type: string, enum: [BOB, USD] }
+        presupuestoTotal: { type: string, pattern: '^[0-9]{1,12}\.[0-9]{2}$' }
+        presupuestoDiario: { type: string, pattern: '^[0-9]{1,10}\.[0-9]{2}$' }
+        cobro: { type: string, enum: [POR_MIL_VISTAS, POR_TOQUE] }
+        precio: { type: string, pattern: '^[0-9]{1,8}\.[0-9]{2}$', description: Lo que cuestan mil vistas o un toque }
+        topePorPersonaDia: { type: integer, minimum: 1, maximum: 20 }
+    PaginaDeAnuncios:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AnuncioCompleto' } }
+        proximoAntesDe: { type: [string, 'null'], format: date-time }
+        proximoAntesDeId: { type: [string, 'null'], format: uuid }
+    AnuncioCompleto:
+      type: object
+      required: [campanaId, nombre, anunciante, piezaCreativaId, titulo, lugar, nombreDelLugar, nombreDelPublico, estado, fechaInicio, presupuestoTotal, presupuestoDiario, cobro, precio, desempeno]
+      properties:
+        campanaId: { type: string, format: uuid }
+        nombre: { type: string }
+        anunciante: { type: string, description: Razon social con que se le factura }
+        piezaCreativaId: { type: string, format: uuid }
+        titulo: { type: string }
+        texto: { type: [string, 'null'] }
+        lugar: { type: string, enum: [INICIO, GRUPOS] }
+        nombreDelLugar: { type: string }
+        nombreDelPublico: { type: string }
+        estado: { type: string, enum: [BORRADOR, EN_REVISION, ACTIVA, PAUSADA, RECHAZADA, FINALIZADA] }
+        fechaInicio: { type: string, format: date-time }
+        fechaFin: { type: [string, 'null'], format: date-time }
+        presupuestoTotal: { $ref: '#/components/schemas/Dinero' }
+        presupuestoDiario: { $ref: '#/components/schemas/Dinero' }
+        cobro: { type: string, enum: [POR_MIL_VISTAS, POR_TOQUE] }
+        precio: { $ref: '#/components/schemas/Dinero' }
+        topePorPersonaDia: { type: [integer, 'null'] }
+        desempeno: { $ref: '#/components/schemas/DesempenoDeAnuncio' }
+    DesempenoDeAnuncio:
+      type: object
+      required: [medicion, vistas, personas, admiteToques, toques, gastado]
+      properties:
+        medicion: { type: string, enum: [CON_DATOS, SIN_MEDICION] }
+        vistas: { type: integer, format: int64 }
+        personas: { type: integer, format: int64, description: Personas distintas que lo vieron }
+        admiteToques: { type: boolean, description: False si el anunciante no tiene pagina en la tienda a donde llevar }
+        toques: { type: integer, format: int64 }
+        porcentajeDeToques: { type: [string, 'null'], description: 'Toques sobre vistas, con dos decimales; null sin vistas o si no admite toques' }
+        gastado: { type: string, description: 'Suma de vistas y toques, con cuatro decimales, en la moneda del anuncio' }
+    AnuncioParaMostrar:
+      type: object
+      required: [impresionId, anunciante, titulo]
+      properties:
+        impresionId: { type: string, format: uuid }
+        anunciante: { type: string }
+        titulo: { type: string }
+        texto: { type: [string, 'null'] }
+        socioId: { type: [string, 'null'], format: uuid, description: La pagina de la tienda que abre al tocarlo; null si no abre nada }
+
     Monto:
       type: string
       pattern: '^-?\d+\.\d{2}$'

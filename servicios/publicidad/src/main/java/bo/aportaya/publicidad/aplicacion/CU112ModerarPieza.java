@@ -56,10 +56,17 @@ public class CU112ModerarPieza {
 
     @Transactional
     public UUID subir(EntradaPieza entrada, ContextoSesion ctx) {
+        return subir(UUID.randomUUID(), entrada, ctx);
+    }
+
+    /** Con el identificador elegido por quien llama: asi un reintento reconoce la pieza que ya subio (CU-183). */
+    @Transactional
+    public UUID subir(UUID id, EntradaPieza entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
-            UUID id = creativas.subirPieza(
+            creativas.subirPieza(
                     dsl,
+                    id,
                     entrada.anuncianteId(),
                     entrada.titulo(),
                     entrada.texto(),

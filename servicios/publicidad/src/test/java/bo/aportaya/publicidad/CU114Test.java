@@ -27,7 +27,7 @@ class CU114Test extends EscenarioDeCampana {
 
     /** Un mes con consumo: una impresion CPC gratis y un clic que si cuesta. */
     private BigDecimal consumir(String puja) {
-        campanaEnAire("500.00", "50.00", puja, "CPC");
+        campanaEnAire("500.00", "200.00", puja, "CPC"); // el dia alcanza para el clic mas caro
         var impresion = transaccion.execute(t -> entregaCU.entregar(new Entrada(espacioId, null), operaciones));
         var clic = transaccion.execute(t -> entregaCU.registrarClic(impresion.impresionId(), operaciones));
         return clic.costo();

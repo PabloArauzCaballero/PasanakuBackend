@@ -13,8 +13,9 @@ public class CreativaRepositorio {
 
     private static final String ESQUEMA = "publicidad";
 
-    public UUID subirPieza(
+    public void subirPieza(
             DSLContext dsl,
+            UUID id,
             UUID anuncianteId,
             String titulo,
             String texto,
@@ -22,7 +23,6 @@ public class CreativaRepositorio {
             String tipoRecurso,
             OffsetDateTime ahora) {
 
-        UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name(ESQUEMA, "pieza_creativa")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("anunciante_id", UUID.class), anuncianteId)
@@ -33,7 +33,6 @@ public class CreativaRepositorio {
                 .set(DSL.field("estado_moderacion", String.class), "PENDIENTE")
                 .set(DSL.field("creada_en", OffsetDateTime.class), ahora)
                 .execute();
-        return id;
     }
 
     /**

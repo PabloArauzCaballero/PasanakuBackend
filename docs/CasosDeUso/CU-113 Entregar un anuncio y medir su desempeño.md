@@ -32,7 +32,8 @@ normas: [Política comercial interna]
 ## Flujo principal
 
 1. Al pedirse un espacio, el sistema elige un `anuncio` elegible por espacio,
-   segmentación y puja; lo marca `EN_ENTREGA` si era la primera vez.
+   fechas de la campaña, segmentación, tope por persona y puja; lo marca `EN_ENTREGA`
+   si era la primera vez.
 2. Se registra [[impresion_anuncio]] con `usuario_id` (si hay sesión),
    `mostrada_en` y `costo` según `modelo_puja` del conjunto.
 3. Si el usuario hace clic, se registra [[clic_anuncio]] enlazado a esa
@@ -42,7 +43,8 @@ normas: [Política comercial interna]
    [[conversion_anuncio]] con `tipo` y `referencia_id`.
 5. El `costo` acumulado del día se descuenta de
    `conjunto_anuncios.presupuesto_diario`; al agotarse, el conjunto pasa a
-   `AGOTADO` y deja de entregar hasta el día siguiente.
+   `AGOTADO` y deja de entregar hasta el día siguiente, en que vuelve a `ACTIVO`
+   con su primera entrega.
 
 ## Flujos alternativos
 
@@ -50,6 +52,9 @@ normas: [Política comercial interna]
 | :-: | --- | --- |
 | 1a | Ningún anuncio elegible cabe en el espacio (todos los conjuntos agotados o pausados) | El espacio no muestra publicidad; nunca se fuerza una entrega fuera de presupuesto |
 | 5a | El conjunto se agota a mitad de una ráfaga de impresiones concurrentes | Se acepta un margen de sobregasto controlado del último lote; el conjunto pasa a `AGOTADO` igual, no se revierten las impresiones ya servidas |
+| 1b | El espacio ya tiene su cupo de anuncios turnándose | Se sigue mostrando uno de esos; el nuevo espera un lugar |
+| 1c | El público guardado no es uno que el sistema sepa comprobar | No se muestra a nadie |
+| 3a | La persona toca dos veces la misma vista | Un solo clic y un solo cobro |
 | — | El usuario no tiene sesión identificada | `impresion_anuncio.usuario_id` queda `NULL`; la entrega y el costo se registran igual |
 | — | `campana_publicitaria.presupuesto_total` se agota antes que el `fecha_fin` | Todos sus `conjunto_anuncios` pasan a `FINALIZADO`, no solo `AGOTADO` del día |
 
@@ -77,14 +82,16 @@ export const ErroresCU113 = {
   SIN_ANUNCIO_ELEGIBLE: 'AP-CU113-01',
   ESPACIO_SIN_CUPO: 'AP-CU113-02',
   PRESUPUESTO_AGOTADO: 'AP-CU113-03',
+  ANUNCIO_SIN_DESTINO: 'AP-CU113-04',
 } as const
 ```
 
 | Error | Cuándo se devuelve |
 | --- | --- |
 | `SIN_ANUNCIO_ELEGIBLE` | No hay ningún `anuncio` elegible con presupuesto disponible (no es un error de cliente: el espacio simplemente no muestra nada) |
-| `ESPACIO_SIN_CUPO` | El `espacio_publicitario` ya está en su `capacidad_maxima_simultanea` |
+| `ESPACIO_SIN_CUPO` | Los anuncios que se turnan llenan la `capacidad_maxima_simultanea`, ninguno puede salir ahora y hay otro esperando. A la app se le responde sin anuncio |
 | `PRESUPUESTO_AGOTADO` | El cargo de una impresión o de un clic supera el presupuesto restante de la `campana_publicitaria` (422; el tope se aplica en la escritura, no con el CHECK) |
+| `ANUNCIO_SIN_DESTINO` | Se toca un anuncio cuyo anunciante no tiene página en la tienda |
 
 ## Descomposición atómica
 
@@ -136,4 +143,4 @@ Entonces el sistema no entrega ningún anuncio de ese conjunto
 
 ## Ver también
 
-[[CU-111 Crear y aprobar una campaña publicitaria]] · [[CU-112 Moderar una pieza creativa]] · [[CU-114 Liquidar y facturar el gasto publicitario]]
+[[CU-111 Crear y aprobar una campaña publicitaria]] · [[CU-112 Moderar una pieza creativa]] · [[CU-114 Liquidar y facturar el gasto publicitario]] · [[CU-183 Armar un anuncio y ver su desempeño]]

@@ -1,0 +1,196 @@
+package bo.aportaya.publicidad.infraestructura;
+
+import bo.aportaya.publicidad.dominio.Desempeno;
+import bo.aportaya.publicidad.dominio.LugarDeAnuncio;
+import bo.aportaya.publicidad.dominio.PublicoDeAnuncio;
+import bo.aportaya.publicidad.dominio.anuncios.Anuncio;
+import bo.aportaya.publicidad.dominio.anuncios.AnuncioMostrado;
+import bo.aportaya.publicidad.dominio.anuncios.ImagenSubida;
+import bo.aportaya.publicidad.dominio.anuncios.LugarConCupo;
+import bo.aportaya.publicidad.dominio.anuncios.PublicoElegible;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.jooq.DSLContext;
+import org.jooq.Record;
+import org.springframework.stereotype.Component;
+
+/** CU-183 · el anuncio visto entero: campana, conjunto, pieza, lugar, publico y lo que se midio. */
+@Component
+public class AnunciosRepositorio {
+
+    /** Solo un socio comercial tiene pagina en la tienda, que es a donde lleva el toque: los demas no admiten toques. */
+    private static final String VISTA =
+            """
+            SELECT c.id, c.nombre, an.razon_social_facturacion AS anunciante, c.estado, c.fecha_inicio, c.fecha_fin,
+                   c.presupuesto_total, c.moneda, cj.presupuesto_diario, cj.modelo_puja, cj.puja_maxima,
+                   cj.tope_por_persona_dia, e.tipo AS tipo_de_espacio, s.nombre AS publico,
+                   p.id AS pieza_id, p.titulo, p.texto, (an.socio_comercial_id IS NOT NULL) AS admite_toques,
+                   v.vistas, v.personas, v.gastado_en_vistas, t.toques, t.gastado_en_toques
+              FROM publicidad.campana_publicitaria c
+              JOIN publicidad.cuenta_publicitaria cu ON cu.id = c.cuenta_publicitaria_id
+              JOIN publicidad.anunciante an ON an.id = cu.anunciante_id
+              JOIN LATERAL (SELECT * FROM publicidad.conjunto_anuncios
+                             WHERE campana_publicitaria_id = c.id ORDER BY id LIMIT 1) cj ON true
+              JOIN publicidad.espacio_publicitario e ON e.id = cj.espacio_publicitario_id
+              JOIN publicidad.segmento_audiencia s ON s.id = cj.segmento_audiencia_id
+              JOIN LATERAL (SELECT * FROM publicidad.anuncio
+                             WHERE conjunto_anuncios_id = cj.id ORDER BY id LIMIT 1) a ON true
+              JOIN publicidad.pieza_creativa p ON p.id = a.pieza_creativa_id
+              CROSS JOIN LATERAL (
+                   SELECT count(*) AS vistas, count(DISTINCT i.usuario_id) AS personas,
+                          COALESCE(SUM(i.costo), 0) AS gastado_en_vistas
+                     FROM publicidad.impresion_anuncio i
+                     JOIN publicidad.anuncio x ON x.id = i.anuncio_id
+                     JOIN publicidad.conjunto_anuncios y ON y.id = x.conjunto_anuncios_id
+                    WHERE y.campana_publicitaria_id = c.id) v
+              CROSS JOIN LATERAL (
+                   SELECT count(*) AS toques, COALESCE(SUM(cl.costo), 0) AS gastado_en_toques
+                     FROM publicidad.clic_anuncio cl
+                     JOIN publicidad.impresion_anuncio i ON i.id = cl.impresion_id
+                     JOIN publicidad.anuncio x ON x.id = i.anuncio_id
+                     JOIN publicidad.conjunto_anuncios y ON y.id = x.conjunto_anuncios_id
+                    WHERE y.campana_publicitaria_id = c.id) t
+             WHERE e.tipo IN ('BANNER_INICIO', 'LISTADO_GRUPOS_DESTACADO')
+               AND (?::uuid IS NULL OR c.id = ?::uuid)
+               AND (?::timestamptz IS NULL OR (c.fecha_inicio, c.id) < (?::timestamptz, ?::uuid))
+             ORDER BY c.fecha_inicio DESC, c.id DESC
+             LIMIT ?
+            """;
+
+    public Optional<Anuncio> uno(DSLContext dsl, UUID campanaId) {
+        return dsl.fetchOptional(VISTA, campanaId, campanaId, null, null, null, 1)
+                .map(AnunciosRepositorio::anuncio);
+    }
+
+    public List<Anuncio> pagina(DSLContext dsl, OffsetDateTime antesDe, UUID antesDeId, int limite) {
+        return dsl.fetch(VISTA, null, null, antesDe, antesDe, antesDeId, limite).map(AnunciosRepositorio::anuncio);
+    }
+
+    private static Anuncio anuncio(Record f) {
+        return new Anuncio(
+                f.get("id", UUID.class),
+                f.get("nombre", String.class),
+                f.get("anunciante", String.class),
+                f.get("estado", String.class),
+                f.get("fecha_inicio", OffsetDateTime.class),
+                Optional.ofNullable(f.get("fecha_fin", OffsetDateTime.class)),
+                f.get("presupuesto_total", BigDecimal.class),
+                f.get("presupuesto_diario", BigDecimal.class),
+                f.get("moneda", String.class),
+                f.get("modelo_puja", String.class),
+                f.get("puja_maxima", BigDecimal.class),
+                Optional.ofNullable(f.get("tope_por_persona_dia", Integer.class)),
+                LugarDeAnuncio.delTipo(f.get("tipo_de_espacio", String.class)).orElseThrow(),
+                f.get("publico", String.class),
+                f.get("pieza_id", UUID.class),
+                f.get("titulo", String.class),
+                Optional.ofNullable(f.get("texto", String.class)),
+                new Desempeno(
+                        f.get("vistas", Long.class),
+                        f.get("personas", Long.class),
+                        f.get("admite_toques", Boolean.class),
+                        f.get("toques", Long.class),
+                        f.get("gastado_en_vistas", BigDecimal.class)
+                                .add(f.get("gastado_en_toques", BigDecimal.class))));
+    }
+
+    /** El espacio activo de un lugar y cuantos anuncios vivos se turnan en el. */
+    public Optional<LugarConCupo> lugar(DSLContext dsl, LugarDeAnuncio lugar, OffsetDateTime ahora) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT e.id, e.capacidad_maxima_simultanea AS capacidad,
+                               (SELECT count(*)::int FROM publicidad.anuncio a
+                                  JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
+                                  JOIN publicidad.campana_publicitaria c ON c.id = cj.campana_publicitaria_id
+                                 WHERE cj.espacio_publicitario_id = e.id AND a.estado = 'EN_ENTREGA'
+                                   AND cj.estado IN ('ACTIVO', 'AGOTADO') AND c.estado = 'ACTIVA'
+                                   AND c.fecha_inicio <= ?::timestamptz
+                                   AND (c.fecha_fin IS NULL OR c.fecha_fin > ?::timestamptz)) AS ocupados
+                          FROM publicidad.espacio_publicitario e
+                         WHERE e.tipo = ? AND e.activo
+                         ORDER BY e.codigo LIMIT 1
+                        """,
+                        ahora,
+                        ahora,
+                        lugar.tipoDeEspacio())
+                .map(f -> new LugarConCupo(
+                        lugar,
+                        f.get("id", UUID.class),
+                        f.get("capacidad", Integer.class),
+                        f.get("ocupados", Integer.class)));
+    }
+
+    /** Los publicos sembrados que el servicio sabe comprobar, con el nombre que lee la persona. */
+    public List<PublicoElegible> publicos(DSLContext dsl) {
+        return dsl
+                .fetch(
+                        """
+                        SELECT DISTINCT ON (criterios->>'publico') id, nombre, criterios->>'publico' AS publico
+                          FROM publicidad.segmento_audiencia
+                         WHERE reutilizable AND criterios->>'publico' IS NOT NULL
+                         ORDER BY criterios->>'publico', creado_en, id
+                        """)
+                .stream()
+                .flatMap(f -> PublicoDeAnuncio.de(f.get("publico", String.class)).stream()
+                        .map(p -> new PublicoElegible(p, f.get("id", UUID.class), f.get("nombre", String.class))))
+                .sorted(Comparator.comparing(PublicoElegible::publico))
+                .toList();
+    }
+
+    public List<ImagenSubida> imagenes(DSLContext dsl, UUID anuncianteId, UUID piezaId, int limite) {
+        return dsl.fetch(
+                        """
+                        SELECT p.id, p.titulo, p.texto, p.estado_moderacion, p.creada_en, r.motivo
+                          FROM publicidad.pieza_creativa p
+                          LEFT JOIN LATERAL (SELECT motivo FROM publicidad.revision_creativa
+                                              WHERE pieza_creativa_id = p.id ORDER BY id LIMIT 1) r ON true
+                         WHERE p.anunciante_id = ? AND (?::uuid IS NULL OR p.id = ?::uuid)
+                           AND starts_with(p.url_recurso, 'publicidad/anuncios/')
+                         ORDER BY p.creada_en DESC, p.id DESC LIMIT ?
+                        """,
+                        anuncianteId,
+                        piezaId,
+                        piezaId,
+                        limite)
+                .map(f -> new ImagenSubida(
+                        f.get("id", UUID.class),
+                        f.get("titulo", String.class),
+                        Optional.ofNullable(f.get("texto", String.class)),
+                        f.get("estado_moderacion", String.class),
+                        Optional.ofNullable(f.get("motivo", String.class)),
+                        f.get("creada_en", OffsetDateTime.class)));
+    }
+
+    /** La clave del objeto en el almacen, no una URL. */
+    public Optional<String> recursoDeLaPieza(DSLContext dsl, UUID piezaId) {
+        return dsl.fetchOptional("SELECT url_recurso FROM publicidad.pieza_creativa WHERE id = ?", piezaId)
+                .map(f -> f.get("url_recurso", String.class));
+    }
+
+    /** Lo que se le muestra a la persona, solo si la vista es suya. */
+    public Optional<AnuncioMostrado> mostrado(DSLContext dsl, UUID impresionId, UUID usuarioId) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT i.id, p.titulo, p.texto, p.url_recurso, an.socio_comercial_id, so.razon_social
+                          FROM publicidad.impresion_anuncio i
+                          JOIN publicidad.anuncio a ON a.id = i.anuncio_id
+                          JOIN publicidad.pieza_creativa p ON p.id = a.pieza_creativa_id
+                          JOIN publicidad.anunciante an ON an.id = p.anunciante_id
+                          LEFT JOIN publicidad.socio_comercial so ON so.id = an.socio_comercial_id
+                         WHERE i.id = ? AND i.usuario_id = ?
+                        """,
+                        impresionId,
+                        usuarioId)
+                .map(f -> new AnuncioMostrado(
+                        f.get("id", UUID.class),
+                        f.get("titulo", String.class),
+                        Optional.ofNullable(f.get("texto", String.class)),
+                        f.get("url_recurso", String.class),
+                        Optional.ofNullable(f.get("socio_comercial_id", UUID.class)),
+                        Optional.ofNullable(f.get("razon_social", String.class))));
+    }
+}

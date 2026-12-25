@@ -95,5 +95,18 @@ abstract class EscenarioDeCampana extends BaseDePublicidad {
         return new Entregable(creada.campanaPublicitariaId(), conjuntoId, piezaId, anuncioId);
     }
 
+    /** Una campana aprobada con su anuncio programado en ese espacio. */
+    protected UUID campanaEnAireEn(UUID espacio, String total, String diario, String puja) {
+        var creada =
+                transaccion.execute(t -> campanaCU.crear(campana(total, diario, puja, "CPM", espacio), operaciones));
+        transaccion.execute(t -> campanaCU.aprobar(creada.campanaPublicitariaId(), operaciones));
+        UUID conjuntoId = dsl.fetchOne(
+                        "SELECT id FROM publicidad.conjunto_anuncios WHERE campana_publicitaria_id = ?",
+                        creada.campanaPublicitariaId())
+                .get(0, UUID.class);
+        transaccion.execute(t -> entregaCU.programar(conjuntoId, fixtura.piezaAprobada(anuncianteId), operaciones));
+        return creada.campanaPublicitariaId();
+    }
+
     protected record Entregable(UUID campanaId, UUID conjuntoId, UUID piezaId, UUID anuncioId) {}
 }

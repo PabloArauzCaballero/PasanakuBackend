@@ -12,8 +12,10 @@ import bo.aportaya.publicidad.aplicacion.CU111CrearCampana;
 import bo.aportaya.publicidad.aplicacion.CU112ModerarPieza;
 import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio;
 import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
+import bo.aportaya.publicidad.aplicacion.EleccionDeAnuncio;
 import bo.aportaya.publicidad.infraestructura.AnuncianteRepositorio;
 import bo.aportaya.publicidad.infraestructura.CampanaRepositorio;
+import bo.aportaya.publicidad.infraestructura.CandidatosRepositorio;
 import bo.aportaya.publicidad.infraestructura.CreativaRepositorio;
 import bo.aportaya.publicidad.infraestructura.EntregaRepositorio;
 import bo.aportaya.publicidad.infraestructura.FacturacionRepositorio;
@@ -78,7 +80,13 @@ abstract class BaseDePublicidad {
         campanaCU = new CU111CrearCampana(datos, campanas, anunciantes, outbox);
         moderacionCU = new CU112ModerarPieza(
                 datos, creativas, outbox, Reloj.delSistema(), transaccion.getTransactionManager());
-        entregaCU = new CU113EntregarAnuncio(datos, entregas, campanas, outbox, Reloj.delSistema());
+        entregaCU = new CU113EntregarAnuncio(
+                datos,
+                entregas,
+                new EleccionDeAnuncio(new CandidatosRepositorio(), Reloj.delSistema()),
+                campanas,
+                outbox,
+                Reloj.delSistema());
         liquidacionCU = new CU114LiquidarPublicidad(datos, facturacion, anunciantes, outbox, Reloj.delSistema());
     }
 

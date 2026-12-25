@@ -48,6 +48,12 @@ public class CU111CrearCampana {
 
     @Transactional
     public Salida crear(Entrada entrada, ContextoSesion ctx) {
+        return crear(UUID.randomUUID(), entrada, ctx);
+    }
+
+    /** Con el identificador elegido por quien llama: asi un reintento reconoce la campana que ya creo (CU-183). */
+    @Transactional
+    public Salida crear(UUID campanaId, Entrada entrada, ContextoSesion ctx) {
         if (entrada.conjuntos().isEmpty()) {
             throw new ErrorDeNegocio(
                     CodigoError.de(111, 2), "Una campana sin conjuntos no entrega nada: no se crea vacia.");
@@ -78,8 +84,9 @@ public class CU111CrearCampana {
                 }
             }
 
-            UUID campanaId = campanas.crear(
+            campanas.crear(
                     dsl,
+                    campanaId,
                     entrada.cuentaPublicitariaId(),
                     entrada.nombre(),
                     entrada.objetivo(),
@@ -98,7 +105,8 @@ public class CU111CrearCampana {
                         conjunto.presupuestoDiario(),
                         entrada.moneda(),
                         conjunto.pujaMaxima(),
-                        conjunto.modeloPuja());
+                        conjunto.modeloPuja(),
+                        conjunto.topePorPersonaDia());
             }
 
             outbox.emitir(
@@ -194,7 +202,20 @@ public class CU111CrearCampana {
             String nombre,
             BigDecimal presupuestoDiario,
             BigDecimal pujaMaxima,
-            String modeloPuja) {}
+            String modeloPuja,
+            Integer topePorPersonaDia) {
+
+        /** Sin tope por persona: el alta de siempre. */
+        public Conjunto(
+                UUID segmentoAudienciaId,
+                UUID espacioPublicitarioId,
+                String nombre,
+                BigDecimal presupuestoDiario,
+                BigDecimal pujaMaxima,
+                String modeloPuja) {
+            this(segmentoAudienciaId, espacioPublicitarioId, nombre, presupuestoDiario, pujaMaxima, modeloPuja, null);
+        }
+    }
 
     public record Entrada(
             UUID cuentaPublicitariaId,

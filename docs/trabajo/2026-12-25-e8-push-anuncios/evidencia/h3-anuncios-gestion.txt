@@ -1,0 +1,12 @@
+# H3 · Anuncios: servidor (CU-183 y entrega de CU-113). Rama local, 2026-12-25.
+
+$ ./gradlew :servicios:publicidad:test :webTest :testBarrido :integrationTest
+publicidad: integrationTest 269 (fallas 0, salteadas 0) · test 118 (fallas 0, salteadas 0) · testBarrido 2 (fallas 0, salteadas 0) · webTest 191 (fallas 0, salteadas 0)
+
+Esquema y semilla (PostgreSQL 16): aplicar.sql y sembrar.sql dos veces sobre la base existente -> 0, 0, 0, 0; publicos: 5 y 5.
+Sobre una base vacia -> 0, 0; publicos: 5.
+
+Rojos que encontraron un error de verdad:
+- La semilla de publicos exigia una persona real en creado_por: habria cortado la siembra de una base nueva. Ahora es opcional.
+- El tope por persona no se guardaba: "el tope por persona corta a quien ya lo vio" fallaba siempre.
+- Un lugar fuera de la lista respondia 500; ahora 404.

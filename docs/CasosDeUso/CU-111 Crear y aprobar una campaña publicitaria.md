@@ -157,4 +157,4 @@ Entonces recibe una pagina vacia y sin cursor, nunca un error
 
 ## Ver también
 
-[[CU-110 Dar de alta un anunciante y su cuenta publicitaria]] · [[CU-112 Moderar una pieza creativa]] · [[CU-113 Entregar un anuncio y medir su desempeño]]
+[[CU-110 Dar de alta un anunciante y su cuenta publicitaria]] · [[CU-112 Moderar una pieza creativa]] · [[CU-113 Entregar un anuncio y medir su desempeño]] · [[CU-183 Armar un anuncio y ver su desempeño]]

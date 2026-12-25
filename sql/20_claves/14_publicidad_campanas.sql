@@ -262,7 +262,7 @@ ALTER TABLE publicidad.revision_creativa
 ALTER TABLE publicidad.segmento_audiencia DROP CONSTRAINT IF EXISTS fk_segmento_audiencia_creado_por;
 ALTER TABLE publicidad.segmento_audiencia
   ADD CONSTRAINT fk_segmento_audiencia_creado_por
-  FOREIGN KEY (creado_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+  FOREIGN KEY (creado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE publicidad.socio_comercial DROP CONSTRAINT IF EXISTS fk_socio_comercial_representante_legal_id;
 ALTER TABLE publicidad.socio_comercial
