@@ -1,0 +1,138 @@
+$ python3 inv.py infra/seeders/minimos/10-roles-y-permisos.json   (dev d3d7f9ca5)
+51 84 278
+== PERMISOS
+ACCESOS_ADMINISTRAR ALTO mfa | Asignar y revocar roles de operador (CU-08); nadie se lo aplica a sí mismo (R-SEG-07) | roles 3
+AUDITORIA_LEER MEDIO - | Consultar la bitácora y los registros de acceso | roles 16
+BILLETERA_OPERAR CRITICO mfa | Recargar, transferir y retirar | roles 2
+BILLETERA_VER BAJO - | Ver saldo y movimientos propios | roles 2
+BILLETERA_VER_TERCEROS ALTO mfa | Ver billeteras de terceros (backoffice) | roles 14
+CADENA_SELLAR CRITICO mfa | Sellar un bloque de la cadena de transparencia (CU-72); separado de la lectura de la bitác | roles 3
+CATALOGO_EDITAR ALTO mfa | Editar catálogos regulatorios | roles 2
+CATALOGO_DATOS_EDITAR ALTO mfa | Editar la ficha de gobierno de las tablas del catálogo de datos: estado, revisión, respons | roles 4
+CONTABILIDAD_ERP_ACTIVOS_FIJOS MEDIO - | Dar de alta y de baja activos fijos | roles 1
+CONTABILIDAD_ERP_CERRAR CRITICO mfa | Cerrar un período o ejercicio contable | roles 1
+CONTABILIDAD_ERP_COBRAR ALTO mfa | Registrar cobros de cuentas por cobrar | roles 2
+CONTABILIDAD_ERP_COMPRAS MEDIO - | Dar de alta terceros comerciales y aprobar órdenes de compra | roles 1
+CONTABILIDAD_ERP_CUENTAS_POR_PAGAR ALTO mfa | Registrar y aprobar facturas de proveedor | roles 1
+CONTABILIDAD_ERP_PAGAR CRITICO mfa | Autorizar el pago de una factura de proveedor | roles 2
+CONTABILIDAD_ERP_PRESUPUESTO MEDIO - | Crear y aprobar presupuestos por centro de costo | roles 1
+CONTABILIDAD_ERP_REPORTES BAJO - | Generar y consultar estados financieros | roles 3
+CUMPLIMIENTO_ALERTAS MEDIO - | Ver y tratar alertas de monitoreo | roles 5
+CUMPLIMIENTO_CASOS ALTO - | Abrir y consultar casos de investigación; el analista es el operador autenticado | roles 5
+CUMPLIMIENTO_CASOS_DECIDIR ALTO - | Decidir un caso LFT como revisor distinto del analista | roles 2
+CUMPLIMIENTO_REPORTAR CRITICO mfa | Generar y enviar reportes regulatorios | roles 2
+DATOS_SENSIBLES_LEER ALTO mfa | Consultar documentos y cuentas de clientes | roles 7
+ENTREGA_AUTORIZAR CRITICO mfa | Autorizar una entrega de fondo | roles 2
+ENTREGA_EJECUTAR CRITICO mfa | Ejecutar una entrega de fondo | roles 2
+GRUPO_ADMINISTRAR MEDIO - | Administrar un grupo | roles 1
+GRUPO_CREAR BAJO - | Crear un grupo de pasanaku | roles 2
+PUBLICIDAD_ANUNCIANTES MEDIO - | Dar de alta y verificar anunciantes y socios comerciales | roles 1
+PUBLICIDAD_APROBAR_CAMPANA ALTO mfa | Aprobar o rechazar una campaña publicitaria | roles 1
+PUBLICIDAD_CAMPANA_GESTIONAR MEDIO - | Crear y editar campañas propias | roles 1
+PUBLICIDAD_LIQUIDAR CRITICO mfa | Liquidar y facturar el gasto publicitario | roles 1
+PUBLICIDAD_MODERAR MEDIO - | Aprobar o rechazar piezas creativas | roles 1
+CONVERSACIONES_MODERAR ALTO - | Resolver denuncias de mensajes del chat del marketplace; ve solo el mensaje denunciado (CU | roles 1
+RECLAMO_ATENDER MEDIO - | Atender y responder reclamos | roles 5
+REVERSO_AUTORIZAR CRITICO mfa | Autorizar el reverso de una transacción | roles 2
+SEGURIDAD_ACCESO_RESTABLECER CRITICO mfa | Aprobar el restablecimiento de la credencial de un operador (ADR-038, R-SEG-11) | roles 3
+SEGURIDAD_FACTOR_REINSCRIBIR CRITICO mfa | Dar de baja y volver a enrolar el segundo factor de un operador (ADR-038) | roles 3
+TARIFARIO_PUBLICAR CRITICO mfa | Publicar un tarifario nuevo | roles 2
+VERIFICACION_RESOLVER ALTO mfa | Aprobar o rechazar la verificación de identidad de una persona | roles 6
+RECLAMO_VER BAJO - | Ver el rastro de reclamos de una persona y su efecto sobre sanciones y deudas (CU-52) | roles 11
+SOLICITUD_INGRESO_VER BAJO - | Ver las solicitudes de ingreso a un grupo escaladas a revision humana (CU-68) | roles 6
+SOLICITUD_INGRESO_RESOLVER ALTO mfa | Resolver una solicitud de ingreso escalada; quien propone no resuelve (CU-68) | roles 3
+TABLERO_FINANCIERO_VER BAJO - | Ver el tablero financiero: totales agregados del mayor, la mora, el fondo y los turnos (ta | roles 6
+TABLERO_COMERCIAL_VER BAJO - | Ver el tablero comercial: altas, activos, embudo, llenado de grupos y retencion (tableros  | roles 2
+TABLERO_SISTEMAS_VER BAJO - | Ver el tablero de sistemas: trafico, errores, latencia y endpoints del dia, y los catalogo | roles 7
+INCIDENTE_GESTIONAR MEDIO - | Declarar un incidente operativo y moverlo por sus etapas (CU-159): Detectado, Mitigado, Po | roles 3
+USUARIOS_INTERNOS_LEER MEDIO - | Consultar usuarios internos y sus asignaciones de rol | roles 3
+USUARIOS_INTERNOS_EXPORTAR ALTO - | Exportar el personal interno en un archivo armado por el servidor; deja rastro de lectura  | roles 3
+USUARIOS_INTERNOS_GESTIONAR CRITICO mfa | Dar de alta, suspender, desbloquear y gestionar usuarios internos con motivo justificado | roles 3
+ROLES_INTERNOS_LEER BAJO - | Consultar roles internos y su matriz de permisos | roles 3
+ROLES_INTERNOS_GESTIONAR CRITICO mfa | Administrar roles internos y sus permisos con motivo auditado | roles 3
+PERMISOS_INTERNOS_LEER BAJO - | Consultar permisos internos y su nivel de riesgo | roles 3
+AUTOMATIZACION_ADMINISTRAR ALTO mfa | Definir y calibrar reglas de automatización operativa (CU-95) | roles 3
+BACKOFFICE MEDIO mfa | Acceso operativo general al portal de administración y backoffice (CU-13) | roles 6
+CALENDARIO_ADMINISTRAR ALTO mfa | Mantener feriados y calendario de días hábiles del sistema (CU-59) | roles 3
+COBRANZA_GESTIONAR ALTO mfa | Ejecución de avales, subrogación de deuda y gestión de mora (CU-26, CU-27) | roles 2
+CUMPLIMIENTO_ADMINISTRAR CRITICO mfa | Administración del marco de cumplimiento normativo y designaciones (CU-49) | roles 2
+CUMPLIMIENTO_EVALUAR ALTO mfa | Evaluación de riesgo de nuevos productos antes de su lanzamiento (CU-47) | roles 4
+CUMPLIMIENTO_REGLAS ALTO mfa | Calibración de matrices de riesgo y reglas de cumplimiento (CU-48) | roles 2
+DISPUTA_GESTIONAR ALTO mfa | Atención, análisis y gestión de controversias y disputas (CU-19) | roles 4
+FONDO_ADMINISTRAR CRITICO mfa | Administración y devolución de aportes del fondo de garantía (CU-29) | roles 4
+GOBIERNO_ADMINISTRAR ALTO mfa | Administración de gobernanza institucional y designación de comités (CU-49) | roles 4
+GOBIERNO_SESIONAR ALTO mfa | Participación y registro de votos en sesiones de comités de gobierno (CU-94) | roles 6
+INCUMPLIMIENTO_RESOLVER CRITICO mfa | Resolución de declaraciones de incumplimiento y descargos probatorios (CU-25, CU-26) | roles 4
+LEGAL_ADMINISTRAR ALTO mfa | Administración y rescisión de contratos marco y organizadores (CU-91) | roles 4
+MODERACION MEDIO - | Moderación de reseñas públicas entre participantes (CU-76) | roles 3
+ORGANIZADORES_ADMINISTRAR ALTO mfa | Habilitación, evaluación y seguimiento de organizadores de grupo (CU-90, CU-91, CU-92) | roles 2
+ORGANIZADORES_SANCIONAR CRITICO mfa | Aplicación de sanciones y resolución de recursos a organizadores (CU-93) | roles 1
+PAGO_REEMBOLSAR CRITICO mfa | Autorización y procesamiento de reembolsos de pagos (CU-19) | roles 2
+PROVEEDORES_ADMINISTRAR ALTO mfa | Alta, parametrización y enrutamiento de pasarelas de pago (CU-99) | roles 4
+PUNTO_OPERAR ALTO mfa | Operación de ventanilla en punto de reclamo y arqueos (CU-57) | roles 3
+REPUTACION_ADMINISTRAR MEDIO mfa | Otorgamiento y revocación de insignias de reputación verificable (CU-74) | roles 1
+RIESGOS_GESTIONAR ALTO mfa | Gestión de señales de alerta temprana y mitigación de mora (CU-97) | roles 4
+TABLERO_VER BAJO - | Visualización ejecutiva del tablero de indicadores y control (CU-98) | roles 6
+TARIFARIO_ADMINISTRAR CRITICO mfa | Configuración y segmentación del tarifario de comisiones (CU-36) | roles 3
+TESORERIA_OPERAR CRITICO mfa | Generación de órdenes de desembolso y conciliación de custodia bancaria (CU-28) | roles 2
+INVERSION_OPERAR CRITICO mfa | Operación de inversión voluntaria y rescates de fondos (CU-121, CU-125) | roles 3
+PARTICIPANTES_MEDIDA_VIGENTE_LEER BAJO - | Saber si un participante tiene una medida que retiene su entrega, sin datos de la persona  | roles 1
+PARTICIPANTES_LEER MEDIO - | Buscar participantes y abrir su ficha enmascarada con justificación (CU-134) | roles 8
+PARTICIPANTES_MEDIDA_PROPONER ALTO mfa | Proponer una suspensión o un bloqueo cautelar de la cuenta de un participante (CU-134) | roles 1
+PARTICIPANTES_MEDIDA_DECIDIR CRITICO mfa | Decidir con fundamento una medida sobre la cuenta propuesta por otra persona (CU-134) | roles 1
+PARTICIPANTES_APELACION_RESOLVER CRITICO mfa | Resolver en segunda instancia la apelación de una medida sobre la cuenta (CU-134) | roles 4
+PORTAL_SOCIO MEDIO mfa | Entrar al portal del socio comercial (apps/portal-socios); lo que ve y hace lo decide su r | roles 1
+RECARGA_VER MEDIO - | Ver la bandeja y la ficha de las recargas de saldo para operarlas (H4.S2.M1, CU-10); cada  | roles 6
+== ROLES
+ADMIN_PLATAFORMA | GLOBAL SISTEMAS | Administrador de plataforma | 32 ['ACCESOS_ADMINISTRAR', 'AUDITORIA_LEER', 'AUTOMATIZACION_ADMINISTRAR', 'BACKOFFICE', 'CADENA_SELLAR', 'CALENDARIO_ADMINISTRAR', 'CATALOGO_DATOS_EDITAR', 'CATALOGO_EDITAR', 'FONDO_ADMINISTRAR', 'GOBIERNO_ADMINISTRAR', 'GOBIERNO_SESIONAR', 'INCIDENTE_GESTIONAR', 'INVERSION_OPERAR', 'LEGAL_ADMINISTRAR', 'PERMISOS_INTERNOS_LEER', 'PROVEEDORES_ADMINISTRAR', 'RECARGA_VER', 'RECLAMO_VER', 'ROLES_INTERNOS_GESTIONAR', 'ROLES_INTERNOS_LEER', 'SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR', 'SOLICITUD_INGRESO_RESOLVER', 'SOLICITUD_INGRESO_VER', 'TABLERO_SISTEMAS_VER', 'TABLERO_VER', 'TARIFARIO_ADMINISTRAR', 'TARIFARIO_PUBLICAR', 'USUARIOS_INTERNOS_EXPORTAR', 'USUARIOS_INTERNOS_GESTIONAR', 'USUARIOS_INTERNOS_LEER', 'VERIFICACION_RESOLVER']
+OFICIAL_CUMPLIMIENTO | GLOBAL CUMPLIMIENTO | Oficial de cumplimiento | 19 ['AUDITORIA_LEER', 'BILLETERA_VER_TERCEROS', 'BLOQUEO_AUTORIDAD_REGISTRAR', 'CUMPLIMIENTO_ADMINISTRAR', 'CUMPLIMIENTO_ALERTAS', 'CUMPLIMIENTO_CASOS', 'CUMPLIMIENTO_CASOS_DECIDIR', 'CUMPLIMIENTO_EVALUAR', 'CUMPLIMIENTO_REGLAS', 'CUMPLIMIENTO_REPORTAR', 'DATOS_SENSIBLES_LEER', 'GOBIERNO_ADMINISTRAR', 'GOBIERNO_SESIONAR', 'INCUMPLIMIENTO_RESOLVER', 'LEGAL_ADMINISTRAR', 'PARTICIPANTES_APELACION_RESOLVER', 'PARTICIPANTES_LEER', 'RECLAMO_VER', 'VERIFICACION_RESOLVER']
+ANALISTA_CUMPLIMIENTO | GLOBAL CUMPLIMIENTO | Analista de cumplimiento | 8 ['BILLETERA_VER_TERCEROS', 'BLOQUEO_AUTORIDAD_REGISTRAR', 'CUMPLIMIENTO_ALERTAS', 'CUMPLIMIENTO_CASOS', 'CUMPLIMIENTO_EVALUAR', 'DATOS_SENSIBLES_LEER', 'INCUMPLIMIENTO_RESOLVER', 'VERIFICACION_RESOLVER']
+AUDITOR_INTERNO | GLOBAL AUDITORIA | Auditor interno | 6 ['AUDITORIA_LEER', 'BACKOFFICE', 'BILLETERA_VER_TERCEROS', 'CONTABILIDAD_ERP_REPORTES', 'RECARGA_VER', 'TABLERO_VER']
+RESPONSABLE_RIESGOS | GLOBAL RIESGOS | Responsable de gestión de riesgos | 8 ['AUDITORIA_LEER', 'BILLETERA_VER_TERCEROS', 'ENTREGA_AUTORIZAR', 'GOBIERNO_SESIONAR', 'PARTICIPANTES_APELACION_RESOLVER', 'PARTICIPANTES_LEER', 'REVERSO_AUTORIZAR', 'RIESGOS_GESTIONAR']
+RESPONSABLE_SEGURIDAD | GLOBAL SISTEMAS | Responsable de seguridad de la información | 5 ['AUDITORIA_LEER', 'PARTICIPANTES_LEER', 'PARTICIPANTES_MEDIDA_DECIDIR', 'SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR']
+SOPORTE | GLOBAL SOPORTE | Soporte y atención al cliente | 8 ['BILLETERA_VER_TERCEROS', 'DISPUTA_GESTIONAR', 'MODERACION', 'PARTICIPANTES_LEER', 'PUNTO_OPERAR', 'RECLAMO_ATENDER', 'RECLAMO_VER', 'SOLICITUD_INGRESO_VER']
+PUNTO_RECLAMO | GLOBAL CUMPLIMIENTO | Responsable del Punto de Reclamo | 6 ['BILLETERA_VER_TERCEROS', 'DATOS_SENSIBLES_LEER', 'DISPUTA_GESTIONAR', 'PUNTO_OPERAR', 'RECLAMO_ATENDER', 'RECLAMO_VER']
+TESORERIA | GLOBAL FINANZAS | Tesorería y conciliación | 11 ['AUDITORIA_LEER', 'BILLETERA_VER_TERCEROS', 'CONTABILIDAD_ERP_COBRAR', 'CONTABILIDAD_ERP_PAGAR', 'ENTREGA_EJECUTAR', 'FONDO_ADMINISTRAR', 'PAGO_REEMBOLSAR', 'PROVEEDORES_ADMINISTRAR', 'RECARGA_VER', 'TABLERO_FINANCIERO_VER', 'TESORERIA_OPERAR']
+SERVICIO_ENTREGAS | GLOBAL SISTEMAS | Identidad de servicio: entregas (pagos del mercado) | 1 ['PARTICIPANTES_MEDIDA_VIGENTE_LEER']
+SERVICIO_GRUPOS | GLOBAL SISTEMAS | Identidad de servicio: grupos (lee etapas de reputación) | 0 []
+SERVICIO_GARANTIA | GLOBAL SISTEMAS | Identidad de servicio: garantia (lee el recaudo del periodo) | 0 []
+SERVICIO_INVERSIONES | GLOBAL SISTEMAS | Identidad de servicio: inversiones (debita y acredita) | 0 []
+SERVICIO_CUMPLIMIENTO | GLOBAL SISTEMAS | Identidad de servicio: cumplimiento (lee consumo de límites) | 0 []
+SERVICIO_APORTES | GLOBAL SISTEMAS | Identidad de servicio: aportes (saldo del pozo) | 0 []
+SERVICIO_ERP | GLOBAL SISTEMAS | Identidad de servicio: erp (lee saldos del libro) | 0 []
+SERVICIO_TRANSPARENCIA | GLOBAL SISTEMAS | Identidad de servicio: transparencia (hechos del mayor) | 0 []
+SERVICIO_PUBLICIDAD | GLOBAL SISTEMAS | Identidad de servicio: publicidad (estado del organizador) | 0 []
+SERVICIO_KYC | GLOBAL SISTEMAS | Identidad de servicio: kyc (titular y correo del alta) | 0 []
+SERVICIO_IDENTIDAD | GLOBAL SISTEMAS | Identidad de servicio: identidad (rutas internas de kyc) | 0 []
+SERVICIO_ORGANIZADOR | GLOBAL SISTEMAS | Identidad de servicio: organizador (diligencia en kyc) | 0 []
+CONTABILIDAD | GLOBAL FINANZAS | Contabilidad | 9 ['AUDITORIA_LEER', 'BILLETERA_VER_TERCEROS', 'CONTABILIDAD_ERP_ACTIVOS_FIJOS', 'CONTABILIDAD_ERP_CERRAR', 'CONTABILIDAD_ERP_COMPRAS', 'CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'CONTABILIDAD_ERP_PRESUPUESTO', 'CONTABILIDAD_ERP_REPORTES', 'TABLERO_FINANCIERO_VER']
+ORGANIZADOR | GRUPO OPERACIONES | Organizador de grupo | 4 ['BILLETERA_OPERAR', 'BILLETERA_VER', 'GRUPO_ADMINISTRAR', 'GRUPO_CREAR']
+PARTICIPANTE | GRUPO OPERACIONES | Participante de grupo | 4 ['BILLETERA_OPERAR', 'BILLETERA_VER', 'GRUPO_CREAR', 'INVERSION_OPERAR']
+OPERADOR_PUBLICIDAD | GLOBAL COMERCIAL | Operador de publicidad | 2 ['PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_LIQUIDAR']
+MODERADOR_CONTENIDO | GLOBAL COMERCIAL | Moderador de contenido publicitario | 3 ['CONVERSACIONES_MODERAR', 'MODERACION', 'PUBLICIDAD_MODERAR']
+ANUNCIANTE | GLOBAL COMERCIAL | Anunciante | 2 ['PORTAL_SOCIO', 'PUBLICIDAD_CAMPANA_GESTIONAR']
+COMERCIAL | GLOBAL COMERCIAL | Comercial | 2 ['TABLERO_COMERCIAL_VER', 'TARIFARIO_ADMINISTRAR']
+INTERNAL_IDENTITY_ADMIN | GLOBAL SISTEMAS | Administrador de identidades internas | 8 ['ACCESOS_ADMINISTRAR', 'AUDITORIA_LEER', 'PERMISOS_INTERNOS_LEER', 'ROLES_INTERNOS_GESTIONAR', 'ROLES_INTERNOS_LEER', 'USUARIOS_INTERNOS_EXPORTAR', 'USUARIOS_INTERNOS_GESTIONAR', 'USUARIOS_INTERNOS_LEER']
+SYSTEMS_ADMIN | GLOBAL SISTEMAS | Administrador técnico de servicios | 6 ['AUDITORIA_LEER', 'AUTOMATIZACION_ADMINISTRAR', 'CADENA_SELLAR', 'CATALOGO_DATOS_EDITAR', 'INCIDENTE_GESTIONAR', 'TABLERO_SISTEMAS_VER']
+OPERATIONS_MANAGER | GLOBAL OPERACIONES | Jefatura de operaciones | 11 ['BACKOFFICE', 'CALENDARIO_ADMINISTRAR', 'DISPUTA_GESTIONAR', 'ORGANIZADORES_ADMINISTRAR', 'ORGANIZADORES_SANCIONAR', 'RECLAMO_ATENDER', 'RECLAMO_VER', 'REPUTACION_ADMINISTRAR', 'SOLICITUD_INGRESO_RESOLVER', 'SOLICITUD_INGRESO_VER', 'TABLERO_VER']
+OPERATIONS_ANALYST | GLOBAL OPERACIONES | Analista de operaciones para revisión de solicitudes | 5 ['BACKOFFICE', 'ORGANIZADORES_ADMINISTRAR', 'RECLAMO_ATENDER', 'RECLAMO_VER', 'SOLICITUD_INGRESO_VER']
+RISK_ANALYST | GLOBAL RIESGOS | Analista de riesgos | 3 ['DATOS_SENSIBLES_LEER', 'RIESGOS_GESTIONAR', 'TABLERO_FINANCIERO_VER']
+FRAUD_ANALYST | GLOBAL RIESGOS | Analista de prevención de fraude | 7 ['AUDITORIA_LEER', 'CUMPLIMIENTO_ALERTAS', 'CUMPLIMIENTO_CASOS', 'DATOS_SENSIBLES_LEER', 'PARTICIPANTES_LEER', 'PARTICIPANTES_MEDIDA_PROPONER', 'RIESGOS_GESTIONAR']
+COLLECTIONS_MANAGER | GLOBAL OPERACIONES | Jefatura de mora | 3 ['COBRANZA_GESTIONAR', 'RECLAMO_VER', 'TABLERO_FINANCIERO_VER']
+COLLECTIONS_AGENT | GLOBAL OPERACIONES | Agente de recuperación de mora | 2 ['COBRANZA_GESTIONAR', 'RECLAMO_VER']
+DATA_GOVERNANCE_MANAGER | GLOBAL SISTEMAS | Jefatura de gobierno de datos | 2 ['CATALOGO_DATOS_EDITAR', 'TABLERO_SISTEMAS_VER']
+DATA_QUALITY_ANALYST | GLOBAL SISTEMAS | Analista de calidad de datos | 1 ['TABLERO_SISTEMAS_VER']
+QA_ENGINEER | GLOBAL SISTEMAS | Ingeniería de aseguramiento QA | 1 ['TABLERO_SISTEMAS_VER']
+EXECUTIVE_READONLY | GLOBAL EJECUTIVO | Acceso ejecutivo solo lectura | 4 ['TABLERO_COMERCIAL_VER', 'TABLERO_FINANCIERO_VER', 'TABLERO_SISTEMAS_VER', 'TABLERO_VER']
+SUPERVISOR_CUMPLIMIENTO | GLOBAL CUMPLIMIENTO | Supervisor de cumplimiento | 2 ['AUDITORIA_LEER', 'BLOQUEO_AUTORIDAD_LEVANTAR']
+APROBADOR_PUBLICIDAD | GLOBAL COMERCIAL | Aprobador de publicidad | 1 ['PUBLICIDAD_APROBAR_CAMPANA']
+SERVICIO_NUCLEO_FINANCIERO | GLOBAL SISTEMAS | Identidad de servicio: nucleo-financiero (socios) | 0 []
+SUPER_ADMIN | GLOBAL SISTEMAS | Superadministrador ATLAS | 32 ['ACCESOS_ADMINISTRAR', 'AUDITORIA_LEER', 'AUTOMATIZACION_ADMINISTRAR', 'BACKOFFICE', 'CADENA_SELLAR', 'CALENDARIO_ADMINISTRAR', 'CATALOGO_DATOS_EDITAR', 'CATALOGO_EDITAR', 'FONDO_ADMINISTRAR', 'GOBIERNO_ADMINISTRAR', 'GOBIERNO_SESIONAR', 'INCIDENTE_GESTIONAR', 'INVERSION_OPERAR', 'LEGAL_ADMINISTRAR', 'PERMISOS_INTERNOS_LEER', 'PROVEEDORES_ADMINISTRAR', 'RECARGA_VER', 'RECLAMO_VER', 'ROLES_INTERNOS_GESTIONAR', 'ROLES_INTERNOS_LEER', 'SEGURIDAD_ACCESO_RESTABLECER', 'SEGURIDAD_FACTOR_REINSCRIBIR', 'SOLICITUD_INGRESO_RESOLVER', 'SOLICITUD_INGRESO_VER', 'TABLERO_SISTEMAS_VER', 'TABLERO_VER', 'TARIFARIO_ADMINISTRAR', 'TARIFARIO_PUBLICAR', 'USUARIOS_INTERNOS_EXPORTAR', 'USUARIOS_INTERNOS_GESTIONAR', 'USUARIOS_INTERNOS_LEER', 'VERIFICACION_RESOLVER']
+RISK_MANAGER | GLOBAL RIESGOS | Jefatura de riesgo | 8 ['AUDITORIA_LEER', 'BILLETERA_VER_TERCEROS', 'ENTREGA_AUTORIZAR', 'GOBIERNO_SESIONAR', 'PARTICIPANTES_APELACION_RESOLVER', 'PARTICIPANTES_LEER', 'REVERSO_AUTORIZAR', 'RIESGOS_GESTIONAR']
+COMPLIANCE_MANAGER | GLOBAL CUMPLIMIENTO | Jefatura de cumplimiento | 19 ['AUDITORIA_LEER', 'BILLETERA_VER_TERCEROS', 'BLOQUEO_AUTORIDAD_REGISTRAR', 'CUMPLIMIENTO_ADMINISTRAR', 'CUMPLIMIENTO_ALERTAS', 'CUMPLIMIENTO_CASOS', 'CUMPLIMIENTO_CASOS_DECIDIR', 'CUMPLIMIENTO_EVALUAR', 'CUMPLIMIENTO_REGLAS', 'CUMPLIMIENTO_REPORTAR', 'DATOS_SENSIBLES_LEER', 'GOBIERNO_ADMINISTRAR', 'GOBIERNO_SESIONAR', 'INCUMPLIMIENTO_RESOLVER', 'LEGAL_ADMINISTRAR', 'PARTICIPANTES_APELACION_RESOLVER', 'PARTICIPANTES_LEER', 'RECLAMO_VER', 'VERIFICACION_RESOLVER']
+COMPLIANCE_ANALYST | GLOBAL CUMPLIMIENTO | Analista de cumplimiento (Atlas) | 8 ['BILLETERA_VER_TERCEROS', 'BLOQUEO_AUTORIDAD_REGISTRAR', 'CUMPLIMIENTO_ALERTAS', 'CUMPLIMIENTO_CASOS', 'CUMPLIMIENTO_EVALUAR', 'DATOS_SENSIBLES_LEER', 'INCUMPLIMIENTO_RESOLVER', 'VERIFICACION_RESOLVER']
+FINANCE_MANAGER | GLOBAL FINANZAS | Jefatura financiera | 11 ['AUDITORIA_LEER', 'BILLETERA_VER_TERCEROS', 'CONTABILIDAD_ERP_COBRAR', 'CONTABILIDAD_ERP_PAGAR', 'ENTREGA_EJECUTAR', 'FONDO_ADMINISTRAR', 'PAGO_REEMBOLSAR', 'PROVEEDORES_ADMINISTRAR', 'RECARGA_VER', 'TABLERO_FINANCIERO_VER', 'TESORERIA_OPERAR']
+MERCHANT_OPERATIONS | GLOBAL OPERACIONES | Operaciones de comercios | 0 []
+AUDITOR_READONLY | GLOBAL AUDITORIA | Auditor solo lectura | 6 ['AUDITORIA_LEER', 'BACKOFFICE', 'BILLETERA_VER_TERCEROS', 'CONTABILIDAD_ERP_REPORTES', 'RECARGA_VER', 'TABLERO_VER']
+SUPPORT_AGENT | GLOBAL SOPORTE | Soporte interno | 8 ['BILLETERA_VER_TERCEROS', 'DISPUTA_GESTIONAR', 'MODERACION', 'PARTICIPANTES_LEER', 'PUNTO_OPERAR', 'RECLAMO_ATENDER', 'RECLAMO_VER', 'SOLICITUD_INGRESO_VER']
+== PARES 0
