@@ -1,7 +1,7 @@
-import { inject } from '@angular/core'
+import { EnvironmentInjector, inject, runInInjectionContext } from '@angular/core'
 import { toObservable } from '@angular/core/rxjs-interop'
-import { Router, type CanMatchFn } from '@angular/router'
-import { catchError, filter, map, of, switchMap, take } from 'rxjs'
+import { Router, type CanMatchFn, type GuardResult } from '@angular/router'
+import { catchError, filter, from, isObservable, map, of, switchMap, take, type Observable } from 'rxjs'
 import { Sesion } from '../../../nucleo/sesion'
 import { EstadoDeMiCorreo } from './dominio/mi-correo'
 
@@ -9,17 +9,18 @@ import { EstadoDeMiCorreo } from './dominio/mi-correo'
 export const RUTA_DE_MI_CORREO = '/ingreso/correo'
 
 /**
- * CU-194 · Antes de entrar se le pide confirmar su correo: sin eso no recibe ningún aviso de seguridad. Corre después de
- * `requiereAutenticador()`. Al revés que ese, si no se puede leer el estado deja pasar: es un aviso para la persona, no un
+ * CU-194 · Antes de entrar se le pide confirmar su correo: sin eso no recibe ningún aviso de seguridad. `antes` es la guardia
+ * del autenticador: Angular corre las de una ruta a la vez, y el correo se pregunta recién cuando esa dejó pasar. Al revés que ese, si no se puede leer el estado deja pasar: es un aviso para la persona, no un
  * control de acceso, y nadie se queda afuera porque falle el correo.
  */
-export function requiereCorreoConfirmado(): CanMatchFn {
-  return (_ruta, segmentos) => {
+export function requiereCorreoConfirmado(antes: CanMatchFn): CanMatchFn {
+  return (ruta, segmentos, actual) => {
+    const injector = inject(EnvironmentInjector)
     const sesion = inject(Sesion)
     const correo = inject(EstadoDeMiCorreo)
     const router = inject(Router)
 
-    return toObservable(sesion.estado).pipe(
+    const pedirCorreo = () => toObservable(sesion.estado, { injector }).pipe(
       filter((estado) => estado !== 'UNKNOWN' && estado !== 'RESTORING'),
       take(1),
       switchMap((estado) =>
@@ -31,5 +32,9 @@ export function requiereCorreoConfirmado(): CanMatchFn {
             ),
       ),
     )
+
+    const previa = antes(ruta, segmentos, actual)
+    const resultado: Observable<GuardResult> = isObservable(previa) ? previa : from(Promise.resolve(previa))
+    return resultado.pipe(switchMap((r) => (r === true ? runInInjectionContext(injector, pedirCorreo) : of(r))))
   }
 }

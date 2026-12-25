@@ -15,6 +15,8 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -59,22 +61,27 @@ public class ConfirmarMiCorreo {
     /** @param destinoEnmascarado vacio si la cuenta no tiene correo cargado */
     public record Estado(boolean confirmado, Optional<String> destinoEnmascarado) {}
 
+    public record CodigoPedido(UUID verificacionId, String destinoEnmascarado, OffsetDateTime expiraEn) {
+        private static CodigoPedido de(VerificacionCorreoRepositorio.Solicitada s) {
+            return new CodigoPedido(s.verificacionId(), s.destinoEnmascarado(), s.expiraEn());
+        }
+    }
+
     public Estado estado(ContextoSesion ctx) {
-        return transaccion.execute(t -> datos.conContexto(
+        return enTransaccion(
                 ctx,
                 dsl -> new Estado(
                         correos.correoVerificadoDe(dsl, ctx.usuarioId()).isPresent(),
-                        correos.correoRegistradoDe(dsl, ctx.usuarioId()).map(TextoDeVerificacion::enmascarar))));
+                        correos.correoRegistradoDe(dsl, ctx.usuarioId()).map(TextoDeVerificacion::enmascarar)));
     }
 
     /** Manda el codigo fuera de toda transaccion. Si el correo falla lo dice, y el codigo queda invalidado. */
-    public VerificacionCorreoRepositorio.Solicitada enviarCodigo(
-            UUID clave, String ip, String agente, ContextoSesion ctx) {
+    public CodigoPedido enviarCodigo(UUID clave, String ip, String agente, ContextoSesion ctx) {
         String correo = suCorreo(ctx);
         OffsetDateTime ahora = ahora();
         var preparada = transaccion.execute(t -> verificaciones.preparar(correo, clave, ip, agente, ahora, ctx));
         if (!preparada.nueva()) {
-            return preparada.salida();
+            return CodigoPedido.de(preparada.salida());
         }
         UUID id = preparada.salida().verificacionId();
         try {
@@ -89,7 +96,7 @@ public class ConfirmarMiCorreo {
             throw new ErrorDeNegocio(CodigoError.de(1, 7), "No pudimos enviar el correo. Intenta nuevamente.");
         }
         transaccion.executeWithoutResult(t -> verificaciones.marcarEnviada(id, ahora, ctx));
-        return preparada.salida();
+        return CodigoPedido.de(preparada.salida());
     }
 
     /** Repetirlo con el correo ya confirmado no cambia nada. */
@@ -101,16 +108,19 @@ public class ConfirmarMiCorreo {
         String correo = suCorreo(ctx);
         // Un codigo malo cuenta su intento aunque responda con error: por eso va en su propia transaccion.
         consumo.ejecutar(verificacionId, correo, codigo, ip, agente, ctx);
-        transaccion.executeWithoutResult(t -> datos.conContexto(ctx, dsl -> {
+        enTransaccion(ctx, dsl -> {
             verificaciones.vincularAlAlta(dsl, verificacionId, correo, ctx.usuarioId(), ahora());
             return null;
-        }));
+        });
         return estado(ctx);
     }
 
+    private <T> T enTransaccion(ContextoSesion ctx, Function<DSLContext, T> acto) {
+        return transaccion.execute(t -> datos.conContexto(ctx, acto));
+    }
+
     private String suCorreo(ContextoSesion ctx) {
-        return transaccion
-                .execute(t -> datos.conContexto(ctx, dsl -> correos.correoRegistradoDe(dsl, ctx.usuarioId())))
+        return enTransaccion(ctx, dsl -> correos.correoRegistradoDe(dsl, ctx.usuarioId()))
                 .orElseThrow(() -> new ErrorDeNegocio(
                         CodigoError.de(194, 1),
                         "Tu cuenta no tiene un correo cargado. Pediselo a quien administra los accesos."));

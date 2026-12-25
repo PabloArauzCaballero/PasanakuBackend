@@ -104,14 +104,20 @@ class CUIndicadoresDeIdentidadTest extends BaseDeCU08 {
         assertThat(despues).isEqualTo(antes);
     }
 
+    /** Los roles del catalogo pueden estar o no segun que prueba corrio antes en el mismo contenedor. */
+    private UUID rol(String codigo) {
+        UUID existente = (UUID) dsl.fetchValue("SELECT id FROM identidad.rol WHERE codigo = ?", codigo);
+        return existente != null ? existente : fixtura.rolGlobal(codigo);
+    }
+
     @Test
     @DisplayName("cuadre: cuenta una vez a quien administra y no confirmó su correo; al confirmarlo deja de contar")
     void administradoresSinCorreo() {
         long antes = leer(repositorio::administradoresSinCorreo);
         UUID administra = usuarioNuevo();
-        fixtura.asignarRol(administra, fixtura.rolGlobal("SUPER_ADMIN"));
-        fixtura.asignarRol(administra, fixtura.rolGlobal("SYSTEMS_ADMIN"));
-        fixtura.asignarRol(usuarioNuevo(), fixtura.rolGlobal("AUDITOR"));
+        fixtura.asignarRol(administra, rol("SUPER_ADMIN"));
+        fixtura.asignarRol(administra, rol("SYSTEMS_ADMIN"));
+        fixtura.asignarRol(usuarioNuevo(), rol("AUDITOR"));
 
         assertThat(leer(repositorio::administradoresSinCorreo) - antes).isEqualTo(1);
 

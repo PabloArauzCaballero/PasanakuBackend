@@ -52,7 +52,7 @@ export const routes: Routes = [
   {
     path: '',
     component: ShellFinanciero,
-    canMatch: [requiereSesion(), requiereAutenticador(), requiereCorreoConfirmado()],
+    canMatch: [requiereSesion(), requiereCorreoConfirmado(requiereAutenticador())],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'tablero' },
       { path: 'tablero', loadComponent: () => import('./rutas/tablero/tablero').then((m) => m.Tablero), title: 'Tablero · AportaYa' },

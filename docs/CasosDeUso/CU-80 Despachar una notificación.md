@@ -338,6 +338,10 @@ Entonces queda en su bandeja
 Dada una persona que cambió su clave con la sesión abierta
 Cuando notificaciones recibe el aviso
 Entonces su bandeja dice que la cambió con la contraseña anterior
+
+Dado un cambio de acceso de un operador
+Cuando se avisa al afectado y a cumplimiento
+Entonces al afectado le dice que cambió su acceso y a cumplimiento que cambió el de otra persona, sin nombrarla
 ```
 
 ## Ver también

@@ -69,7 +69,7 @@ class CU194ConfirmarMiCorreoTest extends BaseDeAccesoDeOperador {
     @DisplayName(
             "Dado un operador con una cuenta vieja que nunca confirmó su correo · Cuando entra, pide el código y lo escribe · Entonces su correo queda confirmado y registrado para los avisos")
     void confirma() {
-        UUID operador = operadorSinAutenticador("+59176197001");
+        UUID operador = operadorSinAutenticador(TelefonosDePrueba.unico());
         assertThat(miCorreo.estado(comoOperador(operador)).confirmado()).isFalse();
         assertThat(miCorreo.estado(comoOperador(operador)).destinoEnmascarado().orElseThrow())
                 .contains("*")
@@ -98,7 +98,7 @@ class CU194ConfirmarMiCorreoTest extends BaseDeAccesoDeOperador {
     @DisplayName(
             "Dado un operador que confirma su correo · Cuando escribe un código incorrecto varias veces · Entonces cada uno cuenta y el código se bloquea, sin confirmar nada")
     void codigoIncorrecto() {
-        UUID operador = operadorSinAutenticador("+59176197002");
+        UUID operador = operadorSinAutenticador(TelefonosDePrueba.unico());
         UUID pedido = pedir(operador);
         String bueno = casilla.ultimo().codigo();
         String malo = bueno.equals("000000") ? "000001" : "000000";
@@ -117,7 +117,7 @@ class CU194ConfirmarMiCorreoTest extends BaseDeAccesoDeOperador {
     @DisplayName(
             "Dado un operador que pide el código de su correo · Cuando el correo no sale o la cuenta no tiene correo · Entonces se lo dice y puede volver a pedirlo")
     void correoCaido() {
-        UUID operador = operadorSinAutenticador("+59176197003");
+        UUID operador = operadorSinAutenticador(TelefonosDePrueba.unico());
         casilla.fallar(new IllegalStateException("proveedor caido"));
         assertThat(rechazoDe(() -> pedir(operador))).isEqualTo("AP-CU01-07");
         assertThat(contar(
@@ -131,7 +131,7 @@ class CU194ConfirmarMiCorreoTest extends BaseDeAccesoDeOperador {
         assertThat(confirmar(operador, pedido, casilla.ultimo().codigo()).confirmado())
                 .isTrue();
 
-        UUID sinCorreo = operadorSinAutenticador("+59176197004");
+        UUID sinCorreo = operadorSinAutenticador(TelefonosDePrueba.unico());
         dsl.execute("UPDATE identidad.usuario SET correo = NULL WHERE id = ?", sinCorreo);
         assertThat(miCorreo.estado(comoOperador(sinCorreo)).destinoEnmascarado())
                 .isEmpty();
@@ -142,8 +142,8 @@ class CU194ConfirmarMiCorreoTest extends BaseDeAccesoDeOperador {
     @DisplayName(
             "Dado dos operadores · Cuando uno presenta el código que le llegó al otro · Entonces se rechaza y ninguno queda confirmado")
     void codigoAjeno() {
-        UUID una = operadorSinAutenticador("+59176197005");
-        UUID otro = operadorSinAutenticador("+59176197006");
+        UUID una = operadorSinAutenticador(TelefonosDePrueba.unico());
+        UUID otro = operadorSinAutenticador(TelefonosDePrueba.unico());
         UUID pedido = pedir(una);
         String codigo = casilla.ultimo().codigo();
 
@@ -154,9 +154,10 @@ class CU194ConfirmarMiCorreoTest extends BaseDeAccesoDeOperador {
     }
 
     @Test
-    @DisplayName("limite: el segundo codigo pedido enseguida se rechaza y repetir el mismo pedido no manda otro")
+    @DisplayName(
+            "Dado un operador que ya pidió el código de su correo · Cuando repite el mismo pedido o pide otro enseguida · Entonces no sale un segundo correo")
     void limites() {
-        UUID operador = operadorSinAutenticador("+59176197007");
+        UUID operador = operadorSinAutenticador(TelefonosDePrueba.unico());
         UUID clave = UUID.randomUUID();
         var primero = miCorreo.enviarCodigo(clave, "127.0.0.1", AGENTE, comoOperador(operador));
         var repetido = miCorreo.enviarCodigo(clave, "127.0.0.1", AGENTE, comoOperador(operador));

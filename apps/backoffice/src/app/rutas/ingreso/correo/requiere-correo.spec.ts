@@ -2,7 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideZonelessChangeDetection } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
-import { provideRouter, UrlSegment, UrlTree, type Route } from '@angular/router'
+import { provideRouter, Router, UrlSegment, UrlTree, type Route } from '@angular/router'
 import { firstValueFrom, isObservable, of, type Observable } from 'rxjs'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { erroresInterceptor } from '../../../nucleo/errores.interceptor'
@@ -34,9 +34,9 @@ describe('requiereCorreoConfirmado', () => {
   })
 
   /** Subscribes inside the injection context (like the router does) and flushes the session effect. */
-  const correr = (ruta = 'tablero'): Promise<boolean | UrlTree> => {
+  const correr = (ruta = 'tablero', antes: boolean | UrlTree = true): Promise<boolean | UrlTree> => {
     const promesa = TestBed.runInInjectionContext(() => {
-      const r = requiereCorreoConfirmado()({} as Route, ruta.split('/').map((p) => new UrlSegment(p, {})), {} as never) as Observable<boolean | UrlTree> | boolean | UrlTree
+      const r = requiereCorreoConfirmado(() => of(antes))({} as Route, ruta.split('/').map((p) => new UrlSegment(p, {})), {} as never) as Observable<boolean | UrlTree> | boolean | UrlTree
       return firstValueFrom(isObservable(r) ? r : of(r))
     })
     TestBed.tick()
@@ -83,6 +83,13 @@ describe('requiereCorreoConfirmado', () => {
     const segunda = correr()
     http.expectOne(ESTADO).flush({ confirmado: false })
     expect(destino(await segunda)).toBe('/ingreso/correo?volverA=%2Ftablero')
+  })
+
+  it('límite: si el autenticador no dejó pasar, gana su destino y del correo no se pregunta nada', async () => {
+    sesion.abrirConToken(token('op-1'))
+    const aEnrolar = TestBed.inject(Router).parseUrl('/ingreso/autenticador')
+    expect(await correr('tablero', aEnrolar)).toBe(aEnrolar)
+    http.expectNone(ESTADO)
   })
 
   it('inválido: si no se puede leer el estado deja pasar, y la próxima navegación vuelve a preguntar', async () => {

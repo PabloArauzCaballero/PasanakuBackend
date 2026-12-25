@@ -14,7 +14,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.identidad.aplicacion.ConfirmarMiCorreo;
-import bo.aportaya.identidad.infraestructura.VerificacionCorreoRepositorio;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -77,7 +76,7 @@ class CorreoDeLaCuentaWebTest {
     void recorrido() throws Exception {
         when(correo.estado(any())).thenReturn(new ConfirmarMiCorreo.Estado(false, Optional.of("o***@ejemplo.test")));
         when(correo.enviarCodigo(any(), any(), any(), any()))
-                .thenReturn(new VerificacionCorreoRepositorio.Solicitada(
+                .thenReturn(new ConfirmarMiCorreo.CodigoPedido(
                         PEDIDO, "o***@ejemplo.test", OffsetDateTime.parse("2026-12-25T12:10:00Z")));
         when(correo.confirmar(eq(PEDIDO), eq("123456"), any(), any(), any()))
                 .thenReturn(new ConfirmarMiCorreo.Estado(true, Optional.of("o***@ejemplo.test")));
