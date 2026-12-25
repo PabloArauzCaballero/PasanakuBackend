@@ -281,6 +281,8 @@ DE_DESARROLLO = {
     "URL_BACKOFFICE": "http://localhost:4200",
     # notificaciones · L4: en desarrollo el correo es el simulado y el despachador queda como estaba (apagado).
     "NOTIFICACIONES_CORREO_PROVEEDOR": "simulado",
+    "NOTIFICACIONES_CORREO_TOPE_DIARIO": "500",
+    "NOTIFICACIONES_CORREO_RESERVADO": "200",
     "NOTIFICACIONES_DESPACHO_HABILITADO": "false",
     # grupos · interruptores de decision pendiente: en desarrollo conservan el comportamiento de TEST.
     "ADMISION_HUMANA_OBLIGATORIA": "false",
@@ -452,6 +454,8 @@ DE_ENTORNO = {
     # notificaciones · L4: proveedor de CORREO. `simulado` por omision (no sale nada); `gmail_api` manda por la API de
     # Gmail con las mismas GMAIL_* de identidad, y sin ellas notificaciones no arranca.
     "NOTIFICACIONES_CORREO_PROVEEDOR": "${NOTIFICACIONES_CORREO_PROVEEDOR:-simulado}",
+    "NOTIFICACIONES_CORREO_TOPE_DIARIO": "${NOTIFICACIONES_CORREO_TOPE_DIARIO:-500}",
+    "NOTIFICACIONES_CORREO_RESERVADO": "${NOTIFICACIONES_CORREO_RESERVADO:-200}",
     # notificaciones · L4: el despachador de cola_envio (CU-83) nace ENCENDIDO en el desplegado; sin el no sale ningun
     # mensaje. Se apaga con NOTIFICACIONES_DESPACHO_HABILITADO=false.
     "NOTIFICACIONES_DESPACHO_HABILITADO": "${NOTIFICACIONES_DESPACHO_HABILITADO:-true}",
