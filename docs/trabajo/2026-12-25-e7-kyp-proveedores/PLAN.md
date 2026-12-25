@@ -240,3 +240,9 @@ tiene su propio caso, no decide hasta que otra persona lo resuelva con el docume
 - `liberarCribado` sigue con el cargo `OFICIAL_CUMPLIMIENTO` hasta que Cumplimiento diga quién libera, y va en `rutas-por-rol.txt`.
 - Corregir 8 fallas de `cumplimiento:webTest`: `CribadosDecisionWebTest` (2) y `PermisosDeCumplimientoWebTest` (6, falta el doble de `CU143DecidirCoincidencia`).
 - Publicidad 7.0.0 provisoria. Traer de la condición 116 el arreglo del 500 al abrir un documento, y renumerar `AP-CU143-16` a `-18`.
+- **Interruptor de reemplazo y disolución (condición 185):** al unir, tomar la versión de E12 (`claude/e12-autenticador-20261225-h24`). El constructor
+  recibe texto (`"true"` enciende, todo lo demás apaga): cambiar `(true)` por `("true")` en `BaseDeGarantia`, `CU66DebidoProcesoTest` y
+  `CU67ApagadaYVistaPreviaTest`. `CU66ProponerReemplazo` tiene que llamar a `exigirReemplazo()`. E12 suma AP-CU66-12, AP-CU67-09 y el estado
+  `CANCELADA`; conservar mis AP-CU66-07, -08, -10, -11 y AP-CU67-08.
+- **ALR-50:** conservar `reglas.yml` y `AlarmasContratoTest` de E6 y sumar la regla, su tipo, la prueba de reserva y la guía. E6 borra `apagada`
+  cuando tenga el aviso reservado, y prueba la entrega en la campana.
