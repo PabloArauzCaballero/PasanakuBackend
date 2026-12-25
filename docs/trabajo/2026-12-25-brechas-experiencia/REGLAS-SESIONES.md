@@ -298,6 +298,10 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 150 | PRODUCCIÓN | Una inversión no queda confirmada sin cobro cuando vence lo apartado; antes de reabrir inversiones | E11 |
 | 151 | PRODUCCIÓN | Antes de habilitar el traspaso de comisiones o un cierre de año, sus cuentas entran en el cálculo de custodia esperada | E16, E15 |
 | 152 | TEST | Varios envíos a la vez del mismo retiro de negocio no se traban entre sí (#1113) | E1 |
+| 153 | PRODUCCIÓN | A quién alcanza y qué impide la sanción a quien administra un grupo; espera decisión del usuario | E8 |
+| 154 | PRODUCCIÓN | El recargo por mora figura en el contrato y el reglamento con cifra, gracia y tope; espera decisión del usuario y legal | E4 |
+| 155 | PRODUCCIÓN | Un solo método de cálculo del IVA para todas las facturas, confirmado por Contabilidad | E1, E14, E8 |
+| 156 | PRODUCCIÓN | El tope del recargo por mora guarda su moneda | E4 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
