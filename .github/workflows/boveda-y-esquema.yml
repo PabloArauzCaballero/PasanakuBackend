@@ -116,6 +116,21 @@ jobs:
       - name: Instalar cliente de PostgreSQL
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
 
+      # Todo lo de abajo arma una base NUEVA, y ahi un CREATE TABLE IF NOT EXISTS nunca tropieza con la tabla vieja.
+      # Esto actualiza una que ya existe y tiene filas: la de dev y la de test, que es la que corre en el servidor.
+      - name: El esquema se aplica sobre una base existente con datos, dos veces
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git fetch --quiet --depth=1 origin test
+          de_test=$(git rev-parse FETCH_HEAD)
+          if [ -z "${BASE_SHA//0/}" ] || ! git fetch --quiet --depth=1 origin "$BASE_SHA"; then
+            git fetch --quiet --depth=1 origin dev
+            BASE_SHA=$(git rev-parse FETCH_HEAD)
+          fi
+          bash scripts/ci/esquema_sobre_base_existente.sh "$BASE_SHA"
+          bash scripts/ci/esquema_sobre_base_existente.sh "$de_test"
+
       - name: Aplicar el esquema en limpio
         run: psql -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql
 
