@@ -85,8 +85,10 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | Tesorería desde el mayor, por moneda: seis indicadores nuevos (`-h8`) | Cada total coincide con la consulta directa | `:servicios:nucleo-financiero:integrationTest --tests '*Indicadores*'` → `evidencia/h8-tesoreria.txt` | HECHO |
-| H1.S3.M7 | Lo entregado a participantes, desde el mayor (`-h8`) | Dos entregas de 450, una revertida días después: 900, −450 y 450 en el mes | mismo comando → `evidencia/h8-tesoreria.txt` | HECHO |
+| H1.S3.M7 | Lo entregado a participantes, desde el mayor (`-h8`) | Dos entregas de 430 netos, una revertida días después: 860, −430 y 430 en el mes | mismo comando → `evidencia/h8-tesoreria.txt` | HECHO |
 | H1.S3.M8 | Dominancia con la regla del p %: umbral configurable y fuente citada (`-h11`). Condición de PRODUCCIÓN | Con cincuenta personas y una con casi todo, el mes no sale y dice por qué | `*CUAtaque*`, `*CUOcultamiento*`, `*PersonasDetras*` → `evidencia/h10-h11.txt` | HECHO |
+| H1.S3.M9 | La cobertura suma todo lo ajeno, negocios incluidos, y lo que va en camino (P1 de R2, `-h8`) | Recargar 1.000 y comprar por 300 deja la cobertura en 1; si faltan 300 en custodia da 0,7 | `:servicios:nucleo-financiero:integrationTest --tests '*Indicadores*'` → `evidencia/h8-correcciones.txt` | HECHO |
+| H1.S3.M10 | Un indicador que contiene a otro que las áreas ven queda solo para el libro (P1 de R5, `-h8`) | Con los dos a la vista el atacante llega a dos personas; con la regla, no | `:servicios:auditoria:integrationTest --tests '*CUAtaque*'` → `evidencia/h8-correcciones.txt` | HECHO |
 | H1.S3.M2 | Gráfico de evolución accesible en `packages/ui` (`-h9`) | Un hueco corta la línea, se recorre con el teclado y la tabla trae lo mismo, en los dos temas | `yarn ng test` de `packages/ui` → `evidencia/h9-evolucion.txt` | HECHO |
 | H1.S3.M3 | Pantalla de Finanzas con evolución y comparación (`-h9`) | Cada número muestra su línea, el período anterior y el mismo mes del año pasado | `tableros-por-rol.e2e.ts` y capturas en tres anchos → `evidencia/h9-evolucion.txt` | HECHO |
 | H1.S3.M4 | Clic que lleva a la lista, según permiso (`-h10`) | Sin permiso no hay enlace, y escribir la dirección no abre la lista | `tableros-por-rol.e2e.ts -g lista` y `listas.spec.ts` → `evidencia/h10-h11.txt` | HECHO |

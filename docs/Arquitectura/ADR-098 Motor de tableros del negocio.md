@@ -111,6 +111,7 @@ menos los dos más grandes es al menos el *p* % de lo que aportó el más grande
 | Un mes sumado a otro que lo reversa | El mínimo no cuenta a quien solo tuvo un reverso |
 | Un saldo menos el del mes anterior | El mínimo cuenta a quienes entraron y siguen |
 | El segundo que más puso resta lo suyo | Dominancia: tiene que quedarle un margen |
+| Un importe menos otro que está adentro (lo cobrado menos lo cobrado tarde) | El que contiene a otro que las áreas ven es solo del libro. Si algún día se muestran los dos, la diferencia necesita su propio mínimo y su propio margen. `CUAtaqueDeUnoDentroDeOtroTest` |
 | Un importe por una razón que lo contiene | Lo que combina saldos es solo del libro; un compuesto sale de lo publicado |
 | Total menos los desgloses visibles | Todavía no hay desgloses. Al sumarlos: si se oculta una parte, se oculta también la siguiente más chica |
 | Una foto en vivo menos la anterior | En vivo no hay importes ni temas sensibles |

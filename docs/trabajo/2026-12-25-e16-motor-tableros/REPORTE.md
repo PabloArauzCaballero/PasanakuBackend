@@ -1,9 +1,9 @@
 # Reporte — Motor de tableros del negocio (E16)
 
-> **AVANCE: 28 / 48 — 58,3 %.**
+> **AVANCE: 30 / 50 — 60,0 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md)
-- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `734fc2559`, aprobadas por R6; `-h6` `cbcdcc825` y `-h7` `0b0aa3ccd`, aprobadas por R5; `-h8` `cead1c3c6` (Tesorería), la revisa R2; `-h9` `fedc76467` (evolución), sobre `-h8`, la revisa R5; `-h10` `438fd34a4` y `-h11` `8a7f7e07b`, sin revisar
+- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `90e255815` (PR #1096; R6 aprobó hasta `ac0655ea0`), aprobadas por R6; `-h6` `cbcdcc825` y `-h7` `0b0aa3ccd`, aprobadas por R5; `-h8` `b5927d606` (Tesorería), la revisa R2; `-h9` `37b559685` (evolución), sobre `-h8`, la revisa R5; `-h10` `eecb362b8` y `-h11` `a195226d3`, sin revisar
 - Peldaño de evidencia: `TESTED` en H1.S1, en lo cerrado de H1.S2 y en las descargas; el resto, sin código
 
 ## Completado
@@ -17,7 +17,7 @@
 | H1.S1.M5 | Un mes ya no se compara con un día | ídem | ídem |
 | H1.S1.M6 | La pantalla de reportes no promete un archivo | `visual-reportes.e2e.ts` | 12 de 12, capturas miradas |
 | H3.S1.M10 | Descarga en CSV que no ejecuta fórmulas (`-h3`, `00ed94ab0`) | `:plataforma:comun-documentos:check` y LibreOffice | 43 pruebas; 0 fórmulas en 16 combinaciones, el control da de 2 a 16 |
-| H3.S1.M11 | Descarga en PDF (`-h4`, `734fc2559`) | ídem, y medición en la imagen de producción | 73 pruebas; `evidencia/h4-pdf.txt` y `h4-csv-libreoffice.txt` |
+| H3.S1.M11 | Descarga en PDF (`-h4`, `90e255815`) | ídem, y medición en la imagen de producción | 73 pruebas; `evidencia/h4-pdf.txt` y `h4-csv-libreoffice.txt` |
 | H1.S2.M3 | Un día perdido vuelve solo, también en `kyc` (`-h5`, `39c8d65c7`) | `integrationTest` de `comun-mensajeria` | `evidencia/h5-recuperacion.txt` |
 | H1.S2.M10 | El reporte no delata un período oculto por la variación | `integrationTest` de `auditoria` | ídem |
 | H1.S2.M1 | ADR-098 con los diez puntos de R6 | lectura | aprobado por R6 |
@@ -32,6 +32,8 @@
 | H3.S1.M12 | Una descarga lenta no deja sin PDF a los demás | `*TurnosDePdf*` | `evidencia/h4-pdf.txt` |
 | H1.S3.M1 | Tesorería ve el dinero de clientes, la custodia, la cobertura y lo pendiente, por moneda (`-h8`) | `*CUIndicadoresDeTesoreria*` | cuadra con el mayor, `evidencia/h8-tesoreria.txt` |
 | H1.S3.M7 | Lo entregado a participantes, desde el asiento de cada entrega (`-h8`) | `*CUIndicadoresDeTesoreria*` | ídem |
+| H1.S3.M9 | Una compra ya no mejora la cobertura, y se ve si falta plata en custodia (`-h8`) | `*CUIndicadoresDeTesoreria*` | falla sin los negocios, pasa con ellos; `evidencia/h8-correcciones.txt` |
+| H1.S3.M10 | De «aportes cobrados» menos «pagó tarde» ya no sale lo de quienes pagaron a tiempo (`-h8`) | `*CUAtaque*` | tres semillas; el control sí los encuentra; ídem |
 | H1.S3.M2, M3, M6 | Cada número muestra su evolución, el mismo mes del año pasado y desde cuándo hay datos (`-h9`) | `tableros-por-rol.e2e.ts`, `packages/ui`, `*CUOcultamiento*` | `evidencia/h9-evolucion.txt` |
 | H1.S3.M4 | Del número a su lista, solo si el cargo puede abrirla (`-h10`) | `tableros-por-rol.e2e.ts -g lista` | `evidencia/h10-h11.txt` |
 | H1.S3.M8 | Un importe que es casi todo de una persona no se publica a las áreas (`-h11`) | `*CUAtaque*`, `*CUOcultamiento*` | ídem |
@@ -89,6 +91,8 @@ Artifact de capturas: ninguno. Se generan con el comando de arriba en `.playwrig
 - `scripts/test_listar_topicos.py` tiene tres fallas en `conversaciones` y `notificaciones`. Ya estaban en la base de la rama y son de otros módulos: no se tocaron.
 
 ## Decisiones y ambigüedades
+- La cobertura cuenta como respaldo lo que está en 1.1.02, porque el fondo de garantía asienta ahí los aportes y su deuda ya se cuenta. Si para Contabilidad eso no es respaldo, cambia la fórmula. A confirmar con Contabilidad.
+- «Dinero de clientes» sigue sin incluir a los negocios: tienen su propio número. A confirmar con Contabilidad.
 - D1 a D6 rigen con la recomendación del PLAN, como provisorias, según la orquestadora. Falta la respuesta del usuario.
 - FINANCE_MANAGER se trata como un área, sin importes diarios. E13 confirmó que dirige Tesorería y tiene sus mismos permisos; la orquestadora lo dejó así hasta que decida el usuario. Se cambia en un solo lugar: `TABLEROS_CARGOS_QUE_VEN_EL_LIBRO`. Dirección espera lo mismo.
 - Corrección: di por faltante el asiento de la entrega del fondo. Está en `dev` desde hoy; mi rama partió de antes.

@@ -1,0 +1,12 @@
+Correcciones de -h8 (P1 de R5; P1 y P3 de R2). Corrido sobre -h11, que incluye -h8, -h9 y -h10.
+
+nucleo-financiero  test 161 · webTest 166 · integrationTest 757 — 0 fallas
+auditoria          test 95 · webTest 107 · integrationTest 159 — 0 fallas
+backoffice         1.839, tipos y lint — 0 fallas; tableros-por-rol (Finanzas) 6 de 6
+
+Cobertura: recarga 1000 -> 1 · compra 300 -> 1 · faltan 300 en custodia -> 0,7
+           + 300 sin identificar -> 0,7692 · + 500 por liquidar para el fondo -> 0,8333
+
+Sin contar a los negocios:            CUIndicadoresDeTesoreriaTest (cobertura) FAILED
+Con aportes cobrados a la vista:      CUIndicadoresFinancierosTest FAILED
+Control del ataque, los dos visibles: en las tres semillas se aisla a un grupo de cuatro o menos

@@ -15,7 +15,9 @@ Reglas para todos: el dinero sale del mayor, por moneda y sin convertir. Los imp
 | SALDO_RETIRADO | Lo que la gente retiró, sin la comisión ni lo devuelto | mayor | v2, espera el asiento de E1 |
 | DINERO_DE_CLIENTES | Lo que se debe a personas, grupos y fondo de garantía al cierre (cuentas 2.1.01 a 2.1.03) | mayor | nuevo |
 | DINERO_EN_CUSTODIA | Saldo de la cuenta de custodia al cierre (1.1.01) | mayor | nuevo |
-| COBERTURA_DE_CUSTODIA | Dinero en custodia dividido el dinero de clientes | mayor | nuevo |
+| DINERO_POR_LIQUIDAR | Lo cobrado que va en camino a la custodia (1.1.02) | mayor | nuevo |
+| DINERO_DE_NEGOCIOS | Lo que se les debe a los negocios (2.3.02) | mayor | nuevo |
+| COBERTURA_DE_CUSTODIA | Custodia más lo que va en camino, dividido todo lo ajeno: clientes, saldos sin identificar y negocios | mayor | nuevo |
 | APORTES_COBRADOS | Aportes que entraron a los grupos | mayor | nuevo |
 | ENTREGADO_A_PARTICIPANTES | Fondo entregado | mayor | nuevo |
 | TRANSFERIDO_ENTRE_PERSONAS | Transferencias entre personas | mayor | nuevo, espera el asiento de E15 |
