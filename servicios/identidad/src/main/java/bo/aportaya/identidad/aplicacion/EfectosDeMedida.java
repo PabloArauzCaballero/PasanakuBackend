@@ -145,9 +145,12 @@ final class EfectosDeMedida {
                 .orElseThrow(() -> new IllegalStateException("Sin plazo vigente para resolver apelaciones CU-134"));
     }
 
+    private static ErrorDeNegocio noExiste() {
+        return new ErrorDeNegocio(CodigoError.de(134, 10), "No existe ese expediente.");
+    }
+
     Expediente abierto(DSLContext dsl, UUID id) {
-        Expediente e = medidas.paraActualizar(dsl, id)
-                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(134, 10), "No existe ese expediente."));
+        Expediente e = medidas.paraActualizar(dsl, id).orElseThrow(EfectosDeMedida::noExiste);
         if (e.cerradaEn() != null) {
             throw new ErrorDeNegocio(CodigoError.de(134, 10), "Ese expediente ya esta cerrado.");
         }
@@ -165,12 +168,23 @@ final class EfectosDeMedida {
         if (!e.usuarioId().equals(ctx.usuarioId())) {
             throw new AccessDeniedException("solo el titular presenta descargo o apelacion");
         }
+        if (!e.laPersonaYaSabe()) {
+            throw noExiste();
+        }
     }
 
     CalendarioHabil calendario(DSLContext dsl, OffsetDateTime desde) {
         Set<java.time.LocalDate> no =
                 medidas.noHabiles(dsl, desde.toLocalDate(), desde.toLocalDate().plusDays(90));
         return no::contains;
+    }
+
+    /** La titular lee la version sin notas internas, tambien si trabaja en la casa. */
+    CU134GestionarMedida.Vista vista(DSLContext dsl, UUID id, ContextoSesion ctx) {
+        CU134GestionarMedida.Vista completa = vista(dsl, id);
+        return completa.expediente().usuarioId().equals(ctx.usuarioId())
+                ? LecturaDeExpediente.paraLaTitular(completa)
+                : completa;
     }
 
     CU134GestionarMedida.Vista vista(DSLContext dsl, UUID id) {
