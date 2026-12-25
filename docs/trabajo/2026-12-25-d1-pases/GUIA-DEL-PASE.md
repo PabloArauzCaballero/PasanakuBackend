@@ -794,6 +794,12 @@ alguien lo mata a la fuerza, la copia queda, con datos reales: al volver a corre
 [ "$(sql -tAc 'SELECT rolsuper OR (rolbypassrls AND rolcreatedb) FROM pg_roles WHERE rolname = current_user')" = t ] && echo SEGUIR || echo "PARAR: falta BYPASSRLS o CREATEDB, ver paso 2-B"
 ```
 
+Y que `test` sea todavía el que se comparó con el pase. Si se movió, hay cambios que esta guía no conoce:
+
+```bash
+git -C repo fetch -q origin test && [ "$(git -C repo rev-parse FETCH_HEAD)" = e0e600dbc0202b9d8e027f161ffa7d8e0de669b2 ] && echo SEGUIR || echo "PARAR: test cambio, avisar para repetir la comparacion"
+```
+
 El despliegue también se corta solo, sin escribir nada, si falta ese permiso. Se mira antes para no descubrirlo con TEST ya cerrado.
 
 Desde acá TEST queda sin servicio.
