@@ -37,8 +37,8 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 **Todavía no redesplegar desde Coolify.** La más importante es `URL_BACKOFFICE`: sin ella nadie puede entrar.
 
 - **`TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` van en `true`.** Rigen al reabrir, junto con la app web nueva. Quien tenga
-  una app instalada vieja **no va a poder transferir ni comprar** hasta actualizarla: recibe un error y no se mueve plata. Avisarlo ese día y
-  repartir la app nueva recién después del pase.
+  una app instalada vieja **no va a poder transferir ni comprar** hasta actualizarla, y no se mueve plata. La app misma le muestra «Hay una versión
+  nueva de AportaYa. Actualizala». Repartir la app nueva recién después del pase.
 - **`NOTIFICACIONES_CAMPANAS_HABILITADO` no se carga.** Los avisos comerciales siguen apagados hasta probar la cuenta de servicio de
   `notificaciones` y un envío real por Firebase y por Apple.
 
@@ -178,6 +178,33 @@ git -C repo show FETCH_HEAD:despliegue/diagnosticos/altas_con_datos_invalidos.sq
 ```
 
 Tiene que salir: `ROLLBACK` al final. Si hay cantidades, el pase sigue: avisar **cuántas** y de qué tipo. Los identificadores no se copian.
+
+**Grupos terminados, retiros y devoluciones** (consultas de E11):
+
+```bash
+git -C repo fetch -q origin claude/e11-libro-asientos-20261225-h7
+( umask 077; git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-e11-ciclo-termina/evidencia/antes-de-desplegar.sql | sql -X > respaldos/grupos-terminados-antes.txt ); grep -cE '^\(0 (rows|filas)\)' respaldos/grupos-terminados-antes.txt; tail -3 respaldos/grupos-terminados-antes.txt
+```
+
+Son ocho consultas. **El pase sigue en todos los casos**; lo que cambia es qué no se hace después:
+
+| Consulta con filas | Qué hacer |
+|---|---|
+| 1, 2 y 7 | Es lo esperado. Se corrige en el paso 8-C |
+| 3 | No hacer el paso 8-C, y avisar a E11 |
+| 4 | Esas personas ya cobraron: no pagarles la devolución que se les anunció. Avisar a E11 |
+| 5 | No pagar a mano. Guardar la lista |
+| 6 | Se calcularon mal. Avisar a E11: se revisan una por una |
+| 8 | No cobrarles ni sancionarlos por esas cuotas |
+
+**Pago automático ya activado** (E1):
+
+```bash
+sql -tAc "SELECT count(*) FROM aportes.preferencia_pago_automatico WHERE activo"
+```
+
+Si no da `0`, avisar cuántas. Hoy figura encendido y no cobra nada. Con #1040 se apaga solo a las 00:30; ese día hay que correr la segunda consulta de
+`docs/operacion/pago-automatico-apagado.md`, que muestra si alguna quedó debiendo. **A esas personas hay que avisarles por otro medio.**
 
 **Cuentas de servicio y fondo de garantía:**
 
@@ -341,6 +368,8 @@ curl -s -o /dev/null -w '%{http_code} sin sesion\n' https://api.$B/api/v1/usuari
 
 Tiene que salir: nada en la primera línea (esperar hasta 10 minutos), cuatro `200` y un `401`.
 
+Si algo da `502` o `503` y el servicio figura sano, esperar un minuto y repetir: el gateway tarda hasta ese tiempo en ver un servicio recreado.
+
 Y que ningún canal se quede sin cola de error:
 
 ```bash
@@ -353,7 +382,7 @@ Tiene que salir: `0` dos veces.
 
 - [ ] Entrar, y ver el saldo.
 - [ ] Transferir entre las dos cuentas y comprar en la tienda: tiene que pedir el código las dos veces.
-- [ ] Intentar transferir y comprar **sin código**: tiene que rechazarlo y el saldo no cambia. D1 entrega el comando cuando entre #1037.
+- [ ] Intentar transferir y comprar **sin código**: tiene que rechazarlo y el saldo no cambia. Ya se ensayó en Docker con la rama de #1037; en TEST se comprueba con una app sin actualizar.
 - [ ] Iniciar un grupo.
 - [ ] Activar un autenticador.
 - [ ] En el backoffice: entrar y abrir el libro de asientos.
@@ -380,6 +409,26 @@ Guardar el respaldo hasta que la orquestadora diga que se puede borrar.
 `COMPLETAR_BILLETERAS_HABILITADO` viene en `false` y **no se toca durante el pase**. Orden: Contabilidad revisa `respaldos/grupos-antes-del-pase.txt`, da su
 visto bueno, y recién entonces se pone en `true` en Coolify. Mientras siga en `false`, un grupo con una cobertura vieja sin mover puede quedar con su
 próxima entrega en reintento: no es una falla del pase.
+
+## Paso 8-C · Terminar los grupos que ya entregaron todo (otro día)
+
+Mirar antes la lista de la consulta 2 de E11: **esos grupos van a terminar** al encenderlo. Si la 3 dio filas, no hacerlo.
+
+1. En Coolify, `ENTREGAS_COMPLETAR_TURNOS_HABILITADO=true`, y redesplegar `entregas`.
+2. Esperar a que el registro de `entregas` diga `completados en esta vuelta: 0`.
+3. Volver la variable a `false`, y redesplegar.
+
+## Antes de publicar la landing (producción)
+
+Una persona del área legal valida los textos legales del sitio y la tabla `AFIRMACIONES-PUBLICAS.md`. Sin ese visto bueno no se publica.
+
+## Lo que queda apagado
+
+- **Avisos comerciales:** hasta probar la cuenta de servicio de `notificaciones` y un envío real por Firebase y por Apple.
+- **Consumidor de facturas de `erp`:** hasta correr la consulta de su runbook y tener una alerta sobre su cola de error.
+- **Cobrar anuncios con plata real:** hasta cerrar la condición 13.
+- **Cerrar un mes:** ni en TEST, hasta que E15 `-h3` esté en la misma versión.
+- **Reemplazar a un integrante o disolver un grupo:** hasta que estén completos.
 
 ## Paso 9 · Quitar el código por correo de los operadores (otro día)
 
@@ -443,7 +492,7 @@ Medido en Docker, en una máquina de 4 núcleos, con una base chica y sintética
 | Construcción de imágenes, que también es corte | No la medí en el servidor. Reservar al menos 1 hora |
 | Vuelta atrás | 3 minutos 1 segundo, con las imágenes viejas ya construidas. Si hay que reconstruirlas, se suma ese tiempo |
 
-**Faltan consultas para el paso 3:** devoluciones de retiro anunciadas y no pagadas (E11). También faltan las de quienes ya activaron el pago automático (E1) y las de grupos terminados y retiros (E11). Se suman antes del pase.
+Las consultas del paso 3 están completas. Se vuelven a bajar el día del pase, por si cambiaron.
 
 **No ensayado:** el servidor, Coolify, Traefik, los certificados, los guiones del servidor que no están en el repositorio, el portal y
 los datos reales de TEST. **El reinicio de PostgreSQL visto en el ensayo ya tiene causa**: el control de salud de Docker, cuando la base queda bloqueada, puede

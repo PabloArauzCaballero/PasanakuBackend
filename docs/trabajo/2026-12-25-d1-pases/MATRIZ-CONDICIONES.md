@@ -1,9 +1,9 @@
 # Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 65 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 69 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 65: 1 cerrada, 8 preparadas, 56 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 71: 1 cerrada, 9 preparadas, 61 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -57,23 +57,29 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 46 | Alarma si no queda ningún superusuario a quien avisar | Abierta | No lo reproduje | E6 | TEST |
 | 47 | Las rutas de dinero, accesos, tarifas y datos personales piden permiso, no rol | Abierta | Hoy 75 rutas piden rol, según la orquestadora | E13 | Producción |
 | 48 | Dar de alta a personal con permisos críticos pide una segunda persona | Abierta | Aprobada por R6 en `576f65b6f`; falta que entre a `dev` | E13 | TEST |
-| 49 | El pago automático de cuotas funciona de punta a punta, o no se puede activar | Abierta | No lo reproduje. Falta la consulta de quienes ya lo activaron | E1 | TEST |
+| 49 | El pago automático de cuotas funciona de punta a punta, o no se puede activar | Abierta | #1040 lo apaga y avisa. La consulta ya está en la guía | E1 | TEST |
 | 50 | El fondo de garantía de un grupo terminado con atraso, o que no arrancó, se devuelve o queda pendiente y visible | Abierta | No lo reproduje | E6 | Antes de encender el fondo de garantía |
-| 51 | Un grupo llega a su fin de verdad, y quien ya cobró no puede retirarse como si no | Abierta | No lo reproduje. Falta su consulta | E11 | TEST |
-| 52 | A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas | Abierta | No lo reproduje. Falta su consulta | E11 | TEST |
+| 51 | Un grupo llega a su fin de verdad, y quien ya cobró no puede retirarse como si no | Abierta | PR #1048 de E11. No lo reproduje. Consultas y paso 8-C en la guía | E11 | TEST |
+| 52 | A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas | Abierta | No lo reproduje. Consulta en la guía | E11 | TEST |
 | 53 | Si se deshace el pago de una compra, el negocio deja de verla cobrada | Abierta | No lo reproduje | E3 | TEST |
 | 54 | Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo | Abierta | No lo reproduje | E3 | TEST |
-| 55 | El cierre de mes nunca sella un total distinto al del libro | Abierta | El disparador ya está en `dev`; no lo probé | E14 | TEST |
+| 55 | El cierre de mes nunca sella un total distinto al del libro, y el sistema rechaza cerrar un mes hasta que E15 `-h3` esté en la misma versión | Abierta | El disparador ya está en `dev`; no lo probé | E14, E15 | TEST |
 | 56 | Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir | Abierta | No lo reproduje | E13 | TEST |
-| 57 | Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta | Preparada | Los once en el banco: sin cuenta no arranca ninguno, con cuenta los once sanos (`evidencia/cuentas-de-servicio.txt`). #1038, sin revisar por R6 | D1 | TEST |
+| 57 | Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta | Preparada | Los once en el banco: sin cuenta no arranca ninguno, con cuenta los once sanos (`evidencia/cuentas-de-servicio.txt`). #1038, aprobado por R6; sus tres sugerencias, en #1051 | D1 | TEST |
 | 58 | Una dependencia caída no hace que Kong deje afuera a un servicio entero | Abierta | Coordinado con #1018: no chocan en la lógica | E10 | TEST |
-| 59 | Transferir y comprar exigen segundo factor en TEST | Abierta | Es la condición 2. Las variables van en `true` en el paso 1. Falta ensayarlo cuando entre #1037 | D1, E1 | TEST |
+| 59 | Transferir y comprar exigen segundo factor en TEST | Preparada | Es la condición 2. Ensayado con la rama de #1037 y los dos interruptores en `true` (`evidencia/sin-codigo.txt`). La app vieja pide actualizarse (#1049). Falta que entre #1037 | D1, E1 | TEST |
 | 60 | La baja de cuenta que pide la persona se completa | Abierta | Hoy nadie la atiende, según la orquestadora | E17 | Producción |
-| 61 | Ningún texto público promete cobertura del fondo mientras esté apagado | Preparada | Landing, sitio, app y catálogo corregidos en #1039, sin revisar por R4. Falta publicar la landing: lo decide el usuario | D1 | Producción |
+| 61 | Los textos públicos solo afirman lo que tiene respaldo | Preparada | Tabla en `AFIRMACIONES-PUBLICAS.md`; #1039, aprobado por R3. Falta que una persona del área legal valide los textos legales, y publicar la landing: lo decide el usuario | D1 | Producción |
 | 62 | Quien espera cobrar recibe un aviso cuando falta un aporte | Abierta | No lo reproduje | E12 | TEST |
 | 63 | La persona puede leer sus avisos dentro de la app | Abierta | No lo reproduje | E8 | TEST |
-| 64 | Un grupo con alguien que nunca paga tiene salida desde el backoffice, con saldos y libro cuadrados | Abierta | No lo reproduje | E7, A1 | TEST |
+| 64-A | Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados | Abierta | No lo reproduje | E7 | TEST |
+| 64-B | El reemplazo cambia el titular del cupo y la disolución le paga a cada integrante, probado de punta a punta | Abierta | No lo reproduje | E7, E11, E1 | Producción |
 | 65 | Registrar o cambiar la cuenta destino de una persona pide código | Abierta | No lo reproduje | E1 | TEST |
+| 66-A | A quien se le abre un expediente le llega el aviso con la fecha límite; sin aviso guardado, el plazo no corre ni queda firme | Abierta | No lo reproduje | E12, E4 | TEST |
+| 66-B | Quien queda en mora ve su expediente, presenta su descargo y apela desde la app | Abierta | No lo reproduje | E4 | Producción |
+| 67 | Dos operaciones cruzadas sobre las mismas cuentas del libro no se traban | Abierta | No lo reproduje | E15 | TEST |
+| 68 | El saldo del libro no se recalcula entero en cada asiento, medido con un millón de líneas | Abierta | No lo reproduje | E15, E6 | Producción |
+| 69 | Si el banco devuelve una entrega ya confirmada, `entregas` lo publica y el turno del grupo vuelve atrás | Abierta | No lo reproduje | E11 | Producción |
 
 ## Fuera de la lista, y también frena
 

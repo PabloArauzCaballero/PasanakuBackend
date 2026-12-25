@@ -1,0 +1,13 @@
+# ensayo/sin-codigo.py, servicios de #1037 (f0b3d2aa4e) con los dos interruptores en true
+BIEN ingreso HTTP 200
+BIEN transferir sin codigo se rechaza HTTP 422 AP-CU12-15
+BIEN transferir con un codigo inventado se rechaza HTTP 422 AP-CU12-16
+BIEN comprar sin codigo se rechaza HTTP 422 AP-CU13-12
+BIEN no se movio nada ['500.00', '0', '0']
+BIEN a quien va la plata HTTP 200 
+BIEN confirmar con el codigo HTTP 201 200 
+BIEN el mismo codigo no sirve para otro importe HTTP 422 AP-CU12-16
+BIEN transferir con el codigo funciona HTTP 201 
+BIEN repetirla no mueve plata otra vez HTTP 201; ['475.00', '25.00', '0']
+BIEN libro cuadrado 
+operaciones mal: 0

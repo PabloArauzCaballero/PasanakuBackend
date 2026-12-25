@@ -1,8 +1,8 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 32 / 37 — 86,5 %.** Hoy no se puede fusionar: 56 de las 65 condiciones siguen abiertas.
+> **AVANCE: 35 / 40 — 87,5 %.** Hoy no se puede fusionar: 61 de las 71 condiciones siguen abiertas.
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
 
 ## Completado
@@ -15,9 +15,11 @@
 | H3.S2.M12 | La cabecera del sitio público no se mueve cuando llega la ayuda (#1027) | `cabecera-estable` | PASS; aprobado por R4 |
 | H3.S2.M13 | El guion del esquema frena sin tocar nada si falta `BYPASSRLS` (#1028) | `ensayo/permiso-esquema.sh` | PASS; aprobado por R6 |
 | H3.S2.M14 | Alta de cliente completa y un rol a personal, con el código nuevo | `ensayo/alta.py` | PASS, `evidencia/alta-de-cliente.txt` |
-| H3.S2.M15 | Grafana con https e ingreso, listo y **sin publicar** (#1030) | `despliegue/ensayos/grafana/probar_grafana.sh` | PASS, 27 comprobaciones; sin revisar por R4 |
-| H3.S2.M16 | Los once servicios no arrancan sin su cuenta, y arrancan con ella (#1038) | `ensayo/cuentas-de-servicio.sh` | PASS, `evidencia/cuentas-de-servicio.txt`; sin revisar por R6 |
-| H3.S2.M17 | Textos públicos sin la promesa del fondo de garantía (#1039) | búsqueda en lo compilado y capturas | PASS; sin revisar por R4 |
+| H3.S2.M15 | Grafana con https e ingreso, listo y **sin publicar** (#1030) | `despliegue/ensayos/grafana/probar_grafana.sh` | PASS, 38 comprobaciones; aprobado por R3 |
+| H3.S2.M16 | Los once servicios no arrancan sin su cuenta, y arrancan con ella (#1038) | `ensayo/cuentas-de-servicio.sh` | PASS, `evidencia/cuentas-de-servicio.txt`; aprobado por R6 |
+| H3.S2.M18 | Transferir y comprar sin código se rechaza y no mueve plata; el código no sirve para otro importe | `ensayo/sin-codigo.py`, con la rama de #1037 | PASS, `evidencia/sin-codigo.txt` |
+| H3.S2.M19 | La app vieja pide actualizarse (#1049) | pruebas de la app y de Kong | PASS; sin revisar |
+| H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | `AFIRMACIONES-PUBLICAS.md` | PASS; aprobado por R3 |
 | H3.S2.M10 | Kafka 8.2.5 con los 17 servicios, ida, vuelta e ida; PR preparado sin abrir (`pr-kafka.md`) | `ensayo/kafka.sh`, `ensayo/kafka-trafico.sh` | PASS, `evidencia/kafka-17-servicios.txt` |
 | H3.S2.M11 | Prueba intermitente `accesibilidad-teclado` (#1024): el botón de ayuda llega tarde y la prueba no lo esperaba | navegador retrasado 1,5 s | PASS: antes 3 de 3 mal, después 5 de 5 bien; aprobado por R4 |
 | H3.S2.M1 | Landing sin datos falsos y publicación a mano (#1010) | capturas en 360, 768 y 1440, dos temas | PASS; sin revisar por R4 |
@@ -34,12 +36,15 @@
 en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van a cambiar más: por eso se repite.
 
 ## A medias
-ninguna
+### H3.S2.M20 — Las pruebas de navegador de la app en CI (#1050)
+- Qué anda: el comando corre las cinco y pasan, con la misma versión de Flutter que el CI.
+- Qué no anda: nada que haya visto fallar.
+- Qué falta exactamente: que corra una vez en GitHub Actions, cuando F1 dé turno.
+- Dónde quedó: rama `claude/d1-pases-20261225-h14`.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S2.M18 | BLOQUEADO | Que entre #1037 (E1): sin él, los interruptores del segundo factor no existen en `dev` |
 | H4.S1.M1 a M3 | BLOQUEADO (`DECISION_REQUIRED`) | La orquestadora declara `dev` completo |
 | H4.S1.M4 | TODO | Este reporte se cierra con los pases |
 
