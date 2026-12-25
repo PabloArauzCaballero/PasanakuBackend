@@ -1334,7 +1334,7 @@ Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la cam
 4. **Si el evaluador se calla:** `notificaciones` avisa a los 10 minutos (ALR-44). Con `ALARMAS_VIGIA_HABILITADO` sin cargar, queda encendido. Si se caen los dos a la vez, el vigía del servidor los levanta y lo anota en su bitácora, pero **no le avisa a nadie**: el día del pase, una persona mira esa bitácora.
 5. Una cola detenida (ALR-03) suena entre 16 y 18 minutos después de trabarse. Por eso el freno 3 no se reemplaza con la alarma.
 
-**Listas simuladas** (condición 216), si el pase la trae. `CRIBADO_LISTAS_SIMULADAS=true` en Coolify y redesplegar `cumplimiento`. Después, dar de alta un negocio de prueba: tiene que verse el cartel de listas simuladas y llegar hasta aprobado. **Sin el cartel, sacarla.** Trae dos nombres inventados que sí dan coincidencia, a propósito. Sin negocios reales. Si el pase no trae la 216, no se carga y ningún negocio se aprueba.
+**Listas simuladas** (condición 216), si el pase la trae. **Solo en TEST, y solo con el cartel a la vista; en producción nunca.** `CRIBADO_LISTAS_SIMULADAS=true` en Coolify y redesplegar `cumplimiento`. Después, dar de alta un negocio de prueba: tiene que verse el cartel de listas simuladas y llegar hasta aprobado. **Sin el cartel, sacarla.** Trae dos nombres inventados que sí dan coincidencia, a propósito. Sin negocios reales. Si el pase no trae la 216, no se carga y ningún negocio se aprueba.
 
 **Apelaciones** (condición 214), si el pase la trae: para probarla en TEST hacen falta **dos oficiales de Cumplimiento distintos**, porque quien rechazó el descargo no puede resolver la apelación.
 

@@ -226,7 +226,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 211 | El teléfono de un integrante se comparte solo con la forma de permiso que elija el usuario, escrita en el reglamento y en la política; hasta entonces, apagado | Abierta | No lo reproduje | T1, R4 | Producción |
 | 212 | Una defensa, una apelación o una medida sin aviso confirmado que nadie atiende hace sonar un aviso a Cumplimiento por antigüedad | Abierta | No lo reproduje | E6, E17, A1 | Producción |
 | 213 | Con Redis caído el borde cierra según el ADR-060 (J-06), contesta 503 con un mensaje claro y avisa con una alarma | Abierta | No lo reproduje | E10, E6, R4 | Producción |
-| 214 | Cumplimiento resuelve una apelación desde el backoffice, con otra persona, y quien apeló ve el resultado en la app; probado con servicios reales | Abierta | No lo reproduje | E16, R6, R4, A1 | TEST |
+| 214 | Cumplimiento resuelve una apelación desde el backoffice, con otra persona, y quien apeló ve el resultado en la app; probado con servicios reales | Abierta | No lo reproduje | E16, R2, R4, A1 | TEST |
 | 215 | La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos | Abierta | No lo reproduje | E8, V1, R2 | TEST |
 | 216 | Un control contra listas simuladas se muestra como simulado en el alta y en Cumplimiento, y producción no arranca con ellas | Abierta | No lo reproduje | E7, R4, R2, D1 | TEST |
 | 217 | Un hecho contable que queda en espera o es rechazado avisa con una alarma a una persona, no solo en el registro | Abierta | No lo reproduje | E6, E14, R3, R7 | TEST |

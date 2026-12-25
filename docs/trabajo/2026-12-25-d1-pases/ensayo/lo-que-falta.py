@@ -2,7 +2,7 @@
 import re, pathlib, datetime
 D = pathlib.Path(__file__).resolve().parent.parent
 FILAS = '''
-116 | E13 y E7 | R4 y R6 ya aprobaron la de E13; falta quien revise la de E7 | 9 (#1175) y última | La parte de E7, en daf1031ba sin subir: pasarla a la base actual, el permiso del usuario, revisión y CI
+116 | E13 y E7 | R4 y R6 ya aprobaron la de E13; R4 revisa la de E7 | 9 (#1175) y última | La parte de E7, en daf1031ba sin subir: pasarla a la base actual, el permiso del usuario, revisión y CI
 65 | E2 | R1 | 9 | Subir la app (`-h7`)
 205 | E2 | R1 | 9 | Subir la app (`-h4`)
 208 | E2, con E4 | R1 | 9 | Subir la app (`-h7`); los textos de E4, aprobados. E8 la repite con servicios reales
@@ -15,7 +15,7 @@ FILAS = '''
 38 | E5 | R5 y R7 | última; **frena** | Que se rechace con error claro, con su prueba, y T2 en ejecución. La función completa va después de TEST
 238 | E15 | R7 y R1; E4 repite | última; **frena** | Los dos arreglos juntos (E15), los vistos, y el detalle para cerrar los días atrasados
 203 | E6 | R1, R7 y T2 | última (#1186, 3a3b02238) | En revisión
-214 | E16 | R6; R4 y R2 ya aprobaron | última | Confirmar si falta R6 en la pantalla del backoffice, sobre 17fee4237
+214 | E16 | R2; R4 ya aprobó | última | Que R2 confirme sobre 17fee4237; ya aprobó eec0052ab
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63
 224 | E8, con V1 | R2 | última | En el mismo commit que la 63
 63 | E8 | R2 | última | Escrita, sin subir (045ff96ec, destino `-h5`)
