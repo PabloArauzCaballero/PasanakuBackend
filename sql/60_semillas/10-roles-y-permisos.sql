@@ -190,6 +190,7 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('RESENA_MODERAR', 'Sin asignar a propósito: las personas ya no escriben reseñas sobre otras; no hay qué moderar (CU-76)', 'resena', 'MODERAR_UNA', FALSE, 'MEDIO', TRUE),
   ('RECARGA_CONFIRMAR', 'Sin asignar a propósito: confirmar una recarga acreditada a mano; falta decidir qué cargo confirma', 'recarga', 'CONFIRMAR', TRUE, 'CRITICO', TRUE),
   ('DESEMBOLSO_RESPUESTA_CONFIRMAR', 'Sin asignar a propósito: confirmar la respuesta de un desembolso; falta decidir qué cargo confirma', 'orden_desembolso', 'CONFIRMAR', TRUE, 'CRITICO', TRUE),
+  ('CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE', 'Sin asignar a propósito: aprobar una compra que pasa el tope, y cambiar el tope entre dos personas; falta decidir qué cargo', 'orden_compra', 'APROBAR_GRANDE', TRUE, 'CRITICO', TRUE),
   ('COBRO_CONFIRMAR', 'Sin asignar a propósito: confirmar un cobro registrado a mano; falta decidir qué cargo confirma', 'cobro', 'CONFIRMAR', TRUE, 'CRITICO', TRUE),
   ('PROVEEDOR_PAGO_ACTIVAR', 'Activar un proveedor de pago que dio de alta otra persona (CU-99, R-TAR-31)', 'proveedor_pago', 'ACTIVAR', TRUE, 'CRITICO', FALSE),
   ('GRUPO_SUSTITUCION_APROBAR', 'Aprobar el cambio de administrador de un grupo que pidió otra persona (CU-68, R-GRP-23)', 'sustitucion_administrador', 'APROBAR', TRUE, 'CRITICO', FALSE),
@@ -614,6 +615,9 @@ SELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo
   ('RECARGA_ACREDITAR','RECARGA_CONFIRMAR','Quien acredita una recarga a mano no la confirma (ADR-095).'),
   ('ENTREGA_EJECUTAR','DESEMBOLSO_RESPUESTA_CONFIRMAR','Quien anota la respuesta de un desembolso no la confirma (ADR-095).'),
   ('CONTABILIDAD_ERP_COBRAR','COBRO_CONFIRMAR','Quien registra un cobro a mano no lo confirma (ADR-095).'),
+  ('CONTABILIDAD_ERP_COMPRAS','CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','Quien carga una compra no aprueba las que pasan el tope (ADR-095).'),
+  ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','Quien aprueba facturas no es la segunda firma de una compra que pasa el tope (ADR-095).'),
+  ('CONTABILIDAD_ERP_PAGAR','CONTABILIDAD_ERP_APROBAR_COMPRA_GRANDE','Quien paga una compra no aprueba las que pasan el tope (ADR-095).'),
   ('RECUPERACION_PERSONA_VERIFICAR','RECUPERACION_PERSONA_APROBAR','Quien verifica la identidad no aprueba la recuperacion (ADR-095).')
   ) AS v(a, b, motivo)
   JOIN permiso pa ON pa.codigo = v.a
