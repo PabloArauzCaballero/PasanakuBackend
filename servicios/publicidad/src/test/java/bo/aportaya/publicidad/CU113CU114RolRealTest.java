@@ -156,7 +156,7 @@ class CU113CU114RolRealTest extends EscenarioDeCampana {
                         SELECT count(*)::int FROM publicidad.evento_dominio
                          WHERE tipo = 'publicidad.factura_publicidad_generada' AND payload->>'facturaPublicidadId' = ?
                            AND payload->>'moneda' = 'BOB' AND payload->>'montoTotal' = '0.08'
-                           AND payload->>'conCuentaPorCobrar' = 'false'
+                           AND payload->>'conCuentaPorCobrar' IS NULL
                         """,
                         factura.facturaPublicidadId().toString()))
                 .isEqualTo(1);

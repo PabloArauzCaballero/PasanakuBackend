@@ -1,7 +1,6 @@
 package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.aplicacion.CU104CobrarCuenta.EntradaCuenta;
-import bo.aportaya.erp.infraestructura.CobranzasRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -19,7 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
  * outbox y {@code erp}, dueno de la cuenta, la abre: ninguno escribe la base del otro.
  *
  * <p><b>Una cuenta por factura</b>: ademas del id del mensaje, la factura misma se marca en {@code evento_consumido}, cuya
- * clave es unica. La misma factura en otro mensaje, o en dos a la vez, no abre una segunda.
+ * clave es unica. La misma factura en otro mensaje, o en dos a la vez, no abre una segunda. Y si alguien la abrio a mano
+ * (CU-104), el indice unico de la base (R-CTB-12) es el que decide: gana la primera, venga por donde venga.
  *
  * <p>El asiento del ingreso NO nace aca: nace al cobrar (CU-104). El plazo de vencimiento no tiene valor por omision: lo
  * decide Contabilidad y, sin el, el consumidor no arranca.
@@ -35,7 +35,6 @@ public class CuentaPorFacturaDePublicidad {
     static final String MARCA_FACTURA = "erp.cuenta_de_factura_publicidad";
 
     private final Datos datos;
-    private final CobranzasRepositorio cobranzas;
     private final CU104CobrarCuenta cuentas;
     private final Consumidos consumidos;
     private final Reloj reloj;
@@ -43,7 +42,6 @@ public class CuentaPorFacturaDePublicidad {
 
     public CuentaPorFacturaDePublicidad(
             Datos datos,
-            CobranzasRepositorio cobranzas,
             CU104CobrarCuenta cuentas,
             Reloj reloj,
             @Value("${aportaya.esquema}") String esquema,
@@ -52,7 +50,6 @@ public class CuentaPorFacturaDePublicidad {
             throw new IllegalArgumentException("El plazo de vencimiento no puede ser negativo");
         }
         this.datos = datos;
-        this.cobranzas = cobranzas;
         this.cuentas = cuentas;
         this.consumidos = new Consumidos(esquema);
         this.reloj = reloj;
@@ -64,14 +61,12 @@ public class CuentaPorFacturaDePublicidad {
         boolean corresponde = datos.conContexto(
                 ctx,
                 dsl -> consumidos.registrar(dsl, factura.eventoId(), CONSUMIDOR)
-                        && consumidos.registrar(dsl, factura.facturaId(), MARCA_FACTURA)
-                        && !factura.conCuentaPorCobrar()
-                        && !cobranzas.tieneCuenta(dsl, ORIGEN, factura.facturaId()));
+                        && consumidos.registrar(dsl, factura.facturaId(), MARCA_FACTURA));
         if (!corresponde) {
             return Resultado.YA_TIENE_CUENTA;
         }
         // El tercero va vacio: publicidad y erp todavia no comparten la identidad comercial del anunciante.
-        cuentas.abrir(
+        var abierta = cuentas.abrirSiFalta(
                 new EntradaCuenta(
                         ORIGEN,
                         factura.facturaId(),
@@ -80,7 +75,7 @@ public class CuentaPorFacturaDePublicidad {
                         factura.moneda().name(),
                         reloj.ahora().atZone(Reloj.ZONA).toLocalDate().plusDays(diasDeVencimiento)),
                 ctx);
-        return Resultado.ABIERTA;
+        return abierta.isPresent() ? Resultado.ABIERTA : Resultado.YA_TIENE_CUENTA;
     }
 
     public enum Resultado {
@@ -88,6 +83,5 @@ public class CuentaPorFacturaDePublicidad {
         YA_TIENE_CUENTA
     }
 
-    public record FacturaGenerada(
-            UUID eventoId, UUID facturaId, BigDecimal monto, Moneda moneda, boolean conCuentaPorCobrar) {}
+    public record FacturaGenerada(UUID eventoId, UUID facturaId, BigDecimal monto, Moneda moneda) {}
 }

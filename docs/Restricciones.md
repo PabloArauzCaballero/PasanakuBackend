@@ -4144,6 +4144,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-09 | El saldo de una cuenta contable se deriva del libro, no lo escribe la aplicación | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-10 | Un movimiento contable es de la misma moneda que su cuenta, y la cuenta no cambia de moneda con movimientos | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-11 | Un pago a proveedor por factura y clave de idempotencia: reintentar el mismo pago no lo duplica | Control interno · idempotencia de dinero (regla 91.1.4) | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-12 | Una factura de publicidad tiene una sola cuenta por cobrar, la abra el evento o una persona | Idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-114 Liquidar y facturar el gasto publicitario]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4394,6 +4395,13 @@ CREATE TRIGGER tg_cuenta_contable_moneda_inmutable
 -- INSERT entra el duplicado: el UNIQUE es lo que lo corta.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
   ON pago_a_proveedor (factura_proveedor_id, clave_idempotencia);
+
+-- R-CTB-12 · una factura de publicidad, una cuenta por cobrar
+-- La cuenta se puede abrir por el evento de publicidad o a mano (CU-104). Los otros orígenes
+-- quedan afuera: su dueño decide si admiten más de una cuenta.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_por_cobrar_factura_publicidad
+  ON cuenta_por_cobrar (origen_id)
+  WHERE origen_tipo = 'FACTURA_PUBLICIDAD';
 ```
 
 ---
@@ -4416,6 +4424,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
 | R-PUB-12 | Un socio con expediente KYB se activa solo con el expediente APROBADO (también al insertarlo); aprobar exige cribado limpio y referenciado, KYC del representante y un operador distinto de quien lo abrió; APROBADO y RECHAZADO son terminales y un socio ACTIVO no tiene un expediente sin aprobar | D11 · segregación de funciones · regla 91.2 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-13 | Un documento vigente por tipo y socio (salvo OTRO) | Evidencia sin ambigüedad (D11) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-14 | Una importación de catálogo cuadra sus filas, solo se confirma sin errores y CONFIRMADA o DESCARTADA no cambian más | D12 · nada se publica sin vista previa | [[CU-144 Cargar el catálogo de un socio]] |
+| R-PUB-17 | Las líneas de una factura de publicidad suman su total y van en su moneda, al cerrar la transacción que las escribe | Regla 91.2 (invariante en la base) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 
 ```sql
 -- R-PUB-01 · exactamente una referencia según el tipo de anunciante
@@ -4758,6 +4767,44 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_importacion_catalogo_terminal
   BEFORE UPDATE ON publicidad.importacion_catalogo
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_importacion_terminal();
+
+-- R-PUB-17 · las líneas de la factura suman su total, en su moneda
+-- Diferido: la factura y sus líneas se escriben en sentencias distintas de la misma transacción. Se dispara al
+-- insertar cualquiera de las dos, así una línea agregada después a una factura emitida tampoco pasa.
+CREATE OR REPLACE FUNCTION fn_pub_factura_cuadra() RETURNS trigger AS $$
+DECLARE
+  v_factura UUID;
+  v_total   NUMERIC;
+  v_moneda  TEXT;
+  v_lineas  NUMERIC;
+  v_otras   INT;
+BEGIN
+  IF TG_TABLE_NAME = 'factura_publicidad' THEN
+    v_factura := NEW.id;
+  ELSE
+    v_factura := NEW.factura_publicidad_id;
+  END IF;
+  SELECT monto_total, moneda INTO v_total, v_moneda
+    FROM publicidad.factura_publicidad WHERE id = v_factura;
+  SELECT COALESCE(SUM(monto), 0), count(*) FILTER (WHERE moneda <> v_moneda)
+    INTO v_lineas, v_otras
+    FROM publicidad.linea_factura_publicidad WHERE factura_publicidad_id = v_factura;
+  IF v_lineas IS DISTINCT FROM v_total OR v_otras > 0 THEN
+    RAISE EXCEPTION 'R-PUB-17: las lineas de la factura % suman % y su total es % (% en otra moneda)',
+                    v_factura, v_lineas, v_total, v_otras;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+CREATE CONSTRAINT TRIGGER tg_factura_publicidad_cuadra
+  AFTER INSERT ON factura_publicidad
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION fn_pub_factura_cuadra();
+
+CREATE CONSTRAINT TRIGGER tg_linea_factura_publicidad_cuadra
+  AFTER INSERT ON linea_factura_publicidad
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION fn_pub_factura_cuadra();
 ```
 
 ---

@@ -47,7 +47,6 @@ class ConsumidorDeFacturasDePublicidadKafkaTest {
         assertThat(factura.eventoId()).isEqualTo(EVENTO);
         assertThat(factura.monto()).isEqualByComparingTo("125.50");
         assertThat(factura.moneda()).isEqualTo(Moneda.BOB);
-        assertThat(factura.conCuentaPorCobrar()).isFalse();
     }
 
     @ParameterizedTest(name = "{0} = «{1}» se rechaza")
@@ -59,8 +58,7 @@ class ConsumidorDeFacturasDePublicidadKafkaTest {
         "montoTotal, mil",
         "moneda, XXX",
         "moneda, ' '",
-        "facturaPublicidadId, x",
-        "conCuentaPorCobrar, false"
+        "facturaPublicidadId, x"
     })
     void invalido(String campo, String valor) throws IOException {
         var malo = ejemplo().put(campo, valor).toString();
