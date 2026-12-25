@@ -146,6 +146,12 @@ export const routes: Routes = [
         canMatch: [requierePermiso('ver:publicidad')],
         loadChildren: () => import('./rutas/publicidad/publicidad.routes').then((m) => m.rutasPublicidad),
       },
+      {
+        // CU-185 · enlaces cortos con QR: los administra comercial, sin ser de sistemas.
+        path: 'enlaces',
+        canMatch: [requierePermiso('ver:enlaces')],
+        loadChildren: () => import('./rutas/enlaces/enlaces.routes').then((m) => m.rutasEnlaces),
+      },
       { path: 'acceso', loadChildren: () => import('./rutas/acceso/acceso.routes').then((m) => m.rutasAcceso) },
       { path: 'perfil', loadChildren: () => import('./rutas/perfil/perfil.routes').then((m) => m.rutasPerfil) },
       {

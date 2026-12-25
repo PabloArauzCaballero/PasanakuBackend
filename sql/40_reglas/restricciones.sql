@@ -5264,6 +5264,82 @@ CREATE TRIGGER tg_compra_a_aliado_entrega_con_codigo
 
 
 -- ---------------------------------------------------------------------
+-- R-ENL — Enlaces para compartir
+-- ---------------------------------------------------------------------
+
+-- R-ENL-01 · el codigo tiene forma fija (sin caracteres que se confunden) y no cambia.
+ALTER TABLE publicidad.enlace_corto DROP CONSTRAINT IF EXISTS ck_enlace_corto_codigo;
+ALTER TABLE publicidad.enlace_corto
+  ADD CONSTRAINT ck_enlace_corto_codigo CHECK (codigo ~ '^[2-9A-HJ-NP-Za-km-z]{10}$');
+
+CREATE OR REPLACE FUNCTION publicidad.fn_enl_enlace_coherente() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND (NEW.codigo, NEW.creado_por, NEW.creado_en)
+     IS DISTINCT FROM (OLD.codigo, OLD.creado_por, OLD.creado_en) THEN
+    RAISE EXCEPTION 'R-ENL-01: el enlace % no cambia de codigo ni de autor', OLD.id;
+  END IF;
+  -- R-ENL-02 · el destino vigente sale SIEMPRE de una propuesta aprobada de este enlace.
+  IF NEW.destino_vigente IS NOT NULL
+     AND (TG_OP = 'INSERT' OR NEW.destino_vigente IS DISTINCT FROM OLD.destino_vigente)
+     AND NOT EXISTS (SELECT 1 FROM publicidad.propuesta_destino_enlace p
+                      WHERE p.enlace_corto_id = NEW.id AND p.estado = 'APROBADA'
+                        AND p.destino = NEW.destino_vigente) THEN
+    RAISE EXCEPTION 'R-ENL-02: el destino del enlace % no esta aprobado', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_enlace_corto_coherente ON publicidad.enlace_corto;
+CREATE TRIGGER tg_enlace_corto_coherente
+  BEFORE INSERT OR UPDATE ON publicidad.enlace_corto
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_enl_enlace_coherente();
+
+-- R-ENL-02 · con destino redirige o esta en pausa; sin destino, ninguna de las dos.
+ALTER TABLE publicidad.enlace_corto DROP CONSTRAINT IF EXISTS ck_enlace_corto_destino;
+ALTER TABLE publicidad.enlace_corto
+  ADD CONSTRAINT ck_enlace_corto_destino CHECK ((estado = 'SIN_DESTINO') = (destino_vigente IS NULL));
+ALTER TABLE publicidad.propuesta_destino_enlace DROP CONSTRAINT IF EXISTS ck_propuesta_destino_enlace_https;
+ALTER TABLE publicidad.propuesta_destino_enlace
+  ADD CONSTRAINT ck_propuesta_destino_enlace_https CHECK (destino ~ '^https://[a-z0-9]');
+
+-- R-ENL-03 · cuatro ojos: lo de la lista permitida se aprueba solo; lo demas, con otra persona.
+ALTER TABLE publicidad.propuesta_destino_enlace DROP CONSTRAINT IF EXISTS ck_propuesta_destino_enlace_cuatro_ojos;
+ALTER TABLE publicidad.propuesta_destino_enlace DROP CONSTRAINT IF EXISTS ck_propuesta_destino_enlace_rechazo;
+ALTER TABLE publicidad.propuesta_destino_enlace
+  ADD CONSTRAINT ck_propuesta_destino_enlace_cuatro_ojos CHECK (
+        (via = 'LISTA_PERMITIDA' AND resuelta_por IS NULL AND estado = 'APROBADA')
+     OR (via = 'OTRA_PERSONA' AND (
+            (estado IN ('PENDIENTE', 'REEMPLAZADA') AND resuelta_por IS NULL)
+         OR (estado IN ('APROBADA', 'RECHAZADA') AND resuelta_por IS NOT NULL
+             AND resuelta_en IS NOT NULL AND resuelta_por <> propuesta_por)))),
+  ADD CONSTRAINT ck_propuesta_destino_enlace_rechazo CHECK (
+        estado <> 'RECHAZADA' OR length(btrim(coalesce(motivo_decision, ''))) > 0);
+
+CREATE OR REPLACE FUNCTION publicidad.fn_enl_propuesta_decidida() RETURNS trigger AS $$
+BEGIN
+  IF OLD.estado <> 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-ENL-03: la propuesta % ya esta %; no cambia mas', OLD.id, OLD.estado;
+  END IF;
+  IF (NEW.enlace_corto_id, NEW.destino, NEW.anfitrion, NEW.via, NEW.propuesta_por, NEW.propuesta_en)
+     IS DISTINCT FROM
+     (OLD.enlace_corto_id, OLD.destino, OLD.anfitrion, OLD.via, OLD.propuesta_por, OLD.propuesta_en) THEN
+    RAISE EXCEPTION 'R-ENL-03: lo propuesto en % no se edita; se propone otro destino', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_propuesta_destino_enlace_decidida ON publicidad.propuesta_destino_enlace;
+CREATE TRIGGER tg_propuesta_destino_enlace_decidida
+  BEFORE UPDATE ON publicidad.propuesta_destino_enlace
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_enl_propuesta_decidida();
+
+-- R-ENL-04 · una sola propuesta pendiente por enlace.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_propuesta_destino_enlace_pendiente
+  ON publicidad.propuesta_destino_enlace (enlace_corto_id)
+  WHERE estado = 'PENDIENTE';
+
+
+-- ---------------------------------------------------------------------
 -- R-CHT — Conversaciones del marketplace
 -- ---------------------------------------------------------------------
 

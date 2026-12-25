@@ -200,6 +200,21 @@ CREATE INDEX IF NOT EXISTS ix_fila_importacion_catalogo_importacion_catalogo_id
 CREATE UNIQUE INDEX IF NOT EXISTS uq_fila_importacion_catalogo_importacion_catalogo_id_n_8bc80a
   ON publicidad.fila_importacion_catalogo (importacion_catalogo_id, numero_fila);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_enlace_corto_codigo
+  ON publicidad.enlace_corto (codigo);
+
+CREATE INDEX IF NOT EXISTS ix_enlace_corto_estado
+  ON publicidad.enlace_corto (estado);
+
+CREATE INDEX IF NOT EXISTS ix_propuesta_destino_enlace_enlace_corto_id
+  ON publicidad.propuesta_destino_enlace (enlace_corto_id);
+
+CREATE INDEX IF NOT EXISTS ix_propuesta_destino_enlace_estado
+  ON publicidad.propuesta_destino_enlace (estado);
+
+CREATE INDEX IF NOT EXISTS ix_historial_enlace_enlace_corto_id
+  ON publicidad.historial_enlace (enlace_corto_id);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_termino_sentimiento_termino
   ON publicidad.termino_sentimiento (termino);
 

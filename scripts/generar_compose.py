@@ -209,6 +209,10 @@ DE_DESARROLLO = {
     # CU-167: con esto se protege la huella del codigo de entrega. Valor de DESARROLLO, publico a proposito.
     "PUBLICIDAD_ENTREGA_PEPPER": "solo-desarrollo-local-no-es-un-secreto-0001",
     "SOCIOS_KYB_UMBRAL_PARTICIPACION": "20",
+    "SOCIOS_URL_IMAGENES": "",
+    # CU-185 (ADR-088): el dominio de los enlaces esta sin decidir. Vacias = sin QR, y todo destino lo aprueba otra persona.
+    "ENLACES_URL_BASE": "",
+    "ENLACES_DOMINIOS_PERMITIDOS": "",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     # H4.S1.M1: el arbol 9 sintetico se retiro; las tres cuentas logicas del fondo, el pozo y el desembolso mapean al plan MINIMO
     # real (mismos defaults que el application.yml de nucleo-financiero). El plan no tiene cuentas en USD: vacio = se rechaza.
@@ -567,6 +571,9 @@ DE_ENTORNO = {
     # arranca; en TEST (local) arranca y las entregas responden 503 AP-CU167-05 (falla cerrado). Cambiarlo solo anula los codigos vigentes, que duran 10 minutos.
     "PUBLICIDAD_ENTREGA_PEPPER": "${PUBLICIDAD_ENTREGA_PEPPER:-}",
     "SOCIOS_KYB_UMBRAL_PARTICIPACION": "${SOCIOS_KYB_UMBRAL_PARTICIPACION:-20}",
+    "SOCIOS_URL_IMAGENES": "${SOCIOS_URL_IMAGENES:-}",
+    "ENLACES_URL_BASE": "${ENLACES_URL_BASE:-}",
+    "ENLACES_DOMINIOS_PERMITIDOS": "${ENLACES_DOMINIOS_PERMITIDOS:-}",
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
     # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",

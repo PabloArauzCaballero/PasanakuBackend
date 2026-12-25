@@ -189,6 +189,7 @@ SELECT CASE WHEN count(*) = 72
             THEN 'OK    · R-AUD-01 las 72 tablas append-only están selladas'
             ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 72 tablas selladas' END
 -- 69 → 70 al sellar notificaciones.evidencia_step_up_mensajeria (E6, 2026-12-25): una evidencia usada no se borra ni se reusa.
+-- 69 → 70 al sellar publicidad.historial_enlace (CU-185, 2026-12-25).
 SELECT CASE WHEN count(*) = 70
             THEN 'OK    · R-AUD-01 las 70 tablas append-only están selladas'
             ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 70 tablas selladas' END

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
-import { create } from 'qrcode'
+import { modulosDelQr } from './modulos-del-qr'
 
 /**
  * QR como SVG en línea (se ve en SSR y se imprime nítido). El contenido no se lee en
@@ -23,15 +23,7 @@ import { create } from 'qrcode'
 export class CodigoQR {
   readonly contenido = input.required<string>()
   readonly etiqueta = input.required<string>()
-  private readonly modulos = computed(() => {
-    const qr = create(this.contenido(), { errorCorrectionLevel: 'M' })
-    return { lado: qr.modules.size, datos: qr.modules.data as Uint8Array }
-  })
+  private readonly modulos = computed(() => modulosDelQr(this.contenido()))
   readonly lado = computed(() => this.modulos().lado)
-  readonly trazo = computed(() => {
-    const { lado, datos } = this.modulos()
-    let d = ''
-    for (let y = 0; y < lado; y += 1) for (let x = 0; x < lado; x += 1) if (datos[y * lado + x]) d += `M${x} ${y}h1v1h-1z`
-    return d
-  })
+  readonly trazo = computed(() => this.modulos().trazo)
 }
