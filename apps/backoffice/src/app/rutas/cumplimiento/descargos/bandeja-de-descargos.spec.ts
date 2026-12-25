@@ -22,7 +22,7 @@ describe('BandejaDeDescargos · P-12 listarDescargosPendientes', () => {
     expect(filasDe<ResumenDeDescargoPendiente>(fixture).map((f) => f.codigoExpediente)).toEqual(['EXP-PRUEBA-0001'])
     expect(textoDe(fixture)).toContain('Aporte impago')
     expect(textoDe(fixture)).toContain('Grave')
-    expect(textoDe(fixture)).toContain('500.00 BOB')
+    expect(textoDe(fixture)).toContain('Bs 500,00')
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
     ;(fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[aria-label*="EXP-PRUEBA-0001"]')!.click()
     expect(navegar).toHaveBeenCalledWith(['/cumplimiento/descargos', ID])

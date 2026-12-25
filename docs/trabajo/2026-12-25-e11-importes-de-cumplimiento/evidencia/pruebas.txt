@@ -1,0 +1,5 @@
+$ ng test --include='src/app/rutas/cumplimiento/**/*.spec.ts'
+Tests  297 passed (297)
+$ playwright test e2e/descargos-p12.e2e.ts e2e/visual-bloqueos.e2e.ts
+  24 passed (1.8m)
+$ yarn lint -> exit 0

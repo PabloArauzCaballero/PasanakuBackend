@@ -9,6 +9,7 @@ import { Monto } from '@aportaya/ui/monto/monto'
 import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import type { Tono } from '@aportaya/ui/tono/tono'
 import type { BloqueoEnLista } from 'clientes/angular/nucleo-financiero/model/bloqueoEnLista'
+import { montoComoSeVe } from '../../operacion/comun/como-se-ve'
 import { Sesion } from '../../../nucleo/sesion'
 import { tieneAlguno } from '../compartido/acceso'
 import { crearBandeja } from '../compartido/bandeja-por-cursor'
@@ -35,7 +36,7 @@ const alcance = (b: BloqueoEnLista) => T.alcances[b.alcance] ?? b.alcance
 const estado = (b: BloqueoEnLista) => T.estados[b.estado] ?? b.estado
 const vence = (b: BloqueoEnLista) => (b.venceEn ? formatearFecha(b.venceEn) : T.sinVencimiento)
 // El importe viaja como cadena exacta del contrato; se exporta tal cual, con su moneda, sin pasar por número.
-const monto = (b: BloqueoEnLista) => (b.montoBloqueado ? `${b.montoBloqueado.monto} ${b.montoBloqueado.moneda}` : T.saldoCompleto)
+const monto = (b: BloqueoEnLista) => (b.montoBloqueado ? montoComoSeVe(b.montoBloqueado) : T.saldoCompleto)
 const TONOS: Record<string, Tono> = { VIGENTE: 'aviso', LEVANTADO: 'ok', VENCIDO: 'neutro' }
 const EXPORTABLES: ColumnaExportable<BloqueoEnLista>[] = [
   { clave: 'autoridad', titulo: T.columnas.autoridad, valor: autoridad },

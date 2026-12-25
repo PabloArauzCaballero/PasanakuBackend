@@ -40,7 +40,7 @@ describe('PantallaDeDescargo · P-12 consultarExpediente + resolverDescargo', ()
     expect(t).toContain('Ya pagué, adjunto el comprobante')
     expect(t).toContain('comprobante-0001')
     expect(t).toContain('Registro del sistema: Recordatorios acusados')
-    expect(t).toContain('500.00 BOB')
+    expect(t).toContain('Bs 500,00')
     expect(el(fixture).querySelector('textarea')).toBeTruthy()
   })
 

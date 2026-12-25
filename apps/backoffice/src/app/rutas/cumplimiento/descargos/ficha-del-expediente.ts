@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { formatearFecha } from '@aportaya/ui/fecha/fecha'
 import { SeccionClaveValor, type ClaveValor } from '@aportaya/ui/seccion-clave-valor/seccion-clave-valor'
+import { montoComoSeVe } from '../../operacion/comun/como-se-ve'
 import { referenciasDelDescargo, type VistaDeExpediente } from './dominio/descargos'
 import { textosDescargos } from './textos'
 
@@ -69,7 +70,7 @@ export class FichaDelExpediente {
       { etiqueta: c.tipo, valor: nombre(textosDescargos.tipos, e.tipo) },
       { etiqueta: c.severidad, valor: nombre(textosDescargos.severidades, e.severidad) },
       { etiqueta: c.estado, valor: nombre(textosDescargos.estadosDelExpediente, e.estado) },
-      { etiqueta: c.monto, valor: `${e.montoInvolucrado.monto} ${e.montoInvolucrado.moneda}` },
+      { etiqueta: c.monto, valor: montoComoSeVe(e.montoInvolucrado) },
       { etiqueta: c.diasMora, valor: e.diasMoraAlDetectar },
       { etiqueta: c.reincidencia, valor: e.numeroReincidencia },
       { etiqueta: c.notificado, valor: dia(e.notificadoEn) },
