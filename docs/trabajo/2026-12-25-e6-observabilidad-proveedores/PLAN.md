@@ -88,8 +88,16 @@
 | H4.S1.M5 | El acto en `identidad` y encender los cambios | Dos personas aplican un cambio con evidencia firmada por `identidad` | prueba de contrato + ciclo HTTP sin doble | BLOQUEADO |
 | H4.S1.M4 | Capturas miradas y corregidas | 3 anchos × 2 temas | Playwright | HECHO |
 
-**Bloqueo de H4.S1.M5:** espera el PR 2 de E1, que toca los mismos archivos de `identidad`. Contrato simulado en sus tres niveles (regla 65): correcto,
-límite e inválido, en `CU83CambioDeProveedorTest` y en `evidencia/H3-ciclo-http.txt`.
+**Bloqueo de H4.S1.M5:** espera el PR 2 de E1, que toca los mismos archivos de `identidad`.
+
+SIMULACION-65: aceptado | limite | invalido
+- **Contrato que falta:** `POST /sesiones/desafios` con el acto `CAMBIAR_PROVEEDOR_DE_MENSAJERIA` y la audiencia `aportaya-notificaciones`, que
+  devuelve una evidencia JWT RS256 atada a persona, acto y recurso.
+- **Doble declarado:** `EmisorDeEvidenciaDeOperador` en las pruebas, y la clave sintética del ensayo en `evidencia/H3-ciclo-http.txt`.
+- **aceptado:** evidencia válida; una persona propone y otra aplica (`CU83CambioDeProveedorTest`, H3).
+- **limite:** el mismo pedido repetido deja un solo cambio; dos aprobaciones a la vez, gana una.
+- **invalido:** vencida, de otra clave, persona, audiencia, acto o recurso, o ya usada: 422 `AP-CU83-16`.
+- **Sigue sin verificar contra `identidad` real**, y por eso la acción sale apagada: la microtarea no se da por hecha.
 
 ## H5 — Cierre
 | ID | Microtarea | CA (binario) | DoD | Estado |
