@@ -63,16 +63,9 @@ class EntregaAutomaticaTest {
     }
 
     /** DOBLE del puerto {@link MetodoDeDesembolso} con la PROPUESTA del diseño (DECISION_REQUIRED). */
-    private static final class MetodoPorCuentaVerificada implements MetodoDeDesembolso {
-        Optional<String> respuesta = Optional.of("BILLETERA_MOVIL");
+    private Optional<String> metodoElegido = Optional.of("BILLETERA_MOVIL");
 
-        @Override
-        public Optional<String> para(UUID beneficiarioParticipanteId) {
-            return respuesta;
-        }
-    }
-
-    private final MetodoPorCuentaVerificada metodo = new MetodoPorCuentaVerificada();
+    private final MetodoDeDesembolso metodo = beneficiario -> metodoElegido;
     private final PasosDeEntregaAutomatica pasos = mock(PasosDeEntregaAutomatica.class);
     private final RegistroDelFondeo registro = mock(RegistroDelFondeo.class);
     private final Aportes aportes = new Aportes();
@@ -269,7 +262,7 @@ class EntregaAutomaticaTest {
     @DisplayName("limite: sin cuenta verificada todavia no hay metodo: la saga espera y no se fondea")
     void sinMetodoEspera() {
         hayAviso(turnoDe(GRUPO));
-        metodo.respuesta = Optional.empty();
+        metodoElegido = Optional.empty();
 
         assertThat(automatica.avanzar(PERIODO)).isEqualTo(Resultado.ESPERA_METODO);
         assertThat(aportes.consultas).hasValue(0);
@@ -281,7 +274,7 @@ class EntregaAutomaticaTest {
     @DisplayName("invalido: un metodo fuera del contrato del puerto rechaza la saga y no fondea")
     void metodoFueraDelContrato() {
         hayAviso(turnoDe(GRUPO));
-        metodo.respuesta = Optional.of("EFECTIVO_ORGANIZADOR");
+        metodoElegido = Optional.of("EFECTIVO_ORGANIZADOR");
 
         assertThat(automatica.avanzar(PERIODO)).isEqualTo(Resultado.RECHAZADO);
         verify(registro, never()).refondear(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyBoolean());
