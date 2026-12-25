@@ -71,10 +71,15 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 3.1.0
+  version: 4.7.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    4.7.0 (2026-12-25, compatible, condicion 228) · `consultarMisCompromisos` (nueva): lo que la persona de la sesion debe y le falta
+    aportar en todos sus grupos juntos, por moneda. `nucleo-financiero` la usa para el saldo gastable en lugar de preguntar
+    `consultarEstadoDelParticipante` una vez por grupo, que sigue igual. ORDEN DE DESPLIEGUE: aportes antes que nucleo-financiero.
+
 
     3.1.0 (2026-12-25, compatible) · `consultarEstadoDelParticipante` suma `vencido`: lo que ya paso su fecha, tambien en gracia; y
     `pagoEnProceso`.
@@ -413,6 +418,27 @@ paths:
             Firma invalida, `X-Timestamp` fuera de la ventana de +-5 minutos, o
             proveedor inexistente/sin soporte de webhook — un solo motivo por fuera,
             para no darle a quien prueba una forma de distinguir el caso
+
+  /aportes/mis-compromisos:
+    get:
+      operationId: consultarMisCompromisos         # CU-21 (4.7.0)
+      summary: Lo que debo y me falta aportar, en todos mis grupos
+      description: >-
+        La usa `nucleo-financiero`, con el token de la persona, para decir cuanto de su saldo no esta comprometido y para saber si
+        debe algo antes de cerrar la billetera. Es siempre de quien pregunta: las participaciones las dice `grupos` con ese mismo
+        token. `deudaVigente` y `porAportar` cuentan lo mismo que en `consultarEstadoDelParticipante`, sumado. Sin ninguna
+        obligacion, `porMoneda` viene vacio: es cero, no «no se sabe». Pacto: nucleo-financiero-aportes-mis-compromisos.json.
+      responses:
+        '200':
+          description: Lo comprometido, una fila por moneda
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MisCompromisos' }
+        '503':
+          description: AP-CU21-07 · `grupos` no contesto; no se sabe, y no se informa cero. Con `Retry-After`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /aportes/participantes/{participanteId}/estado:
     get:
@@ -1308,6 +1334,23 @@ components:
           items: { $ref: '#/components/schemas/ObligacionDelParticipante' }
         proximoDespuesDe:   { type: string, format: date }
         proximoDespuesDeId: { type: string, format: uuid }
+    MisCompromisos:
+      type: object
+      additionalProperties: false
+      required: [obligacionesAbiertas, porMoneda]
+      properties:
+        obligacionesAbiertas: { type: integer, minimum: 0, description: 'Sin saldar, vencidas o no, en todos sus grupos' }
+        porMoneda:
+          type: array
+          items: { $ref: '#/components/schemas/CompromisoPorMoneda' }
+    CompromisoPorMoneda:
+      type: object
+      additionalProperties: false
+      required: [moneda, deudaVigente, porAportar]
+      properties:
+        moneda: { type: string, enum: [BOB, USD] }
+        deudaVigente: { type: string, pattern: '^\d+\.\d{2}$', description: 'En mora o vencido' }
+        porAportar: { type: string, pattern: '^\d+\.\d{2}$', description: 'Todavia no vencido' }
     EstadoDelParticipante:
       type: object
       additionalProperties: false

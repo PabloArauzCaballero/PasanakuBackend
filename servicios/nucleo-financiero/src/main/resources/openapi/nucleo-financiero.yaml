@@ -264,7 +264,7 @@ paths:
           in: query
           required: false
           description: >-
-            No pregunta a grupos ni a aportes. Sin el, el servicio hace una llamada por cada grupo de la persona.
+            No pregunta a grupos ni a aportes. Sin el, pregunta a aportes cuanto tiene comprometido la persona.
           schema: { type: boolean, default: false }
       responses:
         '200':

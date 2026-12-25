@@ -111,7 +111,7 @@
             {
               "key": "soloLibro",
               "value": "True",
-              "description": "No pregunta a grupos ni a aportes. Sin el, el servicio hace una llamada por cada grupo de la persona.",
+              "description": "No pregunta a grupos ni a aportes. Sin el, pregunta a aportes cuanto tiene comprometido la persona.",
               "disabled": true
             }
           ]
