@@ -7,3 +7,10 @@ vieja: salida 3 · esquema: restricciones CHECK actualizadas: 26|psql:/sql/15_in
 == con el arreglo, sin resolver el retiro en revision
 main con datos: 1544 filas
 vieja: salida 1 · psql:/tmp/expandir.sql:38110: ERROR:  check constraint "ck_orden_retiro_estado" of relation "orden_retiro" is violated by some row|esquema: la expansion fallo|
+== sobre la punta con dev
+main con datos: 1544 filas
+vieja: salida 0 · esquema: restricciones CHECK actualizadas: 27|esquema: restricciones CHECK agregadas: 3|esquema: listo|
+vieja: salida 0 · esquema: restricciones CHECK actualizadas: 0|esquema: restricciones CHECK agregadas: 0|esquema: listo|
+tablas con menos filas: 
+nueva: salida 0 · psql:/sql/40_reglas/restricciones.sql:3902: NOTICE:  constraint "ck_intento_desembolso_fallo" of relation "intento_desembolso" does not exist, skipping|esquema: restricciones CHECK agregadas: 0|esquema: listo|
+piezas esperadas: 9185; faltan:

@@ -421,6 +421,20 @@ echo "modelo A: $(docker exec "$(docker ps --format '{{.Names}}' | grep ^garanti
   deja arrancar como antes.
 - `modelo A` tiene que estar vacío o en `false`. Con `true`, `garantia` no arranca: borrar la variable en Coolify.
 
+## Paso 3-B · Ensayar el esquema sobre una copia (TEST sigue andando)
+
+Prueba con los datos reales todas las restricciones que trae el pase, sin tocar la base. De paso muestra que el respaldo restaura y cuánto va a tardar el cambio.
+Cambiar `NUMERO` por el del PR del pase:
+
+```bash
+git -C repo fetch -q origin refs/pull/NUMERO/head
+E=/opt/aportaya/ensayo-$(date -u +%Y%m%dT%H%M%SZ); mkdir "$E" && git -C repo archive FETCH_HEAD sql despliegue | tar -x -C "$E"
+bash "$E/despliegue/host/ensayar-en-copia.sh" $PG pasanaku "$E" | tee respaldos/ensayo-en-copia.txt
+```
+
+Tiene que terminar en `SEGUIR`. Muestra solo nombres de tablas y restricciones, y cantidades; la copia se borra sola. Mirar la lista de lo que
+«se quita a proposito». Si dice `PARAR`, **no hacer el corte** y pasar esa salida a la orquestadora: TEST sigue andando igual. Si el paso 4 se hace otro día, repetir este.
+
 ## Paso 4 · Cerrar la entrada y hacer el respaldo
 
 Última comprobación antes de cortar. Si no dice `SEGUIR`, **no pasar de acá**:

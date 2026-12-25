@@ -90,8 +90,8 @@
 | H3.S2.M31 | El pase desde `test` 5b391ffd8 y desde e74ddb1b6 | mismo esquema y filas | `ensayo/dos-bases.sh` | HECHO |
 | H3.S2.M32 | Las consultas previas andan en las dos versiones | ninguna da error | `ensayo/consultas-de-la-guia.sh` | HECHO |
 | H3.S2.M33 | Pruebas de arranque con cuenta sintética en #1038, #1051 y #1054 | suite de los 17 en verde en las tres | los cinco corredores, sin fallas | A MEDIAS |
-| H3.S2.M34 | Una base de `main` se actualiza a `dev` sin cortarse | dos pasadas bien, mismas filas, ninguna pieza faltante | `ensayo/base-de-main.sh` | A MEDIAS |
-| H3.S2.M35 | La guía aplica el esquema nuevo sobre la copia del respaldo antes del corte | una fila en falta se ve ahí y la base viva no cambia | ensayo con una fila mala y sin ella | TODO |
+| H3.S2.M34 | Una base de `main` se actualiza a `dev` sin cortarse | dos pasadas bien, mismas filas, ninguna pieza faltante | `ensayo/base-de-main.sh` | HECHO |
+| H3.S2.M35 | La guía aplica el esquema nuevo sobre la copia del respaldo antes del corte | una fila en falta se ve ahí y la base viva no cambia | ensayo con una fila mala y sin ella | HECHO |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | la que no lo tiene, se saca | `AFIRMACIONES-PUBLICAS.md` | HECHO |
 
 ## H4 — Pases abiertos

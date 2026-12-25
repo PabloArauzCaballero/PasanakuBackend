@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 45 / 54 — 83,3 %.** Hoy no se puede fusionar: 85 de las 97 condiciones siguen abiertas.
+> **AVANCE: 47 / 54 — 87,0 %.** Hoy no se puede fusionar: 84 de las 97 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h16` (#1054), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -29,6 +29,8 @@
 | H3.S2.M29 | Lectura de Coolify antes del corte | `ensayo/mirar-cuentas.sh` | PASS con Coolify simulado |
 | H3.S2.M31 | El pase desde las dos versiones posibles de TEST | `ensayo/dos-bases.sh` | PASS: mismo esquema y mismas filas en 524 tablas |
 | H3.S2.M32 | Las consultas previas de la guía, en las dos versiones | `ensayo/consultas-de-la-guia.sh` | PASS |
+| H3.S2.M34 | Una base de `main` se actualiza a `dev` (#1071) | `ensayo/base-de-main.sh` | PASS: dos pasadas, 9.185 piezas, ninguna faltante; sin revisar |
+| H3.S2.M35 | Ensayo del esquema sobre una copia, antes del corte (#1071) | `evidencia/ensayo-en-copia.txt` | PASS: siete situaciones |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | `AFIRMACIONES-PUBLICAS.md` | PASS; aprobado por R3 |
 | H3.S2.M10 | Kafka 8.2.5 con los 17 servicios, ida, vuelta e ida; PR preparado sin abrir (`pr-kafka.md`) | `ensayo/kafka.sh`, `ensayo/kafka-trafico.sh` | PASS, `evidencia/kafka-17-servicios.txt` |
 | H3.S2.M11 | Prueba intermitente `accesibilidad-teclado` (#1024): el botón de ayuda llega tarde y la prueba no lo esperaba | navegador retrasado 1,5 s | PASS: antes 3 de 3 mal, después 5 de 5 bien; aprobado por R4 |
@@ -46,12 +48,6 @@
 en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van a cambiar más: por eso se repite.
 
 ## A medias
-### H3.S2.M34 — Una base de `main` se actualiza a `dev` (condición 89)
-- Qué anda: el arreglo está escrito: las restricciones nuevas se agregan después de las correcciones de datos.
-- Qué no anda: con el guion actual, una cuenta verificada sin referencia corta la actualización (lo reprodujo T1).
-- Qué falta exactamente: correr `ensayo/base-de-main.sh` con el guion actual, que tiene que fallar, y con el arreglo; abrir el PR; revisión de R4.
-- Dónde quedó: rama local `-h17`, sin subir.
-
 ### H3.S2.M33 — #1038 deja rojas tres pruebas de arranque de `nucleo-financiero`
 - Qué anda: las tres pasan con una cuenta sintética, y una nueva comprueba que sin cuenta no arranca.
 - Qué no anda: #1038, #1051 y #1054 todavía no tienen el arreglo subido.
@@ -81,6 +77,7 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 - Capturas: miradas en la sesión, no publicadas como artifact.
 
 ## No cubierto
+- El ensayo sobre la copia no se corrió en un servidor, y la base de prueba pesa 37 MB.
 - La prueba de correo se ensayó contra un Gmail simulado, y su lectura de Coolify no se corrió contra uno real.
 - El orden de #1034, #1035 y #1036 se verificó por partes. El pase entero con ese `dev` se ensaya junto con el `dev` final.
 - Interruptores: los servicios arrancaron hasta el final solo en dos casos (`tarifas` y `nucleo-financiero`); en el resto se miró el control de arranque. Las suites completas las corre el CI.

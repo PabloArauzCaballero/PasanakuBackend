@@ -1,0 +1,79 @@
+== 1. retiro esperando segunda firma, y dos usos repetidos de una clave
+base: 37 MB · libres: 6561 MB · hacen falta: 611 MB
+restaurando la copia
+  respaldar y restaurar: 5 s
+  tablas: 402 · filas: 1544
+aplicando el esquema nuevo
+  ERROR:  check constraint "ck_orden_retiro_estado" of relation "orden_retiro" is violated by some row
+  esquema: la expansion fallo
+filas en falta, contadas antes de las correcciones que trae el esquema:
+  1 filas no cumplen nucleo_financiero.orden_retiro ck_orden_retiro_estado
+PARAR: el esquema nuevo no entra en esta base (vuelta primera). La base viva no se toco
+salida 1
+== 2. resuelto
+base: 37 MB · libres: 6555 MB · hacen falta: 611 MB
+restaurando la copia
+  respaldar y restaurar: 7 s
+  tablas: 402 · filas: 1544
+aplicando el esquema nuevo
+  primera vuelta: 22 s
+  segunda vuelta: 25 s
+tablas que ya no estan y tenian filas:
+  auditoria.coincidencia_lista: 1
+  auditoria.lista_restrictiva_externa: 5
+  auditoria.regla_cumplimiento: 11
+  auditoria.reporte_operacion_sospechosa: 1
+  garantia.politica_cobertura: 1
+  organizador.capacitacion_organizador: 2
+  organizador.contrato_organizador: 1
+  organizador.requisito_habilitacion: 14
+PARAR: se pierden filas: comprobar que esten declaradas antes de seguir
+salida 1
+PASS la base viva no cambio (catalogo, roles y filas)
+== 3. sin lugar en disco
+base: 37 MB · libres: 6551 MB · hacen falta: 100000110 MB
+PARAR: no hay lugar en disco para la copia
+salida 1
+== 4. interrumpido a mitad
+base: 37 MB · libres: 6551 MB · hacen falta: 611 MB
+restaurando la copia
+  respaldar y restaurar: 6 s
+  tablas: 402 · filas: 1544
+aplicando el esquema nuevo
+salida 124
+== quedo algo
+4
+
+== base de main, sana
+base: 37 MB · libres: 6404 MB · hacen falta: 611 MB
+restaurando la copia
+  respaldar y restaurar: 4 s
+  tablas: 402 · filas: 1544
+aplicando el esquema nuevo
+  primera vuelta: 22 s
+  segunda vuelta: 23 s
+  se quita a proposito: auditoria.coincidencia_lista (1 filas)
+  se quita a proposito: auditoria.lista_restrictiva_externa (5 filas)
+  se quita a proposito: auditoria.regla_cumplimiento (11 filas)
+  se quita a proposito: auditoria.reporte_operacion_sospechosa (1 filas)
+  se quita a proposito: garantia.politica_cobertura (1 filas)
+  se quita a proposito: organizador.capacitacion_organizador (2 filas)
+  se quita a proposito: organizador.contrato_organizador (1 filas)
+  se quita a proposito: organizador.requisito_habilitacion (14 filas)
+SEGUIR
+salida 0
+== codigo que borra notificaciones.canal_vinculado sin declararlo
+base: 37 MB · libres: 6385 MB · hacen falta: 611 MB
+restaurando la copia
+  respaldar y restaurar: 6 s
+  tablas: 402 · filas: 1544
+aplicando el esquema nuevo
+  primera vuelta: 24 s
+  ERROR:  insert or update on table "envio_notificacion" violates foreign key constraint "fk_envio_notificacion_canal_vinculado_id"
+filas en falta, contadas antes de las correcciones que trae el esquema:
+PARAR: el esquema nuevo no entra en esta base (vuelta segunda). La base viva no se toco
+salida 1
+quedaron: 0 contenedores
+  se quita a proposito: organizador.contrato_organizador (1 filas)
+  se quita a proposito: organizador.requisito_habilitacion (14 filas)
+PARAR: desaparecen tablas con filas y ningun contract lo declara: aportes.constancia_pago(5)
