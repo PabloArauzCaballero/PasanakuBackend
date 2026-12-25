@@ -1,0 +1,11 @@
+OK · ALR-30 · nunca fallo
+OK · ALR-30 · cinco fallas sueltas no avisan
+OK · ALR-30 · seis entre dos servicios avisan, y calla cuando para
+OK · ALR-31 · todo asentado: el contador no existe
+OK · ALR-31 · un pago sin asiento: suena un dia y calla si la corrida siguiente no encuentra nada
+OK · ALR-31 · sigue faltando todos los dias: no deja de sonar entre corridas
+OK · ALR-31 · que el control falle no es un documento sin asiento
+OK · ALR-32 · corre todos los dias
+OK · ALR-32 · una corrida falla: suena sin esperar las 26 horas
+OK · ALR-32 · dejo de correr
+OK · ALR-32 · erp sin esta version

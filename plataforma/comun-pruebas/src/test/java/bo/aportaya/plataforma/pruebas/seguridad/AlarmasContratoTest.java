@@ -66,7 +66,10 @@ class AlarmasContratoTest {
             "control_de_cadenas_detenido",
             "saldos_contables_distintos",
             "control_de_saldos_detenido",
-            "cuentas_de_cobro_sin_comprobar");
+            "cuentas_de_cobro_sin_comprobar",
+            "almacen_fallando",
+            "documentos_sin_asiento",
+            "control_del_erp_detenido");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");

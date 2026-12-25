@@ -41,6 +41,9 @@ class AlarmasPorMetricasContratoTest {
             "aportaya_publicidad_cuenta_de_negocio_sin_destinatario_total",
             // entregas (E5, en su -h11).
             "entregas_titularidad_sin_comprobar_total",
+            "aportaya_almacen_fallas_total",
+            "aportaya_erp_libro_control_total",
+            "aportaya_erp_libro_control_ultimo_exito_epoch_segundos",
             // identidad (E13).
             "identidad_avisos_sin_superusuario_total");
 
@@ -73,7 +76,7 @@ class AlarmasPorMetricasContratoTest {
         List<Map<String, Object>> porMetricas = reglas().stream()
                 .filter(r -> "prometheus".equals(r.get("fuente")))
                 .toList();
-        assertThat(porMetricas).hasSize(13);
+        assertThat(porMetricas).hasSize(16);
         List<String> faltas = new ArrayList<>();
         for (Map<String, Object> r : porMetricas) {
             String consulta = r.get("detector") + " " + r.getOrDefault("requiere", "");

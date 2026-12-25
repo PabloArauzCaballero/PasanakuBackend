@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dispara y apaga las alarmas por metricas (ALR-09, 10, 12, 14, 15, 17, 24, 26 y 29) con series inventadas, usando las consultas REALES de reglas.yml.
+"""Dispara y apaga las alarmas por metricas (ALR-09, 10, 12, 14, 15, 17, 24, 26, 29, 30, 31 y 32) con series inventadas, usando las consultas REALES de reglas.yml.
 
     python3 despliegue/ensayos/alarmas/ensayo_metricas.py            (usa promtool dentro de prom/prometheus, con Docker)
 
@@ -24,6 +24,7 @@ SUPER = "identidad_avisos_sin_superusuario_total"
 NEGOCIO, CADENAS = "aportaya_publicidad_cuenta_de_negocio_sin_destinatario_total", "aportaya_transparencia_control_de_cadenas_ultimo_exito_epoch_segundos"
 LIBRO, SELLO = "aportaya_mayor_consumo_encendido", "aportaya_transparencia_control_del_sello_"
 TITULAR = "entregas_titularidad_sin_comprobar_total"
+ALMACEN, ERP = "aportaya_almacen_fallas_total", "aportaya_erp_libro_"
 # Una muestra cada 5 minutos: 12 por hora. El control del sello corre a diario; `exito` es la hora (en segundos) del ultimo bueno.
 DIA = 288
 
@@ -66,6 +67,22 @@ CASOS = [
     ("ALR-29", "un corte de un minuto no despierta a nadie", "1m", {TITULAR + '{causa="red"}': "_x20 3x60"}, {22: CALLA, 40: CALLA}),
     ("ALR-29", "sigue sin contestar: suena, y calla cuando se arregla", "1m", {TITULAR + '{causa="red"}': "_x20 1+1x20 21x40"}, {22: CALLA, 28: SUENA, 40: SUENA, 60: CALLA}),
     ("ALR-26", "siempre falla algun grupo: NaN desde el despliegue", "5m", {CADENAS: f"NaNx{DIA * 3}"}, {1200: CALLA, 1700: SUENA}),
+    ("ALR-30", "nunca fallo", "1m", {}, {30: CALLA}),
+    ("ALR-30", "cinco fallas sueltas no avisan", "1m", {ALMACEN + '{operacion="subir",causa="tiempo"}': "_x20 5x60"}, {22: CALLA, 40: CALLA}),
+    ("ALR-30", "seis entre dos servicios avisan, y calla cuando para", "1m",
+     {ALMACEN + '{job="kyc",causa="tiempo"}': "_x20 3x60", ALMACEN + '{job="publicidad",causa="error"}': "_x20 3x60"}, {18: CALLA, 22: SUENA, 40: CALLA}),
+    ("ALR-31", "todo asentado: el contador no existe", "5m", {}, {600: CALLA}),
+    ("ALR-31", "un pago sin asiento: suena un dia y calla si la corrida siguiente no encuentra nada", "5m",
+     {ERP + 'control_total{hallazgo="sin_asiento",hecho="PAGO_REGISTRADO"}': f"_x20 1x{DIA * 2}"}, {90: CALLA, 110: SUENA, 1500: SUENA, 1700: CALLA}),
+    ("ALR-31", "sigue faltando todos los dias: no deja de sonar entre corridas", "5m",
+     {ERP + 'control_total{hallazgo="sin_asiento",hecho="PAGO_REGISTRADO"}': f"1x{DIA} 2x{DIA} 3x{DIA}"}, {1430: SUENA, 1450: SUENA, 2900: SUENA}),
+    ("ALR-31", "que el control falle no es un documento sin asiento", "5m", {ERP + 'control_total{hallazgo="fallos"}': f"1x{DIA}"}, {60: CALLA}),
+    ("ALR-32", "corre todos los dias", "5m",
+     {ERP + "control_ultimo_exito_epoch_segundos": f"0x{DIA} 86400x{DIA} 172800x{DIA} 259200x{DIA}"}, {1700: CALLA, 3000: CALLA, 5000: CALLA}),
+    ("ALR-32", "una corrida falla: suena sin esperar las 26 horas", "5m",
+     {ERP + "control_ultimo_exito_epoch_segundos": f"3600x{DIA}", ERP + 'control_total{hallazgo="fallos"}': f"_x20 1x{DIA}"}, {90: CALLA, 110: SUENA}),
+    ("ALR-32", "dejo de correr", "5m", {ERP + "control_ultimo_exito_epoch_segundos": f"3600x{DIA * 4}"}, {1500: CALLA, 1700: SUENA, 5000: SUENA}),
+    ("ALR-32", "erp sin esta version", "5m", {}, {3000: CALLA}),
 ]
 
 
