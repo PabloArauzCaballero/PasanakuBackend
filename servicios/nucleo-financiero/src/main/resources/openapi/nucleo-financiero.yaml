@@ -43,8 +43,8 @@
 #   AP-CU13-12  SEGUNDO_FACTOR_REQUERIDO · retenerSaldo de una compra sin evidenciaMfa (3.0.0)
 #   AP-CU13-13  SEGUNDO_FACTOR_INVALIDO · idem, vencida, usada o de otra cosa: no se aparta saldo (3.0.0)
 #   AP-CU12-14  REPARTO_NO_VERIFICABLE · tarifas no informo la comision del pago al negocio y no hay un pago hecho con esa clave (2.2.0).
-#   AP-CU12-21  DESTINO_SIN_CONFIRMAR   · 503: grupos no contesto a quien va; se repite con la misma clave (3.21.0)
 #                                            No afirma que no se cobro: reintentar con la MISMA clave devuelve el comprobante si ya se hizo
+#   AP-CU12-21  DESTINO_SIN_CONFIRMAR   · 503: grupos no contesto a quien va; se repite con la misma clave (3.21.0)
 #   AP-CU10-09  RECARGA_NO_ENCONTRADA · 404 de verRecarga: la orden no existe o no es de quien pregunta (1.11.0)
 #   AP-CU10-10  CURSOR_INCOMPLETO    · listarRecargas: despuesDeFecha y despuesDeId van juntos o ninguno (1.12.0)
 #   AP-CU11-16  RETIRO_NO_ENCONTRADO · 404 de consultarRetiro: la orden no existe (1.6.0, EJEC10)

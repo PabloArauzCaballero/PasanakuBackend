@@ -57837,6 +57837,12 @@
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "`grupos` no respondio y no se sabe a quien va (AP-CU12-21). No es un rechazo ni se movio nada en este intento: repetir con la misma `Idempotency-Key` (cabecera Retry-After).",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -57961,6 +57967,12 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "`grupos` no respondio y no se sabe a quien va (AP-CU12-21). No es un rechazo ni se movio nada en este intento: repetir con la misma `Idempotency-Key` (cabecera Retry-After).",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -59717,6 +59729,12 @@
         "codigo": "AP-CU12-14",
         "http": null,
         "condicion": "REPARTO_NO_VERIFICABLE · tarifas no informo la comision del pago al negocio y no hay un pago hecho con esa clave (2.2.0).",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-21",
+        "http": 503,
+        "condicion": "DESTINO_SIN_CONFIRMAR · 503: grupos no contesto a quien va; se repite con la misma clave (3.21.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
