@@ -1,0 +1,54 @@
+> **AVANCE: 4 / 4 — 100 %.**
+
+# Reporte — El retiro de un negocio se despacha solo y Tesorería ve lo que espera
+
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-dinero-servidor-20261225-h27` (sobre la condición 84, `…-h26`)
+- Peldaño: `TESTED` con PostgreSQL y rol reales; la lista, por HTTP dentro del servicio. El banco es el proveedor de prueba.
+
+## Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1 | El despacho toma los retiros de negocio si están habilitados. Frenado o en enfriamiento espera, y sale en la corrida siguiente cuando se puede | `*CU149Despacho*` | PASS |
+| H1.S1.M2 | `GET /contabilidad/retiros-pendientes`: del que más espera al más nuevo, con sus horas, de a páginas. Una persona recibe 403 | `*RetirosPendientes*` | PASS |
+| H1.S1.M3 | En pruebas, el ADMIN del negocio termina su retiro; VENTAS 403 y otro negocio 404. Pagado dos veces, sale una sola vez del libro | `*CU149Despacho*` | PASS |
+| H1.S1.M4 | Regresión de `nucleo-financiero` y `auditoria`, y barrido del repo | cinco corredores, `testBarrido` | 0 fallas |
+
+## A medias
+ninguna
+
+## Pendiente
+ninguna de este plan. Fuera de él: la pantalla de Tesorería (E6) y el texto «en proceso» del portal (E9).
+
+## Dinero (regla 91.6)
+| Punto | Respuesta |
+|---|---|
+| Asientos | Los de siempre: el pago usa el mismo camino que ya estaba probado para el negocio |
+| Idempotencia | La referencia es la orden: dos despachos no pagan dos veces |
+| Cuadre | 1.000,00 de ventas menos un retiro de 300,00: el libro dice 700,00 |
+| Reversa | No cambia (CU-14) |
+| Redondeo | No hay divisiones |
+
+## Seguridad (regla 90.6)
+| Punto | Respuesta |
+|---|---|
+| Amenaza | Que alguien termine el retiro de otro negocio, o que la lista muestre de quién es cada retiro |
+| Control | `RetiroDeUnNegocio` exige el rol ADMIN en `publicidad`; la lista no trae nombres, cuentas ni destino |
+| Prueba | Los rechazos de M2 y M3 |
+| Riesgo residual | La lectura de la lista no deja rastro por persona, porque no trae datos de ninguna |
+
+## Evidencia
+[evidencia/pruebas.txt](./evidencia/pruebas.txt). Sin cambio visual.
+
+## No cubierto
+- Con los servicios reales y en TEST.
+
+## Desvíos del plan
+ninguno
+
+## Riesgos residuales y deuda
+- **El primer despacho después de desplegar manda todos los retiros de negocio que estaban esperando.** Conviene mirar antes la lista de pendientes.
+- En producción sigue haciendo falta un proveedor de pagos: sin él no se despacha ninguno, de personas ni de negocios.
+
+## Decisiones y ambigüedades
+- Mandar o no los de negocio depende de `SOCIOS_RETIROS_HABILITADOS`, la bandera que ya decide si se pueden pedir. Apagarla frena los que no salieron; al que ya está en el banco se le sigue leyendo la respuesta.
+- Ambigüedades: ninguna.

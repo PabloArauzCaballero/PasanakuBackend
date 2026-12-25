@@ -55592,7 +55592,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "El proveedor de PRUEBA paga o rechaza un retiro propio",
-    "explicacionNegocio": "[CONTRATO] Existe SOLO con perfil local/test y `RETIRO_DESEMBOLSO_MODO=prueba`; en cualquier otro ambiente responde 404, igual que una ruta inexistente, y con ese flag fuera de esos perfiles el proceso no arranca. No es un segundo camino para mover saldo: solo cambia lo que contesta el proveedor de prueba; el pago, su asiento y la devolucion son los de siempre. Repetirlo con el mismo resultado devuelve el mismo retiro; un retiro ya cerrado no cambia de final (AP-CU11-19).",
+    "explicacionNegocio": "[CONTRATO] Existe SOLO con perfil local/test y `RETIRO_DESEMBOLSO_MODO=prueba`; en cualquier otro ambiente responde 404, igual que una ruta inexistente, y con ese flag fuera de esos perfiles el proceso no arranca. No es un segundo camino para mover saldo: solo cambia lo que contesta el proveedor de prueba; el pago, su asiento y la devolucion son los de siempre. Repetirlo con el mismo resultado devuelve el mismo retiro; un retiro ya cerrado no cambia de final (AP-CU11-19). El de un negocio lo termina su ADMIN (AP-CU149-02 si no lo es).",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `simularDesembolso`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -58942,6 +58942,131 @@
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "AP-CU24-09 ASIENTO_NO_ENCONTRADO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-listarRetirosPendientes",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/contabilidad/retiros-pendientes",
+    "operationId": "listarRetirosPendientes",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Los retiros sin terminar, del que mas espera al mas nuevo",
+    "explicacionNegocio": "Para Tesoreria: de personas y de negocios, AUTORIZADA (todavia no se mando) o EN_PROCESO (el banco lo tiene), con las horas desde que se pidio. Sin nombres, cuentas ni destino: el detalle es `consultarRetiro`. `noAntesDe` es el fin del enfriamiento de la cuenta de destino. Cursor (solicitadoEn, id) ascendente. Exige AUDITORIA_LEER.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarRetirosPendientes`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarRetirosPendientes",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeRetirosPendientes",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDe",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoDespuesDe de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDeId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoDespuesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDe": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoDespuesDe": "2026-10-20T14:30:00Z",
+      "proximoDespuesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no espera ninguno)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin AUDITORIA_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

@@ -3,18 +3,12 @@ package bo.aportaya.nucleofinanciero.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.nucleofinanciero.aplicacion.CU11InstruirRetiro;
-import bo.aportaya.nucleofinanciero.aplicacion.FrenoDelNegocio;
 import bo.aportaya.nucleofinanciero.aplicacion.FrenoDelNegocio.Aviso;
 import bo.aportaya.nucleofinanciero.aplicacion.FrenoDelNegocio.Resultado;
-import bo.aportaya.nucleofinanciero.aplicacion.RetirosConProveedor;
 import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRetiros;
-import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.ErrorDeSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.FrenoDeSocios.Freno;
-import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.Reloj;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -23,10 +17,6 @@ import java.util.concurrent.CompletableFuture;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.aop.framework.ProxyFactory;
-import org.springframework.transaction.TransactionManager;
-import org.springframework.transaction.annotation.AnnotationTransactionAttributeSource;
-import org.springframework.transaction.interceptor.TransactionInterceptor;
 
 /** Condicion 84 · de un negocio frenado no sale plata, su saldo no se mueve y nada dice por que. */
 class CU149NegocioFrenadoTest extends BaseDeRetiroDeSocio {
@@ -83,26 +73,6 @@ class CU149NegocioFrenadoTest extends BaseDeRetiroDeSocio {
         public Optional<Confirmacion> consultar(UUID ordenId) {
             return Optional.empty();
         }
-    }
-
-    /** El despacho con sus transacciones, como lo arma Spring. */
-    private RetirosConProveedor despacho(ProveedorDeRetiros banco, FrenoDelNegocio frenos) {
-        return new RetirosConProveedor(
-                transaccional(new CU11InstruirRetiro(
-                        new Datos(dsl), new OrdenRetiroRepositorio(), frenos, Reloj.delSistema())),
-                transaccional(retiroCU),
-                banco,
-                null,
-                frenos);
-    }
-
-    @SuppressWarnings("unchecked")
-    private <T> T transaccional(T casoDeUso) {
-        var fabrica = new ProxyFactory(casoDeUso);
-        fabrica.setProxyTargetClass(true);
-        fabrica.addAdvice(new TransactionInterceptor(
-                (TransactionManager) transaccion.getTransactionManager(), new AnnotationTransactionAttributeSource()));
-        return (T) fabrica.getProxy();
     }
 
     @Test
@@ -176,7 +146,7 @@ class CU149NegocioFrenadoTest extends BaseDeRetiroDeSocio {
         String clave = UUID.randomUUID().toString();
         UUID orden = retirar("300.00", clave).salida().ordenRetiroId();
         var banco = new Proveedor();
-        var despacho = despacho(banco, frenos());
+        var despacho = DespachoDeSocios.despacho(retiroCU, banco, frenos());
         frenar(1);
 
         assertThatThrownBy(() -> despacho.despachar(orden, sistema)).hasMessageContaining("en revision");
@@ -202,7 +172,8 @@ class CU149NegocioFrenadoTest extends BaseDeRetiroDeSocio {
         for (int vuelta = 0; vuelta < 10; vuelta++) {
             UUID orden = retirar("10.00", UUID.randomUUID().toString()).salida().ordenRetiroId();
             var banco = new Proveedor();
-            var despacho = despacho(banco, frenosSegun(() -> Optional.of(new Freno(false, 0))));
+            var despacho =
+                    DespachoDeSocios.despacho(retiroCU, banco, frenosSegun(() -> Optional.of(new Freno(false, 0))));
             long frena = ++version;
             var freno = CompletableFuture.supplyAsync(() -> {
                 avisan(true, frena);

@@ -923,7 +923,7 @@ paths:
         responde 404, igual que una ruta inexistente, y con ese flag fuera de esos perfiles el proceso no arranca.
         No es un segundo camino para mover saldo: solo cambia lo que contesta el proveedor de prueba; el pago, su
         asiento y la devolucion son los de siempre. Repetirlo con el mismo resultado devuelve el mismo retiro; un
-        retiro ya cerrado no cambia de final (AP-CU11-19).
+        retiro ya cerrado no cambia de final (AP-CU11-19). El de un negocio lo termina su ADMIN (AP-CU149-02 si no lo es).
       parameters:
         - { name: ordenId, in: path, required: true, schema: { type: string, format: uuid } }
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -1521,6 +1521,32 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '403':
           description: Sin AUDITORIA_LEER ni CONTABILIDAD
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/retiros-pendientes:
+    get:
+      operationId: listarRetirosPendientes     # CU-11 / CU-149 (condicion 133)
+      summary: Los retiros sin terminar, del que mas espera al mas nuevo
+      description: >-
+        Para Tesoreria: de personas y de negocios, AUTORIZADA (todavia no se mando) o EN_PROCESO (el banco lo tiene), con las horas
+        desde que se pidio. Sin nombres, cuentas ni destino: el detalle es `consultarRetiro`. `noAntesDe` es el fin del
+        enfriamiento de la cuenta de destino. Cursor (solicitadoEn, id) ascendente. Exige AUDITORIA_LEER.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no espera ninguno)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeRetirosPendientes' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU11-20 CURSOR_NO_VALIDO: despuesDe y despuesDeId van juntos
+        '403':
+          description: Sin AUDITORIA_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2425,6 +2451,26 @@ components:
         cerradoPor: { type: string, format: uuid }
         cerradoEn: { type: string, format: date-time }
         reabiertoEn: { type: [string, 'null'], format: date-time }
+    PaginaDeRetirosPendientes:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/RetiroPendiente' } }
+        proximoDespuesDe: { type: [string, 'null'], format: date-time }
+        proximoDespuesDeId: { type: [string, 'null'], format: uuid }
+    RetiroPendiente:
+      type: object
+      additionalProperties: false
+      required: [ordenId, de, estado, neto, solicitadoEn, horasEsperando]
+      properties:
+        ordenId: { type: string, format: uuid }
+        de: { type: string, enum: [PERSONA, NEGOCIO] }
+        estado: { type: string, enum: [AUTORIZADA, EN_PROCESO] }
+        neto: { $ref: '#/components/schemas/Dinero' }
+        solicitadoEn: { type: string, format: date-time }
+        horasEsperando: { type: integer, format: int64, minimum: 0, description: Horas completas desde que se pidio }
+        noAntesDe: { type: [string, 'null'], format: date-time }
     PaginaDeReversos:
       type: object
       additionalProperties: false

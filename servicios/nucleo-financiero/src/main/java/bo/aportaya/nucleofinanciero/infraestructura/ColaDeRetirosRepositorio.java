@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.plataforma.datos.Datos;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -8,20 +9,29 @@ import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
-/** Las ordenes de retiro de PERSONAS que todavia no terminaron, de la mas vieja a la mas nueva. */
+/** Las ordenes de retiro que todavia no terminaron, de la mas vieja a la mas nueva. */
 @Component
 public class ColaDeRetirosRepositorio {
 
     /**
      * Una tanda despues del cursor. Se recorren todas: con un tope fijo, las que el proveedor tarda en contestar taparian
-     * para siempre a las que llegaron despues. El retiro del socio queda afuera: tiene su propia bandera (CU-149).
+     * para siempre a las que llegaron despues.
+     *
+     * @param conNegocios los de los negocios tienen su propia bandera (CU-149): apagada no se manda ninguno, pero al que ya esta en el banco
+     *     se le sigue leyendo la respuesta.
      */
-    public List<Pendiente> pendientes(DSLContext dsl, Optional<Pendiente> despuesDe, int limite) {
+    public List<Pendiente> pendientes(DSLContext dsl, Optional<Pendiente> despuesDe, int limite, boolean conNegocios) {
         var solicitada = DSL.field("o.solicitada_en", OffsetDateTime.class);
         var id = DSL.field("o.id", UUID.class);
         var condicion = DSL.field("o.estado", String.class)
                 .in("AUTORIZADA", "EN_PROCESO")
-                .and(DSL.field("c.tipo", String.class).eq("USUARIO"));
+                .and(DSL.field("c.tipo", String.class)
+                        .eq("USUARIO")
+                        .or(DSL.field("c.tipo", String.class)
+                                .eq("SOCIO_COMERCIAL")
+                                .and(DSL.val(conNegocios)
+                                        .isTrue()
+                                        .or(DSL.field("o.estado", String.class).eq("EN_PROCESO")))));
         if (despuesDe.isPresent()) {
             condicion = condicion.and(DSL.row(solicitada, id)
                     .gt(DSL.row(
@@ -37,6 +47,19 @@ public class ColaDeRetirosRepositorio {
                 .orderBy(solicitada, id)
                 .limit(limite)
                 .fetch(f -> new Pendiente(f.value1(), f.value2()));
+    }
+
+    /** El negocio de esa orden; vacio si es de una persona o no existe. */
+    public Optional<UUID> negocioDe(DSLContext dsl, UUID ordenId) {
+        return Datos.comoSistema(dsl, () -> dsl.fetchOptional(
+                        """
+                        SELECT c.socio_comercial_id
+                          FROM nucleo_financiero.orden_retiro o
+                          JOIN nucleo_financiero.cuenta_billetera c ON c.id = o.cuenta_billetera_id
+                         WHERE o.id = ? AND c.tipo = 'SOCIO_COMERCIAL'
+                        """,
+                        ordenId)
+                .map(f -> f.get(0, UUID.class)));
     }
 
     public record Pendiente(UUID ordenId, OffsetDateTime solicitadaEn) {}
