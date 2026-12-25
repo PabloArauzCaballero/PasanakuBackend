@@ -54,7 +54,7 @@ fi
 # ANTES de construir, de tocar la base y de bajar nada. La lista sale del compose del commit que se va a desplegar, para que
 # un servicio nuevo no se quede afuera. De Coolify salen NOMBRES de variables con valor, nunca un valor.
 leer_cuentas_de_coolify() {
-  docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ $x=trim((string)$v->value); if($x!=="" && str_contains($v->key,"_SERVICIO_")) echo "CON_VALOR=".$v->key."\n"; if($v->key==="EXIGIR_CUENTA_DE_SERVICIO" && strtolower($x)==="false") echo "EXIGENCIA_APAGADA\n"; } echo "CUENTAS_LEIDAS\n";' 2>/dev/null
+  docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ $x=trim((string)$v->value); if($x!=="" && str_contains($v->key,"_SERVICIO_")) echo "CON_VALOR=".$v->key."\n"; if($v->key==="EXIGIR_CUENTA_DE_SERVICIO" && strtolower($x)==="false") echo "EXIGENCIA_APAGADA\n"; if($v->key==="PERFIL_SPRING" && in_array($x,["local","test"],true)) echo "PERFIL_DE_PRUEBA\n"; } echo "CUENTAS_LEIDAS\n";' 2>/dev/null
 }
 # Dice que falta y sale 1; callado y 0 si se puede desplegar. Si no se puede leer Coolify, no se despliega.
 revisar_cuentas() { # compose
@@ -63,7 +63,8 @@ revisar_cuentas() { # compose
   pedidas=$(grep -oE '\$\{[A-Z_]+_SERVICIO_(TELEFONO|CLAVE|TOTP_SEMILLA)' "$1" | cut -c3- | sort -u)
   leidas=$(leer_cuentas_de_coolify)
   grep -qx 'CUENTAS_LEIDAS' <<< "$leidas" || { echo "no se pudieron leer de Coolify las cuentas de servicio"; return 1; }
-  if grep -qx 'EXIGENCIA_APAGADA' <<< "$leidas"; then
+  # Con otro perfil los servicios ignoran esa variable (CuentaDeServicioObligatoriaEnProduccion): saltear el control seria caer.
+  if grep -qx 'EXIGENCIA_APAGADA' <<< "$leidas" && grep -qx 'PERFIL_DE_PRUEBA' <<< "$leidas"; then
     marca "AVISO: EXIGIR_CUENTA_DE_SERVICIO=false; se despliega sin comprobar las cuentas de servicio"
     return 0
   fi
