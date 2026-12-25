@@ -59,23 +59,74 @@ revisar_duenos "FRENADO, no se cambio nada: el dueno de los controles de roles n
 # imagen, el mismo sql/) y, por cada columna de la referencia que la tabla real no tiene, se
 # emite ADD COLUMN IF NOT EXISTS. Derivado y aditivo: no cambia tipos, no aprieta nada, no borra.
 # Una columna NOT NULL sin DEFAULT entra opcional (no se puede imponer sobre filas existentes).
-# Sin permiso para CREATE DATABASE solo avisa y sigue (el comportamiento anterior).
+# Sin la base de referencia no hay con que comparar: FRENA, en vez de seguir y decir «listo» sobre una base que quedo distinta.
 # Sobre una base vacia no hace nada.
 # Tablas particionadas: se cambia la MADRE y PostgreSQL lo propaga. Una columna no se agrega a una
 # particion y un CHECK heredado no se borra desde ella (TEST, 2026-11-25).
-expandir_columnas() {
+# Una columna que ya estaba con un tipo mas chico se ensancha (texto mas largo, numero con mas enteros): no puede perder
+# datos. Cualquier otra diferencia de tipo que quede al final FRENA: el codigo contaria con algo que la base no tiene.
+#
+# TODO va en la transaccion de aplicar.sql: la expansion al principio, los CHECK nuevos y la comparacion de tipos al final.
+# Si algo no entra, la base queda como estaba. Los CHECK nuevos van despues porque aplicar.sql trae las correcciones que
+# dejan en regla las filas viejas (una base de `main` con una cuenta VERIFICADA sin referencia se corrige ahi).
+W=$(mktemp -d)
+: > "$W/esperado.tsv"; : > "$W/antes.sql"; : > "$W/despues.sql"
+
+cat > "$W/preparar.sql" <<'SQL'
+SET LOCAL client_min_messages = notice; -- la lista de lo que no entra tiene que verse siempre
+CREATE FUNCTION pg_temp.no_entra(que text) RETURNS void LANGUAGE plpgsql AS $$ BEGIN
+  RAISE NOTICE 'esquema: NO ENTRA: %', que;
+  PERFORM set_config('esquema.no_entran', (coalesce(nullif(current_setting('esquema.no_entran', true), ''), '0')::int + 1)::text, true);
+END $$;
+CREATE FUNCTION pg_temp.frenar_si_algo_no_entra() RETURNS void LANGUAGE plpgsql AS $$ BEGIN
+  IF coalesce(nullif(current_setting('esquema.no_entran', true), ''), '0') <> '0' THEN
+    RAISE EXCEPTION 'esquema: FRENADO, no se cambio nada: % cosas no entran', current_setting('esquema.no_entran');
+  END IF;
+END $$;
+SQL
+cat > "$W/esperado.sql" <<SQL
+CREATE TEMP TABLE esquema_esperado (esquema text, tabla text, columna text, tipo text, typmod int, obligatoria boolean);
+\copy esquema_esperado from '$W/esperado.tsv'
+SQL
+cat > "$W/ensanchar.sql" <<'SQL'
+DO $$ DECLARE r record; BEGIN
+  FOR r IN SELECT e.*, format_type(a.atttypid, a.atttypmod) AS hoy
+      FROM esquema_esperado e JOIN pg_attribute a ON a.attrelid = to_regclass(format('%I.%I', e.esquema, e.tabla)) AND a.attname = e.columna AND NOT a.attisdropped
+     WHERE a.atttypid = 'varchar'::regtype AND a.atttypmod <> -1 AND (e.tipo = 'text' OR e.tipo LIKE 'character varying%' AND (e.typmod = -1 OR e.typmod > a.atttypmod))
+        OR a.atttypid = 'numeric'::regtype AND a.atttypmod <> -1 AND e.tipo LIKE 'numeric%'
+           AND (e.typmod = -1 OR e.typmod > a.atttypmod AND ((e.typmod - 4) & 65535) = ((a.atttypmod - 4) & 65535))
+     ORDER BY 1, 2, 3 LOOP
+    EXECUTE format('ALTER TABLE %I.%I ALTER COLUMN %I TYPE %s', r.esquema, r.tabla, r.columna, r.tipo);
+    RAISE NOTICE 'esquema: tipo ensanchado %.%.%: % -> %', r.esquema, r.tabla, r.columna, r.hoy, r.tipo;
+  END LOOP;
+END $$;
+SQL
+cat > "$W/comparar-tipos.sql" <<'SQL'
+DO $$ DECLARE r record; BEGIN
+  FOR r IN SELECT e.*, format_type(a.atttypid, a.atttypmod) AS hoy,
+             a.atttypid = 'varchar'::regtype AND e.tipo LIKE 'character varying%' AND e.typmod <> -1 AND (a.atttypmod = -1 OR a.atttypmod > e.typmod) AS sobra
+      FROM esquema_esperado e JOIN pg_attribute a ON a.attrelid = to_regclass(format('%I.%I', e.esquema, e.tabla)) AND a.attname = e.columna AND NOT a.attisdropped
+     WHERE format_type(a.atttypid, a.atttypmod) <> e.tipo ORDER BY 1, 2, 3 LOOP
+    IF r.sobra THEN RAISE NOTICE 'esquema: AVISO %.%.% es % y alcanzaba con %', r.esquema, r.tabla, r.columna, r.hoy, r.tipo;
+    ELSE PERFORM pg_temp.no_entra(format('%s.%s.%s es %s y el codigo espera %s', r.esquema, r.tabla, r.columna, r.hoy, r.tipo)); END IF;
+  END LOOP;
+END $$;
+SQL
+
+comparar_con_la_referencia() {
   local ref="${PGDATABASE}_ref" hay
-  hay=$(psql -tAc "select count(*) from information_schema.tables where table_schema = 'identidad'" 2>/dev/null || echo 0)
-  if [ "${hay:-0}" -eq 0 ]; then echo "esquema: base vacia, nada que expandir"; return 0; fi
+  # pg_tables y no information_schema, que esconde las tablas sobre las que no se tiene permiso y la haria parecer vacia.
+  hay=$(psql -tAc "select count(*) from pg_tables where schemaname = 'identidad'") || return 1
+  if [ "${hay}" -eq 0 ]; then echo "esquema: base vacia, nada que expandir"; return 0; fi
   psql -qc "DROP DATABASE IF EXISTS \"${ref}\"" >/dev/null 2>&1
   if ! psql -qc "CREATE DATABASE \"${ref}\"" >/dev/null 2>&1; then
-    echo "esquema: AVISO sin permiso para crear la base de referencia: no se expanden columnas"; return 0
+    echo "esquema: no pude crear la base de referencia. Si es por permiso, quien administra PostgreSQL corre: ALTER ROLE ${PGUSER} CREATEDB"; return 1
   fi
   if ! psql -d "${ref}" -v ON_ERROR_STOP=1 -q -f /sql/aplicar.sql >/dev/null 2>&1; then
-    echo "esquema: AVISO la referencia no aplico: no se expanden columnas"
-    psql -qc "DROP DATABASE IF EXISTS \"${ref}\"" >/dev/null 2>&1; return 0
+    echo "esquema: el esquema nuevo no se pudo aplicar ni en una base vacia"
+    psql -qc "DROP DATABASE IF EXISTS \"${ref}\"" >/dev/null 2>&1; return 1
   fi
-  psql -d "${ref}" -tA -v ON_ERROR_STOP=1 > /tmp/expandir.sql <<'SQL'
+  psql -d "${ref}" -tA -v ON_ERROR_STOP=1 > "$W/antes.sql" <<'SQL' || return 1
 SELECT format($f$DO $q$ BEGIN
   IF to_regclass(%L) IS NOT NULL AND NOT EXISTS (SELECT 1 FROM information_schema.columns
        WHERE table_schema = %L AND table_name = %L AND column_name = %L) THEN
@@ -97,7 +148,8 @@ SELECT format($f$DO $q$ BEGIN
 -- Lo mismo para los CHECK en linea del CREATE TABLE (listas de valores que crecieron): el
 -- CREATE TABLE IF NOT EXISTS no los refresca y la semilla nueva (p. ej. una cuenta de tipo
 -- CUSTODIA_INVERSION) los viola. Se reemplaza el CHECK cuya definicion difiere; ensanchar una
--- lista no puede fallar por datos, y si estrecha una y hay filas fuera, FALLA y es lo correcto.
+-- lista no puede fallar por datos, y si estrecha una y hay filas fuera, FRENA y es lo correcto: lo resuelve una
+-- persona. Solo los que YA existen: uno nuevo se agrega despues de las correcciones.
 SELECT format($f$DO $q$ DECLARE d text; BEGIN
   IF to_regclass(%L) IS NOT NULL THEN
     SELECT pg_get_constraintdef(k.oid) INTO d FROM pg_constraint k
@@ -105,39 +157,88 @@ SELECT format($f$DO $q$ DECLARE d text; BEGIN
     -- PostgreSQL reescribe la lista de un IN en el CREATE TABLE y en un ADD CONSTRAINT con
     -- casts y parentesis distintos: se comparan sin ellos para que la segunda corrida no
     -- recree lo que no cambio. Un cambio de valores o de numeros si difiere.
-    IF regexp_replace(d, '::(character varying|text)(\[\])?|[()]', '', 'g')
+    IF d IS NOT NULL AND regexp_replace(d, '::(character varying|text)(\[\])?|[()]', '', 'g')
        IS DISTINCT FROM regexp_replace(%L, '::(character varying|text)(\[\])?|[()]', '', 'g') THEN
-      IF d IS NOT NULL THEN ALTER TABLE %I.%I DROP CONSTRAINT %I; END IF;
-      ALTER TABLE %I.%I ADD CONSTRAINT %I %s;
-      RAISE NOTICE 'esquema: restriccion actualizada %%', %L;
+      BEGIN
+        ALTER TABLE %I.%I DROP CONSTRAINT %I;
+        ALTER TABLE %I.%I ADD CONSTRAINT %I %s;
+        RAISE NOTICE 'esquema: restriccion actualizada %%', %L;
+      EXCEPTION WHEN check_violation THEN PERFORM pg_temp.no_entra('hay filas que no cumplen ' || %L);
+      END;
     END IF;
   END IF; END $q$;$f$,
   n.nspname || '.' || c.relname, n.nspname || '.' || c.relname, k.conname,
   pg_get_constraintdef(k.oid),
   n.nspname, c.relname, k.conname,
   n.nspname, c.relname, k.conname, pg_get_constraintdef(k.oid),
-  n.nspname || '.' || c.relname || '.' || k.conname)
+  n.nspname || '.' || c.relname || '.' || k.conname, n.nspname || '.' || c.relname || '.' || k.conname)
   FROM pg_constraint k
   JOIN pg_class c ON c.oid = k.conrelid AND c.relkind IN ('r', 'p')
   JOIN pg_namespace n ON n.oid = c.relnamespace
  WHERE k.contype = 'c' AND k.coninhcount = 0 AND n.nspname !~ '^pg_' AND n.nspname NOT IN ('information_schema', 'public')
  ORDER BY n.nspname, c.relname, k.conname;
 SQL
-  psql -qc "DROP DATABASE IF EXISTS \"${ref}\"" >/dev/null 2>&1
-  psql -1 -v ON_ERROR_STOP=1 -q -f /tmp/expandir.sql > /tmp/expandir.log 2>&1
-  if grep -q 'ERROR' /tmp/expandir.log; then grep 'ERROR' /tmp/expandir.log | head -5; echo "esquema: la expansion fallo"; return 1; fi
-  echo "esquema: columnas expandidas: $(grep -c 'columna agregada' /tmp/expandir.log)"
-  echo "esquema: restricciones CHECK actualizadas: $(grep -c 'restriccion actualizada' /tmp/expandir.log)"
-  grep -E 'columna agregada|restriccion actualizada' /tmp/expandir.log | sed 's/^.*esquema: /esquema:   + /' | head -80 || true
-  return 0
+  psql -d "${ref}" -tA -v ON_ERROR_STOP=1 > "$W/despues.sql" <<'SQL' || return 1
+SELECT format($f$DO $q$ BEGIN
+  IF to_regclass(%L) IS NOT NULL AND NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = to_regclass(%L) AND conname = %L) THEN
+    BEGIN
+      ALTER TABLE %I.%I ADD CONSTRAINT %I %s;
+      RAISE NOTICE 'esquema: restriccion agregada %%', %L;
+    EXCEPTION WHEN check_violation THEN PERFORM pg_temp.no_entra('hay filas que no cumplen ' || %L);
+    END;
+  END IF; END $q$;$f$,
+  n.nspname || '.' || c.relname, n.nspname || '.' || c.relname, k.conname,
+  n.nspname, c.relname, k.conname, pg_get_constraintdef(k.oid),
+  n.nspname || '.' || c.relname || '.' || k.conname, n.nspname || '.' || c.relname || '.' || k.conname)
+  FROM pg_constraint k
+  JOIN pg_class c ON c.oid = k.conrelid AND c.relkind IN ('r', 'p')
+  JOIN pg_namespace n ON n.oid = c.relnamespace
+ WHERE k.contype = 'c' AND k.coninhcount = 0 AND n.nspname !~ '^pg_' AND n.nspname NOT IN ('information_schema', 'public')
+ ORDER BY n.nspname, c.relname, k.conname;
+SQL
+  psql -d "${ref}" -q -v ON_ERROR_STOP=1 > "$W/esperado.tsv" <<'SQL' || return 1
+COPY (SELECT n.nspname, c.relname, a.attname, format_type(a.atttypid, a.atttypmod), a.atttypmod, a.attnotnull
+  FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid AND c.relkind IN ('r', 'p') AND NOT c.relispartition JOIN pg_namespace n ON n.oid = c.relnamespace
+ WHERE a.attnum > 0 AND NOT a.attisdropped AND n.nspname !~ '^pg_' AND n.nspname NOT IN ('information_schema', 'public')) TO STDOUT;
+SQL
+  psql -qc "DROP DATABASE IF EXISTS \"${ref}\"" >/dev/null 2>&1 || true
 }
-expandir_columnas || exit 1
+comparar_con_la_referencia || { echo "esquema: FRENADO, no se cambio nada: no pude comparar la base con el codigo"; exit 1; }
+
+# aplicar.sql es generado y trae su propio BEGIN y COMMIT: se arma uno igual, con la expansion adentro.
+awk -v w="$W" '
+  /^\\ir / { sub(/^\\ir /, "\\i /sql/") }
+  /^COMMIT;$/ { print "-- los eventos pendientes no dejan cambiar una tabla\nSET CONSTRAINTS ALL IMMEDIATE;\n\\i " w "/despues.sql\n\\i " w "/comparar-tipos.sql\nSELECT pg_temp.frenar_si_algo_no_entra() \\g /dev/null"; c++ }
+  { print }
+  /^SET search_path / { print "\\i " w "/preparar.sql\n\\i " w "/esperado.sql\n\\i " w "/antes.sql\nSELECT pg_temp.frenar_si_algo_no_entra() \\g /dev/null\n\\i " w "/ensanchar.sql"; b++ }
+  END { if (b != 1 || c != 1) exit 1 }' /sql/aplicar.sql > "$W/aplicar.sql" \
+  || { echo "esquema: FRENADO, no se cambio nada: aplicar.sql cambio de forma y no se donde sumar la expansion"; exit 1; }
 
 echo "esquema: aplicando sql/aplicar.sql"
-psql -v ON_ERROR_STOP=1 -q -f /sql/aplicar.sql
+# Sin el DETAIL: trae valores de la fila que fallo.
+psql -v ON_ERROR_STOP=1 -q -f "$W/aplicar.sql" 2>&1 | sed -E '/DETAIL: /d; s/^psql:[^ ]*: NOTICE: +esquema: (NO ENTRA|AVISO)/esquema: \1/; s/^psql:[^ ]*: NOTICE: +esquema: /esquema:   + /' | tee "$W/log" \
+  || { echo "esquema: FRENADO, la base quedo como estaba"; exit 3; }
+cuantas() { grep -c "^esquema:   + $1" "$W/log" || true; }
+echo "esquema: columnas expandidas: $(cuantas 'columna agregada') · tipos ensanchados: $(cuantas 'tipo ensanchado')"
+echo "esquema: restricciones CHECK actualizadas: $(cuantas 'restriccion actualizada') · agregadas: $(cuantas 'restriccion agregada')"
 
 echo "esquema: catalogos minimos (sql/60_semillas)"
 psql -v ON_ERROR_STOP=1 -q -f /sql/60_semillas/sembrar.sql
+
+# Una columna obligatoria sin valor por omision entro opcional, porque habia filas. Con las semillas ya cargadas se cierra, si
+# ninguna quedo vacia. La que tenga filas vacias se avisa y sigue opcional: completarla es trabajo de una correccion.
+psql -v ON_ERROR_STOP=1 -q -f - <<SQL 2>&1 | sed -E 's/^psql:[^ ]*: NOTICE: +//'
+\i $W/esperado.sql
+DO \$\$ DECLARE r record; vacias boolean; BEGIN
+  FOR r IN SELECT e.* FROM esquema_esperado e JOIN pg_attribute a ON a.attrelid = to_regclass(format('%I.%I', e.esquema, e.tabla)) AND a.attname = e.columna
+            WHERE e.obligatoria AND NOT a.attnotnull AND NOT a.attisdropped ORDER BY 1, 2, 3 LOOP
+    EXECUTE format('SELECT EXISTS (SELECT 1 FROM %I.%I WHERE %I IS NULL)', r.esquema, r.tabla, r.columna) INTO vacias;
+    IF vacias THEN RAISE NOTICE 'esquema: AVISO %.%.% deberia ser obligatoria y tiene filas vacias', r.esquema, r.tabla, r.columna;
+    ELSE EXECUTE format('ALTER TABLE %I.%I ALTER COLUMN %I SET NOT NULL', r.esquema, r.tabla, r.columna);
+      RAISE NOTICE 'esquema:   + columna obligatoria %.%.%', r.esquema, r.tabla, r.columna; END IF;
+  END LOOP;
+END \$\$;
+SQL
 
 # Credencial de los roles de servicio que aun no la tienen.
 #
