@@ -1,0 +1,13 @@
+$ ng test --watch=false (backoffice)
+ Test Files  315 passed (315)
+      Tests  1943 passed (1943)
+$ playwright test visual-pagos-simulados
+  42 passed (1.8m)
+$ python3 scripts/verificar_frontend.py backoffice
+TODO OK
+$ ng lint
+All files pass linting.
+$ echo "// viejo" >> clientes/dart/aportes/.../default_api.dart && ./gradlew generateOpenApiClients --no-parallel --no-build-cache && sha256sum -c
+BUILD SUCCESSFUL in 6s · 44 actionable tasks: 7 executed, 37 up-to-date
+default_api.dart: OK
+$ bash -n scripts/testflight_ios.sh  -> 0

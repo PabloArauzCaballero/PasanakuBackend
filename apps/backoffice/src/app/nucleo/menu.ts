@@ -1,5 +1,6 @@
 import type { NombreDeIcono } from '@aportaya/ui/icono/icono'
 import type { Seccion as NombreDeSeccion } from '../layout/icono-de-seccion'
+import { PERMISO_DE_PARTE } from '../rutas/operacion/pagos-simulados/dominio/partes'
 import { PERMISOS_DE_PERSONAL } from '../rutas/sistemas/personal-y-accesos'
 import { ENTRADA_DE_CUMPLIMIENTO } from './menu-cumplimiento'
 
@@ -7,7 +8,7 @@ import { ENTRADA_DE_CUMPLIMIENTO } from './menu-cumplimiento'
  * La misma forma que las guardias (`requierePermiso`, `requiereAlguno`, `soloRolesDeSistemas`), como dato: el menú pregunta sin navegar. */
 export type Requisito = { readonly permisos?: readonly string[]; readonly roles?: readonly string[] }
 /** Lo que el menú necesita de la sesión. `Sesion` lo cumple tal cual. */
-export type Credenciales = { puede(permiso: string): boolean; rol(): string | null }
+export type Credenciales = { puede(permiso: string): boolean; rol(): string | null; haySimulador?(): boolean }
 
 /**
  * Una pestaña de sección. `ruta` es absoluta (una pestaña puede vivir en otra rama de URL: «Admisiones a grupos» es
@@ -21,6 +22,8 @@ export type Pantalla = {
   readonly icono: NombreDeIcono
   readonly requiere?: readonly Requisito[]
   readonly grupo?: readonly Pantalla[]
+  /** Solo existe donde el servidor tiene el simulador (local/test): en los demás ambientes el menú es como si no estuviera. */
+  readonly simulador?: true
 }
 /** Una entrada del menú lateral. Con `pantallas` va a la primera que la sesión puede abrir (y se oculta si no abre ninguna);
  * sin ellas, a `destino` si cumple `requiere`. `prefijos`: URLs de la sección que no son pestaña (fichas, raíces, enlaces). */
@@ -64,7 +67,9 @@ export const MENU: readonly Grupo[] = [
         texto: 'Operación',
         prefijos: ['/operacion', '/admisiones', '/grupos'],
         pantallas: [
-          { ruta: '/operacion/recargas', texto: 'Recargas de saldo', icono: 'moneda', requiere: [OPERACION, p('RECARGA_VER')] }, // Plata que entra (CU-10); el retiro no tiene pantalla de aprobación (F2.L4.M01).
+          { ruta: '/operacion/recargas', texto: 'Recargas', icono: 'moneda', grupo: [
+              { ruta: '/operacion/recargas', texto: 'Recargas de saldo', icono: 'moneda', requiere: [OPERACION, p('RECARGA_VER')] },
+              { ruta: '/operacion/pagos-simulados', texto: 'Pagos simulados', icono: 'interruptor', simulador: true, requiere: [OPERACION, p(...Object.values(PERMISO_DE_PARTE))] }] }, // Plata que entra (CU-10); el retiro no tiene pantalla de aprobación (F2.L4.M01).
           { ruta: '/operacion/entregas', texto: 'Entregas', icono: 'entrega', grupo: [ // Del pozo al pago (CU-22 + CU-28); agrupadas: máx. ocho pestañas.
               { ruta: '/operacion/entregas', texto: 'Entregas automáticas', icono: 'entrega', requiere: [OPERACION, p('ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR')] },
               { ruta: '/operacion/desembolsos', texto: 'Desembolsos', icono: 'entrega', requiere: [OPERACION, p('ENTREGA_EJECUTAR', 'AUDITORIA_LEER')] }] },
