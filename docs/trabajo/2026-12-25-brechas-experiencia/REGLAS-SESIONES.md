@@ -1,0 +1,55 @@
+# Reglas comunes de las sesiones de esta tanda
+
+Leelas enteras antes de empezar. Valen además de `AGENTS.md` y `.claude/rules`.
+
+## Quién es quién
+
+Orquestadora: session_017i5ctAPMoR9XYA3eHbvrwZ. El inventario y las decisiones del usuario están en `INVENTARIO.md`, en esta misma carpeta de la rama `claude/happy-hopper-tvzma3`.
+
+| Sesión | Trabajo | Archivos propios | Números reservados |
+|---|---|---|---|
+| E1 | Dinero en el servidor | `servicios/nucleo-financiero`, asientos en `entregas` | ADR-076/077, CU-162 a 164 |
+| E2 | Dinero en la app | `apps/movil` billetera, inicio, ingresos y retiros; única que edita `lib/navegacion` | ADR-078, CU-165/166 |
+| E3 | Marketplace en el servidor y portal | tienda en `servicios/publicidad`, `apps/portal-socios` | ADR-079/080, CU-167 a 170 |
+| E4 | Marketplace en la app | `apps/movil` tienda y chat | ADR-081, CU-171/172 |
+| E5 | Soporte | `servicios/conversaciones`, tickets en app y backoffice, `nucleo/menu.ts` | ADR-075, CU-160/161 |
+| E6 | Grafana y proveedores | `despliegue/observabilidad`, `despliegue/alertas`, proveedores en `notificaciones` y backoffice | ADR-082/083, CU-173/174 |
+| E7 | Alta de proveedores | socios en `servicios/publicidad` y backoffice, identidad de socios | ADR-084/085, CU-175 a 179 |
+| E8 | Campañas push y anuncios | envío y campañas en `notificaciones`, anuncios en `publicidad`, backoffice `rutas/publicidad` salvo `socios` y `chat` | ADR-086/087, CU-180 a 184 |
+| E9 | Motor de links | módulo propio y backoffice `rutas/enlaces` | ADR-088/089, CU-185 a 188 |
+| E10 | Errores de app y webs, pendientes y latencia | captura de errores en los clientes, backoffice `rutas/sistemas/outbox` e `incidentes`, caché de los nginx | ADR-090, CU-189 a 191 |
+| E11 | Libro de asientos | backoffice `rutas/contabilidad`, lectura de asientos | ADR-091, CU-192/193 |
+| E12 | Autenticador y usuarios por correo | `servicios/identidad` (enrolamiento, invitación, respaldo), backoffice `rutas/ingreso`, `acceso/invitacion` y `perfil` | ADR-092, CU-194 a 197 |
+| T1 | Permisos reales de base en todos los servicios | pruebas y políticas de los servicios sin ejecutora | ADR-093 |
+
+Un archivo ajeno no se toca: se pide el cambio a su dueña con `send_message` y se sigue contra un doble.
+
+## Trabajo
+
+1. `PLAN.md` antes de código y `REPORTE.md` al cerrar, en `docs/trabajo/2026-12-25-<slug>/`. Cada fila cerrada se sube en el momento, con su evidencia: de ahí sale el porcentaje que ve el usuario.
+2. Investigar el estándar internacional en fuentes oficiales y anotar cómo cambió el diseño.
+3. Probar con los roles `svc_*` de la base, nunca solo como dueño.
+4. En pantallas: capturas en tres anchos y dos temas, miradas. No se versionan.
+5. El repositorio es público: ningún secreto, correo real, dato personal ni código copiado de otro producto.
+6. Sin subagentes y sin lanzar otras sesiones.
+7. Los archivos generados se regeneran con su script; en un conflicto se toma lo de `dev` y se vuelve a correr. No se toca `.github/.trivyignore`, `osv-scanner.toml` ni la versión de Tomcat.
+
+## Para que sea rápido
+
+1. **PR chico y pronto.** Si una parte ya sirve sola, está probada y no rompe nada, va en su propio PR. No se espera a tener todo.
+2. **El CI es compartido y es el cuello de botella.** Todo se prueba en el contenedor antes; se sube en grupo y no commit por commit una vez abierto el PR.
+3. Un bloqueo de más de diez minutos se avisa y se sigue con otra fila.
+
+## Revisión y fusión
+
+1. Cada PR a `dev` lo revisa una sesión distinta de la que lo hizo. La aprobación vale para un commit exacto: si el código cambia, vuelve a revisión.
+2. P0 y P1 bloquean. La corrección se prueba y vuelve a la misma revisora hasta que apruebe.
+3. Solo la fusionadora fusiona, de a un PR, con aprobación vigente, CI en verde y la rama al día con `dev`.
+4. **Nadie toca `test` ni `main`**, ni el servidor de TEST, ni fusiona PR de la otra orquestadora (#970, #971, #973, #974) o de dependabot.
+
+| PR de | Revisora |
+|---|---|
+| E1, E2, E11 | R1 |
+| E3, E4, E9 | R2 |
+| E5, E6, E8, E10 | R3 |
+| E7, E12, T1 | R4 |

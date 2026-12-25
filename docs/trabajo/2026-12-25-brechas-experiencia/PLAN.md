@@ -51,24 +51,24 @@
 ## H2 — Segunda tanda
 **CA:** Dado un cupo libre, cuando se lanza el lote, entonces termina fusionado en `dev` con las mismas condiciones de H1.
 **DoD:** igual que H1.
-**Estado:** TODO
+**Estado:** EN CURSO
 
 ### H2.S1 — Lotes pendientes
 **CA:** los seis lotes están en `dev`.
 **DoD:** todas sus filas en HECHO.
-**Estado:** TODO
+**Estado:** EN CURSO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Autenticador y usuarios por correo (después de #970) | PR aprobado y fusionado | `git log origin/dev` → muestra la fusión del PR | TODO |
-| H2.S1.M2 | Campañas push y publicidad | PR aprobado y fusionado | `git log origin/dev` → muestra la fusión del PR | TODO |
-| H2.S1.M3 | Motor de links | PR aprobado y fusionado | `git log origin/dev` → muestra la fusión del PR | TODO |
-| H2.S1.M4 | Registro de errores de app y webs | PR aprobado y fusionado | `git log origin/dev` → muestra la fusión del PR | TODO |
-| H2.S1.M5 | Pantalla del libro de asientos (después de E1) | PR aprobado y fusionado | `git log origin/dev` → muestra la fusión del PR | TODO |
-| H2.S1.M6 | Prueba general con el rol real de base en todos los servicios: E1 y E3 hallaron que las políticas de fila bloquean QR y compras, y las pruebas no lo ven porque corren como dueño de la base. **Primera de la tanda** | cada operación de una persona funciona con su `svc_*` y la ajena se rechaza | `./gradlew integrationTest` con roles `svc_*` → verde | TODO |
+| H2.S1.M1 | Autenticador y usuarios por correo (después de #970) | PR aprobado y fusionado | `git log origin/dev` → muestra la fusión del PR | EN CURSO |
+| H2.S1.M2 | Campañas push y publicidad | PR aprobado y fusionado | `git log origin/dev` → muestra la fusión del PR | EN CURSO |
+| H2.S1.M3 | Motor de links | PR aprobado y fusionado | `git log origin/dev` → muestra la fusión del PR | EN CURSO |
+| H2.S1.M4 | Registro de errores de app y webs | PR aprobado y fusionado | `git log origin/dev` → muestra la fusión del PR | EN CURSO |
+| H2.S1.M5 | Pantalla del libro de asientos (después de E1) | PR aprobado y fusionado | `git log origin/dev` → muestra la fusión del PR | EN CURSO |
+| H2.S1.M6 | Prueba general con el rol real de base en todos los servicios: E1 y E3 hallaron que las políticas de fila bloquean QR y compras, y las pruebas no lo ven porque corren como dueño de la base. **Primera de la tanda** | cada operación de una persona funciona con su `svc_*` y la ajena se rechaza | `./gradlew integrationTest` con roles `svc_*` → verde | EN CURSO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
 | Archivos compartidos (`publicidad.yaml`, `identidad.yaml`, `generar_compose.py`) | Conflictos | Cambios localizados, fusión de a uno y rama actualizada desde `dev` |
-| Tope de 8 sesiones simultáneas | Demora | Las revisoras entran cuando se libera cupo |
+| Más de 8 sesiones simultáneas (el usuario lo pidió el 2026-12-25 para acelerar) | CI saturado y conflictos | Archivos disjuntos según `REGLAS-SESIONES.md`, prueba local antes de subir, una sola fusionadora |
