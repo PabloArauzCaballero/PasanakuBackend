@@ -1246,7 +1246,7 @@ Con `PARAR`, repetir `crear-topicos.sh`.
 for c in $(docker ps --format '{{.Names}}'); do n=$(docker logs "$c" 2>&1 | grep -c 'sin credencial de servicio'); [ "$n" = 0 ] || echo "$c: $n"; done; echo fin
 ```
 
-Tiene que salir solo `fin`. Si nombra a alguien, su cuenta no está creada o tiene otra clave: **`PARAR`**.
+Tiene que salir solo `fin`. Si nombra a alguien, repetir al minuto: si el número sube, su cuenta no está creada o tiene otra clave, **`PARAR`**. Ese aviso sale recién cuando alguien usa la función, así que `fin` solo no reemplaza el control de los tokens.
 
 **3 · Los eventos salen.** Con las funciones del paso 3:
 
