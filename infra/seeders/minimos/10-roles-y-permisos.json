@@ -695,6 +695,12 @@
           "codigo": "PUBLICIDAD_ADMINISTRAR",
           "descripcion": "Ver y administrar campañas y anuncios, sin dar de alta anunciantes ni socios",
           "recurso": "campana_publicitaria",
+          "accion": "GESTIONAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
           "codigo": "ENLACES_GESTIONAR",
           "descripcion": "Crear, editar y pausar enlaces cortos y proponer su destino",
           "recurso": "enlace_corto",

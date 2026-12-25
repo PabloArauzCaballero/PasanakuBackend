@@ -86,6 +86,7 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('ENTREGA_EJECUTAR', 'Ejecutar una entrega de fondo', 'entrega_fondo', 'EJECUTAR', TRUE, 'CRITICO', TRUE),
   ('GRUPO_ADMINISTRAR', 'Administrar un grupo', 'grupo', 'ADMINISTRAR', FALSE, 'MEDIO', FALSE),
   ('GRUPO_CREAR', 'Crear un grupo de pasanaku', 'grupo', 'CREAR', FALSE, 'BAJO', FALSE),
+  ('PUBLICIDAD_ADMINISTRAR', 'Ver y administrar campañas y anuncios, sin dar de alta anunciantes ni socios', 'campana_publicitaria', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('ENLACES_GESTIONAR', 'Crear, editar y pausar enlaces cortos y proponer su destino', 'enlace_corto', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('ENLACES_APROBAR', 'Aprobar o rechazar un destino fuera de la lista permitida', 'enlace_corto', 'APROBAR', TRUE, 'ALTO', TRUE),
   ('PUBLICIDAD_ANUNCIANTES', 'Dar de alta y verificar anunciantes y socios comerciales', 'anunciante', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
