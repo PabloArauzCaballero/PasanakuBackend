@@ -5,6 +5,7 @@ import 'package:aportaya_movil/dominio/cu11_retirar_saldo.dart';
 import 'package:aportaya_movil/dominio/cu12_transferir_saldo.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/cu139_comprar_a_aliado.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/cu21_pagar_cuota_con_saldo.dart';
+import 'package:aportaya_movil/proveedores/idempotencia.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +15,19 @@ import 'package:flutter_test/flutter_test.dart';
 /// que siempre responde lo mismo: la clave se suelta solo con un rechazo que el contrato define.
 const _cuenta = 'c0000000-0000-4000-8000-0000000000c1';
 const _otro = '22222222-2222-4222-8222-222222222222';
+
+DioException _rechazo(int estado, String codigo) {
+  final pedido = RequestOptions(path: '/x');
+  return DioException.badResponse(
+    statusCode: estado,
+    requestOptions: pedido,
+    response: Response(
+      requestOptions: pedido,
+      statusCode: estado,
+      data: {'codigo': codigo, 'mensaje': 'x', 'trazaId': 't'},
+    ),
+  );
+}
 
 typedef _Operacion = ({
   String nombre,
@@ -130,6 +144,36 @@ void main() {
     return claves;
   }
 
+  // Rechazos de los contratos 3.0.0 (núcleo), 4.x (publicidad) y soporte, todos sin efecto.
+  for (final (estado, codigo) in [
+    (422, 'AP-CU13-12'),
+    (422, 'AP-CU13-13'),
+    (422, 'AP-CU139-06'),
+    (422, 'AP-CU139-11'),
+    (409, 'AP-CU160-01'),
+  ]) {
+    test('$codigo ($estado) es definitivo', () {
+      expect(esRechazoDefinitivo(_rechazo(estado, codigo)), isTrue);
+    });
+  }
+
+  test('un rechazo del desafío suelta la clave del desafío y ninguna otra', () {
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    final claves = c.read(idempotenciaProvider.notifier);
+    final desafio = claves.claveDe('desafio');
+    final pago = claves.claveDe('pago');
+    final e = _rechazo(422, 'AP-CU04-04');
+    claves
+      ..trasElDesafio('desafio', e)
+      ..trasElFallo('pago', e);
+    expect(claves.claveDe('desafio'), isNot(desafio));
+    expect(claves.claveDe('pago'), pago);
+    final otro = claves.claveDe('desafio');
+    claves.trasElDesafio('desafio', _rechazo(503, 'AP-GW-503'));
+    expect(claves.claveDe('desafio'), otro);
+  });
+
   for (final o in _operaciones) {
     group(o.nombre, () {
       test('correcto: un rechazo del contrato suelta la clave', () async {
@@ -142,6 +186,7 @@ void main() {
         (409, 'AP-CU00-01', 'la clave ya identifica otra operación'),
         (409, null, 'conflicto sin código'),
         (422, 'AP-XX99-99', 'un código que la app no conoce'),
+        (422, 'AP-CU04-04', 'habla del código escrito, no de la operación'),
         (400, null, 'un 400 sin código'),
         (401, 'AP-SES-01', 'sesión vencida'),
         (403, 'AP-SEG-01', 'sin permiso'),
