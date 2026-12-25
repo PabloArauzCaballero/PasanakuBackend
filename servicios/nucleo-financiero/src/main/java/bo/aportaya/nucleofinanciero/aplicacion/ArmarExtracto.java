@@ -17,6 +17,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,9 +37,6 @@ public class ArmarExtracto {
     private static final CodigoError RANGO_INVALIDO = CodigoError.de(15, 4);
     private static final CodigoError DEMASIADO_LARGO = CodigoError.de(15, 5);
 
-    /** Lo que entra comodo en memoria en un servicio de 512 MB. Pasarlo es un rechazo, nunca un corte. */
-    static final int MAXIMO_DE_MOVIMIENTOS = 50_000;
-
     private static final int SEGUNDOS_DE_LECTURA = 20;
 
     private final Datos datos;
@@ -46,18 +44,24 @@ public class ArmarExtracto {
     private final ExtractoDelLibroRepositorio libro;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final int maximoDeDias;
+    private final int maximoDeMovimientos;
 
     public ArmarExtracto(
             Datos datos,
             CuentaBilleteraRepositorio cuentas,
             ExtractoDelLibroRepositorio libro,
             Outbox outbox,
-            Reloj reloj) {
+            Reloj reloj,
+            @Value("${aportaya.extracto.maximo-de-dias}") int maximoDeDias,
+            @Value("${aportaya.extracto.maximo-de-movimientos}") int maximoDeMovimientos) {
         this.datos = datos;
         this.cuentas = cuentas;
         this.libro = libro;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.maximoDeDias = maximoDeDias;
+        this.maximoDeMovimientos = maximoDeMovimientos;
     }
 
     /**
@@ -80,8 +84,8 @@ public class ArmarExtracto {
 
             var inicio = comienzoDe(desde);
             var asentados = libro.entre(
-                    dsl, cuentaId, inicio, comienzoDe(hasta.plusDays(1)), cuenta.moneda(), MAXIMO_DE_MOVIMIENTOS + 1);
-            if (asentados.size() > MAXIMO_DE_MOVIMIENTOS) {
+                    dsl, cuentaId, inicio, comienzoDe(hasta.plusDays(1)), cuenta.moneda(), maximoDeMovimientos + 1);
+            if (asentados.size() > maximoDeMovimientos) {
                 throw new ErrorDeNegocio(
                         DEMASIADO_LARGO, "El período tiene demasiados movimientos: pedilo en partes más cortas.");
             }
@@ -129,15 +133,16 @@ public class ArmarExtracto {
                         UUID.fromString(ctx.traza().id())));
     }
 
-    private static void validarRango(LocalDate desde, LocalDate hasta, LocalDate hoy) {
+    private void validarRango(LocalDate desde, LocalDate hasta, LocalDate hoy) {
         if (desde.isAfter(hasta)) {
             throw new ErrorDeNegocio(RANGO_INVALIDO, "La fecha de inicio es posterior a la de fin.");
         }
         if (hasta.isAfter(hoy)) {
             throw new ErrorDeNegocio(RANGO_INVALIDO, "El extracto llega, como mucho, hasta hoy.");
         }
-        if (ChronoUnit.DAYS.between(desde, hasta) >= Extracto.MAXIMO_DE_DIAS) {
-            throw new ErrorDeNegocio(RANGO_INVALIDO, "El extracto cubre, como mucho, un año: pedilo en partes.");
+        if (ChronoUnit.DAYS.between(desde, hasta) >= maximoDeDias) {
+            throw new ErrorDeNegocio(
+                    RANGO_INVALIDO, "El extracto cubre, como mucho, " + maximoDeDias + " días: pedilo en partes.");
         }
     }
 

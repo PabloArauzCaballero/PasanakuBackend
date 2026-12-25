@@ -67,9 +67,11 @@ abstract class BaseDeExtracto {
                 new CuentaBilleteraRepositorio(),
                 new ExtractoDelLibroRepositorio(),
                 new Outbox("nucleo_financiero"),
-                Reloj.delSistema());
+                Reloj.delSistema(),
+                366,
+                50_000);
         // Sin Spring no hay quien lea @Transactional: se le pone la misma transaccion a mano.
-        armar = new ArmarExtracto(null, null, null, null, null) {
+        armar = new ArmarExtracto(null, null, null, null, null, 0, 0) {
             @Override
             public Armado armar(UUID cuenta, LocalDate desde, LocalDate hasta, boolean delegado, ContextoSesion ctx) {
                 return transaccion.execute(t -> enTransaccion.armar(cuenta, desde, hasta, delegado, ctx));
