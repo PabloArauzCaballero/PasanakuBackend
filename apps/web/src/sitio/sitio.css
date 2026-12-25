@@ -363,6 +363,13 @@ img,svg{max-width:100%}
 .barra nav a[aria-current="true"],.barra nav a[aria-current="page"]{background:rgba(var(--brand-rgb),.12);color:var(--brand-texto)}
 .barra .acciones{display:flex;align-items:center;gap:var(--s2);margin-left:auto}
 .barra nav+.acciones{margin-left:var(--s3)}
+/* La ayuda llega tarde y con su texto no entra en la fila en ningún ancho (a 1440 px se pasaba 27 px): acá va el ícono,
+   con el nombre completo para el lector de pantalla y el globo para el mouse y el teclado. El lugar se reserva siempre,
+   también en las páginas sin guía, para que nada se mueva cuando llega. */
+.barra .acciones .boton{flex:none}
+.barra .ayuda{display:inline-flex;flex:none;width:var(--area-tactil);height:var(--area-tactil)}
+.barra .ayuda button{width:var(--area-tactil)}
+.barra .ayuda .texto{position:absolute;width:0.0625rem;height:0.0625rem;clip-path:inset(50%)}
 
 /* El desenfoque de fondo obliga a releer el fondo en cada cuadro de scroll:
    solo donde sobra potencia, nunca en teléfonos. */
