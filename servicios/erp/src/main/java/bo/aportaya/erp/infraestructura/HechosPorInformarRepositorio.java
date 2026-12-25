@@ -62,17 +62,19 @@ public class HechosPorInformarRepositorio {
                                   AND e.payload->>'hecho' = t.hecho)) d
             """;
 
-    /** Lo informado que el libro no respondio. */
+    /** Lo informado que el libro no respondio: un documento sin su asiento, o una anulacion sin su contra-asiento. */
     private static final String SIN_ENLACE =
             """
             NOT EXISTS (SELECT 1 FROM erp.enlace_asiento_documento l
                          WHERE l.origen_tipo = e.payload->>'origenTipo' AND l.origen_id = e.agregado_id
-                           AND l.hecho = e.payload->>'hecho')
+                           AND l.hecho = CASE e.tipo WHEN 'erp.hecho_contable_anulado' THEN 'ANULACION' ELSE e.payload->>'hecho' END)
             """;
 
     private static final Field<String> HECHO = DSL.field("d.hecho", String.class);
     private static final Field<UUID> ID = DSL.field("d.id", UUID.class);
-    private static final Field<String> HECHO_INFORMADO = DSL.field("e.payload->>'hecho'", String.class);
+    private static final Field<String> HECHO_INFORMADO = DSL.field(
+            "CASE e.tipo WHEN 'erp.hecho_contable_anulado' THEN 'ANULACION' ELSE e.payload->>'hecho' END",
+            String.class);
 
     /** En orden y de a tandas; {@code despuesDe} es la ultima fila de la anterior. */
     public List<Pendiente> sinInformar(DSLContext dsl, Optional<Pendiente> despuesDe, int limite) {
@@ -98,8 +100,8 @@ public class HechosPorInformarRepositorio {
     }
 
     /**
-     * Vuelve a poner en la cola de salida lo publicado hace {@code dias} o mas que sigue sin asiento, con su anulacion si la
-     * tiene. Es el MISMO evento: quien ya lo consumio lo descarta por su identificador.
+     * Vuelve a poner en la cola de salida lo publicado hace {@code dias} o mas que sigue sin asiento, y las anulaciones sin
+     * contra-asiento. Es el MISMO evento: quien ya lo consumio lo descarta por su identificador.
      */
     public int reenviar(DSLContext dsl, int dias) {
         return dsl.update(DSL.table("erp.evento_dominio e"))
@@ -113,11 +115,12 @@ public class HechosPorInformarRepositorio {
                 .execute();
     }
 
-    /** Cuantos documentos de cada hecho siguen sin asiento, un dia despues de informados. */
+    /** Cuantos documentos de cada hecho siguen sin asiento, y cuantas anulaciones sin el suyo, un dia despues de informados. */
     public List<Falta> sinAsiento(DSLContext dsl) {
         return dsl.select(HECHO_INFORMADO.as("hecho"), DSL.count().as("cuantos"))
                 .from("erp.evento_dominio e")
-                .where("e.tipo = 'erp.hecho_contable' AND e.ocurrido_en < now() - interval '1 day'")
+                .where(DSL.field("e.tipo", String.class).in("erp.hecho_contable", "erp.hecho_contable_anulado"))
+                .and("e.ocurrido_en < now() - interval '1 day'")
                 .and(SIN_ENLACE)
                 .groupBy(HECHO_INFORMADO)
                 .orderBy(HECHO_INFORMADO)

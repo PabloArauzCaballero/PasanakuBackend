@@ -4884,6 +4884,9 @@ CREATE TRIGGER tg_cobro_cuenta_por_cobrar_segregacion
 CREATE UNIQUE INDEX IF NOT EXISTS uq_evento_dominio_hecho_contable
   ON erp.evento_dominio (agregado_id, (payload->>'hecho'))
   WHERE tipo = 'erp.hecho_contable';
+CREATE UNIQUE INDEX IF NOT EXISTS uq_evento_dominio_hecho_contable_anulado
+  ON erp.evento_dominio (agregado_id)
+  WHERE tipo = 'erp.hecho_contable_anulado';
 
 -- R-CTB-18 · anular es agregar: un pedido con motivo y la resolucion de otra persona
 -- El texto lleva un codigo (R-CTB-18/…) que el servicio traduce: la regla se escribe una sola vez, aca.
@@ -4898,6 +4901,15 @@ CREATE OR REPLACE FUNCTION erp.fn_ctb_anulacion_pendiente(p_tipo TEXT, p_id UUID
                   WHERE a.documento_tipo = p_tipo AND a.documento_id = p_id
                     AND NOT EXISTS (SELECT 1 FROM erp.resolucion_de_anulacion r
                                      WHERE r.anulacion_de_documento_id = a.id))
+$$ LANGUAGE sql STABLE;
+
+-- La anulación se avisó y el libro no respondió con su contra-asiento: todavía muestra un gasto o un pago que ya no existe.
+CREATE OR REPLACE FUNCTION erp.fn_ctb_anulacion_sin_asentar(p_id UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM erp.evento_dominio e
+                  WHERE e.tipo = 'erp.hecho_contable_anulado' AND e.agregado_id = p_id
+                    AND NOT EXISTS (SELECT 1 FROM erp.enlace_asiento_documento l
+                                     WHERE l.origen_tipo = e.payload->>'origenTipo' AND l.origen_id = e.agregado_id
+                                       AND l.hecho = 'ANULACION'))
 $$ LANGUAGE sql STABLE;
 
 -- El mismo candado que toman pagar, aprobar y cobrar: uno por factura o por cuenta (ADR-093).

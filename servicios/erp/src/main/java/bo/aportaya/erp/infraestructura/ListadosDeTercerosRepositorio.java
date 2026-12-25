@@ -105,7 +105,8 @@ public class ListadosDeTercerosRepositorio {
                        COALESCE(s.id = q.pidio, false) AS pedida_por_la_sesion,
                        q.cargo IS NULL OR q.alta IS NULL OR (f.orden_compra_id IS NOT NULL AND q.pidio IS NULL) AS sin_autor,
                        erp.fn_ctb_anulacion_pendiente('FACTURA', f.id) AS anulacion_pendiente,
-                       NOT EXISTS (SELECT 1 FROM erp.ejecucion_presupuestaria j WHERE j.factura_proveedor_id = f.id) AS sin_asignar
+                       NOT EXISTS (SELECT 1 FROM erp.ejecucion_presupuestaria j WHERE j.factura_proveedor_id = f.id) AS sin_asignar,
+                       erp.fn_ctb_anulacion_sin_asentar(f.id) AS anulacion_sin_asentar
                   FROM erp.factura_proveedor f
                   JOIN erp.tercero_comercial t ON t.id = f.tercero_comercial_id
                  CROSS JOIN (SELECT ?::uuid AS id) s
@@ -153,7 +154,8 @@ public class ListadosDeTercerosRepositorio {
                         f.get("pedida_por_la_sesion", Boolean.class),
                         f.get("sin_autor", Boolean.class),
                         f.get("anulacion_pendiente", Boolean.class),
-                        f.get("sin_asignar", Boolean.class)));
+                        f.get("sin_asignar", Boolean.class),
+                        f.get("anulacion_sin_asentar", Boolean.class)));
     }
 
     /** Lo cobrado, el saldo y el estado se derivan de {@code cobro_cuenta_por_cobrar}, igual que en CU-104. */
@@ -166,7 +168,8 @@ public class ListadosDeTercerosRepositorio {
                        c.monto - x.cobrado AS saldo_pendiente, c.moneda,
                        erp.fn_ctb_anulacion_pendiente('CUENTA_POR_COBRAR', c.id) AS anulacion_pendiente,
                        COALESCE(q.abrio = ?::uuid, false) AS abierta_por_la_sesion, q.abrio IS NULL AS sin_autor,
-                       CASE WHEN e.estado = 'ANULADA' THEN 0 ELSE y.faltan END AS sin_asentar
+                       CASE WHEN e.estado = 'ANULADA' THEN 0 ELSE y.faltan END AS sin_asentar,
+                       erp.fn_ctb_anulacion_sin_asentar(c.id) AS anulacion_sin_asentar
                   FROM erp.cuenta_por_cobrar c
                   LEFT JOIN erp.tercero_comercial t ON t.id = c.tercero_comercial_id
                  CROSS JOIN LATERAL (SELECT erp.fn_ctb_autor('CUENTA_POR_COBRAR', c.id) AS abrio) q
@@ -211,7 +214,8 @@ public class ListadosDeTercerosRepositorio {
                         f.get("anulacion_pendiente", Boolean.class),
                         f.get("abierta_por_la_sesion", Boolean.class),
                         f.get("sin_autor", Boolean.class),
-                        f.get("sin_asentar", Integer.class)));
+                        f.get("sin_asentar", Integer.class),
+                        f.get("anulacion_sin_asentar", Boolean.class)));
     }
 
     public record Proveedor(
@@ -255,7 +259,8 @@ public class ListadosDeTercerosRepositorio {
             boolean pedidaPorLaSesion,
             boolean sinAutor,
             boolean anulacionPendiente,
-            boolean sinAsignar) {}
+            boolean sinAsignar,
+            boolean anulacionSinAsentar) {}
 
     public record CuentaPorCobrar(
             UUID id,
@@ -272,5 +277,6 @@ public class ListadosDeTercerosRepositorio {
             boolean anulacionPendiente,
             boolean abiertaPorLaSesion,
             boolean sinAutor,
-            int sinAsentar) {}
+            int sinAsentar,
+            boolean anulacionSinAsentar) {}
 }

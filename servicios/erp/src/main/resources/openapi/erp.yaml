@@ -1088,6 +1088,9 @@ components:
           type: [string, 'null']
           format: uuid
           description: Nulo mientras el libro no asento el pago; la pantalla dice «sin asentar».
+        anulacionSinAsentar:
+          type: boolean
+          description: Cierto si se anulo y el libro todavia no hizo su contra-asiento.
     PagosDeFactura:
       type: object
       additionalProperties: false
@@ -1288,6 +1291,9 @@ components:
         sinAsignar:
           type: boolean
           description: Cierto si su gasto no se sumo a ningun presupuesto (sin centro, sin cuenta o sin partida, R-CTB-51).
+        anulacionSinAsentar:
+          type: boolean
+          description: Cierto si se anulo y el libro todavia no hizo su contra-asiento.
     PaginaDeCuentasPorCobrar:
       type: object
       additionalProperties: false
@@ -1327,6 +1333,9 @@ components:
           type: integer
           minimum: 0
           description: Cuantos asientos le faltan en el libro, contando el de la cuenta y uno por cada cobro.
+        anulacionSinAsentar:
+          type: boolean
+          description: Cierto si se anulo y el libro todavia no hizo su contra-asiento.
     PaginaDeActivos:
       type: object
       additionalProperties: false

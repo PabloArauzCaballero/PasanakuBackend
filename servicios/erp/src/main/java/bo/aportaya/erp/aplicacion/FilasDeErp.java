@@ -70,7 +70,8 @@ public final class FilasDeErp {
             boolean sinAutor,
             boolean anulacionPendiente,
             Optional<UUID> asientoContableId,
-            boolean sinAsignar) {}
+            boolean sinAsignar,
+            boolean anulacionSinAsentar) {}
 
     public record CuentaPorCobrar(
             UUID cuentaPorCobrarId,
@@ -86,7 +87,8 @@ public final class FilasDeErp {
             boolean anulacionPendiente,
             boolean abiertaPorLaSesion,
             boolean sinAutor,
-            int sinAsentar) {}
+            int sinAsentar,
+            boolean anulacionSinAsentar) {}
 
     public record Activo(
             UUID activoFijoId,

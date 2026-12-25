@@ -4,11 +4,13 @@ import bo.aportaya.erp.aplicacion.PonerAlDiaElLibro;
 import bo.aportaya.erp.infraestructura.HechosPorInformarRepositorio.Falta;
 import bo.aportaya.erp.infraestructura.HechosPorInformarRepositorio.Pendiente;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicLong;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,6 +25,7 @@ import org.springframework.stereotype.Component;
  *
  * <p>Metrica {@code aportaya.erp.libro.control}, etiquetas {@code hallazgo} ({@code sin_informar}, {@code sin_asiento},
  * {@code no_informado} si un documento no se pudo informar y {@code fallos} si no pudo correr) y {@code hecho}.
+ * {@code .ultimo_exito_epoch_segundos} dice cuando termino bien por ultima vez.
  */
 @Component
 @ConditionalOnProperty(name = "aportaya.erp.trabajos.habilitados", havingValue = "true", matchIfMissing = true)
@@ -37,15 +40,20 @@ public class ControlDiarioDelLibro {
     private final PonerAlDiaElLibro libro;
     private final MeterRegistry metricas;
     private final int reenviarTrasDias;
+    private final Reloj reloj;
+    private final AtomicLong ultimoExito = new AtomicLong();
 
     /** @param reenviarTrasDias menos que lo que el tema guarda un mensaje (7 dias por omision en Kafka) */
     public ControlDiarioDelLibro(
             PonerAlDiaElLibro libro,
             MeterRegistry metricas,
-            @Value("${aportaya.erp.trabajos.control-libro.reenviar-tras-dias:6}") int reenviarTrasDias) {
+            @Value("${aportaya.erp.trabajos.control-libro.reenviar-tras-dias:6}") int reenviarTrasDias,
+            Reloj reloj) {
         this.libro = libro;
         this.metricas = metricas;
         this.reenviarTrasDias = reenviarTrasDias;
+        this.reloj = reloj;
+        metricas.gauge(METRICA + ".ultimo_exito_epoch_segundos", ultimoExito);
     }
 
     @Scheduled(cron = "${aportaya.erp.trabajos.control-libro.cron:0 40 4 * * *}", zone = "America/La_Paz")
@@ -63,6 +71,7 @@ public class ControlDiarioDelLibro {
                     reenviados,
                     total(control.sinInformar()),
                     total(control.sinAsiento()));
+            ultimoExito.set(reloj.ahora().getEpochSecond());
         } catch (RuntimeException fallo) {
             contar("fallos", "", 1);
             LOG.warn(

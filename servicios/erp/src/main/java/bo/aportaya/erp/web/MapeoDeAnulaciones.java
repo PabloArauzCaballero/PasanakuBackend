@@ -41,7 +41,8 @@ final class MapeoDeAnulaciones {
                                 .numeroComprobante(p.numeroComprobante().orElse(null))
                                 .fechaPago(p.fecha())
                                 .estado(PagoDeFactura.EstadoEnum.fromValue(p.estado()))
-                                .asientoContableId(p.asientoContableId().orElse(null)))
+                                .asientoContableId(p.asientoContableId().orElse(null))
+                                .anulacionSinAsentar(p.anulacionSinAsentar()))
                         .toList());
     }
 }

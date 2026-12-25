@@ -33,7 +33,7 @@ public class EnlazarAsiento {
 
     @Transactional
     public Resultado enlazar(AsientoRegistrado aviso, ContextoSesion ctx) {
-        if (!HechoContable.Tipo.esDelErp(aviso.origenTipo())) {
+        if (HechoContable.Tipo.deOrigen(aviso.origenTipo()).isEmpty()) {
             return Resultado.DE_OTRO_SERVICIO;
         }
         return datos.conContexto(ctx, dsl -> {

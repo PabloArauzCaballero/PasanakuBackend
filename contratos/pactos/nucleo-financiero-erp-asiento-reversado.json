@@ -1,0 +1,22 @@
+{
+ "productor": "nucleo-financiero",
+ "consumidor": "erp",
+ "version": 1,
+ "descripcion": "ADR-096 y CU-210. nucleo-financiero avisa que registro un contra-asiento y erp lo enlaza a la anulacion de su documento. La clave del mensaje es el id del contra-asiento. Puede llegar antes que el aviso del asiento original. Un aviso sin origenTipo no se enlaza: erp lo deja pasar. Ante una anulacion repetida ya asentada se vuelve a avisar, con el mismo contra-asiento.",
+ "topico": "aportaya.nucleo_financiero.asiento_reversado",
+ "tipo": "nucleo_financiero.asiento_reversado",
+ "agregado": "asiento_contable",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "consumidorExige": [
+  "origenTipo",
+  "origenId"
+ ],
+ "ejemplo": {
+  "asientoOriginalId": "e1400000-0000-4000-8000-0000000000b1",
+  "origenTipo": "PAGO_PROVEEDOR",
+  "origenId": "e1400000-0000-4000-8000-0000000000a1"
+ }
+}

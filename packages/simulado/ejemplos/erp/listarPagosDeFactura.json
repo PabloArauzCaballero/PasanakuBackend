@@ -18,7 +18,8 @@
             "numeroComprobante": "numeroComprobante",
             "fechaPago": "2026-01-15T10:30:00Z",
             "estado": "VIGENTE",
-            "asientoContableId": "579f90e5-9c46-4a67-8bd9-1a82f3e61b4c"
+            "asientoContableId": "579f90e5-9c46-4a67-8bd9-1a82f3e61b4c",
+            "anulacionSinAsentar": true
           }
         ]
       }
@@ -43,7 +44,8 @@
             "numeroComprobante": "numeroComprobante",
             "fechaPago": "2026-01-15T10:30:00Z",
             "estado": "VIGENTE",
-            "asientoContableId": "579f90e5-9c46-4a67-8bd9-1a82f3e61b4c"
+            "asientoContableId": "579f90e5-9c46-4a67-8bd9-1a82f3e61b4c",
+            "anulacionSinAsentar": true
           }
         ]
       }

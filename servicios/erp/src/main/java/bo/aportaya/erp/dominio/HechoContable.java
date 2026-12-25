@@ -4,6 +4,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -36,6 +37,9 @@ public record HechoContable(
 
     public static final String TOTAL = "TOTAL";
 
+    /** Como se guarda el enlace de un documento con su contra-asiento: la anulacion tambien se espera y se cuenta. */
+    public static final String ANULACION = "ANULACION";
+
     /** Los hechos de una compra y de una cobranza. El origen es el de {@code asiento_contable.origen_tipo}. */
     public enum Tipo {
         FACTURA_APROBADA("FACTURA_PROVEEDOR"),
@@ -54,14 +58,11 @@ public record HechoContable(
             return origenTipo;
         }
 
-        /** Si ese origen es un documento de este servicio: el libro avisa tambien los asientos de los demas. */
-        public static boolean esDelErp(String origenTipo) {
-            for (Tipo tipo : values()) {
-                if (tipo.origenTipo.equals(origenTipo)) {
-                    return true;
-                }
-            }
-            return false;
+        /** El hecho de ese origen: hay uno solo por documento. Vacio si no es de este servicio, que el libro tambien avisa. */
+        public static Optional<Tipo> deOrigen(String origenTipo) {
+            return Arrays.stream(values())
+                    .filter(tipo -> tipo.origenTipo.equals(origenTipo))
+                    .findFirst();
         }
     }
 

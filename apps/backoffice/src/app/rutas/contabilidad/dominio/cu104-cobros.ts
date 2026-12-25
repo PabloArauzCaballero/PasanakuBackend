@@ -4,7 +4,7 @@ import type { Observable } from 'rxjs'
 import { GATEWAY } from '../../../nucleo/gateway'
 import type { CargadorDePagina } from '../../../nucleo/tabla/tipos'
 import { aCentavos, deCentavos } from './cu101-presupuestos'
-import { cargadorErpPorCursor, contextoConClave, type Importe } from './contrato-erp'
+import { ANULACION_SIN_ASENTAR, cargadorErpPorCursor, contextoConClave, type Importe } from './contrato-erp'
 
 /**
  * CU-104 · Cobrar una cuenta por cobrar.
@@ -42,12 +42,15 @@ export type CuentaPorCobrar = {
   sinAutor?: boolean
   /** Cuántos asientos le faltan en el libro: el de la cuenta y uno por cobro. */
   sinAsentar?: number
+  /** Se anuló y el libro todavía no hizo su contra-asiento. */
+  anulacionSinAsentar?: boolean
   /** Falso si este ambiente todavía no registra cobros: lo dice el servidor. */
   cobroHabilitado?: boolean
 }
 
 /** Lo que el libro todavía no asentó, o `null` si está todo. */
 export function faltaAsentar(cuenta: CuentaPorCobrar): string | null {
+  if (cuenta.anulacionSinAsentar) return ANULACION_SIN_ASENTAR
   const faltan = cuenta.sinAsentar ?? 0
   if (faltan === 0) return null
   return faltan === 1 ? 'Sin asentar' : `Sin asentar: ${faltan} movimientos`
