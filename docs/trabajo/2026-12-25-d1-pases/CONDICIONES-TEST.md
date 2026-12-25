@@ -1,13 +1,13 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 11:35 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 11:36 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 12 |
-| 2. Aprobada, esperando CI y fusión | 22 |
-| 3. Todavía sin aprobar | 45: 31 en revisión, 7 en trabajo y 7 esperando al usuario |
+| 2. Aprobada, esperando CI y fusión | 24 |
+| 3. Todavía sin aprobar | 43: 31 en revisión, 5 en trabajo y 7 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 9 |
 | **Total** | **88** |
 
@@ -46,12 +46,14 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **51** · Un grupo llega a su fin de verdad, y quien ya cobró no puede retirarse como si no (#1048)
 - **55** · El cierre de mes nunca sella un total distinto al del libro, y el sistema rechaza cerrar un mes hasta que E15 `-h3` esté en la misma versión (#1029 y #1075)
 - **57** · Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta (#1099 y #1051)
+- **62** · Quien espera cobrar recibe un aviso cuando falta un aporte (#1097)
 - **72** · Un interruptor de dinero o seguridad mal escrito no deja arrancar, y nunca apaga una protección en silencio (#1054)
 - **73** · A quien se retiró del grupo nunca se le paga el pozo; la plata de su turno queda retenida (#1048)
 - **79** · Una transferencia no acepta decir que paga una cuota (#1057)
+- **80** · La persona recibe aviso si su cobro, retiro o recarga se rechaza, y si se carga o cambia su cuenta de cobro (#1097)
 - **83** · No se puede transferir a un grupo sin decir qué cuota: se rechaza y lleva a pagarla (#1057)
 - **101** · Los hallazgos viejos del escaneo de secretos están revisados uno por uno (#1077)
-- **103** · El correo se reparte por prioridad y con tope diario antes de prender los avisos de seguridad (#1083)
+- **103** · El correo se reparte por prioridad y con tope diario antes de prender los avisos de seguridad (#1083, dentro de #1097)
 
 ## 3. Todavía sin aprobar
 
@@ -102,9 +104,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 **En trabajo** (no encontré su PR; le pregunté a cada dueña):
 
 - **35** · El bloqueo por claves malas no deja afuera a la dueña
-- **62** · Quien espera cobrar recibe un aviso cuando falta un aporte
 - **64-A** · Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados
-- **80** · La persona recibe aviso si su cobro, retiro o recarga se rechaza, y si se carga o cambia su cuenta de cobro
 - **120** · Los miembros de un negocio atienden sus chats, y pierden el acceso al ser quitados
 - **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar»
 - **124** · Un oyente nuevo no se saltea lo publicado antes de su primer arranque

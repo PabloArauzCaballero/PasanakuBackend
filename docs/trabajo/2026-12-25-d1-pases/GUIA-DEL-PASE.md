@@ -954,7 +954,7 @@ Mirar antes la lista de la consulta 2 de E11: **esos grupos van a terminar** al 
 
 ## Paso 8-D · Encender la entrega automática del turno (otro día, solo TEST)
 
-**No es parte del corte.** Mientras esté apagada nadie cobra su turno; en producción sigue apagada. Hacen falta las tres cosas; si falta una, no encender:
+**No es parte del corte.** Mientras esté apagada nadie cobra su turno, y quien espera cobrar tampoco recibe el aviso de que falta un aporte (condición 62). En producción sigue apagada. Hacen falta las tres cosas; si falta una, no encender:
 
 1. El visto bueno del usuario, que **está pedido y todavía no llegó**. Encenderla en TEST es una decisión provisoria de la orquestadora, no del usuario. Quien ejecuta este paso puede decir que no.
 2. #978 y #1048 en lo que corre. Tiene que salir `2`:

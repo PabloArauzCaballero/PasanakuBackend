@@ -70,7 +70,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 59 | Transferir y comprar exigen segundo factor en TEST | Preparada | Es la condición 2. Ensayado con la rama de #1037 y los dos interruptores en `true` (`evidencia/sin-codigo.txt`). La app vieja pide actualizarse, sin tapar el saldo, y la nueva lleva a la descarga (#1049, aprobado por R3; falta su CI). #1037 ya está en `dev`; faltan la app de E2 (transferir), la de E4 (comprar, #1033) y publicidad de E3 (#977). La guía para si falta alguna | D1, E1 | TEST |
 | 60 | La baja de cuenta que pide la persona se completa | Abierta | Hoy nadie la atiende, según la orquestadora | E17 | Producción |
 | 61 | Los textos públicos solo afirman lo que tiene respaldo | Preparada | Tabla en `AFIRMACIONES-PUBLICAS.md`; #1039, en `dev` (`02192335f`). Falta que una persona del área legal valide los textos legales, y publicar la landing: lo decide el usuario | D1 | Producción |
-| 62 | Quien espera cobrar recibe un aviso cuando falta un aporte | Abierta | No lo reproduje | E12 | TEST |
+| 62 | Quien espera cobrar recibe un aviso cuando falta un aporte | Abierta | #1097 (E12), con el visto bueno de R3 al commit; falta confirmar la unión y el CI. Solo avisa con la entrega automática encendida. No lo reproduje | E12 | TEST |
 | 63 | La persona puede leer sus avisos dentro de la app | Abierta | No lo reproduje | E8 | TEST |
 | 64-A | Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados | Abierta | No lo reproduje | E7 | TEST |
 | 64-B | El reemplazo cambia el titular del cupo y la disolución le paga a cada integrante, probado de punta a punta | Abierta | No lo reproduje | E7, E11, E1 | Producción |
@@ -90,7 +90,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 77 | El personal de todos los departamentos, Comercial y Ejecutivo incluidos, puede usar su segundo factor | Abierta | No lo reproduje | E17 | TEST |
 | 78 | Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar | Abierta | No lo reproduje | E13, E14 | TEST |
 | 79 | Una transferencia no acepta decir que paga una cuota | Abierta | No lo reproduje | E1 | TEST |
-| 80 | La persona recibe aviso si su cobro, retiro o recarga se rechaza, y si se carga o cambia su cuenta de cobro | Abierta | No lo reproduje | E12 | TEST |
+| 80 | La persona recibe aviso si su cobro, retiro o recarga se rechaza, y si se carga o cambia su cuenta de cobro | Abierta | #1097 (E12), con el visto bueno de R3 al commit; falta confirmar la unión y el CI. Para no repetir cada día un aviso falta también E1 `-h13`. No lo reproduje | E12 | TEST |
 | 81 | Los consentimientos de contratos quedan guardados y el borrado de datos se ejecuta | Abierta | No lo reproduje | E17 | Producción |
 | 82 | Hay alarmas de descuadres y de incidentes de transparencia | Abierta | No lo reproduje | E6 | Producción |
 | 83 | No se puede transferir a un grupo sin decir qué cuota: se rechaza y lleva a pagarla | Abierta | No lo reproduje. La guía ya lista las transferencias viejas, para Tesorería | E1 | TEST |
