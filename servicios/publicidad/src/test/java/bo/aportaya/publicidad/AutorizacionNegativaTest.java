@@ -115,6 +115,8 @@ class AutorizacionNegativaTest extends EscenarioDeCampana {
                 operaciones,
                 BACKOFFICE);
         assertThatCode(() -> propiedad.exigirBackoffice(BACKOFFICE)).doesNotThrowAnyException();
+        assertThatCode(() -> propiedad.exigirBackoffice(Set.of("PUBLICIDAD_ADMINISTRAR")))
+                .doesNotThrowAnyException();
     }
 
     @Test
