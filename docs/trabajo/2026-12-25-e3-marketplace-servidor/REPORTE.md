@@ -79,6 +79,15 @@ ninguna
 | H4.S1.M6 · aviso de miembros del chat | DESCARTADO | Lo hacen E7 (evento) y E5 (consumidor), por decisión de la orquestadora |
 
 ## Evidencia
+Sobre `b1ce5beca`, después del arreglo del cribado y con la punta final de #978:
+```text
+publicidad:   integración 364 · web 202 · unitarias 129 · contrato 17 · barrido 2
+cumplimiento: integración 428 · web 138 · unitarias 49 · barrido 2
+contratos de todos los servicios, con --rerun · comun-web: check · barrido general de comun-pruebas: en verde
+fallos 0, omitidos 0 · los seis verificadores: 0
+```
+Alta, compra y entrega con los 17 servicios reales: `evidencia/alta-de-negocio-real.txt`.
+
 Sobre la unión con `77d790a5e` (#978) y `8730d28ad` (#1070), en `c4701b605`:
 ```text
 esquema: dev (971a29d0a) → unión ×2 y test (e74ddb1b6) → unión ×2, contra una base nueva: SIN DERIVA, 77296 objetos
