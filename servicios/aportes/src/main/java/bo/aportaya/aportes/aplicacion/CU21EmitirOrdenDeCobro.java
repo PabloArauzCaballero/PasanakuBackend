@@ -34,6 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CU21EmitirOrdenDeCobro {
 
+    private static final Duration TRAMO_DE_COTIZACION = Duration.ofMinutes(10);
+
     private final Datos datos;
     private final OrdenCobroRepositorio ordenes;
     private final Reloj reloj;
@@ -100,10 +102,7 @@ public class CU21EmitirOrdenDeCobro {
                     .ver(dsl, e.obligacionId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(21, 1), "Esa obligacion no existe."));
             var cotizacion = comision.cotizar(new ComisionDePasanaku.Pedido(
-                            obligacion.periodoId(),
-                            obligacion.grupoId(),
-                            e.monto(),
-                            "orden-comision:" + e.obligacionId() + ":" + e.claveIdempotencia()))
+                            obligacion.periodoId(), obligacion.grupoId(), e.monto(), claveDeLaCotizacion(e, emitida)))
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(21, 12),
                             "No pudimos calcular la comision de Pasanaku: intentalo de nuevo."));
@@ -144,6 +143,16 @@ public class CU21EmitirOrdenDeCobro {
             // orden.
             return nueva ? orden : verificarMismaCuota(orden, e);
         });
+    }
+
+    /**
+     * Estable para los reintentos de la misma emision, pero no para siempre: si la cotizacion quedo guardada y la orden no
+     * llego a emitirse, pasado este rato se pide otra. Con una clave fija, la vencida trababa esa orden sin salida. Es
+     * menos que la vigencia de una cotizacion (15 minutos, `tarifas`), asi que nunca se recibe una vencida.
+     */
+    private static String claveDeLaCotizacion(Entrada e, OffsetDateTime ahora) {
+        long tramo = ahora.toEpochSecond() / TRAMO_DE_COTIZACION.toSeconds();
+        return "orden-comision:" + e.obligacionId() + ":" + e.claveIdempotencia() + ":" + tramo;
     }
 
     private static Orden verificarMismaCuota(Orden orden, Entrada e) {

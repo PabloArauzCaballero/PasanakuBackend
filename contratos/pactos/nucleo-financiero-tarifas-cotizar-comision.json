@@ -35,6 +35,10 @@
         "estado": 201,
         "ejemplo": {
           "cotizacionId": "d5100000-0000-4000-8000-0000000000a3",
+          "montoBase": {
+            "monto": "120.00",
+            "moneda": "BOB"
+          },
           "montoComision": {
             "monto": "5.31",
             "moneda": "BOB"
@@ -148,6 +152,8 @@
   ],
   "garantias": [
     "la misma Idempotency-Key para la misma referencia devuelve la misma cotizacion: dentro de la vigencia de la clave se repite la respuesta original (201, Idempotency-Replayed), y despues 200 con esNueva=false",
+    "la cotizacion es de la cuenta del token: otra cuenta con la misma clave y la misma referencia recibe la suya, nunca esta; y la misma cuenta con otro importe, 409 AP-CU30-07",
+    "montoBase es el importe cotizado; el consumidor rechaza una respuesta de otro importe",
     "SERVICIO_PUBLICIDAD no abre ninguna otra ruta de tarifas ni ningun otro hecho generador",
     "BILLETERA_OPERAR sigue siendo el permiso de una persona: esta alternativa no le da nada nuevo a ningun rol de persona"
   ]

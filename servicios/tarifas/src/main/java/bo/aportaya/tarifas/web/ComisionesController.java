@@ -76,6 +76,7 @@ public class ComisionesController implements ComisionesApi {
 
         var respuesta = new SalidaCotizacion();
         respuesta.setCotizacionId(salida.cotizacionId());
+        respuesta.setMontoBase(cuerpo.getMontoBase());
         respuesta.setMontoComision(MapeoDeTarifas.dinero(salida.montoComision()));
         respuesta.setMontoImpuesto(MapeoDeTarifas.dinero(salida.montoImpuesto()));
         respuesta.setMontoTotal(MapeoDeTarifas.dinero(salida.montoTotal()));

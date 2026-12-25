@@ -73812,6 +73812,13 @@
           "descripcion": "Campo cotizacionId de la operación"
         },
         {
+          "nombre": "montoBase",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo montoBase de la operación"
+        },
+        {
           "nombre": "montoComision",
           "tipo": "Dinero",
           "requerido": true,
@@ -73868,6 +73875,10 @@
     },
     "payloadRespuesta": {
       "cotizacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "montoBase": {
+        "monto": {},
+        "moneda": {}
+      },
       "montoComision": {
         "monto": {},
         "moneda": {}
@@ -73897,6 +73908,12 @@
         "codigo": "HTTP_403",
         "http": 403,
         "condicion": "Sin BILLETERA_OPERAR, o el servicio publicidad con un hecho que no es COMPRA_A_ALIADO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU00-02 la misma peticion esta en proceso (reintentar con la misma clave) · AP-CU00-01 o AP-CU30-07 la clave ya identifica otro pedido de esta cuenta",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

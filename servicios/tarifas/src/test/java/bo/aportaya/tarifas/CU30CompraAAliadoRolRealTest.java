@@ -22,6 +22,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /**
  * CU-30 · la cotizacion que nucleo-financiero pide al pagarle a un aliado, por la aplicacion ENTERA: controlador, guardia
@@ -79,16 +80,21 @@ class CU30CompraAAliadoRolRealTest extends BaseDeTarifas {
     }
 
     private Respuesta cotizar(UUID retencion, String clave, String hecho) throws Exception {
+        return cotizarComo(Sesiones.comoServicio("SERVICIO_PUBLICIDAD"), retencion, clave, hecho, "120.00");
+    }
+
+    private Respuesta cotizarComo(RequestPostProcessor quien, UUID retencion, String clave, String hecho, String monto)
+            throws Exception {
         var r = mvc.perform(post("/comisiones/cotizaciones")
-                        .with(Sesiones.comoServicio("SERVICIO_PUBLICIDAD"))
+                        .with(quien)
                         .header("Idempotency-Key", clave)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(
                                 """
                                 {"codigoTarifario":"%s","hechoGenerador":"%s","referenciaTipo":"TRANSACCION_BILLETERA",
-                                 "referenciaId":"%s","montoBase":{"monto":"120.00","moneda":"BOB"}}
+                                 "referenciaId":"%s","montoBase":{"monto":"%s","moneda":"BOB"}}
                                 """
-                                        .formatted(tarifarioCodigo, hecho, retencion)))
+                                        .formatted(tarifarioCodigo, hecho, retencion, monto)))
                 .andReturn()
                 .getResponse();
         String cuerpo = r.getContentAsString();
@@ -172,5 +178,44 @@ class CU30CompraAAliadoRolRealTest extends BaseDeTarifas {
             hilos.shutdownNow();
         }
         assertThat(cotizaciones(retencion)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · R-TAR-23: con la misma referencia y la misma clave, otra cuenta recibe SU precio y no traba ni cambia el del servicio")
+    void otraCuentaConLaMismaClave() throws Exception {
+        conComision();
+        UUID retencion = UUID.randomUUID();
+        String clave = UUID.randomUUID().toString();
+
+        var plantada = cotizarComo(
+                Sesiones.comoOtro("PARTICIPANTE", "BILLETERA_OPERAR"), retencion, clave, "COMPRA_A_ALIADO", "1.00");
+        var legitima = cotizar(retencion, clave, "COMPRA_A_ALIADO");
+
+        assertThat(plantada.estado()).as("%s", plantada.cuerpo()).isEqualTo(201);
+        assertThat(legitima.estado()).as("%s", legitima.cuerpo()).isEqualTo(201);
+        assertThat(legitima.cuerpo().at("/montoTotal/monto").asText()).isEqualTo("6.00");
+        assertThat(legitima.cuerpo().at("/montoBase/monto").asText()).isEqualTo("120.00");
+        assertThat(legitima.cuerpo().path("cotizacionId"))
+                .isNotEqualTo(plantada.cuerpo().path("cotizacionId"));
+        assertThat(cotizaciones(retencion)).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · la misma cuenta que repite la clave con otro importe recibe 409, nunca el precio del anterior")
+    void mismaCuentaOtroImporte() throws Exception {
+        conComision();
+        UUID retencion = UUID.randomUUID();
+        String clave = UUID.randomUUID().toString();
+        var servicio = Sesiones.comoServicio("SERVICIO_PUBLICIDAD");
+
+        assertThat(cotizarComo(servicio, retencion, clave, "COMPRA_A_ALIADO", "1.00")
+                        .estado())
+                .isEqualTo(201);
+        var otra = cotizarComo(servicio, retencion, clave, "COMPRA_A_ALIADO", "120.00");
+
+        assertThat(otra.estado()).isEqualTo(409);
+        assertThat(otra.cuerpo().path("codigo").asText()).isEqualTo("AP-CU00-01");
     }
 }

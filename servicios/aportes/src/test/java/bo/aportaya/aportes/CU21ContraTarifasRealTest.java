@@ -5,13 +5,17 @@ import static org.assertj.core.api.Assertions.catchThrowable;
 
 import bo.aportaya.aportes.aplicacion.CU21EmitirOrdenDeCobro;
 import bo.aportaya.aportes.aplicacion.CU21EmitirOrdenDeCobro.Entrada;
+import bo.aportaya.aportes.aplicacion.ComisionDePasanaku;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio.Orden;
 import bo.aportaya.aportes.infraestructura.clientes.ComisionDePasanakuPorHttp;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -32,6 +36,7 @@ import org.springframework.web.client.RestClient;
 class CU21ContraTarifasRealTest extends BaseDeComisionEnLaOrden {
 
     private CU21EmitirOrdenDeCobro cu;
+    private ComisionDePasanaku comision;
     private UUID pagador;
     private UUID obligacion;
     private UUID periodo;
@@ -52,16 +57,13 @@ class CU21ContraTarifasRealTest extends BaseDeComisionEnLaOrden {
         var fabrica = new SimpleClientHttpRequestFactory();
         fabrica.setConnectTimeout(1000);
         fabrica.setReadTimeout(5000);
+        comision = new ComisionDePasanakuPorHttp(
+                RestClient.builder().requestFactory(fabrica),
+                TarifasReal.url(),
+                TarifasReal.tarifario(dslFixtura, "APORTE_ACREDITADO", "0.025"),
+                ConfiguracionDeCircuito.porOmision());
         cu = new CU21EmitirOrdenDeCobro(
-                new Datos(dsl),
-                ordenes,
-                Reloj.delSistema(),
-                new ObligacionRepositorio(),
-                new ComisionDePasanakuPorHttp(
-                        RestClient.builder().requestFactory(fabrica),
-                        TarifasReal.url(),
-                        TarifasReal.tarifario(dslFixtura, "APORTE_ACREDITADO", "0.025"),
-                        ConfiguracionDeCircuito.porOmision()));
+                new Datos(dsl), ordenes, Reloj.delSistema(), new ObligacionRepositorio(), comision);
         pagador = fixtura.usuario();
         var ob = fixtura.obligacion(pagador, "500.00", 10);
         obligacion = ob.id();
@@ -132,5 +134,27 @@ class CU21ContraTarifasRealTest extends BaseDeComisionEnLaOrden {
 
         assertThat(ordenesEmitidas).hasSize(6).containsOnly(ordenesEmitidas.get(0));
         assertThat(TarifasReal.cotizacionesDe(dslFixtura, periodo)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · otra cuenta cotizo antes por Bs 1 con el mismo periodo y la misma clave: la orden de 500 lleva 12,50, no 0,02")
+    void cotizacionAjena() {
+        TarifasReal.enSesion(UUID.randomUUID(), "PARTICIPANTE", "BILLETERA_OPERAR");
+        long tramo = Instant.now().getEpochSecond() / 600;
+        for (long t : new long[] {tramo, tramo + 1}) {
+            assertThat(comision.cotizar(new ComisionDePasanaku.Pedido(
+                            periodo,
+                            null,
+                            Dinero.de("1.00", Moneda.BOB),
+                            "orden-comision:" + obligacion + ":k-real-4:" + t)))
+                    .isPresent();
+        }
+
+        TarifasReal.enSesion(pagador, "PARTICIPANTE", "BILLETERA_OPERAR");
+        Orden orden = emitir(entrada(obligacion, proveedor, pagador, "500.00", "ref-real-4", "k-real-4"));
+
+        System.out.println("R-TAR-23 | plantada por Bs 1,00; orden de 500,00 lleva comision=" + orden.montoComision());
+        assertThat(orden.montoComision()).isEqualByComparingTo("12.50");
     }
 }

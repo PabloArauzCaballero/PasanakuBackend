@@ -4,8 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU13PagarAlAliado.SalidaPago;
+import bo.aportaya.nucleofinanciero.dominio.puertos.CotizadorDeComision;
 import bo.aportaya.nucleofinanciero.infraestructura.CotizadorPorHttp;
+import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.UUID;
@@ -26,6 +30,8 @@ class CU13ContraTarifasRealTest extends BaseDePagoAlAliado {
 
     private static final UUID CUENTA_DE_SERVICIO = UUID.randomUUID();
 
+    private CotizadorDeComision cotizador;
+
     @BeforeAll
     static void levantar() throws Exception {
         TarifasReal.levantar();
@@ -38,13 +44,12 @@ class CU13ContraTarifasRealTest extends BaseDePagoAlAliado {
 
     @BeforeEach
     void conTarifaDelCinco() {
-        pagoCU = pagoCon(
-                Reloj.delSistema(),
-                conRespaldo(new CotizadorPorHttp(
-                        clienteEstricto(),
-                        TarifasReal.url(),
-                        TarifasReal.tarifario(dslFixtura, "COMPRA_A_ALIADO", "0.05"),
-                        Duration.ofSeconds(5))));
+        cotizador = conRespaldo(new CotizadorPorHttp(
+                clienteEstricto(),
+                TarifasReal.url(),
+                TarifasReal.tarifario(dslFixtura, "COMPRA_A_ALIADO", "0.05"),
+                Duration.ofSeconds(5)));
+        pagoCU = pagoCon(Reloj.delSistema(), cotizador);
         comoPublicidad();
     }
 
@@ -104,5 +109,30 @@ class CU13ContraTarifasRealTest extends BaseDePagoAlAliado {
         assertThat(estadoDe(retencion)).isEqualTo("EJECUTADA");
         assertThat(TarifasReal.cotizacionesDe(dslFixtura, retencion)).isEqualTo(1);
         System.out.println("IDEMPOTENCIA | trabada, 8 reintentos juntos con claves distintas -> 1 asiento");
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · otra cuenta cotizo antes por Bs 1 con la misma referencia y la misma clave: la compra de 120 cobra 6, no 0,05")
+    void cotizacionAjena() {
+        TarifasReal.enSesion(UUID.randomUUID(), "PARTICIPANTE", "BILLETERA_OPERAR");
+        var plantada = cotizador.costoDe(
+                "COMPRA_A_ALIADO",
+                retencion,
+                Dinero.de("1.00", Moneda.BOB),
+                UUID.nameUUIDFromBytes(("comision:" + retencion).getBytes(StandardCharsets.UTF_8))
+                        .toString());
+        assertThat(plantada).isPresent();
+        dslFixtura.execute(
+                "UPDATE tarifas.cotizacion_comision SET valida_hasta = now() - interval '1 hour' WHERE referencia_id = ?",
+                retencion);
+
+        comoPublicidad();
+        var pago = pagar("pago-" + compra, retencion, publicidad);
+
+        System.out.println("R-TAR-23 | plantada por Bs 1,00; compra de 120,00 paga comision=" + pago.comision()
+                + " aliado=" + pago.montoAlAliado());
+        assertThat(pago.comision().monto()).isEqualByComparingTo("6.00");
+        assertThat(pago.montoAlAliado().monto()).isEqualByComparingTo("114.00");
     }
 }

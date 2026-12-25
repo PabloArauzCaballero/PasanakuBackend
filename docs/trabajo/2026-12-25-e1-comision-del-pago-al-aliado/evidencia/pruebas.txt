@@ -13,35 +13,46 @@ $ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU13*Tarifas*
 UnrecognizedPropertyException: Unrecognized field "desglose" (class CotizadorPorHttp$Respuesta)
 Despues del arreglo: BUILD SUCCESSFUL, tambien CotizadorResiliencia y CU13PagoAlAliado; unitarias 161 y barrido 4, sin fallas
 
+# Antes del arreglo · cotizacion pedida por otra cuenta (lo reprodujo R1 sobre b029a5846)
+plantada por Bs 1,00; compra de 120,00 paga comision=0,05 aliado=119,95; orden de 500,00 con comision=0,02
+
 # Despues
 $ ./gradlew :servicios:{tarifas,nucleo-financiero,aportes}:{check,testBarrido,webTest,integrationTest,jacocoTestCoverageVerification}
-BUILD SUCCESSFUL in 8m 36s
+BUILD SUCCESSFUL in 6m 57s
 tarifas/build/test-results/test -> 83 pruebas, 0 fallas, 0 omitidas
   CotizarComisionDeNucleoPactoWebTest: 13 pruebas, 0 fallas
   CotizarComisionPactoWebTest: 5 pruebas, 0 fallas
 tarifas/build/test-results/webTest -> 107 pruebas, 0 fallas, 0 omitidas
 tarifas/build/test-results/testBarrido -> 2 pruebas, 0 fallas, 0 omitidas
-  CU30CompraAAliadoRolRealTest: 4 pruebas, 0 fallas
-tarifas/build/test-results/integrationTest -> 219 pruebas, 0 fallas, 0 omitidas
+  CU30CompraAAliadoRolRealTest: 6 pruebas, 0 fallas
+  CU30Test: 9 pruebas, 0 fallas
+tarifas/build/test-results/integrationTest -> 222 pruebas, 0 fallas, 0 omitidas
 nucleo-financiero/build/test-results/test -> 161 pruebas, 0 fallas, 0 omitidas
 nucleo-financiero/build/test-results/webTest -> 166 pruebas, 0 fallas, 0 omitidas
 nucleo-financiero/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omitidas
-  CU13ContraTarifasRealTest: 2 pruebas, 0 fallas
+  CU13ContraTarifasRealTest: 3 pruebas, 0 fallas
   CU13PactoTarifasTest: 3 pruebas, 0 fallas
-  CU13PagoAlAliadoCarreraTest: 4 pruebas, 0 fallas
-  CU13PagoAlAliadoTest: 9 pruebas, 0 fallas
-nucleo-financiero/build/test-results/integrationTest -> 752 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/integrationTest -> 753 pruebas, 0 fallas, 0 omitidas
 aportes/build/test-results/test -> 123 pruebas, 0 fallas, 0 omitidas
 aportes/build/test-results/webTest -> 153 pruebas, 0 fallas, 0 omitidas
 aportes/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omitidas
-  CU21ContraTarifasRealTest: 3 pruebas, 0 fallas
-aportes/build/test-results/integrationTest -> 349 pruebas, 0 fallas, 0 omitidas
+  CU21ContraTarifasRealTest: 4 pruebas, 0 fallas
+  CU21CotizacionVencidaTest: 1 pruebas, 0 fallas
+aportes/build/test-results/integrationTest -> 351 pruebas, 0 fallas, 0 omitidas
 
-# Dinero (regla 91.6), con la tarifas real
-CUADRE | debe=120.00 haber=120.00
+# Dinero (regla 91.6) y R-TAR-23, con la tarifas real
 CUADRE | tarifas real · debe=120.00 haber=120.00
 EVIDENCIA tarifas real · cuota=500.00 comision=12.50 QR=512.50 · repetida=true
 IDEMPOTENCIA | trabada, 8 reintentos juntos con claves distintas -> 1 asiento
+R-TAR-23 | plantada por Bs 1,00; compra de 120,00 paga comision=6.00 aliado=114.00
+R-TAR-23 | plantada por Bs 1,00; orden de 500,00 lleva comision=12.50
+
+# Esquema (regla 97.7), en una base descartable PostgreSQL 16
+base desde cero con el SQL de dev: rc=0, indice uq_cotizacion_idem
+encima, el SQL de esta rama: rc=0; segunda corrida: rc=0
+indice unico: uq_cotizacion_idem_por_cuenta (COALESCE(cotizada_por, 0...0), referencia_id, clave_idempotencia)
+columnas nuevas: cotizada_por uuid NULL, huella_pedido char(64) NULL
+deriva con el codigo: las pruebas de integracion arman la base desde cero con este SQL y escriben y leen las dos columnas
 
 # Verificadores
 $ python3 scripts/verificar_boveda.py

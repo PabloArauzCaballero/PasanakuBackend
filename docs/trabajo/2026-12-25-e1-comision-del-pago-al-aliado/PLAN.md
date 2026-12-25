@@ -25,6 +25,7 @@ RFC 9562 §5.3 (UUID por nombre): la clave se deriva del id de la operación, as
 ## Alcance
 - IN: la clave en `CU13PagarAlAliado` y en la orden de cobro de `aportes`, el permiso de `cotizarComision`, el pacto con sus dos mitades y las pruebas.
 - OUT: `servicios/publicidad` (el reintento automático de `ENTREGA_CONFIRMADA` y `PAGO_FALLIDO` lo hace E3 en `ReintentoDePagos`, decisión de la orquestadora); el pago por QR, que va en #976.
+- IN (revisión de R1): la cotización es de la cuenta que la pide (R-TAR-23): dos columnas opcionales y el índice único de `tarifas.cotizacion_comision`.
 - Ambigüedades: ninguna.
 
 ## H1 — El pago al aliado se completa
@@ -48,14 +49,16 @@ RFC 9562 §5.3 (UUID por nombre): la clave se deriva del id de la operación, as
 |---|---|---|---|---|
 | H1.S2.M1 | Reproducir el fallo con `aportes` y `tarifas` reales | AP-CU21-12 antes del arreglo | `:servicios:aportes:integrationTest --tests '*CU21ContraTarifasReal*'` en rojo | HECHO (`evidencia/pruebas.txt`) |
 | H1.S2.M2 | Clave UUID derivada del mismo texto; dos toques simultáneos dan la misma orden y una sola cotización | Emite, repite, rechaza sin permiso y seis a la vez | idem en verde | HECHO (`evidencia/pruebas.txt`) |
+| H1.S2.M3 | Otra cuenta con la misma referencia y clave no cambia ni traba la comisión; la misma cuenta con otro importe recibe 409 | Compra de 120,00 cobra 6,00 y orden de 500,00 lleva 12,50 | `--tests '*ContraTarifasReal*' --tests '*CU30*'` PASS | HECHO (`evidencia/pruebas.txt`) |
+| H1.S2.M4 | Una cotización vencida sin orden no traba la clave | Pasado el rato se pide otra | `--tests '*CU21CotizacionVencida*'` PASS | HECHO (`evidencia/pruebas.txt`) |
 
 ### H1.S3 — Cierre
 **CA:** sin regresiones. **DoD:** CI y recorrido real. **Estado:** EN CURSO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | Regresión de `tarifas`, `nucleo-financiero` y `aportes`, y verificadores | 0 fallas propias | `check`, `integrationTest`, cobertura y `scripts/verificar_*.py` | HECHO (`evidencia/pruebas.txt`) |
-| H1.S3.M2 | PR a `dev` y revisión de R1 | PR abierto | URL | TODO |
-| H1.S3.M3 | Recorrido con servicios reales sobre el commit | Compra `PAGADA`, debe = haber | Lo repite E4 | TODO |
+| H1.S3.M2 | PR a `dev` y revisión de R1 | PR abierto | #991 | HECHO (la aprobación es de R1) |
+| H1.S3.M3 | Recorrido con servicios reales sobre el commit | Compra `PAGADA`, debe = haber | Lo repite E4 | HECHO sobre `b029a5846` (ver REPORTE) |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

@@ -35,6 +35,10 @@
         "estado": 201,
         "ejemplo": {
           "cotizacionId": "c8300000-0000-4000-8000-0000000000a3",
+          "montoBase": {
+            "monto": "500.00",
+            "moneda": "BOB"
+          },
           "montoComision": {
             "monto": "12.50",
             "moneda": "BOB"
@@ -97,6 +101,10 @@
         "estado": 201,
         "ejemplo": {
           "cotizacionId": "c8300000-0000-4000-8000-0000000000b3",
+          "montoBase": {
+            "monto": "500.00",
+            "moneda": "BOB"
+          },
           "montoComision": {
             "monto": "0.00",
             "moneda": "BOB"
@@ -182,6 +190,8 @@
   ],
   "garantias": [
     "la Idempotency-Key es un UUID; aportes lo deriva de la obligacion y la clave de la orden, y el reintento manda el mismo",
+    "la cotizacion es de la cuenta del token: otra cuenta con la misma clave y la misma referencia recibe la suya, nunca esta; y la misma cuenta con otro importe, 409 AP-CU30-07",
+    "montoBase es el importe cotizado; el consumidor rechaza una respuesta de otro importe",
     "la misma Idempotency-Key devuelve la misma cotizacion (200, esNueva=false): un reintento de aportes no recotiza con otro precio",
     "aportes no manda descuento ni segmento: desde tarifas 5.0.0 el contrato no tiene esos campos y un cuerpo que los traiga recibe 400 (D21)",
     "montoTotal = montoComision + montoImpuesto, en la moneda de la cuota: aportes rechaza una cotizacion que no cuadra"
