@@ -89,6 +89,11 @@ ALTER TABLE comun.registro_acceso_datos
   ADD CONSTRAINT fk_registro_acceso_datos_usuario_consultor_id
   FOREIGN KEY (usuario_consultor_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE auditoria.sesion_error_cliente DROP CONSTRAINT IF EXISTS fk_sesion_error_cliente_grupo_error_cliente_id;
+ALTER TABLE auditoria.sesion_error_cliente
+  ADD CONSTRAINT fk_sesion_error_cliente_grupo_error_cliente_id
+  FOREIGN KEY (grupo_error_cliente_id) REFERENCES auditoria.grupo_error_cliente (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE auditoria.solicitud_datos_personales DROP CONSTRAINT IF EXISTS fk_solicitud_datos_personales_atendida_por;
 ALTER TABLE auditoria.solicitud_datos_personales
   ADD CONSTRAINT fk_solicitud_datos_personales_atendida_por

@@ -44,11 +44,11 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | ADR-090 y CU-189, con el estándar investigado | Están y pasa el verificador de la bóveda | `scripts/verificar_boveda.py` | TODO |
-| H2.S1.M2 | Tablas de grupo y ocurrencia, permisos y retención | El esquema aplica en limpio y dos veces | `aplicar.sql` + `prueba_humo.sql` | TODO |
-| H2.S1.M3 | Contrato de recepción con lista blanca y tope de tamaño | Un campo de más da 400 y uno grande 413 | pruebas web | TODO |
-| H2.S1.M4 | Limpieza en el servidor: correos, números largos, tokens, importes, URL con datos | Ninguno sobrevive en la base | prueba con casos hostiles | TODO |
-| H2.S1.M5 | Agrupado por huella y tope de frecuencia | 1.000 iguales = 1 grupo, y la tabla no crece sin límite | prueba concurrente | TODO |
+| H2.S1.M1 | ADR-090 y CU-189, con el estándar investigado | Están y pasa el verificador de la bóveda | `scripts/verificar_boveda.py` | HECHO |
+| H2.S1.M2 | Tablas de grupo y ocurrencia, permisos y retención | El esquema aplica en limpio y dos veces | `aplicar.sql` + `prueba_humo.sql` | HECHO |
+| H2.S1.M3 | Contrato de recepción con lista blanca y tope de tamaño | Un campo de más da 400 y uno grande 413 | pruebas web | HECHO |
+| H2.S1.M4 | Limpieza en el servidor: correos, números largos, tokens, importes, URL con datos | Ninguno sobrevive en la base | prueba con casos hostiles | HECHO |
+| H2.S1.M5 | Agrupado por huella y tope de frecuencia | 1.000 iguales = 1 grupo, y la tabla no crece sin límite | prueba concurrente | HECHO |
 | H2.S2.M1 | Captura en backoffice y sitio | Un error provocado llega; con el servidor caído la pantalla sigue | Vitest + Chromium | TODO |
 | H2.S2.M2 | Captura en la app | Ídem en Flutter | `flutter test` | TODO |
 | H2.S2.M3 | Métricas de errores para el tablero de E6 | Nombres y etiquetas entregados por mensaje | `curl` a métricas | TODO |

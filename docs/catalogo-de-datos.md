@@ -982,6 +982,35 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 | `actualizado_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre este registro. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
 
+### `grupo_error_cliente`
+
+**Qué es.** Un mismo error de la app, el sitio o el backoffice, agrupado por `huella`: superficie, `tipo` (la clase del error), `codigo` de la API si lo hay y `pantalla` con los identificadores quitados. `veces` cuenta cuántas ocurrió y `muestra` guarda los últimos pasos del código, nunca el mensaje del error.
+
+**Para qué sirve.** Es la lista de Sistemas › Errores: qué le falla a la gente, desde qué versión y en qué estado está (`NUEVO`, `EN_CURSO`, `RESUELTO`, `REAPARECIO`). Un error resuelto que vuelve pasa solo a `REAPARECIO`.
+
+**Por qué existe.** Hasta ahora un error del cliente no llegaba a ningún lado: se conocía cuando alguien reclamaba. No guarda texto libre a propósito, porque el mensaje de un error puede llevar datos de la persona (ADR-090).
+
+**Casos de uso que la nombran.** CU-189 Registrar un error de la app o de las webs
+
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `sesion_error_cliente`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `huella` | CHAR(64) | Atributo que representa huella en el modelo de `grupo_error_cliente`. | CHAR(64), obligatoria, restricción única. | NINGUNA |
+| `superficie` | VARCHAR(12) | Atributo que representa superficie en el modelo de `grupo_error_cliente`. | VARCHAR(12), obligatoria. | NINGUNA |
+| `tipo` | VARCHAR(80) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(80), obligatoria. | NINGUNA |
+| `codigo` | VARCHAR(20) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(20), opcional. | NINGUNA |
+| `pantalla` | VARCHAR(120) | Atributo que representa pantalla en el modelo de `grupo_error_cliente`. | VARCHAR(120), obligatoria. | NINGUNA |
+| `muestra` | TEXT | Atributo que representa muestra en el modelo de `grupo_error_cliente`. | TEXT, obligatoria. | NINGUNA |
+| `estado` | VARCHAR(12) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(12), obligatoria, índice b-tree. | NINGUNA |
+| `veces` | BIGINT | Atributo que representa veces en el modelo de `grupo_error_cliente`. | BIGINT, obligatoria. | NINGUNA |
+| `primera_vez_en` | TIMESTAMPTZ | Marca temporal o fecha de primera vez en `grupo_error_cliente`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `ultima_vez_en` | TIMESTAMPTZ | Marca temporal o fecha de ultima vez en `grupo_error_cliente`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
+| `ultima_version` | VARCHAR(40) | Atributo que representa ultima version en el modelo de `grupo_error_cliente`. | VARCHAR(40), obligatoria. | NINGUNA |
+| `resuelto_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelto en `grupo_error_cliente`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
+
 ### `incidente_operativo`
 
 **Qué es.** Un fallo del sistema con impacto en usuarios o en dinero.
@@ -1200,6 +1229,29 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 | `revisado_por` | UUID | Identificador del usuario u operador que realizó la revisión técnica o de gobierno. | UUID, obligatoria. | NINGUNA |
 | `revisado_en` | TIMESTAMPTZ | Marca temporal o fecha de revisado en `revision_columna`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
+
+### `sesion_error_cliente`
+
+**Qué es.** Cuántas veces vio un error una sesión y desde qué versión. `sesionId` es un número al azar que el cliente inventa en cada arranque; no es la sesión de identidad ni se puede unir con una persona.
+
+**Para qué sirve.** Permite decir «a 40 sesiones» y no solo «400 veces», que puede ser una sola persona reintentando. `correlacion` lleva al pedido del servidor que falló.
+
+**Por qué existe.** Sin esto no se distingue un error que afecta a muchos de uno que se repite. Se borra pasado el plazo de conservación; el total del grupo queda.
+
+**Casos de uso que la nombran.** CU-189 Registrar un error de la app o de las webs
+
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupo_error_cliente`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `grupo_error_cliente_id` | UUID | Referencia por clave foránea a la entidad `grupo_error_cliente`. | UUID, obligatoria, referencia a `grupo_error_cliente`, restricción única. | NINGUNA |
+| `sesion_id` | UUID | Identificador de referencia para el concepto de sesion en `sesion_error_cliente`. | UUID, obligatoria. | NINGUNA |
+| `version_app` | VARCHAR(40) | Atributo que representa version app en el modelo de `sesion_error_cliente`. | VARCHAR(40), obligatoria. | NINGUNA |
+| `plataforma` | VARCHAR(40) | Atributo que representa plataforma en el modelo de `sesion_error_cliente`. | VARCHAR(40), obligatoria. | NINGUNA |
+| `correlacion` | VARCHAR(36) | Atributo que representa correlacion en el modelo de `sesion_error_cliente`. | VARCHAR(36), opcional. | NINGUNA |
+| `veces` | BIGINT | Atributo que representa veces en el modelo de `sesion_error_cliente`. | BIGINT, obligatoria. | NINGUNA |
+| `ultima_vez_en` | TIMESTAMPTZ | Marca temporal o fecha de ultima vez en `sesion_error_cliente`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
 
 ### `shedlock`
 

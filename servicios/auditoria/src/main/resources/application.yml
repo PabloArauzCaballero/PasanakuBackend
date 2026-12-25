@@ -62,6 +62,14 @@ management:
 # Umbrales y plazos de auditoria. Estan aca y no en el codigo porque son
 # decisiones de negocio: se mueven sin desplegar (invariante 10).
 auditoria:
+  # CU-189 · errores de la app, el sitio y el backoffice. La ruta es publica: todo lo que puede crecer tiene tope.
+  errores-de-cliente:
+    por-sesion-y-minuto: 30
+    por-minuto: 600                # por replica
+    grupos-nuevos-por-hora: 200    # errores distintos; los ya conocidos siguen sumando
+    sesiones-por-grupo: 5000
+    dias-de-detalle: 90            # supuesto a confirmar (ADR-090)
+    olvido-cron: "0 20 7 * * *"
   reportes:
     # Cuanto vive un enlace de descarga. Es politica de retencion: se acorta e
     # l dia que un enlace filtrado dure demasiado.

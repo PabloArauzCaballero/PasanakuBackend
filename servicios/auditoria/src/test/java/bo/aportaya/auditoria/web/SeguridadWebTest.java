@@ -80,4 +80,7 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private bo.aportaya.auditoria.aplicacion.CU159GestionarIncidente cu159GestionarIncidente;
+
+    @MockitoBean
+    private bo.aportaya.auditoria.aplicacion.CU189RegistrarErrorDeCliente cu189;
 }

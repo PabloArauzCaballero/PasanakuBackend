@@ -5636,6 +5636,151 @@
     "flujo": null
   },
   {
+    "id": "auditoria-registrarErrorDeCliente",
+    "servicio": "auditoria",
+    "metodo": "POST",
+    "ruta": "/plataforma/errores-de-cliente",
+    "operationId": "registrarErrorDeCliente",
+    "modulo": "erroresDeCliente",
+    "cu": null,
+    "proposito": "Recibe un error de la app, el sitio o el backoffice",
+    "explicacionNegocio": "Sin sesion: un error puede ocurrir antes de ingresar. No hay campo para el mensaje del error, porque puede llevar datos de la persona. El servidor vuelve a limpiar lo recibido y lo suma a su grupo. El cliente ignora la respuesta: que falle el registro no puede afectar a la pantalla.",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `registrarErrorDeCliente`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "auditoria",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaErrorDeCliente",
+      "campos": [
+        {
+          "nombre": "superficie",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: APP_ANDROID, APP_IOS, APP_WEB, BACKOFFICE",
+          "descripcion": "Campo superficie de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9A-Za-z.+-]{1,40}$",
+          "descripcion": "Version del cliente"
+        },
+        {
+          "nombre": "plataforma",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[A-Za-z0-9 ._-]{1,40}$",
+          "descripcion": "Sistema o navegador y su version mayor"
+        },
+        {
+          "nombre": "pantalla",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^/[^\\s]{0,299}$",
+          "descripcion": "Ruta de la pantalla; los identificadores se quitan"
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[A-Za-z_$][A-Za-z0-9_$.<>]{0,79}$",
+          "descripcion": "Clase del error, nunca su mensaje"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^AP-[A-Z0-9-]{2,17}$",
+          "descripcion": "Codigo de la API, si lo hubo"
+        },
+        {
+          "nombre": "pasos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "funcion (archivo:linea:columna); lo que no tenga esa forma se descarta"
+        },
+        {
+          "nombre": "sesionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Al azar en cada arranque; no es la sesion de identidad"
+        },
+        {
+          "nombre": "correlacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^[0-9a-fA-F-]{16,36}$",
+          "descripcion": "x-request-id del pedido que fallo"
+        },
+        {
+          "nombre": "veces",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Cuantas veces ocurrio desde el ultimo envio"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "superficie": "APP_ANDROID",
+      "version": "Ejemplo de texto",
+      "plataforma": "Ejemplo de texto",
+      "pantalla": "Ejemplo de texto",
+      "tipo": "Ejemplo de texto",
+      "codigo": "Ejemplo de texto",
+      "pasos": [
+        "Ejemplo de texto"
+      ],
+      "sesionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "correlacion": "Ejemplo de texto",
+      "veces": 1
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 202,
+        "condicion": "Recibido. No dice si se sumo o se descarto por tope",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "El cuerpo no cumple el esquema (AP-VAL)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_413",
+        "http": 413,
+        "condicion": "El cuerpo supera 8 KB o no declara su largo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_429",
+        "http": 429,
+        "condicion": "Demasiados errores en un minuto; Retry-After dice cuanto esperar",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
     "id": "auditoria-declararIncidente",
     "servicio": "auditoria",
     "metodo": "POST",
