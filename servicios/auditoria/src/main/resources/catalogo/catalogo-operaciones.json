@@ -19726,6 +19726,341 @@
     }
   },
   {
+    "id": "entregas-listarEntregasDetenidas",
+    "servicio": "entregas",
+    "metodo": "GET",
+    "ruta": "/entregas/automaticas/detenidas",
+    "operationId": "listarEntregasDetenidas",
+    "modulo": "entregas",
+    "cu": null,
+    "proposito": "Las entregas automaticas que no avanzan solas",
+    "explicacionNegocio": "Las FALLIDAS (rechazo definitivo: esperan a una persona) y las ATASCADAS (siguen fallando despues de varios intentos; el sistema las vuelve a probar solo). Solo identificadores del periodo y del grupo, sin importes ni datos de personas. Orden por periodo; el cursor es `despuesDe`. Exige ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR o AUDITORIA_LEER, en una sesion de operador.",
+    "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `listarEntregasDetenidas`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "entregas",
+        "tabla": "entrega_fondo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `entrega_fondo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarEntregasDetenidas",
+      "campos": [
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeEntregasDetenidas",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximo",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El cursor de la pagina que sigue; ausente si se termino."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "despuesDe": "ejemplo-uuid",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximo": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La pagina; sin ninguna detenida es 200 con la lista vacia",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ninguno de los tres permisos, o AP-CU22-22 SOLO_OPERADOR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "entrega-del-turno",
+      "nombre": "Entregar el pozo del turno",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "entregas-pedirRetomaDeEntrega",
+    "servicio": "entregas",
+    "metodo": "POST",
+    "ruta": "/entregas/automaticas/{periodoId}/retoma",
+    "operationId": "pedirRetomaDeEntrega",
+    "modulo": "entregas",
+    "cu": null,
+    "proposito": "Pedir que se vuelva a intentar una entrega FALLIDA",
+    "explicacionNegocio": "Primer acto de dos. No reabre nada: queda pedido hasta que OTRA persona lo confirme. Repetirlo la misma persona devuelve el pedido que ya hizo. Exige ENTREGA_EJECUTAR en una sesion de operador.",
+    "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `pedirRetomaDeEntrega`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "entregas",
+        "tabla": "entrega_fondo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `entrega_fondo` al invocar `pedirRetomaDeEntrega`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "entregas",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRetomaDeEntrega",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Que se corrigio y por que se puede volver a intentar. Sin datos de personas."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaRetomaDeEntrega",
+      "campos": [
+        {
+          "nombre": "periodoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo periodoId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PEDIDA, REABIERTA",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "periodoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "PEDIDA"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pedida (o ya estaba pedida por la misma persona)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ENTREGA_EJECUTAR, o AP-CU22-22 SOLO_OPERADOR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU22-27 ENTREGA_NO_FALLIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU22-28 RETOMA_EN_CONFLICTO (ya la pidio otra persona)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "entrega-del-turno",
+      "nombre": "Entregar el pozo del turno",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "entregas-confirmarRetomaDeEntrega",
+    "servicio": "entregas",
+    "metodo": "POST",
+    "ruta": "/entregas/automaticas/{periodoId}/retoma/confirmacion",
+    "operationId": "confirmarRetomaDeEntrega",
+    "modulo": "entregas",
+    "cu": null,
+    "proposito": "Confirmar, otra persona, que se vuelva a intentar",
+    "explicacionNegocio": "Segundo acto: la entrega vuelve a INICIADA y el sistema la intenta de nuevo en unos minutos. Quien la pidio no la confirma. Dos confirmaciones a la vez valen una sola. Exige ENTREGA_AUTORIZAR en una sesion de operador.",
+    "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `confirmarRetomaDeEntrega`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "entregas",
+        "tabla": "confirmacion_recepcion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `confirmacion_recepcion` al invocar `confirmarRetomaDeEntrega`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "entregas",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_confirmarRetomaDeEntrega",
+      "campos": [
+        {
+          "nombre": "periodoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro periodoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaRetomaDeEntrega",
+      "campos": [
+        {
+          "nombre": "periodoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo periodoId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PEDIDA, REABIERTA",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "periodoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "periodoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "PEDIDA"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Reabierta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ENTREGA_AUTORIZAR, AP-CU22-29 MISMA_PERSONA o AP-CU22-22 SOLO_OPERADOR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU22-27 ENTREGA_NO_FALLIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU22-28 RETOMA_EN_CONFLICTO (nadie la pidio, u otra confirmacion gano)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "entrega-del-turno",
+      "nombre": "Entregar el pozo del turno",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "entregas-consultarRecibidoPorParticipante",
     "servicio": "entregas",
     "metodo": "GET",

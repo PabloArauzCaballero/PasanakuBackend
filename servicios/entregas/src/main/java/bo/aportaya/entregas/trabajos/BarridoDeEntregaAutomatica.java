@@ -23,6 +23,9 @@ public class BarridoDeEntregaAutomatica {
     private final Duration espera;
     private final int tanda;
     private final AtomicInteger retenidas = new AtomicInteger();
+    private final AtomicInteger atascadas = new AtomicInteger();
+    private final AtomicInteger fallidas = new AtomicInteger();
+    private final MeterRegistry metricas;
 
     public BarridoDeEntregaAutomatica(
             EntregaAutomatica entregaAutomatica,
@@ -32,6 +35,7 @@ public class BarridoDeEntregaAutomatica {
         this.entregaAutomatica = entregaAutomatica;
         this.espera = espera;
         this.tanda = tanda;
+        this.metricas = metricas;
         Gauge.builder("aportaya.entregas.periodos_retenidos_sin_titular", retenidas, AtomicInteger::get)
                 .description("Periodos recaudados cuyo turno ya no tiene dueño: la plata espera en el grupo")
                 .register(metricas);
@@ -42,5 +46,22 @@ public class BarridoDeEntregaAutomatica {
     public void barrer() {
         entregaAutomatica.barrer(espera, tanda);
         retenidas.set(entregaAutomatica.retenidas());
+    }
+
+    /**
+     * Sin candado: cada replica mide lo mismo de la base. Se registran con la primera medicion: naciendo en 0, cada
+     * reinicio daria por resuelta una alarma que sigue activa.
+     */
+    @Scheduled(fixedDelayString = "${aportaya.entrega-automatica.intervalo-del-barrido}")
+    public void medir() {
+        atascadas.set(entregaAutomatica.atascadas());
+        fallidas.set(entregaAutomatica.fallidas());
+        Gauge.builder("aportaya.entregas.periodos_atascados", atascadas, AtomicInteger::get)
+                .description(
+                        "Entregas automaticas que siguen fallando despues de varios intentos: las mira Operaciones")
+                .register(metricas);
+        Gauge.builder("aportaya.entregas.periodos_fallidos", fallidas, AtomicInteger::get)
+                .description("Entregas automaticas con un rechazo definitivo: las tiene que resolver una persona")
+                .register(metricas);
     }
 }
