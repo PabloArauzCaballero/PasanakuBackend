@@ -40,5 +40,5 @@ abstract final class TextosDelAporte {
       'Te faltan $importe para pagar esta cuota';
   static const otraMoneda = 'Tu saldo está en otra moneda que la cuota.';
   static const noTeAlcanza = 'No te alcanza el saldo para esta cuota';
-  static const recargar = 'Recargar';
+  static const recargar = 'Cargar saldo';
 }
