@@ -1160,7 +1160,7 @@ for u in https://$B/ https://backoffice.$B/ https://app.$B/ https://api.$B/api/v
 curl -s -o /dev/null -w '%{http_code} sin sesion\n' https://api.$B/api/v1/usuarios/yo/perfil
 ```
 
-Tiene que salir: nada en la primera línea (esperar hasta 10 minutos), cuatro `200` y un `401`. Única excepción: `alarmas` figura sin salud hasta tener su cuenta, más abajo, y mientras tanto el vigía del servidor puede reiniciarla.
+Tiene que salir: nada en la primera línea (esperar hasta 10 minutos), cuatro `200` y un `401`. Única excepción: `alarmas` figura sin salud hasta tener su cuenta, más abajo. Tiene que estar sana antes del paso 8, que vuelve a prender el vigía del servidor: si no, la reiniciaría sin necesidad.
 
 Si algo da `502` o `503` y el servicio figura sano, esperar un minuto y repetir: el gateway tarda hasta ese tiempo en ver un servicio recreado.
 
