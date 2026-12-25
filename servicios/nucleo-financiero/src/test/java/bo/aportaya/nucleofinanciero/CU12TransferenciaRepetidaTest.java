@@ -1,20 +1,12 @@
 package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import bo.aportaya.nucleofinanciero.dominio.DestinoDeConfirmacion;
-import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
-import bo.aportaya.nucleofinanciero.dominio.Proposito;
 import bo.aportaya.plataforma.pruebas.Espera;
 import java.math.BigDecimal;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.UUID;
 import java.util.concurrent.Executors;
-import java.util.concurrent.Callable;
-import java.util.concurrent.Executors;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -82,9 +74,10 @@ class CU12TransferenciaRepetidaTest extends BaseDeTransferenciaConfirmada {
     void reintentoConLaPrimeraEnCurso() throws Exception {
         UUID clave = UUID.randomUUID();
         String confirmada = evidencia(destino(), "40.00", clave, UUID.randomUUID());
-        // Otra transaccion tiene la billetera: la primera queda adentro de la suya, con el candado de la clave, sin confirmar.
+        // Otra transaccion tiene la billetera: la primera queda adentro de la suya, con el candado de la clave, sin
+        // confirmar.
         try (var pool = Executors.newFixedThreadPool(2);
-                var tapon = conexion()) {
+                var tapon = bo.aportaya.plataforma.pruebas.BaseDePrueba.conexion()) {
             tapon.setAutoCommit(false);
             try (var s = tapon.prepareStatement(
                     "SELECT 1 FROM nucleo_financiero.cuenta_billetera WHERE id = ? FOR UPDATE")) {
