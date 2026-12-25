@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
+import { permisosDeCargo } from './apoyo/cargos'
 
 /**
  * EJEC-18 · prueba visual de «Cargar pagos simulados» (Operación → Pagos simulados) en 3 viewports × 2 temas,
@@ -46,7 +47,7 @@ async function abrir(page: Page, v: (typeof VIEWPORTS)[number], tema: (typeof TE
   await page.setViewportSize({ width: v.width, height: v.height })
   await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' })
   await json(page, /\/grupos\/backoffice(\?|$)/, GRUPOS)
-  await iniciarSesionDePrueba(page, ['ver:operacion', 'ADMIN_PLATAFORMA'])
+  await iniciarSesionDePrueba(page, permisosDeCargo('ADMIN_PLATAFORMA'))
   await navegarSinRecargar(page, `/operacion/pagos-simulados?grupo=${GRUPO}`)
   return errores
 }
@@ -58,7 +59,7 @@ async function abrirDetalle(page: Page, v: (typeof VIEWPORTS)[number], tema: (ty
   })
   await page.setViewportSize({ width: v.width, height: v.height })
   await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' })
-  await iniciarSesionDePrueba(page, ['ver:grupos', 'ADMIN_PLATAFORMA'])
+  await iniciarSesionDePrueba(page, permisosDeCargo('ADMIN_PLATAFORMA'))
   await navegarSinRecargar(page, `/grupos/${GRUPO}`)
   return errores
 }
@@ -114,4 +115,14 @@ for (const v of VIEWPORTS) {
       })
     }
   }
+}
+
+// El servidor pide PAGO_SIMULAR: ni el código del rol administrador sin sus permisos ni un cargo de operaciones lo tienen.
+for (const [quien, permisos] of [['solo el código ADMIN_PLATAFORMA', ['ver:operacion', 'ADMIN_PLATAFORMA']], ['OPERATIONS_MANAGER', permisosDeCargo('OPERATIONS_MANAGER')]] as const) {
+  test(`sin PAGO_SIMULAR no se entra: ${quien}`, async ({ page }) => {
+    await iniciarSesionDePrueba(page, permisos)
+    await navegarSinRecargar(page, `/operacion/pagos-simulados?grupo=${GRUPO}`)
+    await expect(page).toHaveURL(/\/tablero$/)
+    await expect(page.getByText('Entorno de prueba: pagos simulados.')).toHaveCount(0)
+  })
 }
