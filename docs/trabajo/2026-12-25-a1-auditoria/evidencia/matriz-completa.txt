@@ -1,0 +1,3 @@
+celdas 117 repetidas 0 vacias o mal formadas [] flujos 39 incompletos []
+{'D': 39, 'M': 36, 'O': 42}
+pruebas citadas: todas existen en dev o en la rama indicada (verificado por nombre de archivo)

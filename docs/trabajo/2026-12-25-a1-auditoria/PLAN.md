@@ -36,8 +36,8 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | `MATRIZ.md` | ninguna celda vacía | `evidencia/matriz-completa.txt` → 0 vacías | TODO |
-| H2.S1.M2 | Reparto en tres sesiones | cada flujo en una sola sesión | mismo archivo → 0 repetidos | TODO |
+| H2.S1.M1 | `MATRIZ.md` | ninguna celda vacía | `evidencia/matriz-completa.txt` → 0 vacías | HECHO (117 celdas, 0 vacías) |
+| H2.S1.M2 | Reparto en tres sesiones | cada flujo en una sola sesión | mismo archivo → 0 repetidos | HECHO (39 flujos, 0 repetidos) |
 
 ## H3 — Probar lo más dañino en `dev`
 **CA:** Dada una celda de alto daño sin prueba, cuando se ejecuta contra servicios y base reales, entonces queda PASS, FAIL o BLOCKED con salida.
@@ -51,7 +51,7 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Servicios de `dev` levantados con rol real | salud 200 | `curl /actuator/health` → UP | TODO |
+| H3.S1.M1 | Servicios de `dev` levantados con rol real | salud 200 | `curl /actuator/health` → UP | EN CURSO |
 | H3.S1.M2 | Celdas de mayor daño ejecutadas | cada una con veredicto | `evidencia/celdas-dev.txt` | TODO |
 
 ## Riesgos y bloqueos previstos
