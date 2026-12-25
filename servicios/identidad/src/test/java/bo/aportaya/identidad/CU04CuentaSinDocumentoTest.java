@@ -8,7 +8,6 @@ import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +21,7 @@ class CU04CuentaSinDocumentoTest extends BaseDeCU04 {
     @DisplayName(
             "Dada una cuenta sin documento · Cuando inicia sesion con credenciales correctas · Entonces inicia sesion y sigue INCOMPLETO_KYC")
     void cuentaSinDocumentoPuedeIniciarSesion() {
-        String telefono = "+59175" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000);
+        String telefono = TelefonosDePrueba.unico();
         UUID usuario = participanteConCredencial(telefono);
         dsl.execute(
                 "UPDATE identidad.usuario SET estado = 'INCOMPLETO_KYC', nivel_kyc = 'NINGUNO' WHERE id = ?", usuario);
