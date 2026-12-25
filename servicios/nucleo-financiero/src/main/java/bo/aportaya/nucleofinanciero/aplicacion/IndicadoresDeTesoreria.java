@@ -49,6 +49,15 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
      */
     private static final String[] CON_LO_EN_CAMINO = {CUSTODIA, POR_LIQUIDAR};
 
+    /**
+     * Comisiones e impuestos ya cobrados, que siguen en custodia: es de la empresa, pero tiene que estar. Sin contarlo, taparia un
+     * faltante del mismo tamaño. Provisorio hasta Contabilidad; lo mismo hace fn_ops_diferencia_de_custodia para la alarma.
+     */
+    private static final String[] COBRADO = {"4.1.01", "4.1.02", "2.2.01", "2.2.02"};
+
+    /** Devengado y todavia no cobrado: no entro a la custodia, asi que se resta de lo cobrado. */
+    private static final String SIN_COBRAR = "1.2.01";
+
     private final SaldosDelMayorRepositorio saldos;
     private final Reloj reloj;
 
@@ -66,15 +75,16 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
             calculados.add(saldo(dsl, periodo, moneda, "DINERO_EN_CUSTODIA", "Dinero en custodia", CUSTODIA));
             calculados.add(saldo(dsl, periodo, moneda, "DINERO_POR_LIQUIDAR", "Dinero por liquidar", POR_LIQUIDAR));
             calculados.add(saldo(dsl, periodo, moneda, "DINERO_DE_NEGOCIOS", "Dinero de negocios", NEGOCIOS));
+            calculados.add(retenido(dsl, periodo, moneda));
             calculados.add(entregado(dsl, periodo, moneda));
             calculados.add(diferencia(
-                    dsl, periodo, moneda, "DIFERENCIA_DE_CUSTODIA", "Diferencia con lo ya en custodia", CUSTODIA));
+                    dsl, periodo, moneda, "DIFERENCIA_DE_CUSTODIA", "Sin explicar, con lo ya en custodia", CUSTODIA));
             calculados.add(diferencia(
                     dsl,
                     periodo,
                     moneda,
                     "DIFERENCIA_CON_LO_EN_CAMINO",
-                    "Diferencia contando lo que está en camino",
+                    "Sin explicar, contando lo que está en camino",
                     CON_LO_EN_CAMINO));
         }
         calculados.add(cobertura(dsl, periodo, "COBERTURA_DE_CUSTODIA", "Cobertura con lo ya en custodia", CUSTODIA));
@@ -143,17 +153,39 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
                 .soloParaElLibro();
     }
 
-    /** Lo que hay menos lo que se debe. Lo que sobra tampoco esta bien: puede tapar un faltante del mismo tamaño. */
+    private Calculado retenido(DSLContext dsl, PeriodoDeTablero periodo, Moneda moneda) {
+        Saldo s = retenidoAl(dsl, periodo.rango().fin(), moneda);
+        return Calculado.reconstruible(
+                        Indicador.publicar(
+                                new Definicion("COMISIONES_RETENIDAS", Unidad.DINERO, 0, false),
+                                Medicion.de(s.monto(), s.asientos()),
+                                null),
+                        "Comisiones e impuestos retenidos")
+                .soloParaElLibro();
+    }
+
+    private Saldo retenidoAl(DSLContext dsl, LocalDate cierre, Moneda moneda) {
+        Saldo cobrado = saldos.al(dsl, cierre, moneda, COBRADO);
+        Saldo sinCobrar = saldos.al(dsl, cierre, moneda, SIN_COBRAR);
+        return new Saldo(cobrado.monto().menos(sinCobrar.monto()), Math.max(cobrado.asientos(), sinCobrar.asientos()));
+    }
+
+    /**
+     * Lo que hay menos lo que tiene que haber: lo ajeno y lo retenido. Lo que sobra tampoco esta bien: puede tapar un faltante del
+     * mismo tamaño.
+     */
     private Calculado diferencia(
             DSLContext dsl, PeriodoDeTablero periodo, Moneda moneda, String codigo, String nombre, String... respaldo) {
         LocalDate cierre = periodo.rango().fin();
         Saldo hay = saldos.al(dsl, cierre, moneda, respaldo);
         Saldo deuda = saldos.al(dsl, cierre, moneda, AJENO);
+        Saldo retenido = retenidoAl(dsl, cierre, moneda);
         return Calculado.reconstruible(
                         Indicador.publicar(
                                 new Definicion(codigo, Unidad.DINERO, 0, false),
                                 Medicion.de(
-                                        hay.monto().menos(deuda.monto()), Math.max(hay.asientos(), deuda.asientos())),
+                                        hay.monto().menos(deuda.monto()).menos(retenido.monto()),
+                                        Math.max(hay.asientos(), Math.max(deuda.asientos(), retenido.asientos()))),
                                 null),
                         nombre)
                 .soloParaElLibro();
