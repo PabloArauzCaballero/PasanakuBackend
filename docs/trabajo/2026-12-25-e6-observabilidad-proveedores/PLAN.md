@@ -120,6 +120,16 @@ SIMULACION-65: aceptado | limite | invalido
 | H6.S1.M6 | Simulador prohibido fuera de local y test | 422 al proponer y al aprobar | `*CambioDeProveedor*` | HECHO |
 | H6.S1.M7 | La pantalla no ofrece lo que va a fallar | Explica que no está habilitado | Vitest + Playwright | HECHO |
 
+## H7 — Alarmas y paneles pedidos por otros carriles (rama `-h3`)
+**CA:** Dada una compra trabada o errores de las apps que no se registran, cuando pasa una vuelta del evaluador, entonces avisa a quien corresponde.
+**DoD:** `promtool` + tableros + contrato. **Estado:** HECHO contra series sintéticas; falta verla con los servicios reales cuando entren #977 (E3) y el PR de E10.
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | ALR-09, compras trabadas | Un reinicio en 0 no la da por resuelta | `promtool test rules` | HECHO |
+| H7.S1.M2 | ALR-10, errores de las apps que se descartan | Suena desde el primer descarte | `promtool test rules` | HECHO |
+| H7.S1.M3 | Paneles de compras y de errores de las apps | Las consultas devuelven series | `verificar_tableros.py` + captura mirada | HECHO |
+
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

@@ -1278,6 +1278,302 @@
     }
    ],
    "id": 12
+  },
+  {
+   "type": "row",
+   "title": "Errores en las apps y las webs",
+   "collapsed": false,
+   "panels": [],
+   "gridPos": {
+    "w": 24,
+    "h": 1,
+    "x": 0,
+    "y": 42
+   },
+   "id": 13
+  },
+  {
+   "type": "timeseries",
+   "title": "Errores que vieron las personas",
+   "description": "Cuántas veces falló algo en la pantalla de alguien, por hora. «Sin medición» = ninguno. El detalle está en el backoffice, Sistemas → Errores.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum by (superficie) (((aportaya_errores_cliente_recibidos_total - aportaya_errores_cliente_recibidos_total offset 1h) >= 0 or aportaya_errores_cliente_recibidos_total))",
+     "legendFormat": "{{superficie}}",
+     "refId": "A",
+     "instant": false,
+     "range": true,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#338ced",
+        "value": null
+       }
+      ]
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "auto",
+      "pointSize": 4,
+      "spanNulls": false,
+      "axisSoftMin": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "APP_ANDROID"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "App Android"
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#00a888"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "APP_IOS"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "App iPhone"
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#338ced"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "APP_WEB"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "App web"
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#9887ef"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "BACKOFFICE"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "Backoffice"
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#d28e05"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "SITIO"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "Sitio"
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#e24d8b"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "gridPos": {
+    "w": 12,
+    "h": 8,
+    "x": 0,
+    "y": 43
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 14
+  },
+  {
+   "type": "timeseries",
+   "title": "Errores que no se registraron",
+   "description": "Envíos descartados por un tope, por hora. No incluye lo que corta antes la puerta de entrada. Tiene que ser cero.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum by (motivo) (((aportaya_errores_cliente_descartados_total - aportaya_errores_cliente_descartados_total offset 1h) >= 0 or aportaya_errores_cliente_descartados_total))",
+     "legendFormat": "{{motivo}}",
+     "refId": "A",
+     "instant": false,
+     "range": true,
+     "format": "time_series"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "noValue": "Sin medición",
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#338ced",
+        "value": null
+       }
+      ]
+     },
+     "color": {
+      "mode": "palette-classic"
+     },
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "auto",
+      "pointSize": 4,
+      "spanNulls": false,
+      "axisSoftMin": 0,
+      "stacking": {
+       "mode": "none",
+       "group": "A"
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "frecuencia"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "Demasiados envíos seguidos"
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#fbb315"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "grupos_nuevos"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "Demasiados errores distintos"
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#dc3c3d"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "gridPos": {
+    "w": 12,
+    "h": 8,
+    "x": 12,
+    "y": 43
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   },
+   "id": 15
   }
  ]
 }

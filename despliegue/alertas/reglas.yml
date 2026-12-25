@@ -21,6 +21,7 @@ parametros:
   errores_minimo: 20        # pedidos en 10 min para que el % signifique algo    (provisorio)
   proveedor_porcentaje: 20  # % de llamadas fallidas a un proveedor en 30 min    (provisorio)
   proveedor_minimo: 5       # llamadas en 30 min para que el % signifique algo   (provisorio)
+  compras_trabadas_maximo: 0  # compras con dinero apartado que ya no se arreglan solas (provisorio)
   cola_muerta_maximo: 0     # mensajes que agotaron sus intentos sin reprocesar  (provisorio)
 
 # E6 · Cuando avisar. PROVISORIO. Se dispara con `vueltas_positivas` de las ultimas `de_las_ultimas` (una vuelta por minuto): una
@@ -202,6 +203,40 @@ reglas:
     # `last_over_time`: mientras notificaciones se reinicia no hay medida, y sin medida la alarma no se da por resuelta.
     detector: |
       max(last_over_time(aportaya_notificaciones_cola_muerta[15m]) > :cola_muerta_maximo)
+
+  - id: ALR-09
+    nombre: compras_trabadas
+    aviso: "Hay compras con dinero apartado que todavía no se le pagó al negocio y ya no se arreglan solas."
+    enlace: /tablero
+    descripcion: >-
+      Hay mas de :compras_trabadas_maximo compras del marketplace en PAGO_FALLIDO, o que agotaron los reintentos que avisan (8).
+    severidad: ALTA
+    responsable_rol: TESORERIA
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_COMPRAS_TRABADAS
+    runbook: docs/operacion/alarmas/ALR-09-compras-trabadas.md
+    fuente: prometheus
+    # Maximo entre replicas y de 15 minutos: el medidor nace en 0 cuando publicidad se reinicia, y ese 0 no quiere decir que se
+    # hayan arreglado.
+    detector: |
+      max(max_over_time(aportaya_publicidad_compras_trabadas[15m]) > :compras_trabadas_maximo)
+
+  - id: ALR-10
+    nombre: errores_de_la_app_sin_registrar
+    aviso: "Las apps o las webs están mandando tantos errores distintos que algunos no se registran."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      En los ultimos 15 minutos auditoria descarto errores de los clientes por el tope de errores distintos por hora. Es señal de
+      una falla nueva y extendida, y de que la lista de errores esta incompleta.
+    severidad: ALTA
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_ERRORES_DESCARTADOS
+    runbook: docs/operacion/alarmas/ALR-10-errores-de-la-app-sin-registrar.md
+    fuente: prometheus
+    # Con `offset` y no con `increase`: el contador nace con el primer descarte (ver ALR-05).
+    detector: |
+      ceil(sum((aportaya_errores_cliente_descartados_total{motivo="grupos_nuevos"} - aportaya_errores_cliente_descartados_total{motivo="grupos_nuevos"} offset 15m) >= 0 or aportaya_errores_cliente_descartados_total{motivo="grupos_nuevos"}) > 0)
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

@@ -26,6 +26,10 @@ PROVEEDORES = {"CORREO_GMAIL_API": "#338ced", "CORREO_SMTP": "#e76624", "PUSH_AP
 RESULTADOS = {"ACEPTADO": ("Aceptadas", AZUL), "RECHAZADO": ("Rechazadas", AMARILLO), "TIEMPO_AGOTADO": ("Sin respuesta a tiempo", "#9887ef"),
               "ERROR": ("Sin conexión o con error", ROJO), "ok": ("Bien", AZUL), "error": ("Fallaron y se reintentan", ROJO)}
 
+SUPERFICIES = {"APP_ANDROID": ("App Android", "#00a888"), "APP_IOS": ("App iPhone", AZUL), "APP_WEB": ("App web", "#9887ef"),
+               "BACKOFFICE": ("Backoffice", "#d28e05"), "SITIO": ("Sitio", "#e24d8b")}
+DESCARTES = {"frecuencia": ("Demasiados envíos seguidos", AMARILLO), "grupos_nuevos": ("Demasiados errores distintos", ROJO)}
+
 SERV = 'service_name=~"$servicio"'
 HTTP = f'http_server_requests_milliseconds_count{{{SERV},uri!~"/actuator.*"'
 BUCKET = f'http_server_requests_milliseconds_bucket{{{SERV},uri!~"/actuator.*"'
@@ -198,6 +202,12 @@ def servicios():
         tabla("Qué tarda", "Las 10 rutas más lentas en la última hora (p95).", [
             ("Espera (p95)", f"topk(10, {p95(por='service_name, method, uri, le').replace('$__rate_interval', '1h')})", "ms", um_ms)],
               {"service_name": "Servicio", "method": "Método", "uri": "Ruta"}, 12, 9),
+        fila("Errores en las apps y las webs"),
+        linea("Errores que vieron las personas", "Cuántas veces falló algo en la pantalla de alguien, por hora. «Sin medición» = ninguno. El detalle "
+              "está en el backoffice, Sistemas → Errores.",
+              [consulta(f"sum by (superficie) ({nuevos('aportaya_errores_cliente_recibidos_total', '1h')})", "{{superficie}}")], colores=SUPERFICIES),
+        linea("Errores que no se registraron", "Envíos descartados por un tope, por hora. No incluye lo que corta antes la puerta de entrada. Tiene que ser cero.",
+              [consulta(f"sum by (motivo) ({nuevos('aportaya_errores_cliente_descartados_total', '1h')})", "{{motivo}}")], colores=DESCARTES),
     ])
 
 
@@ -252,6 +262,8 @@ def colas():
             consulta(f'60 * sum by (resultado) (rate({ob}publicaciones_total{{{SERV}}}[$__rate_interval]))', "{{resultado}}")], colores=RESULTADOS),
         linea("Eventos recibidos que no se pudieron procesar", "Quedaron en la cola muerta de Kafka, por tópico, en la última hora. «Sin medición» = ninguno.",
               [consulta(f"sum by (topico) ({nuevos(f'aportaya_kafka_cola_muerta_total{{{SERV}}}', '1h')}) > 0", "{{topico}}")]),
+        linea("Compras trabadas", "Compras del marketplace con dinero apartado que ya no se arreglan solas: el negocio no cobró. Tiene que ser cero.",
+              [consulta("max(aportaya_publicidad_compras_trabadas)", "Compras")], ancho=24, colores={"Compras": ROJO}),
     ])
 
 

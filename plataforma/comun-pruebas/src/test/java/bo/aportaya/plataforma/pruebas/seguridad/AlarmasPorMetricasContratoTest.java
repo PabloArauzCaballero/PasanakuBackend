@@ -28,7 +28,10 @@ class AlarmasPorMetricasContratoTest {
             "http_server_requests_milliseconds_count",
             "aportaya_mensajeria_llamadas_milliseconds_count",
             "aportaya_notificaciones_cola_muerta",
-            "process_uptime_milliseconds");
+            "process_uptime_milliseconds",
+            // E3 (#977), publicidad, y E10, auditoria: cada una la registra su dueño.
+            "aportaya_publicidad_compras_trabadas",
+            "aportaya_errores_cliente_descartados_total");
 
     private static final Pattern METRICA = Pattern.compile("\\b(?:http|aportaya|process|jvm|hikaricp)_[a-z_]+\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");
@@ -58,7 +61,7 @@ class AlarmasPorMetricasContratoTest {
         List<Map<String, Object>> porMetricas = reglas().stream()
                 .filter(r -> "prometheus".equals(r.get("fuente")))
                 .toList();
-        assertThat(porMetricas).hasSize(4);
+        assertThat(porMetricas).hasSize(6);
         List<String> faltas = new ArrayList<>();
         for (Map<String, Object> r : porMetricas) {
             String consulta = String.valueOf(r.get("detector"));
