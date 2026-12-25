@@ -202,7 +202,7 @@ Entonces AP-CU124-01 y no queda ningun rescate
 
 Dado un DPF que si admite la cancelacion
 Cuando pide rescate anticipado
-Entonces el tipo es ANTICIPADO y se liquida con penalizacion e impuesto del contrato
+Entonces el tipo es ANTICIPADO y se liquida con penalizacion e impuesto del contrato, y vuelve solo el capital
 
 Dado un deposito ya rescatado
 Cuando se pide otra vez con la misma clave o con otra
