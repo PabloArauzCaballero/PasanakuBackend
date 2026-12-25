@@ -358,6 +358,14 @@ Se suman a la pasada final. Los flujos en vivo (G-*) ya los ejecutó A1 contra `
 | G3-P | Intentos fallidos repetidos contra una cuenta | Frenar el abuso sin bloquear a la titular legítima | Control pendiente (E17) |
 | G3-L | 4.º y 5.º intento; minuto 29 y 31 del bloqueo | Límite y liberación claros | A1: los umbrales existen |
 
+## G5 · Fin del ciclo del grupo — daño 1 (ejecutado por A1; dueñas E11 y E6)
+Confirmado en `dev`: la cadena de cierre está cortada. Tras entregar el fondo del primer turno, el turno sigue PROGRAMADO (no COBRADO), el período sigue ABIERTO (no LIQUIDADO/CERRADO), el grupo sigue CONFORMADO (no FINALIZADO) y el evento `grupos.ciclo_cerrado` no se emite nunca (0 en la base). Causa (leída): nadie escribe turno COBRADO ni cierra un período; grupos no consume el evento de entrega; `CierreDelCicloDiaria` cierra solo grupos cuyo último período ya esté CERRADO, y ninguno lo está. Garantía espera `grupos.ciclo_cerrado`, que no llega.
+| ID | Pasos | Resultado esperado | Estado |
+|---|---|---|---|
+| G5-F | Grupo de 3; pagar y entregar los 3 turnos hasta el último período | Cada turno COBRADO, cada período LIQUIDADO, grupo FINALIZADO; el fondo de garantía se cierra y devuelve; reputación y etapas de cierre recalculadas; avisos de cierre; las 3 personas quedan libres para otro grupo | **FAIL (A1): nada de esto ocurre.** Turno 1 entregado pero PROGRAMADO; período 1 ABIERTO; grupo CONFORMADO; `ciclo_cerrado`=0 |
+| G5-P | Último período con una cuota impaga y el fondo cubriéndola; cierre con una entrega en curso; `CierreDelCicloDiaria` corre dos veces | Cierra una sola vez, con el fondo saldado; no cierra con plata en vuelo | No se llega: el ciclo no cierra ni en el camino feliz |
+| G5-L | Grupo de período único; grupo perfecto (nadie en mora); grupo con el fondo en cero | Cierra igual, con sus asientos y su devolución | No se llega |
+
 ## G4 · Reembolso de un aporte — daño 1
 | ID | Pasos | Resultado esperado | Prueba |
 |---|---|---|---|
