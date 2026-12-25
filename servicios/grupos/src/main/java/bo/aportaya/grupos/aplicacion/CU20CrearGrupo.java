@@ -195,3 +195,5 @@ public class CU20CrearGrupo {
 
     public record SalidaCreacion(UUID grupoId, String fondoPorPeriodo) {}
 }
+
+// cambio de prueba

@@ -6585,3 +6585,5 @@ CREATE INDEX IF NOT EXISTS ix_operelev_periodo ON registro_operacion_relevante (
   WHERE NOT exento;
 CREATE INDEX IF NOT EXISTS ix_operelev_usuario_fecha
   ON registro_operacion_relevante (usuario_id, fecha_operacion DESC);
+
+-- cambio de prueba
