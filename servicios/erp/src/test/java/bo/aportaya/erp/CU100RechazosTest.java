@@ -89,7 +89,7 @@ class CU100RechazosTest extends BaseDeErp {
     }
 
     @Test
-    @DisplayName("rechaza por R-CTB-13")
+    @DisplayName("rechaza por R-CTB-20")
     void rechazaRCTB13() {
         // Un ejercicio al que le falta enero, con un asiento de enero: cerrar febrero lo dejaria fuera de todo balance.
         UUID incompleto = UUID.randomUUID();
@@ -111,7 +111,7 @@ class CU100RechazosTest extends BaseDeErp {
                 "INSERT INTO nucleo_financiero.asiento_contable (fecha, glosa, origen_tipo, origen_id, estado) VALUES (make_date(?, 1, 10), 'De enero', 'AJUSTE', gen_random_uuid(), 'BORRADOR')",
                 otroAnio);
         assertThat(rechazaLaBase("UPDATE erp.periodo_contable SET estado = 'CERRADO' WHERE id = ?", febrero))
-                .contains("R-CTB-13");
+                .contains("R-CTB-20");
     }
 
     @Test

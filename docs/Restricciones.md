@@ -4144,7 +4144,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-09 | El saldo de una cuenta contable se deriva del libro, no lo escribe la aplicación | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-10 | Un movimiento contable es de la misma moneda que su cuenta, y la cuenta no cambia de moneda con movimientos | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-11 | Un pago a proveedor por factura y clave de idempotencia: reintentar el mismo pago no lo duplica | Control interno · idempotencia de dinero (regla 91.1.4) | [[CU-103 Registrar y pagar una factura de proveedor]] |
-| R-CTB-13 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
+| R-CTB-20 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4208,7 +4208,7 @@ CREATE TRIGGER tg_asiento_periodo_abierto
   BEFORE INSERT ON asiento_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_periodo_abierto();
 
--- R-CTB-13 · ningún asiento queda fuera de los períodos sin que se note
+-- R-CTB-20 · ningún asiento queda fuera de los períodos sin que se note
 --
 -- El libro es append-only: a los asientos escritos sin período no se les puede poner uno. Se ubican al leer, por su
 -- fecha, con la misma regla del alta: el período de ese día o, si ya había cerrado cuando el asiento entró, el
@@ -4237,7 +4237,7 @@ BEGIN
      AND a.fecha < ((NEW.fecha_fin + 1)::timestamp AT TIME ZONE 'America/La_Paz')
      AND fn_ctb_periodo_de(a.fecha) IS NULL;
   IF v_sueltos > 0 THEN
-    RAISE EXCEPTION 'R-CTB-13: % asiento(s) hasta el % no pertenecen a ningún período; ábralo antes de cerrar',
+    RAISE EXCEPTION 'R-CTB-20: % asiento(s) hasta el % no pertenecen a ningún período; ábralo antes de cerrar',
                     v_sueltos, NEW.fecha_fin;
   END IF;
   RETURN NEW;

@@ -24,7 +24,7 @@ public class LibroDelPeriodoRepositorio {
 
     /**
      * Los asientos del periodo, y los que nacieron sin el (anteriores al 2026-12-25, o escritos antes de que Contabilidad lo
-     * abriera), ubicados por su fecha (R-CTB-13). Sin esto el cierre y el balance no los sumaban.
+     * abriera), ubicados por su fecha (R-CTB-20). Sin esto el cierre y el balance no los sumaban.
      */
     private static Condition delPeriodo(UUID periodoId) {
         return DSL.condition(

@@ -215,7 +215,7 @@ class CU24PeriodoAbiertoTest extends BaseDeCU24 {
         UUID febrero = periodo(2, "ABIERTO");
         String cierre = "UPDATE erp.periodo_contable SET estado = 'CERRADO' WHERE id = ?";
 
-        assertThat(rechazaLaBase(cierre, febrero)).contains("R-CTB-13");
+        assertThat(rechazaLaBase(cierre, febrero)).contains("R-CTB-20");
         periodo(1, "ABIERTO");
         assertThat(rechazaLaBase(cierre, febrero)).isEmpty();
     }

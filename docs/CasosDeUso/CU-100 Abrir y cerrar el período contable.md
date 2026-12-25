@@ -120,7 +120,7 @@ abierto los trae vacíos (no se suma el libro en vivo para listar).
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-13`
+`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-20`
 
 El asiento automático no conoce el período: se lo pone la base por su fecha de Bolivia. Si ese mes ya cerró, va al
 primer período abierto. Los asientos que nacieron sin período se suman en el de su fecha, y no se cierra un mes

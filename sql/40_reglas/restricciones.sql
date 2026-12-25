@@ -4210,7 +4210,7 @@ CREATE TRIGGER tg_asiento_periodo_abierto
   BEFORE INSERT ON asiento_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_periodo_abierto();
 
--- R-CTB-13 · ningún asiento queda fuera de los períodos sin que se note
+-- R-CTB-20 · ningún asiento queda fuera de los períodos sin que se note
 --
 -- El libro es append-only: a los asientos escritos sin período no se les puede poner uno. Se ubican al leer, por su
 -- fecha, con la misma regla del alta: el período de ese día o, si ya había cerrado cuando el asiento entró, el
@@ -4239,7 +4239,7 @@ BEGIN
      AND a.fecha < ((NEW.fecha_fin + 1)::timestamp AT TIME ZONE 'America/La_Paz')
      AND fn_ctb_periodo_de(a.fecha) IS NULL;
   IF v_sueltos > 0 THEN
-    RAISE EXCEPTION 'R-CTB-13: % asiento(s) hasta el % no pertenecen a ningún período; ábralo antes de cerrar',
+    RAISE EXCEPTION 'R-CTB-20: % asiento(s) hasta el % no pertenecen a ningún período; ábralo antes de cerrar',
                     v_sueltos, NEW.fecha_fin;
   END IF;
   RETURN NEW;
