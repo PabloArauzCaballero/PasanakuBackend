@@ -197,7 +197,7 @@ class CU14ReversaDirectaTest extends BaseDeNegocioPorQr {
     }
 
     @Test
-    @DisplayName("la transferencia comun se sigue reversando: se pide, otra persona la autoriza y el saldo vuelve")
+    @DisplayName("cuadre · la transferencia comun se sigue reversando: se pide, otra persona la autoriza y el saldo vuelve")
     void laTransferenciaSi() {
         UUID transferida = transferencias
                 .ejecutar(
