@@ -64,7 +64,10 @@ normas: [ASFI Seguridad de la Información, ISO/IEC 27001 A.5.15-A.5.18, ISO/IEC
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
-| 2a | N intentos fallidos consecutivos | Se crea [[bloqueo_cuenta]] con motivo y vencimiento; se notifica al titular |
+| 2a | **Persona**: varias claves equivocadas | Nadie bloquea su cuenta. Tras 5 fallos seguidos desde un mismo lugar, ese lugar espera 1 minuto, y el doble con cada fallo más, hasta 1 hora. El lugar es su teléfono, si ya entró en él; si no, el teléfono ajeno o su red. Un teléfono conocido no paga por los fallos ajenos |
+| 2b | **Persona**: 20 fallos en 24 horas sumando los teléfonos no conocidos | Desde un teléfono no conocido hace falta además un código (su autenticador o el correo confirmado). Se pide siempre, esté bien o mal la clave, y el código sale solo si estaba bien. Quien no tiene ninguno de los dos entra desde un teléfono conocido, recupera la clave o espera |
+| 2c | Los dos anteriores | La dueña recibe un aviso al empezar y otro al llegar al techo. Ninguna respuesta dice si la cuenta existe ni si está en espera: una cuenta inexistente recorre el mismo camino. Pasado el techo, además, tardan lo mismo. Recuperar la clave pone la cuenta en cero |
+| 2d | **Personal interno**: N intentos fallidos consecutivos | Se crea [[bloqueo_cuenta]] con motivo y vencimiento |
 | 4a | Fuerza bruta sobre el token | La política corta por `intentos_maximos`; se emite alerta de seguridad |
 | 3a | Dispositivo nuevo + retiro inmediato | [[evaluacion_antifraude]] eleva el puntaje y puede exigir revisión manual (`R-BIL-09`) |
 | 5a | Sesión expirada o revocada | Toda operación en curso se rechaza; no hay continuidad silenciosa |
@@ -112,8 +115,8 @@ export const ErroresCU04 = {
 | Error | Cuándo se devuelve |
 | --- | --- |
 | `CREDENCIAL_INVALIDA` | Usuario o credencial no coinciden |
-| `CUENTA_BLOQUEADA` | Hay bloqueo vigente por intentos fallidos |
-| `FACTOR_REQUERIDO` | Dispositivo nuevo u operación sensible |
+| `CUENTA_BLOQUEADA` | Personal interno con bloqueo vigente por intentos fallidos. A una persona se le dice solo si su clave está bien y la cuenta está frenada por otro motivo o no habilitada |
+| `FACTOR_REQUERIDO` | Dispositivo nuevo u operación sensible, o el paso de más de §2b |
 | `TOKEN_VENCIDO` | El código expiró según su política |
 | `DEMASIADOS_INTENTOS` | Se agotaron los intentos del token |
 | `FACTOR_NO_ENROLADO` | El usuario tiene rol operativo y no tiene TOTP confirmado (`R-SEG-10`) |
@@ -122,6 +125,7 @@ export const ErroresCU04 = {
 | `ENROLAMIENTO_REQUERIDO` (`AP-CU04-14`) | Operador sin autenticador, clave correcta: el código para activarlo ya salió a su correo (CU-194) |
 | `CORREO_NO_ENVIADO` (`AP-CU04-15`) | El proveedor no aceptó el correo con el código; no cuenta para el bloqueo |
 | `SIN_TURNO_DE_CALCULO` (`AP-CU04-16`, `503`) | Hay más ingresos a la vez de los que el servicio puede calcular: pide probar de nuevo en unos segundos. No se miró la clave: no cuenta como intento ni bloquea. Las cuentas de servicio tienen turnos reservados |
+| `SIN_CODIGO_POR_AHORA` (`AP-CU04-17`) | El código por correo para confirmar un acto no salió: pasó menos de un minuto del anterior, o la persona o esa parte de los correos llegó a su tope de 24 horas. No se hizo nada; dice desde cuándo pedir otro. Con autenticador no pasa |
 
 ## Descomposición atómica
 
@@ -142,7 +146,8 @@ export const ErroresCU04 = {
 | Emite | Dispara | Exige |
 | --- | --- | --- |
 | `sesion.iniciada` | Registro de dispositivo y notificación si es nuevo | Ninguno: ruta pública |
-| `acceso.bloqueado` | Bloqueo de cuenta y aviso al titular | — |
+| `acceso.bloqueado` | Bloqueo de cuenta del personal interno | — |
+| `identidad.aviso_de_acceso_solicitado` (`INTENTOS_DE_INGRESO`) | Aviso a la dueña por bandeja, teléfono y correo | — |
 
 ## Interfaz
 
@@ -207,9 +212,25 @@ Dado un retiro de 10.00 BOB con step-up ligado
 Cuando se verifica en otra replica
 Entonces la evidencia lleva la huella de ESE retiro
 
-Dado cinco intentos fallidos consecutivos
+Dado un operador con cinco intentos fallidos consecutivos
 Cuando ocurre el sexto
 Entonces existe un bloqueo_cuenta vigente para ese usuario
+
+Dado un tercero que prueba 200 claves desde 200 redes
+Cuando la dueña entra desde su teléfono
+Entonces entra siempre, y nadie bloquea su cuenta
+
+Dada una dueña que se equivoca cinco veces en su teléfono
+Cuando prueba de nuevo
+Entonces espera un minuto, sin que se lo confirmemos a nadie, y entra
+
+Dada una cuenta que existe y otra que no
+Cuando se prueban igual, desde uno o muchos lugares
+Entonces se responde lo mismo en cada intento
+
+Dado el techo alcanzado
+Cuando la dueña entra desde un teléfono nuevo con su clave y su código
+Entonces entra, y ese teléfono ya es conocido
 
 Dado un operador con rol de ámbito GLOBAL vigente y su dispositivo marcado confiable
 Cuando inicia sesión
@@ -424,7 +445,7 @@ Entonces el tiempo medio difiere menos que el margen declarado
 
 Dadas 12 peticiones paralelas con clave errónea y tope 5
 Cuando terminan
-Entonces hay exactamente un bloqueo, 5 fallidos que cuentan y el resto ve la cuenta bloqueada
+Entonces se miran 5 claves, el resto espera y la cuenta no se bloquea
 
 Dado un refresh emitido antes del HMAC (SHA-256 sin pepper)
 Cuando se canjea

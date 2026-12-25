@@ -77,10 +77,27 @@ describe('FichaDeExpediente', () => {
     expect(exp['Carpeta en el archivo']).toContain('identidad/u-7/')
   })
 
+  it('límite: quien revisa ve la fecha de nacimiento y la edad; a un menor se lo dice en la ficha y al decidir', async () => {
+    const { el } = await abrir('/cumplimiento/verificaciones/v-7', [expediente({ fechaNacimiento: '1990-05-20', edad: 36 })])
+    expect(filas(el, 'La persona')).toMatchObject({ 'Fecha de nacimiento': '20 may 1990', 'Edad hoy': '36 años' })
+  })
+
+  it('límite: un menor de edad se marca en la decisión, con qué hacer', async () => {
+    const { el } = await abrir('/cumplimiento/verificaciones/v-7?vista=decision', [expediente({ fechaNacimiento: '2009-12-26', edad: 16 })])
+    expect(el.textContent).toContain('La persona es menor de edad')
+    expect(el.textContent).toContain('abrí un caso para Cumplimiento')
+  })
+
+  it('inválido: sin fecha lo explica, y una fecha futura no se muestra como edad', async () => {
+    const { el } = await abrir('/cumplimiento/verificaciones/v-7', [expediente({ fechaNacimiento: '2030-01-01', edad: -4 })])
+    expect(filas(el, 'La persona')['Edad hoy']).toContain('Fecha imposible')
+  })
+
   it('límite: un dato ausente se explica en vez de quedar vacío (sin correo, sin documento, sin fecha)', async () => {
     const { el } = await abrir('/cumplimiento/verificaciones/v-7', [expediente({ correo: undefined, documento: undefined, fechaExpiracionDocumento: undefined, documentoVigente: false, fotos: ['ANVERSO'] })])
     const persona = filas(el, 'La persona')
     expect(persona['Correo']).toContain('No registrado')
+    expect(persona['Edad hoy']).toContain('No consta')
     const doc = filas(el, 'El documento')
     expect(doc['Tipo de documento']).toBe('La persona todavía no cargó su documento.')
     expect(doc['Fecha de vencimiento']).toContain('no se aprueba')

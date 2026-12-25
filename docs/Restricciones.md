@@ -2236,6 +2236,7 @@ ALTER TABLE estado_cuenta_billetera
 | R-SEG-15 | Una medida no queda firme sin decisión confirmada, ni se decide sin fundamento | Debido proceso (regla 91.4) | [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]] |
 | R-SEG-16 | Nadie aprueba su propia recuperación de acceso, y una recuperación aprobada tiene aprobador, fecha y enfriamiento | ISO 27001 A.5.17, A.8.2 · ADR-038 §4 | [[CU-09 Cambiar credenciales y solicitar la baja]] |
 | R-SEG-18 | Solo el personal interno puede no tener fecha de nacimiento («sin dato»); todo otro usuario la tiene | GU-17 (decisión de Pablo 2026-11-26) · ISO 27001 A.5.34 | [[CU-08 Asignar y revocar roles de operador]] |
+| R-SEG-31 | Nadie entra con un nombre vacío, una fecha de nacimiento imposible o sin la mayoría de edad | Código Civil, art. 4 (mayoría de edad a los 18) | [[CU-01 Registro y apertura de billetera]] |
 
 ```sql
 -- R-SEG-01 · solo hash, token y enmascarado
@@ -3022,6 +3023,34 @@ CREATE CONSTRAINT TRIGGER tg_fecha_nacimiento_obligatoria
   DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW WHEN (NEW.fecha_nacimiento IS NULL)
   EXECUTE FUNCTION fn_seg_fecha_nacimiento_obligatoria();
+
+-- R-SEG-31 · nadie entra con un nombre vacio, una fecha imposible o sin la mayoria de edad
+--
+-- El alta ya lo valida (CU-01 y CU-08); esto cubre lo que no pase por la aplicacion. Mira solo lo que se
+-- escribe: una cuenta anterior mal cargada se puede seguir usando y corrigiendo, y no rompe ninguna otra
+-- escritura. Los anos se restan a la fecha de hoy en La Paz: con age(), a quien le falta un dia parece mayor.
+CREATE OR REPLACE FUNCTION fn_seg_datos_de_la_persona() RETURNS trigger AS $$
+DECLARE
+  v_hoy DATE := (now() AT TIME ZONE 'America/La_Paz')::date;
+  -- Un signo que no sea espacio, cifra ni puntuacion. No se usa [[:alpha:]]: la base desplegada se crea con --locale=C y ahi
+  -- solo reconoce letras ASCII, asi que rechazaria «Ññ» o «Юрий».
+  v_letra CONSTANT TEXT := '[^\x01-\x40\x5B-\x60\x7B-\xBF\xD7\xF7\u2000-\u206F\u3000]';
+BEGIN
+  IF (TG_OP = 'INSERT' OR NEW.nombres IS DISTINCT FROM OLD.nombres) AND NEW.nombres !~ v_letra
+     OR (TG_OP = 'INSERT' OR NEW.apellidos IS DISTINCT FROM OLD.apellidos) AND NEW.apellidos !~ v_letra THEN
+    RAISE EXCEPTION 'R-SEG-31: el usuario % necesita nombre y apellido', NEW.id;
+  END IF;
+  IF (TG_OP = 'INSERT' OR NEW.fecha_nacimiento IS DISTINCT FROM OLD.fecha_nacimiento)
+     AND (NEW.fecha_nacimiento > v_hoy - interval '18 years' OR NEW.fecha_nacimiento < v_hoy - interval '120 years') THEN
+    RAISE EXCEPTION 'R-SEG-31: la fecha de nacimiento del usuario % no es de una persona adulta', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_datos_de_la_persona ON usuario;
+CREATE TRIGGER tg_datos_de_la_persona
+  BEFORE INSERT OR UPDATE OF nombres, apellidos, fecha_nacimiento ON usuario
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_datos_de_la_persona();
 
 -- R-SEG-19 · un par de permisos incompatibles se declara una sola vez y nunca contra sí mismo
 --

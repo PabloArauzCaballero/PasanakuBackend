@@ -34178,6 +34178,14 @@
       },
       {
         "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `solicitarVerificacionCorreo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -34247,6 +34255,14 @@
         "tabla": "usuario",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `usuario` al invocar `confirmarVerificacionCorreo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `confirmarVerificacionCorreo`.",
         "principal": true,
         "auditoria": false
       },
@@ -37181,7 +37197,9 @@
         "nombres": "Ejemplo de texto",
         "apellidos": "Ejemplo de texto",
         "telefono": "Ejemplo de texto",
-        "correo": "Ejemplo de texto"
+        "correo": "Ejemplo de texto",
+        "fechaNacimiento": "2026-10-20",
+        "edad": 1
       }
     ],
     "decisiones": [
@@ -37247,6 +37265,14 @@
         "tabla": "usuario",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `usuario` al invocar `comprobarVerificacionDeCorreo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `comprobarVerificacionDeCorreo`.",
         "principal": true,
         "auditoria": false
       },
@@ -46840,6 +46866,14 @@
       },
       {
         "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `invitarUsuarioDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -46993,6 +47027,14 @@
         "tabla": "tope_de_consulta",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `buscarPersonaParaSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `buscarPersonaParaSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -47156,6 +47198,14 @@
       },
       {
         "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `consultarAccesosDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -47254,6 +47304,14 @@
         "tabla": "tope_de_consulta",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `reenviarInvitacionDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `reenviarInvitacionDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -47385,6 +47443,14 @@
         "tabla": "tope_de_consulta",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `revocarAccesoDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `revocarAccesoDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -50522,6 +50588,8 @@
         "nombreCompleto": "Ejemplo de texto",
         "telefono": "Ejemplo de texto",
         "correo": "Ejemplo de texto",
+        "fechaNacimiento": "2026-10-20",
+        "edad": 1,
         "documento": "Ejemplo de texto",
         "estado": "PENDIENTE",
         "iniciadaEn": "2026-10-20T14:30:00Z",
@@ -50815,6 +50883,20 @@
           "descripcion": "Correo declarado por la persona para contacto del operador de verificacion. Ausente en cuentas antiguas sin correo."
         },
         {
+          "nombre": "fechaNacimiento",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La que declaro la persona, para compararla con el documento. Ausente si no consta."
+        },
+        {
+          "nombre": "edad",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Anos cumplidos hoy en La Paz, calculados por el servidor. Negativa si la fecha es futura."
+        },
+        {
           "nombre": "documento",
           "tipo": "string",
           "requerido": false,
@@ -50882,6 +50964,8 @@
       "nombreCompleto": "Ejemplo de texto",
       "telefono": "Ejemplo de texto",
       "correo": "Ejemplo de texto",
+      "fechaNacimiento": "2026-10-20",
+      "edad": 1,
       "documento": "Ejemplo de texto",
       "estado": "PENDIENTE",
       "iniciadaEn": "2026-10-20T14:30:00Z",

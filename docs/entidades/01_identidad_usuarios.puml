@@ -1365,6 +1365,16 @@ entity "tope_de_consulta" as topecons {
   cantidad : INTEGER <<CK: >= 0>>
 }
 
+entity "envio_de_correo" as envcor {
+  * id : UUID <<PK>>
+  --
+  parte : VARCHAR(20) <<CK: ALTA|RECUPERACION|INGRESO|DINERO|INTERNO>>
+  # usuario_id : UUID <<FK, NULL, IDX>>
+  huella_de_red : VARCHAR(64) <<NULL, IDX>>
+  reservado_en : TIMESTAMPTZ <<IDX>>
+  devuelto_en : TIMESTAMPTZ <<NULL>>
+}
+
 entity "solicitud_recuperacion_acceso" as solrec {
   * id : UUID <<PK>>
   --
@@ -1391,6 +1401,7 @@ usuario ||--o{ histcred : "historico de"
 usuario ||--o{ token : "recibe"
 usuario ||--o{ evidsu : "consume step-up"
 usuario ||--o{ solrec : "pide recuperar su acceso"
+usuario |o--o{ envcor : "recibe correos"
 solrec }o--o| token : "emite"
 usuario ||--o{ mfa : "protege con"
 usuario ||--o{ disp : "usa"

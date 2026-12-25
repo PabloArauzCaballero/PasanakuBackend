@@ -328,7 +328,7 @@
       "contrato": {
         "ruta": "servicios/identidad/src/main/resources/openapi/identidad.yaml",
         "titulo": "identidad",
-        "version": "2.21.0",
+        "version": "2.25.0",
         "descripcion": "Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
         "rutas": 77
       },
@@ -405,7 +405,7 @@
       "contrato": {
         "ruta": "servicios/kyc/src/main/resources/openapi/kyc.yaml",
         "titulo": "kyc",
-        "version": "1.1.0",
+        "version": "1.2.0",
         "descripcion": "Servicio kyc: el expediente de identidad (documento, fotos, verificacion y revision humana) y el borrador del alta. Un caso de uso = una operacion, con el codigo CU en el operationId.",
         "rutas": 14
       },

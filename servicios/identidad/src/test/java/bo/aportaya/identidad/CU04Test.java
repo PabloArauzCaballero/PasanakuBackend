@@ -96,9 +96,10 @@ class CU04Test extends BaseDeCU04 {
 
     @Test
     @DisplayName(
-            "Dado cinco intentos fallidos consecutivos · Cuando ocurre el sexto · Entonces existe un bloqueo_cuenta vigente para ese usuario")
+            "Dado un operador con cinco intentos fallidos consecutivos · Cuando ocurre el sexto · Entonces existe un bloqueo_cuenta vigente para ese usuario")
     void criterio3() {
         UUID usuario = participanteConCredencial("+59171000003");
+        fixtura.asignarRol(usuario, fixtura.rolGlobal("OP3"));
         fixtura.intentosFallidos(usuario, 5);
 
         ResultadoDeAutenticacion resultado = autenticar(entrada("+59171000003", "clave-equivocada", "huella-3"));
