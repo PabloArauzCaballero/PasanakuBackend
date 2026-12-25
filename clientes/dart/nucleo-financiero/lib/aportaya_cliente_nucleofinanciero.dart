@@ -19,6 +19,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/bloqueo_en_lista.dar
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cierre_diario_en_lista.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cobro_qr_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/conciliacion_en_lista.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/confirmacion_de_compra.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/consumo_de_limite.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/consumo_de_limites.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cuenta_bancaria_de_socio.dart';
@@ -26,6 +27,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/cuenta_contable_resu
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cuenta_de_la_sesion.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cuentas_contables.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/destino_de_retiro.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/destino_por_confirmar.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/dinero.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/discrepancia_de_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_acreditacion_rescate.dart';
@@ -38,6 +40,8 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_cotizacion_o
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_cuenta_bancaria_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_debito_inversion.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_desembolso_de_prueba.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_destino_de_compra.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_destino_de_transferencia.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_lectura_qr.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_pago_qr.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_qr.dart';

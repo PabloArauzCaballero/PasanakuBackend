@@ -12,6 +12,7 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -57,7 +58,7 @@ class CU25ResolucionPorCumplimientoTest extends BaseDeGarantia {
                         "Recordatorios acusados",
                         null,
                         null),
-                contextoDe(fixtura.usuario())));
+                ComoElServicio.operador(contextoDe(fixtura.usuario()))));
         return new Imputacion(salida.expedienteId(), usuario);
     }
 
@@ -83,7 +84,8 @@ class CU25ResolucionPorCumplimientoTest extends BaseDeGarantia {
     }
 
     private String estadoDelDescargo(UUID expediente) {
-        return dsl.fetchOne("SELECT estado FROM garantia.descargo_participante WHERE registro_id = ?", expediente)
+        return dslFixtura
+                .fetchOne("SELECT estado FROM garantia.descargo_participante WHERE registro_id = ?", expediente)
                 .get(0, String.class);
     }
 

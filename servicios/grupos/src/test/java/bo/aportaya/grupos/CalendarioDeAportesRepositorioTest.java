@@ -49,7 +49,8 @@ class CalendarioDeAportesRepositorioTest extends BaseDeCU59 {
         assertThat(resultado.estado()).isEqualTo("ABIERTO");
         // Las fechas las pone la fixtura con CURRENT_DATE de la base: se comparan contra la base, no contra el reloj de
         // la JVM.
-        LocalDate hoyEnLaBase = dsl.fetchOne("SELECT CURRENT_DATE AS hoy").get("hoy", LocalDate.class);
+        LocalDate hoyEnLaBase =
+                dslFixtura.fetchOne("SELECT CURRENT_DATE AS hoy").get("hoy", LocalDate.class);
         assertThat(resultado.fechaLimitePago()).isEqualTo(hoyEnLaBase.plusDays(65));
         assertThat(resultado.fechaFinGracia()).isEqualTo(hoyEnLaBase.plusDays(68));
         assertThat(resultado.fechaEntregaPrevista()).isEqualTo(hoyEnLaBase.plusDays(70));
@@ -66,10 +67,10 @@ class CalendarioDeAportesRepositorioTest extends BaseDeCU59 {
     void soloLosCuposOcupadosAportan() {
         UUID grupo = fixtura.grupoConformado(4);
         List<UUID> titulares = fixtura.participantesConCupo(grupo, 2);
-        transaccion.execute(e -> dsl.execute(
+        transaccionDelDueno.execute(e -> dslFixtura.execute(
                 "INSERT INTO grupos.cupo (id, grupo_id, numero, estado, fraccion) VALUES (gen_random_uuid(), ?, 3, 'LIBRE', 1.00)",
                 grupo));
-        transaccion.execute(e -> dsl.execute(
+        transaccionDelDueno.execute(e -> dslFixtura.execute(
                 "INSERT INTO grupos.cupo (id, grupo_id, numero, estado, fraccion) VALUES (gen_random_uuid(), ?, 4, 'RESERVADO', 1.00)",
                 grupo));
         UUID periodo = fixtura.periodo(grupo, 1, new BigDecimal("1000.00"));
@@ -86,16 +87,17 @@ class CalendarioDeAportesRepositorioTest extends BaseDeCU59 {
     void laFraccionEscalaElImporte() {
         UUID grupo = fixtura.grupoConformado(3);
         List<UUID> titulares = fixtura.participantesConCupo(grupo, 2);
-        transaccion.execute(e -> dsl.execute(
+        transaccionDelDueno.execute(e -> dslFixtura.execute(
                 "UPDATE grupos.cupo SET fraccion = 0.50 WHERE grupo_id = ? AND participante_id = ?",
                 grupo,
                 titulares.get(0)));
-        transaccion.execute(e -> dsl.execute(
+        transaccionDelDueno.execute(e -> dslFixtura.execute(
                 "UPDATE grupos.cupo SET fraccion = 0.33 WHERE grupo_id = ? AND participante_id = ?",
                 grupo,
                 titulares.get(1)));
         // 33.33 x 0.50 = 16.665 (half-even: 16.66, el 6 es par) y 33.33 x 0.33 = 10.9989 (11.00).
-        transaccion.execute(e -> dsl.execute("UPDATE grupos.grupo SET monto_aporte = 33.33 WHERE id = ?", grupo));
+        transaccionDelDueno.execute(
+                e -> dslFixtura.execute("UPDATE grupos.grupo SET monto_aporte = 33.33 WHERE id = ?", grupo));
         UUID periodo = fixtura.periodo(grupo, 1, new BigDecimal("1000.00"));
 
         var resultado = calendario(periodo).orElseThrow();

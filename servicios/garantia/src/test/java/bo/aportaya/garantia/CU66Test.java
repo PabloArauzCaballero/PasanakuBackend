@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -60,7 +61,7 @@ class CU66Test extends BaseDeGarantia {
                         "Acta de expulsion aprobada por el grupo",
                         null,
                         null),
-                gestor));
+                ComoElServicio.operador(gestor)));
         fixturaDeDeudor.cubiertoPorElFondo(expediente.expedienteId(), deuda, gestor.usuarioId(), true);
         return new Caso(usuario, escenario, expediente.expedienteId(), gestor);
     }
@@ -88,7 +89,8 @@ class CU66Test extends BaseDeGarantia {
         // La deuda del saliente queda INTACTA: el entrante no asumio nada, asi que los
         // 1.000 siguen siendo del que se fue. Perdonarla se la cobraria a los demas.
         assertThat(salida.deudaRetenidaPorElSaliente()).isEqualByComparingTo(bob("1000.00"));
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT saldo_actual FROM garantia.deuda_participante WHERE registro_id = ?",
                                 c.expedienteId())
                         .get("saldo_actual", java.math.BigDecimal.class))

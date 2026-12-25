@@ -56,7 +56,8 @@ class CU56MonedaTest extends BaseDeCumplimiento {
     }
 
     private String delEvento(UUID pruebaId, String clave) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         """
                         SELECT payload->>? FROM cumplimiento.evento_dominio
                          WHERE tipo = 'cumplimiento.prueba_continuidad_registrada' AND agregado_id = ?
@@ -67,7 +68,8 @@ class CU56MonedaTest extends BaseDeCumplimiento {
     }
 
     private boolean eventoTieneClave(UUID pruebaId, String clave) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         """
                         SELECT jsonb_exists(payload, ?) FROM cumplimiento.evento_dominio
                          WHERE tipo = 'cumplimiento.prueba_continuidad_registrada' AND agregado_id = ?

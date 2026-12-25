@@ -23,7 +23,8 @@ class CU21RecaudoTrasCompensacionTest extends BaseDeCompensacion {
             "Dado un período recaudado completo con un aporte de Bs 500 pagado con saldo · Cuando nucleo-financiero avisa que no lo pudo aplicar y se compensa · Entonces el recaudo que consulta entregas vuelve a informar faltante de Bs 500")
     void compensacionBajaElRecaudo() {
         Caso c = pagado("500.00", 10);
-        UUID periodo = dsl.fetchOne("SELECT periodo_id FROM aportes.obligacion_aporte WHERE id = ?", c.obligacion())
+        UUID periodo = dslFixtura
+                .fetchOne("SELECT periodo_id FROM aportes.obligacion_aporte WHERE id = ?", c.obligacion())
                 .get(0, UUID.class);
         var consulta = new ConsultarRecaudoDelPeriodo(new Datos(dsl), new RecaudoRepositorio(), Reloj.delSistema());
 

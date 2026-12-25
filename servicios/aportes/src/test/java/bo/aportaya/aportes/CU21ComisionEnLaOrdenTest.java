@@ -90,19 +90,22 @@ class CU21ComisionEnLaOrdenTest extends BaseDeComisionEnLaOrden {
         assertThat(r.estado()).isEqualTo(Resultado.Estado.PROCESADO);
         assertThat(ordenes.porReferencia(dsl, "ref-c-3").orElseThrow().estado()).isEqualTo("PAGADA");
         // El pago y el aviso al pozo son por 500.00, no por 512.50.
-        assertThat(dsl.fetchOne("SELECT monto FROM aportes.pago WHERE id = ?", r.pagoId())
+        assertThat(dslFixtura
+                        .fetchOne("SELECT monto FROM aportes.pago WHERE id = ?", r.pagoId())
                         .get(0, BigDecimal.class))
                 .isEqualByComparingTo("500.00");
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT payload->>'monto' FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado' AND agregado_id = ?",
                                 ob.id())
                         .get(0, String.class))
                 .isEqualTo("500.00");
-        assertThat(dsl.fetchOne("SELECT monto_pagado FROM aportes.obligacion_aporte WHERE id = ?", ob.id())
+        assertThat(dslFixtura
+                        .fetchOne("SELECT monto_pagado FROM aportes.obligacion_aporte WHERE id = ?", ob.id())
                         .get(0, BigDecimal.class))
                 .isEqualByComparingTo("500.00");
         // La comision viaja APARTE, con su cotizacion, su pago y su moneda, en la misma transaccion del cobro.
-        var aviso = dsl.fetchOne(
+        var aviso = dslFixtura.fetchOne(
                 """
                 SELECT payload->>'monto', payload->>'moneda', payload->>'pagoId', payload->>'cotizacionId',
                        payload->>'ordenId', payload->>'usuarioId', payload->>'grupoId', payload->>'obligacionId'

@@ -73,7 +73,7 @@ class CUSubrogacionTest extends BaseDeCobertura {
     void elRecargoNoEsDelFondo() {
         var c = caso("1000.00");
         cubrir(cuota(c, "500.00", 1));
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE garantia.deuda_participante SET recargos_acumulados = 6.25, saldo_actual = saldo_actual + 6.25 WHERE registro_id = ?",
                 c.registro());
         var rec = recuperacion();

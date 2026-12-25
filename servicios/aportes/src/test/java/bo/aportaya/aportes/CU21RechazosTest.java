@@ -96,10 +96,12 @@ class CU21RechazosTest extends BaseDeAportes {
         cobrar(obligacion.id(), "166.67", "cob-centavo", ctx);
         cobrar(obligacion.id(), "166.66", "cob-centavo-2", ctx);
 
-        assertThat(dsl.fetchOne("SELECT monto_pagado FROM aportes.obligacion_aporte WHERE id = ?", obligacion.id())
+        assertThat(dslFixtura
+                        .fetchOne("SELECT monto_pagado FROM aportes.obligacion_aporte WHERE id = ?", obligacion.id())
                         .get(0, BigDecimal.class))
                 .isEqualByComparingTo(new BigDecimal("333.33"));
-        assertThat(dsl.fetchOne("SELECT sum(monto) FROM aportes.pago WHERE obligacion_id = ?", obligacion.id())
+        assertThat(dslFixtura
+                        .fetchOne("SELECT sum(monto) FROM aportes.pago WHERE obligacion_id = ?", obligacion.id())
                         .get(0, BigDecimal.class))
                 .isEqualByComparingTo(new BigDecimal("333.33"));
     }
@@ -154,7 +156,7 @@ class CU21RechazosTest extends BaseDeAportes {
         // mismo cupo del mismo periodo es cobrarle dos veces la misma cuota.
         UUID usuario = fixtura.usuario();
         var obligacion = fixtura.obligacion(usuario, "500.00", 10);
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 "SELECT grupo_id, periodo_id, cupo_id FROM aportes.obligacion_aporte WHERE id = ?", obligacion.id());
 
         assertThat(rechazaLaBase(
@@ -186,7 +188,7 @@ class CU21RechazosTest extends BaseDeAportes {
 
         cobrar(obligacion.id(), "80000.00", "cob-umbral", ctx);
 
-        var evento = dsl.fetchOne(
+        var evento = dslFixtura.fetchOne(
                 """
                 SELECT payload->>'monto' AS monto, payload->>'participanteId' AS participante
                   FROM aportes.evento_dominio WHERE tipo = ? AND agregado_id = ?

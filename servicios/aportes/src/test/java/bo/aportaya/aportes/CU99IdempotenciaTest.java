@@ -111,7 +111,7 @@ class CU99IdempotenciaTest extends BaseDeAportes {
         String clave = UUID.randomUUID().toString();
         var primero = darDeAlta(alta("BASE-" + UUID.randomUUID().toString().substring(0, 8), clave), ctx);
 
-        assertThatThrownBy(() -> transaccion.execute(t -> dsl.execute(
+        assertThatThrownBy(() -> transaccionDelDueno.execute(t -> dslFixtura.execute(
                         """
                         INSERT INTO aportes.proveedor_pago
                             (id, codigo, nombre, tipo, url_base, referencia_credenciales, comision_fija,
