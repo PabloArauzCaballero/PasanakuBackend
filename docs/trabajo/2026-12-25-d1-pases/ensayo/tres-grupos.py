@@ -10,7 +10,7 @@ SERVIDOR = {'2': 'cargar las dos variables', '3': 'recorrido de T2', '19': 'mira
             '59': 'cargar las dos variables', '99': 'lanzar la corrida completa'}
 SIN = {k: '' for k in test if k not in FUSIONADA and k not in APROBADA and k not in SERVIDOR}
 ENVIADAS = {'7': '#977', '16': '#977', '33': '#1080', '48': '#1068', '58': '#1018', '65': '#1073, falta la app', '66-A': '#1065', '70': '#1065', '77': '#1072', '93': '#1082', '96': '#1089',
-            '104': '#998, falta E14', '105': '#1088', '106': '#1081', '8': '#1076', '110': '#1090', '28': 'E15 `-h2`, sin PR', '30': 'E15 `-h6`, sin PR', '39': '#1075', '78': '#1074, falta la parte de E13', '88': 'E18, sin PR', '94': 'E14 `-h7`, sin PR', '100': '#1092', '113': '#998', '115': '#1091', '116': 'E13 `-h16`, sin PR', '119': '#1095', '34': '#1098', '57': '#1051 aprobado, falta #1099'}
+            '104': '#998, falta E14', '105': '#1088', '106': '#1081', '8': '#1076', '110': '#1090', '28': 'E15 `-h2`, sin PR', '30': 'E15 `-h6`, sin PR', '39': '#1075', '78': '#1074 y E13 `-h13`; quedan 83 tareas que no cierran', '88': 'E18, sin PR', '94': 'E14 `-h7`, sin PR', '100': '#1092', '113': '#998', '115': '#1091', '116': 'E13 `-h16`, sin PR', '119': '#1095', '34': '#1098', '42': 'E11 `-h12`, sin PR', '52': 'E11 `-h9`, sin PR', '56': 'E13 `-h9`, sin PR', '57': '#1051 aprobado, falta #1099'}
 SIN.update({k: v for k, v in ENVIADAS.items() if k in SIN})
 USUARIO = {'53': 'E3 `-h2`', '54': 'E3 `-h2`', '97': 'E3 `-h2`', '63': 'E8 `-h5`', '65': 'E2 `-h7`; el servidor es #1073, aprobado', '111': 'E9', '38': 'E15 `-h7`: falta decidir si la plata vuelve al saldo o al banco'}
 SIN.update({k: v for k, v in USUARIO.items() if k in SIN})

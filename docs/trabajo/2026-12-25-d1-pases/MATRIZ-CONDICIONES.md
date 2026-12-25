@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 126: 1 cerrada, 18 preparadas, 107 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 127: 1 cerrada, 18 preparadas, 108 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -135,6 +135,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 121-B | El mayor asienta una sola vez los cobros y pagos del ERP | Abierta | Lo lleva E15; no lo reproduje | E15 | Producción |
 | 123 | Las recargas con dinero real siguen cerradas hasta tener pasarela real, cero órdenes con discrepancia y el reintento de las vencidas | Abierta | Control en `RIESGOS-MAIN.md`, sección 9 | E6 | Producción |
 | 124 | Un oyente nuevo no se saltea lo publicado antes de su primer arranque | Abierta | Lo lleva E6; no lo reproduje | E6 | TEST |
+| 125 | El control de listas cubre a las personas, en el alta y cada vez que cambia una lista, con resolución por dos personas de Cumplimiento | Abierta | Lo lleva E18; no lo reproduje | E18 | Producción |
 
 ## Fuera de la lista, y también frena
 

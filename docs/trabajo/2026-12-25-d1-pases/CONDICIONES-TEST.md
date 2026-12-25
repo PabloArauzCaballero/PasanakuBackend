@@ -1,13 +1,13 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 11:27 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 11:28 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 11 |
 | 2. Aprobada, esperando CI y fusión | 22 |
-| 3. Todavía sin aprobar | 46: 28 en revisión, 11 en trabajo y 7 esperando al usuario |
+| 3. Todavía sin aprobar | 46: 31 en revisión, 8 en trabajo y 7 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 9 |
 | **Total** | **88** |
 
@@ -64,13 +64,16 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **33** · Recuperar la clave sin haber ingresado (#1080)
 - **34** · Datos del registro validados en el servidor (#1098)
 - **39** · El balance incluye los asientos automáticos, también los viejos sin período (#1075)
+- **42** · La devolución a quien deja un grupo se paga de verdad (E11 `-h12`, sin PR)
 - **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1068)
+- **52** · A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas (E11 `-h9`, sin PR)
+- **56** · Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir (E13 `-h9`, sin PR)
 - **57** · Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta (#1051 aprobado, falta #1099)
 - **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (#1018)
 - **66-A** · A quien se le abre un expediente le llega el aviso con la fecha límite; sin aviso guardado, el plazo no corre ni queda firme (#1065)
 - **70** · Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado (#1065)
 - **77** · El personal de todos los departamentos, Comercial y Ejecutivo incluidos, puede usar su segundo factor (#1072)
-- **78** · Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar (#1074, falta la parte de E13)
+- **78** · Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar (#1074 y E13 `-h13`; quedan 83 tareas que no cierran)
 - **88** · Una operación que cruza un umbral acumulado se completa y queda registrada para evaluar (E18, sin PR)
 - **93** · Acreditar y conciliar piden permisos distintos (#1082)
 - **94** · Un presupuesto lo aprueba otra persona (E14 `-h7`, sin PR)
@@ -98,9 +101,6 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 **En trabajo** (no encontré su PR; le pregunté a cada dueña):
 
 - **35** · El bloqueo por claves malas no deja afuera a la dueña
-- **42** · La devolución a quien deja un grupo se paga de verdad
-- **52** · A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas
-- **56** · Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir
 - **62** · Quien espera cobrar recibe un aviso cuando falta un aporte
 - **64-A** · Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados
 - **80** · La persona recibe aviso si su cobro, retiro o recarga se rechaza, y si se carga o cambia su cuenta de cobro
