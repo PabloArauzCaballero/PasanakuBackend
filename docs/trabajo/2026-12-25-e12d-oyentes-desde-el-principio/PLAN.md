@@ -59,7 +59,11 @@
 | `erp` todavía sin el valor en `dev` | el control nuevo queda rojo | esta rama se integra después de la de E8 |
 
 ## Simulación del bloqueo (regla 65)
-El contrato que falta es «recargo y reverso dejan el fondo igual en cualquier orden». Se ejercitó en local con un arreglo
-propio que no se sube: **correcto** (recargo y después reverso), **límite** (reverso primero; los dos a la vez, 25 pares) e
-**inválido** (el mismo evento repetido y republicado con otro id). Con él, la prueba de encendido de `garantia` pasó. Después
-se repitió sobre el arreglo real de E6 (#1002, f195e4bfe): 3 de 3.
+SIMULACION-65: aceptado|limite|invalido, sobre H1.S2.M6.
+
+- **Contrato que falta:** «recargo y reverso dejan el fondo igual en cualquier orden», de `IngresoAlFondo`.
+- **Doble:** un arreglo propio de `IngresoAlFondo`, solo en local. No se subió y no reemplaza al de E6.
+- **Aceptado:** recargo y después reverso. **Límite:** reverso primero; los dos a la vez, 25 pares. **Inválido:** otra moneda y
+  grupo sin fondo, que se rechazan; el mismo hecho repetido o republicado con otro id, que no suma. `CUIngresoAlFondoTest`, en verde.
+- **Con el doble**, la prueba de encendido de `garantia` pasó. **Con el arreglo real** de E6 (#1002, f195e4bfe) también: 3 de 3.
+- **Sigue `BLOQUEADO`** solo el paso de integrarlo: `garantia` no pasa a `earliest` antes de que #1002 esté en `dev`.
