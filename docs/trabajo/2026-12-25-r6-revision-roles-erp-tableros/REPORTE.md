@@ -1,4 +1,4 @@
-> **AVANCE: 45 / 48 — 93,8 %.**
+> **AVANCE: 53 / 56 — 94,6 %.**
 
 # Reporte — Revisión R6: roles, ERP comercial y tableros
 
@@ -48,6 +48,14 @@
 | H3.S1.M39 | #1018, ec219af2a | `git merge-tree` | Mismo árbol que la fusión automática |
 | H3.S1.M40 | #1038, 9bb3ecab3 | `:servicios:nucleo-financiero`, arranque y unitarias | 7 y 161 pruebas, 0 fallas; aprobado |
 | H3.S1.M41 | Cargos con E13 y E14 juntas | `sembrar.sql` sobre la unión local y pruebas dirigidas | Ningún cargo reúne un par declarado; dos hallazgos previos a estas ramas, enviados a la orquestadora |
+| H3.S1.M42 | #1038, 41d863abb | `git merge-tree` | Mismo árbol; aprobado |
+| H3.S1.M43 | E13, dd421336a, 7a6298572, 63108ab50, a63d36000 y 4c7130dae | `:servicios:identidad`, `:servicios:cumplimiento` y `:servicios:organizador` | 0 fallas; tres mejoras enviadas |
+| H3.S1.M44 | Cruce de cargos repetido y tres circuitos de dinero | Pruebas dirigidas de aportes, nucleo-financiero y publicidad | Enviado a la orquestadora y a sus dueñas |
+| H3.S1.M45 | E18, 84bd9edf4 y 0a00ab02e | `:servicios:nucleo-financiero` y `:servicios:cumplimiento` | Suites sin fallas; un hallazgo en cada punta, enviado a su dueña |
+| H3.S1.M46 | #1069, 6a6d4891e y 9613f4a2a | `antes_de_subir.sh --rapido` y cuatro suites | Encuentra los cuatro; dos mejoras enviadas |
+| H3.S1.M47 | E14, 63ccc4657 | `:servicios:erp` y pruebas de contabilidad | 278 de servidor y 572 de pantalla, 0 fallas |
+| H3.S1.M48 | E13, f434c474c | `:servicios:nucleo-financiero`, web y dirigidas | 460 pruebas y 578 de pantalla, 0 fallas |
+| H3.S1.M49 | #1075, f2f951107 | `prueba_humo.sql` y suites contables | 162 comprobaciones sin fallas; importes a cargo de R1 |
 
 ## A medias
 ninguna
@@ -64,7 +72,7 @@ La salida literal no se publica: el repositorio es público y hay correcciones e
 La rama base de T1 (#989), la suite completa de identidad, servicios completos levantados, gateway, pantallas, correos y tableros.
 
 ## Desvíos del plan
-Se agregaron H1.S1.M4, y H3.S1.M4 a M41 (M36, de E7, y M41 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
+Se agregaron H1.S1.M4, y H3.S1.M4 a M49 (M36, de E7, M41, M44 y M45 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
 
 ## Riesgos residuales
 Hay hallazgos sin corregir en `dev`, comunicados a la orquestadora. El detalle se agrega cuando estén corregidos.

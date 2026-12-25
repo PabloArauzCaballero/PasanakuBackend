@@ -84,6 +84,14 @@ HECHO significa ataque ejecutado, no defensa correcta. El detalle se comparte so
 | H3.S1.M39 | #1018, ec219af2a | Veredicto enviado | Comparación con la fusión automática → aprobado | HECHO |
 | H3.S1.M40 | #1038, 9bb3ecab3 | Veredicto enviado | Pruebas de arranque y barrido → aprobado | HECHO |
 | H3.S1.M41 | Cargos con E13 y E14 juntas | Informe enviado | Siembra real y ataque a un circuito → dos hallazgos previos, detalle reservado | HECHO |
+| H3.S1.M42 | #1038, 41d863abb | Veredicto enviado | Comparación con la fusión automática | HECHO |
+| H3.S1.M43 | E13, dd421336a, 7a6298572, 63108ab50, a63d36000 y 4c7130dae | Veredicto enviado | Suites forzadas, ataques, esquema y pantallas → aprobado | HECHO |
+| H3.S1.M44 | Cruce de cargos repetido y tres circuitos de dinero | Veredicto enviado | Siembra real y ataques → dos hallazgos previos, detalle reservado | HECHO |
+| H3.S1.M45 | E18, 84bd9edf4 y 0a00ab02e | Veredicto enviado | Ataques en serie y a la vez → no aprobado, detalle reservado | HECHO |
+| H3.S1.M46 | #1069, 6a6d4891e y 9613f4a2a | Veredicto enviado | Guion con la base apagada y cuatro sabotajes → aprobado | HECHO |
+| H3.S1.M47 | E14, 63ccc4657 | Veredicto enviado | Ataques al presupuesto, esquema sobre base con datos y suites → aprobado | HECHO |
+| H3.S1.M48 | E13, f434c474c | Veredicto enviado | Siembra real y pruebas por cargo → aprobado | HECHO |
+| H3.S1.M49 | #1075, f2f951107 | Veredicto enviado | Unión leída y humo en base limpia → aprobada mi parte | HECHO |
 | H3.S1.M1 | Ejecutar el resto de E13 | Veredicto enviado | Suite de ataques de roles, padrón y correos | BLOQUEADO |
 | H3.S1.M2 | Ejecutar el resto de E14 | Veredicto enviado | Suite de ataques del ERP | BLOQUEADO |
 | H3.S1.M3 | Ejecutar el resto de E16 | Veredicto enviado | Suite de ataques de tableros | BLOQUEADO |
