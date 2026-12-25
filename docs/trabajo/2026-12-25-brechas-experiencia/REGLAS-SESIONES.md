@@ -267,6 +267,9 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 119 | TEST | Los topes diario y mensual se aplican a todas las salidas de dinero | E1 |
 | 120 | TEST | Los miembros de un negocio atienden sus chats, y pierden el acceso al ser quitados | E7 |
 | 121 | TEST / PRODUCCIÓN | Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar» (TEST); el mayor los asienta una sola vez (PRODUCCIÓN) | E14, E15 |
+| 122 | PRODUCCIÓN | El pedido de cierre de billetera se ejecuta con dos personas y repitiendo los controles (TEST: la app dice que lo revisa una persona) | E17 |
+| 123 | PRODUCCIÓN | La recarga real se confirma con el proveedor, también tarde, y se concilia cada día | E6 |
+| 124 | TEST | Los oyentes nuevos procesan lo publicado antes de su primer arranque, sin repetir efectos | E6 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
