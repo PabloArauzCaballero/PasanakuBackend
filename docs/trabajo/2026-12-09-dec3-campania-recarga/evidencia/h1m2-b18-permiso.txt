@@ -1,0 +1,8 @@
+        rol         
+--------------------
+ ADMIN_PLATAFORMA
+ OPERATIONS_ANALYST
+ OPERATIONS_MANAGER
+ SOPORTE
+(4 rows)
+

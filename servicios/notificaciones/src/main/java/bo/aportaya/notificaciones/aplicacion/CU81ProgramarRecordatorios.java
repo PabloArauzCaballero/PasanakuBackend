@@ -117,7 +117,7 @@ public class CU81ProgramarRecordatorios {
      * <p>El signo del desfase decide: negativo es antes del vencimiento, cero es el
      * dia, y positivo es despues. Es el mismo criterio con que se guarda la fila.
      */
-    private Map<EscaleraDeRecordatorios.Escalon, Integer> desfasesDe(List<ProgramacionRepositorio.Escalon> escalones) {
+    static Map<EscaleraDeRecordatorios.Escalon, Integer> desfasesDe(List<ProgramacionRepositorio.Escalon> escalones) {
         Map<EscaleraDeRecordatorios.Escalon, Integer> desfases = new EnumMap<>(EscaleraDeRecordatorios.Escalon.class);
         for (var fila : escalones) {
             int dias = fila.desfaseDias();

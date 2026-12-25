@@ -1,0 +1,4 @@
+$ docker pull mirror.gcr.io/minio/minio  -> not found
+$ docker pull mirror.gcr.io/library/minio -> 429 Too Many Requests
+$ docker pull mirror.gcr.io/bitnami/minio -> 429 Too Many Requests
+quay.io: 401 por el proxy del sandbox (dec3-a). despliegue/ensayos/arranque/infra.yml ya usa el minio de la maquina.

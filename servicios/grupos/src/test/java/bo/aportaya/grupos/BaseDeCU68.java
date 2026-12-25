@@ -80,8 +80,9 @@ abstract class BaseDeCU68 {
                 """);
     }
 
+    /** Abierto a inscripcion (2026-10-30): un grupo iniciado ya no recibe postulaciones (AP-CU69-17). */
     protected UUID grupoConCupoLibre() {
-        UUID grupo = fixtura.grupoConformado(3);
+        UUID grupo = fixtura.grupoAbierto(3);
         fixtura.participantesConCupo(grupo, 3);
         dslFixtura.execute(
                 """
@@ -93,13 +94,18 @@ abstract class BaseDeCU68 {
     }
 
     protected UUID grupoSinCuposLibres() {
-        UUID grupo = fixtura.grupoConformado(3);
+        UUID grupo = fixtura.grupoAbierto(3);
         fixtura.participantesConCupo(grupo, 3);
         return grupo;
     }
 
     protected SalidaPostulacion postular(
             UUID grupo, boolean restringido, boolean kycSuficiente, int reputacion, int morosos) {
+        return postular(grupo, restringido, kycSuficiente, reputacion, morosos, false);
+    }
+
+    protected SalidaPostulacion postular(
+            UUID grupo, boolean restringido, boolean kycSuficiente, int reputacion, int morosos, boolean sinHistorial) {
         return transaccion.execute(e -> postularCU.postular(
                 new EntradaPostulacion(
                         grupo,
@@ -113,7 +119,8 @@ abstract class BaseDeCU68 {
                         new BigDecimal("0.80"),
                         new BigDecimal("0.90"),
                         new BigDecimal("0.70"),
-                        new BigDecimal("0.10")),
+                        new BigDecimal("0.10"),
+                        sinHistorial),
                 contexto()));
     }
 
@@ -204,10 +211,10 @@ abstract class BaseDeCU68 {
         });
     }
 
-    protected String rechazaLaBase(String sql) {
+    protected String rechazaLaBase(String sql, Object... parametros) {
         try {
             transaccion.execute(estado -> {
-                dsl.execute(sql);
+                dsl.execute(sql, parametros);
                 estado.setRollbackOnly();
                 return null;
             });

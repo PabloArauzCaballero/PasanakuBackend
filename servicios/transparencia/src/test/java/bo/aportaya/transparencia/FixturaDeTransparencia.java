@@ -73,9 +73,9 @@ class FixturaDeTransparencia {
                 """
                 INSERT INTO grupos.periodo
                     (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
-                     fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos)
+                     fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos)
                 VALUES (?, ?, ?, current_date - 60, current_date - 30, current_date - 27,
-                        current_date - 25, 'CERRADO', 1500.00, 1500.00, 0)
+                        current_date - 25, 'CERRADO', 1500.00, 0)
                 """,
                 id,
                 grupoId,
@@ -95,7 +95,9 @@ class FixturaDeTransparencia {
                 usuarioId,
                 puntaje,
                 nivel,
-                "{\"puntaje\":\"" + puntaje + "\"}");
+                // F1.L5.M21: el certificado sale de esta foto; sus factores son lo que se puede mostrar (sinteticos).
+                "{\"puntaje\":\"" + puntaje + "\",\"antiguedad\":\"18 meses\",\"gruposCompletados\":\"3\","
+                        + "\"insignias\":\"PRIMER_PASANAKU, PAGADOR_PUNTUAL\",\"indicePuntualidad\":\"0.96\"}");
         return id;
     }
 

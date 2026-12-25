@@ -1,0 +1,18 @@
+Postgres 16 local (pg_ctlcluster 16 main, puerto 5433), base nueva integ19. Integración 19 (+EJEC-8 e3b1d1e68) @ 907c6614b
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql  (1.ª, base vacía)
+exit=0
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql  (2.ª)
+exit=0
+NOTICE en la 2.ª (skipping por idempotencia): 1523
+$ tablas
+463
+--- Semillas (base 'pasanaku' con 00-arranque.sql + sql/aplicar.sql)
+00-arranque exit=0
+aplicar exit=0
+$ psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql  (1.ª)
+exit=0
+rol_permiso=176
+$ psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql  (2.ª)
+exit=0
+rol_permiso=176
+INSERT 0 n>0 en la 2.ª corrida: 0

@@ -1,0 +1,16 @@
+# H2.S1.M9 — R0-637 H10: coordinación con #633 (Ola 3 · L4, bandeja de chats)
+
+Contrato de montaje que #633 publica (OLA-3/L4/REPORTE.md «Montaje en apps/portal-socios», parche evidencia/h3-s4-m18-montaje.patch, verificado allí contra 350507186).
+Los arreglos R0 de L4 NO tocan ninguno de los archivos del montaje:
+$ git diff --stat 350507186 HEAD -- apps/portal-socios/{package.json,tsconfig.json,src/app/nucleo/roles.ts,src/app/nucleo/menu.ts,src/app/app.routes.ts,src/app/layout/shell.spec.ts}
+(sin salida: 0 archivos cambiados)
+$ git apply --check --exclude=yarn.lock montaje.patch   (sobre el head de L4)
+EXIT=0 (las 6 ediciones del portal aplican limpio)
+$ git apply --check montaje.patch
+error: patch failed: yarn.lock:509
+error: yarn.lock: patch does not apply
+→ solo el hunk de yarn.lock no aplica (el lock cambió con los merges de dev/#620); el paso 1 del montaje ya dice regenerarlo con «yarn install», no a mano.
+
+Qué NO hace L4 (fuera de alcance de este PR): montar la bandeja. @aportaya/chat-socios no existe en dev ni en esta rama; el montaje es un PR posterior a #637 y #633.
+Riesgo que queda abierto para ese PR: SOCIO_DEL_PORTAL fijo al crear el componente + cambio de socio sin salir de la ruta (layout/selector-de-socio.ts) → la bandeja mostraría chats del socio anterior. Arreglo acordado: ruta chats/:socioId (o runGuardsAndResolvers: 'always' con clave por socio) y un E2E que cambie de socio con la bandeja abierta.
+yarn.lock: la lista de la Ola 2 dice que solo L4 lo toca; #633 también lo toca. Reconciliación: orquestadora (#620).

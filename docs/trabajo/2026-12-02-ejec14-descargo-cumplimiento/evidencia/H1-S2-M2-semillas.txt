@@ -1,0 +1,85 @@
+$ psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql   # 1a siembra completa (base nueva, esquema ya aplicado)
+exit=0
+          rol          
+-----------------------
+ ANALISTA_CUMPLIMIENTO
+ OFICIAL_CUMPLIMIENTO
+(2 rows)
+
+ total_rol_permiso 
+-------------------
+               176
+(1 row)
+
+ huerfanos 
+-----------
+         0
+(1 row)
+
+ duplicados 
+------------
+          0
+(1 row)
+
+ organizador_con_el_permiso 
+----------------------------
+                          0
+(1 row)
+
+$ psql -f <10-roles-y-permisos.sql de origin/claude/nice-mayer-29szbv>   # simula una base ya sembrada con la concesion vieja
+INSERT 0 0
+INSERT 0 0
+INSERT 0 2
+DELETE 0
+DELETE 0
+          rol          
+-----------------------
+ ANALISTA_CUMPLIMIENTO
+ COLLECTIONS_MANAGER
+ OFICIAL_CUMPLIMIENTO
+ OPERATIONS_MANAGER
+(4 rows)
+$ psql -f sql/60_semillas/10-roles-y-permisos.sql (nuevo)  # 2a corrida: retira la concesion vieja
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+DELETE 0
+DELETE 0
+DELETE 1
+DELETE 1
+$ psql -f sql/60_semillas/10-roles-y-permisos.sql (nuevo)  # 3a corrida: idempotente, no inserta ni borra nada
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+DELETE 0
+DELETE 0
+DELETE 0
+DELETE 0
+$ psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql   # 2a siembra completa
+exit=0
+          rol          
+-----------------------
+ ANALISTA_CUMPLIMIENTO
+ OFICIAL_CUMPLIMIENTO
+(2 rows)
+
+ total_rol_permiso 
+-------------------
+               176
+(1 row)
+
+ huerfanos 
+-----------
+         0
+(1 row)
+
+ duplicados 
+------------
+          0
+(1 row)
+
+ organizador_con_el_permiso 
+----------------------------
+                          0
+(1 row)
+

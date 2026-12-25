@@ -1,0 +1,260 @@
+# REV-B4 — evidencia del revisor, ronda 4 — rama claude/kong-b-gateway @ 722b7df13 — 2026-12-03
+# Banco: dockerd 29.9.3; kong:3.9.1 (mirror.gcr.io, sha256:76c14b93e989, el mismo de REV-B2/B3) construido desde despliegue/kong/Dockerfile
+# con CONFIG=kong.yml (:8000, APORTAYA_ENTORNO=local), kong.test.yml (:8001, test) y kong.desplegado.yml (:8002, produccion), entorno de compose/base.yml.
+# DOBLES DECLARADOS (regla 65): identidad = eco Python con JWKS de una clave RSA SINTETICA de la sesion (no versionada);
+# aportes, aportes-2 y los otros 13 servicios = eco Python que devuelve path y X-Request-Id recibidos. Redis 7 real. Sin PII; los tokens no se pegan.
+
+## 0. Espera de EJEC-B6
+ultimo commit 722b7df13 2026-12-03 13:28:56 UTC; fetch a 13:41:55 UTC (>10 min, sin commits nuevos) -> no hizo falta esperar
+
+## 1. Merge
+$ git merge-base --is-ancestor e028d4479 HEAD -> 0 (la tanda 2 mergeada es ancestro)
+$ comm -23 <(git diff --name-only e028d4479 HEAD) <(git diff --name-only e028d4479...HEAD) | wc -l -> 0   (ningun archivo de la tanda 2 difiere fuera de lo que cambio B)
+$ git diff origin/claude/nice-mayer-29szbv...HEAD --stat | tail -1 -> 95 files changed, 11752 insertions(+), 1259 deletions(-)
+        1 "planes/01 Fase 0 \302\267 Cimientos del repositorio.md"
+        1 "planes/19 Contrato de carril \302\267 conflicto cero, skills y calidad verificada.md"
+        1 "planes/20 Saneamiento del plan \302\267 huecos de la migraci\303\263n a microservicios.md"
+        1 .github/.trivyignore
+        1 .github/osv-scanner.toml
+        1 .github/workflows
+        1 README.md/
+        1 build.gradle.kts/
+        1 despliegue/TEST.md
+        1 despliegue/compose
+        4 despliegue/ensayos
+        1 despliegue/host
+        1 despliegue/infra.yml
+        7 despliegue/kong
+        1 despliegue/nginx
+        1 docker-compose.coolify.yml/
+        3 docs/Arquitectura
+       44 docs/trabajo
+        1 gradle/libs.versions.toml
+        1 planes/00 Plan maestro.md
+        1 planes/07 Carriles de trabajo concurrente.md
+        1 plataforma/comun-pruebas
+       13 plataforma/gateway
+        1 postman/kong
+        1 scripts/generar_compose.py
+        1 scripts/generar_gateway.py
+        1 scripts/modelo.py
+        1 scripts/test_generar_gateway.py
+        1 settings.gradle.kts/
+  scripts/modelo.py: el unico cambio de B es el bloque REPLICAS_GATEWAY (+9 lineas); el resto es de la tanda 2.
+  Nota: nice-mayer avanzo 2 commits DESPUES del merge (39181bb97, bbf59e9fd): solo 3 archivos docs/trabajo/2026-12-01-mvp-ciclo-central/evidencia/cierre-t2-*; no son de la tanda 2 de codigo y no se perdieron, simplemente no estan.
+  Lado B: git diff bb825f5ae d403d3deb sobre los archivos de B = 29 archivos (ADR-059->060, X-Request-Id, simulador, modelo mezclado); ninguno borrado.
+
+## 2. ADR
+$ ls docs/Arquitectura | grep ADR-0(59|60) -> ADR-059 Orden de cobro por calificación.md · ADR-060 Kong OSS DB-less reemplaza a Spring Cloud Gateway.md
+$ git diff e028d447 HEAD --stat -- docs/Arquitectura/ADR-059* -> (vacio: intacto)
+$ git grep ADR-059 | grep -iE "kong|gateway|nginx|round|balanc|request-id|simulador" (fuera de evidencia/veredictos/pedidos) -> solo 2 lineas de entregas/B.md que DESCRIBEN la renumeracion
+$ planes/: las 5 marcas "[histórico: REEMPLAZADO por Kong ...]" dicen ADR-060
+$ python3 scripts/verificar_boveda.py -> cifras vigentes: 116 casos de uso · 366 tablas · 341 entidades · 206 restricciones · 58 ADR · TODO OK (exit 0)
+
+## 3. X-Request-Id contra Kong REAL (pre-function + correlation-id), ruta /api/v1/pagos/proveedores con token valido
+### curl (kong.yml :8000)
+UUID valido / UUID mayusculas / 32 hex -> 200, resp = upstream = valor del cliente
+sin cabecera / vacia / 'hola-mundo' / 31 hex / 33 hex / UUID con g / UUID + ' x' / comillas "' OR '1'='1 / <script> / 5000 'a' / 2 UUID repetidos / x-request-id '<b>'
+  -> 200, resp = upstream = UUID v4 generado por Kong (ej. abec01a6-442e-415c-8e60-ac31b482ac4b), nunca el valor del cliente
+### socket crudo (los tres artefactos, salida identica en :8000 :8001 :8002)
+CR suelto en valor       | HTTP/1.1 400 Bad Request | resp=7bb619df-4f62-42de-8d55-8726a4ad2659 | upstream=-
+LF suelto en valor       | HTTP/1.1 200 OK | resp=3f2b8c1e-9d4a-4e7b-8a1c-2b3c4d5e6f70 | upstream=['3f2b8c1e-9d4a-4e7b-8a1c-2b3c4d5e6f70']
+CRLF + cabecera nueva    | HTTP/1.1 200 OK | resp=3f2b8c1e-9d4a-4e7b-8a1c-2b3c4d5e6f70 | upstream=['3f2b8c1e-9d4a-4e7b-8a1c-2b3c4d5e6f70']
+obs-fold (CRLF+SP)       | HTTP/1.1 400 Bad Request | resp=3f2b8c1e-9d4a-4e7b-8a1c-2b3c4d5e6f70 | upstream=-
+TAB final                | HTTP/1.1 200 OK | resp=d2925cdc-dbfd-4103-b62e-250f22119da4 | upstream=['d2925cdc-dbfd-4103-b62e-250f22119da4']
+NUL en valor             | HTTP/1.1 400 Bad Request | resp=e8468265-9eeb-4735-b673-942a883bf900 | upstream=-
+5000 hex                 | HTTP/1.1 200 OK | resp=47f58e96-eb8c-493b-9b0b-904c7d12363d | upstream=['47f58e96-eb8c-493b-9b0b-904c7d12363d']
+UTF-8 (uuid con ñ)       | HTTP/1.1 200 OK | resp=fc1e077c-22b6-4b88-bbdf-c792e3a57eff | upstream=['fc1e077c-22b6-4b88-bbdf-c792e3a57eff']
+Lectura: CR suelto, obs-fold y NUL -> 400 de NGINX antes de los plugins; LF suelto / CRLF son terminadores de linea: la cabecera inyectada queda como OTRA cabecera y el X-Request-Id (un UUID valido) se conserva. En el 400 de obs-fold la respuesta lleva el UUID valido previo al fold. Ningun valor no validado llega al upstream ni vuelve reflejado.
+### plugins OSS en 3.9.1
+$ docker exec kong-local: ls kong/plugins -> correlation-id, pre-function; constants.lua (bundled) l.4 "correlation-id", l.34 "pre-function"; kong version 3.9.1; untrusted_lua = sandbox
+$ curl raw.githubusercontent.com/Kong/kong/3.9.1/{kong/plugins/pre-function/handler.lua, kong/plugins/correlation-id/handler.lua, LICENSE} -> 200 ×3; LICENSE = Apache License 2.0 (repo OSS)
+  correlation-id/handler.lua:57-62 (3.9.1): toma la cabecera del cliente y solo genera si falta o es "" -> por eso hace falta el pre-function que la BORRA si no valida (verificado en runtime arriba)
+$ docs.konghq.com / developer.konghq.com -> BLOCKED: proxy 403 / ENOTFOUND en esta sesion (no se pudo leer la doc web)
+
+## 4. H3.S4.M5
+$ python3 scripts/generar_gateway.py -> exit 0; git status limpio (sin diff) · --verificar -> exit 0 · test_generar_gateway.py -> Ran 21 tests ... OK
+### altas y bajas contra Kong real (token valido; {id} = UUID sintetico)
+=== Kong :8000
+-- ALTAS
+POST  /cuentas-bancarias/{id}/verificacion-operador -> 200 UPSTREAM path=/cuentas-bancarias/{id}/verificacion-operador
+GET   /entregas/mi-cobro                                 -> 200 UPSTREAM path=/entregas/mi-cobro
+GET   /entregas/{id}     -> 200 UPSTREAM path=/entregas/{id}
+GET   /desembolsos/estado-de-las-firmas                  -> 200 UPSTREAM path=/desembolsos/estado-de-las-firmas
+POST  /desembolsos/{id}/anulacion -> 200 UPSTREAM path=/desembolsos/{id}/anulacion
+POST  /entregas/{id}/refondeo -> 200 UPSTREAM path=/entregas/{id}/refondeo
+GET   /billetera/retiros/{id} -> 200 UPSTREAM path=/billetera/retiros/{id}
+POST  /reputacion/calificaciones/de-personas             -> 200 UPSTREAM path=/reputacion/calificaciones/de-personas
+-- BAJAS
+POST  /grupos/{id}/sorteo -> 200 UPSTREAM path=/grupos/{id}/sorteo
+POST  /grupos/{id}/sorteo/revelacion -> 200 UPSTREAM path=/grupos/{id}/sorteo/revelacion
+POST  /turnos/permutas                                   -> 200 UPSTREAM path=/turnos/permutas
+GET   /grupos/{id}/cupos/{id}/subastabilidad -> 200 UPSTREAM path=/grupos/{id}/cupos/{id}/subastabilidad
+GET   /grupos/{id}/elegibilidad-para-subasta -> 200 UPSTREAM path=/grupos/{id}/elegibilidad-para-subasta
+POST  /grupos/{id}/cupos/{id}/traspasos-por-subasta -> 200 UPSTREAM path=/grupos/{id}/cupos/{id}/traspasos-por-subasta
+=== Kong :8001
+-- ALTAS
+POST  /cuentas-bancarias/{id}/verificacion-operador -> 200 UPSTREAM path=/cuentas-bancarias/{id}/verificacion-operador
+GET   /entregas/mi-cobro                                 -> 200 UPSTREAM path=/entregas/mi-cobro
+GET   /entregas/{id}     -> 200 UPSTREAM path=/entregas/{id}
+GET   /desembolsos/estado-de-las-firmas                  -> 200 UPSTREAM path=/desembolsos/estado-de-las-firmas
+POST  /desembolsos/{id}/anulacion -> 200 UPSTREAM path=/desembolsos/{id}/anulacion
+POST  /entregas/{id}/refondeo -> 200 UPSTREAM path=/entregas/{id}/refondeo
+GET   /billetera/retiros/{id} -> 200 UPSTREAM path=/billetera/retiros/{id}
+POST  /reputacion/calificaciones/de-personas             -> 200 UPSTREAM path=/reputacion/calificaciones/de-personas
+-- BAJAS
+POST  /grupos/{id}/sorteo -> 200 UPSTREAM path=/grupos/{id}/sorteo
+POST  /grupos/{id}/sorteo/revelacion -> 200 UPSTREAM path=/grupos/{id}/sorteo/revelacion
+POST  /turnos/permutas                                   -> 200 UPSTREAM path=/turnos/permutas
+GET   /grupos/{id}/cupos/{id}/subastabilidad -> 200 UPSTREAM path=/grupos/{id}/cupos/{id}/subastabilidad
+GET   /grupos/{id}/elegibilidad-para-subasta -> 200 UPSTREAM path=/grupos/{id}/elegibilidad-para-subasta
+POST  /grupos/{id}/cupos/{id}/traspasos-por-subasta -> 200 UPSTREAM path=/grupos/{id}/cupos/{id}/traspasos-por-subasta
+=== Kong :8002
+-- ALTAS
+POST  /cuentas-bancarias/{id}/verificacion-operador -> 200 UPSTREAM path=/cuentas-bancarias/{id}/verificacion-operador
+GET   /entregas/mi-cobro                                 -> 200 UPSTREAM path=/entregas/mi-cobro
+GET   /entregas/{id}     -> 200 UPSTREAM path=/entregas/{id}
+GET   /desembolsos/estado-de-las-firmas                  -> 200 UPSTREAM path=/desembolsos/estado-de-las-firmas
+POST  /desembolsos/{id}/anulacion -> 200 UPSTREAM path=/desembolsos/{id}/anulacion
+POST  /entregas/{id}/refondeo -> 200 UPSTREAM path=/entregas/{id}/refondeo
+GET   /billetera/retiros/{id} -> 200 UPSTREAM path=/billetera/retiros/{id}
+POST  /reputacion/calificaciones/de-personas             -> 200 UPSTREAM path=/reputacion/calificaciones/de-personas
+-- BAJAS
+POST  /grupos/{id}/sorteo -> 200 UPSTREAM path=/grupos/{id}/sorteo
+POST  /grupos/{id}/sorteo/revelacion -> 200 UPSTREAM path=/grupos/{id}/sorteo/revelacion
+POST  /turnos/permutas                                   -> 200 UPSTREAM path=/turnos/permutas
+GET   /grupos/{id}/cupos/{id}/subastabilidad -> 200 UPSTREAM path=/grupos/{id}/cupos/{id}/subastabilidad
+GET   /grupos/{id}/elegibilidad-para-subasta -> 200 UPSTREAM path=/grupos/{id}/elegibilidad-para-subasta
+POST  /grupos/{id}/cupos/{id}/traspasos-por-subasta -> 200 UPSTREAM path=/grupos/{id}/cupos/{id}/traspasos-por-subasta
+Lectura: las 8 altas llegan al upstream en los 3 artefactos (PASS). Las 6 bajas TAMBIEN llegan al upstream de grupos por el prefijo /grupos y /turnos: Kong NO responde 404 (FAIL contra el criterio 'bajas -> 404 de Kong'). El ejecutor midio otro criterio (altas_bajas.py: 'llega por prefijo al servicio, que responde 410/404').
+(TEST_BUG del revisor, corregido: la 1.a corrida dio 501 intercalados porque mi eco no consumia el cuerpo del POST y rompia el keep-alive; se corrigio el eco y se repitio todo.)
+
+## 5. H3.S2.M6
+### Kong real: produccion (:8002) vs test (:8001) vs local (:8000); con y sin token
+=== Kong :8002
+/qr/simulador/avisos-de-pago                     con 404 {"message":"no Route matched with those values"}
+/qr/simulador/avisos-de-pago                     sin 404 {"message":"no Route matched with those values"}
+/qr/simulador/pagos/{id} con 404 {"message":"no Route matched with those values"}
+/qr/simulador/pagos/{id} sin 404 {"message":"no Route matched with those values"}
+/qr/simulador/pagos/{id}/aviso con 404 {"message":"no Route matched with those values"}
+/qr/simulador/pagos/{id}/aviso sin 404 {"message":"no Route matched with those values"}
+/qr/simulador/grupos/{id}/pagos con 404 {"message":"no Route matched with those values"}
+/qr/simulador/grupos/{id}/pagos sin 404 {"message":"no Route matched with those values"}
+/qr/simulador/grupos/{id}/avisos-de-pago con 404 {"message":"no Route matched with those values"}
+/qr/simulador/grupos/{id}/avisos-de-pago sin 404 {"message":"no Route matched with those values"}
+/qr/simulador                                    con 404 {"message":"no Route matched with those values"}
+/qr/simulador                                    sin 404 {"message":"no Route matched with those values"}
+/qr/simulador/                                   con 404 {"message":"no Route matched with those values"}
+/qr/simulador/                                   sin 404 {"message":"no Route matched with those values"}
+/qr/SIMULADOR/pagos/{id} con 200 "path": "/qr/SIMULADOR/pagos/{id}"
+/qr/SIMULADOR/pagos/{id} sin 401 {"message":"Unauthorized"}
+/qr//simulador/pagos/{id} con 404 {"message":"no Route matched with those values"}
+/qr//simulador/pagos/{id} sin 404 {"message":"no Route matched with those values"}
+/qr/./simulador/pagos/{id} con 404 {"message":"no Route matched with those values"}
+/qr/./simulador/pagos/{id} sin 404 {"message":"no Route matched with those values"}
+/qr/%73imulador/pagos/{id} con 404 {"message":"no Route matched with those values"}
+/qr/%73imulador/pagos/{id} sin 404 {"message":"no Route matched with those values"}
+/qr/simulador%2Fpagos/{id} con 200 "path": "/qr/simulador%2Fpagos/{id}"
+/qr/simulador%2Fpagos/{id} sin 401 {"message":"Unauthorized"}
+/qr/simulador/pagos/{id}?x=1 con 404 {"message":"no Route matched with those values"}
+/qr/simulador/pagos/{id}?x=1 sin 404 {"message":"no Route matched with those values"}
+/qr/ordenes                                      con 200 "path": "/qr/ordenes"
+/qr/ordenes                                      sin 401 {"message":"Unauthorized"}
+=== Kong :8001
+/qr/simulador/avisos-de-pago                     con 200 "path": "/qr/simulador/avisos-de-pago"
+/qr/simulador/avisos-de-pago                     sin 401 {"message":"Unauthorized"}
+/qr/simulador/pagos/{id} con 200 "path": "/qr/simulador/pagos/{id}"
+/qr/simulador/pagos/{id} sin 401 {"message":"Unauthorized"}
+/qr/simulador/pagos/{id}/aviso con 200 "path": "/qr/simulador/pagos/{id}/aviso"
+/qr/simulador/pagos/{id}/aviso sin 401 {"message":"Unauthorized"}
+/qr/simulador/grupos/{id}/pagos con 200 "path": "/qr/simulador/grupos/{id}/pagos"
+/qr/simulador/grupos/{id}/pagos sin 401 {"message":"Unauthorized"}
+/qr/simulador/grupos/{id}/avisos-de-pago con 200 "path": "/qr/simulador/grupos/{id}/avisos-de-pago"
+/qr/simulador/grupos/{id}/avisos-de-pago sin 401 {"message":"Unauthorized"}
+/qr/simulador                                    con 200 "path": "/qr/simulador"
+/qr/simulador                                    sin 401 {"message":"Unauthorized"}
+/qr/simulador/                                   con 200 "path": "/qr/simulador/"
+/qr/simulador/                                   sin 401 {"message":"Unauthorized"}
+/qr/SIMULADOR/pagos/{id} con 200 "path": "/qr/SIMULADOR/pagos/{id}"
+/qr/SIMULADOR/pagos/{id} sin 401 {"message":"Unauthorized"}
+/qr//simulador/pagos/{id} con 200 "path": "/qr/simulador/pagos/{id}"
+/qr//simulador/pagos/{id} sin 401 {"message":"Unauthorized"}
+/qr/./simulador/pagos/{id} con 200 "path": "/qr/simulador/pagos/{id}"
+/qr/./simulador/pagos/{id} sin 401 {"message":"Unauthorized"}
+/qr/%73imulador/pagos/{id} con 200 "path": "/qr/simulador/pagos/{id}"
+/qr/%73imulador/pagos/{id} sin 401 {"message":"Unauthorized"}
+/qr/simulador%2Fpagos/{id} con 200 "path": "/qr/simulador%2Fpagos/{id}"
+/qr/simulador%2Fpagos/{id} sin 401 {"message":"Unauthorized"}
+/qr/simulador/pagos/{id}?x=1 con 200 "path": "/qr/simulador/pagos/{id}?x=1"
+/qr/simulador/pagos/{id}?x=1 sin 401 {"message":"Unauthorized"}
+/qr/ordenes                                      con 200 "path": "/qr/ordenes"
+/qr/ordenes                                      sin 401 {"message":"Unauthorized"}
+=== Kong :8000
+/qr/simulador/avisos-de-pago                     con 200 "path": "/qr/simulador/avisos-de-pago"
+/qr/simulador/avisos-de-pago                     sin 401 {"message":"Unauthorized"}
+/qr/simulador/pagos/{id} con 200 "path": "/qr/simulador/pagos/{id}"
+/qr/simulador/pagos/{id} sin 401 {"message":"Unauthorized"}
+/qr/simulador/pagos/{id}/aviso con 200 "path": "/qr/simulador/pagos/{id}/aviso"
+/qr/simulador/pagos/{id}/aviso sin 401 {"message":"Unauthorized"}
+/qr/simulador/grupos/{id}/pagos con 200 "path": "/qr/simulador/grupos/{id}/pagos"
+/qr/simulador/grupos/{id}/pagos sin 401 {"message":"Unauthorized"}
+/qr/simulador/grupos/{id}/avisos-de-pago con 200 "path": "/qr/simulador/grupos/{id}/avisos-de-pago"
+/qr/simulador/grupos/{id}/avisos-de-pago sin 401 {"message":"Unauthorized"}
+/qr/simulador                                    con 200 "path": "/qr/simulador"
+/qr/simulador                                    sin 401 {"message":"Unauthorized"}
+/qr/simulador/                                   con 200 "path": "/qr/simulador/"
+/qr/simulador/                                   sin 401 {"message":"Unauthorized"}
+/qr/SIMULADOR/pagos/{id} con 200 "path": "/qr/SIMULADOR/pagos/{id}"
+/qr/SIMULADOR/pagos/{id} sin 401 {"message":"Unauthorized"}
+/qr//simulador/pagos/{id} con 200 "path": "/qr/simulador/pagos/{id}"
+/qr//simulador/pagos/{id} sin 401 {"message":"Unauthorized"}
+/qr/./simulador/pagos/{id} con 200 "path": "/qr/simulador/pagos/{id}"
+/qr/./simulador/pagos/{id} sin 401 {"message":"Unauthorized"}
+/qr/%73imulador/pagos/{id} con 200 "path": "/qr/simulador/pagos/{id}"
+/qr/%73imulador/pagos/{id} sin 401 {"message":"Unauthorized"}
+/qr/simulador%2Fpagos/{id} con 200 "path": "/qr/simulador%2Fpagos/{id}"
+/qr/simulador%2Fpagos/{id} sin 401 {"message":"Unauthorized"}
+/qr/simulador/pagos/{id}?x=1 con 200 "path": "/qr/simulador/pagos/{id}?x=1"
+/qr/simulador/pagos/{id}?x=1 sin 401 {"message":"Unauthorized"}
+/qr/ordenes                                      con 200 "path": "/qr/ordenes"
+/qr/ordenes                                      sin 401 {"message":"Unauthorized"}
+Lectura: produccion corta en el borde las 5 rutas del contrato y /qr/simulador, /qr//, /./, %73 (404 'no Route matched', igual que una ruta inexistente). Test y local las enrutan con jwt. Observacion: /qr/SIMULADOR/... y /qr/simulador%2F... pasan al prefijo /qr de aportes en produccion (no matchean el controlador del simulador; dependen del 404 del servicio y de @Profile).
+### el test muerde (mutantes en un worktree desechable de HEAD)
+CONTROL: --verificar exit=0 · test OK
+MUTANTE A (ruta aportes--simulador--a-mano agregada A MANO en kong.desplegado.yml, reenvia /qr/simulador/pagos/[^/]+): --verificar exit=1 "desactualizado ... kong.desplegado.yml" · test exit=1, FAIL test_lo_versionado_esta_al_dia
+MUTANTE B (ENTORNOS_CON_SIMULADOR incluye "produccion"): test exit=1, FAIL test_lo_versionado_esta_al_dia + FAIL test_produccion_no_tiene_ninguna_ruta_del_simulador
+MUTANTE C (se quita solo el bloqueo 404 de produccion): test exit=1, mismos 2 FAIL
+tras revertir: OK. Los dos chequeos corren en CI (ci.yml:180-181, paso 6k).
+### cableado por entorno
+local: compose/base.yml:236 CONFIG: kong.yml · TEST: host/reconstruir-si-cambio.sh:140, ensayos/arranque/construir_imagenes.sh:35, coolify image aportaya/kong:test (comentario l.58 con CONFIG=kong.test.yml), humo.sh:23
+PRODUCCION: ningun guion, workflow ni manifiesto construye la imagen con CONFIG=kong.desplegado.yml; solo el comentario de despliegue/kong/Dockerfile:9. infra.yml:75 / generar_k8s.py:338 emiten aportaya/kong:${VERSION} sin build.
+despliegue/kong/Dockerfile:13 ARG CONFIG=kong.yml -> un "docker build" sin --build-arg da la config LOCAL, que trae el simulador (fail-open).
+
+## 6. Regresion
+### 401 (los tres artefactos, salida identica)
+:8002 sin token                401
+:8002 basura                   401
+:8002 vencido                  401
+:8002 firma ajena              401
+:8002 kid ajeno                401
+:8002 firma alterada (medio)   401
+:8002 alg none                 401
+:8002 valido                   200
+:8002 token en query           401
+### failover kong-local (round-robin, aportes + aportes-2), 4 clientes, 1 GET/80 ms, docker stop|kill real de aportes-2 a t+3 s, 28 s de carga, 50 GET despues, docker start y espera por condicion a HEALTHY
+ronda 1 stop | durante: {200: 1036} {'aportes-2': 267, 'aportes': 769} 5xx=0 latmax=0.05s | despues:  50 200  | aportes-2 HEALTHY en 49s
+ronda 2 stop | durante: {200: 833} {'aportes-2': 241, 'aportes': 592} 5xx=0 latmax=6.00s | despues:  50 200  | aportes-2 HEALTHY en 49s
+ronda 3 stop | durante: {200: 876} {'aportes-2': 223, 'aportes': 653} 5xx=0 latmax=3.05s | despues:  50 200  | aportes-2 HEALTHY en 44s
+ronda 4 stop | durante: {200: 1050} {'aportes': 791, 'aportes-2': 259} 5xx=0 latmax=0.05s | despues:  50 200  | aportes-2 HEALTHY en 49s
+ronda 5b stop | durante: {200: 874} {'aportes': 634, 'aportes-2': 240} 5xx=0 latmax=3.05s | despues:  50 200  | aportes-2 HEALTHY en 47s
+ronda 1 kill | durante: {200: 1007} {'aportes': 954, 'aportes-2': 53} 5xx=0 latmax=0.06s | despues:  50 200  | aportes-2 HEALTHY en 38s
+ronda 2 kill | durante: {200: 863} {'aportes': 810, 'aportes-2': 53} 5xx=0 latmax=6.04s | despues:  50 200  | aportes-2 HEALTHY en 38s
+ronda 3 kill | durante: {200: 1026} {'aportes-2': 58, 'aportes': 968} 5xx=0 latmax=0.06s | despues:  50 200  | aportes-2 HEALTHY en 39s
+ronda 4 kill | durante: {200: 998} {'aportes-2': 52, 'aportes': 946} 5xx=0 latmax=0.05s | despues:  50 200  | aportes-2 HEALTHY en 38s
+ronda 5 kill | durante: {200: 1009} {'aportes': 952, 'aportes-2': 57} 5xx=0 latmax=0.06s | despues:  50 200  | aportes-2 HEALTHY en 38s
+(ronda 5 stop original: 1356 × 401 por vencimiento de MI token sintetico (TTL 600 s) -> TEST_BUG del banco; repetida como 5b con TTL 3 h)
+docker logs: binaryheap = 0 en los 3 Kong; [error] solo 'connect() failed (111)' / 'timed out while connecting' durante el apagado (reintentados por Kong, 0 × 5xx al cliente)
+$ docker compose -f despliegue/compose/base.yml config -q -> 0 · docker-compose.coolify.yml config -q -> 0 · generar_compose.py --coolify + git diff --exit-code -> 0
+
+## No cubierto
+Servicio grupos/aportes REAL detras de Kong (el 410 de las bajas y el 404 por @Profile no se vieron); D3 con 15 servicios; VPS de TEST; CI en GitHub; doc web de Kong (bloqueada); mas de 100 cabeceras para X-Request-Id; build -x test de Gradle (no se re-corrio: B6 no toca servicios/).

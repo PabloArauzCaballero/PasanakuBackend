@@ -1,0 +1,20 @@
+/* La bandeja va antes que el catálogo: es lo que el operador tiene que hacer hoy. */
+.bandeja { display: grid; gap: var(--s3); min-width: 0; padding: var(--s4); border: var(--borde-fino) solid color-mix(in srgb, var(--warn) 45%, transparent); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sombra-1); }
+h2, h3, p, dl, dd { margin: 0; }
+h3 { padding-top: var(--s3); border-top: var(--borde-fino) solid var(--border); font: var(--t-cuerpo-fuerte); color: var(--text); }
+.cuenta { color: var(--text-2); font-weight: 400; }
+.resumen { font: var(--t-cuerpo-chico); color: var(--text-2); }
+.item { display: grid; gap: var(--s2); min-width: 0; padding: var(--s3); border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); background: var(--warn-bg); }
+.item.mia { background: var(--surface-2); border-style: dashed; }
+.titulo { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s2); color: var(--text); overflow-wrap: anywhere; }
+code { padding: 0 var(--s2); border-radius: var(--r-sm); background: var(--surface-2); color: var(--text); font-family: var(--mono); font-size: .92em; overflow-wrap: anywhere; }
+.cifra { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s2); font: var(--t-cifra); letter-spacing: var(--t-cifra-track); color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.moneda { font: var(--t-cuerpo-fuerte); color: var(--text-2); }
+.detalle { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); }
+.detalle div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); min-width: 0; }
+/* Sobre el fondo de aviso el gris secundario no alcanza 4,5:1: los rótulos van en el color del texto. */
+.detalle dt { font: var(--t-cuerpo-chico); color: var(--text); font-weight: 600; }
+.detalle dd { font: var(--t-cuerpo-chico); color: var(--text); overflow-wrap: anywhere; }
+.acciones { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.nota { font: var(--t-ayuda); color: var(--text-2); }
+.item .nota { color: var(--text); }

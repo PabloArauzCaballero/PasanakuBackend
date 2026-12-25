@@ -6,11 +6,11 @@
 Cuatro comprobaciones, todas contra texto que ya existe:
 
   1 · PANTALLAS   toda ruta que docs/Views/AportaYa-Maqueta.md lista en sus tablas
-                  aparece en planes/22 (normalizada a :param), o esta en el mapa de
-                  renombres de abajo, y el destino del renombre aparece en planes/22.
-  2 · PIEZAS      toda pieza de planes/20 §2 esta en planes/22 §6, y toda pieza de
-                  planes/22 §6 esta en planes/11 F1.9 (el alcance de F1-W / F1-M).
-  3 · MUNDOS      cada pieza de planes/22 §6 tiene al menos un mundo marcado.
+                  aparece en docs/planes/22 (normalizada a :param), o esta en el mapa de
+                  renombres de abajo, y el destino del renombre aparece en docs/planes/22.
+  2 · PIEZAS      toda pieza de docs/planes/20 §2 esta en docs/planes/22 §6, y toda pieza de
+                  docs/planes/22 §6 esta en docs/planes/11 F1.9 (el alcance de F1-W / F1-M).
+  3 · MUNDOS      cada pieza de docs/planes/22 §6 tiene al menos un mundo marcado.
   4 · SIN RESTOS  los planes de frontend no nombran el stack anterior fuera de las
                   secciones que hablan de la transicion.
 
@@ -25,10 +25,10 @@ if hasattr(sys.stdout, "reconfigure"):
 
 R = pathlib.Path(__file__).resolve().parent.parent
 MAQUETA = R / "docs/Views/AportaYa-Maqueta.md"
-P11 = R / "planes/11 Fases F0 y F1 · Cimientos y sistema de diseño.md"
-P20 = R / "planes/20 Maqueta de referencia · deltas del frontend.md"
-P22 = R / "planes/22 Mapa de la maqueta · pantalla, carril y mundo.md"
-PLANES_FRONT = [R / "planes" / n for n in (
+P11 = R / "docs/planes/11 Fases F0 y F1 · Cimientos y sistema de diseño.md"
+P20 = R / "docs/planes/20 Maqueta de referencia · deltas del frontend.md"
+P22 = R / "docs/planes/22 Mapa de la maqueta · pantalla, carril y mundo.md"
+PLANES_FRONT = [R / "docs/planes" / n for n in (
     "10 Plan maestro del frontend.md",
     "10b Estándar de ejecución del frontend.md",
     "11 Fases F0 y F1 · Cimientos y sistema de diseño.md",
@@ -39,7 +39,7 @@ PLANES_FRONT = [R / "planes" / n for n in (
     "22 Mapa de la maqueta · pantalla, carril y mundo.md",
 )]
 
-# Rutas de la maqueta que planes/22 escribe con otro nombre, y por que.
+# Rutas de la maqueta que docs/planes/22 escribe con otro nombre, y por que.
 # La clave es la ruta de la maqueta normalizada; el valor, la ruta del plan.
 RENOMBRES = {
     "aportes/mis-obligaciones": "/billetera/aportes",                       # el dominio es billetera (M2)
@@ -86,7 +86,7 @@ def piezas_de(texto, inicio, fin):
 
 
 def main():
-    print("=== 1 · PANTALLAS DE LA MAQUETA EN planes/22 ===")
+    print("=== 1 · PANTALLAS DE LA MAQUETA EN docs/planes/22 ===")
     p22 = P22.read_text(encoding="utf-8")
     p22_rutas = set()
     for r in re.findall(r"`(/[a-z][a-z0-9/:\-,{} ]*)`", p22):
@@ -106,7 +106,7 @@ def main():
         if destino in p22_rutas:
             continue
         faltan.append(f"{ruta} → {destino}")
-    check(not faltan, f"toda ruta de la maqueta tiene su fila en planes/22 {faltan[:6] or ''}")
+    check(not faltan, f"toda ruta de la maqueta tiene su fila en docs/planes/22 {faltan[:6] or ''}")
 
     print("=== 2 · PIEZAS ===")
     p20 = P20.read_text(encoding="utf-8")
@@ -119,13 +119,13 @@ def main():
     f19 = piezas_de(p11, "## F1.9", "**Entregable F1:**")
     piezas11 = set(re.findall(r"`([A-Z][A-Za-z]+)`", f19))
     no_en_22 = sorted(piezas20 - piezas22)
-    check(not no_en_22, f"toda pieza de planes/20 §2 está en planes/22 §6 {no_en_22 or ''}")
+    check(not no_en_22, f"toda pieza de docs/planes/20 §2 está en docs/planes/22 §6 {no_en_22 or ''}")
     no_en_11 = sorted(piezas22 - piezas11)
-    check(not no_en_11, f"toda pieza de planes/22 §6 está en el alcance F1.9 de planes/11 {no_en_11 or ''}")
+    check(not no_en_11, f"toda pieza de docs/planes/22 §6 está en el alcance F1.9 de docs/planes/11 {no_en_11 or ''}")
 
     print("=== 3 · MUNDOS ===")
     sin_mundo = [f[0] for f in filas22 if "✔" not in f[1] and "✔" not in f[2]]
-    check(not sin_mundo, f"cada pieza de planes/22 §6 tiene al menos un mundo {sin_mundo or ''}")
+    check(not sin_mundo, f"cada pieza de docs/planes/22 §6 tiene al menos un mundo {sin_mundo or ''}")
     print(f"        {len(filas22)} piezas · {sum(1 for f in filas22 if '✔' in f[1])} Flutter · "
           f"{sum(1 for f in filas22 if '✔' in f[2])} Angular")
 

@@ -1,0 +1,31 @@
+Automatically searching for and using Vitest configuration file.
+❯ Building...
+✔ Building...
+Application bundle generation complete. [23.191 seconds] - 2026-12-08T20:56:45.436Z
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8113: Campo is not used within the template of AbrirCaso[0m [1m[35m[plugin angular-compiler][0m
+
+    /home/user/wt-recarga/apps/backoffice/src/app/rutas/cumplimiento/alertas/abrir-caso.ts:22:21:
+[37m      22 │   imports: [Dialogo, [32mCampo[37m, AreaDeTexto, ErrorDeEnvio],
+         ╵                      [32m~~~~~[0m
+
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest-base.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/home/user/wt-recarga/apps/backoffice[39m
+
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: Window's confirm() method
+Not implemented: Window's confirm() method
+
+[2m Test Files [22m [1m[32m230 passed[39m[22m[90m (230)[39m
+[2m      Tests [22m [1m[32m1696 passed[39m[22m[90m (1696)[39m
+[2m   Start at [22m 20:56:45
+[2m   Duration [22m 48.48s[2m (transform 4.31s, setup 783ms, import 2.40s, tests 44.28s, environment 372ms)[22m
+
+rc=0

@@ -1,0 +1,193 @@
+# H5.S1.M1 ronda 5 (EJEC-G5) — --verificar como contrato, REV-G4 puntos 1-4
+# fecha 2026-12-03T16:47:47Z · head base b4544d4f2
+
+$ python3 evidencia/H5.S1.M1-inventariar.py --verificar inventario/kafka.md; echo rc=$?
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=0
+rc=0
+
+$ python3 evidencia/H5.S1.M1-inventariar.py --verificar <inventario de b4544d4f2, sin la linea |---| de la tabla> | tail -1
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 0 filas · citas leidas=0 · faltantes=340 · fallos=680
+rc=1
+
+$ python3 evidencia/H5.S1.M1-inventariar.py evidencia/H5.S1.M1-kafka-topics-list.txt  (linea TOTAL; y la tabla generada, head -342, contra la de inventario/kafka.md con diff)
+TOTAL broker aportaya.*=334 · DLT=52 · tipos emitidos=283 (rastreo 274 + indicadores 8 + revocacion 1) · emitidos sin topico=6 · sin productor=2 · fantasmas=3 · listeners=26 · topicos consumidos=53 · consumidos sin DLT=1 · descartes=0 · filas=340
+TABLA_IDENTICA
+
+$ bash evidencia/H5.S1.M1-mutantes-verificar.sh; echo rc=$?
+== original: exit=0 (esperado 0)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=0
+== r1_segunda_cita_falsa_con_punto_y_coma: exit=1 (esperado 1)
+FALLO aportaya.identidad.rol_asignado: emision cita `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeCuenta.java:94` y ese sitio no emite el tipo (reales: servicios/identidad/src/main/java/bo/aportaya/identidad/
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=488 · faltantes=0 · fallos=1
+== r2_cita_falsa_sin_backticks_tras_br: exit=1 (esperado 1)
+FALLO aportaya.identidad.rol_asignado: emision cita `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeCuenta.java:94` y ese sitio no emite el tipo (reales: servicios/identidad/src/main/java/bo/aportaya/identidad/
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=488 · faltantes=0 · fallos=1
+== r3_fila_duplicada_falsa_antes: exit=1 (esperado 1)
+FALLO fila REPETIDA aportaya.identidad.rol_asignado (lineas 215 y 216)
+FALLO aportaya.identidad.rol_asignado: emision cita `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeCuenta.java:94` y ese sitio no emite el tipo (reales: servicios/identidad/src/main/java/bo/aportaya/identidad/
+FALLO aportaya.identidad.rol_asignado: «literal en `servicios/identidad/src/main/java/bo/aportaya/identidad/dominio/HechoDeAcceso.java:59`» no es la linea del literal de ese tipo para el sitio `servicios/identidad/src/main/java/bo/aportay
+FALLO aportaya.identidad.rol_asignado: falta el sitio real de emision `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeAccesos.java:57` (linea 215)
+== r4_fila_duplicada_falsa_despues: exit=1 (esperado 1)
+FALLO fila REPETIDA aportaya.identidad.rol_asignado (lineas 215 y 216)
+FALLO aportaya.identidad.rol_asignado: emision cita `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeCuenta.java:94` y ese sitio no emite el tipo (reales: servicios/identidad/src/main/java/bo/aportaya/identidad/
+FALLO aportaya.identidad.rol_asignado: «literal en `servicios/identidad/src/main/java/bo/aportaya/identidad/dominio/HechoDeAcceso.java:59`» no es la linea del literal de ese tipo para el sitio `servicios/identidad/src/main/java/bo/aportay
+FALLO aportaya.identidad.rol_asignado: falta el sitio real de emision `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeAccesos.java:57` (linea 216)
+== r5_indicador_linea_75: exit=1 (esperado 1)
+FALLO aportaya.entregas.indicador_calculado (indicador): emision cita ['plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/PublicadorDeIndicadores.java:75'] y el sitio localizado en el codigo es ['plataforma/comun-m
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=1
+== r6_sitio_real_mas_uno: exit=1 (esperado 1)
+FALLO aportaya.transparencia.cadena_rota: emision cita `servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/CU73VerificarCadena.java:118` y ese sitio no emite el tipo (reales: servicios/transparencia/src/main/java/bo/
+FALLO aportaya.transparencia.cadena_rota: falta el sitio real de emision `servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/CU73VerificarCadena.java:117` (linea 391)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=2
+== r7_consumidor_39_a_12: exit=1 (esperado 1)
+FALLO aportaya.aportes.periodo_recaudado: consumidor `servicios/entregas/src/main/java/bo/aportaya/entregas/consumo/ConsumidorDePeriodoRecaudadoKafka.java:12` no es un @KafkaListener (linea 76)
+FALLO aportaya.aportes.periodo_recaudado: falta el consumidor `servicios/entregas/src/main/java/bo/aportaya/entregas/consumo/ConsumidorDePeriodoRecaudadoKafka.java:39` (escucha este topico) (linea 76)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=2
+== r8_dueno_aportes_a_entregas: exit=1 (esperado 1)
+FALLO aportaya.aportes.aporte_cobrado (linea 65): dueno «entregas» y el esperado es «aportes»
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=1
+== m1_cita_extra_falsa_en_rol_asignado: exit=1 (esperado 1)
+FALLO aportaya.identidad.rol_asignado: emision cita `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeCuenta.java:94` y ese sitio no emite el tipo (reales: servicios/identidad/src/main/java/bo/aportaya/identidad/
+FALLO aportaya.identidad.rol_asignado: «literal en `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeCuenta.java:45`» no es la linea del literal de ese tipo para el sitio `servicios/identidad/src/main/java/bo/a
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=489 · faltantes=0 · fallos=2
+== m2_cita_real_reemplazada: exit=1 (esperado 1)
+FALLO aportaya.identidad.usuario_interno_creado: emision cita `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeCuenta.java:94` y ese sitio no emite el tipo (reales: servicios/identidad/src/main/java/bo/aportaya/
+FALLO aportaya.identidad.usuario_interno_creado: «literal en `servicios/identidad/src/main/java/bo/aportaya/identidad/dominio/HechoDeAcceso.java:62`» no es la linea del literal de ese tipo para el sitio `servicios/identidad/src/main/java/
+FALLO aportaya.identidad.usuario_interno_creado: falta el sitio real de emision `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeAccesos.java:57` (linea 239)
+FALLO aportaya.identidad.usuario_interno_creado: falta «literal en `servicios/identidad/src/main/java/bo/aportaya/identidad/dominio/HechoDeAcceso.java:62`» del sitio `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/Bita
+== m3_literal_de_otro_tipo: exit=1 (esperado 1)
+FALLO aportaya.identidad.rol_asignado: «literal en `servicios/identidad/src/main/java/bo/aportaya/identidad/dominio/HechoDeAcceso.java:60`» no es la linea del literal de ese tipo para el sitio `servicios/identidad/src/main/java/bo/aportay
+FALLO aportaya.identidad.rol_asignado: falta «literal en `servicios/identidad/src/main/java/bo/aportaya/identidad/dominio/HechoDeAcceso.java:59`» del sitio `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeAcce
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=2
+== m4_cita_de_cadena_verificada_en_cadena_rota: exit=1 (esperado 1)
+FALLO aportaya.transparencia.cadena_rota: emision cita `servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/CU73VerificarCadena.java:104` y ese sitio no emite el tipo (reales: servicios/transparencia/src/main/java/bo/
+FALLO aportaya.transparencia.cadena_rota: falta el sitio real de emision `servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/CU73VerificarCadena.java:117` (linea 391)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=2
+== p1_consumidores_del_archivo_expandidos: exit=1 (esperado 1)
+FALLO aportaya.aportes.aporte_cobrado: consumidor `servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/consumo/ConsumidorDeAvisosDelCicloKafka.java:65` es un @KafkaListener de ['aportaya.nucleo_financiero.aporte_aplicado'], no
+FALLO aportaya.aportes.aporte_cobrado: consumidor `servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/consumo/ConsumidorDeAvisosDelCicloKafka.java:74` es un @KafkaListener de ['aportaya.nucleo_financiero.aporte_no_aplicado'],
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=489 · faltantes=0 · fallos=2
+== p2_consumidor_omitido: exit=1 (esperado 1)
+FALLO aportaya.identidad.aviso_de_acceso_solicitado: falta el consumidor `servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/consumo/ConsumidorDeAvisosDeAccesoKafka.java:42` (escucha este topico) (linea 195)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=486 · faltantes=0 · fallos=1
+== p3_servicio_del_consumidor_cambiado: exit=1 (esperado 1)
+FALLO aportaya.aportes.aporte_cobrado: consumidor `servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/consumo/ConsumidorDeAportesKafka.java:52` rotulado «garantia» y es de nucleo-financiero (linea 65)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=1
+== p4_consumidor_falso_sin_backticks: exit=1 (esperado 1)
+FALLO aportaya.aportes.aporte_cobrado: consumidor `servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/consumo/ConsumidorDeAvisosDelCicloKafka.java:65` es un @KafkaListener de ['aportaya.nucleo_financiero.aporte_aplicado'], no
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=488 · faltantes=0 · fallos=1
+== p5_G5_borrado: exit=1 (esperado 1)
+FALLO aportaya.identidad.aviso_de_acceso_solicitado se consume, no tiene .DLT en el broker y el inventario no lo declara en G-5
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=1
+== p6_via_cambiada: exit=1 (esperado 1)
+FALLO aportaya.transparencia.cadena_rota: `servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/CU73VerificarCadena.java:117` declara via «constante» y el rastreo dice «literal» (linea 391)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=1
+== p7_literal_en_al_inicio_de_la_llamada: exit=1 (esperado 1)
+FALLO aportaya.transparencia.resena_publicada: «literal en `servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/CU76PublicarResena.java:178`» no es la linea del literal de ese tipo para el sitio `servicios/transpare
+FALLO aportaya.transparencia.resena_publicada: falta «literal en `servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/CU76PublicarResena.java:181`» del sitio `servicios/transparencia/src/main/java/bo/aportaya/transp
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=2
+== p8_fila_borrada: exit=1 (esperado 1)
+FALLO FALTA la fila de aportaya.tarifas.comision_devuelta
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 339 filas · citas leidas=486 · faltantes=1 · fallos=1
+== p9_conteo_de_la_DLT: exit=1 (esperado 1)
+FALLO aportaya.aportes.aporte_cobrado.DLT: la celda de consumo de la DLT debe decir «consumidores del topico base: 2» sin citas (linea 66)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=1
+== p10_revocacion_linea_176: exit=1 (esperado 1)
+FALLO aportaya.identidad.revocacion (revocacion): emision cita ['servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/VigiaDeRevocaciones.java:176'] y el sitio localizado en el codigo es ['servicios/identidad/src/main/jav
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=1
+== p11_fantasma_linea_41: exit=1 (esperado 1)
+FALLO aportaya.aportes.reversas: FANTASMA cita `servicios/aportes/src/main/java/bo/aportaya/aportes/consumo/ConsumidorDeTransaccionesReversadasKafka.java:41` y esa linea no contiene el literal "aportes.reversas" (linea 82)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=1
+== p12_sitio_real_omitido: exit=1 (esperado 1)
+FALLO aportaya.nucleo_financiero.retiro_rechazado: falta el sitio real de emision `servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/ResolucionDeRetiro.java:281` (linea 326)
+FALLO aportaya.nucleo_financiero.retiro_rechazado: falta «literal en `servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/ResolucionDeRetiro.java:282`» del sitio `servicios/nucleo-financiero/src/main/java/bo/
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=485 · faltantes=0 · fallos=2
+== n1_lista_con_espacio_57_65: exit=1 (esperado 1)
+FALLO aportaya.aportes.aporte_cobrado: consumidor `servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/consumo/ConsumidorDeAvisosDelCicloKafka.java:65` es un @KafkaListener de ['aportaya.nucleo_financiero.aporte_aplicado'], no
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=488 · faltantes=0 · fallos=1
+== n2_cita_a_application_yml: exit=1 (esperado 1)
+FALLO aportaya.aportes.aporte_cobrado: emision: «servicios/aportes/src/main/resources/application.yml:12» no es una cita `servicios|plataforma/…/Archivo.java:N` legible (extension, caracteres o separador no admitidos) (linea 65)
+FALLO aportaya.aportes.aporte_cobrado: emision: referencia archivo:linea que no es una cita `servicios|plataforma/…:N` («n.yml:1…») (linea 65)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=2
+== n3_dup_pipe_sin_espacio: exit=1 (esperado 1)
+FALLO fila REPETIDA aportaya.identidad.rol_asignado (lineas 215 y 216)
+FALLO aportaya.identidad.rol_asignado: emision cita `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeCuenta.java:94` y ese sitio no emite el tipo (reales: servicios/identidad/src/main/java/bo/aportaya/identidad/
+FALLO aportaya.identidad.rol_asignado: «literal en `servicios/identidad/src/main/java/bo/aportaya/identidad/dominio/HechoDeAcceso.java:59`» no es la linea del literal de ese tipo para el sitio `servicios/identidad/src/main/java/bo/aportay
+FALLO aportaya.identidad.rol_asignado: falta el sitio real de emision `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeAccesos.java:57` (linea 216)
+== n4_dup_sangria_2: exit=1 (esperado 1)
+FALLO fila REPETIDA aportaya.identidad.rol_asignado (lineas 215 y 216)
+FALLO aportaya.identidad.rol_asignado: emision cita `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeCuenta.java:94` y ese sitio no emite el tipo (reales: servicios/identidad/src/main/java/bo/aportaya/identidad/
+FALLO aportaya.identidad.rol_asignado: «literal en `servicios/identidad/src/main/java/bo/aportaya/identidad/dominio/HechoDeAcceso.java:59`» no es la linea del literal de ese tipo para el sitio `servicios/identidad/src/main/java/bo/aportay
+FALLO aportaya.identidad.rol_asignado: falta el sitio real de emision `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeAccesos.java:57` (linea 216)
+== n5_dup_topico_sin_backticks: exit=1 (esperado 1)
+FALLO fila REPETIDA aportaya.identidad.rol_asignado (lineas 215 y 216)
+FALLO aportaya.identidad.rol_asignado: emision cita `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeCuenta.java:94` y ese sitio no emite el tipo (reales: servicios/identidad/src/main/java/bo/aportaya/identidad/
+FALLO aportaya.identidad.rol_asignado: «literal en `servicios/identidad/src/main/java/bo/aportaya/identidad/dominio/HechoDeAcceso.java:59`» no es la linea del literal de ese tipo para el sitio `servicios/identidad/src/main/java/bo/aportay
+FALLO aportaya.identidad.rol_asignado: falta el sitio real de emision `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeAccesos.java:57` (linea 216)
+== n6_cita_con_elipsis: exit=1 (esperado 1)
+FALLO aportaya.identidad.rol_asignado: emision: «servicios/identidad/…/BitacoraDeCuenta.java:94» no es una cita `servicios|plataforma/…/Archivo.java:N` legible (extension, caracteres o separador no admitidos) (linea 215)
+FALLO aportaya.identidad.rol_asignado: emision: referencia archivo:linea que no es una cita `servicios|plataforma/…:N` («a.java:9…») (linea 215)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=2
+== n7_sitio_real_repetido_via_falsa: exit=1 (esperado 1)
+FALLO aportaya.identidad.rol_asignado: emision cita `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeAccesos.java:57` mas veces que sus 1 origen(es) reales (linea 215)
+FALLO aportaya.identidad.rol_asignado: `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeAccesos.java:57` declara via «literal» y el rastreo dice «enum» (linea 215)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=488 · faltantes=0 · fallos=2
+== s1_dup_sin_pipes_inicial_ni_final: exit=1 (esperado 1)
+FALLO fila REPETIDA aportaya.identidad.rol_asignado (lineas 215 y 216)
+FALLO aportaya.identidad.rol_asignado: emision cita `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeCuenta.java:94` y ese sitio no emite el tipo (reales: servicios/identidad/src/main/java/bo/aportaya/identidad/
+FALLO aportaya.identidad.rol_asignado: «literal en `servicios/identidad/src/main/java/bo/aportaya/identidad/dominio/HechoDeAcceso.java:59`» no es la linea del literal de ese tipo para el sitio `servicios/identidad/src/main/java/bo/aportay
+FALLO aportaya.identidad.rol_asignado: falta el sitio real de emision `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeAccesos.java:57` (linea 216)
+== s2_dup_topico_en_code_html: exit=1 (esperado 1)
+FALLO fila REPETIDA aportaya.identidad.rol_asignado (lineas 215 y 216)
+FALLO aportaya.identidad.rol_asignado: emision cita `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeCuenta.java:94` y ese sitio no emite el tipo (reales: servicios/identidad/src/main/java/bo/aportaya/identidad/
+FALLO aportaya.identidad.rol_asignado: «literal en `servicios/identidad/src/main/java/bo/aportaya/identidad/dominio/HechoDeAcceso.java:59`» no es la linea del literal de ese tipo para el sitio `servicios/identidad/src/main/java/bo/aportay
+FALLO aportaya.identidad.rol_asignado: falta el sitio real de emision `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeAccesos.java:57` (linea 216)
+== s3_dup_topico_con_escape_markdown: exit=1 (esperado 1)
+FALLO fila REPETIDA aportaya.identidad.rol_asignado (lineas 215 y 216)
+FALLO aportaya.identidad.rol_asignado: emision cita `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeCuenta.java:94` y ese sitio no emite el tipo (reales: servicios/identidad/src/main/java/bo/aportaya/identidad/
+FALLO aportaya.identidad.rol_asignado: «literal en `servicios/identidad/src/main/java/bo/aportaya/identidad/dominio/HechoDeAcceso.java:59`» no es la linea del literal de ese tipo para el sitio `servicios/identidad/src/main/java/bo/aportay
+FALLO aportaya.identidad.rol_asignado: falta el sitio real de emision `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeAccesos.java:57` (linea 216)
+== s4_ruta_con_espacio: exit=1 (esperado 1)
+FALLO aportaya.identidad.rol_asignado: emision: «servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/Bitacora DeCuenta.java:» no es una cita `servicios|plataforma/…/Archivo.java:N` legible (extension, caracteres o separad
+FALLO aportaya.identidad.rol_asignado: emision: referencia archivo:linea que no es una cita `servicios|plataforma/…:N` («a.java:9…») (linea 215)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=2
+== s5_extension_kt: exit=1 (esperado 1)
+FALLO aportaya.identidad.rol_asignado: emision: «servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeCuenta.kt:94» no es una cita `servicios|plataforma/…/Archivo.java:N` legible (extension, caracteres o separado
+FALLO aportaya.identidad.rol_asignado: emision: referencia archivo:linea que no es una cita `servicios|plataforma/…:N` («a.kt:9…») (linea 215)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=2
+== s6_cita_falsa_en_html_code: exit=1 (esperado 1)
+FALLO aportaya.identidad.rol_asignado: emision cita `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeCuenta.java:94` y ese sitio no emite el tipo (reales: servicios/identidad/src/main/java/bo/aportaya/identidad/
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=488 · faltantes=0 · fallos=1
+== s7_lista_espacio_antes_de_la_coma: exit=1 (esperado 1)
+FALLO aportaya.aportes.aporte_cobrado: consumidor `servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/consumo/ConsumidorDeAvisosDelCicloKafka.java:65` es un @KafkaListener de ['aportaya.nucleo_financiero.aporte_aplicado'], no
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=488 · faltantes=0 · fallos=1
+== s8_lista_con_y: exit=1 (esperado 1)
+FALLO aportaya.aportes.aporte_cobrado: consumo: numero de linea colgado despues de una cita (lista con separador no admitido) (linea 65)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=1
+== s9_segunda_aparicion_via_distinta: exit=1 (esperado 1)
+FALLO aportaya.nucleo_financiero.retencion_liberada: `servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU13RetenerSaldo.java:244` declara via «literal» y el rastreo dice «parametro» (linea 323)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=1
+== s10_ruta_con_puntos_dobles: exit=1 (esperado 1)
+FALLO aportaya.identidad.rol_asignado: emision: «servicios/identidad/../identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDe» no es una cita `servicios|plataforma/…/Archivo.java:N` legible (extension, caracteres o separad
+FALLO aportaya.identidad.rol_asignado: emision: referencia archivo:linea que no es una cita `servicios|plataforma/…:N` («a.java:9…») (linea 215)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=2
+== s11_consumidor_archivo_inexistente: exit=1 (esperado 1)
+FALLO aportaya.aportes.periodo_recaudado: consumo: `servicios/entregas/src/main/java/bo/aportaya/entregas/consumo/NoExiste.java` no es un archivo del repo (linea 76)
+FALLO aportaya.aportes.periodo_recaudado: consumidor `servicios/entregas/src/main/java/bo/aportaya/entregas/consumo/NoExiste.java:10` no es un @KafkaListener (linea 76)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=488 · faltantes=0 · fallos=2
+== s12_fila_de_topico_en_la_tabla_de_hallazgos: exit=1 (esperado 1)
+FALLO linea 60: fila de topico aportaya.identidad.rol_asignado fuera de la tabla de topicos
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=1
+== s13_consumidor_falso_en_span_html: exit=1 (esperado 1)
+FALLO aportaya.aportes.aporte_cobrado: consumidor `servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/consumo/ConsumidorDeAvisosDelCicloKafka.java:65` es un @KafkaListener de ['aportaya.nucleo_financiero.aporte_aplicado'], no
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=488 · faltantes=0 · fallos=1
+== c1_separador_punto_y_coma_en_emision: exit=0 (esperado 0)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=0
+== c2_consumidor_sin_backticks: exit=0 (esperado 0)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=0
+== c3_fila_real_pipe_pegado_sin_backticks_y_sangria: exit=0 (esperado 0)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=0
+== c4_celda_dueno_con_espacios_de_relleno: exit=0 (esperado 0)
+verificar inventario: 274 tipos por `new EventoDominio(` · 26 listeners · 340 filas · citas leidas=487 · faltantes=0 · fallos=0
+casos=48 (44 mutantes + 4 controles) vivos=0 invalidos=0
+rc=0

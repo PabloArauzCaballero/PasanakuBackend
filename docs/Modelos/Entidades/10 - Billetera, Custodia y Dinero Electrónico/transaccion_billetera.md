@@ -10,7 +10,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 20
 fk_salientes: 5
-fk_entrantes: 14
+fk_entrantes: 16
 append_only: true
 ---
 
@@ -50,7 +50,10 @@ append_only: true
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
 | `ix_transaccion_ocurrida` | INDEX | `ocurrida_en` |
+| `uq_tx_compra_mercado_origen` | UNIQUE parcial | `origen_id` |
 | `uq_tx_idem` | UNIQUE | expresión |
+| `uq_tx_inversion_origen` | UNIQUE parcial | `origen_id` |
+| `uq_tx_rescate_origen` | UNIQUE parcial | `origen_id` |
 
 ## Claves foráneas salientes
 
@@ -75,15 +78,17 @@ append_only: true
 | [[movimiento_billetera]] | `transaccion_id` | 10 | [[movimiento_billetera.transaccion_id → transaccion_billetera]] |
 | [[orden_recarga]] | `transaccion_id` | 10 | [[orden_recarga.transaccion_id → transaccion_billetera]] |
 | [[orden_retiro]] | `transaccion_id` | 10 | [[orden_retiro.transaccion_id → transaccion_billetera]] |
+| [[qr_transferencia]] | `transaccion_id` | 10 | [[qr_transferencia.transaccion_id → transaccion_billetera]] |
 | [[registro_operacion_relevante]] | `transaccion_id` | ↗ 12 | [[registro_operacion_relevante.transaccion_id → transaccion_billetera]] |
 | [[retencion_saldo]] | `transaccion_origen_id` | 10 | [[retencion_saldo.transaccion_origen_id → transaccion_billetera]] |
 | [[reverso_transaccion]] | `transaccion_original_id` | 10 | [[reverso_transaccion.transaccion_original_id → transaccion_billetera]] |
 | [[reverso_transaccion]] | `transaccion_reverso_id` | 10 | [[reverso_transaccion.transaccion_reverso_id → transaccion_billetera]] |
+| [[solicitud_reverso]] | `transaccion_original_id` | 10 | [[solicitud_reverso.transaccion_original_id → transaccion_billetera]] |
 | [[transferencia_p2p]] | `transaccion_id` | 10 | [[transferencia_p2p.transaccion_id → transaccion_billetera]] |
 
 ## Entidades vecinas
 
-[[alerta_monitoreo_lft]] · [[asiento_contable]] · [[cargo_comision]] · [[costo_proveedor_operacion]] · [[declaracion_origen_fondos]] · [[devolucion_comision]] · [[dispositivo]] · [[evaluacion_antifraude]] · [[grupo]] · [[movimiento_billetera]] · [[orden_recarga]] · [[orden_retiro]] · [[registro_operacion_relevante]] · [[retencion_saldo]] · [[reverso_transaccion]] · [[sesion]] · [[transferencia_p2p]] · [[usuario]]
+[[alerta_monitoreo_lft]] · [[asiento_contable]] · [[cargo_comision]] · [[costo_proveedor_operacion]] · [[declaracion_origen_fondos]] · [[devolucion_comision]] · [[dispositivo]] · [[evaluacion_antifraude]] · [[grupo]] · [[movimiento_billetera]] · [[orden_recarga]] · [[orden_retiro]] · [[qr_transferencia]] · [[registro_operacion_relevante]] · [[retencion_saldo]] · [[reverso_transaccion]] · [[sesion]] · [[solicitud_reverso]] · [[transferencia_p2p]] · [[usuario]]
 
 ## Notas del modelo
 

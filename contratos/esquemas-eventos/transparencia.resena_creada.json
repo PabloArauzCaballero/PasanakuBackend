@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "transparencia.resena_creada",
+  "description": "Carga de aportaya.transparencia.resena_creada. Extraido de: servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/CU76PublicarResena.java",
+  "type": "object",
+  "properties": {
+    "dimension": {},
+    "evaluadoUsuarioId": {
+      "type": "string"
+    },
+    "marcas": {},
+    "pesoEnReputacion": {},
+    "retenidaPorRevision": {}
+  },
+  "required": [
+    "dimension",
+    "evaluadoUsuarioId",
+    "marcas",
+    "pesoEnReputacion",
+    "retenidaPorRevision"
+  ],
+  "additionalProperties": false
+}

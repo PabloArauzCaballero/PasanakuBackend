@@ -1,0 +1,9 @@
+# H1.M1 alias por cuerpo (2026-12-10)
+$ ./gradlew :servicios:grupos:webTest --tests *GruposPostulacionWebTest  -> BUILD SUCCESSFUL (3 pruebas nuevas v2: correcto, invalido 400 x4, matriz negativa 401/403)
+$ ./gradlew :servicios:grupos:integrationTest --tests *AliasDeTransferenciaRepositorioTest  -> tests=14 failures=0 errors=0 (3 nuevas: v2 correcto/inexistente, misma persona en dos grupos no es ambigua, homonimos -> AP-CU12-20)
+$ ./gradlew :servicios:nucleo-financiero:test --tests *HechosPorHttp*  -> HechosPorHttpPorUsuarioTest tests=7 f=0; HechosPorHttpAliasTest tests=4 f=0 (doble de contrato de grupos, 3 niveles)
+casos de uso implementados y verificados: 8
+pendientes de implementar (2): CU-60 (grupos), CU-62 (grupos)
+Sin divergencias entre la boveda y el codigo.
+transparencia        con=  8 huecos=  4
+TOTAL con=207 huecos=76

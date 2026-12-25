@@ -8,8 +8,8 @@ import org.jooq.DSLContext;
 /** Filas minimas para probar el cobro del aporte, con las columnas del modelo real. */
 final class FixturaDeAportes {
 
-    /** Un telefono E.164 distinto por usuario: uq_usuario_telefono_e164 no perdona. */
-    private static final AtomicInteger SECUENCIA = new AtomicInteger(70_000_000);
+    /** Un telefono E.164 distinto por usuario: uq_usuario_telefono_e164 no perdona. Rango aparte del literal +59170000099 de AislamientoEsquemaTest. */
+    private static final AtomicInteger SECUENCIA = new AtomicInteger(72_000_000);
 
     private final DSLContext dsl;
 
@@ -59,6 +59,15 @@ final class FixturaDeAportes {
      * @param diasHastaVencer negativo para que ya este vencida
      */
     Obligacion obligacion(UUID usuarioId, String monto, int diasHastaVencer) {
+        return obligacion(usuarioId, monto, diasHastaVencer, "BOB");
+    }
+
+    /** F1.L1.M12 · la misma obligacion en otra moneda (USD), para probar que nada fija BOB. */
+    /**
+     * Las fechas salen del dia de Bolivia, el mismo que usa {@code Reloj.hoy()}: con {@code current_date} (UTC), entre las
+     * 20:00 y las 24:00 de La Paz la cuota «de hoy» quedaba para mañana y el pago automatico no la veia vencida.
+     */
+    Obligacion obligacion(UUID usuarioId, String monto, int diasHastaVencer, String moneda) {
         UUID grupo = grupo();
         UUID participante = UUID.randomUUID();
         dsl.execute(
@@ -87,9 +96,9 @@ final class FixturaDeAportes {
                 """
                 INSERT INTO grupos.periodo
                     (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
-                     fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos)
-                VALUES (?, ?, 1, current_date - 30, current_date + ?, current_date + ?,
-                        current_date + 40, 'ABIERTO', 1500.00, 0, 0)
+                     fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos)
+                VALUES (?, ?, 1, (now() AT TIME ZONE 'America/La_Paz')::date - 30, (now() AT TIME ZONE 'America/La_Paz')::date + ?, (now() AT TIME ZONE 'America/La_Paz')::date + ?,
+                        (now() AT TIME ZONE 'America/La_Paz')::date + 40, 'ABIERTO', 1500.00, 0)
                 """,
                 periodo,
                 grupo,
@@ -103,8 +112,8 @@ final class FixturaDeAportes {
                     (id, grupo_id, periodo_id, cupo_id, participante_id, tipo, monto_esperado,
                      moneda, monto_pagado, monto_recargo, monto_condonado, monto_cubierto_garantia,
                      estado, fecha_vencimiento, fecha_fin_gracia, dias_mora, version)
-                VALUES (?, ?, ?, ?, ?, 'APORTE_PERIODICO', ?, 'BOB', 0, 0, 0, 0,
-                        'PENDIENTE', current_date + ?, current_date + ?, 0, 0)
+                VALUES (?, ?, ?, ?, ?, 'APORTE_PERIODICO', ?, ?, 0, 0, 0, 0,
+                        'PENDIENTE', (now() AT TIME ZONE 'America/La_Paz')::date + ?, (now() AT TIME ZONE 'America/La_Paz')::date + ?, 0, 0)
                 """,
                 obligacion,
                 grupo,
@@ -112,6 +121,7 @@ final class FixturaDeAportes {
                 cupo,
                 participante,
                 new BigDecimal(monto),
+                moneda,
                 diasHastaVencer,
                 diasHastaVencer);
         return new Obligacion(obligacion, grupo, participante);
@@ -154,11 +164,84 @@ final class FixturaDeAportes {
         return id;
     }
 
+    record CupoDePrueba(UUID cupoId, UUID participanteId, UUID usuarioId) {}
+
+    record PeriodoDePrueba(UUID grupoId, UUID periodoId, java.util.List<CupoDePrueba> cupos) {}
+
+    /** Un periodo ABIERTO de un grupo con `cupos` cupos ocupados, SIN obligaciones: las genera el caso de uso. */
+    PeriodoDePrueba periodoAbierto(int cupos, java.time.LocalDate limite, java.time.LocalDate gracia) {
+        UUID grupo = grupo();
+        UUID periodo = UUID.randomUUID();
+        dsl.execute(
+                """
+                INSERT INTO grupos.periodo
+                    (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
+                     fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos)
+                VALUES (?, ?, 1, ?, ?, ?, ?, 'ABIERTO', ?, 0)
+                """,
+                periodo,
+                grupo,
+                limite.minusDays(20),
+                limite,
+                gracia,
+                gracia.plusDays(2),
+                new BigDecimal(500 * cupos));
+        java.util.List<CupoDePrueba> ocupados = new java.util.ArrayList<>();
+        for (int i = 0; i < cupos; i++) {
+            UUID usuario = usuario();
+            UUID participante = UUID.randomUUID();
+            dsl.execute(
+                    """
+                    INSERT INTO grupos.participante
+                        (id, grupo_id, usuario_id, estado, es_organizador, fecha_ingreso,
+                         reputacion_al_ingresar, aportes_realizados, aportes_en_mora)
+                    VALUES (?, ?, ?, 'ACTIVO', false, now(), 50, 0, 0)
+                    """,
+                    participante,
+                    grupo,
+                    usuario);
+            UUID cupo = UUID.randomUUID();
+            dsl.execute(
+                    """
+                    INSERT INTO grupos.cupo (id, grupo_id, numero, participante_id, estado, fraccion, asignado_en)
+                    VALUES (?, ?, ?, ?, 'OCUPADO', 1.0, now())
+                    """,
+                    cupo,
+                    grupo,
+                    (short) (i + 1),
+                    participante);
+            ocupados.add(new CupoDePrueba(cupo, participante, usuario));
+        }
+        return new PeriodoDePrueba(grupo, periodo, ocupados);
+    }
+
+    /** Un dia no habil de la plataforma, con su fuente en la descripcion (sintetico si asi se dice). */
+    void feriado(java.time.LocalDate fecha, String descripcion) {
+        dsl.execute(
+                """
+                INSERT INTO catalogo.dia_no_habil (id, fecha, descripcion, alcance)
+                VALUES (gen_random_uuid(), ?, ?, 'NACIONAL')
+                ON CONFLICT DO NOTHING
+                """,
+                fecha,
+                descripcion);
+    }
+
     void limpiar() {
+        dsl.deleteFrom(org.jooq.impl.DSL.table(org.jooq.impl.DSL.name("aportes", "disputa_pago")))
+                .execute();
+        // F1.L1.M08 · R-BIL-30: pago, reembolso, el aviso de la pasarela y sus historiales son append-only y no se
+        // dejan borrar.
+        // Limpiar la base DE PRUEBA exige saltearse esa barrera, solo aca y como superusuario (replica
+        // desactiva los triggers dentro de esta unica sentencia), igual que FixturaDeOrganizador.
+        dsl.execute(
+                """
+                DO $$ BEGIN SET LOCAL session_replication_role = replica;
+                  DELETE FROM aportes.historial_estado_reembolso; DELETE FROM aportes.historial_estado_pago;
+                  DELETE FROM aportes.historial_estado_webhook; DELETE FROM aportes.webhook_clave; DELETE FROM aportes.webhook_pasarela;
+                  DELETE FROM aportes.reembolso; DELETE FROM aportes.pago; END $$""");
         for (String tabla : new String[] {
-            "disputa_pago",
-            "reembolso",
-            "pago",
+            "preferencia_pago_automatico",
             "obligacion_aporte",
             "politica_mora",
             "proveedor_pago",

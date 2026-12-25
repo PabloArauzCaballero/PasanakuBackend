@@ -1,0 +1,93 @@
+package bo.aportaya.nucleofinanciero.consumo;
+
+import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos.EventoRecibido;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.apache.kafka.common.header.Header;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.stereotype.Component;
+
+/**
+ * El borde con Kafka de {@link ConsumoDeAsientos}: lee el sobre del evento y se lo entrega.
+ *
+ * <p>No decide nada: el envelope de {@code Relevo} trae {@code event_id}, {@code type} y
+ * {@code correlation_id} en cabeceras y el payload JSON del hecho en el cuerpo. Un mensaje al que le falta
+ * una cabecera o cuyo cuerpo no es JSON se RECHAZA (excepcion) en vez de ignorarse: perder en silencio
+ * un asiento es el peor de los fallos de un libro.
+ *
+ * <p><b>Apagado por omision</b> ({@code aportaya.contabilidad.consumo-de-asientos.habilitado}): sin el
+ * mapeo de cuentas logicas a codigos del plan (decision de contabilidad, ambiguedad A5) cada evento
+ * seria rechazado. Se enciende cuando ese mapeo existe. El manejo de errores es el del contenedor de
+ * Spring Kafka (reintentos y descarte tras agotarlos): una cola de mensajes muertos con alerta es la
+ * decision pendiente de operaciones; mientras tanto el rechazo deja traza y NO marca el evento como
+ * consumido, asi que reprocesar el tema repite solo lo que falto.
+ */
+@Component
+@ConditionalOnProperty(name = "aportaya.contabilidad.consumo-de-asientos.habilitado", havingValue = "true")
+public class ConsumidorDeAsientosKafka {
+
+    private static final Logger BITACORA = LoggerFactory.getLogger(ConsumidorDeAsientosKafka.class);
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    private final ConsumoDeAsientos consumo;
+
+    public ConsumidorDeAsientosKafka(ConsumoDeAsientos consumo) {
+        this.consumo = consumo;
+    }
+
+    @KafkaListener(
+            // F2.L1.M01 (P-04): sin respaldo ni cobertura empresarial. La empresa no pone plata por quien no
+            // pago, asi que los eventos garantia.respaldo_* y garantia.cobertura_empresarial_* siguen SIN
+            // consumidor: aunque alguien los publique, no entra ningun asiento contra la caja de la empresa.
+            // D24 (Pablo): los movimientos del FONDO de garantia si van al mayor, y es plata de los participantes,
+            // no de la empresa: se repone solo garantia.fondo_devuelto, con el asiento que el propio fondo propone.
+            topics = {
+                // El desembolso que el proveedor CONFIRMO: entregas propone el asiento, el mayor lo registra una vez.
+                "aportaya.entregas.desembolso_acreditado",
+                // La comision devengada: tarifas propone D comisiones por cobrar / H ingreso e impuesto (H1.S2.M1).
+                "aportaya.tarifas.comision_devengada",
+                // La devolucion del fondo al cerrar el grupo: D reserva del fondo / H saldo de usuarios (D24).
+                "aportaya.garantia.fondo_devuelto",
+                // D24 · F1.L5: los demas movimientos del fondo de garantia que garantia ESCRIBE y propone al mayor. El
+                // aporte y el recargo van en sus propios eventos; la devolucion NO se repite en fondo_cerrado.
+                "aportaya.garantia.cobertura_aplicada",
+                "aportaya.garantia.deuda_abonada",
+                "aportaya.garantia.recargo_aplicado",
+                "aportaya.garantia.recargo_anulado",
+                "aportaya.garantia.fondo_cerrado"
+            },
+            groupId = "${spring.application.name}-asientos")
+    public void alRecibir(ConsumerRecord<String, String> registro) {
+        var evento = leer(registro);
+        var salida = consumo.procesar(evento);
+        // Identificadores, nunca importes ni datos de personas (regla 90.2).
+        BITACORA.info("evento {} ({}) -> {}", evento.eventoId(), evento.tipo(), salida.resultado());
+    }
+
+    static EventoRecibido leer(ConsumerRecord<String, String> registro) {
+        try {
+            return new EventoRecibido(
+                    UUID.fromString(cabecera(registro, "event_id")),
+                    cabecera(registro, "type"),
+                    UUID.fromString(cabecera(registro, "correlation_id")),
+                    JSON.readTree(registro.value()));
+        } catch (JsonProcessingException | IllegalArgumentException ilegible) {
+            throw new IllegalArgumentException("El evento no se puede leer: " + ilegible.getMessage(), ilegible);
+        }
+    }
+
+    private static String cabecera(ConsumerRecord<String, String> registro, String nombre) {
+        Header h = registro.headers().lastHeader(nombre);
+        if (h == null || h.value() == null) {
+            throw new IllegalArgumentException("Falta la cabecera " + nombre);
+        }
+        return new String(h.value(), StandardCharsets.UTF_8);
+    }
+}

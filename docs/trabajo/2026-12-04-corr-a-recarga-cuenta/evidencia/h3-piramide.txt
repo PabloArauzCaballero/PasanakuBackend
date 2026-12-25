@@ -1,0 +1,59 @@
+# H3.S1.M1 · piramide de cierre (dirigida, regla 80.1) · 2026-12-03 21:14:41
+
+$ flock /tmp/pasanaku-flutter.lock yarn lint
+ Tasks:    10 successful, 10 total
+Cached:    6 cached, 10 total
+  Time:    8.932s 
+
+$ flock ... dart format lib test && dart analyze --fatal-infos && flutter test <dirigidos H1+H2>   (apps/movil)
+$ dart analyze --fatal-infos
+Analyzing movil...
+No issues found!
+exit=0
+$ flutter test <dirigidos H1 + H2>
+00:04 +55: apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+00:04 +56: apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+00:04 +57: apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+00:04 +58: apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+00:05 +59: apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: muestra el cierre en curso y no duplica el cierre
+00:05 +60: All tests passed!
+exit=0
+
+$ flock ... flutter test test/navegacion
+00:01 +15: All tests passed!
+exit=0
+
+$ flock /tmp/pasanaku-gradle.lock ./gradlew --no-daemon :servicios:entregas:{spotlessApply,spotlessCheck,test,webTest,testBarrido,compileTestJava}
+BUILD SUCCESSFUL in 42s
+  [test] bo.aportaya.entregas.ArquitecturaTest: tests=5 skipped=0 failures=0 errors=0
+  [test] bo.aportaya.entregas.infraestructura.GuardiaDeVerificacionDePruebaTest: tests=6 skipped=0 failures=0 errors=0
+[test] TOTAL tests=68 skipped=0 failures=0 errors=0
+  [webTest] GET /cuentas-bancarias/mia: tests=3 skipped=0 failures=0 errors=0
+  [webTest] POST /cuentas-bancarias/{cuentaId}/verificacion-de-prueba: tests=6 skipped=0 failures=0 errors=0
+  [webTest] bo.aportaya.entregas.web.MiCobroWebTest: tests=3 skipped=0 failures=0 errors=0
+  [webTest] bo.aportaya.entregas.web.SeguridadWebTest: tests=6 skipped=0 failures=0 errors=0
+  [webTest] bo.aportaya.entregas.web.VerificacionPorOperadorWebTest: tests=6 skipped=0 failures=0 errors=0
+[webTest] TOTAL tests=111 skipped=0 failures=0 errors=0
+  [testBarrido] bo.aportaya.entregas.BarridoTest: tests=2 skipped=0 failures=0 errors=0
+[testBarrido] TOTAL tests=2 skipped=0 failures=0 errors=0
+
+$ python3 scripts/verificar_criterios.py
+pendientes de implementar (7): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos)
+Sin divergencias entre la boveda y el codigo.
+$ python3 scripts/verificar_boveda.py
+
+TODO OK
+$ python3 scripts/verificar_seguridad.py
+
+TODO OK · 11 aviso(s)
+$ python3 scripts/verificar_carriles.py
+AVISO · servicio sin ficha de carril: inversiones — M18 Inversion no tiene ficha en planes/18 ni en planes/21; dueno del codigo: @PabloArauzCaballero (.github/CODEOWNERS)
+TODO OK (con avisos)
+$ python3 scripts/verificar_maqueta.py
+
+TODO OK
+
+NO CORRIDO (Docker: el daemon responde 500 toda la sesion; VM sin ruta 192.168.65.7:2376):
+  ./gradlew :servicios:entregas:integrationTest --tests '*CU18VerificacionDePrueba*'
+  ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU10QrDinamico*'
+  goldens de Linux (pasanaku-flutter-linux:3.44.8) del perfil y de la pantalla nueva

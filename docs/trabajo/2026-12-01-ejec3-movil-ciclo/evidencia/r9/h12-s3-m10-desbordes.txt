@@ -1,0 +1,15 @@
+H12.S3.M10 — desbordes a 200 % hallados por barrido (EJEC-3z2). Linux, Flutter 3.44.8.
+
+Barrido (test temporal, no commiteado): todas las rutas del inventario a 360x800 y texto 200 %:
+DIAG tour | ex=A RenderFlex overflowed by 174 pixels on the bottom.
+DIAG transparencia | ex=A RenderFlex overflowed by 124 pixels on the bottom.
+DIAG reclamo-nuevo | ex=A RenderFlex overflowed by 124 pixels on the bottom.
+(Los «cortados» restantes del barrido son el título chico de la cabecera compacta —invisible
+mientras la cabecera está abierta— y textos de ayuda de campo con maxLines propio.)
+
+$ flutter test test/capturas/desbordes_200_test.dart   (con el arreglo)
+00:06 +18: All tests passed!
+$ (sin el arreglo: git stash de lamina_del_tour.dart, pantalla_transparencia.dart, pantalla_reclamo_pendiente.dart)
+      4   Actual: FlutterError:<A RenderFlex overflowed by 111 pixels on the bottom.>
+      2   Actual: FlutterError:<A RenderFlex overflowed by 174 pixels on the bottom.>
+      1 00:06 +12 -6: Some tests failed.

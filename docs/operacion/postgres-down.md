@@ -8,7 +8,7 @@
 - `aportaya-postgres` o `aportaya-pgbouncer` no aparecen `Healthy` en
   `docker ps` (dev) o en el dashboard de pods (prod).
 - Picos de `pg_locks` o de conexiones sin liberar antes de la caída (revisar
-  `carga/k6/README.md` §baseline para la consulta).
+  `infra/carga/k6/README.md` §baseline para la consulta).
 
 ## Dashboards y consultas
 

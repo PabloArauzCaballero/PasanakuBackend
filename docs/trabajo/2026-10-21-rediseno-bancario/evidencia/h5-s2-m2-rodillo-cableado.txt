@@ -1,0 +1,19 @@
+H5.S2.M2 · `EncabezadoDeSaldo` usa `RodilloDeCifras` (2026-12-08)
+Entorno: Linux x86_64, Flutter 3.44.8 (ver h3-s1-m5-halo-en-raiz.txt para la declaración de la imagen).
+
+$ (packages/diseno_flutter) flutter test test/widget/encabezado_de_saldo_rodillo_test.dart
+00:00 +5: All tests passed!   (héroe con rodillo y semántica final · refresco con otro saldo · mismo saldo no gira ·
+                               reducir movimiento de una vez · importe fuera del contrato falla)
+$ (packages/diseno_flutter) flutter test test/unidad test/widget test/a11y test/goldens --timeout 60s
+00:41 +327: All tests passed!
+$ (apps/movil) flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion test/alianzas test/a11y --timeout 60s
+03:49 +1437: All tests passed!
+$ (apps/movil) flutter test --update-goldens test/goldens ; flutter test test/goldens
+00:xx +322: All tests passed!  (segunda corrida sin --update-goldens: determinista)
+$ flutter analyze (ambos)  -> No issues found!
+
+Cambios de pruebas por el cambio de átomo (sin debilitar el requisito):
+- encabezado_de_saldo_desenfoque_test: la identidad se comprueba sobre el Element de RodilloDeCifras.
+- pantalla_de_saldo_golden_test y h8_break_ui_test: el importe se busca por la etiqueta semántica
+  (el rodillo pinta una casilla por carácter; `textContaining` ya no aplica).
+Pendiente: MP4 normal/reducido (dispositivo).

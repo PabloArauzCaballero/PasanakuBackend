@@ -24,7 +24,7 @@ import org.springframework.stereotype.Component;
  * <p><b>Los datos salen del token, no de una cabecera.</b> Cada servicio valida la
  * firma contra el JWKS de identidad; lo que llega en una cabecera del gateway no se
  * cree, porque quien alcance la red interna puede escribir cualquier cabecera
- * (ADR-024, y el punto 5 de los cinco errores de planes/02 §2.1).
+ * (ADR-024, y el punto 5 de los cinco errores de docs/planes/02 §2.1).
  *
  * <p>La ausencia de sesion es un <b>defecto</b> y no un caso: no se cae al usuario del
  * sistema. Un trabajo programado usa {@code ContextoSesion.deSistema}, que es un rol
@@ -48,6 +48,10 @@ public class SesionDeLaPeticion {
      * operador son cortos (CU-08 ya cierra las sesiones al revocar).
      */
     static final String RECLAMO_PERMISOS = "permisos";
+
+    public static final String RECLAMO_ALCANCE = "alcance";
+
+    public static final String ALCANCE_RESTRINGIDO = "RESTRINGIDO";
 
     /**
      * El contexto de quien esta operando.
@@ -85,6 +89,20 @@ public class SesionDeLaPeticion {
     }
 
     /**
+     * El contexto de una IDENTIDAD DE SERVICIO, tal como la emite identidad (ADR-024): el reclamo {@code rol} trae el piso
+     * de la sesion (BACKOFFICE) y el rol de servicio viaja en {@code permisos}. {@code @Permiso} ya exigio que el token lo
+     * traiga; el caso de uso lo vuelve a exigir por el rol del contexto, asi que aca el contexto toma el rol que ese
+     * permiso acredita. Un token sin el permiso no se disfraza de servicio: conserva su rol y el caso de uso lo rechaza.
+     */
+    public ContextoSesion comoServicio(String servicio) {
+        ContextoSesion ctx = actual();
+        if (servicio.equals(ctx.rol()) || !permisos().contains(servicio)) {
+            return ctx;
+        }
+        return new ContextoSesion(ctx.usuarioId(), servicio, ctx.traza(), ctx.dispositivo());
+    }
+
+    /**
      * Los permisos que trae el token. Conjunto vacio si no trae ninguno — y vacio
      * significa <b>no puede nada</b>: denegar por omision (invariante 9). Un token sin
      * el reclamo no es un token con todos los permisos.
@@ -100,6 +118,32 @@ public class SesionDeLaPeticion {
         }
         List<String> permisos = token.getClaimAsStringList(RECLAMO_PERMISOS);
         return permisos == null ? Set.of() : Set.copyOf(permisos);
+    }
+
+    /**
+     * {@code true} si identidad emitio la sesion con alcance restringido (CU-134, D-6: cuenta bajo medida). El
+     * reclamo viaja firmado en el token; sin el, la sesion es completa, como siempre.
+     */
+    public boolean restringida() {
+        Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
+        if (autenticacion == null || !(autenticacion.getPrincipal() instanceof Jwt token)) {
+            return false;
+        }
+        return ALCANCE_RESTRINGIDO.equals(token.getClaimAsString(RECLAMO_ALCANCE));
+    }
+
+    /** Identificador de sesión firmado por identidad; nunca se toma del cuerpo o query del cliente. */
+    public UUID idDeLaSesion() {
+        Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
+        if (autenticacion == null || !(autenticacion.getPrincipal() instanceof Jwt token)) {
+            throw new SinContextoDeSesion("la petición llegó sin token verificado");
+        }
+        String id = token.getClaimAsString("sesion_id");
+        try {
+            return UUID.fromString(id);
+        } catch (RuntimeException invalido) {
+            throw new SinContextoDeSesion("el token no trae un identificador de sesión válido");
+        }
     }
 
     private static UUID usuarioDe(String sujeto) {

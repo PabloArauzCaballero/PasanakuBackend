@@ -1,0 +1,22 @@
+$ cd sql && psql -v ON_ERROR_STOP=1 -f aplicar.sql   (PostgreSQL 16, imagen mirror.gcr.io/library/postgres:16, base vacía)
+psql:40_reglas/restricciones.sql:4429: NOTICE:  constraint "ck_rescate_inv_rechazo" of relation "rescate_inversion" does not exist, skipping
+psql:40_reglas/restricciones.sql:4465: NOTICE:  trigger "tg_rescate_inversion_doble_disponibilidad" for relation "rescate_inversion" does not exist, skipping
+psql:40_reglas/restricciones.sql:4471: NOTICE:  constraint "ck_instruccion_libro_aplicada" of relation "instruccion_libro" does not exist, skipping
+psql:40_reglas/restricciones.sql:4477: NOTICE:  constraint "ck_comision_exito_marca" of relation "comision_exito" does not exist, skipping
+psql:40_reglas/restricciones.sql:4478: NOTICE:  constraint "ck_comision_exito_sin_base" of relation "comision_exito" does not exist, skipping
+psql:40_reglas/restricciones.sql:4479: NOTICE:  constraint "ck_comision_exito_tope" of relation "comision_exito" does not exist, skipping
+psql:40_reglas/restricciones.sql:4497: NOTICE:  trigger "tg_posicion_inversion_marca_no_decrece" for relation "posicion_inversion" does not exist, skipping
+psql:40_reglas/restricciones.sql:4503: NOTICE:  constraint "ck_conciliacion_interes_periodo" of relation "conciliacion_interes" does not exist, skipping
+psql:40_reglas/restricciones.sql:4515: NOTICE:  constraint "ck_devengo_dpf_acumulado" of relation "devengo_dpf" does not exist, skipping
+psql:40_reglas/restricciones.sql:4520: NOTICE:  constraint "ck_distribucion_interes_periodo" of relation "distribucion_interes" does not exist, skipping
+psql:40_reglas/restricciones.sql:4521: NOTICE:  constraint "ck_distribucion_interes_esperado" of relation "distribucion_interes" does not exist, skipping
+psql:40_reglas/restricciones.sql:4522: NOTICE:  constraint "ck_distribucion_interes_neto" of relation "distribucion_interes" does not exist, skipping
+psql:40_reglas/restricciones.sql:4560: NOTICE:  trigger "tg_distribucion_interes_coherente" for relation "distribucion_interes" does not exist, skipping
+psql:40_reglas/restricciones.sql:4566: NOTICE:  constraint "ck_corrida_trabajo_fin" of relation "corrida_trabajo" does not exist, skipping
+psql:40_reglas/restricciones.sql:4567: NOTICE:  constraint "ck_corrida_trabajo_error" of relation "corrida_trabajo" does not exist, skipping
+EXIT=0
+
+$ psql -f aplicar.sql   # SEGUNDA aplicación sobre la misma base (ya sembrada, con datos dev)
+EXIT=0
+líneas con "ERROR:" : 0 (las 15 con "error" son NOTICE de la columna `ultimo_error` que ya existe)
+publicacion_comercial.categoria_id nullable=YES

@@ -1,0 +1,13 @@
+# TestFlight desde origin/test (2026-12-07) — cierra H1.S5.M6 (Ola 1) y H3.S5.M3 (Ola 3)
+head origin/test: c7b1c59d8 (apps/movil, packages y clientes iguales a origin/dev: git diff --stat origin/dev origin/test -- apps/movil packages clientes -> vacio)
+TEST desplegado en 551ffc8 («listo en 551ffc8», docs/trabajo/2026-12-07-fronts-docker-workspaces/evidencia/despliegue-551ffc8.txt)
+
+$ flutter build ipa --release --no-codesign --build-number=202612070941 --dart-define=API=https://api.aportaya.161.97.85.216.sslip.io/api/v1 --dart-define=HOSTS_PERMITIDOS=api.aportaya.161.97.85.216.sslip.io --dart-define=PAGOS_DE_PRUEBA=true
+✓ Built build/ios/archive/Runner.xcarchive (221.0MB)
+[✓] App Settings Validation
+$ xcodebuild -exportArchive … destination=upload (clave de API de App Store Connect)
+Progress 100%: Upload succeeded.
+** EXPORT SUCCEEDED **
+
+$ GET https://api.appstoreconnect.apple.com/v1/builds?filter[app]=<app>&filter[version]=202612070941
+[{"version": "202612070941", "processingState": "VALID", "uploadedDate": "2026-12-07T05:50:50-08:00"}]

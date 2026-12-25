@@ -1,0 +1,65 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "verRecarga",
+  "metodo": "get",
+  "ruta": "/billetera/recargas/{ordenId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenRecargaId": "fbc1eb07-437b-4eeb-88ba-f5ec3f3d09f2",
+        "estado": "estado",
+        "expiraEn": "2026-01-15T10:30:00Z",
+        "acreditara": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "cobroQr": {
+          "contenido": "contenido",
+          "origen": "PRUEBA"
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenRecargaId": "fbc1eb07-437b-4eeb-88ba-f5ec3f3d09f2",
+        "estado": "estado",
+        "expiraEn": "2026-01-15T10:30:00Z",
+        "acreditara": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "cobroQr": {
+          "contenido": "contenido",
+          "origen": "PRUEBA"
+        }
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "ordenRecargaId": "fbc1eb07-437b-4eeb-88ba-f5ec3f3d09f2",
+        "estado": "estado",
+        "expiraEn": "2026-01-15T10:30:00Z",
+        "acreditara": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "cobroQr": {
+          "contenido": "contenido",
+          "origen": "PRUEBA"
+        }
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU10-09",
+        "mensaje": "Recarga no encontrada",
+        "detalle": {},
+        "trazaId": "traza-verRecarga-rechazo"
+      }
+    }
+  }
+}

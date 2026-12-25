@@ -1,0 +1,6 @@
+<testsuite name="bo.aportaya.cumplimiento.web.AmbitoDeLaPersonaWebTest" tests="8" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.entregas.web.SubastaYMercadoFueraDelContratoWebTest" tests="19" skipped="0" failures="0" errors="0"
+<testsuite name="El debido proceso: declarar, descargar, resolver" tests="8" skipped="0" failures="0" errors="0"
+<testsuite name="H13.S1.M6 · un reclamo en curso no es una deuda ejecutable ni una restriccion firme" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="D14 · conversion con el tipo de cambio oficial (fuente = doble declarado)" tests="11" skipped="0" failures="0" errors="0"
+<testsuite name="Agregados de reputación (D10) — conteo por etapa y resumen de cierre" tests="9" skipped="0" failures="0" errors="0"

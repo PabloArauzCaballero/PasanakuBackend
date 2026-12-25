@@ -12,7 +12,7 @@ fecha: 2026-08-16
 ## Contexto
 
 El sistema se construye con **cinco máquinas trabajando a la vez**, cada una en su
-clon, su rama y su chat (`planes/07 Carriles de trabajo concurrente`). Todo el diseño de
+clon, su rama y su chat (`docs/planes/07 Carriles de trabajo concurrente`). Todo el diseño de
 carriles existe para una sola cosa: que dos personas no editen el mismo archivo.
 
 Con un despliegue único ese objetivo se persigue **por convención**. El plan lo

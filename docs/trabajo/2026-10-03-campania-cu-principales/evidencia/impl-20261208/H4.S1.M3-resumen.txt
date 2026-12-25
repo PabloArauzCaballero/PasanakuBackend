@@ -1,0 +1,4 @@
+Resumen (XML de build/test-results/integrationTest, mismo commit):
+nucleo-financiero: 642 tests, 0 skipped, 0 fallos, 0 errores (123 clases)
+identidad: 347 tests, 0 skipped, 0 fallos, 0 errores (69 clases; incluye EsquemaAlDiaRepositorioTest)
+Postgres 16 desechable en 5433 + bd:aplicar (bd-aplicar.log); Docker daemon local

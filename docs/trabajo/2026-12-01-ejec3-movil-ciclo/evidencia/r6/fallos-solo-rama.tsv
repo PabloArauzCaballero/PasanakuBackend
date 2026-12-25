@@ -1,0 +1,32 @@
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · cargando · claro · 360 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · cargando · claro · 412 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · cargando · claro · 600 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · cargando · oscuro · 412 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · cargando · oscuro · 600 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · error-parcial · claro · 360 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · error-parcial · claro · 412 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · error-parcial · claro · 600 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · error-parcial · oscuro · 412 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · error-parcial · oscuro · 600 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · principal-al-dia · claro · 360 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · principal-al-dia · claro · 412 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · principal-al-dia · claro · 600 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · principal-al-dia · oscuro · 412 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · principal-al-dia · oscuro · 600 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · principal-deuda · claro · 360 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · principal-deuda · claro · 412 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · principal-deuda · claro · 600 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · principal-deuda · oscuro · 412 dp · texto 130 %
+test/goldens/h10_grupos_mi_estado_visual_test.dart	mi estado · principal-deuda · oscuro · 600 dp · texto 130 %
+test/goldens/h10_texto_200_test.dart	ingreso · sistema al 200 %
+test/goldens/h10_tour_visual_test.dart	tour · lámina 3 · claro · 360 dp · texto 130 %
+test/goldens/h10_tour_visual_test.dart	tour · lámina 3 · claro · 412 dp · texto 130 %
+test/goldens/h10_tour_visual_test.dart	tour · lámina 3 · claro · 600 dp · texto 130 %
+test/goldens/h10_tour_visual_test.dart	tour · lámina 3 · oscuro · 360 dp · texto 130 %
+test/goldens/h10_tour_visual_test.dart	tour · lámina 3 · oscuro · 412 dp · texto 130 %
+test/goldens/h10_tour_visual_test.dart	tour · lámina 3 · oscuro · 600 dp · texto 130 %
+test/goldens/h8_grupos_mi_estado_oscuro_test.dart	mi estado al día · oscuro · 360 px · texto 130 %
+test/goldens/h8_grupos_mi_estado_oscuro_test.dart	mi estado cargando · oscuro · 360 px · texto 130 %
+test/goldens/h8_grupos_mi_estado_oscuro_test.dart	mi estado con deuda · oscuro · 360 px · texto 130 %
+test/goldens/h8_grupos_mi_estado_oscuro_test.dart	mi estado error permite reintentar · oscuro · 360 px · texto 130 %
+test/goldens/h8_tour_oscuro_test.dart	cuatro láminas del tour oscuro · 360 px · texto 130 %

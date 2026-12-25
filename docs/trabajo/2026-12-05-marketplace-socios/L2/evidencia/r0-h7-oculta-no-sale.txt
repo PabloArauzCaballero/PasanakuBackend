@@ -1,0 +1,14 @@
+# R0 #630 · hallazgo 7 (J20): el socio no ve las sugerencias OCULTA; su autor sí
+## con el código del lote
+$ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:integrationTest --tests *CU142Test --no-daemon
+EXIT=0
+## mutante J20 (servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/SugerenciaAlSocioRepositorio.java) — se espera MUERTO (suite en rojo)
+-             WHERE socio_comercial_id = ?::uuid AND estado <> 'OCULTA'
++             WHERE socio_comercial_id = ?::uuid
+$ ./gradlew :servicios:publicidad:integrationTest --tests *CU142Test --no-daemon
+6 tests completed, 1 failed
+BUILD FAILED in 26s
+EXIT=1
+  FALLA: CU142Test > cuadre: una sugerencia OCULTA (moderación) no le sale al socio y su autor la sigue viendo en «Mis sugerencias» :: org.opentest4j.AssertionFailedError:  Expecting actual:   [ed06bf37-661e-4644-93f2-2a4d605b7987, cea37695-c1c8-484b-a44a-67989192967f] to contain exactly (and in same order):   [cea37695-c1c8-484b-a44a-67989192967f] but some elements were not expected:   [ed06bf37-661e-4644-9
+## mutante J20 revertido (git diff del archivo vacío)
+VEREDICTO J20: MUERTO

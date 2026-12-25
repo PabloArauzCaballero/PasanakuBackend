@@ -28,17 +28,26 @@ CREATE TABLE IF NOT EXISTS entregas.entrega_fondo (
   version                            INTEGER DEFAULT 0 NOT NULL,
   CONSTRAINT pk_entrega_fondo PRIMARY KEY (id),
   CONSTRAINT ck_entrega_fondo_estado CHECK (estado IN ('ANULADA', 'AUTORIZADA', 'BLOQUEADA_POR_FONDO_INCOMPLETO', 'BLOQUEADA_POR_VALIDACION', 'CONFIRMADA', 'ENTREGADA', 'EN_PROCESO_DESEMBOLSO', 'LISTA_PARA_ENTREGA', 'PROGRAMADA', 'RECHAZADA_POR_BENEFICIARIO', 'REVERSADA')),
-  CONSTRAINT ck_entrega_fondo_metodo_desembolso CHECK (metodo_desembolso IN ('BILLETERA_MOVIL', 'COMPENSACION_INTERNA', 'EFECTIVO_ORGANIZADOR', 'QR_ENVIO', 'TRANSFERENCIA_BANCARIA'))
+  CONSTRAINT ck_entrega_fondo_metodo_desembolso CHECK (metodo_desembolso IN ('ACH_INTERBANCARIA', 'BILLETERA_MOVIL', 'COMPENSACION_INTERNA', 'QR_ENVIO', 'TRANSFERENCIA_BANCARIA'))
 );
 
-COMMENT ON TABLE entregas.entrega_fondo IS 'Módulo 04 — Entregas de Fondo. Que la bolsa llegue completa, a la persona correcta, una sola vez';
-COMMENT ON COLUMN entregas.entrega_fondo.id IS 'PK';
+-- Evolucion: CHECK ESTRECHADO (ver CK_ESTRECHADOS en modelo.py). El ADD revalida
+-- las filas existentes: falla si queda alguna con un valor retirado, sin tocar el CHECK viejo.
+ALTER TABLE entregas.entrega_fondo DROP CONSTRAINT IF EXISTS ck_entrega_fondo_metodo_desembolso,
+  ADD CONSTRAINT ck_entrega_fondo_metodo_desembolso CHECK (metodo_desembolso IN ('ACH_INTERBANCARIA', 'BILLETERA_MOVIL', 'COMPENSACION_INTERNA', 'QR_ENVIO', 'TRANSFERENCIA_BANCARIA'));
+
+COMMENT ON TABLE entregas.entrega_fondo IS 'Módulo 04 — Entregas de Fondo. El acto de entregar la bolsa de un período al beneficiario del turno.';
+COMMENT ON COLUMN entregas.entrega_fondo.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN entregas.entrega_fondo.grupo_id IS 'FK, IDX';
 COMMENT ON COLUMN entregas.entrega_fondo.periodo_id IS 'FK';
 COMMENT ON COLUMN entregas.entrega_fondo.turno_id IS 'FK';
 COMMENT ON COLUMN entregas.entrega_fondo.cupo_id IS 'FK';
 COMMENT ON COLUMN entregas.entrega_fondo.beneficiario_participante_id IS 'FK, IDX';
 COMMENT ON COLUMN entregas.entrega_fondo.cuenta_destino_id IS 'FK, NULL';
+COMMENT ON COLUMN entregas.entrega_fondo.monto_bolsa_bruto IS 'lo que se juntó entre todos.';
+COMMENT ON COLUMN entregas.entrega_fondo.total_deducciones IS 'lo que se le descuenta (y que hay que poder explicar línea por línea).';
+COMMENT ON COLUMN entregas.entrega_fondo.monto_neto_a_entregar IS 'lo que efectivamente recibe.';
+COMMENT ON COLUMN entregas.entrega_fondo.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 COMMENT ON COLUMN entregas.entrega_fondo.estado IS 'CK, IDX';
 COMMENT ON COLUMN entregas.entrega_fondo.metodo_desembolso IS 'CK';
 COMMENT ON COLUMN entregas.entrega_fondo.fecha_programada IS 'IDX';

@@ -1,0 +1,23 @@
+# R1 · CI de GitHub del head 0e8f38a1a (runs CI 47545258564 y Bóveda 47545258185, ambos success)
+$ gh api repos/…/commits/0e8f38a1a…/check-runs --jq '.check_runs[] | "\(.conclusion) \(.name)"' | sort | uniq -c
+      1 skipped App — goldens (Linux)
+      1 skipped App — navegación en simulador iOS (macOS)
+      1 skipped Punta a punta financiero — nucleo-financiero y outbox
+      1 skipped Punta a punta — solo en main
+      1 skipped Release iOS (macOS)
+      1 success Base efimera, semillas y permisos
+      1 success Bóveda, seguridad, carriles y despliegue coherentes
+      1 success Contratos y clientes generados
+      1 success Dependencias vulnerables (OSV-Scanner) / osv-scan
+      1 success Dependencias, secretos e imagen
+      1 success Detectar impacto del cambio
+      1 success Esquema, semillas y prueba de humo sobre PostgreSQL real
+      1 success Formato, reglas propias y compilacion
+      1 success Frontend — Flutter y Angular (ADR-044)
+      1 success La boveda y el esquema no divergen
+      1 success Los cinco corredores
+      1 success Trivy
+      1 success bootJar y docker build, multietapa y sin root
+      1 success osv-scanner
+mergeable=true state=clean base=dev head=0e8f38a1acfae2ab26266696eb7e91d167b1c912
+Resumen: 14 success · 5 skipped · 0 failure

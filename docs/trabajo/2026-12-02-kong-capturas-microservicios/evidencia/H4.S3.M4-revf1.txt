@@ -1,0 +1,126 @@
+# H4.S3.M4 — corrección de REV-F FAIL-1 (EJEC-F5, 2026-12-04)
+# Rama claude/kong-f-separacion, base 701771bc3. Datos de prueba sintéticos (FixturaDeIdentidad). Sin PII.
+
+## 1. Barrido de tests borrados/renombrados
+$ git diff -M --name-status origin/dev...701771bc3 -- '*Test*.java' | grep -E "^(D|R)"
+D	servicios/identidad/src/test/java/bo/aportaya/identidad/BorradorOnboardingGuardadoRepositorioTest.java
+D	servicios/identidad/src/test/java/bo/aportaya/identidad/CU02NivelKycTest.java
+D	servicios/identidad/src/test/java/bo/aportaya/identidad/CUVerificarTitularidadTest.java
+D	servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosFechaExpiracionWebTest.java
+R076	servicios/identidad/src/test/java/bo/aportaya/identidad/CU02DecisionDelServidorTest.java	servicios/kyc/src/test/java/bo/aportaya/kyc/CU02DecisionDelServidorTest.java
+R053	servicios/identidad/src/test/java/bo/aportaya/identidad/CU02RevisionTest.java	servicios/kyc/src/test/java/bo/aportaya/kyc/CU02RevisionTest.java
+R089	servicios/identidad/src/test/java/bo/aportaya/identidad/FechaDeExpiracionRepositorioTest.java	servicios/kyc/src/test/java/bo/aportaya/kyc/FechaDeExpiracionRepositorioTest.java
+R067	servicios/identidad/src/test/java/bo/aportaya/identidad/web/EstadoDeVerificacionWebTest.java	servicios/kyc/src/test/java/bo/aportaya/kyc/web/EstadoDeVerificacionWebTest.java
+R051	servicios/identidad/src/test/java/bo/aportaya/identidad/web/EstadoDeVerificacionWebTestComplemento.java	servicios/kyc/src/test/java/bo/aportaya/kyc/web/EstadoDeVerificacionWebTestComplemento.java
+R061	servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosIniciarVerificacionWebTest.java	servicios/kyc/src/test/java/bo/aportaya/kyc/web/UsuariosIniciarVerificacionWebTest.java
+R063	servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosSubirDocumentoWebTest.java	servicios/kyc/src/test/java/bo/aportaya/kyc/web/UsuariosSubirDocumentoWebTest.java
+R061	servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosTitularidadLimiteWebTest.java	servicios/kyc/src/test/java/bo/aportaya/kyc/web/UsuariosTitularidadLimiteWebTest.java
+R097	servicios/identidad/src/test/java/bo/aportaya/identidad/web/VerificacionesControllerWebTest.java	servicios/kyc/src/test/java/bo/aportaya/kyc/web/VerificacionesControllerWebTest.java
+
+$ python3 -I cmp3.py <worktree>   # por cada @Test/@ParameterizedTest de identidad en dev: ¿existe un método con el mismo nombre en identidad o kyc de HEAD, y con >= aserciones? (aserción = assert*( | andExpect( | .is*( | .has*( | .contains*( | .doesNot*( | verify*()
+## 1a. ANTES de esta corrección (HEAD = 701771bc3)
+dev  @Test identidad=689 kyc=0 total=689
+head @Test identidad=648 kyc=139 total=787
+
+-- metodos de dev ausentes o con menos aserciones en HEAD (por nombre de clase) --
+MENOS   servicios/identidad/src/test/java/bo/aportaya/identidad/BorradorOnboardingRepositorioTest.java::conBorradorDevuelveOnboardingIncompleto dev=10 head=6 -> servicios/identidad/src/test/java/bo/aportaya/identidad/BorradorOnboardingRepositorioTest.java
+MENOS   servicios/identidad/src/test/java/bo/aportaya/identidad/BorradorOnboardingRepositorioTest.java::borradorExpiradoNoSeDevuelve dev=4 head=2 -> servicios/kyc/src/test/java/bo/aportaya/kyc/BorradorOnboardingRepositorioTest.java
+MENOS   servicios/identidad/src/test/java/bo/aportaya/identidad/CU01AltaSinDocumentoTest.java::altaSinDocumento dev=10 head=8 -> servicios/identidad/src/test/java/bo/aportaya/identidad/CU01AltaSinDocumentoTest.java
+FALTA   servicios/identidad/src/test/java/bo/aportaya/identidad/CU02NivelKycTest.java::cadaPersonaLeeSuPropioNivel (aserciones dev=2)
+FALTA   servicios/identidad/src/test/java/bo/aportaya/identidad/CU02NivelKycTest.java::unParticipanteNoLeeElNivelDeOtraPersona (aserciones dev=4)
+FALTA   servicios/identidad/src/test/java/bo/aportaya/identidad/CU02NivelKycTest.java::personaInexistenteNoDevuelveUnNivelInventado (aserciones dev=2)
+MENOS   servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosSubirDocumentoWebTest.java::elTokenDelAltaPermiteSubirLoPropio dev=10 head=4 -> servicios/kyc/src/test/java/bo/aportaya/kyc/web/UsuariosSubirDocumentoWebTest.java
+
+-- archivos de dev sin clase homonima en HEAD --
+servicios/identidad/src/test/java/bo/aportaya/identidad/CU02NivelKycTest.java ['cadaPersonaLeeSuPropioNivel', 'unParticipanteNoLeeElNivelDeOtraPersona', 'personaInexistenteNoDevuelveUnNivelInventado']
+
+## 1b. DESPUÉS de esta corrección
+dev  @Test identidad=689 kyc=0 total=689
+head @Test identidad=651 kyc=139 total=790
+
+-- metodos de dev ausentes o con menos aserciones en HEAD (por nombre de clase) --
+MENOS   servicios/identidad/src/test/java/bo/aportaya/identidad/BorradorOnboardingRepositorioTest.java::borradorExpiradoNoSeDevuelve dev=4 head=2 -> servicios/kyc/src/test/java/bo/aportaya/kyc/BorradorOnboardingRepositorioTest.java
+MENOS   servicios/identidad/src/test/java/bo/aportaya/identidad/CU01AltaSinDocumentoTest.java::altaSinDocumento dev=10 head=8 -> servicios/identidad/src/test/java/bo/aportaya/identidad/CU01AltaSinDocumentoTest.java
+MENOS   servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosSubirDocumentoWebTest.java::elTokenDelAltaPermiteSubirLoPropio dev=10 head=4 -> servicios/kyc/src/test/java/bo/aportaya/kyc/web/UsuariosSubirDocumentoWebTest.java
+
+-- archivos de dev sin clase homonima en HEAD --
+
+## 1c. Los tres D+A que señaló REV-F, método por método (dev identidad -> kyc)
+BorradorOnboardingGuardadoRepositorioTest: dev 4 @Test -> kyc 6 @Test
+   conCodigoConfirmadoGuarda: aserciones dev=2 kyc=2
+   sinConfirmarElCodigoRechaza: aserciones dev=4 kyc=4
+   otroCorreoRechaza: aserciones dev=4 kyc=4
+   idInexistenteRechaza: aserciones dev=4 kyc=4
+   nuevos en kyc: ['correoEnBlancoRechaza', 'identidadCaidaNoEscribe']
+CUVerificarTitularidadTest: dev 2 @Test -> kyc 4 @Test
+   coincideElTitular: aserciones dev=2 kyc=2
+   rechazaLoQueNoCoincide: aserciones dev=8 kyc=8
+   nuevos en kyc: ['soloPreguntaAIdentidadSiElDocumentoCoincide', 'identidadCaidaEsUnErrorDelContrato']
+web/UsuariosFechaExpiracionWebTest: dev 3 @Test -> kyc 3 @Test
+   sinSesionNoEscribe: aserciones dev=3 kyc=3
+   tokenDeAltaNoAlcanza: aserciones dev=3 kyc=3
+   otraSesionNoEscribe: aserciones dev=4 kyc=4
+
+## 1d. Conteo por grep de anotaciones (incluye @ParameterizedTest)
+origin/dev: identidad=690 kyc=0
+701771bc3: identidad=648 kyc=140
+HEAD: identidad=651 kyc=140
+
+## 2. Pruebas dirigidas
+$ ./gradlew :servicios:identidad:integrationTest --tests "*CU02NivelKycTest" --tests "*BorradorOnboardingRepositorioTest" :servicios:identidad:webTest --tests "*UsuariosControllerWebTest" --rerun
+> Task :servicios:identidad:compileTestJava
+> Task :servicios:identidad:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :servicios:identidad:integrationTest
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :servicios:identidad:webTest
+
+BUILD SUCCESSFUL in 20s
+37 actionable tasks: 3 executed, 34 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+exit=0
+(resultados JUnit) CU02NivelKycTest tests=3 failures=0 errors=0 · BorradorOnboardingRepositorioTest tests=5 failures=0 · UsuariosControllerWebTest (POST /usuarios) tests=10+1 failures=0
+
+## 3. Mutante de ConsultarNivelKyc (sin chequeo de propiedad) -> rojo, y restaurado
+$ git diff -- ConsultarNivelKyc.java  (mutante: sin chequeo de propiedad)
+diff --git a/servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/ConsultarNivelKyc.java b/servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/ConsultarNivelKyc.java
+index 369941ae0..927ce770a 100644
+--- a/servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/ConsultarNivelKyc.java
++++ b/servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/ConsultarNivelKyc.java
+@@ -29,7 +29,7 @@ public class ConsultarNivelKyc {
+ 
+     @Transactional(readOnly = true)
+     public String ejecutar(UUID usuarioId, ContextoSesion ctx) {
+-        if (!usuarioId.equals(ctx.usuarioId()) && !LECTORES_DE_OTROS.contains(ctx.rol())) {
++        if (false && !LECTORES_DE_OTROS.contains(ctx.rol())) { // MUTANTE REV-F
+             throw new AccessDeniedException("sin permiso");
+         }
+         return datos.conContexto(ctx, dsl -> {
+$ ./gradlew :servicios:identidad:integrationTest --tests "*CU02NivelKycTest" --rerun
+CU02NivelKycTest > unParticipanteNoLeeElNivelDeOtraPersona() FAILED
+    Expecting code to raise a throwable.
+3 tests completed, 1 failed
+> Task :servicios:identidad:integrationTest FAILED
+BUILD FAILED in 10s
+exit=1
+$ (mutante revertido) git diff --stat -- ConsultarNivelKyc.java
+(vacío = restaurado)
+
+## 4. Suite pedida (Testcontainers, PostgreSQL real)
+$ ./gradlew :servicios:identidad:test :servicios:identidad:integrationTest :servicios:kyc:test :servicios:kyc:integrationTest --rerun
+exit=0
+BUILD SUCCESSFUL in 1m 13s
+identidad:test clases=29 tests=206 skipped=0 failures=0 errors=0
+identidad:integrationTest clases=65 tests=320 skipped=0 failures=0 errors=0
+kyc:test clases=5 tests=23 skipped=0 failures=0 errors=0
+kyc:integrationTest clases=10 tests=43 skipped=0 failures=0 errors=0
+
+## 5. Capa web de los dos servicios (toqué UsuariosControllerWebTest)
+$ ./gradlew :servicios:identidad:webTest :servicios:kyc:webTest --rerun
+exit=0
+BUILD SUCCESSFUL in 19s
+identidad:webTest clases=28 tests=179 skipped=0 failures=0 errors=0
+kyc:webTest clases=14 tests=92 skipped=0 failures=0 errors=0
+
+$ docker ps -a | tail -n +2 | wc -l   # contenedores al cerrar
+       0

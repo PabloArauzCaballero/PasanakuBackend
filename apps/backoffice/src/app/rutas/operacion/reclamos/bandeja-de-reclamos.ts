@@ -1,151 +1,132 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
-import { toSignal } from '@angular/core/rxjs-interop'
-import { ActivatedRoute } from '@angular/router'
-import { BandaDeProposito } from '@aportaya/ui/banda-de-proposito/banda-de-proposito'
+import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
+import { Alerta } from '@aportaya/ui/alerta/alerta'
+import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
-import { RelojDePlazo } from '@aportaya/ui/reloj-de-plazo/reloj-de-plazo'
-import { Boton } from '@aportaya/ui/boton/boton'
-import { Dialogo } from '@aportaya/ui/dialogo/dialogo'
-import type { Filtro } from '@aportaya/ui/chips-de-filtro/chips-de-filtro'
+import type { ColumnaExportable } from '@aportaya/ui/exportar-listado/exportar'
+import { Icono } from '@aportaya/ui/icono/icono'
+import { Fecha } from '@aportaya/ui/fecha/fecha'
+import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
+import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
-import { TablaDeDatosVirtualizada } from '../../../nucleo/tabla/tabla-de-datos-virtualizada'
-import type { ColumnaVirtual } from '../../../nucleo/tabla/tipos'
-import { BarraDeFiltros } from '../../../nucleo/filtros/barra-de-filtros'
-import { cargadorDeReclamos, vencido, type EstadoReclamo, type ReclamoDeBandeja } from '../dominio/cu52-reclamos'
-import { textosOperacion } from '../textos'
+import { fechaComoSeVe, sinMonedaComoSeVe } from '../comun/como-se-ve'
+import { ImporteSinMoneda } from '../comun/importe-sin-moneda'
+import { crearListadoPorCursor } from '../comun/listado-por-cursor'
+import { ListadoPorCursorVista } from '../comun/listado-por-cursor-vista'
+import { pedidorDeReclamos, sePuedeResponder, type EstadoReclamo, type ReclamoEnBandeja } from '../dominio/cu52-reclamos'
+import { RespuestaAReclamo } from './respuesta-a-reclamo'
+import { textosReclamos } from './textos'
 
-const TONO_POR_ESTADO: Record<EstadoReclamo, 'ok' | 'aviso' | 'error' | 'info' | 'neutro'> = {
-  INGRESADO: 'info',
-  EN_ANALISIS: 'aviso',
-  RESPONDIDO: 'ok',
-  CERRADO: 'neutro',
-  ELEVADO: 'error',
-}
-
-const COLUMNAS: ColumnaVirtual<ReclamoDeBandeja>[] = [
-  { clave: 'codigo', titulo: 'Código', ordenable: true },
-  { clave: 'categoria', titulo: 'Categoría' },
-  { clave: 'canalIngreso', titulo: 'Canal' },
-  { clave: 'plazoRespuesta', titulo: 'Plazo', ordenable: true },
-  { clave: 'estado', titulo: 'Estado' },
-  { clave: 'reclamoId', titulo: 'Acciones' },
+const T = textosReclamos
+const C = T.columnas
+type Categoria = keyof typeof T.categorias
+type Canal = keyof typeof T.canales
+const TONO: Record<EstadoReclamo, 'ok' | 'aviso' | 'error' | 'info' | 'neutro'> = { INGRESADO: 'info', EN_ANALISIS: 'aviso', RESPONDIDO: 'ok', CERRADO: 'neutro', ELEVADO: 'error' }
+const CLAVES = ['codigo', 'categoria', 'canalIngreso', 'montoReclamado', 'limiteVigente', 'estado'] as const
+const COLUMNAS: Columna<ReclamoEnBandeja>[] = CLAVES.map((clave) => ({ clave, titulo: C[clave], numerica: clave === 'montoReclamado' }))
+const estadoDe = (r: ReclamoEnBandeja) => T.estados[r.estado as EstadoReclamo] ?? r.estado
+const categoriaDe = (r: ReclamoEnBandeja) => T.categorias[r.categoria as Categoria] ?? r.categoria
+const canalDe = (r: ReclamoEnBandeja) => T.canales[r.canalIngreso as Canal] ?? r.canalIngreso
+const plazoDe = (r: ReclamoEnBandeja) => (r.vencido ? T.vencido : T.enPlazo)
+const EXPORTABLES: ColumnaExportable<ReclamoEnBandeja>[] = [
+  { clave: 'codigo', titulo: C.codigo },
+  { clave: 'categoria', titulo: C.categoria, valor: categoriaDe },
+  { clave: 'canalIngreso', titulo: C.canalIngreso, valor: canalDe },
+  { clave: 'montoReclamado', titulo: C.montoReclamado, valor: (r) => (r.montoReclamado ? sinMonedaComoSeVe(r.montoReclamado) : T.sinMonto) },
+  { clave: 'limiteVigente', titulo: C.limiteVigente, valor: (r) => fechaComoSeVe(r.limiteVigente) },
+  { clave: 'vencido', titulo: C.vencido, valor: plazoDe },
+  { clave: 'estado', titulo: C.estado, valor: estadoDe },
 ]
 
 /**
- * D-18 · Bandeja de reclamos (CU-52), sobre `TablaDeDatosVirtualizada` (del shell, no
- * se duplica) y ordenada por plazo desde el `cargador` (`cargarReclamos`, dominio):
- * el que vence antes va primero. `BarraDeFiltros` guarda el filtro de estado en la URL.
- * Segregación de funciones: **cualquier operador la ve**; solo quien tiene
- * `RECLAMO_ATENDER` puede abrir el diálogo de respuesta — el mismo permiso que CU-52
- * exige del lado del backend para `reclamo.respondido`, así el 403 real nunca es la
- * primera línea de defensa, solo la confirma.
+ * D-18 · Bandeja de reclamos (CU-52) sobre `listarBandejaDeReclamos`. El estado viaja al servidor (sin estado: los
+ * abiertos); categoría, canal, plazo y búsqueda miran la página cargada. La acción de fila es la del dominio,
+ * «Responder» (`responderReclamo`): un reclamo no se edita ni se elimina, se responde y queda en el expediente.
  */
 @Component({
   selector: 'ap-bandeja-de-reclamos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BandaDeProposito, ChipEstado, RelojDePlazo, Boton, Dialogo, TablaDeDatosVirtualizada, BarraDeFiltros],
+  imports: [AccionesDeFila, Alerta, CabeceraDePagina, ChipEstado, Fecha, Icono, ImporteSinMoneda, ListadoPorCursorVista, RespuestaAReclamo],
   template: `
-    <ap-banda-de-proposito [texto]="t.proposito" />
-    <main>
-      <h1 data-tutorial-id="operacion-reclamos">{{ t.titulo }}</h1>
-      <ap-barra-de-filtros etiqueta="Estado" [incluirBusqueda]="false" [definiciones]="filtrosDeEstado" />
-      <ap-tabla-de-datos-virtualizada
-        [titulo]="t.titulo"
-        [columnas]="COLUMNAS"
-        [cargador]="cargador"
-        [ordenPermitido]="['plazoRespuesta', 'codigo']"
-        [identidad]="identidad"
-        [filtros]="filtrosActivos()"
-      >
+    <section class="pantalla">
+      <ap-cabecera-de-pagina data-tutorial-id="operacion-reclamos" eyebrow="Operación" [titulo]="t.titulo" [descripcion]="t.proposito" />
+      @if (hecho(); as h) { <ap-alerta tono="ok">{{ h }}</ap-alerta> }
+      <p class="norma"><ap-icono nombre="reloj" tamano="s4" />{{ t.plazo }}: {{ t.norma }}. El servidor lo calculó al ingresar el reclamo.</p>
+      <ap-listado-por-cursor [titulo]="t.titulo" [columnas]="COLUMNAS" [fuente]="l" [exportables]="EXPORTABLES" [identidad]="identidad" [ayudaDeBusqueda]="t.ayudaBusqueda" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" [textoDenegado]="t.denegado" nombreDeRegistros="reclamos" nombreDeRegistro="reclamo">
         <ng-template #celda let-r let-columna="columna">
           @switch (columna.clave) {
-            @case ('estado') {
-              <ap-chip-estado [tono]="tonoDe(r)">{{ etiquetaDe(r) }}</ap-chip-estado>
+            @case ('estado') { <ap-chip-estado [tono]="tonoDe(r)">{{ estadoDe(r) }}</ap-chip-estado> }
+            @case ('categoria') { {{ categoriaDe(r) }} }
+            @case ('canalIngreso') { {{ canalDe(r) }} }
+            @case ('limiteVigente') {
+              <span class="plazo"><ap-fecha [iso]="r.limiteVigente" /><ap-chip-estado [tono]="r.vencido ? 'error' : 'ok'">{{ r.vencido ? t.vencido : t.enPlazo }}</ap-chip-estado></span>
             }
-            @case ('plazoRespuesta') {
-              <ap-reloj-de-plazo [etiqueta]="t.plazo" [venceIso]="r.plazoRespuesta" [ahoraIso]="ahoraIso" [norma]="t.norma" />
-            }
-            @case ('reclamoId') {
-              @if (puedeAtender()) {
-                <ap-boton [deshabilitado]="r.estado === 'CERRADO'" (pulsado)="abrirConfirmacion(r)">{{ t.responder }}</ap-boton>
-              }
-            }
-            @default {
-              {{ r[columna.clave] }}
-            }
+            @case ('montoReclamado') { @if (r.montoReclamado) { <ap-importe-sin-moneda [monto]="r.montoReclamado" /> } @else { {{ t.sinMonto }} } }
+            @default { <span class="id" [attr.title]="r[columna.clave]">{{ r[columna.clave] }}</span> }
           }
         </ng-template>
-      </ap-tabla-de-datos-virtualizada>
-    </main>
-
+        <ng-template #acciones let-r>
+          <ap-acciones-de-fila [fila]="'reclamo ' + r.codigo">
+            @if (puedeAtender() && sePuedeResponder(r)) {
+              <button type="button" apAccionDeFila [attr.aria-label]="t.responder + ' el reclamo ' + r.codigo" (click)="abrir(r)"><ap-icono nombre="mensaje" tamano="s4" /><span>{{ t.responder }}</span></button>
+            } @else {
+              <span class="nota">{{ puedeAtender() ? t.yaRespondido : t.soloLectura }}</span>
+            }
+          </ap-acciones-de-fila>
+        </ng-template>
+      </ap-listado-por-cursor>
+    </section>
     @if (seleccionado(); as r) {
-      <ap-dialogo
-        [titulo]="'Responder ' + r.codigo"
-        [textoDeConfirmar]="'Confirmar respuesta de ' + r.codigo"
-        [abierto]="dialogoAbierto()"
-        (abiertoChange)="dialogoAbierto.set($event)"
-        (confirmar)="confirmarRespuesta()"
-        (cancelar)="cerrarConfirmacion()"
-      >
-        <p>{{ t.confirmarResponder(r.codigo) }}</p>
-      </ap-dialogo>
+      <ap-respuesta-a-reclamo [reclamo]="r" (respondido)="alResponder(r)" (cerrar)="seleccionado.set(null)" />
     }
   `,
   styles: `
-    main { padding: var(--s5); max-width: 64rem; display: grid; gap: var(--s4); }
-    h1 { margin: 0; }
+    .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); min-width: 0; }
+    .plazo { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--s2); }
+    .norma { margin: 0; display: flex; align-items: center; gap: var(--s2); color: var(--text-2); font: var(--t-cuerpo-chico); }
+    /* Identificadores en una línea, recortados con «…»: el valor completo va en el title y en la descarga (antes se partían letra a letra y la fila medía 200 px). */
+    .id { display: inline-block; max-width: 10ch; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; font-family: var(--mono); font-size: .92em; }
+    .nota { color: var(--text-2); font: var(--t-cuerpo-chico); white-space: normal; }
   `,
 })
 export class BandejaDeReclamos {
+  constructor() {
+    inject(ExplicadorDeVista).fijar(this.t.proposito)
+  }
   private readonly sesion = inject(Sesion)
-  protected readonly t = textosOperacion.reclamos
-  protected readonly TONO = TONO_POR_ESTADO
-  protected readonly ETIQUETA: Record<EstadoReclamo, string> = textosOperacion.reclamos.estados
-  protected readonly ahoraIso = new Date().toISOString()
+  protected readonly t = T
+  protected readonly tonoDe = (r: ReclamoEnBandeja) => TONO[r.estado as EstadoReclamo]
   protected readonly COLUMNAS = COLUMNAS
-  protected readonly identidad = (r: ReclamoDeBandeja) => r.reclamoId
-  protected readonly cargador = cargadorDeReclamos()
-  protected readonly filtrosDeEstado: Filtro[] = [
-    { valor: 'INGRESADO', texto: 'Ingresado' },
-    { valor: 'EN_ANALISIS', texto: 'En análisis' },
-    { valor: 'ELEVADO', texto: 'Elevado' },
-  ]
-  private readonly ruta = inject(ActivatedRoute)
-  private readonly queryParamMap = toSignal(this.ruta.queryParamMap, { requireSync: false })
-  protected readonly filtrosActivos = computed<Record<string, string>>(() => {
-    const elegido = this.queryParamMap()?.get('filtro')?.split(',').filter(Boolean)[0]
-    const filtros: Record<string, string> = {}
-    if (elegido) filtros['estado'] = elegido
-    return filtros
+  protected readonly EXPORTABLES = EXPORTABLES
+  protected readonly identidad = (r: ReclamoEnBandeja) => r.reclamoId
+  protected readonly sePuedeResponder = sePuedeResponder
+  protected readonly estadoDe = estadoDe
+  protected readonly categoriaDe = categoriaDe
+  protected readonly canalDe = canalDe
+  protected readonly l = crearListadoPorCursor({
+    pedir: pedidorDeReclamos(),
+    camposDeBusqueda: ['codigo', 'producto', categoriaDe, canalDe, estadoDe, (r) => sinMonedaComoSeVe(r.montoReclamado)],
+    filtrosDeServidor: [{ nombre: 'estados', etiqueta: T.filtroEtiqueta, opciones: (Object.keys(T.estados) as EstadoReclamo[]).map((valor) => ({ valor, texto: T.estados[valor] })), textoTodos: 'Abiertos' }],
+    filtrosLocales: [
+      { nombre: 'categoria', etiqueta: C.categoria, valor: (r) => r.categoria, texto: (v) => T.categorias[v as Categoria] ?? v },
+      { nombre: 'canal', etiqueta: C.canalIngreso, valor: (r) => r.canalIngreso, texto: (v) => T.canales[v as Canal] ?? v },
+      { nombre: 'plazo', etiqueta: C.vencido, valor: plazoDe },
+    ],
   })
-
-  protected readonly seleccionado = signal<ReclamoDeBandeja | null>(null)
-  protected readonly dialogoAbierto = signal(false)
   protected readonly puedeAtender = computed(() => this.sesion.puede('RECLAMO_ATENDER'))
-  protected readonly vencido = vencido
+  protected readonly seleccionado = signal<ReclamoEnBandeja | null>(null)
+  protected readonly hecho = signal('')
 
-  tonoDe(r: ReclamoDeBandeja): 'ok' | 'aviso' | 'error' | 'info' | 'neutro' {
-    return this.TONO[r.estado]
-  }
-
-  etiquetaDe(r: ReclamoDeBandeja): string {
-    return this.ETIQUETA[r.estado]
-  }
-
-  abrirConfirmacion(r: ReclamoDeBandeja): void {
+  protected abrir(r: ReclamoEnBandeja): void {
+    if (!this.puedeAtender() || !sePuedeResponder(r)) return
+    this.hecho.set('')
     this.seleccionado.set(r)
-    this.dialogoAbierto.set(true)
   }
 
-  cerrarConfirmacion(): void {
-    this.dialogoAbierto.set(false)
+  /** El éxito se anuncia con el 200 y la bandeja se vuelve a pedir: el reclamo cerrado sale de los abiertos. */
+  protected alResponder(r: ReclamoEnBandeja): void {
     this.seleccionado.set(null)
-  }
-
-  confirmarRespuesta(): void {
-    // El envío real queda pendiente del contrato `POST /reclamos/{id}/respuesta`
-    // (ver el supuesto declarado en dominio/cu52-reclamos.ts). El diálogo ya exige
-    // la confirmación con el código concreto delante, que es lo que pide el gate.
-    this.cerrarConfirmacion()
+    this.hecho.set(T.respuesta.hecho(r.codigo))
+    this.l.recargar()
   }
 }

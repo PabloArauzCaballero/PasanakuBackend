@@ -1,0 +1,52 @@
+## Trabajo programado real (AperturaDePeriodosDiaria) dentro del contenedor aportaya-grupos
+Override TEMPORAL (fuera del repo): APORTAYA_GRUPOS_TRABAJOS_APERTURA_PERIODOS_CRON='0 * * * * *' (cada minuto).
+DOBLE DECLARADO del reloj (regla 65): se adelanta SOLO la fecha_inicio del periodo 2 del grupo del recorrido a hoy (America/La_Paz).
+   estado   
+------------
+ CONFORMADO
+(1 row)
+
+### Antes
+ numero |   estado   | fecha_inicio 
+--------+------------+--------------
+      1 | ABIERTO    | 2026-12-09
+      2 | PROGRAMADO | 2026-12-16
+      3 | PROGRAMADO | 2026-12-23
+(3 rows)
+
+ numero | fecha_inicio 
+--------+--------------
+      2 | 2026-12-01
+(1 row)
+
+UPDATE 1
+### El trabajo programado real lo abrio (log del contenedor aportaya-grupos; solo ids)
+2026-12-02 01:01:00.039 [scheduling-3] INFO  b.a.g.t.AperturaDePeriodosDiaria [app=grupos traza=sin-traza cu= usr=] - B-15 · periodo c4c7b33a-464e-4980-9028-57597cdd00b6 ABIERTO
+### Despues
+ numero |   estado   | fecha_inicio 
+--------+------------+--------------
+      1 | ABIERTO    | 2026-12-09
+      2 | ABIERTO    | 2026-12-01
+      3 | PROGRAMADO | 2026-12-23
+(3 rows)
+
+### LIMITE del trabajo: vueltas posteriores (cada minuto) no vuelven a abrir nada — lineas 'B-15' en el log a las 01:02:14 UTC:
+1
+### Consecuencia real en aportes (POST /aportes/periodos/{id}/obligaciones por NGINX->gateway, ADMIN_PLATAFORMA)
+Nota honesta: la salida de la PRIMERA llamada sobre el periodo 2 (la que creo las 3 obligaciones) quedo recortada en la consola por un 'tail';
+se reemplaza por el estado de la base y por las dos corridas completas siguientes, que muestran creadas=0 sobre las mismas 3.
+ numero |  estado   | count | cupos_distintos 
+--------+-----------+-------+-----------------
+      1 | PAGADO    |     3 |               3
+      2 | PENDIENTE |     3 |               3
+(2 rows)
+
+              tipo              |  estado   | turno | creadas 
+--------------------------------+-----------+-------+---------
+ aportes.obligaciones_generadas | PUBLICADO | 1     | 3
+ aportes.obligaciones_generadas | PUBLICADO | 2     | 3
+(2 rows)
+
+CORRECTO periodo 2 (abierto por el trabajo): HTTP 200 codigo=None creadas=0 obligaciones=3 X-Request-Id=0661075f-9904-4bae-a745-b2b9da52b0bf
+LIMITE periodo 2 otra vez: HTTP 200 codigo=None creadas=0 obligaciones=3 X-Request-Id=a672eaeb-6342-4209-9859-41b52476ca52
+INVALIDO periodo 3 (fecha futura): HTTP 422 codigo=AP-CU21-04 creadas=None obligaciones=0 X-Request-Id=2c8dac9d-583f-46b2-98c7-24b6c81eac29

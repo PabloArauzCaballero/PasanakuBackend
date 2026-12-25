@@ -1,0 +1,29 @@
+## Despues del arreglo — grupo a6d69f65-ddeb-4b71-a8f3-fb997b529c86 (recorrido-despues-1)
+### Periodos (nadie los toco a mano: el guion ya no usa el doble)
+ numero |   estado   | fecha_inicio 
+--------+------------+--------------
+      1 | ABIERTO    | 2026-12-09
+      2 | PROGRAMADO | 2026-12-16
+      3 | PROGRAMADO | 2026-12-23
+(3 rows)
+
+### Obligaciones por periodo y estado (una por cupo, sin duplicados)
+ numero | estado | count | cupos_distintos 
+--------+--------+-------+-----------------
+      1 | PAGADO |     3 |               3
+(1 row)
+
+### Mayor completo: asientos descuadrados
+ descuadrados 
+--------------
+            0
+(1 row)
+
+### Asientos de los aportes del periodo 1 de este grupo (debe = haber por asiento)
+ numero |  debe  | haber  | cuadre 
+--------+--------+--------+--------
+     29 | 100.00 | 100.00 | CUADRA
+     30 | 100.00 | 100.00 | CUADRA
+     31 | 100.00 | 100.00 | CUADRA
+(3 rows)
+

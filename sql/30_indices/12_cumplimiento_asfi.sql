@@ -151,6 +151,14 @@ CREATE INDEX IF NOT EXISTS ix_envio_regulatorio_reporte_regulatorio_id
 CREATE INDEX IF NOT EXISTS ix_envio_regulatorio_fecha_envio
   ON cumplimiento.envio_regulatorio (fecha_envio);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'cumplimiento' AND c.relname = 'uq_envio_regulatorio_numero_constancia'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX cumplimiento.uq_envio_regulatorio_numero_constancia;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_envio_regulatorio_numero_constancia
   ON cumplimiento.envio_regulatorio (numero_constancia);
 
@@ -216,6 +224,17 @@ CREATE INDEX IF NOT EXISTS ix_reclamo_cliente_plazo_respuesta
 
 CREATE INDEX IF NOT EXISTS ix_reclamo_cliente_incluido_en_reporte_mensual
   ON cumplimiento.reclamo_cliente (incluido_en_reporte_mensual);
+
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'cumplimiento' AND c.relname = 'uq_reclamo_cliente_clave_idempotencia'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX cumplimiento.uq_reclamo_cliente_clave_idempotencia;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reclamo_cliente_clave_idempotencia
+  ON cumplimiento.reclamo_cliente (clave_idempotencia);
 
 CREATE INDEX IF NOT EXISTS ix_reclamo_cliente_conservar_hasta
   ON cumplimiento.reclamo_cliente (conservar_hasta);
@@ -298,6 +317,14 @@ CREATE INDEX IF NOT EXISTS ix_capacitacion_cumplimiento_periodo
 CREATE INDEX IF NOT EXISTS ix_licencia_regulatoria_organismo
   ON catalogo.licencia_regulatoria (organismo);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'catalogo' AND c.relname = 'uq_licencia_regulatoria_numero_resolucion'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX catalogo.uq_licencia_regulatoria_numero_resolucion;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_licencia_regulatoria_numero_resolucion
   ON catalogo.licencia_regulatoria (numero_resolucion);
 
@@ -405,3 +432,59 @@ CREATE INDEX IF NOT EXISTS ix_evaluacion_tercero_contrato_tercero_id
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_evaluacion_tercero_contrato_tercero_id_periodo
   ON cumplimiento.evaluacion_tercero (contrato_tercero_id, periodo);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_regla_cumplimiento_codigo
+  ON cumplimiento.regla_cumplimiento (codigo);
+
+CREATE INDEX IF NOT EXISTS ix_alerta_cumplimiento_regla_id
+  ON cumplimiento.alerta_cumplimiento (regla_id);
+
+CREATE INDEX IF NOT EXISTS ix_alerta_cumplimiento_usuario_id
+  ON cumplimiento.alerta_cumplimiento (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_alerta_cumplimiento_operacion_id
+  ON cumplimiento.alerta_cumplimiento (operacion_id);
+
+CREATE INDEX IF NOT EXISTS ix_alerta_cumplimiento_estado
+  ON cumplimiento.alerta_cumplimiento (estado);
+
+CREATE INDEX IF NOT EXISTS ix_alerta_cumplimiento_detectada_en
+  ON cumplimiento.alerta_cumplimiento (detectada_en);
+
+CREATE INDEX IF NOT EXISTS ix_reporte_operacion_sospechosa_usuario_id
+  ON cumplimiento.reporte_operacion_sospechosa (usuario_id);
+
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'cumplimiento' AND c.relname = 'uq_reporte_operacion_sospechosa_numero_radicado'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX cumplimiento.uq_reporte_operacion_sospechosa_numero_radicado;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reporte_operacion_sospechosa_numero_radicado
+  ON cumplimiento.reporte_operacion_sospechosa (numero_radicado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_lista_restrictiva_externa_version_nombre_lista
+  ON cumplimiento.lista_restrictiva_externa (version, nombre_lista);
+
+CREATE INDEX IF NOT EXISTS ix_coincidencia_lista_lista_id
+  ON cumplimiento.coincidencia_lista (lista_id);
+
+CREATE INDEX IF NOT EXISTS ix_coincidencia_lista_usuario_id
+  ON cumplimiento.coincidencia_lista (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_coincidencia_lista_estado
+  ON cumplimiento.coincidencia_lista (estado);
+
+CREATE INDEX IF NOT EXISTS ix_cribado_contraparte_referencia_id
+  ON cumplimiento.cribado_contraparte (referencia_id);
+
+CREATE INDEX IF NOT EXISTS ix_cribado_contraparte_usuario_id
+  ON cumplimiento.cribado_contraparte (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_cribado_contraparte_resultado
+  ON cumplimiento.cribado_contraparte (resultado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cribado_contraparte_clave_idempotencia
+  ON cumplimiento.cribado_contraparte (clave_idempotencia);

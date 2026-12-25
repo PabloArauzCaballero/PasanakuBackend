@@ -1,0 +1,70 @@
+❯ Building...
+✔ Building...
+Browser bundles     
+Initial chunk files  | Names                    |  Raw size
+main.js              | main                     |  64.94 kB | 
+styles.css           | styles                   |  54.96 kB | 
+chunk-XGJNVYNC.js    | -                        |  41.14 kB | 
+chunk-I23VZQLY.js    | -                        |  29.80 kB | 
+chunk-UCXM72RT.js    | -                        |  28.32 kB | 
+chunk-GV2OV5SF.js    | -                        |   5.10 kB | 
+chunk-FALMQCRG.js    | -                        |   1.42 kB | 
+chunk-VUJOFXKG.js    | -                        | 987 bytes | 
+
+                     | Initial total            | 226.67 kB
+
+Lazy chunk files     | Names                    |  Raw size
+chunk-XNRORIDR.js    | catalogo                 | 635.84 kB | 
+chunk-2O46U22K.js    | inicio                   |  71.58 kB | 
+chunk-IDAZGBG3.js    | pantalla-centro-de-ayuda |  46.47 kB | 
+chunk-RTNWT5B5.js    | -                        |  35.79 kB | 
+chunk-X5WGX2IP.js    | -                        |  30.95 kB | 
+chunk-MR77RML4.js    | sorteo-verificacion      |  21.24 kB | 
+chunk-2QBTN6GW.js    | -                        |  18.45 kB | 
+chunk-WSSQ5EZU.js    | tarifas                  |  16.50 kB | 
+chunk-R3GIXMAE.js    | -                        |  16.18 kB | 
+chunk-JGO5KCVY.js    | grupo-transparencia      |  14.26 kB | 
+chunk-E433ECUZ.js    | invitacion               |  14.20 kB | 
+chunk-4KMN2XAU.js    | plazos                   |  13.43 kB | 
+chunk-4BYHMYPF.js    | verificar                |  12.22 kB | 
+chunk-KBFACSMB.js    | -                        |   9.18 kB | 
+chunk-Y6A52WBB.js    | -                        |   8.98 kB | 
+...and 13 more lazy chunks files. Use "--verbose" to show all the files.
+
+
+Server bundles      
+Initial chunk files  | Names                    |  Raw size
+main.server.mjs      | main.server              |  67.34 kB | 
+chunk-CT6DRNGG.mjs   | -                        |  41.13 kB | 
+chunk-LBWU55Q2.mjs   | -                        |  29.79 kB | 
+chunk-3QBWTJIZ.mjs   | -                        |  28.31 kB | 
+server.mjs           | server                   |   5.90 kB | 
+chunk-UKF6WYV4.mjs   | -                        |   5.09 kB | 
+chunk-4CWNKOAJ.mjs   | -                        |   1.41 kB | 
+chunk-54EZUNS5.mjs   | -                        | 972 bytes | 
+polyfills.server.mjs | polyfills.server         | 268 bytes | 
+
+Lazy chunk files     | Names                    |  Raw size
+chunk-VAUXUSIG.mjs   | catalogo                 | 635.83 kB | 
+chunk-DIR7Q2JA.mjs   | inicio                   |  71.56 kB | 
+chunk-N73OPFUW.mjs   | pantalla-centro-de-ayuda |  46.46 kB | 
+chunk-ZWGBQUMC.mjs   | -                        |  35.78 kB | 
+chunk-SZJV3OHG.mjs   | -                        |  30.94 kB | 
+chunk-3MZZRYUR.mjs   | sorteo-verificacion      |  21.24 kB | 
+chunk-IKTLVKX5.mjs   | -                        |  18.44 kB | 
+chunk-GDTL76UN.mjs   | tarifas                  |  16.49 kB | 
+chunk-6D6RIGPF.mjs   | -                        |  16.16 kB | 
+chunk-JDHCASNR.mjs   | grupo-transparencia      |  14.25 kB | 
+chunk-4LP75ORA.mjs   | invitacion               |  14.19 kB | 
+chunk-HKEXYACD.mjs   | plazos                   |  13.43 kB | 
+chunk-3WQKH2WQ.mjs   | verificar                |  12.21 kB | 
+chunk-CN4ZKLK2.mjs   | -                        |   9.16 kB | 
+chunk-EZEAJVK5.mjs   | -                        |   8.97 kB | 
+...and 13 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [8.028 seconds] - 2026-12-10T15:26:04.815Z
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  ➜  Local:   http://127.0.0.1:5450/
+NG0751: Angular has detected that this application contains `@defer` blocks and the hot module replacement (HMR) mode is enabled. All `@defer` block dependencies will be loaded eagerly. Find more at https://v22.angular.dev/errors/NG0751

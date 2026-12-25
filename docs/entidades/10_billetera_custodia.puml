@@ -57,8 +57,12 @@ package "Cuentas de billetera" {
     PLATAFORMA_IMPUESTOS_POR_PAGAR
     PUENTE_CUSTODIA
     FONDO_GARANTIA
+    FONDO_GRUPO
     SUSPENSO_NO_IDENTIFICADO
     LIQUIDACION_PROVEEDOR
+    CUSTODIA_INVERSION
+    OBLIGACION_ALIADOS
+    SOCIO_COMERCIAL
   }
 
   enum EstadoBilletera {
@@ -77,6 +81,7 @@ package "Cuentas de billetera" {
     - tipo: TipoCuentaBilletera
     - titularUsuarioId: UUID <<null en cuentas de sistema>>
     - grupoId: UUID <<null salvo cuentas de grupo>>
+    - socioComercialId: UUID <<null salvo SOCIO_COMERCIAL; referencia por valor a publicidad>>
     - moneda: String <<ISO-4217>>
     - estado: EstadoBilletera
     - nivelDebidaDiligencia: String <<SIMPLIFICADA | ESTANDAR | AMPLIADA | REFORZADA>>
@@ -150,6 +155,11 @@ package "Libro de movimientos (append-only)" {
     DEVOLUCION
     AJUSTE_OPERATIVO
     REVERSO
+    INVERSION
+    RESCATE_INVERSION
+    COMPRA_EN_MERCADO
+    RECARGO_MORA
+    COMPRA_A_ALIADO
   }
 
   enum EstadoTransaccion {
@@ -207,11 +217,13 @@ package "Libro de movimientos (append-only)" {
     - id: UUID
     - cuentaBilleteraId: UUID
     - transaccionOrigenId: UUID
-    - motivo: String <<APORTE_PROGRAMADO | ENTREGA_EN_CURSO | DISPUTA | ORDEN_AUTORIDAD | ANTIFRAUDE | COMISION_PENDIENTE>>
+    - motivo: String <<APORTE_PROGRAMADO | ENTREGA_EN_CURSO | DISPUTA | ORDEN_AUTORIDAD | ANTIFRAUDE | COMISION_PENDIENTE | INVERSION_VOLUNTARIA | COMPRA_EN_MERCADO | COMPRA_A_ALIADO>>
     - monto: Decimal
     - estado: String <<VIGENTE | LIBERADA | EJECUTADA | VENCIDA>>
     - expiraEn: DateTime
     - liberadaEn: DateTime
+    - ejecucionPendiente: Boolean <<CORR-C H5: el vencimiento no la libera>>
+    - socioComercialId: UUID <<MKT Ola 2: el socio de la compra retenida>>
     --
     + ejecutar(transaccion)
     + liberar(motivo)
@@ -231,6 +243,21 @@ package "Libro de movimientos (append-only)" {
     + ejecutar(): TransaccionBilletera
   }
 
+  class SolicitudReverso {
+    - id: UUID
+    - transaccionOriginalId: UUID
+    - solicitadaPor: UUID
+    - autorizadaPor: UUID
+    - reversoTransaccionId: UUID
+    - claveIdempotencia: String
+    - tipo: String <<ANULACION | CONTRACARGO | ERROR_OPERATIVO | ORDEN_AUTORIDAD>>
+    - motivo: String
+    - estado: String <<SOLICITADA | EJECUTADA>>
+    --
+    + autorizar(otraPersona): ReversoTransaccion
+  }
+
+  SolicitudReverso "1" o-- "0..1" ReversoTransaccion
   TransaccionBilletera "1" *-- "2..*" MovimientoBilletera
   TransaccionBilletera "1" o-- "0..*" RetencionSaldo
   TransaccionBilletera "1" o-- "0..1" ReversoTransaccion
@@ -241,7 +268,8 @@ package "Entrada y salida de dinero" {
 
   class InstrumentoFondeo {
     - id: UUID
-    - usuarioId: UUID
+    - usuarioId: UUID <<null en la cuenta del negocio de un socio>>
+    - socioComercialId: UUID <<MKT Ola 2: exactamente uno de los dos>>
     - tipo: String <<CUENTA_BANCARIA | TARJETA | QR_BANCARIO>>
     - entidadFinanciera: String
     - tokenProveedor: String <<nunca el PAN ni el numero completo>>
@@ -278,6 +306,8 @@ package "Entrada y salida de dinero" {
     - pagoId: UUID <<M3>>
     - claveIdempotencia: String
     - expiraEn: DateTime
+    - qrContenido: String
+    - qrOrigen: String <<PRUEBA | BANCO>>
     --
     + acreditar(referencia): TransaccionBilletera
     + rechazar(motivo)
@@ -455,6 +485,8 @@ package "Limites, fraude y medidas restrictivas" {
     - estado: String
     - venceEn: DateTime
     - levantadoEn: DateTime
+    - registradoPor: UUID
+    - levantadaPor: UUID
     --
     + aplicar(): RetencionSaldo
     + levantar(oficio)
@@ -608,6 +640,7 @@ entity "cuenta_billetera" as ctabill {
   tipo : VARCHAR(35) <<CK, IDX>>
   # usuario_id : UUID <<FK, NULL, IDX>>
   # grupo_id : UUID <<FK, NULL, IDX>>
+  socio_comercial_id : UUID <<NULL, IDX, polimorfica>>
   # politica_billetera_id : UUID <<FK, NULL>>
   # cuenta_contable_id : UUID <<FK, NULL, M3>>
   moneda : CHAR(3)
@@ -685,6 +718,8 @@ entity "retencion_saldo" as reten {
   monto : DECIMAL(16,2) <<CK: > 0>>
   estado : VARCHAR(12) <<CK, IDX>>
   expira_en : TIMESTAMPTZ <<NULL, IDX>>
+  ejecucion_pendiente : BOOLEAN
+  socio_comercial_id : UUID <<NULL, IDX, polimorfica>>
   creada_en : TIMESTAMPTZ
   liberada_en : TIMESTAMPTZ <<NULL>>
 }
@@ -703,10 +738,26 @@ entity "reverso_transaccion" as revtx {
   ejecutada_en : TIMESTAMPTZ <<NULL>>
 }
 
+entity "solicitud_reverso" as solrev {
+  * id : UUID <<PK>>
+  --
+  # transaccion_original_id : UUID <<FK, IDX>>
+  # solicitada_por : UUID <<FK>>
+  # autorizada_por : UUID <<FK, NULL>>
+  # reverso_transaccion_id : UUID <<FK, NULL, UQ>>
+  clave_idempotencia : VARCHAR(100) <<UQ>>
+  tipo : VARCHAR(25) <<CK>>
+  motivo : VARCHAR(300)
+  estado : VARCHAR(15) <<CK>>
+  solicitada_en : TIMESTAMPTZ
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+}
+
 entity "instrumento_fondeo" as instr {
   * id : UUID <<PK>>
   --
-  # usuario_id : UUID <<FK, IDX>>
+  # usuario_id : UUID <<FK, NULL, IDX>>
+  socio_comercial_id : UUID <<NULL, IDX, polimorfica>>
   tipo : VARCHAR(20) <<CK>>
   entidad_financiera : VARCHAR(60)
   token_proveedor : VARCHAR(255) <<NULL>>
@@ -745,11 +796,15 @@ entity "orden_recarga" as orecarga {
   monto_acreditado : DECIMAL(16,2)
   moneda : CHAR(3)
   estado : VARCHAR(15) <<CK, IDX>>
+  medio : VARCHAR(30) <<NULL>>
+  cotizacion_id : UUID <<NULL, polimorfica>>
   referencia_externa : VARCHAR(80) <<NULL>>
   clave_idempotencia : VARCHAR(100)
   solicitada_en : TIMESTAMPTZ
   acreditada_en : TIMESTAMPTZ <<NULL>>
   expira_en : TIMESTAMPTZ <<NULL>>
+  qr_contenido : VARCHAR(512) <<NULL>>
+  qr_origen : VARCHAR(10) <<CK, NULL>>
 }
 
 entity "orden_retiro" as oretiro {
@@ -768,8 +823,9 @@ entity "orden_retiro" as oretiro {
   moneda : CHAR(3)
   estado : VARCHAR(20) <<CK, IDX>>
   mfa_verificado : BOOLEAN
-  requiere_doble_aprobacion : BOOLEAN
   ventana_enfriamiento_hasta : TIMESTAMPTZ <<NULL>>
+  motivo_retencion : VARCHAR(40) <<NULL>>
+  cotizacion_id : UUID <<NULL, polimorfica>>
   referencia_proveedor : VARCHAR(80) <<UQ, NULL>>
   clave_idempotencia : VARCHAR(100)
   solicitada_en : TIMESTAMPTZ
@@ -932,6 +988,7 @@ entity "bloqueo_saldo" as bloqsaldo {
   # cuenta_billetera_id : UUID <<FK, IDX>>
   # retencion_id : UUID <<FK, NULL>>
   # levantada_por : UUID <<FK, NULL>>
+  # registrado_por : UUID <<FK, NULL>>
   autoridad : VARCHAR(20) <<CK>>
   tipo_orden : VARCHAR(30) <<CK>>
   numero_oficio : VARCHAR(60)
@@ -990,7 +1047,39 @@ entity "solicitud_cierre_billetera" as solcierre {
   ejecutada_en : TIMESTAMPTZ <<NULL>>
 }
 
+entity "discrepancia_proveedor" as discprov {
+  * id : UUID <<PK>>
+  --
+  referencia_tipo : VARCHAR(20) <<CK: ORDEN_RECARGA|ORDEN_RETIRO>>
+  referencia_id : UUID <<IDX, polimorfica>>
+  tipo : VARCHAR(30) <<CK: FIRMA_INVALIDA|ESTADO_CONTRADICTORIO|MONTO_DISTINTO|REFERENCIA_DISTINTA|RESPUESTA_INVALIDA>>
+  monto_esperado : DECIMAL(16,2) <<NULL>>
+  monto_informado : DECIMAL(16,2) <<NULL>>
+  moneda : CHAR(3) <<NULL>>
+  detalle : VARCHAR(300)
+  huella : VARCHAR(64) <<UQ+referencia_id+tipo>>
+  correlacion_id : UUID
+  detectada_en : TIMESTAMPTZ
+}
+
+entity "qr_transferencia" as qrtransf {
+  * id : UUID <<PK>>
+  --
+  # cuenta_billetera_id : UUID <<FK, IDX>>
+  # transaccion_id : UUID <<FK, NULL, UQ>>
+  modalidad : VARCHAR(10) <<CK: ESTATICO|DINAMICO>>
+  monto : DECIMAL(16,2) <<NULL, CK: > 0>>
+  moneda : CHAR(3)
+  concepto : VARCHAR(140) <<NULL>>
+  estado : VARCHAR(10) <<CK: VIGENTE|USADO|ANULADO>>
+  expira_en : TIMESTAMPTZ <<NULL>>
+  creado_en : TIMESTAMPTZ
+  usado_en : TIMESTAMPTZ <<NULL>>
+}
+
 polbill ||--o{ ctabill : "parametriza"
+ctabill ||--o{ qrtransf : "cobra con"
+txbill ||--o| qrtransf : "salda"
 ctabill ||--o{ movbill : "acumula"
 ctabill ||--o{ reten : "retiene"
 ctabill ||--o{ orecarga : "se fondea con"
@@ -1004,6 +1093,8 @@ ctabill ||--o| solcierre : "se cierra con"
 txbill ||--|{ movbill : "detalla"
 txbill ||--o{ reten : "origina"
 txbill ||--o| revtx : "se reversa con"
+txbill ||--o{ solrev : "se pide reversar con"
+solrev |o--o| revtx : "se ejecuta como"
 txbill ||--o| p2p : "materializa"
 txbill ||--o{ evalfraude : "se evalua en"
 instr ||--o{ orecarga : "acredita desde"

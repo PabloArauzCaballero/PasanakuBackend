@@ -1,0 +1,52 @@
+# R0 #616 hallazgo 8 · la semilla de demo sin la semilla 27 (PR #622). Base DESECHABLE pg-l1 (PG16, aplicar.sql), datos SINTETICOS.
+$ SELECT count(*) FROM publicidad.categoria_comercial   # sin semillas: la 27 NO esta
+0
+$ PG_CONTENEDOR=pg-l1 OMITIR_GUARDA_DE_PERFIL=1 bash despliegue/ensayos/catalogo_aliados_test.sh   # corrida 1, sin la 27
+[catalogo] antes:   socios_demo=0 publicadas_demo=0 retiradas_demo=0 con_categoria_demo=0 socios_con_descripcion_demo=0 
+[catalogo] despues: socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=0 socios_con_descripcion_demo=3 
+[catalogo] cambios: si (antes != despues)
+[catalogo] AVISO: faltan categorias de la semilla 27 (PR #622, borrador): 0 de 3 codigos; ofertas demo sin categoria: 5
+[listo] catalogo de aliados de DEMOSTRACION en TEST (sintetico; sin compra). Retirar: --retirar.
+EXIT=0
+$ ... corrida 2, sin la 27 (idempotencia)
+[catalogo] antes:   socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=0 socios_con_descripcion_demo=3 
+[catalogo] despues: socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=0 socios_con_descripcion_demo=3 
+[catalogo] cambios: 0 (idempotente)
+[catalogo] AVISO: faltan categorias de la semilla 27 (PR #622, borrador): 0 de 3 codigos; ofertas demo sin categoria: 5
+[listo] catalogo de aliados de DEMOSTRACION en TEST (sintetico; sin compra). Retirar: --retirar.
+EXIT=0
+$ PGOPTIONS="-c search_path=publicidad,public" psql -f sql/60_semillas/27-categorias-comerciales.sql   # como si #622 entrara (solo en la base desechable)
+EXIT=0
+$ ... corrida 3, con la 27: actualizar asigna la categoria a las 5
+[catalogo] antes:   socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=0 socios_con_descripcion_demo=3 
+[catalogo] despues: socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=5 socios_con_descripcion_demo=3 
+[catalogo] cambios: si (antes != despues)
+[catalogo] categorias de la demo: 3 de 3 codigos, ofertas demo sin categoria: 0
+[listo] catalogo de aliados de DEMOSTRACION en TEST (sintetico; sin compra). Retirar: --retirar.
+EXIT=0
+$ ... corrida 4, con la 27 (idempotencia)
+[catalogo] antes:   socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=5 socios_con_descripcion_demo=3 
+[catalogo] despues: socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=5 socios_con_descripcion_demo=3 
+[catalogo] cambios: 0 (idempotente)
+[catalogo] categorias de la demo: 3 de 3 codigos, ofertas demo sin categoria: 0
+[listo] catalogo de aliados de DEMOSTRACION en TEST (sintetico; sin compra). Retirar: --retirar.
+EXIT=0
+$ MUTANTE: copia del guion con codigo = 'HOGAR' -> 'HOGAR_X' en el SQL generado (la subconsulta da NULL con los 3 codigos presentes)
+[catalogo] antes:   socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=5 socios_con_descripcion_demo=3 
+[catalogo] despues: socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=4 socios_con_descripcion_demo=3 
+[catalogo] cambios: si (antes != despues)
+ERROR: las 3 categorias existen y aun asi 1 ofertas demo quedaron sin categoria
+EXIT=6
+$ guion real otra vez (restaura la categoria de d5)
+[catalogo] antes:   socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=4 socios_con_descripcion_demo=3 
+[catalogo] despues: socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=5 socios_con_descripcion_demo=3 
+[catalogo] cambios: si (antes != despues)
+[catalogo] categorias de la demo: 3 de 3 codigos, ofertas demo sin categoria: 0
+[listo] catalogo de aliados de DEMOSTRACION en TEST (sintetico; sin compra). Retirar: --retirar.
+EXIT=0
+$ SELECT id, codigo de categoria de las 5 demo
+d1 ALMACEN
+d2 ALMACEN
+d3 TECNOLOGIA
+d4 TECNOLOGIA
+d5 HOGAR

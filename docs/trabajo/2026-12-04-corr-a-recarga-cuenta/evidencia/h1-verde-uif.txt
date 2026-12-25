@@ -1,0 +1,24 @@
+# H1.S2.M3 · verde contra PostgreSQL 16 real (base desechable armada como TEST); datos sinteticos del repo
+$ psql -d repro_uif -f evidencia/h1-verde-uif.sql
+ filas_tipo_cambio_antes 
+-------------------------
+                       0
+(1 row)
+
+ filas_tipo_cambio_con_la_semilla 
+----------------------------------
+                                1
+(1 row)
+
+ movimientos_de_billetera_en_la_transaccion 
+--------------------------------------------
+                                         12
+(1 row)
+
+COMMIT
+ operaciones_relevantes_uif_registradas 
+----------------------------------------
+                                      0
+(1 row)
+
+exit=0

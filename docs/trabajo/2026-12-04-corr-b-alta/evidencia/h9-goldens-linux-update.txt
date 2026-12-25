@@ -1,0 +1,121 @@
+$ docker run … pasanaku-flutter-linux:3.44.8 flutter test --update-goldens test/goldens/h10_alta_actividad_visual_test.dart test/goldens/h10_alta_contrato_visual_test.dart test/goldens/h10_alta_correo_visual_test.dart test/goldens/h10_alta_cuenta_visual_test.dart test/goldens/h10_alta_datos_visual_test.dart test/goldens/h10_alta_documento_visual_test.dart test/goldens/h10_camara_visual_test.dart test/goldens/h8_alta_oscura_test.dart test/widget/silueta_de_cara_test.dart
+Resolving dependencies...
+Downloading packages...
+  accessibility_tools 2.8.0 (3.0.0 available)
+  app_settings 9.0.0 (9.1.0 available)
+  camera 0.12.1 (0.12.2 available)
+  camera_android_camerax 0.7.5+1 (0.7.6+4 available)
+  camera_avfoundation 0.10.3+1 (0.11.1 available)
+  camera_platform_interface 2.14.0 (2.15.1 available)
+  camera_web 0.3.5+6 (0.3.6 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  connectivity_plus 7.3.1 (7.3.2 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cunning_document_scanner 3.0.3 (3.1.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  flutter_secure_storage 10.3.2 (11.2.0 available)
+  flutter_secure_storage_darwin 0.3.2 (0.4.3 available)
+  flutter_secure_storage_linux 3.0.2 (3.0.3 available)
+  flutter_secure_storage_platform_interface 2.1.0 (2.1.1 available)
+  go_router 17.5.0 (18.1.5 available)
+! google_mlkit_commons 0.13.0 from path terceros/google_mlkit_commons (overridden)
+! google_mlkit_face_detection 0.15.1 from path terceros/google_mlkit_face_detection (overridden)
+  hooks 2.0.2 (2.2.0 available)
+  image_picker 1.2.3 (1.2.4 available)
+  image_picker_android 0.8.13+23 (0.8.13+25 available)
+  image_picker_ios 0.8.13+7 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mobile_scanner 7.4.1 (7.5.0 available)
+  nm 0.5.0 (0.6.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  patrol 3.20.0 (4.12.0 available)
+  patrol_finders 2.9.0 (3.7.1 available)
+  patrol_log 0.5.0 (0.10.2 available)
+  permission_handler_android 14.1.0 (14.1.1 available)
+  permission_handler_apple 9.6.2 (9.6.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.2 (0.2.6 available)
+  petitparser 7.0.2 (7.2.0 available)
+  qr 3.0.2 (4.0.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  shelf 1.4.2 (1.4.3 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  sync_http 0.3.1 (0.3.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.1.0 available)
+Got dependencies!
+59 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart
+00:00 +0: /repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: (setUpAll)
+00:00 +0: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: (setUpAll)
+00:00 +0: /repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:04 +1: /repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:04 +2: /repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:04 +3: /repo/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 360 dp · texto 130 %
+00:04 +4: /repo/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 360 dp · texto 130 %
+00:05 +5: /repo/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 360 dp · texto 130 %
+00:05 +6: /repo/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 360 dp · texto 130 %
+00:05 +7: /repo/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 360 dp · texto 130 %
+00:05 +8: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:05 +9: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:05 +10: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:06 +11: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:06 +12: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:06 +13: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:06 +14: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:06 +15: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:06 +16: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:06 +17: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:07 +18: /repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 360 dp · texto 130 %
+00:07 +19: /repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 360 dp · texto 130 %
+00:08 +20: /repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 360 dp · texto 130 %
+00:08 +21: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:08 +22: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:08 +23: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:09 +24: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:09 +25: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:09 +26: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:09 +27: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:09 +28: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:10 +29: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:10 +30: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:12 +31: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:13 +32: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:13 +33: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:13 +34: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:13 +35: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:13 +36: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:13 +37: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:13 +38: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:13 +39: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:14 +40: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:14 +41: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:14 +42: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:15 +43: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:15 +44: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:15 +45: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:15 +46: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:15 +47: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:17 +48: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: (tearDownAll)
+00:17 +48: All tests passed!
+EXIT 0

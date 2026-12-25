@@ -1,0 +1,37 @@
+# Fase 7 — gates locales (los mismos pasos que la CI para los dos servicios tocados)
+
+$ ./gradlew :servicios:identidad:spotlessCheck :servicios:notificaciones:spotlessCheck :servicios:identidad:check :servicios:notificaciones:check -x test -x jacocoTestCoverageVerification -x jacocoTestReport -x integrationTest -x webTest --continue
+BUILD SUCCESSFUL in 6s
+(tareas ejecutadas incluyen spotlessCheck, testBarrido y check de ambos servicios)
+
+$ ./gradlew :servicios:identidad:test :servicios:identidad:webTest :servicios:identidad:integrationTest --continue
+EXIT=0
+[integrationTest]
+clases=62 tests=318 failures=0 errors=0 skipped=0
+[test]
+clases=21 tests=155 failures=0 errors=0 skipped=0
+[webTest]
+clases=35 tests=227 failures=0 errors=0 skipped=0
+
+$ ./gradlew :servicios:notificaciones:test :servicios:notificaciones:webTest :servicios:notificaciones:integrationTest --continue
+EXIT=0
+[integrationTest]
+clases=13 tests=80 failures=0 errors=0 skipped=0
+[test]
+clases=4 tests=30 failures=0 errors=0 skipped=0
+[webTest]
+clases=9 tests=47 failures=0 errors=0 skipped=0
+
+$ ./gradlew :servicios:identidad:jacocoTestCoverageVerification :servicios:notificaciones:jacocoTestCoverageVerification
+EXIT=1 — Rule violated for bundle notificaciones: branches covered ratio is 0.81, but expected minimum is 0.82
+  (ramas nuevas del borde Kafka sin casos inválidos; se agregaron casos del contrato en ConsumidorDeAvisosDeAccesoTest)
+$ ./gradlew :servicios:notificaciones:test :servicios:notificaciones:jacocoTestCoverageVerification
+EXIT=0
+clases=4 tests=31 failures=0 errors=0 skipped=0
+  identidad: jacocoTestCoverageVerification sin violación en la corrida anterior
+
+$ python3 scripts/generar_ddl.py && python3 scripts/generar_semillas.py && git diff --quiet -- sql/
+sql/ sin diferencias
+
+$ python3 scripts/verificar_boveda.py   -> TODO OK
+$ python3 scripts/verificar_criterios.py -> Sin divergencias entre la boveda y el codigo.

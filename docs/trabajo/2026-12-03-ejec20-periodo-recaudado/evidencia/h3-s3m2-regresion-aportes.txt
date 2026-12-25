@@ -1,0 +1,9 @@
+HEAD=5f327e205
+$ ./gradlew :servicios:aportes:{test,webTest,integrationTest,contractTest,sagaTest} --rerun-tasks --continue
+BUILD SUCCESSFUL in 3m 53s
+exit=0
+test: tests=97 failures=0 errors=0 skipped=0
+webTest: tests=130 failures=0 errors=0 skipped=0
+integrationTest: tests=271 failures=0 errors=0 skipped=0
+contractTest: tests=3 failures=0 errors=0 skipped=0
+sagaTest: sin clases de prueba

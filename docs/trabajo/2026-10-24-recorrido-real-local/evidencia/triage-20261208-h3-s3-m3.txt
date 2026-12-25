@@ -1,0 +1,13 @@
+> Task :servicios:identidad:generateJooq
+> Task :servicios:identidad:compileJava
+> Task :servicios:identidad:processResources
+> Task :servicios:identidad:classes
+> Task :servicios:identidad:compileTestJava
+> Task :servicios:identidad:processTestResources
+> Task :servicios:identidad:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :servicios:identidad:integrationTest
+BUILD SUCCESSFUL in 28s
+36 actionable tasks: 10 executed, 26 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+('bo.aportaya.identidad.UsuariosInternosRepositorioTest', '3', '0', '0', '0')

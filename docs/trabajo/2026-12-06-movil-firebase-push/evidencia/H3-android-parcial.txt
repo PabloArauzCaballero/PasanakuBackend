@@ -1,0 +1,18 @@
+$ cd apps/movil && grep -n "No space left" /private/tmp/claude-501/s/947192797243/scratchpad/apk-con2.log | head -3; tail -3 /private/tmp/claude-501/s/947192797243/scratchpad/apk-con2.log; echo "--- salida de processDebugGoogleServices (solo nombres de recursos, sin valores):"; find build/app/generated/res/processDebugGoogleServices -type f; grep -o "name=\"[a-z_]*\"" build/app/generated/res/processDebugGoogleServices/values/values.xml; echo "--- manifiesto mergeado:"; grep -n "POST_NOTIFICATIONS" build/app/intermediates/merged_manifests/debug/processDebugManifest/AndroidManifest.xml
+100:> java.io.IOException: No space left on device
+114:   > No space left on device
+152:java.io.IOException: No space left on device
+Gradle task assembleDebug failed with exit code 1
+exit=1
+/dev/disk3s5   460Gi   423Gi   124Mi   100%    6.4M  1.3M   83%   /System/Volumes/Data
+--- salida de processDebugGoogleServices (solo nombres de recursos, sin valores):
+build/app/generated/res/processDebugGoogleServices/values/values.xml
+name="google_api_key"
+name="google_app_id"
+name="google_crash_reporting_api_key"
+name="google_storage_bucket"
+name="project_id"
+--- manifiesto mergeado:
+82:    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+[exit=0]
+

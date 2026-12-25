@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "auditoria.anonimizacion_planificada",
+  "description": "Carga de aportaya.auditoria.anonimizacion_planificada. Extraido de: servicios/auditoria/src/main/java/bo/aportaya/auditoria/aplicacion/CU07EjercerDerechos.java",
+  "type": "object",
+  "properties": {
+    "derecho": {},
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "derecho",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

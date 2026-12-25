@@ -7,7 +7,9 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Aportaya Movil</string>
+	<string>Aporteo</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -62,6 +64,13 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<!-- Push con Firebase (docs/trabajo/2026-12-06-movil-firebase-push): FCM entrega
+	     avisos con la app en segundo plano. El aviso solo lleva a una pantalla; la bandeja
+	     del servidor sigue siendo la fuente de verdad (ADR-035). -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>
@@ -82,9 +91,17 @@
 	<!-- El texto que muestra iOS al pedir el permiso. Sin esta clave la app no
 	     pide nada: se cierra en el acto al tocar la camara. Dice para que se usa y
 	     que pasa si se dice que no, porque un permiso sin motivo se deniega. -->
+	<key>NSFaceIDUsageDescription</key>
+	<string>AportaYa usa Face ID para que entres a tu cuenta y confirmes tus operaciones sin escribir la contraseña.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>AportaYa usa la camara para fotografiar tu documento y tu cara, que es como se verifica tu identidad al abrir la cuenta. Si preferis que no, podes cargar tus datos a mano.</string>
+	<string>AportaYa usa la camara para fotografiar tu documento y tu cara, que es como se verifica tu identidad al abrir la cuenta, y para mandar una foto en el chat con un socio. Si preferis que no, podes cargar tus datos a mano o elegir una foto que ya tengas.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>AportaYa guarda la foto de tu documento solo si elegis tomarla desde tus fotos en lugar de usar la camara.</string>
+	<!-- Chat con un socio (MKT Ola 3 · L3): solo los permisos que el chat usa, pedidos
+	     en el momento de usarlos. El mapa funciona sin ubicacion: se elige el punto a mano. -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>AportaYa usa el microfono solo mientras mantenes apretado el boton para grabar un audio en el chat con un socio.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>AportaYa usa tu ubicacion solo cuando elegis mandarla en el chat con un socio. Si preferis que no, podes marcar el punto en el mapa.</string>
 </dict>
 </plist>

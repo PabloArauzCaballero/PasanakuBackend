@@ -18,7 +18,7 @@ normas: [Debido proceso, ASFI Consumidor Financiero, gobernanza]
 
 - **Actor principal:** operaciones, con el comité como segunda instancia.
 - **Disparadores:** [[evaluacion_desempeno]] con acción sugerida de sanción;
-  incumplimiento del [[contrato_organizador]]; reclamo procedente contra el
+  incumplimiento del contrato de organizador (retirado, D25); reclamo procedente contra el
   organizador; fraude detectado.
 
 ## Precondiciones
@@ -112,6 +112,7 @@ export const ErroresCU93 = {
   MISMO_RESOLUTOR:       'AP-CU93-04',
   GRUPOS_SIN_DESTINO:    'AP-CU93-05',
   SANCION_PRESCRITA:     'AP-CU93-06',
+  RECLAMO_EN_CURSO:      'AP-CU93-07',
 } as const
 ```
 
@@ -123,6 +124,7 @@ export const ErroresCU93 = {
 | `MISMO_RESOLUTOR` | Quien resuelve la apelación es quien aplicó la sanción (`R-SEG-04`) |
 | `GRUPOS_SIN_DESTINO` | La suspensión con reasignación no tiene a quién reasignar |
 | `SANCION_PRESCRITA` | Venció `prescribe_en_dias` sin resolución |
+| `RECLAMO_EN_CURSO` | La persona sancionada tiene un reclamo que frena la sancion firme, o cumplimiento no contesto algo entendible: un reclamo en revision no es una sancion firme (H13.S1.M6, regla 91.4) |
 
 ## Descomposición atómica
 
@@ -159,7 +161,7 @@ export const ErroresCU93 = {
 ## Evidencia que deja
 
 [[sancion_organizador]] · [[apelacion_sancion_org]] · [[evaluacion_desempeno]] ·
-[[contrato_organizador]] · [[acta_comite]] · [[evento_riesgo_operativo]] ·
+[[acta_comite]] · [[evento_riesgo_operativo]] ·
 `evento_dominio`
 
 ## Criterios de aceptación
@@ -182,6 +184,8 @@ Cuando vence
 Entonces la sanción queda REVOCADA a favor del apelante
 ```
 
+> Restricción de la evaluación que esta sanción cita: R-ORG-04 (una evaluación por organizador y período).
+
 ## Ver también
 
-[[CU-91 Firmar y rescindir el contrato de organizador]] · [[CU-92 Evaluar el desempeño del organizador]] · [[CU-94 Elevar una decisión al comité de gobierno]] · [[CU-54 Registrar un evento de riesgo operativo]]
+[[CU-91 Firmar y rescindir el contrato de organizador]] · [[CU-92 Evaluar el desempeño del organizador]] · [[CU-94 Elevar una decisión al comité de gobierno]] · [[CU-54 Registrar un evento de riesgo operativo]] · [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]]

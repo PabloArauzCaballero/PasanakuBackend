@@ -267,7 +267,7 @@ vas a poder hacer). Cada producto lo cumple a su manera.
 - Pruebas: `vitest-axe` en el backoffice; `androidTapTargetGuideline`,
   `labeledTapTargetGuideline` y `textContrastGuideline` en la app.
 
-## 11 · Contrato de backend (documentado, **todavía no implementado**)
+## 11 · Contrato de backend (**implementado en `identidad` 1.5.0, dec6**)
 
 Hoy el progreso vive en el dispositivo. Cuando `identidad` exponga estas operaciones, el
 backoffice cambia `ALMACEN_DE_PROGRESO` a `AlmacenRemoto` —ya escrito— y la app escribe
@@ -315,9 +315,13 @@ Reglas del lado servidor, no negociables:
 - No es dato personal sensible, pero sí es dato de la persona: entra en la exportación
   y en el borrado de cuenta (CU de baja).
 
-**Decisión declarada:** no se agregó la tabla a la bóveda en esta entrega. Tocar el
-esquema regulado por una funcionalidad de ayuda merece su propio ADR y su propio
-tramo, y el puerto ya deja el cambio en una línea.
+**Implementado (2026-12-10, dec6; a confirmar con Pablo):** tabla `identidad.progreso_tutorial`
+(`docs/entidades/01_identidad_usuarios.puml`), RLS por titular, upsert idempotente y
+`DELETE` como reinicio: el rol del servicio no tiene `DELETE`, así que reiniciar deja la fila
+en `pendiente` y el listado solo devuelve lo que no es `pendiente`. Las marcas de tiempo
+las manda el cliente pero nunca en el futuro del servidor. Queda pendiente que la
+exportación y el borrado de cuenta incluyan esta tabla (CU de baja, fuera de este tramo) y el
+adaptador equivalente de la app móvil.
 
 ## 12 · Cómo ejecutar las pruebas
 

@@ -22,6 +22,7 @@ Ningun servicio publica puerto: la unica entrada publica sigue siendo NGINX
 (ADR-025). Y ninguno arranca antes de que la base este lista y migrada.
 """
 
+import json
 import pathlib
 import re
 import sys
@@ -37,6 +38,12 @@ SALIDA_DESPLEGADO = RAIZ / "docker-compose.coolify.yml"
 
 # Lo que vale igual para los catorce. Un valor por variable, y aca se ve entero.
 COMUNES = {
+    # Tableros: relleno de indicadores al arrancar (meses y dias cerrados hacia atras).
+    "INDICADORES_RELLENO_MESES": "13",
+    "INDICADORES_RELLENO_DIAS": "35",
+    # SLO de disponibilidad de todos los servicios (decision del 2026-10-29); el mismo default que application.yml.
+    "SALUD_OBJETIVO_SLO": "99.5",
+    "PROMETHEUS_URL": "http://prometheus:9090",
     "BD_URL": "jdbc:postgresql://pgbouncer:6432/pasanaku",
     "BD_CLAVE": "pasanaku",
     "KAFKA_URL": "kafka:9092",
@@ -48,6 +55,16 @@ COMUNES = {
 # de aca. Ahi los pone el almacen de secretos, y el servicio no levanta sin ellos.
 DE_DESARROLLO = {
     "SEGURIDAD_PIMIENTA": "pimienta-local-no-es-la-de-produccion",
+    # Llaves del secreto TOTP (identidad, F1.S3.M2): formato "<version>:<llave de 32+>". Valor de
+    # desarrollo a la vista a proposito; en el desplegado lo pone el almacen de secretos.
+    "MFA_LLAVES": "1:llave-local-mfa-no-es-la-de-produccion-0001",
+    "MFA_LLAVE_VIGENTE": "1",
+    # Fin de la convivencia de la evidencia step-up v1 en los actos de gobierno de identidad (R10-15, REV-13 B7).
+    # Valor de desarrollo; en el desplegado la decide Pablo (P-18) y sin ella identidad no arranca.
+    "IDENTIDAD_STEP_UP_V1_HASTA": "2026-12-15T00:00:00Z",
+    # Llave del cifrado del numero de cuenta de entregas (F1.L2.M07), distinta de la pimienta. Valor de
+    # desarrollo a la vista a proposito; en el desplegado lo pone el almacen de secretos.
+    "ENTREGAS_LLAVE_CIFRADO_CUENTAS": "llave-local-cuentas-no-es-la-de-produccion",
     # El servidor de archivos (ADR-034). La cedula, la selfie y los comprobantes van
     # ahi, no al disco del contenedor: un contenedor se reemplaza y la evidencia
     # legal no. En la columna queda una clave de objeto, nunca una URL publica.
@@ -56,8 +73,15 @@ DE_DESARROLLO = {
     "ARCHIVOS_CLAVE": "aportaya-local",
     "ARCHIVOS_BUCKET": "aportaya-archivos",
     "WEBHOOK_SECRETO": "secreto-local-no-es-el-de-produccion",
+    # F1.L1.M05: el secreto del webhook de la pasarela en aportes (>= 32 caracteres o no arranca).
+    "APORTES_WEBHOOK_SECRETO": "secreto-local-del-webhook-de-aportes-no-es-el-real",
     "CERTIFICADOS_CLAVE_FIRMA": "clave-local-no-es-la-de-produccion",
     "CUENTA_PUENTE_CUSTODIA": "00000000-0000-0000-0000-0000000000c0",
+    # Saldo maximo de una billetera (decision C de Pablo, 2026-12-10). El VALOR lo da Pablo y todavia no lo dio: estos
+    # dos son SINTETICOS, solo para que el compose de DESARROLLO arranque; no son un parametro financiero ni se copian a
+    # TEST/produccion (alli van sin valor por omision: sin ellos nucleo-financiero NO arranca, regla 97.5.4).
+    "SALDO_MAXIMO_BILLETERA_BOB": "1000000.00",
+    "SALDO_MAXIMO_BILLETERA_USD": "150000.00",
     "BASE_URL_PUBLICA": "http://localhost",
     "SIN_NIT_EMISOR": "1234567890",
     # Vacia a proposito: el compose levanta UNA replica de identidad, y con una sola
@@ -65,6 +89,268 @@ DE_DESARROLLO = {
     # cualquier entorno con dos replicas esto lo inyecta el almacen de secretos, y no
     # este archivo (ADR-037).
     "JWT_CLAVE_FIRMA": "",
+    # Ventana de rotacion de la clave de firma: la que firmaba ANTES, publicada solo en el JWKS.
+    # Vacia salvo durante una rotacion (docs/operacion/rotacion-de-secretos-ensayada.md).
+    "JWT_CLAVE_FIRMA_ANTERIOR": "",
+    # Invitaciones con secreto HMAC (identidad) y QR internos (nucleo-financiero): sin su clave el
+    # servicio no emite/valida. En el entorno desplegado las pone el almacen de secretos.
+    "INVITACIONES_CLAVE": "invitaciones-local-no-es-la-de-produccion-0001",
+    "QR_INTERNO_CLAVE": "qr-interno-local-no-es-el-de-produccion-0001",
+    # Inversiones (SINTETICO): el aliado queda DESHABILITADO. Es el unico modo que arranca en un
+    # entorno productivo (GuardiaDeProduccion) y no hay aliado contratado (DR-INV-01).
+    # B-20 (EJEC10) · fin de la convivencia del segundo factor de operador (autorizar entrega,
+    # emitir desembolso). La fecha es decision de Pablo registrada por el orquestador; despues de ella, sin
+    # evidencia step-up el acto se rechaza. Igual que el default de cada application.yml.
+    "ENTREGAS_STEP_UP_EXIGIDO_DESDE": "2026-12-15T00:00:00Z",
+    # D35 (Pablo, 2026-12-10): el desembolso es una transferencia interbancaria (ACH). En desarrollo el banco es un DOBLE
+    # (AchInterbancariaSimulada) y la saga entrega-automatica queda ENCENDIDA; el UUID es el de la fila ACH_INTERBANCARIA
+    # del catalogo minimo de proveedores (identificador estable de la semilla). SINTETICO: el secreto de firma no es de nadie.
+    "ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA": "true",
+    "ENTREGAS_METODO_DESEMBOLSO": "ACH_INTERBANCARIA",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_ID": "a0c00000-0000-4000-8000-000000000001",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO": "true",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO": "ach-simulado-local-no-es-el-de-produccion-0001",
+    "ENTREGAS_ACH_SIMULADO_HABILITADO": "true",
+    "INVERSIONES_ALIADO_MODO": "deshabilitado",
+    "INVERSIONES_ALIADO_URL": "http://127.0.0.1:4030",
+    "INVERSIONES_ALIADO_API_KEY": "",
+    "INVERSIONES_ALIADO_FIRMA_SECRETO": "",
+    "INVERSIONES_LIBRO_CREDENCIAL_SERVICIO": "",
+    # Cuenta de servicio de inversiones en identidad (rol SERVICIO_INVERSIONES). Vacias en el repo: las pone quien
+    # opera el entorno; con una de las cuatro puesta y otra no, inversiones NO arranca.
+    "INVERSIONES_SERVICIO_TELEFONO": "",
+    "INVERSIONES_SERVICIO_CLAVE": "",
+    "INVERSIONES_SERVICIO_TOTP_SEMILLA": "",
+    # Cuenta de servicio de entregas en identidad (rol SERVICIO_ENTREGAS): con ella entregas le paga al vendedor de un
+    # turno (pago-a-tercero). Vacias en el repo: las pone quien opera el entorno; a medias, entregas NO arranca.
+    "ENTREGAS_LIBRO_CREDENCIAL_SERVICIO": "",
+    "ENTREGAS_SERVICIO_TELEFONO": "",
+    "ENTREGAS_SERVICIO_CLAVE": "",
+    "ENTREGAS_SERVICIO_TOTP_SEMILLA": "",
+    # Cuenta de servicio de aportes en identidad (rol SERVICIO_APORTES, H3.S1.M5): con ella aportes lee el saldo del pozo del
+    # mayor. Vacias en el repo: las pone quien opera el entorno; sin ellas el cuadre con el mayor dice SIN_MAYOR (falla cerrado).
+    "APORTES_SERVICIO_TELEFONO": "",
+    "APORTES_SERVICIO_CLAVE": "",
+    "APORTES_SERVICIO_TOTP_SEMILLA": "",
+    # Cuenta de servicio de grupos en identidad (rol SERVICIO_GRUPOS): con ella grupos lee la etapa de reputacion de
+    # quien entra a un grupo (GET /reputacion/etapas/de-personas). Vacias en el repo: las pone quien opera el entorno;
+    # sin ellas toda alta de grupo y todo ingreso fallan cerrados.
+    "GRUPOS_TRANSPARENCIA_CREDENCIAL_SERVICIO": "",
+    "GRUPOS_SERVICIO_TELEFONO": "",
+    "GRUPOS_SERVICIO_CLAVE": "",
+    "GRUPOS_SERVICIO_TOTP_SEMILLA": "",
+    # Cuenta de servicio de garantia en identidad (rol SERVICIO_GARANTIA, F1.L1.M07): con ella garantia pregunta el
+    # recaudo del periodo a aportes. Vacias en local: sin cuenta, el recaudo no se pregunta (falla cerrado).
+    "GARANTIA_SERVICIO_TELEFONO": "",
+    "GARANTIA_SERVICIO_CLAVE": "",
+    "GARANTIA_SERVICIO_TOTP_SEMILLA": "",
+    # Cuentas de servicio de cumplimiento, erp y publicidad en identidad (lote I): mismo patron que garantia.
+    # Vacias en local: sin cuenta, la llamada al servicio dependido falla cerrada.
+    "CUMPLIMIENTO_SERVICIO_TELEFONO": "",
+    "CUMPLIMIENTO_SERVICIO_CLAVE": "",
+    "CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA": "",
+    "ERP_SERVICIO_TELEFONO": "",
+    "ERP_SERVICIO_CLAVE": "",
+    "ERP_SERVICIO_TOTP_SEMILLA": "",
+    # Cuenta de servicio de transparencia en identidad (rol SERVICIO_TRANSPARENCIA, F4.L5.M52): con ella transparencia
+    # pregunta los hechos al mayor y las excepciones de conciliacion a aportes. Vacias en local: sin cuenta, CU-72 no
+    # sella desde el mayor (falla cerrado).
+    "TRANSPARENCIA_SERVICIO_TELEFONO": "",
+    "TRANSPARENCIA_SERVICIO_CLAVE": "",
+    "TRANSPARENCIA_SERVICIO_TOTP_SEMILLA": "",
+    "PUBLICIDAD_SERVICIO_TELEFONO": "",
+    "PUBLICIDAD_SERVICIO_CLAVE": "",
+    "PUBLICIDAD_SERVICIO_TOTP_SEMILLA": "",
+    # Cuenta de servicio de kyc en identidad (rol SERVICIO_KYC, H4.S3.M4): con ella kyc le pide a identidad el titular de
+    # un expediente y comprueba la verificacion de correo del alta. Vacias en el repo: las pone quien opera el entorno;
+    # sin cuenta, la llamada a identidad falla cerrada. kyc lee ademas SEGURIDAD_PIMIENTA (la MISMA de identidad: los
+    # hashes de documento anteriores a la mudanza se calcularon con ella) y ARCHIVOS_* (las fotos del expediente).
+    "KYC_CREDENCIAL_SERVICIO": "",
+    "KYC_SERVICIO_TELEFONO": "",
+    "KYC_SERVICIO_CLAVE": "",
+    "KYC_SERVICIO_TOTP_SEMILLA": "",
+    # Cuenta de servicio de nucleo-financiero en identidad (rol SERVICIO_NUCLEO_FINANCIERO, MKT Ola 2 L2): con ella la billetera
+    # del socio le pide a publicidad la representacion (CU-148/149). Vacias en el repo: las pone quien opera el entorno;
+    # sin cuenta, la billetera del socio responde 503 (falla cerrado). A medias, nucleo-financiero NO arranca.
+    "NUCLEO_FINANCIERO_SERVICIO_TELEFONO": "",
+    "NUCLEO_FINANCIERO_SERVICIO_CLAVE": "",
+    "NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA": "",
+    "NUCLEO_FINANCIERO_URL": "http://nucleo-financiero:8080",
+    # El mismo literal que application-local.yml (en local el perfil lo ignora).
+    "APORTAYA_CORS_ORIGENES": "http://localhost:4200",
+    # Nucleo-financiero · consumo de asientos de garantia (D5). En desarrollo queda APAGADO; el mapeo de
+    # cuentas logicas es SINTETICO (arbol 9 de infra/seeders/minimos/22-cuentas-de-sistema.json, apto_produccion=false).
+    "CONSUMO_DE_ASIENTOS_HABILITADO": "false",
+    # nucleo-financiero · consumo de socios (MKT Ola 2 L2, decision B): asienta en el mayor el pago al socio, su retiro y la
+    # reversa. ENCENDIDO en desarrollo (igual que application-local.yml); sin el, esos eventos no llegan al mayor.
+    "CONSUMO_DE_SOCIOS_HABILITADO": "true",
+    # MKT Ola 2 (CU-149, D4): el retiro del socio, APAGADO en desarrollo (se prende a mano para probar). Portal del socio
+    # (CU-145): a donde apunta el enlace de la invitacion; en desarrollo, el `ng serve` de apps/portal-socios.
+    "SOCIOS_RETIROS_HABILITADOS": "false",
+    "SOCIOS_RETIROS_DICTAMEN_L11": "false",
+    "SOCIOS_RETIROS_ENFRIAMIENTO": "PT72H",
+    "PORTAL_SOCIOS_URL": "http://localhost:4300",
+    # Cumplimiento · doble declarado de listas (R0 #639 H2): solo el perfil local lo habilita (`habilitado`); estos dos
+    # valores son sus datos SINTETICOS de desarrollo.
+    "CRIBADO_DOBLE_DISPONIBLE": "true",
+    "CRIBADO_DOBLE_REGISTROS": "Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|",
+    # MKT Ola 2 (CU-143, CU-147): configuracion NO secreta del socio; mismos valores que el application.yml de publicidad.
+    # Vacio en SOCIOS_URL_IMAGENES = sin ruta publica de imagenes (imagenUrl null).
+    "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE",
+    "SOCIOS_KYB_NIVEL_KYC_MINIMO": "INTERMEDIO",
+    "SOCIOS_URL_IMAGENES": "",
+    "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
+    # H4.S1.M1: el arbol 9 sintetico se retiro; las tres cuentas logicas del fondo, el pozo y el desembolso mapean al plan MINIMO
+    # real (mismos defaults que el application.yml de nucleo-financiero). El plan no tiene cuentas en USD: vacio = se rechaza.
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB": "2.1.03",
+    "CUENTA_LOGICA_POZO_GRUPO_BOB": "2.1.02",
+    "CUENTA_LOGICA_DESEMBOLSO_BOB": "1.1.01",
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_USD": "",
+    "CUENTA_LOGICA_POZO_GRUPO_USD": "",
+    "CUENTA_LOGICA_DESEMBOLSO_USD": "",
+    # aportes.aporte_cobrado (carril I): pasivo exigible del plan MINIMO (2.1.01 usuarios, 2.1.02 grupos), no del arbol 9
+    # sintetico. El plan no tiene cuentas en USD: vacio = un aporte en dolares se rechaza en vez de inventar una cuenta.
+    "CUENTA_LOGICA_SALDO_USUARIOS_BOB": "2.1.01",
+    "CUENTA_LOGICA_SALDO_GRUPOS_BOB": "2.1.02",
+    # F1.L5 (D24, D36): cuentas logicas del fondo del grupo sobre cuentas que YA existen en el plan (01-plan-de-cuentas). Supuesto de
+    # Pablo por delegacion (2026-12-10); lo confirma Contabilidad antes del dinero real. USD vacio: la billetera movil es solo en BOB.
+    "CUENTA_LOGICA_FONDO_DEL_GRUPO_BOB": "2.1.03",
+    "CUENTA_LOGICA_FONDO_DEL_GRUPO_USD": "",
+    "CUENTA_LOGICA_POZO_DEL_GRUPO_BOB": "2.1.02",
+    "CUENTA_LOGICA_POZO_DEL_GRUPO_USD": "",
+    "CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB": "1.2.02",
+    "CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_USD": "",
+    "CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB": "1.1.02",
+    "CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_USD": "",
+    "CUENTA_LOGICA_SALDO_USUARIOS_USD": "",
+    "CUENTA_LOGICA_SALDO_GRUPOS_USD": "",
+    # tarifas.comision_devengada y deducciones de la entrega (H1.S2): ver cuentas-logicas de nucleo-financiero. Las DEDUCCION_* no
+    # tienen valor por omision a proposito (decision contable pendiente).
+    "CUENTA_LOGICA_COMISIONES_POR_COBRAR_BOB": "1.2.01",
+    "CUENTA_LOGICA_COMISIONES_POR_COBRAR_USD": "",
+    "CUENTA_LOGICA_INGRESO_COMISIONES_BOB": "4.1.01",
+    "CUENTA_LOGICA_INGRESO_COMISIONES_USD": "",
+    "CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB": "2.2.01",
+    "CUENTA_LOGICA_IMPUESTO_POR_PAGAR_USD": "",
+    "CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_BOB": "",
+    "CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_USD": "",
+    "CUENTA_LOGICA_DEDUCCION_APORTE_PROPIO_DEL_PERIODO_BOB": "",
+    "CUENTA_LOGICA_DEDUCCION_APORTE_PROPIO_DEL_PERIODO_USD": "",
+    "CUENTA_LOGICA_DEDUCCION_COMISION_PLATAFORMA_BOB": "",
+    "CUENTA_LOGICA_DEDUCCION_COMISION_PLATAFORMA_USD": "",
+    "CUENTA_LOGICA_DEDUCCION_COSTO_TRANSFERENCIA_BOB": "",
+    "CUENTA_LOGICA_DEDUCCION_COSTO_TRANSFERENCIA_USD": "",
+    "CUENTA_LOGICA_DEDUCCION_DEUDA_VENCIDA_PROPIA_BOB": "",
+    "CUENTA_LOGICA_DEDUCCION_DEUDA_VENCIDA_PROPIA_USD": "",
+    "CUENTA_LOGICA_DEDUCCION_RECARGO_MORA_PROPIO_BOB": "",
+    "CUENTA_LOGICA_DEDUCCION_RECARGO_MORA_PROPIO_USD": "",
+    "CUENTA_LOGICA_DEDUCCION_REPOSICION_FONDO_GARANTIA_BOB": "",
+    "CUENTA_LOGICA_DEDUCCION_REPOSICION_FONDO_GARANTIA_USD": "",
+    "CUENTA_LOGICA_DEDUCCION_RETENCION_IMPUESTO_BOB": "",
+    "CUENTA_LOGICA_DEDUCCION_RETENCION_IMPUESTO_USD": "",
+    # Correo del alta (identidad): en desarrollo el proveedor es el local —no envia nada— y las
+    # credenciales de Gmail quedan vacias. Sin estas cinco claves el generador de desarrollo
+    # se negaba a escribir el compose (las del desplegado ya estaban en DE_ENTORNO).
+    "NOTIFICATION_EMAIL_PROVIDER": "local",
+    "GMAIL_CLIENT_ID": "",
+    "GMAIL_CLIENT_SECRET": "",
+    "GMAIL_REFRESH_TOKEN": "",
+    "GMAIL_FROM_EMAIL": "",
+    # identidad · codigo de correo fijo (P2, solo local/test): en desarrollo, vacio = aleatorio.
+    "CODIGO_CORREO_FIJO": "",
+    # identidad · L4: el backoffice de desarrollo (apps/backoffice, puerto 4200; el perfil local admite localhost).
+    "URL_BACKOFFICE": "http://localhost:4200",
+    # notificaciones · L4: en desarrollo el correo es el simulado y el despachador queda como estaba (apagado).
+    "NOTIFICACIONES_CORREO_PROVEEDOR": "simulado",
+    "NOTIFICACIONES_DESPACHO_HABILITADO": "false",
+    # grupos · interruptores de decision pendiente: en desarrollo conservan el comportamiento de TEST.
+    "ADMISION_HUMANA_OBLIGATORIA": "false",
+    "SUSTITUCION_AUTOMATICA_ADMIN": "false",
+    "SUSTITUCION_CONSUMO_HABILITADO": "false",
+    # grupos · tope de participaciones vivas por persona (application.yml: ${MAXIMO_DE_PARTICIPACIONES:4}).
+    "MAXIMO_DE_PARTICIPACIONES": "4",
+    # grupos · H3.S4.M1: al grupo se entra solo con la invitacion de un miembro (application.yml: ${INGRESO_SOLO_POR_INVITACION:true}).
+    "INGRESO_SOLO_POR_INVITACION": "true",
+    # kyc · H3.S5.M1: proveedor automatico de identidad; `ninguno` = todo a la bandeja humana (application.yml).
+    "KYC_VERIFICADOR_PROVEEDOR": "ninguno",
+    # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encendido, garantia no arranca
+    # sin sus parametros financieros, que no tienen valor por defecto (ParametrosDelModeloA, F3.L2.M14).
+    "MODELO_A_HABILITADO": "false",
+    # garantia · expediente automatico de CU-25 por aportes.cuota_en_mora (P-16, EJEC-19b R19-02): ENCENDIDO desde EJEC-19d,
+    # cuando grupos expuso el titular del participante (consultarTitularDelParticipante, TitularDelParticipantePorHttp).
+    "EXPEDIENTE_AUTOMATICO_HABILITADO": "true",
+    "EXIGIR_CUENTA_DE_SERVICIO": "false",
+    # identidad · F1.L4.M13: piso de tiempo de las respuestas uniformes del alta y tope diario de avisos al dueño.
+    # identidad · D39: codigo por correo para operadores (solo TEST); apagado en desarrollo.
+    "IDENTIDAD_FACTOR_CORREO_OPERADOR": "false",
+    "IDENTIDAD_PISO_RESPUESTA_MS": "800",
+    "IDENTIDAD_TOPE_AVISOS_ALTA_AJENA": "3",
+    # nucleo-financiero · consumo de aportes.aporte_cobrado (debita al participante, acredita al grupo, asienta en el mayor):
+    # ENCENDIDO. Sin el, el aporte queda PAGADO en `aportes` y no mueve billetera ni mayor.
+    "CONSUMO_DE_APORTES_HABILITADO": "true",
+    # CU-20 (carril P): tarifas congela el precio al consumir grupos.grupo_creado y grupos abre el grupo a inscripciones al
+    # consumir tarifas.tarifa_congelada. ENCENDIDOS: sin ellos un grupo creado por la API queda en BORRADOR para siempre.
+    "CONGELAMIENTO_CONSUMO_HABILITADO": "true",
+    # D14: tipo de cambio oficial del tarifario. La antiguedad maxima es PROPUESTA (confirmar con negocio/cumplimiento).
+    "TIPO_CAMBIO_FUENTE": "BCB",
+    "TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS": "5",
+    # D29: la cotizacion oficial se descarga de la portada del BCB (formato verificado el 2026-12-09) a las 08:00 y 12:00 La Paz.
+    "TIPO_CAMBIO_BCB_URL": "https://www.bcb.gob.bo/",
+    "TIPO_CAMBIO_BCB_CRON": "0 0 8,12 * * *",
+    "APERTURA_CONSUMO_HABILITADO": "true",
+    # nucleo-financiero · consumo de aportes.aporte_cobrado (debita al participante, acredita al grupo, asienta en el mayor):
+    # ENCENDIDO. Sin el, el aporte queda PAGADO en `aportes` y no mueve billetera ni mayor.
+    "CONSUMO_DE_APORTES_HABILITADO": "true",
+    # nucleo-financiero (carril Q) · quien abre las billeteras: identidad.usuario_registrado abre la de la persona y
+    # grupos.grupo_creado la del grupo. ENCENDIDOS: sin ellos nadie tiene billetera (AP-CU13-01 a todos, AP-CU12-02 al aporte).
+    # El estado inicial de la billetera de la persona es ACTIVA (decision delegada, a confirmar con Cumplimiento);
+    # EN_APERTURA la deja cerrada a toda operacion hasta que exista una senal de activacion (hoy no existe).
+    # aportes (carril Q) · compensacion del aporte PAGADO que nucleo no pudo aplicar por falta de saldo: ENCENDIDA.
+    "COMPENSACION_CONSUMO_HABILITADO": "true",
+    # aportes · pasarela de pagos SIMULADA (doble, regla 65): solo valida en local/test; en otro perfil el arranque falla.
+    "APORTES_PASARELA_MODO": "simulada",
+    # D30 · interruptor de servidor del dinero real: apagado en desarrollo (aportes no arranca fuera de local/test sin declararlo).
+    "DINERO_REAL_HABILITADO": "false",
+    # D31 · tope del piloto: en desarrollo sin tope practico (los recorridos y el volumen crean muchos grupos y personas).
+    "PILOTO_MAX_GRUPOS": "100000",
+    "PILOTO_MAX_PERSONAS": "100000",
+    "APORTES_PASARELA_PROVEEDOR": "QR_INTEROP",
+    # aportes (R-GRP-20) · abre la cuota 1 de cada cupo cuando grupos emite grupo_iniciado: ENCENDIDO.
+    # Sin el, ningun grupo puede sortear (AP-CU60-11: la cuota 1 nunca llega a PAGADO).
+    "GRUPO_INICIADO_CONSUMO_HABILITADO": "true",
+    "COMISION_CODIGO_TARIFARIO": "GENERAL",
+    "COMISION_DEVENGO_CONSUMO_HABILITADO": "true",
+    "GRUPO_PERFECTO_CONSUMO_HABILITADO": "true",
+    # transparencia · sello automatico del periodo recaudado (F1.L5.M22): ENCENDIDO.
+    "SELLO_POR_PERIODO_CONSUMO_HABILITADO": "true",
+    "APERTURA_USUARIOS_HABILITADO": "true",
+    "APERTURA_GRUPOS_HABILITADO": "true",
+    "APERTURA_ESTADO_INICIAL_USUARIO": "ACTIVA",
+    # notificaciones · push (ConfiguracionDePush): APAGADO y SIMULADO en desarrollo, nada sale a la red. Las credenciales de
+    # FCM solo se exigen con el interruptor encendido y proveedor fcm; vacias en el repo, la clave privada se carga en
+    # Coolify (o en el entorno del operador), nunca aqui.
+    "APORTAYA_NOTIFICACIONES_PUSH_HABILITADO": "false",
+    "APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR": "simulado",
+    "APORTAYA_NOTIFICACIONES_PUSH_FCM_PROYECTO": "",
+    "APORTAYA_NOTIFICACIONES_PUSH_FCM_CUENTA": "",
+    "APORTAYA_NOTIFICACIONES_PUSH_FCM_CLAVEPRIVADA": "",
+}
+
+# Variables que un servicio lee por ENLACE RELAJADO de Spring y que su application.yml no nombra con `${...}`:
+# `variables_de` solo ve las que el yml declara, asi que estas se listan aca para que el compose las propague.
+VARIABLES_SIN_PLACEHOLDER = {
+    # nucleo-financiero · clave de su cuenta de servicio (ConfiguracionDeSocios: `@Value` con omision
+    # ${NUCLEO_FINANCIERO_SERVICIO_CLAVE:}); el yml nombra telefono y semilla pero no la clave. Sin ella la cuenta queda
+    # a medias y la billetera del socio responde 503 AP-CU148-02 (visto en TEST el 2026-12-08).
+    "nucleo-financiero": ["NUCLEO_FINANCIERO_SERVICIO_CLAVE"],
+    # notificaciones · push (ConfiguracionDePush, PR #642): interruptor + proveedor + credenciales de FCM HTTP v1.
+    "notificaciones": [
+        "APORTAYA_NOTIFICACIONES_PUSH_HABILITADO",
+        "APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR",
+        "APORTAYA_NOTIFICACIONES_PUSH_FCM_PROYECTO",
+        "APORTAYA_NOTIFICACIONES_PUSH_FCM_CUENTA",
+        "APORTAYA_NOTIFICACIONES_PUSH_FCM_CLAVEPRIVADA",
+    ],
 }
 
 # ── El mismo cuadro, para un entorno DESPLEGADO (Coolify) ───────────────────
@@ -74,10 +360,30 @@ DE_DESARROLLO = {
 # entorno, que en Coolify se editan en la interfaz y no viven en el repositorio.
 # Un `${...}` que Coolify no conozca lo crea el solo al leer el compose.
 COMUNES_DESPLEGADO = {
+    "INDICADORES_RELLENO_MESES": "${INDICADORES_RELLENO_MESES:-13}",
+    "INDICADORES_RELLENO_DIAS": "${INDICADORES_RELLENO_DIAS:-35}",
+    "SALUD_OBJETIVO_SLO": "${SALUD_OBJETIVO_SLO:-99.5}",
+    # L4 (2026-12-12): el Prometheus del mismo stack (servicio `prometheus` de este compose). Se puede pisar desde
+    # Coolify; vaciarla deja el tablero de sistemas en «fuente no disponible».
+    "PROMETHEUS_URL": "${PROMETHEUS_URL:-http://prometheus:9090}",
     "BD_URL": "jdbc:postgresql://pgbouncer:6432/pasanaku",
     "BD_CLAVE": "${BD_CLAVE}",
     "KAFKA_URL": "kafka:9092",
     "JWKS_URI": "http://identidad:8080/.well-known/jwks.json",
+    # B-20 (EJEC10): fin de la convivencia del step-up de operador; el entorno lo puede mover sin tocar el repo.
+    # R10-20: SIN omision (`${X}` a secas, Coolify la pide siempre): la fecha la decide Pablo (P-18) y un valor
+    # inventado por el compose seria el mismo defecto que la omision del application.yml (regla 90.3.4).
+    "ENTREGAS_STEP_UP_EXIGIDO_DESDE": "${ENTREGAS_STEP_UP_EXIGIDO_DESDE}",
+    # D35: TEST y produccion comparten este archivo, asi que el desembolso automatico nace APAGADO (`:-false`) y se enciende
+    # por entorno en TEST (`ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA=true`, el ACH simulado, el secreto y el UUID de la fila
+    # ACH_INTERBANCARIA de ESE entorno: `SELECT id FROM aportes.proveedor_pago WHERE codigo = 'ACH_INTERBANCARIA'`).
+    # En produccion encenderlo hace que entregas NO arranque (GuardiaDelDesembolsoSimulado): no hay proveedor real.
+    "ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA": "${ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA:-false}",
+    "ENTREGAS_METODO_DESEMBOLSO": "${ENTREGAS_METODO_DESEMBOLSO:-}",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_ID": "${ENTREGAS_PROVEEDOR_DESEMBOLSO_ID:-}",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO": "${ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO:-false}",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO": "${ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO:-}",
+    "ENTREGAS_ACH_SIMULADO_HABILITADO": "${ENTREGAS_ACH_SIMULADO_HABILITADO:-false}",
 }
 
 DE_ENTORNO = {
@@ -88,15 +394,244 @@ DE_ENTORNO = {
     "ARCHIVOS_USUARIO": "${ARCHIVOS_USUARIO}",
     "ARCHIVOS_CLAVE": "${ARCHIVOS_CLAVE}",
     "SEGURIDAD_PIMIENTA": "${SEGURIDAD_PIMIENTA}",
+    # Llaves del secreto TOTP (identidad, F1.S3.M2). Se cargan en Coolify desde el almacen de
+    # secretos; sin ellas identidad NO arranca (regla 90.3.4). Nunca un valor en el repositorio.
+    "MFA_LLAVES": "${MFA_LLAVES}",
+    "MFA_LLAVE_VIGENTE": "${MFA_LLAVE_VIGENTE}",
+    # Fin de la convivencia step-up v1 de identidad (REV-13 B7). La fecha la decide Pablo (P-18) y se carga en
+    # Coolify; sin ella identidad NO arranca (regla 90.3.4). Runbook docs/operacion/step-up-gobierno-identidad.md.
+    "IDENTIDAD_STEP_UP_V1_HASTA": "${IDENTIDAD_STEP_UP_V1_HASTA}",
+    # Llave del cifrado del numero de cuenta de entregas (F1.L2.M07). Sin valor por defecto: sin ella, o igual a
+    # la pimienta, entregas NO arranca (regla 90.3.4). Se carga en Coolify antes de promover.
+    "ENTREGAS_LLAVE_CIFRADO_CUENTAS": "${ENTREGAS_LLAVE_CIFRADO_CUENTAS}",
     "WEBHOOK_SECRETO": "${WEBHOOK_SECRETO}",
+    "APORTES_WEBHOOK_SECRETO": "${APORTES_WEBHOOK_SECRETO}",
     "CERTIFICADOS_CLAVE_FIRMA": "${CERTIFICADOS_CLAVE_FIRMA}",
     "CUENTA_PUENTE_CUSTODIA": "${CUENTA_PUENTE_CUSTODIA}",
+    # Sin valor por omision: el saldo maximo lo define Pablo (decision C, 2026-12-10) y nucleo-financiero no arranca sin el.
+    "SALDO_MAXIMO_BILLETERA_BOB": "${SALDO_MAXIMO_BILLETERA_BOB}",
+    "SALDO_MAXIMO_BILLETERA_USD": "${SALDO_MAXIMO_BILLETERA_USD}",
     "BASE_URL_PUBLICA": "${BASE_URL_PUBLICA}",
     "SIN_NIT_EMISOR": "${SIN_NIT_EMISOR}",
+    "NOTIFICATION_EMAIL_PROVIDER": "${NOTIFICATION_EMAIL_PROVIDER}",
+    "GMAIL_CLIENT_ID": "${GMAIL_CLIENT_ID}",
+    "GMAIL_CLIENT_SECRET": "${GMAIL_CLIENT_SECRET}",
+    "GMAIL_REFRESH_TOKEN": "${GMAIL_REFRESH_TOKEN}",
+    "GMAIL_FROM_EMAIL": "${GMAIL_FROM_EMAIL}",
+    # identidad · P2 (2026-12-04): codigo de correo fijo SOLO en TEST; vacio = aleatorio. Con production no se lee.
+    "CODIGO_CORREO_FIJO": "${CODIGO_CORREO_FIJO:-}",
+    # identidad · L4 (2026-12-12): base del enlace de invitacion del operador. SIN omision (`${X}` a secas, Coolify la
+    # pide siempre): vacia o en localhost, identidad no arranca (EmisorDeInvitaciones, regla 90.3.4).
+    "URL_BACKOFFICE": "${URL_BACKOFFICE}",
+    # notificaciones · L4: proveedor de CORREO. `simulado` por omision (no sale nada); `gmail_api` manda por la API de
+    # Gmail con las mismas GMAIL_* de identidad, y sin ellas notificaciones no arranca.
+    "NOTIFICACIONES_CORREO_PROVEEDOR": "${NOTIFICACIONES_CORREO_PROVEEDOR:-simulado}",
+    # notificaciones · L4: el despachador de cola_envio (CU-83) nace ENCENDIDO en el desplegado; sin el no sale ningun
+    # mensaje. Se apaga con NOTIFICACIONES_DESPACHO_HABILITADO=false.
+    "NOTIFICACIONES_DESPACHO_HABILITADO": "${NOTIFICACIONES_DESPACHO_HABILITADO:-true}",
     # Con una sola replica la clave generada en memoria alcanza, pero aca se deja
     # inyectable: el dia que haya dos, cada una firmaria distinto y los tokens de
     # una los rechazaria la otra (ADR-037).
     "JWT_CLAVE_FIRMA": "${JWT_CLAVE_FIRMA}",
+    # Opcional (`:-`): vacia fuera de una rotacion. Con `${X}` a secas Coolify la pediria siempre.
+    "JWT_CLAVE_FIRMA_ANTERIOR": "${JWT_CLAVE_FIRMA_ANTERIOR:-}",
+    # Secretos nuevos: se cargan en Coolify; el servicio no levanta sin ellos (regla 90.3.4).
+    "INVITACIONES_CLAVE": "${INVITACIONES_CLAVE}",
+    "QR_INTERNO_CLAVE": "${QR_INTERNO_CLAVE}",
+    # Inversiones queda con el aliado DESHABILITADO hasta que exista uno contratado (DR-INV-01).
+    "INVERSIONES_ALIADO_MODO": "deshabilitado",
+    "INVERSIONES_ALIADO_URL": "http://127.0.0.1:4030",
+    "INVERSIONES_ALIADO_API_KEY": "${INVERSIONES_ALIADO_API_KEY:-}",
+    "INVERSIONES_ALIADO_FIRMA_SECRETO": "${INVERSIONES_ALIADO_FIRMA_SECRETO:-}",
+    "INVERSIONES_LIBRO_CREDENCIAL_SERVICIO": "${INVERSIONES_LIBRO_CREDENCIAL_SERVICIO:-}",
+    # Cuenta de servicio de inversiones en identidad (rol SERVICIO_INVERSIONES). Vacias en el repo: las pone quien
+    # opera el entorno; con una de las cuatro puesta y otra no, inversiones NO arranca.
+    "INVERSIONES_SERVICIO_TELEFONO": "${INVERSIONES_SERVICIO_TELEFONO:-}",
+    "INVERSIONES_SERVICIO_CLAVE": "${INVERSIONES_SERVICIO_CLAVE:-}",
+    "INVERSIONES_SERVICIO_TOTP_SEMILLA": "${INVERSIONES_SERVICIO_TOTP_SEMILLA:-}",
+    # Cuenta de servicio de entregas en identidad (rol SERVICIO_ENTREGAS): con ella entregas le paga al vendedor de un
+    # turno (pago-a-tercero). Vacias en el repo: las pone quien opera el entorno; a medias, entregas NO arranca.
+    "ENTREGAS_LIBRO_CREDENCIAL_SERVICIO": "${ENTREGAS_LIBRO_CREDENCIAL_SERVICIO:-}",
+    "ENTREGAS_SERVICIO_TELEFONO": "${ENTREGAS_SERVICIO_TELEFONO:-}",
+    "ENTREGAS_SERVICIO_CLAVE": "${ENTREGAS_SERVICIO_CLAVE:-}",
+    "ENTREGAS_SERVICIO_TOTP_SEMILLA": "${ENTREGAS_SERVICIO_TOTP_SEMILLA:-}",
+    # Cuenta de servicio de aportes en identidad (rol SERVICIO_APORTES, H3.S1.M5): con ella aportes lee el saldo del pozo del
+    # mayor. Vacias en el repo: las pone quien opera el entorno; sin ellas el cuadre con el mayor dice SIN_MAYOR (falla cerrado).
+    "APORTES_SERVICIO_TELEFONO": "${APORTES_SERVICIO_TELEFONO:-}",
+    "APORTES_SERVICIO_CLAVE": "${APORTES_SERVICIO_CLAVE:-}",
+    "APORTES_SERVICIO_TOTP_SEMILLA": "${APORTES_SERVICIO_TOTP_SEMILLA:-}",
+    # Cuenta de servicio de grupos en identidad (rol SERVICIO_GRUPOS): con ella grupos lee la etapa de reputacion de
+    # quien entra a un grupo (GET /reputacion/etapas/de-personas). Vacias en el repo: las pone quien opera el entorno;
+    # sin ellas toda alta de grupo y todo ingreso fallan cerrados.
+    "GRUPOS_TRANSPARENCIA_CREDENCIAL_SERVICIO": "${GRUPOS_TRANSPARENCIA_CREDENCIAL_SERVICIO:-}",
+    "GRUPOS_SERVICIO_TELEFONO": "${GRUPOS_SERVICIO_TELEFONO:-}",
+    "GRUPOS_SERVICIO_CLAVE": "${GRUPOS_SERVICIO_CLAVE:-}",
+    "GRUPOS_SERVICIO_TOTP_SEMILLA": "${GRUPOS_SERVICIO_TOTP_SEMILLA:-}",
+    # Cuenta de servicio de garantia en identidad (rol SERVICIO_GARANTIA, F1.L1.M07): se cargan en Coolify. Con
+    # `${X:-}` y no "" literal, para que Coolify pueda ponerlas; vacias = sin cuenta (el recaudo no se pregunta,
+    # falla cerrado). A medias (telefono sin clave o sin semilla TOTP), garantia NO arranca.
+    "GARANTIA_SERVICIO_TELEFONO": "${GARANTIA_SERVICIO_TELEFONO:-}",
+    "GARANTIA_SERVICIO_CLAVE": "${GARANTIA_SERVICIO_CLAVE:-}",
+    "GARANTIA_SERVICIO_TOTP_SEMILLA": "${GARANTIA_SERVICIO_TOTP_SEMILLA:-}",
+    # Cuentas de servicio de cumplimiento, erp y publicidad en identidad (lote I): se cargan en Coolify, mismo
+    # patron que garantia (`${X:-}`, nunca un valor literal). Vacias = sin cuenta, falla cerrado.
+    "CUMPLIMIENTO_SERVICIO_TELEFONO": "${CUMPLIMIENTO_SERVICIO_TELEFONO:-}",
+    "CUMPLIMIENTO_SERVICIO_CLAVE": "${CUMPLIMIENTO_SERVICIO_CLAVE:-}",
+    "CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA": "${CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA:-}",
+    "ERP_SERVICIO_TELEFONO": "${ERP_SERVICIO_TELEFONO:-}",
+    "ERP_SERVICIO_CLAVE": "${ERP_SERVICIO_CLAVE:-}",
+    "ERP_SERVICIO_TOTP_SEMILLA": "${ERP_SERVICIO_TOTP_SEMILLA:-}",
+    # F4.L5.M52: cuenta de servicio de transparencia (SERVICIO_TRANSPARENCIA), mismo patron que erp (`${X:-}`).
+    "TRANSPARENCIA_SERVICIO_TELEFONO": "${TRANSPARENCIA_SERVICIO_TELEFONO:-}",
+    "TRANSPARENCIA_SERVICIO_CLAVE": "${TRANSPARENCIA_SERVICIO_CLAVE:-}",
+    "TRANSPARENCIA_SERVICIO_TOTP_SEMILLA": "${TRANSPARENCIA_SERVICIO_TOTP_SEMILLA:-}",
+    "PUBLICIDAD_SERVICIO_TELEFONO": "${PUBLICIDAD_SERVICIO_TELEFONO:-}",
+    "PUBLICIDAD_SERVICIO_CLAVE": "${PUBLICIDAD_SERVICIO_CLAVE:-}",
+    "PUBLICIDAD_SERVICIO_TOTP_SEMILLA": "${PUBLICIDAD_SERVICIO_TOTP_SEMILLA:-}",
+    # Cuenta de servicio de kyc en identidad (rol SERVICIO_KYC, H4.S3.M4): se carga en Coolify, mismo patron que
+    # garantia (`${X:-}`). Vacias = sin cuenta, falla cerrado. SEGURIDAD_PIMIENTA de kyc es la misma variable que la
+    # de identidad, a proposito: los hashes de documento anteriores a la mudanza se calcularon con ella.
+    "KYC_CREDENCIAL_SERVICIO": "${KYC_CREDENCIAL_SERVICIO:-}",
+    "KYC_SERVICIO_TELEFONO": "${KYC_SERVICIO_TELEFONO:-}",
+    "KYC_SERVICIO_CLAVE": "${KYC_SERVICIO_CLAVE:-}",
+    "KYC_SERVICIO_TOTP_SEMILLA": "${KYC_SERVICIO_TOTP_SEMILLA:-}",
+    # Cuenta de servicio de nucleo-financiero en identidad (rol SERVICIO_NUCLEO_FINANCIERO, MKT Ola 2 L2): se carga en
+    # Coolify, mismo patron que garantia (`${X:-}`, nunca un valor literal). Vacias = sin cuenta: la billetera del socio
+    # responde 503 (falla cerrado).
+    "NUCLEO_FINANCIERO_SERVICIO_TELEFONO": "${NUCLEO_FINANCIERO_SERVICIO_TELEFONO:-}",
+    "NUCLEO_FINANCIERO_SERVICIO_CLAVE": "${NUCLEO_FINANCIERO_SERVICIO_CLAVE:-}",
+    "NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA": "${NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA:-}",
+    "NUCLEO_FINANCIERO_URL": "http://nucleo-financiero:8080",
+    # Solo la leen staging/production (application-<perfil>.yml): sin valor por omision y nunca
+    # `*`; el servicio no arranca si falta. Con el perfil `local` no tiene efecto. No es un secreto.
+    "APORTAYA_CORS_ORIGENES": "${APORTAYA_CORS_ORIGENES}",
+    # Nucleo-financiero · consumo de asientos de garantia (D5), ENCENDIDO en TEST con un mapeo SINTETICO de
+    # cuentas logicas (arbol 9 de infra/seeders/minimos/22-cuentas-de-sistema.json, apto_produccion=false). Cada valor
+    # se puede pisar desde Coolify sin tocar el repo; el perfil `production` se niega a arrancar con esto
+    # mientras CUENTAS_LOGICAS_APTO_PRODUCCION no sea true (GuardiaDeCuentasLogicas).
+    "CONSUMO_DE_ASIENTOS_HABILITADO": "${CONSUMO_DE_ASIENTOS_HABILITADO:-true}",
+    # nucleo-financiero · consumo de socios (MKT Ola 2 L2): APAGADO por omision en todo entorno del compose de Coolify (TEST y
+    # produccion lo comparten; igual que SOCIOS_RETIROS_HABILITADOS, un `:-true` pisaria el false del application.yml en
+    # produccion). TEST lo enciende cargando CONSUMO_DE_SOCIOS_HABILITADO=true; en produccion solo cuando el mapeo
+    # SALDO_USUARIOS (cuentas-logicas) sea real. Apagado, cada evento se rechaza sin marcarse y se reprocesa.
+    "CONSUMO_DE_SOCIOS_HABILITADO": "${CONSUMO_DE_SOCIOS_HABILITADO:-false}",
+    # MKT Ola 2 (CU-149, D4, ADR-065 §2): retiros del socio APAGADOS por omision en todo entorno del compose de Coolify
+    # (TEST y produccion comparten este archivo; solo cambia PERFIL_SPRING). TEST los enciende cargando
+    # SOCIOS_RETIROS_HABILITADOS=true en sus variables de Coolify. Con el perfil `production` y la bandera en true, el
+    # servicio no arranca sin el dictamen L-11 (GuardiaDeRetirosDeSocio). Hallazgo H3 de R0 #620: con `:-true` la
+    # variable pisaba el false del application.yml y los retiros quedaban encendidos en produccion.
+    # El enfriamiento (D15, A2-2) se puede pisar desde Coolify.
+    "SOCIOS_RETIROS_HABILITADOS": "${SOCIOS_RETIROS_HABILITADOS:-false}",
+    "SOCIOS_RETIROS_DICTAMEN_L11": "${SOCIOS_RETIROS_DICTAMEN_L11:-false}",
+    "SOCIOS_RETIROS_ENFRIAMIENTO": "${SOCIOS_RETIROS_ENFRIAMIENTO:-PT72H}",
+    # CU-145: la URL publica del portal del socio en TEST (la pone quien opera el entorno).
+    "PORTAL_SOCIOS_URL": "${PORTAL_SOCIOS_URL:-}",
+    # Cumplimiento · el doble de listas NO se habilita en TEST (R0 #639 H2): sin fuente real el cribado falla cerrado (503).
+    "CRIBADO_DOBLE_DISPONIBLE": "${CRIBADO_DOBLE_DISPONIBLE:-false}",
+    "CRIBADO_DOBLE_REGISTROS": "${CRIBADO_DOBLE_REGISTROS:-}",
+    # CU-143 / CU-147: lista de documentos que el expediente exige (a confirmar con legal), nivel de KYC del representante
+    # y base publica de las imagenes de producto. Se pueden pisar desde Coolify; no son secretos.
+    "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "${SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS:-NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE}",
+    "SOCIOS_KYB_NIVEL_KYC_MINIMO": "${SOCIOS_KYB_NIVEL_KYC_MINIMO:-INTERMEDIO}",
+    "SOCIOS_URL_IMAGENES": "${SOCIOS_URL_IMAGENES:-}",
+    # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
+    # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).
+    "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",
+    # garantia · expediente automatico de CU-25 (P-16, EJEC-19b R19-02): ENCENDIDO desde EJEC-19d (grupos expone el titular).
+    "EXPEDIENTE_AUTOMATICO_HABILITADO": "${EXPEDIENTE_AUTOMATICO_HABILITADO:-true}",
+    "EXIGIR_CUENTA_DE_SERVICIO": "${EXIGIR_CUENTA_DE_SERVICIO:-false}",
+    # identidad · D39: codigo por correo para operadores, SOLO TEST. Opcional (`:-false`): produccion no lo carga.
+    "IDENTIDAD_FACTOR_CORREO_OPERADOR": "${IDENTIDAD_FACTOR_CORREO_OPERADOR:-false}",
+    "IDENTIDAD_PISO_RESPUESTA_MS": "${IDENTIDAD_PISO_RESPUESTA_MS:-800}",
+    "IDENTIDAD_TOPE_AVISOS_ALTA_AJENA": "${IDENTIDAD_TOPE_AVISOS_ALTA_AJENA:-3}",
+    "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
+    # H4.S1.M1: sin arbol 9; las tres cuentas logicas mapean al plan MINIMO real (supuesto a confirmar con Contabilidad, A5).
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB": "${CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB:-2.1.03}",
+    "CUENTA_LOGICA_POZO_GRUPO_BOB": "${CUENTA_LOGICA_POZO_GRUPO_BOB:-2.1.02}",
+    "CUENTA_LOGICA_DESEMBOLSO_BOB": "${CUENTA_LOGICA_DESEMBOLSO_BOB:-1.1.01}",
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_USD": "${CUENTA_LOGICA_FONDO_DE_GARANTIA_USD:-}",
+    "CUENTA_LOGICA_POZO_GRUPO_USD": "${CUENTA_LOGICA_POZO_GRUPO_USD:-}",
+    "CUENTA_LOGICA_DESEMBOLSO_USD": "${CUENTA_LOGICA_DESEMBOLSO_USD:-}",
+    "CUENTA_LOGICA_SALDO_USUARIOS_BOB": "${CUENTA_LOGICA_SALDO_USUARIOS_BOB:-2.1.01}",
+    "CUENTA_LOGICA_SALDO_GRUPOS_BOB": "${CUENTA_LOGICA_SALDO_GRUPOS_BOB:-2.1.02}",
+    "CUENTA_LOGICA_FONDO_DEL_GRUPO_BOB": "${CUENTA_LOGICA_FONDO_DEL_GRUPO_BOB:-2.1.03}",
+    "CUENTA_LOGICA_FONDO_DEL_GRUPO_USD": "${CUENTA_LOGICA_FONDO_DEL_GRUPO_USD:-}",
+    "CUENTA_LOGICA_POZO_DEL_GRUPO_BOB": "${CUENTA_LOGICA_POZO_DEL_GRUPO_BOB:-2.1.02}",
+    "CUENTA_LOGICA_POZO_DEL_GRUPO_USD": "${CUENTA_LOGICA_POZO_DEL_GRUPO_USD:-}",
+    "CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB": "${CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB:-1.2.02}",
+    "CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_USD": "${CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_USD:-}",
+    "CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB": "${CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB:-1.1.02}",
+    "CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_USD": "${CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_USD:-}",
+    "CUENTA_LOGICA_SALDO_USUARIOS_USD": "${CUENTA_LOGICA_SALDO_USUARIOS_USD:-}",
+    "CUENTA_LOGICA_SALDO_GRUPOS_USD": "${CUENTA_LOGICA_SALDO_GRUPOS_USD:-}",
+    "CUENTA_LOGICA_COMISIONES_POR_COBRAR_BOB": "${CUENTA_LOGICA_COMISIONES_POR_COBRAR_BOB:-1.2.01}",
+    "CUENTA_LOGICA_COMISIONES_POR_COBRAR_USD": "${CUENTA_LOGICA_COMISIONES_POR_COBRAR_USD:-}",
+    "CUENTA_LOGICA_INGRESO_COMISIONES_BOB": "${CUENTA_LOGICA_INGRESO_COMISIONES_BOB:-4.1.01}",
+    "CUENTA_LOGICA_INGRESO_COMISIONES_USD": "${CUENTA_LOGICA_INGRESO_COMISIONES_USD:-}",
+    "CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB": "${CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB:-2.2.01}",
+    "CUENTA_LOGICA_IMPUESTO_POR_PAGAR_USD": "${CUENTA_LOGICA_IMPUESTO_POR_PAGAR_USD:-}",
+    "CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_BOB": "${CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_BOB:-}",
+    "CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_USD": "${CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_USD:-}",
+    "CUENTA_LOGICA_DEDUCCION_APORTE_PROPIO_DEL_PERIODO_BOB": "${CUENTA_LOGICA_DEDUCCION_APORTE_PROPIO_DEL_PERIODO_BOB:-}",
+    "CUENTA_LOGICA_DEDUCCION_APORTE_PROPIO_DEL_PERIODO_USD": "${CUENTA_LOGICA_DEDUCCION_APORTE_PROPIO_DEL_PERIODO_USD:-}",
+    "CUENTA_LOGICA_DEDUCCION_COMISION_PLATAFORMA_BOB": "${CUENTA_LOGICA_DEDUCCION_COMISION_PLATAFORMA_BOB:-}",
+    "CUENTA_LOGICA_DEDUCCION_COMISION_PLATAFORMA_USD": "${CUENTA_LOGICA_DEDUCCION_COMISION_PLATAFORMA_USD:-}",
+    "CUENTA_LOGICA_DEDUCCION_COSTO_TRANSFERENCIA_BOB": "${CUENTA_LOGICA_DEDUCCION_COSTO_TRANSFERENCIA_BOB:-}",
+    "CUENTA_LOGICA_DEDUCCION_COSTO_TRANSFERENCIA_USD": "${CUENTA_LOGICA_DEDUCCION_COSTO_TRANSFERENCIA_USD:-}",
+    "CUENTA_LOGICA_DEDUCCION_DEUDA_VENCIDA_PROPIA_BOB": "${CUENTA_LOGICA_DEDUCCION_DEUDA_VENCIDA_PROPIA_BOB:-}",
+    "CUENTA_LOGICA_DEDUCCION_DEUDA_VENCIDA_PROPIA_USD": "${CUENTA_LOGICA_DEDUCCION_DEUDA_VENCIDA_PROPIA_USD:-}",
+    "CUENTA_LOGICA_DEDUCCION_RECARGO_MORA_PROPIO_BOB": "${CUENTA_LOGICA_DEDUCCION_RECARGO_MORA_PROPIO_BOB:-}",
+    "CUENTA_LOGICA_DEDUCCION_RECARGO_MORA_PROPIO_USD": "${CUENTA_LOGICA_DEDUCCION_RECARGO_MORA_PROPIO_USD:-}",
+    "CUENTA_LOGICA_DEDUCCION_REPOSICION_FONDO_GARANTIA_BOB": "${CUENTA_LOGICA_DEDUCCION_REPOSICION_FONDO_GARANTIA_BOB:-}",
+    "CUENTA_LOGICA_DEDUCCION_REPOSICION_FONDO_GARANTIA_USD": "${CUENTA_LOGICA_DEDUCCION_REPOSICION_FONDO_GARANTIA_USD:-}",
+    "CUENTA_LOGICA_DEDUCCION_RETENCION_IMPUESTO_BOB": "${CUENTA_LOGICA_DEDUCCION_RETENCION_IMPUESTO_BOB:-}",
+    "CUENTA_LOGICA_DEDUCCION_RETENCION_IMPUESTO_USD": "${CUENTA_LOGICA_DEDUCCION_RETENCION_IMPUESTO_USD:-}",
+    # grupos · interruptores de decision pendiente (negocio y cumplimiento). Opcionales (`:-`): un entorno que no los
+    # carga NO deja de arrancar. TEST conserva su comportamiento (false); PRODUCCION debe fijar
+    # ADMISION_HUMANA_OBLIGATORIA=true en Coolify (el valor por omision de la aplicacion, sin variable, es true).
+    "ADMISION_HUMANA_OBLIGATORIA": "${ADMISION_HUMANA_OBLIGATORIA:-false}",
+    "SUSTITUCION_AUTOMATICA_ADMIN": "${SUSTITUCION_AUTOMATICA_ADMIN:-false}",
+    "SUSTITUCION_CONSUMO_HABILITADO": "${SUSTITUCION_CONSUMO_HABILITADO:-false}",
+    # grupos · tope de participaciones vivas por persona; opcional, el mismo 4 que trae la aplicacion.
+    "MAXIMO_DE_PARTICIPACIONES": "${MAXIMO_DE_PARTICIPACIONES:-4}",
+    "INGRESO_SOLO_POR_INVITACION": "${INGRESO_SOLO_POR_INVITACION:-true}",
+    "KYC_VERIFICADOR_PROVEEDOR": "${KYC_VERIFICADOR_PROVEEDOR:-ninguno}",
+    # Carril I · consumidores del circuito del dinero, ENCENDIDOS por omision (ver DE_DESARROLLO). Opcionales (`:-`).
+    "CONSUMO_DE_APORTES_HABILITADO": "${CONSUMO_DE_APORTES_HABILITADO:-true}",
+    "CONGELAMIENTO_CONSUMO_HABILITADO": "${CONGELAMIENTO_CONSUMO_HABILITADO:-true}",
+    "TIPO_CAMBIO_FUENTE": "${TIPO_CAMBIO_FUENTE:-BCB}",
+    "TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS": "${TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS:-5}",
+    "TIPO_CAMBIO_BCB_URL": "${TIPO_CAMBIO_BCB_URL:-https://www.bcb.gob.bo/}",
+    "TIPO_CAMBIO_BCB_CRON": "${TIPO_CAMBIO_BCB_CRON:-0 0 8,12 * * *}",
+    "APERTURA_CONSUMO_HABILITADO": "${APERTURA_CONSUMO_HABILITADO:-true}",
+    "CONSUMO_DE_APORTES_HABILITADO": "${CONSUMO_DE_APORTES_HABILITADO:-true}",
+    "COMPENSACION_CONSUMO_HABILITADO": "${COMPENSACION_CONSUMO_HABILITADO:-true}",
+    "APORTES_PASARELA_MODO": "${APORTES_PASARELA_MODO:-simulada}",
+    # D30 · beta cerrada: dinero real APAGADO por omision. Encenderlo exige cerrar H15 (despliegue/PRODUCCION-BETA.md §C).
+    "DINERO_REAL_HABILITADO": "${DINERO_REAL_HABILITADO:-false}",
+    # D31 (Pablo, 2026-12-09) · tamano del piloto: 10 grupos vivos y 100 personas. El TEST que necesite mas lo sube con
+    # la variable de entorno; 0 = pausa de altas.
+    "PILOTO_MAX_GRUPOS": "${PILOTO_MAX_GRUPOS:-10}",
+    "PILOTO_MAX_PERSONAS": "${PILOTO_MAX_PERSONAS:-100}",
+    "APORTES_PASARELA_PROVEEDOR": "${APORTES_PASARELA_PROVEEDOR:-QR_INTEROP}",
+    "GRUPO_INICIADO_CONSUMO_HABILITADO": "${GRUPO_INICIADO_CONSUMO_HABILITADO:-true}",
+    "SELLO_POR_PERIODO_CONSUMO_HABILITADO": "${SELLO_POR_PERIODO_CONSUMO_HABILITADO:-true}",
+    "COMISION_CODIGO_TARIFARIO": "${COMISION_CODIGO_TARIFARIO:-GENERAL}",
+    "COMISION_DEVENGO_CONSUMO_HABILITADO": "${COMISION_DEVENGO_CONSUMO_HABILITADO:-true}",
+    "GRUPO_PERFECTO_CONSUMO_HABILITADO": "${GRUPO_PERFECTO_CONSUMO_HABILITADO:-true}",
+    "APERTURA_USUARIOS_HABILITADO": "${APERTURA_USUARIOS_HABILITADO:-true}",
+    "APERTURA_GRUPOS_HABILITADO": "${APERTURA_GRUPOS_HABILITADO:-true}",
+    "APERTURA_ESTADO_INICIAL_USUARIO": "${APERTURA_ESTADO_INICIAL_USUARIO:-ACTIVA}",
+    # notificaciones · push por FCM HTTP v1 (ConfiguracionDePush, PR #642). Interruptor y proveedor con default seguro
+    # (`false`/`simulado`: nada sale a la red). Las tres credenciales de FCM (proyecto, client_email, private_key de la cuenta
+    # de servicio) NO tienen valor por omision (`:-` vacio, como las cuentas de servicio de arriba: con `${X}` a secas Coolify
+    # las pediria siempre) y se cargan en Coolify, NUNCA en el repo; ConfiguracionDePush solo las exige con el push
+    # habilitado y proveedor fcm.
+    "APORTAYA_NOTIFICACIONES_PUSH_HABILITADO": "${APORTAYA_NOTIFICACIONES_PUSH_HABILITADO:-false}",
+    "APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR": "${APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR:-simulado}",
+    "APORTAYA_NOTIFICACIONES_PUSH_FCM_PROYECTO": "${APORTAYA_NOTIFICACIONES_PUSH_FCM_PROYECTO:-}",
+    "APORTAYA_NOTIFICACIONES_PUSH_FCM_CUENTA": "${APORTAYA_NOTIFICACIONES_PUSH_FCM_CUENTA:-}",
+    "APORTAYA_NOTIFICACIONES_PUSH_FCM_CLAVEPRIVADA": "${APORTAYA_NOTIFICACIONES_PUSH_FCM_CLAVEPRIVADA:-}",
 }
 
 
@@ -177,11 +712,11 @@ CABECERA_DESPLEGADO = """# El stack desplegado — GENERADO por `python3 scripts
 #       16 JVM, carga 49 y la maquina entera (Atlas incluido) camino al OOM.
 #       `pull_policy: never` porque Coolify intenta bajar del registro hasta las
 #       imagenes locales;
-#   3 · postgres, pgbouncer, minio y kafka NO estan aca: viven fuera de Coolify, en
+#   3 · postgres, pgbouncer, minio, redis y kafka NO estan aca: viven fuera de Coolify, en
 #       /opt/aportaya/, porque Coolify recrea la aplicacion entera en cada despliegue.
 #
 # La red `aportaya-interna` es externa y ya existe: ahi `postgres`, `pgbouncer`,
-# `minio`, `kafka` y `gateway` resuelven igual que en la maquina de desarrollo.
+# `minio`, `redis`, `kafka` y `gateway` resuelven igual que en la maquina de desarrollo.
 name: aportaya
 
 networks:
@@ -193,6 +728,11 @@ networks:
     external: true
     name: coolify
 
+volumes:
+  # L4: la serie temporal de Prometheus sobrevive a cada redespliegue de Coolify.
+  datos_prometheus:
+    name: aportaya-datos-prometheus
+
 services:
   # El esquema viaja con el despliegue. Termina antes de que arranque un solo
   # servicio, y si falla no arranca ninguno.
@@ -200,28 +740,128 @@ services:
     image: aportaya/esquema:test
     pull_policy: never
     restart: "no"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 256m
+    cpus: "0.25"
+    mem_limit: 256m
     environment:
       PGHOST: postgres
       PGPORT: "5432"
       PGDATABASE: pasanaku
       PGUSER: ${BD_USUARIO_ADMIN}
       PGPASSWORD: ${BD_CLAVE_ADMIN}
+      # Credencial de los roles svc_* que todavia no la tienen (ver despliegue/aplicar-esquema.sh):
+      # los servicios se conectan con ${BD_CLAVE}, asi que es la misma clave. Un servicio nuevo
+      # trae su rol NOLOGIN y no arranca sin esto.
+      ROLES_CLAVE: ${BD_CLAVE}
     networks: [interna]
 
-  # El gateway: la unica entrada a la API (ADR-025).
+  # El gateway: la unica entrada a la API (ADR-025). ADR-060: Kong Gateway OSS 3.9.1 DB-less,
+  # imagen construida en el host con
+  #   docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml -t aportaya/kong:test despliegue/kong
+  # Mismo nombre (`gateway`) y puerto (8080): Traefik y los fronts no cambian. La clave publica de
+  # identidad la toma del JWKS al arrancar y la re-sincroniza; sin APORTAYA_CORS_ORIGENES no arranca.
   gateway:
-    image: aportaya/gateway:test
+    image: aportaya/kong:test
     pull_policy: never
     restart: unless-stopped
+    init: true
+    stop_signal: SIGQUIT
+    read_only: true
+    tmpfs:
+      - /tmp
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
     environment:
-      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+      APORTAYA_ENTORNO: ${PERFIL_SPRING}
+      APORTAYA_CORS_ORIGENES: ${APORTAYA_CORS_ORIGENES}
+      JWKS_URI: http://identidad:8080/.well-known/jwks.json
+      KONG_JWKS_ESPERA: "60"
+      KONG_JWKS_INTERVALO: "30"
+      KONG_PREFIX: /tmp/kong
+      KONG_PROXY_LISTEN: 0.0.0.0:8080
+      KONG_ADMIN_LISTEN: 127.0.0.1:8001
+      KONG_STATUS_LISTEN: 0.0.0.0:8100
+      KONG_HEADERS: "off"
+      KONG_TRUSTED_IPS: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      KONG_REAL_IP_HEADER: X-Forwarded-For
+      KONG_REAL_IP_RECURSIVE: "on"
+      KONG_NGINX_HTTP_CLIENT_MAX_BODY_SIZE: 12m
+      KONG_UPSTREAM_KEEPALIVE_IDLE_TIMEOUT: "15"
+      KONG_DNS_RESOLVER: 127.0.0.11
+      KONG_DNS_VALID_TTL: "5"
+      KONG_DNS_NOT_FOUND_TTL: "5"
+      KONG_TRACING_INSTRUMENTATIONS: request
+      KONG_TRACING_SAMPLING_RATE: "0.1"
+      KONG_NGINX_HTTP_LOG_FORMAT: >-
+        aportaya '$$time_iso8601 $$request_method $$uri $$status rid=$$http_x_request_id
+        arriba=$$upstream_addr t=$$request_time'
+      KONG_PROXY_ACCESS_LOG: /dev/stdout aportaya
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+    # H3.S4.M7: el healthcheck prueba el PROXY de :8080 (GET /api/v1/version, respuesta del propio Kong), no
+    # solo el master: con `kong health` el gateway seguia healthy con los workers muertos y Traefik en 502.
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/liveness || exit 1"]
+      test: ["CMD", "/opt/aportaya/salud.sh"]
       interval: 10s
       timeout: 3s
       retries: 12
       start_period: 30s
     networks: [interna, publica]
+
+  # L4 (2026-12-12) · metricas: los servicios empujan por OTLP al Collector y Prometheus lee del Collector por la red
+  # interna (ningun servicio abre /actuator/prometheus). Auditoria consulta a Prometheus en PROMETHEUS_URL. Ningun puerto
+  # publicado. Las configuraciones se montan desde el clon: Coolify ejecuta el compose con `--project-directory` en la
+  # raiz, por eso las rutas empiezan en `./despliegue/`. Mismas imagenes que despliegue/compose/base.yml.
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.115.1
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol/config.yml"]
+    read_only: true
+    volumes:
+      - ./despliegue/observabilidad/otel-collector.coolify.yml:/etc/otelcol/config.yml:ro
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 256m
+    cpus: "0.25"
+    mem_limit: 256m
+    networks: [interna]
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./despliegue/observabilidad/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - datos_prometheus:/prometheus
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 512m
+    cpus: "0.25"
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9090/-/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [interna]
 
 """
 
@@ -246,6 +886,14 @@ TEXTO_DE_LOS_FRONTS = """
     image: aportaya/backoffice:test
     pull_policy: never
     restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 256m
+    cpus: "0.25"
+    mem_limit: 256m
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
       interval: 15s
@@ -258,6 +906,14 @@ TEXTO_DE_LOS_FRONTS = """
     image: aportaya/web:test
     pull_policy: never
     restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
     environment:
       # La MISMA dirección relativa que usa el navegador, a propósito: el servidor la
       # resuelve contra sí mismo y sale por su propio reenvío de /api (abajo). Con una
@@ -286,6 +942,14 @@ TEXTO_DE_LOS_FRONTS = """
     image: aportaya/movil-web:test
     pull_policy: never
     restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 256m
+    cpus: "0.25"
+    mem_limit: 256m
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1"]
       interval: 15s
@@ -341,6 +1005,14 @@ BLOQUE_DESPLEGADO = """  {nombre}:
     image: aportaya/{nombre}:test
     pull_policy: never
     restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: \"{cpus}\"
+          memory: {memoria}
+    cpus: \"{cpus}\"
+    mem_limit: {memoria}
     read_only: true
     tmpfs:
       - /tmp
@@ -356,6 +1028,17 @@ BLOQUE_DESPLEGADO = """  {nombre}:
       start_period: 60s
     networks: [interna]
 """
+
+
+def recursos_de(servicio):
+    """Lee el presupuesto declarado para Kubernetes y lo convierte a Compose."""
+    ruta = SERVICIOS / servicio / "descriptor.yml"
+    texto = ruta.read_text(encoding="utf-8")
+    memoria = re.search(r"^  memoria:\s*(\d+)Mi(?:\s+#.*)?\s*$", texto, re.M)
+    cpu = re.search(r"^  cpu:\s*(\d+)m(?:\s+#.*)?\s*$", texto, re.M)
+    if not memoria or not cpu:
+        raise ValueError(f"{ruta}: recursos.memoria/cpu no se pueden traducir a Compose")
+    return f"{int(cpu.group(1)) / 1000:.3f}".rstrip("0").rstrip("."), f"{memoria.group(1)}m"
 
 
 # Arranque en OLAS de a cuatro, no los catorce a la vez. Arrancar una JVM de Spring es
@@ -382,13 +1065,54 @@ def dependencias_de(servicio, servicios):
     return "\n".join(lineas)
 
 
+# Variables que solo existen en el compose local, por servicio. Nunca llegan al desplegado.
+SOLO_LOCAL = {
+    "identidad": {"APORTAYA_ENTORNO_DESCARTABLE": "true"},
+}
+
+
+def valor_de_entorno(valor):
+    """El valor de una variable de entorno como TEXTO de YAML, entre comillas dobles (H3.S2.M9, P-F6-1).
+
+    Sin comillas, YAML tipa el valor antes de que Compose lo vea: `2026-12-15T00:00:00Z` llega al contenedor como
+    `2026-12-15 00:00:00 +0000 UTC` (identidad no arranca, EvidenciaDeStepUpJwt.java:85), `true`/`off` como booleano,
+    `0123` como numero sin el cero, `null`/`~` como nulo. Con comillas dobles llega el texto tal cual; `${VAR}` se
+    interpola igual (la interpolacion de Compose no mira las comillas). Un string JSON es un escalar YAML con comillas
+    dobles valido, con los escapes que hagan falta.
+
+    El vacio NO se toca: `CLAVE:` sin valor es nulo para YAML, y Compose lo lee como «pasala desde el entorno del host
+    o dejala sin definir»; `""` la fijaria vacia y pisaria el default del application.yml.
+    """
+    return "" if valor == "" else json.dumps(valor, ensure_ascii=False)
+
+
 def variables_de(servicio):
-    """Las variables que este servicio exige, leidas de su propia configuracion."""
-    config = SERVICIOS / servicio / "src/main/resources/application.yml"
-    if not config.is_file():
+    """Las variables que este servicio exige, leidas de su propia configuracion.
+
+    Tambien los application-<perfil>.yml: `APORTAYA_CORS_ORIGENES` vive solo en los de
+    staging/production y, al no leerlos, el compose desplegado no la declaraba: con
+    PERFIL_SPRING=production nucleo-financiero, inversiones y el gateway morian por
+    `aportaya.cors.origenes` (docs/evidencia/carril-D3/log-f2-perfil-production-*.txt).
+    """
+    archivos = sorted((SERVICIOS / servicio / "src/main/resources").glob("application*.yml"))
+    if not archivos:
         return []
-    texto = config.read_text(encoding="utf-8")
-    return sorted(set(re.findall(r"\$\{([A-Z_]+)[:}]", texto)))
+    texto = "\n".join(a.read_text(encoding="utf-8") for a in archivos)
+    # Una linea comentada no declara variables.
+    texto = "\n".join(linea.split("#", 1)[0] for linea in texto.splitlines())
+    # Con digitos: `IDENTIDAD_STEP_UP_V1_HASTA` (REV-13 B7) no calzaba con [A-Z_]+ y el compose nunca la declaraba.
+    declaradas = set(re.findall(r"\$\{([A-Z][A-Z0-9_]*)[:}]", texto))
+    return sorted(declaradas | set(VARIABLES_SIN_PLACEHOLDER.get(servicio, [])))
+
+
+def _sin_vacios_fijos():
+    """Una credencial del desplegado con valor literal "" no se puede poner desde Coolify: el compose la fija vacia
+    y la variable del entorno nunca llega al contenedor. Paso asi con las cuentas de servicio de grupos, entregas e
+    inversiones en TEST (sorteo, entrega e inversiones fallando cerrados). Toda variable del desplegado lleva valor o
+    `${VAR:-}`."""
+    fijos = sorted(k for k, v in DE_ENTORNO.items() if v == "")
+    if fijos:
+        raise SystemExit("DE_ENTORNO con valores vacios fijos (usar ${VAR:-}): " + ", ".join(fijos))
 
 
 def main():
@@ -396,6 +1120,7 @@ def main():
     # desplegado tuviera su propio generador, divergirian, y la divergencia
     # aparece recien cuando el entorno de pruebas no arranca.
     desplegado = "--coolify" in sys.argv[1:]
+    _sin_vacios_fijos()
 
     servicios = sorted(
         d.name for d in SERVICIOS.iterdir() if (d / "descriptor.yml").is_file()
@@ -424,18 +1149,37 @@ def main():
             if valor is None:
                 sin_valor.append(f"{servicio}: {variable}")
                 continue
-            lineas.append(f"      {variable}: {valor}")
+            lineas.append(f"      {variable}: {valor_de_entorno(valor)}")
         if desplegado:
             # Cual perfil corre lo decide el entorno y no este archivo: `local`
             # trae el segundo factor de desarrollo —codigo fijo— y esa es
             # exactamente la clase de decision que no se hornea en el repositorio.
-            lineas.append("      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}")
+            lineas.append(f"      SPRING_PROFILES_ACTIVE: {valor_de_entorno('${PERFIL_SPRING}')}")
+            # Tableros (D4): trazas OTLP apagadas (no hay Tempo en este compose); encenderlas es una variable del entorno.
+            lineas.append(f"      TRAZAS_HABILITADAS: {valor_de_entorno('${TRAZAS_HABILITADAS:-false}')}")
+            # L4 (2026-12-12): el Collector y Prometheus viven en este compose, asi que las metricas OTLP nacen
+            # ENCENDIDAS (se apagan con METRICAS_OTLP_HABILITADAS=false).
+            lineas.append(f"      METRICAS_OTLP_HABILITADAS: {valor_de_entorno('${METRICAS_OTLP_HABILITADAS:-true}')}")
+            # TEST mantiene una réplica y un pool pequeño por servicio. Las réplicas
+            # de producción y sus pools siguen definidos por descriptor.yml/Kubernetes.
+            lineas.append("      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: \"5\"")
+            lineas.append("      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: \"0\"")
+            cpus, memoria = recursos_de(servicio)
             bloques.append(BLOQUE_DESPLEGADO.format(
-                nombre=servicio, ambiente="\n".join(lineas), dependencias=dependencias_de(servicio, servicios)))
+                nombre=servicio, ambiente="\n".join(lineas), dependencias=dependencias_de(servicio, servicios),
+                cpus=cpus, memoria=memoria))
         else:
             # El perfil `local` enciende el simulador de pagos y la mensajeria
             # simulada, que son los defaults del contrato de implementacion.
-            lineas.append("      SPRING_PROFILES_ACTIVE: local")
+            lineas.append(f"      SPRING_PROFILES_ACTIVE: {valor_de_entorno('local')}")
+            # El perfil `todo` levanta el Collector: en local las trazas y metricas viajan por OTLP.
+            lineas.append("      TRAZAS_HABILITADAS: \"true\"")
+            lineas.append("      METRICAS_OTLP_HABILITADAS: \"true\"")
+            # F1.L4.M03: identidad falla cerrado sin JWT_CLAVE_FIRMA salvo en un entorno descartable
+            # DECLARADO. Este compose es una maquina de desarrollo; el desplegado (--coolify) nunca
+            # lo declara, y su application.yml tampoco, para que no se pueda heredar por omision.
+            for variable, valor in SOLO_LOCAL.get(servicio, {}).items():
+                lineas.append(f"      {variable}: {valor_de_entorno(valor)}")
             bloques.append(BLOQUE.format(nombre=servicio, ambiente="\n".join(lineas)))
 
     if sin_valor:

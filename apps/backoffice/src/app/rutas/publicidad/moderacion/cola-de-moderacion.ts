@@ -1,146 +1,137 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core'
-import { BandaDeProposito } from '@aportaya/ui/banda-de-proposito/banda-de-proposito'
-import { Boton } from '@aportaya/ui/boton/boton'
-import { Dialogo } from '@aportaya/ui/dialogo/dialogo'
-import { Campo } from '@aportaya/ui/campo/campo'
+import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core'
+import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
+import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
+import { Fecha } from '@aportaya/ui/fecha/fecha'
+import { Icono } from '@aportaya/ui/icono/icono'
+import { crearListado } from '@aportaya/ui/listado/crear-listado'
+import { ListadoDeDatos } from '@aportaya/ui/listado/listado'
+import { TarjetaKPI } from '@aportaya/ui/tarjeta-kpi/tarjeta-kpi'
+import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
+import type { ColumnaExportable } from '@aportaya/ui/exportar-listado/exportar'
+import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
-import { TablaDeDatosVirtualizada } from '../../../nucleo/tabla/tabla-de-datos-virtualizada'
-import type { ColumnaVirtual } from '../../../nucleo/tabla/tipos'
-import { accionesDeModeracion, cargadorDePiezasPendientes, type PiezaCreativa } from '../dominio/cu112-moderacion'
+import { BarraDeLotes } from '../barra-de-lotes'
+import { lotesDePiezas, type EstadoModeracion, type PiezaCreativa } from '../dominio/cu112-moderacion'
+import { filtroEnElServidor } from '../dominio/lotes-por-cursor'
 import { textosPublicidad } from '../textos'
-import { EntradaRevisionDecisionEnum } from 'clientes/angular/publicidad/model/entradaRevision'
+import { DialogoDeModeracion, type DecisionDeModeracion } from './dialogo-de-moderacion'
 
-type Decision = 'APROBADA' | 'RECHAZADA'
-
-const COLUMNAS: ColumnaVirtual<PiezaCreativa>[] = [
-  { clave: 'titulo', titulo: 'Título', ordenable: true },
-  { clave: 'anuncianteNombre', titulo: 'Anunciante' },
-  { clave: 'tipoRecurso', titulo: 'Recurso' },
-  { clave: 'piezaCreativaId', titulo: 'Acciones' },
-]
+const t = textosPublicidad.moderacion
+const RECURSOS: Record<PiezaCreativa['tipoRecurso'], string> = { IMAGEN: 'Imagen', VIDEO: 'Video' }
 
 /**
- * CU-112 · **Cola de moderación — gate de entrada del carril.** Toda pieza nace
- * PENDIENTE (CU-112, `subirPiezaCreativa`) y solo pasa a APROBADA/RECHAZADA acá
- * (`moderarPieza`). El botón se oculta si el operador de sesión es quien subió la
- * pieza (R-PUB-05, `puedeModerar`); el servidor es quien decide de verdad
- * (AP-CU112-03) — la UI solo evita el viaje inútil.
+ * CU-112 · **Cola de moderación — gate de entrada del carril.** Toda pieza nace PENDIENTE y solo pasa a APROBADA o
+ * RECHAZADA acá. Abre en la cola (PENDIENTE, lo que el contrato devuelve sin filtro); el selector de estado deja mirar
+ * lo ya resuelto, sin acciones. Cada fila ofrece «Ver pieza» (el recurso, en otra pestaña) y, si está pendiente y la
+ * sesión tiene `PUBLICIDAD_MODERAR`, «Aprobar» y «Rechazar». Lo que el servidor confirma queda marcado en la fila.
  */
 @Component({
   selector: 'ap-cola-de-moderacion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BandaDeProposito, Boton, Dialogo, Campo, ChipEstado, TablaDeDatosVirtualizada],
+  imports: [AccionesDeFila, BarraDeLotes, CabeceraDePagina, ChipEstado, DialogoDeModeracion, Fecha, Icono, ListadoDeDatos, TarjetaKPI],
   template: `
-    <ap-banda-de-proposito [texto]="t.proposito" />
-    <main>
-      <h1>{{ t.titulo }}</h1>
-      <ap-tabla-de-datos-virtualizada [titulo]="t.titulo" [columnas]="COLUMNAS" [cargador]="cargador" [ordenPermitido]="['titulo']" [identidad]="identidad">
+    <section class="pantalla">
+      <ap-cabecera-de-pagina eyebrow="Publicidad" [titulo]="t.titulo" [descripcion]="t.proposito" />
+      <!-- Las cifras cuentan lo cargado: sin carga (error o cargando) no se muestran, un «0» afirmaría algo que no se midió. -->
+      @if (lotes.carga().tipo === 'lista') {
+        <div class="cifras">
+          <ap-tarjeta-kpi etiqueta="En la vista" [valor]="'' + lotes.filas().length" icono="imagen" [pista]="lotes.hayMas() ? 'Hay más en el servidor' : 'Todas las del filtro'" />
+          <ap-tarjeta-kpi etiqueta="Aprobadas ahora" [valor]="'' + cuenta('APROBADA')" icono="aprobar" tono="ok" pista="En esta sesión" />
+          <ap-tarjeta-kpi etiqueta="Rechazadas ahora" [valor]="'' + cuenta('RECHAZADA')" icono="rechazar" [tono]="cuenta('RECHAZADA') ? 'error' : 'neutro'" pista="En esta sesión" />
+        </div>
+      }
+      <ap-listado [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="lotes.carga()" [identidad]="porId" [exportables]="exportables" nombreDeRegistros="piezas" [ayudaDeBusqueda]="t.ayudaBusqueda" [textoVacio]="t.sinPiezas" [explicacionVacio]="t.explicacionVacio" (reintentar)="lotes.recargar()">
+        <ap-barra-de-lotes accionesDeListado [hayMas]="lotes.hayMas()" [cargando]="lotes.cargandoMas()" [error]="lotes.errorDeMas()" (cargarMas)="lotes.cargarMas()" />
         <ng-template #celda let-p let-columna="columna">
           @switch (columna.clave) {
-            @case ('tipoRecurso') {
-              <ap-chip-estado tono="info">{{ p.tipoRecurso }}</ap-chip-estado>
-            }
-            @case ('piezaCreativaId') {
-              @if (puedeModerarEsta()) {
-                <div class="acciones">
-                  <ap-boton (pulsado)="abrir(p, 'APROBADA')">{{ t.aprobar }}</ap-boton>
-                  <ap-boton variante="fantasma" (pulsado)="abrir(p, 'RECHAZADA')">{{ t.rechazar }}</ap-boton>
-                </div>
-              } @else {
-                <span class="bloqueado">{{ t.esAutorNoPuedeModerar }}</span>
-              }
-            }
-            @default {
-              {{ p[columna.clave] }}
-            }
+            @case ('titulo') { <span class="titulo">{{ p.titulo }}</span> }
+            @case ('texto') { <span class="texto">{{ p.texto || '—' }}</span> }
+            @case ('tipoRecurso') { <span class="recurso"><ap-icono [nombre]="p.tipoRecurso === 'VIDEO' ? 'reproducir' : 'imagen'" tamano="s4" />{{ textoDeRecurso(p) }}</span> }
+            @case ('estadoModeracion') { <ap-chip-estado [tono]="tonoDe(p)">{{ textoDeEstado(p) }}</ap-chip-estado> }
+            @case ('creadaEn') { <ap-fecha [iso]="p.creadaEn" [conHora]="false" /> }
+            @default { {{ p[columna.clave] }} }
           }
         </ng-template>
-      </ap-tabla-de-datos-virtualizada>
-    </main>
-
-    @if (seleccionada(); as p) {
-      <ap-dialogo
-        [titulo]="decision() === 'APROBADA' ? t.aprobar : t.rechazar"
-        [textoDeConfirmar]="decision() === 'APROBADA' ? t.aprobar : t.rechazar"
-        [destructivo]="decision() === 'RECHAZADA'"
-        [abierto]="dialogoAbierto()"
-        [cargando]="enviando()"
-        (abiertoChange)="dialogoAbierto.set($event)"
-        (confirmar)="confirmar()"
-        (cancelar)="cerrar()"
-      >
-        <p>{{ decision() === 'APROBADA' ? t.confirmarAprobar(p.titulo) : t.confirmarRechazar(p.titulo) }}</p>
-        @if (decision() === 'RECHAZADA') {
-          <ap-campo [etiqueta]="t.motivoDeRechazo" [(valor)]="motivo" [error]="motivoVacio() ? t.faltaMotivo : undefined" />
-        }
-      </ap-dialogo>
-    }
+        <ng-template #acciones let-p>
+          <ap-acciones-de-fila [fila]="p.titulo">
+            <a apAccionDeFila [href]="p.urlRecurso" target="_blank" rel="noopener noreferrer" [attr.aria-label]="t.verPieza(p.titulo)"><ap-icono nombre="externo" tamano="s4" /><span>Ver pieza</span></a>
+            @if (estadoDe(p) === 'PENDIENTE' && puedeModerar()) {
+              <button type="button" apAccionDeFila [attr.aria-label]="t.aprobar + ' ' + p.titulo" (click)="dialogo().abrir(p, 'APROBADA')"><ap-icono nombre="aprobar" tamano="s4" /><span>Aprobar</span></button>
+              <button type="button" apAccionDeFila class="peligro" [attr.aria-label]="t.rechazar + ' ' + p.titulo" (click)="dialogo().abrir(p, 'RECHAZADA')"><ap-icono nombre="rechazar" tamano="s4" /><span>Rechazar</span></button>
+            }
+          </ap-acciones-de-fila>
+        </ng-template>
+      </ap-listado>
+    </section>
+    <ap-dialogo-de-moderacion (resuelta)="alResolver($event.pieza, $event.decision)" />
   `,
   styles: `
-    main { padding: var(--s5); max-width: 68rem; display: grid; gap: var(--s4); }
-    h1 { margin: 0; }
-    .acciones { display: flex; gap: var(--s2); }
-    .bloqueado { color: var(--text-2); font-size: .9em; }
+    /* El host de ap-listado es una grilla de columna automática: sin esto, una tabla ancha lo ensancha (pedido al dueño del kit). */
+    ap-listado { grid-template-columns: minmax(0, 1fr); }
+    .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
+    .cifras { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+    .titulo { display: block; min-width: 14ch; max-width: 34ch; font-weight: 600; color: var(--text); white-space: normal; overflow-wrap: anywhere; }
+    .texto { display: block; min-width: 18ch; max-width: 40ch; color: var(--text-2); font: var(--t-cuerpo-chico); white-space: normal; overflow-wrap: anywhere; }
+    .recurso { display: inline-flex; align-items: center; gap: var(--s1); }
+    .peligro { color: var(--err-texto); }
   `,
 })
 export class ColaDeModeracion {
   private readonly sesion = inject(Sesion)
-  private readonly acciones = accionesDeModeracion()
-  protected readonly t = textosPublicidad.moderacion
-  protected readonly COLUMNAS = COLUMNAS
-  protected readonly identidad = (p: PiezaCreativa) => p.piezaCreativaId
-  protected readonly cargador = cargadorDePiezasPendientes()
+  protected readonly t = t
+  protected readonly dialogo = viewChild.required(DialogoDeModeracion)
+  protected readonly lotes = lotesDePiezas()
+  /** Lo que el servidor ya confirmó (2xx), por pieza: la fila cambia de estado sin esperar a recargar. */
+  protected readonly resueltas = signal<Readonly<Record<string, DecisionDeModeracion>>>({})
+  private readonly filas = computed(() => this.lotes.filas().map((p) => ({ ...p, estadoModeracion: this.resueltas()[p.piezaCreativaId] ?? p.estadoModeracion })))
+  protected readonly porId = (p: PiezaCreativa) => p.piezaCreativaId
+  protected readonly puedeModerar = () => this.sesion.puede('PUBLICIDAD_MODERAR')
+  protected readonly estadoDe = (p: PiezaCreativa) => p.estadoModeracion
+  protected readonly textoDeEstado = (p: PiezaCreativa) => t.estados[p.estadoModeracion]
+  protected readonly textoDeRecurso = (p: PiezaCreativa) => RECURSOS[p.tipoRecurso]
+  protected readonly tonoDe = (p: PiezaCreativa) => (p.estadoModeracion === 'APROBADA' ? 'ok' : p.estadoModeracion === 'RECHAZADA' ? 'error' : 'aviso')
+  protected readonly cuenta = (d: DecisionDeModeracion) => Object.values(this.resueltas()).filter((x) => x === d).length
 
-  protected readonly seleccionada = signal<PiezaCreativa | null>(null)
-  protected readonly decision = signal<Decision>('APROBADA')
-  protected readonly dialogoAbierto = signal(false)
-  protected readonly motivo = signal('')
-  protected readonly intentoConfirmar = signal(false)
-  protected readonly enviando = signal(false)
-  protected readonly motivoVacio = () => this.intentoConfirmar() && this.decision() === 'RECHAZADA' && this.motivo().trim().length === 0
+  protected readonly listado = crearListado<PiezaCreativa>({
+    filas: this.filas,
+    camposDeBusqueda: ['titulo', 'texto', (p) => RECURSOS[p.tipoRecurso], 'anuncianteId', 'piezaCreativaId'],
+    filtros: [
+      {
+        nombre: 'estado',
+        etiqueta: 'Estado de moderación',
+        valor: (p) => (p.estadoModeracion === 'PENDIENTE' ? '' : p.estadoModeracion),
+        opciones: (['APROBADA', 'RECHAZADA'] as EstadoModeracion[]).map((v) => ({ valor: v, texto: t.estados[v] })),
+        textoTodos: 'Pendientes (la cola)',
+        ayuda: 'Se consulta al servidor. Sin elegir, la cola de pendientes.',
+      },
+      { nombre: 'tipo', etiqueta: 'Recurso', valor: (p) => p.tipoRecurso, texto: (v) => RECURSOS[v as PiezaCreativa['tipoRecurso']] ?? v },
+    ],
+  })
+  protected readonly columnas: Columna<PiezaCreativa>[] = [
+    { clave: 'titulo', titulo: 'Título', ordenable: true },
+    { clave: 'texto', titulo: 'Texto' },
+    { clave: 'tipoRecurso', titulo: 'Recurso', ordenable: true },
+    { clave: 'estadoModeracion', titulo: 'Estado', ordenable: true },
+    { clave: 'creadaEn', titulo: 'Subida', ordenable: true },
+  ]
+  protected readonly exportables: ColumnaExportable<PiezaCreativa>[] = [
+    { clave: 'piezaCreativaId', titulo: 'Identificador' },
+    { clave: 'titulo', titulo: 'Título' },
+    { clave: 'texto', titulo: 'Texto' },
+    { clave: 'tipoRecurso', titulo: 'Recurso', valor: (p) => RECURSOS[p.tipoRecurso] },
+    { clave: 'estadoModeracion', titulo: 'Estado', valor: (p) => t.estados[p.estadoModeracion] },
+    { clave: 'urlRecurso', titulo: 'Dirección del recurso' },
+    { clave: 'anuncianteId', titulo: 'Anunciante' },
+    { clave: 'creadaEn', titulo: 'Subida' },
+  ]
 
-  /**
-   * Supuesto declarado: `nucleo/sesion.ts` (F6, solo lectura) guarda token, permisos y
-   * rol, pero no el id del operador autenticado — no hay de dónde leer «quién soy» para
-   * compararlo contra `subidaPor` en el cliente. `puedeModerar` (dominio) queda escrita
-   * y probada para el día que la sesión lo exponga; mientras tanto, R-PUB-05 lo decide
-   * el servidor (AP-CU112-03) y esta pantalla solo exige el permiso de moderación.
-   */
-  protected puedeModerarEsta(): boolean {
-    return this.sesion.puede('PUBLICIDAD_MODERAR')
+  constructor() {
+    inject(ExplicadorDeVista).fijar(t.proposito)
+    filtroEnElServidor(this.listado, this.lotes)
   }
 
-  abrir(p: PiezaCreativa, decision: Decision): void {
-    this.seleccionada.set(p)
-    this.decision.set(decision)
-    this.motivo.set('')
-    this.intentoConfirmar.set(false)
-    this.dialogoAbierto.set(true)
-  }
-
-  cerrar(): void {
-    this.dialogoAbierto.set(false)
-    this.seleccionada.set(null)
-  }
-
-  async confirmar(): Promise<void> {
-    const p = this.seleccionada()
-    if (!p) return
-    if (this.decision() === 'RECHAZADA') {
-      this.intentoConfirmar.set(true)
-      if (this.motivo().trim().length === 0) return
-    }
-    this.enviando.set(true)
-    try {
-      const decisionEnum = this.decision() === 'APROBADA' ? EntradaRevisionDecisionEnum.Aprobada : EntradaRevisionDecisionEnum.Rechazada
-      await this.acciones.moderar(p.piezaCreativaId, {
-        decision: decisionEnum,
-        ...(this.decision() === 'RECHAZADA' ? { motivo: this.motivo() } : {}),
-      })
-      this.cerrar()
-    } finally {
-      this.enviando.set(false)
-    }
+  protected alResolver(p: PiezaCreativa, decision: DecisionDeModeracion): void {
+    this.resueltas.update((r) => ({ ...r, [p.piezaCreativaId]: decision }))
   }
 }

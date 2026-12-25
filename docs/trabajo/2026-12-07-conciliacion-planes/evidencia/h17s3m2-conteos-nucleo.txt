@@ -1,0 +1,5 @@
+nucleo-financiero test: clases=30 tests=145 omitidos=0 fallos=0
+nucleo-financiero webTest: clases=27 tests=154 omitidos=0 fallos=0
+nucleo-financiero integrationTest: clases=123 tests=642 omitidos=0 fallos=0
+nucleo-financiero contractTest: clases=2 tests=12 omitidos=0 fallos=0
+nucleo-financiero testBarrido: clases=2 tests=4 omitidos=0 fallos=0

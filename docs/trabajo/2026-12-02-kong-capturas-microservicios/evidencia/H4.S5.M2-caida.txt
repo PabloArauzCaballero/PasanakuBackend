@@ -1,0 +1,11 @@
+# H4.S5.M2 — caida del dueno (I.M2.5): CU-40 de cumplimiento FALLA CERRADO
+# 2026-12-03 · CU-40 real + PostgreSQL real (Testcontainers) + adaptador real ConsumoDeLimitesPorHttp contra DependidoDeEnsayo (servidor HTTP real; caer() cierra el puerto: connection refused)
+$ ./gradlew :servicios:cumplimiento:integrationTest --tests '*CU40*' --console=plain
+BUILD SUCCESSFUL · exit=0
+ name="bo.aportaya.cumplimiento.CU40CaidaDelDuenoTest"  tests="1"  skipped="0"  failures="0"  errors="0" 
+  PASS "Dado nucleo-financiero vivo y luego apagado · Cuando se evalua el mismo retiro · Entonces vivo da el veredicto y apagado deniega con AP-CU40-04 sin rastro de permitido"
+
+Afirmado: vivo → permitido=true, disponible 800.00, 1 evento limites_evaluados; apagado → ErrorDeNegocio AP-CU40-04 'se deniega', eventos siguen en 1.
+Tambien: ConsumoDeLimitesPorHttpTest.caidaDelDueno → 4 llamadas NO_DISPONIBLE con el socket cerrado, circuito OPEN.
+
+NO CUBIERTO: el proceso real de nucleo-financiero (Spring Boot + JWKS de identidad) no se levanto y apago; el dueno apagado es un servidor HTTP real que habla el contrato (doble declarado, regla 65). Pendiente contra el stack real (compose perfil dinero) cuando exista la cuenta SERVICIO_CUMPLIMIENTO (P-I-2).

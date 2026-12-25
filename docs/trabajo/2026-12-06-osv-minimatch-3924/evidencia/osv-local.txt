@@ -1,0 +1,17 @@
+# osv-scanner v2.7.1 (offline DB), yarn.lock de origin/dev (ANTES)
+
++-------------------------------------+------+-----------+-----------+---------+---------------+---------------+
+| OSV URL                             | CVSS | ECOSYSTEM | PACKAGE   | VERSION | FIXED VERSION | SOURCE        |
++-------------------------------------+------+-----------+-----------+---------+---------------+---------------+
+| https://osv.dev/GHSA-3924-r96c-gp9w | 3.7  | npm       | minimatch | 11.0.9  | 11.0.10       | dev/yarn.lock |
++-------------------------------------+------+-----------+-----------+---------+---------------+---------------+
+exit=0
+
+# DESPUES (yarn.lock del PR), con --config=.github/osv-scanner.toml como CI
+ - GHSA-j9f9-w8pj-32f8
+ - GHSA-pc63-qcmh-9cmg
+ - GHSA-vfj7-8cjw-p6xm
+ - GHSA-549f-4rpc-3rw9
+
+No issues found
+exit=0

@@ -2,11 +2,11 @@ package bo.aportaya.grupos.web;
 
 import bo.aportaya.grupos.aplicacion.CU20CrearGrupo;
 import bo.aportaya.grupos.aplicacion.CU59CalcularPlazo;
-import bo.aportaya.grupos.aplicacion.CU62Permutar;
 import bo.aportaya.grupos.aplicacion.CU63Acordar;
 import bo.aportaya.grupos.aplicacion.CU64TraspasarCupo;
 import bo.aportaya.grupos.aplicacion.CU65Retirarse;
 import bo.aportaya.grupos.aplicacion.CU68Postular;
+import bo.aportaya.grupos.aplicacion.CU69Invitar;
 import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -32,16 +32,17 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             "aportaya.grupo.tope-de-reenvios-de-invitacion=3",
             "aportaya.tarifas.codigo-tarifario=TAR-2026",
         })
+@MockitoBean(types = bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo.class)
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
+
+    @MockitoBean
+    private bo.aportaya.grupos.aplicacion.CanjearInvitacion canjearInvitacion;
 
     @MockitoBean
     private CU20CrearGrupo cu20CrearGrupo;
 
     @MockitoBean
     private CU59CalcularPlazo cu59CalcularPlazo;
-
-    @MockitoBean
-    private CU62Permutar cu62Permutar;
 
     @MockitoBean
     private CU63Acordar cu63Acordar;
@@ -56,7 +57,16 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private CU68Postular cu68Postular;
 
     @MockitoBean
+    private bo.aportaya.grupos.aplicacion.CU68AceptarIngreso cu68Decision;
+
+    @MockitoBean
     private InvitacionesWeb invitaciones;
+
+    @MockitoBean
+    private AdmisionDelGrupo admision;
+
+    @MockitoBean
+    private CU69Invitar cu69Invitar;
 
     @MockitoBean
     private Consultas consultas;
@@ -68,5 +78,8 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private RespuestasAOtrosServicios respuestasAOtrosServicios;
 
     @MockitoBean
-    private SorteoDelGrupo sorteoDelGrupo;
+    private IntegrantesDelGrupo integrantesDelGrupo;
+
+    @MockitoBean
+    private GruposDeBackoffice gruposDeBackoffice;
 }

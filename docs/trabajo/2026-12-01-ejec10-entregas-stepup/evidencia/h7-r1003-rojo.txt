@@ -1,0 +1,6 @@
+## R10-03 ROJO con el control de atadura vaciado (= validacion de 66a6bcc7: sin acto/recurso/monto)
+tests="4" skipped="0" failures="4" errors="0"
+  FAIL java.lang.AssertionError:  Expecting code to raise a throwable. | rls · INVALIDO · la evidencia pedida para la entrega A no autoriza la entrega B: AP-CU22-14, nada se gasta
+  FAIL java.lang.AssertionError:  Expecting code to raise a throwable. | rls · INVALIDO · confirmada por otro monto o en otra moneda: AP-CU22-14
+  FAIL java.lang.AssertionError:  Expecting code to raise a throwable. | rls · INVALIDO · la evidencia de AUTORIZAR no emite la orden de la misma entrega: AP-CU28-11 y ninguna orden
+  FAIL java.lang.AssertionError:  Expecting code to raise a throwable. | rls · INVALIDO · una evidencia v1 (sin acto, entrega ni monto) o con la audiencia de nucleo: AP-CU22-14

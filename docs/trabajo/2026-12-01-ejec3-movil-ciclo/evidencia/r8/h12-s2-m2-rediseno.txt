@@ -1,0 +1,6 @@
+$ flutter test test/capturas/rediseno/capturas_test.dart --name 'grupos/(traspaso|reglamento|integrante|unirse-a-un-grupo) ' --update-goldens
+00:16 +120: All tests passed!
+rc=0
+$ flutter test test/capturas/rediseno/capturas_test.dart --name 'grupos/(traspaso|reglamento|integrante|unirse-a-un-grupo) '
+00:16 +120: All tests passed!
+rc=0

@@ -1,0 +1,10 @@
+$ yarn workspace backoffice typecheck
+
+$ npx eslint (archivos tocados)
+EXIT 0
+
+$ python3 scripts/verificar_frontend.py backoffice
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin literal de diseño en @aportaya/ui 
+
+TODO OK

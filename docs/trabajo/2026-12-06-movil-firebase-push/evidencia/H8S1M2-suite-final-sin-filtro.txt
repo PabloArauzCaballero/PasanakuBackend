@@ -1,0 +1,5 @@
+$ cd apps/movil && flutter test --timeout 60s   (Linux, Flutter 3.44.8, sin filtro; dart_test.yaml excluye la etiqueta capturas)
+06:11 +2024 ~1: All tests passed!
+EXIT=0
+--- omitido (~1):
+1242:02:08 +1015: /home/user/PasanakuBackend/apps/movil/test/e2e_local/cliente_refresco_backend_test.dart: access vencido renueva contra identidad y reintenta el recurso protegido

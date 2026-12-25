@@ -1,0 +1,90 @@
+# L3.S6.M5 — CI de #618 en el head ab6bc1685 tras el único reintento (run 47545788261, attempt 2)
+# Fecha: 2026-12-05 · Sin datos personales: los códigos de invitación del log son sintéticos del test.
+
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/commits/ab6bc1685e070e86250127ec47577aa7e4a7902a/check-runs --jq '.check_runs[]|[.name,.conclusion]'
+Los cinco corredores | skipped
+La boveda y el esquema no divergen | skipped
+Frontend — Flutter y Angular (ADR-044) | success
+Detectar impacto del cambio | success
+bootJar y docker build, multietapa y sin root | skipped
+Dependencias vulnerables (OSV-Scanner) | skipped
+Formato, reglas propias y compilacion | skipped
+App — goldens (Linux) | success
+Punta a punta — solo en main | skipped
+Punta a punta financiero — nucleo-financiero y outbox | skipped
+Contratos y clientes generados | success
+Base efimera, semillas y permisos | skipped
+Dependencias, secretos e imagen | success
+App — navegación en simulador iOS (macOS) | success
+Release iOS (macOS) | failure
+Esquema, semillas y prueba de humo sobre PostgreSQL real | success
+Bóveda, seguridad, carriles y despliegue coherentes | success
+
+## 1) «App — navegación en simulador iOS (macOS)»: rojo en attempt 1 (patrol_cli Bad state: No element), VERDE en el reintento
+job attempt1 145765976065 failure · job attempt2 145775128624 success
+
+## 2) «Release iOS (macOS)»: rojo en los DOS intentos, paso «release-ios · deep link (simulador)»
+attempt1 job 145765976097 · attempt2 job 145775128579. Extracto literal del attempt 2:
+	2026-12-05 18:31:08.708523+0000 RunnerUITests-Runner[33875:106575] runDartTest("deep_link_test 01 URI de inicio abre la pantalla de unirse"): call finished, test result: PASSED
+[31m«Invitación al grupo» no se vio en 10043 ms · en el árbol: 0 ·[0m
+[31mtocables: 0 · ciclo de vida: null · ruta: /portada[0m
+	2026-12-05 18:31:28.065866+0000 RunnerUITests-Runner[33875:107161] runDartTest("deep_link_test 02 deep link con la app abierta navega sin reiniciar"): call finished, test result: FAILED
+	«Invitación al grupo» no se vio en 10043 ms · en el árbol: 0 ·
+	tocables: 0 · ciclo de vida: null · ruta: /portada
+		 Executed 2 tests, with 1 failure (0 unexpected) in 40.699 (40.706) seconds
+		 Executed 2 tests, with 1 failure (0 unexpected) in 40.699 (40.706) seconds
+		 Executed 2 tests, with 1 failure (0 unexpected) in 40.699 (40.708) seconds
+	** TEST EXECUTE FAILED **
+##[error]Process completed with exit code 1.
+      "failureText" : "((passed) is true) failed - ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞═════════════════\nThe following TestFailure was t
+2026-12-05 18:31:27.958 Df Runner[36058:1b532] (Flutter) flutter: «Invitación al grupo» no se vio en 10043 ms · en el árbol: 0 · tocables: 0 · ciclo de vida: null ·
+2026-12-05 18:31:28.051 Df Runner[36058:1b532] (Flutter) flutter: PatrolBinding: tearDown(): count: 3, results: {01 URI de inicio abre la pantalla de unirse: success, deep_link_test 02 deep l
+2026-12-05 18:31:28.064 Df Runner[36058:1b532] (Flutter) flutter: PATROL_LOG {"timestamp":"2026-12-05T18:31:28.055580","type":"error","message":"«Invitación al grupo» no se vio en 10043 ms
+2026-12-05 18:31:28.064 Df Runner[36058:1b532] (Flutter) flutter: PATROL_LOG {"timestamp":"2026-12-05T18:31:28.055580","type":"error","message":"tocables: 0 · ciclo de vida: null · ruta: /p
+
+Lectura del diagnóstico (esperarVisibleConDiagnostico, commit 7034244c3): en el árbol 0, ciclo de vida null, ruta /portada
+=> el enlace en caliente NO llegó al enrutador en 10 s; no es una pantalla tapada ni lenta.
+
+## 3) ¿Es de este PR? No. Evidencia:
+$ git diff --name-only a269af3a3 ab6bc1685 -- apps/movil packages | grep -v alianzas
+apps/movil/test/unidad/estado_de_verificacion_test.dart
+packages/simulado/ejemplos/identidad/comprobarVerificacionDeCorreo.json
+packages/simulado/ejemplos/identidad/consultarTitulares.json
+packages/simulado/ejemplos/kyc/actualizarFechaExpiracionDocumento.json
+packages/simulado/ejemplos/kyc/consultarBorradorDelAlta.json
+packages/simulado/ejemplos/kyc/consultarDisponibilidadDeDocumento.json
+packages/simulado/ejemplos/kyc/consultarEstadoDeVerificacion.json
+packages/simulado/ejemplos/kyc/eliminarBorradorDelAlta.json
+packages/simulado/ejemplos/kyc/guardarBorradorOnboarding.json
+packages/simulado/ejemplos/kyc/iniciarVerificacion.json
+packages/simulado/ejemplos/kyc/listarVerificaciones.json
+packages/simulado/ejemplos/kyc/registrarDocumentoDelAlta.json
+packages/simulado/ejemplos/kyc/resolverVerificacion.json
+packages/simulado/ejemplos/kyc/subirDocumento.json
+packages/simulado/ejemplos/kyc/verContenidoDeFoto.json
+packages/simulado/ejemplos/kyc/verFotoDelExpediente.json
+packages/simulado/ejemplos/kyc/verificarTitularidad.json
+(nada de navegación, enlaces, ios/Runner ni integration_test; en a269af3a3 «Release iOS» dio success)
+
+$ historial del job «Release iOS (macOS)» en las últimas 150 corridas del workflow 343039673 (no canceladas/salteadas):
+      7 failure
+     14 success
+fallas (fecha · rama · sha · intento · paso):
+2026-12-05T17:05:36Z · claude/mkt-ola1-L3-app · ab6bc1685 · 1 · release-ios · deep link (simulador)
+2026-12-05T17:05:36Z · claude/mkt-ola1-L3-app · ab6bc1685 · 2 · release-ios · deep link (simulador)
+2026-12-05T14:30:51Z · claude/celular-deep-link-intermitente · bc42c82fd · 1 · release-ios · deep link (simulador)
+2026-12-05T14:12:52Z · claude/kong-i6-contract · 2db6a1d61 · 1 · release-ios · deep link (simulador)
+2026-12-05T11:41:04Z · claude/celular-deep-link-intermitente · 624326a24 · 1 · release-ios · deep link (simulador)
+2026-12-05T10:12:32Z · claude/promo-kong-f-test · 81e1595ab · 1 · release-ios · deep link (simulador)
+2026-12-05T07:15:17Z · claude/kong-i6-contract · 85105a2f2 · 1 · release-ios · deep link (simulador)
+=> 7 de 21 corridas, 5 ramas distintas, SIEMPRE el mismo paso. Intermitente previo, ajeno a L3.
+
+## 4) Causa demostrada y arreglo existente (fuera del alcance L3)
+PR #628 (diagnóstico, cerrado sin mergear): Flutter 3.44.8 entrega el enlace en caliente tras waitForFirstFrame en la
+cola QOS_CLASS_BACKGROUND; en el simulador de CI tardó 13-23 s (plazo del test: 10 s). Arreglo en PR #656 (a dev):
+#656 state=open merged_at=null head=68072af40 · fix(movil): deep link intermitente en caliente — la cola BACKGROUND del engine iOS y el enlace que llega antes que el enrutador
+Toca apps/movil/ios/Runner/SceneDelegate.swift y el arranque de la app: fuera de los archivos L3 (regla 00 §3).
+
+## 5) Choque con dev
+$ git merge --no-commit --no-ff origin/dev  → exit 0, sin conflictos (abortado: no hace falta mergear)
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/pulls/618 --jq .mergeable,.mergeable_state → true / unstable

@@ -29,8 +29,9 @@ final class ResolucionDeRetiro {
     private final Outbox outbox;
     private final Reloj reloj;
     private final UUID cuentaPuenteDeCustodia;
-    private final Counter retirosAutorizados;
     private final Counter retirosRechazados;
+    private final bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio sistema =
+            new bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio();
 
     @SuppressWarnings("checkstyle:ParameterNumber")
     ResolucionDeRetiro(
@@ -42,7 +43,6 @@ final class ResolucionDeRetiro {
             Outbox outbox,
             Reloj reloj,
             UUID cuentaPuenteDeCustodia,
-            Counter retirosAutorizados,
             Counter retirosRechazados) {
         this.datos = datos;
         this.cuentas = cuentas;
@@ -52,7 +52,6 @@ final class ResolucionDeRetiro {
         this.outbox = outbox;
         this.reloj = reloj;
         this.cuentaPuenteDeCustodia = cuentaPuenteDeCustodia;
-        this.retirosAutorizados = retirosAutorizados;
         this.retirosRechazados = retirosRechazados;
     }
 
@@ -95,11 +94,10 @@ final class ResolucionDeRetiro {
                     orden.solicitado(),
                     "retiro:" + orden.id(),
                     ctx.esSistema() ? Optional.empty() : Optional.of(ctx.usuarioId()),
-                    List.of(
-                            Pata.debito(orden.cuentaId(), orden.solicitado(), "Retiro pagado"),
-                            Pata.credito(cuentaPuenteDeCustodia, orden.solicitado(), "Salida hacia custodia")),
+                    patasDelPago(dsl, orden),
                     ahora);
-
+            // orden_retiro.transaccion_id dice que asiento pago la orden: repetir el despacho devuelve ese id.
+            ordenes.vincularTransaccion(dsl, orden.id(), transaccionId);
             outbox.emitir(
                     dsl,
                     new EventoDominio(
@@ -107,15 +105,37 @@ final class ResolucionDeRetiro {
                             "orden_retiro",
                             orden.id(),
                             Map.of(
+                                    "transaccionId",
+                                    transaccionId.toString(),
                                     "cuentaBilleteraId",
                                     orden.cuentaId().toString(),
                                     "monto",
                                     orden.solicitado().toString()),
                             UUID.fromString(ctx.traza().id())));
-
             var despues = cuentas.ver(dsl, orden.cuentaId()).orElseThrow();
             return new CU11RetirarSaldo.SalidaPago(orden.id(), transaccionId, despues.disponible());
         });
+    }
+
+    /**
+     * F1.L4.M23 · Las patas del pago: la persona paga el BRUTO; a custodia sale el NETO y la diferencia (el costo fijo del
+     * servicio) es ingreso de la plataforma. Debitos = creditos = bruto: asi la linea del costo tiene cuenta (91.3.4) y el
+     * mayor cuadra. Sin costo no hay tercera pata (una pata en cero no es un asiento). Sin cuenta de ingresos activa en esa
+     * moneda no se adivina otra: se rechaza y el pago no ocurre.
+     */
+    private List<Pata> patasDelPago(org.jooq.DSLContext dsl, OrdenRetiroRepositorio.Orden orden) {
+        var patas = new java.util.ArrayList<Pata>();
+        patas.add(Pata.debito(orden.cuentaId(), orden.solicitado(), "Retiro pagado"));
+        patas.add(Pata.credito(cuentaPuenteDeCustodia, orden.neto(), "Salida hacia custodia"));
+        if (!orden.costo().esCero()) {
+            UUID ingresos = sistema.ingresosDePlataforma(dsl, orden.costo().moneda())
+                    .orElseThrow(() -> new ErrorDeNegocio(
+                            CodigoError.de(13, 7),
+                            "No hay la cuenta de ingresos activa en "
+                                    + orden.costo().moneda() + ": el retiro no se puede asentar."));
+            patas.add(Pata.credito(ingresos, orden.costo(), "Costo del retiro"));
+        }
+        return patas;
     }
 
     /**
@@ -156,73 +176,6 @@ final class ResolucionDeRetiro {
 
             var despues = cuentas.ver(dsl, orden.cuentaId()).orElseThrow();
             return new CU11RetirarSaldo.SalidaRechazo(orden.id(), motivo, despues.disponible());
-        });
-    }
-
-    /**
-     * EN_REVISION → AUTORIZADA (H3.S2): un aprobador con {@code RETIRO_APROBAR}
-     * DISTINTO de quien pidio el retiro.
-     *
-     * <p>El chequeo de auto-aprobacion se hace ANTES de intentar el {@code UPDATE} a
-     * proposito: si se dejara que la base lo rechazara sola (que tambien lo hace,
-     * {@code ck_retiro_doble_aprobacion}), no habria forma de distinguir "sos el
-     * mismo que la pidio" de "otro aprobador ya la resolvio" — dos codigos de error
-     * distintos que la persona necesita distinguir.
-     */
-    public CU11RetirarSaldo.SalidaAprobacion aprobar(UUID ordenId, ContextoSesion ctx) {
-        return resolverAprobacion(ordenId, ctx, true);
-    }
-
-    /** EN_REVISION → RECHAZADA (H3.S2): el aprobador la rechaza sin autorizarla. */
-    public CU11RetirarSaldo.SalidaAprobacion rechazarRevision(UUID ordenId, ContextoSesion ctx) {
-        return resolverAprobacion(ordenId, ctx, false);
-    }
-
-    private CU11RetirarSaldo.SalidaAprobacion resolverAprobacion(UUID ordenId, ContextoSesion ctx, boolean autorizar) {
-        return datos.conContexto(ctx, dsl -> {
-            var orden = ordenes.ver(dsl, ordenId)
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(11, 1), "Esa orden no existe."));
-
-            if (orden.solicitadaPor().equals(ctx.usuarioId())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(11, 10),
-                        "Quien solicito el retiro no puede aprobar (ni rechazar) su propia solicitud.");
-            }
-
-            boolean resuelta = autorizar
-                    ? ordenes.pasarAAutorizadaPorAprobacion(dsl, ordenId, ctx.usuarioId())
-                    : ordenes.pasarARechazadaPorAprobacion(dsl, ordenId, ctx.usuarioId());
-            if (!resuelta) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(11, 11),
-                        "Esa orden ya no esta en revision: alguien mas la resolvio, o ya no esta pendiente de"
-                                + " aprobacion.");
-            }
-
-            String estadoFinal = autorizar ? "AUTORIZADA" : "RECHAZADA";
-            if (!autorizar) {
-                orden.retencionId().ifPresent(id -> retenciones.liberarDentroDe(dsl, id, ctx));
-            }
-
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            autorizar ? "nucleo_financiero.retiro_autorizado" : "nucleo_financiero.retiro_rechazado",
-                            "orden_retiro",
-                            orden.id(),
-                            Map.of(
-                                    "cuentaBilleteraId", orden.cuentaId().toString(),
-                                    "aprobadaPor", ctx.usuarioId().toString(),
-                                    "solicitadaPor", orden.solicitadaPor().toString()),
-                            UUID.fromString(ctx.traza().id())));
-
-            if (autorizar) {
-                retirosAutorizados.increment();
-            } else {
-                retirosRechazados.increment();
-            }
-
-            return new CU11RetirarSaldo.SalidaAprobacion(orden.id(), estadoFinal, ctx.usuarioId());
         });
     }
 }

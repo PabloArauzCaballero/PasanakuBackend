@@ -1,0 +1,21 @@
+# Inventario — operaciones de dinero y su asiento en el mayor (rama `claude/impl2-mayor-integridad-20261208`, base `origin/dev` a04f36728)
+
+Método: lectura de `servicios/*/src/main` y búsqueda de los eventos que se emiten (`outbox.emitir`) contra los consumidores de `servicios/nucleo-financiero/.../consumo/`. Leer no es verificar (regla 30): peldaño `DISCOVERED`.
+
+Consumidores del mayor hoy (topics): `aportaya.aportes.aporte_cobrado` (`ConsumidorDeAportesKafka.java:52`), `aportaya.entregas.desembolso_acreditado` (`ConsumidorDeAsientosKafka.java:49-52`), `pago_a_aliado_asentado`, `retiro_pagado`, `transaccion_reversada` (`ConsumidorDeMayorDeSociosKafka.java:42-46`). Más la reversa por HTTP `CU14ReversarTransaccion.java:234` (origen `AJUSTE`).
+
+| # | Operación | Evento / punto de origen | ¿Asiento hoy? | Evidencia | Veredicto |
+|---|---|---|---|---|---|
+| 1 | Aporte cobrado | `aportes.aporte_cobrado` | SÍ — D `SALDO_USUARIOS` / H `SALDO_GRUPOS`, origen `PAGO`, idempotente por evento y por `aporte-cobrado:<pagoId>` | `ConsumoDeAportes.java:45-51,204` | cubierto |
+| 2 | Entrega (desembolso acreditado) | `entregas.desembolso_acreditado` | SÍ — D `POZO_GRUPO` / H `DESEMBOLSO_CONFIRMADO`, principal completo, origen `ENTREGA` | `AsientoDeEntrega.java:20-47`, `ConsumoDeAsientos.java` | cubierto (ver fila 3) |
+| 3 | Deducciones de la entrega | — (`entregas.deduccion_entrega` solo se lee: `LecturaDeEntregasRepositorio.java:48`; ningún `INSERT` en `servicios/entregas/src/main`) | NO. El asiento sale «principal COMPLETO, sin deducciones (A6)» | `AsientoDeEntrega.java:19-20` | brecha: no hay operación que cree deducciones; la línea del asiento depende de qué se deduce (decisión) |
+| 4 | Retención de saldo | `nucleo_financiero.saldo_retenido` / `retencion_liberada` / `retencion_ejecutada` (`CU13RetenerSaldo.java:156-197`) | NO, y NO corresponde: retener es un bloqueo de saldo disponible, no mueve fondos entre cuentas. Solo `retencion_ejecutada` lo hace | — | no aplica la retención; ver si `retencion_ejecutada` mueve a otra cuenta (pendiente de leer su destino) |
+| 5 | Comisión devengada | `tarifas.comision_devengada` (`CU31DevengarComision.java:121-139`) | NO. Sin consumidor en `nucleo-financiero`; el evento lleva `montoTotal` sin moneda ni desglose de impuesto | `CU31DevengarComision.java:97-99` («un ingreso sin asiento es un ingreso que la contabilidad no ve») | brecha real |
+| 6 | Devolución de comisión | `tarifas.devolucion_comision` (tabla) | NO (sin evento ni consumidor) | `DevolucionRepositorio.java` | brecha, depende de 5 |
+| 7 | Reembolso de un pago | `aportes.reembolso_ejecutado` (`CU19ReembolsarPago.java:232-242`) | NO. Ningún consumidor en `nucleo-financiero`; el comentario dice «el movimiento de dinero lo hace nucleo-financiero (invariante 12)» pero nadie lo consume | `CU19ReembolsarPago.java:229` | brecha real: el reembolso sale del sistema sin contra-asiento |
+| 8 | Reversa de aporte | `aportes.aporte_revertido` → `CU14ReversarTransaccion` (HTTP) | SÍ por contra-asiento `AJUSTE` | `CU14ReversarTransaccion.java:234` | cubierto |
+| 9 | Garantía: aporte/uso/devolución del fondo | `garantia.fondo_devuelto` (`CU29DevolverFondo.java:145`); `movimiento_fondo`, `abono_recuperacion` | NO. Los consumidores `garantia.*` se retiraron a propósito (P-04, F2.L1.M01: `ConsumidorDeAsientosKafka.java:44-48`) | — | brecha o diseño: el fondo de garantía es ledger propio; si el mayor debe verlo es decisión contable |
+| 10 | Retiro del socio / pago a aliado | `retiro_pagado`, `pago_a_aliado_asentado` | SÍ (`AsentarEnElMayorLoDelSocio.java:151`, origen `BILLETERA`) bajo flag | `ConsumidorDeMayorDeSociosKafka.java:42` | cubierto (flag) |
+| 11 | Recarga | `nucleo_financiero.recarga_acreditada` | — | otra sesión (`claude/impl2-recarga-mayor-20261208`) | fuera de alcance |
+
+Plan de cuentas sembrado que ya prevé las cuentas de la fila 5: `1.2.01` Cuentas por cobrar — comisiones (DEUDORA), `4.1` Ingresos por comisiones (ACREEDORA), `2.2.01` IVA débito fiscal por pagar, `2.2.02` Impuesto a las transacciones por pagar (`sql/60_semillas/01-plan-de-cuentas.sql:47,71,110,113`). El mapeo cuenta lógica → código NO tiene valor por omisión a propósito (`CuentasLogicasConfiguradas.java:10-17`).

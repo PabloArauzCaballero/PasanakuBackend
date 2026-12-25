@@ -1,0 +1,3 @@
+Comando (apps/web, build SSR + prism locales, 4 CPU del contenedor, taskset -c 0,1, 6 bucles de CPU competidores):
+playwright test pruebas/e2e/invitacion.e2e.ts --workers=4 --repeat-each=60 --trace on --retries=0
+Resultado literal: 300 passed (4.4m)

@@ -1,0 +1,3 @@
+00:02 +5: /home/user/wt-ejec3/apps/movil/test/a11y/reducir_movimiento_test.dart: pantallas y controles animados se asientan con reducir movimiento
+00:03 +6: All tests passed!
+rc=0

@@ -1,0 +1,9 @@
+
+> Task :servicios:identidad:integrationTest
+
+BUILD SUCCESSFUL in 28s
+36 actionable tasks: 1 executed, 35 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+name="bo.aportaya.identidad.CU01AltaSinDocumentoTest" tests="5" skipped="0" failures="0" errors="0"
+name="bo.aportaya.identidad.CU01DocumentoEnKycTest" tests="5" skipped="0" failures="0" errors="0"
+name="bo.aportaya.identidad.CU04CuentaSinDocumentoTest" tests="1" skipped="0" failures="0" errors="0"

@@ -1,0 +1,18 @@
+== r10-06-healthcheck-al-simulador
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes.upstream' hace el healthcheck activo a /qr/s%69mulador/pagos/U (el generador
+guardia exit=4
+== r10-07-otel-al-simulador
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'config (plugins globales)' lleva el plugin global 'opentelemetry' distinto del que e
+guardia exit=4
+== r10-08-ajena-con-hosts
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes--host' no queda por debajo de la terminadora del borde (prioridad real del r
+guardia exit=4
+== r10-16-vp-healthcheck-otel
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'entregas.upstream' hace el healthcheck activo a /cuentas-bancarias/7d1c2e4a-0000-400
+guardia exit=4
+== r10-16a-solo-healthcheck
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'entregas.upstream' hace el healthcheck activo a /cuentas-bancarias/7d1c2e4a-0000-400
+guardia exit=4
+== r10-16b-solo-otel
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'config (plugins globales)' lleva el plugin global 'opentelemetry' distinto del que e
+guardia exit=4

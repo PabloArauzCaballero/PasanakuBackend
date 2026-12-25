@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "erp.cuenta_por_cobrar_abierta",
+  "description": "Carga de aportaya.erp.cuenta_por_cobrar_abierta. Extraido de: servicios/erp/src/main/java/bo/aportaya/erp/aplicacion/CU104CobrarCuenta.java",
+  "type": "object",
+  "properties": {
+    "monto": {},
+    "origenTipo": {},
+    "vencimiento": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "monto",
+    "origenTipo",
+    "vencimiento"
+  ],
+  "additionalProperties": false
+}

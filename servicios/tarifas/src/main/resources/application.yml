@@ -16,8 +16,15 @@ spring:
         prepareThreshold: 0         # PgBouncer en modo transaccion
   kafka:
     bootstrap-servers: ${KAFKA_URL}
+    consumer:
+      # Un grupo de consumidores nuevo lee desde el principio: perderse un grupos.grupo_creado deja a un grupo sin precio
+      # congelado (el congelamiento es idempotente por grupo, asi que releer no cuesta nada).
+      auto-offset-reset: earliest
 
 aportaya:
+  # F1.L5.M09: Idempotency-Key persistida en respuesta_idempotente (filtro de plataforma). Sin esto la clave se descarta.
+  idempotencia:
+    persistida: true
   esquema: tarifas
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
@@ -36,10 +43,31 @@ aportaya:
     # Lo que hay para emitir una factura despues del cierre del periodo antes de que
     # el SIN la rechace por extemporanea.
     plazo-tras-el-cierre: PT48H
+  congelamiento:
+    # grupos.grupo_creado: se congela el tarifario del grupo (R-TAR-07, CU-20). ENCENDIDO por omision: es el camino normal
+    # de la creacion de un grupo; apagado, los grupos nuevos nunca se abren a inscripciones.
+    consumo-habilitado: ${CONGELAMIENTO_CONSUMO_HABILITADO:true}
   comisiones:
     # Lo que se cotiza es lo que se cobra (R-TAR-02), y una cotizacion vieja deja de
     # serlo: pasado este plazo se vuelve a cotizar contra el tarifario de hoy.
     vigencia-de-cotizacion: PT15M
+    # aportes.comision_de_orden_cobrada: la comision de Pasanaku que viajo en el QR de un aporte se devenga y se asienta aparte
+    # (H3.S8.M3). ENCENDIDO por omision: apagado, una comision cobrada queda sin devengar ni asentar.
+    devengo-consumo-habilitado: ${COMISION_DEVENGO_CONSUMO_HABILITADO:true}
+  tarifas:
+    tipo-cambio:
+      # D14 (Pablo, 2026-12-08): el tipo de cambio del tarifario es el OFICIAL del BCB, leido de catalogo.tipo_cambio con su
+      # fecha y su fuente; este servicio no inventa ni completa cotizaciones. Sin cotizacion valida no se cobra.
+      fuente: ${TIPO_CAMBIO_FUENTE:BCB}
+      # PROPUESTO, a confirmar por negocio/cumplimiento (regla 97.5.4): cuantos dias de atraso tolera la cotizacion.
+      antiguedad-maxima-dias: ${TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS:5}
+      bcb:
+        # D29 (Pablo, 2026-12-09): la cotizacion oficial se descarga cada dia de la portada del BCB (formato verificado
+        # el 2026-12-09, ver docs/trabajo/2026-12-09-dec2-contratos/evidencia/bcb). Si cambia la pagina, la tarea alerta.
+        url: ${TIPO_CAMBIO_BCB_URL:https://www.bcb.gob.bo/}
+        tiempo-maximo: PT20S
+        tope-bytes: 2097152     # una portada que no cabe en 2 MiB no es la que se espera: se descarta
+        cron: ${TIPO_CAMBIO_BCB_CRON:0 0 8,12 * * *}   # 08:00 y 12:00 (La Paz); la segunda es el reintento
 
 management:
   endpoint:

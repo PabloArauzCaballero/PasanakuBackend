@@ -16,7 +16,6 @@ import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
-import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -34,14 +33,27 @@ abstract class BaseDeCU04 {
     protected static FixturaDeIdentidad fixtura;
     protected static Consumidos consumidos;
     protected static String hashDeLaClave;
+    /** DOBLE del enviador de correo: lo que CU-04 habria mandado por Gmail. */
+    protected static final CorreoEnMemoria correo = new CorreoEnMemoria();
+
+    protected static final bo.aportaya.identidad.infraestructura.ProteccionDeVerificacionCorreo proteccion =
+            new bo.aportaya.identidad.infraestructura.ProteccionDeVerificacionCorreo("pimienta-de-prueba");
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        String urlExterna = System.getenv("APORTAYA_TEST_DB_URL");
+        DataSource fuente;
+        if (urlExterna != null && !urlExterna.isBlank()) {
+            String usuario = System.getenv().getOrDefault("APORTAYA_TEST_DB_USER", "pasanaku");
+            String clave = System.getenv().getOrDefault("APORTAYA_TEST_DB_PASSWORD", "");
+            fuente = new DriverManagerDataSource(urlExterna, usuario, clave);
+        } else {
+            var contenedor = BaseDePrueba.contenedor();
+            fuente = new DriverManagerDataSource(
+                    contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        }
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
 
         Argon2Hasheador hasheador = new Argon2Hasheador("pimienta-de-prueba");
         hashDeLaClave = hasheador.hashear("clave-correcta".toCharArray());
@@ -51,10 +63,19 @@ abstract class BaseDeCU04 {
                 new UsuarioRepositorio(),
                 new AccesoRepositorio(),
                 hasheador,
-                new DesafioLocal(),
+                new DesafioLocal(
+                        correo,
+                        new bo.aportaya.identidad.infraestructura.CodigosDeDesafioEnBase(
+                                dsl,
+                                new bo.aportaya.identidad.infraestructura.SecretoDeInvitacion(
+                                        "pepper-de-prueba-de-al-menos-32-caracteres")),
+                        Reloj.delSistema()),
+                new bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio(proteccion),
                 new Outbox("identidad"),
-                Reloj.delSistema());
+                Reloj.delSistema(),
+                bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador.APAGADO);
         fixtura = new FixturaDeIdentidad(dsl);
+        PoliticaDeSegundoFactor.sembrar(dsl);
         consumidos = new Consumidos("identidad");
     }
 

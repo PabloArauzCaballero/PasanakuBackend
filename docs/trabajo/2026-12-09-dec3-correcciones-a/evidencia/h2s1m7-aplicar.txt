@@ -1,0 +1,21 @@
+aplicar.sql corrida 1 rc=0
+aplicar.sql corrida 2 rc=0
+/tmp/ap1.log:0
+/tmp/ap2.log:0
+sembrar corrida 1 rc=0
+sembrar corrida 2 rc=0
+sembrar_dev rc=3
+     0
+
+163
+27
+== H2.S1.M7 (D28/D17) 2026-12-09: es_manual y estados REPORTADO_POR_USUARIO/EN_VERIFICACION fuera del modelo
+aplicar.sql base nueva rc=0
+humo: OK=163 FALLA=0
+0 <- columnas es_manual
+f <- estado manual en CHECK (f = no)
+sembrar corrida 1 rc=0
+sembrar corrida 2 rc=0
+sembrar_dev corrida 1 rc=0
+sembrar_dev corrida 2 rc=0
+11 pagos sembrados

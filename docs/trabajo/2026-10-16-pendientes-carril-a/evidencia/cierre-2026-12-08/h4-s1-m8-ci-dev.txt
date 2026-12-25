@@ -1,0 +1,20 @@
+$ gh api actions/runs?branch=dev (corridas recientes de CI en dev, 2026-12-08)
+CI|pull_request|null|ef4874cc8
+Bóveda, esquema, semillas y despliegue|pull_request|success|ef4874cc8
+CI|push|success|ef4874cc8
+Bóveda, esquema, semillas y despliegue|push|success|ef4874cc8
+CI|push|cancelled|cc40bab10
+Bóveda, esquema, semillas y despliegue|push|success|cc40bab10
+
+$ check-runs de las fusiones de #109 y #110 (historico, rojo)
+== 0ae55ffd3
+Los cinco corredores failure
+bootJar y docker build, multietapa y sin root failure
+Frontend — Flutter y Angular (ADR-044) failure
+== e99bdcb04
+Punta a punta — solo en main cancelled
+Los cinco corredores cancelled
+Frontend — Flutter y Angular (ADR-044) failure
+
+$ check-runs de dev (ef4874cc8)
+{"en curso":3,"skipped":15,"success":11}

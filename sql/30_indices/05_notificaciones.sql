@@ -19,6 +19,17 @@ CREATE INDEX IF NOT EXISTS ix_version_plantilla_plantilla_id
 CREATE UNIQUE INDEX IF NOT EXISTS uq_version_plantilla_plantilla_id_idioma_version
   ON notificaciones.version_plantilla (plantilla_id, idioma, version);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'notificaciones' AND c.relname = 'uq_version_plantilla_clave_idempotencia'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX notificaciones.uq_version_plantilla_clave_idempotencia;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_version_plantilla_clave_idempotencia
+  ON notificaciones.version_plantilla (clave_idempotencia);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_proveedor_mensajeria_codigo
   ON notificaciones.proveedor_mensajeria (codigo);
 
@@ -64,6 +75,14 @@ CREATE INDEX IF NOT EXISTS ix_envio_notificacion_notificacion_id
 CREATE INDEX IF NOT EXISTS ix_envio_notificacion_estado
   ON notificaciones.envio_notificacion (estado);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'notificaciones' AND c.relname = 'uq_envio_notificacion_id_mensaje_proveedor'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX notificaciones.uq_envio_notificacion_id_mensaje_proveedor;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_envio_notificacion_id_mensaje_proveedor
   ON notificaciones.envio_notificacion (id_mensaje_proveedor);
 
@@ -108,3 +127,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_bandeja_entrada_notificacion_id
 
 CREATE INDEX IF NOT EXISTS ix_bandeja_entrada_leida
   ON notificaciones.bandeja_entrada (leida);
+
+CREATE INDEX IF NOT EXISTS ix_aviso_interno_usuario_id
+  ON notificaciones.aviso_interno (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_aviso_interno_rol_destinatario
+  ON notificaciones.aviso_interno (rol_destinatario);
+
+CREATE INDEX IF NOT EXISTS ix_aviso_interno_leido_en
+  ON notificaciones.aviso_interno (leido_en);
+
+CREATE INDEX IF NOT EXISTS ix_aviso_interno_creado_en
+  ON notificaciones.aviso_interno (creado_en);

@@ -1,8 +1,8 @@
 package bo.aportaya.entregas.aplicacion;
 
-import bo.aportaya.entregas.dominio.CuentaEnmascarada;
+import bo.aportaya.entregas.dominio.NumeroDeCuentaProtegido;
 import bo.aportaya.entregas.dominio.TitularidadDeCuenta;
-import bo.aportaya.entregas.dominio.VentanaDeEnfriamiento;
+import bo.aportaya.entregas.dominio.puertos.EnfriamientoDeCuentas;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -41,34 +41,69 @@ public class CU18RegistrarCuentaDestino {
     private final Outbox outbox;
     private final Reloj reloj;
     private final String pimienta;
+    private final String llaveDeCifrado;
     private final int versionLlave;
     private final int maximoDeCuentas;
-    private final Duration ventanaDeEnfriamiento;
+    private final EnfriamientoDeCuentas ventanaDeEnfriamiento;
 
+    @org.springframework.beans.factory.annotation.Autowired
     public CU18RegistrarCuentaDestino(
             Datos datos,
             CuentaDestinoRepositorio cuentas,
             Outbox outbox,
             Reloj reloj,
             @Value("${aportaya.seguridad.pimienta}") String pimienta,
+            @Value("${aportaya.seguridad.llave-cifrado-cuentas}") String llaveDeCifrado,
             @Value("${aportaya.seguridad.version-llave}") int versionLlave,
             @Value("${aportaya.cuentas.maximo-por-usuario}") int maximoDeCuentas,
-            @Value("${aportaya.cuentas.enfriamiento}") Duration ventanaDeEnfriamiento) {
+            EnfriamientoDeCuentas ventanaDeEnfriamiento) {
         this.datos = datos;
         this.cuentas = cuentas;
         this.outbox = outbox;
         this.reloj = reloj;
         this.pimienta = pimienta;
+        // F1.L2.M07: una sola llave para el hash y el cifrado haria que filtrar una fuera filtrar las dos. Se valida al
+        // arrancar: el servicio no levanta con la llave vacia ni igual a la pimienta (regla 90.3.4).
+        if (llaveDeCifrado == null || llaveDeCifrado.isBlank() || llaveDeCifrado.equals(pimienta)) {
+            throw new IllegalStateException(
+                    "aportaya.seguridad.llave-cifrado-cuentas falta o es igual a la pimienta: entregas no arranca");
+        }
+        this.llaveDeCifrado = llaveDeCifrado;
         this.versionLlave = versionLlave;
         this.maximoDeCuentas = maximoDeCuentas;
         this.ventanaDeEnfriamiento = ventanaDeEnfriamiento;
+    }
+
+    /** Con una ventana fija: la usan las pruebas, con un valor SINTETICO. */
+    public CU18RegistrarCuentaDestino(
+            Datos datos,
+            CuentaDestinoRepositorio cuentas,
+            Outbox outbox,
+            Reloj reloj,
+            String pimienta,
+            String llaveDeCifrado,
+            int versionLlave,
+            int maximoDeCuentas,
+            Duration ventanaDeEnfriamiento) {
+        this(
+                datos,
+                cuentas,
+                outbox,
+                reloj,
+                pimienta,
+                llaveDeCifrado,
+                versionLlave,
+                maximoDeCuentas,
+                EnfriamientoDeCuentas.fijo(ventanaDeEnfriamiento));
     }
 
     @Transactional
     public SalidaRegistro registrar(EntradaRegistro entrada, ContextoSesion ctx) {
         // El enmascarado y el hash se calculan ANTES de tocar la base: el numero en
         // claro no entra a ninguna consulta, ni siquiera a una que vaya a fallar.
-        var enmascarada = CuentaEnmascarada.de(entrada.numeroEnClaro(), pimienta, versionLlave);
+        // SEG-007: enmascarado, hash y cifrado salen del mismo numero, en el servidor.
+        var protegido = NumeroDeCuentaProtegido.de(entrada.numeroEnClaro(), pimienta, versionLlave, llaveDeCifrado);
+        var enmascarada = protegido.enmascarada();
 
         // AP-CU18-01 · R-SEG-02: la cuenta es de quien la registra.
         if (!TitularidadDeCuenta.coincide(
@@ -86,6 +121,9 @@ public class CU18RegistrarCuentaDestino {
             var repetida = cuentas.porHash(dsl, ctx.usuarioId(), enmascarada.hash());
             if (repetida.isPresent()) {
                 var previa = repetida.get();
+                if ("RECHAZADA".equals(previa.estadoVerificacion())) {
+                    return pedirRevision(dsl, previa, ctx);
+                }
                 return new SalidaRegistro(previa.id(), previa.enmascarado(), previa.estadoVerificacion(), false);
             }
             // AP-CU18-06: un tope de cuentas por usuario. Diez destinos distintos para
@@ -102,7 +140,7 @@ public class CU18RegistrarCuentaDestino {
                     ctx.usuarioId(),
                     entrada.tipoCuenta(),
                     entrada.entidadFinanciera(),
-                    entrada.numeroCifrado(),
+                    protegido.cifrado(),
                     enmascarada,
                     entrada.titularNombre(),
                     entrada.titularDocumento(),
@@ -128,40 +166,59 @@ public class CU18RegistrarCuentaDestino {
     }
 
     /**
-     * Verifica la cuenta y **guarda** cuando queda disponible.
-     *
-     * <p>Verificada no es utilizable: empieza la ventana de enfriamiento, y su fin se
-     * persiste (invariante 8).
+     * P-25b (decision de Pablo del 2026-12-02, R10-27) · el titular vuelve a registrar la MISMA cuenta real que un operador
+     * rechazo: es su pedido de revision. La cuenta pasa a {@code EN_REVISION} (sin cuenta nueva: el hash la identifica),
+     * queda en la bitacora y se anuncia, y la decide un segundo operador ({@link CU18VerificarPorOperador}). La decision
+     * RECHAZADA no se toca. Si dos pedidos llegan juntos, el {@code UPDATE ... WHERE estado = 'RECHAZADA'} deja pasar uno.
+     */
+    private SalidaRegistro pedirRevision(
+            org.jooq.DSLContext dsl, CuentaDestinoRepositorio.Cuenta previa, ContextoSesion ctx) {
+        if (cuentas.pedirRevision(dsl, previa.id())) {
+            UUID correlacion = UUID.fromString(ctx.traza().id());
+            cuentas.bitacoraRevisionPedida(
+                    dsl,
+                    previa.id(),
+                    ctx.usuarioId(),
+                    ctx.rol(),
+                    correlacion,
+                    reloj.ahora().atOffset(java.time.ZoneOffset.UTC));
+            outbox.emitir(
+                    dsl,
+                    new EventoDominio(
+                            "entregas.cuenta_destino_revision_pedida",
+                            "cuenta_bancaria_beneficiario",
+                            previa.id(),
+                            // Solo identificadores: ni numero ni titular (regla 90.2.1).
+                            Map.of("titularId", ctx.usuarioId().toString()),
+                            correlacion));
+        }
+        return new SalidaRegistro(previa.id(), previa.enmascarado(), "EN_REVISION", false);
+    }
+
+    /** Los tres metodos de titularidad que define CU-18 (paso 4). Ningun otro, y ninguno lo cierra el titular. */
+    static final java.util.Set<String> METODOS = java.util.Set.of("MICRODEPOSITO", "CONSULTA_PROVEEDOR", "COMPROBANTE");
+
+    /**
+     * R10-02 (REV-10, B-48) · el TITULAR pide la verificacion: queda registrado el metodo y la cuenta sigue PENDIENTE.
+     * Una autodeclaracion nunca verifica (regla 91.3.3): VERIFICADA solo la deja el verificador de titularidad
+     * (proveedor, micro-deposito informado o comprobante revisado por soporte con cuatro ojos), que todavia no existe
+     * (F3.L2.M03 · DECISION_REQUIRED). Hasta entonces la cuenta no puede recibir un desembolso (R-DES-02).
      */
     @Transactional
     public SalidaVerificacion verificar(UUID cuentaId, String metodo, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-
+        if (metodo == null || !METODOS.contains(metodo)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(18, 7),
+                    "Ese metodo de verificacion no existe: son micro-deposito, consulta al proveedor o comprobante.");
+        }
         return datos.conContexto(ctx, dsl -> {
             var cuenta = cuentas.ver(dsl, cuentaId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(18, 4), "Esa cuenta no existe."));
             if (!cuenta.usuarioId().equals(ctx.usuarioId())) {
                 throw new ErrorDeNegocio(CodigoError.de(18, 1), "Esa cuenta no es de quien la esta verificando.");
             }
-
-            var ventana = new VentanaDeEnfriamiento(ahora, ventanaDeEnfriamiento);
-            if (!cuentas.verificar(dsl, cuentaId, metodo, ahora, ventana.disponibleDesde())) {
-                return new SalidaVerificacion(cuentaId, cuenta.estadoVerificacion(), cuenta.bloqueadaHasta(), false);
-            }
-
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "entregas.cuenta_destino_verificada",
-                            "cuenta_bancaria_beneficiario",
-                            cuentaId,
-                            Map.of(
-                                    "usuarioId", cuenta.usuarioId().toString(),
-                                    "numeroEnmascarado", cuenta.enmascarado(),
-                                    "disponibleDesde", ventana.disponibleDesde().toString()),
-                            UUID.fromString(ctx.traza().id())));
-
-            return new SalidaVerificacion(cuentaId, "VERIFICADA", ventana.disponibleDesde(), true);
+            boolean registrado = cuentas.pedirVerificacion(dsl, cuentaId, metodo);
+            return new SalidaVerificacion(cuentaId, cuenta.estadoVerificacion(), cuenta.bloqueadaHasta(), registrado);
         });
     }
 
@@ -172,6 +229,8 @@ public class CU18RegistrarCuentaDestino {
 
         return datos.conContexto(ctx, dsl -> {
             var cuenta = cuentas.ver(dsl, cuentaId)
+                    .filter(c -> c.usuarioId().equals(ctx.usuarioId()))
+                    // H1.S2.M3 (BOLA): la cuenta ajena responde igual que la inexistente; no se revela de quién es.
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(18, 4), "Esa cuenta no existe."));
             if (!cuenta.estaVerificada()) {
                 return new Disponibilidad(false, Duration.ZERO, "La cuenta todavia no esta verificada");
@@ -207,7 +266,6 @@ public class CU18RegistrarCuentaDestino {
             String tipoCuenta,
             String entidadFinanciera,
             String numeroEnClaro,
-            String numeroCifrado,
             String titularNombre,
             String titularDocumento,
             String nombreDelUsuario,

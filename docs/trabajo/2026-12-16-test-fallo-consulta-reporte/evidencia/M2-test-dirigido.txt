@@ -1,0 +1,6 @@
+$ ./gradlew -q :servicios:auditoria:test --tests "*FalloDeLaConsultaDelReporteTest"
+exit=0
+<testsuite name="bo.aportaya.auditoria.aplicacion.FalloDeLaConsultaDelReporteTest" tests="2" skipped="0" failures="0" errors="0"
+<testcase name="soloLaCancelacionPorTiempoEsElAvisoDeAcotarElRango()" time="1.015"
+<testcase name="sinPermisoSobreLaTablaNoSeInformaComoDemoraYQuedaElSqlstate()" time="0.006"
+# antes: 2.344 / 0.011 (ver M1-medicion.txt)

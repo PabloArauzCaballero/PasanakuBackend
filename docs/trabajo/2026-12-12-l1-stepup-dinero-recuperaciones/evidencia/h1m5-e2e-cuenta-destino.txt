@@ -1,0 +1,6 @@
+$ yarn playwright test e2e/verificacion-cuenta-destino.e2e.ts --trace off --retries=0   # backend simulado: page.route
+  ✓  1 [chromium] › e2e/verificacion-cuenta-destino.e2e.ts:69:5 › correcto: verifica con la firma atada a la cuenta, confirma antes de registrar y dice desde cuándo cobra (4.0s)
+  ✓  2 [chromium] › e2e/verificacion-cuenta-destino.e2e.ts:97:5 › límite: sin respuesta (503) conserva todo; el reintento reusa evidencia y clave y el servidor devuelve lo ya registrado (2.6s)
+  ✓  3 [chromium] › e2e/verificacion-cuenta-destino.e2e.ts:114:5 › inválido: la evidencia no sirve (422 AP-CU18-09): el error va al código, sin texto crudo, y se conserva lo escrito (2.1s)
+  ✓  4 [chromium] › e2e/verificacion-cuenta-destino.e2e.ts:128:5 › correcto con correo (D39): pide el código para esa cuenta, el campo dice que llega por correo y verifica con CORREO (2.2s)
+  4 passed (54.9s)

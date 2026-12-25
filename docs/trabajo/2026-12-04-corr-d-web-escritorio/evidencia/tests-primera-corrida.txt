@@ -1,0 +1,77 @@
+== dart format
+Formatted test/widget/shell_por_ancho_test.dart
+Formatted 784 files (5 changed) in 1.36 seconds.
+== dart analyze --fatal-infos
+  error - test/widget/escritorio_pantallas_test.dart:31:29 - 'Dinero' isn't a function. Try correcting the name to match an existing function, or define a method or function named 'Dinero'. - invocation_of_non_function
+  error - test/widget/escritorio_pantallas_test.dart:31:29 - The name 'Dinero' is defined in the libraries 'package:aportaya_cliente_grupos/src/model/dinero.dart (via package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart)' and 'package:aportaya_cliente_nucleofinanciero/src/model/dinero.dart (via package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart)'. Try using 'as prefix' for one of the import directives, or hiding the name from all but one of the imports. - ambiguous_import
+  error - test/widget/escritorio_pantallas_test.dart:31:59 - The name 'DineroMonedaEnum' is defined in the libraries 'package:aportaya_cliente_grupos/src/model/dinero.dart (via package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart)' and 'package:aportaya_cliente_nucleofinanciero/src/model/dinero.dart (via package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart)'. Try using 'as prefix' for one of the import directives, or hiding the name from all but one of the imports. - ambiguous_import
+  error - test/widget/escritorio_pantallas_test.dart:32:27 - 'Dinero' isn't a function. Try correcting the name to match an existing function, or define a method or function named 'Dinero'. - invocation_of_non_function
+  error - test/widget/escritorio_pantallas_test.dart:32:27 - The name 'Dinero' is defined in the libraries 'package:aportaya_cliente_grupos/src/model/dinero.dart (via package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart)' and 'package:aportaya_cliente_nucleofinanciero/src/model/dinero.dart (via package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart)'. Try using 'as prefix' for one of the import directives, or hiding the name from all but one of the imports. - ambiguous_import
+  error - test/widget/escritorio_pantallas_test.dart:32:57 - The name 'DineroMonedaEnum' is defined in the libraries 'package:aportaya_cliente_grupos/src/model/dinero.dart (via package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart)' and 'package:aportaya_cliente_nucleofinanciero/src/model/dinero.dart (via package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart)'. Try using 'as prefix' for one of the import directives, or hiding the name from all but one of the imports. - ambiguous_import
+  error - test/widget/escritorio_pantallas_test.dart:117:21 - 'Dinero' isn't a function. Try correcting the name to match an existing function, or define a method or function named 'Dinero'. - invocation_of_non_function
+  error - test/widget/escritorio_pantallas_test.dart:117:21 - The name 'Dinero' is defined in the libraries 'package:aportaya_cliente_grupos/src/model/dinero.dart (via package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart)' and 'package:aportaya_cliente_nucleofinanciero/src/model/dinero.dart (via package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart)'. Try using 'as prefix' for one of the import directives, or hiding the name from all but one of the imports. - ambiguous_import
+  error - test/widget/escritorio_pantallas_test.dart:117:54 - The name 'DineroMonedaEnum' is defined in the libraries 'package:aportaya_cliente_grupos/src/model/dinero.dart (via package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart)' and 'package:aportaya_cliente_nucleofinanciero/src/model/dinero.dart (via package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart)'. Try using 'as prefix' for one of the import directives, or hiding the name from all but one of the imports. - ambiguous_import
+  error - test/widget/escritorio_pantallas_test.dart:118:19 - 'Dinero' isn't a function. Try correcting the name to match an existing function, or define a method or function named 'Dinero'. - invocation_of_non_function
+  error - test/widget/escritorio_pantallas_test.dart:118:19 - The name 'Dinero' is defined in the libraries 'package:aportaya_cliente_grupos/src/model/dinero.dart (via package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart)' and 'package:aportaya_cliente_nucleofinanciero/src/model/dinero.dart (via package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart)'. Try using 'as prefix' for one of the import directives, or hiding the name from all but one of the imports. - ambiguous_import
+  error - test/widget/escritorio_pantallas_test.dart:118:49 - The name 'DineroMonedaEnum' is defined in the libraries 'package:aportaya_cliente_grupos/src/model/dinero.dart (via package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart)' and 'package:aportaya_cliente_nucleofinanciero/src/model/dinero.dart (via package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart)'. Try using 'as prefix' for one of the import directives, or hiding the name from all but one of the imports. - ambiguous_import
+   info - test/capturas/escritorio/escritorio_capturas_test.dart:51:3 - Use 'const' for final variables initialized to a constant value. Try replacing 'final' with 'const'. - prefer_const_declarations
+
+16 issues found.
+== flutter test dirigidos
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.1.0 available)
+00:00 +0: loading test/widget/escritorio_marco_test.dart
+00:00 +0: test/widget/escritorio_marco_test.dart: web a 1280 con pantalla de escritorio: sin marco, ventana entera
+00:00 +1: test/widget/escritorio_marco_test.dart: web a 1280 con pantalla sin versión de escritorio: marco de 430
+00:00 +2: test/widget/escritorio_marco_test.dart: web a 768 (tablet): el marco sigue aunque haya versión de escritorio
+00:00 +3: test/widget/escritorio_marco_test.dart: sin la pregunta (uso anterior): siempre el marco en web ancha
+00:00 +4: test/widget/escritorio_marco_test.dart: la app compilada nunca lleva marco
+00:00 +5: test/widget/escritorio_marco_test.dart: shellALaVista: pestañas sí; una ruta de arriba apilada encima, no
+test/widget/escritorio_pantallas_test.dart:38:1: Error: Type 'DetalleDelGrupo' not found.
+DetalleDelGrupo _grupo() => DetalleDelGrupo(
+^^^^^^^^^^^^^^^
+test/widget/escritorio_pantallas_test.dart:38:29: Error: Method not found: 'DetalleDelGrupo'.
+DetalleDelGrupo _grupo() => DetalleDelGrupo(
+                            ^^^^^^^^^^^^^^^
+00:01 +6: test/widget/menu_lateral_test.dart: todas las entradas a la vista, cada una con ícono, sin «Inicio»
+00:01 +7: test/widget/menu_lateral_test.dart: el logo vuelve a la billetera y una entrada navega a su ruta
+00:01 +7 -1: loading test/widget/escritorio_pantallas_test.dart [E]
+  Failed to load "test/widget/escritorio_pantallas_test.dart":
+  Compilation failed for testPath=test/widget/escritorio_pantallas_test.dart: test/widget/escritorio_pantallas_test.dart:38:1: Error: Type 'DetalleDelGrupo' not found.
+  DetalleDelGrupo _grupo() => DetalleDelGrupo(
+  ^^^^^^^^^^^^^^^
+  test/widget/escritorio_pantallas_test.dart:38:29: Error: Method not found: 'DetalleDelGrupo'.
+  DetalleDelGrupo _grupo() => DetalleDelGrupo(
+                              ^^^^^^^^^^^^^^^
+  .
+00:01 +8 -1: test/widget/menu_lateral_test.dart: con teclado: Tab llega a la entrada y Enter la elige
+00:01 +9 -1: test/widget/menu_lateral_test.dart: la entrada actual se anuncia seleccionada, no solo por color
+00:01 +10 -1: test/widget/menu_lateral_test.dart: destinoActivo: hojas de la billetera y dominios enteros
+00:01 +11 -1: test/widget/shell_por_ancho_test.dart: celular 360: barra inferior de siempre, sin menú lateral
+00:02 +12 -1: test/widget/shell_por_ancho_test.dart: celular 412: barra inferior de siempre, sin menú lateral
+00:02 +13 -1: test/widget/shell_por_ancho_test.dart: tablet 768: barra inferior de siempre, sin menú lateral
+00:02 +14 -1: test/widget/shell_por_ancho_test.dart: justo debajo del corte 1023: barra inferior de siempre, sin menú lateral
+00:02 +15 -1: test/widget/shell_por_ancho_test.dart: escritorio 1024: menú lateral fijo, sin barra inferior
+00:02 +16 -1: test/widget/shell_por_ancho_test.dart: escritorio 1280: menú lateral fijo, sin barra inferior
+00:02 +17 -1: test/widget/shell_por_ancho_test.dart: escritorio 1440: menú lateral fijo, sin barra inferior
+00:02 +18 -1: test/widget/shell_por_ancho_test.dart: la app compilada (no web) a 1280 sigue con la barra (AD3)
+00:02 +19 -1: test/widget/shell_por_ancho_test.dart: el menú navega dentro del shell y enciende la entrada
+00:03 +20 -1: test/widget/shell_por_ancho_test.dart: el perfil va en columna de lectura, no estirado a 1440 (H3.S1.M5)
+00:03 +21 -1: test/widget/shell_por_ancho_test.dart: anchoParaRuta: columnas para billetera, grupos y un grupo; lectura el resto
+00:04 +22 -1: test/widget/pestanas_test.dart: «Perfil» abre el perfil, nunca la pantalla de iniciar sesión
+00:05 +23 -1: test/widget/pestanas_test.dart: «Grupos» abre el estado de los pasanakus, no el marcador vacío
+00:05 +24 -1: test/widget/pestanas_test.dart: «Inicio» y «Movimientos» comparten rama y cada uno va a lo suyo
+00:05 +25 -1: test/widget/pestanas_test.dart: «Movimientos» desde otra pestaña abre el extracto, no Inicio (H6.S4.M8)
+00:05 +26 -1: test/widget/pestanas_test.dart: Ayuda dejó la barra (A6) y se llega desde el perfil, con «Perfil» encendido
+00:05 +27 -1: test/widget/pestanas_test.dart: /portada se ve sin la barra de pestañas
+00:05 +28 -1: test/widget/pestanas_test.dart: /tour se ve sin la barra de pestañas
+00:05 +29 -1: test/widget/pestanas_test.dart: /ingreso se ve sin la barra de pestañas
+00:05 +30 -1: test/widget/pestanas_test.dart: /registro se ve sin la barra de pestañas
+00:05 +31 -1: test/widget/pestanas_test.dart: /identidad/contrato se ve sin la barra de pestañas
+00:06 +32 -1: test/widget/pestanas_test.dart: /identidad/bienvenida se ve sin la barra de pestañas
+00:06 +33 -1: test/widget/pestanas_test.dart: /identidad/mfa se ve sin la barra de pestañas
+00:06 +34 -1: Some tests failed.
+Failing tests:
+  test/widget/escritorio_pantallas_test.dart: loading test/widget/escritorio_pantallas_test.dart

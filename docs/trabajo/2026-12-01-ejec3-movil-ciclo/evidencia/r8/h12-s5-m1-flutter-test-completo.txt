@@ -1,0 +1,3 @@
+06:11 +2905 ~1: /home/user/PasanakuBackend/apps/movil/test/capturas/rediseno/capturas_test.dart: (tearDownAll)
+06:11 +2905 ~1: All tests passed!
+rc=0

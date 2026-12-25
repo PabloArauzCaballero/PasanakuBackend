@@ -12,6 +12,7 @@
 # CU-61 · Verificar publicamente el sorteo
 #   AP-CU61-01  SORTEO_NO_REVELADO   · sigue comprometido: se devuelve el hash y nada mas
 #   AP-CU61-02  SORTEO_INEXISTENTE   · el grupo no llego a sortear turnos
+#   CU-61 queda DEPRECADO (ADR-059): solo verifica los sorteos historicos; no hay sorteos nuevos.
 #
 # CU-70 · Registrar un evento de reputacion
 #   AP-CU70-01  SIN_REGLA_DE_IMPACTO · el modelo vigente no tiene regla para ese tipo
@@ -54,6 +55,7 @@
 #   AP-CU76-04  AUTORRESENA          · nadie se resena a si mismo
 #   AP-CU76-05  CONTENIDO_RECHAZADO  · decision de moderacion invalida o ya tomada
 #   AP-CU76-06  PLAZO_VENCIDO        · vencio la ventana para resenar tras el cierre
+#   AP-CU76-07  RESENA_RETIRADA      · 410: ya no hay calificaciones entre personas; solo hechos (H3.S7.M1)
 #
 # CU-97 · Anticipar el riesgo con alertas tempranas
 #   AP-CU97-01  SIN_HISTORIAL        · se devuelve SIN_DATOS, no riesgo alto
@@ -63,7 +65,7 @@
 #   AP-CU97-05  CIERRE_SIN_DESENLACE · cerrar sin resultado no deja calibrar nada
 #
 # NOTA · divergencias declaradas contra la boveda, con su detalle en
-# planes/informes/carril-3B.md:
+# docs/planes/informes/carril-3B.md:
 #   · CU-72 nombra `hashContenido`; la tabla guarda `raiz_merkle` (arbol de Merkle
 #     sobre los hechos sellados) y es lo que devuelve este contrato.
 #   · CU-72 declara `hashAnterior` nulable; la columna es NOT NULL y el genesis va con
@@ -74,7 +76,7 @@
 openapi: 3.1.0
 info:
   title: transparencia
-  version: 1.0.0
+  version: 1.2.0
   description: >-
     Servicio transparencia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -91,6 +93,10 @@ paths:
       operationId: verificarSorteo              # CU-61
       summary: Verificar publicamente el sorteo
       description: >-
+        Desde ADR-059 el orden de cobro se asigna por la calificacion al iniciar el grupo (CU-137); entre
+        quienes no tienen historial lo decide un sorteo verificable (decision P-19, 2026-12-02) que esta
+        ruta verifica igual que los sorteos historicos. Nunca expone puntajes.
+
         Ruta PUBLICA, sin sesion. Recomputa el compromiso y el barajado con el mismo
         atomo que uso CU-60 para sortear: una sola implementacion para generar y para
         verificar. Antes del revelado no hay nada que verificar, y ese es el punto.
@@ -199,8 +205,12 @@ paths:
   /reputacion/bloques:
     post:
       operationId: sellarBloque                 # CU-72
-      summary: Sellar el bloque de transparencia
+      summary: Sellar el bloque de transparencia con los hechos que manda quien llama
+      deprecated: true
       description: >-
+        DEPRECADA (F4.L5.M52, regla 98.1.3): quien llama manda los hechos y el sello firma lo que le digan. Usar
+        `sellarBloqueDesdeElMayor`, donde transparencia busca los hechos en su dueno. Retiro: cuando ningun cliente la
+        llame (hoy, ninguno del monorepo: apps/ y packages/ sin referencias) y Pablo fije la fecha.
         Con excepciones de conciliacion abiertas NO se sella (R-BIL-12). Un hecho ya
         sellado no se reescribe: la correccion entra al bloque siguiente como
         movimiento compensatorio y los dos quedan visibles.
@@ -218,6 +228,36 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaSellado' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /reputacion/bloques/desde-el-mayor:
+    post:
+      operationId: sellarBloqueDesdeElMayor     # CU-72 · F4.L5.M52
+      summary: Sellar el bloque de transparencia con los hechos del mayor
+      description: >-
+        El cuerpo solo dice QUE grupo y QUE periodo: los hechos los lee transparencia de `nucleo-financiero` (asientos
+        del grupo en `[desde, hasta)`) y las excepciones de conciliacion abiertas de `aportes`, con su identidad de
+        servicio. Con excepciones abiertas NO se sella (R-BIL-12) y un periodo sin asientos tampoco (AP-CU72-06).
+        Si un dueno no responde, 503 reintentable (AP-CU72-05): la cadena no avanza y nada se sella a ciegas.
+        Un hecho ya sellado no se reescribe (regla 91.1.3). Exige CADENA_SELLAR.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaSelladoDelMayor' }
+      responses:
+        '201':
+          description: Bloque sellado y encadenado al anterior
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaSellado' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '503':
+          description: El mayor o aportes no respondieron; reintentar (AP-CU72-05)
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problema' }
 
   /publico/grupos/{grupoId}/verificacion:
     get:
@@ -375,9 +415,14 @@ paths:
   /reputacion/resenas:
     post:
       operationId: publicarResena               # CU-76
+      deprecated: true
       summary: Resenar a un participante
       description: >-
-        Solo resena quien convivio y una vez por autor, evaluado, grupo y dimension
+        RETIRADA (H3.S7.M1): la calificacion se calcula solo con hechos (pagos confirmados, ciclos completos,
+        expedientes firmes); no hay calificaciones entre personas. Responde 410 AP-CU76-07 sin efecto. Las resenas ya
+        guardadas no se borran ni alimentan ningun factor del puntaje.
+
+        Antes: solo resena quien convivio y una vez por autor, evaluado, grupo y dimension
         (R-REP-06). Se resena al cerrar el ciclo, no durante: resenar a quien todavia
         te debe plata convierte la resena en una herramienta de presion.
       parameters:
@@ -388,8 +433,11 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaResena' }
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU76-07
         '201':
-          description: Resena creada, PENDIENTE de moderacion
+          description: Resena creada, PENDIENTE de moderacion; ya no se responde, la operacion esta retirada
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaResena' }
@@ -464,13 +512,193 @@ paths:
         '204': { description: Alerta cerrada con su desenlace }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /reputacion/{usuarioId}/perfil-en-grupo/{grupoId}:
+    get:
+      operationId: consultarPerfilEnGrupo       # perfil del integrante (2026-10-21)
+      summary: La reputacion de un integrante, para otro integrante del mismo grupo
+      description: >-
+        Lo que la app muestra al abrir el perfil de un integrante: el puntaje y su nivel de
+        confianza, la puntualidad, los grupos completados y abandonados, los incumplimientos
+        abiertos, la antiguedad y las insignias vigentes. El dueño decidio el 2026-10-21 que lo ve
+        solo quien esta en el mismo grupo: la pertenencia es de `grupos` y se le pregunta con el
+        token de quien llama (`GET /grupos/{grupoId}/integrantes/{usuarioId}/comparte`); si no
+        responde o responde que no, 403. Sin montos ni datos bancarios. Quien no tiene historial
+        NO tiene ceros: `tieneHistorial=false` y las cifras en null.
+      parameters:
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La reputacion del integrante
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PerfilDeReputacionEnGrupo' }
+        '403':
+          description: Quien pregunta no comparte el grupo con esa persona, o no se pudo comprobar
+  /reputacion/etapas/distribucion:
+    get:
+      operationId: consultarDistribucionPorEtapa    # D10 (Pablo, 2026-12-08)
+      summary: Cuantas personas hay en cada etapa («en la Etapa N hay X personas»), solo el conteo
+      description: >-
+        D10 (decision de Pablo 2026-12-08): el conteo AGREGADO de personas por etapa, para que la app diga
+        «en la Etapa N hay X personas» sin decir QUIEN. Una fila por etapa del modelo vigente, de la mas baja a la mas
+        alta, aunque la cantidad sea 0. Cuenta solo a quien tiene un puntaje vigente calculado con ese modelo: quien
+        todavia no tiene historial NO se infiere en la etapa base (no se sabe donde estaria). Respuesta minima
+        (regla 90.2.8): codigo, nombre, orden y cantidad; sin identificadores, sin puntajes, sin montos. Lista vacia si
+        no hay modelo vigente.
+      responses:
+        '200':
+          description: Las etapas con su cantidad de personas
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 50
+                items: { $ref: '#/components/schemas/DistribucionDeEtapa' }
+        '401':
+          description: Sin token valido
+  /reputacion/grupos/{grupoId}/resumen-de-cierre:
+    get:
+      operationId: consultarResumenDeCierreDeGrupo   # D10 (Pablo, 2026-12-08)
+      summary: El resumen de cierre de un grupo, solo agregados
+      description: >-
+        D10 (decision de Pablo 2026-12-08): lo que el grupo dejo en la reputacion, EN CONJUNTO. Cuantos hechos
+        reputacionales se registraron en el grupo, cuantos sumaron y cuantos restaron, cuantas personas distintas los
+        generaron y el conteo por tipo de hecho. Nunca dice quien: sin identificadores de persona, sin puntajes, sin
+        montos (regla 90.2.8). Solo lo ve un integrante del grupo: la pertenencia es de `grupos` y se le pregunta con el
+        token de quien llama; si no responde o responde que no, 403. El estado de cierre del grupo es de `grupos`:
+        esta operacion resume lo registrado hasta ahora y no decide si el grupo cerro. Un grupo sin hechos responde
+        todo en 0 (no es un error).
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: El resumen agregado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResumenDeCierreDeGrupo' }
+        '401':
+          description: Sin token valido
+        '403':
+          description: Quien pregunta no es integrante del grupo, o no se pudo comprobar
+  /reputacion/etapas:
+    get:
+      operationId: listarEtapas                 # etapas de reputacion (2026-10-30)
+      summary: El catalogo de etapas, de la mas baja a la mas alta, con lo que desbloquea cada una
+      description: >-
+        Las etapas son tramos CONTINUOS del puntaje de reputacion (modelo v1, escala 0–1000): no
+        se ganan ni se escriben a mano, salen del puntaje (regla 91.4.2). Cada tramo va de `desde`
+        (incluido) a `hasta` (excluido), salvo la ultima, que incluye su `hasta`. Catalogo interno
+        y cerrado: viaja entero y ordenado por `orden`, sin paginar (son pocas filas fijas). No
+        dice nada de ninguna persona.
+
+        `desbloqueo` dice cuantos cupos tiene como maximo un grupo y cuanto aporte por periodo
+        como maximo puede crear o integrar quien esta en esa etapa. Solo se APLICA el que esta
+        VIGENTE; uno PROPUESTO se muestra pero todavia no limita nada (sus valores esperan
+        confirmacion de negocio, regla 97.5.4). Sin desbloqueo, la etapa no limita.
+      responses:
+        '200':
+          description: Las etapas en orden ascendente
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 50
+                items: { $ref: '#/components/schemas/EtapaDelCatalogo' }
+  /reputacion/etapas/de-personas:
+    get:
+      operationId: consultarEtapasDePersonas    # privacidad del puntaje (2026-10-30)
+      summary: La etapa de una o varias personas, sin su puntaje (solo para el servicio grupos)
+      description: >-
+        [CONTRATO · SOLO SERVICIO] Lo pide `grupos` cuando necesita la reputacion de OTRA persona:
+        la etapa minima de un ingreso que decide otro (CU-68 al aceptar una solicitud o resolver
+        una admision, CU-64 con el entrante de un traspaso) y la etapa de cada ocupante en
+        `GET /grupos/{grupoId}/detalle`. Exige la identidad de servicio `SERVICIO_GRUPOS` (el token
+        de la cuenta de servicio de grupos, emitido por identidad, el mismo mecanismo de
+        `SERVICIO_ENTREGAS` y `SERVICIO_INVERSIONES`); una sesion de persona, aunque comparta el
+        grupo, recibe 403. Grupos ya NO usa `GET /reputacion/{usuarioId}/puntaje` para otra persona:
+        esa ruta es solo para la propia.
+
+        Respuesta minima (decision del dueño 2026-10-30, regla 90.2.8): la etapa, nunca el puntaje.
+        Para la etapa minima alcanza con comparar: el grupo guarda el `desde` de su etapa minima,
+        y como los tramos son contiguos, `etapa.desde >= desde de la minima` equivale a
+        «puntaje >= minima». Quien no tiene historial NO tiene cero: `tieneHistorial=false` y la
+        etapa del puntaje BASE del modelo vigente (Inicial con el modelo v1). Una persona sin
+        cuenta en este servicio viaja igual que sin historial. Cada `usuarioId` repetido se
+        responde una vez; el orden de la respuesta sigue al de la peticion.
+      parameters:
+        - name: usuarioId
+          in: query
+          required: true
+          style: form
+          explode: true
+          schema:
+            type: array
+            minItems: 1
+            maxItems: 60
+            items: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La etapa de cada persona pedida
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 60
+                items: { $ref: '#/components/schemas/EtapaDePersona' }
+        '403':
+          description: Quien llama no es la identidad de servicio de grupos
+  /reputacion/calificaciones/de-personas:
+    get:
+      operationId: consultarCalificacionesParaOrden   # CU-137 · orden de cobro por calificacion (ADR-059)
+      summary: El puntaje vigente y sus factores de varias personas, para ordenar el cobro (solo servicio grupos)
+      description: >-
+        [CONTRATO · SOLO SERVICIO] Lo pide `grupos` UNA vez, al iniciar un grupo, para fijar el orden de
+        cobro por la calificacion interna (ADR-059, decision del usuario 2026-12-01/02): mejor puntaje
+        cobra primero, sin historial al final. Exige la identidad de servicio `SERVICIO_GRUPOS`; una sesion
+        de persona —aunque comparta el grupo— recibe 403, y el resto de los servicios tambien.
+
+        Es la UNICA ruta que entrega el puntaje exacto de alguien que no es quien pregunta, y por eso es de
+        servicio: `grupos` lo copia a su foto inmutable (`grupos.calificacion_turno`) y solo se lo muestra
+        a su DUEÑO (`miCalificacion` del detalle del grupo). Nunca se expone el puntaje ajeno (regla 90.2.8).
+
+        Sin historial NO es cero: `tieneHistorial=false`, `puntaje`, `modeloVersion` y `calculadoEn` nulos y
+        `factores` vacio. Cada `usuarioId` repetido se responde una vez, en el orden de la peticion; una
+        persona sin cuenta en este servicio viaja igual que sin historial. Lectura pura: sin efecto.
+      parameters:
+        - name: usuarioId
+          in: query
+          required: true
+          style: form
+          explode: true
+          schema:
+            type: array
+            minItems: 1
+            maxItems: 60
+            items: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La calificacion vigente de cada persona pedida
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 60
+                items: { $ref: '#/components/schemas/CalificacionParaOrden' }
+        '400':
+          description: Ninguna persona, mas de 60 o un identificador que no es UUID
+        '403':
+          description: Quien llama no es la identidad de servicio de grupos
   /reputacion/{usuarioId}/puntaje:
     get:
       operationId: consultarPuntaje
-      summary: El puntaje de reputacion de alguien
+      summary: Mi puntaje de reputacion exacto, con mi etapa
       description: >-
-        Lo preguntan CU-64 y CU-68 de `grupos`: aceptar a alguien o dejarle tomar un
-        cupo depende de su historial, y el historial es de este servicio.
+        El puntaje EXACTO es solo de su dueño (decision del dueño 2026-10-30, regla 90.2.8): si
+        `usuarioId` no es el de la sesion, 403, aunque quien pregunta comparta un grupo con esa
+        persona. La etapa de otro integrante la expone `grupos` en el detalle del grupo, y la que
+        `grupos` necesita para decidir un ingreso la lee por
+        `GET /reputacion/etapas/de-personas` con su identidad de servicio; ya no por esta ruta.
 
         Quien todavia no tiene puntaje NO tiene cero. Cero seria el peor puntaje
         posible y quien recien llega no hizo nada malo: se responde SIN_HISTORIAL y
@@ -487,6 +715,8 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/PuntajeDelUsuario' }
+        '403':
+          description: El usuarioId no es el de la sesion; el puntaje exacto solo lo ve su dueño
 
 components:
   parameters:
@@ -500,6 +730,13 @@ components:
       schema: { type: string, format: uuid }
 
   responses:
+    Retirada:
+      description: >-
+        La operacion fue retirada del producto y ya no tiene efecto (410, no 404: existio y no hay que
+        reintentar). El codigo AP-CUnn-nn dice cual.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
     ReglaDeNegocio:
       description: Una regla del dominio lo impide. El codigo AP-CUnn-nn dice cual.
       content:
@@ -507,6 +744,32 @@ components:
           schema: { $ref: '#/components/schemas/Problema' }
 
   schemas:
+    PerfilDeReputacionEnGrupo:
+      type: object
+      additionalProperties: false
+      required: [tieneHistorial, nivelDeConfianza, insignias]
+      properties:
+        tieneHistorial:          { type: boolean }
+        puntaje:                 { type: [string, 'null'] }
+        nivelDeConfianza:        { type: string }
+        indicePuntualidad:       { type: [string, 'null'] }
+        gruposCompletados:       { type: [integer, 'null'], minimum: 0 }
+        gruposAbandonados:       { type: [integer, 'null'], minimum: 0 }
+        incumplimientosAbiertos: { type: [integer, 'null'], minimum: 0 }
+        antiguedadMeses:         { type: [integer, 'null'], minimum: 0 }
+        insignias:
+          description: Una por insignia del catalogo, como mucho (las revocadas no aparecen).
+          type: array
+          items: { $ref: '#/components/schemas/InsigniaVigente' }
+    InsigniaVigente:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, descripcion, otorgadaEn]
+      properties:
+        codigo:      { type: string, maxLength: 40 }
+        nombre:      { type: string, maxLength: 80 }
+        descripcion: { type: string, maxLength: 200 }
+        otorgadaEn:  { type: string, format: date-time }
     PuntajeDelUsuario:
       type: object
       additionalProperties: false
@@ -515,6 +778,145 @@ components:
         tieneHistorial:   { type: boolean }
         puntaje:          { type: string }
         nivelDeConfianza: { type: string }
+        etapa:
+          $ref: '#/components/schemas/EtapaDelPuntaje'
+          description: >-
+            La etapa que corresponde al puntaje. Sin historial es la etapa del puntaje BASE del
+            modelo vigente (Inicial con el modelo v1), nunca la del cero: «no se sabe» no es «malo».
+            Ausente solo si no hay catalogo de etapas.
+    EtapaDePersona:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, tieneHistorial]
+      properties:
+        usuarioId:      { type: string, format: uuid }
+        tieneHistorial: { type: boolean }
+        etapa:
+          $ref: '#/components/schemas/EtapaParaServicio'
+          description: Ausente solo si no hay catalogo de etapas; quien llama falla cerrado (regla 98.2.4)
+    DistribucionDeEtapa:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, orden, personas]
+      description: Una etapa del modelo vigente y cuantas personas hay en ella. Sin identidades.
+      properties:
+        codigo:   { type: string, maxLength: 30 }
+        nombre:   { type: string, maxLength: 60 }
+        orden:    { type: integer, minimum: 0 }
+        personas: { type: integer, minimum: 0 }
+    ConteoPorTipoDeHecho:
+      type: object
+      additionalProperties: false
+      required: [tipo, cantidad]
+      properties:
+        tipo:     { type: string, maxLength: 40 }
+        cantidad: { type: integer, minimum: 1 }
+    ResumenDeCierreDeGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, hechosRegistrados, hechosQueSumaron, hechosQueRestaron, personasConHechos, porTipo]
+      description: >-
+        Solo agregados del grupo. `hechosRegistrados` = `hechosQueSumaron` + `hechosQueRestaron` + los de impacto
+        cero. `porTipo` trae solo los tipos que ocurrieron, de mayor a menor cantidad.
+      properties:
+        grupoId:           { type: string, format: uuid }
+        hechosRegistrados: { type: integer, minimum: 0 }
+        hechosQueSumaron:  { type: integer, minimum: 0 }
+        hechosQueRestaron: { type: integer, minimum: 0 }
+        personasConHechos: { type: integer, minimum: 0 }
+        porTipo:
+          type: array
+          maxItems: 40
+          items: { $ref: '#/components/schemas/ConteoPorTipoDeHecho' }
+    CalificacionParaOrden:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, tieneHistorial, factores]
+      description: >-
+        El puntaje vigente de UNA persona con los factores que lo explican. Solo para la identidad de
+        servicio de grupos (ADR-059); nunca se reenvia a otra persona.
+      properties:
+        usuarioId:      { type: string, format: uuid }
+        tieneHistorial: { type: boolean }
+        puntaje:
+          type: [string, 'null']
+          pattern: '^[0-9]+\.[0-9]{2}$'
+          description: Cadena decimal con dos decimales; nulo sin historial (no es cero)
+        modeloVersion:  { type: [string, 'null'], maxLength: 20 }
+        calculadoEn:    { type: [string, 'null'], format: date-time }
+        factores:
+          type: array
+          maxItems: 20
+          items: { $ref: '#/components/schemas/FactorDeCalificacion' }
+    FactorDeCalificacion:
+      type: object
+      additionalProperties: false
+      required: [codigo, contribucion]
+      description: Un factor del modelo y cuanto aporta al puntaje (componente_score)
+      properties:
+        codigo:       { type: string, maxLength: 40 }
+        contribucion: { $ref: '#/components/schemas/Decimal' }
+    EtapaParaServicio:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, orden, desde]
+      description: La etapa de una persona sin su puntaje ni su avance dentro del tramo
+      properties:
+        codigo: { type: string, pattern: '^[A-Z][A-Z_]{1,29}$' }
+        nombre: { type: string, maxLength: 40 }
+        orden:  { type: integer, minimum: 0 }
+        desde:  { $ref: '#/components/schemas/Decimal' }
+    EtapaDelCatalogo:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, orden, desde, hasta]
+      properties:
+        codigo: { type: string, pattern: '^[A-Z][A-Z_]{1,29}$' }
+        nombre: { type: string, maxLength: 40 }
+        orden:  { type: integer, minimum: 0 }
+        desde:  { $ref: '#/components/schemas/Decimal' }
+        hasta:  { $ref: '#/components/schemas/Decimal' }
+        desbloqueo: { $ref: '#/components/schemas/DesbloqueoDeEtapa' }
+    DesbloqueoDeEtapa:
+      type: object
+      additionalProperties: false
+      required: [cuposMax, aporteMax, moneda, estado]
+      properties:
+        cuposMax:  { type: integer, minimum: 3, maximum: 40, description: Cupos totales maximos de un grupo }
+        aporteMax: { $ref: '#/components/schemas/Decimal' }
+        moneda:    { type: string, enum: [BOB, USD] }
+        estado:
+          type: string
+          enum: [PROPUESTO, VIGENTE]
+          description: Solo VIGENTE se aplica; PROPUESTO espera la confirmacion de negocio
+    EtapaDelPuntaje:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, orden, desde, hasta, progreso]
+      properties:
+        codigo: { type: string, pattern: '^[A-Z][A-Z_]{1,29}$' }
+        nombre: { type: string, maxLength: 40 }
+        orden:  { type: integer, minimum: 0 }
+        desde:  { $ref: '#/components/schemas/Decimal' }
+        hasta:  { $ref: '#/components/schemas/Decimal' }
+        siguiente:
+          $ref: '#/components/schemas/EtapaSiguiente'
+          description: La etapa de arriba; ausente (null) en la ultima
+        progreso:
+          type: string
+          pattern: '^(0\.[0-9]{4}|1\.0000)$'
+          description: >-
+            Avance continuo dentro de la etapa, (puntaje − desde) / (hasta − desde), de 0.0000 a
+            1.0000, redondeo HALF_EVEN a 4 decimales. Cadena, nunca number. En la ultima etapa,
+            1.0000 solo con el puntaje maximo.
+    EtapaSiguiente:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, desde]
+      properties:
+        codigo: { type: string, pattern: '^[A-Z][A-Z_]{1,29}$' }
+        nombre: { type: string, maxLength: 40 }
+        desde:  { $ref: '#/components/schemas/Decimal' }
     Problema:
       type: object
       additionalProperties: false
@@ -715,6 +1117,15 @@ components:
           description: >-
             Lo resuelve nucleo-financiero y llega resuelto: no se lee su esquema
             (invariante 11) ni se lo consulta dentro de la transaccion (invariante 6).
+    EntradaSelladoDelMayor:
+      type: object
+      additionalProperties: false
+      required: [grupoId, motivo, desde, hasta]
+      properties:
+        grupoId: { type: string, format: uuid }
+        motivo:  { type: string, enum: [CIERRE_PERIODO, ENTREGA, HITO, DISOLUCION] }
+        desde:   { type: string, format: date-time }
+        hasta:   { type: string, format: date-time }
     SalidaSellado:
       type: object
       additionalProperties: false
@@ -818,20 +1229,26 @@ components:
     EntradaCertificado:
       type: object
       additionalProperties: false
-      required: [usuarioId, snapshotId, disponibles, incluir, vigenciaDias, identidadVerificada]
+      required: [usuarioId, snapshotId, incluir, vigenciaDias]
       properties:
         usuarioId:  { type: string, format: uuid }
         snapshotId: { type: string, format: uuid }
         disponibles:
           type: object
           additionalProperties: { type: string }
-          description: Todo lo que se PODRIA mostrar, ya resuelto desde la foto.
+          deprecated: true
+          description: >-
+            DEPRECADO e IGNORADO (F1.L5.M21, retiro 2027-02-28). Lo que el certificado puede mostrar lo
+            lee el servidor de la foto del propio titular; un valor de aca no llega al certificado.
         incluir:
           type: array
           items: { type: string }
           description: Lo que el titular eligio. Lo demas no entra ni al hash.
         vigenciaDias:        { type: integer, minimum: 7, maximum: 180, default: 90 }
-        identidadVerificada: { type: boolean }
+        identidadVerificada:
+          type: boolean
+          deprecated: true
+          description: DEPRECADO e IGNORADO (F1.L5.M21). La verificacion la consulta el servidor a `identidad`.
     EntradaRevocacionCertificado:
       type: object
       additionalProperties: false

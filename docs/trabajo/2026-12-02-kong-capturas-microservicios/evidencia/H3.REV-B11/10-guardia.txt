@@ -1,0 +1,87 @@
+== r11-00-generada
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r11-01-healthcheck-pasivo
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r11-02-host-header-con-marca-doble
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes.upstream' nombra la ruta solo-TEST 'simulador'. Solo APORTAYA_ENTORNO=local 
+guardia exit=4
+== r11-02b-host-header-sin-marca
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r11-03-target-con-barra
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes.upstream' tiene el target '127.0.0.1:18099/' (solo host[:puerto], sin camino
+guardia exit=4
+== r11-03b-target-con-query
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes.upstream' tiene el target '127.0.0.1:18099?x=/qr' (solo host[:puerto], sin c
+guardia exit=4
+== r11-03c-target-ipv6-mapeada
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r11-04-http-log-en-route
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes--aportes' lleva el plugin 'http-log' en una forma que el generador no emite 
+guardia exit=4
+== r11-04b-http-log-en-consumer
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportaya-identidad' lleva el plugin 'http-log' en una forma que el generador no emit
+guardia exit=4
+== r11-05-zipkin-global
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'config (plugins globales)' lleva el plugin global 'zipkin', que el generador no emit
+guardia exit=4
+== r11-05b-zipkin-en-service
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes' lleva el plugin 'zipkin' en una forma que el generador no emite (puede fija
+guardia exit=4
+== r11-06-statsd
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes--aportes' lleva el plugin 'statsd' en una forma que el generador no emite (p
+guardia exit=4
+== r11-07-termination-echo-en-route-que-reenvia
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r11-08-proxy-cache
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes--aportes' lleva el plugin 'proxy-cache' en una forma que el generador no emi
+guardia exit=4
+== r11-10-vaults
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'config' declara 'vaults' (fuera de la lista blanca de entidades). Solo APORTAYA_ENTO
+guardia exit=4
+== r11-11-certificates-snis
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'config' declara 'certificates' (fuera de la lista blanca de entidades). Solo APORTAY
+guardia exit=4
+== r11-11b-snis-sueltos
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'config' declara 'snis' (fuera de la lista blanca de entidades). Solo APORTAYA_ENTORN
+guardia exit=4
+== r11-12-consumer-neutraliza-terminadora
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r11-12b-consumer-otel
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportaya-identidad' lleva opentelemetry fuera de los plugins globales (un destino de
+guardia exit=4
+== r11-12c-consumer-rl-redis
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportaya-identidad' lleva rate-limiting con 'redis_host' (un destino de salida de Ko
+guardia exit=4
+== r11-13-plugin-top-con-route-por-nombre
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'config (plugins globales)' lleva el plugin global 'request-termination', que el gene
+guardia exit=4
+== r11-13b-plugin-de-service-con-route-terminadora
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'request-termination' nombra la ruta solo-TEST 'simulador'. Solo APORTAYA_ENTORNO=loc
+guardia exit=4
+== r11-13c-plugin-de-consumer-con-route-terminadora
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'request-termination' nombra la ruta solo-TEST 'simulador'. Solo APORTAYA_ENTORNO=loc
+guardia exit=4
+== r11-14-ajena-cerrada-cinco-segmentos
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r11-14b-ajena-cerrada-vp
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r11-15-format-2-1
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r11-16-alias-terminadora-y-reenvio
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes--aportes' no queda por debajo de la terminadora del borde (prioridad real de
+guardia exit=4
+== r11-17-healthcheck-header-con-marca
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes.upstream' nombra la ruta solo-TEST 'simulador'. Solo APORTAYA_ENTORNO=local 
+guardia exit=4
+== r11-17b-healthcheck-header-sin-marca
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3

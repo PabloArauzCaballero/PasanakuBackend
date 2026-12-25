@@ -1,0 +1,2 @@
+CHECK (((tipo)::text = ANY ((ARRAY['ADMISION_REEMPLAZO'::character varying, 'DISOLUCION_ANTICIPADA'::character varying])::text[])))
+0

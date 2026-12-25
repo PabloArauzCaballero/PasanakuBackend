@@ -1,10 +1,12 @@
 package bo.aportaya.nucleofinanciero;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU51EjecutarCierreDiario.EntradaCierre;
+import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 
@@ -47,11 +49,17 @@ abstract class EscenarioDeCierreDiario extends BaseDeBilletera {
     }
 
     protected EntradaCierre entrada(LocalDate fecha, int excepciones, boolean custodiaCuadrada) {
+        return entrada(fecha, excepciones, custodiaCuadrada, Moneda.BOB);
+    }
+
+    /** EJEC-7: la moneda del recaudo del dia viaja con la entrada (regla 91.1.2). */
+    protected EntradaCierre entrada(LocalDate fecha, int excepciones, boolean custodiaCuadrada, Moneda moneda) {
         return new EntradaCierre(
                 fecha,
                 new BigDecimal("1000.00"),
                 new BigDecimal("1000.00"),
                 BigDecimal.ZERO,
+                Optional.of(moneda),
                 4,
                 excepciones,
                 custodiaCuadrada);

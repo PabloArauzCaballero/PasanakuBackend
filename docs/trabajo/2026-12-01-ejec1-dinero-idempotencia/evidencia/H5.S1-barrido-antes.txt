@@ -1,0 +1,18 @@
+# H5.S1.M1 · barrido de candados de fila en los 5 servicios contra el privilegio REAL de su rol (base 5433 con sql/aplicar.sql de la rama @ ea2be2aa)
+$ python3 -I evidencia/barrido_for_update.py
+aportes            svc_aportes            aportes.obligacion_aporte                  servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/ObligacionRepositorio.java:56  OK (UPDATE)
+garantia           svc_garantia           garantia.registro_incumplimiento           servicios/garantia/src/main/java/bo/aportaya/garantia/infraestructura/ExpedienteRepositorio.java:41  SIN PRIVILEGIO -> 42501 en produccion
+garantia           svc_garantia           garantia.fondo_garantia                    servicios/garantia/src/main/java/bo/aportaya/garantia/infraestructura/FondoRepositorio.java:39  OK (UPDATE)
+nucleo-financiero  svc_nucleo_financiero  nucleo_financiero.cuenta_billetera         servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/CuentaBilleteraRepositorio.java:51  OK (UPDATE)
+nucleo-financiero  svc_nucleo_financiero  nucleo_financiero.consumo_limite           servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/LimiteRepositorio.java:67  OK (UPDATE)
+nucleo-financiero  svc_nucleo_financiero  nucleo_financiero.orden_recarga            servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/OrdenRecargaRepositorio.java:75  OK (UPDATE)
+nucleo-financiero  svc_nucleo_financiero  nucleo_financiero.orden_retiro             servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/OrdenRetiroRepositorio.java:157  OK (UPDATE)
+nucleo-financiero  svc_nucleo_financiero  nucleo_financiero.qr_transferencia         servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/QrRepositorio.java:74  OK (UPDATE)
+nucleo-financiero  svc_nucleo_financiero  nucleo_financiero.solicitud_reverso        servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/SolicitudReversoRepositorio.java:69  OK (UPDATE)
+tarifas            svc_tarifas            tarifas.devengo_comision                   servicios/tarifas/src/main/java/bo/aportaya/tarifas/infraestructura/DevengoRepositorio.java:95  SIN PRIVILEGIO -> 42501 en produccion
+entregas           svc_entregas           entregas.orden_desembolso                  servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/DesembolsoRepositorio.java:46  OK (UPDATE)
+entregas           svc_entregas           entregas.entrega_fondo                     servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/EntregaRepositorio.java:38  OK (UPDATE)
+entregas           svc_entregas           entregas.fondeo_entrega                    servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/FondeoRepositorio.java:51  OK (UPDATE)
+entregas           svc_entregas           entregas.entrega_fondo                     servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/FondeoRepositorio.java:77  OK (UPDATE)
+candados: 14 · SIN PRIVILEGIO: 2
+exit=1

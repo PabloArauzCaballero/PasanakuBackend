@@ -38,4 +38,13 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private CU114LiquidarPublicidad cu114LiquidarPublicidad;
+
+    @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.ConsultarListadosDePublicidad listados;
+
+    @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados catalogo;
+
+    @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante propiedad;
 }

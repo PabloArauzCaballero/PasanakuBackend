@@ -1,0 +1,20 @@
+catalogo de errores: 297 restricciones -> 159 reglas · errores-restricciones.properties
+mensajes de regla: 191 · errores-reglas.properties
+  AVISO: 4 reglas con restriccion y sin fila en la boveda: R-BIL-21, R-BIL-22, R-SEG-17, R-UIF-13
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+12 tests completed, 6 failed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':servicios:entregas:integrationTest'.
+> There were failing tests. See the report at: file:///Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-aa86f07932ce1a442/servicios/entregas/build/reports/tests/integrationTest/index.html
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+BUILD FAILED in 42s
+as.CU28AnulacionProveedorTest.xml | rechaza · R10-25: una ANULACION_PENDIENTE la retoma otro operador que  | org.opentest4j.AssertionFailedError: &#10;expected: &quot;AP-CU28-17&quot;&#10; but was: &quot;AP-CU28-15&quot;
+as.CU28AnulacionStepUpTest.xml | rechaza · REV-13 B6: la evidencia que O pidio para anular la orden A n | bo.aportaya.plataforma.dominio.ErrorDeNegocio: La confirmacion de segundo factor no es valida para vos, para esta firma o este monto, o ya vencio: pedi una nuev
+as.CU28AnulacionStepUpTest.xml | rechaza · R10-21: pasado el corte, anular sin evidencia es AP-CU28-19, | java.lang.AssertionError: &#10;Expecting code to raise a throwable.
+as.CU28AnulacionStepUpTest.xml | rechaza · R10-21: pasado el corte, otro operador anula con una evidenc | bo.aportaya.plataforma.dominio.ErrorDeNegocio: La confirmacion de segundo factor no es valida para vos, para esta firma o este monto, o ya vencio: pedi una nuev
+as.CU28AnulacionTimeoutTest.xml | rechaza · R10-23: tras un TIMEOUT la cuenta deja de estar apta y la or | org.opentest4j.AssertionFailedError: &#10;expected: &quot;TIMEOUT&quot;&#10; but was: &quot;FALLIDO&quot;
+as.CU28AnulacionTimeoutTest.xml | R10-23 · correcto: un TIMEOUT del proveedor se graba TIMEOUT (desenlac | org.opentest4j.AssertionFailedError: &#10;expected: &quot;TIMEOUT&quot;&#10; but was: &quot;FALLIDO&quot;

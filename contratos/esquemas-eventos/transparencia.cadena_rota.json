@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "transparencia.cadena_rota",
+  "description": "Carga de aportaya.transparencia.cadena_rota. Extraido de: servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/CU73VerificarCadena.java",
+  "type": "object",
+  "properties": {
+    "categoriaEvento": {
+      "type": "string"
+    },
+    "componenteFallido": {},
+    "congelarSellados": {
+      "type": "string"
+    },
+    "factorRiesgo": {
+      "type": "string"
+    },
+    "primerBloqueFallido": {},
+    "severidad": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "categoriaEvento",
+    "componenteFallido",
+    "congelarSellados",
+    "factorRiesgo",
+    "primerBloqueFallido",
+    "severidad"
+  ],
+  "additionalProperties": false
+}

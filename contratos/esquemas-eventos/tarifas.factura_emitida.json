@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "tarifas.factura_emitida",
+  "description": "Carga de aportaya.tarifas.factura_emitida. Extraido de: servicios/tarifas/src/main/java/bo/aportaya/tarifas/aplicacion/CU32EmitirFactura.java",
+  "type": "object",
+  "properties": {
+    "cuf": {},
+    "estadoFiscal": {},
+    "numeroFactura": {},
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "cuf",
+    "estadoFiscal",
+    "numeroFactura",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

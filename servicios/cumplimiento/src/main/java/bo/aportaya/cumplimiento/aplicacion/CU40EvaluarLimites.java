@@ -1,5 +1,6 @@
 package bo.aportaya.cumplimiento.aplicacion;
 
+import bo.aportaya.cumplimiento.dominio.ConsumoDeLimites;
 import bo.aportaya.cumplimiento.dominio.EvaluacionDeLimites;
 import bo.aportaya.cumplimiento.infraestructura.LimiteRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -14,7 +15,8 @@ import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * CU-40 · Evaluar limites antes de una operacion.
@@ -30,31 +32,63 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>Este servicio **decide, no descuenta**: el consumo lo escribe el nucleo financiero
  * al aplicar la operacion, en su propia transaccion (invariantes 11 y 12).
+ *
+ * <p>El nivel de la cuenta y lo consumido son de {@code nucleo-financiero} y se le preguntan por contrato
+ * ({@link ConsumoDeLimites}, H4.S5.M2, regla 98.1.1) ANTES y FUERA de la transaccion (invariante 6): la red no
+ * queda adentro esperando a un tercero. Si el dueno no responde, **se deniega** (AP-CU40-04): «no se pudo saber
+ * cuanto consumio» nunca se lee como «no consumio nada» (falla cerrado).
  */
 @Service
 public class CU40EvaluarLimites {
 
     private final Datos datos;
     private final LimiteRepositorio limites;
+    private final ConsumoDeLimites consumos;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final TransactionTemplate transaccion;
 
-    public CU40EvaluarLimites(Datos datos, LimiteRepositorio limites, Outbox outbox, Reloj reloj) {
+    public CU40EvaluarLimites(
+            Datos datos,
+            LimiteRepositorio limites,
+            ConsumoDeLimites consumos,
+            Outbox outbox,
+            Reloj reloj,
+            PlatformTransactionManager transacciones) {
         this.datos = datos;
         this.limites = limites;
+        this.consumos = consumos;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.transaccion = new TransactionTemplate(transacciones);
     }
 
-    @Transactional
     public EvaluacionDeLimites.Veredicto evaluar(EntradaLimite entrada, ContextoSesion ctx) {
+        // Fuera de la transaccion: es una llamada de red al dueno del dato (invariante 6).
+        var respuesta = consumos.de(entrada.cuentaBilleteraId());
+        if (respuesta.estado() == ConsumoDeLimites.Estado.CUENTA_INEXISTENTE) {
+            throw new ErrorDeNegocio(CodigoError.de(40, 1), "Esa cuenta de billetera no existe.");
+        }
+        // AP-CU40-04 · falla cerrado: sin el consumo del dueno no se autoriza nada.
+        if (respuesta.estado() == ConsumoDeLimites.Estado.NO_DISPONIBLE) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(40, 4),
+                    "No se pudo confirmar el consumo de la billetera con el nucleo financiero: se deniega por "
+                            + "omision hasta poder evaluarlo.");
+        }
+        var lectura = respuesta.lectura();
         var hoy = reloj.ahora().atOffset(ZoneOffset.UTC).toLocalDate();
 
-        return datos.conContexto(ctx, dsl -> {
-            String nivel = limites.nivelDeLaCuenta(dsl, entrada.cuentaBilleteraId())
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(40, 1), "Esa cuenta de billetera no existe."));
+        return transaccion.execute(estado -> datos.conContexto(ctx, dsl -> {
+            String nivel = lectura.nivelDebidaDiligencia();
 
-            var topes = limites.conConsumo(dsl, entrada.cuentaBilleteraId(), nivel, entrada.concepto(), hoy).stream()
+            var conConsumo = limites.conConsumo(dsl, nivel, entrada.concepto(), hoy, lectura.consumos());
+            if (conConsumo.stream().anyMatch(t -> !t.monedasCoinciden())) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(40, 4),
+                        "El consumo informado esta en otra moneda que el limite: se deniega por omision.");
+            }
+            var topes = conConsumo.stream()
                     .map(t -> new EvaluacionDeLimites.Tope(
                             t.concepto(),
                             t.ventana(),
@@ -91,7 +125,7 @@ public class CU40EvaluarLimites {
             // veredicto en vez de lanzar: quien llama necesita los disponibles para
             // decirselos al usuario.
             return veredicto;
-        });
+        }));
     }
 
     public record EntradaLimite(UUID cuentaBilleteraId, String concepto, BigDecimal monto) {}

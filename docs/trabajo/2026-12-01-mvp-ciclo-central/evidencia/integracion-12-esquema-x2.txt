@@ -1,0 +1,13 @@
+Postgres 16 local. Integración + EJEC-8 98cced6a
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql  (1.ª)
+exit=0
+psql:sql/15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql  (2.ª)
+exit=0
+psql:sql/15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+$ tablas
+463

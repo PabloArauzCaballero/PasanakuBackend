@@ -1,0 +1,12 @@
+$ cd packages/chat-socios && npx ng test --include=src/bandeja-del-socio/bandeja-del-socio.regresiones.spec.ts   # ANTES del arreglo (spec S7 nuevo)
+     × S7 · (R1 · N1) envío guardado con la respuesta perdida, la persona EDITA el texto y después llega el evento: lo editado se conserva 231ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected '' to be 'otra cosa distinta' // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+(exit 1)
+
+$ (mismo comando) DESPUÉS del arreglo en conversacion-abierta.ts darPorEnviado()
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+(exit 0)

@@ -1,0 +1,18 @@
+MUTANTE N1-entidad-filter_chains-admitida: exit=1 FALLAs=1
+FALLA variante w-entidad-fuera-de-la-lista-filter-chains (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin
+MUTANTE N2-service-path-admitido: exit=1 FALLAs=1
+FALLA variante w-service-path (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_
+MUTANTE N4-route-path_handling-admitido: exit=1 FALLAs=1
+FALLA variante w-route-path-handling (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identidad
+MUTANTE N8-escape-siempre-admitido: exit=1 FALLAs=1
+FALLA variante w-path-con-escape-al-final (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de iden
+MUTANTE N9-todo-(?-admitido: exit=1 FALLAs=1
+FALLA variante w-path-con-flag (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS
+MUTANTE N13-rt-global-sin-mirar-el-alcance: exit=1 FALLAs=1
+FALLA variante w-request-transformer-global-acotado (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clav
+MUTANTE N16-plugin-desconocido-admitido: exit=1 FALLAs=3
+FALLA variante r6-post-function-upstream-uri (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de i
+FALLA variante w-plugin-desconocido-grpc-gateway (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves 
+MUTANTE N17-sin-plugins-de-consumers: exit=1 FALLAs=1
+FALLA variante w-plugin-en-un-consumer (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identid
+status=[]

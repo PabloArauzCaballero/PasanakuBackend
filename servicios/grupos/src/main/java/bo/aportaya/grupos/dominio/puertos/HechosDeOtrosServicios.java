@@ -22,8 +22,17 @@ import java.util.UUID;
  */
 public interface HechosDeOtrosServicios {
 
-    /** ¿El organizador puede abrir grupos hoy? Lo dice {@code organizador}. */
-    boolean organizadorHabilitado(UUID organizadorId);
+    /**
+     * Nombre completo, telefono y correo de quien hace la peticion, segun {@code identidad} (su propio perfil, con
+     * su token). Los ve el organizador en la solicitud que entra por el enlace del grupo, para decidir si conoce a
+     * la persona (decision del dueño 2026-10-20). Vacio si no hay respuesta.
+     */
+    default java.util.Optional<Contacto> contactoDeLaSesion() {
+        return java.util.Optional.empty();
+    }
+
+    /** Lo que el organizador ve de quien pide unirse. Cualquier campo puede faltar. */
+    record Contacto(String nombre, String telefono, String correo) {}
 
     /** El tarifario vigente de un codigo, o vacio si no hay. Lo dice {@code tarifas}. */
     java.util.Optional<UUID> tarifarioVigente(String codigo);
@@ -34,11 +43,49 @@ public interface HechosDeOtrosServicios {
     /** Como viene de pagos un participante. Lo dice {@code aportes}. */
     EstadoDePagos estadoDePagos(UUID participanteId);
 
-    /** Cuantos del grupo estan en mora. Lo dice {@code aportes}. */
+    /** Lo que devuelve {@link #morososDelGrupo} cuando {@code aportes} no contesta: no es un conteo, es "sin dato". */
+    int SIN_DATO_DE_MOROSOS = Integer.MAX_VALUE;
+
+    /** Cuantos del grupo estan en mora. Lo dice {@code aportes}; {@link #SIN_DATO_DE_MOROSOS} si no contesta. */
     int morososDelGrupo(UUID grupoId);
 
-    /** El puntaje de reputacion. Lo dice {@code transparencia}. */
+    /**
+     * El puntaje de reputacion EXACTO de quien hace la peticion. Lo dice {@code transparencia}, con el token de la
+     * sesion, y solo para la propia persona: el de otra responde 403 (decision del dueño 2026-10-30, regla 90.2.8). La
+     * reputacion de otra persona se lee como etapa ({@link #etapaDe}).
+     */
     Reputacion reputacion(UUID usuarioId);
+
+    /**
+     * La etapa de una persona y el catalogo de etapas (2026-10-30). Lo dice {@code transparencia}: la etapa por su ruta
+     * de servicio ({@code GET /reputacion/etapas/de-personas}, identidad {@code SERVICIO_GRUPOS}), nunca el puntaje
+     * exacto, que solo ve su dueño (regla 90.2.8). El {@code puntaje} de {@link bo.aportaya.grupos.dominio.Etapas.DeLaPersona}
+     * es el {@code desde} de esa etapa: como los tramos son contiguos, compararlo con la minima del grupo equivale a
+     * comparar el puntaje. Vacio si no contesta, si contesta sin catalogo o sin etapa, o si no hay credencial de
+     * servicio: quien llama NO deja entrar ni crear (falla cerrado, regla 98.2.4).
+     */
+    default java.util.Optional<bo.aportaya.grupos.dominio.Etapas.DeLaPersona> etapaDe(UUID usuarioId) {
+        return java.util.Optional.empty();
+    }
+
+    /**
+     * La etapa (codigo y nombre, nunca el puntaje) de varias personas a la vez, para el detalle del grupo (2026-10-30):
+     * una sola consulta por detalle, no una por integrante. Lo dice {@code transparencia} por su ruta de servicio.
+     * Vacio si no contesta o no hay credencial de servicio: el detalle sale sin etapas (es informativo). Una persona
+     * sin etapa en la respuesta no esta en el mapa.
+     */
+    default java.util.Optional<java.util.Map<UUID, bo.aportaya.grupos.dominio.Etapas.Visible>> etapasDe(
+            java.util.Collection<UUID> usuarios) {
+        return java.util.Optional.empty();
+    }
+
+    /**
+     * El catalogo de etapas, de la mas baja a la mas alta ({@code GET /reputacion/etapas}). No dice nada de ninguna
+     * persona. Vacio si no contesta.
+     */
+    default java.util.Optional<java.util.List<bo.aportaya.grupos.dominio.Etapas.Etapa>> catalogoDeEtapas() {
+        return java.util.Optional.empty();
+    }
 
     /** Si esta en la lista de restriccion, y con cuanto sale. Lo dice {@code garantia}. */
     Restriccion restriccion(UUID usuarioId);
@@ -47,10 +94,46 @@ public interface HechosDeOtrosServicios {
     boolean contactoSuprimido(String identificador, String categoria);
 
     /** El enlace de un solo uso de una invitacion. Lo emite {@code identidad}. */
-    TokenDeInvitacion tokenDeInvitacion(String canal, String destinoEnmascarado);
+    TokenInvitacion tokenDeInvitacion(UUID clave, UUID grupoId, String canal, String telefono);
 
-    /** Identidad coteja el secreto y el telefono con la sesion autenticada. */
+    /** Identidad coteja el secreto y el telefono con la sesion autenticada, sin consumir el enlace. */
     boolean enlaceDeInvitacionValido(UUID tokenId, String token, String telefonoE164, String kycMinimo);
+
+    ConsumoInvitacion consumirInvitacion(UUID tokenId, UUID grupoId, UUID clave, String token);
+
+    /**
+     * Revoca el enlace de una invitacion. Es idempotente para el emisor; falso si no se pudo
+     * revocar (no es suyo, ya se consumio o {@code identidad} no respondio): quien llama no
+     * debe dar la invitacion por revocada.
+     */
+    boolean revocarTokenDeInvitacion(UUID tokenId);
+
+    /**
+     * Nivel de KYC vigente de una persona (NINGUNO, BASICO, INTERMEDIO, COMPLETO). Lo dice
+     * {@code identidad}. Sin respuesta, o con un nivel desconocido, vale NINGUNO: denegar por omision. Es lo que usan
+     * el alta de grupo y la postulacion; el traspaso distingue la caida con {@link #nivelDeKycSiResponde}.
+     */
+    String nivelDeKyc(UUID usuarioId);
+
+    /**
+     * Como {@link #nivelDeKyc} pero sin disfrazar la caida: vacio SOLO si {@code identidad} no contesto (red, circuito
+     * abierto, 5xx, cuerpo ilegible u otro rechazo que no sea «no existe»); una persona sin KYC es {@code NINGUNO}, no
+     * vacio. Lo usa el traspaso (D26): la caida es 503 reintentable, no un KYC no aprobado (regla 98.2.4: falla
+     * cerrada, pero con su causa). Por omision responde como {@link #nivelDeKyc}, para los dobles que no la distinguen.
+     */
+    default java.util.Optional<String> nivelDeKycSiResponde(UUID usuarioId) {
+        return java.util.Optional.of(nivelDeKyc(usuarioId));
+    }
+
+    record TokenInvitacion(UUID tokenId, String token, java.time.OffsetDateTime expiraEn) {
+        @Override
+        public String toString() {
+            return "TokenInvitacion[tokenId=" + tokenId + ", token=REDACTADO]";
+        }
+    }
+
+    record ConsumoInvitacion(
+            UUID tokenId, UUID grupoId, UUID usuarioId, UUID clave, java.time.OffsetDateTime consumidoEn) {}
 
     /** Si ese telefono ya tiene cuenta. Lo dice {@code identidad}. */
     java.util.Optional<UUID> usuarioDelTelefono(String telefonoE164);
@@ -72,7 +155,9 @@ public interface HechosDeOtrosServicios {
     /** El puntaje, y si hay historial detras. Sin historial NO es puntaje cero. */
     record Reputacion(boolean tieneHistorial, BigDecimal puntaje) {}
 
+    /**
+     * {@code montoQueLaLevanta} es {@code null} cuando garantia (1.5.0) no puede dar una sola suma: hay deudas vivas en
+     * mas de una moneda. En ese caso {@code vigente} es siempre {@code true} (R7-31).
+     */
     record Restriccion(boolean vigente, BigDecimal montoQueLaLevanta) {}
-
-    record TokenDeInvitacion(UUID tokenId, String token) {}
 }

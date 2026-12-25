@@ -42,7 +42,6 @@ public final class CalculoDeComision {
     public record Resultado(
             Dinero montoBase,
             Dinero montoComision,
-            Dinero montoDescuento,
             Dinero montoImpuesto,
             Dinero montoTotal,
             List<LineaDesglose> desglose,
@@ -50,10 +49,11 @@ public final class CalculoDeComision {
             boolean techoAplicado) {}
 
     /**
-     * @param descuento lo que rebajan segmento, promocion o exencion, ya resuelto
+     * D21 (F1.L5.M14): la comision es un porcentaje unico. No hay descuento, promocion, exencion ni segmento que la rebaje:
+     * el calculo ya no los recibe.
      */
     public static Resultado calcular(
-            Dinero base, Concepto concepto, List<Impuesto> impuestos, Dinero descuento, PoliticaDeRedondeo redondeo) {
+            Dinero base, Concepto concepto, List<Impuesto> impuestos, PoliticaDeRedondeo redondeo) {
 
         Moneda moneda = base.moneda();
         PoliticaDeRedondeo politica = redondeo == null ? PoliticaDeRedondeo.alCentavo() : redondeo;
@@ -63,8 +63,6 @@ public final class CalculoDeComision {
         boolean piso = false;
         boolean techo = false;
 
-        // El piso y el techo se aplican ANTES del descuento: un techo que se mide
-        // despues del descuento deja de ser techo y pasa a ser otro descuento.
         if (concepto.montoMinimo() != null && bruto.compareTo(concepto.montoMinimo()) < 0) {
             bruto = concepto.montoMinimo();
             piso = true;
@@ -77,17 +75,7 @@ public final class CalculoDeComision {
         Dinero comision = Dinero.de(politica.aplicar(bruto), moneda);
         desglose.add(new LineaDesglose(concepto.codigo(), explicar(concepto, piso, techo), comision));
 
-        Dinero rebaja = descuento == null ? Dinero.cero(moneda) : descuento;
-        if (rebaja.esMayorQue(comision)) {
-            // Un descuento mayor que la comision no genera un credito a favor: la deja
-            // en cero. Regalar plata por un error de configuracion no es una promocion.
-            rebaja = comision;
-        }
-        if (rebaja.monto().signum() > 0) {
-            desglose.add(new LineaDesglose("DESCUENTO", "Beneficio aplicado", rebaja));
-        }
-
-        Dinero neta = comision.menos(rebaja);
+        Dinero neta = comision;
         Dinero impuesto = Dinero.cero(moneda);
         for (Impuesto tributo : impuestos) {
             if (!aplica(concepto, tributo)) {
@@ -109,7 +97,7 @@ public final class CalculoDeComision {
         }
 
         Dinero total = concepto.precioIncluyeImpuesto() ? neta : neta.mas(impuesto);
-        return new Resultado(base, comision, rebaja, impuesto, total, List.copyOf(desglose), piso, techo);
+        return new Resultado(base, comision, impuesto, total, List.copyOf(desglose), piso, techo);
     }
 
     private static BigDecimal brutoSegunMetodo(Dinero base, Concepto concepto) {

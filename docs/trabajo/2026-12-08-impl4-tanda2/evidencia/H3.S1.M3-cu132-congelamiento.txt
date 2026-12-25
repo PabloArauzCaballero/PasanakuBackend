@@ -1,0 +1,3 @@
+L3L5 H3.S1.M3 · F3.S8.M6 · congelamiento al iniciar el grupo · 2026-12-08
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:tarifas:integrationTest --tests '*CU132*'
+('bo.aportaya.tarifas.CU132Test', '10', '0', '0', '0')

@@ -1,0 +1,8 @@
+# 2026-12-08 · H3.S1.M2 · Flutter 3.44.8 (el del CI), sobre origin/dev ef4874cc8 + esta rama; clientes Dart regenerados (generar-clientes.sh)
+$ dart analyze --fatal-infos   (apps/movil)
+Analyzing movil...
+No issues found!
+$ flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion test/alianzas --timeout 60s   (= yarn test:front, lo que corre el CI)
+05:07 +1422: All tests passed!                                                                                                                                                                         
+exit=0
+# NO CORRIDO: test/goldens (353 rojos de octubre eran comparacion de PNG Linux vs macOS; la autoridad es .github/workflows/goldens-macos.yml)

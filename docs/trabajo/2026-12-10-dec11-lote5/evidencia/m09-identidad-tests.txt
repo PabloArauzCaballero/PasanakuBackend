@@ -1,0 +1,4 @@
+webTest identidad: tests 214 fallos 0
+integrationTest identidad: tests 4 fallos 0
+UsuariosInternosExportacionWebTest tests 4 fallos 0
+CU08ExportacionDelPersonalTest tests 4 fallos 0

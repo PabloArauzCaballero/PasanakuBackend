@@ -1,0 +1,40 @@
+# H5.S4.M1 · regresion de los 5 servicios tras EJ1-N1, EN SERIE, un Gradle a la vez
+$ for s in aportes tarifas garantia nucleo-financiero entregas; do TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:$s:test :servicios:$s:webTest :servicios:$s:integrationTest --continue; done
+=== aportes 00:36:13
+aportes exit=0 00:37:35
+=== tarifas 00:37:35
+tarifas exit=0 00:38:36
+=== garantia 00:38:36
+garantia exit=0 00:39:40
+=== nucleo-financiero 00:39:40
+nucleo-financiero exit=0 00:42:52
+=== entregas 00:42:52
+entregas exit=0 00:43:56
+FIN
+
+## aportes
+66:BUILD SUCCESSFUL in 1m 21s
+TOTAL: 364 · PASS 364 · FAIL 0 · SKIP 0
+
+## tarifas
+66:BUILD SUCCESSFUL in 1m
+TOTAL: 203 · PASS 203 · FAIL 0 · SKIP 0
+
+## garantia
+66:BUILD SUCCESSFUL in 1m 3s
+TOTAL: 187 · PASS 187 · FAIL 0 · SKIP 0
+
+## nucleo-financiero
+136:BUILD SUCCESSFUL in 3m 12s
+TOTAL: 733 · PASS 733 · FAIL 0 · SKIP 0
+
+## entregas
+66:BUILD SUCCESSFUL in 1m 3s
+TOTAL: 191 · PASS 191 · FAIL 0 · SKIP 0
+
+## pruebas de la ronda EJ1-N1 dentro de la regresion
+PASS  CU25RolRealTest :: rls: con el rol real svc_garantia el descargo se resuelve, sin 42501 por un candado de fila sobre una tabla append-only (EJ1-N1)  (0.322s)
+PASS  CU25RolRealTest :: concurrencia: cuatro resoluciones simultaneas del mismo descargo con el rol real dejan una sola transicion (EJ1-N1)  (0.296s)
+PASS  CU31RechazosTest :: rechaza por R-TAR-19: un segundo cargo COBRADO del mismo devengo, aunque se saltee el caso de uso  (0.224s)
+PASS  CU31RolRealTest :: concurrencia: ocho cobros exitosos simultaneos del mismo devengo con el rol real dejan un solo cargo COBRADO (EJ1-N1, R-TAR-19)  (0.313s)
+PASS  CU31RolRealTest :: rls: con el rol real svc_tarifas el cobro de la comision se anota, sin 42501 por un candado de fila sobre una tabla append-only (EJ1-N1)  (0.219s)

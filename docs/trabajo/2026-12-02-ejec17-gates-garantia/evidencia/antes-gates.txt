@@ -1,0 +1,158 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=44229 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders UP-TO-DATE
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :buildSrc:compilePluginsBlocks UP-TO-DATE
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :buildSrc:generateScriptPluginAdapters UP-TO-DATE
+> Task :buildSrc:compileKotlin UP-TO-DATE
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors UP-TO-DATE
+> Task :buildSrc:processResources UP-TO-DATE
+> Task :buildSrc:classes UP-TO-DATE
+> Task :buildSrc:jar UP-TO-DATE
+> Task :plataforma:comun-mensajeria:processResources UP-TO-DATE
+> Task :plataforma:comun-web:erroresCatalogo UP-TO-DATE
+> Task :plataforma:comun-web:processResources UP-TO-DATE
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :plataforma:comun-datos:processResources UP-TO-DATE
+> Task :plataforma:comun-pruebas:processResources UP-TO-DATE
+> Task :servicios:garantia:generarServidorOpenApi UP-TO-DATE
+> Task :spotlessInternalRegisterDependencies UP-TO-DATE
+> Task :plataforma:comun-dominio:compileJava UP-TO-DATE
+> Task :plataforma:comun-dominio:processResources NO-SOURCE
+> Task :plataforma:comun-dominio:classes UP-TO-DATE
+> Task :plataforma:comun-dominio:jar UP-TO-DATE
+> Task :plataforma:comun-datos:compileJava UP-TO-DATE
+> Task :plataforma:comun-datos:classes UP-TO-DATE
+> Task :plataforma:comun-datos:jar UP-TO-DATE
+> Task :plataforma:comun-mensajeria:compileJava UP-TO-DATE
+> Task :plataforma:comun-mensajeria:classes UP-TO-DATE
+> Task :plataforma:comun-pruebas:compileJava UP-TO-DATE
+> Task :plataforma:comun-mensajeria:jar UP-TO-DATE
+> Task :plataforma:comun-pruebas:classes UP-TO-DATE
+> Task :plataforma:comun-pruebas:jar UP-TO-DATE
+> Task :plataforma:comun-web:compileJava UP-TO-DATE
+> Task :plataforma:comun-web:classes UP-TO-DATE
+> Task :plataforma:comun-web:jar UP-TO-DATE
+> Task :plataforma:comun-web:compileTestFixturesJava UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesClasses UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesJar UP-TO-DATE
+
+> Task :servicios:garantia:generateJooq
+Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+
+> Task :servicios:garantia:compileJava
+> Task :servicios:garantia:processResources UP-TO-DATE
+> Task :servicios:garantia:classes
+> Task :servicios:garantia:compileTestJava
+> Task :servicios:garantia:processTestResources UP-TO-DATE
+> Task :servicios:garantia:testClasses
+
+> Task :servicios:garantia:testBarrido
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=44229 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:garantia:testBarrido
+
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+    java.lang.AssertionError: [tamano-archivo: 300 lineas o mas bloquean — son varias piezas que nadie separo] 
+    Expecting empty but was: ["test/java/bo/aportaya/garantia/CU25RolRealTest.java  366 lineas (limite 300)"]
+        at bo.aportaya.plataforma.pruebas.barrido.Barrido.ningunArchivoBloquea(Barrido.java:46)
+        at bo.aportaya.garantia.BarridoTest.ningunArchivoBloquea(BarridoTest.java:20)
+
+2 tests completed, 1 failed
+
+> Task :servicios:garantia:testBarrido FAILED
+> Task :servicios:garantia:spotlessJava UP-TO-DATE
+> Task :servicios:garantia:spotlessJavaCheck FAILED
+> Task :servicios:garantia:spotlessKotlinGradle UP-TO-DATE
+> Task :servicios:garantia:spotlessKotlinGradleCheck UP-TO-DATE
+
+FAILURE: Build completed with 2 failures.
+
+1: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':servicios:garantia:testBarrido'.
+> There were failing tests. See the report at: file:///home/user/PasanakuBackend/servicios/garantia/build/reports/tests/testBarrido/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+==============================================================================
+
+2: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':servicios:garantia:spotlessJavaCheck' (registered by plugin 'aportaya.base').
+> The following files had format violations:
+      src/main/java/bo/aportaya/garantia/aplicacion/CU29DevolverFondo.java
+          @@ -131,7 +131,8 @@
+           ····························"DEVOLUCION_A_PARTICIPANTES|DEVOLUCION|"·+·fondo.id(),
+           ····························ahora)
+           ····················.isEmpty())·{
+          -················//·R1-08:·el·codigo·AP-CU29-01·tambien·significa·"reintenta";·el·motivo·estable·dice·que·esto·es·definitivo.
+          +················//·R1-08:·el·codigo·AP-CU29-01·tambien·significa·"reintenta";·el·motivo·estable·dice·que·esto·es
+          +················//·definitivo.
+           ················throw·new·ErrorDeNegocio(
+           ························CodigoError.de(29,·1),
+           ························"El·fondo·ya·se·devolvio:·no·se·reparte·dos·veces.",
+      src/main/java/bo/aportaya/garantia/infraestructura/FondoRepositorio.java
+          @@ -93,7 +93,6 @@
+           ················.fetchOptional(r·->·r.value1());
+           ····}
+           
+          -
+           ····/**·El·recargo·por·mora·anotado·por·una·transaccion·de·billetera,·si·lo·hay·(tableros,·H1.S2.M4).·*/
+           ····public·Optional<RecargoAnotado>·recargoAnotado(DSLContext·dsl,·UUID·transaccionBilleteraId)·{
+           ········return·dsl.select(DSL.field("fondo_id",·UUID.class),·DSL.field("monto",·BigDecimal.class))
+      src/test/java/bo/aportaya/garantia/CU25RolRealTest.java
+          @@ -48,9 +48,12 @@
+           ········ContextoSesion·suyo·=·contextoDe(usuario);
+           ········//·Con·el·rol·real·rige·RLS:·pol_registro_incumplimiento_titular·solo·deja·ver·el·expediente·a·un·rol
+           ········//·privilegiado·(BACKOFFICE,·CUMPLIMIENTO,·AUDITOR)·o·al·sistema.·El·resto·de·la·suite·conecta·como·dueno·y·RLS
+          -········//·no·le·aplica.·Quien·resuelve·aca·es·BACKOFFICE·(ver·EJ1-N2·en·el·REPORTE:·el·endpoint·pide·GRUPO_ADMINISTRAR).
+          +········//·no·le·aplica.·Quien·resuelve·aca·es·BACKOFFICE·(ver·EJ1-N2·en·el·REPORTE:·el·endpoint·pide
+          +········//·GRUPO_ADMINISTRAR).
+           ········ContextoSesion·gestor·=·ContextoSesion.de(
+          -················fixtura.usuario(),·"BACKOFFICE",·new·bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
+          +················fixtura.usuario(),
+          +················"BACKOFFICE",
+          +················new·bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
+           ········SalidaDeclaracion·declarado·=·transaccion.execute(t·->·expedienteCU.declarar(
+           ················new·EntradaDeclaracion(
+           ························"EXP-"·+·corto(),
+          @@ -136,7 +139,8 @@
+           ············hilos.shutdown();
+           ········}
+           
+          -········System.out.printf("EJ1-N1·CU-25·resoluciones·simultaneas:·exitos=%d·subsanados=%d·rechazos=%s%n",
+          +········System.out.printf(
+          +················"EJ1-N1·CU-25·resoluciones·simultaneas:·exitos=%d·subsanados=%d·rechazos=%s%n",
+           ················exitos,·subsanados(e.id()),·rechazos.stream().distinct().toList());
+           ········assertThat(exitos).isEqualTo(1);
+           ········assertThat(subsanados(e.id())).isEqualTo(1);
+          @@ -153,10 +157,24 @@
+           ········var·escenario·=·fixtura.escenario(usuario);
+           ········ContextoSesion·suyo·=·contextoDe(usuario);
+           ········SalidaDeclaracion·declarado·=·transaccion.execute(t·->·expedienteCU.declarar(
+      ... (179 more lines that didn't fit)
+  Violations also present in:
+      src/test/java/bo/aportaya/garantia/CUIngresoAlFondoTest.java
+      src/test/java/bo/aportaya/garantia/FondoRepositorioTest.java
+  Run './gradlew :servicios:garantia:spotlessApply' to fix these violations.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+==============================================================================
+
+BUILD FAILED in 22s
+38 actionable tasks: 5 executed, 33 up-to-date
+EXIT=1

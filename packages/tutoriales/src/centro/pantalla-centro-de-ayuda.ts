@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal } from '@angular/core'
-import { Router } from '@angular/router'
+import { Router, RouterLink } from '@angular/router'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
-import { BandaDeProposito } from '@aportaya/ui/banda-de-proposito/banda-de-proposito'
+import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { EstadoVacio } from '@aportaya/ui/estado-vacio/estado-vacio'
 import { MotorDeTutoriales } from '../motor'
 import { ProgresoDeTutoriales } from '../progreso'
@@ -24,11 +24,13 @@ import { PRESENTACION_DEL_CENTRO, presentacionPorOmision, textosAyuda } from './
 @Component({
   selector: 'ap-pantalla-centro-de-ayuda',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BandaDeProposito, EstadoVacio, Alerta, FiltrosDeAyuda, ResumenDeAvance, TarjetaDeTutorial],
+  imports: [RouterLink, Alerta, CabeceraDePagina, EstadoVacio, FiltrosDeAyuda, ResumenDeAvance, TarjetaDeTutorial],
   template: `
-    <ap-banda-de-proposito [texto]="presentacion.proposito" />
     <main>
-      <h1>{{ presentacion.titulo }}</h1>
+      <ap-cabecera-de-pagina [titulo]="presentacion.titulo" [descripcion]="presentacion.proposito" icono="libro" />
+      @if (presentacion.guia; as guia) {
+        <a class="guia" [routerLink]="guia.ruta">{{ guia.texto }}</a>
+      }
 
       @if (registro.problemas().length > 0) {
         <ap-alerta tono="error" [titulo]="t.problemasTitulo">{{ t.problemasAyuda }}</ap-alerta>
@@ -69,6 +71,8 @@ import { PRESENTACION_DEL_CENTRO, presentacionPorOmision, textosAyuda } from './
   styles: `
     main { padding: var(--s5); max-width: 64rem; display: flex; flex-direction: column; gap: var(--s4); }
     h1 { margin: 0; }
+    .guia { display: inline-flex; align-items: center; align-self: flex-start; min-height: var(--area-tactil); color: var(--brand-texto); font: var(--t-cuerpo-fuerte); }
+    .guia:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
     .sugerido { display: flex; flex-direction: column; gap: var(--s2); }
     .etiqueta { margin: 0; color: var(--text-3); font: var(--t-etiqueta); letter-spacing: var(--t-etiqueta-track); text-transform: uppercase; }
     .lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: var(--s4); }

@@ -1,0 +1,43 @@
+# H2.S3.M2 — docker compose config -q sobre cada compose del repo (no se levanta nada). Docker version 29.6.2, build dfc4efb; Docker Compose version v5.3.1
+
+## Generadores que producen o leen los compose
+$ python3 scripts/generar_compose.py --coolify && git diff --exit-code -- docker-compose.coolify.yml despliegue/coolify/   (paso 6h de ci.yml)
+compose desplegado (Coolify): 15 servicios -> docker-compose.coolify.yml
+  front backoffice -> despliegue/coolify/backoffice.yml
+  front web -> despliegue/coolify/web.yml
+  front movil -> despliegue/coolify/movil.yml
+generador exit=0
+deriva exit=0
+$ python3 scripts/generar_k8s.py   (paso 6e)
+conexiones en el pico: 700 de 1000 que acepta PgBouncer
+total: 36 archivos generados · reglas de ADR-037 verificadas
+exit=0
+$ python3 scripts/generar_compose.py   (genera despliegue/compose/servicios.yml, ignorado por .gitignore)
+compose perfil `todo`: 15 servicios -> despliegue/compose/servicios.yml
+exit=0
+!! despliegue/compose/servicios.yml
+
+## Validacion
+# arbol: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-aab306e108c1b5fc3
+$ docker compose -f docker-compose.coolify.yml config -q
+exit=0 (advertencias de variable sin definir: 62)
+$ docker compose -f despliegue/compose/base.yml config -q
+exit=0 (advertencias de variable sin definir: 0)
+$ docker compose -f despliegue/coolify/backoffice.yml config -q
+exit=0 (advertencias de variable sin definir: 0)
+$ docker compose -f despliegue/coolify/movil.yml config -q
+exit=0 (advertencias de variable sin definir: 0)
+$ docker compose -f despliegue/coolify/web.yml config -q
+exit=0 (advertencias de variable sin definir: 2)
+$ docker compose -f despliegue/ensayos/arranque/infra.yml config -q
+exit=0 (advertencias de variable sin definir: 10)
+$ docker compose -f docker-compose.coolify.yml -f despliegue/ensayos/arranque/servicios.override.yml config -q
+exit=0 (advertencias de variable sin definir: 62)
+(GRAFANA_ADMIN_PASSWORD=relleno-de-validacion solo para la interpolacion)
+$ docker compose -f despliegue/compose/base.yml -f despliegue/observabilidad/compose.yml config -q
+exit=0 (advertencias de variable sin definir: 0)
+(servicios.yml lo genera scripts/generar_compose.py; esta en .gitignore)
+$ docker compose -f despliegue/compose/base.yml -f despliegue/compose/servicios.yml config -q
+exit=0 (advertencias de variable sin definir: 0)
+$ docker compose -f despliegue/compose/base.yml -f despliegue/compose/servicios.yml -f despliegue/kong/replicas.yml config -q
+exit=0 (advertencias de variable sin definir: 0)

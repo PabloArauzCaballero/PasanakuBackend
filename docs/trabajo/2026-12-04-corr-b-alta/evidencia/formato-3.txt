@@ -1,0 +1,4 @@
+$ dart format lib test
+Formatted lib/pantallas/identidad/dominio/resguardo_de_verificacion.dart
+Formatted 751 files (1 changed) in 0.68 seconds.
+EXIT 0

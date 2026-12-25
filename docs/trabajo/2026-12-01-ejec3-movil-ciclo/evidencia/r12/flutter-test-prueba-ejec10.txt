@@ -1,0 +1,6 @@
+# MERGE LOCAL DE PRUEBA, NO EMPUJADO: ba4d62208 = 0df4c9f9a (rama) + origin/claude/mvp-ejec10-entregas-stepup 41b38f551; conflictos solo en entregas.yaml y cliente dart de entregas, tomados de EJEC-10 (dueño)
+## 1.ª corrida: rc=1, +1155 ~1 -55, todos «loading …»: ENVIRONMENT — build_runner solo en entregas tras regenerar todos los clientes; falta p.ej. clientes/dart/nucleo-financiero/lib/src/model/destino_de_retiro.g.dart
+## 2.ª corrida tras apps/movil/scripts/generar-clientes.sh (gen=0) y flutter analyze «No issues found!»:
+$ cd apps/movil && flutter test
+08:52 +3137 ~1: All tests passed!
+rc=0

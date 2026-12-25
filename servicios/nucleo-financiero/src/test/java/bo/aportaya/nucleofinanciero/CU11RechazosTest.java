@@ -50,8 +50,7 @@ class CU11RechazosTest extends BaseDeBilletera {
 
     private SalidaRetiro pedir(Escenario e, String monto, String clave) {
         return transaccion.execute(t -> retiroCU.solicitar(
-                new EntradaRetiro(clave, e.cuenta(), bob(monto), bob("5.00"), e.instrumento(), true, true, false),
-                e.ctx()));
+                new EntradaRetiro(clave, e.cuenta(), bob(monto), bob("5.00"), e.instrumento(), true, true), e.ctx()));
     }
 
     @Test
@@ -176,9 +175,9 @@ class CU11RechazosTest extends BaseDeBilletera {
                         INSERT INTO nucleo_financiero.orden_retiro
                             (id, cuenta_billetera_id, instrumento_destino_id, solicitada_por,
                              monto_solicitado, costo_retiro, monto_neto, moneda, estado,
-                             mfa_verificado, requiere_doble_aprobacion, clave_idempotencia, solicitada_en)
+                             mfa_verificado, clave_idempotencia, solicitada_en)
                         VALUES (gen_random_uuid(), '%s', '%s', '%s', 10.00, 1.00, 9.00, 'BOB',
-                                'PENDIENTE', true, false, 'r-bil09', now())
+                                'PENDIENTE', true, 'r-bil09', now())
                         """
                                 .formatted(cuenta, sinVerificar, usuario)))
                 .contains("R-BIL-09");
@@ -198,8 +197,7 @@ class CU11RechazosTest extends BaseDeBilletera {
         ContextoSesion ctx = contextoDe(usuario);
 
         assertThatThrownBy(() -> transaccion.execute(t -> retiroCU.solicitar(
-                        new EntradaRetiro("r-bil11", cuenta, bob("50.00"), bob("5.00"), instrumento, true, true, false),
-                        ctx)))
+                        new EntradaRetiro("r-bil11", cuenta, bob("50.00"), bob("5.00"), instrumento, true, true), ctx)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("suspendidos temporalmente");
     }
@@ -238,30 +236,9 @@ class CU11RechazosTest extends BaseDeBilletera {
         ContextoSesion ctx = contextoDe(usuario);
 
         assertThatThrownBy(() -> transaccion.execute(t -> retiroCU.solicitar(
-                        new EntradaRetiro("r-lim01", cuenta, bob("50.00"), bob("5.00"), instrumento, true, true, false),
-                        ctx)))
+                        new EntradaRetiro("r-lim01", cuenta, bob("50.00"), bob("5.00"), instrumento, true, true), ctx)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("deniega por omision");
-    }
-
-    @Test
-    @DisplayName("rechaza por R-SEG-04")
-    void rechazaRSEG04() {
-        // ck_retiro_doble_aprobacion: cuando se exige doble aprobacion, quien aprueba
-        // no puede ser quien solicito. Cuatro ojos.
-        Escenario e = escenario("500.00");
-
-        assertThat(rechazaLaBase(
-                        """
-                        INSERT INTO nucleo_financiero.orden_retiro
-                            (id, cuenta_billetera_id, instrumento_destino_id, solicitada_por, aprobada_por,
-                             monto_solicitado, costo_retiro, monto_neto, moneda, estado,
-                             mfa_verificado, requiere_doble_aprobacion, clave_idempotencia, solicitada_en)
-                        VALUES (gen_random_uuid(), '%s', '%s', '%s', '%s', 10.00, 1.00, 9.00, 'BOB',
-                                'AUTORIZADA', true, true, 'r-seg04', now())
-                        """
-                                .formatted(e.cuenta(), e.instrumento(), e.usuario(), e.usuario())))
-                .contains("ck_retiro_doble_aprobacion");
     }
 
     @Test

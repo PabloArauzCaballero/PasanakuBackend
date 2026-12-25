@@ -1,0 +1,11 @@
+$ cd packages/simulado && yarn contratos && yarn ejemplos (sin --forzar)
+ejemplos: 4 creados · 1 reescritos por retiro (410) · 394 conservados ...
+# Lo que reescribió NO viene de identidad 1.2.0: 4 creados son aportes/* (fuera de lote) y asignarRolesUsuarioInterno quedó deprecated en 7189c7ad2 (anterior). Se revirtieron: no se commitea nada de packages/simulado.
+# abrirDesafioDeStepUp.json solo tiene cuerpos de RESPUESTA; 1.2.0 cambia el enum del REQUEST: el ejemplo no se invalida.
+$ yarn vitest run pruebas/ejemplos-contra-esquema.spec.ts   (ejemplos sin tocar)
+
+ Test Files  1 passed (1)
+      Tests  396 passed (396)
+   Start at  22:13:18
+   Duration  3.06s (transform 31ms, setup 0ms, import 95ms, tests 2.84s, environment 0ms)
+

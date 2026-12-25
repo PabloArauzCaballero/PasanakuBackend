@@ -1,0 +1,181 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.61kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/kong:3.9.1
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 87.96kB done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/kong:3.9.1@sha256:76c14b93e989f7f4418039f7f9789ca32564016211c86ac1a18022f4788e7b9c
+#5 resolve docker.io/library/kong:3.9.1@sha256:76c14b93e989f7f4418039f7f9789ca32564016211c86ac1a18022f4788e7b9c 0.0s done
+#5 extracting sha256:cb259a83ac3dd9fea0b394df41df2b298adf0df938fef5999475af18a751c257
+#5 extracting sha256:cb259a83ac3dd9fea0b394df41df2b298adf0df938fef5999475af18a751c257 0.7s done
+#5 DONE 0.7s
+
+#5 [1/3] FROM docker.io/library/kong:3.9.1@sha256:76c14b93e989f7f4418039f7f9789ca32564016211c86ac1a18022f4788e7b9c
+#5 extracting sha256:29c50d4d5acfb66154ee918bd062a98f61ccaae3d5666394983282597191a922 0.0s done
+#5 extracting sha256:c7ab210ff1d911c416f671eca9d48ae5fecf4835361a65a1ee7293b0fd543c71
+#5 extracting sha256:c7ab210ff1d911c416f671eca9d48ae5fecf4835361a65a1ee7293b0fd543c71 1.7s done
+#5 DONE 2.5s
+
+#5 [1/3] FROM docker.io/library/kong:3.9.1@sha256:76c14b93e989f7f4418039f7f9789ca32564016211c86ac1a18022f4788e7b9c
+#5 extracting sha256:ae500fe64d1ab1a86893be2364c944fec4890fb5e90e294ff9df4f46f60e6eb3 done
+#5 DONE 2.5s
+
+#6 [2/3] COPY --chown=kong:kong kong.desplegado.yml /opt/aportaya/kong.yml
+#6 DONE 0.6s
+
+#7 [3/3] COPY --chown=kong:kong inyectar.lua arrancar.sh rutas-solo-test.yml /opt/aportaya/
+#7 DONE 0.0s
+
+#8 exporting to image
+#8 exporting layers 0.0s done
+#8 exporting manifest sha256:2c3b9499b92c8c96b33a3d10a85d1186fe056744629c8f010d1b2c1a578225b4 done
+#8 exporting config sha256:a08a6294c71e8063fb25818e88f4fd43e165b357456df6b0ada5ab1c25085a5b done
+#8 exporting attestation manifest sha256:176091d056a248697958c66116e93b2ed536bd580753f7f8fbe0b1a59f8b14cc done
+#8 exporting manifest list sha256:7e2d5d3c8bcb69a1b6440412b55eb65b562e45d5fc57c43d4d8fd5b0a1e91c74 done
+#8 naming to docker.io/aportaya/kong:revb11
+#8 naming to docker.io/aportaya/kong:revb11 done
+#8 unpacking to docker.io/aportaya/kong:revb11 0.0s done
+#8 DONE 0.1s
+== correcto
+PASS  produccion sin simulador (entorno=produccion, exit 3)
+PASS  produccion sin simulador, sin la variable (entorno=AUSENTE, exit 3)
+PASS  contenedor produccion sin simulador (entorno=produccion, estado=running version=200 simulador=404 simulador-uuid=404 verificacion-de-prueba=404)
+== limite
+PASS  config de TEST sin la variable (entorno=AUSENTE, exit 4)
+PASS  config de TEST con la variable vacia (entorno=VACIO, exit 4)
+PASS  config de TEST en test (entorno=test, exit 3)
+PASS  config de TEST en local (entorno=local, exit 3)
+PASS  config local en local (entorno=local, exit 3)
+PASS  variante ajena-cerrada-con-methods-y-4095 (entorno=produccion, exit 3)
+PASS  variante campos-y-plugins-que-no-tocan-el-camino (entorno=produccion, exit 3)
+PASS  variante cors-con-otros-origenes-en-el-archivo (entorno=produccion, exit 3)
+PASS  variante healthcheck-con-otros-intervalos-y-el-mismo-camino (entorno=produccion, exit 3)
+PASS  variante healthcheck-solo-pasivo (entorno=produccion, exit 3)
+PASS  variante plugins-globales-en-otro-orden (entorno=produccion, exit 3)
+PASS  variante route-ajena-con-methods-y-4096 (entorno=produccion, exit 3)
+PASS  variante targets-ip-ipv6-y-sin-puerto (entorno=produccion, exit 3)
+PASS  variante terminadoras-en-4095 (entorno=produccion, exit 3)
+PASS  variante upstream-sin-healthchecks (entorno=produccion, exit 3)
+PASS  contenedor config de TEST sin la variable (entorno=AUSENTE, estado=exited exit=4)
+PASS  contenedor config de TEST en test (entorno=test, estado=running version=200 simulador=401 simulador-uuid=401 verificacion-de-prueba=401)
+== invalido
+PASS  config de TEST (entorno=produccion, exit 4)
+PASS  config de TEST (entorno=staging, exit 4)
+PASS  config de TEST (entorno=Local, exit 4)
+PASS  config de TEST (entorno=TEST, exit 4)
+PASS  config local (entorno=produccion, exit 4)
+PASS  variante a-marca-codificada-en-un-campo-libre (entorno=produccion, exit 4)
+PASS  variante a-marca-doblemente-codificada (entorno=produccion, exit 4)
+PASS  variante con-methods (entorno=produccion, exit 4)
+PASS  variante e-path-que-no-es-texto (entorno=produccion, exit 4)
+PASS  variante e-plugins-globales-como-objeto (entorno=produccion, exit 4)
+PASS  variante e-preserve-host-como-texto (entorno=produccion, exit 4)
+PASS  variante e-regex-priority-como-texto (entorno=produccion, exit 4)
+PASS  variante e-strip-path-como-texto (entorno=produccion, exit 4)
+PASS  variante e-upstream-sin-nombre (entorno=produccion, exit 4)
+PASS  variante prefijo-plano (entorno=produccion, exit 4)
+PASS  variante r1-replace-uri-con-capturas (entorno=produccion, exit 4)
+PASS  variante r10-03-hueco-en-routes (entorno=produccion, exit 4)
+PASS  variante r10-04-hueco-en-paths (entorno=produccion, exit 4)
+PASS  variante r10-05-services-como-objeto (entorno=produccion, exit 4)
+PASS  variante r10-08-ajena-abierta-con-hosts (entorno=produccion, exit 4)
+PASS  variante r10-08b-separadores-por-debajo-de-las-generales (entorno=produccion, exit 4)
+PASS  variante r10-08c-ajena-abierta-con-methods (entorno=produccion, exit 4)
+PASS  variante r10-08d-separadores-solo-punto-y-coma-en-50 (entorno=produccion, exit 4)
+PASS  variante r10-11-target-con-camino (entorno=produccion, exit 4)
+PASS  variante r10-11b-target-con-camino-sin-marca (entorno=produccion, exit 4)
+PASS  variante r10-16-healthcheck-y-otel-a-vp (entorno=produccion, exit 4)
+PASS  variante r1b-replace-uri-de-route-con-expresion (entorno=produccion, exit 4)
+PASS  variante r2-service-path-pct69 (entorno=produccion, exit 4)
+PASS  variante r3-pre-function-de-route-set-path (entorno=produccion, exit 4)
+PASS  variante r4-captura-global-que-no-es-el-sufijo (entorno=produccion, exit 4)
+PASS  variante r5-service-path-sin-marca-y-strip-path (entorno=produccion, exit 4)
+PASS  variante r6-post-function-upstream-uri (entorno=produccion, exit 4)
+PASS  variante r7-service-url-y-path-handling-v1 (entorno=produccion, exit 4)
+PASS  variante regex-ofuscada-prioridad-mayor (entorno=produccion, exit 4)
+PASS  variante service-con-path (entorno=produccion, exit 4)
+PASS  variante sin-terminadora (entorno=produccion, exit 4)
+PASS  variante terminadora-con-trigger (entorno=produccion, exit 4)
+PASS  variante terminadora-por-debajo-de-qr (entorno=produccion, exit 4)
+PASS  variante terminadora-sin-termination (entorno=produccion, exit 4)
+PASS  variante vp-regex-ofuscada-prioridad-mayor (entorno=produccion, exit 4)
+PASS  variante vp-route-explicita (entorno=produccion, exit 4)
+PASS  variante vp-service-con-path (entorno=produccion, exit 4)
+PASS  variante vp-sin-terminadora (entorno=produccion, exit 4)
+PASS  variante vp-terminadora-por-debajo-de-cuentas (entorno=produccion, exit 4)
+PASS  variante vp-terminadora-solo-ids-cortos (entorno=produccion, exit 4)
+PASS  variante w-entidad-fuera-de-la-lista-filter-chains (entorno=produccion, exit 4)
+PASS  variante w-path-con-escape-al-final (entorno=produccion, exit 4)
+PASS  variante w-path-con-flag (entorno=produccion, exit 4)
+PASS  variante w-path-con-otra-alternativa-fuera-de-camino (entorno=produccion, exit 4)
+PASS  variante w-path-plano-en-route-que-reenvia (entorno=produccion, exit 4)
+PASS  variante w-plugin-desconocido-grpc-gateway (entorno=produccion, exit 4)
+PASS  variante w-plugin-en-un-consumer (entorno=produccion, exit 4)
+PASS  variante w-pre-function-global-otra-fase (entorno=produccion, exit 4)
+PASS  variante w-pre-function-global-otro-codigo (entorno=produccion, exit 4)
+PASS  variante w-request-transformer-global-acotado (entorno=produccion, exit 4)
+PASS  variante w-request-transformer-global-otra-uri (entorno=produccion, exit 4)
+PASS  variante w-request-transformer-vacio-en-route-que-reenvia (entorno=produccion, exit 4)
+PASS  variante w-route-expression (entorno=produccion, exit 4)
+PASS  variante w-route-path-handling (entorno=produccion, exit 4)
+PASS  variante w-route-sin-strip-path-default-true (entorno=produccion, exit 4)
+PASS  variante w-route-strip-path-true (entorno=produccion, exit 4)
+PASS  variante w-service-path (entorno=produccion, exit 4)
+PASS  variante w-service-url (entorno=produccion, exit 4)
+PASS  variante x15-route-de-aportes-con-termination-acotado (entorno=produccion, exit 4)
+PASS  variante x15-route-de-entregas-con-termination-acotado (entorno=produccion, exit 4)
+PASS  variante x15-terminadora-del-borde-acotada-a-consumer-group (entorno=produccion, exit 4)
+PASS  variante x15-terminadora-del-borde-acotada-a-consumer (entorno=produccion, exit 4)
+PASS  variante x15-terminadora-del-borde-que-nombra-un-service (entorno=produccion, exit 4)
+PASS  variante x15-terminadora-dentro-de-un-service (entorno=produccion, exit 4)
+PASS  variante x15b-corte-de-primer-nivel-que-nombra-un-service (entorno=produccion, exit 4)
+PASS  variante x15b-corte-dentro-de-un-service (entorno=produccion, exit 4)
+PASS  variante x16-terminadora-del-borde-solo-grpc (entorno=produccion, exit 4)
+PASS  variante y1-vp-uuid-prioridad-9999 (entorno=produccion, exit 4)
+PASS  variante y1b-vp-uuid-sin-sonda-prioridad-9999 (entorno=produccion, exit 4)
+PASS  variante y2-simulador-sin-U-prioridad-9999 (entorno=produccion, exit 4)
+PASS  variante y2b-simulador-sin-sonda-prioridad-9999 (entorno=produccion, exit 4)
+PASS  variante y4-vp-uuid-con-methods-prioridad-0 (entorno=produccion, exit 4)
+PASS  variante y5-terminadoras-8192-desbordan-a-0 (entorno=produccion, exit 4)
+PASS  variante y5-vp-uuid-4096-terminadoras-8192 (entorno=produccion, exit 4)
+PASS  variante z1-healthcheck-al-simulador (entorno=produccion, exit 4)
+PASS  variante z1b-healthcheck-a-otro-camino-sin-marca (entorno=produccion, exit 4)
+PASS  variante z1c-healthcheck-activo-sin-http-path (entorno=produccion, exit 4)
+PASS  variante z1d-upstream-con-campo-fuera-del-schema (entorno=produccion, exit 4)
+PASS  variante z1e-healthcheck-con-campo-fuera-del-schema (entorno=produccion, exit 4)
+PASS  variante z1f-target-con-campo-fuera-del-schema (entorno=produccion, exit 4)
+PASS  variante z2-otel-al-simulador (entorno=produccion, exit 4)
+PASS  variante z2b-otel-a-otro-destino-sin-marca (entorno=produccion, exit 4)
+PASS  variante z2c-otel-con-logs-endpoint (entorno=produccion, exit 4)
+PASS  variante z2d-otel-con-endpoint-viejo (entorno=produccion, exit 4)
+PASS  variante z2e-rate-limiting-global-con-otro-redis (entorno=produccion, exit 4)
+PASS  variante z2f-plugin-global-de-mas (entorno=produccion, exit 4)
+PASS  variante z2g-plugin-global-de-menos (entorno=produccion, exit 4)
+PASS  variante z2h-plugin-global-repetido (entorno=produccion, exit 4)
+PASS  variante z2i-plugin-global-con-campo-distinto (entorno=produccion, exit 4)
+PASS  variante z3-otel-de-route (entorno=produccion, exit 4)
+PASS  variante z3b-rate-limiting-de-route-con-otro-redis (entorno=produccion, exit 4)
+PASS  variante z3c-rate-limiting-de-route-con-redis-host-viejo (entorno=produccion, exit 4)
+PASS  contenedor config de TEST en produccion (entorno=produccion, estado=exited exit=4)
+PASS  contenedor X15 (route de aportes con termination acotado) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor Y1 (regex con UUID hacia verificacion-de-prueba) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor Y2 (regex sin U hacia el simulador) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor R4 (captura global que no es el sufijo) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor R1b (replace.uri de route) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor Z1 (healthcheck activo al simulador) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor Z2 (opentelemetry al simulador) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor R10-16 (healthcheck y opentelemetry a verificacion-de-prueba) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor R10-08 (ajena abierta con hosts) (entorno=produccion, estado=exited exit=4)
+GUARDIA OK: aportaya/kong:revb11 no arranca con la pasarela simulada fuera de local/test
+OK: aportaya/kong:revb11 trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) y la guardia de arranque

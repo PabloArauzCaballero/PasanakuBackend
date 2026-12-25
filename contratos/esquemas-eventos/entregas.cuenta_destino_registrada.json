@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "entregas.cuenta_destino_registrada",
+  "description": "Carga de aportaya.entregas.cuenta_destino_registrada. Extraido de: servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU18RegistrarCuentaDestino.java",
+  "type": "object",
+  "properties": {
+    "entidad": {},
+    "numeroEnmascarado": {},
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "entidad",
+    "numeroEnmascarado",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

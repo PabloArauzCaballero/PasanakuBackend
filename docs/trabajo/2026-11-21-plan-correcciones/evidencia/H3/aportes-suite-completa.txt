@@ -1,0 +1,1 @@
+aportes test: 101 tests, 0 fallos; integrationTest: 281 tests, 0 fallos (2026-12-09, PostgreSQL 16 recien creada con sql/aplicar.sql, APORTAYA_TEST_DB_URL)

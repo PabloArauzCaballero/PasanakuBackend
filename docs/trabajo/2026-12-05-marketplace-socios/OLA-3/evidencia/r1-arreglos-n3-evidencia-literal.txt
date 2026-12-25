@@ -1,0 +1,9 @@
+# R1 N-3 · evidencia literal restaurada
+$ diff <(git show 3fd76d94c:OLA-3/evidencia/h3-cableado-catalogos.txt) <(tail -n +2 OLA-3/evidencia/h3-cableado-catalogos.txt) && echo IDENTICO
+IDENTICO
+$ head -1 h3-cableado-catalogos.txt
+# NOTA R1 N-3 (2026-12-05): salida previa a la renumeración: CU-150…157 de esta corrida = CU-151…158 actuales. Las líneas de abajo son literales de la corrida original (commit 3fd76d94c).
+$ diff <(git show 3fd76d94c:OLA-3/evidencia/h3-gates-ci-locales.txt) <(tail -n +2 OLA-3/evidencia/h3-gates-ci-locales.txt) && echo IDENTICO
+IDENTICO
+$ head -1 h3-gates-ci-locales.txt
+# NOTA R1 N-3 (2026-12-05): salida previa a la renumeración: CU-150…157 de esta corrida = CU-151…158 actuales. Las líneas de abajo son literales de la corrida original (commit 3fd76d94c).

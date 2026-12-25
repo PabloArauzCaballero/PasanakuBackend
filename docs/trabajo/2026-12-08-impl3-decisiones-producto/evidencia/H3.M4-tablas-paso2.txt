@@ -1,0 +1,12 @@
+$ grep -rn "cesion_derecho" servicios/*/src/main --include=*.java
+servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/CesionRepositorio.java:10: * {@code cesion_derecho}, SOLO LECTURA: a quien le corresponde el pozo de un turno cuyo derecho de cobro se cedio
+servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/CesionRepositorio.java:22:                .from(DSL.table(DSL.name("entregas", "cesion_derecho")))
+
+$ grep -rln -E "subasta_cupo|puja_subasta|oferta_turno" servicios/*/src/main
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+servicios/entregas/src/main/resources/openapi/entregas.yaml
+(salvo catalogo-datos.json de auditoria: solo descripcion del catalogo)
+
+175:CONTRAER_H4S5M6 = True
+197:# CONTRACT de la mudanza. Apagado a proposito, como CONTRAER_H4S5M6: se enciende recien con el conteo en TEST
+199:CONTRAER_H4S3M3 = False

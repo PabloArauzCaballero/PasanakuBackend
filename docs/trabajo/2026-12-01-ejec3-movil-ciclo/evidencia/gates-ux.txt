@@ -1,0 +1,11 @@
+$ dart analyze --fatal-infos
+Analyzing movil...
+No issues found!
+$ dart format --output=none --set-exit-if-changed lib test
+Formatted 710 files (0 changed) in 2.50 seconds.
+rc=0
+$ python3 ../../scripts/verificar_frontend.py movil
+
+TODO OK
+$ flutter test (test:front: unidad widget contrato identidad pasanaku billetera navegacion) — re-corrida tras corregir crear_grupo_etapa_test (TEST_BUG de scroll)
+02:39 +1015: All tests passed!

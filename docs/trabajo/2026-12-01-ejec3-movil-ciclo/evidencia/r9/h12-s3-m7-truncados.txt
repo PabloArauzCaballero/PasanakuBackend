@@ -1,0 +1,23 @@
+H12.S3.M7 — truncados al 200 % (EJEC-3z2). Linux, Flutter 3.44.8.
+
+$ flutter test test/widget/barra_pestanas_texto_grande_test.dart   (paquete)
+00:01 +7: All tests passed!
+  sin el arreglo (git stash de barra_pestanas.dart):
+  escalas distintas en la misma barra: {Inicio: 1.3, Grupos: 1.3, Movimientos: 1.0121722785657385, ...
+  escalas distintas en la misma barra: {Inicio: 2.0, Grupos: 1.7826295168402908, Movimientos: ...
+
+$ flutter test test/widget/acciones_rapidas_texto_grande_test.dart   (paquete)
+00:00 +3: All tests passed!
+  sin el arreglo: Aportar y Recargar pegados: [Rect.fromLTRB(23.2, 84.0, 118.1, 122.0), Rect.fromLTRB(125.5, 84.0, ...
+  00:00 +2 -1: Some tests failed.
+
+$ flutter test test/capturas/truncados_200_test.dart   (apps/movil)
+00:02 +12: All tests passed!
+  sin el arreglo: 4 rojos a 360 (claro y oscuro):
+  «Estás en 1 grupo» partido a mitad de palabra
+  nombre Rect.fromLTRB(85.0, 33.0, 189.3, 114.0) en tarjeta Rect.fromLTRB(16.0, 16.0, 344.0, 131.0)
+  00:02 +8 -4: Some tests failed.
+
+Nota de medición: la primera versión del test pasaba con el defecto a la vista en la captura
+(«Está / s en / 1 gr / upo» no tiene maxLines, así que didExceedMaxLines no lo ve); se endureció
+con la comprobación de palabra partida. Se miraron las capturas r9/capturas/fila-de-grupos-* y chip-de-turno-*.

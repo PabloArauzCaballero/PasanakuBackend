@@ -1,0 +1,32 @@
+# H3.S2 (R9-07, R9-09) — CU-83: cada envío aislado, reclamo por envío con la marca del lote, tiempo máximo del proveedor
+
+## ANTES — código de CU-83 de 9a907574 (reserva de todo el lote con intentos+1, ramas de cola muerta sin try, sin tiempo máximo)
+   Variante R9-09 del ANTES: la réplica B se disparaba dentro de la llamada al proveedor de A (el código viejo no cortaba esa llamada).
+$ ./gradlew :servicios:notificaciones:integrationTest --rerun --tests '*CU83VenenoRolRealTest'   -> EXIT=1
+suite bo.aportaya.notificaciones.CU83VenenoRolRealTest: tests=5 skipped=0 failures=2 errors=0
+  FAILED  rls: R9-09 · Dado un proveedor lento y una reserva que vence a mitad del lote · Cuando otra réplica toma la cola mientras la primera todavía está enviando · Entonces cada mensaje sale una sola vez
+          org.opentest4j.AssertionFailedError: [7cd726ac-fa5c-4187-b26f-e57f233a5a7e] / expected: 1L / but was: 2L
+  PASSED  rls: Dados envíos en la partición obligatoria y en la masiva · Cuando corre el trabajo de despacho con el rol real · Entonces salen los dos, una vez cada uno, y la cola queda vacía
+  PASSED  rls: Dado un lote con un envío bueno y uno veneno (no se puede marcar), con el rol real y sin transacción de afuera · Cuando se despacha hasta vaciar la cola · Entonces el bueno sale UNA vez y queda ENVIADO, y el veneno agota sus intentos y termina en cola muerta
+  FAILED  rls: R9-07 · Dado un envío que ya agotó sus intentos y que cola_muerta no acepta, otro sano detrás en la misma partición y otro en la transaccional · Cuando el trabajo de despacho corre tres vueltas · Entonces el sano y el transaccional salen una vez cada uno, el sano gasta un solo intento y el veneno no corta nada
+          org.opentest4j.AssertionFailedError: / expected: 1L / but was: 0L
+  PASSED  rls: Cuando sale un envío, la reserva (intentos + 1 y bloqueada_hasta) ya está confirmada y otra conexión la ve: el envío ocurre fuera de la transacción que lo tomó
+
+## DESPUÉS — tomar y reservar el lote (marca) → reclamar cada envío justo antes de mandarlo (intentos+1 solo si conserva la marca) → enviar con tiempo máximo → registrar en su transacción; cada envío y cada partición aislados
+   Variante R9-09 del DESPUÉS: B corre en su propio hilo (como otra réplica real); dentro de la llamada de A el tiempo máximo nuevo (800 ms) la habría cortado. 1.ª corrida: el último envío quedó en cola por esa interrupción (TEST_BUG del armado, no del producto); corregido.
+$ ./gradlew --continue :servicios:notificaciones:test :servicios:notificaciones:integrationTest --rerun   -> EXIT=0
+suite bo.aportaya.notificaciones.CU83VenenoRolRealTest: tests=6 skipped=0 failures=0 errors=0
+  PASSED  rls: R9-09 · Dado un proveedor lento y una reserva que vence a mitad del lote · Cuando otra réplica toma la cola mientras la primera todavía está enviando · Entonces cada mensaje sale una sola vez
+  PASSED  rls: R9-09 · Dado un proveedor que no contesta dentro del tiempo máximo · Cuando se despacha con el rol real · Entonces el envío no queda colgado: cuenta como no aceptado y vuelve a la cola con un intento gastado
+  PASSED  rls: Dados envíos en la partición obligatoria y en la masiva · Cuando corre el trabajo de despacho con el rol real · Entonces salen los dos, una vez cada uno, y la cola queda vacía
+  PASSED  rls: Dado un lote con un envío bueno y uno veneno (no se puede marcar), con el rol real y sin transacción de afuera · Cuando se despacha hasta vaciar la cola · Entonces el bueno sale UNA vez y queda ENVIADO, y el veneno agota sus intentos y termina en cola muerta
+  PASSED  rls: R9-07 · Dado un envío que ya agotó sus intentos y que cola_muerta no acepta, otro sano detrás en la misma partición y otro en la transaccional · Cuando el trabajo de despacho corre tres vueltas · Entonces el sano y el transaccional salen una vez cada uno, el sano gasta un solo intento y el veneno no corta nada
+  PASSED  rls: Cuando sale un envío, la reserva (intentos + 1 y bloqueada_hasta) ya está confirmada y otra conexión la ve: el envío ocurre fuera de la transacción que lo tomó
+suite bo.aportaya.notificaciones.CU83DespachoDeLaColaTest: tests=2 skipped=0 failures=0 errors=0
+  PASSED  concurrencia: el trabajo de despacho es programado, con un solo dueño entre réplicas (ShedLock) y apagado salvo que se encienda
+  PASSED  concurrencia: R9-09 · una configuración en la que la vuelta no cabe en el candado, o el lote no cabe en la reserva, o la reserva no supera el tiempo máximo del proveedor, no arranca
+
+## Estabilidad (depende de tiempos del proveedor lento): 3 corridas más
+corrida 1 EXIT=0 suite bo.aportaya.notificaciones.CU83VenenoRolRealTest: tests=6 skipped=0 failures=0 errors=0
+corrida 2 EXIT=0 suite bo.aportaya.notificaciones.CU83VenenoRolRealTest: tests=6 skipped=0 failures=0 errors=0
+corrida 3 EXIT=0 suite bo.aportaya.notificaciones.CU83VenenoRolRealTest: tests=6 skipped=0 failures=0 errors=0

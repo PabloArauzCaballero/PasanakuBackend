@@ -1,0 +1,58 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarCategoriasDeLaTienda",
+  "metodo": "get",
+  "ruta": "/publicidad/categorias",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "codigo": "ALMACEN",
+            "nombre": "Almacén y abarrotes",
+            "orden": 10,
+            "iconoClave": "almacen"
+          },
+          {
+            "codigo": "TECNOLOGIA",
+            "nombre": "Tecnología",
+            "orden": 20,
+            "iconoClave": "tecnologia"
+          },
+          {
+            "codigo": "HOGAR",
+            "nombre": "Hogar",
+            "orden": 30,
+            "iconoClave": "hogar"
+          },
+          {
+            "codigo": "SALUD_FARMACIA",
+            "nombre": "Salud y farmacia",
+            "orden": 40,
+            "iconoClave": "salud_farmacia"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "codigo": "SERVICIOS",
+            "nombre": "Servicios",
+            "orden": 140,
+            "iconoClave": "servicios"
+          }
+        ]
+      }
+    }
+  }
+}

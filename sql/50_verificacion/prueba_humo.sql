@@ -6,7 +6,7 @@
 --  que debería ser imposible de violar no está protegiendo nada.
 --
 --  Funciona igual con la base recién creada o ya sembrada: usa códigos y
---  monedas propios que no colisionan con los catálogos de seeders/.
+--  monedas propios que no colisionan con los catálogos de infra/seeders/.
 --
 --  Este archivo está escrito a mano (el resto de sql/ es generado).
 -- =====================================================================
@@ -155,10 +155,34 @@ $q$);
 -- UPDATE de estado, ADR-027: evento_dominio ya no está sellado; 29 → 30 al sellar
 -- indicador_kpi, que pasó a append-only para que un indicador recalculado no pise
 -- la serie anterior; 30 → 31 al sellar evidencia_mfa_consumida para impedir
--- que un jti de step-up ya consumido se vuelva reutilizable).
-SELECT CASE WHEN count(*) = 31
-            THEN 'OK    · R-AUD-01 las 31 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 31 tablas selladas' END
+-- que un jti de step-up ya consumido se vuelva reutilizable; 31 → 47 al sellar los
+-- libros de dinero, inversión, publicidad y cumplimiento que se sumaron a APPEND_ONLY:
+-- las 47 coinciden una a una con scripts/modelo.py, no falta ningún sello; 47 → 51
+-- al sellar pago, reembolso y sus dos historiales de estado, R-BIL-30, F1.L1.M08;
+-- 51 → 52 al sellar parametro_congelado_grupo, la copia de los parámetros
+-- financieros de cada grupo, R-TAR-17, F3.S8.M2a; 52 → 53 al sellar
+-- evidencia_step_up_consumida, el jti del step-up de gobierno de accesos, GU-11;
+-- 55 → 57 al sellar transparencia.componente_score, R9-08 (9a9075748), y
+-- transparencia.snapshot_reputacion, R9-04 (7d240746e): la historia del puntaje
+-- y la foto que respalda un certificado no se reescriben);
+-- 57 → 59 al sellar historial_estado_entrega y evidencia_step_up_entrega, EJEC10 B-12/B-20;
+-- 59 → 60 al sellar pedido_refondeo, la clave de idempotencia del refondeo, EJEC10 R10-05;
+-- 60 → 61 al sellar verificacion_cuenta_destino, la decision del operador sobre una cuenta destino, EJEC10 P-25
+-- (EJEC10 H19, R10-41: nice-mayer corrigio a 57 sin las cuatro de entregas; unidas, 61);
+-- 61 → 62 al sellar calificacion_turno, la foto de la calificación que fija el orden de cobro al
+-- iniciar el grupo, R-GRP-21, ADR-059 (EJEC10 integración 25: nice-mayer 58 + las cuatro de entregas);
+-- 62 → 63 al sellar conversaciones.evento_conversacion, el feed que se reanuda tras un corte, R-CHT-03, ADR-071
+-- (MKT Ola 3). Con kyc (#596) no cambia: su módulo 16 no trae tablas append-only.
+-- 63 → 61 al retirar movimiento_reserva y recuperacion_respaldo con el respaldo empresarial, H2.S1.M3 (F2.M3);
+-- 61 → 63 al sellar webhook_pasarela e historial_estado_webhook, R-BIL-36 (F1.L1.M08, parte webhook).
+-- 63 → 64 al sellar transparencia.logro_de_grupo, el logro «Grupo perfecto» una vez por ciclo, H3.S7.M3.
+-- 64 → 63 al retirar organizador.decision_habilitacion (D25, H5.S1.M3: CONTRAER_H5S1M3).
+-- 63 → 66 al sellar aceptacion_contrato, intento_validacion_token y envio_regulatorio (F1.L4.M24, R-AUD-16).
+-- 66 → 67 al sellar kyc.foto_expediente (F1.L4.M20).
+-- 67 → 69 al sellar auditoria.despliegue_registrado y auditoria.respaldo_registrado (L6, 2026-12-12).
+SELECT CASE WHEN count(*) = 69
+            THEN 'OK    · R-AUD-01 las 69 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 69 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -710,13 +734,13 @@ SELECT CASE WHEN NOT EXISTS (
 
 -- R-SEG-12 · lo irreversible se confirma con el segundo factor
 SELECT pg_temp.debe_fallar('R-SEG-12 permiso APROBAR sin segundo factor', $q$
-  INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa)
-  VALUES ('ZZ_APROBAR_SIN_MFA', 'prueba', 'zz', 'APROBAR', FALSE)
+  INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_riesgo)
+  VALUES ('ZZ_APROBAR_SIN_MFA', 'prueba', 'zz', 'APROBAR', FALSE, 'ALTO')
 $q$);
 
 SELECT pg_temp.debe_pasar('R-SEG-12 el mismo permiso con segundo factor entra', $q$
-  INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa)
-  VALUES ('ZZ_APROBAR_CON_MFA', 'prueba', 'zz', 'APROBAR', TRUE)
+  INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_riesgo)
+  VALUES ('ZZ_APROBAR_CON_MFA', 'prueba', 'zz', 'APROBAR', TRUE, 'ALTO')
 $q$);
 
 -- --- restricciones que exigen datos de varios módulos: se verifica que
@@ -779,18 +803,12 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-REP-06 tg_resena_convivencia',         'tg_resena_convivencia'),
       ('R-GAR-01 ck_incumplimiento_plazo_guardado','ck_incumplimiento_plazo_guardado'),
       ('R-GAR-02 tg_evidencia_inmutable',        'tg_evidencia_inmutable'),
-      ('R-GAR-03 uq_ejecucion_aval_registro',    'uq_ejecucion_aval_registro'),
-      ('R-GAR-04 tg_ejecucion_aval_tope',        'tg_ejecucion_aval_tope'),
       ('R-GAR-05 uq_restriccion_usuario_vigente','uq_restriccion_usuario_vigente'),
       ('R-GAR-06 ck_devolucion_cuadra',          'ck_devolucion_cuadra'),
       ('R-GAR-07 uq_alerta_temprana_abierta',    'uq_alerta_temprana_abierta'),
       ('R-DES-01 uq_orden_desembolso_clave',     'uq_orden_desembolso_clave'),
-      ('R-DES-01 uq_orden_desembolso_entrega_viva','uq_orden_desembolso_entrega_viva'),
+      ('R-DES-01 uq_orden_desembolso_viva_por_entrega','uq_orden_desembolso_viva_por_entrega'),
       ('R-DES-02 tg_orden_desembolso_cuenta_verificada','tg_orden_desembolso_cuenta_verificada'),
-      ('R-ORG-01 uq_solicitud_organizador_pendiente','uq_solicitud_organizador_pendiente'),
-      ('R-ORG-02 ex_contrato_org_vigente',       'ex_contrato_org_vigente'),
-      ('R-ORG-02 tg_grupo_contrato_organizador', 'tg_grupo_contrato_organizador'),
-      ('R-ORG-03 tg_contrato_org_inmutable',     'tg_contrato_org_inmutable'),
       ('R-ORG-04 uq_evaluacion_org_periodo',     'uq_evaluacion_org_periodo'),
       ('R-ORG-05 uq_apelacion_por_sancion',      'uq_apelacion_por_sancion'),
       ('R-ORG-05 tg_apelacion_org_resolutor',    'tg_apelacion_org_resolutor'),

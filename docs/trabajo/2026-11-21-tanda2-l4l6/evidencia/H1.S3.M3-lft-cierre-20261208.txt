@@ -1,0 +1,14 @@
+H1.S3.M3 (F1.L4.M06) · separación analista/revisor LFT · ejecutado 2026-12-08 sobre origin/dev efe586a58
+BD local: PostgreSQL 16 en 5433 con sql/aplicar.sql (para generateJooq). Sin Docker.
+
+$ ./gradlew :servicios:cumplimiento:test --tests '*CU44*' :servicios:cumplimiento:webTest --tests '*LftAccionesWebTest' --tests '*LftBandejaWebTest'
+BUILD SUCCESSFUL in 23s
+test (filtrado CU44*)            tests 5   fallas 0
+webTest (Lft*WebTest)            tests 16  fallas 0
+
+$ ./gradlew generarClientes ; (cd apps/backoffice && npx ng test --include='src/app/rutas/cumplimiento/casos/*.spec.ts' --watch=false)
+Test Files 5 passed (5) · Tests 31 passed (31)
+
+$ (cd apps/backoffice && npx tsc -p tsconfig.app.json --noEmit)   → sin errores (salida vacía)
+
+No cubierto: prueba visual del backoffice (acción oculta sin CUMPLIMIENTO_CASOS_DECIDIR) en 3 viewports × 2 temas; integrationTest (sin Docker).

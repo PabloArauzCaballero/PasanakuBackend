@@ -1,0 +1,140 @@
+# Evidencia del REVISOR independiente del lote B — re-ejecución de los DoD
+# Rama claude/kong-b-gateway @ 50279262 (PR #574, base dev @ d301ac74). Fecha 2026-12-03 (UTC).
+# Sesión de nube nueva: dockerd 29.9.3 levantado en la sesión, kong:3.9.1 de Docker Hub, redis:7-alpine,
+# otel/opentelemetry-collector:0.120.0, newman 6.2.1.
+#
+# DOBLES DECLARADOS (regla 65): identidad (JWKS con clave RSA SINTÉTICA generada en la sesión, no versionada)
+# y las réplicas aportes / aportes-2 son contenedores python:3.12-alpine con un servidor HTTP del revisor que
+# responde 200 con su nombre. Kong, Redis y el Collector son reales. Los `docker stop/start/pause` son reales.
+# Los tokens se firmaron en la sesión con la clave sintética: no se pegan. Sin PII. IPs de la red docker
+# enmascaradas como <ip>.
+
+## 1. Generador determinista (kong.yml NO escrito a mano)
+$ python3 scripts/generar_gateway.py ; git status --porcelain
+despliegue/kong/kong.yml — 15 servicios, 72 routes, 16 targets
+despliegue/kong/kong.desplegado.yml — 15 servicios, 72 routes, 15 targets
+postman/kong/humo-kong.postman_collection.json — humo de Kong
+(git status vacío → diff vacío)
+$ python3 scripts/generar_gateway.py --verificar        → exit=0
+$ echo "# deriva" >> despliegue/kong/kong.yml ; python3 scripts/generar_gateway.py --verificar
+desactualizado (correr python3 scripts/generar_gateway.py): despliegue/kong/kong.yml   → exit=1   (restaurado: exit=0)
+$ python3 -I scripts/test_generar_gateway.py
+Ran 16 tests in 13.997s
+OK
+
+## 2. kong config parse con la versión fijada (kong:3.9.1)
+$ docker run --rm -v $PWD/despliegue/kong:/k:ro -e KONG_DATABASE=off kong:3.9.1 kong config parse /k/kong.yml
+parse successful   → exit=0
+$ … kong config parse /k/kong.desplegado.yml
+parse successful   → exit=0
+URLs de la doc en evidencia/H3.fuentes-kong-3.9.1.txt (docs.konghq.com/gateway/3.9.x/, hub/kong-inc/<plugin>/configuration/,
+developer.konghq.com/plugins/jwt/reference/). Confrontarlas: BLOCKED en esta sesión también
+(curl → 000; WebFetch → "getaddrinfo ENOTFOUND developer.konghq.com": fuera de la política de red de la sesión).
+
+## 3. Estructura de kong.yml contra scripts/modelo.py (script del revisor, yaml.safe_load)
+prefijos de modelo.PREFIJOS sin route: [] de 48
+RUTAS_SENSIBLES (/sesiones, /usuarios, /cuenta, /billetera/retiros, /billetera/transferencias): todas sus routes con
+  rate-limiting policy=redis second=10 limit_by=ip (host aportaya-redis); el global es policy=local second=100.
+routes sin jwt: 21 = las 21 operaciones @Publico del código (23 anotaciones = 21 + JwksController, fuera de /api/v1
+  a propósito, + la anotación de clase de PublicoController).
+upstreams: 15, services: 15 (cada service.host = <svc>.upstream); todos con active.http_path=/actuator/health/readiness
+  y passive; aportes.upstream least-connections ['aportes:8080', 'aportes-2:8080'] (desplegado: 1 target).
+jwt: consumer aportaya-identidad; inyectar.lua carga solo JWK RSA (alg RS256) como jwt_secrets RS256. Sin clave privada
+  ni secreto HS256 en el repo (grep del diff: solo la cita del default del schema de Kong en la evidencia de fuentes).
+
+## 4. JWT (Kong real; identidad = doble con JWKS sintético)
+sin token        401
+vencido          401
+firma ajena      401
+kid ajeno        401
+basura           401
+token en query   401
+valido           200 {"replica": "aportes-2", "path": "/pagos/proveedores", …}   ← StripPrefix /api/v1 correcto
+ruta inexistente 404 · fuera de /api/v1 (/.well-known/jwks.json) 404 · path traversal (--path-as-is ../../actuator/env) 404
+/api/v1/version  200 {"servicio":"gateway","estado":"en linea"} (la responde Kong)
+
+## 5. Rate limiting redis en /sesiones (12 POST en el mismo segundo)
+1:200 rem=9 … 10:200 rem=0 11:429 rem=0 retry=1 12:429 rem=0 retry=1
+redis-cli --scan 'ratelimit*' → ratelimit:<route-uuid>:…:<ip>:…:second   (el contador vive en Redis)
+docker stop aportaya-redis → POST /sesiones 500 (fail closed, declarado) · /pagos (policy local) 401 · redis vuelve → 200
+
+## 6. CORS
+preflight Origin http://localhost:4200 → 200 + Access-Control-Allow-Origin: http://localhost:4200
+preflight Origin https://malo.example → 200 SIN Access-Control-Allow-Origin
+preflight Origin http://localhost:4200.malo.example → 200 SIN Access-Control-Allow-Origin (regex anclada)
+Guarda de arranque (imagen con kong.desplegado.yml):
+entorno=production origenes=''  → exit=2 :: sin origenes de CORS en el entorno 'production'
+entorno=production origenes='*' → exit=2 :: APORTAYA_CORS_ORIGENES con '*': no se arranca con CORS abierto
+entorno=test origenes=''        → exit=2
+entorno=production origenes=https://app.aportaya.bo → arranca (timeout 25 s del revisor, exit 124)
+
+## 7. correlation-id (X-Request-Id del cliente respetado)
+curl -H "X-Request-Id: 11111111-2222-4333-8444-555555555555" … → respuesta X-Request-Id: el mismo; el doble lo recibe
+grep -c en log de Kong: 1 · en log de la réplica que atendió: 1
+sin id del cliente → Kong genera uuid (X-Request-Id: e6f0958e-…)
+Cabeceras del borde: X-Content-Type-Options nosniff · X-Frame-Options DENY · Referrer-Policy no-referrer · Cache-Control no-store
+
+## 8. opentelemetry (Collector real 0.120.0, exportador debug; KONG_TRACING_SAMPLING_RATE=1.0)
+traceparent del cliente 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01 →
+  span Name: kong · service.name: kong · Trace ID 0af7651916cd43dd8448eb211c80319c · Parent ID b7ad6b7169203331
+  el upstream recibe traceparent 00-0af7651916cd43dd8448eb211c80319c-e18b5b111dc80b1d-01 (mismo trace, span hijo)
+  atributos http.client_ip y net.peer.ip presentes (<ip>) → confirma P-B9 (pendiente del lote D).
+Observación: con 401 (jwt corta antes), el span abre trace nuevo y no conserva el traceparent del cliente.
+
+## 9. Balanceo y failover (kill-test del PLAN) — docker stop REAL
+admin (desde el namespace de red de Kong): aportes.upstream → alg least-connections | active http
+  /actuator/health/readiness healthy.interval 5 unhealthy.interval 2 | passive.unhealthy {http_failures 3,
+  tcp_failures 1, timeouts 3, http_statuses [500,502,503,504]}
+/health → aportes:8080=HEALTHY aportes-2:8080=HEALTHY
+20 requests → 10 aportes / 10 aportes-2
+docker stop rev-aportes-2 (05:25:03 → 05:25:13) con 150 requests en curso → DURANTE: 150 × 200
+t+4 s … t+10 s /health → aportes-2:8080=DNS_ERROR (fuera de rotación: Docker lo saca del DNS al detenerlo)
+50 requests después → 50 × 200, todas a aportes            ← 0 × 5xx: kill-test PASS
+docker start → aportes-2 HEALTHY a t+41 s; 35 requests mientras volvía, 0 no-200; luego 20 → 10/10
+docker pause → aportes-2:8080=UNHEALTHY a t+15 s (healthcheck activo); 1 request en curso → 200 (tardó ~15 s:
+  read_timeout + reintento); 50 requests después → 50 × 200.
+
+## 10. Smoke con la colección generada (newman 6.2.1, contra el Kong de la sesión)
+$ newman run postman/kong/humo-kong.postman_collection.json --env-var base_url=http://127.0.0.1:18080 --env-var token=<enmascarado>
+1.ª corrida: 102 aserciones, 1 fallo: "el servicio recibio /permisos (sin /api/v1)" expected {…} to be an array
+  → clasificación TEST_BUG DEL DOBLE DEL REVISOR (la identidad real devuelve una lista; el doble devolvía objeto).
+  Se ajustó el doble a ese contrato y se repitió:
+|                requests |              44 |               0 |
+|              assertions |             102 |               0 |
+exit=0
+
+## 11. Compose
+$ docker compose -f docker-compose.coolify.yml config -q            → exit=0 (warnings de variables sin setear)
+$ python3 scripts/generar_compose.py --coolify ; git diff --exit-code -- docker-compose.coolify.yml despliegue/coolify/ → exit=0
+$ python3 scripts/auditoria/verificar_limites_compose.py            → exit=0
+$ docker compose -f despliegue/compose/base.yml config -q           → exit=0
+$ docker compose -f …/base.yml -f …/servicios.yml -f despliegue/kong/replicas.yml config -q → exit=0
+gateway en coolify: image aportaya/kong:test · networks [interna, publica] · read_only · tmpfs /tmp · init · SIGQUIT ·
+  healthcheck kong health · sin servicio nginx.
+
+## 12. Gradle y retiro de plataforma/gateway
+$ ./gradlew -q projects → exit=0; 0 líneas con "gateway" (plataforma: comun-archivos, -datos, -dominio, -mensajeria, -pruebas, -web)
+$ ./gradlew :plataforma:comun-pruebas:testBarrido --tests '*SpringSinSuperficieVulnerableBarridoTest*' → BUILD SUCCESSFUL, exit=0
+$ git grep -nE 'plataforma/gateway|plataforma:gateway' -- . ':!docs' ':!*.md'
+  → solo evidencia/carril-D3/construccion-gateway.log (log histórico)
+$ git grep -nE 'SERVICIO[=:] *gateway|MODULO=plataforma|aportaya/gateway|spring-cloud-gateway|rutas\.yml' -- . ':!docs'
+README.md:80:levantar — ver `plataforma/gateway/src/main/java/bo/aportaya/gateway/ConfiguracionCors.java`   ← archivo borrado
+despliegue/ensayos/arranque/construir_imagenes.sh:24: QUE=(esquema gateway …)   (default sin argumentos)
+despliegue/ensayos/arranque/construir_imagenes.sh:45:  [ "$s" = gateway ] && ARGS+=(--build-arg MODULO=plataforma)
+  → despliegue/Dockerfile:48 COPY ${MODULO}/${SERVICIO} = plataforma/gateway, que ya no existe: el ensayo D3 por defecto rompe
+despliegue/infra.yml:75:    imagen: aportaya/gateway
+despliegue/TEST.md:542: `aportaya/gateway:test` …
+.github/.trivyignore:9: … aportaya/gateway:local …
+gradle/libs.versions.toml:62: spring-cloud-gateway = { module = "org.springframework.cloud:spring-cloud-starter-gateway" }
+docs/Arquitectura/ADR-050 …: estado aceptada, sigue citando LimitadorDeTasa/ArranqueRateLimitGatewayTest en plataforma/gateway
+despliegue/nginx/aportaya.conf: sigue en el repo (proxy a gateway:8080) aunque AMB-3 lo da por retirado; nada lo monta.
+
+## 13. Chequeos de rechazo automático
+tests tocados: M SpringSinSuperficieVulnerableBarridoTest.java (retira gatewaySinServlet), D plataforma/gateway/…/ArranqueRateLimitGatewayTest.java, A scripts/test_generar_gateway.py
+binarios de captura agregados: ninguno
+archivos en plataforma/comun-web/** o servicios/**: ninguno
+PR head 50279262: check-runs total_count=0 (el CI no corrió sobre el head del PR).
+
+## No cubierto por el revisor
+Servicios reales (identidad, aportes) detrás de Kong: se usaron dobles; login real con MFA; muestreo 0.1 de TEST;
+contenido de las URLs de docs de Kong (red); despliegue en TEST (sin acceso); ./gradlew check completo; el workflow de CI.

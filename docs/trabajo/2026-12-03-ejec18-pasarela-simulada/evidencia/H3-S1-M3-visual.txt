@@ -1,0 +1,30 @@
+[WebServer] ▲ [WARNING] NG8113: Campo is not used within the template of AbrirCaso [plugin angular-compiler]
+[WebServer] 
+[WebServer]     /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/cumplimiento/alertas/abrir-caso.ts:22:21:
+[WebServer]       22 │   imports: [Dialogo, Campo, AreaDeTexto, ErrorDeEnvio],
+[WebServer]          ╵                      ~~~~~
+[WebServer] 
+[WebServer] 
+
+Running 18 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/visual-pagos-simulados.e2e.ts:47:9 › con pagos y resultado del envío — movil × light (1.2s)
+  ✓   2 [chromium] › e2e/visual-pagos-simulados.e2e.ts:65:9 › vacío que orienta — movil × light (637ms)
+  ✓   3 [chromium] › e2e/visual-pagos-simulados.e2e.ts:73:9 › entorno sin pasarela simulada (404) — movil × light (654ms)
+  ✓   4 [chromium] › e2e/visual-pagos-simulados.e2e.ts:47:9 › con pagos y resultado del envío — movil × dark (852ms)
+  ✓   5 [chromium] › e2e/visual-pagos-simulados.e2e.ts:65:9 › vacío que orienta — movil × dark (753ms)
+  ✓   6 [chromium] › e2e/visual-pagos-simulados.e2e.ts:73:9 › entorno sin pasarela simulada (404) — movil × dark (749ms)
+  ✓   7 [chromium] › e2e/visual-pagos-simulados.e2e.ts:47:9 › con pagos y resultado del envío — tablet × light (987ms)
+  ✓   8 [chromium] › e2e/visual-pagos-simulados.e2e.ts:65:9 › vacío que orienta — tablet × light (718ms)
+  ✓   9 [chromium] › e2e/visual-pagos-simulados.e2e.ts:73:9 › entorno sin pasarela simulada (404) — tablet × light (740ms)
+  ✓  10 [chromium] › e2e/visual-pagos-simulados.e2e.ts:47:9 › con pagos y resultado del envío — tablet × dark (794ms)
+  ✓  11 [chromium] › e2e/visual-pagos-simulados.e2e.ts:65:9 › vacío que orienta — tablet × dark (676ms)
+  ✓  12 [chromium] › e2e/visual-pagos-simulados.e2e.ts:73:9 › entorno sin pasarela simulada (404) — tablet × dark (679ms)
+  ✓  13 [chromium] › e2e/visual-pagos-simulados.e2e.ts:47:9 › con pagos y resultado del envío — escritorio × light (918ms)
+  ✓  14 [chromium] › e2e/visual-pagos-simulados.e2e.ts:65:9 › vacío que orienta — escritorio × light (712ms)
+  ✓  15 [chromium] › e2e/visual-pagos-simulados.e2e.ts:73:9 › entorno sin pasarela simulada (404) — escritorio × light (767ms)
+  ✓  16 [chromium] › e2e/visual-pagos-simulados.e2e.ts:47:9 › con pagos y resultado del envío — escritorio × dark (904ms)
+  ✓  17 [chromium] › e2e/visual-pagos-simulados.e2e.ts:65:9 › vacío que orienta — escritorio × dark (739ms)
+  ✓  18 [chromium] › e2e/visual-pagos-simulados.e2e.ts:73:9 › entorno sin pasarela simulada (404) — escritorio × dark (722ms)
+
+  18 passed (57.0s)

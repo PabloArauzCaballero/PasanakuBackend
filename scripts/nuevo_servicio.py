@@ -126,7 +126,7 @@ aportaya:
   jwt:
     jwks-uri: ${{JWKS_URI}}           # ADR-024: cada servicio valida la firma el mismo
     emisor: aportaya-identidad      # Q-05: iss unico
-    audiencia: aportaya             # Q-05: aud del token de acceso (global)
+    audiencia: aportaya-{servicio}   # F1.L4.M15: aud POR servicio; identidad lo lista en ReclamosDeIdentidad.AUDIENCIAS_DE_ACCESO
     tolerancia: PT60S               # skew aceptado por JwtTimestampValidator
   zona-horaria: America/La_Paz      # plazos habiles
 
@@ -260,12 +260,14 @@ components:
 # cuando la plantilla no la conoce.
 NIVEL = {
     "aportes": ("N1", "Cobrar el aporte, el flujo que el usuario hace todos los períodos", 4, 10, 10),
+    "conversaciones": ("N3", "Chat cliente-socio (ADR-070): no mueve plata; si cae, el mensaje se reintenta con el mismo idCliente y la tienda sigue vendiendo", 2, 2, 5),
     "auditoria": ("N3", "Consultas y exportes: se difieren sin consecuencia externa", 2, 2, 5),
     "cumplimiento": ("N3", "Los límites se leen de `catalogo` (ADR-029); monitorear y alertar llega por evento", 2, 2, 5),
     "entregas": ("N2", "La entrega tiene fecha, no instante: tolera minutos", 3, 6, 8),
     "erp": ("N3", "Contabilidad de gestión: trabaja sobre períodos cerrados", 2, 2, 5),
     "garantia": ("N2", "La cobertura se aplica en el barrido, no en línea", 3, 6, 8),
     "grupos": ("N2", "Gobernanza del grupo: se atrasa un acuerdo, no se pierde plata", 3, 6, 8),
+    "inversiones": ("N3", "Inversión voluntaria con un aliado: se difiere sin consecuencia externa y el libro no depende de ella", 2, 2, 5),
     "identidad": ("N1", "Autenticar y autorizar: sin esto nadie entra", 4, 10, 10),
     "notificaciones": ("N2", "El outbox retiene: una caída se vuelve atraso, no aviso perdido", 3, 6, 8),
     "nucleo-financiero": ("N1", "El libro contable y la billetera: sin esto no se mueve plata", 4, 10, 10),
@@ -442,7 +444,7 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
  * regla del pasanaku aca, esta mal ubicado — va a aplicacion/.
  *
  * La configuracion se valida al arrancar: si falta una clave, el proceso NO levanta
- * y dice cual (planes/01 §0.7).
+ * y dice cual (docs/planes/01 §0.7).
  */
 @SpringBootApplication
 @ConfigurationPropertiesScan
@@ -464,7 +466,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Las reglas propias de planes/00 §6 aplicadas a las fuentes de este servicio.
+ * Las reglas propias de docs/planes/00 §6 aplicadas a las fuentes de este servicio.
  *
  * <p>La implementacion vive en plataforma/comun-pruebas: ningun servicio puede
  * desactivarlas, y el que agrega la regla numero trece la agrega una sola vez.

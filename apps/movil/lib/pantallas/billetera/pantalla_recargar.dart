@@ -1,22 +1,27 @@
 import 'package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
-import 'package:aportaya_diseno/atomos/campo_monto.dart';
-import 'package:aportaya_diseno/atomos/selector_segmentado.dart';
+import 'package:aportaya_diseno/atomos/campo_monto_grande.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/atomos/monto.dart';
+import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
+import 'package:aportaya_diseno/moleculas/alerta.dart';
+import 'package:aportaya_diseno/moleculas/cabecera.dart';
+import 'package:aportaya_diseno/moleculas/desglose_de_cobro.dart';
+import 'package:aportaya_diseno/organismos/estado_de_tramite.dart';
 import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../dominio/cu10_cotizar_recarga.dart';
 import '../../dominio/cu10_recargar_saldo.dart';
 import '../../dominio/proteccion_de_pantalla_dinero.dart';
+import 'cobro_de_recarga.dart';
 import 'textos.dart';
-
-const _medios = {
-  'QR': 'QR',
-  'TARJETA': 'Tarjeta',
-  'TRANSFERENCIA': 'Transferencia',
-};
+import 'subir_de_nivel.dart';
+import 'textos_de_recarga.dart';
 
 /// CU-10 — recargar saldo. El importe se escribe con `CampoMonto` (nunca `double`);
 /// el botón queda `cargando` mientras la orden viaja, así que un doble toque en mala
@@ -34,55 +39,100 @@ class PantallaRecargar extends ConsumerStatefulWidget {
 class _PantallaRecargarState extends ConsumerState<PantallaRecargar>
     with ConProteccionDePantalla<PantallaRecargar> {
   String? _monto;
-  String _medio = 'QR';
 
   @override
   Widget build(BuildContext context) {
     final estado = ref.watch(recargarSaldoProvider);
     final notifier = ref.read(recargarSaldoProvider.notifier);
+    final cotizando = ref.watch(cotizarRecargaProvider);
+    // La cotización vale solo para el importe que se cotizó (H5.S1.M5).
+    final cotizada = cotizando.value?.monto == _monto ? cotizando.value : null;
+    final error = estado.hasError ? estado.error : cotizando.error;
     final orden = estado.value;
     return Scaffold(
-      appBar: AppBar(title: const Text(TextosBilletera.recargar)),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(Espacio.s4),
-          child: orden != null
-              ? _Confirmacion(orden: orden)
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SelectorSegmentado<String>(
-                      opciones: _medios,
-                      valor: _medio,
-                      onChanged: (v) => setState(() => _medio = v),
-                    ),
-                    const SizedBox(height: Espacio.s4),
-                    CampoMonto(
-                      etiqueta: TextosBilletera.monto,
-                      onChanged: (v) => setState(() => _monto = v),
-                    ),
-                    const SizedBox(height: Espacio.s4),
-                    if (estado.hasError)
-                      EstadoError(
-                        error: estado.error!,
-                        reintentar: () => ref.invalidate(recargarSaldoProvider),
-                      ),
-                    const Spacer(),
-                    Boton(
-                      texto: TextosBilletera.recargar,
-                      variante: BotonVariante.primario,
-                      expandido: true,
-                      cargando: estado.isLoading,
-                      onPressed: _monto == null
-                          ? null
-                          : () => notifier.enviar(
+          padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const CabeceraDeSeccion(titulo: TextosBilletera.recargar),
+              Expanded(
+                child: orden != null
+                    ? orden.cobroQr != null
+                          ? CobroDeRecarga(
+                              orden: orden,
                               cuentaId: widget.cuentaId,
-                              monto: _monto!,
-                              medio: _medio,
+                              generarOtro: () => ref
+                                ..invalidate(recargarSaldoProvider)
+                                ..invalidate(cotizarRecargaProvider),
+                            )
+                          : Center(child: _Confirmacion(orden: orden))
+                    // UX-M-14: con texto > 1,3× el botón entra al desplazamiento.
+                    : CuerpoConPie(
+                        cuerpo: [
+                          const SizedBox(height: Espacio.s3),
+                          // Atajos de importe: comodidad de la pantalla, no un parámetro
+                          // del negocio (no hay mínimo ni tope inferidos).
+                          CampoMontoGrande(
+                            etiqueta: TextosBilletera.montoARecargar,
+                            sugeridos: const [50, 100, 200, 500],
+                            tecladoPropio: true,
+                            onChanged: (v) => setState(() => _monto = v),
+                          ),
+                          const SizedBox(height: Espacio.s6),
+                          if (cotizada != null) ...[
+                            _Desglose(cotizada: cotizada),
+                            const SizedBox(height: Espacio.s4),
+                          ],
+                          const Alerta(
+                            titulo: TextosBilletera.comoSigueLaRecarga,
+                            detalle: TextosBilletera.comoSigueLaRecargaDetalle,
+                          ),
+                          const SizedBox(height: Espacio.s4),
+                          if (error != null) ...[
+                            EstadoError(
+                              error: error,
+                              reintentar: () => ref
+                                ..invalidate(recargarSaldoProvider)
+                                ..invalidate(cotizarRecargaProvider),
                             ),
-                    ),
-                  ],
-                ),
+                            SalidaPorLimite(error: error),
+                          ],
+                        ],
+                        pie: Padding(
+                          padding: const EdgeInsets.only(
+                            top: Espacio.s3,
+                            bottom: Espacio.s4,
+                          ),
+                          child: Boton(
+                            texto: cotizada == null
+                                ? TextosDeRecarga.verElCosto
+                                : TextosBilletera.recargar,
+                            variante: BotonVariante.primario,
+                            expandido: true,
+                            cargando: estado.isLoading || cotizando.isLoading,
+                            motivoDeBloqueo: TextosBilletera.motivoRecarga,
+                            onPressed: _monto == null
+                                ? null
+                                : cotizada == null
+                                ? () => ref
+                                      .read(cotizarRecargaProvider.notifier)
+                                      .cotizar(
+                                        cuentaId: widget.cuentaId,
+                                        monto: _monto!,
+                                      )
+                                : () => notifier.enviar(
+                                    cuentaId: widget.cuentaId,
+                                    monto: _monto!,
+                                    cotizacionId: cotizada.cotizacionId,
+                                  ),
+                          ),
+                        ),
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -93,19 +143,51 @@ class _Confirmacion extends StatelessWidget {
   const _Confirmacion({required this.orden});
   final SalidaRecarga orden;
 
+  /// La plata no está en la cuenta hasta que el banco confirma (regla 91.3): el trámite lo
+  /// dice y no muestra una etapa «Acreditada» como cumplida.
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Icon(Icons.hourglass_top, size: Espacio.s7),
-        const SizedBox(height: Espacio.s3),
-        Text(
-          TextosBilletera.recargaPendiente,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
+    return EstadoDeTramite(
+      icono: IconosDeMarca.enEspera,
+      tono: Tono.info,
+      titulo: TextosBilletera.recargaPendiente,
+      detalle: TextosBilletera.recargaPendienteDetalle,
+      // Lo que el servidor dice que se va a acreditar (puede descontar el costo del proveedor).
+      extra: Monto(
+        monto: orden.acreditara.monto,
+        moneda: orden.acreditara.moneda.value,
+        etiqueta: TextosBilletera.montoAAcreditar,
+        estilo: Tipo.cifraGrande.copyWith(color: Tokens.of(context).text),
+      ),
+      pasos: const [
+        TextosBilletera.pasoPedida,
+        TextosBilletera.pasoConfirmaElBanco,
+        TextosBilletera.pasoAcreditada,
       ],
+      pasoActual: 1,
+    );
+  }
+}
+
+/// El desglose que fija `tarifas` (CU-30): la app solo lo muestra, no lo calcula.
+class _Desglose extends StatelessWidget {
+  const _Desglose({required this.cotizada});
+  final CotizacionDeRecarga cotizada;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = cotizada.cotizacion;
+    return DesgloseDeCobro(
+      moneda: c.neto.moneda.value,
+      neto: c.neto.monto,
+      lineas: [
+        (concepto: TextosDeRecarga.aPagar, monto: c.base_.monto),
+        if (!c.gratuita) ...[
+          (concepto: TextosDeRecarga.comision, monto: '-${c.comision.monto}'),
+          (concepto: TextosDeRecarga.impuesto, monto: '-${c.impuesto.monto}'),
+        ],
+      ],
+      nota: c.gratuita ? TextosDeRecarga.sinCosto : null,
     );
   }
 }

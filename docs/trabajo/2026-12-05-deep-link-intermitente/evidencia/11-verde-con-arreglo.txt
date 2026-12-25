@@ -1,0 +1,18 @@
+# H2.S1.M2 — verde con el arreglo en lib/app.dart. Códigos sintéticos.
+$ flutter test test/widget/enlace_en_caliente_test.dart
+00:00 +0: loading /home/user/PasanakuBackend/apps/movil/test/widget/enlace_en_caliente_test.dart
+00:00 +0: correcto con la portada abierta, el enlace del SO abre la invitación
+Enlace recibido por el enrutador: aportaya://unirse
+00:01 +1: límite el mismo enlace entregado dos veces deja una sola invitación
+Enlace recibido por el enrutador: aportaya://unirse
+Enlace recibido por el enrutador: aportaya://unirse
+00:01 +2: límite dos enlaces seguidos: gana el último que entregó el SO
+Enlace recibido por el enrutador: aportaya://unirse
+Enlace recibido por el enrutador: aportaya://unirse
+00:01 +3: límite el enlace que llega mientras se hidrata la sesión (sin enrutador todavía) abre la invitación al terminar
+Enlace recibido por el enrutador: aportaya://unirse
+00:01 +4: inválido un esquema ajeno no abre la invitación ni rompe la app
+00:02 +5: inválido un código mal formado no muestra la invitación como válida
+Enlace recibido por el enrutador: aportaya://unirse
+00:02 +6: All tests passed!
+exit=0

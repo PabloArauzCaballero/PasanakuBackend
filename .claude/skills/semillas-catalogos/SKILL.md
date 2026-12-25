@@ -1,13 +1,13 @@
 ---
 name: semillas-catalogos
-description: "Agregar o cambiar datos de catálogo de AportaYa en seeders/ (umbrales, límites, tarifario, impuestos, roles, licencia, políticas) y regenerar el SQL de semillas. Úsala cuando cambie un valor regulatorio o comercial, cuando falte un catálogo para que un flujo funcione, o cuando alguien esté por escribir una cifra dentro del código."
+description: "Agregar o cambiar datos de catálogo de AportaYa en infra/seeders/ (umbrales, límites, tarifario, impuestos, roles, licencia, políticas) y regenerar el SQL de semillas. Úsala cuando cambie un valor regulatorio o comercial, cuando falte un catálogo para que un flujo funcione, o cuando alguien esté por escribir una cifra dentro del código."
 ---
 
 # Sembrar catálogos
 
 ```
-seeders/minimos/   catálogos sin los cuales el sistema NO opera → van también a producción
-seeders/dev/       datos de desarrollo y QA                   → nunca a producción
+infra/seeders/minimos/   catálogos sin los cuales el sistema NO opera → van también a producción
+infra/seeders/dev/       datos de desarrollo y QA                   → nunca a producción
         ↓ python3 scripts/generar_semillas.py   (lo encadena generar_ddl.py)
 sql/60_semillas/   sql/61_dev/
 ```
@@ -126,10 +126,10 @@ agrega también **qué regla permiten probar**.
 
 ## Procedimiento
 
-1. Editar o agregar el JSON en `seeders/minimos/` o `seeders/dev/`.
+1. Editar o agregar el JSON en `infra/seeders/minimos/` o `infra/seeders/dev/`.
 2. Registrarlo en el `manifiesto.json` correspondiente, **en el orden correcto**:
    las FK exigen que el destino exista antes.
-3. Actualizar la tabla de `seeders/README.md` con el archivo y su estado.
+3. Actualizar la tabla de `infra/seeders/README.md` con el archivo y su estado.
 4. Regenerar y verificar:
 
 ```bash
@@ -149,11 +149,11 @@ psql -d pasanaku -f sql/50_verificacion/prueba_humo.sql     # todo OK
 - [ ] Tiene vigencia, y la fila anterior quedó cerrada, no borrada.
 - [ ] El bloque declara `conflicto` y es idempotente.
 - [ ] Está en el `manifiesto.json`, después de sus dependencias.
-- [ ] `seeders/README.md` refleja el archivo y su estado.
+- [ ] `infra/seeders/README.md` refleja el archivo y su estado.
 - [ ] Ningún dato de prueba se coló en `minimos/`.
 - [ ] La prueba de humo pasa sobre base recién creada.
 
 ## Ver también
 
 `norma-nueva` · `boveda-modelo` · `restriccion` · `cumplimiento-uif` ·
-`pruebas-cu` · `seeders/README.md`
+`pruebas-cu` · `infra/seeders/README.md`

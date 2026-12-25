@@ -1,0 +1,9 @@
+$ ls -la + md5sum de los MP4 del héroe (no versionados: .gitignore + scripts/ci/sin_capturas.sh)
+29821 heroe-del-grupo__normal__claro.mp4
+29485 heroe-del-grupo__normal__oscuro.mp4
+13733 heroe-del-grupo__reducido__claro.mp4
+13787 heroe-del-grupo__reducido__oscuro.mp4
+b8ea1bac39a509d03f89616645b35601  heroe-del-grupo__normal__claro.mp4
+9da76ac216db4238eadcc947d01db59d  heroe-del-grupo__normal__oscuro.mp4
+2ee162ce77968cc8824b7266e3a6c5e0  heroe-del-grupo__reducido__claro.mp4
+a188ad6be39d71b0ac0c129ab90ca772  heroe-del-grupo__reducido__oscuro.mp4

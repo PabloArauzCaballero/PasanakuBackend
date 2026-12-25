@@ -1,0 +1,4 @@
+$ flutter test test/widget test/unidad test/a11y
+00:50 +308: All tests passed!
+$ dart analyze --fatal-infos lib test
+No issues found!

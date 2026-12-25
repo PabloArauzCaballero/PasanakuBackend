@@ -1,0 +1,4 @@
+AVISO: sin guardián de RAM (C:/Users/Usuario/.claude/ram-guard/heavy.sh); corriendo directo
+contratos convertidos desde /home/user/wt: aportes (25 rutas) · auditoria (22 rutas) · conversaciones (20 rutas) · cumplimiento (29 rutas) · entregas (20 rutas) · erp (20 rutas) · garantia (16 rutas) · grupos (40 rutas) · identidad (64 rutas) · inversiones (20 rutas) · kyc (14 rutas) · notificaciones (11 rutas) · nucleo-financiero (43 rutas) · organizador (24 rutas) · publicidad (60 rutas) · tarifas (17 rutas) · transparencia (25 rutas)
+ejemplos: 0 creados · 0 borrados (operacion quitada del contrato) · 0 reescritos por retiro (410) · 520 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+simulado: 2570 ejemplos inyectados · 470 rutas en generado/prism/todos.yaml

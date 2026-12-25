@@ -1,0 +1,8 @@
+#262 closed merged=true base=dev merged_at=2026-10-29T16:31:21Z
+#263 closed merged=true base=test merged_at=2026-10-29T16:31:34Z
+$ git rev-list --left-right --count origin/test...origin/dev  (2026-12-08)
+31	34
+(divergencia actual = promociones posteriores dev->test; ver docs/trabajo/2026-12-06-sync-dev-a-test)
+$ python3 scripts/verificar_boveda.py (esta rama, 2026-12-08)
+
+TODO OK

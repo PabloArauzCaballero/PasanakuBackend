@@ -4,7 +4,7 @@
 // `npx --yes lighthouse <url> --only-categories=performance,accessibility,best-practices,seo`.
 // Antes: `node scripts/contenido.mjs && yarn ng build` y `PORT=4173 node dist/web/server/server.mjs`.
 //
-// Umbrales medidos contra el build SSR local el 2026-09-11 (ver planes/informes/carril-W1.md):
+// Umbrales medidos contra el build SSR local el 2026-09-11 (ver docs/planes/informes/carril-W1.md):
 // inicio — performance 91 · accesibilidad 100 · buenas prácticas 100 · SEO 100 · CLS 0 · TBT 0ms
 // plazos — performance 92 · accesibilidad 100 · buenas prácticas 100 · SEO 100 · CLS 0
 module.exports = {

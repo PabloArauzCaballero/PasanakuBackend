@@ -1,0 +1,42 @@
+# H3.S1 (R9-08) — la historia del puntaje no se reescribe
+## ANTES — sql/ de b7b976ce (sin disparador, componente_score editable)
+$ ./gradlew :servicios:transparencia:integrationTest --rerun --tests '*CU71RecalcularRolRealTest' --tests '*CU71RechazosTest'   -> EXIT=1
+suite bo.aportaya.transparencia.CU71RecalcularRolRealTest: tests=5 skipped=0 failures=1 errors=0
+  PASSED  rls: La política de fila sigue mandando: una sesión de participante con el rol real no cierra la vigencia de ningún puntaje
+  PASSED  rls: Dado un usuario recalculado dos veces · Cuando se lee su puntaje con ReputacionRepositorio.puntajeDe (lo que usan ConsultarPuntaje y el orden por calificación) con el rol real · Entonces devuelve solo el vigente, el del último cálculo
+  FAILED  rls: R9-08 · Dado un puntaje recalculado · Cuando el sistema o soporte intentan reescribir el puntaje cerrado, el vigente o el valor crudo de un componente con el rol real · Entonces la base lo rechaza y la historia queda como se calculó
+          java.lang.AssertionError: [sistema · puntaje cerrado] / Expecting actual: / "" / to contain:
+  PASSED  rls: El rol real no puede borrar puntajes ni componentes: la historia del puntaje no se destruye
+  PASSED  rls: Dado un usuario con puntaje vigente · Cuando soporte lo recalcula con el rol real del servicio · Entonces queda un solo puntaje vigente, y el anterior se conserva con su vigencia cerrada, su modelo y sus componentes, sin borrar nada
+suite bo.aportaya.transparencia.CU71RechazosTest: tests=4 skipped=0 failures=1 errors=0
+  PASSED  rechaza por R-AUD-01
+  PASSED  rechaza por R-REP-02
+  FAILED  rechaza por R-REP-03
+          java.lang.AssertionError: / Expecting actual: / "" / to contain:
+  PASSED  rechaza por R-REP-07
+
+## DESPUÉS — sql/ con componente_score APPEND_ONLY y tg_puntaje_historia_inmutable
+$ (misma orden)   -> EXIT=0
+suite bo.aportaya.transparencia.CU71RecalcularRolRealTest: tests=5 skipped=0 failures=0 errors=0
+  PASSED  rls: La política de fila sigue mandando: una sesión de participante con el rol real no cierra la vigencia de ningún puntaje
+  PASSED  rls: Dado un usuario recalculado dos veces · Cuando se lee su puntaje con ReputacionRepositorio.puntajeDe (lo que usan ConsultarPuntaje y el orden por calificación) con el rol real · Entonces devuelve solo el vigente, el del último cálculo
+  PASSED  rls: R9-08 · Dado un puntaje recalculado · Cuando el sistema o soporte intentan reescribir el puntaje cerrado, el vigente o el valor crudo de un componente con el rol real · Entonces la base lo rechaza y la historia queda como se calculó
+  PASSED  rls: El rol real no puede borrar puntajes ni componentes: la historia del puntaje no se destruye
+  PASSED  rls: Dado un usuario con puntaje vigente · Cuando soporte lo recalcula con el rol real del servicio · Entonces queda un solo puntaje vigente, y el anterior se conserva con su vigencia cerrada, su modelo y sus componentes, sin borrar nada
+suite bo.aportaya.transparencia.CU71RechazosTest: tests=4 skipped=0 failures=0 errors=0
+  PASSED  rechaza por R-AUD-01
+  PASSED  rechaza por R-REP-02
+  PASSED  rechaza por R-REP-03
+  PASSED  rechaza por R-REP-07
+
+## Aplicar ×2 (base existente pasanaku y base nueva pasanaku_h3) + deriva
+pasanaku corrida 1 EXIT=0
+pasanaku corrida 2 EXIT=0
+pasanaku: tg_componente_score_append_only, tg_puntaje_historia_inmutable, tg_snapshot_reputacion_append_only
+pasanaku: componente_score UPDATE=false
+pasanaku_h3 corrida 1 EXIT=0
+pasanaku_h3 corrida 2 EXIT=0
+pasanaku_h3: tg_componente_score_append_only, tg_puntaje_historia_inmutable, tg_snapshot_reputacion_append_only
+pasanaku_h3: componente_score UPDATE=false
+generar EXIT=0 huella=206e00f774e31954
+generar EXIT=0 huella=206e00f774e31954

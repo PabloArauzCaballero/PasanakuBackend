@@ -1,0 +1,12 @@
+$ python3 -I scripts/test_verificar_estados_frontend.py
+Ran 4 tests in 0.003s
+
+OK
+--- prueba de mutación: se agrega una pantalla de prueba sin estados
+  FALLA · pantallas con datos de red resuelven los cuatro estados (95.2) ['rutas/tablero/pantalla-muda-prueba.ts']
+1 FALLAS
+exit=1
+--- sin la pantalla de prueba (árbol real)
+  OK    · pantallas con datos de red resuelven los cuatro estados (95.2) 
+TODO OK
+exit=0

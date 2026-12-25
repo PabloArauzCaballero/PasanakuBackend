@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router'
-import { requierePermiso } from '../../nucleo/permisos'
+import { aterrizaje, requierePermiso } from '../../nucleo/permisos'
 
 /**
  * Las rutas del dominio publicidad. **Este archivo lo posee el carril B4** (CU-110–114);
@@ -12,7 +12,8 @@ import { requierePermiso } from '../../nucleo/permisos'
  * — quien no tiene el permiso de aprobar nunca ve ni carga el panel de aprobación.
  */
 export const rutasPublicidad: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'anunciantes' },
+  // Quien solo modera no puede abrir Anunciantes: la raíz aterriza en la primera pestaña que la sesión puede abrir.
+  { path: '', pathMatch: 'full', redirectTo: aterrizaje('publicidad', 'anunciantes') },
   {
     path: 'anunciantes',
     canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
@@ -37,11 +38,38 @@ export const rutasPublicidad: Routes = [
     loadComponent: () => import('./moderacion/cola-de-moderacion').then((m) => m.ColaDeModeracion),
     title: 'Moderación de piezas creativas · AportaYa',
   },
+  // MKT Ola 3 · H3.S5.M2 (CU-158): las denuncias de mensajes del chat. Listar y resolver exigen CONVERSACIONES_MODERAR en el servidor.
+  {
+    path: 'chat',
+    canMatch: [requierePermiso('CONVERSACIONES_MODERAR')],
+    loadComponent: () => import('./chat/pantalla-de-denuncias-del-chat').then((m) => m.PantallaDeDenunciasDelChat),
+    title: 'Denuncias del chat · AportaYa',
+  },
   {
     path: 'desempeno',
     canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
     loadComponent: () => import('./desempeno/pantalla-de-desempeno').then((m) => m.PantallaDeDesempeno),
     title: 'Desempeño publicitario · AportaYa',
+  },
+  // MKT Ola 2 · L3 (CU-143/144/145): el alta del socio. Las tres exigen PUBLICIDAD_ANUNCIANTES; aprobar lo vuelve a
+  // exigir el servidor y además impide que apruebe quien abrió el expediente (AP-CU143-06).
+  {
+    path: 'socios',
+    canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
+    loadComponent: () => import('./socios/bandeja-de-socios').then((m) => m.BandejaDeSocios),
+    title: 'Socios comerciales · AportaYa',
+  },
+  {
+    path: 'socios/:socioId',
+    canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
+    loadComponent: () => import('./socios/ficha-de-socio').then((m) => m.FichaDeSocio),
+    title: 'Expediente del socio · AportaYa',
+  },
+  {
+    path: 'socios/:socioId/importacion',
+    canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
+    loadComponent: () => import('./socios/pantalla-de-importacion').then((m) => m.PantallaDeImportacion),
+    title: 'Importar catálogo · AportaYa',
   },
   {
     path: 'liquidacion',

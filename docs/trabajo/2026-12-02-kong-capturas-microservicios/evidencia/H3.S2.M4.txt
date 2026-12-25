@@ -1,0 +1,36 @@
+# H3.S2.M4 — correlation-id + opentelemetry (2026-12-03T02:27:40Z)
+# Stack: Kong -> identidad REAL (TRAZAS_HABILITADAS=true). Collector OTel con exportador 'debug' SOLO de esta sesión
+# (la config real del collector es del lote D). identidad con LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB_SERVLET=DEBUG
+# (override de la sesión, sin tocar el servicio) para tener una línea de log por petición.
+
+## 1. Kong genera el id (correlation-id: generator uuid, echo_downstream) y lo devuelve al cliente
+$ curl -s -D - -H "Authorization: Bearer <válido enmascarado>" localhost/api/v1/permisos | grep -i x-request-id
+X-Request-Id: e11e0961-85a3-4bf9-bc2d-832cec6d585f
+
+## 2. El MISMO id en el log de Kong
+$ docker logs aportaya-gateway | grep e11e0961-85a3-4bf9-bc2d-832cec6d585f
+2026-12-03T02:30:22+00:00 GET /api/v1/permisos 200 rid=e11e0961-85a3-4bf9-bc2d-832cec6d585f arriba=172.19.0.6:8080 t=0.013
+
+## 3. El MISMO id en el log del servicio (MDC traza=…). identidad escribe "%n" literal: se corta por entrada
+$ docker logs aportaya-identidad | grep -o "…traza=e11e0961-85a3-4bf9-bc2d-832cec6d585f…"
+2026-12-03 02:30:22.884 [tomcat-handler-76] DEBUG o.s.web.servlet.DispatcherServlet [app=identidad traza=e11e0961-85a3-4bf9-bc2d-832cec6d585f cu= usr=] - GET "/permisos", parameters={}
+2026-12-03 02:30:22.884 [tomcat-handler-76] DEBUG o.s.w.s.m.m.a.RequestMappingHandlerMapping [app=identidad traza=e11e0961-85a3-4bf9-bc2d-832cec6d585f cu= usr=] - Mapped to bo.aportaya.identidad.web.PermisosCon
+2026-12-03 02:30:22.889 [tomcat-handler-76] DEBUG o.s.w.s.m.m.a.HttpEntityMethodProcessor [app=identidad traza=e11e0961-85a3-4bf9-bc2d-832cec6d585f cu= usr=] - Using 'application/json', given [*/*] and supporte
+→ identidad recibió GET "/permisos": el request-transformer sacó /api/v1 (equivale a StripPrefix=2).
+
+## 4. Límite: el cliente manda su propio X-Request-Id (UUID) -> se respeta de punta a punta (riesgo N-12 del ADR)
+$ curl -H 'X-Request-Id: 0b1c2d3e-0000-4000-8000-0000000c11e2' -H "Authorization: Bearer <válido>" localhost/api/v1/permisos
+Kong:      2026-12-03T02:30:22+00:00 GET /api/v1/permisos 200 rid=0b1c2d3e-0000-4000-8000-0000000c11e2 arriba=172.19.0.6:8080 t=0.011
+identidad: 2026-12-03 02:30:22.903 [tomcat-handler-77] DEBUG o.s.web.servlet.DispatcherServlet [app=identidad traza=0b1c2d3e-0000-4000-8000-0000000c11e2 cu= usr=] - GET "/permisos", parameters={}
+
+## 5. OpenTelemetry: span de Kong (service.name=gateway) PADRE del span de identidad, misma Trace ID (W3C traceparent)
+# (identidad con TRAZAS_MUESTREO=1.0 en el override de la sesión; el default 0.1 muestrea 1 de cada 10)
+$ docker logs aportaya-otel-collector  (exportador debug) | spans con /permisos de la traza 02e8c43060bb0b744fe2ad12086a6fdf
+servicio    trace_id                          parent_id         span_id           nombre               url
+gateway     02e8c43060bb0b744fe2ad12086a6fdf (raíz)            b373d084d3115f7c kong                 http://localhost/api/v1/permisos
+identidad   02e8c43060bb0b744fe2ad12086a6fdf b373d084d3115f7c  5191dac7f960c989 http get /permisos   /permisos
+→ el span "kong" es la raíz y su span_id es el parent_id del span "http get /permisos" de identidad.
+
+Fuentes: correlation-id/schema.lua (header_name, generator, echo_downstream) y opentelemetry/schema.lua
+(traces_endpoint, resource_attributes, propagation) del tag 3.9.1; kong.conf.default: tracing_instrumentations, tracing_sampling_rate.
+Doc (no alcanzable): https://docs.konghq.com/hub/kong-inc/correlation-id/configuration/ · https://docs.konghq.com/hub/kong-inc/opentelemetry/configuration/

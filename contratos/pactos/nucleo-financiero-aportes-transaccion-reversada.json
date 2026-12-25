@@ -1,0 +1,47 @@
+{
+ "productor": "nucleo-financiero",
+ "consumidor": "aportes",
+ "version": 1,
+ "descripcion": "P-22 (decision de Pablo, 2026-12-02). Pacto del reverso CU-14 de una transaccion de billetera, del lado de aportes: cuando la original era un aporte (origenTipo OBLIGACION_APORTE, origenId = la obligacion), aportes pasa el pago a REVERSADO y la cuota vuelve a PENDIENTE o EN_MORA. Productor: CU14ReversarTransaccion por su outbox (mismo evento y mismos campos que nucleo-financiero-garantia-transaccion-reversada.json, que verifica CUPactosDelRecargoTest#cumpleElPactoDeReverso con TODOS sus campos). Consumidor: CU14RevertirAporte via ConsumidorDeTransaccionesReversadasKafka; lo lee ConsumidorDeTransaccionesReversadasKafkaTest. PENDIENTE: la verificacion del productor contra ESTE archivo (lote de nucleo-financiero) y pagoId aditivo (ambiguedad A9-1 del PLAN de EJEC8).",
+ "topico": "aportaya.nucleo_financiero.transaccion_reversada",
+ "tipo": "nucleo_financiero.transaccion_reversada",
+ "agregado": "reverso_transaccion",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "campos": {
+  "transaccionOriginalId": "uuid de la transaccion que se revierte (aportes revierte UNA vez por original)",
+  "transaccionReversoId": "uuid de la transaccion REVERSO",
+  "tipo": "ANULACION | CONTRACARGO | ERROR_OPERATIVO | ORDEN_AUTORIDAD",
+  "origenTipo": "origen de la transaccion revertida; aportes solo actua con OBLIGACION_APORTE",
+  "origenId": "uuid del origen; para un aporte, la obligacion de aportes",
+  "monto": "importe revertido, cadena decimal con dos decimales",
+  "moneda": "ISO-4217 del importe (regla 91.1.2)"
+ },
+ "camposOpcionales": {
+  "asientoContraId": "uuid del contra-asiento en el mayor (lo escribe nucleo; aportes no escribe asientos)"
+ },
+ "consumidorExige": [
+  "transaccionOriginalId",
+  "origenTipo",
+  "origenId",
+  "monto",
+  "moneda"
+ ],
+ "ejemplo": {
+  "transaccionOriginalId": "f0000000-0000-4000-8000-000000000001",
+  "transaccionReversoId": "f0000000-0000-4000-8000-000000000002",
+  "tipo": "ERROR_OPERATIVO",
+  "origenTipo": "OBLIGACION_APORTE",
+  "origenId": "f0000000-0000-4000-8000-000000000003",
+  "monto": "25.00",
+  "moneda": "BOB",
+  "asientoContraId": "f0000000-0000-4000-8000-000000000004"
+ },
+ "garantias": [
+  "aportes revierte la cuota UNA vez por transaccion original, aunque el evento llegue repetido o con otro event_id",
+  "un reverso que no es de un aporte no toca ninguna cuota",
+  "un reverso cuyo importe o moneda no coincide con un pago vigente de la obligacion no toca nada y queda en la bitacora"
+ ]
+}

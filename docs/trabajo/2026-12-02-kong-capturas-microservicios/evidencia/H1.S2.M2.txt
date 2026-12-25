@@ -1,0 +1,32 @@
+# H1.S2.M2 — La plantilla del REPORTE enlaza el artifact
+# Fecha: 2026-12-03T02:13:00Z · Base: 699b5e026
+
+$ grep -n artifact .claude/rules/40-reporte-obligatorio.md   (DoD literal)
+56:  **Las capturas, videos y traces no se versionan en el repo**: se publican como *artifact* de CI
+57:  (`actions/upload-artifact`) o como adjunto del PR, y esta sección **enlaza** el artifact (nombre y
+95:- Artifact de capturas: `<nombre del artifact>` — <URL del run de CI o del adjunto del PR> (o "ninguno: sin cambio visual")
+153:| Reporte de seguridad / accesibilidad / visual | Solo ese gate | Sección o archivo de texto en `evidencia/`, enlazado desde `REPORTE.md`. Las imágenes van en el artifact de CI o adjunto del PR, enlazado desde el mismo reporte. |
+
+# El campo está DENTRO de la plantilla (§4), en la sección '## Evidencia':
+$ awk '/^## 4. Plantilla/,/^## 4-bis/' .claude/rules/40-reporte-obligatorio.md | grep -n -A6 '^## Evidencia'
+24:## Evidencia
+25-```text
+26-<comando>
+27-<salida literal recortada>
+28-```
+29-- Artifact de capturas: `<nombre del artifact>` — <URL del run de CI o del adjunto del PR> (o "ninguno: sin cambio visual")
+30-
+
+$ git diff -- .claude/rules/40-reporte-obligatorio.md
+diff --git a/.claude/rules/40-reporte-obligatorio.md b/.claude/rules/40-reporte-obligatorio.md
+index 7bf7f3ce9..be3f88b97 100644
+--- a/.claude/rules/40-reporte-obligatorio.md
++++ b/.claude/rules/40-reporte-obligatorio.md
+@@ -92,6 +92,7 @@ bloqueados, qué los destraba y de quién depende.
+ <comando>
+ <salida literal recortada>
+ ```
++- Artifact de capturas: `<nombre del artifact>` — <URL del run de CI o del adjunto del PR> (o "ninguno: sin cambio visual")
+ 
+ ## No cubierto
+ ## Desvíos del plan

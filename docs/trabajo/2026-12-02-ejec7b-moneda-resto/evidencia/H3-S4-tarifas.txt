@@ -1,0 +1,57 @@
+# H3-S4 · tarifas · R7-22 (AP-CU35-06 falla cerrado, DECISION_REQUIRED) y R7-25 (carrera entre lecturas del cierre)
+# Fecha: 2026-12-02 · Rama: claude/mvp-ejec7-importe-con-moneda · Datos sinteticos (periodos 22xx), sin datos personales.
+
+## R7-25 · ROJO (codigo previo: monedasDelPeriodo / consolidar / costoDeProveedores en sentencias separadas)
+$ ./gradlew :servicios:tarifas:integrationTest --tests '*CU35CarreraDeMonedaTest*' --rerun-tasks --no-parallel
+CU35CarreraDeMonedaTest > Dado un mes en BOB que se está cerrando · Cuando otra transacción confirma un costo de proveedor en USD entre las lecturas del cierre · Entonces la liquidación no suma el costo en USD a los importes en BOB FAILED
+    org.opentest4j.AssertionFailedError:
+    expected: 0.40
+     but was: 0.65
+1 test completed, 1 failed
+BUILD FAILED in 25s
+stdout del test: R7-25 carrera: moneda=BOB cobrado=18.00 ingresoNeto=17.35 costoGuardado=0.65 (BOB del mes=0.40, USD concurrente=0.25)
+=> REPRODUCIDO: la liquidacion quedo CERRADA en BOB con 0.25 USD sumados al costo de proveedores (91.1.2), sin error.
+
+## R7-25 · FIX: LiquidacionRepositorio.consolidar = UNA sentencia (CTE monedas + consolidado + costo, misma foto)
+## Patron de referencia: aportes RecaudoDiarioRepositorio.porMoneda (GROUP BY moneda en una lectura) consumido por
+## nucleo-financiero CierreDiarioDesdeContabilidad (AP-CU51-07). Precondicion repetida en la escritura (cerrar()).
+## VERDE
+$ ./gradlew :servicios:tarifas:integrationTest --tests '*CU35*' :servicios:tarifas:webTest --tests '*TarifasMonedaWebTest*' --rerun-tasks --no-parallel
+BUILD SUCCESSFUL in 39s
+bo.aportaya.tarifas.CU35CarreraDeMonedaTest tests="1" skipped="0" failures="0" errors="0"
+bo.aportaya.tarifas.CU35MonedaTest tests="9" skipped="0" failures="0" errors="0"
+bo.aportaya.tarifas.CU35RechazosTest tests="3" skipped="0" failures="0" errors="0"
+bo.aportaya.tarifas.CU35Test tests="9" skipped="0" failures="0" errors="0"
+bo.aportaya.tarifas.web.TarifasMonedaWebTest tests="11" skipped="0" failures="0" errors="0"
+stdout del test: R7-25 carrera: moneda=BOB cobrado=18.00 ingresoNeto=17.60 costoGuardado=0.40 (BOB del mes=0.40, USD concurrente=0.25)
+
+## R7-22 · bitacora del rechazo (webTest, log capturado; trazaId y cu del MDC; sin datos de personas)
+INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=tarifas traza=7f121a38-e4d8-428a-a8c5-1629c060ed47 cu=CU-35 usr=2026-10] - regla de negocio AP-CU35-06: El mes 2026-10 trae importes en mas de una moneda (BOB, USD).
+
+## Mutantes (reintroducidos temporalmente y revertidos; --tests '*CU35MonedaTest*')
+M1 R7-25 (codigo previo, tres lecturas): CU35CarreraDeMonedaTest FAILED expected 0.40 but was 0.65 (seccion ROJO)
+M2 sin detalle en AP-CU35-06 (Map.of()):                9 tests completed, 1 failed · BUILD FAILED
+M3 CU sin el rechazo AP-CU35-06 (queda la precondicion de cerrar()): 9 tests completed, 3 failed · BUILD FAILED
+M4 sin rechazo ni precondicion en la escritura:          9 tests completed, 3 failed · BUILD FAILED
+Revertidos: diff de main = solo el fix.
+
+## Regresion tarifas
+$ ./gradlew :servicios:tarifas:test :servicios:tarifas:webTest :servicios:tarifas:integrationTest --rerun-tasks --no-parallel
+BUILD SUCCESSFUL in 1m 20s
+test            clases 4  tests 23  skipped 0 failures 0 errors 0
+webTest         clases 12 tests 63  skipped 0 failures 0 errors 0
+integrationTest clases 26 tests 146 skipped 0 failures 0 errors 0
+
+## spotlessJavaCheck :servicios:tarifas -> unica violacion: src/main/java/.../aplicacion/CU33DevolverComision.java
+## (PREEXISTENTE, archivo no tocado; git diff --quiet = sin cambios). Archivos de este trabajo: sin violaciones.
+
+## Verificadores (exit)
+verificar_criterios=0 · verificar_boveda=0 · verificar_seguridad=0 · verificar_contratos_limites=0 · verificar_pruebas_web=0 · verificar_narrativas=0
+Control negativo: se altero el Gherkin de R7-25 en CU-35 -> verificar_criterios reporto «criterio sin prueba» y
+«prueba sin criterio» para ese DisplayName; restaurado -> exit 0.
+
+## No cubierto
+- Un ingreso/costo confirmado DESPUES de la foto y antes del commit del cierre queda fuera de la liquidacion ya
+  cerrada (llegada tardia a un periodo cerrado; pasa igual con una sola moneda). No mezcla monedas; requiere que
+  los escritores (CU-31, costos) respeten un periodo cerrado -> fuera de alcance, registrado.
+- openapi sin cambios: `detalle` de Error ya es `type: object` libre; detalle.periodo/monedas documentado en CU-35.

@@ -52,7 +52,6 @@ class TarifasControllerWebTest {
             """
             {"tarifarioBaseId":"b7000000-0000-4000-8000-000000000001","nombre":"Tarifario 2026-Q2",
              "tipoCambio":"INCREMENTO","diasPreaviso":30,
-             "aprobadoPor":"b7000000-0000-4000-8000-00000000000a",
              "actaComite":"ACTA-2026-014","urlPublicacion":"https://aportaya.bo/tarifas/2026q2",
              "hashDocumento":"%s","canalAviso":"CORREO","permiteRescisionSinCosto":true}
             """
@@ -61,8 +60,19 @@ class TarifasControllerWebTest {
     @Autowired
     private MockMvc mvc;
 
+    // Sistemas › Proveedores: comparte controlador; no se llama aca.
+    // CU-132: comparte controlador; no se llama acá.
+    @MockitoBean
+    private ParametrosWeb parametrosWeb;
+
+    @MockitoBean
+    private bo.aportaya.tarifas.aplicacion.ConsultarCostosDeProveedor consultarCostos;
+
     @MockitoBean
     private ConsultarTarifarioVigente vigentes;
+
+    @MockitoBean
+    private bo.aportaya.tarifas.aplicacion.ConsultarTarifarios historial;
 
     @MockitoBean
     private CU34PublicarTarifario cu34;
@@ -87,7 +97,7 @@ class TarifasControllerWebTest {
         @Test
         @DisplayName("CU-34 · 201 en preaviso: un incremento NO entra en vigencia el mismo día")
         void incrementoRequierePreaviso() throws Exception {
-            when(cu34.publicar(any(), any()))
+            when(cu34.publicar(any(), any(), any()))
                     .thenReturn(new CU34PublicarTarifario.SalidaPublicacion(
                             TARIFARIO,
                             CAMBIO,
@@ -109,7 +119,7 @@ class TarifasControllerWebTest {
         @Test
         @DisplayName("CU-34 · una reducción no necesita preaviso y puede quedar vigente")
         void reduccionSinPreaviso() throws Exception {
-            when(cu34.publicar(any(), any()))
+            when(cu34.publicar(any(), any(), any()))
                     .thenReturn(
                             new CU34PublicarTarifario.SalidaPublicacion(TARIFARIO, CAMBIO, 4, "VIGENTE", null, false));
 
@@ -122,14 +132,14 @@ class TarifasControllerWebTest {
         @Test
         @DisplayName("CU-34 · el acta, el aprobador y el hash del documento llegan al caso de uso")
         void laEvidenciaDelCambioLlegaEntera() throws Exception {
-            when(cu34.publicar(any(), any()))
+            when(cu34.publicar(any(), any(), any()))
                     .thenReturn(new CU34PublicarTarifario.SalidaPublicacion(
                             TARIFARIO, CAMBIO, 3, "EN_PREAVISO", null, true));
 
             publicar(PUBLICACION).andExpect(status().isCreated());
 
             var capturada = ArgumentCaptor.forClass(CU34PublicarTarifario.EntradaPublicacion.class);
-            verify(cu34).publicar(capturada.capture(), any());
+            verify(cu34).publicar(capturada.capture(), any(), any());
             var entrada = capturada.getValue();
 
             // Subir precios sin acta ni aprobador es lo que un regulador pide primero.
@@ -238,5 +248,30 @@ class TarifasControllerWebTest {
         org.assertj.core.api.Assertions.assertThat(cuerpo)
                 .doesNotContain("monto")
                 .doesNotContain("porcentaje");
+    }
+
+    @Test
+    @DisplayName("CU-34 · poner vigente exige TARIFARIO_PUBLICAR: CATALOGO_EDITAR o sin sesión no alcanzan (403/401)")
+    void ponerVigenteSinPermiso() throws Exception {
+        mvc.perform(post("/tarifas/tarifarios/{id}/vigencia", TARIFARIO)
+                        .with(Sesiones.como("ADMIN_PLATAFORMA", "CATALOGO_EDITAR")))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/tarifas/tarifarios/{id}/vigencia", TARIFARIO)).andExpect(status().isUnauthorized());
+        verifyNoInteractions(cu34);
+    }
+
+    @Test
+    @DisplayName("CU-35 · cerrar la liquidación exige CONTABILIDAD: TARIFARIO_PUBLICAR no alcanza (403/401)")
+    void cerrarLiquidacionSinPermiso() throws Exception {
+        mvc.perform(post("/tarifas/liquidaciones/{periodo}/cierre", "2026-10")
+                        .with(Sesiones.como("ADMIN_PLATAFORMA", "TARIFARIO_PUBLICAR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/tarifas/liquidaciones/{periodo}/cierre", "2026-10")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(cu35);
     }
 }

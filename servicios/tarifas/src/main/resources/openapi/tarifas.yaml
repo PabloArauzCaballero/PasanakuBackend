@@ -13,11 +13,16 @@
 #   AP-CU30-01  SIN_CONCEPTO_APLICABLE · no hay concepto para ese hecho. El CU pide
 #                                        registrar una cotizacion en cero; la DDL no
 #                                        deja (concepto_tarifa_id es NOT NULL). Ver el
-#                                        hueco en planes/informes/carril-2B.md
+#                                        hueco en docs/planes/informes/carril-2B.md
 #   AP-CU30-02  TARIFARIO_NO_RESUELTO  · sin tarifario publicado no se cobra (R-CON-07)
 #   AP-CU30-03  COTIZACION_VENCIDA     · el precio que se acepta tiene que ser el visto
 #   AP-CU30-04  METODO_INCOHERENTE     · metodo de calculo sin sus valores (R-TAR-03).
 #                                        No esta en el CU: lo exige ck_concepto_metodo
+#   (AP-CU30-06 y AP-CU31-05 RETIRADOS en 5.0.0, D21: la comision es un porcentaje unico; el contrato ya no tiene
+#    campo de descuento ni de exencion que rechazar)
+#   AP-CU30-05  TIPO_DE_CAMBIO_NO_DISPONIBLE · el importe viene en otra moneda que la del tarifario y no hay
+#                                        tipo de cambio OFICIAL (BCB) valido: sin cotizacion, de otra fuente, futura
+#                                        o vencida. No se cobra con un valor inventado (D14, 2026-12-08)
 #
 # CU-31 · Devengar y cobrar la comision
 #   AP-CU31-01  DEVENGO_DUPLICADO      · ese hecho ya devengo esa comision (R-TAR-04)
@@ -35,12 +40,19 @@
 #   AP-CU33-01  EXCEDE_LO_COBRADO      · contra lo YA devuelto, no contra lo cobrado
 #   AP-CU33-02  DEVENGO_NO_COBRADO     · no hay nada que devolver
 #   AP-CU33-03  FACTURA_SIN_ENVIAR     · primero se envia la offline, despues la nota
+#   AP-CU33-04  MISMA_PERSONA          · quien solicito la devolucion no la autoriza (cuatro ojos, R-TAR-22)
+#   AP-CU33-05  DEVOLUCION_NO_AUTORIZABLE · no existe o no esta SOLICITADA
 #
 # CU-34 · Publicar un tarifario nuevo con preaviso
 #   AP-CU34-01  PREAVISO_NO_CUMPLIDO   · falta el plazo de aviso (R-TAR-08)
 #   AP-CU34-02  TARIFARIO_VIGENTE_INMUTABLE · se publica la version siguiente (R-TAR-02)
 #   AP-CU34-03  SIN_ACTA_DE_APROBACION · falta el acta del comite (R-LIC-03)
 #   AP-CU34-04  VIGENCIAS_SOLAPADAS    · lo rechaza el EXCLUDE de la base (R-TAR-01)
+#   AP-CU34-06  (reservado)            · fue el aprobador inventado en el cuerpo; desde 2.0.0 es 400 AP-VAL-02
+#   AP-CU34-05  FILTRO_DE_LISTADO_INVALIDO · estado desconocido o cursor a medias en
+#                                        GET /tarifas/tarifarios (backoffice carril A · A6)
+#   AP-CU34-07  VERSION_SIGUIENTE_EXISTENTE · la base ya tiene una version posterior (5.2.0,
+#                                        carril L9): se publica desde la ultima
 #
 # CU-35 · Cerrar la liquidacion mensual de ingresos
 #   AP-CU35-01  DIAS_SIN_CERRAR        · el mes se apoya en dias cuadrados
@@ -48,6 +60,10 @@
 #   AP-CU35-03  NO_CUADRA_CONTRA_MAYOR · difiere del saldo de la cuenta de ingresos
 #   AP-CU35-04  PERIODO_YA_CERRADO     · devuelve el existente; no es un error
 #   AP-CU35-05  PERIODO_MAL_FORMADO    · no esta en el CU: lo exige el formato AAAA-MM
+#   AP-CU35-06  MONEDAS_MEZCLADAS      · el pedido llega SIN `moneda` y el mes trae devengos,
+#                                        cobros o costos en mas de una: se liquida una por
+#                                        moneda (P-27, 1.2.0), pidiendo cada una. No se
+#                                        suman monedas (regla 91.1.2) ni se escribe nada
 #
 # CU-36 · Segmentar comercialmente y aplicar precio diferenciado
 #   AP-CU36-01  CRITERIO_INVALIDO      · el JSON no compila a expresion evaluable
@@ -58,10 +74,104 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 1.0.0
+  version: 5.2.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    5.2.0 (2026-12-12) · Carril L9 (formulario «Nueva version» del backoffice; la 5.1.0 es del carril L10, PR #949). ADITIVO: `publicarTarifario` responde
+    422 `AP-CU34-07` cuando el tarifario base ya tiene una version posterior del mismo codigo (en cualquier estado).
+    Antes, esa segunda publicacion chocaba con `uq_tarifario_version_codigo` como error de restriccion. No cambia
+    ningun esquema; un reintento con la misma `Idempotency-Key` sigue devolviendo la version ya publicada.
+
+    5.1.0 (2026-12-12) · L10 (cuatro ojos visibles, decision del duenio): ADITIVO. Nueva `rechazarVersionDeParametro`
+    (POST /tarifas/parametros/versiones/{versionId}/rechazo): OTRA persona que quien propuso rechaza una version PROPUESTA
+    con un motivo obligatorio (10 a 500 caracteres); queda RECHAZADA, no rige, y el motivo viaja en el historial.
+    `VersionDeParametro` suma `rechazadoPor` y `motivoRechazo`, opcionales: los clientes anteriores los ignoran.
+    Quien propuso y rechaza es 422 AP-CU132-03; una version ya resuelta, AP-CU132-04; un motivo solo de espacios, AP-CU132-07.
+
+
+    5.0.0 (2026-12-10) · F1.L5.M14 (D21, Pablo, a confirmar: «porcentaje unico, sin descuentos ni exenciones»; INCOMPATIBLE, version mayor):
+    `EntradaCotizacion` PIERDE `descuento` y `segmentoCodigo` (el esquema es `additionalProperties: false`: quien los mande recibe 400 en el campo
+    y no se cotiza nada) y el codigo `AP-CU30-06` (DESCUENTO_NO_ADMITIDO) deja de existir porque ya no hay nada que rechazar a mano. La
+    cotizacion no admite que nadie rebaje la comision: el calculo (`CalculoDeComision`) ya no recibe descuento y la linea `DESCUENTO` /
+    `SEGMENTO` desaparece del `desglose`. El segmento comercial (CU-36) NO altera el porcentaje (supuesto a confirmar con Pablo: sigue
+    publicandose y resolviendose para precio diferenciado de OTROS conceptos; la comision de Pasanaku es un porcentaje unico). El
+    devengo deja de escribir `devengo_comision.monto_descuento` (EXPANDIR; su DROP esta declarado en `CONTRAER_L5M14` y no se aplica).
+    Consumidor: `aportes` (pacto `aportes-tarifas-cotizar-comision.json`, version 2) ya no manda esos campos: sin cambio de comportamiento.
+
+    4.0.0 (2026-12-10) · F1.L5.M14 y F1.L5.M15 (ruptura declarada, version mayor; supuesto a confirmar con Pablo: se retira de una vez,
+    sin esperar al 2027-03-01 de la 3.1.0, porque ningun cliente del repo las llama y ambas movian dinero con datos del cuerpo):
+    se RETIRAN `POST /comisiones/devengos` (`devengarComision`) y `POST /comisiones/devengos/{devengoId}/cobros`
+    (`anotarCobroDeComision`), con sus esquemas `EntradaDevengo`, `SalidaDevengo`, `EntradaCobro` y `SalidaCobro`. Ya no existe
+    una ruta de usuario para devengar (el descuento, la exencion y el obligado del cuerpo desaparecen con ella) ni para marcar un
+    cobro a mano: el devengo y su cobro nacen del consumo de `aportes.comision_de_orden_cobrada` (CU-31, `DevengarComisionDeOrdenCobrada`).
+    La llamada a esas rutas responde 404 (la ruta no existe) y ninguna comision cambia de estado.
+
+    3.2.0 (2026-12-10) · F3.S8.M2: ADITIVO, `GET /tarifas/parametros/{codigo}/vigente` (identidad de servicio de garantia/entregas).
+
+
+    3.1.0 (2026-12-10) · H3.S8.M3 (D21, Pablo, a confirmar): se RETIRA del modelo la exencion de comision. `SalidaDevengo.estado` ya
+    no enumera `EXONERADO` (un devengo nunca nacio en ese estado desde 2.1.0, que rechaza `exentoTotal` y el descuento): ESTRECHAMIENTO
+    de una respuesta que ya no podia tomar ese valor, sin consumidores en el repo; la tabla `tarifas.exencion_comision` y el
+    estado de devengo `EXONERADO` salen del esquema (expandir, migrar, contraer). `exentoTotal` y `descuento` siguen en la
+    ENTRADA como RETIRADOS (se rechazan con 422 `AP-CU31-05`; se quitan en la proxima version mayor, retiro 2027-03-01).
+    `cotizarComision` ahora tambien la consume `aportes` para la linea de comision del QR (pacto
+    `contratos/pactos/aportes-tarifas-cotizar-comision.json`, hecho `APORTE_ACREDITADO`, referencia `PERIODO`): la operacion no cambia.
+    Tarifas consume `aportes.comision_de_orden_cobrada` (pacto `aportes-tarifas-comision-cobrada.json`) y devenga esa comision
+    con CU-31 (referencia `PAGO`, via de cobro `OBLIGACION_DE_APORTE`): ni ruta ni esquema HTTP nuevos.
+
+    2.1.0 (2026-12-10) · D21, H3.S8.M3 (Pablo, a confirmar): «sin descuentos ni exenciones». `cotizarComision` rechaza con 422
+    `AP-CU30-06` un `descuento` mayor que cero (salvo el de un segmento resuelto por CU-36), y `devengarComision` con 422 `AP-CU31-05` un `descuento` mayor que cero o
+    `exentoTotal = true`; antes se aceptaban y rebajaban el precio. COMPATIBLE EN FORMA (los campos siguen en el esquema,
+    descritos como RETIRADOS; lo que cambia es el rechazo): se quitan en la proxima version mayor, fecha de retiro 2027-03-01.
+
+
+    1.1.0 (2026-12-02) · EJEC-7b (B-10, regla 91.1.2): `moneda` al lado de los importes que viajaban sin ella
+    (ADITIVO: no se quita ni renombra nada). `SimulacionDeTarifario.moneda` (requerida) es la `monedaBase` del
+    tarifario simulado. `SalidaLiquidacion.moneda` (requerida, null si el mes no tuvo movimientos o la
+    liquidacion es anterior) es la unica moneda del mes; un mes con mas de una es 422 AP-CU35-06.
+    `EntradaPublicacion.moneda` y `EntradaLiquidacion.moneda` son OPCIONALES: si llegan y contradicen la moneda
+    del tarifario base o la del consolidado del mes, 400 AP-VAL-01 con el error en el campo `moneda`.
+    No se supone BOB.
+
+
+    1.3.0 (2026-12-08) · D14 (Pablo, DECISIONES-20261208): el tipo de cambio del tarifario es el OFICIAL del BCB, guardado con
+    fecha y fuente en cada calculo. `cotizarComision`: si `montoBase.moneda` no es la `monedaBase` del tarifario, el importe se
+    convierte con la ultima cotizacion oficial de la fuente configurada y el desglose lleva la linea `TIPO_DE_CAMBIO` con
+    la fuente, la fecha y la tasa. Sin cotizacion valida (ausente, de otra fuente, futura o mas vieja que el maximo
+    configurado) responde 422 `AP-CU30-05`. ADITIVO: un codigo de error nuevo y una linea nueva en `desglose`; la misma
+    moneda sigue igual. La cotizacion no se inventa: se lee de `catalogo.tipo_cambio`.
+
+
+    1.2.0 (2026-12-02) · EJEC-7c, decision P-27 de Pablo: un mes con dos monedas se liquida POR SEPARADO, una
+    liquidacion por moneda y sin tipo de cambio. `EntradaLiquidacion.moneda` (sigue OPCIONAL) es ademas la moneda de la
+    liquidacion que se cierra: los totales salen solo de esa moneda y el cuadre es contra el saldo del mayor en esa
+    moneda. Idempotente por (periodo, moneda). 422 AP-CU35-06 queda solo para el pedido sin `moneda` en un mes con
+    varias. Sin campos nuevos ni quitados: cambio compatible (lo que antes era siempre 422 ahora cierra con `moneda`).
+
+    3.0.0 (2026-12-10) · dec7 H1.S1.M3 (cuatro ojos reales, P-13, regla 90.1.2): la devolucion de una comision son DOS actos de DOS
+    personas con su propio token. INCOMPATIBLE: `devolverComision` (POST /comisiones/{devengoId}/devoluciones) pasa a
+    `solicitarDevolucionDeComision` y ya NO ejecuta: crea la devolucion en estado SOLICITADA (201 `SalidaSolicitudDevolucion`)
+    y no emite nota ni mueve plata; `EntradaDevolucion.autorizadaPor` SALE del contrato (quien solicita es el actor del
+    token). Nueva `autorizarDevolucionDeComision` (POST /comisiones/devoluciones/{devolucionId}/autorizacion): la autoriza
+    OTRA persona, y recien ahi se devuelve y se emite la nota de credito (200 `SalidaDevolucion`, como antes). Quien
+    solicito y autoriza es 422 AP-CU33-04; autorizar de nuevo una ya ejecutada devuelve la misma respuesta sin repetir
+    nada. Sin consumidores del v2 en el repo (solo el catalogo de operaciones): no hay convivencia de versiones.
+    Supuesto a confirmar con Pablo: cuatro ojos = solicitante distinto del autorizante, en dos peticiones.
+
+
+    2.1.0 (2026-12-10) · dec7 H1.S1.M4 (regla 91.1.4): `publicarTarifario` acepta la cabecera `Idempotency-Key` OPCIONAL.
+    Con la misma clave devuelve la version ya publicada (201 con el mismo `tarifarioNuevoId`) y no clona otra ni emite otro
+    `tarifas.tarifario_en_preaviso`. Sin la cabecera todo sigue igual: cambio compatible.
+
+
+    2.0.0 (2026-12-09) · H1.S2.M1 (F1.L5.M28, regla 96.2.2): `EntradaPublicacion.aprobadoPor` sale del contrato
+    (estaba `deprecated` con retiro 2027-02-28). CAMBIO INCOMPATIBLE: un cuerpo que lo traiga, aunque nombre al
+    mismo actor, es 400 AP-VAL-02 por campo no declarado (antes se aceptaba si coincidia con la sesion). El
+    aprobador es siempre el actor de la sesion. Fecha de retiro: esta version; ningun cliente del monorepo lo
+    envia (busqueda en apps/, packages/ y clientes/). `AP-CU34-06` queda reservado.
 
 servers:
   - url: /api/v1
@@ -116,53 +226,6 @@ paths:
                   aceptada: { type: boolean }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
-  /comisiones/devengos:
-    post:
-      operationId: devengarComision            # CU-31
-      summary: Reconocer el ingreso cuando ocurre el hecho generador
-      description: >-
-        Separa ganar de cobrar. El devengo es append-only: su estado corriente se
-        DERIVA de los cargos y las devoluciones, no de un UPDATE sobre la fila.
-      parameters:
-        - $ref: '#/components/parameters/ClaveIdempotencia'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaDevengo' }
-      responses:
-        '200':
-          description: Devengo registrado, o el mismo de un reintento
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaDevengo' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-
-  /comisiones/devengos/{devengoId}/cobros:
-    post:
-      operationId: anotarCobroDeComision       # CU-31
-      summary: Registrar el resultado de un intento de cobro
-      description: >-
-        El cobro lo ejecuta quien mueve el dinero (invariante 12). Aca se anota que
-        paso: tres fallos y el devengo va a cuenta por cobrar, sin borrarse. La deuda
-        no desaparece porque el debito falle.
-      parameters:
-        - name: devengoId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaCobro' }
-      responses:
-        '200':
-          description: Resultado del intento
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaCobro' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /facturas:
     post:
@@ -187,11 +250,15 @@ paths:
 
   /comisiones/{devengoId}/devoluciones:
     post:
-      operationId: devolverComision            # CU-33
-      summary: Devolver una comision y emitir la nota de credito
+      operationId: solicitarDevolucionDeComision   # CU-33, primer acto (cuatro ojos)
+      summary: Solicitar la devolucion de una comision
       description: >-
-        La plata y el papel van atados. La factura NUNCA se edita (R-TAR-10): se emite
-        una nota de credito con su propio CUF. El limite se mide contra lo ya devuelto.
+        Primer acto de dos (P-13): crea la devolucion en estado SOLICITADA con quien la pide (el actor del token). No
+        devuelve plata ni emite documento: eso ocurre cuando OTRA persona la autoriza (`autorizarDevolucionDeComision`).
+        El limite se mide contra lo ya devuelto y la factura debe poder llevar su nota de credito, igual que antes.
+        B-02 · R-TAR-18: la Idempotency-Key se persiste con la solicitud. Reintentar con la misma clave sobre el mismo
+        devengo devuelve la MISMA solicitud (mismo devolucionId); la misma clave con otro monto u otra persona es 422
+        AP-CU33-01.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
         - name: devengoId
@@ -204,17 +271,83 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaDevolucion' }
       responses:
+        '201':
+          description: Devolucion solicitada, a la espera de que otra persona la autorice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaSolicitudDevolucion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /comisiones/devoluciones/{devolucionId}/autorizacion:
+    post:
+      operationId: autorizarDevolucionDeComision   # CU-33, segundo acto (cuatro ojos)
+      summary: Autorizar la devolucion de una comision y emitir la nota de credito
+      description: >-
+        Segundo acto: lo hace OTRA persona, con su propio token (REVERSO_AUTORIZAR). Recien aca se devuelve y se emite
+        la nota de credito (la factura NUNCA se edita, R-TAR-10). Quien solicito la misma devolucion es 422 AP-CU33-04.
+        Es idempotente por estado: autorizar otra vez una ya ejecutada devuelve la misma respuesta (mismo
+        devolucionId y nota) sin devolver ni emitir nada otra vez, por eso no lleva Idempotency-Key. Se vuelve a
+        comprobar el tope contra lo ya devuelto: 422 AP-CU33-01.
+      parameters:
+        - name: devolucionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
         '200':
-          description: Devolucion ejecutada, con su nota de credito si habia factura
+          description: Devolucion ejecutada, con su nota de credito
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaDevolucion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /tarifas/tarifarios:
+    get:
+      operationId: listarTarifarios            # CU-34 (backoffice carril A · A6)
+      summary: Tarifarios y sus versiones, del mas reciente al mas antiguo
+      description: >-
+        Cada version con su estado, vigencia, dias de preaviso, el expediente del cambio que la
+        publico y la ultima simulacion de impacto. Sin filtro trae todos los estados. Cursor
+        (vigenteDesde, id) descendente. El delta de la simulacion viaja con `moneda` (desde 1.1.0):
+        simulacion_tarifa no la modela, y es la monedaBase del tarifario simulado. Exige
+        TARIFARIO_PUBLICAR o AUDITORIA_LEER.
+      parameters:
+        - { name: codigo, in: query, required: false, schema: { type: string, maxLength: 30 } }
+        - name: estados
+          in: query
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items: { type: string }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: antesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: antesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeTarifarios' }
+        '422':
+          # AP-CU34-05
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin TARIFARIO_PUBLICAR ni AUDITORIA_LEER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
     post:
       operationId: publicarTarifario           # CU-34
       summary: Publicar la version siguiente de un tarifario
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotenciaOpcional'
       description: >-
         Un incremento no entra sin preaviso cumplido (R-TAR-08). El anterior no se
         borra: queda SUSTITUIDO con su vigencia cerrada, porque poder decir que se
@@ -230,6 +363,11 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaPublicacion' }
+        '400':
+          description: >-
+            El cuerpo no cumple el contrato, o (desde 1.1.0) `moneda` llega y no es la `monedaBase` del tarifario
+            base: `AP-VAL-01` con el error en el campo `moneda` (sobre de validacion de plataforma, no `Error`:
+            su `codigo` no es de un CU). No se publica nada.
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /tarifas/tarifarios/{tarifarioId}/vigencia:
@@ -281,7 +419,42 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaLiquidacion' }
+        '400':
+          description: >-
+            El cuerpo no cumple el contrato, o (desde 1.1.0) `moneda` llega y no esta entre las monedas del mes con
+            movimientos: `AP-VAL-01` con el error en el campo `moneda` (sobre de validacion de plataforma, no
+            `Error`). No se cierra nada.
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU35-01 DIAS_SIN_CERRAR · AP-CU35-02 EXCEPCIONES_ABIERTAS · AP-CU35-03 NO_CUADRA_CONTRA_MAYOR ·
+        # AP-CU35-06 MONEDAS_MEZCLADAS: pedido sin `moneda` en un mes con importes en mas de una (desde 1.2.0,
+        # P-27: se cierra una liquidacion por moneda); no se suman ni se escribe nada.
+
+  /tarifas/costos-de-proveedor:
+    get:
+      operationId: listarCostosDeProveedor      # Sistemas › Proveedores (2026-10-29)
+      summary: El costo real de cada proveedor en un periodo, por moneda
+      description: >-
+        Suma exacta (DECIMAL, sin redondeo) de tarifas.costo_proveedor_operacion.costo_total del periodo, agrupada por
+        proveedor y moneda: dos monedas son dos filas, nunca se suman entre si (regla 91.1.2). proveedorId es el id
+        de aportes.proveedor_pago (la FK fk_costo_proveedor_operacion_proveedor_id): solo hay costos de proveedores de pago. Orden proveedorId y moneda. Exige
+        TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+      parameters:
+        - { name: periodo, in: query, required: true, schema: { type: string, pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$' } }
+      responses:
+        '200':
+          description: Los costos del periodo (vacio si no hubo operaciones)
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 500
+                items: { $ref: '#/components/schemas/CostoDeProveedor' }
+        '400':
+          description: periodo ausente o con otro formato
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          description: Sin sesion
 
   /tarifas/segmentos:
     post:
@@ -304,6 +477,207 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaSegmento' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /tarifas/parametros:
+    get:
+      operationId: listarParametrosFinancieros    # CU-132
+      summary: Catalogo de parametros financieros con su version vigente (por nivel si aplica)
+      description: >-
+        Codigo, unidad y si es por nivel, con la version APROBADA vigente de cada uno y las
+        propuestas pendientes. Un parametro sin version vigente viaja con `vigentes` vacio: es
+        lo que el backoffice tiene que cargar. Exige TARIFARIO_ADMINISTRAR.
+      responses:
+        '200':
+          description: El catalogo entero (es cerrado y chico)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ParametroFinanciero' }
+        '403':
+          description: Sin TARIFARIO_ADMINISTRAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /tarifas/parametros/{codigo}/versiones:
+    get:
+      operationId: listarVersionesDeParametro
+      summary: Historial inmutable de versiones de un parametro financiero
+      description: >-
+        Devuelve todas las versiones (PROPUESTA, APROBADA y RECHAZADA) del codigo, de la
+        vigencia mas reciente a la mas antigua. No expone identidades de operadores. Exige
+        TARIFARIO_ADMINISTRAR, como el catalogo y las operaciones de CU-132.
+      parameters:
+        - { name: codigo, in: path, required: true, schema: { type: string, maxLength: 50 } }
+      responses:
+        '200':
+          description: Historial append-only del parametro
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/VersionDeParametro' }
+        '422':
+          description: El codigo no pertenece al catalogo cerrado (AP-CU132-01)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin TARIFARIO_ADMINISTRAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    post:
+      operationId: proponerVersionDeParametro    # CU-132
+      summary: Proponer un valor para un parametro financiero
+      description: >-
+        Queda PROPUESTA. Quien propone sale del token. El valor viaja como cadena decimal, con
+        procedencia (fuente, referencia y fecha, regla 97.4.2). Moneda solo si la unidad es MONTO;
+        nivel solo si el parametro es por nivel. Repetir la misma clave con el mismo contenido
+        devuelve la misma version (regla 91.1.4).
+      parameters:
+        - { name: codigo, in: path, required: true, schema: { type: string, maxLength: 50 } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaVersionParametro' }
+      responses:
+        '201':
+          description: Version propuesta (o la misma, si es un reintento)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VersionDeParametro' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU132-01 PARAMETRO_INEXISTENTE · AP-CU132-02 PROPUESTA_INCOHERENTE · AP-CU132-05 CLAVE_REUTILIZADA
+        '403':
+          description: Sin TARIFARIO_ADMINISTRAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /tarifas/parametros/{codigo}/vigente:
+    get:
+      operationId: consultarParametroVigente    # F3.S8.M2 · lectura entre servicios
+      summary: Las versiones APROBADAS y en vigor de un parametro (una por nivel), para garantia y entregas
+      description: >-
+        Lo que `garantia` y `entregas` leen en vez de un `.yml` (regla 98.1.1, sin leer este esquema). Solo
+        versiones APROBADAS cuya vigencia ya empezo, una por nivel. Un parametro sin version vigente NO responde
+        vacio: es 422 `AP-CU132-06 PARAMETRO_SIN_CARGAR` con el codigo que falta, y quien llama falla cerrado.
+        Los valores salen del registro con cuatro ojos; nada se inventa. Exige una identidad de SERVICIO
+        (`SERVICIO_GARANTIA` o `SERVICIO_ENTREGAS`); ningun rol de persona abre esta ruta.
+      parameters:
+        - { name: codigo, in: path, required: true, schema: { type: string, maxLength: 50 } }
+      responses:
+        '200':
+          description: Las versiones vigentes (al menos una)
+          content:
+            application/json:
+              schema:
+                type: array
+                minItems: 1
+                items: { $ref: '#/components/schemas/VersionDeParametro' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU132-01 PARAMETRO_INEXISTENTE · AP-CU132-06 PARAMETRO_SIN_CARGAR
+        '403':
+          description: Sin identidad de servicio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /tarifas/parametros/versiones/{versionId}/aprobacion:
+    post:
+      operationId: aprobarVersionDeParametro    # CU-132
+      summary: Aprobar una version propuesta (otra persona, con su propio token)
+      description: >-
+        Cuatro ojos reales (R-TAR-14): quien aprueba sale de su token y tiene que ser otra
+        persona, en otra sesion, que quien propuso. La transicion PROPUESTA -> APROBADA lleva la
+        precondicion en la escritura: aprobar dos veces no aprueba dos veces.
+      parameters:
+        - { name: versionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Version aprobada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VersionDeParametro' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU132-01 VERSION_INEXISTENTE · AP-CU132-03 MISMA_PERSONA · AP-CU132-04 VERSION_YA_RESUELTA
+          # AP-CU132-02 SIN_UNIDAD_DECIDIDA
+        '403':
+          description: Sin TARIFARIO_ADMINISTRAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /tarifas/parametros/versiones/{versionId}/rechazo:
+    post:
+      operationId: rechazarVersionDeParametro    # CU-132
+      summary: Rechazar una version propuesta, con motivo (otra persona, con su propio token)
+      description: >-
+        El rechazo tambien es cuatro ojos (R-TAR-14): quien rechaza sale de su token y tiene que ser otra
+        persona que quien propuso. La transicion PROPUESTA -> RECHAZADA lleva la precondicion en la escritura;
+        repetir el mismo rechazo con el mismo token devuelve la misma version sin volver a escribir. El motivo
+        queda en el historial para que quien propuso sepa que corregir.
+      parameters:
+        - { name: versionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazoVersionParametro' }
+      responses:
+        '200':
+          description: Version rechazada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VersionDeParametro' }
+        '400':
+          description: El cuerpo no cumple el contrato (motivo ausente, corto o largo)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU132-01 VERSION_INEXISTENTE · AP-CU132-03 MISMA_PERSONA · AP-CU132-04 VERSION_YA_RESUELTA
+          # AP-CU132-07 MOTIVO_INVALIDO
+        '403':
+          description: Sin TARIFARIO_ADMINISTRAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /tarifas/precios/resolver:
     post:
       operationId: resolverPrecio              # CU-36
@@ -355,6 +729,14 @@ paths:
 
 components:
   parameters:
+    ClaveIdempotenciaOpcional:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: >-
+        Opcional (cambio aditivo): con la misma clave, un reintento devuelve el recurso que ya se creo y no
+        crea otro. Sin clave la operacion se comporta como antes. La clave se valida ANTES de escribir.
+      schema: { type: string, format: uuid }
     ClaveIdempotencia:
       name: Idempotency-Key
       in: header
@@ -397,12 +779,6 @@ components:
           type: [string, 'null']
           format: uuid
           description: si viene y el grupo tiene tarifa congelada, manda el snapshot (R-TAR-07)
-        descuento: { $ref: '#/components/schemas/Dinero' }
-        segmentoCodigo:
-          type: [string, 'null']
-          description: >-
-            el segmento ya resuelto por CU-36. Queda en el desglose:
-            cotizacion_comision no tiene columna para el y no se invento una
     SalidaCotizacion:
       type: object
       additionalProperties: false
@@ -419,57 +795,6 @@ components:
         esNueva:
           type: boolean
           description: false cuando la respuesta viene de un reintento con la misma clave
-    EntradaDevengo:
-      type: object
-      additionalProperties: false
-      required: [cotizacionId, tarifarioId, referenciaTipo, referenciaId, usuarioObligadoId]
-      properties:
-        cotizacionId: { type: string, format: uuid }
-        tarifarioId:  { type: string, format: uuid }
-        referenciaTipo:
-          type: string
-          enum: [CICLO, ENTREGA_FONDO, ORDEN_RETIRO, PAGO]
-        referenciaId:      { type: string, format: uuid }
-        usuarioObligadoId: { type: string, format: uuid }
-        grupoId:   { type: [string, 'null'], format: uuid }
-        descuento: { $ref: '#/components/schemas/Dinero' }
-        exentoTotal:
-          type: boolean
-          default: false
-          description: exencion del 100%; se devenga en cero y queda quien lo autorizo
-    SalidaDevengo:
-      type: object
-      additionalProperties: false
-      required: [devengoId, estado, montoTotal, esNuevo]
-      properties:
-        devengoId: { type: string, format: uuid }
-        cargoId:   { type: [string, 'null'], format: uuid }
-        estado:
-          type: string
-          enum: [DEVENGADO, COBRADO, COBRADO_PARCIAL, EXONERADO, DEVUELTO, INCOBRABLE]
-        montoTotal: { $ref: '#/components/schemas/Dinero' }
-        esNuevo:    { type: boolean }
-    EntradaCobro:
-      type: object
-      additionalProperties: false
-      required: [formaCobro, exitoso]
-      properties:
-        formaCobro:
-          type: string
-          enum: [COBRO_EXTERNO, COMPENSACION, DEBITO_DE_BILLETERA, DEDUCCION_DE_ENTREGA, OBLIGACION_DE_APORTE]
-        exitoso: { type: boolean }
-        error:   { type: [string, 'null'], maxLength: 200 }
-    SalidaCobro:
-      type: object
-      additionalProperties: false
-      required: [cargoId, estadoDelCargo, estadoDelDevengo]
-      properties:
-        cargoId:        { type: string, format: uuid }
-        estadoDelCargo: { type: string, enum: [COBRADO, FALLIDO] }
-        estadoDelDevengo:
-          type: string
-          description: DERIVADO de los cargos y devoluciones; el devengo es append-only
-        cuentaPorCobrarId: { type: [string, 'null'], format: uuid }
     EntradaFactura:
       type: object
       additionalProperties: false
@@ -496,7 +821,7 @@ components:
     EntradaDevolucion:
       type: object
       additionalProperties: false
-      required: [motivo, detalle, monto, forma, autorizadaPor]
+      required: [motivo, detalle, monto, forma]
       properties:
         motivo:
           type: string
@@ -510,10 +835,13 @@ components:
           type: [string, 'null']
           format: uuid
           description: obligatorio cuando nace de un reclamo favorable con monto (R-CON-04)
-        autorizadaPor:
-          type: string
-          format: uuid
-          description: quien autoriza no es quien ejecuta (R-SEG-04)
+    SalidaSolicitudDevolucion:
+      type: object
+      additionalProperties: false
+      required: [devolucionId, estado]
+      properties:
+        devolucionId: { type: string, format: uuid }
+        estado:       { type: string, enum: [SOLICITADA, EJECUTADA] }
     SalidaDevolucion:
       type: object
       additionalProperties: false
@@ -527,7 +855,7 @@ components:
     EntradaPublicacion:
       type: object
       additionalProperties: false
-      required: [tarifarioBaseId, nombre, tipoCambio, diasPreaviso, aprobadoPor, actaComite,
+      required: [tarifarioBaseId, nombre, tipoCambio, diasPreaviso, actaComite,
                  urlPublicacion, hashDocumento, canalAviso]
       properties:
         tarifarioBaseId: { type: string, format: uuid }
@@ -536,13 +864,18 @@ components:
           type: string
           enum: [INCREMENTO, REDUCCION, NUEVO_CONCEPTO, ELIMINACION]
         diasPreaviso: { type: integer, minimum: 0, maximum: 90 }
-        aprobadoPor:  { type: string, format: uuid }
         actaComite:   { type: string, minLength: 1, maxLength: 60 }
         urlPublicacion: { type: string, format: uri }
         hashDocumento:  { type: string, minLength: 64, maxLength: 64 }
         canalAviso:     { type: string, maxLength: 30 }
         permiteRescisionSinCosto: { type: boolean, default: false }
-        deltaIngresoEstimado: { type: string, pattern: '^-?\d+\.\d{2}$' }
+        deltaIngresoEstimado: { type: string, pattern: '^-?\d+\.\d{2}$', description: 'En la moneda del tarifario base.' }
+        moneda:
+          type: string
+          enum: [BOB, USD]
+          description: >-
+            OPCIONAL (desde 1.1.0). ISO-4217 de `deltaIngresoEstimado`. Si llega, tiene que ser la `monedaBase`
+            del tarifario base; si no, 400 AP-VAL-01 en el campo `moneda`. Ausente, rige la del tarifario base.
         usuariosImpactados:   { type: integer, minimum: 0 }
     SalidaPublicacion:
       type: object
@@ -568,16 +901,30 @@ components:
           type: integer
           minimum: 0
           description: de aportes; idem
-        saldoDeLaCuentaDeIngresos: { type: string, pattern: '^-?\d+\.\d{2}$' }
+        saldoDeLaCuentaDeIngresos: { type: string, pattern: '^-?\d+\.\d{2}$', description: 'En la moneda de la liquidacion que se cierra (`moneda`, o la unica del mes).' }
+        moneda:
+          type: string
+          enum: [BOB, USD]
+          description: >-
+            OPCIONAL (desde 1.1.0). ISO-4217 de `saldoDeLaCuentaDeIngresos` y (desde 1.2.0, P-27) de la liquidacion
+            que se cierra: los totales y el cuadre son solo de esa moneda. Necesaria si el mes tiene mas de una
+            (si falta, 422 AP-CU35-06). Si el mes tiene movimientos y no es una de sus monedas, 400 AP-VAL-01 en el
+            campo `moneda`.
     SalidaLiquidacion:
       type: object
       additionalProperties: false
-      required: [liquidacionId, periodo, totalCobrado, ingresoNeto, cuadraContraMayor, yaExistia]
+      required: [liquidacionId, periodo, totalCobrado, ingresoNeto, moneda, cuadraContraMayor, yaExistia]
       properties:
         liquidacionId: { type: string, format: uuid }
         periodo:       { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$' }
-        totalCobrado:  { type: string, pattern: '^-?\d+\.\d{2}$' }
-        ingresoNeto:   { type: string, pattern: '^-?\d+\.\d{2}$' }
+        totalCobrado:  { type: string, pattern: '^-?\d+\.\d{2}$', description: 'En la moneda de `moneda`.' }
+        ingresoNeto:   { type: string, pattern: '^-?\d+\.\d{2}$', description: 'En la moneda de `moneda`.' }
+        moneda:
+          type: [string, 'null']
+          enum: [BOB, USD, null]
+          description: >-
+            ISO-4217 de los importes (desde 1.1.0): la moneda de esta liquidacion (desde 1.2.0, una por moneda del
+            mes). null solo si el mes no tuvo movimientos o la liquidacion se cerro antes de 1.1.0.
         cuadraContraMayor: { type: boolean }
         yaExistia:         { type: boolean }
     EntradaSegmento:
@@ -621,6 +968,142 @@ components:
         evaluable:
           type: boolean
           description: false cuando falto un hecho. No se adivina en ninguna direccion
+    PaginaDeTarifarios:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/TarifarioEnLista' }
+        proximoAntesDe: { type: string, format: date-time }
+        proximoAntesDeId: { type: string, format: uuid }
+    TarifarioEnLista:
+      type: object
+      additionalProperties: false
+      required: [tarifarioId, codigo, version, nombre, estado, monedaBase, vigenteDesde, diasPreaviso]
+      properties:
+        tarifarioId: { type: string, format: uuid }
+        codigo: { type: string }
+        version: { type: integer }
+        nombre: { type: string }
+        estado:
+          type: string
+          enum: [ARCHIVADO, BORRADOR, EN_PREAVISO, SUSTITUIDO, VIGENTE]
+        monedaBase: { type: string, enum: [BOB, USD] }
+        vigenteDesde: { type: string, format: date-time }
+        vigenteHasta: { type: string, format: date-time }
+        diasPreaviso: { type: integer }
+        publicadoEn: { type: string, format: date-time }
+        tarifarioAnteriorId: { type: string, format: uuid }
+        aprobadoPor: { type: string, format: uuid }
+        actaAprobacion: { type: string }
+        cambio: { $ref: '#/components/schemas/CambioDeTarifario' }
+        simulacion: { $ref: '#/components/schemas/SimulacionDeTarifario' }
+    CambioDeTarifario:
+      type: object
+      additionalProperties: false
+      required: [cambioId, tipoCambio, requierePreaviso, diasPreaviso, usuariosNotificados, permiteRescisionSinCosto]
+      properties:
+        cambioId: { type: string, format: uuid }
+        tipoCambio:
+          type: string
+          enum: [ELIMINACION, INCREMENTO, NUEVO_CONCEPTO, REDUCCION]
+        requierePreaviso: { type: boolean }
+        diasPreaviso: { type: integer }
+        fechaAviso: { type: string, format: date-time }
+        canalAviso: { type: string }
+        usuariosNotificados: { type: integer }
+        permiteRescisionSinCosto: { type: boolean }
+    SimulacionDeTarifario:
+      type: object
+      additionalProperties: false
+      required: [deltaIngresoEstimado, moneda, usuariosImpactados, ejecutadaEn]
+      properties:
+        deltaIngresoEstimado:
+          type: string
+          pattern: '^-?\d+\.\d{2}$'     # CADENA, en la moneda de `moneda`
+        moneda:
+          type: string
+          enum: [BOB, USD]
+          description: >-
+            ISO-4217 del delta (desde 1.1.0). simulacion_tarifa no tiene moneda: es la `monedaBase` del tarifario
+            simulado (FK tarifario_id), no un supuesto.
+        usuariosImpactados: { type: integer }
+        ejecutadaEn: { type: string, format: date-time }
+    ParametroFinanciero:
+      type: object
+      additionalProperties: false
+      required: [codigo, descripcion, porNivel, vigentes, propuestas]
+      properties:
+        codigo:      { type: string }
+        descripcion: { type: string }
+        unidad:      { type: [string, 'null'], enum: [PORCENTAJE, DIAS, MONTO, CONTEO, null] }
+        porNivel:    { type: boolean }
+        vigentes:
+          type: array
+          items: { $ref: '#/components/schemas/VersionDeParametro' }
+        propuestas:
+          type: array
+          items: { $ref: '#/components/schemas/VersionDeParametro' }
+    EntradaVersionParametro:
+      type: object
+      additionalProperties: false
+      required: [valor, vigenteDesde, procedencia]
+      properties:
+        nivel:        { type: [string, 'null'], maxLength: 30 }
+        valor:
+          type: string
+          pattern: '^\d{1,10}(\.\d{1,6})?$'     # CADENA decimal, nunca number; >= 0
+        moneda:       { type: [string, 'null'], enum: [BOB, USD, null] }
+        vigenteDesde: { type: string, format: date-time }
+        procedencia:  { $ref: '#/components/schemas/Procedencia' }
+    Procedencia:
+      type: object
+      additionalProperties: false
+      required: [fuente, referencia, fecha]
+      properties:
+        fuente:     { type: string, minLength: 1, maxLength: 200 }
+        referencia: { type: string, minLength: 1, maxLength: 300 }
+        fecha:      { type: string, format: date }
+    VersionDeParametro:
+      type: object
+      additionalProperties: false
+      required: [id, codigo, valor, vigenteDesde, estado]
+      properties:
+        id:           { type: string, format: uuid }
+        codigo:       { type: string }
+        nivel:        { type: [string, 'null'] }
+        valor:        { type: string }
+        moneda:       { type: [string, 'null'] }
+        vigenteDesde: { type: string, format: date-time }
+        estado:       { type: string, enum: [PROPUESTA, APROBADA, RECHAZADA] }
+        propuestoPor:
+          type: string
+          format: uuid
+          description: >-
+            Identificador del operador que propuso la version (sale de su token, CU-132). Aditivo
+            (2026-11-24): los clientes anteriores lo ignoran.
+        aprobadoPor:
+          type: [string, 'null']
+          format: uuid
+          description: >-
+            Identificador del operador que la aprobo (cuatro ojos, R-TAR-14). Nulo mientras esta
+            PROPUESTA o si se rechazo sin aprobacion.
+        rechazadoPor:
+          type: [string, 'null']
+          format: uuid
+          description: >-
+            Identificador del operador que la rechazo (otra persona que quien propuso). Aditivo (5.1.0).
+        motivoRechazo:
+          type: [string, 'null']
+          description: Por que se rechazo. Solo en RECHAZADA. Aditivo (5.1.0).
+    EntradaRechazoVersionParametro:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 500 }
     Dinero:
       type: object
       additionalProperties: false
@@ -632,6 +1115,16 @@ components:
         moneda:
           type: string
           enum: [BOB, USD]
+    CostoDeProveedor:
+      type: object
+      additionalProperties: false
+      required: [proveedorId, periodo, moneda, costoTotal, operaciones]
+      properties:
+        proveedorId: { type: string, format: uuid }
+        periodo: { type: string }
+        moneda: { type: string, minLength: 3, maxLength: 3 }
+        costoTotal: { type: string, description: 'Decimal exacto en texto' }
+        operaciones: { type: integer, minimum: 0 }
     Error:
       type: object
       additionalProperties: false
@@ -642,6 +1135,13 @@ components:
         detalle:  { type: object }
         trazaId:  { type: string }
   responses:
+    Retirada:
+      description: >-
+        La operacion fue retirada del producto y ya no tiene efecto (410, no 404: existio y no hay que
+        reintentar). El codigo dice cual.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)
       content:

@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:garantia:integrationTest --tests "*CU25TitularContraGruposRealTest*"  -> BUILD SUCCESSFUL (31s; construye :servicios:grupos:bootJar y lo corre como proceso aparte)
+<testsuite name="bo.aportaya.garantia.CU25TitularContraGruposRealTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-07T19:19:16.652Z" hostname="vm" time="26.547"
+ PASS · correcto · grupos real responde el usuario del participante y garantia abre su expediente con ese usuario
+ PASS · invalido · grupos caido: no se abre nada (TitularNoResuelto, el aviso se reintenta); al volver grupos abre UNO solo
+ PASS · limite · el mismo aviso dos veces (y otro event_id sobre la misma obligacion) deja UN solo expediente
+ PASS · invalido · la autorizacion la hace grupos: otro permiso 403, sin token 401, y ninguno ve el usuario
+ PASS · limite · un participante que no existe es 404 sin cuerpo en grupos real, y el adaptador dice «no se sabe»

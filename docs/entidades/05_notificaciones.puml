@@ -124,6 +124,12 @@ package "Catalogo de eventos y plantillas" {
     - urlEncabezadoMedia: String
     - vigenteDesde: DateTime
     - vigenteHasta: DateTime
+    - estadoRevision: String <<PENDIENTE | APROBADA | RECHAZADA>>
+    - propuestaPor: UUID
+    - revisadaPor: UUID
+    - revisadaEn: DateTime
+    - motivoRechazo: String
+    - claveIdempotencia: UUID
     --
     + renderizar(contexto): MensajeRenderizado
     + validarVariables(contexto): List<String>
@@ -155,6 +161,7 @@ package "Destinatarios y consentimiento" {
     - ventanaConversacionHasta: DateTime <<WhatsApp: 24 h>>
     - rebotesConsecutivos: Integer
     - estado: String <<ACTIVO | NO_ALCANZABLE | BLOQUEADO_POR_USUARIO | DADO_DE_BAJA>>
+    - plataforma: String <<ANDROID | IOS>>
     --
     + vincular(): TokenVerificacion
     + confirmar(codigo)
@@ -366,6 +373,29 @@ package "Interaccion y accion directa" {
     + archivar()
   }
 
+  enum TipoAvisoInterno {
+    INFO
+    ALERTA
+    CASO
+    REVISION
+    DESPLIEGUE
+    SISTEMA
+  }
+
+  class AvisoInterno {
+    - id: UUID
+    - usuarioId: UUID
+    - rolDestinatario: String
+    - titulo: String
+    - mensaje: String
+    - tipo: TipoAvisoInterno
+    - enlace: String
+    - leidoEn: DateTime
+    - creadoEn: DateTime
+    --
+    + marcarLeido()
+  }
+
   class ServicioNotificaciones <<Svc>> {
     --
     + emitir(evento, usuario, contexto): Notificacion
@@ -512,6 +542,12 @@ entity "version_plantilla" as vplant {
   url_encabezado_media : VARCHAR(255) <<NULL>>
   vigente_desde : TIMESTAMPTZ
   vigente_hasta : TIMESTAMPTZ <<NULL>>
+  estado_revision : VARCHAR(15) <<NULL, CK>>
+  propuesta_por : UUID <<NULL>>
+  revisada_por : UUID <<NULL>>
+  revisada_en : TIMESTAMPTZ <<NULL>>
+  motivo_rechazo : VARCHAR(300) <<NULL>>
+  clave_idempotencia : UUID <<NULL, UQ>>
 }
 
 entity "proveedor_mensajeria" as provmsg {
@@ -534,7 +570,7 @@ entity "canal_vinculado" as canal {
   --
   # usuario_id : UUID <<FK, IDX>>
   tipo : VARCHAR(15) <<CK>>
-  identificador : VARCHAR(150) <<UQ+tipo>>
+  identificador : VARCHAR(255) <<UQ+tipo>>
   verificado : BOOLEAN
   verificado_en : TIMESTAMPTZ <<NULL>>
   opt_in_en : TIMESTAMPTZ <<NULL>>
@@ -543,12 +579,13 @@ entity "canal_vinculado" as canal {
   ventana_conversacion_hasta : TIMESTAMPTZ <<NULL>>
   rebotes_consecutivos : SMALLINT
   estado : VARCHAR(25) <<CK, IDX>>
+  plataforma : VARCHAR(10) <<CK, NULL>>
 }
 
 entity "lista_supresion" as supres {
   * id : UUID <<PK>>
   --
-  identificador : VARCHAR(150) <<UQ+canal>>
+  identificador : VARCHAR(255) <<UQ+canal>>
   canal : VARCHAR(15) <<CK>>
   motivo : VARCHAR(25) <<CK>>
   categoria : VARCHAR(20) <<CK, IDX>>
@@ -580,7 +617,7 @@ entity "envio_notificacion" as envio {
   # version_plantilla_id : UUID <<FK>>
   # canal_vinculado_id : UUID <<FK, NULL>>
   canal : VARCHAR(15) <<CK>>
-  destinatario : VARCHAR(150)
+  destinatario : VARCHAR(255)
   clave_idempotencia : VARCHAR(120)
   encolado_en : TIMESTAMPTZ
   contenido_enviado : TEXT
@@ -679,6 +716,20 @@ entity "bandeja_entrada" as bandeja {
   leida : BOOLEAN <<IDX>>
   leida_en : TIMESTAMPTZ <<NULL>>
   archivada : BOOLEAN
+}
+
+entity "aviso_interno" as avint {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, NULL, IDX>>
+  rol_destinatario : VARCHAR(50) <<NULL, IDX>>
+  titulo : VARCHAR(150)
+  mensaje : TEXT
+  tipo : VARCHAR(20) <<CK: INFO|ALERTA|CASO|REVISION|DESPLIEGUE|SISTEMA>>
+  enlace : VARCHAR(300) <<NULL>>
+  leido_en : TIMESTAMPTZ <<NULL, IDX>>
+  creado_en : TIMESTAMPTZ <<IDX>>
+  clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
 evt ||--o{ plant : "se comunica con"

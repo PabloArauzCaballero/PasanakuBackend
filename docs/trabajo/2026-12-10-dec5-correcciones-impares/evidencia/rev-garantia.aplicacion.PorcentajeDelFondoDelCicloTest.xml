@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.aplicacion.PorcentajeDelFondoDelCicloTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-10T05:03:18.469Z" hostname="vm" time="0.186">
+  <properties/>
+  <testcase name="invalido · una tabla vacia no inventa un porcentaje" classname="bo.aportaya.garantia.aplicacion.PorcentajeDelFondoDelCicloTest" time="0.148"/>
+  <testcase name="invalido · transparencia no contesta: se rechaza, no se supone un nivel" classname="bo.aportaya.garantia.aplicacion.PorcentajeDelFondoDelCicloTest" time="0.003"/>
+  <testcase name="limite · si el registro de parametros cambia, el siguiente calculo ya usa el valor nuevo (sin reiniciar)" classname="bo.aportaya.garantia.aplicacion.PorcentajeDelFondoDelCicloTest" time="0.005"/>
+  <testcase name="invalido · un nivel sin porcentaje cargado se rechaza nombrando el nivel y los que si tienen valor" classname="bo.aportaya.garantia.aplicacion.PorcentajeDelFondoDelCicloTest" time="0.002"/>
+  <testcase name="limite · un ciclo que arranca en el instante exacto del cambio ya cobra el porcentaje nuevo" classname="bo.aportaya.garantia.aplicacion.PorcentajeDelFondoDelCicloTest" time="0.002"/>
+  <testcase name="limite · un nivel con porcentaje cero es un valor valido, no un faltante" classname="bo.aportaya.garantia.aplicacion.PorcentajeDelFondoDelCicloTest" time="0.001"/>
+  <testcase name="correcto · la misma persona en el mismo ciclo da siempre el mismo porcentaje" classname="bo.aportaya.garantia.aplicacion.PorcentajeDelFondoDelCicloTest" time="0.001"/>
+  <testcase name="correcto · subir de nivel a mitad del ciclo no cambia ese ciclo, cambia el siguiente" classname="bo.aportaya.garantia.aplicacion.PorcentajeDelFondoDelCicloTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

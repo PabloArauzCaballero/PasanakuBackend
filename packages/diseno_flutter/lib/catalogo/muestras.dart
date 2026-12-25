@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/aspecto_de_etapa.dart';
 import '../atomos/avatar.dart';
 import '../atomos/barra_de_puntos.dart';
 import '../atomos/boton.dart';
@@ -21,6 +22,7 @@ import '../atomos/esqueleto.dart';
 import '../atomos/estrellas_calificacion.dart';
 import '../atomos/fecha.dart';
 import '../atomos/girador.dart';
+import '../atomos/insignia_de_etapa.dart';
 import '../atomos/grupo_radio.dart';
 import '../atomos/interruptor.dart';
 import '../atomos/marca.dart';
@@ -30,6 +32,7 @@ import '../atomos/progreso.dart';
 import '../atomos/punto.dart';
 import '../atomos/rueda.dart';
 import '../atomos/selector_segmentado.dart';
+import '../atomos/iconos_de_marca.dart';
 import '../atomos/tono.dart';
 import '../errores.dart';
 import '../ilustraciones/arte_en_custodia.dart';
@@ -41,6 +44,7 @@ import '../moleculas/acciones_rapidas.dart';
 import '../moleculas/acordeon.dart';
 import '../moleculas/alerta.dart';
 import '../moleculas/aparicion_escalonada.dart';
+import '../moleculas/barra_de_etapa.dart';
 import '../moleculas/barra_de_pasos.dart';
 import '../moleculas/chips_de_filtro.dart';
 import '../moleculas/desglose_de_cobro.dart';
@@ -57,7 +61,6 @@ import '../moleculas/resumen_de_periodo.dart';
 import '../moleculas/riel_de_turnos.dart';
 import '../moleculas/tarjeta_de_racha.dart';
 import '../moleculas/tarjeta_k_p_i.dart';
-import '../moleculas/tarjeta_saldo.dart';
 import '../moleculas/tipo_de_movimiento.dart';
 import '../moviles/barra_pestanas.dart';
 import '../moviles/hoja_de_confirmacion.dart';
@@ -66,12 +69,15 @@ import '../moviles/pantalla_de_onboarding.dart';
 import '../moviles/teclado_numerico.dart';
 import '../organismos/banner_de_pauta.dart';
 import '../organismos/calendario_de_cuotas.dart';
+import '../organismos/camino_de_etapas.dart';
 import '../organismos/estado_de_cuota.dart';
 import '../organismos/estado_error.dart';
 import '../organismos/estado_vacio.dart';
+import '../organismos/encabezado_de_saldo.dart';
 import '../organismos/lista_de_movimientos.dart';
 import '../organismos/lista_de_requisitos.dart';
 import '../organismos/motivo_vacio.dart';
+import '../organismos/estado_de_tramite.dart';
 import '../organismos/panel_bienvenida.dart';
 import '../organismos/panel_de_factores.dart';
 import '../organismos/panel_sorteo.dart';
@@ -96,8 +102,16 @@ final List<({String grupo, List<Muestra> muestras})> catalogo = [
       (
         nombre: 'Primario',
         widget: () => Boton(
-          texto: 'Confirmar aporte de Bs 250',
+          texto: 'Recargar saldo',
           variante: BotonVariante.primario,
+          onPressed: () {},
+        ),
+      ),
+      (
+        nombre: 'Urgencia (pagar o aportar)',
+        widget: () => Boton(
+          texto: 'Aportar Bs 250',
+          variante: BotonVariante.urgencia,
           onPressed: () {},
         ),
       ),
@@ -401,25 +415,6 @@ final List<({String grupo, List<Muestra> muestras})> catalogo = [
     grupo: 'Moléculas',
     muestras: [
       (
-        nombre: 'Tarjeta de saldo',
-        widget: () => TarjetaSaldo(
-          disponible: '1240.00',
-          retenido: '150.00',
-          enPasanakus: '2400.00',
-          moneda: 'BOB',
-          accionPrincipal: Boton(
-            texto: 'Recargar',
-            variante: BotonVariante.primario,
-            onPressed: () {},
-          ),
-          accionSecundaria: Boton(
-            texto: 'Retirar',
-            variante: BotonVariante.sobreVerde,
-            onPressed: () {},
-          ),
-        ),
-      ),
-      (
         nombre: 'Tarjeta KPI',
         widget: () => const TarjetaKPI(
           titulo: 'Tasa de morosidad',
@@ -438,7 +433,7 @@ final List<({String grupo, List<Muestra> muestras})> catalogo = [
           rota: true,
           salida: Boton(
             texto: 'Poner al día la cuota',
-            variante: BotonVariante.primario,
+            variante: BotonVariante.urgencia,
             onPressed: () {},
           ),
         ),
@@ -450,6 +445,10 @@ final List<({String grupo, List<Muestra> muestras})> catalogo = [
           rol: 'Organiza Rosa A.',
           avance: 0.5,
           estado: 'Al día',
+          turnos: 10,
+          cobrados: 5,
+          miTurno: 7,
+          miembros: const ['Rosa A', 'Luis B', 'Ana C', 'Mario D', 'Eva F'],
           onTap: () {},
         ),
       ),
@@ -673,6 +672,16 @@ final List<({String grupo, List<Muestra> muestras})> catalogo = [
     grupo: 'Organismos',
     muestras: [
       (
+        nombre: 'Tarjeta de saldo (héroe)',
+        widget: () => const EncabezadoDeSaldo(
+          etiqueta: 'Disponible',
+          monto: '1240.00',
+          moneda: 'BOB',
+          cifras: [(etiqueta: 'Retenido', monto: '150.00')],
+          distintivo: 'En custodia, separado del dinero de la empresa',
+        ),
+      ),
+      (
         nombre: 'Estado vacío',
         widget: () => const EstadoVacio(
           mensaje:
@@ -689,7 +698,7 @@ final List<({String grupo, List<Muestra> muestras})> catalogo = [
       (
         nombre: 'Estado vacío por permiso',
         widget: () => const EstadoVacio(
-          mensaje: 'No tenés acceso a esto.',
+          mensaje: 'Esta acción todavía no está disponible para tu cuenta.',
           motivo: MotivoVacio.porPermiso,
         ),
       ),
@@ -809,6 +818,31 @@ final List<({String grupo, List<Muestra> muestras})> catalogo = [
             (texto: 'Entrá a un grupo con código', hecho: false, onTap: () {}),
             (texto: 'Activá la huella', hecho: true, onTap: () {}),
           ],
+        ),
+      ),
+      (
+        nombre: 'Estado de trámite · en revisión',
+        widget: () => const EstadoDeTramite(
+          icono: IconosDeMarca.enEspera,
+          tono: Tono.info,
+          titulo: 'Recibimos tus documentos',
+          detalle: 'Un especialista está verificando tu identidad.',
+          pasos: ['Recibido', 'En revisión', 'Listo'],
+          pasoActual: 1,
+          caso: 'Caso a11ce001',
+        ),
+      ),
+      (
+        nombre: 'Estado de trámite · rechazado',
+        widget: () => const EstadoDeTramite(
+          icono: IconosDeMarca.tramiteFallido,
+          tono: Tono.error,
+          titulo: 'No pudimos validar tu documento',
+          detalle: 'La cara no coincide con el documento.',
+          pasos: ['Recibido', 'En revisión', 'Rechazado'],
+          pasoActual: 2,
+          fallo: true,
+          caso: 'Caso a11ce001',
         ),
       ),
       (
@@ -1047,6 +1081,73 @@ final List<({String grupo, List<Muestra> muestras})> catalogo = [
           enEspera: 2,
           onAbrir: () {},
           onCerrar: () {},
+        ),
+      ),
+    ],
+  ),
+  (
+    grupo: 'Reputación · etapas',
+    muestras: [
+      (
+        nombre: 'Insignias de etapa',
+        widget: () => Wrap(
+          spacing: Espacio.s2,
+          runSpacing: Espacio.s2,
+          children: [
+            for (var orden = 0; orden < AspectoDeEtapa.cuantas; orden++)
+              InsigniaDeEtapa(
+                orden: orden,
+                estado: orden == 2
+                    ? EstadoDeEtapa.actual
+                    : orden < 2
+                    ? EstadoDeEtapa.alcanzada
+                    : EstadoDeEtapa.bloqueada,
+              ),
+            for (var orden = 0; orden < AspectoDeEtapa.cuantas; orden++)
+              InsigniaDeEtapa(orden: orden, estado: EstadoDeEtapa.alcanzada),
+          ],
+        ),
+      ),
+      (
+        nombre: 'Barra de etapa',
+        widget: () => const BarraDeEtapa(
+          nombre: 'Etapa 2 · En marcha',
+          orden: 2,
+          avance: 5000,
+          subtitulo: 'Tu etapa · 575 puntos',
+          etiquetaDeAvance: 'Avance hacia Etapa 3, Constante',
+          textoDeAvance: 'Te faltan 25 puntos para Etapa 3 · Constante',
+          ordenSiguiente: 3,
+        ),
+      ),
+      (
+        nombre: 'Camino de etapas',
+        widget: () => const CaminoDeEtapas(
+          peldanos: [
+            PeldanoDeEtapa(
+              nombre: 'Etapa 1 · Inicial',
+              orden: 1,
+              estado: EstadoDeEtapa.alcanzada,
+              detalle: 'Ya la pasaste · desde 500 puntos',
+              etiqueta: 'Etapa 1, Inicial, ya la pasaste',
+            ),
+            PeldanoDeEtapa(
+              nombre: 'Etapa 2 · En marcha',
+              orden: 2,
+              estado: EstadoDeEtapa.actual,
+              marca: 'Tu etapa',
+              detalle: 'Desde 550 puntos',
+              etiqueta: 'Etapa 2, En marcha, la tuya',
+            ),
+            PeldanoDeEtapa(
+              nombre: 'Etapa 3 · Constante',
+              orden: 3,
+              estado: EstadoDeEtapa.bloqueada,
+              detalle: 'Llegás con 600 puntos',
+              beneficio: 'Grupos de hasta 12 cupos',
+              etiqueta: 'Etapa 3, Constante, todavía por delante',
+            ),
+          ],
         ),
       ),
     ],

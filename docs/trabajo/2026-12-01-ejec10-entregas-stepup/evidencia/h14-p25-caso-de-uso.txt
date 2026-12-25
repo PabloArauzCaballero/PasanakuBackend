@@ -1,0 +1,21 @@
+# H14.S3.M2/M3 P-25 — CU18VerificarPorOperador con rol real svc_entregas, Postgres real (Testcontainers), JWKS por HTTP
+# Doble declarado (regla 65): EmisorDeEvidenciaDeOperador firma en lugar de identidad. Validador = EvidenciaDeStepUpJwt de produccion.
+
+## Corridas previas (defectos encontrados en el camino)
+1) 11 tests, 6 FAIL: PRODUCT_BUG propio — INSERT en SQL plano bindeaba OffsetDateTime como varchar ('column "decidida_en" is of type timestamp with time zone but expression is of type character varying'). Corregido a insertInto(...).onConflictDoNothing() tipado.
+2) 11 tests, 1 FAIL: TEST_BUG — la columna es payload (no carga).
+3) 11 tests, 1 FAIL: TEST_BUG — la consulta de PII contaba el evento de REGISTRO (cuenta_destino_registrada lleva el enmascarado, por diseño previo); se acota al evento de esta operacion.
+
+## Corrida final: $ ./gradlew :servicios:entregas:integrationTest --tests "*CU18VerificacionPorOperadorTest*"  → rc=0
+bo.aportaya.entregas.CU18VerificacionPorOperadorTest tests 11 fail 0 err 0 skip 0
+  PASS P-25 · LIMITE · la evidencia ya usada para verificar la cuenta A no sirve otra vez (mismo jti)
+  PASS P-25 · LIMITE · el reintento con la misma clave devuelve la misma decision sin escribir ni gastar
+  PASS P-25 · LIMITE · una cuenta ya decidida no se vuelve a decidir (AP-CU18-12), ni por otro operador
+  PASS P-25 · LIMITE · la misma clave sobre otra cuenta es AP-CU18-14 y la otra cuenta no cambia
+  PASS P-25 · CORRECTO · un operador verifica: VERIFICADA con su referencia, enfriamiento, bitacora y evento
+  PASS P-25 · INVALIDO · un participante, aun con evidencia ADMIN valida, recibe 403 AP-CU18-11 sin efecto
+  PASS P-25 · INVALIDO · cuenta inexistente AP-CU18-04; decision o motivo fuera del contrato AP-CU18-13
+  PASS P-25 · INVALIDO · R-DES-08 en la base: el INSERT directo del titular como verificador se rechaza
+  PASS P-25 · INVALIDO · el titular, aunque sea operador, no verifica su propia cuenta (AP-CU18-10)
+  PASS P-25 · CORRECTO · un operador rechaza: RECHAZADA, sin enfriamiento, con bitacora y evento de rechazo
+  PASS P-25 · INVALIDO · sin evidencia AP-CU18-08; de otra cuenta, otro acto, con monto o vencida AP-CU18-09

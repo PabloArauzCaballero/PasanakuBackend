@@ -1,0 +1,10 @@
+identidad CU04SinEnumeracionTest: BUILD SUCCESSFUL in 2s
+   bo.aportaya.identidad.CU04SinEnumeracionTest.xml tests=3 skipped=0 failures=0 errors=0
+identidad CU04ConcurrenciaTest: BUILD SUCCESSFUL in 14s
+   bo.aportaya.identidad.CU04ConcurrenciaTest.xml tests=1 skipped=0 failures=0 errors=0
+identidad CU08ContinuidadConcurrenteTest: BUILD SUCCESSFUL in 13s
+   bo.aportaya.identidad.CU08ContinuidadConcurrenteTest.xml tests=1 skipped=0 failures=0 errors=0
+kyc CUEvidenciaInmutableTest: BUILD SUCCESSFUL in 1s
+   bo.aportaya.kyc.CUEvidenciaInmutableTest.xml tests=6 skipped=0 failures=0 errors=0
+nucleo-financiero CU11EncajePorMonedaYTransicionTest: BUILD SUCCESSFUL in 1s
+   bo.aportaya.nucleofinanciero.CU11EncajePorMonedaYTransicionTest.xml tests=3 skipped=0 failures=0 errors=0

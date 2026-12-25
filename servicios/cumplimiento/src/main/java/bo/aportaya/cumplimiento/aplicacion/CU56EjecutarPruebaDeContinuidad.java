@@ -131,6 +131,11 @@ public class CU56EjecutarPruebaDeContinuidad {
                 payload.put("categoriaEvento", "FALLAS_SISTEMAS");
                 payload.put("factorRiesgo", "TECNOLOGIA_INFORMACION");
                 payload.put("perdidaBruta", entrada.perdidaCuantificada());
+                // EJEC-7b (B-10, regla 91.1.2): la moneda de la perdida viaja a su lado si llego.
+                // Ausente, el evento no la lleva: no se supone BOB.
+                if (entrada.moneda() != null) {
+                    payload.put("moneda", entrada.moneda());
+                }
             }
             outbox.emitir(
                     dsl,
@@ -156,7 +161,35 @@ public class CU56EjecutarPruebaDeContinuidad {
             int rpoObtenido,
             String evidenciaUrl,
             boolean impactoEnClientes,
-            String perdidaCuantificada) {}
+            String perdidaCuantificada,
+            String moneda) {
+
+        /** La entrada de antes de 1.1.0: sin moneda de la perdida. */
+        public EntradaPrueba(
+                UUID planContinuidadId,
+                String tipo,
+                LocalDate fecha,
+                UUID ejecutadaPor,
+                UUID actaComiteId,
+                int rtoObtenido,
+                int rpoObtenido,
+                String evidenciaUrl,
+                boolean impactoEnClientes,
+                String perdidaCuantificada) {
+            this(
+                    planContinuidadId,
+                    tipo,
+                    fecha,
+                    ejecutadaPor,
+                    actaComiteId,
+                    rtoObtenido,
+                    rpoObtenido,
+                    evidenciaUrl,
+                    impactoEnClientes,
+                    perdidaCuantificada,
+                    null);
+        }
+    }
 
     public record SalidaPrueba(UUID pruebaId, int rtoObtenido, int rpoObtenido, String resultado, UUID planAccionId) {}
 }

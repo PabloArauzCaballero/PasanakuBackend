@@ -32,6 +32,16 @@ public class CadenaRepositorio {
                 .fetchOptional(f -> new Ultimo(f.get("numero_bloque", Long.class), f.get("hash_bloque", String.class)));
     }
 
+    /** Hasta donde llega lo ya sellado del grupo (limite superior excluyente del ultimo bloque), si hay bloques. */
+    public Optional<OffsetDateTime> hastaDelUltimoBloque(DSLContext dsl, UUID grupoId) {
+        return dsl.select(DSL.field("periodo_cubierto_hasta", OffsetDateTime.class))
+                .from(DSL.table(DSL.name("transparencia", "bloque_transparencia")))
+                .where(DSL.field("grupo_id", UUID.class).eq(grupoId))
+                .orderBy(DSL.field("numero_bloque").desc())
+                .limit(1)
+                .fetchOptional(f -> f.get("periodo_cubierto_hasta", OffsetDateTime.class));
+    }
+
     public UUID sellarBloque(
             DSLContext dsl,
             UUID grupoId,

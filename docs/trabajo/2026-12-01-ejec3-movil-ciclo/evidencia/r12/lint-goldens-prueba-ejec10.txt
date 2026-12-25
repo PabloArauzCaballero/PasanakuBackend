@@ -1,0 +1,10 @@
+# MERGE LOCAL DE PRUEBA, NO EMPUJADO: ba4d62208 = 0df4c9f9a (rama) + origin/claude/mvp-ejec10-entregas-stepup 41b38f551; conflictos solo en entregas.yaml y cliente dart de entregas, tomados de EJEC-10 (dueño)
+$ yarn turbo run lint typecheck --concurrency=1 --continue
+ Tasks:    23 successful, 23 total
+rc=0
+
+$ yarn turbo run test:goldens --concurrency=1 --continue
+@aportaya/diseno-flutter:test:goldens: 00:06 +20: All tests passed!
+@aportaya/movil:test:goldens: 01:00 +274: All tests passed!
+ Tasks:    6 successful, 6 total
+rc=0

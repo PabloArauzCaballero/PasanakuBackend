@@ -1,0 +1,14 @@
+$ ./gradlew generateOpenApiClients --no-parallel --no-build-cache
+BUILD SUCCESSFUL in 8s
+rc=0
+== clientes de grupos y transparencia con lo nuevo
+clientes/angular/grupos/model/models.ts
+clientes/angular/grupos/model/ordenDeCobro.ts
+clientes/angular/grupos/model/detalleDelGrupo.ts
+clientes/angular/grupos/.openapi-generator/FILES
+clientes/angular/transparencia/api/default.serviceInterface.ts
+clientes/angular/transparencia/api/default.service.ts
+clientes/dart/transparencia/doc/DefaultApi.md
+clientes/angular/grupos/api/default.service.ts:517:     * @deprecated
+clientes/angular/grupos/api/default.service.ts:820:     * @deprecated
+clientes/angular/grupos/api/default.service.ts:1110:     * @deprecated

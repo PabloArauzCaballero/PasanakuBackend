@@ -1,0 +1,24 @@
+LOGIN USR1 (+591***01) -> 200 requiereFactor=False token=si
+LOGIN USR2 (+591***02) -> 200 requiereFactor=False token=si
+LOGIN USR8 (+591***08) -> 200 requiereFactor=False token=si
+LOGIN USR9 (+591***09) -> 200 requiereFactor=False token=si
+
+===== CU-22 · entrega del fondo: liquidar (USR8) -> autorizar (USR9) -> ejecutar (USR8)
+-- negativo: USR9 (solo autoriza) intenta liquidar
+POST  /entregas                                                                        -> 403 AP-SEG-01
+-- negativo: bruto mayor que lo recaudado
+POST  /entregas                                                                        -> 410 AP-CU22-10
+POST  /entregas                                                                        -> 410 AP-CU22-10
+liquidar: {'codigo': 'AP-CU22-10', 'mensaje': 'La entrega ya no se liquida con importes del pedido: sale del fondeo del pozo.', 'trazaId': '4eaabe1b-f016-4077-86c7-824b8b89fcef'}
+-- repetir la MISMA clave
+POST  /entregas                                                                        -> 410 AP-CU22-10
+liquidar (2.ª): {'codigo': 'AP-CU22-10', 'mensaje': 'La entrega ya no se liquida con importes del pedido: sale del fondeo del pozo.', 'trazaId': 'befcfa70-6329-4eee-9f7b-4f04a861cc8f'}
+SQL saldo del beneficiario (no se acredita: el servicio no mueve saldo): 675.00
+
+===== CU-11 · USR1 solicita un retiro de 100.00 a su instrumento verificado
+POST  /billetera/retiros                                                               -> 422 AP-CU11-02
+respuesta: {'codigo': 'AP-CU11-02', 'mensaje': 'Falta el segundo factor para autorizar el retiro.', 'detalle': {}, 'trazaId': 'bd09d53d-a271-4331-acca-9c08f36d5d27'}
+-- negativo: USR2 retira de la cuenta de USR1
+POST  /billetera/retiros                                                               -> 422 AP-CU11-01
+SQL órdenes de retiro: EN_REVISION=1
+SQL saldo USR1: 3514.50 retenido=0.00

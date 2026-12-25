@@ -1,0 +1,23 @@
+$ gh api repos/pabloarauzcaballero/pasanakubackend/commits/2db7ca0f7/check-runs   (PR #613, head 2db7ca0f74877d4ea8b7695aca7a26738137c954)
+skipped	App — goldens (Linux)
+skipped	App — navegación en simulador iOS (macOS)
+skipped	Dependencias vulnerables (OSV-Scanner)
+skipped	Punta a punta financiero — nucleo-financiero y outbox
+skipped	Punta a punta — solo en main
+skipped	Release iOS (macOS)
+success	Base efimera, semillas y permisos
+success	Bóveda, seguridad, carriles y despliegue coherentes
+success	Contratos y clientes generados
+success	Dependencias, secretos e imagen
+success	Detectar impacto del cambio
+success	Esquema, semillas y prueba de humo sobre PostgreSQL real
+success	Formato, reglas propias y compilacion
+success	Frontend — Flutter y Angular (ADR-044)
+success	La boveda y el esquema no divergen
+success	Los cinco corredores
+success	Trivy
+success	bootJar y docker build, multietapa y sin root
+
+mergeable=true · mergeable_state=clean
+
+Historia: 911b7ff3d cancelada por el push siguiente; 63ef78c6b ROJO en «Formato, reglas propias y compilacion» (testBarrido: PublicidadController 332 lineas) → corregido en d29d21dce (ver h1-ci-fix-barrido.txt); 2db7ca0f7 VERDE completa (los skipped los decide «Detectar impacto del cambio» o son solo de main).

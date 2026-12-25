@@ -2,6 +2,7 @@ package bo.aportaya.aportes;
 
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideOutsideOfPackages;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.junit.AnalyzeClasses;
@@ -57,4 +58,44 @@ class ArquitecturaTest {
             .should()
             .dependOnClassesThat()
             .resideInAPackage("..infraestructura..");
+
+    // Hexagonal de la pasarela: el nucleo habla con PUERTOS (dominio.PasarelaDePagos, InterpreteDeWebhook...) y jamas
+    // con un adaptador. Asi enchufar la pasarela real no toca dominio, aplicacion ni web.
+    @ArchTest
+    static final ArchRule elNucleoNoConoceLosAdaptadoresDeLaPasarela = noClasses()
+            .that()
+            .resideInAnyPackage("..dominio..", "..aplicacion..", "..web..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("..infraestructura.pasarela..");
+
+    @ArchTest
+    static final ArchRule elAdaptadorRealNoDependeDelDoble = noClasses()
+            .that()
+            .resideInAPackage("..infraestructura.pasarela.real..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("..infraestructura.pasarela.simulada..");
+
+    @ArchTest
+    static final ArchRule elDobleNoDependeDelAdaptadorReal = noClasses()
+            .that()
+            .resideInAPackage("..infraestructura.pasarela.simulada..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAPackage("..infraestructura.pasarela.real..");
+
+    // D30: todo adaptador real consulta el interruptor de dinero real (AP-CU99-07). Hoy solo existe el marcador.
+    @ArchTest
+    static final ArchRule elAdaptadorRealConsultaElInterruptorDeDineroReal = classes()
+            .that()
+            .resideInAPackage("..infraestructura.pasarela.real..")
+            .and()
+            .areNotInterfaces()
+            .and()
+            .haveSimpleNameNotEndingWith("package-info")
+            .should()
+            .dependOnClassesThat()
+            .haveFullyQualifiedName("bo.aportaya.plataforma.dominio.InterruptorDeDineroReal")
+            .allowEmptyShould(true);
 }

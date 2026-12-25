@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "seguridad.incidente_detectado",
+  "description": "Carga de aportaya.seguridad.incidente_detectado. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU55GestionarIncidente.java",
+  "type": "object",
+  "properties": {
+    "datosPersonalesAfectados": {
+      "type": "string"
+    },
+    "severidad": {},
+    "tipo": {}
+  },
+  "required": [
+    "datosPersonalesAfectados",
+    "severidad",
+    "tipo"
+  ],
+  "additionalProperties": false
+}

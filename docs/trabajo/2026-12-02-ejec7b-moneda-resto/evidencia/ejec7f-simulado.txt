@@ -1,0 +1,4 @@
+$ yarn workspace @aportaya/simulado test:front
+ Test Files  5 passed (5)
+      Tests  425 passed (425)
+exit=0

@@ -1,0 +1,33 @@
+$ (cd sql && psql -v ON_ERROR_STOP=1 -q -f aplicar.sql)   # PG16 vacía, --network host
+ fn_seg_aplicar_rls 
+--------------------
+ 
+(1 row)
+
+EXIT=0
+$ psql -f sql/60_semillas/sembrar.sql  (1.ª)
+EXIT=0
+$ psql -f sql/61_dev/sembrar_dev.sql
+        1
+(1 row)
+
+EXIT=0
+$ psql -c "\d publicidad.denuncia_resena" y resena_compra (recorte)
+ clave_idempotencia | character varying(100)   |           | not null | 
+    "uq_denuncia_resena_clave_idempotencia" UNIQUE, btree (clave_idempotencia)
+    "uq_denuncia_resena_denunciante" UNIQUE CONSTRAINT, btree (resena_compra_id, denunciada_por)
+ clave_respuesta          | character varying(100)   |           |          | 
+ clave_idempotencia       | character varying(100)   |           | not null | 
+    "uq_resena_compra_clave_idempotencia" UNIQUE, btree (clave_idempotencia)
+    "uq_resena_compra_clave_respuesta" UNIQUE, btree (clave_respuesta) WHERE clave_respuesta IS NOT NULL
+    "uq_resena_compra_compra_a_aliado_id" UNIQUE, btree (compra_a_aliado_id)
+    "ck_resena_compra_respuesta" CHECK (respuesta_socio IS NULL AND respondida_por IS NULL AND respondida_en IS NULL AND clave_respuesta IS NULL OR respuesta_socio IS NOT NULL AND respondida_por IS NOT NULL AND respondida_en IS NOT NULL AND clave_respuesta IS NOT NULL)
+    tg_resena_compra_elegible BEFORE INSERT ON resena_compra FOR EACH ROW EXECUTE FUNCTION fn_pub_resena_elegible()
+    tg_resena_compra_inmutable BEFORE UPDATE ON resena_compra FOR EACH ROW EXECUTE FUNCTION fn_pub_resena_inmutable()
+    tg_sugerencia_socio_elegible BEFORE INSERT ON sugerencia_socio FOR EACH ROW EXECUTE FUNCTION fn_pub_sugerencia_elegible()
+    tg_sugerencia_socio_inmutable BEFORE UPDATE ON sugerencia_socio FOR EACH ROW EXECUTE FUNCTION fn_pub_sugerencia_inmutable()
+$ (cd sql && psql -v ON_ERROR_STOP=1 -q -f aplicar.sql)   # 2.ª aplicación sobre la base ya sembrada
+EXIT=0 · líneas ERROR: 0
+$ psql -f sql/60_semillas/sembrar.sql  (2.ª corrida: no inserta)
+EXIT=0
+    126 INSERT 0 0

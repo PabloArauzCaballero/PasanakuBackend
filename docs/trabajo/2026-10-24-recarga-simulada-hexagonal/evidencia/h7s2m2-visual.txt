@@ -1,0 +1,55 @@
+[WebServer] ▲ [WARNING] NG8113: Campo is not used within the template of AbrirCaso [plugin angular-compiler]
+[WebServer] 
+[WebServer]     /home/user/wt-recarga/apps/backoffice/src/app/rutas/cumplimiento/alertas/abrir-caso.ts:22:21:
+[WebServer]       22 │   imports: [Dialogo, Campo, AreaDeTexto, ErrorDeEnvio],
+[WebServer]          ╵                      ~~~~~
+[WebServer] 
+[WebServer] 
+
+Running 42 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/visual-recargas.e2e.ts:70:11 › recargas datos — movil × light (896ms)
+  ✓   2 [chromium] › e2e/visual-recargas.e2e.ts:70:11 › recargas datos — movil × dark (783ms)
+  ✓   3 [chromium] › e2e/visual-recargas.e2e.ts:70:11 › recargas datos — tablet × light (681ms)
+  ✓   4 [chromium] › e2e/visual-recargas.e2e.ts:70:11 › recargas datos — tablet × dark (689ms)
+  ✓   5 [chromium] › e2e/visual-recargas.e2e.ts:70:11 › recargas datos — escritorio × light (664ms)
+  ✓   6 [chromium] › e2e/visual-recargas.e2e.ts:70:11 › recargas datos — escritorio × dark (666ms)
+  ✓   7 [chromium] › e2e/visual-recargas.e2e.ts:70:11 › recargas vacio — movil × light (609ms)
+  ✓   8 [chromium] › e2e/visual-recargas.e2e.ts:70:11 › recargas vacio — movil × dark (694ms)
+  ✓   9 [chromium] › e2e/visual-recargas.e2e.ts:70:11 › recargas vacio — tablet × light (699ms)
+  ✓  10 [chromium] › e2e/visual-recargas.e2e.ts:70:11 › recargas vacio — tablet × dark (647ms)
+  ✓  11 [chromium] › e2e/visual-recargas.e2e.ts:70:11 › recargas vacio — escritorio × light (700ms)
+  ✓  12 [chromium] › e2e/visual-recargas.e2e.ts:70:11 › recargas vacio — escritorio × dark (750ms)
+  ✓  13 [chromium] › e2e/visual-recargas.e2e.ts:70:11 › recargas error — movil × light (648ms)
+  ✓  14 [chromium] › e2e/visual-recargas.e2e.ts:70:11 › recargas error — movil × dark (628ms)
+  ✓  15 [chromium] › e2e/visual-recargas.e2e.ts:70:11 › recargas error — tablet × light (647ms)
+  ✓  16 [chromium] › e2e/visual-recargas.e2e.ts:70:11 › recargas error — tablet × dark (667ms)
+  ✓  17 [chromium] › e2e/visual-recargas.e2e.ts:70:11 › recargas error — escritorio × light (695ms)
+  ✓  18 [chromium] › e2e/visual-recargas.e2e.ts:70:11 › recargas error — escritorio × dark (726ms)
+  ✓  19 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-datos — movil × light (664ms)
+  ✓  20 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-datos — movil × dark (587ms)
+  ✓  21 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-datos — tablet × light (710ms)
+  ✓  22 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-datos — tablet × dark (648ms)
+  ✓  23 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-datos — escritorio × light (732ms)
+  ✓  24 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-datos — escritorio × dark (689ms)
+  ✓  25 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-acreditada — movil × light (632ms)
+  ✓  26 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-acreditada — movil × dark (676ms)
+  ✓  27 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-acreditada — tablet × light (629ms)
+  ✓  28 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-acreditada — tablet × dark (646ms)
+  ✓  29 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-acreditada — escritorio × light (671ms)
+  ✓  30 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-acreditada — escritorio × dark (696ms)
+  ✓  31 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-no-existe — movil × light (639ms)
+  ✓  32 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-no-existe — movil × dark (585ms)
+  ✓  33 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-no-existe — tablet × light (652ms)
+  ✓  34 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-no-existe — tablet × dark (675ms)
+  ✓  35 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-no-existe — escritorio × light (710ms)
+  ✓  36 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-no-existe — escritorio × dark (698ms)
+  ✓  37 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-error — movil × light (624ms)
+  ✓  38 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-error — movil × dark (563ms)
+  ✓  39 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-error — tablet × light (690ms)
+  ✓  40 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-error — tablet × dark (863ms)
+  ✓  41 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-error — escritorio × light (688ms)
+  ✓  42 [chromium] › e2e/visual-recargas.e2e.ts:81:11 › recargas ficha-error — escritorio × dark (709ms)
+
+  42 passed (1.1m)
+rc=0

@@ -1,0 +1,140 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=42259 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donation to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /home/user/PasanakuBackend/servicios/entregas/build/generated/openapi
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donation to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /home/user/PasanakuBackend/servicios/garantia/build/generated/openapi
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donation to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /home/user/PasanakuBackend/servicios/grupos/build/generated/openapi
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=42259 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=42259 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=42259 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=42259 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+exit=0
+bo.aportaya.garantia.CURecargoPorMoraTest: tests=3 fallos=0 errores=0 saltadas=0
+  PASS correcto · vencida la gracia el recargo (6.25 = 1.25 % de 500.00) se suma a la deuda y sale el asiento D cuenta por cobrar / H fondo del grupo (D34), sin tocar el pozo ni cuentas de la empresa
+  PASS invalido · gracia que no vencio, sin deuda todavia, descargo no aceptado o de otro expediente: no se aplica ni se anula
+  PASS idempotencia y reversa · el recargo dos veces suma una; con descargo ACEPTADO se anula con el contra-asiento al reves y la deuda vuelve a 500.00; anular dos veces no repite
+bo.aportaya.garantia.CUSolvenciaPeriodicaTest: tests=3 fallos=0 errores=0 saltadas=0
+  PASS limite · saldo igual al umbral no alerta; cero alerta; la segunda vuelta del mismo dia no repite el aviso; un fondo cerrado no se vigila
+  PASS correcto · el fondo bajo el umbral (499.99) publica un aviso con el faltante 0.01; el solvente (800.00) no publica nada
+  PASS invalido · mayor que no responde = no verificable (nunca solvente ni alerta); mayor que explota en un fondo no frena a los demas
+bo.aportaya.garantia.ArquitecturaTest: tests=5 fallos=0 errores=0 saltadas=0
+  PASS elDominioEsPuro
+  PASS laTransaccionVivEnElOrganismo
+  PASS ningunImportCruzado
+  PASS jpaProhibido
+  PASS laWebNoTieneReglas
+bo.aportaya.garantia.infraestructura.ParametrosDelModeloATest: tests=4 fallos=0 errores=0 saltadas=0
+  PASS limite · cero dias de gracia es un valor valido; un cambio en el registro rige en el uso siguiente
+  PASS invalido · dias de gracia con decimales, y un fondo sin ningun nivel, se rechazan
+  PASS correcto · lee del registro en decimal exacto, con las unidades del catalogo
+  PASS invalido · un parametro sin cargar falla nombrando el codigo, sin valor por defecto
+bo.aportaya.garantia.infraestructura.RegistroDeParametrosPorHttpTest: tests=4 fallos=0 errores=0 saltadas=0
+  PASS LIMITE · un valor en cero es un valor; una lista vacia NO es un valor y falla cerrado
+  PASS CORRECTO · dos niveles vigentes: valores exactos, y viaja la identidad de SERVICIO, no un token de sesion
+  PASS CORRECTO · el ejemplo del pacto con tarifas se entiende: dos niveles con su valor exacto
+  PASS INVALIDO · 422 sin cargar, 500, cuerpo ilegible, valor no decimal, lentitud y sin credencial: fallan cerrado
+bo.aportaya.entregas.CU18RechazosTest: tests=6 fallos=0 errores=0 saltadas=0
+  PASS rechaza por R-AUD-01
+  PASS rechaza por R-AUD-04
+  PASS rechaza por R-BIL-09
+  PASS rechaza por R-BIL-17
+  PASS rechaza por R-SEG-01
+  PASS rechaza por R-SEG-02
+bo.aportaya.entregas.CU18RevisionPorSegundoOperadorTest: tests=7 fallos=0 errores=0 saltadas=0
+  PASS Dada una cuenta RECHAZADA por un operador · Cuando su titular la vuelve a registrar · Entonces es la misma cuenta y queda EN_REVISION · Y el pedido queda en la bitácora y se anuncia sin datos de la cuenta
+  PASS rechaza · P-25b · INVALIDO · R-DES-08 en la base: el que rechazo no se inserta como revisor, ni se revisa una decision ajena, por ningun camino
+  PASS rechaza · P-25b · INVALIDO · la revision sin step-up es AP-CU18-08 y la cuenta sigue EN_REVISION
+  PASS rechaza · P-25b · LIMITE · el operador que rechazo no revisa su propia decision: 403 AP-CU18-15 sin efecto ni gasto de evidencia
+  PASS rechaza · P-25b · INVALIDO · no se revisa una cuenta no rechazada (VERIFICADA) ni una RECHAZADA sin pedido de revision: 409 AP-CU18-12; re-registrar una VERIFICADA no la cambia
+  PASS rechaza · P-25b · LIMITE · dos operadores revisan a la vez: una sola decision gana, el otro recibe 409 AP-CU18-12
+  PASS Dada una cuenta EN_REVISION que rechazó un operador · Cuando otro operador la verifica con su segundo factor · Entonces la cuenta queda VERIFICADA con enfriamiento · Y la decisión anterior sigue intacta en otra fila
+bo.aportaya.entregas.CU18Test: tests=9 fallos=0 errores=0 saltadas=0
+  PASS concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto
+  PASS cuadre: la suma de debitos iguala la de creditos, al centavo
+  PASS compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado
+  PASS Dado un usuario verificado · Cuando registra una cuenta a su propio nombre · Entonces se guarda numero_cuenta_cifrado y hash_numero_cuenta · Y no existe el número en claro en ninguna columna ni en la bitácora
+  PASS Dado un usuario que registra una cuenta a nombre de otra persona · Cuando envía el formulario · Entonces se rechaza con TITULAR_NO_COINCIDE
+  PASS Dada una cuenta recién verificada · Cuando el usuario intenta retirar dentro de la ventana de enfriamiento · Entonces el retiro se rechaza indicando el tiempo restante
+  PASS Dada una cuenta principal existente · Cuando se designa otra como principal · Entonces solo una queda con es_principal en true
+  PASS evento duplicado y fuera de orden: un solo efecto
+  PASS reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto
+bo.aportaya.entregas.CU18VerificacionDePruebaTest: tests=8 fallos=0 errores=0 saltadas=0
+  PASS Dado un usuario con una cuenta destino registrada · Cuando consulta su cuenta de cobro desde el perfil · Entonces ve solo el número enmascarado · Y la lectura queda registrada
+  PASS concurrencia: dos validaciones simultaneas del mismo titular no terminan en error y dejan una principal
+  PASS rechaza la validación simulada de una cuenta ajena y la cuenta sigue PENDIENTE
+  PASS Dada una cuenta destino PENDIENTE en un ambiente de prueba · Cuando su titular la valida de forma simulada · Entonces la cuenta queda VERIFICADA y principal con el fin del enfriamiento guardado · Y no se escribe ninguna decisión de operador
+  PASS Dada una cuenta principal verificada · Cuando su titular registra otra y la valida de forma simulada · Entonces la nueva queda como única principal y espera su propio enfriamiento
+  PASS rechaza la validación simulada donde no existe el doble de prueba
+  PASS Dada una cuenta ya validada de forma simulada · Cuando su titular la vuelve a validar · Entonces se devuelve el estado guardado sin una segunda fila en la bitácora
+  PASS Dada una cuenta destino PENDIENTE cuyo número termina en la terminación rechazada del doble · Cuando su titular la valida de forma simulada · Entonces la cuenta queda RECHAZADA sin enfriamiento y no es principal
+bo.aportaya.entregas.CU18VerificacionDeclaradaTest: tests=3 fallos=0 errores=0 saltadas=0
+  PASS rls · INVALIDO · un metodo que CU-18 no define (DECLARACION_TITULAR): AP-CU18-07 y nada cambia
+  PASS rls · INVALIDO · el titular declara su cuenta (cualquier metodo): queda PENDIENTE, sin evento de verificada
+  PASS rls · LIMITE · pedir dos veces: el pedido se registra una vez (esNueva false) y la cuenta sigue PENDIENTE
+bo.aportaya.entregas.CU18VerificacionIdempotenciaTest: tests=4 fallos=0 errores=0 saltadas=0
+  PASS rechaza · R10-30 · la misma clave del mismo operador con OTRA decision es 409 AP-CU18-16: no se contesta «VERIFICADA» a quien pidio RECHAZADA
+  PASS concurrencia · P-25 · LIMITE · dos operadores con claves distintas sobre una PENDIENTE a la vez: una decision, el otro 409 AP-CU18-12
+  PASS reintento · R10-29 · el mismo pedido con la misma clave, dos veces a la vez, recibe la decision las dos veces (una nueva, una repetida) y queda una sola decision, una bitacora y un evento
+  PASS rechaza · R10-30 · la misma clave usada por OTRO operador (aun sin evidencia) es 409 AP-CU18-16 y no le devuelve la decision ajena
+bo.aportaya.entregas.CU18VerificacionPorOperadorRechazosTest: tests=5 fallos=0 errores=0 saltadas=0
+  PASS rechaza · P-25 · INVALIDO · un participante, aun con evidencia ADMIN valida, recibe 403 AP-CU18-11 sin efecto
+  PASS rechaza · P-25 · INVALIDO · cuenta inexistente AP-CU18-04; decision o motivo fuera del contrato AP-CU18-13
+  PASS rechaza · P-25 · INVALIDO · R-DES-08 en la base: el INSERT directo del titular como verificador se rechaza
+  PASS rechaza · P-25 · INVALIDO · el titular, aunque sea operador, no verifica su propia cuenta (AP-CU18-10)
+  PASS rechaza · P-25 · INVALIDO · sin evidencia AP-CU18-08; de otra cuenta, otro acto, con monto o vencida AP-CU18-09
+bo.aportaya.entregas.CU18VerificacionPorOperadorTest: tests=6 fallos=0 errores=0 saltadas=0
+  PASS rechaza · P-25 · LIMITE · la evidencia ya usada para verificar la cuenta A no sirve otra vez (mismo jti)
+  PASS reintento · P-25 · LIMITE · el reintento con la misma clave devuelve la misma decision sin escribir ni gastar
+  PASS rechaza · P-25 · LIMITE · una cuenta ya decidida no se vuelve a decidir (AP-CU18-12), ni por otro operador
+  PASS rechaza · P-25 · LIMITE · la misma clave sobre otra cuenta es AP-CU18-14 y la otra cuenta no cambia
+  PASS Dada una cuenta destino PENDIENTE · Cuando un operador de backoffice que no es su titular la verifica con su segundo factor · Entonces la cuenta queda VERIFICADA con la referencia de esa decisión y no cobra hasta que pase el enfriamiento · Y la decisión queda en la bitácora y se anuncia sin datos de la cuenta
+  PASS Dada una cuenta destino PENDIENTE · Cuando un operador de backoffice que no es su titular la rechaza con su segundo factor · Entonces la cuenta queda RECHAZADA sin enfriamiento y la decisión queda en la bitácora
+bo.aportaya.entregas.CU28RechazosTest: tests=9 fallos=0 errores=0 saltadas=0
+  PASS rechaza por R-AUD-01
+  PASS rechaza por R-AUD-05
+  PASS rechaza por R-BIL-01
+  PASS rechaza por R-BIL-02
+  PASS rechaza por R-BIL-06
+  PASS rechaza por R-BIL-09
+  PASS rechaza por R-BIL-12
+  PASS rechaza por R-DES-01
+  PASS rechaza por R-DES-02
+bo.aportaya.entregas.CU28TitularDelDestinoTest: tests=5 fallos=0 errores=0 saltadas=0
+  PASS rls · INVALIDO · aunque el servidor fallara, la BASE rechaza la orden a una cuenta ajena (R-DES-02)
+  PASS rls · LIMITE · grupos todavia no confirmo el usuario del titular: AP-CU28-13 (falla cerrado)
+  PASS rls · INVALIDO · el emisor manda el pozo a SU cuenta verificada: AP-CU28-12 y ninguna orden
+  PASS rls · LIMITE · el titular de la replica ya no es el beneficiario de la entrega: AP-CU28-13
+  PASS rls · CORRECTO · a la cuenta verificada del beneficiario: la orden sale por el neto
+bo.aportaya.entregas.ArquitecturaTest: tests=5 fallos=0 errores=0 saltadas=0
+  PASS elDominioEsPuro
+  PASS laTransaccionVivEnElOrganismo
+  PASS ningunImportCruzado
+  PASS jpaProhibido
+  PASS laWebNoTieneReglas
+bo.aportaya.entregas.infraestructura.EnfriamientoDeCuentasPorRegistroTest: tests=4 fallos=0 errores=0 saltadas=0
+  PASS LIMITE · 0.5 dias son 12 h exactas; la fraccion minima representable no se redondea a cero
+  PASS CORRECTO · 1 dia son 24 h, y viaja la identidad de SERVICIO, no un token de sesion
+  PASS CORRECTO · el ejemplo del pacto con tarifas se entiende: 1 dia son 24 h
+  PASS INVALIDO · 422 sin cargar, 500, lista vacia, ilegible, cero o negativo, lentitud y sin credencial: fallan cerrado

@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:garantia:test --tests '*ConsumidorDeCuotasEnMora*'  (antes del cambio)
+ConsumidorDeCuotasEnMoraKafkaTest > R19-02r · el grupo nuevo arranca en earliest: lo que paso a mora mientras el expediente automatico estuvo apagado no se pierde FAILED
+    Expecting String[]:
+    to contain:
+18 tests completed, 1 failed
+> Task :servicios:garantia:test FAILED
+BUILD FAILED in 16s

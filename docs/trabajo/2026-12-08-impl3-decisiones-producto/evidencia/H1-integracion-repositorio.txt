@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:transparencia:integrationTest --tests "*AgregadosRepositorioTest*" --no-daemon -q   (2026-12-09, Docker + Testcontainers, origin/dev 34ae2339e)
+rc=0
+<testsuite name="bo.aportaya.transparencia.AgregadosRepositorioTest" tests="6" skipped="0" failures="0" errors="0"
+testcase name="distribucion · limite: el puntaje en la frontera entre dos etapas cuenta en la de arriba, una sola vez"
+testcase name="cierre · invalido: quien no es integrante recibe acceso denegado y la consulta ni se hace"
+testcase name="distribucion · correcto: suma una persona a su etapa y a ninguna otra; sin identidades en el tipo"
+testcase name="cierre · correcto: cuenta hechos, suman, restan, personas distintas y por tipo, sin ids de persona"
+testcase name="cierre · limite: grupo sin hechos responde todo en cero; un hecho de impacto cero ni suma ni resta"
+testcase name="distribucion · limite: el tope de la ultima etapa se incluye; quien no tiene puntaje no se cuenta"

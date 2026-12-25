@@ -1,0 +1,11 @@
+# origin/dev efe586a58, arbol limpio
+$ ./gradlew :servicios:grupos:test
+BUILD SUCCESSFUL in 20s
+rc=0
+$ ./gradlew :servicios:grupos:spotlessCheck
+BUILD SUCCESSFUL in 7s
+rc=0
+$ ./gradlew :servicios:grupos:integrationTest --rerun-tasks
+BUILD SUCCESSFUL in 1m 41s
+rc=0
+XML del runner: 373 tests, 0 fallos, 0 errores

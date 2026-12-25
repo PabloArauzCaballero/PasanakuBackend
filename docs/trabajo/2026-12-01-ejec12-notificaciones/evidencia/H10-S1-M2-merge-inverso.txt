@@ -1,0 +1,13 @@
+H10.S1.M2 · merge inverso simulado (esta rama sobre nice-mayer, como lo hará la integradora) — nube 2026-12-02
+$ git merge-tree --write-tree --name-only origin/claude/nice-mayer-29szbv f6ab71e5d   (nice-mayer 71701c356)
+238ed4258a563207194d354db0bade4ec206e2f8
+exit=0
+$ git merge-base --is-ancestor origin/claude/nice-mayer-29szbv f6ab71e5d
+exit=0 (0 = nice-mayer ya contenida: el merge inverso no puede tener conflictos)
+
+Re-chequeo al cerrar (2026-12-03 ~00:20Z): nice-mayer avanzó a d89dcaed1 (integración 18: EJEC-13 H7 identidad + docs, 28 archivos, ninguno de notificaciones ni comun-mensajeria):
+$ git diff --stat 71701c356 origin/claude/nice-mayer-29szbv -- servicios/notificaciones plataforma/comun-mensajeria
+(vacío)
+$ git merge-tree --write-tree --name-only origin/claude/nice-mayer-29szbv 4f12dbed7
+933b9635d97caa6c56cc33055965b9ca7c7fcda0
+exit=0  (0 = sin conflictos)

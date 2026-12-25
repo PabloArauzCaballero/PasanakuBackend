@@ -1,0 +1,15 @@
+H20.S1.M3 — VERDE con el fix (hex = (n >>> 0).toString(16).padStart(8,'0'))
+$ yarn vitest run pruebas/uuid-de.spec.ts
+      Tests  9 passed (9)
+
+consultarEntrega.json: solo fondeadaPor reemplazado por la salida del generador corregido (la regeneración completa cambiaba el escenario de error curado AP-CU22-16 → AP-CU22-20, no se adoptó):
+-          "fondeadaPor": "93473614-6c08-4774-8-b0-6ea0ff4fdd88",
++          "fondeadaPor": "93473614-6c08-4774-8f4f-9160ff4fdd88",
+-          "fondeadaPor": "93473614-6c08-4774-8-b0-6ea0ff4fdd88",
++          "fondeadaPor": "93473614-6c08-4774-8f4f-9160ff4fdd88",
+-          "fondeadaPor": "93473614-6c08-4774-8-b0-6ea0ff4fdd88",
++          "fondeadaPor": "93473614-6c08-4774-8f4f-9160ff4fdd88",
+
+$ yarn vitest run (simulado completo)
+ Test Files  6 passed (6)
+      Tests  437 passed (437)

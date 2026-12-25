@@ -1,0 +1,24 @@
+$ docker run --rm --platform linux/amd64 -v <copia>:/repo -w /repo/apps/movil pasanaku-flutter-linux:3.44.8 flutter test --update-goldens test/goldens/h10_perfil_visual_test.dart test/goldens/h8_perfil_oscuro_test.dart test/goldens/h8_break_ui_test.dart test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart
+00:07 +21: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:07 +22: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:07 +23: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:07 +24: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:07 +25: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:08 +26: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:08 +27: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:08 +28: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:08 +29: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:08 +30: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:08 +31: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:08 +32: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:08 +33: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: perfil · correo de 150 caracteres · 200 %
+00:09 +34: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: (tearDownAll)
+00:09 +34: All tests passed!
+exit=0
+
+$ (otra vez, SIN --update-goldens: los goldens recien escritos tienen que pasar)
+00:08 +32: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro error: contraste, área táctil y etiquetas
+00:08 +33: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro carga: contraste y etiquetas
+00:08 +34: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: (tearDownAll)
+00:08 +34: All tests passed!
+exit=0

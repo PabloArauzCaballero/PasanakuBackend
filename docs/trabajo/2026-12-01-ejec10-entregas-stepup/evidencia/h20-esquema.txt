@@ -1,0 +1,10 @@
+H20 esquema ×2 sobre el árbol 409b0cbbd (Postgres 16 en docker, 127.0.0.1:5433)
+$ python3 scripts/generar_ddl.py && git diff --stat -- sql/ -> rc=0, 0 lineas
+$ psql -d limpia -v ON_ERROR_STOP=1 -f sql/aplicar.sql -> rc=0, ERROR=0
+$ psql -d limpia -v ON_ERROR_STOP=1 -f sql/aplicar.sql -> rc=0, ERROR=0
+$ psql -d pasanaku -v ON_ERROR_STOP=1 -f sql/aplicar.sql -> rc=0, ERROR=0
+$ psql -d pasanaku -v ON_ERROR_STOP=1 -f sql/aplicar.sql -> rc=0, ERROR=0
+$ psql -d limpia -f sql/50_verificacion/prueba_humo.sql -> OK=165 FALLA=0
+OK    · R-AUD-01 UPDATE sobre movimiento_billetera → rechazado
+OK    · R-AUD-01 DELETE sobre transaccion_billetera → rechazado
+OK    · R-AUD-01 las 62 tablas append-only están selladas

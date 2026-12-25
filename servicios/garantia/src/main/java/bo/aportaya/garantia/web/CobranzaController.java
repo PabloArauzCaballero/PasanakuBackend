@@ -39,25 +39,47 @@ public class CobranzaController implements CobranzaApi {
      * <p>Lo segundo importa tanto como lo primero: una restriccion sin salida es una
      * condena, y quien consulta necesita poder decirle a la persona que hacer.
      */
+    // `montoQueLaLevanta` esta deprecado (1.5.0, R7-20) pero sigue en el contrato: se llena hasta su retiro.
     @Override
-    @Permiso("GRUPO_ADMINISTRAR")
+    @Permiso("PARTICIPANTE")
+    @SuppressWarnings("deprecation")
     public ResponseEntity<RestriccionVigente> consultarRestriccion(UUID usuarioId) {
         Traza.marcarCasoDeUso("CU-27", usuarioId.toString());
 
-        var restriccion = restricciones.ejecutar(usuarioId, sesion.actual());
+        // Cada participante consulta lo suyo (lo hace `grupos` al postular o aceptar una
+        // invitacion con su propio token); consultar a otro exige administrar grupos.
+        if (!usuarioId.equals(sesion.actual().usuarioId()) && !sesion.permisos().contains("GRUPO_ADMINISTRAR")) {
+            throw new org.springframework.security.access.AccessDeniedException("falta GRUPO_ADMINISTRAR");
+        }
+
+        var restriccion = restricciones.ejecutar(usuarioId, sesion.actual(), OrigenDeLaPeticion.ip());
 
         var respuesta = new RestriccionVigente();
         respuesta.setVigente(restriccion.vigente());
         respuesta.setNivel(restriccion.nivel());
-        respuesta.setMontoQueLaLevanta(restriccion
-                .montoQueLaLevanta()
-                .setScale(2, java.math.RoundingMode.HALF_EVEN)
-                .toPlainString());
+        // R7-20: con mas de una moneda no hay monto unico; viaja null y se lee `porMoneda`.
+        var monto = restriccion.montoQueLaLevanta();
+        respuesta.setMontoQueLaLevanta(
+                monto == null
+                        ? null
+                        : monto.setScale(2, java.math.RoundingMode.HALF_EVEN).toPlainString());
+        respuesta.setMoneda(restriccion
+                .moneda()
+                .map(m -> RestriccionVigente.MonedaEnum.fromValue(m.name()))
+                .orElse(null));
+        respuesta.setPorMoneda(
+                restriccion.porMoneda().stream().map(MapeoDeGarantia::dinero).toList());
         return ResponseEntity.ok(respuesta);
     }
 
+    /**
+     * CU-27: la restriccion es de una persona, no de un grupo. La levanta cobranza o cumplimiento, no cualquier
+     * organizador: con {@code GRUPO_ADMINISTRAR} el organizador de OTRO grupo podia soltar la restriccion de
+     * cualquier deudor (la fila no se cruza con ningun grupo). {@code COBRANZA_GESTIONAR} es el permiso que el
+     * catalogo declara para CU-26 y CU-27.
+     */
     @Override
-    @Permiso("GRUPO_ADMINISTRAR")
+    @Permiso("COBRANZA_GESTIONAR")
     public ResponseEntity<LevantarRestriccion200Response> levantarRestriccion(
             UUID restriccionId, LevantarRestriccionRequest cuerpo) {
         Traza.marcarCasoDeUso("CU-27", restriccionId.toString());

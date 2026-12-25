@@ -31,6 +31,14 @@ CREATE INDEX IF NOT EXISTS ix_orden_desembolso_entrega_id
 CREATE INDEX IF NOT EXISTS ix_orden_desembolso_estado
   ON entregas.orden_desembolso (estado);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'entregas' AND c.relname = 'uq_orden_desembolso_referencia_proveedor'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX entregas.uq_orden_desembolso_referencia_proveedor;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_desembolso_referencia_proveedor
   ON entregas.orden_desembolso (referencia_proveedor);
 
@@ -57,3 +65,59 @@ CREATE INDEX IF NOT EXISTS ix_incidencia_entrega_fecha_limite_sla
 
 CREATE INDEX IF NOT EXISTS ix_historial_estado_entrega_entrega_id
   ON entregas.historial_estado_entrega (entrega_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_fondeo_entrega_entrega_id
+  ON entregas.fondeo_entrega (entrega_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_fondeo_entrega_turno_id
+  ON entregas.fondeo_entrega (turno_id);
+
+CREATE INDEX IF NOT EXISTS ix_fondeo_entrega_estado
+  ON entregas.fondeo_entrega (estado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_fondeo_entrega_clave_idempotencia
+  ON entregas.fondeo_entrega (clave_idempotencia);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_evidencia_step_up_entrega_jti
+  ON entregas.evidencia_step_up_entrega (jti);
+
+CREATE INDEX IF NOT EXISTS ix_evidencia_step_up_entrega_usuario_id
+  ON entregas.evidencia_step_up_entrega (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_evidencia_step_up_entrega_entrega_id
+  ON entregas.evidencia_step_up_entrega (entrega_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pedido_refondeo_clave_idempotencia
+  ON entregas.pedido_refondeo (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_pedido_refondeo_entrega_id
+  ON entregas.pedido_refondeo (entrega_id);
+
+CREATE INDEX IF NOT EXISTS ix_turno_del_grupo_grupo_id
+  ON entregas.turno_del_grupo (grupo_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_turno_del_grupo_periodo_id
+  ON entregas.turno_del_grupo (periodo_id);
+
+CREATE INDEX IF NOT EXISTS ix_verificacion_cuenta_destino_cuenta_destino_id
+  ON entregas.verificacion_cuenta_destino (cuenta_destino_id);
+
+CREATE INDEX IF NOT EXISTS ix_verificacion_cuenta_destino_verificada_por
+  ON entregas.verificacion_cuenta_destino (verificada_por);
+
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'entregas' AND c.relname = 'uq_verificacion_cuenta_destino_revisa_a_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX entregas.uq_verificacion_cuenta_destino_revisa_a_id;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_verificacion_cuenta_destino_revisa_a_id
+  ON entregas.verificacion_cuenta_destino (revisa_a_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_verificacion_cuenta_destino_jti
+  ON entregas.verificacion_cuenta_destino (jti);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_verificacion_cuenta_destino_clave_idempotencia
+  ON entregas.verificacion_cuenta_destino (clave_idempotencia);

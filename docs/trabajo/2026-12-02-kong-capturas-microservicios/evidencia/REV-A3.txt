@@ -1,0 +1,90 @@
+REV-A3 — revisión independiente, ronda 2, lote A (PR #571). Fecha 2026-12-03. Solo texto; fixtures sintéticos; sin PII.
+Rama claude/kong-a-capturas @ eb999f7a6ca9670d79fad0b05a715a7cd14c4f57 · origin/dev 74849bee944b · PR base.sha da44e755c (congelado) · base del lote f8ed5943f
+
+== 1. H1.S1.M4 — guard local, 16 casos (repo temporal con origin bare local). Script del arnés:
+    #!/usr/bin/env bash
+    # Fixtures sintéticos (REV-A3). Repo temporal; "origin" = bare local.
+    set -u
+    G="$1"; T=$(mktemp -d); cd "$T"
+    git init -q --bare origin.git; git init -q -b dev w; cd w
+    git config user.email r@x; git config user.name r; git remote add origin ../origin.git
+    mkdir -p docs/t/evidencia apps/m/test/goldens; echo a > docs/t/evidencia/pre.png; echo t > docs/t/evidencia/n.txt
+    git add -A; git commit -qm base; git push -q origin dev; git fetch -q origin
+    run(){ local name="$1"; shift; out=$( "$@" bash "$G" ${ARG:-} 2>&1 ); rc=$?; echo "[$name] exit=$rc :: $(echo "$out" | head -3 | tr '\n' ' ' | cut -c1-200)"; }
+    reset(){ git checkout -q -B pr origin/dev; }
+    reset; run "1 sin fixture" env
+    reset; echo z>docs/t/evidencia/z.png; git add -A; git commit -qm f; run "2 fixture nueva en evidencia/" env
+    reset; mkdir -p "x/Mi Carpeta"; echo v>"x/Mi Carpeta/V.MP4"; git add -A; git commit -qm f; run "3 video con espacio/mayus" env
+    reset; echo g>apps/m/test/goldens/g.png; git add -A; git commit -qm f; run "4 golden nueva (allowlist)" env
+    reset; echo b>docs/t/evidencia/pre.png; git add -A; git commit -qm f; run "5 preexistente modificada" env
+    reset; git mv docs/t/evidencia/pre.png docs/t/evidencia/ren.png; git commit -qm f; run "6 rename preexistente (no-renames => cuenta como A)" env
+    reset; mkdir -p apps/m/test/goldens; git mv docs/t/evidencia/pre.png apps/m/test/goldens/pre.png; git commit -qm f; run "6b rename a goldens/" env
+    reset; cp docs/t/evidencia/pre.png docs/t/evidencia/copia.png; git add -A; git commit -qm f; run "7 copia de preexistente" env
+    reset; ARG=noexiste run "8 base inexistente" env; unset ARG
+    # dev adelantado: PR abierto, despues dev agrega capturas
+    reset; echo c>src.txt; git add -A; git commit -qm "pr: codigo"; PRHEAD=$(git rev-parse HEAD); FROZEN=$(git rev-parse origin/dev)
+    git checkout -q dev; for i in 1 2 3; do echo $i>docs/t/evidencia/dev$i.png; done; git add -A; git commit -qm "dev agrega capturas"; git push -q origin dev; git fetch -q origin
+    # simula actions/checkout: merge commit de PR sobre la punta actual de dev
+    git checkout -q -B merge origin/dev; git merge -q --no-ff --no-edit "$PRHEAD"
+    run "9 dev adelantado, merge commit, BASE_REF=dev" env BASE_REF=dev
+    ARG=$FROZEN run "9-ctrl misma situacion contra base.sha congelado (bug ronda 1)" env; unset ARG
+    git checkout -q pr; run "9b dev adelantado, punta del PR, BASE_REF=dev" env BASE_REF=dev
+    # dev adelantado + captura del propio PR
+    git checkout -q pr; echo p>docs/t/evidencia/propia.png; git add -A; git commit -qm "pr: captura"; PRHEAD=$(git rev-parse HEAD)
+    git checkout -q -B merge origin/dev; git merge -q --no-ff --no-edit "$PRHEAD"; run "10 dev adelantado + captura del PR (merge commit)" env BASE_REF=dev
+    # nueva en carpeta excepcion P-A1
+    reset; mkdir -p docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia; echo q>docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/nueva.png; git add -A; git commit -qm f; run "11 captura nueva en carpeta P-A1" env BASE_REF=dev
+    # push: before en ceros y real
+    reset; B=$(git rev-parse HEAD); echo y>docs/t/evidencia/y.png; git add -A; git commit -qm f
+    run "12a push BEFORE_SHA real" env BEFORE_SHA=$B
+    run "12b push BEFORE_SHA ceros (fallback origin/dev)" env BEFORE_SHA=0000000000000000000000000000000000000000
+    rm -rf "$T"
+-- salida:
+[1 sin fixture] exit=0 :: sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = 9eddda250a4b8350326a68c758d3541b0688ee41. 
+[2 fixture nueva en evidencia/] exit=1 :: sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de merge-base(HEAD, origin/dev) = 9eddda250a4b8350326a68c758d3541b0688ee41:   docs/t/evidencia/z.png Las capturas no se vers
+[3 video con espacio/mayus] exit=1 :: sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de merge-base(HEAD, origin/dev) = 9eddda250a4b8350326a68c758d3541b0688ee41:   x/Mi Carpeta/V.MP4 Las capturas no se versionan: s
+[4 golden nueva (allowlist)] exit=0 :: sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = 9eddda250a4b8350326a68c758d3541b0688ee41. 
+[5 preexistente modificada] exit=0 :: sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = 9eddda250a4b8350326a68c758d3541b0688ee41. 
+[6 rename preexistente (no-renames => cuenta como A)] exit=1 :: sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de merge-base(HEAD, origin/dev) = 9eddda250a4b8350326a68c758d3541b0688ee41:   docs/t/evidencia/ren.png
+[6b rename a goldens/] exit=0 :: sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = 9eddda250a4b8350326a68c758d3541b0688ee41. 
+[7 copia de preexistente] exit=1 :: sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de merge-base(HEAD, origin/dev) = 9eddda250a4b8350326a68c758d3541b0688ee41:   docs/t/evidencia/copia.png Las capturas no se versio
+[8 base inexistente] exit=2 :: sin_capturas: no existe 'noexiste' en este clon (¿checkout con fetch-depth: 0?). 
+[9 dev adelantado, merge commit, BASE_REF=dev] exit=0 :: sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = 18ee43a06415617992e2543410ce0bb5fd5b08d2. 
+[9-ctrl misma situacion contra base.sha congelado (bug ronda 1)] exit=1 :: sin_capturas: el cambio agrega 3 captura(s) o video(s) respecto de merge-base(HEAD, 9eddda250a4b8350326a68c758d3541b0688ee41) = 9eddda250a4b8350326a68c758d
+[9b dev adelantado, punta del PR, BASE_REF=dev] exit=0 :: sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = 9eddda250a4b8350326a68c758d3541b0688ee41. 
+[10 dev adelantado + captura del PR (merge commit)] exit=1 :: sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de merge-base(HEAD, origin/dev) = 18ee43a06415617992e2543410ce0bb5fd5b08d2:   docs/t/evidencia/propia.pn
+[11 captura nueva en carpeta P-A1] exit=1 :: sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de merge-base(HEAD, origin/dev) = 18ee43a06415617992e2543410ce0bb5fd5b08d2:   docs/trabajo/2026-10-11-alta-atlas-sesion-p
+[12a push BEFORE_SHA real] exit=1 :: sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de merge-base(HEAD, 18ee43a06415617992e2543410ce0bb5fd5b08d2) = 18ee43a06415617992e2543410ce0bb5fd5b08d2:   docs/t/evidencia/y.pn
+[12b push BEFORE_SHA ceros (fallback origin/dev)] exit=1 :: sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de merge-base(HEAD, origin/dev) = 18ee43a06415617992e2543410ce0bb5fd5b08d2:   docs/t/evidencia/y.png Las c
+   (6b: la 1.ª corrida falló por mkdir faltante en MI arnés — TEST_BUG del revisor — corregido y re-ejecutado; salida de arriba es la 2.ª)
+
+== 2. H1.S1.M4 — guard sobre el repo real
+$ bash scripts/ci/sin_capturas.sh origin/dev
+sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = da44e755c820b4773456c4eb114ea45db50356ff.  exit=0
+$ (worktree en origin/dev 74849bee9 + merge --no-ff de la rama, simula actions/checkout) BASE_REF=dev bash scripts/ci/sin_capturas.sh
+sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = 74849bee944b1b54d23182ec0e88ac52cc6fcc63.  exit=0
+
+== 3. H1.S1.M4 — CI real (gh api)
+PR #571: draft=true head=eb999f7a6 base=dev base_sha=da44e755c (dev real 74849bee9: dev adelantado)
+run 47042278268 CI pull_request head 46eaf5515 completed success · job 144033513503 "Detectar impacto del cambio": step 6 "Sin capturas nuevas en el repo" success
+run 47046680901 CI pull_request head eb999f7a6 (= punta de la rama) · job 144048093042: step 6 "Sin capturas nuevas en el repo" success
+  log: BASE_REF: dev / sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = 74849bee944b1b54d23182ec0e88ac52cc6fcc63.
+
+== 4. H1.S1.M2 — kill-test literal del PLAN (origin/pablo/plataforma/kong-capturas-microservicios, PLAN.md:7, con exclusión P-A1)
+$ git ls-files | grep -iE '\.(png|jpe?g|webp|gif|webm|mp4)$' | grep -vE 'goldens|AppIcon|mipmap|LaunchImage|web/icons|landing/assets|web/favicon|2026-10-11-alta-atlas-sesion-premium/evidencia' | wc -l
+0
+-- sin la exclusión P-A1, por carpeta: 59 alta-atlas/evidencia · 7 .../h10-texto-200 · 211 .../h10-visual · 7 .../h8-break-ui = 284 (nada fuera de esa carpeta)
+-- imágenes versionadas bajo la carpeta excluida: 284; cmp contra clase golden-en-evidencia del inventario (284): IGUALES
+-- en esa carpeta el inventario tenía además 38 'captura' (borradas, no están en el árbol) y 44 evidencia-texto (.txt, fuera del patrón de extensión)
+
+== 5. Ronda 1 sigue en pie
+M1: 6400 filas; captura 5883 ausentes del árbol, el resto (49+38+79+52+284+15) presentes. Borrados del PR (vs origin/dev) = 5883, fuera de la clase captura = 0
+M3: a.png→.gitignore:92 · s/B.JPG→:93 · evidencia/v.webm→:97 · apps/web/capturas/a.png→:99 · a.txt y goldens/x.png no ignorados (exit 1)
+M5: git diff --stat origin/dev...HEAD -- '*goldens*' '*AppIcon*' '*mipmap*' '*LaunchImage*' '*web/icons*' '*favicon*' landing/assets → vacío; vs f8ed5943f → vacío
+M6: grep -rn -i png → solo visual-proof/SKILL.md:14 (frase) y :63 (ejemplo); instrucción vieja → exit=1; 95-frontend.md:86 'Mirar la captura' sigue
+S2.M1: run 47042278268 artifacts → backoffice-capturas-726fa08055de… 116147099 B expired=false
+S2.M2: 40-reporte-obligatorio.md:95 '- Artifact de capturas: <nombre> — <URL del run de CI o del adjunto del PR>'
+
+== 6. Rechazo automático
+Archivos vs f8ed5943f: reglas 40/95, skill visual-proof, ci.yml (solo guard + upload-artifact), .gitignore, scripts/ci/sin_capturas.sh, evidencia/H1.*, REV-A2, inventario/binarios.tsv, sesiones/{entregas,pedidos,veredictos}/A.md, lote-A.md (decisión del orquestador) → ninguno fuera del lote
+Binarios de captura agregados vs origin/dev: 0 · tests no binarios tocados: 0 · patrones de secretos en lo agregado: 0

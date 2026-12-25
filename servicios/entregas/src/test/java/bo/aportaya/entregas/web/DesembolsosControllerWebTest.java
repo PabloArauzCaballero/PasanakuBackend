@@ -1,9 +1,6 @@
 package bo.aportaya.entregas.web;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -11,13 +8,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -47,14 +41,20 @@ class DesembolsosControllerWebTest {
             {"entregaId":"b1000000-0000-4000-8000-000000000002",
              "proveedorId":"b1000000-0000-4000-8000-000000000003",
              "cuentaDestinoId":"b1000000-0000-4000-8000-000000000004",
-             "glosa":"Entrega del turno 3","saldoRetenido":true}
+             "glosa":"Entrega del turno 3"}
             """;
 
     @Autowired
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas estadoDeLasFirmas;
+
+    @MockitoBean
     private CU28EmitirDesembolso cu28;
+
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CU28AnularOrden anulacion;
 
     private org.springframework.test.web.servlet.ResultActions emitir(String cuerpo) throws Exception {
         return mvc.perform(post("/desembolsos")
@@ -65,61 +65,53 @@ class DesembolsosControllerWebTest {
     }
 
     @Nested
-    @DisplayName("POST /desembolsos — emitir la orden")
+    @DisplayName("POST /desembolsos — emitir la orden (RETIRADA en 4.2.0: la emite el sistema, H3.S2.M1)")
     class Emitir {
 
         @Test
-        @DisplayName("CU-28 · 201 la primera vez, con la clave y el número de intentos")
-        void ordenNueva() throws Exception {
-            when(cu28.emitir(any(), any()))
-                    .thenReturn(new CU28EmitirDesembolso.SalidaOrden(ORDEN, "CREADA", CLAVE, 0, true));
-
+        @DisplayName(
+                "H3.S2.M1 · una persona con ENTREGA_EJECUTAR ya no emite: 410 AP-CU28-25 y no llega al caso de uso")
+        void retiradaSinEfecto() throws Exception {
             emitir(ORDEN_PEDIDA)
-                    .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.ordenId").value(ORDEN.toString()))
-                    .andExpect(jsonPath("$.estado").value("CREADA"))
-                    .andExpect(jsonPath("$.claveIdempotencia").value(CLAVE))
-                    .andExpect(jsonPath("$.esNueva").value(true));
+                    .andExpect(status().isGone())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU28-25"));
+
+            // Sin llamada al caso de uso no hay orden, ni dinero que salga, ni evento en el outbox.
+            verifyNoInteractions(cu28);
         }
 
         @Test
-        @DisplayName("CU-28 · 200 cuando el reintento devuelve la orden que ya existía")
-        void reintento() throws Exception {
-            when(cu28.emitir(any(), any()))
-                    .thenReturn(new CU28EmitirDesembolso.SalidaOrden(ORDEN, "CREADA", CLAVE, 1, false));
+        @DisplayName("H3.S2.M1 · el reintento con la misma clave tampoco emite: sigue siendo 410, no una orden nueva")
+        void elReintentoNoEmite() throws Exception {
+            emitir(ORDEN_PEDIDA).andExpect(status().isGone());
+            emitir(ORDEN_PEDIDA).andExpect(status().isGone());
 
-            emitir(ORDEN_PEDIDA)
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.esNueva").value(false))
-                    .andExpect(jsonPath("$.ordenId").value(ORDEN.toString()));
+            verifyNoInteractions(cu28);
         }
 
         @Test
-        @DisplayName("CU-28 · la clave de la CABECERA es la que llega a la orden")
-        void laClaveViajaEntera() throws Exception {
-            when(cu28.emitir(any(), any()))
-                    .thenReturn(new CU28EmitirDesembolso.SalidaOrden(ORDEN, "CREADA", CLAVE, 0, true));
+        @DisplayName("H3.S2.M1 · sin ENTREGA_EJECUTAR el permiso corta antes del retiro: 403, no 410")
+        void sinPermisoEs403() throws Exception {
+            mvc.perform(post("/desembolsos")
+                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                            .header("Idempotency-Key", CLAVE)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(ORDEN_PEDIDA))
+                    .andExpect(status().isForbidden());
 
-            emitir(ORDEN_PEDIDA).andExpect(status().isCreated());
-
-            var capturada = ArgumentCaptor.forClass(CU28EmitirDesembolso.EntradaOrden.class);
-            verify(cu28).emitir(capturada.capture(), any());
-            var entrada = capturada.getValue();
-
-            // Si la clave se perdiera aca, cada timeout de red seria un desembolso de
-            // mas — y el caso de uso no puede detectarlo solo.
-            org.assertj.core.api.Assertions.assertThat(entrada.claveIdempotencia())
-                    .isEqualTo(CLAVE);
-            org.assertj.core.api.Assertions.assertThat(entrada.entregaId()).isEqualTo(ENTREGA);
-            org.assertj.core.api.Assertions.assertThat(entrada.saldoRetenido())
-                    .as("sin saldo retenido, desembolsar es pagar con plata que todavia puede gastarse")
-                    .isTrue();
+            verifyNoInteractions(cu28);
         }
 
+        // F1.L2.M10 (4.0.0): saldoRetenido salio del contrato: un cuerpo que lo mande es un campo no declarado (400).
+        // La validacion del contrato sigue corriendo antes del retiro, igual que con cualquier otro cuerpo invalido.
         @Test
-        @DisplayName("CU-28 · 400: sin saldoRetenido, que el contrato exige")
-        void faltaElSaldoRetenido() throws Exception {
-            emitir(ORDEN_PEDIDA.replace(",\"saldoRetenido\":true", "")).andExpect(status().isBadRequest());
+        @DisplayName(
+                "CU-28 · 4.0.0 · INVALIDO: saldoRetenido (true o false) es un campo no declarado: 400 y no se emite")
+        void saldoRetenidoDelClienteSeRechaza() throws Exception {
+            emitir(ORDEN_PEDIDA.replace("\"glosa\"", "\"saldoRetenido\":true,\"glosa\""))
+                    .andExpect(status().isBadRequest());
+            emitir(ORDEN_PEDIDA.replace("\"glosa\"", "\"saldoRetenido\":false,\"glosa\""))
+                    .andExpect(status().isBadRequest());
             verifyNoInteractions(cu28);
         }
 
@@ -151,50 +143,30 @@ class DesembolsosControllerWebTest {
         }
 
         @Test
-        @DisplayName("CU-28 · un fallo reintentable dice CUÁNDO se puede volver a intentar")
-        void falloConVentanaDeReintento() throws Exception {
-            when(cu28.anotarRespuesta(any(), any()))
-                    .thenReturn(new CU28EmitirDesembolso.SalidaIntento(
-                            ORDEN, "RECHAZADA", 2, OffsetDateTime.of(2026, 3, 15, 14, 45, 0, 0, ZoneOffset.UTC), true));
-
-            anotar(
-                            """
-                            {"iniciado":"2026-03-15T14:30:00Z","exitoso":false,
-                             "codigoError":"TIEMPO_AGOTADO","mensajeProveedor":"el banco no respondio"}
-                            """)
-                    // 201 y no 200: el contrato declara 200 para esta operacion y el
-                    // codigo devuelve 201. Se fija la conducta REAL, que es la que ve el
-                    // cliente, y la divergencia queda anotada en la deuda de
-                    // scripts/verificar_pruebas_web.py — cambiarla es una decision de
-                    // contrato, no de prueba.
-                    .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.estado").value("RECHAZADA"))
-                    .andExpect(jsonPath("$.numeroIntento").value(2))
-                    // Sin ventana, el reintento es un bucle que llena la cola sola.
-                    .andExpect(jsonPath("$.reintentableEn").exists());
-        }
-
-        @Test
-        @DisplayName("CU-28 · un éxito lleva la referencia con la que después cruza el extracto")
-        void exitoConReferencia() throws Exception {
-            when(cu28.anotarRespuesta(any(), any()))
-                    .thenReturn(new CU28EmitirDesembolso.SalidaIntento(ORDEN, "ACREDITADA", 1, null, true));
-
+        @DisplayName("F1.L2.M05 · un éxito anotado por una persona responde 410 y no acredita ni publica nada")
+        void exitoAnotadoPorPersonaRetirado() throws Exception {
             anotar(
                             """
                             {"iniciado":"2026-03-15T14:30:00Z","exitoso":true,
                              "referenciaProveedor":"BNB-77123"}
                             """)
-                    .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.estado").value("ACREDITADA"));
+                    .andExpect(status().isGone())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU28-08"));
+            // Sin llamada al caso de uso no hay ACREDITADA ni `desembolso_acreditado` en el outbox.
+            verifyNoInteractions(cu28);
+        }
 
-            var capturada = ArgumentCaptor.forClass(CU28EmitirDesembolso.EntradaRespuesta.class);
-            verify(cu28).anotarRespuesta(capturada.capture(), any());
-            org.assertj.core.api.Assertions.assertThat(capturada.getValue().referenciaProveedor())
-                    .as("es contra lo que se cruza el extracto bancario")
-                    .isEqualTo("BNB-77123");
-            org.assertj.core.api.Assertions.assertThat(capturada.getValue().ordenId())
-                    .isEqualTo(ORDEN);
+        @Test
+        @DisplayName("F1.L2.M05 · tampoco se anota un fallo a mano: la respuesta solo la trae el webhook firmado")
+        void falloAnotadoPorPersonaRetirado() throws Exception {
+            anotar(
+                            """
+                            {"iniciado":"2026-03-15T14:30:00Z","exitoso":false,
+                             "codigoError":"TIEMPO_AGOTADO","mensajeProveedor":"el banco no respondio"}
+                            """)
+                    .andExpect(status().isGone())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU28-08"));
+            verifyNoInteractions(cu28);
         }
 
         @Test
@@ -211,4 +183,7 @@ class DesembolsosControllerWebTest {
             verifyNoInteractions(cu28);
         }
     }
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarDesembolsos consultas;
 }

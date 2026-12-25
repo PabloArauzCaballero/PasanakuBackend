@@ -1,0 +1,8 @@
+# ROJO: CU14RevertirAporte.java de HEAD (sin precondicion) + prueba nueva
+$ ./gradlew :servicios:aportes:spotlessApply :servicios:aportes:integrationTest --tests "*CU14ReversaDeAporteRechazos*"
+CU14ReversaDeAporteRechazosTest > invalido · si la cuota cambio despues del candado (version vieja), el UPDATE con precondicion no afecta filas y se aborta todo: pago, cuota y marcas quedan como estaban FAILED
+    Expecting code to raise a throwable.
+8 tests completed, 1 failed
+> Task :servicios:aportes:integrationTest FAILED
+BUILD FAILED in 17s
+exit=1

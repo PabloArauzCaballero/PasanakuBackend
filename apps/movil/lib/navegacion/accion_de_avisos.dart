@@ -1,4 +1,5 @@
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,7 +18,7 @@ class AccionDeAvisos extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sinLeer = ref.watch(noLeidasProvider);
     return BotonDeCabecera(
-      icono: Icons.notifications_outlined,
+      icono: IconosDeMarca.avisos,
       etiqueta: sinLeer > 0
           ? 'Avisos, $sinLeer sin leer'
           : 'Avisos, ninguno sin leer',

@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:aportes:integrationTest --tests '*CU21R19*' --tests '*P16*' --tests '*CU14*' --tests '*CU19*' --tests '*CU21Compensa*' --tests '*CU21ZonaHoraria*'
+BUILD SUCCESSFUL in 45s
+exit=0
+integrationTest tests=100 fallos=0 skipped=0
+CU21R19MoraPorOtrosCaminosRollbackTest (2, 0)
+CU21R19MoraPorOtrosCaminosTest (8, 0)
+CU21R19RevisionP16Test (5, 0)

@@ -41,25 +41,22 @@ public final class Traza {
      * se arregla en seis lugares se olvida en el septimo.
      */
     private static String normalizar(String valor) {
-        if (valor == null || valor.isBlank()) {
-            return UUID.randomUUID().toString();
-        }
-        String limpio = valor.trim();
-        if (limpio.length() == 32 && limpio.chars().allMatch(c -> Character.digit(c, 16) >= 0)) {
-            return new StringBuilder(limpio)
-                    .insert(20, '-')
-                    .insert(16, '-')
-                    .insert(12, '-')
-                    .insert(8, '-')
-                    .toString();
-        }
-        return limpio;
+        // R5-12 (REV-5): lo que no es un UUID canonico (ni los 32 hex de NGINX) NO se propaga: se genera uno nuevo. La
+        // regla es una sola para HTTP y Kafka (bo.aportaya.plataforma.dominio.Traza#canonico).
+        return bo.aportaya.plataforma.dominio.Traza.canonico(valor)
+                .orElseGet(() -> UUID.randomUUID().toString());
     }
 
-    /** Lo que hace que una traza de produccion lleve al caso de uso sin herramientas. */
-    public static void marcarCasoDeUso(String cu, String usuarioId) {
+    /**
+     * Lo que hace que una traza de produccion lleve al caso de uso sin herramientas.
+     *
+     * @param referencia el identificador de lo que se opera (un id de recurso o una etiqueta como «ingreso»);
+     *     NUNCA un dato personal (telefono, correo, documento: regla 90.2.1). Se guarda bajo la clave
+     *     historica {@code usuarioId} del MDC para no romper los tableros que ya la leen.
+     */
+    public static void marcarCasoDeUso(String cu, String referencia) {
         MDC.put(CLAVE_CU, cu);
-        MDC.put(CLAVE_USUARIO, usuarioId);
+        MDC.put(CLAVE_USUARIO, referencia);
     }
 
     static void limpiar() {

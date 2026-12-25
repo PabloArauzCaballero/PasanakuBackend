@@ -55,7 +55,7 @@ class CU93Test extends BaseDeOrganizador {
         // CUMPLIDA y REVOCADA. **No hay PROPUESTA**, ni columna
         // `fecha_limite_descargo`. La sancion nace VIGENTE y su plazo de descargo se
         // calcula y se COMUNICA en el evento, pero no se persiste en su propia
-        // columna. Ver H-4 en planes/informes/carril-2E.md.
+        // columna. Ver H-4 en docs/planes/informes/carril-2E.md.
         //
         // Lo que si esta garantizado, y es lo que importa: el plazo sale del momento
         // en que se aplico la sancion, que si esta guardado, y no se recalcula despues.

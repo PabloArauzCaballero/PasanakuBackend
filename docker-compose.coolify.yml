@@ -11,11 +11,11 @@
 #       16 JVM, carga 49 y la maquina entera (Atlas incluido) camino al OOM.
 #       `pull_policy: never` porque Coolify intenta bajar del registro hasta las
 #       imagenes locales;
-#   3 · postgres, pgbouncer, minio y kafka NO estan aca: viven fuera de Coolify, en
+#   3 · postgres, pgbouncer, minio, redis y kafka NO estan aca: viven fuera de Coolify, en
 #       /opt/aportaya/, porque Coolify recrea la aplicacion entera en cada despliegue.
 #
 # La red `aportaya-interna` es externa y ya existe: ahi `postgres`, `pgbouncer`,
-# `minio`, `kafka` y `gateway` resuelven igual que en la maquina de desarrollo.
+# `minio`, `redis`, `kafka` y `gateway` resuelven igual que en la maquina de desarrollo.
 name: aportaya
 
 networks:
@@ -27,6 +27,11 @@ networks:
     external: true
     name: coolify
 
+volumes:
+  # L4: la serie temporal de Prometheus sobrevive a cada redespliegue de Coolify.
+  datos_prometheus:
+    name: aportaya-datos-prometheus
+
 services:
   # El esquema viaja con el despliegue. Termina antes de que arranque un solo
   # servicio, y si falla no arranca ninguno.
@@ -34,33 +39,141 @@ services:
     image: aportaya/esquema:test
     pull_policy: never
     restart: "no"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 256m
+    cpus: "0.25"
+    mem_limit: 256m
     environment:
       PGHOST: postgres
       PGPORT: "5432"
       PGDATABASE: pasanaku
       PGUSER: ${BD_USUARIO_ADMIN}
       PGPASSWORD: ${BD_CLAVE_ADMIN}
+      # Credencial de los roles svc_* que todavia no la tienen (ver despliegue/aplicar-esquema.sh):
+      # los servicios se conectan con ${BD_CLAVE}, asi que es la misma clave. Un servicio nuevo
+      # trae su rol NOLOGIN y no arranca sin esto.
+      ROLES_CLAVE: ${BD_CLAVE}
     networks: [interna]
 
-  # El gateway: la unica entrada a la API (ADR-025).
+  # El gateway: la unica entrada a la API (ADR-025). ADR-060: Kong Gateway OSS 3.9.1 DB-less,
+  # imagen construida en el host con
+  #   docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml -t aportaya/kong:test despliegue/kong
+  # Mismo nombre (`gateway`) y puerto (8080): Traefik y los fronts no cambian. La clave publica de
+  # identidad la toma del JWKS al arrancar y la re-sincroniza; sin APORTAYA_CORS_ORIGENES no arranca.
   gateway:
-    image: aportaya/gateway:test
+    image: aportaya/kong:test
     pull_policy: never
     restart: unless-stopped
+    init: true
+    stop_signal: SIGQUIT
+    read_only: true
+    tmpfs:
+      - /tmp
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
     environment:
-      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+      APORTAYA_ENTORNO: ${PERFIL_SPRING}
+      APORTAYA_CORS_ORIGENES: ${APORTAYA_CORS_ORIGENES}
+      JWKS_URI: http://identidad:8080/.well-known/jwks.json
+      KONG_JWKS_ESPERA: "60"
+      KONG_JWKS_INTERVALO: "30"
+      KONG_PREFIX: /tmp/kong
+      KONG_PROXY_LISTEN: 0.0.0.0:8080
+      KONG_ADMIN_LISTEN: 127.0.0.1:8001
+      KONG_STATUS_LISTEN: 0.0.0.0:8100
+      KONG_HEADERS: "off"
+      KONG_TRUSTED_IPS: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      KONG_REAL_IP_HEADER: X-Forwarded-For
+      KONG_REAL_IP_RECURSIVE: "on"
+      KONG_NGINX_HTTP_CLIENT_MAX_BODY_SIZE: 12m
+      KONG_UPSTREAM_KEEPALIVE_IDLE_TIMEOUT: "15"
+      KONG_DNS_RESOLVER: 127.0.0.11
+      KONG_DNS_VALID_TTL: "5"
+      KONG_DNS_NOT_FOUND_TTL: "5"
+      KONG_TRACING_INSTRUMENTATIONS: request
+      KONG_TRACING_SAMPLING_RATE: "0.1"
+      KONG_NGINX_HTTP_LOG_FORMAT: >-
+        aportaya '$$time_iso8601 $$request_method $$uri $$status rid=$$http_x_request_id
+        arriba=$$upstream_addr t=$$request_time'
+      KONG_PROXY_ACCESS_LOG: /dev/stdout aportaya
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+    # H3.S4.M7: el healthcheck prueba el PROXY de :8080 (GET /api/v1/version, respuesta del propio Kong), no
+    # solo el master: con `kong health` el gateway seguia healthy con los workers muertos y Traefik en 502.
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/liveness || exit 1"]
+      test: ["CMD", "/opt/aportaya/salud.sh"]
       interval: 10s
       timeout: 3s
       retries: 12
       start_period: 30s
     networks: [interna, publica]
 
+  # L4 (2026-12-12) · metricas: los servicios empujan por OTLP al Collector y Prometheus lee del Collector por la red
+  # interna (ningun servicio abre /actuator/prometheus). Auditoria consulta a Prometheus en PROMETHEUS_URL. Ningun puerto
+  # publicado. Las configuraciones se montan desde el clon: Coolify ejecuta el compose con `--project-directory` en la
+  # raiz, por eso las rutas empiezan en `./despliegue/`. Mismas imagenes que despliegue/compose/base.yml.
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.115.1
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol/config.yml"]
+    read_only: true
+    volumes:
+      - ./despliegue/observabilidad/otel-collector.coolify.yml:/etc/otelcol/config.yml:ro
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 256m
+    cpus: "0.25"
+    mem_limit: 256m
+    networks: [interna]
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./despliegue/observabilidad/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - datos_prometheus:/prometheus
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 512m
+    cpus: "0.25"
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9090/-/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [interna]
+
   aportes:
     image: aportaya/aportes:test
     pull_policy: never
     restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
     read_only: true
     tmpfs:
       - /tmp
@@ -68,11 +181,31 @@ services:
       esquema:
         condition: service_completed_successfully
     environment:
-      BD_CLAVE: ${BD_CLAVE}
-      BD_URL: jdbc:postgresql://pgbouncer:6432/pasanaku
-      JWKS_URI: http://identidad:8080/.well-known/jwks.json
-      KAFKA_URL: kafka:9092
-      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+      APORTES_PASARELA_MODO: "${APORTES_PASARELA_MODO:-simulada}"
+      APORTES_PASARELA_PROVEEDOR: "${APORTES_PASARELA_PROVEEDOR:-QR_INTEROP}"
+      APORTES_SERVICIO_CLAVE: "${APORTES_SERVICIO_CLAVE:-}"
+      APORTES_SERVICIO_TELEFONO: "${APORTES_SERVICIO_TELEFONO:-}"
+      APORTES_SERVICIO_TOTP_SEMILLA: "${APORTES_SERVICIO_TOTP_SEMILLA:-}"
+      APORTES_WEBHOOK_SECRETO: "${APORTES_WEBHOOK_SECRETO}"
+      BD_CLAVE: "${BD_CLAVE}"
+      BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      COMISION_CODIGO_TARIFARIO: "${COMISION_CODIGO_TARIFARIO:-GENERAL}"
+      COMPENSACION_CONSUMO_HABILITADO: "${COMPENSACION_CONSUMO_HABILITADO:-true}"
+      DINERO_REAL_HABILITADO: "${DINERO_REAL_HABILITADO:-false}"
+      GRUPO_INICIADO_CONSUMO_HABILITADO: "${GRUPO_INICIADO_CONSUMO_HABILITADO:-true}"
+      INDICADORES_RELLENO_DIAS: "${INDICADORES_RELLENO_DIAS:-35}"
+      INDICADORES_RELLENO_MESES: "${INDICADORES_RELLENO_MESES:-13}"
+      JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
+      KAFKA_URL: "kafka:9092"
+      URL_GRUPOS: "http://grupos:8080"
+      URL_IDENTIDAD: "http://identidad:8080"
+      URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
+      URL_TARIFAS: "http://tarifas:8080"
+      SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
+      TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
       interval: 10s
@@ -85,6 +218,14 @@ services:
     image: aportaya/auditoria:test
     pull_policy: never
     restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
     read_only: true
     tmpfs:
       - /tmp
@@ -92,11 +233,61 @@ services:
       esquema:
         condition: service_completed_successfully
     environment:
-      BD_CLAVE: ${BD_CLAVE}
-      BD_URL: jdbc:postgresql://pgbouncer:6432/pasanaku
-      JWKS_URI: http://identidad:8080/.well-known/jwks.json
-      KAFKA_URL: kafka:9092
-      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+      BD_CLAVE: "${BD_CLAVE}"
+      BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      INDICADORES_RELLENO_DIAS: "${INDICADORES_RELLENO_DIAS:-35}"
+      INDICADORES_RELLENO_MESES: "${INDICADORES_RELLENO_MESES:-13}"
+      JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
+      KAFKA_URL: "kafka:9092"
+      PROMETHEUS_URL: "${PROMETHEUS_URL:-http://prometheus:9090}"
+      SALUD_OBJETIVO_SLO: "${SALUD_OBJETIVO_SLO:-99.5}"
+      SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
+      TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 18
+      start_period: 60s
+    networks: [interna]
+
+  conversaciones:
+    image: aportaya/conversaciones:test
+    pull_policy: never
+    restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
+    read_only: true
+    tmpfs:
+      - /tmp
+    depends_on:
+      esquema:
+        condition: service_completed_successfully
+    environment:
+      APORTAYA_CORS_ORIGENES: "${APORTAYA_CORS_ORIGENES}"
+      ARCHIVOS_BUCKET: "aportaya-archivos"
+      ARCHIVOS_CLAVE: "${ARCHIVOS_CLAVE}"
+      ARCHIVOS_URL: "http://minio:9000"
+      ARCHIVOS_USUARIO: "${ARCHIVOS_USUARIO}"
+      BD_CLAVE: "${BD_CLAVE}"
+      BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
+      KAFKA_URL: "kafka:9092"
+      URL_PUBLICIDAD: "http://publicidad:8080"
+      SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
+      TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
       interval: 10s
@@ -109,19 +300,46 @@ services:
     image: aportaya/cumplimiento:test
     pull_policy: never
     restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
     read_only: true
     tmpfs:
       - /tmp
     depends_on:
       esquema:
         condition: service_completed_successfully
+      identidad:
+        condition: service_healthy
+      aportes:
+        condition: service_healthy
+      auditoria:
+        condition: service_healthy
+      conversaciones:
+        condition: service_healthy
     environment:
-      BASE_URL_PUBLICA: ${BASE_URL_PUBLICA}
-      BD_CLAVE: ${BD_CLAVE}
-      BD_URL: jdbc:postgresql://pgbouncer:6432/pasanaku
-      JWKS_URI: http://identidad:8080/.well-known/jwks.json
-      KAFKA_URL: kafka:9092
-      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+      BASE_URL_PUBLICA: "${BASE_URL_PUBLICA}"
+      BD_CLAVE: "${BD_CLAVE}"
+      BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      CRIBADO_DOBLE_DISPONIBLE: "${CRIBADO_DOBLE_DISPONIBLE:-false}"
+      CRIBADO_DOBLE_REGISTROS: "${CRIBADO_DOBLE_REGISTROS:-}"
+      CUMPLIMIENTO_SERVICIO_CLAVE: "${CUMPLIMIENTO_SERVICIO_CLAVE:-}"
+      CUMPLIMIENTO_SERVICIO_TELEFONO: "${CUMPLIMIENTO_SERVICIO_TELEFONO:-}"
+      CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA: "${CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA:-}"
+      JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
+      KAFKA_URL: "kafka:9092"
+      URL_IDENTIDAD: "http://identidad:8080"
+      URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
+      SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
+      TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
       interval: 10s
@@ -134,6 +352,14 @@ services:
     image: aportaya/entregas:test
     pull_policy: never
     restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
     read_only: true
     tmpfs:
       - /tmp
@@ -146,16 +372,40 @@ services:
         condition: service_healthy
       auditoria:
         condition: service_healthy
-      cumplimiento:
+      conversaciones:
         condition: service_healthy
     environment:
-      BD_CLAVE: ${BD_CLAVE}
-      BD_URL: jdbc:postgresql://pgbouncer:6432/pasanaku
-      JWKS_URI: http://identidad:8080/.well-known/jwks.json
-      KAFKA_URL: kafka:9092
-      SEGURIDAD_PIMIENTA: ${SEGURIDAD_PIMIENTA}
-      URL_IDENTIDAD: http://identidad:8080
-      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+      BD_CLAVE: "${BD_CLAVE}"
+      BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      ENTREGAS_ACH_SIMULADO_HABILITADO: "${ENTREGAS_ACH_SIMULADO_HABILITADO:-false}"
+      ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA: "${ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA:-false}"
+      ENTREGAS_LIBRO_CREDENCIAL_SERVICIO: "${ENTREGAS_LIBRO_CREDENCIAL_SERVICIO:-}"
+      ENTREGAS_LLAVE_CIFRADO_CUENTAS: "${ENTREGAS_LLAVE_CIFRADO_CUENTAS}"
+      ENTREGAS_METODO_DESEMBOLSO: "${ENTREGAS_METODO_DESEMBOLSO:-}"
+      ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO: "${ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO:-false}"
+      ENTREGAS_PROVEEDOR_DESEMBOLSO_ID: "${ENTREGAS_PROVEEDOR_DESEMBOLSO_ID:-}"
+      ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO: "${ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO:-}"
+      ENTREGAS_SERVICIO_CLAVE: "${ENTREGAS_SERVICIO_CLAVE:-}"
+      ENTREGAS_SERVICIO_TELEFONO: "${ENTREGAS_SERVICIO_TELEFONO:-}"
+      ENTREGAS_SERVICIO_TOTP_SEMILLA: "${ENTREGAS_SERVICIO_TOTP_SEMILLA:-}"
+      ENTREGAS_STEP_UP_EXIGIDO_DESDE: "${ENTREGAS_STEP_UP_EXIGIDO_DESDE}"
+      EXIGIR_CUENTA_DE_SERVICIO: "${EXIGIR_CUENTA_DE_SERVICIO:-false}"
+      INDICADORES_RELLENO_DIAS: "${INDICADORES_RELLENO_DIAS:-35}"
+      INDICADORES_RELLENO_MESES: "${INDICADORES_RELLENO_MESES:-13}"
+      JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
+      KAFKA_URL: "kafka:9092"
+      SEGURIDAD_PIMIENTA: "${SEGURIDAD_PIMIENTA}"
+      URL_APORTES: "http://aportes:8080"
+      URL_GRUPOS: "http://grupos:8080"
+      URL_IDENTIDAD: "http://identidad:8080"
+      URL_KYC: "http://kyc:8080"
+      URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
+      URL_TARIFAS: "http://tarifas:8080"
+      SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
+      TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
       interval: 10s
@@ -168,6 +418,14 @@ services:
     image: aportaya/erp:test
     pull_policy: never
     restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
     read_only: true
     tmpfs:
       - /tmp
@@ -180,14 +438,23 @@ services:
         condition: service_healthy
       auditoria:
         condition: service_healthy
-      cumplimiento:
+      conversaciones:
         condition: service_healthy
     environment:
-      BD_CLAVE: ${BD_CLAVE}
-      BD_URL: jdbc:postgresql://pgbouncer:6432/pasanaku
-      JWKS_URI: http://identidad:8080/.well-known/jwks.json
-      KAFKA_URL: kafka:9092
-      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+      BD_CLAVE: "${BD_CLAVE}"
+      BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      ERP_SERVICIO_CLAVE: "${ERP_SERVICIO_CLAVE:-}"
+      ERP_SERVICIO_TELEFONO: "${ERP_SERVICIO_TELEFONO:-}"
+      ERP_SERVICIO_TOTP_SEMILLA: "${ERP_SERVICIO_TOTP_SEMILLA:-}"
+      JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
+      KAFKA_URL: "kafka:9092"
+      URL_IDENTIDAD: "http://identidad:8080"
+      URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
+      SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
+      TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
       interval: 10s
@@ -200,6 +467,14 @@ services:
     image: aportaya/garantia:test
     pull_policy: never
     restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
     read_only: true
     tmpfs:
       - /tmp
@@ -212,14 +487,33 @@ services:
         condition: service_healthy
       auditoria:
         condition: service_healthy
-      cumplimiento:
+      conversaciones:
         condition: service_healthy
     environment:
-      BD_CLAVE: ${BD_CLAVE}
-      BD_URL: jdbc:postgresql://pgbouncer:6432/pasanaku
-      JWKS_URI: http://identidad:8080/.well-known/jwks.json
-      KAFKA_URL: kafka:9092
-      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+      BD_CLAVE: "${BD_CLAVE}"
+      BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      EXIGIR_CUENTA_DE_SERVICIO: "${EXIGIR_CUENTA_DE_SERVICIO:-false}"
+      EXPEDIENTE_AUTOMATICO_HABILITADO: "${EXPEDIENTE_AUTOMATICO_HABILITADO:-true}"
+      GARANTIA_SERVICIO_CLAVE: "${GARANTIA_SERVICIO_CLAVE:-}"
+      GARANTIA_SERVICIO_TELEFONO: "${GARANTIA_SERVICIO_TELEFONO:-}"
+      GARANTIA_SERVICIO_TOTP_SEMILLA: "${GARANTIA_SERVICIO_TOTP_SEMILLA:-}"
+      INDICADORES_RELLENO_DIAS: "${INDICADORES_RELLENO_DIAS:-35}"
+      INDICADORES_RELLENO_MESES: "${INDICADORES_RELLENO_MESES:-13}"
+      JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
+      KAFKA_URL: "kafka:9092"
+      MODELO_A_HABILITADO: "${MODELO_A_HABILITADO:-false}"
+      URL_APORTES: "http://aportes:8080"
+      URL_CUMPLIMIENTO: "http://cumplimiento:8080"
+      URL_ENTREGAS: "http://entregas:8080"
+      URL_GRUPOS: "http://grupos:8080"
+      URL_IDENTIDAD: "http://identidad:8080"
+      URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
+      URL_TARIFAS: "http://tarifas:8080"
+      SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
+      TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
       interval: 10s
@@ -232,34 +526,58 @@ services:
     image: aportaya/grupos:test
     pull_policy: never
     restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
     read_only: true
     tmpfs:
       - /tmp
     depends_on:
       esquema:
         condition: service_completed_successfully
-      identidad:
-        condition: service_healthy
-      aportes:
-        condition: service_healthy
-      auditoria:
-        condition: service_healthy
       cumplimiento:
         condition: service_healthy
+      entregas:
+        condition: service_healthy
+      erp:
+        condition: service_healthy
+      garantia:
+        condition: service_healthy
     environment:
-      BD_CLAVE: ${BD_CLAVE}
-      BD_URL: jdbc:postgresql://pgbouncer:6432/pasanaku
-      JWKS_URI: http://identidad:8080/.well-known/jwks.json
-      KAFKA_URL: kafka:9092
-      URL_APORTES: http://aportes:8080
-      URL_CUMPLIMIENTO: http://cumplimiento:8080
-      URL_GARANTIA: http://garantia:8080
-      URL_IDENTIDAD: http://identidad:8080
-      URL_NOTIFICACIONES: http://notificaciones:8080
-      URL_ORGANIZADOR: http://organizador:8080
-      URL_TARIFAS: http://tarifas:8080
-      URL_TRANSPARENCIA: http://transparencia:8080
-      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+      ADMISION_HUMANA_OBLIGATORIA: "${ADMISION_HUMANA_OBLIGATORIA:-false}"
+      APERTURA_CONSUMO_HABILITADO: "${APERTURA_CONSUMO_HABILITADO:-true}"
+      BD_CLAVE: "${BD_CLAVE}"
+      BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      GRUPOS_SERVICIO_CLAVE: "${GRUPOS_SERVICIO_CLAVE:-}"
+      GRUPOS_SERVICIO_TELEFONO: "${GRUPOS_SERVICIO_TELEFONO:-}"
+      GRUPOS_SERVICIO_TOTP_SEMILLA: "${GRUPOS_SERVICIO_TOTP_SEMILLA:-}"
+      GRUPOS_TRANSPARENCIA_CREDENCIAL_SERVICIO: "${GRUPOS_TRANSPARENCIA_CREDENCIAL_SERVICIO:-}"
+      INDICADORES_RELLENO_DIAS: "${INDICADORES_RELLENO_DIAS:-35}"
+      INDICADORES_RELLENO_MESES: "${INDICADORES_RELLENO_MESES:-13}"
+      INGRESO_SOLO_POR_INVITACION: "${INGRESO_SOLO_POR_INVITACION:-true}"
+      JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
+      KAFKA_URL: "kafka:9092"
+      MAXIMO_DE_PARTICIPACIONES: "${MAXIMO_DE_PARTICIPACIONES:-4}"
+      PILOTO_MAX_GRUPOS: "${PILOTO_MAX_GRUPOS:-10}"
+      SUSTITUCION_AUTOMATICA_ADMIN: "${SUSTITUCION_AUTOMATICA_ADMIN:-false}"
+      SUSTITUCION_CONSUMO_HABILITADO: "${SUSTITUCION_CONSUMO_HABILITADO:-false}"
+      URL_APORTES: "http://aportes:8080"
+      URL_CUMPLIMIENTO: "http://cumplimiento:8080"
+      URL_GARANTIA: "http://garantia:8080"
+      URL_IDENTIDAD: "http://identidad:8080"
+      URL_NOTIFICACIONES: "http://notificaciones:8080"
+      URL_TARIFAS: "http://tarifas:8080"
+      URL_TRANSPARENCIA: "http://transparencia:8080"
+      SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
+      TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
       interval: 10s
@@ -272,6 +590,14 @@ services:
     image: aportaya/identidad:test
     pull_policy: never
     restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
     read_only: true
     tmpfs:
       - /tmp
@@ -279,17 +605,154 @@ services:
       esquema:
         condition: service_completed_successfully
     environment:
-      ARCHIVOS_BUCKET: aportaya-archivos
-      ARCHIVOS_CLAVE: ${ARCHIVOS_CLAVE}
-      ARCHIVOS_URL: http://minio:9000
-      ARCHIVOS_USUARIO: ${ARCHIVOS_USUARIO}
-      BD_CLAVE: ${BD_CLAVE}
-      BD_URL: jdbc:postgresql://pgbouncer:6432/pasanaku
-      JWKS_URI: http://identidad:8080/.well-known/jwks.json
-      JWT_CLAVE_FIRMA: ${JWT_CLAVE_FIRMA}
-      KAFKA_URL: kafka:9092
-      SEGURIDAD_PIMIENTA: ${SEGURIDAD_PIMIENTA}
-      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+      ARCHIVOS_BUCKET: "aportaya-archivos"
+      ARCHIVOS_CLAVE: "${ARCHIVOS_CLAVE}"
+      ARCHIVOS_URL: "http://minio:9000"
+      ARCHIVOS_USUARIO: "${ARCHIVOS_USUARIO}"
+      BD_CLAVE: "${BD_CLAVE}"
+      BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      CODIGO_CORREO_FIJO: "${CODIGO_CORREO_FIJO:-}"
+      GMAIL_CLIENT_ID: "${GMAIL_CLIENT_ID}"
+      GMAIL_CLIENT_SECRET: "${GMAIL_CLIENT_SECRET}"
+      GMAIL_FROM_EMAIL: "${GMAIL_FROM_EMAIL}"
+      GMAIL_REFRESH_TOKEN: "${GMAIL_REFRESH_TOKEN}"
+      IDENTIDAD_FACTOR_CORREO_OPERADOR: "${IDENTIDAD_FACTOR_CORREO_OPERADOR:-false}"
+      IDENTIDAD_PISO_RESPUESTA_MS: "${IDENTIDAD_PISO_RESPUESTA_MS:-800}"
+      IDENTIDAD_STEP_UP_V1_HASTA: "${IDENTIDAD_STEP_UP_V1_HASTA}"
+      IDENTIDAD_TOPE_AVISOS_ALTA_AJENA: "${IDENTIDAD_TOPE_AVISOS_ALTA_AJENA:-3}"
+      INDICADORES_RELLENO_DIAS: "${INDICADORES_RELLENO_DIAS:-35}"
+      INDICADORES_RELLENO_MESES: "${INDICADORES_RELLENO_MESES:-13}"
+      INVITACIONES_CLAVE: "${INVITACIONES_CLAVE}"
+      JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
+      JWT_CLAVE_FIRMA: "${JWT_CLAVE_FIRMA}"
+      JWT_CLAVE_FIRMA_ANTERIOR: "${JWT_CLAVE_FIRMA_ANTERIOR:-}"
+      KAFKA_URL: "kafka:9092"
+      MFA_LLAVES: "${MFA_LLAVES}"
+      MFA_LLAVE_VIGENTE: "${MFA_LLAVE_VIGENTE}"
+      NOTIFICATION_EMAIL_PROVIDER: "${NOTIFICATION_EMAIL_PROVIDER}"
+      PILOTO_MAX_PERSONAS: "${PILOTO_MAX_PERSONAS:-100}"
+      PORTAL_SOCIOS_URL: "${PORTAL_SOCIOS_URL:-}"
+      SEGURIDAD_PIMIENTA: "${SEGURIDAD_PIMIENTA}"
+      URL_BACKOFFICE: "${URL_BACKOFFICE}"
+      URL_KYC: "http://kyc:8080"
+      SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
+      TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 18
+      start_period: 60s
+    networks: [interna]
+
+  inversiones:
+    image: aportaya/inversiones:test
+    pull_policy: never
+    restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
+    read_only: true
+    tmpfs:
+      - /tmp
+    depends_on:
+      esquema:
+        condition: service_completed_successfully
+      cumplimiento:
+        condition: service_healthy
+      entregas:
+        condition: service_healthy
+      erp:
+        condition: service_healthy
+      garantia:
+        condition: service_healthy
+    environment:
+      APORTAYA_CORS_ORIGENES: "${APORTAYA_CORS_ORIGENES}"
+      BD_CLAVE: "${BD_CLAVE}"
+      BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      INDICADORES_RELLENO_DIAS: "${INDICADORES_RELLENO_DIAS:-35}"
+      INDICADORES_RELLENO_MESES: "${INDICADORES_RELLENO_MESES:-13}"
+      INVERSIONES_ALIADO_API_KEY: "${INVERSIONES_ALIADO_API_KEY:-}"
+      INVERSIONES_ALIADO_FIRMA_SECRETO: "${INVERSIONES_ALIADO_FIRMA_SECRETO:-}"
+      INVERSIONES_ALIADO_MODO: "deshabilitado"
+      INVERSIONES_ALIADO_URL: "http://127.0.0.1:4030"
+      INVERSIONES_LIBRO_CREDENCIAL_SERVICIO: "${INVERSIONES_LIBRO_CREDENCIAL_SERVICIO:-}"
+      INVERSIONES_SERVICIO_CLAVE: "${INVERSIONES_SERVICIO_CLAVE:-}"
+      INVERSIONES_SERVICIO_TELEFONO: "${INVERSIONES_SERVICIO_TELEFONO:-}"
+      INVERSIONES_SERVICIO_TOTP_SEMILLA: "${INVERSIONES_SERVICIO_TOTP_SEMILLA:-}"
+      JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
+      KAFKA_URL: "kafka:9092"
+      NUCLEO_FINANCIERO_URL: "http://nucleo-financiero:8080"
+      URL_IDENTIDAD: "http://identidad:8080"
+      SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
+      TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 18
+      start_period: 60s
+    networks: [interna]
+
+  kyc:
+    image: aportaya/kyc:test
+    pull_policy: never
+    restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
+    read_only: true
+    tmpfs:
+      - /tmp
+    depends_on:
+      esquema:
+        condition: service_completed_successfully
+      cumplimiento:
+        condition: service_healthy
+      entregas:
+        condition: service_healthy
+      erp:
+        condition: service_healthy
+      garantia:
+        condition: service_healthy
+    environment:
+      APORTAYA_CORS_ORIGENES: "${APORTAYA_CORS_ORIGENES}"
+      ARCHIVOS_BUCKET: "aportaya-archivos"
+      ARCHIVOS_CLAVE: "${ARCHIVOS_CLAVE}"
+      ARCHIVOS_URL: "http://minio:9000"
+      ARCHIVOS_USUARIO: "${ARCHIVOS_USUARIO}"
+      BD_CLAVE: "${BD_CLAVE}"
+      BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
+      KAFKA_URL: "kafka:9092"
+      KYC_CREDENCIAL_SERVICIO: "${KYC_CREDENCIAL_SERVICIO:-}"
+      KYC_SERVICIO_CLAVE: "${KYC_SERVICIO_CLAVE:-}"
+      KYC_SERVICIO_TELEFONO: "${KYC_SERVICIO_TELEFONO:-}"
+      KYC_SERVICIO_TOTP_SEMILLA: "${KYC_SERVICIO_TOTP_SEMILLA:-}"
+      KYC_VERIFICADOR_PROVEEDOR: "${KYC_VERIFICADOR_PROVEEDOR:-ninguno}"
+      SEGURIDAD_PIMIENTA: "${SEGURIDAD_PIMIENTA}"
+      URL_IDENTIDAD: "http://identidad:8080"
+      SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
+      TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
       interval: 10s
@@ -302,27 +765,55 @@ services:
     image: aportaya/notificaciones:test
     pull_policy: never
     restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
     read_only: true
     tmpfs:
       - /tmp
     depends_on:
       esquema:
         condition: service_completed_successfully
+      cumplimiento:
+        condition: service_healthy
       entregas:
         condition: service_healthy
       erp:
         condition: service_healthy
       garantia:
         condition: service_healthy
-      grupos:
-        condition: service_healthy
     environment:
-      BD_CLAVE: ${BD_CLAVE}
-      BD_URL: jdbc:postgresql://pgbouncer:6432/pasanaku
-      JWKS_URI: http://identidad:8080/.well-known/jwks.json
-      KAFKA_URL: kafka:9092
-      WEBHOOK_SECRETO: ${WEBHOOK_SECRETO}
-      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+      APORTAYA_NOTIFICACIONES_PUSH_FCM_CLAVEPRIVADA: "${APORTAYA_NOTIFICACIONES_PUSH_FCM_CLAVEPRIVADA:-}"
+      APORTAYA_NOTIFICACIONES_PUSH_FCM_CUENTA: "${APORTAYA_NOTIFICACIONES_PUSH_FCM_CUENTA:-}"
+      APORTAYA_NOTIFICACIONES_PUSH_FCM_PROYECTO: "${APORTAYA_NOTIFICACIONES_PUSH_FCM_PROYECTO:-}"
+      APORTAYA_NOTIFICACIONES_PUSH_HABILITADO: "${APORTAYA_NOTIFICACIONES_PUSH_HABILITADO:-false}"
+      APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR: "${APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR:-simulado}"
+      BD_CLAVE: "${BD_CLAVE}"
+      BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      GMAIL_CLIENT_ID: "${GMAIL_CLIENT_ID}"
+      GMAIL_CLIENT_SECRET: "${GMAIL_CLIENT_SECRET}"
+      GMAIL_FROM_EMAIL: "${GMAIL_FROM_EMAIL}"
+      GMAIL_REFRESH_TOKEN: "${GMAIL_REFRESH_TOKEN}"
+      JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
+      KAFKA_URL: "kafka:9092"
+      NOTIFICACIONES_CORREO_PROVEEDOR: "${NOTIFICACIONES_CORREO_PROVEEDOR:-simulado}"
+      NOTIFICACIONES_DESPACHO_HABILITADO: "${NOTIFICACIONES_DESPACHO_HABILITADO:-true}"
+      URL_APORTES: "http://aportes:8080"
+      URL_ENTREGAS: "http://entregas:8080"
+      URL_GRUPOS: "http://grupos:8080"
+      URL_IDENTIDAD: "http://identidad:8080"
+      URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
+      WEBHOOK_SECRETO: "${WEBHOOK_SECRETO}"
+      SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
+      TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
       interval: 10s
@@ -335,30 +826,104 @@ services:
     image: aportaya/nucleo-financiero:test
     pull_policy: never
     restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
     read_only: true
     tmpfs:
       - /tmp
     depends_on:
       esquema:
         condition: service_completed_successfully
-      entregas:
-        condition: service_healthy
-      erp:
-        condition: service_healthy
-      garantia:
-        condition: service_healthy
       grupos:
         condition: service_healthy
+      inversiones:
+        condition: service_healthy
+      kyc:
+        condition: service_healthy
+      notificaciones:
+        condition: service_healthy
     environment:
-      BD_CLAVE: ${BD_CLAVE}
-      BD_URL: jdbc:postgresql://pgbouncer:6432/pasanaku
-      CUENTA_PUENTE_CUSTODIA: ${CUENTA_PUENTE_CUSTODIA}
-      JWKS_URI: http://identidad:8080/.well-known/jwks.json
-      KAFKA_URL: kafka:9092
-      URL_APORTES: http://aportes:8080
-      URL_GRUPOS: http://grupos:8080
-      URL_TARIFAS: http://tarifas:8080
-      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+      APERTURA_ESTADO_INICIAL_USUARIO: "${APERTURA_ESTADO_INICIAL_USUARIO:-ACTIVA}"
+      APERTURA_GRUPOS_HABILITADO: "${APERTURA_GRUPOS_HABILITADO:-true}"
+      APERTURA_USUARIOS_HABILITADO: "${APERTURA_USUARIOS_HABILITADO:-true}"
+      APORTAYA_CORS_ORIGENES: "${APORTAYA_CORS_ORIGENES}"
+      BD_CLAVE: "${BD_CLAVE}"
+      BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      CONSUMO_DE_APORTES_HABILITADO: "${CONSUMO_DE_APORTES_HABILITADO:-true}"
+      CONSUMO_DE_ASIENTOS_HABILITADO: "${CONSUMO_DE_ASIENTOS_HABILITADO:-true}"
+      CONSUMO_DE_SOCIOS_HABILITADO: "${CONSUMO_DE_SOCIOS_HABILITADO:-false}"
+      CUENTAS_LOGICAS_APTO_PRODUCCION: "false"
+      CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB: "${CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB:-1.1.02}"
+      CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_USD: "${CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_USD:-}"
+      CUENTA_LOGICA_COMISIONES_POR_COBRAR_BOB: "${CUENTA_LOGICA_COMISIONES_POR_COBRAR_BOB:-1.2.01}"
+      CUENTA_LOGICA_COMISIONES_POR_COBRAR_USD: "${CUENTA_LOGICA_COMISIONES_POR_COBRAR_USD:-}"
+      CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB: "${CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB:-1.2.02}"
+      CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_USD: "${CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_USD:-}"
+      CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_BOB: "${CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_BOB:-}"
+      CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_USD: "${CUENTA_LOGICA_DEDUCCION_AJUSTE_ACORDADO_USD:-}"
+      CUENTA_LOGICA_DEDUCCION_APORTE_PROPIO_DEL_PERIODO_BOB: "${CUENTA_LOGICA_DEDUCCION_APORTE_PROPIO_DEL_PERIODO_BOB:-}"
+      CUENTA_LOGICA_DEDUCCION_APORTE_PROPIO_DEL_PERIODO_USD: "${CUENTA_LOGICA_DEDUCCION_APORTE_PROPIO_DEL_PERIODO_USD:-}"
+      CUENTA_LOGICA_DEDUCCION_COMISION_PLATAFORMA_BOB: "${CUENTA_LOGICA_DEDUCCION_COMISION_PLATAFORMA_BOB:-}"
+      CUENTA_LOGICA_DEDUCCION_COMISION_PLATAFORMA_USD: "${CUENTA_LOGICA_DEDUCCION_COMISION_PLATAFORMA_USD:-}"
+      CUENTA_LOGICA_DEDUCCION_COSTO_TRANSFERENCIA_BOB: "${CUENTA_LOGICA_DEDUCCION_COSTO_TRANSFERENCIA_BOB:-}"
+      CUENTA_LOGICA_DEDUCCION_COSTO_TRANSFERENCIA_USD: "${CUENTA_LOGICA_DEDUCCION_COSTO_TRANSFERENCIA_USD:-}"
+      CUENTA_LOGICA_DEDUCCION_DEUDA_VENCIDA_PROPIA_BOB: "${CUENTA_LOGICA_DEDUCCION_DEUDA_VENCIDA_PROPIA_BOB:-}"
+      CUENTA_LOGICA_DEDUCCION_DEUDA_VENCIDA_PROPIA_USD: "${CUENTA_LOGICA_DEDUCCION_DEUDA_VENCIDA_PROPIA_USD:-}"
+      CUENTA_LOGICA_DEDUCCION_RECARGO_MORA_PROPIO_BOB: "${CUENTA_LOGICA_DEDUCCION_RECARGO_MORA_PROPIO_BOB:-}"
+      CUENTA_LOGICA_DEDUCCION_RECARGO_MORA_PROPIO_USD: "${CUENTA_LOGICA_DEDUCCION_RECARGO_MORA_PROPIO_USD:-}"
+      CUENTA_LOGICA_DEDUCCION_REPOSICION_FONDO_GARANTIA_BOB: "${CUENTA_LOGICA_DEDUCCION_REPOSICION_FONDO_GARANTIA_BOB:-}"
+      CUENTA_LOGICA_DEDUCCION_REPOSICION_FONDO_GARANTIA_USD: "${CUENTA_LOGICA_DEDUCCION_REPOSICION_FONDO_GARANTIA_USD:-}"
+      CUENTA_LOGICA_DEDUCCION_RETENCION_IMPUESTO_BOB: "${CUENTA_LOGICA_DEDUCCION_RETENCION_IMPUESTO_BOB:-}"
+      CUENTA_LOGICA_DEDUCCION_RETENCION_IMPUESTO_USD: "${CUENTA_LOGICA_DEDUCCION_RETENCION_IMPUESTO_USD:-}"
+      CUENTA_LOGICA_DESEMBOLSO_BOB: "${CUENTA_LOGICA_DESEMBOLSO_BOB:-1.1.01}"
+      CUENTA_LOGICA_DESEMBOLSO_USD: "${CUENTA_LOGICA_DESEMBOLSO_USD:-}"
+      CUENTA_LOGICA_FONDO_DEL_GRUPO_BOB: "${CUENTA_LOGICA_FONDO_DEL_GRUPO_BOB:-2.1.03}"
+      CUENTA_LOGICA_FONDO_DEL_GRUPO_USD: "${CUENTA_LOGICA_FONDO_DEL_GRUPO_USD:-}"
+      CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB: "${CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB:-2.1.03}"
+      CUENTA_LOGICA_FONDO_DE_GARANTIA_USD: "${CUENTA_LOGICA_FONDO_DE_GARANTIA_USD:-}"
+      CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB: "${CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB:-2.2.01}"
+      CUENTA_LOGICA_IMPUESTO_POR_PAGAR_USD: "${CUENTA_LOGICA_IMPUESTO_POR_PAGAR_USD:-}"
+      CUENTA_LOGICA_INGRESO_COMISIONES_BOB: "${CUENTA_LOGICA_INGRESO_COMISIONES_BOB:-4.1.01}"
+      CUENTA_LOGICA_INGRESO_COMISIONES_USD: "${CUENTA_LOGICA_INGRESO_COMISIONES_USD:-}"
+      CUENTA_LOGICA_POZO_DEL_GRUPO_BOB: "${CUENTA_LOGICA_POZO_DEL_GRUPO_BOB:-2.1.02}"
+      CUENTA_LOGICA_POZO_DEL_GRUPO_USD: "${CUENTA_LOGICA_POZO_DEL_GRUPO_USD:-}"
+      CUENTA_LOGICA_POZO_GRUPO_BOB: "${CUENTA_LOGICA_POZO_GRUPO_BOB:-2.1.02}"
+      CUENTA_LOGICA_POZO_GRUPO_USD: "${CUENTA_LOGICA_POZO_GRUPO_USD:-}"
+      CUENTA_LOGICA_SALDO_GRUPOS_BOB: "${CUENTA_LOGICA_SALDO_GRUPOS_BOB:-2.1.02}"
+      CUENTA_LOGICA_SALDO_GRUPOS_USD: "${CUENTA_LOGICA_SALDO_GRUPOS_USD:-}"
+      CUENTA_LOGICA_SALDO_USUARIOS_BOB: "${CUENTA_LOGICA_SALDO_USUARIOS_BOB:-2.1.01}"
+      CUENTA_LOGICA_SALDO_USUARIOS_USD: "${CUENTA_LOGICA_SALDO_USUARIOS_USD:-}"
+      CUENTA_PUENTE_CUSTODIA: "${CUENTA_PUENTE_CUSTODIA}"
+      INDICADORES_RELLENO_DIAS: "${INDICADORES_RELLENO_DIAS:-35}"
+      INDICADORES_RELLENO_MESES: "${INDICADORES_RELLENO_MESES:-13}"
+      JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
+      KAFKA_URL: "kafka:9092"
+      NUCLEO_FINANCIERO_SERVICIO_CLAVE: "${NUCLEO_FINANCIERO_SERVICIO_CLAVE:-}"
+      NUCLEO_FINANCIERO_SERVICIO_TELEFONO: "${NUCLEO_FINANCIERO_SERVICIO_TELEFONO:-}"
+      NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA: "${NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA:-}"
+      QR_INTERNO_CLAVE: "${QR_INTERNO_CLAVE}"
+      SALDO_MAXIMO_BILLETERA_BOB: "${SALDO_MAXIMO_BILLETERA_BOB}"
+      SALDO_MAXIMO_BILLETERA_USD: "${SALDO_MAXIMO_BILLETERA_USD}"
+      SOCIOS_RETIROS_DICTAMEN_L11: "${SOCIOS_RETIROS_DICTAMEN_L11:-false}"
+      SOCIOS_RETIROS_ENFRIAMIENTO: "${SOCIOS_RETIROS_ENFRIAMIENTO:-PT72H}"
+      SOCIOS_RETIROS_HABILITADOS: "${SOCIOS_RETIROS_HABILITADOS:-false}"
+      URL_APORTES: "http://aportes:8080"
+      URL_ENTREGAS: "http://entregas:8080"
+      URL_GRUPOS: "http://grupos:8080"
+      URL_IDENTIDAD: "http://identidad:8080"
+      URL_PUBLICIDAD: "http://publicidad:8080"
+      URL_TARIFAS: "http://tarifas:8080"
+      SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
+      TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
       interval: 10s
@@ -371,26 +936,40 @@ services:
     image: aportaya/organizador:test
     pull_policy: never
     restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
     read_only: true
     tmpfs:
       - /tmp
     depends_on:
       esquema:
         condition: service_completed_successfully
-      entregas:
-        condition: service_healthy
-      erp:
-        condition: service_healthy
-      garantia:
-        condition: service_healthy
       grupos:
         condition: service_healthy
+      inversiones:
+        condition: service_healthy
+      kyc:
+        condition: service_healthy
+      notificaciones:
+        condition: service_healthy
     environment:
-      BD_CLAVE: ${BD_CLAVE}
-      BD_URL: jdbc:postgresql://pgbouncer:6432/pasanaku
-      JWKS_URI: http://identidad:8080/.well-known/jwks.json
-      KAFKA_URL: kafka:9092
-      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+      BD_CLAVE: "${BD_CLAVE}"
+      BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
+      KAFKA_URL: "kafka:9092"
+      URL_CUMPLIMIENTO: "http://cumplimiento:8080"
+      URL_GRUPOS: "http://grupos:8080"
+      SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
+      TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
       interval: 10s
@@ -403,26 +982,52 @@ services:
     image: aportaya/publicidad:test
     pull_policy: never
     restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
     read_only: true
     tmpfs:
       - /tmp
     depends_on:
       esquema:
         condition: service_completed_successfully
-      entregas:
-        condition: service_healthy
-      erp:
-        condition: service_healthy
-      garantia:
-        condition: service_healthy
       grupos:
         condition: service_healthy
+      inversiones:
+        condition: service_healthy
+      kyc:
+        condition: service_healthy
+      notificaciones:
+        condition: service_healthy
     environment:
-      BD_CLAVE: ${BD_CLAVE}
-      BD_URL: jdbc:postgresql://pgbouncer:6432/pasanaku
-      JWKS_URI: http://identidad:8080/.well-known/jwks.json
-      KAFKA_URL: kafka:9092
-      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+      ARCHIVOS_BUCKET: "aportaya-archivos"
+      ARCHIVOS_CLAVE: "${ARCHIVOS_CLAVE}"
+      ARCHIVOS_URL: "http://minio:9000"
+      ARCHIVOS_USUARIO: "${ARCHIVOS_USUARIO}"
+      BD_CLAVE: "${BD_CLAVE}"
+      BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
+      KAFKA_URL: "kafka:9092"
+      PUBLICIDAD_SERVICIO_CLAVE: "${PUBLICIDAD_SERVICIO_CLAVE:-}"
+      PUBLICIDAD_SERVICIO_TELEFONO: "${PUBLICIDAD_SERVICIO_TELEFONO:-}"
+      PUBLICIDAD_SERVICIO_TOTP_SEMILLA: "${PUBLICIDAD_SERVICIO_TOTP_SEMILLA:-}"
+      SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS: "${SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS:-NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE}"
+      SOCIOS_KYB_NIVEL_KYC_MINIMO: "${SOCIOS_KYB_NIVEL_KYC_MINIMO:-INTERMEDIO}"
+      SOCIOS_URL_IMAGENES: "${SOCIOS_URL_IMAGENES:-}"
+      URL_CUMPLIMIENTO: "http://cumplimiento:8080"
+      URL_GRUPOS: "http://grupos:8080"
+      URL_IDENTIDAD: "http://identidad:8080"
+      URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
+      SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
+      TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
       interval: 10s
@@ -435,27 +1040,45 @@ services:
     image: aportaya/tarifas:test
     pull_policy: never
     restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
     read_only: true
     tmpfs:
       - /tmp
     depends_on:
       esquema:
         condition: service_completed_successfully
+      grupos:
+        condition: service_healthy
+      inversiones:
+        condition: service_healthy
+      kyc:
+        condition: service_healthy
       notificaciones:
         condition: service_healthy
-      nucleo-financiero:
-        condition: service_healthy
-      organizador:
-        condition: service_healthy
-      publicidad:
-        condition: service_healthy
     environment:
-      BD_CLAVE: ${BD_CLAVE}
-      BD_URL: jdbc:postgresql://pgbouncer:6432/pasanaku
-      JWKS_URI: http://identidad:8080/.well-known/jwks.json
-      KAFKA_URL: kafka:9092
-      SIN_NIT_EMISOR: ${SIN_NIT_EMISOR}
-      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+      BD_CLAVE: "${BD_CLAVE}"
+      BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      COMISION_DEVENGO_CONSUMO_HABILITADO: "${COMISION_DEVENGO_CONSUMO_HABILITADO:-true}"
+      CONGELAMIENTO_CONSUMO_HABILITADO: "${CONGELAMIENTO_CONSUMO_HABILITADO:-true}"
+      JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
+      KAFKA_URL: "kafka:9092"
+      SIN_NIT_EMISOR: "${SIN_NIT_EMISOR}"
+      TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS: "${TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS:-5}"
+      TIPO_CAMBIO_BCB_CRON: "${TIPO_CAMBIO_BCB_CRON:-0 0 8,12 * * *}"
+      TIPO_CAMBIO_BCB_URL: "${TIPO_CAMBIO_BCB_URL:-https://www.bcb.gob.bo/}"
+      TIPO_CAMBIO_FUENTE: "${TIPO_CAMBIO_FUENTE:-BCB}"
+      SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
+      TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
       interval: 10s
@@ -468,29 +1091,50 @@ services:
     image: aportaya/transparencia:test
     pull_policy: never
     restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
     read_only: true
     tmpfs:
       - /tmp
     depends_on:
       esquema:
         condition: service_completed_successfully
-      notificaciones:
-        condition: service_healthy
       nucleo-financiero:
         condition: service_healthy
       organizador:
         condition: service_healthy
       publicidad:
         condition: service_healthy
+      tarifas:
+        condition: service_healthy
     environment:
-      BASE_URL_PUBLICA: ${BASE_URL_PUBLICA}
-      BD_CLAVE: ${BD_CLAVE}
-      BD_URL: jdbc:postgresql://pgbouncer:6432/pasanaku
-      CERTIFICADOS_CLAVE_FIRMA: ${CERTIFICADOS_CLAVE_FIRMA}
-      JWKS_URI: http://identidad:8080/.well-known/jwks.json
-      KAFKA_URL: kafka:9092
-      URL_GRUPOS: http://grupos:8080
-      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+      BASE_URL_PUBLICA: "${BASE_URL_PUBLICA}"
+      BD_CLAVE: "${BD_CLAVE}"
+      BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      CERTIFICADOS_CLAVE_FIRMA: "${CERTIFICADOS_CLAVE_FIRMA}"
+      GRUPO_PERFECTO_CONSUMO_HABILITADO: "${GRUPO_PERFECTO_CONSUMO_HABILITADO:-true}"
+      JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
+      KAFKA_URL: "kafka:9092"
+      SELLO_POR_PERIODO_CONSUMO_HABILITADO: "${SELLO_POR_PERIODO_CONSUMO_HABILITADO:-true}"
+      TRANSPARENCIA_SERVICIO_CLAVE: "${TRANSPARENCIA_SERVICIO_CLAVE:-}"
+      TRANSPARENCIA_SERVICIO_TELEFONO: "${TRANSPARENCIA_SERVICIO_TELEFONO:-}"
+      TRANSPARENCIA_SERVICIO_TOTP_SEMILLA: "${TRANSPARENCIA_SERVICIO_TOTP_SEMILLA:-}"
+      URL_APORTES: "http://aportes:8080"
+      URL_GARANTIA: "http://garantia:8080"
+      URL_GRUPOS: "http://grupos:8080"
+      URL_IDENTIDAD: "http://identidad:8080"
+      URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
+      SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
+      TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
       interval: 10s

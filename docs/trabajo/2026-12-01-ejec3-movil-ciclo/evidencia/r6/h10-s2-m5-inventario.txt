@@ -1,0 +1,8 @@
+$ flutter test test/capturas/rediseno/inventario_test.dart   # tras sumar /cobrar y /grupos/:grupoId (capturadas en ejec3_capturas_test)
+00:00 +0 -1: el inventario de capturas cubre todas las rutas registradas [E]
+    Actual: Set:[
+              '/pasanaku/grupos/:grupoId/reglamento',
+              '/pasanaku/grupos/:grupoId/integrante/:cupoId',
+              '/pasanaku/unirse-a-un-grupo'
+            ]
+00:00 +0 -1: Some tests failed.

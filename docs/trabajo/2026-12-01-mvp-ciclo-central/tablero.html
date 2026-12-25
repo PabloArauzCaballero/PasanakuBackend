@@ -1,0 +1,102 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.pk { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: grid; gap: var(--cds-gap-lg); }
+.pk h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.pk h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm); }
+.pk-sub { color: var(--color-fg-muted); margin: 0; }
+.pk-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.pk-total { display: flex; align-items: baseline; gap: var(--cds-gap-md); flex-wrap: wrap; }
+.pk-big { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+.pk-bars { display: grid; gap: var(--cds-gap-md); min-height: 3em; }
+.pk-bar-row { display: grid; grid-template-columns: minmax(8em, 14em) 1fr auto; gap: var(--cds-gap-sm); align-items: center; }
+.pk-track { height: 14px; background: var(--cds-chart-grid); border-radius: 7px; overflow: hidden; }
+.pk-fill { height: 100%; background: var(--color-ok); border-radius: 7px; }
+.pk-num { font-variant-numeric: tabular-nums; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+.pk-tablewrap { overflow-x: auto; }
+.pk table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); }
+.pk th, .pk td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.pk-estado { font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+.pk-estado.HECHO { color: var(--color-ok); }
+.pk-estado.BLOQUEADO, .pk-estado.A_MEDIAS { color: var(--color-bad); }
+.pk-estado.EN_CURSO { color: var(--color-warn); }
+@media (max-width: 520px) { .pk-bar-row { grid-template-columns: 1fr auto; } .pk-bar-row .pk-track { grid-column: 1 / -1; grid-row: 2; } }
+@media (prefers-reduced-motion: no-preference) { .pk-fill { transition: width var(--cds-dur-slow) var(--cds-ease-out); } }
+</style>
+<div class="pk">
+  <header id="titulo">
+    <h1>Pasanaku MVP — ciclo central</h1>
+    <p class="pk-sub">Foco: app móvil y portal admin. Una microtarea cuenta solo cuando su verificación corrió y quedó en <b>HECHO</b>; A MEDIAS cuenta como no hecha.</p>
+  </header>
+  <section class="pk-card" id="avance-total">
+    <h2>Avance total</h2>
+    <div class="pk-total">
+      <span class="pk-big dash-skeleton" data-draw="pct" data-source="total" data-field="pct">—</span>
+      <span class="pk-num">microtareas hechas: <b class="dash-skeleton" data-draw="hechas" data-source="total" data-field="hecho">—</b> de <b class="dash-skeleton" data-draw="todas" data-source="total" data-field="total">—</b></span>
+    </div>
+    <div class="pk-track" style="margin-top: var(--cds-gap-sm)"><div class="pk-fill" data-draw="barra-total" style="width:0"></div></div>
+  </section>
+  <section class="pk-card" id="por-superficie">
+    <h2>Por superficie</h2>
+    <div class="pk-bars" data-draw="superficies" data-source="porSuperficie"></div>
+  </section>
+  <section class="pk-card" id="por-paso">
+    <h2>Por paso del ciclo</h2>
+    <div class="pk-bars" data-draw="pasos" data-source="porPaso"></div>
+  </section>
+  <section class="pk-card" id="detalle">
+    <h2>Microtareas</h2>
+    <div class="pk-tablewrap">
+      <table data-source="avance" data-row-key="id">
+        <thead><tr><th data-field="id">ID</th><th data-field="paso">Paso</th><th data-field="superficie">Superficie</th><th data-field="microtarea">Microtarea</th><th data-field="estado">Estado</th></tr></thead>
+        <tbody data-draw="filas"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<script>
+const agrupar = (rows, campo) => {
+  const orden = [], m = new Map();
+  for (const r of rows) { if (!m.has(r[campo])) { m.set(r[campo], {hecho: 0, total: 0}); orden.push(r[campo]); } const g = m.get(r[campo]); g.total++; g.hecho += Number(r.hecho) || 0; }
+  return orden.map((k) => ({[campo]: k, hecho: m.get(k).hecho, total: m.get(k).total, pct: Math.round(1000 * m.get(k).hecho / m.get(k).total) / 10}));
+};
+dash.calc('total', {inputs: ['avance'], title: 'Avance total', description: 'Microtareas en HECHO sobre el total del plan.',
+  fn: (avance) => { const h = avance.reduce((s, r) => s + (Number(r.hecho) || 0), 0); return [{hecho: h, total: avance.length, pct: avance.length ? Math.round(1000 * h / avance.length) / 10 : 0}]; }});
+dash.calc('porSuperficie', {inputs: ['avance'], title: 'Avance por superficie', description: 'HECHO sobre total, agrupado por superficie (móvil, portal admin, backend).',
+  fn: (avance) => { const g = new Map(); const orden = []; for (const r of avance) { if (!g.has(r.superficie)) { g.set(r.superficie, {hecho: 0, total: 0}); orden.push(r.superficie); } const x = g.get(r.superficie); x.total++; x.hecho += Number(r.hecho) || 0; } return orden.map((k) => ({superficie: k, hecho: g.get(k).hecho, total: g.get(k).total, pct: Math.round(1000 * g.get(k).hecho / g.get(k).total) / 10})); }});
+dash.calc('porPaso', {inputs: ['avance'], title: 'Avance por paso del ciclo', description: 'HECHO sobre total, agrupado por paso del ciclo central.',
+  fn: (avance) => { const g = new Map(); const orden = []; for (const r of avance) { if (!g.has(r.paso)) { g.set(r.paso, {hecho: 0, total: 0}); orden.push(r.paso); } const x = g.get(r.paso); x.total++; x.hecho += Number(r.hecho) || 0; } return orden.map((k) => ({paso: k, hecho: g.get(k).hecho, total: g.get(k).total, pct: Math.round(1000 * g.get(k).hecho / g.get(k).total) / 10})); }});
+const fmtPct = (v) => v.toLocaleString('es-BO', {maximumFractionDigits: 1}) + ' %';
+const listo = (el, d) => { el.classList.toggle('dash-skeleton', d.status === 'loading'); return d.status === 'ok' && d.data.length; };
+dash.draw('pct', (el) => { const d = dash.data('total'); el.textContent = listo(el, d) ? fmtPct(d.data[0].pct) : '—'; });
+dash.draw('hechas', (el) => { const d = dash.data('total'); el.textContent = listo(el, d) ? d.data[0].hecho : '—'; });
+dash.draw('todas', (el) => { const d = dash.data('total'); el.textContent = listo(el, d) ? d.data[0].total : '—'; });
+dash.draw('barra-total', (el) => { const d = dash.data('total'); el.style.width = (d.status === 'ok' && d.data.length ? d.data[0].pct : 0) + '%'; });
+const barras = (fuente, campo) => (el) => {
+  const d = dash.data(fuente);
+  if (d.status === 'error') { el.textContent = 'No se pudo leer el avance. Volvé a cargar la página.'; return; }
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  if (!d.data.length) { el.textContent = 'Todavía no hay microtareas en el plan.'; return; }
+  el.replaceChildren(...d.data.map((g) => {
+    const fila = document.createElement('div'); fila.className = 'pk-bar-row';
+    const nom = document.createElement('span'); nom.textContent = g[campo];
+    const track = document.createElement('div'); track.className = 'pk-track'; track.setAttribute('role', 'img'); track.setAttribute('aria-label', `${g[campo]}: ${g.hecho} de ${g.total}`);
+    const fill = document.createElement('div'); fill.className = 'pk-fill'; fill.style.width = g.pct + '%'; track.append(fill);
+    const num = document.createElement('span'); num.className = 'pk-num';
+    const pct = document.createElement('b'); pct.dataset.source = fuente; pct.dataset.field = 'pct'; pct.dataset.where = `${campo}=${encodeURIComponent(g[campo])}`; pct.textContent = fmtPct(g.pct);
+    num.append(pct, ` · ${g.hecho}/${g.total}`);
+    fila.append(nom, track, num); return fila;
+  }));
+};
+dash.draw('superficies', barras('porSuperficie', 'superficie'));
+dash.draw('pasos', barras('porPaso', 'paso'));
+dash.draw('filas', (tb) => {
+  const d = dash.data('avance');
+  if (d.status !== 'ok') { tb.replaceChildren(); return; }
+  tb.replaceChildren(...d.data.map((r) => {
+    const tr = document.createElement('tr');
+    for (const k of ['id', 'paso', 'superficie', 'microtarea', 'estado']) { const td = document.createElement('td'); td.textContent = r[k]; if (k === 'estado') td.className = 'pk-estado ' + String(r.estado).replace(' ', '_'); tr.append(td); }
+    return tr;
+  }));
+});
+</script>

@@ -1,0 +1,21 @@
+# H1.S1.M4 — qué hay desplegado en TEST (2026-12-09, observado con curl al backoffice servido; sin credencial)
+URL: https://backoffice.aportaya.161.97.85.216.sslip.io/  ->  HTTP 200, main-LPDODJWR.js (+226 chunks descargados, 3922932 bytes en total)
+/version.json, /version, /assets/version.json -> 200 text/html (devuelven index.html: el build NO publica su versión)
+Los SHA 2157ff50 y 3d4344e3 del plan ya no existen en el historial (git cat-file: unknown revision): se usan literales de commits actuales.
+
+## Literal -> apariciones en el bundle servido (commit que lo introdujo)
+  1  Todavía no hay plantillas               control: ya existía desde 2026-10-16 (52252f5c7)
+  0  No hay reportes definidos                a23d5f989 2026-12-09 14:43 -0400 (H3.S3.M1 vacíos que explican)
+  0  No hay envíos en el rango               a23d5f989 2026-12-09 14:43 -0400
+  1  Cumplimiento · organizadores            retirado por 6ef0a1049 2026-12-09 03:09 UTC (D25)
+  1  habilitacion.reload()                    retirado por 6ef0a1049 2026-12-09 03:09 UTC (D25)
+
+## Lectura
+- Presentes: pantalla de habilitación de organizador (retirada en 6ef0a1049) -> el bundle es ANTERIOR a 2026-12-09 03:09 UTC.
+- Ausentes: los vacíos redactados de a23d5f989 -> también anterior a esa fecha, coherente.
+- Literales de f8054b6ad (2026-12-08 21:03, ficha de recarga) presentes (3 literales extraídos con `git show f8054b6ad`, 1 aparición cada uno) -> el bundle es POSTERIOR o igual a ese commit.
+- Intervalo: entre f8054b6ad (2026-12-08 21:03 -0400) y 6ef0a1049 (2026-12-09 03:09 UTC). origin/test (5f9fec2a6, 2026-12-09 11:51 -0400) ya contiene 6ef0a1049: el autodespliegue del front de TEST va atrasado respecto de la rama test.
+- El acordeón y el esqueleto (3d4344e3 / 2157ff50): sus funciones (ap-menu-lateral, ap-estado-de-pantalla, ap-listado) están en el bundle.
+
+## No cubierto
+- No se leyó /opt/aportaya/logs/autodespliegue.log (vive en el VPS). El intervalo es inferencia por literales, no el SHA exacto.

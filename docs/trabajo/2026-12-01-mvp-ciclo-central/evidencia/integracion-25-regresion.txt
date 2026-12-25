@@ -1,0 +1,21 @@
+Integración 25 · regresión de los servicios tocados @ ad7f468fb · PostgreSQL 16 127.0.0.1:5433 (base pasanaku), dockerd, TESTCONTAINERS_RYUK_DISABLED=true. Datos sintéticos.
+$ ./gradlew --no-daemon --continue --rerun-tasks :servicios:entregas:check :servicios:entregas:test :servicios:entregas:webTest :servicios:entregas:integrationTest :servicios:entregas:contractTest :servicios:entregas:sagaTest :servicios:entregas:jacocoTestCoverageVerification :servicios:entregas:spotlessCheck :servicios:entregas:testBarrido :servicios:nucleo-financiero:check :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest :servicios:nucleo-financiero:contractTest :servicios:nucleo-financiero:sagaTest :servicios:nucleo-financiero:jacocoTestCoverageVerification :servicios:nucleo-financiero:spotlessCheck :servicios:nucleo-financiero:testBarrido :servicios:auditoria:check :servicios:auditoria:test :servicios:auditoria:webTest :servicios:auditoria:integrationTest :servicios:auditoria:contractTest :servicios:auditoria:sagaTest :servicios:auditoria:jacocoTestCoverageVerification :servicios:auditoria:spotlessCheck :servicios:auditoria:testBarrido
+BUILD SUCCESSFUL in 6m 32s
+77 actionable tasks: 77 executed
+rc=0
+
+Resultados JUnit (build/test-results):
+entregas contractTest: clases=1 tests=4 skipped=0 failures=0 errors=0
+entregas integrationTest: clases=42 tests=212 skipped=0 failures=0 errors=0
+entregas test: clases=14 tests=62 skipped=0 failures=0 errors=0
+entregas testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+entregas webTest: clases=16 tests=102 skipped=0 failures=0 errors=0
+nucleo-financiero contractTest: clases=2 tests=12 skipped=0 failures=0 errors=0
+nucleo-financiero integrationTest: clases=100 tests=544 skipped=0 failures=0 errors=0
+nucleo-financiero test: clases=25 tests=112 skipped=0 failures=0 errors=0
+nucleo-financiero testBarrido: clases=2 tests=4 skipped=0 failures=0 errors=0
+nucleo-financiero webTest: clases=20 tests=120 skipped=0 failures=0 errors=0
+auditoria integrationTest: clases=17 tests=81 skipped=0 failures=0 errors=0
+auditoria test: clases=14 tests=66 skipped=0 failures=0 errors=0
+auditoria testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+auditoria webTest: clases=15 tests=82 skipped=0 failures=0 errors=0

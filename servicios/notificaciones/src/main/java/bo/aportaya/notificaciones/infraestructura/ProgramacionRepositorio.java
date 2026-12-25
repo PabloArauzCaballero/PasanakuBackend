@@ -46,5 +46,22 @@ public class ProgramacionRepositorio {
                         fila.get("grupo_id", UUID.class) != null));
     }
 
+    /**
+     * D-16 · el menor y el mayor desfase activo de TODA la escalera (de cualquier grupo y la heredada): con eso el
+     * trabajo de recordatorios sabe que vencimientos pedirle a aportes. Vacio si no hay ninguna fila activa.
+     */
+    public Optional<int[]> rango(DSLContext dsl) {
+        var fila = dsl.select(
+                        DSL.min(DSL.field("desfase_dias", Short.class)),
+                        DSL.max(DSL.field("desfase_dias", Short.class)))
+                .from(DSL.table(DSL.name("notificaciones", "programacion_recordatorio")))
+                .where(DSL.field("activa", Boolean.class).isTrue())
+                .fetchOne();
+        if (fila == null || fila.value1() == null) {
+            return Optional.empty();
+        }
+        return Optional.of(new int[] {fila.value1(), fila.value2()});
+    }
+
     public record Escalon(UUID id, UUID eventoId, short desfaseDias, short maxRepeticiones, boolean esDelGrupo) {}
 }

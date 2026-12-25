@@ -1,0 +1,38 @@
+H8.S6.M1 · regresión --rerun-tasks de comun-mensajeria + notificaciones (todos los corredores + spotless + cobertura) — nube, 2026-12-02
+
+$ ./gradlew {:plataforma:comun-mensajeria,:servicios:notificaciones}:{spotlessCheck,check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} --rerun-tasks --continue
+
+1.ª corrida — ROJO (1):
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+> Task :servicios:notificaciones:testBarrido FAILED
+BUILD FAILED in 1m 45s
+  testBarrido: "test/java/bo/aportaya/notificaciones/CU80AvisosDelCicloTest.java  308 lineas (limite 300)"
+  Clase: TEST_BUG (estructura: las 2 pruebas nuevas de B-58 pasaron la clase de 300 líneas). Corrección SIN debilitar nada:
+  atajos a BaseDeAvisosDelCiclo (abstracta) + CU80AvisosConRotuloTest (las 2 de B-58). 6 + 2 = las mismas 8 pruebas, verdes;
+  verificar_criterios.py: «Sin divergencias entre la boveda y el codigo.»
+
+2.ª corrida — VERDE:
+BUILD SUCCESSFUL in 1m 50s
+  > Task :buildSrc:compileJava NO-SOURCE
+  > Task :buildSrc:compileGroovy NO-SOURCE
+  > Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+  > Task :plataforma:comun-dominio:processResources NO-SOURCE
+  > Task :plataforma:comun-mensajeria:processTestResources NO-SOURCE
+  > Task :plataforma:comun-mensajeria:contractTest NO-SOURCE
+  > Task :servicios:notificaciones:contractTest NO-SOURCE
+  > Task :plataforma:comun-mensajeria:sagaTest NO-SOURCE
+  > Task :plataforma:comun-mensajeria:webTest NO-SOURCE
+  > Task :servicios:notificaciones:sagaTest NO-SOURCE
+  > Task :servicios:notificaciones:e2eTest NO-SOURCE
+  plataforma/comun-mensajeria      e2eTest            tests=1 skipped=0 failures=0 errors=0
+  plataforma/comun-mensajeria      integrationTest    tests=19 skipped=0 failures=0 errors=0
+  plataforma/comun-mensajeria      test               tests=32 skipped=0 failures=0 errors=0
+  plataforma/comun-mensajeria      testBarrido        tests=2 skipped=0 failures=0 errors=0
+  servicios/notificaciones         integrationTest    tests=106 skipped=0 failures=0 errors=0
+  servicios/notificaciones         test               tests=60 skipped=0 failures=0 errors=0
+  servicios/notificaciones         testBarrido        tests=2 skipped=0 failures=0 errors=0
+  servicios/notificaciones         webTest            tests=47 skipped=0 failures=0 errors=0
+  TOTAL tests=269 skipped=0 failures=0 errors=0
+  jacocoTestCoverageVerification (los dos módulos): ejecutada, sin fallo.
+
+No cubierto: los otros 14 servicios no se re-corrieron (este lote solo tocó notificaciones, un archivo de prueba de comun-mensajeria y scripts/listar_topicos.py).

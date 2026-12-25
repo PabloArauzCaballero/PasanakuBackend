@@ -1,0 +1,7 @@
+copia limpia: apps/movil de git archive 7a3be9332
+goldens versionados:        8
+$ docker run --rm --platform linux/amd64 -v <copia>:/repo -w /repo/apps/movil pasanaku-flutter-linux:3.44.8 flutter test  test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart
+00:16 +19: accesibilidad · oscuro carga: contraste y etiquetas
+00:17 +20: (tearDownAll)
+00:17 +20: All tests passed!
+exit=0

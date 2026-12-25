@@ -1,0 +1,1228 @@
+$ docker run … pasanaku-flutter-linux:3.44.8 flutter test test/goldens test/widget/silueta_de_cara_test.dart --timeout 120s
+Resolving dependencies...
+Downloading packages...
+  accessibility_tools 2.8.0 (3.0.0 available)
+  app_settings 9.0.0 (9.1.0 available)
+  camera 0.12.1 (0.12.2 available)
+  camera_android_camerax 0.7.5+1 (0.7.6+4 available)
+  camera_avfoundation 0.10.3+1 (0.11.1 available)
+  camera_platform_interface 2.14.0 (2.15.1 available)
+  camera_web 0.3.5+6 (0.3.6 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  connectivity_plus 7.3.1 (7.3.2 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cunning_document_scanner 3.0.3 (3.1.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  flutter_secure_storage 10.3.2 (11.2.0 available)
+  flutter_secure_storage_darwin 0.3.2 (0.4.3 available)
+  flutter_secure_storage_linux 3.0.2 (3.0.3 available)
+  flutter_secure_storage_platform_interface 2.1.0 (2.1.1 available)
+  go_router 17.5.0 (18.1.5 available)
+! google_mlkit_commons 0.13.0 from path terceros/google_mlkit_commons (overridden)
+! google_mlkit_face_detection 0.15.1 from path terceros/google_mlkit_face_detection (overridden)
+  hooks 2.0.2 (2.2.0 available)
+  image_picker 1.2.3 (1.2.4 available)
+  image_picker_android 0.8.13+23 (0.8.13+25 available)
+  image_picker_ios 0.8.13+7 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mobile_scanner 7.4.1 (7.5.0 available)
+  nm 0.5.0 (0.6.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  patrol 3.20.0 (4.12.0 available)
+  patrol_finders 2.9.0 (3.7.1 available)
+  patrol_log 0.5.0 (0.10.2 available)
+  permission_handler_android 14.1.0 (14.1.1 available)
+  permission_handler_apple 9.6.2 (9.6.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.2 (0.2.6 available)
+  petitparser 7.0.2 (7.2.0 available)
+  qr 3.0.2 (4.0.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  shelf 1.4.2 (1.4.3 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  sync_http 0.3.1 (0.3.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.1.0 available)
+Got dependencies!
+59 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /repo/apps/movil/test/goldens/h8_prueba_vida_oscura_test.dart
+00:00 +0: /repo/apps/movil/test/goldens/h8_prueba_vida_oscura_test.dart: (setUpAll)
+00:00 +0: /repo/apps/movil/test/goldens/h8_prueba_vida_oscura_test.dart: pose frontal oscura · 360 px · texto 130 %
+00:05 +1: /repo/apps/movil/test/goldens/h8_subida_oscura_test.dart: subida del expediente · oscuro · 360 px · texto 130 %
+00:06 +2: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: alta · nombre de 60 caracteres con tildes y ñ · 200 %
+00:07 +3: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: alta · nombre de 60 caracteres con tildes y ñ · 200 %
+00:08 +4: /repo/apps/movil/test/goldens/h8_camara_identidad_permiso_oscuro_test.dart: permiso de identidad EstadoDePermiso.denegado · oscuro · 360 · texto 130 %
+00:09 +5: /repo/apps/movil/test/goldens/h10_perfil_visual_test.dart: perfil inicial · claro · 360 dp · texto 130 %
+00:09 +6: /repo/apps/movil/test/goldens/h10_perfil_visual_test.dart: perfil inicial · claro · 360 dp · texto 130 %
+00:09 +7: /repo/apps/movil/test/goldens/h10_perfil_visual_test.dart: perfil inicial · claro · 360 dp · texto 130 %
+00:11 +8: /repo/apps/movil/test/goldens/h10_perfil_visual_test.dart: perfil inicial · claro · 360 dp · texto 130 %
+00:11 +9: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · saldo cero y vacíos · 200 % · oscuro
+00:11 +10: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:12 +11: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:12 +12: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:13 +13: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:13 +14: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:14 +15: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:14 +16: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:14 +17: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:14 +18: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:15 +19: /repo/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+00:15 +20: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · claro · 360 dp · texto 130 %
+00:16 +21: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · claro · 360 dp · texto 130 %
+00:16 +22: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · claro · 360 dp · texto 130 %
+00:16 +23: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · claro · 360 dp · texto 130 %
+00:16 +24: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · claro · 360 dp · texto 130 %
+00:17 +25: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · claro · 360 dp · texto 130 %
+00:18 +26: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · claro · 360 dp · texto 130 %
+00:18 +26: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · claro · 360 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:18 +27: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · claro · 360 dp · texto 130 %
+00:18 +28: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · claro · 360 dp · texto 130 %
+00:19 +29: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:19 +30: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:19 +30: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · oscuro · 360 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:19 +31: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:19 +32: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:20 +33: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:20 +34: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:20 +34: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · claro · 360 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:20 +34: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · claro · 412 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:21 +35: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:21 +36: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:21 +37: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:21 +38: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:21 +39: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:21 +40: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:21 +41: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:22 +41: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · oscuro · 360 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:22 +41: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · oscuro · 412 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:22 +42: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:22 +43: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:22 +44: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:22 +45: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:22 +46: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:23 +46: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · claro · 412 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:23 +47: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:23 +48: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:23 +49: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:23 +50: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:24 +50: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · oscuro · 412 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:24 +50: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<Golden
+"../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-camara-concedida-claro-360-130.png":
+Pixel test failed, 7.39%, 19700px diff detected.
+          Failure feedback can be found at /repo/apps/movil/test/goldens/failures>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/h10_camara_visual_test.dart:146:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///repo/apps/movil/test/goldens/h10_camara_visual_test.dart line 146
+The test description was:
+  cámara concedida · claro · 360 dp · texto 130 %
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:24 +50 -1: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:24 +50 -1: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 % [E]
+  Test failed. See exception logs above.
+  The test description was: cámara concedida · claro · 360 dp · texto 130 %
+  
+00:24 +51 -1: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:24 +52 -1: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:25 +53 -1: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:25 +53 -1: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · claro · 600 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:25 +53 -1: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · claro · 600 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:25 +54 -1: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:25 +55 -1: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:25 +55 -1: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · oscuro · 360 dp · texto 130 %
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<Golden
+"../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-camara-concedida-oscuro-360-130.png":
+Pixel test failed, 7.39%, 19700px diff detected.
+          Failure feedback can be found at /repo/apps/movil/test/goldens/failures>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/h10_camara_visual_test.dart:146:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///repo/apps/movil/test/goldens/h10_camara_visual_test.dart line 146
+The test description was:
+  cámara concedida · oscuro · 360 dp · texto 130 %
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:25 +55 -2: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:25 +55 -2: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · oscuro · 360 dp · texto 130 % [E]
+  Test failed. See exception logs above.
+  The test description was: cámara concedida · oscuro · 360 dp · texto 130 %
+  
+00:26 +56 -2: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:26 +56 -2: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · oscuro · 600 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:26 +57 -2: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:26 +58 -2: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:27 +59 -2: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:27 +59 -2: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 412 dp · texto 130 %
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<Golden
+"../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-camara-concedida-claro-412-130.png":
+Pixel test failed, 7.16%, 25078px diff detected.
+          Failure feedback can be found at /repo/apps/movil/test/goldens/failures>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/h10_camara_visual_test.dart:146:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///repo/apps/movil/test/goldens/h10_camara_visual_test.dart line 146
+The test description was:
+  cámara concedida · claro · 412 dp · texto 130 %
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:27 +59 -3: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:27 +59 -3: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 412 dp · texto 130 % [E]
+  Test failed. See exception logs above.
+  The test description was: cámara concedida · claro · 412 dp · texto 130 %
+  
+00:28 +60 -3: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:28 +60 -3: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · oscuro · 600 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:29 +61 -3: /repo/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:29 +62 -3: /repo/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:29 +62 -3: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · oscuro · 412 dp · texto 130 %
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<Golden
+"../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-camara-concedida-oscuro-412-130.png":
+Pixel test failed, 7.16%, 25078px diff detected.
+          Failure feedback can be found at /repo/apps/movil/test/goldens/failures>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/h10_camara_visual_test.dart:146:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///repo/apps/movil/test/goldens/h10_camara_visual_test.dart line 146
+The test description was:
+  cámara concedida · oscuro · 412 dp · texto 130 %
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:29 +62 -4: /repo/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:29 +62 -4: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · oscuro · 412 dp · texto 130 % [E]
+  Test failed. See exception logs above.
+  The test description was: cámara concedida · oscuro · 412 dp · texto 130 %
+  
+00:29 +63 -4: /repo/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:30 +64 -4: /repo/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:30 +65 -4: /repo/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:31 +65 -4: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 600 dp · texto 130 %
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<Golden
+"../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-camara-concedida-claro-600-130.png":
+Pixel test failed, 8.67%, 49939px diff detected.
+          Failure feedback can be found at /repo/apps/movil/test/goldens/failures>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/h10_camara_visual_test.dart:146:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///repo/apps/movil/test/goldens/h10_camara_visual_test.dart line 146
+The test description was:
+  cámara concedida · claro · 600 dp · texto 130 %
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:31 +65 -5: /repo/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:31 +65 -5: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 600 dp · texto 130 % [E]
+  Test failed. See exception logs above.
+  The test description was: cámara concedida · claro · 600 dp · texto 130 %
+  
+00:31 +65 -5: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 600 dp · texto 130 %
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden
+"../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-alta-cuenta-vacia-claro-600-130.png":
+Pixel test failed, 24.14%, 139051px diff detected.
+Failure feedback can be found at /repo/apps/movil/test/goldens/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart:110:11)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:31 +65 -6: /repo/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:31 +65 -6: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 600 dp · texto 130 % [E]
+  Test failed. See exception logs above.
+  The test description was: alta cuenta vacía · claro · 600 dp · texto 130 %
+  
+00:31 +66 -6: /repo/apps/movil/test/goldens/h10_portada_visual_test.dart: portada principal · claro · 412 dp · texto 130 %
+00:32 +66 -6: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · oscuro · 600 dp · texto 130 %
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<Golden
+"../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-camara-concedida-oscuro-600-130.png":
+Pixel test failed, 8.67%, 49939px diff detected.
+          Failure feedback can be found at /repo/apps/movil/test/goldens/failures>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/h10_camara_visual_test.dart:146:9)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///repo/apps/movil/test/goldens/h10_camara_visual_test.dart line 146
+The test description was:
+  cámara concedida · oscuro · 600 dp · texto 130 %
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:32 +66 -7: /repo/apps/movil/test/goldens/h10_portada_visual_test.dart: portada principal · claro · 412 dp · texto 130 %
+00:32 +66 -7: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · oscuro · 600 dp · texto 130 % [E]
+  Test failed. See exception logs above.
+  The test description was: cámara concedida · oscuro · 600 dp · texto 130 %
+  
+00:32 +66 -7: /repo/apps/movil/test/goldens/h10_portada_visual_test.dart: portada principal · claro · 412 dp · texto 130 %
+00:33 +66 -7: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · oscuro · 600 dp · texto 130 %
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden
+"../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-alta-cuenta-vacia-oscuro-600-130.png":
+Pixel test failed, 24.12%, 138947px diff detected.
+Failure feedback can be found at /repo/apps/movil/test/goldens/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart:110:11)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:33 +66 -8: /repo/apps/movil/test/goldens/h10_portada_visual_test.dart: portada principal · claro · 412 dp · texto 130 %
+00:33 +66 -8: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · oscuro · 600 dp · texto 130 % [E]
+  Test failed. See exception logs above.
+  The test description was: alta cuenta vacía · oscuro · 600 dp · texto 130 %
+  
+00:34 +66 -8: /repo/apps/movil/test/goldens/h10_portada_visual_test.dart: portada principal · claro · 412 dp · texto 130 %
+00:34 +66 -8: /repo/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso rechaza credenciales · oscuro · 360 px · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:34 +67 -8: /repo/apps/movil/test/goldens/h10_portada_visual_test.dart: portada principal · claro · 412 dp · texto 130 %
+00:35 +68 -8: /repo/apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart: centro de ayuda · oscuro · 360 px · texto 130 %
+00:35 +69 -8: /repo/apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart: centro de ayuda · oscuro · 360 px · texto 130 %
+00:36 +70 -8: /repo/apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart: centro de ayuda · oscuro · 360 px · texto 130 %
+00:36 +71 -8: /repo/apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart: centro de ayuda · oscuro · 360 px · texto 130 %
+00:38 +72 -8: /repo/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-deuda · claro · 360 dp · texto 130 %
+00:40 +73 -8: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:41 +74 -8: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:41 +75 -8: /repo/apps/movil/test/goldens/h10_prueba_vida_visual_test.dart: prueba de vida inicial · claro · 360 dp · texto 130 %
+00:41 +76 -8: /repo/apps/movil/test/goldens/h10_prueba_vida_visual_test.dart: prueba de vida inicial · claro · 360 dp · texto 130 %
+00:41 +77 -8: /repo/apps/movil/test/goldens/h10_prueba_vida_visual_test.dart: prueba de vida inicial · claro · 360 dp · texto 130 %
+00:41 +78 -8: /repo/apps/movil/test/goldens/h10_prueba_vida_visual_test.dart: prueba de vida inicial · claro · 360 dp · texto 130 %
+00:42 +79 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:42 +80 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:42 +81 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:42 +82 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:42 +83 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:42 +84 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:42 +85 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:42 +86 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:42 +87 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:42 +88 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:43 +89 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:43 +90 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:43 +91 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:43 +92 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:43 +93 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:43 +94 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:43 +95 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:43 +96 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:43 +97 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:44 +98 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:44 +99 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:44 +100 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:45 +101 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:48 +102 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:48 +103 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:48 +104 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:48 +105 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:48 +106 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:49 +107 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:49 +108 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:49 +109 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:49 +110 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:50 +111 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:50 +112 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:50 +113 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:50 +114 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:51 +115 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:51 +116 -8: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: FlutterError:<Golden
+"../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-alta-oscuro-paso-1-abajo-360-130.png":
+Pixel test failed, 59.84%, 159403px diff detected.
+          Failure feedback can be found at /repo/apps/movil/test/goldens/failures>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/h8_alta_oscura_test.dart:94:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///repo/apps/movil/test/goldens/h8_alta_oscura_test.dart line 94
+The test description was:
+  seis pasos del alta en oscuro · 360 px · texto 130 %
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:52 +116 -9: /repo/apps/movil/test/goldens/h8_tour_oscuro_test.dart: cuatro láminas del tour oscuro · 360 px · texto 130 %
+00:52 +116 -9: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 % [E]
+  Test failed. See exception logs above.
+  The test description was: seis pasos del alta en oscuro · 360 px · texto 130 %
+  
+00:52 +116 -9: /repo/apps/movil/test/goldens/h8_tour_oscuro_test.dart: cuatro láminas del tour oscuro · 360 px · texto 130 %
+00:55 +117 -9: /repo/apps/movil/test/goldens/h8_tour_oscuro_test.dart: cuatro láminas del tour oscuro · 360 px · texto 130 %
+00:55 +118 -9: /repo/apps/movil/test/goldens/h8_tour_oscuro_test.dart: cuatro láminas del tour oscuro · 360 px · texto 130 %
+00:56 +119 -9: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:56 +120 -9: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:56 +121 -9: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:56 +122 -9: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:57 +123 -9: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+01:01 +124 -9: /repo/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 360 dp · texto 130 %
+01:02 +125 -9: /repo/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 360 dp · texto 130 %
+01:02 +126 -9: /repo/apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart: portada oscura · 360 px · texto 130 %
+01:03 +127 -9: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 412 dp · texto 130 %
+01:03 +128 -9: /repo/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 360 dp · texto 130 %
+01:03 +129 -9: /repo/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 360 dp · texto 130 %
+01:03 +130 -9: /repo/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 360 dp · texto 130 %
+01:04 +131 -9: /repo/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 360 dp · texto 130 %
+01:04 +132 -9: /repo/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 360 dp · texto 130 %
+01:04 +133 -9: /repo/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 360 dp · texto 130 %
+01:05 +134 -9: /repo/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 360 dp · texto 130 %
+01:05 +134 -9: /repo/apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart: MFA código rechazado · oscuro · 360 px · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+01:06 +135 -9: /repo/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 360 dp · texto 130 %
+01:06 +135 -9: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 600 dp · texto 130 %
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden
+"../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-alta-documento-inicial-claro-600-130.png":
+Pixel test failed, 27.97%, 161129px diff detected.
+Failure feedback can be found at /repo/apps/movil/test/goldens/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart:88:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:06 +135 -10: /repo/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 360 dp · texto 130 %
+01:06 +135 -10: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 600 dp · texto 130 % [E]
+  Test failed. See exception logs above.
+  The test description was: alta documento inicial · claro · 600 dp · texto 130 %
+  
+01:07 +135 -10: /repo/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 600 dp · texto 130 %
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden
+"../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-alta-correo-inicial-claro-600-130.png":
+Pixel test failed, 8.09%, 46582px diff detected.
+Failure feedback can be found at /repo/apps/movil/test/goldens/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/h10_alta_correo_visual_test.dart:102:11)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:07 +135 -11: /repo/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 360 dp · texto 130 %
+01:07 +135 -11: /repo/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 600 dp · texto 130 % [E]
+  Test failed. See exception logs above.
+  The test description was: alta correo inicial · claro · 600 dp · texto 130 %
+  
+01:07 +136 -11: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:07 +137 -11: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:07 +138 -11: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:08 +139 -11: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:08 +140 -11: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:08 +141 -11: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:08 +142 -11: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:09 +143 -11: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:09 +144 -11: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:10 +145 -11: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:10 +146 -11: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:10 +146 -11: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · oscuro · 600 dp · texto 130 %
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden
+"../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-alta-documento-inicial-oscuro-600-130.png":
+Pixel test failed, 27.97%, 161110px diff detected.
+Failure feedback can be found at /repo/apps/movil/test/goldens/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart:88:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:10 +146 -12: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:10 +146 -12: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · oscuro · 600 dp · texto 130 % [E]
+  Test failed. See exception logs above.
+  The test description was: alta documento inicial · oscuro · 600 dp · texto 130 %
+  
+01:10 +147 -12: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:10 +147 -12: /repo/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · oscuro · 600 dp · texto 130 %
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden
+"../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-alta-correo-inicial-oscuro-600-130.png":
+Pixel test failed, 8.07%, 46506px diff detected.
+Failure feedback can be found at /repo/apps/movil/test/goldens/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/h10_alta_correo_visual_test.dart:102:11)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:10 +147 -13: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:10 +147 -13: /repo/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · oscuro · 600 dp · texto 130 % [E]
+  Test failed. See exception logs above.
+  The test description was: alta correo inicial · oscuro · 600 dp · texto 130 %
+  
+01:11 +147 -13: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:11 +148 -13: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:11 +149 -13: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:11 +150 -13: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:12 +151 -13: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:12 +152 -13: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:12 +153 -13: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+01:12 +154 -13: /repo/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · aprobada · oscuro · 412 dp · texto 130 %
+01:12 +155 -13: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: alta · sistema al 200 %
+01:13 +156 -13: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: alta · sistema al 200 %
+01:13 +157 -13: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: alta · sistema al 200 %
+01:14 +158 -13: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: alta · sistema al 200 %
+01:15 +159 -13: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: alta · sistema al 200 %
+01:15 +160 -13: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+01:17 +161 -13: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+01:17 +162 -13: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+01:17 +163 -13: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+01:17 +164 -13: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+01:18 +165 -13: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+01:18 +166 -13: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+01:18 +167 -13: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+01:18 +168 -13: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+01:22 +169 -13: /repo/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: perfil oscuro · 360 px · texto 130 %
+01:23 +170 -13: /repo/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: perfil oscuro · 360 px · texto 130 %
+01:23 +171 -13: /repo/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: perfil oscuro · 360 px · texto 130 %
+01:24 +172 -13: /repo/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: perfil oscuro · 360 px · texto 130 %
+01:24 +173 -13: /repo/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: perfil oscuro · 360 px · texto 130 %
+01:24 +174 -13: /repo/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: perfil oscuro · 360 px · texto 130 %
+01:25 +175 -13: /repo/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: perfil oscuro · 360 px · texto 130 %
+01:25 +176 -13: /repo/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: perfil oscuro · 360 px · texto 130 %
+01:25 +177 -13: /repo/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: perfil oscuro · 360 px · texto 130 %
+01:25 +178 -13: /repo/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: perfil oscuro · 360 px · texto 130 %
+01:26 +179 -13: /repo/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: perfil oscuro · 360 px · texto 130 %
+01:26 +180 -13: /repo/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: perfil oscuro · 360 px · texto 130 %
+01:26 +181 -13: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+01:26 +182 -13: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+01:26 +183 -13: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+01:26 +184 -13: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+01:26 +185 -13: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+01:27 +186 -13: /repo/apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado con deuda · oscuro · 360 px · texto 130 %
+01:27 +187 -13: /repo/apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado con deuda · oscuro · 360 px · texto 130 %
+01:27 +188 -13: /repo/apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado con deuda · oscuro · 360 px · texto 130 %
+01:27 +188 -13: /repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 600 dp · texto 130 %
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden
+"../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-alta-actividad-vacia-claro-600-130.png":
+Pixel test failed, 11.05%, 63664px diff detected.
+Failure feedback can be found at /repo/apps/movil/test/goldens/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart:116:11)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:27 +188 -14: /repo/apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado con deuda · oscuro · 360 px · texto 130 %
+01:27 +188 -14: /repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 600 dp · texto 130 % [E]
+  Test failed. See exception logs above.
+  The test description was: alta actividad vacía · claro · 600 dp · texto 130 %
+  
+01:27 +189 -14: /repo/apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado con deuda · oscuro · 360 px · texto 130 %
+01:28 +190 -14: /repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · oscuro · 600 dp · texto 130 %
+01:28 +190 -14: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 600 dp · texto 130 %
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden
+"../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-alta-contrato-previo-claro-600-130.png":
+Pixel test failed, 2.04%, 11763px diff detected.
+Failure feedback can be found at /repo/apps/movil/test/goldens/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart:108:11)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:28 +190 -15: /repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · oscuro · 600 dp · texto 130 %
+01:28 +190 -15: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 600 dp · texto 130 % [E]
+  Test failed. See exception logs above.
+  The test description was: alta contrato previo · claro · 600 dp · texto 130 %
+  
+01:29 +190 -15: /repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · oscuro · 600 dp · texto 130 %
+01:29 +191 -15: /repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · oscuro · 600 dp · texto 130 %
+01:29 +192 -15: /repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · oscuro · 600 dp · texto 130 %
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden
+"../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-alta-actividad-vacia-oscuro-600-130.png":
+Pixel test failed, 11.03%, 63545px diff detected.
+Failure feedback can be found at /repo/apps/movil/test/goldens/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart:116:11)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:29 +192 -16: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · oscuro · 600 dp · texto 130 %
+01:29 +192 -16: /repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · oscuro · 600 dp · texto 130 % [E]
+  Test failed. See exception logs above.
+  The test description was: alta actividad vacía · oscuro · 600 dp · texto 130 %
+  
+01:29 +192 -16: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · oscuro · 600 dp · texto 130 %
+01:29 +193 -16: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · oscuro · 600 dp · texto 130 %
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden
+"../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-alta-contrato-previo-oscuro-600-130.png":
+Pixel test failed, 2.04%, 11737px diff detected.
+Failure feedback can be found at /repo/apps/movil/test/goldens/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart:108:11)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:30 +193 -17: /repo/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · movil · claro
+01:30 +193 -17: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · oscuro · 600 dp · texto 130 % [E]
+  Test failed. See exception logs above.
+  The test description was: alta contrato previo · oscuro · 600 dp · texto 130 %
+  
+01:30 +193 -17: /repo/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · movil · claro
+01:33 +194 -17: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 360 dp · texto 130 %
+01:34 +195 -17: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 360 dp · texto 130 %
+01:34 +196 -17: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 360 dp · texto 130 %
+01:34 +197 -17: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 360 dp · texto 130 %
+01:35 +198 -17: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 360 dp · texto 130 %
+01:35 +199 -17: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:35 +200 -17: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:35 +201 -17: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:36 +202 -17: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:36 +202 -17: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · claro · 360 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+01:36 +203 -17: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:36 +204 -17: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:36 +205 -17: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:36 +206 -17: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:37 +207 -17: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:37 +207 -17: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · oscuro · 360 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+01:37 +208 -17: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:37 +209 -17: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:37 +210 -17: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:37 +211 -17: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:38 +212 -17: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:38 +212 -17: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · claro · 412 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+01:38 +213 -17: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:38 +214 -17: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:38 +215 -17: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:38 +216 -17: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:38 +217 -17: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:38 +217 -17: /repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · claro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test:
+Bad state: no encuentro la raíz del repositorio
+
+When the exception was thrown, this was the stack:
+#0      raizDelRepositorio (file:///repo/apps/movil/test/comun.dart:134:7)
+#1      ejemplo (file:///repo/apps/movil/test/comun.dart:122:8)
+#2      main.<anonymous closure>.<anonymous closure> (file:///repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart:35:11)
+#3      RequestHandling.onRoute (package:http_mock_adapter/src/mixins/request_handling.dart:64:27)
+#4      RequestHandling.onGet (package:http_mock_adapter/src/mixins/request_handling.dart:77:7)
+#5      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart:31:17)
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  pantalla de saldo · éxito · claro
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:38 +217 -18: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:38 +217 -18: /repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · claro [E]
+  Test failed. See exception logs above.
+  The test description was: pantalla de saldo · éxito · claro
+  
+01:39 +218 -18: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:39 +218 -18: /repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · oscuro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following StateError was thrown running a test:
+Bad state: no encuentro la raíz del repositorio
+
+When the exception was thrown, this was the stack:
+#0      raizDelRepositorio (file:///repo/apps/movil/test/comun.dart:134:7)
+#1      ejemplo (file:///repo/apps/movil/test/comun.dart:122:8)
+#2      main.<anonymous closure>.<anonymous closure> (file:///repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart:35:11)
+#3      RequestHandling.onRoute (package:http_mock_adapter/src/mixins/request_handling.dart:64:27)
+#4      RequestHandling.onGet (package:http_mock_adapter/src/mixins/request_handling.dart:77:7)
+#5      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart:31:17)
+#6      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:29)
+<asynchronous suspension>
+#7      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+The test description was:
+  pantalla de saldo · éxito · oscuro
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:39 +218 -19: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:39 +218 -19: /repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · oscuro [E]
+  Test failed. See exception logs above.
+  The test description was: pantalla de saldo · éxito · oscuro
+  
+01:39 +218 -19: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · oscuro · 412 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+01:39 +219 -19: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:39 +220 -19: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:39 +221 -19: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:39 +222 -19: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:39 +223 -19: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:39 +224 -19: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:39 +225 -19: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:40 +226 -19: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:40 +227 -19: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:40 +228 -19: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:40 +228 -19: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · claro · 600 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+01:40 +229 -19: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:40 +230 -19: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:40 +231 -19: /repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 600 dp · texto 130 %
+01:40 +232 -19: /repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 600 dp · texto 130 %
+01:40 +233 -19: /repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 600 dp · texto 130 %
+01:41 +234 -19: /repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 600 dp · texto 130 %
+01:41 +235 -19: /repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 600 dp · texto 130 %
+01:41 +236 -19: /repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 600 dp · texto 130 %
+01:41 +236 -19: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · oscuro · 600 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+01:41 +237 -19: /repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 600 dp · texto 130 %
+01:41 +238 -19: /repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 600 dp · texto 130 %
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden
+"../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-alta-datos-inicial-claro-600-130.png":
+Pixel test failed, 12.13%, 69881px diff detected.
+Failure feedback can be found at /repo/apps/movil/test/goldens/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart:104:11)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:42 +238 -20: /repo/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 3 · claro · 412 dp · texto 130 %
+01:42 +238 -20: /repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 600 dp · texto 130 % [E]
+  Test failed. See exception logs above.
+  The test description was: alta datos inicial · claro · 600 dp · texto 130 %
+  
+01:42 +239 -20: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: (setUpAll)
+01:42 +239 -20: /repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 600 dp · texto 130 %
+01:42 +240 -20: /repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 600 dp · texto 130 %
+01:42 +241 -20: /repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 600 dp · texto 130 %
+01:43 +242 -20: /repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 600 dp · texto 130 %
+01:43 +243 -20: /repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 600 dp · texto 130 %
+01:44 +244 -20: /repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 600 dp · texto 130 %
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden
+"../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-alta-datos-inicial-oscuro-600-130.png":
+Pixel test failed, 12.12%, 69808px diff detected.
+Failure feedback can be found at /repo/apps/movil/test/goldens/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart:104:11)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:44 +244 -21: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:44 +244 -21: /repo/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 600 dp · texto 130 % [E]
+  Test failed. See exception logs above.
+  The test description was: alta datos inicial · oscuro · 600 dp · texto 130 %
+  
+01:44 +244 -21: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:44 +245 -21: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:44 +246 -21: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:45 +247 -21: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:46 +248 -21: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:46 +249 -21: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:46 +250 -21: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:47 +251 -21: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:47 +252 -21: /repo/apps/movil/test/widget/silueta_de_cara_test.dart: golden de las tres poses en tema claro y oscuro
+01:47 +253 -21: /repo/apps/movil/test/widget/silueta_de_cara_test.dart: golden de las tres poses en tema claro y oscuro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/silueta_claro_frente.png": Pixel test failed, 2.56%, 3076px diff detected.
+Failure feedback can be found at /repo/apps/movil/test/widget/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///repo/apps/movil/test/widget/silueta_de_cara_test.dart:33:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/silueta_claro_izquierda.png": Pixel test failed, 3.03%, 3642px diff detected.
+Failure feedback can be found at /repo/apps/movil/test/widget/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///repo/apps/movil/test/widget/silueta_de_cara_test.dart:33:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/silueta_claro_derecha.png": Pixel test failed, 3.03%, 3641px diff detected.
+Failure feedback can be found at /repo/apps/movil/test/widget/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///repo/apps/movil/test/widget/silueta_de_cara_test.dart:33:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/silueta_oscuro_frente.png": Pixel test failed, 2.56%, 3076px diff detected.
+Failure feedback can be found at /repo/apps/movil/test/widget/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///repo/apps/movil/test/widget/silueta_de_cara_test.dart:33:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/silueta_oscuro_izquierda.png": Pixel test failed, 3.03%, 3642px diff detected.
+Failure feedback can be found at /repo/apps/movil/test/widget/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///repo/apps/movil/test/widget/silueta_de_cara_test.dart:33:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/silueta_oscuro_derecha.png": Pixel test failed, 3.03%, 3641px diff detected.
+Failure feedback can be found at /repo/apps/movil/test/widget/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///repo/apps/movil/test/widget/silueta_de_cara_test.dart:33:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (6) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+01:48 +253 -22: /repo/apps/movil/test/widget/silueta_de_cara_test.dart: golden de las tres poses en tema claro y oscuro [E]
+  Test failed. See exception logs above.
+  The test description was: golden de las tres poses en tema claro y oscuro
+  
+01:48 +253 -22: /repo/apps/movil/test/widget/silueta_de_cara_test.dart: un solo óvalo en las tres poses y flechas espejadas
+01:49 +254 -22: /repo/apps/movil/test/widget/silueta_de_cara_test.dart: aplica velo, guía y tinta de cámara de tokens invariables
+01:49 +255 -22: /repo/apps/movil/test/widget/silueta_de_cara_test.dart: interpola color y grosor en 120 ms; al tomar llega a 5
+01:49 +256 -22: /repo/apps/movil/test/widget/silueta_de_cara_test.dart: con reducir movimiento cambia al estado final sin interpolar
+01:49 +257 -22: Some tests failed.
+
+Failing tests:
+  /repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 600 dp · texto 130 %
+  /repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · oscuro · 600 dp · texto 130 %
+  /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 600 dp · texto 130 %
+  /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · oscuro · 600 dp · texto 130 %
+  ... and 18 more
+EXIT 1

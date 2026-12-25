@@ -1,0 +1,14 @@
+## L3.S9.M9 — adaptador REST atado al contrato (R0 #9)
+ANTES: ApiDeConversacionesDio era a mano y solo se probaba con ejemplos sueltos.
+DESPUÉS: test/conversaciones/unidad/contrato_completo_test.dart recorre los 27 ejemplos del simulado (conversaciones.yaml
+0.1.0): 19 operaciones que usa la app × todos sus escenarios (ok, vacio, adverso, aceptado, intermitente, rechazo) contra
+el Dio real de la app con interceptores. Verifica método y ruta del contrato (el mock solo responde a esa ruta),
+que cada 2xx se parsea y que cada error se traduce a FalloDelChat con su estado. Las 8 operaciones del portal del socio
+(carpetas, bandeja, denuncias) se declaran de otro lote y un test exige que no haya operaciones huérfanas.
+$ flutter test test/conversaciones/unidad/contrato_completo_test.dart
+00:00 +103: All tests passed!
+MUTACIÓN (el test puede fallar): '/lectura' → '/lecturas' en el adaptador → `+13 -1: marcarLectura · ok (200) [E]`
+(y -2, ...); restaurado → +103 verde.
+Doble declarado (regla 65): ejemplos del simulado, no el servicio. Pendiente contra lo real: contrato vivo del
+gateway (lo prueba la integración de la orquestadora). B1 sigue vigente: usar el cliente Dart generado exige tocar
+`generar-clientes.sh` y `clientes/dart/conversaciones/**`, fuera de la lista L3 (DECISION_REQUIRED registrada en el PLAN).

@@ -1,6 +1,6 @@
 -- Catálogos mínimos — también se aplican en producción
 --   psql -d pasanaku -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql
--- GENERADO desde seeders/ — no editar a mano.
+-- GENERADO desde infra/seeders/ — no editar a mano.
 
 --
 -- El search_path va ACA y no se hereda: este archivo corre en su propia sesion
@@ -8,7 +8,7 @@
 -- base lo traiga puesto (ALTER DATABASE) o de que quien lo invoque lo pase por
 -- la conexion, y falla con «relation does not exist» donde no sea asi.
 \set ON_ERROR_STOP on
-SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
+SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 BEGIN;
 
 \ir 01-plan-de-cuentas.sql
@@ -32,5 +32,14 @@ BEGIN;
 \ir 19-reportes-y-retencion.sql
 \ir 20-control-interno-y-continuidad.sql
 \ir 21-contabilidad-y-publicidad.sql
+\ir 22-cuentas-de-sistema.sql
+\ir 23-indicadores-tableros.sql
+\ir 24-metadata-comentarios.sql
+\ir 25-parametros-financieros.sql
+\ir 26-politica-medida-cuenta.sql
+\ir 27-categorias-comerciales.sql
+\ir 28-terminos-sentimiento.sql
+\ir 31-plantillas-del-chat.sql
+\ir 35-catalogos-operativos.sql
 
 COMMIT;

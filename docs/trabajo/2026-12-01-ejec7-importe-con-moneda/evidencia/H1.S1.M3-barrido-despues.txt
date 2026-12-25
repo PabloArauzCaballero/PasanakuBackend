@@ -1,0 +1,5 @@
+$ barrido_importes.py nucleo-financiero.yaml  (DESPUES de EJEC-7)
+servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml:1288	ConciliacionEnLista.ratioCobertura	(string decimal)
+# servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml: 1 importe(s) sin moneda
+# TOTAL: 1
+(ratioCobertura es un ratio de 6 decimales, no un importe: falso positivo declarado)

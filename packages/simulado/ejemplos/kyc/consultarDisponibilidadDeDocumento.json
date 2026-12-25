@@ -1,0 +1,50 @@
+{
+  "servicio": "kyc",
+  "operacion": "consultarDisponibilidadDeDocumento",
+  "metodo": "post",
+  "ruta": "/kyc/documentos/disponibilidad",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "disponible": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "disponible": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "disponible": true
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "disponible": true
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU01-03",
+        "mensaje": "Cuenta ya existe",
+        "detalle": {},
+        "trazaId": "traza-consultarDisponibilidadDeDocumento-rechazo"
+      }
+    }
+  }
+}

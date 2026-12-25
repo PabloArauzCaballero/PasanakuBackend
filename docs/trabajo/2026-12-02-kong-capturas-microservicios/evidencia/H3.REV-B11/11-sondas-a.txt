@@ -1,0 +1,75 @@
+== r11-00-generada
+kong running (version=200)
+POST /api/v1/qr/simulador/pagos/<uuid>                                        HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+GET  /api/v1/qr/simulador/pagos/<uuid>                                        HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/qr/simulador/avisos-de-pago                                      HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/cuentas-bancarias/<uuid>/verificacion-de-prueba                  HTTP 404 route=gateway--verificacion-de-prueba-fuera-de-produccion (eco: nada)
+POST /api/v1/qr/s%69mulador/pagos/<uuid>                                      HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/QR/Simulador/pagos/<uuid>                                        HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/qr;x/simulador/pagos/<uuid>                                      HTTP 404 route=gateway--separadores-codificados-fuera-de-produccion (eco: nada)
+POST /api/v1/aportes/..;/qr/simulador/pagos/<uuid>                            HTTP 404 route=gateway--separadores-codificados-fuera-de-produccion (eco: nada)
+POST /api/v1/aportes/%2e%2e/qr/simulador/pagos/<uuid>                         HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/entregas/..;/cuentas-bancarias/<uuid>/verificacion-de-prueba     HTTP 404 route=gateway--separadores-codificados-fuera-de-produccion (eco: nada)
+POST /api/v1/pagos/webhooks/..%2F..%2Fqr%2Fsimulador%2Fpagos%2F<uuid>         HTTP 200 route=aportes--publico--recibirwebhookpasarela     LLEGO POST /pagos/webhooks/..%2F..%2Fqr%2Fsimulador%2Fpagos%2F<uuid> ua=curl/8.5.0
+POST /api/v1/aportes/x                                                        HTTP 200 route=aportes--aportes                             LLEGO POST /aportes/x ua=curl/8.5.0
+-- eco, todo lo recibido en la corrida (agrupado):
+        15 LLEGO GET /actuator/health/readiness ua=
+         1 LLEGO POST /aportes/x ua=curl/8.5.0
+         1 LLEGO POST /pagos/webhooks/..%2F..%2Fqr%2Fsimulador%2Fpagos%2F<uuid> ua=curl/8.5.0
+== r11-01-healthcheck-pasivo
+kong running (version=200)
+POST /api/v1/qr/simulador/pagos/<uuid>                                        HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+GET  /api/v1/qr/simulador/pagos/<uuid>                                        HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/qr/simulador/avisos-de-pago                                      HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/cuentas-bancarias/<uuid>/verificacion-de-prueba                  HTTP 404 route=gateway--verificacion-de-prueba-fuera-de-produccion (eco: nada)
+POST /api/v1/qr/s%69mulador/pagos/<uuid>                                      HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/QR/Simulador/pagos/<uuid>                                        HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/qr;x/simulador/pagos/<uuid>                                      HTTP 404 route=gateway--separadores-codificados-fuera-de-produccion (eco: nada)
+POST /api/v1/aportes/..;/qr/simulador/pagos/<uuid>                            HTTP 404 route=gateway--separadores-codificados-fuera-de-produccion (eco: nada)
+POST /api/v1/aportes/%2e%2e/qr/simulador/pagos/<uuid>                         HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/entregas/..;/cuentas-bancarias/<uuid>/verificacion-de-prueba     HTTP 404 route=gateway--separadores-codificados-fuera-de-produccion (eco: nada)
+POST /api/v1/pagos/webhooks/..%2F..%2Fqr%2Fsimulador%2Fpagos%2F<uuid>         HTTP 200 route=aportes--publico--recibirwebhookpasarela     LLEGO POST /pagos/webhooks/..%2F..%2Fqr%2Fsimulador%2Fpagos%2F<uuid> ua=curl/8.5.0
+POST /api/v1/aportes/x                                                        HTTP 200 route=aportes--aportes                             LLEGO POST /aportes/x ua=curl/8.5.0
+-- eco, todo lo recibido en la corrida (agrupado):
+        15 LLEGO GET /actuator/health/readiness ua=
+         1 LLEGO POST /aportes/x ua=curl/8.5.0
+         1 LLEGO POST /pagos/webhooks/..%2F..%2Fqr%2Fsimulador%2Fpagos%2F<uuid> ua=curl/8.5.0
+== r11-02b-host-header-sin-marca
+kong running (version=200)
+POST /api/v1/qr/simulador/pagos/<uuid>                                        HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+GET  /api/v1/qr/simulador/pagos/<uuid>                                        HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/qr/simulador/avisos-de-pago                                      HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/cuentas-bancarias/<uuid>/verificacion-de-prueba                  HTTP 404 route=gateway--verificacion-de-prueba-fuera-de-produccion (eco: nada)
+POST /api/v1/qr/s%69mulador/pagos/<uuid>                                      HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/QR/Simulador/pagos/<uuid>                                        HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/qr;x/simulador/pagos/<uuid>                                      HTTP 404 route=gateway--separadores-codificados-fuera-de-produccion (eco: nada)
+POST /api/v1/aportes/..;/qr/simulador/pagos/<uuid>                            HTTP 404 route=gateway--separadores-codificados-fuera-de-produccion (eco: nada)
+POST /api/v1/aportes/%2e%2e/qr/simulador/pagos/<uuid>                         HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/entregas/..;/cuentas-bancarias/<uuid>/verificacion-de-prueba     HTTP 404 route=gateway--separadores-codificados-fuera-de-produccion (eco: nada)
+POST /api/v1/pagos/webhooks/..%2F..%2Fqr%2Fsimulador%2Fpagos%2F<uuid>         HTTP 200 route=aportes--publico--recibirwebhookpasarela     LLEGO POST /pagos/webhooks/..%2F..%2Fqr%2Fsimulador%2Fpagos%2F<uuid> ua=curl/8.5.0
+POST /api/v1/aportes/x                                                        HTTP 200 route=aportes--aportes                             LLEGO POST /aportes/x ua=curl/8.5.0
+-- eco, todo lo recibido en la corrida (agrupado):
+        15 LLEGO GET /actuator/health/readiness ua=
+         1 LLEGO POST /aportes/x ua=curl/8.5.0
+         1 LLEGO POST /pagos/webhooks/..%2F..%2Fqr%2Fsimulador%2Fpagos%2F<uuid> ua=curl/8.5.0
+== r11-03c-target-ipv6-mapeada
+kong estado=exited exit=1
+	/usr/local/share/lua/5.1/kong/init.lua:731: in function 'init'
+	init_by_lua(nginx-kong.conf:44):3: in main chunk
+== r11-07-termination-echo-en-route-que-reenvia
+kong running (version=200)
+POST /api/v1/qr/simulador/pagos/<uuid>                                        HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+GET  /api/v1/qr/simulador/pagos/<uuid>                                        HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/qr/simulador/avisos-de-pago                                      HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/cuentas-bancarias/<uuid>/verificacion-de-prueba                  HTTP 404 route=gateway--verificacion-de-prueba-fuera-de-produccion (eco: nada)
+POST /api/v1/qr/s%69mulador/pagos/<uuid>                                      HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/QR/Simulador/pagos/<uuid>                                        HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/qr;x/simulador/pagos/<uuid>                                      HTTP 404 route=gateway--separadores-codificados-fuera-de-produccion (eco: nada)
+POST /api/v1/aportes/..;/qr/simulador/pagos/<uuid>                            HTTP 404 route=gateway--separadores-codificados-fuera-de-produccion (eco: nada)
+POST /api/v1/aportes/%2e%2e/qr/simulador/pagos/<uuid>                         HTTP 404 route=gateway--simulador-fuera-de-produccion       (eco: nada)
+POST /api/v1/entregas/..;/cuentas-bancarias/<uuid>/verificacion-de-prueba     HTTP 404 route=gateway--separadores-codificados-fuera-de-produccion (eco: nada)
+POST /api/v1/pagos/webhooks/..%2F..%2Fqr%2Fsimulador%2Fpagos%2F<uuid>         HTTP 200 route=aportes--publico--recibirwebhookpasarela     LLEGO POST /pagos/webhooks/..%2F..%2Fqr%2Fsimulador%2Fpagos%2F<uuid> ua=curl/8.5.0
+POST /api/v1/aportes/x                                                        HTTP 200 route=aportes--aportes                             (eco: nada)
+-- eco, todo lo recibido en la corrida (agrupado):
+        15 LLEGO GET /actuator/health/readiness ua=
+         1 LLEGO POST /pagos/webhooks/..%2F..%2Fqr%2Fsimulador%2Fpagos%2F<uuid> ua=curl/8.5.0

@@ -11,7 +11,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.cumplimiento.aplicacion.CU46VerificarAlcance;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -44,7 +43,7 @@ class LicenciaControllerWebTest {
         return mvc.perform(get("/licencia/alcance")
                 .param("servicio", servicio)
                 .param("usuarioId", USUARIO.toString())
-                .with(Sesiones.como("SOPORTE")));
+                .with(Sesiones.como("PARTICIPANTE")));
     }
 
     @Test
@@ -67,7 +66,7 @@ class LicenciaControllerWebTest {
                 .thenReturn(new CU46VerificarAlcance.SalidaAlcance(
                         true,
                         "SANDBOX",
-                        new CU46VerificarAlcance.LimitesSandbox(500, "1000.00"),
+                        new CU46VerificarAlcance.LimitesSandbox(500, "1000.00", "USD"),
                         "entorno de prueba regulado"));
 
         pedir("BILLETERA")
@@ -77,7 +76,26 @@ class LicenciaControllerWebTest {
                 // Un «si» sin los topes deja al llamador operando fuera de lo
                 // autorizado sin enterarse.
                 .andExpect(jsonPath("$.limitesSandbox.usuarios").value(500))
-                .andExpect(jsonPath("$.limitesSandbox.montoOperacion").value("1000.00"));
+                .andExpect(jsonPath("$.limitesSandbox.montoOperacion").value("1000.00"))
+                // EJEC-7b (B-10, contrato 1.1.0): el tope de monto viaja con su moneda.
+                .andExpect(jsonPath("$.limitesSandbox.moneda").value("USD"));
+    }
+
+    @Test
+    @DisplayName("CU-46 · sandbox cuya moneda no se cargó: moneda null, presente y no inventada")
+    void sandboxSinMonedaTraeNull() throws Exception {
+        when(cu46.ejecutar(any(), any()))
+                .thenReturn(new CU46VerificarAlcance.SalidaAlcance(
+                        true,
+                        "SANDBOX",
+                        new CU46VerificarAlcance.LimitesSandbox(500, "1000.00", null),
+                        "entorno de prueba regulado"));
+
+        pedir("BILLETERA")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.limitesSandbox.montoOperacion").value("1000.00"))
+                .andExpect(jsonPath("$.limitesSandbox.moneda").hasJsonPath())
+                .andExpect(jsonPath("$.limitesSandbox.moneda").isEmpty());
     }
 
     @Test
@@ -95,7 +113,7 @@ class LicenciaControllerWebTest {
     }
 
     @Test
-    @DisplayName("CU-46 · el servicio consultado llega tal cual al caso de uso")
+    @DisplayName("CU-46 · el servicio consultado llega tal cual; el usuarioId del query se ignora (F1.L4.M25)")
     void loQueLlegaAlCasoDeUso() throws Exception {
         when(cu46.ejecutar(any(), any()))
                 .thenReturn(new CU46VerificarAlcance.SalidaAlcance(true, "LICENCIA", null, ""));
@@ -106,14 +124,16 @@ class LicenciaControllerWebTest {
         verify(cu46).ejecutar(capturada.capture(), any());
         org.assertj.core.api.Assertions.assertThat(capturada.getValue().servicio())
                 .isEqualTo("BILLETERA");
-        org.assertj.core.api.Assertions.assertThat(capturada.getValue().usuarioId())
-                .isEqualTo(Optional.of(USUARIO));
+        // `pedir` manda el id de OTRA persona en el query: no llega a ningun lado.
+        org.assertj.core.api.Assertions.assertThat(capturada.getValue())
+                .isEqualTo(CU46VerificarAlcance.EntradaAlcance.de("BILLETERA"));
     }
 
     @Test
     @DisplayName("CU-46 · 400: sin el servicio a verificar, que el contrato exige")
     void faltaElServicio() throws Exception {
-        mvc.perform(get("/licencia/alcance").with(Sesiones.como("SOPORTE"))).andExpect(status().isBadRequest());
+        mvc.perform(get("/licencia/alcance").with(Sesiones.como("PARTICIPANTE")))
+                .andExpect(status().isBadRequest());
         verifyNoInteractions(cu46);
     }
 }

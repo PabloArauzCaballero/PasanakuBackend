@@ -1,0 +1,24 @@
+[02:56:31] grupo 1556556d-7a72-433c-9eda-15e7c79cd841 · periodo 3 287e07d7-2100-46cb-9ef1-dfbfac38a557 · cuotas antes: 0
+[02:56:31] 1. se quita a svc_aportes el INSERT sobre aportes.evento_consumido (como REV-8)
+[02:56:31] 2. doble del reloj: el calendario entero se corre para que el periodo 3 empiece hoy (America/La_Paz)
+[02:57:01]    periodo 3 ABIERTO por el trabajo de grupos
+[02:57:01]    evento: PUBLICADO
+[02:57:01] 3. se espera a que el manejador de errores de la plataforma agote el backoff del listener
+[02:57:18]    lag del listener: offset=4 fin=4 lag=0
+[02:57:18]    cuotas del periodo 3 con el permiso quitado: 0
+[02:57:18] 4. se restaura el permiso
+[02:57:19]    cuotas del periodo 3 al restaurar: 0 (el listener ya no lo va a reintentar)
+[02:57:19] 5. se espera a la reconciliacion de periodos abiertos (cron del ensayo: segundo 30 de cada minuto)
+[02:57:32]    cuotas del periodo 3: 3
+[02:57:32] 6. se espera una vuelta mas: no tiene que crear nada
+[02:57:38] RESULTADO periodo 3: cuotas=3 cupos_distintos=3 generaciones=1 marca=1
+
+### Lineas del log de aportes (solo ids y conteos), sacadas despues del guion
+2026-12-02 02:54:30.043 [scheduling-3] INFO  b.a.a.t.ReconciliacionDePeriodosAbiertos [app=aportes traza=6a88be24-4a1b-491f-b22e-ed5b798232d6 cu= usr=] - R8-13 · reconciliacion de periodos abiertos OK: 0 leidos, 0 sin procesar recuperados, 0 cuotas nuevas, 0 rechazados
+2026-12-02 02:55:30.527 [scheduling-4] INFO  b.a.a.t.ReconciliacionDePeriodosAbiertos [app=aportes traza=f4ec1b40-f783-47de-9d41-0a2bf87f017f cu= usr=] - R8-13 · reconciliacion de periodos abiertos OK: 1 leidos, 0 sin procesar recuperados, 0 cuotas nuevas, 0 rechazados
+2026-12-02 02:56:30.532 [scheduling-5] INFO  b.a.a.t.ReconciliacionDePeriodosAbiertos [app=aportes traza=7b2c600f-26df-43a9-87f3-7d6d2e36d3d2 cu= usr=] - R8-13 · reconciliacion de periodos abiertos OK: 3 leidos, 0 sin procesar recuperados, 0 cuotas nuevas, 0 rechazados
+2026-12-02 02:57:15.687 [kafka-1] ERROR o.s.k.listener.DefaultErrorHandler [app=aportes traza=sin-traza cu= usr=] - Backoff ExponentialBackOffExecution{currentInterval=8000ms, multiplier=2.0, attempts=4} exhausted for aportaya.grupos.periodo_abierto-0@3
+2026-12-02 02:57:30.537 [scheduling-6] INFO  b.a.a.t.ReconciliacionDePeriodosAbiertos [app=aportes traza=f18eb788-3211-419b-aa07-f300461e1ee1 cu= usr=] - R8-13 · periodo 287e07d7-2100-46cb-9ef1-dfbfac38a557 recuperado: evento 44ac525c-9aa6-4cf3-a249-be7a2a665010 sin procesar, 3 cuota(s) nueva(s)
+2026-12-02 02:57:30.537 [scheduling-6] INFO  b.a.a.t.ReconciliacionDePeriodosAbiertos [app=aportes traza=f18eb788-3211-419b-aa07-f300461e1ee1 cu= usr=] - R8-13 · reconciliacion de periodos abiertos OK: 4 leidos, 1 sin procesar recuperados, 3 cuotas nuevas, 0 rechazados
+2026-12-02 02:58:30.531 [scheduling-7] INFO  b.a.a.t.ReconciliacionDePeriodosAbiertos [app=aportes traza=7811e464-58db-4a6e-bd63-6d380456bbec cu= usr=] - R8-13 · reconciliacion de periodos abiertos OK: 4 leidos, 0 sin procesar recuperados, 0 cuotas nuevas, 0 rechazados
+[02:58:47] despues de la vuelta de las 02:58:30: cuotas del periodo 3 = 3, generaciones = 1

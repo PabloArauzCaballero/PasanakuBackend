@@ -1,0 +1,51 @@
+Automatically searching for and using Vitest configuration file.
+❯ Building...
+✔ Building...
+Application bundle generation complete. [31.099 seconds] - 2026-12-03T04:39:49.690Z
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8113: Campo is not used within the template of AbrirCaso[0m [1m[35m[plugin angular-compiler][0m
+
+    /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/cumplimiento/alertas/abrir-caso.ts:22:21:
+[37m      22 │   imports: [Dialogo, [32mCampo[37m, AreaDeTexto, ErrorDeEnvio],
+         ╵                      [32m~~~~~[0m
+
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest-base.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/home/user/PasanakuBackend/apps/backoffice[39m
+
+Not implemented: Window's confirm() method
+Not implemented: Window's confirm() method
+ [31m❯[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts [2m([22m[2m7 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 161[2mms[22m[39m
+[31m     [31m×[31m vacío: grupo sin pagos con orden simulada se explica y no hay acciones[39m[32m 25[2mms[22m[39m
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[42m backoffice [49m[39m src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts[2m > [22mPantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18[2m > [22mvacío: grupo sin pagos con orden simulada se explica y no hay acciones
+[31m[1mAssertionError[22m: expected 'OperaciónCargar pagos simuladosSolo e…' to contain 'Aparecen cuando alguien paga una cuot…'[39m
+
+Expected: "Aparecen cuando alguien paga una cuota con la pasarela simulada activa."
+Received: "OperaciónCargar pagos simuladosSolo en el entorno de prueba: simular que la pasarela avisa los pagos de un periodo. Cada aviso va firmado por el mismo camino que la pasarela real y repetirlo no acredita dos veces.Entorno de prueba: pagos simulados. Nada de esto mueve dinero real.GrupoElegí un grupoGrupo sintético · GRP-PRUEBAPeriodoElegí un periodoEste grupo no tiene pagos esperando a la pasarela simulada."
+
+[36m [2m❯[22m src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts:[2m100:22[22m[39m
+    [90m 98|[39m     [35mawait[39m [34mconPagos[39m(f[33m,[39m { items[33m:[39m [] })
+    [90m 99|[39m     expect(texto(f)).toContain('Este grupo no tiene pagos esperando a …
+    [90m100|[39m     expect(texto(f)).toContain('Aparecen cuando alguien paga una cuota…
+    [90m   |[39m                      [31m^[39m
+    [90m101|[39m     [34mexpect[39m([34mboton[39m(f[33m,[39m [32m'Simular todos los pendientes'[39m))[33m.[39m[34mtoBeUndefined[39m()
+    [90m102|[39m   })
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m204 passed[39m[22m[90m (205)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1465 passed[39m[22m[90m (1466)[39m
+[2m   Start at [22m 04:39:50
+[2m   Duration [22m 43.26s[2m (transform 4.32s, setup 858ms, import 4.77s, tests 36.60s, environment 488ms)[22m
+

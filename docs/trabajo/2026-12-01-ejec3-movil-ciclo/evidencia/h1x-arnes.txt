@@ -1,0 +1,12 @@
+# H1.S2.M2 — app web + arnés
+$ flutter build web --profile --no-web-resources-cdn --dart-define=API=http://localhost:4200/api/v1  (apps/movil, Flutter 3.44.8)
+✓ Built build/web
+rc=0
+Antes: tokens (packages/tokens build + copia a diseno_flutter/lib/tokens), ./gradlew generateOpenApiClients, apps/movil/scripts/generar-clientes.sh (rc=0). Artefactos generados NO commiteados (clientes/dart/aportes queda con 1 línea de diferencia del generador: no es de este lote).
+
+## Arnés (evidencia/stack/arnes/arnes.js)
+- Semántica de Flutter encendida (flt-semantics-placeholder) -> locators por rol y nombre accesible.
+- escribir(): foco + espera 300 ms + tecleo a 60 ms/caracter + lectura del <input> de edición y reintento si no coincide. Causa del «P» de la vuelta 1: el tecleo empezaba antes de que Flutter creara el <input> (se perdía el primer carácter; visto: correo enmascarado «je***»).
+- OTP de 6 cajas: una caja por dígito (con tecleo corrido se perdían 3 de 6 al saltar el foco).
+- Cámara: --use-fake-device-for-media-stream + y4m 1920x1080 (el control de calidad pide >=1400 px).
+- Prueba: el correo y los nombres llegaron completos al servidor (borrador 200 con nombres/apellidos y el destino enmascarado correcto «ej***»), ver h1x-paso1.txt.

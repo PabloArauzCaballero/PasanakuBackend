@@ -14,6 +14,7 @@ import bo.aportaya.grupos.aplicacion.CU59CalcularPlazo;
 import bo.aportaya.grupos.aplicacion.CU64TraspasarCupo;
 import bo.aportaya.grupos.aplicacion.CU65Retirarse;
 import bo.aportaya.grupos.aplicacion.CU68Postular;
+import bo.aportaya.grupos.aplicacion.CU69Invitar;
 import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -46,9 +47,11 @@ import org.springframework.test.web.servlet.MockMvc;
         properties = {
             "aportaya.tarifas.codigo-tarifario=TAR-2026",
             "aportaya.grupo.afinidad-neutra=0.50",
+            "aportaya.grupos.ingreso.solo-por-invitacion=false",
             "aportaya.grupo.servicio-de-licencia=http://cumplimiento:8080",
             "aportaya.grupo.tope-de-reenvios-de-invitacion=3",
         })
+@MockitoBean(types = bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo.class)
 class GruposPostulacionWebTest {
 
     private static final UUID GRUPO = UUID.fromString("c4000000-0000-4000-8000-000000000001");
@@ -57,6 +60,9 @@ class GruposPostulacionWebTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private bo.aportaya.grupos.aplicacion.CanjearInvitacion canjearInvitacion;
 
     @MockitoBean
     private CU20CrearGrupo cu20;
@@ -74,7 +80,16 @@ class GruposPostulacionWebTest {
     private CU68Postular cu68;
 
     @MockitoBean
+    private bo.aportaya.grupos.aplicacion.CU68AceptarIngreso cu68Decision;
+
+    @MockitoBean
     private InvitacionesWeb invitaciones;
+
+    @MockitoBean
+    private AdmisionDelGrupo admision;
+
+    @MockitoBean
+    private CU69Invitar cu69;
 
     @MockitoBean
     private Consultas consultas;
@@ -86,7 +101,10 @@ class GruposPostulacionWebTest {
     private RespuestasAOtrosServicios respuestas;
 
     @MockitoBean
-    private SorteoDelGrupo sorteo;
+    private IntegrantesDelGrupo integrantesDelGrupo;
+
+    @MockitoBean
+    private GruposDeBackoffice gruposDeBackoffice;
 
     @Nested
     @DisplayName("CU-68 · postularse a un grupo")
@@ -151,5 +169,76 @@ class GruposPostulacionWebTest {
         // El alias llega entero: es lo unico con lo que `nucleo-financiero` puede
         // resolver a quien transferir.
         verify(respuestas).resolverAlias(org.mockito.ArgumentMatchers.eq("pablo.a"), any());
+    }
+
+    @Test
+    @DisplayName(
+            "D1 · matriz negativa del alias: sin token 401; sin BILLETERA_OPERAR 403 (ni con BILLETERA_VER ni como servicio)")
+    void aliasMatrizNegativa() throws Exception {
+        mvc.perform(get("/grupos/participantes/alias/{alias}", "pablo.a")).andExpect(status().isUnauthorized());
+        for (var sesion : new org.springframework.test.web.servlet.request.RequestPostProcessor[] {
+            Sesiones.sinPermisos(),
+            Sesiones.como("PARTICIPANTE", "BILLETERA_VER"),
+            Sesiones.como("SERVICIO_ENTREGAS", "ENTREGA_EJECUTAR")
+        }) {
+            mvc.perform(get("/grupos/participantes/alias/{alias}", "pablo.a").with(sesion))
+                    .andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(respuestas);
+    }
+
+    @Test
+    @DisplayName("v2 · resolver un alias por cuerpo: el alias NO va en la URL y llega entero a la respuesta")
+    void resolverAliasPorCuerpo() throws Exception {
+        when(respuestas.resolverAliasPorCuerpo(any(), any()))
+                .thenReturn(org.springframework.http.ResponseEntity.ok(
+                        new bo.aportaya.grupos.web.generado.modelo.AliasResuelto()));
+
+        mvc.perform(post("/grupos/participantes/resolver-alias")
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"alias\":\"pablo.a\"}"))
+                .andExpect(status().isOk());
+
+        verify(respuestas).resolverAliasPorCuerpo(org.mockito.ArgumentMatchers.eq("pablo.a"), any());
+    }
+
+    @Test
+    @DisplayName(
+            "v2 · invalido: cuerpo sin alias, alias vacio, alias de mas de 40 o campo extra -> 400 sin llegar al caso de uso")
+    void aliasPorCuerpoInvalido() throws Exception {
+        for (String cuerpo : new String[] {
+            "{}", "{\"alias\":\"\"}", "{\"alias\":\"" + "x".repeat(41) + "\"}", "{\"alias\":\"a\",\"otro\":1}"
+        }) {
+            mvc.perform(post("/grupos/participantes/resolver-alias")
+                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(cuerpo))
+                    .andExpect(status().isBadRequest());
+        }
+        verifyNoInteractions(respuestas);
+    }
+
+    @Test
+    @DisplayName(
+            "v2 · matriz negativa: sin token 401; sin BILLETERA_OPERAR 403 (ni con BILLETERA_VER ni como servicio)")
+    void aliasPorCuerpoMatrizNegativa() throws Exception {
+        String cuerpo = "{\"alias\":\"pablo.a\"}";
+        mvc.perform(post("/grupos/participantes/resolver-alias")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(cuerpo))
+                .andExpect(status().isUnauthorized());
+        for (var sesion : new org.springframework.test.web.servlet.request.RequestPostProcessor[] {
+            Sesiones.sinPermisos(),
+            Sesiones.como("PARTICIPANTE", "BILLETERA_VER"),
+            Sesiones.como("SERVICIO_ENTREGAS", "ENTREGA_EJECUTAR")
+        }) {
+            mvc.perform(post("/grupos/participantes/resolver-alias")
+                            .with(sesion)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(cuerpo))
+                    .andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(respuestas);
     }
 }

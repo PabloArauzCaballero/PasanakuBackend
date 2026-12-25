@@ -1,0 +1,18 @@
+# H2.S1.M1 · H1 de R0-636 · ANTES del arreglo (rojo esperado)
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*AislamientoTransaccionalDeSocioTest'
+3 tests completed, 3 failed
+   invariante 6: retirar y listar retiros verifican rol y step-up sin transaccion abierta -> org.opentest4j.AssertionFailedError: [consultarRepresentacion con una transaccion abierta]  | Expecting value to be false but was true
+   invariante 6: registrar y consultar la cuenta del negocio pregunta a publicidad sin transaccion abierta -> org.opentest4j.AssertionFailedError: [consultarRepresentacion con una transaccion abierta]  | Expecting value to be false but was true
+   invariante 6: consultar la billetera y sus movimientos pregunta a publicidad sin transaccion abierta -> org.opentest4j.AssertionFailedError: [consultarRepresentacion con una transaccion abierta]  | Expecting value to be false but was true
+
+# DESPUES del arreglo (sin @Transactional; TransactionTemplate tras las llamadas remotas; pruebas sin envolver)
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*AislamientoTransaccionalDeSocioTest' --tests '*CU148*' --tests '*CU149*'
+EXIT=0
+AislamientoTransaccionalDeSocioTest: tests=3 failures=0 errors=0 skipped=0
+CU148BilleteraDeSocioTest: tests=6 failures=0 errors=0 skipped=0
+CU148CuadreDelMayorTest: tests=1 failures=0 errors=0 skipped=0
+CU148PagoAlSocioTest: tests=7 failures=0 errors=0 skipped=0
+CU148RetencionConSocioTest: tests=4 failures=0 errors=0 skipped=0
+CU149CuentaDelNegocioTest: tests=11 failures=0 errors=0 skipped=0
+CU149RetiroDelSocioTest: tests=4 failures=0 errors=0 skipped=0
+CU149RetiroRechazosTest: tests=4 failures=0 errors=0 skipped=0

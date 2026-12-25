@@ -1,0 +1,17 @@
+$ python3 scripts/generar_ddl.py
+sql/ generado: 379 tablas · 742 claves foráneas · 880 índices · 602 CHECK
+Sin pendientes a nivel de datos.
+exit=0
+$ python3 scripts/catalogo_de_datos.py --escribir
+435 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+exit=0
+$ python3 scripts/inyectar_metadata.py
+Generado: /home/user/PasanakuBackend/sql/60_semillas/24-metadata-comentarios.sql (4571 líneas, 379 tablas, 4094 columnas)
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+exit=0
+$ python3 scripts/matriz_de_pruebas.py
+
+513 endpoints → docs/catalogo-de-flujos/matriz.md
+exit=0
+$ git status --short
+?? docs/trabajo/2026-12-09-dec3-tanda2-2/evidencia/M2-generadores.txt

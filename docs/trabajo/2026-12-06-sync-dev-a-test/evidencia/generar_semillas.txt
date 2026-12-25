@@ -1,0 +1,4 @@
+total: 7885 filas de semilla · validadas contra el modelo
+Generado: /home/user/PasanakuBackend/sql/60_semillas/24-metadata-comentarios.sql (4754 líneas, 393 tablas, 4263 columnas)
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json

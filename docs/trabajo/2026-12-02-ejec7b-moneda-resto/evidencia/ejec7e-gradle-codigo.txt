@@ -1,0 +1,10 @@
+EJEC-7e @ 222258b1e · gate de código (forma de la integración 24)
+=== ./gradlew spotlessCheck
+BUILD SUCCESSFUL in 22s
+exit=0
+=== ./gradlew testBarrido
+BUILD SUCCESSFUL in 1m 43s
+exit=0
+=== ./gradlew check -x test -x jacocoTestCoverageVerification -x jacocoTestReport
+BUILD SUCCESSFUL in 2m 41s
+exit=0

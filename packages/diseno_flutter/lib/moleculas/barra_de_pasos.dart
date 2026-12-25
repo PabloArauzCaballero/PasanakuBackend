@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/movimiento.dart';
 import '../tokens/tokens.dart';
 
 /// El paso N de M del alta: barra segmentada y el nombre del paso.
@@ -28,8 +29,12 @@ class BarraDePasos extends StatelessWidget {
             children: [
               for (var i = 1; i <= total; i += 1)
                 Expanded(
-                  child: Container(
-                    height: Espacio.s1,
+                  // Segmentos más gruesos que se llenan con un fundido: el paso que se
+                  // cumple se nota (ADR-053). El texto de abajo dice lo mismo en palabras.
+                  child: AnimatedContainer(
+                    duration: duracion(context, Movimiento.cambioDeEstado),
+                    curve: Movimiento.llega,
+                    height: Espacio.s2,
                     margin: EdgeInsets.only(right: i == total ? 0 : Espacio.s1),
                     decoration: BoxDecoration(
                       color: i <= actual ? t.brand : t.border,

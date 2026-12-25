@@ -1,0 +1,18 @@
+## ANTES — sql/00_base/03_permisos.sql de dev (da44e755), sin GRANT DELETE
+$ ./gradlew :servicios:notificaciones:integrationTest --tests '*CU83RolRealTest'
+4 tests completed, 3 failed
+BUILD FAILED in 34s
+suite bo.aportaya.notificaciones.CU83RolRealTest: tests=4 skipped=0 failures=3 errors=0
+  FAILED  Dado un envío sin proveedor para su canal y el rol real · Cuando se despacha · Entonces no se manda nada, sale de la cola y queda en cola muerta
+          ERROR: permission denied for table cola_envio
+  PASSED  El rol real sigue sin poder borrar el registro del envío: el permiso es solo sobre la cola
+  FAILED  Dado un envío que agota su único intento con el rol real · Cuando se despacha · Entonces sale de la cola viva y queda en cola muerta
+          ERROR: permission denied for table cola_envio
+  FAILED  Dado un envío en cola y el rol real del servicio · Cuando se despachan dos lotes seguidos · Entonces el proveedor recibe el mensaje una sola vez, sale de la cola y queda ENVIADO
+          ERROR: permission denied for table cola_envio
+
+## DESPUÉS — sql/ regenerado por esta rama (4 GRANT DELETE)
+$ ./gradlew :servicios:notificaciones:integrationTest --tests '*CU83RolRealTest'
+BUILD SUCCESSFUL in 21s
+
+

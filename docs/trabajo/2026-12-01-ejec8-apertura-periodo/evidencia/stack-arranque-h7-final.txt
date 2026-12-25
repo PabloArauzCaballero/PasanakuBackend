@@ -1,0 +1,44 @@
+compose perfil `todo`: 15 servicios -> despliegue/compose/servicios.yml
+[ciclo 04:16:11] infra: postgres pgbouncer redis kafka
+ Container aportaya-redis Healthy 
+ Container aportaya-postgres Healthy 
+ Container aportaya-kafka Healthy 
+ Container aportaya-pgbouncer Healthy 
+[ciclo 04:16:22] kafka: faltan 276 topicos
+crear-topicos: rc=0, topicos aportaya.* existentes: 277 de 277
+[ciclo 04:18:15] doble S3 (adobe/s3mock) arriba como 'minio:9000' con el bucket aportaya-archivos
+[ciclo 04:18:17] sql vuelta 1: aplicar.sql rc=0
+[ciclo 04:18:18] sql vuelta 1: 60_semillas/sembrar.sql rc=0
+[ciclo 04:18:18] sql vuelta 1: 61_dev/sembrar_dev.sql rc=0
+[ciclo 04:18:20] sql vuelta 2: aplicar.sql rc=0
+[ciclo 04:18:20] sql vuelta 2: 60_semillas/sembrar.sql rc=0
+[ciclo 04:18:20] sql vuelta 2: 61_dev/sembrar_dev.sql rc=0
+[ciclo 04:18:21] semillas: filas antes de la vuelta 2 = 1849 · despues = 1849
+[ciclo 04:18:21] tablas: 463
+[ciclo 04:18:33] imagenes: 16
+[cuentas] creadas: 4 · completadas: 0
+[ciclo 04:18:53] arrancando 15 servicios + gateway + nginx
+[ciclo 04:19:33] servicios healthy: 16/16
+aportaya-aportes	Up 39 seconds (healthy)
+aportaya-auditoria	Up 39 seconds (healthy)
+aportaya-cumplimiento	Up 39 seconds (healthy)
+aportaya-entregas	Up 39 seconds (healthy)
+aportaya-erp	Up 38 seconds (healthy)
+aportaya-garantia	Up 37 seconds (healthy)
+aportaya-gateway	Up 39 seconds (healthy)
+aportaya-grupos	Up 38 seconds (healthy)
+aportaya-identidad	Up 59 seconds (healthy)
+aportaya-inversiones	Up 37 seconds (healthy)
+aportaya-kafka	Up 3 minutes (healthy)
+aportaya-nginx	Up 35 seconds (healthy)
+aportaya-notificaciones	Up 38 seconds (healthy)
+aportaya-nucleo-financiero	Up 34 seconds (healthy)
+aportaya-organizador	Up 36 seconds (healthy)
+aportaya-pgbouncer	Up 3 minutes (healthy)
+aportaya-postgres	Up 3 minutes (healthy)
+aportaya-publicidad	Up 33 seconds (healthy)
+aportaya-redis	Up 3 minutes (healthy)
+aportaya-s3-doble	Up About a minute
+aportaya-tarifas	Up 32 seconds (healthy)
+aportaya-transparencia	Up 39 seconds (healthy)
+[ciclo 04:19:33] nginx /nginx-vivo -> 200

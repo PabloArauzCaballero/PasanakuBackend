@@ -1,0 +1,6 @@
+# H7.S2.M1 · R12-02: punto de invocacion del reproceso (proceso de una vez) + runbook docs/operacion/reproceso-cola-muerta.md
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*ReprocesoPorArranque*" --tests "*Relevo*"
+exit=0
+ReprocesoPorArranqueTest tests="2" failures="0" errors="0"   (reprocesa el topico pedido; rechaza uno ajeno o con salto de linea)
+RelevoAutoConfiguracionTest tests="3" failures="0" · RelevoConfiguracionTest tests="3" failures="0"
+# No cubierto: el comando docker compose run del runbook no se ejecuto contra un servicio real (el reproceso real esta probado en ReprocesoDeColaMuertaKafkaTest y CU80ColaMuertaKafkaTest).

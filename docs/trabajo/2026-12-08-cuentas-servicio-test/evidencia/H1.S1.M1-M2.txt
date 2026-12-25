@@ -1,0 +1,26 @@
+# H1.S1.M1 — compose propaga NUCLEO_FINANCIERO_SERVICIO_CLAVE (Mac, 2026-12-08)
+$ python3 scripts/generar_compose.py --coolify && grep -n NUCLEO_FINANCIERO_SERVICIO_CLAVE docker-compose.coolify.yml
+794:      NUCLEO_FINANCIERO_SERVICIO_CLAVE: "${NUCLEO_FINANCIERO_SERVICIO_CLAVE:-}"
+$ python -I scripts/test_generar_compose.py   (venv con pyyaml, igual que el CI)
+Ran 9 tests in 0.096s
+OK
+$ python scripts/auditoria/verificar_limites_compose.py
+Límites de memoria/CPU, una réplica Java y Hikari TEST verificados en los cuatro compose.
+
+# H1.S1.M2 — el guion conoce nucleo-financiero (VPS, copia del guion de la rama, </dev/null)
+$ bash aprovisionar-cuentas-servicio.sh --estado
+[estado] grupos SVCGRUPOS rol=existe cuenta=no clave=no asignado=no totp=no archivo=no
+[estado] entregas SVCENTREGAS rol=existe cuenta=no clave=no asignado=no totp=no archivo=no
+[estado] inversiones SVCINVERSION rol=existe cuenta=no clave=no asignado=no totp=no archivo=no
+[estado] garantia SVCGARANTIA rol=existe cuenta=no clave=no asignado=no totp=no archivo=no
+[estado] kyc SVCKYC rol=existe cuenta=no clave=no asignado=no totp=no archivo=no
+[estado] organizador SVCORGANIZA rol=existe cuenta=no clave=no asignado=no totp=no archivo=no
+[estado] nucleo-financiero SVCNUCLEOFIN rol=existe cuenta=no clave=no asignado=no totp=no archivo=no
+
+# Primer intento de H1.S1.M3 (reveló la deriva): las 7 transacciones rechazadas, nada a medias
+ERROR:  duplicate key value violates unique constraint "uq_usuario_correo"
+DETAIL:  Key (correo)=(null) already exists.
+ERROR: nucleo-financiero: la base rechazo el aprovisionamiento; no quedo nada a medias (una transaccion)
+[cuentas] creadas: 0 · completadas: 0
+TEST: CREATE UNIQUE INDEX uq_usuario_correo ON identidad.usuario USING btree (correo) NULLS NOT DISTINCT   (repo: sin la marca)
+25 indices con NULLS NOT DISTINCT en TEST; el repo declara 7 nombres (8 indices: documento_identidad en identidad y kyc); los 17 restantes son unicos de una columna opcional con la marca vieja.

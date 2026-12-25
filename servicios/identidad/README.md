@@ -18,8 +18,9 @@ Modulo 01 de la boveda — Identidad, Usuarios y Seguridad.
 | CU | Nombre | Estado |
 | --- | --- | --- |
 | CU-01 | Registro y apertura de billetera | **Implementado** |
-| CU-02 | Revisar el expediente de identidad | **Implementado** |
+| CU-02 | Revisar el expediente de identidad | Pasó a [`kyc`](../kyc/README.md) (H4.S3.M4); `identidad` consume `kyc.verificacion_resuelta` y habilita la cuenta |
 | CU-04 | Autenticar con MFA y registrar dispositivo | **Implementado** |
+| CU-07 | Foto de perfil propia: subirla y verla (`CU07FotoDePerfil`). **El prefijo no coincide con la bóveda:** allí CU-07 es «Ejercer derechos sobre datos personales», que implementa `auditoria` (`CU07EjercerDerechos`) | **Implementado** (solo la foto) |
 | CU-08 | Asignar y revocar roles de operador | **Implementado** |
 | CU-09 | Cambiar credenciales y solicitar la baja | **Implementado** |
 | CU-05 | Aceptar contrato de adhesión y tarifario | ⬜ sin implementar |
@@ -35,6 +36,12 @@ Modulo 01 de la boveda — Identidad, Usuarios y Seguridad.
 | Tema | De quien | Efecto |
 | --- | --- | --- |
 | | | |
+
+## Operaciones de servicio a servicio
+
+| Ruta | Identidad exigida | Lo pide | Que hace |
+| --- | --- | --- | --- |
+| `POST /usuarios/{id}/titularidad/verificacion` | `DATOS_SENSIBLES_LEER` **o** el rol `SERVICIO_ENTREGAS` (`@PermisoAlternativo`) | `entregas` (CU-18, R-SEG-02) | Contesta SOLO `{coincide: true|false}`, nunca el nombre ni el documento. La lectura es de sistema, acotada a ese booleano. **Pendiente de Seguridad:** el modelo de roles (que otro rol de operacion puede verificar) y un limite de consultas por servicio |
 
 ## Trabajos programados
 

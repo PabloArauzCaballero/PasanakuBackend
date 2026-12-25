@@ -1,0 +1,22 @@
+H5.S2.M5 · hojas inferiores con resorte, arrastrables e interrumpibles (2026-12-08)
+Entorno: Linux x86_64, Flutter 3.44.8.
+Pieza: `moviles/mostrar_hoja_de_marca.dart` (`mostrarHojaDeMarca`, `estiloDeHoja`): entra con `Movimiento.llegaConResorte`
+(resorte crítico muestreado, sin rebote), sale con `Movimiento.sale`, sin animación con reducir movimiento.
+Usada por `HojaDeConfirmacion.mostrar`, `mostrarHojaDeSeleccion` y `mostrarHojaDeLaTienda`.
+DECLARADO: lo que ya hace Flutter y se conserva — seguir al dedo, heredar la velocidad al soltar (rápido cierra, lento vuelve),
+cerrar si se suelta antes de la mitad. Al soltar NO se usa `resorteConImpulso`: `BottomSheet` resuelve la suelta con su
+propio `fling` y no admite sustituirlo sin reescribir el widget. 6 hojas de `apps/movil/lib/pantallas/{identidad,conversaciones}`
+(showModalBottomSheet directos con parámetros propios) NO se migraron.
+
+$ flutter test test/widget/mostrar_hoja_de_marca_test.dart   (diseno)
+00:01 +6: All tests passed!
+   (sube y termina exacto en 500 · tirón rápido cierra · arrastre lento vuelve a su sitio · se agarra a mitad de subida ·
+    reducir movimiento aparece de una vez · tocar fuera cierra)
+Hallazgo: soltar antes de la mitad de la subida cierra la hoja (comportamiento de Flutter, `_closeProgressThreshold`).
+$ diseno: flutter test test/unidad test/widget test/a11y test/goldens -> 00:49 +345: All tests passed!
+$ movil : suites completas + goldens                                  -> 04:09 +1764: All tests passed!
+$ flutter analyze (ambos) -> No issues found!
+Falta: MP4 normal/reducido (dispositivo); migrar las 6 hojas restantes.
+
+Nota posterior (misma sesión): `mostrarHojaDeMarca` pasa a `showDragHandle` nulo = tema (ver h3-s1-m3-superficies.txt); la prueba
+de la hoja suma «sin indicar el asa, manda el tema» y mide el sitio final con el asa: 7 pruebas en total (no 6).

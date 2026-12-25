@@ -1,0 +1,10 @@
+00:05 +7: /home/user/wt-dec3a/apps/movil/test/pasanaku/crear_grupo_plan_test.dart: inválido: 422 AP-CU20-07 por el aporte se ve en el campo monto y se conserva lo escrito
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU20-07 traza=traza-m15
+00:05 +8: /home/user/wt-dec3a/apps/movil/test/pasanaku/crear_grupo_plan_test.dart: inválido: 422 AP-CU20-07 por cupos se ve en el campo de cupos
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU20-07 traza=traza-m15b
+00:06 +9: /home/user/wt-dec3a/apps/movil/test/pasanaku/crear_grupo_plan_test.dart: R3-33: el inicio sugerido sale del reloj de la sesión, no del reloj del sistema
+00:06 +10: All tests passed!
+API rechazo GET <ruta-omitida> HTTP 401 codigo=AP-DESCONOCIDO traza=7d8df48bba0ac4e3778e34dada48dd55
+API rechazo GET /billetera/cuentas/propia HTTP 401 codigo=AP-DESCONOCIDO traza=c2e9929a047ba680842bc19c445cc2a8
+API rechazo GET /billetera/cuentas/propia HTTP 401 codigo=AP-DESCONOCIDO traza=520c1cd65bc5349f9d19ba8b5e56432d
+03:08 +1161: All tests passed!

@@ -1,0 +1,348 @@
+# H6.S1.M2 — regresion completa FINAL en la Mac sobre origin/dev · REG-H6c · 2026-12-05
+# Commit verificado: 8a2643b8bf4d44d61c12c5904113a8b6d9a4ffe3 (head de origin/dev al arrancar;
+#   "Merge pull request #609 claude/kong-i6-contract"; incluye #609 contract AML auditoria->cumplimiento y #613 marketplace ola 1)
+# Worktree /private/tmp/reg-h6c (detached). Rol: solo verificar. No se toco codigo de producto, PLAN.md ni REPORTE.md.
+# Maquina compartida (load ~10-18 durante la corrida). Trabajos pesados en serie con nice -n 10; Gradle bajo el candado
+# /private/tmp/pasanaku-gradle.lock (owner REG-H6c), liberado al terminar cada invocacion.
+# CI de GitHub en el mismo SHA: run 47543019042 success, pero SALTEO por deteccion de impacto "Frontend — Flutter y Angular",
+#   "App — goldens (Linux)" y "Contratos y clientes generados" -> para la app y los clientes esta corrida es la evidencia.
+
+## VEREDICTO
+FAIL en la corrida unica (exit=1), con TODOS los rojos clasificados y re-corridos; ningun PRODUCT_BUG demostrado.
+- Backend Gradle: 6351 tests, 11 rojos en 3 clases:
+  * inversiones contractTest 9/23: ENVIRONMENT demostrado (no hay `python` en el PATH de la Mac; con python->python3 23/23 PASS).
+  * comun-web CredencialDeServicioConfiguradaTest 1: ENVIRONMENT (plazo global 5s vencido con la maquina saturada; 3/3 PASS en 0,4-0,7s).
+  * transparencia CU71RechazosTest R-REP-03 1: INTERMITENTE -> TEST_BUG con causa por hipotesis (mezcla reloj de la JVM y now() de la
+    base); 3/3 PASS al re-correr. Causa NO demostrada (no se pudo reproducir la deriva de reloj).
+  Tras las re-corridas: los 3 modulos completos con check/build en verde -> 6351 tests, 0 rojos.
+- Gates Python: 19/19 exit 0 (intento 1: 2 rojos ENVIRONMENT por falta de pyyaml con python3 -I; corregido con venv como el CI).
+- Kong: kong config parse x3 exit 0 · construir_produccion.sh -> 132 PASS / 0 FAIL, exit 0. test_generar_gateway: 35 tests OK.
+- Web: yarn install, f0d, yarn lint (tambien --force, 0 cache), yarn typecheck, test:a11y, builds backoffice y web: exit 0.
+- yarn test:front: exit 1 SOLO por @aportaya/movil: 1317 PASS + 14 FAIL, las 14 'Pixel test failed' de goldens (mismas 14 que la
+  corrida Mac sobre 3dce9d746) -> en pasanaku-flutter-linux:3.44.8 los 7 archivos: 32/32 PASS. ENVIRONMENT (render macOS).
+Peldaño: TESTED (backend, Kong, web, app Flutter con goldens en Linux).
+
+## Entorno
+- macOS (Darwin 25.5.0) arm64 · Docker Desktop · Flutter 3.44.8 · Node 22 · yarn 4 · python3 3.14.6 (no existe `python`)
+- Postgres propio: docker run -d --name reg-h6c-pg -e POSTGRES_DB=pasanaku -e POSTGRES_USER=pasanaku -e POSTGRES_PASSWORD=pasanaku
+    -p 127.0.0.1:55476:5432 postgres:16   (usuario/clave iguales al CI, ci.yml:40-42 y :102-104)
+  cd sql && psql -v ON_ERROR_STOP=1 -f aplicar.sql            exit=0
+  ALTER DATABASE pasanaku SET app.entorno='dev'               exit=0
+  python3 scripts/generar_semillas.py                         exit=0 (sin diff)
+  sql/60_semillas/sembrar.sql x2                              exit=0 / exit=0
+  sql/61_dev/sembrar_dev.sql x2                               exit=0 / exit=0
+- env Gradle: BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:55476/pasanaku BD_USUARIO_ADMIN=pasanaku BD_CLAVE_ADMIN=pasanaku
+- Testcontainers sobre el Docker local.
+
+## 1. Gradle (mismo comando que REG-H6)
+$ nice -n 10 ./gradlew build webTest integrationTest contractTest sagaTest testBarrido --continue
+START 2026-12-05T17:22:06Z
+BUILD FAILED in 41m 57s
+394 actionable tasks: 269 executed, 83 from cache, 42 up-to-date
+END 2026-12-05T18:04:06Z exit=1
+(sin el rojo conocido de "clases OpenAPI generadas faltantes": no hizo falta re-correr por eso)
+Tareas rojas:
+> Task :plataforma:comun-web:test FAILED
+> Task :servicios:inversiones:contractTest FAILED
+> Task :servicios:transparencia:integrationTest FAILED
+
+Conteo desde build/test-results/<tarea>/TEST-*.xml (corrida unica, ANTES de re-correr):
+modulo                                        tarea               tests fail err skip
+plataforma/comun-archivos                     test                    7    0   0    0
+plataforma/comun-datos                        integrationTest        10    0   0    0
+plataforma/comun-datos                        test                    2    0   0    0
+plataforma/comun-dominio                      test                   93    0   0    0
+plataforma/comun-mensajeria                   integrationTest        19    0   0    0
+plataforma/comun-mensajeria                   test                   32    0   0    0
+plataforma/comun-mensajeria                   testBarrido             2    0   0    0
+plataforma/comun-pruebas                      contractTest           22    0   0    0
+plataforma/comun-pruebas                      integrationTest        15    0   0    0
+plataforma/comun-pruebas                      test                   64    0   0    0
+plataforma/comun-pruebas                      testBarrido             7    0   0    0
+plataforma/comun-web                          contractTest            9    0   0    0
+plataforma/comun-web                          integrationTest        10    0   0    0
+plataforma/comun-web                          test                   52    1   0    0
+plataforma/comun-web                          testBarrido             3    0   0    0
+plataforma/comun-web                          webTest                68    0   0    0
+servicios/aportes                             contractTest            3    0   0    0
+servicios/aportes                             integrationTest       272    0   0    0
+servicios/aportes                             test                   97    0   0    0
+servicios/aportes                             testBarrido             4    0   0    0
+servicios/aportes                             webTest               130    0   0    0
+servicios/auditoria                           integrationTest        81    0   0    0
+servicios/auditoria                           test                   66    0   0    0
+servicios/auditoria                           testBarrido             2    0   0    0
+servicios/auditoria                           webTest                82    0   0    0
+servicios/cumplimiento                        integrationTest       367    0   0    0
+servicios/cumplimiento                        test                   24    0   0    0
+servicios/cumplimiento                        testBarrido             2    0   0    0
+servicios/cumplimiento                        webTest                99    0   0    0
+servicios/entregas                            contractTest            4    0   0    0
+servicios/entregas                            integrationTest       228    0   0    0
+servicios/entregas                            test                   69    0   0    0
+servicios/entregas                            testBarrido             2    0   0    0
+servicios/entregas                            webTest               111    0   0    0
+servicios/erp                                 integrationTest       123    0   0    0
+servicios/erp                                 test                    5    0   0    0
+servicios/erp                                 testBarrido             2    0   0    0
+servicios/erp                                 webTest                52    0   0    0
+servicios/garantia                            contractTest            6    0   0    0
+servicios/garantia                            integrationTest       122    0   0    0
+servicios/garantia                            test                   54    0   0    0
+servicios/garantia                            testBarrido             2    0   0    0
+servicios/garantia                            webTest                58    0   0    0
+servicios/grupos                              contractTest           10    0   0    0
+servicios/grupos                              integrationTest       368    0   0    0
+servicios/grupos                              test                  145    0   0    0
+servicios/grupos                              testBarrido             2    0   0    0
+servicios/grupos                              webTest               180    0   0    0
+servicios/identidad                           contractTest           21    0   0    0
+servicios/identidad                           integrationTest       324    0   0    0
+servicios/identidad                           test                  210    0   0    0
+servicios/identidad                           testBarrido             3    0   0    0
+servicios/identidad                           webTest               180    0   0    0
+servicios/inversiones                         contractTest           23    9   0    0
+servicios/inversiones                         integrationTest       157    0   0    0
+servicios/inversiones                         sagaTest                8    0   0    0
+servicios/inversiones                         test                   36    0   0    0
+servicios/inversiones                         testBarrido             2    0   0    0
+servicios/inversiones                         webTest                38    0   0    0
+servicios/kyc                                 contractTest           13    0   0    0
+servicios/kyc                                 integrationTest        55    0   0    0
+servicios/kyc                                 test                   25    0   0    0
+servicios/kyc                                 testBarrido             2    0   0    0
+servicios/kyc                                 webTest                97    0   0    0
+servicios/notificaciones                      integrationTest       140    0   0    0
+servicios/notificaciones                      test                   89    0   0    0
+servicios/notificaciones                      testBarrido             2    0   0    0
+servicios/notificaciones                      webTest                47    0   0    0
+servicios/nucleo-financiero                   contractTest           12    0   0    0
+servicios/nucleo-financiero                   integrationTest       577    0   0    0
+servicios/nucleo-financiero                   test                  112    0   0    0
+servicios/nucleo-financiero                   testBarrido             4    0   0    0
+servicios/nucleo-financiero                   webTest               135    0   0    0
+servicios/organizador                         contractTest            4    0   0    0
+servicios/organizador                         integrationTest       134    0   0    0
+servicios/organizador                         test                   15    0   0    0
+servicios/organizador                         testBarrido             2    0   0    0
+servicios/organizador                         webTest                55    0   0    0
+servicios/publicidad                          integrationTest        81    0   0    0
+servicios/publicidad                          test                   19    0   0    0
+servicios/publicidad                          testBarrido             2    0   0    0
+servicios/publicidad                          webTest                37    0   0    0
+servicios/tarifas                             integrationTest       158    0   0    0
+servicios/tarifas                             test                   23    0   0    0
+servicios/tarifas                             testBarrido             2    0   0    0
+servicios/tarifas                             webTest                66    0   0    0
+servicios/transparencia                       contractTest            4    0   0    0
+servicios/transparencia                       integrationTest       166    1   0    0
+servicios/transparencia                       test                   27    0   0    0
+servicios/transparencia                       testBarrido             2    0   0    0
+servicios/transparencia                       webTest                55    0   0    0
+TOTAL                                                              6351   11   0    0
+
+### Rojo 1 — inversiones contractTest: 9 de 23 (AliadoSimuladoContratoTest 6, AliadoSimuladoFlujosContratoTest 3)
+AliadoSimuladoContratoTest > El catalogo llega firmado, con fecha de cotizacion, fuente y marcado SINTETICO FAILED
+    java.io.IOException: Cannot run program "python" (in directory "/private/tmp/reg-h6c"): Exec failed, error: 2 (No such file or directory)
+        at bo.aportaya.inversiones.ServidorDelAliadoSimulado.arrancarElSimulador(ServidorDelAliadoSimulado.java:70)
+Causa: servicios/inversiones/src/test/java/bo/aportaya/inversiones/ServidorDelAliadoSimulado.java:53-54 arranca el simulador con
+  new ProcessBuilder("python", "-m", "herramientas.aliado_simulado.servidor", ...). En la Mac solo existe python3 (`which python` -> not found).
+  En el CI (setup-python) `python` existe.
+Reproduccion de la causa (sin tocar el repo: enlace python -> python3 en un directorio del scratchpad al frente del PATH, daemon detenido antes):
+$ PATH=<scratchpad>/shim:$PATH ./gradlew :servicios:inversiones:contractTest --rerun
+BUILD SUCCESSFUL in 23s · exit=0
+TEST-...AliadoSimuladoContratoTest.xml tests="6" failures="0" errors="0"
+TEST-...AliadoSimuladoFlujosContratoTest.xml tests="3" failures="0" errors="0"
+TEST-...LibroPorHttpContratoTest.xml tests="8" failures="0" · LibroPorHttpCredencialContratoTest 3/0 · LibroPorHttpPactoContratoTest 3/0
+Clase: ENVIRONMENT (demostrado). Observacion para el dueño de inversiones (no aplicada): el test no es portable a macOS sin `python`;
+  usar "python3" o resolver el interprete haria la suite reproducible en cualquier Mac del equipo.
+
+### Rojo 2 — comun-web CredencialDeServicioConfiguradaTest.cuentaCompleta
+CredencialDeServicioConfiguradaTest > correcto: con cuenta de servicio completa entra por identidad y se renueva sola FAILED
+    java.util.concurrent.TimeoutException: cuentaCompleta() timed out after 5 seconds
+XML de la corrida roja: cuentaCompleta time="5.776" (las otras dos del mismo archivo: 0.004 y 0.012)
+El plazo es el global de la suite unitaria: buildSrc/src/main/kotlin/aportaya.base.gradle.kts:147
+  systemProperty("junit.jupiter.execution.timeout.default", "5s"). El test solo construye CredencialPorLogin (HttpClient + ObjectMapper,
+  primera carga de clases de la JVM de prueba); no hay red ni espera.
+Re-corridas (una a una, --rerun):
+$ ./gradlew :plataforma:comun-web:test --tests '...CredencialDeServicioConfiguradaTest' --rerun   x3
+  1: exit=0 tests=3 failures=0 cuentaCompleta time=0.401
+  2: exit=0 tests=3 failures=0 cuentaCompleta time=0.422
+  3: exit=0 tests=3 failures=0 cuentaCompleta time=0.715
+  uptime al terminar: load averages 8.67 13.13 18.45 (la corrida roja fue con load ~13-18 y Gradle en paralelo)
+Clase: ENVIRONMENT (maquina saturada: el mismo test tarda 0,4-0,7 s sin carga y 5,8 s con load ~18; no hubo espera ni red que explique otra
+  cosa). No se subio ningun plazo. Riesgo registrado: con el plazo global de 5 s, el primer test de una JVM paga la carga de clases y
+  puede vencer en maquinas cargadas.
+
+### Rojo 3 — transparencia CU71RechazosTest."rechaza por R-REP-03" (INTERMITENTE)
+CU71RechazosTest > rechaza por R-REP-03 FAILED
+    java.lang.AssertionError:
+    Expecting actual:
+      "ERROR: range lower bound must be less than or equal to range upper bound"
+    to contain:
+      "R-REP-03"
+        at bo.aportaya.transparencia.CU71RechazosTest.rechazaRREP03(CU71RechazosTest.java:129)
+Re-corridas (--rerun, una a una):
+$ ./gradlew :servicios:transparencia:integrationTest --tests 'bo.aportaya.transparencia.CU71RechazosTest' --rerun   x3
+  1: exit=0 tests=5 failures=0 · 2: exit=0 tests=5 failures=0 · 3: exit=0 tests=5 failures=0
+Analisis:
+- El caso de uso escribe vigente_desde con el reloj de la JVM: CU71RecalcularPuntaje.java:76
+  `OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);` (en el test, Reloj.delSistema(): BaseDeTransparencia.java:131-132).
+- El test cierra la vigencia con el reloj de la BASE: CU71RechazosTest.java:115 `UPDATE ... SET vigente_hasta = now()`, y el rango
+  tstzrange(vigente_desde, vigente_hasta) (sql/40_reglas/restricciones.sql:1082/1612/2783) exige desde <= hasta.
+- El error observado ("range lower bound must be <= upper bound") es exactamente now() de Postgres < vigente_desde de la JVM: el reloj
+  del contenedor (VM de Docker Desktop) por detras del de la Mac en mas de lo que separa las dos transacciones.
+- Medicion posterior de la deriva (psql al contenedor, hora del host antes/despues): 5 muestras, el reloj de la VM siempre dentro del
+  intervalo del host (deriva < 3 ms en ese momento). NO se pudo reproducir la deriva -> la causa queda como HIPOTESIS, no demostrada.
+Clase: TEST_BUG (intermitente = bug hasta demostrar lo contrario): la asercion depende de que dos relojes distintos (JVM y Postgres)
+  esten alineados; el disparador es ENVIRONMENT (deriva de reloj de la VM de Docker bajo carga). La invariante de negocio (R-REP-03) no
+  llego a evaluarse en la corrida roja; en las 3 re-corridas si. Correccion propuesta al dueño de transparencia (no aplicada):
+  usar en el SQL del test un instante >= vigente_desde (p. ej. greatest(now(), vigente_desde) o el mismo Reloj del caso de uso).
+
+### Modulos con rojo, completos tras las re-corridas (check/jacoco/build, con el shim de python)
+$ ./gradlew :plataforma:comun-web:build :servicios:inversiones:build :servicios:transparencia:build :servicios:inversiones:contractTest \
+    :servicios:transparencia:integrationTest :plataforma:comun-web:webTest :plataforma:comun-web:integrationTest erroresCatalogo spotlessCheck --continue
+BUILD SUCCESSFUL in 50s · 150 actionable tasks: 6 executed, 144 up-to-date · exit=0
+Conteo XML despues: comun-web test 52/0 · inversiones contractTest 23/0 · transparencia integrationTest 166/0 · TOTAL 6351 tests 0 fallos.
+
+### Diferencias de conteo contra REG-H6 (e340e05e8 -> 8a2643b8b): +173 tests, explicadas por lo que entro a dev
+plataforma/comun-pruebas   contractTest     20 ->  22  (+2)
+servicios/entregas         test             68 ->  69  (+1)
+servicios/grupos           integrationTest 366 -> 368  (+2)   (CU64 ya no rojo; #617 kong-h6-cu64-intermitente)
+servicios/identidad        contractTest      4 ->  21  (+17)
+servicios/identidad        integrationTest 329 -> 324  (-5)
+servicios/identidad        test            203 -> 210  (+7)
+servicios/identidad        webTest         237 -> 180  (-57)  (13 archivos de test de KYC borrados/movidos de identidad, #601)
+servicios/kyc              (nuevo)           0 -> 192  (contract 13, integration 55, test 25, testBarrido 2, webTest 97; #601 separacion KYC)
+servicios/organizador      contractTest      0 ->   4  (+4)
+servicios/organizador      integrationTest 128 -> 134  (+6)
+servicios/publicidad       test             16 ->  19  (+3)   (#613 marketplace)
+servicios/publicidad       webTest          36 ->  37  (+1)
+Ningun modulo perdio tests sin explicacion: las bajas de identidad coinciden con la mudanza a kyc.
+
+## 2. Gates de Python (los 19 de REG-H6; git diff acotado a las rutas que diffea ci.yml)
+Intento 1 (python3 del sistema): 17/19 — test_generar_gateway y test_generar_compose exit=1:
+  File "/private/tmp/reg-h6c/scripts/test_generar_compose.py", line 16, in <module>
+    import yaml
+  ModuleNotFoundError: No module named 'yaml'
+  -> ENVIRONMENT (setup propio): pyyaml esta en el site de usuario y `python3 -I` lo ignora. El CI hace `pip install pyyaml`
+     (ci.yml:188, :218). Se creo un venv en el scratchpad con pyyaml 6.0.4 y se repitieron los 19.
+Intento 2 (venv con pyyaml):
+python3 scripts/generar_ddl.py >/dev/null && git diff --exit-code --stat -- sql/	exit=0
+python3 scripts/verificar_boveda.py	exit=0
+python3 scripts/verificar_seguridad.py	exit=0
+python3 scripts/verificar_carriles.py	exit=0
+python3 scripts/verificar_maqueta.py	exit=0
+python3 scripts/verificar_criterios.py	exit=0
+python3 -I scripts/verificar_narrativas.py	exit=0
+python3 -I scripts/test_catalogo_de_datos.py	exit=0
+python3 -I scripts/catalogo_de_datos.py --escribir >/dev/null && git diff --exit-code --stat -- docs/catalogo-de-datos.md servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json	exit=0
+python3 -I scripts/test_generar_gateway.py	exit=0
+python3 scripts/generar_gateway.py --verificar	exit=0
+python3 scripts/verificar_pruebas_web.py	exit=0
+python3 scripts/validar_flujos.py	exit=0
+python3 scripts/generar_k8s.py >/dev/null && git diff --exit-code --stat -- despliegue/k8s	exit=0
+python3 -I scripts/test_generar_compose.py	exit=0
+python3 scripts/generar_compose.py --coolify >/dev/null && git diff --exit-code --stat -- docker-compose.coolify.yml despliegue/coolify/	exit=0
+python3 scripts/auditoria/verificar_limites_compose.py	exit=0
+python3 scripts/generar_postman.py >/dev/null && git diff --exit-code --stat -- postman	exit=0
+python3 scripts/generar_catalogo_operaciones.py >/dev/null && git diff --exit-code --stat -- servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json	exit=0
+Resumen: 19/19 exit=0. test_generar_gateway: "Ran 35 tests ... OK" · test_catalogo_de_datos: 13 OK · test_generar_compose: 7 OK.
+git status tras los generadores: limpio (antes de generateOpenApiClients).
+
+## 3. Kong
+$ for c in kong.yml kong.test.yml kong.desplegado.yml; do docker run --rm -v despliegue/kong:/k:ro -e KONG_DATABASE=off kong:3.9.1 kong config parse /k/$c; done
+parse successful x3 · exit=0 x3
+$ nice -n 10 despliegue/kong/construir_produccion.sh regh6c     (FROM kong:3.9.1; llama a probar_guardia.sh)
+132 lineas PASS · 0 FAIL
+GUARDIA OK: aportaya/kong:regh6c no arranca con la pasarela simulada fuera de local/test
+OK: aportaya/kong:regh6c trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) y la guardia de arranque
+exit=0   (imagen aportaya/kong:regh6c borrada al terminar)
+
+## 4. Clientes, web y app Flutter (yarn, nunca npm/pnpm)
+$ ./gradlew generateOpenApiClients --no-parallel --no-build-cache     BUILD SUCCESSFUL in 25s · exit=0
+  test -s clientes/angular/identidad/index.ts && test -s clientes/dart/identidad/pubspec.yaml && grep "sdk: '>=3.8.0" -> ok
+$ yarn install --immutable                                            exit=0
+$ f0d: yarn workspace @aportaya/tokens build && ... simulado build && ... diseno-flutter build && ... movil build   exit=0
+$ yarn lint                                                           exit=0 (10/10; 8 de cache de turbo)
+$ yarn lint --force                                                   exit=0 (Tasks: 10 successful, 10 total · Cached: 0 cached)
+$ yarn typecheck                                                      exit=0 (14/14; diseno-flutter y movil: "No issues found!")
+$ yarn test:front --continue --concurrency=1                          exit=1  (solo @aportaya/movil)
+    @aportaya/ui 233 · simulado 480 · tokens 52 · dominio-cliente 44 · tutoriales 9 · backoffice 1572 · web 74 (todos passed)
+    @aportaya/diseno-flutter: 00:19 +195: All tests passed!
+    @aportaya/movil: 03:47 +1317 -14: Some tests failed.
+$ yarn test:a11y --continue --concurrency=1                           exit=0 (14/14)
+    diseno-flutter +16 · ui 9 · movil +6 · web 8 · backoffice 105 (todos passed)
+$ yarn workspace @aportaya/backoffice build                           exit=0
+$ yarn workspace @aportaya/web build                                  exit=0
+  avisos de presupuesto (WARNING, no error; los mismos 3 que REG-H6): tabla-de-datos.css 4.48 kB/4 kB · bundle initial 516.61 kB/500 kB ·
+  pantalla-de-parametros-financieros.scss 6.26 kB/6 kB
+(--concurrency=1 en test:front/test:a11y para no saturar la maquina compartida; no cambia que pruebas corren.)
+
+### Rojo 4 — app movil test:front: 14 fallas, todas goldens 'Pixel test failed' (mismas 14 que H6.S1.M2-mac.txt)
+test/identidad/componentes_de_fase_test.dart: captura la cabecera integrada de fase 2 a 360 por 800
+test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+test/identidad/motivo_de_salida_en_ingreso_test.dart: avisa una vez cuando la sesión caducó por el tope de 8 horas
+test/identidad/motivo_de_salida_en_ingreso_test.dart: informa una vez cuando la sesión se cerró por otra razón
+test/identidad/nota_de_custodia_visible_test.dart: ingreso {360,768,1280} x {light,dark} texto 130.0% (6 casos)
+test/widget/ilustracion_de_pauta_golden_test.dart: golden de las nueve escenas de ejemplo
+test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+test/widget/paso_capturas_test.dart: el marco conserva las dos elevaciones tokenizadas
+test/widget/pautas_publicas_golden_test.dart: captura pautas públicas en 360 dp
+Mensajes: Golden "goldens/anverso-360.png": Pixel test failed, 4.47% · cabecera_fase_2_360.png 0.97% · capturas_marco_claro_360.png 1.03% ·
+  capturas_marco_oscuro_360.png 1.02% · capturas_peek_360.png 3.42% · ilustracion_de_pauta_escenas.png 1.01% · pautas_publicas_360.png 4.32% ·
+  y 8 'Pixel test failed' de 1.84% a 7.39% (nota_de_custodia / motivo_de_salida) — mismos porcentajes que la corrida Mac sobre 3dce9d746.
+Contraprueba en Linux (regla de la casa: goldens en Linux amd64, Flutter 3.44.8), sin puertos, sobre una COPIA en el scratchpad de
+  apps/movil, packages, clientes/dart (ya generados), settings.gradle.kts y las carpetas docs/trabajo que leen los tests (11 de 12;
+  docs/trabajo/2026-11-23-continuar-traspaso no existe en dev y ningun test de estos 7 la lee):
+$ docker run --rm --platform linux/amd64 -v <copia>:/repo -w /repo/apps/movil pasanaku-flutter-linux:3.44.8 \
+    flutter test <los 7 archivos> --timeout 120s      (mismo comando que H6.S1.M2-mac.txt)
+00:37 +32: All tests passed!
+exit=0
+Clase: ENVIRONMENT (plataforma de render macOS vs Linux). No se regenero ningun golden.
+
+## Comparacion
+| Etapa                         | REG-H6 nube e340e05e8            | Mac 3dce9d746 (H6.S1.M2-mac)        | REG-H6c Mac 8a2643b8b                          |
+|-------------------------------|----------------------------------|-------------------------------------|------------------------------------------------|
+| Gradle tests (XML)            | 6178 · 1 rojo (CU64, TEST_BUG)   | no corrido                          | 6351 · 11 rojos 1a corrida -> 0 tras re-corrida |
+| Rojos Gradle                  | grupos CU64 (intermitente)       | —                                   | inversiones x9 ENV · comun-web x1 ENV · CU71 x1 TEST_BUG intermitente |
+| Gates Python                  | 19/19                            | —                                   | 19/19 (intento 1: 17/19 por pyyaml, ENV)       |
+| Kong probar_guardia           | 132 PASS / 0 FAIL                | —                                   | 132 PASS / 0 FAIL (+ config parse x3)          |
+| yarn lint                     | exit 127 (sin dart) / 8 de 8 sin Flutter | exit 0                      | exit 0 (y --force exit 0)                      |
+| typecheck                     | exit 0 sin Flutter               | dart analyze No issues              | exit 0, incluye Flutter                        |
+| vitest test:front             | 44/52/460/233/9/74/1569          | —                                   | 44/52/480/233/9/74/1572                         |
+| test:a11y                     | ui 9 · web 8 · backoffice 105    | movil 6                             | ui 9 · web 8 · backoffice 105 · movil 6 · diseno 16 |
+| diseno_flutter test:front     | BLOCKED (sin SDK)                | 195 PASS                            | 195 PASS                                       |
+| app movil test:front          | BLOCKED (sin SDK)                | 1317 PASS + 14 golden Mac           | 1317 PASS + 14 golden Mac                      |
+| goldens en Linux (7 archivos) | —                                | 32/32 PASS                          | 32/32 PASS                                     |
+| builds backoffice / web       | exit 0 (3 avisos presupuesto)    | —                                   | exit 0 (los mismos 3 avisos)                   |
+
+## Rojos y clase
+| Rojo | Clase | Intermitente | Evidencia |
+| inversiones contractTest AliadoSimulado* (9) | ENVIRONMENT (demostrado: sin `python`) | no | §1 Rojo 1, 23/23 con python->python3 |
+| comun-web CredencialDeServicioConfiguradaTest.cuentaCompleta | ENVIRONMENT (carga de la maquina, plazo global 5s) | si | §1 Rojo 2, 3/3 PASS en 0,4-0,7 s |
+| transparencia CU71RechazosTest R-REP-03 | TEST_BUG (relojes JVM vs Postgres); causa HIPOTESIS | si | §1 Rojo 3, 3/3 PASS; deriva no reproducida |
+| app movil 14 goldens | ENVIRONMENT (render macOS) | no | §4, Linux 32/32 PASS |
+| gates test_generar_gateway / test_generar_compose (intento 1) | ENVIRONMENT (setup propio: pyyaml) | — | §2 |
+
+## Observacion (no rojo del CI): deriva de artefactos generados no gateados (DATA) — sigue y crecio respecto de REG-H6
+Tras generateOpenApiClients + f0d (simulado build), el worktree de dev queda con 4 modificados y 31 sin versionar:
+ M clientes/dart/nucleo-financiero/lib/aportaya_cliente_nucleofinanciero.dart
+ M clientes/dart/organizador/lib/aportaya_cliente_organizador.dart
+ M packages/simulado/ejemplos/identidad/asignarRolesUsuarioInterno.json
+ M packages/simulado/ejemplos/publicidad/listarCatalogoDeAliados.json
+ 4 files changed, 15 insertions(+), 119 deletions(-)
+?? 31 archivos en packages/simulado/ejemplos/ (aportes x4, entregas x3, kyc x1, nucleo-financiero x6, organizador x1, publicidad x16)
+(REG-H6: 3 modificados + 18 sin versionar.) No se commitearon; el worktree se borro.
+
+## No cubierto
+- e2eTest / e2e Playwright de web y backoffice, navegacion en simulador iOS, imagenes bootJar/docker, smoke Postman/newman,
+  escaneos de seguridad (gitleaks/OSV): fuera del pedido.
+- La causa del intermitente CU71 no se demostro (deriva de reloj no reproducida); queda hipotesis.
+- inversiones contractTest verde solo con el enlace python->python3 (no con el PATH tal cual de la Mac).
+- Los goldens se compararon en Linux solo para los 7 archivos que fallaron en macOS (el resto de la app ya paso en macOS).
+- Las verificaciones de la base de semillas del job "base" (verificaciones.sql, permisos) no se corrieron; solo aplicar + semillas x2.
+
+## Limpieza
+Contenedor reg-h6c-pg borrado · ./gradlew --stop · candado /private/tmp/pasanaku-gradle.lock liberado · worktree /private/tmp/reg-h6c
+removido · imagen aportaya/kong:regh6c borrada. No se toco ningun otro contenedor, base compartida, VPS ni remoto frontend-mirror.

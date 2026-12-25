@@ -1,0 +1,17 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "pagarAlTercero",
+  "metodo": "post",
+  "ruta": "/billetera/retenciones/{retencionId}/pago-a-tercero",
+  "escenarios": {
+    "rechazo": {
+      "estado": 410,
+      "cuerpo": {
+        "codigo": "AP-CU13-10",
+        "mensaje": "Operacion retirada",
+        "detalle": {},
+        "trazaId": "traza-pagarAlTercero-retirada"
+      }
+    }
+  }
+}

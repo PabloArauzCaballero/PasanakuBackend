@@ -1,0 +1,33 @@
+# Base descartable local (docker postgres:16, puerto 5433). Datos 100% SINTETICOS. FK y triggers ACTIVOS.
+$ psql -f aplicar.sql   # esquema de dev @da44e755
+exit=0
+$ usuario SINTETICO + cierre previo (sin columna moneda todavia)
+INSERT 0 1
+INSERT 0 1
+$ psql -f aplicar.sql   # esquema de la RAMA sobre esa base (1a)
+exit=0
+psql:/repo/sql/15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:/repo/sql/15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:/repo/sql/15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+$ la fila previa tras la actualizacion
+   fecha    | total_recaudado | moneda | moneda_nula 
+------------+-----------------+--------+-------------
+ 2026-11-01 |            4.44 |        | t
+(1 row)
+
+$ 2a aplicacion (idempotencia)
+exit=0
+filas_cierre=1
+$ restriccion de dominio (R-BIL-29)
+         conname         |                                pg_get_constraintdef                                
+-------------------------+------------------------------------------------------------------------------------
+ ck_cierre_diario_moneda | CHECK (((moneda IS NULL) OR (moneda = ANY (ARRAY['BOB'::bpchar, 'USD'::bpchar]))))
+(1 row)
+
+$ valores fuera de dominio: la base los rechaza
+ERROR:  new row for relation "cierre_diario" violates check constraint "ck_cierre_diario_moneda"
+ERROR:  new row for relation "cierre_diario" violates check constraint "ck_cierre_diario_moneda"
+$ control: USD entra
+BEGIN
+INSERT 0 1
+ROLLBACK

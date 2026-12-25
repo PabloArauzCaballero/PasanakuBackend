@@ -4,12 +4,15 @@ import bo.aportaya.aportes.aplicacion.CU100RecibirWebhookPasarela;
 import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
+import bo.aportaya.aportes.aplicacion.DevolucionDeUnPago;
 import bo.aportaya.aportes.dominio.ProveedorDeSecretoWebhook;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
+import bo.aportaya.aportes.infraestructura.DisputaPagoRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
 import bo.aportaya.aportes.infraestructura.ProveedorPagoRepositorio;
 import bo.aportaya.aportes.infraestructura.WebhookRepositorio;
+import bo.aportaya.aportes.infraestructura.pasarela.simulada.InterpreteDeWebhookJson;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -43,6 +46,7 @@ abstract class BaseDeAportes {
     protected static Consumidos consumidos;
 
     protected static CU21CobrarAporte cobroCU;
+    protected static bo.aportaya.aportes.aplicacion.AcreditacionDeOrdenDeCobro acreditacionDeOrden;
     protected static CU19ReembolsarPago reembolsoCU;
     protected static CU99EnrutarProveedor proveedorCU;
     protected static CU100RecibirWebhookPasarela webhookCU;
@@ -50,11 +54,26 @@ abstract class BaseDeAportes {
     /** El mismo secreto que firma el doble de la pasarela en los tests (Q-02). */
     protected static final String SECRETO_DE_PRUEBA = "secreto-webhook-de-prueba-para-tests";
 
+    /**
+     * La base de la corrida: la del contenedor compartido o, si esta {@code APORTAYA_TEST_DB_URL}, una
+     * PostgreSQL ya armada con {@code sql/aplicar.sql} (el mismo gancho que {@code BaseDeCU04} de identidad,
+     * para correr sin Docker).
+     */
+    private static DataSource fuente() {
+        String urlExterna = System.getenv("APORTAYA_TEST_DB_URL");
+        if (urlExterna != null && !urlExterna.isBlank()) {
+            return new DriverManagerDataSource(
+                    urlExterna,
+                    System.getenv().getOrDefault("APORTAYA_TEST_DB_USER", "pasanaku"),
+                    System.getenv().getOrDefault("APORTAYA_TEST_DB_PASSWORD", ""));
+        }
+        var contenedor = BaseDePrueba.contenedor();
+        return new DriverManagerDataSource(contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+    }
+
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = fuente();
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
         dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
@@ -66,14 +85,19 @@ abstract class BaseDeAportes {
         var obligaciones = new ObligacionRepositorio();
         var pagos = new PagoRepositorio();
 
-        cobroCU = new CU21CobrarAporte(datos, obligaciones, pagos, outbox, Reloj.delSistema());
+        cobroCU = new CU21CobrarAporte(
+                datos, obligaciones, pagos, outbox, BaseDeCalendario.mora(Reloj.delSistema()), Reloj.delSistema());
+        acreditacionDeOrden = new bo.aportaya.aportes.aplicacion.AcreditacionDeOrdenDeCobro(
+                new bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio(), obligaciones, cobroCU, outbox);
         reembolsoCU = new CU19ReembolsarPago(
                 datos,
                 pagos,
+                new DisputaPagoRepositorio(),
                 obligaciones,
                 consumidos,
                 outbox,
                 new AuditoriaRepositorio(),
+                new DevolucionDeUnPago(obligaciones, BaseDeCalendario.mora(Reloj.delSistema())),
                 Reloj.delSistema(),
                 Duration.ofDays(7));
         proveedorCU = new CU99EnrutarProveedor(
@@ -87,7 +111,8 @@ abstract class BaseDeAportes {
                 pagos,
                 secretoFijo,
                 Reloj.delSistema(),
-                new ObjectMapper());
+                new InterpreteDeWebhookJson(new ObjectMapper()),
+                acreditacionDeOrden);
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

@@ -1,0 +1,17 @@
+  ✓  18 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio datos — tablet × dark (1.8s)
+  ✓  19 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio vacio — tablet × dark (1.9s)
+  ✓  20 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio error — tablet × dark (1.2s)
+  ✓  21 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:58:9 › roles internos con solicitudes — escritorio × light (1.9s)
+  ✓  22 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:67:9 › roles internos formulario de nuevo rol — escritorio × light (2.1s)
+  ✓  23 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio datos — escritorio × light (1.8s)
+  ✓  24 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio vacio — escritorio × light (1.9s)
+  ✓  25 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio error — escritorio × light (1.9s)
+  ✓  26 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:58:9 › roles internos con solicitudes — escritorio × dark (2.0s)
+  ✓  27 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:67:9 › roles internos formulario de nuevo rol — escritorio × dark (2.0s)
+  ✓  28 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio datos — escritorio × dark (1.8s)
+  ✓  29 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio vacio — escritorio × dark (1.8s)
+  ✓  30 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio error — escritorio × dark (1.3s)
+
+  30 passed (1.9m)
+# Capturas (gitignored, .playwright/backoffice/visual/roles-y-cuentas/): 30. Miradas el 2026-12-08: 4 a tamaño completo + las 30 en hojas de contacto (2 temas × 5 pantallas × 3 anchos).
+# Observaciones: sin desborde horizontal ni texto cortado; vacío orienta y error es accionable (Volver a intentar). El modal «Nuevo rol» se corta en el borde inferior del viewport (movil/tablet): se desplaza, no verificado con scroll. Backend simulado con Prism: VERIFIED_FUNCTIONAL_ONLY.

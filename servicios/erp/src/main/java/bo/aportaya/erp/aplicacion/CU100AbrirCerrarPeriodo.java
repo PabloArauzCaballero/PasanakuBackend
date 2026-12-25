@@ -1,6 +1,8 @@
 package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.dominio.CuadreContable;
+import bo.aportaya.erp.dominio.LibroContable;
+import bo.aportaya.erp.infraestructura.CierresDelEjercicioRepositorio;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -13,10 +15,15 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * CU-100 · Abrir y cerrar el periodo contable.
@@ -34,14 +41,25 @@ public class CU100AbrirCerrarPeriodo {
 
     private final Datos datos;
     private final PeriodoRepositorio periodos;
+    private final CierresDelEjercicioRepositorio cierres = new CierresDelEjercicioRepositorio();
+    private final LibroContable libro;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final TransactionTemplate transaccion;
 
-    public CU100AbrirCerrarPeriodo(Datos datos, PeriodoRepositorio periodos, Outbox outbox, Reloj reloj) {
+    public CU100AbrirCerrarPeriodo(
+            Datos datos,
+            PeriodoRepositorio periodos,
+            LibroContable libro,
+            Outbox outbox,
+            Reloj reloj,
+            PlatformTransactionManager transacciones) {
         this.datos = datos;
         this.periodos = periodos;
+        this.libro = libro;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.transaccion = new TransactionTemplate(transacciones);
     }
 
     /** Abre los doce periodos del ejercicio de una vez: un calendario a medias se olvida. */
@@ -70,11 +88,19 @@ public class CU100AbrirCerrarPeriodo {
         });
     }
 
-    @Transactional
+    /**
+     * Cierra el periodo con el debe y el haber del libro.
+     *
+     * <p>El libro es de {@code nucleo-financiero}: sus totales se le preguntan por contrato ANTES y FUERA de la
+     * transaccion del cierre (H4.S5.M1, reglas 98.1.1 e invariante 6). Si no responde, el periodo NO se cierra
+     * (AP-CU100-06): un cierre contra totales que no se pudieron leer sellaria un cuadre que nadie verifico. Y un
+     * periodo con asientos en mas de una moneda no se sella en una sola cifra (AP-CU100-07, regla 91.1.2).
+     */
     public SalidaCierre cerrarPeriodo(EntradaCierre entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        var totales = TotalesDelLibro.de(libro, entrada.periodoId());
 
-        return datos.conContexto(ctx, dsl -> {
+        return transaccion.execute(estado -> datos.conContexto(ctx, dsl -> {
             var periodo = periodos.periodoPorId(dsl, entrada.periodoId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(100, 1), "Ese periodo no existe."));
             // AP-CU100-01.
@@ -92,7 +118,6 @@ public class CU100AbrirCerrarPeriodo {
                                 .formatted(anterior.get().mes()));
             }
 
-            var totales = periodos.totalesDe(dsl, entrada.periodoId());
             var cuadre = CuadreContable.verificar(totales.debe(), totales.haber());
             // AP-CU100-04. Se dice POR CUANTO y de que lado: un «no cuadra» a secas
             // obliga a buscar la diferencia a mano entre miles de asientos.
@@ -129,7 +154,7 @@ public class CU100AbrirCerrarPeriodo {
 
             return new SalidaCierre(
                     cierreId, entrada.periodoId(), cuadre.totalDebe(), cuadre.totalHaber(), true, ahora);
-        });
+        }));
     }
 
     /**
@@ -143,7 +168,7 @@ public class CU100AbrirCerrarPeriodo {
      *
      * <p>Corregir un mes cerrado se hace como se corrige todo en contabilidad: con un
      * asiento en el periodo siguiente. Queda declarado como hueco en
-     * {@code planes/informes/carril-3D-erp.md}.
+     * {@code docs/planes/informes/carril-3D-erp.md}.
      */
     public record EntradaCierre(UUID periodoId, String observaciones) {}
 
@@ -156,4 +181,102 @@ public class CU100AbrirCerrarPeriodo {
             java.math.BigDecimal totalHaber,
             boolean cuadrado,
             OffsetDateTime cerradoEn) {}
+
+    /**
+     * Los ejercicios con sus periodos, del mas reciente al mas antiguo (backoffice carril A · H4):
+     * lo que la pantalla necesita para elegir un periodo real en vez de uno de demostracion.
+     */
+    @Transactional(readOnly = true)
+    public PaginaDeEjercicios ejercicios(Optional<Integer> antesDeAnio, int limite, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> {
+            var ejercicios = periodos.ejercicios(dsl, antesDeAnio, limite);
+            var porEjercicio = periodos
+                    .periodosDe(dsl, ejercicios.stream().map(e -> e.id()).toList())
+                    .stream()
+                    .collect(Collectors.groupingBy(PeriodoRepositorio.Periodo::ejercicioId));
+            var items = ejercicios.stream()
+                    .map(e -> new EjercicioConPeriodos(
+                            e.id(),
+                            e.anio(),
+                            e.estado(),
+                            e.desde(),
+                            e.hasta(),
+                            porEjercicio.getOrDefault(e.id(), List.of()).stream()
+                                    .map(p -> periodo(p, e.anio()))
+                                    .toList()))
+                    .toList();
+            // Pagina llena => puede haber mas anios atras. Pagina corta => se termino.
+            Optional<Integer> proximo = items.size() == limite
+                    ? Optional.of(items.get(items.size() - 1).anio())
+                    : Optional.empty();
+            return new PaginaDeEjercicios(items, proximo);
+        });
+    }
+
+    /**
+     * El periodo que contiene hoy en America/La_Paz, con su estado aunque este CERRADO. Si ninguno
+     * lo contiene, AP-CU100-04: elegir "el mas cercano" seria inventar donde aterriza Contabilidad.
+     */
+    @Transactional(readOnly = true)
+    public PeriodoVigente vigente(ContextoSesion ctx) {
+        LocalDate hoy = reloj.hoy();
+        return datos.conContexto(ctx, dsl -> periodos.periodoDeLaFecha(dsl, hoy)
+                .map(p -> periodo(
+                        p, periodos.anioDelEjercicio(dsl, p.ejercicioId()).orElseThrow()))
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(100, 4), "Ningun periodo contable contiene la fecha de hoy (" + hoy + ").")));
+    }
+
+    private static PeriodoVigente periodo(PeriodoRepositorio.Periodo p, int anio) {
+        return new PeriodoVigente(p.id(), p.ejercicioId(), anio, p.mes(), p.estado(), p.desde(), p.hasta());
+    }
+
+    public record PeriodoVigente(
+            UUID periodoId, UUID ejercicioId, int anio, int mes, String estado, LocalDate desde, LocalDate hasta) {}
+
+    public record EjercicioConPeriodos(
+            UUID ejercicioId,
+            int anio,
+            String estado,
+            LocalDate desde,
+            LocalDate hasta,
+            List<PeriodoVigente> periodos) {}
+
+    public record PaginaDeEjercicios(List<EjercicioConPeriodos> items, Optional<Integer> proximoAntesDeAnio) {}
+
+    /**
+     * Los periodos de un ejercicio con su cierre (backoffice carril A · H7). Los totales son los
+     * sellados en el cierre: un periodo abierto los trae vacios, no calculados en vivo.
+     */
+    @Transactional(readOnly = true)
+    public PeriodosDelEjercicio periodosDelEjercicio(UUID ejercicioId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> {
+            var ejercicio = cierres.ejercicio(dsl, ejercicioId)
+                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(100, 5), "Ese ejercicio fiscal no existe."));
+            var filas = cierres.periodos(dsl, ejercicioId).stream()
+                    .map(p -> new PeriodoConCierre(
+                            p.id(),
+                            p.mes(),
+                            p.estado(),
+                            p.desde(),
+                            p.hasta(),
+                            Optional.ofNullable(p.cerradoEn()),
+                            Optional.ofNullable(p.totalDebe()),
+                            Optional.ofNullable(p.totalHaber())))
+                    .toList();
+            return new PeriodosDelEjercicio(ejercicio.id(), ejercicio.anio(), ejercicio.estado(), filas);
+        });
+    }
+
+    public record PeriodoConCierre(
+            UUID periodoId,
+            int mes,
+            String estado,
+            LocalDate desde,
+            LocalDate hasta,
+            Optional<OffsetDateTime> cerradoEn,
+            Optional<java.math.BigDecimal> totalDebe,
+            Optional<java.math.BigDecimal> totalHaber) {}
+
+    public record PeriodosDelEjercicio(UUID ejercicioId, int anio, String estado, List<PeriodoConCierre> periodos) {}
 }

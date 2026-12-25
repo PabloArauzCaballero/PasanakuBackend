@@ -1,0 +1,20 @@
+# H3.S2.M6 — pasarela simulada solo fuera de produccion, contra Kong 3.9.1 real (EJEC-B6, 2026-12-03)
+# Sin token: 401 = Kong tiene la route (jwt) y la reenviaria con sesion; 404 = Kong la corta en el borde.
+
+## A. kong.desplegado.yml (PRODUCCION)
+GET  /api/v1/qr/simulador/pagos/00000000-0000-4000-8000-000000000000                    -> 404 {"message":"no Route matched with those values"}
+POST /api/v1/qr/simulador/pagos/00000000-0000-4000-8000-000000000000/aviso              -> 404 {"message":"no Route matched with those values"}
+GET  /api/v1/qr/simulador/grupos/00000000-0000-4000-8000-000000000000/pagos             -> 404 {"message":"no Route matched with those values"}
+POST /api/v1/qr/simulador/grupos/00000000-0000-4000-8000-000000000000/avisos-de-pago    -> 404 {"message":"no Route matched with those values"}
+POST /api/v1/qr/simulador/avisos-de-pago                                                -> 404 {"message":"no Route matched with those values"}
+GET  /api/v1/qr/simulador/inventado                                                     -> 404 {"message":"no Route matched with those values"}
+GET  /api/v1/qr/ordenes                                                                 -> 401 {"message":"Unauthorized"}
+
+## B. kong.test.yml (TEST)
+GET  /api/v1/qr/simulador/pagos/00000000-0000-4000-8000-000000000000                    -> 401 {"message":"Unauthorized"}
+POST /api/v1/qr/simulador/pagos/00000000-0000-4000-8000-000000000000/aviso              -> 401 {"message":"Unauthorized"}
+GET  /api/v1/qr/simulador/grupos/00000000-0000-4000-8000-000000000000/pagos             -> 401 {"message":"Unauthorized"}
+POST /api/v1/qr/simulador/grupos/00000000-0000-4000-8000-000000000000/avisos-de-pago    -> 401 {"message":"Unauthorized"}
+POST /api/v1/qr/simulador/avisos-de-pago                                                -> 401 {"message":"Unauthorized"}
+GET  /api/v1/qr/simulador/inventado                                                     -> 401 {"message":"Unauthorized"}
+GET  /api/v1/qr/ordenes                                                                 -> 401 {"message":"Unauthorized"}

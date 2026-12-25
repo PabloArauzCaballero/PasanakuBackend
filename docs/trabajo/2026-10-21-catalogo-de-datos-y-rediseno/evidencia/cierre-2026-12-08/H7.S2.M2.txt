@@ -1,0 +1,4 @@
+Comandos (2026-12-08, origin/dev=ef4874cc8):
+PR #137: test | merged=true | 2026-10-18T19:42:22Z | feat: catálogo de datos con estado, revisión y ficha de gobierno (CU-1
+PR #138: dev | merged=true | 2026-10-18T23:28:07Z | feat: catálogo de datos con estado, revisión y ficha de gobierno (CU-1
+origin/test contiene CU130GobernarFichaDeTabla.java

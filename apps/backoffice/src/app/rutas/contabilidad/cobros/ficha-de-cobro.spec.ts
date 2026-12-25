@@ -9,13 +9,13 @@ import { FichaDeCobro } from './ficha-de-cobro'
 
 /**
  * H4.S1.M2 — casos de prueba reales del formulario que `Dialogo` NO conoce (el contenedor
- * es el único dueño del borrador, ver entregables/contrato-formulario.md).
+ * es el único dueño del borrador, ver docs/entregables/contrato-formulario.md).
  * H4.S2.M1/M2 — el mismo archivo ya usa `<ap-dialogo>`: esta suite prueba la política de
  * descarte recién cableada (`hayCambiosSinGuardar`) y la rama conservadora de Q-L1.
  */
 const CUENTA: CuentaPorCobrar = {
   cuentaPorCobrarId: 'cxc-1',
-  origenTipo: 'GRUPO',
+  origenTipo: 'OTRO',
   origenId: 'g-1',
   terceroRazonSocial: 'Tercero de prueba',
   fechaVencimiento: '2026-10-01',
@@ -112,7 +112,7 @@ describe('FichaDeCobro · el contenedor es el único dueño del borrador (H4)', 
     botonConfirmar.click()
     fixture.detectChanges()
     const req = http.expectOne(URL)
-    expect(req.request.body).toEqual({ monto: '100', formaCobro: 'TRANSFERENCIA' })
+    expect(req.request.body).toEqual({ monto: '100.00', formaCobro: 'TRANSFERENCIA' })
     req.flush(CUENTA)
     fixture.detectChanges()
     expect(cerrada).toBe(true)

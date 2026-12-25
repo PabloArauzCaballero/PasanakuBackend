@@ -1,0 +1,132 @@
+# H6.S1.M8 — PRODUCT_BUG CU-71: cierre del puntaje vigente con reloj de replica atrasado (E9 de #653)
+# Rama claude/kong-h6m8-cu71-reloj desde origin/dev. Peldaño: TESTED (integracion contra Postgres real, Testcontainers).
+
+== 0. Causa (hechos con ruta)
+- ReputacionRepositorio.cerrarVigencia (antes :202): UPDATE ... SET vigente_hasta = <reloj de esta JVM>.
+- Si el vigente lo escribio otra replica con el reloj adelantado: vigente_hasta < vigente_desde ->
+  tstzrange invertido en ex_puntaje_vigente (sql/40_reglas/restricciones.sql:2779-2784) -> «range lower bound…».
+- Patron seguido (regla 00 §1.4): R6-12 cumplimiento, bea1352d6, instanteDeCambio = max(reloj, vigente_desde).
+  Diferencia declarada: aca el maximo va DENTRO del UPDATE (greatest(:reloj, vigente_desde) ... RETURNING
+  vigente_hasta), precondicion en la escritura sin SELECT previo (regla 96.3.2); cumplimiento lo calcula en Java
+  tras leer bajo candado. Sin cambios en esquema, ex_puntaje_vigente ni R-REP-03 (regla 97).
+
+== 1. ROJO antes del arreglo (commit ed9cc5d06, solo el test nuevo CU71RelojDesfasadoTest)
+$ ./gradlew :servicios:transparencia:integrationTest --tests 'bo.aportaya.transparencia.CU71RelojDesfasadoTest'
+CU71RelojDesfasadoTest > sucesion · tras dos recalculos con relojes desfasados no hay huecos ni solapes FAILED
+    org.jooq.exception.DataException: SQL [update "transparencia"."puntaje_reputacion" set vigente_hasta = cast(? as timestamp with time zone) where (usuario_id = cast(? as uuid) and vigente_hasta is null)]; ERROR: range lower bound must be less than or equal to range upper bound
+        org.postgresql.util.PSQLException: ERROR: range lower bound must be less than or equal to range upper bound
+CU71RelojDesfasadoTest > reproduce E9 · la replica con el reloj 2 s atrasado recalcula sobre el puntaje de la adelantada FAILED
+    org.jooq.exception.DataException: SQL [update "transparencia"."puntaje_reputacion" set vigente_hasta = cast(? as timestamp with time zone) where (usuario_id = cast(? as uuid) and vigente_hasta is null)]; ERROR: range lower bound must be less than or equal to range upper bound
+        org.postgresql.util.PSQLException: ERROR: range lower bound must be less than or equal to range upper bound
+CU71RelojDesfasadoTest > invalido · con el reloj desfasado, un puntaje sin sus componentes sigue rechazado por R-REP-03 FAILED
+      "ERROR: range lower bound must be less than or equal to range upper bound"
+CU71RelojDesfasadoTest > limite · desfase 1 ms: el cierre no queda antes del inicio, toma el vigente_desde FAILED
+    org.jooq.exception.DataException: SQL [update "transparencia"."puntaje_reputacion" set vigente_hasta = cast(? as timestamp with time zone) where (usuario_id = cast(? as uuid) and vigente_hasta is null)]; ERROR: range lower bound must be less than or equal to range upper bound
+        org.postgresql.util.PSQLException: ERROR: range lower bound must be less than or equal to range upper bound
+6 tests completed, 4 failed
+> Task :servicios:transparencia:integrationTest FAILED
+BUILD FAILED in 1m 3s
+exit=1
+(correcto y limite 0 pasaron tambien antes: con relojes alineados o iguales el rango no se invierte.)
+
+== 2. Arreglo (commit 3ad891436 + compactacion de javadoc por el barrido de 300 lineas)
+- ReputacionRepositorio.cerrarVigenciaParaRecalcular: SET vigente_hasta = greatest(:reloj, vigente_desde)
+  WHERE usuario_id = ? AND vigente_hasta IS NULL RETURNING vigente_hasta -> Optional<OffsetDateTime>.
+  cerrarVigencia (int) delega en ella (firma intacta: la usa CalificacionesParaOrdenRepositorioTest).
+- CU71RecalcularPuntaje: inicio = cierre.orElse(ahora); el nuevo puntaje usa inicio para vigente_desde, calculado_en
+  y proximo_recalculo_en = inicio + periodo.
+- TEST_BUG del propio test nuevo (no del producto): el caso invalido mandaba OffsetDateTime en SQL plano y la base lo
+  recibia como varchar («column vigente_desde is of type timestamp with time zone but expression is of type character
+  varying»). Se agrego ?::timestamptz; la asercion (contiene R-REP-03 y no «range lower bound») no cambio.
+
+== 3. VERDE del test dirigido, tres niveles + reproduccion
+$ ./gradlew :servicios:transparencia:integrationTest --tests 'bo.aportaya.transparencia.CU71RelojDesfasadoTest'
+BUILD SUCCESSFUL in 13s
+exit=0
+{'tests': '6', 'failures': '0', 'errors': '0', 'skipped': '0'}
+ PASS sucesion · tras dos recalculos con relojes desfasados no hay huecos ni solapes
+ PASS reproduce E9 · la replica con el reloj 2 s atrasado recalcula sobre el puntaje de la adelantada
+ PASS invalido · con el reloj desfasado, un puntaje sin sus componentes sigue rechazado por R-REP-03
+ PASS correcto · relojes alineados: el anterior se cierra con el reloj y el nuevo arranca ahi
+ PASS limite · desfase 1 ms: el cierre no queda antes del inicio, toma el vigente_desde
+ PASS limite · desfase 0: el mismo instante cierra y abre, sin rango invertido
+Niveles:
+- reproduccion E9: replica +2 s escribe, replica del sistema recalcula -> sin error; cierre == vigente_desde del
+  cerrado; el nuevo arranca en ese cierre; puntajeAnterior = el de la adelantada; 1 sola vigente.
+- correcto: Reloj.fijo(T) y luego Reloj.fijo(T+1s) -> cierre = T+1s (manda el reloj), nuevo desde T+1s.
+- limite 0: Reloj.fijo(T) dos veces -> cierre = T, nuevo desde T (rango cerrado vacio [T,T), valido).
+- limite 1 ms: Reloj.fijo(T+1ms) escribe, Reloj.fijo(T) recalcula -> cierre = T+1ms (manda vigente_desde).
+- invalido: con reloj atrasado, cerrar por el repositorio + puntaje sin componentes -> sigue «R-REP-03», nunca
+  «range lower bound»; y reabrir/mover un cerrado sigue rechazado por R-REP-02.
+
+== 4. Sucesion sin huecos ni solapes (test «sucesion»: +2 s, sistema, -1 s = dos recalculos sobre el primero)
+Consulta (impresa por el test; usuario sintetico omitido):
+  SELECT row_number() OVER (ORDER BY vigente_desde, vigente_hasta NULLS LAST) AS n, vigente_desde, vigente_hasta,
+         vigente_desde = lag(vigente_hasta) OVER (ORDER BY vigente_desde, vigente_hasta NULLS LAST) AS empalma_con_anterior
+    FROM transparencia.puntaje_reputacion WHERE usuario_id = ? ORDER BY n
++----+---------------------------+---------------------------+--------------------+
+|   n|vigente_desde              |vigente_hasta              |empalma_con_anterior|
++----+---------------------------+---------------------------+--------------------+
+|   1|2026-12-05T18:58:09.320452Z|2026-12-05T18:58:09.320452Z|{null}              |
+|   2|2026-12-05T18:58:09.320452Z|2026-12-05T18:58:09.320452Z|true                |
+|   3|2026-12-05T18:58:09.320452Z|{null}                     |true                |
++----+---------------------------+---------------------------+--------------------+
+Aserciones del mismo test: 3 filas, 1 con vigente_hasta IS NULL, 0 con vigente_hasta < vigente_desde, 0 cortes
+(hasta_anterior IS DISTINCT FROM vigente_desde). Lectura: mientras la replica adelantada «tenga el futuro», los
+recalculos de las otras quedan con vigencia de duracion cero en ese instante; ninguno se pierde y no hay solape.
+
+== 5. DoD del modulo
+$ ./gradlew :servicios:transparencia:check :servicios:transparencia:integrationTest
+> Task :servicios:transparencia:spotlessCheck UP-TO-DATE
+> Task :servicios:transparencia:testClasses UP-TO-DATE
+> Task :servicios:transparencia:integrationTest
+> Task :servicios:transparencia:test
+> Task :servicios:transparencia:jacocoTestCoverageVerification
+> Task :servicios:transparencia:testBarrido
+> Task :servicios:transparencia:check
+BUILD SUCCESSFUL in 49s
+43 actionable tasks: 7 executed, 36 up-to-date
+exit=0
+Conteo de los XML (build/test-results):
+test: clases=4 tests=27 failures=0 errors=0 skipped=0
+integrationTest: clases=28 tests=172 failures=0 errors=0 skipped=0
+testBarrido: clases=1 tests=2 failures=0 errors=0 skipped=0
+(integrationTest 172 = 166 de REG-H6c/#653 + 6 nuevos de CU71RelojDesfasadoTest.)
+Entorno: generateJooq contra un postgres:16 descartable local (contenedor pk-h6m8-pg, 127.0.0.1:5433,
+sql/aplicar.sql exit=0), bajado al terminar. Ninguna base compartida ni el VPS.
+
+== No cubierto
+- No se ejercito con dos JVM reales ni con un salto de NTP real: el desfase se simula con un Reloj corrido/fijo por
+  replica (mismo efecto: dos instancias de CU-71 con relojes distintos contra la misma base).
+- Concurrencia real de dos recalculos simultaneos del mismo usuario: sin cambios de comportamiento (la condicion
+  vigente_hasta IS NULL sigue en la escritura; el perdedor choca con uq_puntaje_reputacion_vigente como antes), no se
+  agrego test de carrera.
+- CU71RechazosTest (de #653) no se toco; no se corrio la regresion de otros modulos.
+- Efecto de negocio: durante un desfase, el puntaje recalculado por la replica atrasada queda con vigencia de duracion
+  cero si luego recalcula otra; el vigente final es siempre el ultimo escrito. Si el dueño de transparencia prefiere
+  otro criterio, es decision de negocio.
+
+== 6. CI del PR #654: gate «Bóveda, seguridad, carriles y despliegue» en rojo por el test nuevo (corregido)
+Rojo en CI (job 145790070714) y reproducido local:
+$ python3 scripts/verificar_seguridad.py   -> exit=1
+  FALLA · patrones prohibidos: ['servicios/transparencia/src/test/java/bo/aportaya/transparencia/CU71RelojDesfasadoTest.java:102 — SQL concatenado (prohibición 2)', 'servicios/transparencia/src/test/java/bo/aportaya/transparencia/CU71RelojDesfasadoTest.java:135 — SQL concatenado (prohibición 2)', 'servicios/transparencia/src/test/java/bo/aportaya/transparencia/CU71RelojDesfasadoTest.java:208 — SQL concatenado (prohibición 2)', 'servicios/transparencia/src/test/java/bo/aportaya/transparencia/CU71RelojDesfasadoTest.java:213 — SQL concatenado (prohibición 2)']
+1 FALLAS
+Causa: literales SQL concatenados con + en CU71RelojDesfasadoTest (prohibicion 2). Arreglo: literales completos y
+un switch con dos consultas fijas para la columna (sin interpolar). El gate no se toco.
+$ python3 scripts/verificar_seguridad.py   -> exit=0
+  OK    · 4346 archivos de código sin patrones prohibidos
+$ python3 scripts/verificar_boveda.py -> exit=0 · $ python3 scripts/verificar_carriles.py -> exit=0
+$ ./gradlew :servicios:transparencia:check :servicios:transparencia:integrationTest -> BUILD SUCCESSFUL, exit=0
+  test 27/0 · integrationTest 172/0 · testBarrido 2/0
+
+== 7. CI del PR #654: gate «La boveda y el esquema no divergen» (verificar_criterios.py) en rojo (corregido)
+Rojo en CI (job 145790996875, head 64c831add): 6 FALLAS «CU-71 · transparencia: prueba sin criterio en la boveda».
+Causa: los @DisplayName del test nuevo no eran escenarios gherkin de CU-71 ni llevaban un prefijo admitido.
+Arreglo: misma convencion que R6-12 (CU03ConcurrenciaRolRealTest: «concurrencia: REV-6 R6-12 · …»): cinco casos
+pasan a «concurrencia: H6.S1.M8 · …» (dos replicas recalculando al mismo usuario) y el invalido a «rechaza por
+R-REP-03: H6.S1.M8 · …». No se toco la boveda ni el gate. Aserciones sin cambios.
+$ python3 scripts/generar_ddl.py -> exit=0 · verificar_boveda/seguridad/carriles/maqueta/criterios -> exit=0 (los 5)
+$ ./gradlew :servicios:transparencia:check :servicios:transparencia:integrationTest -> BUILD SUCCESSFUL, exit=0
+  test 27/0 · integrationTest 172/0 · testBarrido 2/0
+  (una corrida previa dio 28 initializationError por el daemon de Docker caido en el contenedor: ENVIRONMENT,
+   se relanzo dockerd y se repitio; no se cambio codigo entre ambas.)

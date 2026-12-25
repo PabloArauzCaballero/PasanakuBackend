@@ -1,13 +1,12 @@
-# La imagen lleva el jar, no el repositorio. ADR-025: sin docs, sin planes, sin
+# La imagen lleva el jar, no el repositorio. ADR-025: sin docs (incluye docs/planes), sin
 # pruebas y sin .git — es lo que evita empujar 200 MB por un cambio de una linea.
 .git
 .github
 .claude
 .vscode
 docs
-planes
 landing
-seeders
+infra/seeders
 # `scripts/` queda fuera, MENOS lo que la construccion necesita: el catalogo de
 # errores se genera desde `sql/` con generar_errores.py, y sin el la imagen no
 # compila. Entra el generador y su modelo, no las cuarenta herramientas del carril.

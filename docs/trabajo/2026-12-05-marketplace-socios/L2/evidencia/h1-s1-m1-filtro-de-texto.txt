@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:test --tests "*FiltroDeTextoTest" --no-daemon -q ; echo EXIT=$?
+EXIT=0
+
+# resultados JUnit (build/test-results/test):
+TEST-bo.aportaya.publicidad.dominio.FiltroDeTextoTest$Correcto.xml: tests="5" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.dominio.FiltroDeTextoTest$Invalido.xml: tests="9" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.dominio.FiltroDeTextoTest$Limite.xml: tests="5" skipped="0" failures="0" errors="0"

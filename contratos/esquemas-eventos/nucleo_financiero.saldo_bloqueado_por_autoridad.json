@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "nucleo_financiero.saldo_bloqueado_por_autoridad",
+  "description": "Carga de aportaya.nucleo_financiero.saldo_bloqueado_por_autoridad. Extraido de: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU17BloquearPorAutoridad.java",
+  "type": "object",
+  "properties": {
+    "autoridad": {},
+    "cuentaBilleteraId": {
+      "type": "string"
+    },
+    "numeroOficio": {}
+  },
+  "required": [
+    "autoridad",
+    "cuentaBilleteraId",
+    "numeroOficio"
+  ],
+  "additionalProperties": false
+}

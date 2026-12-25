@@ -1,8 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../atomos/hundido_al_tocar.dart';
 import '../tokens/tokens.dart';
+import 'alcance_haptica.dart';
 
-/// Grilla 3×4 para montos y PIN: dígitos, coma y borrar. Cada tecla ≥ 48 dp.
+/// Grilla 3×4 para montos y PIN: dígitos, coma y borrar. Teclas circulares de ≥ 48 dp
+/// (la tecla es un círculo de `Tactil.minimo + s3` y el área de toque es toda la celda).
+/// Cada toque emite el háptico de selección de la app (`AlcanceHaptica`), si hay uno.
 class TecladoNumerico extends StatelessWidget {
   const TecladoNumerico({
     super.key,
@@ -28,30 +34,36 @@ class TecladoNumerico extends StatelessWidget {
         button: v != null || icono != null,
         label: etiqueta ?? v,
         excludeSemantics: true,
-        child: InkWell(
-          onTap: v == null && icono == null
-              ? null
-              : (onTap ?? () => onTecla(v!)),
-          borderRadius: BorderRadius.circular(Radios.md),
-          child: Container(
-            height: Tactil.minimo + Espacio.s3,
-            margin: const EdgeInsets.all(Espacio.s1),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: v == null && icono == null
-                  ? Colors.transparent
-                  : t.surface2,
-              borderRadius: BorderRadius.circular(Radios.md),
-            ),
-            child: icono != null
-                ? Icon(icono, color: t.text)
-                : Text(
-                    v ?? '',
-                    style: texto.headlineSmall?.copyWith(
-                      fontFamily: Fuente.display,
-                      color: t.text,
+        child: HundidoAlTocar(
+          activo: v != null || icono != null,
+          child: InkWell(
+            onTap: v == null && icono == null
+                ? null
+                : () {
+                    unawaited(AlcanceHaptica.maybeOf(context)?.seleccion());
+                    (onTap ?? () => onTecla(v!))();
+                  },
+            customBorder: const CircleBorder(),
+            child: Container(
+              height: Tactil.minimo + Espacio.s3,
+              margin: const EdgeInsets.all(Espacio.s1),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: v == null && icono == null
+                    ? Colors.transparent
+                    : t.surface2,
+                shape: BoxShape.circle,
+              ),
+              child: icono != null
+                  ? Icon(icono, color: t.text)
+                  : Text(
+                      v ?? '',
+                      style: texto.headlineSmall?.copyWith(
+                        fontFamily: Fuente.display,
+                        color: t.text,
+                      ),
                     ),
-                  ),
+            ),
           ),
         ),
       ),

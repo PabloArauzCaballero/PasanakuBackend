@@ -46,12 +46,14 @@ normas: [ASFI Consumidor Financiero, Ley 393 (conservación)]
 
 ## Flujos alternativos
 
+- **La pregunta por la actividad en grupos es del propio titular (2026-12-10, BOLA).** `GET /grupos/participantes/{usuarioId}/actividad` responde 403 si se pregunta por otra persona sin `BILLETERA_VER_TERCEROS`; el cierre pregunta siempre por su titular.
+
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 2a | Hay grupo activo con turnos pendientes | Se rechaza con detalle: el cierre exige resolver la posición en el grupo primero |
 | 2b | Hay deuda | Se ofrece pagar o acordar; sin eso no hay cierre |
 | 2c | Hay bloqueo de autoridad | Se rechaza y se informa el número de oficio |
-| 3a | El saldo es menor al costo de retiro | Se ofrece transferencia interna o se exonera el costo por política ([[exencion_comision]]) |
+| 3a | El saldo es menor al costo de retiro | Se ofrece transferencia interna o se exonera el costo por política (la comisión no admite exenciones, D21: se resuelve sin cobrar el retiro, no con una exención) |
 | — | Cierre por decisión de la entidad | Se documenta la causal, se notifica y se devuelve el saldo igual |
 
 ## Postcondiciones
@@ -90,6 +92,13 @@ export const ErroresCU16 = {
 | `GRUPO_ACTIVO` | Participa en un grupo en curso |
 | `RETENCION_VIGENTE` | Hay saldo retenido sin resolver |
 | `BLOQUEO_DE_AUTORIDAD` | Existe un oficio vigente (R-BIL-13) |
+
+> **Cómo se sabe que hay deuda (carril Q).** `nucleo-financiero` no lee `aportes` ni `grupos`: con el token de la persona pide a
+> `grupos` sus participaciones (`GET /grupos/participaciones`) y a `aportes` el estado de pagos de CADA participación
+> (`GET /aportes/participantes/{participanteId}/estado`; el identificador es el de `grupos`, no el `usuarioId`). Si la sesión no es la
+> del titular, o algún servicio no contesta o responde algo ilegible, se asume que SÍ hay obligaciones (`OBLIGACIONES_ABIERTAS`).
+> Antes se preguntaba con el `usuarioId` y `aportes` contestaba siempre «al día». Riesgo residual: solo cuentan las participaciones
+> vigentes de `grupos`; la deuda de quien ya salió de un grupo no frena el cierre.
 
 ## Descomposición atómica
 
@@ -132,6 +141,10 @@ Entonces cuenta_billetera queda CERRADA con saldo_total = 0
 Dado un titular con un bloqueo_saldo vigente
 Cuando solicita el cierre
 Entonces la solicitud se rechaza indicando el número de oficio
+
+Dado un titular al dia en todas sus participaciones
+Cuando solicita el cierre
+Entonces la solicitud se crea (la puerta de aportes se abre solo con el hecho, no por omision)
 
 Dada una cuenta cerrada
 Cuando se consulta su historial dentro del plazo de conservación

@@ -1,0 +1,16 @@
+# H2.S1.M2 — R0-637 H2: billetera con «Ver más» por cursor
+
+## ANTES (specs nuevos contra el código previo)
+       × 50 movimientos con cursor → «Ver más movimientos» pide el cursor y agrega la página siguiente 162ms
+       × si falla la página siguiente, la primera se conserva y se puede volver a pedir 117ms
+       × retiros: 50 con cursor → «Ver más retiros» agrega la página siguiente 121ms
+TypeError: Cannot read properties of undefined (reading 'click')
+      Tests  3 failed | 7 passed (10)
+
+## DESPUÉS
+$ yarn ng test --watch=false --include='src/app/rutas/billetera/*.spec.ts'
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+EXIT=0
+$ yarn lint
+TODO OK

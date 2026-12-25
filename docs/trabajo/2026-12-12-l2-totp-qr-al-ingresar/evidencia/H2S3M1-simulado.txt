@@ -1,0 +1,3 @@
+# yarn workspace @aportaya/simulado test:front (ejemplos de consultarFactorTotp e iniciarRotacionTotp)
+ Test Files  7 passed (7)
+      Tests  578 passed (578)

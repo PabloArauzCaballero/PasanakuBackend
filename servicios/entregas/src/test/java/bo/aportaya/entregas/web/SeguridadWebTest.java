@@ -1,8 +1,10 @@
 package bo.aportaya.entregas.web;
 
 import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino;
+import bo.aportaya.entregas.aplicacion.CU22EntregarPozoCompleto;
 import bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso;
+import bo.aportaya.entregas.dominio.puertos.MedidaDeCuenta;
 import bo.aportaya.entregas.dominio.puertos.TitularDeLaBilletera;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.SabanaDeSeguridadWeb;
@@ -24,14 +26,45 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas consultarEstadoDeLasFirmas;
+
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarMiCobro consultarMiCobro;
+
+    @MockitoBean
     private CU18RegistrarCuentaDestino cu18RegistrarCuentaDestino;
 
     @MockitoBean
     private CU22LiquidarEntrega cu22LiquidarEntrega;
 
     @MockitoBean
+    private CU22EntregarPozoCompleto cu22EntregarPozoCompleto;
+
+    @MockitoBean
     private CU28EmitirDesembolso cu28EmitirDesembolso;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CU28AnularOrden cu28AnularOrden;
+
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador cu18VerificarPorOperador;
+
+    @MockitoBean
     private TitularDeLaBilletera titularDeLaBilletera;
+
+    /** CORR-A H2: el controlador los inyecta; aca no se ejercitan (ver {@code CuentaDeCobroWebTest}). */
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarMiCuentaDeCobro consultarMiCuentaDeCobro;
+
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba verificacionDeCuentaDePrueba;
+
+    @MockitoBean
+    private MedidaDeCuenta medidaDeCuenta;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarDesembolsos consultarDesembolsos;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarEntregas consultarEntregas;
 }

@@ -1,0 +1,3 @@
+00:06 +35: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_ayuda_visual_test.dart: (tearDownAll)
+00:06 +35: All tests passed!
+Goldens h10-ayuda-{inicio,lista}-{claro,oscuro}-{360,412,600}-130.png regenerados en Linux y mirados (360 oscuro: temas en tarjetas deslizables, tilde + borde en el elegido). Buscador ya existía (CampoBusqueda, test 'el buscador recorta, y el vacío explica por qué').

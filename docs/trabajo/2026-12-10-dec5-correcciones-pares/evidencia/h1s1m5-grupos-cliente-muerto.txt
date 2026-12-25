@@ -1,0 +1,8 @@
+# H1.S1.M5 · grupos: retiro del cliente muerto hacia organizador (2026-12-10)
+Hallazgo: HechosPorHttp llamaba por RUTA a /organizadores/{id}/habilitacion y /organizadores/usuarios/{id}/habilitacion
+(retiradas en organizador 2.0.0). Ningun codigo de produccion de grupos usaba organizadorHabilitado,
+limiteDeGruposDelOrganizador ni organizadorHabilitadoDelUsuario (solo pruebas): se retiran del puerto y del cliente.
+$ ./gradlew spotlessApply :servicios:grupos:test :servicios:grupos:webTest        -> BUILD SUCCESSFUL
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:grupos:integrationTest   -> BUILD SUCCESSFUL
+test 146 · webTest 193 · integrationTest 391 · fallos 0 · errores 0
+$ python3 scripts/generar_compose.py -> rc=0, sin diff (URL_ORGANIZADOR sigue: la usa publicidad)

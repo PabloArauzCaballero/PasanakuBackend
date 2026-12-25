@@ -28,7 +28,28 @@ public final class ReintentoDeDesembolso {
     public static final Set<String> DEFINITIVOS =
             Set.of("CUENTA_INEXISTENTE", "CUENTA_CERRADA", "TITULAR_NO_COINCIDE", "MONEDA_INCOMPATIBLE");
 
+    /**
+     * R10-28 (REV-10, 6.ª pasada; antes R10-23) · los codigos con los que el proveedor dice que la orden NO se ejecuto.
+     * Solo estos se graban {@code FALLIDO}; todo lo demas —{@code TIMEOUT}, {@code GATEWAY_TIMEOUT}, un codigo que no
+     * conocemos, o ningun codigo— es desenlace DESCONOCIDO y se graba {@code TIMEOUT}: la orden pudo pagarse, asi que
+     * "llego al proveedor" ({@code RetencionDeOrdenRepositorio.llegoAlProveedor} y el trigger R-DES-07) lo ve y una
+     * anulacion exige la cancelacion confirmada por el proveedor. La lista anterior era la inversa (solo los timeouts
+     * eran desconocidos) y fallaba abierto: un codigo nuevo valia como "no pago".
+     *
+     * <p>Sin contrato del proveedor (P-14) la lista sale del catalogo interno ya presente en el repo: los
+     * {@link #DEFINITIVOS} (rechazo del banco que no cambia esperando) y {@code CUENTA_INACTIVA} ("la cuenta de destino
+     * no admite abonos", grabado {@code FALLIDO} en las semillas de volumen). Supuesto a confirmar con Pablo cuando el
+     * proveedor documente sus codigos. Comparacion exacta: un codigo escrito distinto no se "normaliza" a no-ejecutada.
+     */
+    public static final Set<String> NO_EJECUTADA = Set.of(
+            "CUENTA_INEXISTENTE", "CUENTA_CERRADA", "TITULAR_NO_COINCIDE", "MONEDA_INCOMPATIBLE", "CUENTA_INACTIVA");
+
     private ReintentoDeDesembolso() {}
+
+    /** {@code FALLIDO} solo si el proveedor dijo que la orden no se ejecuto; cualquier otra cosa es {@code TIMEOUT}. */
+    public static String resultadoDelFallo(String codigoError) {
+        return codigoError != null && NO_EJECUTADA.contains(codigoError) ? "FALLIDO" : "TIMEOUT";
+    }
 
     public static boolean esDefinitivo(String codigoError) {
         return codigoError != null && DEFINITIVOS.contains(codigoError);

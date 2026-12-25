@@ -1,0 +1,3 @@
+$ grep -rn "cubrir-faltante\|recuperar-respaldo" docs/catalogo-de-flujos/*.yaml
+grep rc=1 (1 = sin coincidencias)
+Sin fallas.

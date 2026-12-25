@@ -1,0 +1,38 @@
+{
+  "servicio": "publicidad",
+  "operacion": "consultarSocioComercial",
+  "metodo": "get",
+  "ruta": "/publicidad/socios-comerciales/{socioId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "socioComercialId": "40708f73-84ef-4e97-849f-e1e4c55ffe0a",
+        "estado": "POSTULADO"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "socioComercialId": "40708f73-84ef-4e97-849f-e1e4c55ffe0a",
+        "estado": "POSTULADO"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "socioComercialId": "40708f73-84ef-4e97-849f-e1e4c55ffe0a",
+        "estado": "POSTULADO"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU110-01",
+        "mensaje": "Organizador no habilitado",
+        "detalle": {},
+        "trazaId": "traza-consultarSocioComercial-rechazo"
+      }
+    }
+  }
+}

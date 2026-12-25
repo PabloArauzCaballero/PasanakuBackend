@@ -1,0 +1,4 @@
+Comandos (2026-12-08, origin/dev=ef4874cc8):
+PR #183: dev | merged=true | 2026-10-21T21:13:54Z | feat(backoffice,ui): estados de carga, barras finas y barra lateral cl
+PR #184: test | merged=true | 2026-10-21T21:14:38Z | feat(backoffice,ui): estados de carga, barras finas y barra lateral cl
+check-runs cabeza 8e34cf15e: failure=3 skipped=22 success=5

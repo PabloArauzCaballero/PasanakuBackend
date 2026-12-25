@@ -1,0 +1,4 @@
+Got dependencies!
+18 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
++288: All tests passed!

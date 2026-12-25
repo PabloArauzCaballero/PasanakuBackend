@@ -1,0 +1,27 @@
+# H3.S3.M4 — Recuperación con docker start REAL (2026-12-03T02:39:41Z)
+## Punto de partida: réplica fuera (docker stop)
+$ docker stop aportaya-aportes-2
+   aportes:8080 HEALTHY [('172.19.0.9', 'HEALTHY')]
+   aportes-2:8080 DNS_ERROR []
+
+$ docker start aportaya-aportes-2   # 02:39:46
+  contenedor healthy (readiness 200) en t+12s
+  Kong: aportes-2:8080 -> HEALTHY en t+61s
+   aportes:8080 HEALTHY [('172.19.0.9', 'HEALTHY')]
+   aportes-2:8080 HEALTHY [('172.19.0.10', 'HEALTHY')]
+
+## Peticiones continuas (cada 0,5 s) desde el start hasta HEALTHY: conteo por código
+    118 200
+
+## La réplica vuelve a recibir tráfico: 20 requests
+$ for i in $(seq 1 20); do curl ... localhost/api/v1/pagos/proveedores; done
+200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 
+  aportaya-aportes = 172.19.0.9
+  aportaya-aportes-2 = 172.19.0.10
+$ docker logs --since <inicio> aportaya-gateway | grep proveedores | grep -o "arriba=[^ ]*" | sort | uniq -c
+     10 arriba=172.19.0.10:8080
+     11 arriba=172.19.0.9:8080
+
+## Tiempo de reingreso: lo domina el re-intento de DNS del balanceador de Kong para un target que falló
+## (REQUERY_INTERVAL = 30 fijo en kong/runloop/balancer/balancers.lua:27 del tag 3.9.1, no configurable), más el
+## arranque de la JVM. Registrado como riesgo residual en el ADR-059.

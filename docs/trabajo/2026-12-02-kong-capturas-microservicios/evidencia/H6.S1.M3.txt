@@ -1,0 +1,15 @@
+# H6.S1.M3 — dev y test sin diferencias en el trabajo Kong (2026-12-06, pasanaku-75)
+PRs de documentación: #660 (dev, aa8edf9ef) y #661 (test, 5fb39a03e). Arreglos de la regresión a test: #662 (5f8b1c1da; cherry-pick -m 1 de #652 #653 #654 #658 #659 #667 + ejemplos del simulado regenerados contra los contratos de test).
+
+$ git diff --quiet origin/dev origin/test -- servicios/inversiones/src/test/java/bo/aportaya/inversiones/ServidorDelAliadoSimulado.java → igual
+$ git diff --quiet origin/dev origin/test -- servicios/transparencia/src/test/java/bo/aportaya/transparencia/CU71RechazosTest.java → igual
+$ git diff --quiet origin/dev origin/test -- servicios/transparencia/src/main/java/bo/aportaya/transparencia/infraestructura/ReputacionRepositorio.java → igual
+$ git diff --quiet origin/dev origin/test -- servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/CU71RecalcularPuntaje.java → igual
+$ git diff --quiet origin/dev origin/test -- servicios/entregas/src/test/java/bo/aportaya/entregas/BaseDeVerificacionPorOperador.java → igual
+$ git diff --quiet origin/dev origin/test -- apps/web/playwright.config.ts → igual
+$ git diff --quiet origin/dev origin/test -- .github/workflows/ci.yml → igual
+
+$ git diff --stat origin/test frontend-mirror/test → (vacío) · espejo sincronizado
+$ git diff --stat origin/dev frontend-mirror/dev → (vacío = sincronizado)
+
+Diferencias dev/test que NO son de Kong: ejemplos del simulado de la tienda (#613, marketplace), y lo que el marketplace mergeó a dev después.

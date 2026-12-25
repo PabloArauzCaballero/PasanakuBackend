@@ -1,0 +1,65 @@
+# H1.S1.M1 — medición (Mac, 10 núcleos, Node local; 2026-12-06)
+
+## A. CI (job 146149662732, origin/dev 69997bd35), suite completa de turbo en paralelo
+ ❯  chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts (20 tests | 2 failed) 23405ms
+     × light · bandeja datos 5254ms
+     ✓ light · bandeja vacía  879ms
+     ✓ light · bandeja sin permiso 156ms
+     ✓ light · bandeja error de red  433ms
+     × light · bandeja 30 carpetas 5344ms
+     ✓ light · conversación abierta con los seis tipos y el selector de reacciones  1602ms
+     ✓ light · diálogos «Mover a…», borrar mensaje y bloquear  589ms
+     ✓ dark · bandeja datos  894ms
+     ✓ dark · bandeja vacía 166ms
+     ✓ dark · bandeja sin permiso 53ms
+     ✓ dark · bandeja error de red 279ms
+     ✓ dark · bandeja 30 carpetas  4823ms
+     ✓ dark · conversación abierta con los seis tipos y el selector de reacciones  1840ms
+     ✓ dark · diálogos «Mover a…», borrar mensaje y bloquear  488ms
+
+## B. Local, sin carga — yarn ng test --include='src/**/*.a11y.spec.ts' --reporters=verbose (antes del cambio)
+light · bandeja datos 337ms | light · 30 carpetas 835ms | dark · datos 191ms | dark · 30 carpetas 784ms | Tests 20 passed (20) | Duration 3.92s
+
+## C. Spec temporal instrumentado (montar vs axe por caso, 3 vueltas; borrado, no se commitea) — sin carga
+MEDIDA v1 correcto: montar=54ms axe=282ms nodosDOM=193
+MEDIDA v1 vacia: montar=9ms axe=52ms nodosDOM=48
+MEDIDA v1 tope: montar=25ms axe=829ms nodosDOM=761
+MEDIDA v2 correcto: montar=11ms axe=182ms nodosDOM=193
+MEDIDA v2 tope: montar=15ms axe=790ms nodosDOM=761
+MEDIDA v3 correcto: montar=11ms axe=178ms nodosDOM=193
+MEDIDA v3 tope: montar=16ms axe=788ms nodosDOM=761
+
+## D. Lo mismo con 30 procesos 'yes > /dev/null' compitiendo por CPU (simula turbo con varios workspaces en un runner de 4 vCPU)
+MEDIDA v1 correcto: montar=308ms axe=1739ms nodosDOM=193 reglas=87
+MEDIDA v1 vacia: montar=88ms axe=307ms nodosDOM=48 reglas=87
+MEDIDA v1 tope: montar=132ms axe=5528ms nodosDOM=761 reglas=87
+MEDIDA v2 correcto: montar=111ms axe=1065ms nodosDOM=193 reglas=87
+MEDIDA v2 vacia: montar=41ms axe=262ms nodosDOM=48 reglas=87
+MEDIDA v2 tope: montar=131ms axe=5204ms nodosDOM=761 reglas=87
+MEDIDA v3 correcto: montar=49ms axe=1171ms nodosDOM=193 reglas=87
+MEDIDA v3 vacia: montar=46ms axe=260ms nodosDOM=48 reglas=87
+MEDIDA v3 tope: montar=60ms axe=5131ms nodosDOM=761 reglas=87
+
+Spec real bajo la misma carga (antes del cambio):
+light · bandeja datos 2070ms
+light · bandeja vacía 320ms
+light · bandeja sin permiso 127ms
+light · bandeja error de red 371ms
+light · bandeja 30 carpetas 5333ms
+light · conversación abierta con los seis tipos y el selector de reacciones 2496ms
+light · diálogos «Mover a…», borrar mensaje y bloquear 651ms
+dark · bandeja datos 1179ms
+dark · bandeja vacía 298ms
+dark · bandeja sin permiso 131ms
+dark · bandeja error de red 258ms
+dark · bandeja 30 carpetas 4998ms
+dark · conversación abierta con los seis tipos y el selector de reacciones 2119ms
+dark · diálogos «Mover a…», borrar mensaje y bloquear 526ms
+«Mover a…» es un botón (sin arrastrar), alcanzable con Tab y con nombre que dice qué conve
+el foco vuelve al botón que abrió «Mover a…» al cancelar 60ms
+tras mover una conversación fuera de la carpeta filtrada, el foco queda en el título de la
+el historial de mensajes es un registro con nombre y enfocable para desplazarlo con teclad
+cada mensaje tiene UN botón «Acciones» (aria-expanded) y recién al abrirlo aparecen Reacci
+los botones de reacción tienen nombre propio y estado alternable (no solo un emoji) 126ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 19 passed (20)

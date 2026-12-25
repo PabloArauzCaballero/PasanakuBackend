@@ -1,0 +1,8 @@
+tarifas              con= 10 huecos=  0
+transparencia        con= 12 huecos=  0
+TOTAL con=287 huecos=2
+$ ./gradlew :servicios:grupos:integrationTest --tests *CU69CanjeTest -> 10 tests, 0 fallos (incluye canjeAjenoNoSeApropiaLaInvitacion)
+$ ./gradlew :servicios:publicidad:integrationTest --tests *CU141RechazosTest *CU142RechazosTest *CU143DocumentosDelExpedienteTest -> 16 + 10 + 6 tests, 0 fallos (incluye expedienteAjeno)
+$ ./gradlew :servicios:auditoria:integrationTest --tests *AutorizacionNegativaTest -> 3 tests, 0 fallos
+$ ./gradlew testBarrido -> BUILD SUCCESSFUL
+verificar_criterios.py: sin divergencias · verificar_boveda.py: TODO OK · spotlessApply sin diff pendiente

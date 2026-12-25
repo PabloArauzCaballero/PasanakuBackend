@@ -1,0 +1,119 @@
+Integración 28 @ fc310914a · front como ci.yml (Flutter 3.44.8, yarn 4.18.0 vía corepack)
+=== $ yarn install --immutable
+➤ YN0000: ┌ Post-resolution validation
+➤ YN0002: │ @aportaya/tutoriales@workspace:packages/tutoriales doesn't provide @angular/platform-browser (p7b6c36), requested by @angular/router.
+➤ YN0002: │ @aportaya/ui@workspace:packages/ui [ef9e4] doesn't provide @angular/forms (p3273b1), requested by @angular/cdk.
+➤ YN0002: │ @aportaya/ui@workspace:packages/ui doesn't provide @angular/forms (p2c0ff9), requested by @angular/cdk.
+➤ YN0086: │ Some peer dependencies are incorrectly met by your project; run yarn explain peer-requirements <hash> for details, where <hash> is the six-letter p-prefixed code.
+➤ YN0086: │ Some peer dependencies are incorrectly met by dependencies; run yarn explain peer-requirements for details.
+➤ YN0000: └ Completed
+➤ YN0000: ┌ Fetch step
+➤ YN0000: └ Completed in 0s 706ms
+➤ YN0000: ┌ Link step
+➤ YN0000: └ Completed in 0s 231ms
+➤ YN0000: · Done with warnings in 1s 178ms
+exit=0
+
+=== $ ./gradlew --no-daemon generateOpenApiClients --no-parallel --no-build-cache
+############################################################################################
+Successfully generated code to /home/user/wt-integ/clientes/dart/tarifas
+
+> Task :servicios:tarifas:generarClientes
+> Task :servicios:transparencia:generarClienteAngular UP-TO-DATE
+> Task :servicios:transparencia:generarClienteDart UP-TO-DATE
+> Task :servicios:transparencia:generarClientes UP-TO-DATE
+> Task :generateOpenApiClients
+
+BUILD SUCCESSFUL in 14s
+39 actionable tasks: 16 executed, 23 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+exit=0
+
+=== $ yarn workspace @aportaya/tokens build
+generado/tokens.css · 464 lineas
+generado/tokens.dart · 549 lineas
+vectores/monto.json · 5006 casos
+exit=0
+
+=== $ yarn workspace @aportaya/simulado build
+contratos convertidos desde /home/user/wt-integ: aportes (23 rutas) · auditoria (22 rutas) · cumplimiento (23 rutas) · entregas (18 rutas) · erp (20 rutas) · garantia (20 rutas) · grupos (37 rutas) · identidad (68 rutas) · inversiones (20 rutas) · notificaciones (10 rutas) · nucleo-financiero (28 rutas) · organizador (23 rutas) · publicidad (14 rutas) · tarifas (16 rutas) · transparencia (22 rutas)
+ejemplos: 4 creados · 0 borrados (operacion quitada del contrato) · 1 reescritos por retiro (410) · 393 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+simulado: 1965 ejemplos inyectados · 364 rutas en generado/prism/todos.yaml
+exit=0
+
+=== $ yarn workspace @aportaya/diseno-flutter build
+  qr 3.0.2 (4.0.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+17 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+exit=0
+
+=== $ yarn workspace @aportaya/movil build
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+W These options have been removed and were ignored: --delete-conflicting-outputs
+  0s json_serializable on 120 inputs; lib/aportaya_cliente_cumplimiento.dart
+W json_serializable on lib/src/model/entrada_prueba_de_continuidad.dart:
+  The version constraint "^4.9.0" on json_annotation allows versions before 4.12.0 which is not allowed.
+  0s json_serializable on 120 inputs: 50 skipped, 5 output, 5 same, 60 no-op
+  0s source_gen:combining_builder on 120 inputs; lib/aportaya_cliente_cumplimiento.dart
+  0s source_gen:combining_builder on 120 inputs: 110 skipped, 5 output, 5 same
+  Built with build_runner/aot in 1s; wrote 20 outputs.
+exit=0
+
+=== $ yarn lint
+@aportaya/backoffice:lint:   OK    · sin red fuera del puerto 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño 
+@aportaya/backoffice:lint:   OK    · sin console 
+@aportaya/backoffice:lint:   OK    · ningún archivo de más de 200 líneas 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño en @aportaya/ui 
+@aportaya/backoffice:lint: 
+@aportaya/backoffice:lint: TODO OK
+
+ Tasks:    10 successful, 10 total
+Cached:    7 cached, 10 total
+  Time:    6.769s 
+
+exit=0
+
+=== $ yarn typecheck
+@aportaya/ui:typecheck: cache miss, executing 220ac6bf72110cca
+@aportaya/ui:build: ui: se consume por alias de tsconfig; `ng build` empaqueta con ng-packagr cuando haga falta publicar
+@aportaya/tutoriales:typecheck: cache miss, executing e0a56b9a33fb5c80
+@aportaya/backoffice:typecheck: cache miss, executing e4426bc8fd51dc6c
+@aportaya/web:typecheck: cache miss, executing 5844d337990d6cdd
+@aportaya/movil:typecheck: No issues found!
+
+ Tasks:    14 successful, 14 total
+Cached:    6 cached, 14 total
+  Time:    26.529s 
+
+ WARNING  no output files found for task @aportaya/ui#build. Please check your `outputs` key in `turbo.json`
+exit=0
+
+=== $ yarn test:front
+@aportaya/movil:test:front: 02:39 +959: /home/user/wt-integ/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: correcto: cuando aprueban la identidad, activa la cuenta sola y lo avisa
+@aportaya/movil:test:front: 02:39 +960: /home/user/wt-integ/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: límite: mientras sigue en revisión, consulta en cada vuelta y no renueva
+@aportaya/movil:test:front: 02:39 +961: /home/user/wt-integ/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: inválido: sin red no rompe nada y no renueva
+@aportaya/movil:test:front: API rechazo GET <ruta-omitida> HTTP 500 codigo=AP-X traza=t
+@aportaya/movil:test:front: 02:39 +962: /home/user/wt-integ/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: inválido: un error de programación no se traga, se informa (PARCHE-001)
+@aportaya/movil:test:front: 02:39 +963: /home/user/wt-integ/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: con la cuenta ya habilitada no consulta nada
+@aportaya/movil:test:front: 02:39 +964: All tests passed!
+
+ Tasks:    14 successful, 14 total
+Cached:    7 cached, 14 total
+  Time:    3m1.103s 
+
+exit=0
+
+FRONT: VERDE

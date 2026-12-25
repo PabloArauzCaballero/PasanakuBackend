@@ -1,0 +1,82 @@
+# 2026-12-08 · despliegue/ensayos/proveedor_qr_test.sh EJECUTADO contra un DOBLE de `docker` (regla 65) que redirige `docker exec ... psql` a un PostgreSQL 16 local con sql/aplicar.sql + semillas minimas.
+# El doble NO es el contenedor de TEST: prueba el guion y su SQL, no el despliegue real (ver No cubierto).
+### NIVEL CORRECTO
+
+## estado inicial (minimos: inactivo)
+$ bash despliegue/ensayos/proveedor_qr_test.sh --estado
+[estado] qr_interop_activo=0 qr_interop_filas=1 otros_proveedores_activos=0 
+exit=0
+
+## aplicar (1a corrida)
+$ bash despliegue/ensayos/proveedor_qr_test.sh
+[qr] antes:   qr_interop_activo=0 qr_interop_filas=1 otros_proveedores_activos=0 
+[qr] despues: qr_interop_activo=1 qr_interop_filas=1 otros_proveedores_activos=0 
+[qr] cambios: si (antes != despues)
+[listo] QR_INTEROP activo en TEST (doble de la pasarela; no hay contrato real). Retirar: --retirar.
+exit=0
+
+## aplicar (2a corrida: idempotente)
+$ bash despliegue/ensayos/proveedor_qr_test.sh
+[qr] antes:   qr_interop_activo=1 qr_interop_filas=1 otros_proveedores_activos=0 
+[qr] despues: qr_interop_activo=1 qr_interop_filas=1 otros_proveedores_activos=0 
+[qr] cambios: 0 (idempotente)
+[listo] QR_INTEROP activo en TEST (doble de la pasarela; no hay contrato real). Retirar: --retirar.
+exit=0
+
+## retirar
+$ bash despliegue/ensayos/proveedor_qr_test.sh --retirar
+[retirar] antes:   qr_interop_activo=1 qr_interop_filas=1 otros_proveedores_activos=0 
+[retirar] despues: qr_interop_activo=0 qr_interop_filas=1 otros_proveedores_activos=0 
+exit=0
+
+### NIVEL LIMITE
+
+## retirar con el proveedor ya inactivo (0 cambios)
+$ bash despliegue/ensayos/proveedor_qr_test.sh --retirar
+[retirar] antes:   qr_interop_activo=0 qr_interop_filas=1 otros_proveedores_activos=0 
+[retirar] despues: qr_interop_activo=0 qr_interop_filas=1 otros_proveedores_activos=0 
+exit=0
+
+## --help
+$ bash despliegue/ensayos/proveedor_qr_test.sh --help
+uso: ssh <host> 'bash -s [-- --estado|--retirar]' < proveedor_qr_test.sh
+exit=0
+
+### NIVEL INVALIDO
+
+## perfil de produccion
+$ env FAKE_PERFIL=prod bash despliegue/ensayos/proveedor_qr_test.sh
+ERROR: aportes corre con el perfil «prod», de produccion: aca no se activa QR_INTEROP
+exit=5
+
+## perfil vacio
+$ env FAKE_PERFIL= bash despliegue/ensayos/proveedor_qr_test.sh
+ERROR: aportes corre con el perfil «<vacio>», no con «local»: aca no se activa QR_INTEROP
+exit=5
+
+## dos contenedores aportes-*
+$ env FAKE_APORTES=aportes-a
+aportes-b bash despliegue/ensayos/proveedor_qr_test.sh
+ERROR: esperaba UN contenedor «aportes-…» en marcha y hay: aportes-a aportes-b
+exit=3
+
+## contenedor de Postgres caido
+$ env FAKE_PG_DOWN=1 bash despliegue/ensayos/proveedor_qr_test.sh
+ERROR: no encuentro el contenedor de Postgres «aportaya-postgres» en marcha
+exit=3
+
+## argumento desconocido
+$ bash despliegue/ensayos/proveedor_qr_test.sh --nada
+argumento desconocido: --nada
+exit=2
+
+## base marcada app.entorno=production
+$ bash despliegue/ensayos/proveedor_qr_test.sh
+ERROR: la base esta marcada app.entorno=«production»: aca no se activa QR_INTEROP
+exit=5
+
+## estado final (nada quedo activo tras las guardas)
+$ bash despliegue/ensayos/proveedor_qr_test.sh --estado
+[estado] qr_interop_activo=0 qr_interop_filas=1 otros_proveedores_activos=0 
+exit=0
+bash -n exit=0

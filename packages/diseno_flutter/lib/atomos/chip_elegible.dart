@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'hundido_al_tocar.dart';
+import 'movimiento.dart';
 import '../tokens/tokens.dart';
 
 /// Chip de elección o filtro, con o sin cierre. (`ChipElegible`: `Chip` es de Flutter.)
@@ -23,57 +25,69 @@ class ChipElegible extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
     final frente = seleccionado ? t.sobreVerdeSolido : t.text2;
-    return Semantics(
-      button: onTap != null,
-      selected: seleccionado,
-      label: texto,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(Radios.pill),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: Tactil.minimo),
-          padding: const EdgeInsets.symmetric(
-            horizontal: Espacio.s3,
-            vertical: Espacio.s2,
-          ),
-          decoration: BoxDecoration(
-            color: seleccionado ? t.verdeSolido : t.surface,
-            border: Border.all(
-              color: seleccionado ? t.verdeSolido : t.border,
-              width: Borde.fino,
+    return HundidoAlTocar(
+      activo: onTap != null,
+      child: Semantics(
+        button: onTap != null,
+        selected: seleccionado,
+        label: texto,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(Radios.pill),
+          child: AnimatedContainer(
+            duration: duracion(context, Movimiento.cambioDeEstado),
+            curve: Movimiento.llega,
+            constraints: const BoxConstraints(minHeight: Tactil.minimo),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Espacio.s3,
+              vertical: Espacio.s2,
             ),
-            borderRadius: BorderRadius.circular(Radios.pill),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icono != null) ...[
-                Icon(icono, size: Espacio.s4, color: frente),
-                const SizedBox(width: Espacio.s2),
-              ],
-              Flexible(
-                child: Text(
-                  texto,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelLarge?.copyWith(color: frente),
-                ),
+            decoration: BoxDecoration(
+              color: seleccionado ? t.verdeSolido : t.surface2,
+              border: Border.all(
+                color: seleccionado ? t.verdeSolido : t.border,
+                width: Borde.fino,
               ),
-              if (onCerrar != null) ...[
-                const SizedBox(width: Espacio.s1),
-                IconButton(
-                  onPressed: onCerrar,
-                  tooltip: 'Quitar $texto',
-                  icon: Icon(Icons.close, size: Espacio.s4, color: frente),
-                  constraints: const BoxConstraints.tightFor(
-                    width: Espacio.s6,
-                    height: Espacio.s6,
+              borderRadius: BorderRadius.circular(Radios.pill),
+              boxShadow: seleccionado ? [t.sombra1] : null,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icono != null) ...[
+                  Icon(icono, size: Espacio.s4, color: frente),
+                  const SizedBox(width: Espacio.s2),
+                ],
+                Flexible(
+                  child: AnimatedDefaultTextStyle(
+                    duration: duracion(context, Movimiento.cambioDeEstado),
+                    curve: Movimiento.llega,
+                    style:
+                        (Theme.of(context).textTheme.labelLarge ?? Tipo.boton)
+                            .copyWith(
+                              color: frente,
+                              fontWeight: seleccionado
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                            ),
+                    child: Text(texto, overflow: TextOverflow.ellipsis),
                   ),
-                  padding: EdgeInsets.zero,
                 ),
+                if (onCerrar != null) ...[
+                  const SizedBox(width: Espacio.s1),
+                  IconButton(
+                    onPressed: onCerrar,
+                    tooltip: 'Quitar $texto',
+                    icon: Icon(Icons.close, size: Espacio.s4, color: frente),
+                    constraints: const BoxConstraints.tightFor(
+                      width: Espacio.s6,
+                      height: Espacio.s6,
+                    ),
+                    padding: EdgeInsets.zero,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

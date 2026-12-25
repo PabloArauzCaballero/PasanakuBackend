@@ -1,0 +1,23 @@
+# Reproducción: DELETE del código contra el GRANT real (PostgreSQL 16, sql/aplicar.sql de dev da44e755)
+# 'WHERE false' no toca filas: el privilegio se verifica igual al planificar.
+
+$ BEGIN; SET LOCAL ROLE svc_identidad; DELETE FROM identidad.rol_permiso WHERE false; ROLLBACK;
+ERROR:  permission denied for table rol_permiso
+
+$ BEGIN; SET LOCAL ROLE svc_notificaciones; DELETE FROM notificaciones.cola_envio WHERE false; ROLLBACK;
+ERROR:  permission denied for table cola_envio
+
+$ BEGIN; SET LOCAL ROLE svc_notificaciones; DELETE FROM notificaciones.envio_notificacion WHERE false; ROLLBACK;
+ERROR:  permission denied for table envio_notificacion
+
+$ BEGIN; SET LOCAL ROLE svc_cumplimiento; DELETE FROM cumplimiento.beneficiario_final WHERE false; ROLLBACK;
+ERROR:  permission denied for table beneficiario_final
+
+$ BEGIN; SET LOCAL ROLE svc_transparencia; DELETE FROM transparencia.componente_score WHERE false; ROLLBACK;
+ERROR:  permission denied for table componente_score
+
+$ BEGIN; SET LOCAL ROLE svc_transparencia; DELETE FROM transparencia.puntaje_reputacion WHERE false; ROLLBACK;
+ERROR:  permission denied for table puntaje_reputacion
+
+$ BEGIN; SET LOCAL ROLE svc_identidad; DELETE FROM identidad.borrador_onboarding WHERE false; ROLLBACK;   # control positivo: tiene GRANT DELETE (sql/15_infra/borradores.sql:51)
+(sin error)

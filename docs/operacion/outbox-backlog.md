@@ -33,7 +33,7 @@ docker exec aportaya-postgres psql -U pasanaku -d pasanaku -c \
    `SELECT * FROM pg_locks l JOIN pg_stat_activity a ON l.pid = a.pid WHERE relation = 'nucleo_financiero.evento_dominio'::regclass;`
    — una transacción larga que no suelta esa tabla bloquea al publicador.
 4. **¿Es solo un pico de volumen, no un atasco?** Comparar contra el
-   baseline de `carga/k6/README.md` — un backlog que sube y baja solo, sin
+   baseline de `infra/carga/k6/README.md` — un backlog que sube y baja solo, sin
    quedarse estancado, no es un incidente.
 
 ## Acciones seguras

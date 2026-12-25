@@ -1,0 +1,15 @@
+# H2.S1.M3 — esquema sin respaldo empresarial (2026-12-08)
+Fuente de verdad (97.1): docs/entidades/04_entregas_fondo.puml, 08_garantia_incumplimiento.puml, docs/Restricciones.md, scripts/modelo.py. Nada de DDL suelto.
+Retirado: tablas capacidad_respaldo, reserva_respaldo, movimiento_reserva, cobertura_respaldo, cobertura_respaldo_linea, recuperacion_respaldo, plan_contingencia;
+          columnas fondeo_entrega.monto_cubierto_empresa y fondeo_entrega.cobertura_respaldo_id; R-GAR-08..13 y sus consultas de control;
+          R-DES-03 REESCRITA (no borrada): conserva ck_fondeo_entrega_cuadra y ck_fondeo_entrega_estado y ck_fondeo_entrega_pendiente pasa a monto_pendiente = monto_faltante (la empresa no cubre nada).
+$ python3 scripts/generar_ddl.py -> "sql/ generado: 384 tablas · 757 claves foráneas · 902 índices · 606 CHECK · Sin pendientes a nivel de datos." (antes 391/777/924/631)
+$ psql -f sql/aplicar.sql sobre base nueva x2 -> exit 0 / exit 0 ; sembrar.sql x2 -> exit 0 / 0 ; sembrar_dev.sql -> exit 0
+$ psql -f sql/50_verificacion/prueba_humo.sql (base nueva) -> 163 OK, 0 FALLA (R-AUD-01 ahora 61 tablas selladas: 63 - movimiento_reserva - recuperacion_respaldo)
+Consulta: tablas de respaldo/contingencia en information_schema = 0 ; columna monto_cubierto_empresa = 0
+$ ./gradlew :servicios:{garantia,entregas,nucleo-financiero}:compileTestJava -> exit 0 (jOOQ regenerado de la base nueva)
+$ garantia test 64/64, webTest 66/66 ; entregas test 69/69, webTest 111/111 ; 0 fallos
+Deriva (97.2): jOOQ por introspección de la base viva + build -Werror verde; catalogo_de_datos.py --escribir (440 tablas).
+NO HECHO: cuentas contables 9.x y RESERVA_RESPALDO. `RESERVA_RESPALDO` sigue siendo la cuenta lógica del recargo por mora (nucleo-financiero DestinoDelCobro.FONDO_GARANTIA) → borrarla rompe un flujo vivo.
+         Consulta de asientos 9.x en TEST antes de migrar: sin acceso a TEST.
+NO CORRIDO: integrationTest (Docker). Bóveda docs/Modelos sin regenerar. despliegue/ensayos/integracion (h14.py, mundo.py, recorridos.py) siguen consultando las tablas retiradas.

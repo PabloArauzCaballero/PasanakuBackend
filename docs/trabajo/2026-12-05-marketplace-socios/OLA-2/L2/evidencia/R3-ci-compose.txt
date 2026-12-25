@@ -1,0 +1,11 @@
+R3 · H2.S2.M7 — salidas resumidas (comandos corridos en este orden, head tras merge de origin/dev)
+python3 scripts/generar_compose.py          -> antes: "Variables que ningun valor cubre: CONSUMO_DE_SOCIOS_HABILITADO, NUCLEO_FINANCIERO_SERVICIO_TELEFONO, NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA"; despues: EXIT 0 (17 servicios)
+python3 scripts/generar_compose.py --coolify -> EXIT 0
+python3 -I scripts/test_generar_compose.py  -> Ran 8 tests ... OK  (ComposeGeneradoTest)
+python3 scripts/auditoria/verificar_limites_compose.py -> verificados en los cuatro compose
+git diff --exit-code -- docker-compose.coolify.yml despliegue/coolify/ (tras regenerar) -> EXIT 0
+generar_ddl, generar_semillas, generar_catalogo_operaciones, generar_postman, generar_gateway, inyectar_metadata, catalogo_de_datos --escribir -> git status sin diff
+verificar_boveda.py TODO OK · verificar_seguridad.py TODO OK (0 bloquean, 16 aviso) · verificar_criterios.py sin divergencias (129 verificados)
+./gradlew bd:aplicar bd:semillas -> EXIT 0
+./gradlew :servicios:nucleo-financiero:check :servicios:nucleo-financiero:integrationTest -> BUILD SUCCESSFUL
+conteos (XML de resultados): integrationTest 639/0 fallos · test 145/0 · webTest 154/0 · testBarrido 4/0 · 0 omitidos

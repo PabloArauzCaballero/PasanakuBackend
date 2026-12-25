@@ -1,0 +1,17 @@
+{
+  "servicio": "organizador",
+  "operacion": "consultarExpedienteDeHabilitacion",
+  "metodo": "get",
+  "ruta": "/organizadores/postulaciones/{solicitudId}/expediente",
+  "escenarios": {
+    "rechazo": {
+      "estado": 410,
+      "cuerpo": {
+        "codigo": "AP-CU90-08",
+        "mensaje": "Operacion retirada",
+        "detalle": {},
+        "trazaId": "traza-consultarExpedienteDeHabilitacion-retirada"
+      }
+    }
+  }
+}

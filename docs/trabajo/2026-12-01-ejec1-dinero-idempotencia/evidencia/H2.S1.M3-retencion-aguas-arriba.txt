@@ -1,0 +1,36 @@
+# H2.S1.M3 · retencion_saldo: idempotencia AGUAS ARRIBA en sus tres escritores (no se agrega columna)
+#  - CU13RetenerSaldo.retener(entrada, clave, ctx) (unico camino HTTP: BilleteraController:177) -> respuesta_idempotente, UNIQUE uq_respuesta_idempotente_usuario_id_clave_idempotencia_4b4bc9 (usuario_id, clave_idempotencia, operacion)
+#  - SolicitudDeRetiro (CU-11) -> orden_retiro.clave_idempotencia, UNIQUE uq_retiro_idem (cuenta_billetera_id, clave_idempotencia)
+#  - CU17BloquearPorAutoridad -> bloqueo_saldo.numero_oficio, UNIQUE uq_bloqueo_oficio (R-BIL-14)
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:nucleo-financiero:integrationTest --tests "*CU13IdempotenciaTest*" --tests "*CU11IdempotenciaTest*" --tests "*CU17Test*"
+75:BUILD SUCCESSFUL in 30s
+78:exit=0
+# PostgreSQL real: Testcontainers postgres:16
+PASS  CU11IdempotenciaTest :: rechaza que otra persona retire de mi billetera aunque conozca mi cuenta y mi destino  (1.224s)
+PASS  CU11IdempotenciaTest :: rechaza cambiar importe o destino con la misma clave, y un costo distinto devuelve el costo registrado: no retiene de mas  (0.496s)
+PASS  CU11IdempotenciaTest :: reintento: la misma solicitud dos veces devuelve la misma orden y retiene una sola vez  (0.494s)
+PASS  CU11IdempotenciaTest :: Dados dos titulares que usan la misma clave de idempotencia · Cuando cada uno solicita su retiro · Entonces cada billetera tiene su espacio de claves y cada uno tiene su propia orden · Y la clave de uno no devuelve la orden del otro ni la rompe  (0.529s)
+PASS  CU11IdempotenciaTest :: concurrencia: el mismo reintento tres veces a la vez retiene una sola vez  (0.418s)
+PASS  CU13IdempotenciaTest :: rechaza la misma clave con otro importe o motivo: no aparta nada mas  (0.333s)
+PASS  CU13IdempotenciaTest :: rechaza que otra persona aparte el saldo de mi billetera o libere mis retenciones  (0.376s)
+PASS  CU13IdempotenciaTest :: reintento: la misma retencion dos veces aparta una sola vez y devuelve la misma retencion  (0.274s)
+PASS  CU13IdempotenciaTest :: concurrencia: tres reintentos simultaneos de la misma retencion apartan una sola vez  (0.237s)
+PASS  CU17Test :: rechaza bloquear mas de lo que hay: el oficio inmoviliza lo que habia  (0.221s)
+PASS  CU17Test :: concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto  (0.277s)
+PASS  CU17Test :: cuadre: la suma de debitos iguala la de creditos, al centavo  (0.243s)
+PASS  CU17Test :: compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado  (0.224s)
+PASS  CU17Test :: Dado un oficio judicial que ordena inmovilizar Bs 5.000 · Cuando se registra · Entonces existe un bloqueo_saldo con numero_oficio único · Y una retencion_saldo VIGENTE con motivo ORDEN_AUTORIDAD y sin expira_en  (0.262s)
+PASS  CU17Test :: Dado un bloqueo vigente · Cuando el titular intenta retirar el importe bloqueado · Entonces la operación se rechaza  (0.3s)
+PASS  CU17Test :: Dado un intento de registrar dos bloqueos con el mismo numero_oficio · Cuando se inserta el segundo · Entonces la base de datos lo rechaza (R-BIL-14)  (0.281s)
+PASS  CU17Test :: evento duplicado y fuera de orden: un solo efecto  (0.125s)
+PASS  CU17Test :: reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto  (0.236s)
+TOTAL: 18 · PASS 18 · FAIL 0 · SKIP 0
+
+$ psql (base 5433) indices que sostienen las tres vias
+       tablename       |                           indexname                           |                                                                                       indexdef                                                                                       
+-----------------------+---------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ bloqueo_saldo         | uq_bloqueo_oficio                                             | CREATE UNIQUE INDEX uq_bloqueo_oficio ON nucleo_financiero.bloqueo_saldo USING btree (numero_oficio)
+ respuesta_idempotente | uq_respuesta_idempotente_usuario_id_clave_idempotencia_4b4bc9 | CREATE UNIQUE INDEX uq_respuesta_idempotente_usuario_id_clave_idempotencia_4b4bc9 ON nucleo_financiero.respuesta_idempotente USING btree (usuario_id, clave_idempotencia, operacion)
+ orden_retiro          | uq_retiro_idem                                                | CREATE UNIQUE INDEX uq_retiro_idem ON nucleo_financiero.orden_retiro USING btree (cuenta_billetera_id, clave_idempotencia)
+(3 rows)
+

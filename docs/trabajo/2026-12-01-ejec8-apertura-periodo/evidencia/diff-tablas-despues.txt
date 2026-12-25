@@ -1,0 +1,14 @@
+$ diff de las columnas paso|veredicto de las dos corridas despues del arreglo
+TABLAS IDENTICAS (paso y veredicto)
+ P1 | PASS 
+ P2 | PASS 
+ P3 | PASS 
+ P4a | PASS 
+ P5·apertura | PASS 
+ P5 | PASS 
+ P4b·verificacion publica | FAIL 
+ P4b | PASS 
+ P6·cuenta | PASS 
+ P6 | PASS 
+ P6·acreditacion | BLOCKED 
+ Cuadre | PASS 

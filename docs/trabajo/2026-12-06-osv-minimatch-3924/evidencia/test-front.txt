@@ -1,0 +1,11 @@
+@aportaya/backoffice#test:front:  WARNING  command finished with error, but continuing...
+@aportaya/web#test:front:  ERROR  command (/tmp/claude-0/-home-user-PasanakuBackend/5664b678-bd52-50ee-aaa3-79c762bcc93e/scratchpad/wt/apps/web) /tmp/xfs-ddb719ad/yarn run test:front exited (1)
+@aportaya/backoffice#test:front:  ERROR  command (/tmp/claude-0/-home-user-PasanakuBackend/5664b678-bd52-50ee-aaa3-79c762bcc93e/scratchpad/wt/apps/backoffice) /tmp/xfs-ddb719ad/yarn run test:front exited (1)
+
+ Tasks:    9 successful, 11 total
+Cached:    4 cached, 11 total
+  Time:    29.563s 
+Failed:    @aportaya/backoffice#test:front, @aportaya/web#test:front
+
+ ERROR  run failed: command  exited (1)
+exit=1

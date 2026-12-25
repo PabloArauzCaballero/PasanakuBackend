@@ -1,0 +1,278 @@
+# H4.S3.M1 — Límite exacto de kyc: salida literal (recortada a 200 col.) de los git grep
+# Base: origin/dev @ c18e6901f · 2026-12-03 · EJEC-F1 (Mac, worktree aislado)
+# Sin PII: solo nombres de clases, rutas, columnas y operationId.
+
+## 1. Clases que pasan a kyc (o se parten): existe cada una
+$ git grep -n -w -E (class|record|enum) (ExpedienteController|VerificacionesController|TitularDelExpediente|TokenDeAlta|MapeoDelBorrador|CU02GuardarFotoDelExpediente|AnotarFotoEnExpediente|CU02RevisarExpediente|CU02IniciarVerificacion|CU02ConsultarEstadoDeVerificacion|CU02ActualizarFechaExpiracion|GuardarBorradorOnboarding|VerificarTitularidad|ExpedienteDeIdentidad|DocumentoDeIdentidad|BorradorOnboardingDatos|ExpedienteRepositorio|FilaDeExpediente|RevisionRepositorio|FechaDeExpiracionRepositorio|BorradorOnboardingRepositorio) -- servicios/identidad/src/main
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/AnotarFotoEnExpediente.java:22:public class AnotarFotoEnExpediente {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02ActualizarFechaExpiracion.java:15:public class CU02ActualizarFechaExpiracion {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02ConsultarEstadoDeVerificacion.java:25:public class CU02ConsultarEstadoDeVerificacion {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02GuardarFotoDelExpediente.java:29:public class CU02GuardarFotoDelExpediente {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02IniciarVerificacion.java:31:public class CU02IniciarVerificacion {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02RevisarExpediente.java:38:public class CU02RevisarExpediente {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/GuardarBorradorOnboarding.java:14:public class GuardarBorradorOnboarding {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/VerificarTitularidad.java:27:public class VerificarTitularidad {
+servicios/identidad/src/main/java/bo/aportaya/identidad/dominio/BorradorOnboardingDatos.java:6:public record BorradorOnboardingDatos(
+servicios/identidad/src/main/java/bo/aportaya/identidad/dominio/DocumentoDeIdentidad.java:18:public record DocumentoDeIdentidad(
+servicios/identidad/src/main/java/bo/aportaya/identidad/dominio/ExpedienteDeIdentidad.java:19:public record ExpedienteDeIdentidad(
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/BorradorOnboardingRepositorio.java:23:public class BorradorOnboardingRepositorio {
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/ExpedienteRepositorio.java:20:public class ExpedienteRepositorio {
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/FechaDeExpiracionRepositorio.java:19:public class FechaDeExpiracionRepositorio {
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/FilaDeExpediente.java:20:final class FilaDeExpediente {
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RevisionRepositorio.java:21:public class RevisionRepositorio {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/ExpedienteController.java:35:public abstract class ExpedienteController extends InvitacionesController {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/MapeoDelBorrador.java:7:final class MapeoDelBorrador {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/TitularDelExpediente.java:20:final class TitularDelExpediente {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/TokenDeAlta.java:32:final class TokenDeAlta {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/VerificacionesController.java:26:public class VerificacionesController extends RutasDeContactoEnGrupo {
+exit=0
+
+## 2. Clases que se quedan en identidad (cuentas, sesiones, roles, JWKS, step-up) y las mixtas
+$ git grep -n -w -E (class|record|enum) (CU01RegistrarUsuario|RegistroRepositorio|UsuarioRepositorio|CredencialRepositorio|UsuariosController|CuentaController|MapeoDelAlta|ConsultarNivelKyc|ConsultarMiPerfil|CU07FotoDePerfil|FotoDePerfilEnLaCuenta|IndicadoresDeIdentidadRepositorio|SolicitarVerificacionCorreo|ConfirmarVerificacionCorreo|VerificacionCorreoRepositorio|CU04Autenticar|RenovarSesion|CerrarSesion|SesionController|SesionesController|SesionesRevocadasRepositorio|VigiaDeRevocaciones|RolesController|PermisosController|CU08AsignarRol|CU08RevocarRol|CU135GobernarRoles|RolesYPermisosRepositorio|RolesPersonalizadosRepositorio|JwksController|EmisorDeAcceso|CU04StepUp|EvidenciaDeStepUpJwt|EvidenciaStepUpConsumidaRepositorio|AtaduraDeEvidencia|EnrolarTotp|FactorTotpRepositorio|RutasDeContactoEnGrupo|RutasDeParticipantes|InvitacionesController) -- servicios/identidad/src/main
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU01RegistrarUsuario.java:60:public class CU01RegistrarUsuario {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU04Autenticar.java:42:public class CU04Autenticar {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU04StepUp.java:44:public class CU04StepUp {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU07FotoDePerfil.java:24:public class CU07FotoDePerfil {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU08AsignarRol.java:37:public class CU08AsignarRol {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU08RevocarRol.java:35:public class CU08RevocarRol {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU135GobernarRoles.java:40:public class CU135GobernarRoles {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CerrarSesion.java:14:public class CerrarSesion {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/ConfirmarVerificacionCorreo.java:15:public class ConfirmarVerificacionCorreo {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/ConsultarMiPerfil.java:17:public class ConsultarMiPerfil {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/ConsultarNivelKyc.java:21:public class ConsultarNivelKyc {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/EnrolarTotp.java:40:public class EnrolarTotp {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/FotoDePerfilEnLaCuenta.java:20:public class FotoDePerfilEnLaCuenta {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/RenovarSesion.java:43:public class RenovarSesion {
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/SolicitarVerificacionCorreo.java:19:public class SolicitarVerificacionCorreo {
+servicios/identidad/src/main/java/bo/aportaya/identidad/dominio/AtaduraDeEvidencia.java:33:public record AtaduraDeEvidencia(String audiencia, String acto, UUID recurso, BigDecimal monto, Moneda moneda
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/CredencialRepositorio.java:19:public class CredencialRepositorio {
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/EmisorDeAcceso.java:51:public class EmisorDeAcceso {
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/EvidenciaDeStepUpJwt.java:45:public class EvidenciaDeStepUpJwt implements EvidenciaDeStepUp {
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/EvidenciaStepUpConsumidaRepositorio.java:19:public class EvidenciaStepUpConsumidaRepositorio {
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/FactorTotpRepositorio.java:14:public class FactorTotpRepositorio {
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/IndicadoresDeIdentidadRepositorio.java:11:public class IndicadoresDeIdentidadRepositorio {
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RegistroRepositorio.java:21:public class RegistroRepositorio {
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RolesPersonalizadosRepositorio.java:33:public class RolesPersonalizadosRepositorio {
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RolesYPermisosRepositorio.java:22:public class RolesYPermisosRepositorio {
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/SesionesRevocadasRepositorio.java:19:public class SesionesRevocadasRepositorio {
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuarioRepositorio.java:23:public class UsuarioRepositorio {
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/VerificacionCorreoRepositorio.java:20:public class VerificacionCorreoRepositorio {
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/VigiaDeRevocaciones.java:42:public class VigiaDeRevocaciones implements SmartLifecycle {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/CuentaController.java:44:public class CuentaController implements CuentaApi {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/InvitacionesController.java:16:public abstract class InvitacionesController implements UsuariosApi {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/JwksController.java:24:public class JwksController {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/MapeoDelAlta.java:10:final class MapeoDelAlta {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/PermisosController.java:15:public class PermisosController implements PermisosApi {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/RolesController.java:30:public class RolesController implements RolesApi {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/RutasDeContactoEnGrupo.java:21:abstract class RutasDeContactoEnGrupo extends RutasDeParticipantes {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/RutasDeParticipantes.java:49:abstract class RutasDeParticipantes implements IdentidadApi {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/SesionController.java:33:public class SesionController implements SesionApi {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/SesionesController.java:32:public class SesionesController implements SesionesApi {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/UsuariosController.java:61:public class UsuariosController extends ExpedienteController {
+exit=0
+
+## 3. Tablas del expediente en la fuente de verdad (docs/entidades/*.puml + borrador en generar_ddl.py)
+$ git grep -n -E entity "(documento_identidad|verificacion_kyc|perfil_financiero|referencia_personal)" -- docs/entidades
+docs/entidades/01_identidad_usuarios.puml:849:entity "perfil_financiero" as perfin {
+docs/entidades/01_identidad_usuarios.puml:1025:entity "documento_identidad" as docid {
+docs/entidades/01_identidad_usuarios.puml:1044:entity "verificacion_kyc" as kyc {
+docs/entidades/01_identidad_usuarios.puml:1078:entity "referencia_personal" as refper {
+exit=0
+
+$ git grep -n -E borrador_onboarding -- scripts/generar_ddl.py sql/15_infra/borradores.sql
+scripts/generar_ddl.py:977:# identidad.borrador_onboarding ya recibe su DELETE junto a su DDL (escribir_infra_borradores).
+scripts/generar_ddl.py:1585:# Columnas de `identidad.borrador_onboarding`. No es una entidad del modelo: es el respaldo de un alta a medio
+scripts/generar_ddl.py:1620:    """identidad.borrador_onboarding: el alta incompleta para retomarla (ver BORRADOR_COLUMNAS).
+scripts/generar_ddl.py:1626:    q, ancho = "identidad.borrador_onboarding", max(len(n) for n, _, _ in BORRADOR_COLUMNAS)
+sql/15_infra/borradores.sql:5:CREATE TABLE IF NOT EXISTS identidad.borrador_onboarding (
+sql/15_infra/borradores.sql:28:  ON identidad.borrador_onboarding (expira_en);
+sql/15_infra/borradores.sql:30:COMMENT ON TABLE identidad.borrador_onboarding IS 'Datos de un alta a medio llenar para retomarla; se borra al completar el alta.';
+sql/15_infra/borradores.sql:31:COMMENT ON COLUMN identidad.borrador_onboarding.correo IS 'Correo ya confirmado de quien está dándose de alta; identifica el borrador.';
+sql/15_infra/borradores.sql:32:COMMENT ON COLUMN identidad.borrador_onboarding.telefono_e164 IS 'Teléfono en formato E.164 que la persona cargó.';
+sql/15_infra/borradores.sql:33:COMMENT ON COLUMN identidad.borrador_onboarding.nombres IS 'Nombres tal como los escribió la persona.';
+sql/15_infra/borradores.sql:34:COMMENT ON COLUMN identidad.borrador_onboarding.apellidos IS 'Apellidos tal como los escribió la persona.';
+sql/15_infra/borradores.sql:35:COMMENT ON COLUMN identidad.borrador_onboarding.fecha_nacimiento IS 'Fecha de nacimiento declarada.';
+sql/15_infra/borradores.sql:36:COMMENT ON COLUMN identidad.borrador_onboarding.tipo_documento IS 'Tipo de documento elegido.';
+sql/15_infra/borradores.sql:37:COMMENT ON COLUMN identidad.borrador_onboarding.numero_documento IS 'Número de documento que la persona cargó.';
+sql/15_infra/borradores.sql:38:COMMENT ON COLUMN identidad.borrador_onboarding.lugar_expedicion IS 'Lugar de expedición del documento.';
+sql/15_infra/borradores.sql:39:COMMENT ON COLUMN identidad.borrador_onboarding.fecha_expiracion IS 'Vencimiento del documento.';
+sql/15_infra/borradores.sql:40:COMMENT ON COLUMN identidad.borrador_onboarding.actividad_economica IS 'Código de actividad económica elegido.';
+sql/15_infra/borradores.sql:41:COMMENT ON COLUMN identidad.borrador_onboarding.detalle_actividad IS 'Detalle libre de la actividad.';
+sql/15_infra/borradores.sql:42:COMMENT ON COLUMN identidad.borrador_onboarding.origen_de_fondos IS 'Origen de fondos elegido.';
+sql/15_infra/borradores.sql:43:COMMENT ON COLUMN identidad.borrador_onboarding.detalle_del_origen IS 'Detalle libre del origen de fondos.';
+sql/15_infra/borradores.sql:44:COMMENT ON COLUMN identidad.borrador_onboarding.monto_mensual_estimado IS 'Monto mensual estimado tal como llegó en el contrato (texto, sin tope declarado).';
+sql/15_infra/borradores.sql:45:COMMENT ON COLUMN identidad.borrador_onboarding.paso_pendiente IS 'Paso del alta donde la persona retoma.';
+sql/15_infra/borradores.sql:46:COMMENT ON COLUMN identidad.borrador_onboarding.actualizado_en IS 'Último guardado del borrador.';
+sql/15_infra/borradores.sql:47:COMMENT ON COLUMN identidad.borrador_onboarding.expira_en IS 'Desde aquí el borrador ya no se ofrece para retomar (siete días desde el último guardado).';
+sql/15_infra/borradores.sql:51:GRANT SELECT, INSERT, UPDATE, DELETE ON identidad.borrador_onboarding TO svc_identidad;
+exit=0
+
+## 4. Quién toca las tablas del expediente (código main de todos los servicios)
+$ git grep -c -E DOCUMENTO_IDENTIDAD|VERIFICACION_KYC|documento_identidad|verificacion_kyc|borrador_onboarding -- :(glob)servicios/*/src/main/java/**
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02GuardarFotoDelExpediente.java:2
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02RevisarExpediente.java:1
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/VerificarTitularidad.java:2
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/BorradorOnboardingRepositorio.java:4
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/ExpedienteRepositorio.java:12
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/FechaDeExpiracionRepositorio.java:10
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/FilaDeExpediente.java:17
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/IndicadoresDeIdentidadRepositorio.java:1
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RegistroRepositorio.java:31
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RevisionRepositorio.java:95
+exit=0
+
+$ git grep -c -E perfil_financiero|referencia_personal|PERFIL_FINANCIERO|REFERENCIA_PERSONAL -- :(glob)servicios/*/src/main/java/**
+exit=1
+
+## 5. Escrituras sobre identidad dentro de la aprobación y del alta (lo que el corte vuelve evento)
+$ git grep -n -E UPDATE identidad.usuario u|INSERT INTO identidad.asignacion_rol|APROBADA".equals -- servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RevisionRepositorio.java
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RevisionRepositorio.java:195:        if ("APROBADA".equals(estado)) {
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RevisionRepositorio.java:207:                UPDATE identidad.usuario u
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RevisionRepositorio.java:225:                INSERT INTO identidad.asignacion_rol
+exit=0
+
+$ git grep -n -E @Transactional|guardarDocumento|iniciarVerificacion\(dsl|documentoYaRegistradoPorOtro|identidad.usuario_registrado -- servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU01RegistrarUsuario.java
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU01RegistrarUsuario.java:49: * {@code identidad.usuario_registrado}; {@code cumplimiento} y
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU01RegistrarUsuario.java:103:    @Transactional
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU01RegistrarUsuario.java:132:                    && registros.documentoYaRegistradoPorOtro(
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU01RegistrarUsuario.java:226:                UUID documento = registros.guardarDocumento(dsl, usuario, entrada.documento(), entrada.
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU01RegistrarUsuario.java:227:                registros.iniciarVerificacion(dsl, usuario, documento, "BASICO", ahora);
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU01RegistrarUsuario.java:243:                            "identidad.usuario_registrado",
+exit=0
+
+$ git grep -n -E borradores\.|class VerificacionCorreoRepositorio -- servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/VerificacionCorreoRepositorio.java
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/VerificacionCorreoRepositorio.java:20:public class VerificacionCorreoRepositorio {
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/VerificacionCorreoRepositorio.java:185:            if (coincide) return borradores.resolverResultado(dsl, correo, ahora);
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/VerificacionCorreoRepositorio.java:221:        return borradores.resolverResultado(dsl, correo, ahora);
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/VerificacionCorreoRepositorio.java:226:        return borradores.guardar(verificacionId, datos, ahora, ctx);
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/VerificacionCorreoRepositorio.java:230:        borradores.eliminar(dsl, correo);
+exit=0
+
+$ git grep -n -E FROM identidad\.|JOIN identidad\.|INTO identidad\. -- servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/BorradorOnboardingRepositorio.java servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/IndicadoresDeIdentidadRepositorio.java
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/BorradorOnboardingRepositorio.java:47:                  FROM identidad.borrador_onboarding
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/BorradorOnboardingRepositorio.java:60:                  FROM identidad.usuario u
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/BorradorOnboardingRepositorio.java:61:                  LEFT JOIN identidad.documento_identidad d ON d.usuario_id = u.id
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/BorradorOnboardingRepositorio.java:79:        dsl.execute("DELETE FROM identidad.borrador_onboarding WHERE correo = ?", correo);
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/BorradorOnboardingRepositorio.java:87:                  FROM identidad.token_verificacion
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/BorradorOnboardingRepositorio.java:101:                INSERT INTO identidad.borrador_onboarding
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/IndicadoresDeIdentidadRepositorio.java:16:                        SELECT count(*) FROM identidad.usuario
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/IndicadoresDeIdentidadRepositorio.java:32:                        SELECT count(DISTINCT usuario_id) FROM identidad.sesion
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/IndicadoresDeIdentidadRepositorio.java:44:                        SELECT count(*) FROM identidad.verificacion_kyc
+exit=0
+
+$ git grep -n -E documento_identidad|SELECT nivel_kyc -- servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/VerificarTitularidad.java servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/ConsultarNivelKyc.java
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/ConsultarNivelKyc.java:36:            var fila = dsl.fetchOne("SELECT nivel_kyc FROM identidad.usuario WHERE id=?", usuarioId);
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/VerificarTitularidad.java:48:                    // `documento_identidad` al titular y a los roles de cumplimiento, no a una credenci
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/VerificarTitularidad.java:57:                            .leftJoin(DSL.table(DSL.name("identidad", "documento_identidad"))
+exit=0
+
+## 6. Claves foráneas que cruzan el corte (sql/20_claves, generado)
+$ git grep -n -E REFERENCES identidad.(verificacion_kyc|documento_identidad)|ADD CONSTRAINT fk_(documento_identidad|verificacion_kyc)_(usuario_id|revisada_por) -- sql/20_claves
+sql/20_claves/01_identidad_usuarios.sql:99:  ADD CONSTRAINT fk_documento_identidad_usuario_id
+sql/20_claves/01_identidad_usuarios.sql:300:  FOREIGN KEY (documento_id) REFERENCES identidad.documento_identidad (id) ON DELETE SET NULL ON UPDATE CASCADE;
+sql/20_claves/01_identidad_usuarios.sql:304:  ADD CONSTRAINT fk_verificacion_kyc_revisada_por
+sql/20_claves/01_identidad_usuarios.sql:309:  ADD CONSTRAINT fk_verificacion_kyc_usuario_id
+sql/20_claves/07_organizador_automatizacion.sql:75:  FOREIGN KEY (kyc_reforzado_id) REFERENCES identidad.verificacion_kyc (id) ON DELETE SET NULL ON UPDATE CASCADE;
+sql/20_claves/12_cumplimiento_asfi.sql:210:  FOREIGN KEY (verificacion_kyc_id) REFERENCES identidad.verificacion_kyc (id) ON DELETE SET NULL ON UPDATE CASCADE;
+exit=0
+
+## 7. Endpoints en el OpenAPI de identidad
+$ git grep -n -w -E operationId: +(solicitarVerificacionCorreo|confirmarVerificacionCorreo|guardarBorradorOnboarding|registrarUsuario|listarVerificaciones|verFotoDelExpediente|verContenidoDeFoto|resolverVerificacion|subirDocumento|actualizarFechaExpiracionDocumento|consultarEstadoDeVerificacion|iniciarVerificacion|verificarTitularidad|consultarNivelKyc|consultarMiPerfil|cambiarMiFotoDePerfil|verMiFotoDePerfil) -- servicios/identidad/src/main/resources/openapi/identidad.yaml
+servicios/identidad/src/main/resources/openapi/identidad.yaml:25:      operationId: solicitarVerificacionCorreo
+servicios/identidad/src/main/resources/openapi/identidad.yaml:51:      operationId: confirmarVerificacionCorreo
+servicios/identidad/src/main/resources/openapi/identidad.yaml:76:      operationId: guardarBorradorOnboarding
+servicios/identidad/src/main/resources/openapi/identidad.yaml:101:      operationId: registrarUsuario          # CU-01
+servicios/identidad/src/main/resources/openapi/identidad.yaml:556:      operationId: listarVerificaciones
+servicios/identidad/src/main/resources/openapi/identidad.yaml:578:      operationId: verFotoDelExpediente
+servicios/identidad/src/main/resources/openapi/identidad.yaml:603:      operationId: verContenidoDeFoto
+servicios/identidad/src/main/resources/openapi/identidad.yaml:635:      operationId: resolverVerificacion
+servicios/identidad/src/main/resources/openapi/identidad.yaml:667:      operationId: subirDocumento
+servicios/identidad/src/main/resources/openapi/identidad.yaml:720:      operationId: actualizarFechaExpiracionDocumento
+servicios/identidad/src/main/resources/openapi/identidad.yaml:751:      operationId: consultarEstadoDeVerificacion
+servicios/identidad/src/main/resources/openapi/identidad.yaml:786:      operationId: iniciarVerificacion
+servicios/identidad/src/main/resources/openapi/identidad.yaml:829:      operationId: verificarTitularidad
+servicios/identidad/src/main/resources/openapi/identidad.yaml:1019:      operationId: consultarMiPerfil          # CU-07
+servicios/identidad/src/main/resources/openapi/identidad.yaml:1032:      operationId: cambiarMiFotoDePerfil      # CU-07 (2026-10-28)
+servicios/identidad/src/main/resources/openapi/identidad.yaml:1056:      operationId: verMiFotoDePerfil          # CU-07 (2026-10-28)
+servicios/identidad/src/main/resources/openapi/identidad.yaml:1096:      operationId: consultarNivelKyc
+exit=0
+
+## 8. Jerarquía de controladores (las interfaces generadas mezclan rutas de los dos lados)
+$ git grep -n -E ^(public )?(abstract )?class [A-Za-z]+ (extends|implements) -- servicios/identidad/src/main/java/bo/aportaya/identidad/web/ExpedienteController.java servicios/identidad/src/main/java/bo/aportaya/identidad/web/UsuariosController.java servicios/identidad/src/main/java/bo/aportaya/identidad/web/InvitacionesController.java servicios/identidad/src/main/java/bo/aportaya/identidad/web/VerificacionesController.java servicios/identidad/src/main/java/bo/aportaya/identidad/web/RutasDeContactoEnGrupo.java servicios/identidad/src/main/java/bo/aportaya/identidad/web/RutasDeParticipantes.java
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/ExpedienteController.java:35:public abstract class ExpedienteController extends InvitacionesController {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/InvitacionesController.java:16:public abstract class InvitacionesController implements UsuariosApi {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/RutasDeContactoEnGrupo.java:21:abstract class RutasDeContactoEnGrupo extends RutasDeParticipantes {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/RutasDeParticipantes.java:49:abstract class RutasDeParticipantes implements IdentidadApi {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/UsuariosController.java:61:public class UsuariosController extends ExpedienteController {
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/VerificacionesController.java:26:public class VerificacionesController extends RutasDeContactoEnGrupo {
+exit=0
+
+## 9. Consumidores de esas rutas fuera de identidad
+$ git grep -n -e /kyc" -e titularidad/verificacion -- servicios/entregas/src/main servicios/grupos/src/main servicios/transparencia/src/main
+servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/TitularPorHttp.java:68:                    .uri("/usuarios/{id}/titularidad/verificacion", usuarioId)
+servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/clientes/PersonasPorHttp.java:25:                .consultar("/usuarios/" + usuarioId + "/kyc", Kyc.class)
+servicios/transparencia/src/main/java/bo/aportaya/transparencia/infraestructura/clientes/IdentidadPorHttp.java:35:                    .consultar("/usuarios/" + usuarioId + "/kyc", NivelKyc.class)
+exit=0
+
+$ git grep -n identidad/verificaciones -- apps/backoffice/src/app/rutas/cumplimiento/dominio/cu02-expedientes.ts
+apps/backoffice/src/app/rutas/cumplimiento/dominio/cu02-expedientes.ts:29:      ? `${gateway}/identidad/verificaciones`
+apps/backoffice/src/app/rutas/cumplimiento/dominio/cu02-expedientes.ts:30:      : `${gateway}/identidad/verificaciones?estado=${e}`
+apps/backoffice/src/app/rutas/cumplimiento/dominio/cu02-expedientes.ts:41:  const recurso = httpResource<ExpedienteEnRevision[]>(() => (verificacionId() ? `${gateway}/identidad/verificaciones` : undef
+apps/backoffice/src/app/rutas/cumplimiento/dominio/cu02-expedientes.ts:131:    http.get<EnlaceDeFoto>(`${gateway}/identidad/verificaciones/${verificacionId}/fotos/${cara}`)
+apps/backoffice/src/app/rutas/cumplimiento/dominio/cu02-expedientes.ts:149:    http.get(`${gateway}/identidad/verificaciones/${verificacionId}/fotos/${cara}/contenido`, {
+apps/backoffice/src/app/rutas/cumplimiento/dominio/cu02-expedientes.ts:163:    return http.post<ExpedienteEnRevision>(`${gateway}/identidad/verificaciones/${verificacionId}/decision`, cuerpo, {
+exit=0
+
+$ git grep -n -E @Permiso\("VERIFICACION_RESOLVER"\) -- servicios/identidad/src/main/java/bo/aportaya/identidad/web/VerificacionesController.java
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/VerificacionesController.java:51:    @Permiso("VERIFICACION_RESOLVER")
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/VerificacionesController.java:64:    @Permiso("VERIFICACION_RESOLVER")
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/VerificacionesController.java:83:    @Permiso("VERIFICACION_RESOLVER")
+servicios/identidad/src/main/java/bo/aportaya/identidad/web/VerificacionesController.java:100:    @Permiso("VERIFICACION_RESOLVER")
+exit=0
+
+## 10. MinIO: quién escribe y quién lee los objetos del expediente
+$ git grep -n -E almacen\.(guardar|leer|urlTemporal)|AmbitoArchivo\.(IDENTIDAD|PERFIL)|carpetaDeExpediente|deExpediente\(|claveDeFoto -- servicios/identidad/src/main/java plataforma/comun-archivos/src/main/java
+plataforma/comun-archivos/src/main/java/bo/aportaya/plataforma/archivos/DestinoDeObjeto.java:39:    public static DestinoDeObjeto deExpediente(java.util.UUID usuarioId, String cara) {
+plataforma/comun-archivos/src/main/java/bo/aportaya/plataforma/archivos/DestinoDeObjeto.java:53:    public static String carpetaDeExpediente(java.util.UUID usuarioId) {
+plataforma/comun-archivos/src/main/java/bo/aportaya/plataforma/archivos/DestinoDeObjeto.java:54:        return AmbitoArchivo.IDENTIDAD.prefijo() + "/"
+plataforma/comun-archivos/src/main/java/bo/aportaya/plataforma/archivos/DestinoDeObjeto.java:55:                + deExpediente(usuarioId, "x").carpeta() + "/";
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02GuardarFotoDelExpediente.java:44:        ArchivoGuardado guardado = almacen.guardar(
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02GuardarFotoDelExpediente.java:46:                AmbitoArchivo.IDENTIDAD,
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02GuardarFotoDelExpediente.java:47:                DestinoDeObjeto.deExpediente(usuarioId, cara.etiqueta()));
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02RevisarExpediente.java:70:        String clave = datos.conContexto(ctx, dsl -> revisiones.claveDeFoto(dsl, verificacionId, cara))
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02RevisarExpediente.java:71:        return almacen.leer(ClaveObjeto.de(clave));
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02RevisarExpediente.java:76:        String clave = datos.conContexto(ctx, dsl -> revisiones.claveDeFoto(dsl, verificacionId, cara))
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02RevisarExpediente.java:78:                almacen.urlTemporal(ClaveObjeto.de(clave), VIGENCIA_DEL_ENLACE),
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU07FotoDePerfil.java:35:        var guardado = almacen.guardar(
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU07FotoDePerfil.java:37:                AmbitoArchivo.PERFIL,
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/FotoDePerfilEnLaCuenta.java:54:    static final String PREFIJO = "s3://" + bo.aportaya.plataforma.archivos.AmbitoArchivo.PERFIL.prefi
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/FilaDeExpediente.java:38:        return clave != null && clave.contains(DestinoDeObjeto.carpetaDeExpediente(usuarioId));
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RevisionRepositorio.java:128:    public String claveDeFoto(DSLContext dsl, UUID verificacionId, String cara) {
+exit=0
+
+$ git grep -n -E URL_ANVERSO|URL_REVERSO|URL_SELFIE|URL_PERFIL_IZQUIERDO|URL_PERFIL_DERECHO|HASH_ARCHIVO -- servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/ExpedienteRepositorio.java
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/ExpedienteRepositorio.java:23:        actualizarDocumento(dsl, usuarioId, DOCUMENTO_IDENTIDAD.URL_ANVERSO, archivo, true);
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/ExpedienteRepositorio.java:27:        actualizarDocumento(dsl, usuarioId, DOCUMENTO_IDENTIDAD.URL_REVERSO, archivo, false);
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/ExpedienteRepositorio.java:36:        actualizarVerificacion(dsl, usuarioId, VERIFICACION_KYC.URL_SELFIE, archivo);
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/ExpedienteRepositorio.java:40:        actualizarVerificacion(dsl, usuarioId, VERIFICACION_KYC.URL_PERFIL_IZQUIERDO, archivo);
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/ExpedienteRepositorio.java:44:        actualizarVerificacion(dsl, usuarioId, VERIFICACION_KYC.URL_PERFIL_DERECHO, archivo);
+servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/ExpedienteRepositorio.java:69:            paso = paso.set(DOCUMENTO_IDENTIDAD.HASH_ARCHIVO, archivo.hashSha256());
+exit=0
+
+$ git grep -n aportaya.archivos.bucket -- plataforma/comun-archivos/src/main
+plataforma/comun-archivos/src/main/java/bo/aportaya/plataforma/archivos/ConfiguracionDeArchivos.java:31:            @Value("${aportaya.archivos.bucket}") String bucket) {
+exit=0
+
+## 11. Eventos: el expediente no emite ninguno hoy (exit=1 esperado: sin coincidencias)
+$ git grep -n -E outbox|Outbox|EventoDominio -- servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02*.java servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/AnotarFotoEnExpediente.java servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/GuardarBorradorOnboarding.java servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RevisionRepositorio.java servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/ExpedienteRepositorio.java servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/BorradorOnboardingRepositorio.java
+exit=1
+
+$ git grep -n -i kyc -- contratos/esquemas-eventos
+contratos/esquemas-eventos/cumplimiento.kyc_revisado.json:3:  "title": "cumplimiento.kyc_revisado",
+contratos/esquemas-eventos/cumplimiento.kyc_revisado.json:4:  "description": "Carga de aportaya.cumplimiento.kyc_revisado. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/ap
+exit=0
+
+## 12. Auditoría de lectura: búsqueda en el camino de revisión (exit=1 = no localizada en estos archivos)
+$ git grep -n -i -E bitacora|auditor -- servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU02RevisarExpediente.java servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RevisionRepositorio.java servicios/identidad/src/main/java/bo/aportaya/identidad/web/VerificacionesController.java
+exit=1
+

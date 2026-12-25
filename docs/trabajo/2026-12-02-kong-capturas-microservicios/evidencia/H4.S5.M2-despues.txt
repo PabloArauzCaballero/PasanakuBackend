@@ -1,0 +1,35 @@
+# H4.S5.M2 — CU-40 de cumplimiento DESPUES del cambio (I.M2.4): mismo resultado que la linea base
+# 2026-12-03 · PostgreSQL 16 real (Testcontainers). CU40Test.java y CU40RechazosTest.java SIN cambios:
+$ git diff --stat 9c512b98d -- servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU40Test.java servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU40RechazosTest.java
+(vacio = sin cambios)
+
+$ ./gradlew :servicios:cumplimiento:test --tests '*ConsumoDeLimitesPorHttpTest' :servicios:cumplimiento:integrationTest --tests '*CU40*' --console=plain
+BUILD SUCCESSFUL in 26s · exit=0
+ name="bo.aportaya.cumplimiento.CU40Test"  tests="8"  skipped="0"  failures="0"  errors="0" 
+  PASS "concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto"
+  PASS "cuadre: la suma de debitos iguala la de creditos, al centavo"
+  PASS "evento duplicado y fuera de orden: un solo efecto"
+  PASS "compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado"
+  PASS "Dado un límite mensual de retiro y un consumo acumulado cercano al tope · Cuando el usuario intenta retirar un monto que lo supera · Entonces la operación se rechaza indicando el disponible restante"
+  PASS "Dado un concepto sin límite configurado para el nivel del usuario · Cuando se evalúa una operación · Entonces se rechaza por ausencia de límite (denegar por omisión)"
+  PASS "Dada una operación aplicada y luego reversada · Cuando se consulta el consumo de la ventana · Entonces el importe reversado no cuenta contra el límite"
+  PASS "reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto"
+ name="bo.aportaya.cumplimiento.CU40RechazosTest"  tests="4"  skipped="0"  failures="0"  errors="0" 
+  PASS "rechaza por R-BIL-02"
+  PASS "rechaza por R-LIM-01"
+  PASS "rechaza por R-LIM-02"
+  PASS "rechaza por R-LIM-03"
+
+Antes (H4.S5.M2-antes.txt): CU40RechazosTest 4/4 + CU40Test 8/8. Despues: 4/4 + 8/8, mismos nombres, mismas aserciones.
+Wiring de la prueba: ArmadoDeOla3 inyecta ConsumoDeLimitesDeEnsayo (DOBLE declarado, src/test) que responde lo que la base de prueba tiene; el adaptador real va en H4.S5.M2-adaptador.txt.
+
+$ grep -rn 'nucleo_financiero\.\|DSL.name("nucleo_financiero"' servicios/cumplimiento/src/main ; echo grep_exit=$?
+grep_exit=1 (1 = cero coincidencias)
+
+# Regresion del modulo
+$ ./gradlew :servicios:cumplimiento:test :servicios:cumplimiento:webTest :servicios:cumplimiento:integrationTest --console=plain
+BUILD SUCCESSFUL in 1m 15s
+exit=0
+test clases= 4 tests= 24 failures= 0 errors= 0 skipped= 0
+webTest clases= 12 tests= 92 failures= 0 errors= 0 skipped= 0
+integrationTest clases= 55 tests= 335 failures= 0 errors= 0 skipped= 0

@@ -1,0 +1,15 @@
+[2m Test Files [22m [1m[32m43 passed[39m[22m[90m (43)[39m
+[2m      Tests [22m [1m[32m248 passed[39m[22m[90m (248)[39m
+[2m   Start at [22m 15:02:42
+[2m   Duration [22m 22.47s[2m (transform 890ms, setup 333ms, import 1.18s, tests 20.41s, environment 352ms)[22m
+
+[2m Test Files [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+[2m      Tests [22m [1m[32m127 passed[39m[22m[90m (127)[39m
+[2m   Start at [22m 15:03:12
+[2m   Duration [22m 6.35s[2m (transform 573ms, setup 285ms, import 704ms, tests 4.89s, environment 328ms)[22m
+
+[2m Test Files [22m [1m[32m224 passed[39m[22m[90m (224)[39m
+[2m      Tests [22m [1m[32m1632 passed[39m[22m[90m (1632)[39m
+[2m   Start at [22m 15:04:03
+[2m   Duration [22m 47.76s[2m (transform 4.56s, setup 922ms, import 2.43s, tests 43.37s, environment 390ms)[22m
+

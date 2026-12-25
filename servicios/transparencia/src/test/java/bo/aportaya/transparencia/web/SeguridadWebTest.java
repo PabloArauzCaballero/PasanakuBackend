@@ -11,8 +11,10 @@ import bo.aportaya.transparencia.aplicacion.CU74EvaluarInsignias;
 import bo.aportaya.transparencia.aplicacion.CU75EmitirCertificado;
 import bo.aportaya.transparencia.aplicacion.CU76PublicarResena;
 import bo.aportaya.transparencia.aplicacion.CU97EvaluarRiesgo;
+import bo.aportaya.transparencia.aplicacion.ConsultarEtapasDePersonas;
 import bo.aportaya.transparencia.aplicacion.ConsultarPuntaje;
 import bo.aportaya.transparencia.aplicacion.ListarBloques;
+import bo.aportaya.transparencia.aplicacion.ListarEtapas;
 import bo.aportaya.transparencia.dominio.puertos.PaquetesDeSorteo;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
@@ -29,6 +31,13 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
  * llegar a ellos, y un doble que nunca se llama es la prueba de que asi fue.
  */
 @PruebaWeb
+@MockitoBean(
+        types = {
+            bo.aportaya.transparencia.aplicacion.ConsultarDistribucionPorEtapa.class,
+            bo.aportaya.transparencia.aplicacion.ConsultarResumenDeCierreDeGrupo.class,
+            bo.aportaya.transparencia.aplicacion.ConsultarPerfilEnGrupo.class,
+            bo.aportaya.transparencia.aplicacion.ConsultarCalificacionesParaOrden.class
+        })
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
@@ -62,7 +71,13 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private ConsultarPuntaje consultarPuntaje;
 
     @MockitoBean
+    private ConsultarEtapasDePersonas consultarEtapasDePersonas;
+
+    @MockitoBean
     private ListarBloques listarBloques;
+
+    @MockitoBean
+    private ListarEtapas listarEtapas;
 
     @MockitoBean
     private PaquetesDeSorteo paquetesDeSorteo;

@@ -1,0 +1,125 @@
+/// Textos de los errores que el backend cataloga desde 2026-10-15: el dato que ya
+/// tiene cuenta en CU-01 y las fallas de la base sin regla (`AP-BD-0n`). Aparte de
+/// `errores.dart` para que cada archivo siga legible de un vistazo.
+library;
+
+import 'errores_de_la_tienda.dart';
+
+/// `AP-CU01-03` es uno solo («la cuenta ya existe») y el backend dice en
+/// `detalle.campo` CUÁL dato ya tiene cuenta. Sin esto, un correo repetido se leía
+/// como «ya hay una cuenta con ese celular o ese documento» y la persona no tenía
+/// cómo corregirlo (2026-10-15).
+const Map<String, String> cuentaYaExistePorCampo = {
+  'telefono': 'Ese celular ya tiene una cuenta. Si es tuyo, iniciá sesión.',
+  'documento':
+      'Ese documento ya tiene una cuenta. Si es tuyo, iniciá sesión o recuperá el acceso.',
+  'correo':
+      'Ese correo ya tiene una cuenta. Volvé atrás y usá otro, o iniciá sesión si es tuyo.',
+};
+
+/// Lo que rechaza la base sin una regla de negocio detrás (`AP-BD-0n`, ver
+/// `FallaDeLaBase` en `comun-web`). Son códigos estables: el cliente distingue un
+/// duplicado de una caída, que antes salían iguales como 500.
+const Map<String, String> fallasDeLaBase = {
+  'AP-BD-01': 'Ya hay un registro con esos datos. Revisalos antes de seguir.',
+  'AP-BD-02':
+      'Algo de lo que elegiste ya no existe o cambió. Actualizá y probá de nuevo.',
+  'AP-BD-03': 'Uno de los datos no es válido. Revisalos antes de seguir.',
+  'AP-BD-04': 'Se cruza con otro registro vigente. Revisá las fechas.',
+  'AP-BD-05': 'Alguien cambió esto al mismo tiempo. Probá de nuevo.',
+  'AP-BD-06': 'Tardó más de lo normal. Probá de nuevo en un momento.',
+};
+
+/// `detalle.campo` del cuerpo de error, si viene y es texto.
+String? campoDelDetalle(Object? detalle) => switch (detalle) {
+  {'campo': final String campo} => campo,
+  _ => null,
+};
+
+/// CU-21 · pagar la cuota con saldo (F1.L1.M11). El monto y el canal los fija el
+/// servidor: ninguno de estos textos le pide a la persona que los corrija.
+const Map<String, String> pagoDeCuotaConSaldo = {
+  'AP-CU21-01':
+      'Esta cuota ya no se puede pagar: puede que ya esté pagada. Revisá tu estado.',
+  'AP-CU21-02':
+      'El monto de la cuota cambió. Volvé a abrir la cuota para ver lo que queda pendiente.',
+  'AP-CU21-03':
+      'No te alcanza el saldo para esta cuota. Recargá tu billetera e intentá de nuevo.',
+  'AP-CU21-04':
+      'El período de esta cuota ya cerró y no admite pagos. En el estado del grupo ves qué cuotas te quedan abiertas.',
+  'AP-CU21-06': 'Esta cuota no es tuya.',
+  'AP-CU21-07':
+      'No pudimos confirmar la cuota con el grupo. Esperá un momento y probá de nuevo.',
+};
+
+/// CU-18 · cuenta bancaria destino (entregas.yaml). Cada texto dice qué corregir; el
+/// formulario de «Cobrar mi turno» lo pega al campo que corresponde.
+const Map<String, String> cuentaDestino = {
+  'AP-CU18-01':
+      'La cuenta tiene que estar a tu nombre. Revisá el titular y el documento.',
+  'AP-CU18-03':
+      'Ese número no parece de una cuenta. Revisalo: suele tener 10 dígitos o más.',
+  'AP-CU18-04': 'No encontramos esa cuenta en el banco. Revisá el número.',
+  'AP-CU18-05': 'La moneda no coincide con la de la cuenta. Elegí la correcta.',
+  'AP-CU18-06':
+      'Ya registraste el máximo de cuentas. Usá una de las que tenés o pedí ayuda a soporte.',
+};
+
+/// CU-137 · orden de cobro por la calificación, al iniciar el grupo (grupos 2.0.0,
+/// ADR-059). En los dos casos el grupo quedó como estaba: se puede volver a iniciar.
+const Map<String, String> ordenDeCobroAlIniciar = {
+  'AP-CU137-01':
+      'No pudimos calcular el orden de cobro. Probá de nuevo en unos minutos.',
+  'AP-CU137-02':
+      'Entró alguien al grupo mientras lo iniciabas. Revisá los integrantes y probá de nuevo.',
+};
+
+/// CU-10 · recargar por QR (`AP-CU10-01..09` del contrato `nucleo-financiero`). Ninguno muestra
+/// el texto crudo del servidor: dicen qué pasó y qué hacer. `AP-CU10-05` no va acá: el mismo código
+/// significa cosas distintas según la operación (`contexto_de_error.dart`).
+const Map<String, String> recargaPorQr = {
+  'AP-CU10-01':
+      'Este monto supera el límite de recarga de tu nivel. Probá con un monto menor o subí tu nivel de verificación.',
+  'AP-CU10-02':
+      'Con esta recarga pasarías el saldo máximo permitido. Probá con un monto menor.',
+  'AP-CU10-03':
+      'Todavía no verificamos tu medio de pago. Verificalo y probá de nuevo.',
+  'AP-CU10-04':
+      'Tu billetera no está habilitada para recargar en este momento.',
+  'AP-CU10-06':
+      'Falta ver el costo de la recarga. Tocá «Ver cuánto se acredita» y confirmá.',
+  'AP-CU10-07':
+      'El costo que viste ya no vale. Volvé a ver cuánto se acredita y confirmá.',
+  'AP-CU10-08':
+      'El costo que viste es de otro monto. Volvé a ver cuánto se acredita.',
+  'AP-CU10-09':
+      'No encontramos esa recarga. Puede que sea de otra persona o que ya no exista.',
+};
+
+/// Los catálogos por caso de uso que `errores.dart` suma a su mapa principal.
+const Map<String, String> catalogadosPorCaso = {
+  ...recargaPorQr,
+  ...pagoDeCuotaConSaldo,
+  ...cuentaDestino,
+  ...ordenDeCobroAlIniciar,
+};
+
+/// Rechazos de negocio que dicen qué pasó **y qué puede hacer la persona** (H7.S1.M1). La
+/// pista sale de algo que la app ya dice: la billetera se activa al confirmar la identidad
+/// (pantalla de verificación), y un reenvío agotado se vuelve a intentar más tarde.
+/// `AP-CU13-01`: con TEST real, la cuenta que la app consulta no existe (422) y se leía como
+/// falla del servidor.
+const Map<String, String> rechazosConPista = {
+  'AP-CU13-01':
+      'Tu billetera todavía no está activa. Se activa cuando confirmamos tu identidad.',
+  'AP-CU69-04':
+      'Ya reenviaste esta invitación demasiadas veces. Probá de nuevo más tarde.',
+};
+
+/// Lo que `errores.dart` busca después de su propio catálogo: las fallas de la base, los
+/// rechazos con pista y los rechazos de la tienda de aliados (CU-139).
+const Map<String, String> catalogoAparte = {
+  ...fallasDeLaBase,
+  ...rechazosConPista,
+  ...erroresDeLaTienda,
+};

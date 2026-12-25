@@ -1,0 +1,28 @@
+{
+  "consumidor": "entregas",
+  "productor": "grupos",
+  "version": 1,
+  "descripcion": "Pacto dirigido por el consumidor (EJEC10, B-34, 2026-12-02): antes de mostrarle a una persona su cobro en un grupo (GET /entregas/mi-cobro), entregas le pregunta a grupos cual es SU participacion, con el token de esa persona. El productor publica la operacion como listarMisParticipaciones en grupos.yaml (solo lo propio). El consumidor es el cliente REAL ParticipacionPorHttp; su prueba (ParticipacionPorHttpTest) sirve estos ejemplos desde un servidor HTTP del JDK y compara los campos con el OpenAPI real de grupos. Toda respuesta que no sea un 200 legible se trata como 'no respondio': entregas responde 503 y no muestra nada (falla cerrado). NO existe todavia una prueba contra el proceso real de grupos.",
+  "identidades": {
+    "PARTICIPANTE": "Authorization: Bearer <token de quien consulta>; el consumidor lo propaga tal cual y grupos toma de el a quien pregunta"
+  },
+  "interacciones": [
+    {
+      "id": "integra",
+      "peticion": { "metodo": "GET", "ruta": "/grupos/participaciones", "identidad": "PARTICIPANTE" },
+      "respuesta": {
+        "estado": 200,
+        "campos": ["grupoId", "participanteId", "estado"],
+        "ejemplo": [
+          { "grupoId": "a1000000-0000-4000-8000-000000000001", "participanteId": "a1000000-0000-4000-8000-0000000000aa", "estado": "ACTIVO", "nombreDelGrupo": "Grupo sintetico", "montoAporte": "100.00", "moneda": "BOB", "esOrganizador": false },
+          { "grupoId": "a1000000-0000-4000-8000-000000000002", "participanteId": "a1000000-0000-4000-8000-0000000000bb", "estado": "ACTIVO", "nombreDelGrupo": null, "montoAporte": null, "moneda": null, "esOrganizador": false }
+        ]
+      }
+    },
+    {
+      "id": "no-integra",
+      "peticion": { "metodo": "GET", "ruta": "/grupos/participaciones", "identidad": "PARTICIPANTE" },
+      "respuesta": { "estado": 200, "campos": [], "ejemplo": [], "consecuencia": "entregas responde 403 AP-CU22-19 y no muestra nada" }
+    }
+  ]
+}

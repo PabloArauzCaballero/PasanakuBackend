@@ -1,0 +1,7 @@
+@aportaya/simulado:build: ejemplos: 0 creados · 0 borrados (operacion quitada del contrato) · 0 reescritos por retiro (410) · 398 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+@aportaya/diseno-flutter:typecheck: No issues found!
+@aportaya/movil:typecheck: No issues found!
+ Tasks:    23 successful, 23 total
+Cached:    2 cached, 23 total
+  Time:    1m12.005s 
+rc=0

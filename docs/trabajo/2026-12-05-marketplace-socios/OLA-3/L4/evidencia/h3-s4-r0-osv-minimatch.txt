@@ -1,0 +1,11 @@
+# Clasificación del rojo de OSV-Scanner (head b0e8ffa39)
+Hallazgo: GHSA-3924-r96c-gp9w · CVSS 3.7 · npm minimatch 11.0.9 · fix 11.0.10 · fuente yarn.lock (única fila de la tabla)
+
+$ git show origin/dev:yarn.lock | grep -A2 "minimatch@npm:^11"
+"minimatch@npm:^11.0.1":
+  version: 11.0.9
+  resolution: "minimatch@npm:11.0.9"
+
+$ git diff origin/dev...HEAD -- yarn.lock | grep -c minimatch
+0
+Clase: EXTERNAL/heredado de dev (aviso publicado después). Lo arregla otra sesión (PR de dependencias); este PR no toca ni silencia el scanner ni su filtro.

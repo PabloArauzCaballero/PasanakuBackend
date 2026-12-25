@@ -1,0 +1,60 @@
+# H4.S1.M1 · liquidacion_ingresos unica por (moneda, periodo) NULLS NOT DISTINCT (P-27) · 2026-12-02 · datos sinteticos (periodos 2299-xx), en transaccion revertida
+# Fuente: docs/entidades/11_tarifas_comisiones.puml (periodo <<UQ>> -> <<UQ+moneda>>) + docs/Restricciones.md (DROP INDEX IF EXISTS tarifas.uq_liquidacion_ingresos_periodo)
+
+$ python3 scripts/generar_ddl.py   # corrida 1
+Guardado mapa de esquemas: /home/user/ejec7/scripts/metadata_enriquecida.json
+sql/ generado: 363 tablas · 729 claves foráneas · 832 índices · 579 CHECK
+Sin pendientes a nivel de datos.
+exit=0
+sha256(git diff sql scripts) corrida 1 = 5c664bd30df168994fbd2ac2c3c5467609b1d75f763e492598533a83eeff48ec
+sha256(git diff sql scripts) corrida 2 = 5c664bd30df168994fbd2ac2c3c5467609b1d75f763e492598533a83eeff48ec  -> la 2.a corrida no cambio nada
+
+diff --git a/sql/30_indices/11_tarifas_comisiones.sql b/sql/30_indices/11_tarifas_comisiones.sql
+index 1b24b100f..60f1bcab1 100644
+--- a/sql/30_indices/11_tarifas_comisiones.sql
++++ b/sql/30_indices/11_tarifas_comisiones.sql
+@@ -193,8 +193,8 @@ CREATE INDEX IF NOT EXISTS ix_factura_electronica_estado_fiscal
+ CREATE INDEX IF NOT EXISTS ix_nota_credito_debito_factura_id
+   ON tarifas.nota_credito_debito (factura_id);
+ 
+-CREATE UNIQUE INDEX IF NOT EXISTS uq_liquidacion_ingresos_periodo
+-  ON tarifas.liquidacion_ingresos (periodo);
++CREATE UNIQUE INDEX IF NOT EXISTS uq_liquidacion_ingresos_moneda_periodo
++  ON tarifas.liquidacion_ingresos (moneda, periodo) NULLS NOT DISTINCT;
+ 
+ CREATE INDEX IF NOT EXISTS ix_liquidacion_ingresos_estado
+   ON tarifas.liquidacion_ingresos (estado);
+
+## aplicar.sql (postgres:16 en docker, base vacia): 0 = esquema previo (HEAD 45505016), 1 y 2 = esquema nuevo encima (camino de migracion)
+0 (esquema previo, HEAD): exit=0 ERROR=0
+1 (esquema nuevo): exit=0 ERROR=0
+2 (esquema nuevo): exit=0 ERROR=0
+indices uq tras la 2.a: uq_liquidacion_ingresos_moneda_periodo | CREATE UNIQUE INDEX ... ON tarifas.liquidacion_ingresos USING btree (moneda, periodo) NULLS NOT DISTINCT  (el viejo uq_liquidacion_ingresos_periodo ya no esta)
+
+## Prueba de unicidad (psql, BEGIN ... ROLLBACK)
+BEGIN
+INSERT 0 1
+INSERT 0 1
+SAVEPOINT
+psql:/tmp/uq.sql:6: ERROR:  duplicate key value violates unique constraint "uq_liquidacion_ingresos_moneda_periodo"
+DETAIL:  Key (moneda, periodo)=(BOB, 2299-01) already exists.
+ROLLBACK
+INSERT 0 1
+SAVEPOINT
+psql:/tmp/uq.sql:10: ERROR:  duplicate key value violates unique constraint "uq_liquidacion_ingresos_moneda_periodo"
+DETAIL:  Key (moneda, periodo)=(null, 2299-02) already exists.
+ROLLBACK
+SAVEPOINT
+psql:/tmp/uq.sql:13: ERROR:  new row for relation "liquidacion_ingresos" violates check constraint "ck_liquidacion_ingresos_moneda"
+DETAIL:  Failing row contains (0c2668fc-745d-471b-bd55-e56a908ee379, 2299-03, 2299-03-01, 2299-03-31, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, XYZ, 0, CERRADA, null, null, null).
+ROLLBACK
+ periodo | moneda 
+---------+--------
+ 2299-01 | BOB
+ 2299-01 | USD
+ 2299-02 | 
+(3 rows)
+
+ROLLBACK
+
+$ python3 scripts/verificar_boveda.py -> exit 0 ; catalogo_de_datos.py --escribir -> catalogo-datos.json: periodo pierde "unica": true (derivado generado)

@@ -1,0 +1,79 @@
+$ flutter analyze --no-pub --fatal-infos
+Analyzing movil...                                              
+No issues found! (ran in 2.2s)
+
+$ flutter test (dirigidas H6.S2.M3/M6/M8, H6.S4.M3)
+00:00 +0: loading /home/user/PasanakuBackend/apps/movil/test/pasanaku/tarjeta_de_cesion_lado_a_lado_test.dart
+00:00 +0: /home/user/PasanakuBackend/apps/movil/test/pasanaku/tarjeta_de_cesion_lado_a_lado_test.dart: correcto: con ancho, quien entrega y quien recibe van lado a lado
+00:00 +1: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_traspaso_test.dart: elige solo entre integrantes que no soy yo, sin cupos libres
+00:00 +2: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_traspaso_test.dart: elige solo entre integrantes que no soy yo, sin cupos libres
+00:00 +3: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_traspaso_test.dart: elige solo entre integrantes que no soy yo, sin cupos libres
+00:00 +4: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_traspaso_test.dart: elige solo entre integrantes que no soy yo, sin cupos libres
+00:01 +5: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_traspaso_test.dart: correcto: confirma, envía UNA vez con clave y muestra el comprobante
+00:02 +6: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_crear_grupo_test.dart: H6.S2.M3 · la vista previa nombra el grupo mientras se escribe
+00:02 +7: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_crear_grupo_test.dart: H6.S2.M3 · la vista previa nombra el grupo mientras se escribe
+00:02 +8: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_traspaso_test.dart: la votación aprobada para otra persona no sirve para Ana
+00:02 +9: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_crear_grupo_test.dart: sin monto el botón sigue apagado
+00:02 +10: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_traspaso_test.dart: votación abierta: espera, sin poder traspasar todavía
+00:02 +11: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_crear_grupo_test.dart: con nombre y monto el botón se habilita y envía una sola petición con fecha de inicio
+00:03 +12: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_crear_grupo_test.dart: con nombre y monto el botón se habilita y envía una sola petición con fecha de inicio
+00:03 +13: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_traspaso_test.dart: doble toque: en la hoja y en la acción, un solo envío
+00:03 +14: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_crear_grupo_test.dart: después de crear un grupo, volver a entrar muestra el formulario vacío
+00:03 +15: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_traspaso_test.dart: AP-CU64-01 se muestra donde corresponde y conserva lo cargado
+00:04 +16: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_traspaso_test.dart: AP-CU64-01 se muestra donde corresponde y conserva lo cargado
+00:04 +17: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_crear_grupo_test.dart: rechaza el servidor (422 AP-CU20-04): el motivo se ve y lo escrito se conserva
+00:04 +17: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_traspaso_test.dart: AP-CU64-02 se muestra donde corresponde y conserva lo cargado
+00:04 +18: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_traspaso_test.dart: AP-CU64-02 se muestra donde corresponde y conserva lo cargado
+00:04 +19: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_crear_grupo_test.dart: correcto: cada paso se nombra en la barra y el aporte es protagonista al final
+00:05 +20: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_traspaso_test.dart: AP-CU64-03 se muestra donde corresponde y conserva lo cargado
+00:05 +21: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_crear_grupo_test.dart: límite: «Atrás» y el atrás del sistema vuelven un paso sin perder lo escrito
+00:05 +22: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_traspaso_test.dart: AP-CU64-04 se muestra donde corresponde y conserva lo cargado
+00:05 +23: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_traspaso_test.dart: AP-CU64-04 se muestra donde corresponde y conserva lo cargado
+00:05 +24: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_traspaso_test.dart: AP-CU64-05 se muestra donde corresponde y conserva lo cargado
+00:06 +25: /home/user/PasanakuBackend/apps/movil/test/pasanaku/crear_grupo_plan_test.dart: los valores sugeridos se ven y son los que se envían
+00:06 +25: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_traspaso_test.dart: AP-CU64-06 se muestra donde corresponde y conserva lo cargado
+00:06 +26: /home/user/PasanakuBackend/apps/movil/test/pasanaku/crear_grupo_plan_test.dart: los valores sugeridos se ven y son los que se envían
+00:06 +26: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_traspaso_test.dart: sin señal: el reintento reusa la misma clave
+00:07 +27: /home/user/PasanakuBackend/apps/movil/test/pasanaku/crear_grupo_plan_test.dart: los valores sugeridos se ven y son los que se envían
+00:07 +27: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantalla_traspaso_test.dart: 403: se dice que la cuenta no tiene permiso
+00:07 +28: /home/user/PasanakuBackend/apps/movil/test/pasanaku/crear_grupo_plan_test.dart: los valores sugeridos se ven y son los que se envían
+00:08 +29: /home/user/PasanakuBackend/apps/movil/test/pasanaku/crear_grupo_plan_test.dart: correcto: lo enviado es lo elegido y el resumen lo dice
+00:09 +30: /home/user/PasanakuBackend/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+00:09 +31: /home/user/PasanakuBackend/apps/movil/test/pasanaku/crear_grupo_plan_test.dart: límite: 3 personas y el día 28 se envían tal cual
+00:10 +32: /home/user/PasanakuBackend/apps/movil/test/pasanaku/crear_grupo_plan_test.dart: límite: 3 personas y el día 28 se envían tal cual
+00:10 +33: /home/user/PasanakuBackend/apps/movil/test/widget/crear_grupo_etapa_test.dart: una etapa más baja elegida viaja en etapaMinima
+00:10 +34: /home/user/PasanakuBackend/apps/movil/test/pasanaku/crear_grupo_plan_test.dart: límite: 40 personas es el tope y no se ofrece 41 ni 2
+00:10 +35: /home/user/PasanakuBackend/apps/movil/test/widget/crear_grupo_etapa_test.dart: la etapa elegida sobrevive a que el selector salga de pantalla
+00:11 +35: /home/user/PasanakuBackend/apps/movil/test/pasanaku/crear_grupo_plan_test.dart: inválido: 422 AP-CU20-07 por el aporte se ve en el campo monto y se conserva lo escrito
+00:11 +36: /home/user/PasanakuBackend/apps/movil/test/pasanaku/crear_grupo_plan_test.dart: inválido: 422 AP-CU20-07 por el aporte se ve en el campo monto y se conserva lo escrito
+00:11 +37: /home/user/PasanakuBackend/apps/movil/test/widget/crear_grupo_etapa_test.dart: la etapa elegida sobrevive a cambiar de paso y volver
+00:11 +37: /home/user/PasanakuBackend/apps/movil/test/pasanaku/crear_grupo_plan_test.dart: inválido: 422 AP-CU20-07 por cupos se ve en el campo de cupos
+00:11 +38: /home/user/PasanakuBackend/apps/movil/test/pasanaku/crear_grupo_plan_test.dart: inválido: 422 AP-CU20-07 por cupos se ve en el campo de cupos
+00:11 +39: /home/user/PasanakuBackend/apps/movil/test/widget/crear_grupo_etapa_test.dart: si el catálogo falla, lo dice, ofrece reintentar y deja crear igual
+00:12 +40: /home/user/PasanakuBackend/apps/movil/test/pasanaku/crear_grupo_plan_test.dart: R3-33: el inicio sugerido sale del reloj de la sesión, no del reloj del sistema
+00:12 +41: /home/user/PasanakuBackend/apps/movil/test/widget/crear_grupo_etapa_test.dart: el 422 AP-CU20-08 se traduce a qué cambiar
+00:12 +42: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_baja_test.dart: la baja pide confirmación en una hoja y permite cancelar
+00:13 +43: /home/user/PasanakuBackend/apps/movil/test/pasanaku/libro_del_grupo_test.dart: correcto: el pozo es el héroe y cada línea del libro se lista con su signo
+00:13 +44: /home/user/PasanakuBackend/apps/movil/test/pasanaku/libro_del_grupo_test.dart: correcto: el pozo es el héroe y cada línea del libro se lista con su signo
+00:14 +45: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_baja_test.dart: límite: rechazo por saldo o por cupos lo dice en palabras y deja volver a pedir
+00:14 +46: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_baja_test.dart: límite: rechazo por saldo o por cupos lo dice en palabras y deja volver a pedir
+00:14 +47: /home/user/PasanakuBackend/apps/movil/test/pasanaku/libro_del_grupo_test.dart: límite: 300 líneas no rompen la pantalla
+00:14 +48: /home/user/PasanakuBackend/apps/movil/test/pasanaku/libro_del_grupo_test.dart: límite: 300 líneas no rompen la pantalla
+00:14 +49: /home/user/PasanakuBackend/apps/movil/test/pasanaku/libro_del_grupo_test.dart: límite: 300 líneas no rompen la pantalla
+00:14 +50: /home/user/PasanakuBackend/apps/movil/test/pasanaku/libro_del_grupo_test.dart: límite: 300 líneas no rompen la pantalla
+00:15 +51: /home/user/PasanakuBackend/apps/movil/test/pasanaku/libro_del_grupo_test.dart: inválido: el mayor cae → error accionable, el sello sigue visible
+00:15 +52: /home/user/PasanakuBackend/apps/movil/test/pasanaku/transparencia_y_retiro_test.dart: transparencia · correcto: cadena íntegra con su conteo
+00:15 +53: /home/user/PasanakuBackend/apps/movil/test/pasanaku/transparencia_y_retiro_test.dart: transparencia · correcto: cadena íntegra con su conteo
+00:16 +54: /home/user/PasanakuBackend/apps/movil/test/pasanaku/transparencia_y_retiro_test.dart: transparencia · límite: un solo bloque sigue siendo íntegra
+00:16 +55: /home/user/PasanakuBackend/apps/movil/test/pasanaku/transparencia_y_retiro_test.dart: transparencia · inválido: cadena rota dice dónde falla
+00:16 +56: /home/user/PasanakuBackend/apps/movil/test/pasanaku/turno_con_rueda_test.dart: correcto: rueda con un tramo por turno
+00:16 +57: /home/user/PasanakuBackend/apps/movil/test/pasanaku/turno_con_rueda_test.dart: correcto: rueda con un tramo por turno
+00:16 +58: /home/user/PasanakuBackend/apps/movil/test/pasanaku/turno_con_rueda_test.dart: correcto: rueda con un tramo por turno
+00:17 +59: /home/user/PasanakuBackend/apps/movil/test/pasanaku/transparencia_y_retiro_test.dart: retiro · correcto: la hoja confirma y recién ahí envía
+00:17 +60: /home/user/PasanakuBackend/apps/movil/test/pasanaku/transparencia_y_retiro_test.dart: retiro · correcto: la hoja confirma y recién ahí envía
+00:17 +61: /home/user/PasanakuBackend/apps/movil/test/pasanaku/turno_con_rueda_test.dart: inválido: sin turnos no hay rueda ni se cae
+00:17 +62: /home/user/PasanakuBackend/apps/movil/test/pasanaku/transparencia_y_retiro_test.dart: retiro · límite: posición neutra se muestra «En cero»
+00:17 +63: /home/user/PasanakuBackend/apps/movil/test/pasanaku/transparencia_y_retiro_test.dart: retiro · límite: posición neutra se muestra «En cero»
+00:17 +64: /home/user/PasanakuBackend/apps/movil/test/pasanaku/transparencia_y_retiro_test.dart: retiro · límite: posición neutra se muestra «En cero»
+00:17 +65: /home/user/PasanakuBackend/apps/movil/test/pasanaku/turno_con_rueda_test.dart: correcto: con semilla revelada el panel se revela
+00:17 +66: All tests passed!

@@ -1,0 +1,16 @@
+# Replicas extra que Kong balancea en la maquina de desarrollo (ADR-060 §9, H3.S3).
+# Tienen que coincidir con scripts/modelo.py -> REPLICAS_GATEWAY: la replica N de `svc` es el
+# servicio `svc-N` y Kong la ve como target `svc-N:8080` del upstream `svc.upstream`.
+#
+#   python3 scripts/generar_compose.py      # genera despliegue/compose/servicios.yml
+#   docker compose -f despliegue/compose/base.yml -f despliegue/compose/servicios.yml \
+#     -f despliegue/kong/replicas.yml --profile todo up -d aportes aportes-2
+#
+# `extends` toma el bloque generado del servicio: misma imagen, mismas variables, mismo
+# endurecimiento. Solo cambia el nombre del contenedor (dos contenedores no pueden compartirlo).
+services:
+  aportes-2:
+    extends:
+      file: ../compose/servicios.yml
+      service: aportes
+    container_name: aportaya-aportes-2

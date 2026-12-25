@@ -1,0 +1,10 @@
+CU83ReservaRolRealTest: tests="3" skipped="0" failures="0" errors="0" notificaciones/integrationTest
+CU83VenenoRolRealTest: tests="3" skipped="0" failures="0" errors="0" notificaciones/integrationTest
+CU03EsperaDelCandadoRolRealTest: tests="2" skipped="0" failures="0" errors="0" cumplimiento/integrationTest
+CU03RedeclaracionRolRealTest: tests="2" skipped="0" failures="0" errors="0" cumplimiento/integrationTest
+CU03ConcurrenciaRolRealTest: tests="3" skipped="0" failures="0" errors="0" cumplimiento/integrationTest
+CU14ContraAsientoTest: tests="2" skipped="0" failures="0" errors="0" nucleo-financiero/integrationTest
+CU14ContraAsientoCasosTest: tests="5" skipped="0" failures="0" errors="0" nucleo-financiero/integrationTest
+CU14ContraAsientoDuplicadosTest: tests="4" skipped="0" failures="0" errors="0" nucleo-financiero/integrationTest
+CU33Test: tests="5" skipped="0" failures="0" errors="0" tarifas/integrationTest
+CU33CuadreTest: tests="3" skipped="0" failures="0" errors="0" tarifas/integrationTest

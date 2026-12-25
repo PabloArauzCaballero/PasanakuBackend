@@ -1,0 +1,9 @@
+# 2026-12-08 · triage H3.S1.M1/M2 (PRs #315 a dev y #316 a test)
+#315 closed merged=true base=dev merged_at=2026-10-30T02:33:43Z
+#316 closed merged=true base=test merged_at=2026-10-30T02:33:46Z
+$ CI de ci.yml en dev, push efe586a58 (hoy):
+La boveda y el esquema no divergen	success
+Formato, reglas propias y compilacion	success
+Los cinco corredores	success
+Punta a punta financiero — nucleo-financiero y outbox	success
+https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47980728761

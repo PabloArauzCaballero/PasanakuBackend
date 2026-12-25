@@ -1,0 +1,6 @@
+$ npx ng test --watch=false --include=src/**/*.spec.ts --exclude=src/**/*.a11y.spec.ts   (backoffice completo)
+Primera corrida: 9 FAIL en nucleo/entrada-estricta.spec.ts — ENVIRONMENT: ENOENT packages/simulado/generado/erp.json (artefacto no generado en el contenedor).
+$ corepack yarn workspace @aportaya/simulado build   -> 2575 ejemplos inyectados
+ Test Files  226 passed (226)
+      Tests  1646 passed (1646)
+EXIT=0

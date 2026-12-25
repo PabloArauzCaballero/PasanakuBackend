@@ -1,0 +1,2 @@
+$ ./gradlew generateOpenApiClients --no-daemon --no-parallel --no-build-cache
+EXIT=0

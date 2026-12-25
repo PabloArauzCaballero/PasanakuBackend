@@ -8,11 +8,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import bo.aportaya.garantia.aplicacion.CU23CubrirIncumplimiento;
+import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
-import bo.aportaya.garantia.aplicacion.CU26EjecutarAval;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
+import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
+import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -36,9 +37,10 @@ import org.springframework.test.web.servlet.MockMvc;
  * afectado <b>descarga</b>, otro resuelve, y recién después vienen la cobertura y la
  * restricción. Lo que la capa web fija de ese patrón:
  *
- * <p><b>Presentar el descargo es del PARTICIPANTE, resolverlo es del organizador.</b> Si
- * el mismo permiso sirviera para los dos, quien declara el incumplimiento podría
- * escribir el descargo y rechazarlo — que es el patrón sin debido proceso.
+ * <p><b>Presentar el descargo es del PARTICIPANTE, resolverlo es de CUMPLIMIENTO</b> (P-12, decisión de Pablo del
+ * 2026-12-02: {@code INCUMPLIMIENTO_RESOLVER} desde el backoffice). Si el mismo permiso sirviera para los dos, o si
+ * resolviera el organizador que declaró, quien declara el incumplimiento podría escribir el descargo y rechazarlo —
+ * que es el patrón sin debido proceso.
  *
  * <p><b>La declaración devuelve hasta cuándo se puede descargar.</b> Un plazo que el
  * afectado no ve es un plazo que se le vence sin enterarse.
@@ -59,19 +61,28 @@ class IncumplimientosControllerWebTest {
     private MockMvc mvc;
 
     @MockitoBean
-    private CU23CubrirIncumplimiento cu23;
-
-    @MockitoBean
     private CU25DeclararIncumplimiento cu25;
 
     @MockitoBean
-    private CU26EjecutarAval cu26;
+    private bo.aportaya.garantia.aplicacion.AdministradorDelGrupo administradorDelGrupo;
+
+    @MockitoBean
+    private bo.aportaya.garantia.aplicacion.DeclararConLaObligacionDeSuDueno declarador;
+
+    @MockitoBean
+    private ApelacionDelDescargo apelacionDelDescargo;
 
     @MockitoBean
     private CU27RestringirDeudor cu27;
 
     @MockitoBean
     private CU66ReemplazarParticipante cu66;
+
+    @MockitoBean
+    private ReclamosEnCurso reclamosEnCurso;
+
+    @MockitoBean
+    private ConsultarExpediente consultarExpediente;
 
     private static Dinero bob(String monto) {
         return Dinero.de(monto, Moneda.BOB);
@@ -84,7 +95,7 @@ class IncumplimientosControllerWebTest {
         @Test
         @DisplayName("CU-25 · la declaración dice HASTA CUÁNDO se puede descargar")
         void laDeclaracionPublicaElPlazo() throws Exception {
-            when(cu25.declarar(any(), any()))
+            when(declarador.declarar(any(), any()))
                     .thenReturn(new CU25DeclararIncumplimiento.SalidaDeclaracion(
                             EXPEDIENTE,
                             "EXP-2026-000123",
@@ -93,7 +104,7 @@ class IncumplimientosControllerWebTest {
                             true));
 
             mvc.perform(post("/incumplimientos")
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                            .with(Sesiones.como("SERVICIO_GARANTIA", "SERVICIO_GARANTIA"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(declaracion()))
@@ -108,12 +119,12 @@ class IncumplimientosControllerWebTest {
         @Test
         @DisplayName("CU-25 · declarar dos veces el mismo expediente responde 200, no abre otro")
         void declararDosVecesNoAbreDos() throws Exception {
-            when(cu25.declarar(any(), any()))
+            when(declarador.declarar(any(), any()))
                     .thenReturn(new CU25DeclararIncumplimiento.SalidaDeclaracion(
                             EXPEDIENTE, "EXP-2026-000123", "ABIERTO", null, false));
 
             mvc.perform(post("/incumplimientos")
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                            .with(Sesiones.como("SERVICIO_GARANTIA", "SERVICIO_GARANTIA"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(declaracion()))
@@ -174,7 +185,7 @@ class IncumplimientosControllerWebTest {
         }
 
         @Test
-        @DisplayName("CU-25 · RESOLVER el descargo es de quien administra, no del que lo presentó")
+        @DisplayName("CU-25 · RESOLVER el descargo no es del que lo presentó")
         void elParticipanteNoResuelveSuPropioDescargo() throws Exception {
             mvc.perform(post("/incumplimientos/{id}/descargo/resolucion", EXPEDIENTE)
                             .with(Sesiones.como("PARTICIPANTE"))
@@ -192,7 +203,7 @@ class IncumplimientosControllerWebTest {
                             DESCARGO, "ACEPTADO", "CERRADO_SIN_SANCION"));
 
             mvc.perform(post("/incumplimientos/{id}/descargo/resolucion", EXPEDIENTE)
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                            .with(Sesiones.como("BACKOFFICE", "INCUMPLIMIENTO_RESOLVER"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"aceptado\":true,\"resolucion\":\"El comprobante coincide\"}"))
                     .andExpect(status().isOk())
@@ -200,6 +211,57 @@ class IncumplimientosControllerWebTest {
                     // Los dos: aceptar el descargo sin cerrar el expediente dejaria a la
                     // persona absuelta y sancionada a la vez.
                     .andExpect(jsonPath("$.estadoDelExpediente").value("CERRADO_SIN_SANCION"));
+        }
+    }
+
+    @Nested
+    @DisplayName("H13.S1.M6 · un reclamo en curso no es una deuda ejecutable ni una restriccion firme")
+    class ReclamoEnCurso {
+
+        private void reclamoQueFrena(int casoDeUso) {
+            org.mockito.Mockito.doThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
+                            bo.aportaya.plataforma.dominio.CodigoError.de(casoDeUso, 7),
+                            "Hay un reclamo en curso de esa persona."))
+                    .when(reclamosEnCurso)
+                    .exigirQueNoFrene(any(), org.mockito.ArgumentMatchers.eq(casoDeUso), any());
+        }
+
+        @Test
+        @DisplayName("rechaza: restringir con un reclamo que frena responde 422 AP-CU27-07 y NO llega al caso de uso")
+        void restringirConReclamo() throws Exception {
+            reclamoQueFrena(27);
+
+            mvc.perform(post("/incumplimientos/{id}/restriccion", EXPEDIENTE)
+                            .with(Sesiones.como("SERVICIO_GARANTIA", "SERVICIO_GARANTIA"))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"nivel\":\"LIMITADO\",\"motivo\":\"Deuda sin regularizar\"}"))
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU27-07"));
+            verifyNoInteractions(cu27);
+        }
+
+        @Test
+        @DisplayName("F2.L2.M04 · ejecutar el aval responde 410 AP-CU26-08 sin preguntar a cumplimiento")
+        void avalRetirado() throws Exception {
+            mvc.perform(post("/incumplimientos/{id}/aval/ejecucion", EXPEDIENTE)
+                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")))
+                    .andExpect(status().isGone())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU26-08"));
+            verifyNoInteractions(reclamosEnCurso);
+        }
+
+        @Test
+        @DisplayName("rechaza: el 401 y el 403 siguen siendo de la guardia: sin sesion no se pregunta a cumplimiento")
+        void sinSesionNoPregunta() throws Exception {
+            mvc.perform(post("/incumplimientos/{id}/aval/ejecucion", EXPEDIENTE))
+                    .andExpect(status().isUnauthorized());
+            mvc.perform(post("/incumplimientos/{id}/restriccion", EXPEDIENTE)
+                            .with(Sesiones.como("PARTICIPANTE"))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"nivel\":\"LIMITADO\",\"motivo\":\"x\"}"))
+                    .andExpect(status().isForbidden());
+            verifyNoInteractions(reclamosEnCurso);
+            verifyNoInteractions(cu27);
         }
     }
 
@@ -213,8 +275,7 @@ class IncumplimientosControllerWebTest {
                  "cupoId":"b2000000-0000-4000-8000-00000000000e",
                  "obligacionId":"b2000000-0000-4000-8000-00000000000f",
                  "tipo":"APORTE_IMPAGO","severidad":"GRAVE","origenDeteccion":"AUTOMATICO_VENCIMIENTO",
-                 "montoInvolucrado":{"monto":"350.00","moneda":"BOB"},
-                 "diasMora":15,"afectoALaEntrega":true,
+                 "afectoALaEntrega":true,
                  "tipoDeEvidencia":"LOG_SISTEMA",
                  "descripcionDeLaEvidencia":"obligacion vencida sin pago",
                  "urlDeLaEvidencia":"https://aportaya.bo/ev/1",

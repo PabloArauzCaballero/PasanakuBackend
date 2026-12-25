@@ -1,10 +1,992 @@
 {
   "info": {
     "name": "AportaYa · grupos",
-    "description": "# AportaYa · grupos\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**16 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · grupos\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**43 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
+    {
+      "name": "canjearInvitacion · Canjear invitación y solicitar ingreso sin activar membresía",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/:grupoId/invitaciones/:invitacionId/canje",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            ":grupoId",
+            "invitaciones",
+            ":invitacionId",
+            "canje"
+          ],
+          "variable": [
+            {
+              "key": "grupoId",
+              "value": "{{grupoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            },
+            {
+              "key": "invitacionId",
+              "value": "{{invitacionId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Canjear invitación y solicitar ingreso sin activar membresía\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `canjearInvitacion` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/invitaciones/{invitacionId}/canje` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"cuposSolicitados\": 1,\n  \"mensaje\": \"mensaje-de-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "revocarInvitacionDelGrupo · El emisor revoca su invitación; el enlace deja de servir",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/:grupoId/invitaciones/:invitacionId/revocacion",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            ":grupoId",
+            "invitaciones",
+            ":invitacionId",
+            "revocacion"
+          ],
+          "variable": [
+            {
+              "key": "grupoId",
+              "value": "{{grupoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            },
+            {
+              "key": "invitacionId",
+              "value": "{{invitacionId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## El emisor revoca su invitación; el enlace deja de servir\n\nRevoca primero el enlace en `identidad` y después la invitación local. Es idempotente para el emisor. Una invitación ya aceptada, o de otra persona, responde 422 sin contar más. Después de revocar se puede emitir otra al mismo número: la anterior NO se reemplaza sola (regla explícita de reemisión).\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `revocarInvitacionDelGrupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/invitaciones/{invitacionId}/revocacion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `204`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [204, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listarBandejaDeAdmisiones · Solicitudes de ingreso de TODOS los grupos, para el backoffice",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/solicitudes",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "solicitudes"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "estado",
+              "value": "PENDIENTE",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "limite",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## Solicitudes de ingreso de TODOS los grupos, para el backoffice\n\nLa bandeja de «Admisiones»: las solicitudes de cualquier grupo, las mas nuevas primero, con el codigo del grupo y el nombre con que se presento quien pide entrar. Distinta de `/grupos/{grupoId}/solicitudes`, que es la cola PENDIENTE de un solo grupo para su organizador. Sin telefono ni correo de nadie. `estado` usa los nombres de la pantalla: `ACEPTADA` es lo que la base guarda como `APROBADA`. Acotada a `limite` filas (maximo 200); la pantalla filtra y pagina sobre ese arreglo.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `listarBandejaDeAdmisiones` |\n| **Ruta** | `GET /api/v1/grupos/solicitudes` |\n| **Permiso** | `SOLICITUD_INGRESO_VER` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listarSolicitudesEscaladas · Solicitudes de ingreso que el organizador no respondio en 48 horas, escaladas al backoffice",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/solicitudes-escaladas",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "solicitudes-escaladas"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "limite",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## Solicitudes de ingreso que el organizador no respondio en 48 horas, escaladas al backoffice\n\nLa bandeja de escaladas: solicitudes que siguen PENDIENTE y llevan 48 horas o mas sin que el organizador del grupo las resuelva. Las que llevan mas tiempo escaladas, primero. Cada una trae `escaladaEn`, el instante en que el sistema la escalo. Una solicitud resuelta deja de aparecer. Se resuelven con la decision de siempre (`decidirSolicitudDeIngreso` / `resolverAdmision`). Sin telefono ni correo de nadie. Acotada a `limite` filas (maximo 200). Mismo permiso de lectura que la bandeja de admisiones.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `listarSolicitudesEscaladas` |\n| **Ruta** | `GET /api/v1/grupos/solicitudes-escaladas` |\n| **Permiso** | `SOLICITUD_INGRESO_VER` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listarGruposDeBackoffice · Todos los grupos, para el backoffice",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/backoffice",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "backoffice"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "estado",
+              "value": "estado-de-prueba",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "limite",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## Todos los grupos, para el backoffice\n\nSolo lectura. Para quien opera la plataforma (ADMIN_PLATAFORMA) o la audita (AUDITORIA_LEER). Datos del grupo, nunca de una persona: sin organizador, telefono ni correo. Acotada a `limite` filas (maximo 200). Orden: primero los que aun no tienen fecha de inicio (se estan armando), despues por fecha de inicio de la mas reciente a la mas vieja, y el codigo como desempate estable (la tabla no guarda fecha de creacion).\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `listarGruposDeBackoffice` |\n| **Ruta** | `GET /api/v1/grupos/backoffice` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarGrupoDeBackoffice · Un grupo con sus cupos y quien ocupa cada uno, para el backoffice",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/backoffice/:grupoId",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "backoffice",
+            ":grupoId"
+          ],
+          "variable": [
+            {
+              "key": "grupoId",
+              "value": "{{grupoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Un grupo con sus cupos y quien ocupa cada uno, para el backoffice\n\nSolo lectura, mismos permisos que el listado. Por cupo: numero, estado, el alias con que la persona se presento al grupo y si es quien lo organiza. Sin importes atribuibles a una persona ni datos de contacto. AP-CU64-01 el grupo no existe.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarGrupoDeBackoffice` |\n| **Ruta** | `GET /api/v1/grupos/backoffice/{grupoId}` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "proponerAdmision · El administrador propone aceptar o rechazar; no activa la membresía",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/solicitudes/:solicitudId/propuestas",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "solicitudes",
+            ":solicitudId",
+            "propuestas"
+          ],
+          "variable": [
+            {
+              "key": "solicitudId",
+              "value": "{{solicitudId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## El administrador propone aceptar o rechazar; no activa la membresía\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `proponerAdmision` |\n| **Ruta** | `POST /api/v1/grupos/solicitudes/{solicitudId}/propuestas` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"ACEPTAR\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"revisionEsperada\": 0,\n  \"propuestaId\": \"{{propuestaId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "resolverAdmision · Backoffice resuelve la propuesta vigente con motivo y separación de responsables",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/solicitudes/:solicitudId/resoluciones",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "solicitudes",
+            ":solicitudId",
+            "resoluciones"
+          ],
+          "variable": [
+            {
+              "key": "solicitudId",
+              "value": "{{solicitudId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Backoffice resuelve la propuesta vigente con motivo y separación de responsables\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `resolverAdmision` |\n| **Ruta** | `POST /api/v1/grupos/solicitudes/{solicitudId}/resoluciones` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"ACEPTAR\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"revisionEsperada\": 0,\n  \"propuestaId\": \"{{propuestaId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "sustituirAdministrador · Backoffice cambia al administrador del grupo; el saliente conserva sus cupos y obligaciones",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/:grupoId/administrador/sustitucion",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            ":grupoId",
+            "administrador",
+            "sustitucion"
+          ],
+          "variable": [
+            {
+              "key": "grupoId",
+              "value": "{{grupoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Backoffice cambia al administrador del grupo; el saliente conserva sus cupos y obligaciones\n\nContinuidad tras una revocación o suspensión de la habilitación. El entrante tiene que ser participante activo del grupo y con KYC suficiente (D25). El saliente sigue siendo participante con sus cupos y deudas, identificados en el registro; retirarlo es otro acto. Idempotente por clave. AP-CU68-08 rol · 09 clave de otra sustitución · 10 grupo sin un administrador vigente · 11 entrante no es participante activo · 12 ya es el administrador · 13 conflicto de interés · 14 entrante sin KYC suficiente.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `sustituirAdministrador` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/administrador/sustitucion` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nuevoAdministradorId\": \"{{nuevoAdministradorId}}\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarSiCreoUnGrupo · Si la persona creo algun grupo (S2, dec9 lote5) · SOLO SERVICIO",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/creadores/:usuarioId",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "creadores",
+            ":usuarioId"
+          ],
+          "variable": [
+            {
+              "key": "usuarioId",
+              "value": "{{usuarioId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Si la persona creo algun grupo (S2, dec9 lote5) · SOLO SERVICIO\n\n[CONTRATO · SOLO SERVICIO] La usa `publicidad` para dar de alta un anunciante de tipo ORGANIZADOR: D25 elimino el organizador profesional y quien administra un grupo es su creador, asi que ese anunciante se identifica por el usuario creador de un grupo. Exige la identidad de servicio `SERVICIO_PUBLICIDAD` (regla 98.6). Contesta solo si creo al menos un grupo, sin decir cuantos ni cuales (respuesta minima).\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarSiCreoUnGrupo` |\n| **Ruta** | `GET /api/v1/grupos/creadores/{usuarioId}` |\n| **Permiso** | `SERVICIO_PUBLICIDAD` |\n| **Respuestas** | `200`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarSiAdministroElGrupo · Si quien pregunta es hoy el administrador vigente de ese grupo (R-ORG, dec9 lote5)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/:grupoId/administrador/propio",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            ":grupoId",
+            "administrador",
+            "propio"
+          ],
+          "variable": [
+            {
+              "key": "grupoId",
+              "value": "{{grupoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Si quien pregunta es hoy el administrador vigente de ese grupo (R-ORG, dec9 lote5)\n\nLa pregunta `organizador` antes de programar, aprobar o anotar la ejecucion de una tarea automatizada de ESE grupo: que alguien tenga el permiso de administrar no lo hace administrador de ESTE grupo (BOLA). Contesta solo por quien llama (el token viaja en la llamada): no se puede preguntar por otra persona. `administra` es verdadero si es participante activo con la marca de administrador; el backoffice NO cuenta como administrador. Un grupo que no existe o del que no se es administrador contesta `administra: false`, sin distinguirlos.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarSiAdministroElGrupo` |\n| **Ruta** | `GET /api/v1/grupos/{grupoId}/administrador/propio` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "historialAdmision · Historial inmutable accesible al administrador del grupo y al backoffice",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/solicitudes/:solicitudId/decisiones",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "solicitudes",
+            ":solicitudId",
+            "decisiones"
+          ],
+          "variable": [
+            {
+              "key": "solicitudId",
+              "value": "{{solicitudId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Historial inmutable accesible al administrador del grupo y al backoffice\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `historialAdmision` |\n| **Ruta** | `GET /api/v1/grupos/solicitudes/{solicitudId}/decisiones` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
     {
       "name": "calcularPlazoHabil · Fecha límite en días hábiles, con los días que se saltearon",
       "request": {
@@ -99,52 +1081,54 @@
       ]
     },
     {
-      "name": "comprometerSorteo · Publicar el compromiso del sorteo",
+      "name": "calcularVencimientoLocal · Fecha UTC, fecha contractual y fecha de liquidación de un vencimiento, explícitas",
       "request": {
-        "method": "POST",
+        "method": "GET",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}",
-            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
-          },
           {
             "key": "Authorization",
             "value": "Bearer {{token}}"
           }
         ],
         "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/grupos/:grupoId/sorteo",
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/calendario/vencimiento",
           "host": [
             "{{base_url}}{{prefijo_api}}"
           ],
           "path": [
             "grupos",
-            ":grupoId",
-            "sorteo"
+            "calendario",
+            "vencimiento"
           ],
-          "variable": [
+          "variable": [],
+          "query": [
             {
-              "key": "grupoId",
-              "value": "{{grupoId}}",
-              "description": "Identificador; se encadena desde una peticion anterior."
+              "key": "instante",
+              "value": "{{momento_ahora}}",
+              "description": "",
+              "disabled": false
+            },
+            {
+              "key": "alcance",
+              "value": "NACIONAL",
+              "description": "",
+              "disabled": false
+            },
+            {
+              "key": "referenciaId",
+              "value": "{{referenciaId}}",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "zona",
+              "value": "zona-de-prueba",
+              "description": "Identificador IANA de la zona del contrato; sin él, America/La_Paz.",
+              "disabled": true
             }
           ]
         },
-        "description": "## Publicar el compromiso del sorteo\n\nPublica SOLO el hash de la semilla. Sin esa separacion, quien ejecuta el sorteo podria probar semillas hasta que salga el orden que le conviene: el compromiso es lo que convierte «confia en nosotros» en «verificalo vos».\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `comprometerSorteo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/sorteo` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU60-01` | Grupo no conformado |\n| `AP-CU60-02` | Sorteo ya existe |\n| `AP-CU60-05` | Reglamento sin firmar |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"entropias\": [\n    \"entropias-de-prueba\"\n  ]\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
+        "description": "## Fecha UTC, fecha contractual y fecha de liquidación de un vencimiento, explícitas\n\nUn instante en UTC puede caer en otro día que el que vive la persona (22:00 del 1 de mayo en La Paz son las 02:00 del 2 de mayo en UTC). La fecha CONTRACTUAL es el día calendario en la zona del contrato (por omisión America/La_Paz); la de LIQUIDACIÓN es el primer día hábil desde la contractual, nunca anterior. Se devuelven las dos y la fecha UTC, y los días que se saltearon con su motivo, para que ninguna se confunda con otra.\nUn día no hábil es un feriado del calendario sembrado (`catalogo.dia_no_habil`, con procedencia en su descripción), un sábado o un domingo. Sin calendario cargado para el año no se calcula (AP-CU59-05): no se cuenta corrido por omisión.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `calcularVencimientoLocal` |\n| **Ruta** | `GET /api/v1/grupos/calendario/vencimiento` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU59-02` | Alcance incompleto |\n| `AP-CU59-05` | Calendario vacio |\n| `AP-CU59-06` | Zona invalida |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -154,7 +1138,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [200, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -190,14 +1174,10 @@
       ]
     },
     {
-      "name": "revelarSorteo · Revelar la semilla y crear los turnos",
+      "name": "iniciarGrupo · El organizador inicia el grupo con al menos el 75 % de los cupos ocupados",
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
           {
             "key": "Idempotency-Key",
             "value": "{{$guid}}",
@@ -209,15 +1189,14 @@
           }
         ],
         "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/grupos/:grupoId/sorteo/revelacion",
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/:grupoId/inicio",
           "host": [
             "{{base_url}}{{prefijo_api}}"
           ],
           "path": [
             "grupos",
             ":grupoId",
-            "sorteo",
-            "revelacion"
+            "inicio"
           ],
           "variable": [
             {
@@ -227,16 +1206,98 @@
             }
           ]
         },
-        "description": "## Revelar la semilla y crear los turnos\n\nVerifica que SHA256(semilla || entropias) sea el hash publicado y recien entonces crea los turnos, todo en una transaccion: o hay turnos completos o no hay ninguno. Si el hash no cierra, el sorteo queda ANULADO — jamas se publica un resultado que no verifica.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `revelarSorteo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/sorteo/revelacion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU60-03` | Fecha de revelado futura |\n| `AP-CU60-04` | Hash no verifica |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"sorteoId\": \"{{sorteoId}}\",\n  \"semilla\": \"semilla-de-prueba\",\n  \"entropias\": [\n    \"entropias-de-prueba\"\n  ]\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
+        "description": "## El organizador inicia el grupo con al menos el 75 % de los cupos ocupados\n\nTransicion ABIERTO_A_INSCRIPCION → CONFORMADO pedida por quien organiza el grupo, con su renglon en el historial de estados. Se puede iniciar con ceil(0,75 × cuposTotales) cupos OCUPADO (reglamento firmado) o mas; antes responde 422 `AP-CU69-16` con el conteo. La precondicion va en la escritura: el UPDATE exige el estado ABIERTO_A_INSCRIPCION y el conteo, asi dos inicios a la vez no achican dos veces.\nAl iniciar, el grupo SE ACHICA: los cupos LIBRE dejan de existir para el ciclo y `cuposTotales` y `numPeriodos` pasan a ser los ocupados (nunca menos de 3). Desde ese momento no entra nadie mas por ningun camino (`AP-CU69-17`). Con cupos RESERVADO (alguien aceptado que todavia no firmo) no se inicia (`AP-CU69-19`): achicar le quitaria el lugar a quien ya fue aceptado.\nReglamento al achicar (decision del dueño 2026-10-30): en la misma transaccion se publica una version NUEVA del reglamento (`version` + 1 en `reglamento_grupo`, con su hash) con los numeros reales del grupo achicado. Nadie la tiene aceptada al nacer: cada integrante la acepta con `POST /grupos/{grupoId}/reglamento/firma`, y el detalle le dice a cada uno si le falta (`reglamentoPendienteDeAceptar`).\nOrden de cobro por la calificacion (CU-137, ADR-059, 2026-12-02): en la MISMA transaccion se crean los turnos ordenados por el puntaje interno de reputacion de cada ocupante (mejor puntaje cobra primero; sin historial al final; empate por fecha de ingreso al grupo y despues por numero de cupo), con `criterio_asignacion = REPUTACION` y una foto inmutable de la calificacion usada. El organizador no tiene posicion especial. El sorteo ya no existe y el orden es inamovible. Las calificaciones se le piden a `transparencia` antes de abrir la transaccion (1 s de conexion, 3 s de lectura, circuit breaker); si no contesta, 422 `AP-CU137-01` y el grupo queda exactamente como estaba, para reintentar con la misma clave. Ninguna respuesta ni evento lleva puntajes.\nEs el UNICO paso a CONFORMADO: la ultima firma con todos los cupos ocupados ya no conforma el grupo; queda ABIERTO_A_INSCRIPCION con `puedoIniciar` y lo inicia quien organiza.\nIdempotente por clave: repetir con la misma `Idempotency-Key` devuelve el resultado original; una clave nueva sobre un grupo ya iniciado responde `AP-CU69-17`.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `iniciarGrupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/inicio` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-16` | Umbral de inicio no alcanzado |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU69-19` | Firmas pendientes |\n| `AP-CU69-07` | Emisor no habilitado |\n| `AP-CU69-12` | Grupo todavia no abierto |\n| `AP-CU20-09` | Limite del piloto de grupos |\n| `AP-CU137-01` | Calificaciones sin respuesta |\n| `AP-CU137-02` | Plantel cambio durante el inicio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
           }
         }
+      ]
+    },
+    {
+      "name": "listarAcuerdos · Los acuerdos de un grupo, filtrados",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/acuerdos",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "acuerdos"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "grupoId",
+              "value": "{{grupoId}}",
+              "description": "",
+              "disabled": false
+            },
+            {
+              "key": "tipo",
+              "value": "TRASPASO_CUPO",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "estado",
+              "value": "ABIERTO",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "referenciaAfectadaId",
+              "value": "{{referenciaAfectadaId}}",
+              "description": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## Los acuerdos de un grupo, filtrados\n\nPara que quien pidio un traspaso (CU-64) encuentre la votacion de SU cupo y, aprobada, la adjunte. Solo para participantes del grupo. Los mas nuevos primero, hasta 50.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `listarAcuerdos` |\n| **Ruta** | `GET /api/v1/acuerdos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU63-01` | No participa del grupo |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -310,10 +1371,10 @@
           ],
           "variable": []
         },
-        "description": "## Proponer un acuerdo y abrir su votación\n\nNingun efecto colectivo se ejecuta sin acuerdo aprobado, y el efecto va en la MISMA transaccion que la aprobacion: si el efecto falla, el acuerdo no queda aprobado sin su efecto — que seria un grupo convencido de que decidio algo que no ocurrio.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `proponerAcuerdo` |\n| **Ruta** | `POST /api/v1/acuerdos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU63-01` | Proponente no habilitado |\n| `AP-CU63-02` | Acuerdo duplicado |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Proponer un acuerdo y abrir su votación\n\nNingun efecto colectivo se ejecuta sin acuerdo aprobado, y el efecto va en la MISMA transaccion que la aprobacion: si el efecto falla, el acuerdo no queda aprobado sin su efecto — que seria un grupo convencido de que decidio algo que no ocurrio.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `proponerAcuerdo` |\n| **Ruta** | `POST /api/v1/acuerdos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU63-01` | Proponente no habilitado |\n| `AP-CU63-02` | Acuerdo duplicado |\n| `AP-CU63-06` | Traspaso sin entrante |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"grupoId\": \"{{grupoId}}\",\n  \"tipo\": \"CONDONACION\",\n  \"descripcion\": \"descripcion-de-prueba\",\n  \"referenciaAfectadaId\": \"{{referenciaAfectadaId}}\",\n  \"diasVotacion\": 1\n}",
+          "raw": "{\n  \"grupoId\": \"{{grupoId}}\",\n  \"tipo\": \"TRASPASO_CUPO\",\n  \"descripcion\": \"descripcion-de-prueba\",\n  \"referenciaAfectadaId\": \"{{referenciaAfectadaId}}\",\n  \"usuarioEntranteId\": \"{{usuarioEntranteId}}\",\n  \"diasVotacion\": 1\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -456,90 +1517,6 @@
       ]
     },
     {
-      "name": "solicitarPermuta · Solicitar la permuta de dos turnos",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}",
-            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/turnos/permutas",
-          "host": [
-            "{{base_url}}{{prefijo_api}}"
-          ],
-          "path": [
-            "turnos",
-            "permutas"
-          ],
-          "variable": []
-        },
-        "description": "## Solicitar la permuta de dos turnos\n\nSin aceptacion de la contraparte no hay nada: la solicitud nace PENDIENTE. Si alguna parte tiene deuda no se permuta — adelantar el cobro de un moroso lo paga el grupo entero.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `solicitarPermuta` |\n| **Ruta** | `POST /api/v1/turnos/permutas` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU62-01` | Turno no permutable |\n| `AP-CU62-02` | Solicitante en mora |\n| `AP-CU62-03` | Contraparte en mora |\n| `AP-CU62-04` | Reglamento no permite |\n| `AP-CU62-05` | Acuerdo sin quorum |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"turnoOrigenId\": \"{{turnoOrigenId}}\",\n  \"turnoDestinoId\": \"{{turnoDestinoId}}\",\n  \"contraparteId\": \"{{contraparteId}}\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "response": [],
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
-              "",
-              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
-              "    pm.expect(esperadas).to.include(pm.response.code);",
-              "});",
-              "",
-              "pm.test(\"no filtra la traza al cliente\", () => {",
-              "    const cuerpo = pm.response.text();",
-              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
-              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
-              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
-              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
-              "});",
-              "",
-              "if (pm.response.code === 422) {",
-              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
-              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
-              "    });",
-              "}",
-              "",
-              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
-              "if (pm.response.code < 300) {",
-              "    const cuerpo = pm.response.json();",
-              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
-              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
-              "            pm.collectionVariables.set(clave, valor);",
-              "        }",
-              "    }",
-              "}",
-              ""
-            ]
-          }
-        }
-      ]
-    },
-    {
       "name": "solicitarRetiro · Solicitar el retiro y ver la posición exacta antes de confirmar",
       "request": {
         "method": "POST",
@@ -576,7 +1553,7 @@
             }
           ]
         },
-        "description": "## Solicitar el retiro y ver la posición exacta antes de confirmar\n\nEl numero se calcula y se MUESTRA ANTES de confirmar, con su desglose. Un retiro donde el monto aparece despues es un retiro que alguien va a discutir, y con razon.\nAcreedora sin reemplazo se liquida AL CIERRE DEL CICLO, no antes: sacar plata de la bolsa a mitad de camino perjudica a los que faltan cobrar.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `solicitarRetiro` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/retiros` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU65-01` | Participante no activo |\n| `AP-CU65-02` | Posicion deudora sin plan |\n| `AP-CU65-03` | Retiro rechazado por grupo |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Solicitar el retiro y ver la posición exacta antes de confirmar\n\nEl numero se calcula y se MUESTRA ANTES de confirmar, con su desglose. Un retiro donde el monto aparece despues es un retiro que alguien va a discutir, y con razon.\nAcreedora sin reemplazo se liquida AL CIERRE DEL CICLO, no antes: sacar plata de la bolsa a mitad de camino perjudica a los que faltan cobrar.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `solicitarRetiro` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/retiros` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `403` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU65-01` | Participante no activo |\n| `AP-CU65-02` | Posicion deudora sin plan |\n| `AP-CU65-03` | Retiro rechazado por grupo |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"participanteId\": \"{{participanteId}}\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"aceptaPlanDePago\": true\n}",
@@ -595,7 +1572,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [201, 403, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -674,7 +1651,7 @@
             }
           ]
         },
-        "description": "## Traspasar un cupo a otro participante\n\nEl TURNO no se toca: la posicion en el calendario es del cupo, no de la persona. Si se moviera, traspasar seria una forma de adelantar el propio turno y el sorteo dejaria de significar nada.\nY la deuda no viaja con el cupo: las obligaciones vencidas se quedan con quien las genero. Sin eso, un cupo seria una forma de venderle a alguien la deuda de otro.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `traspasarCupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/cupos/{cupoId}/traspasos` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU64-01` | Cupo no traspasable |\n| `AP-CU64-02` | Saliente con deuda |\n| `AP-CU64-03` | Entrante sin kyc |\n| `AP-CU64-04` | Entrante sin reputacion |\n| `AP-CU64-05` | Acuerdo requerido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Traspasar un cupo a otro participante\n\nLo ejecuta quien tiene el cupo, con la votacion del grupo APROBADA sobre ese cupo (acuerdo TRASPASO_CUPO con referenciaAfectadaId = cupoId; siempre se exige, decision 2026-10-30). El acuerdo se usa una sola vez.\nEl TURNO no se toca: la posicion en el calendario es del cupo, no de la persona. Si se moviera, traspasar seria una forma de adelantar el propio turno y el orden por calificacion dejaria de significar nada.\nY la deuda no viaja con el cupo: las obligaciones vencidas se quedan con quien las genero. Sin eso, un cupo seria una forma de venderle a alguien la deuda de otro.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `traspasarCupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/cupos/{cupoId}/traspasos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU64-01` | Cupo no traspasable |\n| `AP-CU64-02` | Saliente con deuda |\n| `AP-CU64-03` | Entrante sin kyc |\n| `AP-CU64-04` | Entrante sin reputacion |\n| `AP-CU64-05` | Acuerdo requerido |\n| `AP-CU64-06` | No es titular |\n| `AP-CU64-04` | Entrante sin reputacion |\n| `AP-CU64-07` | Identidad no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"usuarioEntranteId\": \"{{usuarioEntranteId}}\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"acuerdoId\": \"{{acuerdoId}}\"\n}",
@@ -693,7 +1670,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [201, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -765,10 +1742,317 @@
             }
           ]
         },
-        "description": "## Invitar a un contacto, con token de un solo uso\n\nSi el destinatario esta suprimido NO se envia nada y se responde como si hubiera salido bien: decir «esa persona pidio no recibir mensajes» ya cuenta algo de ella a quien no tiene por que saberlo.\nEl mensaje dice quien invita y a que grupo, con el monto y la periodicidad — nadie deberia aceptar un compromiso de dinero sin saber cual— y no revela datos de los otros integrantes.\nEl token lo emite `identidad`: aca se recibe su identificador.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `invitarAlGrupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/invitaciones` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-01` | Sin cupos libles |\n| `AP-CU69-02` | Destinatario suprimido |\n| `AP-CU69-03` | Ya es participante |\n| `AP-CU69-04` | Tope reenvios |\n| `AP-CU69-05` | Token invalido |\n| `AP-CU69-06` | Referencia duplicada |\n| `AP-CU69-07` | Emisor no habilitado |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Invitar a un contacto, con token de un solo uso\n\nSi el destinatario esta suprimido NO se envia nada y se responde como si hubiera salido bien: decir «esa persona pidio no recibir mensajes» ya cuenta algo de ella a quien no tiene por que saberlo.\nEl mensaje dice quien invita y a que grupo, con el monto y la periodicidad — nadie deberia aceptar un compromiso de dinero sin saber cual— y no revela datos de los otros integrantes.\nEl token lo emite `identidad`: aca se recibe su identificador.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `invitarAlGrupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/invitaciones` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-01` | Sin cupos libles |\n| `AP-CU69-02` | Destinatario suprimido |\n| `AP-CU69-03` | Ya es participante |\n| `AP-CU69-04` | Tope reenvios |\n| `AP-CU69-05` | Token invalido |\n| `AP-CU69-06` | Referencia duplicada |\n| `AP-CU69-07` | Emisor no habilitado |\n| `AP-CU69-08` | Limite diario de invitaciones |\n| `AP-CU69-09` | Invitacion vigente existente |\n| `AP-CU69-17` | Grupo ya iniciado |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"telefonoInvitado\": \"+59178123456\",\n  \"nombreSugerido\": \"nombreSugerido-de-prueba\",\n  \"canal\": \"ENLACE\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [201, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "generarEnlaceDelGrupo · El organizador genera el enlace (y QR) del grupo; anula el anterior",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/:grupoId/enlace-del-grupo",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            ":grupoId",
+            "enlace-del-grupo"
+          ],
+          "variable": [
+            {
+              "key": "grupoId",
+              "value": "{{grupoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## El organizador genera el enlace (y QR) del grupo; anula el anterior\n\nUn enlace para CUALQUIER persona: no da entrada, cada pedido es una solicitud que el organizador aprueba (CU-68). Vence a los 7 dias. Un grupo tiene un solo enlace activo: generar otro anula el anterior. El codigo viaja solo en esta respuesta; la base guarda su hash.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `generarEnlaceDelGrupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/enlace-del-grupo` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-07` | Emisor no habilitado |\n| `AP-CU69-01` | Sin cupos libres |\n| `AP-CU69-12` | Grupo todavia no abierto |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [201, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "anularEnlaceDelGrupo · El organizador anula el enlace activo del grupo; deja de servir",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/:grupoId/enlace-del-grupo/anulacion",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            ":grupoId",
+            "enlace-del-grupo",
+            "anulacion"
+          ],
+          "variable": [
+            {
+              "key": "grupoId",
+              "value": "{{grupoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## El organizador anula el enlace activo del grupo; deja de servir\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `anularEnlaceDelGrupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/enlace-del-grupo/anulacion` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `204`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-07` | Emisor no habilitado |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [204, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarEnlaceDelGrupo · Ver el grupo de un enlace vigente, sin datos de sus integrantes",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/enlace-del-grupo/consultar",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "enlace-del-grupo",
+            "consultar"
+          ],
+          "variable": []
+        },
+        "description": "## Ver el grupo de un enlace vigente, sin datos de sus integrantes\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarEnlaceDelGrupo` |\n| **Ruta** | `POST /api/v1/grupos/enlace-del-grupo/consultar` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-11` | Enlace invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigo\": \"111111111111111111111111111111111111.1111111111111111111111111111111111111111111111111111111111111111\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "solicitarIngresoPorEnlace · Pedir unirse al grupo con su enlace; queda PENDIENTE de que el organizador apruebe",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/enlace-del-grupo/solicitudes",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "enlace-del-grupo",
+            "solicitudes"
+          ],
+          "variable": []
+        },
+        "description": "## Pedir unirse al grupo con su enlace; queda PENDIENTE de que el organizador apruebe\n\nMismas precondiciones que postular (CU-68): KYC, restricciones, reputacion, cupos. Repetir devuelve la misma solicitud pendiente.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `solicitarIngresoPorEnlace` |\n| **Ruta** | `POST /api/v1/grupos/enlace-del-grupo/solicitudes` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-11` | Enlace invalido |\n| `AP-CU69-03` | Ya es participante |\n| `AP-CU68-02` | Kyc insuficiente |\n| `AP-CU68-04` | Sin cupos libres |\n| `AP-CU68-01` | Restriccion vigente |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigo\": \"111111111111111111111111111111111111.1111111111111111111111111111111111111111111111111111111111111111\",\n  \"mensaje\": \"mensaje-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -932,7 +2216,7 @@
           ],
           "variable": []
         },
-        "description": "## Firmar el reglamento y ocupar un cupo usando el enlace una sola vez\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `aceptarInvitacionPorEnlace` |\n| **Ruta** | `POST /api/v1/grupos/invitaciones/enlace/aceptar` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Firmar el reglamento y ocupar un cupo usando el enlace una sola vez\n\nINTERRUPTOR `aportaya.grupos.admision.humana-obligatoria` (decision pendiente de negocio y cumplimiento): encendido (valor de produccion) esta puerta, que crea al participante ACTIVO sin expediente humano, se cierra con 422 `AP-CU69-10`; el camino es el canje de la invitacion (`canjearInvitacion`), que deja una solicitud pendiente de backoffice. Apagado conserva el comportamiento de TEST.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `aceptarInvitacionPorEnlace` |\n| **Ruta** | `POST /api/v1/grupos/invitaciones/enlace/aceptar` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-10` | Admision humana obligatoria |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"tokenId\": \"{{tokenId}}\",\n  \"token\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"hashReglamento\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"aceptaReglamento\": true\n}",
@@ -952,6 +2236,698 @@
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
               "const esperadas = [201, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarAdmisibilidadDePago · Si quien pregunta puede pagar esa obligacion, y si el periodo sigue abierto",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/obligaciones/admisibilidad",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "obligaciones",
+            "admisibilidad"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "participanteId",
+              "value": "{{participanteId}}",
+              "description": "",
+              "disabled": false
+            },
+            {
+              "key": "periodoId",
+              "value": "{{periodoId}}",
+              "description": "",
+              "disabled": false
+            }
+          ]
+        },
+        "description": "## Si quien pregunta puede pagar esa obligacion, y si el periodo sigue abierto\n\nLo pregunta `aportes` ANTES de registrar un pago (B15/B5). `esDelUsuario` es si el participante es la persona de la sesion: pagar la obligacion de otro no es un favor, es un registro falso. `periodoAbierto` es falso para un periodo CERRADO, LIQUIDADO o CANCELADO; PROGRAMADO y EN_GRACIA siguen admitiendo el pago.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarAdmisibilidadDePago` |\n| **Ruta** | `GET /api/v1/grupos/obligaciones/admisibilidad` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarCalendarioDeAportes · Quien aporta, cuanto y hasta cuando en un periodo (hecho de grupos para generar obligaciones)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/periodos/:periodoId/calendario-de-aportes",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "periodos",
+            ":periodoId",
+            "calendario-de-aportes"
+          ],
+          "variable": [
+            {
+              "key": "periodoId",
+              "value": "{{periodoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Quien aporta, cuanto y hasta cuando en un periodo (hecho de grupos para generar obligaciones)\n\n[CONTRATO · LO PIDE `aportes`] Para generar las obligaciones de un periodo `aportes` no cree nada que afirme el cliente: pregunta aqui quien es titular de cada cupo OCUPADO, el turno (numero de periodo), cuanto aporta cada cupo y las fechas del reglamento. El importe de un cupo es el aporte del grupo por la fraccion del cupo (redondeo half-even a 2 decimales; las fracciones distintas de 1 son una ambiguedad abierta, ver docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-B3/). Exige `ADMIN_PLATAFORMA`: es el permiso de quien dispara la generacion y su token viaja en la llamada entre servicios; un participante recibe 403 aunque sea titular de un cupo del periodo, porque el calendario enumera a TODOS los titulares. Se lee con rol de sistema (la politica de fila no deja ver cupos ajenos) y la autorizacion ya la hizo el permiso. Un periodo que no existe responde 422 `AP-CU21-08`.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarCalendarioDeAportes` |\n| **Ruta** | `GET /api/v1/grupos/periodos/{periodoId}/calendario-de-aportes` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarMisLimites · Cuantos grupos organizo y en cuantos participo, contra su tope",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/mis-limites",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "mis-limites"
+          ],
+          "variable": []
+        },
+        "description": "## Cuantos grupos organizo y en cuantos participo, contra su tope\n\nPara que la app muestre los contadores y no ofrezca lo que el servidor va a rechazar. El tope de participar se aplica al entrar a un grupo (AP-CU69-15); esto solo lo informa. Desde 3.0.0 `limiteDeOrganizar` llega siempre nulo (ya no hay habilitacion que lo fije).\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarMisLimites` |\n| **Ruta** | `GET /api/v1/grupos/mis-limites` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listarMisParticipaciones · Los grupos en los que participo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/participaciones",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "participaciones"
+          ],
+          "variable": []
+        },
+        "description": "## Los grupos en los que participo\n\nLo que la app necesita para abrir sus pantallas (estado de aporte, retiro): el identificador de MI participacion en cada grupo. Solo lo propio, nunca el de otros.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `listarMisParticipaciones` |\n| **Ruta** | `GET /api/v1/grupos/participaciones` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "listarSolicitudesDeIngreso · Solicitudes de ingreso PENDIENTES de un grupo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/:grupoId/solicitudes",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            ":grupoId",
+            "solicitudes"
+          ],
+          "variable": [
+            {
+              "key": "grupoId",
+              "value": "{{grupoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Solicitudes de ingreso PENDIENTES de un grupo\n\nLa cola del organizador: quien pidio entrar, con el puntaje y el motivo que escribio. Solo las PENDIENTES; las resueltas quedan en el historial.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `listarSolicitudesDeIngreso` |\n| **Ruta** | `GET /api/v1/grupos/{grupoId}/solicitudes` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarDetalleDelGrupo · El grupo visto por uno de sus integrantes",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/:grupoId/detalle",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            ":grupoId",
+            "detalle"
+          ],
+          "variable": [
+            {
+              "key": "grupoId",
+              "value": "{{grupoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## El grupo visto por uno de sus integrantes\n\nResumen del grupo y una fila por cupo: quien lo ocupa (nombre visible), si ya firmo el reglamento y su turno cuando el grupo ya se inicio. Solo para integrantes del grupo. No lleva telefono ni correo de nadie (decision del dueño 2026-10-20). Dice ademas si quien consulta tiene que firmar y si puede iniciar el grupo.\nEtapa de cada ocupante (decision del dueño 2026-10-30): solo la etapa (codigo y nombre), nunca el puntaje, y solo a quien integra el grupo (la misma barrera de `AP-CU69-14`). Grupos la lee de `transparencia` con su identidad de servicio `SERVICIO_GRUPOS` (`GET /reputacion/etapas/de-personas`); ya no usa `GET /reputacion/{usuarioId}/puntaje` para otra persona, que ahora responde 403. Si transparencia no contesta, el detalle sale igual sin `etapa` en cada integrante (la etapa aca es informativa; para decidir un ingreso se falla cerrado).\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarDetalleDelGrupo` |\n| **Ruta** | `GET /api/v1/grupos/{grupoId}/detalle` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-14` | No es integrante |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarSiCompartenGrupo · Si quien pregunta y otra persona son integrantes del mismo grupo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/:grupoId/integrantes/:usuarioId/comparte",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            ":grupoId",
+            "integrantes",
+            ":usuarioId",
+            "comparte"
+          ],
+          "variable": [
+            {
+              "key": "grupoId",
+              "value": "{{grupoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            },
+            {
+              "key": "usuarioId",
+              "value": "{{usuarioId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Si quien pregunta y otra persona son integrantes del mismo grupo\n\nLo preguntan `identidad` (el telefono) y `transparencia` (la reputacion) antes de mostrarle a alguien el perfil de un integrante: el dueño decidio el 2026-10-21 que esos datos los ve solo quien esta en el mismo grupo, y la pertenencia es de este servicio. Quien pregunta sale del token, nunca de la peticion. Integrante es quien esta en el grupo y no se fue (ni RETIRADO, EXPULSADO, REEMPLAZADO, POSTULANTE o INVITADO), igual que en `/detalle`. No dice nada mas: ni el estado ni el cupo del otro.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarSiCompartenGrupo` |\n| **Ruta** | `GET /api/v1/grupos/{grupoId}/integrantes/{usuarioId}/comparte` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "firmarReglamentoDelGrupo · Firmar el reglamento y ocupar el cupo reservado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/:grupoId/reglamento/firma",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            ":grupoId",
+            "reglamento",
+            "firma"
+          ],
+          "variable": [
+            {
+              "key": "grupoId",
+              "value": "{{grupoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Firmar el reglamento y ocupar el cupo reservado\n\nQuien fue aceptado (o el organizador) firma el texto EXACTO del reglamento, identificado por su hash: queda ACTIVO y su cupo pasa de RESERVADO a OCUPADO. Firmar otra vez no repite nada.\nDesde 2.0.0 (ADR-059, 2026-12-02) la ultima firma YA NO conforma el grupo: con todos los cupos ocupados queda ABIERTO_A_INSCRIPCION y listo para iniciar (`puedoIniciar`); el unico paso a CONFORMADO es `iniciarGrupo`, que arma el calendario, abre la cuota 1 y fija el orden de cobro por la calificacion (P-17.3).\nVersion nueva (2026-10-30): la misma operacion acepta la version vigente cuando quien ya es integrante ACTIVO no la tiene aceptada (la que publica `iniciarGrupo` al achicar). Manda el hash de esa version (`DetalleDelGrupo.reglamento.hash`): se registra su aceptacion para esa version y el cupo no cambia. Un hash que no es el de la version vigente responde `AP-CU69-05`. Con la version vigente ya aceptada es un reintento: devuelve lo mismo, sin otra aceptacion. `AP-CU69-13` queda para quien no integra el grupo, o lo integra y no tiene nada que firmar ni aceptar.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `firmarReglamentoDelGrupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/reglamento/firma` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-05` | Reglamento cambio |\n| `AP-CU69-13` | Sin firma pendiente |\n| `AP-CU69-01` | Sin cupos libres |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hashReglamento\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"aceptaReglamento\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "decidirSolicitudDeIngreso · Aceptar o rechazar una solicitud de ingreso",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}",
+            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/solicitudes/:solicitudId/decision",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "solicitudes",
+            ":solicitudId",
+            "decision"
+          ],
+          "variable": [
+            {
+              "key": "solicitudId",
+              "value": "{{solicitudId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Aceptar o rechazar una solicitud de ingreso\n\nQuien decide es el organizador del grupo o backoffice (ADMIN_PLATAFORMA): sin propuesta del organizador no hay expediente que backoffice pueda resolver, y la solicitud quedaba sin nadie que la decidiera. Nadie decide su propia solicitud. Aceptada, EN LA MISMA TRANSACCION: se reserva un cupo libre, nace el participante pendiente de firmar el reglamento y se emite el evento. Rechazada, queda el motivo en el evento.\nINTERRUPTOR `aportaya.grupos.admision.humana-obligatoria` (decision pendiente de negocio y cumplimiento): encendido (valor de produccion) esta puerta se cierra con 422 `AP-CU68-15` y la decision del organizador pasa por `proponerAdmision`, que resuelve backoffice; apagado conserva el comportamiento de TEST.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `decidirSolicitudDeIngreso` |\n| **Ruta** | `POST /api/v1/grupos/solicitudes/{solicitudId}/decision` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU68-04` | Sin cupos libres |\n| `AP-CU68-08` | Solicitud no encontrada |\n| `AP-CU68-09` | Solicitud ya resuelta |\n| `AP-CU68-10` | Motivo requerido |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"ACEPTAR\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -1023,7 +2999,7 @@
             }
           ]
         },
-        "description": "## Postular a un grupo, con el motivo legible del puntaje\n\nEl postulante ve POR QUE se le propuso ese grupo —monto compatible, gente de su zona, riesgo parecido— y nunca los datos de los demas. Un puntaje sin explicacion es un numero que nadie puede discutir, y un emparejamiento que nadie puede discutir es uno que se acepta por resignacion.\nLos pesos del criterio son datos CON VIGENCIA, no constantes: hay que poder explicar con que pesos se armo un grupo de hace seis meses.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `postularAlGrupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/postulaciones` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU68-01` | Restriccion vigente |\n| `AP-CU68-02` | Kyc insuficiente |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU68-04` | Sin cupos libres |\n| `AP-CU68-05` | Concentracion de riesgo |\n| `AP-CU68-06` | Solicitud duplicada |\n| `AP-CU68-07` | Propuesta expirada |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Postular a un grupo, con el motivo legible del puntaje\n\nEl postulante ve POR QUE se le propuso ese grupo —monto compatible, gente de su zona, riesgo parecido— y nunca los datos de los demas. Un puntaje sin explicacion es un numero que nadie puede discutir, y un emparejamiento que nadie puede discutir es uno que se acepta por resignacion.\nLos pesos del criterio son datos CON VIGENCIA, no constantes: hay que poder explicar con que pesos se armo un grupo de hace seis meses.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `postularAlGrupo` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/postulaciones` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU68-16` | Ingreso solo por invitacion |\n| `AP-CU68-01` | Restriccion vigente |\n| `AP-CU68-02` | Kyc insuficiente |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU68-04` | Sin cupos libres |\n| `AP-CU68-05` | Concentracion de riesgo |\n| `AP-CU68-06` | Solicitud duplicada |\n| `AP-CU68-07` | Propuesta expirada |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"cuposSolicitados\": 1,\n  \"mensaje\": \"mensaje-de-prueba\"\n}",
@@ -1106,10 +3082,10 @@
           ],
           "variable": []
         },
-        "description": "## Crear el grupo y disparar el congelamiento del tarifario\n\nEl grupo nace BORRADOR y emite `grupos.grupo_creado`; `tarifas` congela el precio y `nucleo-financiero` abre la cuenta del grupo al consumirlo. Pasa a ABIERTO_A_INSCRIPCION cuando los dos respondieron.\nQue nazca en borrador no es un rodeo: un grupo sin precio congelado no puede recibir a nadie, porque el precio es justamente lo que cada participante acepta al firmar el reglamento. Dejarlo abierto antes seria pedirle a alguien que se comprometa a un costo que todavia no existe.\nLa cuenta del grupo tiene por titular al GRUPO y nunca al organizador (R-GRP-04): si fuera del organizador, la plata del grupo estaria a nombre de una persona.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `crearGrupo` |\n| **Ruta** | `POST /api/v1/grupos` |\n| **Permiso** | `GRUPO_CREAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `202`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU20-01` | Sin tarifario vigente |\n| `AP-CU20-02` | Organizador no habilitado |\n| `AP-CU20-03` | Tarifa ya congelada |\n| `AP-CU20-04` | Servicio no autorizado |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Crear el grupo y disparar el congelamiento del tarifario\n\nEl grupo nace BORRADOR y emite `grupos.grupo_creado`; `tarifas` congela el precio al consumirlo y responde `tarifas.tarifa_congelada`, y el grupo pasa a ABIERTO_A_INSCRIPCION al consumir esa respuesta. `nucleo-financiero` abre la cuenta del grupo al consumir `grupo_creado`; la apertura de inscripciones no la espera (supuesto A1, a confirmar con producto y con ese servicio).\nQue nazca en borrador no es un rodeo: un grupo sin precio congelado no puede recibir a nadie, porque el precio es justamente lo que cada participante acepta al firmar el reglamento. Dejarlo abierto antes seria pedirle a alguien que se comprometa a un costo que todavia no existe.\nLa cuenta del grupo tiene por titular al GRUPO y nunca a quien lo administra (R-GRP-04): si fuera del administrador, la plata del grupo estaria a nombre de una persona.\nQuien llama es un participante con KYC aprobado (minimo BASICO): queda como administrador del grupo, sin custodia (D25, regla 91.5). Sin KYC suficiente, 422 `AP-CU20-05` y no se crea nada.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `crearGrupo` |\n| **Ruta** | `POST /api/v1/grupos` |\n| **Permiso** | `GRUPO_CREAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `202`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU20-01` | Sin tarifario vigente |\n| `AP-CU20-02` | Clave de otra creacion |\n| `AP-CU20-03` | Tarifa ya congelada |\n| `AP-CU20-04` | Servicio no autorizado |\n| `AP-CU20-05` | Kyc insuficiente del creador |\n| `AP-CU20-07` | Desbloqueo de etapa excedido |\n| `AP-CU20-08` | Etapa minima invalida |\n| `AP-CU20-09` | Limite del piloto de grupos |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"nombre\": \"nombre-de-prueba\",\n  \"montoAporte\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"periodicidad\": \"SEMANAL\",\n  \"cupos\": 3,\n  \"diaCobro\": 1,\n  \"modalidadTurnos\": \"SORTEO_ALEATORIO\",\n  \"fechaDeInicio\": \"{{fecha_hoy}}\",\n  \"organizadorId\": \"{{organizadorId}}\",\n  \"permitePermutaDeTurnos\": true\n}",
+          "raw": "{\n  \"nombre\": \"nombre-de-prueba\",\n  \"montoAporte\": {\n    \"monto\": \"100.00\",\n    \"moneda\": \"BOB\"\n  },\n  \"periodicidad\": \"SEMANAL\",\n  \"cupos\": 3,\n  \"diaCobro\": 1,\n  \"fechaDeInicio\": \"{{fecha_hoy}}\",\n  \"etapaMinima\": \"AA\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -1161,7 +3137,87 @@
       ]
     },
     {
-      "name": "resolverAlias · A que persona apunta un alias",
+      "name": "resolverAliasPorCuerpo · A que persona apunta un alias (el alias viaja en el cuerpo, no en la URL)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/participantes/resolver-alias",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "participantes",
+            "resolver-alias"
+          ],
+          "variable": []
+        },
+        "description": "## A que persona apunta un alias (el alias viaja en el cuerpo, no en la URL)\n\nVersion 2 de `resolverAlias` (tanda2-l3l5 H1.S1.M5, F1.L3.M03, DINERO-002 y OBSERV-001). Misma pregunta de `nucleo-financiero` para transferir a un alias (CU-12), pero el nombre visible de una persona ya no entra en el path ni en los logs de cada salto.\nTres respuestas, no dos: una persona (`existe: true` e `usuarioId`), ninguna (`existe: false`) o MAS DE UNA con ese alias entre las que la sesion puede ver (422 `AP-CU12-20`, `ALIAS_AMBIGUO`). Un destino ambiguo no se resuelve por azar: la transferencia se rechaza y la persona usa otro dato del destinatario. Devuelve el identificador y nada mas, como la v1.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `resolverAliasPorCuerpo` |\n| **Ruta** | `POST /api/v1/grupos/participantes/resolver-alias` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU12-20` | Alias ambiguo |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"alias\": \"alias-de-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "resolverAlias · A que persona apunta un alias (v1 deprecada, usar resolverAliasPorCuerpo)",
       "request": {
         "method": "GET",
         "header": [
@@ -1189,7 +3245,7 @@
             }
           ]
         },
-        "description": "## A que persona apunta un alias\n\nLa pregunta `nucleo-financiero` para transferir a un alias (CU-12). El alias vive en `grupos.participante` y ese esquema no se lee desde afuera (invariante 11).\nDevuelve el identificador de la persona y nada mas — ni el nombre, ni el telefono, ni la cuenta. La cuenta la resuelve quien la posee: `grupos` no conoce `nucleo_financiero.cuenta_billetera`, y esta ruta no es un directorio.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `resolverAlias` |\n| **Ruta** | `GET /api/v1/grupos/participantes/alias/{alias}` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## A que persona apunta un alias (v1 deprecada, usar resolverAliasPorCuerpo)\n\nDEPRECADA el 2026-12-10 (retiro previsto: una vez migrado `nucleo-financiero`, que ya usa la v2; fecha de retiro a confirmar con Pablo). El alias en el path queda en los logs de cada salto. Con un alias de varias personas contesta `existe: false` (compatibilidad); la v2 distingue ese caso con 422.\nLa pregunta `nucleo-financiero` para transferir a un alias (CU-12). El alias vive en `grupos.participante` y ese esquema no se lee desde afuera (invariante 11).\nDevuelve el identificador de la persona y nada mas — ni el nombre, ni el telefono, ni la cuenta. La cuenta la resuelve quien la posee: `grupos` no conoce `nucleo_financiero.cuenta_billetera`, y esta ruta no es un directorio.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `resolverAlias` |\n| **Ruta** | `GET /api/v1/grupos/participantes/alias/{alias}` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU12-20` | Alias ambiguo |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1263,7 +3319,7 @@
             }
           ]
         },
-        "description": "## Si la persona participa hoy de algun grupo activo\n\nLa pregunta `nucleo-financiero` antes de cerrar una billetera (CU-16): cerrar la cuenta de alguien que todavia debe aportar a un pasanaku deja al grupo sin de donde cobrarle.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarActividad` |\n| **Ruta** | `GET /api/v1/grupos/participantes/{usuarioId}/actividad` |\n| **Permiso** | `BILLETERA_VER` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Si la persona participa hoy de algun grupo activo\n\nLa pregunta `nucleo-financiero` antes de cerrar una billetera (CU-16): cerrar la cuenta de alguien que todavia debe aportar a un pasanaku deja al grupo sin de donde cobrarle.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarActividad` |\n| **Ruta** | `GET /api/v1/grupos/participantes/{usuarioId}/actividad` |\n| **Permiso** | `BILLETERA_VER` |\n| **Respuestas** | `200`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1273,7 +3329,81 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200];",
+              "const esperadas = [200, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarTitularDelParticipante · De que usuario es un participante (CU-25, expediente automatico)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/participantes/:participanteId/titular",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "participantes",
+            ":participanteId",
+            "titular"
+          ],
+          "variable": [
+            {
+              "key": "participanteId",
+              "value": "{{participanteId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## De que usuario es un participante (CU-25, expediente automatico)\n\n[CONTRATO · SOLO SERVICIO] La usa `garantia` para abrir el expediente automatico de CU-25 contra la PERSONA de una cuota en mora: el hecho que llega de `aportes` solo trae el `participanteId`. Exige la identidad de servicio `SERVICIO_GARANTIA`; una persona recibe 403. Respuesta minima (96.5.3): solo el id del participante y el del usuario, sin nombre, alias ni estado. Un participante inexistente es 404 sin cuerpo. No es un directorio: no se busca por usuario ni se lista.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarTitularDelParticipante` |\n| **Ruta** | `GET /api/v1/grupos/participantes/{participanteId}/titular` |\n| **Permiso** | `SERVICIO_GARANTIA` |\n| **Respuestas** | `200`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 404];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -1312,12 +3442,7 @@
       "name": "consultarPaqueteDelSorteo · El paquete publicado de un sorteo, para poder recomputarlo",
       "request": {
         "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
+        "header": [],
         "url": {
           "raw": "{{base_url}}{{prefijo_api}}/grupos/sorteos/:sorteoId/paquete",
           "host": [
@@ -1337,7 +3462,7 @@
             }
           ]
         },
-        "description": "## El paquete publicado de un sorteo, para poder recomputarlo\n\nLa pregunta `transparencia` para CU-61. Trae lo que hace falta para rehacer el sorteo desde afuera: el hash comprometido, la semilla revelada, las entropias, el metodo y el orden publicado.\nAntes del revelado la semilla viaja nula, y ese es el punto: comprometer y revelar existen para que nadie —nosotros incluidos— pueda elegir el resultado despues de conocerlo.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarPaqueteDelSorteo` |\n| **Ruta** | `GET /api/v1/grupos/sorteos/{sorteoId}/paquete` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## El paquete publicado de un sorteo, para poder recomputarlo\n\nSirve a los sorteos historicos y, desde la decision P-19 (2026-12-02), al sorteo de desempate que deja cada inicio de un grupo por calificacion. Baraja el plantel completo: el paquete no dice quien tiene historial ni trae puntajes.\nLa pregunta `transparencia` para CU-61. Trae lo que hace falta para rehacer el sorteo desde afuera: el hash comprometido, la semilla revelada, las entropias, el metodo y el orden publicado.\nAntes del revelado la semilla viaja nula, y ese es el punto: comprometer y revelar existen para que nadie —nosotros incluidos— pueda elegir el resultado despues de conocerlo.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `consultarPaqueteDelSorteo` |\n| **Ruta** | `GET /api/v1/grupos/sorteos/{sorteoId}/paquete` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1420,10 +3545,6 @@
       "value": ""
     },
     {
-      "key": "contraparteId",
-      "value": ""
-    },
-    {
       "key": "cupoId",
       "value": ""
     },
@@ -1436,7 +3557,15 @@
       "value": ""
     },
     {
-      "key": "organizadorId",
+      "key": "invitacionId",
+      "value": ""
+    },
+    {
+      "key": "momento_ahora",
+      "value": ""
+    },
+    {
+      "key": "nuevoAdministradorId",
       "value": ""
     },
     {
@@ -1444,7 +3573,15 @@
       "value": ""
     },
     {
+      "key": "periodoId",
+      "value": ""
+    },
+    {
       "key": "prefijo_api",
+      "value": ""
+    },
+    {
+      "key": "propuestaId",
       "value": ""
     },
     {
@@ -1453,6 +3590,10 @@
     },
     {
       "key": "referenciaId",
+      "value": ""
+    },
+    {
+      "key": "solicitudId",
       "value": ""
     },
     {
@@ -1465,14 +3606,6 @@
     },
     {
       "key": "tokenId",
-      "value": ""
-    },
-    {
-      "key": "turnoDestinoId",
-      "value": ""
-    },
-    {
-      "key": "turnoOrigenId",
       "value": ""
     },
     {

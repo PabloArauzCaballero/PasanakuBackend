@@ -1,0 +1,6 @@
+$ flutter test -r compact   (apps/movil @ fddb676ce, Flutter 3.44.8 Linux)
+07:43 +3136 ~1: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento sin nada que firmar el botón queda apagado                         
+07:43 +3137 ~1: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento sin nada que firmar el botón queda apagado                         
+07:43 +3137 ~1: 1 skipped test.                                                                                                                                                                        
+07:43 +3137 ~1: All other tests passed!                                                                                                                                                                
+rc=0

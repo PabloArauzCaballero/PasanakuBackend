@@ -1,0 +1,9 @@
+$ yarn workspace @aportaya/portal-socios test --include='src/app/rutas/acceso/pantalla-de-invitacion.spec.ts' --reporters=verbose
+ ✓  portal-socios  src/app/rutas/acceso/pantalla-de-invitacion.spec.ts > PantallaDeInvitacion (CU-145, enlace → autenticador → clave) > sin token en el enlace dice que no sirve y no llama a nadie 136ms
+ ✓  portal-socios  src/app/rutas/acceso/pantalla-de-invitacion.spec.ts > PantallaDeInvitacion (CU-145, enlace → autenticador → clave) > camino completo: el token sale de la URL, va en el cuerpo y termina en «Listo» 137ms
+ ✓  portal-socios  src/app/rutas/acceso/pantalla-de-invitacion.spec.ts > PantallaDeInvitacion (CU-145, enlace → autenticador → clave) > un token vencido o usado (AP-CU09-04) se explica igual que uno falso 22ms
+ ✓  portal-socios  src/app/rutas/acceso/pantalla-de-invitacion.spec.ts > PantallaDeInvitacion (CU-145, enlace → autenticador → clave) > sin servicio ofrece reintentar con el mismo enlace 35ms
+ ✓  portal-socios  src/app/rutas/acceso/pantalla-de-invitacion.spec.ts > PantallaDeInvitacion (CU-145, enlace → autenticador → clave) > la clave rechazada por el servidor (AP-CU09-02) se marca en su campo 44ms
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+EXIT=0

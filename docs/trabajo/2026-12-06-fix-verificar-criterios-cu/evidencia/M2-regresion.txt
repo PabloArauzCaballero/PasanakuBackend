@@ -1,0 +1,4 @@
+$ python3 scripts/verificar_criterios.py (antes y después, sobre dev d987209f8)
+diff antes/después: vacío
+pendientes de implementar (18): CU-05 (identidad), CU-140 (publicidad), CU-141 (publicidad), CU-142 (publicidad), CU-143 (publicidad), CU-144 (publicidad), CU-145 (publicidad), CU-146 (publicidad) …
+Sin divergencias entre la boveda y el codigo.

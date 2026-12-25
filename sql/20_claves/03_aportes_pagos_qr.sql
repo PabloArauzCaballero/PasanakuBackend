@@ -34,21 +34,6 @@ ALTER TABLE nucleo_financiero.cierre_diario
   ADD CONSTRAINT fk_cierre_diario_cerrado_por
   FOREIGN KEY (cerrado_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
-ALTER TABLE aportes.comprobante_manual DROP CONSTRAINT IF EXISTS fk_comprobante_manual_pago_id;
-ALTER TABLE aportes.comprobante_manual
-  ADD CONSTRAINT fk_comprobante_manual_pago_id
-  FOREIGN KEY (pago_id) REFERENCES aportes.pago (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE aportes.comprobante_manual DROP CONSTRAINT IF EXISTS fk_comprobante_manual_revisado_por;
-ALTER TABLE aportes.comprobante_manual
-  ADD CONSTRAINT fk_comprobante_manual_revisado_por
-  FOREIGN KEY (revisado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE aportes.comprobante_manual DROP CONSTRAINT IF EXISTS fk_comprobante_manual_segunda_revision_por;
-ALTER TABLE aportes.comprobante_manual
-  ADD CONSTRAINT fk_comprobante_manual_segunda_revision_por
-  FOREIGN KEY (segunda_revision_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
 ALTER TABLE aportes.conciliacion DROP CONSTRAINT IF EXISTS fk_conciliacion_conciliado_por;
 ALTER TABLE aportes.conciliacion
   ADD CONSTRAINT fk_conciliacion_conciliado_por
@@ -118,6 +103,26 @@ ALTER TABLE aportes.extracto_bancario DROP CONSTRAINT IF EXISTS fk_extracto_banc
 ALTER TABLE aportes.extracto_bancario
   ADD CONSTRAINT fk_extracto_bancario_proveedor_id
   FOREIGN KEY (proveedor_id) REFERENCES aportes.proveedor_pago (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE aportes.historial_estado_pago DROP CONSTRAINT IF EXISTS fk_historial_estado_pago_pago_id;
+ALTER TABLE aportes.historial_estado_pago
+  ADD CONSTRAINT fk_historial_estado_pago_pago_id
+  FOREIGN KEY (pago_id) REFERENCES aportes.pago (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE aportes.historial_estado_reembolso DROP CONSTRAINT IF EXISTS fk_historial_estado_reembolso_ejecutado_por;
+ALTER TABLE aportes.historial_estado_reembolso
+  ADD CONSTRAINT fk_historial_estado_reembolso_ejecutado_por
+  FOREIGN KEY (ejecutado_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE aportes.historial_estado_reembolso DROP CONSTRAINT IF EXISTS fk_historial_estado_reembolso_reembolso_id;
+ALTER TABLE aportes.historial_estado_reembolso
+  ADD CONSTRAINT fk_historial_estado_reembolso_reembolso_id
+  FOREIGN KEY (reembolso_id) REFERENCES aportes.reembolso (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE aportes.historial_estado_webhook DROP CONSTRAINT IF EXISTS fk_historial_estado_webhook_pago_id;
+ALTER TABLE aportes.historial_estado_webhook
+  ADD CONSTRAINT fk_historial_estado_webhook_pago_id
+  FOREIGN KEY (pago_id) REFERENCES aportes.pago (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE aportes.intento_pago DROP CONSTRAINT IF EXISTS fk_intento_pago_orden_cobro_id;
 ALTER TABLE aportes.intento_pago
@@ -218,6 +223,11 @@ ALTER TABLE aportes.politica_mora DROP CONSTRAINT IF EXISTS fk_politica_mora_gru
 ALTER TABLE aportes.politica_mora
   ADD CONSTRAINT fk_politica_mora_grupo_id
   FOREIGN KEY (grupo_id) REFERENCES grupos.grupo (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE aportes.preferencia_pago_automatico DROP CONSTRAINT IF EXISTS fk_preferencia_pago_automatico_participante_id;
+ALTER TABLE aportes.preferencia_pago_automatico
+  ADD CONSTRAINT fk_preferencia_pago_automatico_participante_id
+  FOREIGN KEY (participante_id) REFERENCES grupos.participante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE aportes.qr_cobro DROP CONSTRAINT IF EXISTS fk_qr_cobro_orden_cobro_id;
 ALTER TABLE aportes.qr_cobro

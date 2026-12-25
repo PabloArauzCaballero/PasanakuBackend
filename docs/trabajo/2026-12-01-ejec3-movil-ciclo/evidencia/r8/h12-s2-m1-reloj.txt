@@ -1,0 +1,14 @@
+$ flutter test test/capturas/ejec3_capturas_test.dart --plain-name "crear grupo" --update-goldens
+00:01 +4: All tests passed!
+rc=0
+$ flutter test test/capturas/ejec3_capturas_test.dart
+00:08 +78: All tests passed!
+rc=0
+$ (lib en HEAD) flutter test test/pasanaku/crear_grupo_plan_test.dart --plain-name R3-33
+Expected: exactly one matching candidate
+  Actual: _TextContainingWidgetFinder:<Found 0 widgets with text containing empieza el 7 feb 2030:
+   Which: means none were found but one was expected
+00:01 +0 -1: Some tests failed.
+$ (con arreglo) flutter test test/pasanaku/crear_grupo_plan_test.dart
+00:04 +7: All tests passed!
+rc=0

@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "transparencia.alerta_temprana_generada",
+  "description": "Carga de aportaya.transparencia.alerta_temprana_generada. Extraido de: servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/CU97EvaluarRiesgo.java",
+  "type": "object",
+  "properties": {
+    "accionSugerida": {},
+    "ambito": {},
+    "ambitoId": {
+      "type": "string"
+    },
+    "codigo": {},
+    "mensajeAlUsuario": {},
+    "severidad": {}
+  },
+  "required": [
+    "accionSugerida",
+    "ambito",
+    "ambitoId",
+    "codigo",
+    "mensajeAlUsuario",
+    "severidad"
+  ],
+  "additionalProperties": false
+}

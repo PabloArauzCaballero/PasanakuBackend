@@ -1,0 +1,39 @@
+# H2.S1.M4 — R0-637 H3: título de 120 caracteres sin espacios no desborda
+Nivel nuevo «extremo» en e2e/apoyo/doble.ts (TITULO_SIN_ESPACIOS, analitica.conHuecos, movimientos/retiros.llena) y su test en capturas.e2e.ts.
+Chromium preinstalado (PORTAL_CHROMIUM), 1 worker, backend SIMULADO (doble declarado, no integración real).
+
+## ANTES
+$ yarn playwright test e2e/capturas.e2e.ts -g "extremo" --trace off
+  ✓  1 [chromium] › e2e/capturas.e2e.ts:54:9 › capturas · backend simulado › analitica · extremo (3.9s)
+  ✘  2 [chromium] › e2e/capturas.e2e.ts:54:9 › capturas · backend simulado › productos · extremo (3.7s)
+  ✘  3 [chromium] › e2e/capturas.e2e.ts:54:9 › capturas · backend simulado › ventas · extremo (3.5s)
+  ✓  4 [chromium] › e2e/capturas.e2e.ts:54:9 › capturas · backend simulado › billetera · extremo (5.5s)
+    Error: productos--extremo en movil (claro) desborda 788 px a lo ancho
+    Error: productos--extremo en movil (oscuro) desborda 788 px a lo ancho
+    Error: productos--extremo en tablet (claro) desborda 840 px a lo ancho
+    Error: productos--extremo en tablet (oscuro) desborda 840 px a lo ancho
+    Error: productos--extremo en escritorio (claro) desborda 584 px a lo ancho
+    Error: productos--extremo en escritorio (oscuro) desborda 584 px a lo ancho
+    ../../.playwright/portal-socios/capturas.e2e.ts-capturas-·-5e4af-imulado-productos-·-extremo-chromium/test-failed-1.png
+    Error: ventas--extremo en movil (claro) desborda 618 px a lo ancho
+    Error: ventas--extremo en movil (oscuro) desborda 618 px a lo ancho
+    Error: ventas--extremo en tablet (claro) desborda 665 px a lo ancho
+    Error: ventas--extremo en tablet (oscuro) desborda 665 px a lo ancho
+    Error: ventas--extremo en escritorio (claro) desborda 409 px a lo ancho
+    Error: ventas--extremo en escritorio (oscuro) desborda 409 px a lo ancho
+    ../../.playwright/portal-socios/capturas.e2e.ts-capturas-·-backend-simulado-ventas-·-extremo-chromium/test-failed-1.png
+  2 failed
+  2 passed (37.2s)
+
+## DESPUÉS
+  ✓  1 [chromium] › e2e/capturas.e2e.ts:54:9 › capturas · backend simulado › analitica · extremo (3.5s)
+  ✓  2 [chromium] › e2e/capturas.e2e.ts:54:9 › capturas · backend simulado › productos · extremo (3.7s)
+  ✓  3 [chromium] › e2e/capturas.e2e.ts:54:9 › capturas · backend simulado › ventas · extremo (3.4s)
+  ✓  4 [chromium] › e2e/capturas.e2e.ts:54:9 › capturas · backend simulado › billetera · extremo (5.5s)
+  4 passed (31.6s)
+
+## Inspección (miradas por la arregladora)
+- ventas--extremo--movil--claro: el título se parte en 5 líneas dentro de la tarjeta; sin barra horizontal.
+- productos--extremo--movil--oscuro: ídem, acciones y chips intactos.
+- analitica--extremo--escritorio--oscuro: 7-sep (1,0) aislado a la izquierda, siete columnas «sin reseñas», línea y área solo entre 2-nov y 9-nov.
+- billetera--extremo--movil (claro y oscuro): «Ver más movimientos» al pie de los 50, separado de la última tarjeta (padding --s3 agregado tras la primera mirada).

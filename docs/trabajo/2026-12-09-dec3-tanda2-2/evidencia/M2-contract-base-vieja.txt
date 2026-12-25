@@ -1,0 +1,12 @@
+base nueva aplicada exit=0
+== base vieja con 1 fila viva: el contract debe ABORTAR
+psql:15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+exit=3
+tablas tras abortar:
+cesion_derecho,oferta_turno,puja_subasta,subasta_cupo
+== base vieja vacia: debe borrarlas
+exit=0
+tablas tras contraer:
+0

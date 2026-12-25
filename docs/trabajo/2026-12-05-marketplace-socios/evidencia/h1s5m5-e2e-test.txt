@@ -1,0 +1,31 @@
+# H1.S5.M5 — E2E de «Mis compras» y calificar contra TEST (2026-12-07, ~14:00 UTC)
+# Cuenta SINT-E2E-A (sintetica; credenciales solo en /opt/aportaya/cuentas-test.txt del VPS). App: https://app.aportaya.161.97.85.216.sslip.io (movil-web de 551ffc8).
+# Playwright 1.49 (python) en docker EN el VPS, viewport 390x844, arbol de accesibilidad de Flutter; no se imprime ninguna credencial ni token.
+
+## UI: Tienda -> Ver mis compras
+mis compras: https://app.aportaya.161.97.85.216.sslip.io/#/alianzas/tienda/mis-compras
+WebArea «Aporteo»
+    button «Volver»
+    heading «Mis compras»
+    group «»
+      button «Ir a la tienda»
+    button «Inicio»
+    button «Grupos»
+    button «Escanear invitación»
+    button «Tienda»
+    button «Perfil»
+botones de calificar: 0
+sesiones: [{'status': 200, 'requiereFactorAdicional': False, 'dispositivoConfiable': False, 'tokenAcceso': True, 'codigo': None, 'post': 0}]
+api: ['200 GET /version', '200 POST /sesiones', '422 GET /billetera/cuentas/propia', '200 GET /publicidad/categorias', '200 GET /publicidad/catalogo', '200 GET /publicidad/compras/mias']
+errores consola: ['Failed to load resource: net::ERR_NAME_NOT_RESOLVED', 'Failed to load resource: net::ERR_NAME_NOT_RESOLVED', 'Failed to load resource: net::ERR_NAME_NOT_RESOLVED', 'Failed to load resource: net::ERR_NAME_NOT_RESOLVED', 'Failed to load resource: net::ERR_NAME_NOT_RESOLVED']
+
+Captura inspeccionada (no versionada: .gitignore:97 excluye las PNG de evidencia/; el arbol de accesibilidad de arriba es la prueba versionada) (estado vacio: «Todavia no compraste en la tienda», sin boton de calificar).
+Errores de consola ERR_NAME_NOT_RESOLVED: imagenes de las ofertas DEMO con dominio que no resuelve; la tarjeta muestra su respaldo (icono de tienda).
+
+## Servidor (curl desde el VPS con sesion real de A; sin tokens en la salida)
+GET /publicidad/compras/mias (A): 200 cuerpo: {'items': 0, 'proximoCursor': None}
+POST /publicidad/compras/00000000-0000-4000-8000-000000000000/resena (A, compra inexistente): 404 {"codigo":"AP-VAL-05","mensaje":"No existe o no esta disponible.","trazaId":"3bff33a0-6bc6-4976-ac6e-e9771cfced29"}
+POST /publicidad/compras/6fac95fd-cfe9-4873-adfa-ad3940eed64f/resena (A, compra inexistente): 404 {"codigo":"AP-VAL-05","mensaje":"No existe o no esta disponible.","trazaId":"4c2ff2a3-3973-420c-9f6b-b861691b0373"}
+POST /publicidad/compras/<id>/resena SIN sesion: 401
+
+No cubierto contra TEST: una compra EXISTENTE no entregada (409 AP-CU141-01). Crearla exige billetera con saldo retenido (CU-139) y A no tiene billetera (GET /billetera/cuentas/propia 422); no se mueve plata a mano (regla 91). Ese caso esta cubierto en los tests de integracion de publicidad con base real (R-PUB-10) y en el widget test (L3/evidencia/l3-dod-app.txt).

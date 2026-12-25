@@ -1,0 +1,15 @@
+$ PORTAL_API_TEST=https://api.invalid playwright test -c playwright.test-env.config.ts totp-rfc6238   (destino ficticio: estas pruebas no usan red)
+
+Running 8 tests using 1 worker
+
+  ✓  1 [chromium] › e2e-test/totp-rfc6238.e2e.ts:21:9 › TOTP RFC 6238 (vectores publicados) › t=59s → 94287082 (5ms)
+  ✓  2 [chromium] › e2e-test/totp-rfc6238.e2e.ts:21:9 › TOTP RFC 6238 (vectores publicados) › t=1111111109s → 07081804 (2ms)
+  ✓  3 [chromium] › e2e-test/totp-rfc6238.e2e.ts:21:9 › TOTP RFC 6238 (vectores publicados) › t=1111111111s → 14050471 (1ms)
+  ✓  4 [chromium] › e2e-test/totp-rfc6238.e2e.ts:21:9 › TOTP RFC 6238 (vectores publicados) › t=1234567890s → 89005924 (1ms)
+  ✓  5 [chromium] › e2e-test/totp-rfc6238.e2e.ts:21:9 › TOTP RFC 6238 (vectores publicados) › t=2000000000s → 69279037 (1ms)
+  ✓  6 [chromium] › e2e-test/totp-rfc6238.e2e.ts:21:9 › TOTP RFC 6238 (vectores publicados) › t=20000000000s → 65353130 (0ms)
+  ✓  7 [chromium] › e2e-test/totp-rfc6238.e2e.ts:26:7 › TOTP RFC 6238 (vectores publicados) › con 6 dígitos es el sufijo del de 8 (truncado dinámico) y respeta el paso de 30 s (2ms)
+  ✓  8 [chromium] › e2e-test/totp-rfc6238.e2e.ts:33:7 › TOTP RFC 6238 (vectores publicados) › una semilla que no es base32 se rechaza sin mostrarla (2ms)
+
+  8 passed (8.4s)
+EXIT=0

@@ -1,0 +1,22 @@
+# R0 H3/H4/H5/H7/H10/H13 — identidad (PG 16 real: Testcontainers + generateJooq contra 127.0.0.1:5433)
+
+## VERDE: ./gradlew :servicios:identidad:spotlessApply :servicios:identidad:test --tests '*UrlDelPortalDeSocios*' :servicios:identidad:webTest --tests '*UsuariosDeSocio*' :servicios:identidad:integrationTest --tests '*CU145*' --no-daemon -q -> EXIT=0
+test            UrlDelPortalDeSociosTest           tests=7  failures=0 errors=0 (3 R0-H10)
+webTest         UsuariosDeSocioControllerWebTest   tests=17 failures=0 errors=0 (6 R0-H13 roles internos -> 403)
+integrationTest CU145AceptacionDeSocioTest         tests=8  failures=0 errors=0 (R0-H5, R0-H7)
+integrationTest CU145InvitarUsuarioDeSocioTest     tests=11 failures=0 errors=0 (R0-H3, R0-H4 x2)
+integrationTest CU145RevocacionDeSocioTest        tests=4  failures=0 errors=0
+
+## ROJO ANTES: mutantes aplicados a la vez (sin registrarSinCredencial; sin bitacoraDeSocio; I1 'intentos_fallidos < max_intentos' -> 'true'; Emisor por enviarInvitacion(ALTA); default localhost en application.yml; sin rechazo de localhost) -> EXIT=1
+UrlDelPortalDeSociosTest      tests=7  failures=2
+   ROJO R0-H10 · application.yml no trae default -> Expecting actual's toString() to return "${PORTAL_SOCIOS_URL:}"
+   ROJO R0-H10 · URL a localhost fuera de local -> Expecting code to raise a throwable.
+CU145AceptacionDeSocioTest    tests=8  failures=2
+   ROJO R0-H5 · aceptacion con rastro -> Expected size: 1 but was: 0
+   ROJO R0-H7 · intentos AGOTADOS (mutante I1) -> expected: "AP-CU09-04" but was: "SIN RECHAZO"
+CU145InvitarUsuarioDeSocioTest tests=11 failures=2
+   ROJO R0-H3 · clave tomada con TOTP -> expected: "AP-CU145-08" but was: "SIN RECHAZO"
+   ROJO R0-H4 · canal de socio -> Expecting actual ["OPERADOR:ALTA"] to contain exactly ["SOCIO"]
+CU145RevocacionDeSocioTest    tests=4  failures=0
+
+Archivos restaurados tras la corrida de mutantes (git diff contra el arreglo: sin cambios).

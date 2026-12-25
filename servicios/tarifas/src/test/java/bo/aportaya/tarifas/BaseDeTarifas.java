@@ -84,7 +84,15 @@ abstract class BaseDeTarifas {
         var devoluciones = new DevolucionRepositorio();
 
         cotizacionCU = new CU30CotizarComision(
-                datos, tarifarios, cotizaciones, outbox, Reloj.delSistema(), Duration.ofMinutes(15));
+                datos,
+                tarifarios,
+                cotizaciones,
+                outbox,
+                Reloj.delSistema(),
+                Duration.ofMinutes(15),
+                new bo.aportaya.tarifas.aplicacion.ConversionConTipoDeCambioOficial("BCB", 5),
+                new bo.aportaya.tarifas.infraestructura.TipoDeCambioRepositorio(),
+                "BCB");
         devengoCU = new CU31DevengarComision(
                 datos,
                 devengos,
@@ -122,6 +130,25 @@ abstract class BaseDeTarifas {
         tarifarioCU = new CU34PublicarTarifario(datos, new CambioTarifarioRepositorio(), outbox, Reloj.delSistema());
         liquidacionCU = new CU35CerrarLiquidacion(datos, new LiquidacionRepositorio(), outbox, Reloj.delSistema());
         precioCU = new CU36ResolverPrecio(datos, new SegmentoRepositorio(), outbox);
+    }
+
+    /**
+     * Las dos peticiones de CU-33 (cuatro ojos): {@code solicita} pide la devolucion y OTRA persona (un usuario nuevo)
+     * la autoriza. Es lo que hacia el viejo {@code devolver} en un acto, ahora con dos actores reales.
+     */
+    protected CU33DevolverComision.SalidaDevolucion devolverEnDosPasos(
+            EntradaDevolucion entrada, ContextoSesion solicita) {
+        var solicitud = devolucionCU.solicitar(
+                new CU33DevolverComision.EntradaSolicitud(
+                        entrada.devengoId(),
+                        entrada.motivo(),
+                        entrada.detalle(),
+                        entrada.monto(),
+                        entrada.forma(),
+                        entrada.reclamoId(),
+                        entrada.claveIdempotencia()),
+                solicita);
+        return devolucionCU.autorizar(solicitud.devolucionId(), contextoDe(fixtura.usuario()));
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

@@ -26,7 +26,7 @@ append_only: false
 | `version_plantilla_id` | UUID | FK | no | FK |
 | `canal_vinculado_id` | UUID | FK | sí | FK, NULL |
 | `canal` | VARCHAR(15) | — | no | CK |
-| `destinatario` | VARCHAR(150) | — | no | — |
+| `destinatario` | VARCHAR(255) | — | no | — |
 | `clave_idempotencia` | VARCHAR(120) | — | no | — |
 | `encolado_en` | TIMESTAMPTZ | — | no | — |
 | `contenido_enviado` | TEXT | — | no | — |

@@ -1,0 +1,28 @@
+H11.S3.M1 · regresión --rerun-tasks de comun-mensajeria + notificaciones tras el 2.º merge de nice-mayer (b5d216f85) y B-58 real — nube 2026-12-03, HEAD 72ec238c6
+Entorno: dockerd local; postgres:16 (= mirror.gcr.io/library/postgres:16), apache/kafka:3.8.1; base de jOOQ 127.0.0.1:5433
+$ ./gradlew {:plataforma:comun-mensajeria,:servicios:notificaciones}:{spotlessCheck,check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} --rerun-tasks --continue
+CU80AvisoDeAccesoTest > Dado un aviso de acceso de operador pedido por identidad para un destinatario con correo verificado · Cuando notificaciones lo consume · Entonces el destinatario tiene en su bandeja una notificación ACCESO_DE_OPERADOR_CAMBIADO con la acción legible FAILED
+    java.lang.AssertionError: 
+    Expecting actual not to be null
+        at bo.aportaya.notificaciones.CU80AvisoDeAccesoTest.lambda$avisoConCorreoVerificado$1(CU80AvisoDeAccesoTest.java:68)
+--
+> Task :servicios:notificaciones:integrationTest FAILED
+> Task :servicios:notificaciones:sagaTest NO-SOURCE
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+116 tests completed, 1 failed
+BUILD FAILED in 1m 43s
+
+Por corredor (XML de build/test-results):
+  comun-mensajeria e2eTest tests=1 failures=0 errors=0 skipped=0
+  comun-mensajeria integrationTest tests=19 failures=0 errors=0 skipped=0
+  comun-mensajeria test tests=32 failures=0 errors=0 skipped=0
+  comun-mensajeria testBarrido tests=2 failures=0 errors=0 skipped=0
+  notificaciones integrationTest tests=116 failures=1 errors=0 skipped=0
+  notificaciones test tests=68 failures=0 errors=0 skipped=0
+  notificaciones testBarrido tests=2 failures=0 errors=0 skipped=0
+  notificaciones webTest tests=47 failures=0 errors=0 skipped=0
+  TOTAL tests=287 failures=1 errors=0 skipped=0
+
+spotlessCheck, testBarrido, jacocoTestCoverageVerification y check de ambos módulos: ejecutados (ver tareas en la salida). contractTest/sagaTest: NO-SOURCE.
+Única roja: CU80AvisoDeAccesoTest#avisoConCorreoVerificado:68 = D-15 (DECISION_REQUIRED, B-06 × B-42), la misma de H10.S2.M1; ninguna aserción debilitada. Las 4 nuevas (ConsumidorContraProductorRealTest) en verde.

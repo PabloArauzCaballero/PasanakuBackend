@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "organizador.postulacion_recibida",
+  "description": "Carga de aportaya.organizador.postulacion_recibida. Extraido de: servicios/organizador/src/main/java/bo/aportaya/organizador/aplicacion/CU90PostularOrganizador.java",
+  "type": "object",
+  "properties": {
+    "cumpleRequisitos": {},
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "cumpleRequisitos",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

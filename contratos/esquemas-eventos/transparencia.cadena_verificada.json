@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "transparencia.cadena_verificada",
+  "description": "Carga de aportaya.transparencia.cadena_verificada. Extraido de: servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/CU73VerificarCadena.java",
+  "type": "object",
+  "properties": {
+    "bloquesVerificados": {}
+  },
+  "required": [
+    "bloquesVerificados"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,39 @@
+# H1.S3.M1–M4 — reescritura del historial (2026-12-08, Mac de Pablo, con su OK escrito en el chat: «si, hace la reescritura de una vez. OK de una vez»)
+# git 2.50.1 · git-filter-repo 2.47.0 (Homebrew) · respaldos en /Users/pablo/Documents/GitHub/_respaldo-historial-20261208/
+
+## M1 — respaldo mirror justo antes de reescribir + restauración
+== PasanakuBackend refs=1476 size-pack: 783.65 MiB · fsck OK
+== PasanakuFrontend refs=160 size-pack: 745.11 MiB · fsck OK
+PasanakuBackend: fsck restaurado=OK huella mirror=d7d4a6f9437f restaurado=d7d4a6f9437f IGUALES
+PasanakuFrontend: fsck restaurado=OK huella mirror=19674b00ed52 restaurado=19674b00ed52 IGUALES
+Además: bundle verificado del clon de la Mac con todas sus ramas locales y los 3 stash (clon-mac-Pasanaku-todo.bundle, 783M, "is okay").
+
+## M2 — precondición
+Ninguna sesión de nube corriendo (RemoteTrigger list_runs: todas idle/terminadas). Remotos == respaldo justo antes del push:
+PasanakuBackend: diferencias remoto vs respaldo = 0
+PasanakuFrontend: diferencias remoto vs respaldo = 0
+PRs abiertos al momento: solo veredictos R0 viejos (docs), #670 (NO MERGEAR, referencia) y Dependabot; ninguna rama de trabajo viva.
+
+## M3 — filter-repo
+Regla = la del guard scripts/ci/sin_capturas.sh (extensiones + allowlist + 2 excepciones), restringida a rutas con evidencia/ y apps/web/capturas/,
+y EXCLUYENDO todo archivo presente hoy en dev, test o main (las goldens versionadas en evidencia/ se conservan).
+PasanakuBackend: imagenes en historial=8772 candidatas=8457 conservadas por vivas=356 · A BORRAR=8045 (56 íconos viejos de categorías excluidos: son assets)
+PasanakuFrontend: imagenes en historial=8272 candidatas=7966 conservadas por vivas=328 · A BORRAR=7582
+git filter-repo --paths-from-file <lista> --invert-paths --force ; reflog expire ; gc --prune=now --aggressive
+PasanakuBackend size-pack: 783.65 MiB -> 257.52 MiB
+PasanakuFrontend size-pack: 745.11 MiB -> 232.84 MiB
+Verificación:
+PasanakuBackend refs antes=701 despues=701 · dev arbol 4b04711d4c72 -> 4b04711d4c72 · test 4b04711d4c72 -> 4b04711d4c72 · main 273be76433a8 -> 273be76433a8
+  468 ramas/tags con árbol cambiado: en todas, lo único que falta está en la lista y no aparece nada nuevo · muestra en historial: 0 commits · fsck OK
+PasanakuFrontend refs antes=87 despues=87 · dev 8695e6a8d335 -> 8695e6a8d335 · test a17e1e2f31f1 -> a17e1e2f31f1 · (sin main)
+  80 refs con árbol cambiado, mismo control · muestra: 0 commits · fsck OK
+
+## M4 — force-push (--force-with-lease ref por ref contra el SHA del respaldo; solo refs/heads y refs/tags)
+PasanakuBackend: lotes ok=9 fallidos=0
+PasanakuFrontend: lotes ok=2 fallidos=0
+ls-remote vs local reescrito:
+PasanakuBackend: refs remoto=698 local=701 diferencias=3 -> las 3 son ramas dependabot/* que Dependabot borró al ver la historia nueva (se recrean solas; están en el respaldo)
+PasanakuFrontend: refs remoto=87 local=87 diferencias=0
+Clon nuevo desde GitHub (/Users/pablo/Documents/GitHub/Pasanaku-nuevo): dev remoto f4ac7b21c == local f4ac7b21c; muestra de captura en historial: 0 commits.
+Clon viejo de la Mac: push deshabilitado en origin, mirror y frontend-mirror -> "fatal: 'DESHABILITADO-historial-reescrito' does not appear to be a git repository".
+No cubierto: refs/pull/* de GitHub (AMB-4) siguen reteniendo los objetos viejos hasta que GitHub Support los purgue; las otras 4 máquinas todavía no se re-clonaron.

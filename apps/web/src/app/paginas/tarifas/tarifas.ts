@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core'
 import { SimuladorDeCostos } from '../../verificadores/simulador-de-costos'
 
 /**
- * CU-30/CU-34 — Tarifario vigente. `RenderMode.Server` (planes/14 F9.1): la página
+ * CU-30/CU-34 — Tarifario vigente. `RenderMode.Server` (docs/planes/14 F9.1): la página
  * en sí es liviana; el simulador que sí consulta el gateway va detrás de
  * `@defer (hydrate on interaction)`.
  *
@@ -13,9 +13,9 @@ import { SimuladorDeCostos } from '../../verificadores/simulador-de-costos'
  * `{vigente, tarifarioId}`, sin el detalle) y `POST /comisiones/cotizaciones`
  * (cotiza una operación puntual, que es lo que expone el simulador de abajo). Mostrar
  * una tabla de conceptos inventada violaría la regla de "no se publica lo que no es
- * cierto hoy" (planes/14, regla 2). Pedido al carril de backend de `servicios/tarifas`:
+ * cierto hoy" (docs/planes/14, regla 2). Pedido al carril de backend de `servicios/tarifas`:
  * un `GET /tarifas/vigentes/{codigo}/detalle` con los conceptos, para reemplazar este
- * simulador por la tabla completa que pide `planes/14` F9.1.
+ * simulador por la tabla completa que pide `docs/planes/14` F9.1.
  */
 @Component({
   selector: 'ap-tarifas',

@@ -1,0 +1,16 @@
+exit=0
+BUILD SUCCESSFUL in 4m 34s
+cumplimiento:test tests=16 fail=0 err=0
+cumplimiento:webTest tests=92 fail=0 err=0
+cumplimiento:integrationTest tests=356 fail=0 err=0
+notificaciones:test tests=31 fail=0 err=0
+notificaciones:webTest tests=47 fail=0 err=0
+notificaciones:integrationTest tests=92 fail=0 err=0
+nucleo-financiero:test tests=109 fail=0 err=0
+nucleo-financiero:webTest tests=113 fail=0 err=0
+nucleo-financiero:integrationTest tests=528 fail=0 err=0
+tarifas:test tests=23 fail=0 err=0
+tarifas:webTest tests=51 fail=0 err=0
+tarifas:integrationTest tests=132 fail=0 err=0
+
+[exited with code 0]

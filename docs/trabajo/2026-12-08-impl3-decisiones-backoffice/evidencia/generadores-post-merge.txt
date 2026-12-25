@@ -1,0 +1,3 @@
+Sin pendientes a nivel de datos.
+449 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+--- git status tras regenerar (esperado: vacío salvo evidencia sin versionar)

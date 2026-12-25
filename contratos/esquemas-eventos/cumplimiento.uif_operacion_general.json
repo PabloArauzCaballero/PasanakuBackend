@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cumplimiento.uif_operacion_general",
+  "description": "Carga de aportaya.cumplimiento.uif_operacion_general. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU42RegistrarRog.java",
+  "type": "object",
+  "properties": {
+    "baseNormativa": {},
+    "esAcumulada": {},
+    "formulario": {},
+    "montoUsd": {},
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "baseNormativa",
+    "esAcumulada",
+    "formulario",
+    "montoUsd",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

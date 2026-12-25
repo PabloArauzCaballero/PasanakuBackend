@@ -1,0 +1,8 @@
+
+> Task :servicios:grupos:integrationTest
+
+BUILD SUCCESSFUL in 52s
+34 actionable tasks: 8 executed, 26 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+name="bo.aportaya.grupos.web.GruposBandejaWebTest" tests="7" skipped="0" failures="0" errors="0"
+name="bo.aportaya.grupos.BandejaDeAdmisionesRepositorioTest" tests="6" skipped="0" failures="0" errors="0"

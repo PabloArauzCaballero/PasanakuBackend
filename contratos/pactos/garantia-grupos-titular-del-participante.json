@@ -1,0 +1,34 @@
+{
+  "consumidor": "garantia",
+  "productor": "grupos",
+  "version": 1,
+  "descripcion": "EJEC-19d (H2.S2.M4). Para abrir el expediente automatico de CU-25 contra una PERSONA, garantia le pregunta a grupos de que usuario es el participante de una cuota en mora (el aviso aportes.cuota_en_mora solo trae participanteId). El productor publica la operacion consultarTitularDelParticipante en grupos.yaml 2.1.0 (solo SERVICIO_GARANTIA, respuesta minima). El consumidor es el cliente REAL TitularDelParticipantePorHttp; su prueba sirve estos ejemplos desde un servidor HTTP del JDK y compara los campos con el OpenAPI real de grupos. El lado productor lo cubren TitularDelParticipanteWebTest (HTTP, permiso y 404) y TitularDelParticipanteRepositorioTest (PostgreSQL real con svc_grupos). Toda respuesta que no sea un 200 legible de ESE participante se trata como 'no se sabe': garantia no abre nada y el broker reintenta (falla cerrado).",
+  "identidades": {
+    "SERVICIO_GARANTIA": "Authorization: Bearer <token de servicio de garantia, emitido por identidad>; sin credencial no sale la peticion"
+  },
+  "interacciones": [
+    {
+      "id": "existe",
+      "peticion": { "metodo": "GET", "ruta": "/grupos/participantes/{participanteId}/titular", "identidad": "SERVICIO_GARANTIA" },
+      "respuesta": {
+        "estado": 200,
+        "campos": ["participanteId", "usuarioId"],
+        "ejemplo": { "participanteId": "d1900000-0000-4000-8000-000000000001", "usuarioId": "d1900000-0000-4000-8000-000000000002" }
+      }
+    },
+    {
+      "id": "inexistente",
+      "peticion": { "metodo": "GET", "ruta": "/grupos/participantes/{participanteId}/titular", "identidad": "SERVICIO_GARANTIA" },
+      "respuesta": { "estado": 404, "cuerpo": "vacio", "consecuencia": "garantia no abre el expediente y deja que el broker reintente" }
+    },
+    {
+      "id": "otro-participante",
+      "peticion": { "metodo": "GET", "ruta": "/grupos/participantes/{participanteId}/titular", "identidad": "SERVICIO_GARANTIA" },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": { "participanteId": "d1900000-0000-4000-8000-0000000000ff", "usuarioId": "d1900000-0000-4000-8000-000000000002" },
+        "consecuencia": "respuesta de OTRO participante: garantia la descarta (nunca abre un expediente contra el titular equivocado)"
+      }
+    }
+  ]
+}

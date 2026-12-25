@@ -81,6 +81,9 @@ public class CU25DeclararIncumplimiento {
             }
 
             int reincidencia = expedientes.expedientesPreviosDe(dsl, entrada.usuarioId()) + 1;
+            // R19-02: la deteccion automatica (P-16) la declara el sistema, que no es una fila de identidad.usuario: el
+            // actor queda vacio (las tres columnas lo admiten) y el historial la marca es_automatico (CU-25, paso 6).
+            UUID actor = ctx.esSistema() ? null : ctx.usuarioId();
             var plazo = new PlazoDeDescargo(ahora, plazoDeDescargo);
 
             UUID expedienteId = expedientes.abrir(
@@ -99,7 +102,7 @@ public class CU25DeclararIncumplimiento {
                     entrada.diasMora(),
                     reincidencia,
                     entrada.afectoALaEntrega(),
-                    ctx.usuarioId(),
+                    actor,
                     ahora,
                     plazo.limite(),
                     ahora);
@@ -113,7 +116,7 @@ public class CU25DeclararIncumplimiento {
                     entrada.urlDeLaEvidencia(),
                     entrada.hashDeLaEvidencia(),
                     null,
-                    ctx.usuarioId(),
+                    actor,
                     ahora);
 
             expedientes.registrarTransicion(
@@ -123,8 +126,8 @@ public class CU25DeclararIncumplimiento {
                     EstadoDelExpediente.NOTIFICADO,
                     "Incumplimiento declarado y notificado al participante",
                     entrada.montoInvolucrado(),
-                    ctx.usuarioId(),
-                    false,
+                    actor,
+                    ctx.esSistema(),
                     ahora);
 
             outbox.emitir(
@@ -154,8 +157,10 @@ public class CU25DeclararIncumplimiento {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
+            // REV1-R2-04: con candado del expediente. Sin el, dos presentaciones simultaneas pasaban las dos por
+            // descargoDe vacio y dejaban dos descargos del mismo expediente (reproducido con 4 hilos: 2 descargos).
             var expediente = expedientes
-                    .ver(dsl, entrada.expedienteId())
+                    .bloquear(dsl, entrada.expedienteId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(25, 2), "Ese expediente no existe."));
 
             // AP-CU25-03: lo presenta el afectado, no un tercero.

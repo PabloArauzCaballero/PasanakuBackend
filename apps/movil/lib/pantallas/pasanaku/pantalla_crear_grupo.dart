@@ -1,20 +1,16 @@
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
-import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../proveedores/sesion.dart';
+import 'crear_grupo_plan.dart';
+import 'crear_grupo_rechazo_por_campo.dart';
 import 'dominio/cu20_crear_grupo.dart';
-import 'no_habilitado.dart';
+import 'dominio/mis_grupos.dart';
 import 'organismos_crear_grupo.dart';
 import 'textos.dart';
-
-/// Cuántas personas se asumen al crear el grupo mientras el formulario no pregunte la
-/// cantidad. Está acá arriba, y no escondido en el estado, porque la ayuda del monto lo
-/// usa para adelantar cuánto junta cada turno: el número que se muestra y el que se
-/// envía tienen que ser el mismo.
-const cuposPorDefecto = 10;
 
 /// El contrato que `organismos_crear_grupo.dart` necesita del estado del formulario,
 /// sin exponer el `State` completo (arquitectura atómica: la pantalla es dueña del
@@ -23,22 +19,24 @@ abstract class PantallaCrearGrupoControles {
   TextEditingController get nombre;
   abstract String? monto;
   abstract String periodicidad;
-  abstract String modalidad;
+  abstract int cupos;
+  abstract int diaCobro;
   abstract DateTime? fechaDeInicio;
-  abstract bool permitePermutas;
+  DateTime get hoy;
   bool get completo;
+
+  /// El paso del asistente (0 = nombre y aporte, 1 = plan, 2 = revisar y crear).
+  abstract int paso;
+
+  /// Nombre y monto válidos: lo que hace falta para salir del primer paso.
+  bool get nombreYMontoListos;
 }
 
-/// CU-20 · crear grupo. Antes del formulario se chequea si quien organiza está
-/// habilitado (D-16): si no, la pantalla explica por qué en vez de dejar completar
-/// un formulario que el backend va a rechazar igual — el mismo patrón que D-20 usa
-/// para el mercado.
+/// CU-20 · crear grupo. D25 (2026-12-09): ya no hay organizador profesional ni habilitación previa; quien
+/// crea es un participante con KYC aprobado y queda como administrador del grupo, sin custodia (regla 91.5).
+/// Si el servidor rechaza por KYC insuficiente (AP-CU20-05), el formulario muestra el error accionable.
 class PantallaCrearGrupo extends ConsumerStatefulWidget {
-  const PantallaCrearGrupo({super.key, this.organizadorId});
-
-  /// Nulo cuando el grupo lo administra la plataforma (RN-18): no hace falta
-  /// habilitación de organizador.
-  final String? organizadorId;
+  const PantallaCrearGrupo({super.key});
 
   @override
   ConsumerState<PantallaCrearGrupo> createState() => _PantallaCrearGrupoState();
@@ -53,13 +51,23 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
   @override
   String periodicidad = 'MENSUAL';
   @override
-  String modalidad = 'SORTEO_ALEATORIO';
-  final int _cupos = cuposPorDefecto;
-  final int _diaCobro = 5;
+  int cupos = cuposSugeridos;
   @override
-  DateTime? fechaDeInicio;
+  int diaCobro = diaDeCobroSugerido;
+  int _paso = 0;
+
+  /// Cambiar de paso reconstruye la pantalla entera: el `PopScope` y el formulario leen lo mismo.
   @override
-  bool permitePermutas = false;
+  int get paso => _paso;
+  @override
+  set paso(int v) => setState(() => _paso = v);
+
+  /// Se lee una vez, del reloj de la sesión (R3-33): la fecha sugerida no salta si
+  /// la pantalla se reconstruye pasada la medianoche.
+  @override
+  late final DateTime hoy = ref.read(relojDeSesionProvider)();
+  @override
+  late DateTime? fechaDeInicio = inicioSugerido(hoy);
 
   @override
   void dispose() {
@@ -67,48 +75,37 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
     super.dispose();
   }
 
+  /// Se envía lo elegido (UX-M-03); una fecha a medio elegir apaga el botón.
   @override
-  bool get completo =>
-      nombre.text.trim().length >= 3 && monto != null && fechaDeInicio != null;
+  bool get completo => nombreYMontoListos && fechaDeInicio != null;
+
+  @override
+  bool get nombreYMontoListos =>
+      nombre.text.trim().length >= 3 && monto != null && _hayImporte(monto!);
+
+  /// Carril H3: «00,00» era un monto válido para el campo y dejaba «Crear grupo» encendido. Un aporte en
+  /// cero no es un aporte: hace falta al menos un dígito distinto de cero.
+  static bool _hayImporte(String monto) => RegExp(r'[1-9]').hasMatch(monto);
 
   @override
   Widget build(BuildContext context) {
     final estado = ref.watch(crearGrupoProvider);
     final resultado = estado.value;
 
-    if (widget.organizadorId != null) {
-      final habilitacion = ref.watch(
-        habilitacionOrganizadorProvider(widget.organizadorId!),
-      );
-      return _ConCabecera(
-        hijo: EstadoDePantalla(
-          valor: habilitacion,
-          etiquetaDeCarga: TextosPasanaku.cargando,
-          mensajeVacio: TextosPasanaku.requisitosAyuda,
-          reintentar: () => ref.invalidate(
-            habilitacionOrganizadorProvider(widget.organizadorId!),
-          ),
-          exito: (h) {
-            if (!h.habilitado) {
-              return NoHabilitado(nivel: h.nivel);
-            }
-            return FormularioCrearGrupo(
-              estado: estado,
-              resultado: resultado,
-              onEnviar: _enviar,
-              controles: this,
-            );
-          },
+    // Atrás en el paso 2 o 3 vuelve al paso anterior con lo escrito intacto (95.3.3);
+    // recién en el primero sale de la pantalla.
+    return PopScope(
+      canPop: _paso == 0 || resultado != null,
+      onPopInvokedWithResult: (salio, _) {
+        if (!salio) setState(() => _paso -= 1);
+      },
+      child: _ConCabecera(
+        hijo: FormularioCrearGrupo(
+          estado: estado,
+          resultado: resultado,
+          onEnviar: _enviar,
+          controles: this,
         ),
-      );
-    }
-
-    return _ConCabecera(
-      hijo: FormularioCrearGrupo(
-        estado: estado,
-        resultado: resultado,
-        onEnviar: _enviar,
-        controles: this,
       ),
     );
   }
@@ -123,15 +120,24 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
           periodicidad: EntradaGrupoPeriodicidadEnum.values.byName(
             periodicidad,
           ),
-          cupos: _cupos,
-          diaCobro: _diaCobro,
-          modalidadTurnos: EntradaGrupoModalidadTurnosEnum.values.byName(
-            modalidad,
-          ),
+          cupos: cupos,
+          diaCobro: diaCobro,
           fechaDeInicio: fechaDeInicio!,
-          organizadorId: widget.organizadorId,
-          permitePermutaDeTurnos: permitePermutas,
         );
+    // El grupo nuevo aparece en «Grupos» sin tener que recargar a mano.
+    final creado = ref.read(crearGrupoProvider);
+    if (!creado.hasError && creado.value != null) {
+      ref.invalidate(misGruposProvider);
+    }
+    // Un rechazo que señala un campo lleva al paso donde está ese campo (95.3.2).
+    if (creado.hasError && mounted) {
+      final enCampo = erroresDeCampo(creado.error, monto: monto, cupos: cupos);
+      if (enCampo.nombre != null || enCampo.monto != null) {
+        setState(() => _paso = 0);
+      } else if (enCampo.cupos != null) {
+        setState(() => _paso = 1);
+      }
+    }
   }
 }
 

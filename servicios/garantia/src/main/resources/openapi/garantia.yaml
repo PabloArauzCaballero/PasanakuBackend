@@ -22,6 +22,12 @@
 #   AP-CU25-04  DESCARGO_DUPLICADO    · reservado (el duplicado devuelve el que hay)
 #   AP-CU25-05  SIN_POLITICA_SANCION  · aca: quien resuelve es el imputado
 #   AP-CU25-06  REGISTRO_YA_CERRADO   · reservado
+#   AP-CU25-07  SIN_DESCARGO_RECHAZADO · apelacion: no hay descargo rechazado que apelar, o el plazo de apelacion vencio
+#   AP-CU25-08  APELA_UN_TERCERO      · reservado: apelar un expediente ajeno es 404 AP-CU25-02 (D4, no revela que existe)
+#   AP-CU25-09  MISMO_RESOLUTOR       · apelacion: la resuelve quien resolvio el descargo (cuatro ojos)
+#   AP-CU25-10  SIN_APELACION         · apelacion: no existe o ya fue resuelta
+#   AP-CU25-11  OBLIGACION_AJENA      · declarar: la obligacion no existe o no es de ese participante en ese grupo (422)
+#   AP-CU25-12  DUENO_SIN_RESPUESTA   · declarar: aportes no contesto el saldo de la obligacion (503, reintentable)
 #
 # CU-26 · Ejecutar el aval y subrogar la deuda
 #   AP-CU26-01  AVAL_NO_VIGENTE       · sin aval vigente no hay a quien ejecutarle
@@ -30,6 +36,8 @@
 #   AP-CU26-04  EJECUCION_DUPLICADA   · aca: el aval ya se ejecuto hasta su tope
 #   AP-CU26-05  FUERA_DE_ALCANCE      · reservado
 #   AP-CU26-06  DEUDA_YA_SALDADA      · reservado
+#   AP-CU26-08  AVAL_RETIRADO         · 410: el aval entre participantes se elimino (P-03, F2.L2.M04)
+#   AP-CU26-07  RECLAMO_EN_CURSO      · la persona tiene un reclamo que frena (o cumplimiento no contesto): H13.S1.M6
 #
 # CU-27 · Restringir al deudor
 #   AP-CU27-01  SIN_CAUSA_VIGENTE     · el expediente no existe
@@ -38,6 +46,8 @@
 #   AP-CU27-04  MISMO_OPERADOR        · reservado
 #   AP-CU27-05  NIVEL_DESPROPORCIONADO · reservado
 #   AP-CU27-06  —                     · quien aplica es el restringido (R-SEG-04)
+#   AP-CU27-08  INCUMPLIMIENTO_NO_FIRME · el expediente aun esta en descargo o apelacion: no se sanciona antes de FIRME (H3.S6.M1)
+#   AP-CU27-07  RECLAMO_EN_CURSO      · la persona tiene un reclamo que frena (o cumplimiento no contesto): H13.S1.M6
 #
 # CU-29 · Devolver los aportes del fondo
 #   AP-CU29-01  COBERTURA_EN_CURSO    · el grupo no termino, o carrera perdida
@@ -45,6 +55,8 @@
 #   AP-CU29-03  FONDO_NO_CUADRA       · sin aportantes o total aportado en cero
 #   AP-CU29-04  FONDO_YA_CERRADO      · reservado (el reparto repetido devuelve cero)
 #   AP-CU29-05  SUBROGACION_ABIERTA   · reservado
+#   AP-CU29-06  DEVOLUCION_A_PEDIDO_RETIRADA · 410: la devolucion la dispara el sistema (F1.L2.M03)
+#   AP-CU29-07  TITULAR_SIN_CONFIRMAR · 503 (ServicioNoDisponible): `grupos` no dijo de quien es un beneficiario (D24); no se devuelve nada y se reintenta
 #
 # CU-66 · Reemplazar a un participante moroso
 #   AP-CU66-01  INCUMPLIMIENTO_NO_FIRME · el expediente no existe
@@ -58,16 +70,86 @@
 #   AP-CU67-03  LIQUIDACION_NO_CUADRA · la masa no alcanza para lo que hay que devolver
 #   AP-CU67-04  GRUPO_YA_DISUELTO     · la disolucion no estaba lista para cerrarse
 #
+#
+# CU-23 (respaldo empresarial) · Reservar, cubrir y recuperar con la empresa (carril C, H7/H8)
+#   AP-CU23-05  CAPACIDAD_INSUFICIENTE · no hay capacidad cargada, o no alcanza para la reserva
+#   AP-CU23-06  CLAVE_REUTILIZADA      · la clave o el turno ya tienen otra operacion distinta
+#   AP-CU23-07  RESERVA_NO_DISPONIBLE  · la reserva no existe, esta liberada o toda aplicada
+#   AP-CU23-09  COBERTURA_INCONSISTENTE · las lineas no suman el faltante, o no hay faltante
+#   AP-CU23-11  COBERTURA_NO_REVERSIBLE · no existe, o ya tiene recuperaciones
+#   AP-CU23-12  RECAUDO_NO_DISPONIBLE   · aportes no responde: se deniega por omision
+#   AP-CU23-13  PEDIDO_NO_COINCIDE      · periodo/turno de otro grupo, o faltante informado distinto
+#   AP-CU23-14  COBERTURA_MANUAL_RETIRADA · 410: la cobertura no se pide a mano (F1.L2.M02)
+#   AP-CU23-15  (reservado)            · fue el 410 de las rutas de respaldo, que salieron del contrato en 3.0.0
+#   AP-CU23-10  CONTINGENCIA_DE_CAJA_ACTIVA · hay una falta de caja sin resolver: no se reservan ciclos nuevos (R-GAR-13)
 # NOTA: varios nombres del CU no describen el caso que el codigo termino ocupando. Se
 # conservan los NUMEROS, que son los que la boveda ata a cada rechazo, y aca queda
 # documentado que significa cada uno. Renombrarlos es tocar docs/, que es troncal.
 openapi: 3.1.0
 info:
   title: garantia
-  version: 1.0.0
+  version: 5.0.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    1.1.0 (2026-11-21) · `cubrirIncumplimiento` (F1.L2.M02), `ejecutarAval` (F2.L2.M04, P-03) y
+    `devolverFondo` (F1.L2.M03) quedan `deprecated` y responden 410 sin efecto (AP-CU23-14, AP-CU26-08,
+    AP-CU29-06). Ninguna decide dinero con datos que afirma el cliente. Se borran del contrato cuando los
+    mocks y el backoffice las suelten (regla 98.1.3).
+
+
+    1.2.0 (2026-11-21) · F1.L2.M04: los importes que manda el cliente en `declararIncumplimiento`,
+    `proponerReemplazo` e `iniciarDisolucion` usan `DineroEntrada`, sin signo: un negativo es 400. Ningun
+    cliente del monorepo los llama (busqueda en apps/ y packages/ sin resultados).
+
+    1.3.0 (2026-11-21) · F2.L2.M02 (ADR-055 E7): el respaldo empresarial se retira. Las seis operaciones de
+    `/garantia/respaldo/*` quedan `deprecated` y responden 410 AP-CU23-15 sin efecto: la empresa no reserva ni
+    cubre nada; el faltante lo cubre el fondo del grupo (F3.L2.M05). Ningun cliente del monorepo las llama.
+
+    1.4.0 (2026-12-02) · B-10: `RestriccionVigente` suma `moneda` y `porMoneda` (aditivo). La deuda que levanta
+    una restriccion se agrupa por moneda; `montoQueLaLevanta` no cambia de nombre ni de tipo y solo es valido
+    cuando `moneda` no es null. Lo consume `grupos` (CU-68), que ignora los campos nuevos.
+
+    1.5.0 (2026-12-02) · R7-20: `RestriccionVigente.montoQueLaLevanta` pasa a `[string, null]` y queda
+    `deprecated`: con deudas vivas en mas de una moneda viaja null en vez de una suma de monedas distintas.
+    Con una sola moneda (o sin deudas) no cambia. Sigue en `required`. Quien lo consuma lee `porMoneda`
+    y `moneda`, y tolera el null (`grupos`, CU-68).
+
+    1.5.1 (2026-12-02) · Integracion de las dos ramas que cambiaron este contrato en paralelo: la 1.3.1 de
+    `nice-mayer` (P-12, EJEC-14: `resolverDescargo` lo resuelve CUMPLIMIENTO con `INCUMPLIMIENTO_RESOLVER`,
+    401/403 documentados) y la 1.4.0/1.5.0 de EJEC-7 (moneda en `RestriccionVigente`). Sin cambios propios.
+
+    2.0.0 (2026-12-09) · D27 / F1.L2.M02 (cierre): `cubrirIncumplimiento` (`POST /incumplimientos/{expedienteId}/cobertura`)
+    sale del contrato junto con `EntradaCobertura` (`aprobadaPor`, `diasMora`, `montoSolicitado`) y `SalidaCobertura`.
+    CAMBIO INCOMPATIBLE: la ruta deja de existir (404, ya no 410 `AP-CU23-14`). Ningun consumidor del monorepo la
+    llama (busqueda en apps/, packages/ y clientes/: solo el ejemplo del simulador, retirado en este cambio). La
+    cobertura la aplica el sistema con el fondo del grupo (modelo A); `AP-CU23-14` queda reservado. `ejecutarAval` y
+    `devolverFondo` siguen `deprecated` con 410 (1.1.0).
+
+    5.0.0 (2026-12-10) · H3.S1.M1 (dec9 lote5; decision de Pablo de que cada cifra la afirma su dueno, a confirmar con
+    Pablo), INCOMPATIBLE (96.4.1): `EntradaDeclaracion` pierde `montoInvolucrado` y `diasMora`. `garantia` los lee de
+    `aportes` (`consultarObligacionParaDeclaracion`: saldo pendiente y dias de mora de la `obligacionId`) y declara con
+    ellos. La obligacion tiene que ser del participante y del grupo que el cuerpo nombra: si no existe o no coincide,
+    422 AP-CU25-11 (la misma respuesta, no se distingue); si `aportes` no contesta, 503 AP-CU25-12 sin abrir el expediente.
+    Un cuerpo con los campos retirados es 400 (campo no declarado). Sin periodo de convivencia (DEV, decision de Pablo
+    2026-12-02); ningun cliente del monorepo la llama (apps/ y packages/ sin resultados).
+
+    4.0.0 (2026-12-10) · H1.S1.M3 (dec9 lote5; D23 y D24 + decision de Pablo de CU-67 del 2026-12-10, a confirmar con
+    Pablo), INCOMPATIBLE (96.4.1): `EntradaDisolucion` pierde `totalAportado`, `totalEntregado`, `masaDisponible` y
+    `posiciones`; quedan `causal` y `motivo`. Las cifras las lee `garantia` de sus duenos —aportado de `aportes` (D24),
+    recibido de `entregas` (D23) y masa del mayor de `nucleo-financiero`— y, si alguno no contesta, `iniciarDisolucion`
+    responde 503 AP-CU67-05 sin calcular ni guardar nada. Un cuerpo con los campos retirados es 400 (campo no declarado).
+    Sin periodo de convivencia (DEV, decision de Pablo 2026-12-02); ningun cliente del monorepo la llama (apps/ y
+    packages/ sin resultados; solo el ejemplo del simulador, ajustado).
+
+    3.0.0 (2026-12-09) · H2.S1.M1 / H2.S1.M4 (ADR-055 E7): las seis operaciones de `/garantia/respaldo/*`
+    (`reservarRespaldo`, `ampliarRespaldo`, `liberarRespaldo`, `cubrirConRespaldo`, `reversarCoberturaRespaldo`,
+    `recuperarRespaldo`) salen del contrato con sus nueve esquemas `*Respaldo`. CAMBIO INCOMPATIBLE: las rutas dejan
+    de existir (404, ya no 410 `AP-CU23-15`). Fecha de retiro: esta version (la deprecacion corria desde 1.3.0,
+    2026-11-21). Ningun consumidor del monorepo las llama (busqueda en apps/, packages/, clientes/ y servicios/: solo
+    los ejemplos del simulador, retirados en este cambio). `AP-CU23-15` queda reservado.
 
 servers:
   - url: /api/v1
@@ -96,6 +178,85 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaDeclaracion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+    get:
+      operationId: listarDescargosPendientes    # CU-25 (P-12)
+      summary: Los expedientes con un descargo presentado que todavia nadie resolvio
+      description: >-
+        La cola de Cumplimiento: expedientes cuyo descargo esta PRESENTADO o EN_ANALISIS, del mas antiguo al mas
+        reciente (presentado_en, id). Paginado. Solo lectura de lo que ya persiste el modelo; no devuelve al imputado.
+        Exige `INCUMPLIMIENTO_RESOLVER`.
+      parameters:
+        - { name: pagina, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+      responses:
+        '200':
+          description: Una pagina de pendientes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeDescargosPendientes' }
+        '400':
+          description: pagina o limite fuera de su dominio
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin permiso INCUMPLIMIENTO_RESOLVER
+
+  /incumplimientos/grupos/{grupoId}/atrasos:
+    get:
+      operationId: consultarAtrasosDelGrupo     # CU-74 de transparencia · lectura de servicio (H3.S7.M3, «Grupo perfecto»)
+      summary: En que quedo cada atraso de aporte de un grupo, segun el debido proceso
+      description: >-
+        Lo que `transparencia` necesita para decidir el logro «Grupo perfecto» sin leer este esquema (regla 98.1.1): por
+        cada obligacion del grupo con expediente de atraso de aporte (APORTE_ATRASADO, APORTE_IMPAGO o APORTE_PARCIAL), su
+        resolucion DEDUCIDA de los hechos del expediente con la misma regla de firmeza que el resto del servicio (regla
+        91.4, nunca un campo que alguien escribe): EN_PROCESO (plazo de descargo, descargo sin resolver, plazo de apelacion o
+        apelacion abierta), FIRME (ya se puede sancionar), A_FAVOR_DE_LA_PERSONA (anulado por error, descargo aceptado o
+        apelacion aceptada) o CERRADO_CON_ATRASO (cerrado por subsanacion, castigo o prescripcion: el atraso existio). Solo
+        identificadores y una etiqueta: ningun importe ni dato de personas. Un grupo sin expedientes es 200 con la lista
+        vacia. Exige la identidad de servicio SERVICIO_TRANSPARENCIA (ADR-024).
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Los atrasos del grupo y su resolucion
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtrasosDelGrupo' }
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin la identidad de servicio SERVICIO_TRANSPARENCIA
+        '422':
+          description: La identidad no es la de transparencia (AP-CU74-22)
+
+  /incumplimientos/{expedienteId}:
+    get:
+      operationId: consultarExpediente          # CU-25 (P-12)
+      summary: El expediente con su descargo y su evidencia
+      description: >-
+        Lo que Cumplimiento tiene que leer antes de resolver (regla 91.4): estado corriente (del historial), plazos,
+        el argumento del descargo y la evidencia POR REFERENCIA (tipo, descripcion, hash), nunca el archivo. «No existe»
+        y «no es visible para quien pregunta» responden igual: 404. Exige `INCUMPLIMIENTO_RESOLVER`.
+      parameters:
+        - name: expedienteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El expediente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VistaDeExpediente' }
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin permiso INCUMPLIMIENTO_RESOLVER
+        '404':
+          description: El expediente no existe o no es visible para quien pregunta
 
   /incumplimientos/{expedienteId}/descargo:
     post:
@@ -126,6 +287,11 @@ paths:
       description: >-
         Quien resuelve no puede ser el imputado. Aceptarlo cierra el expediente como
         SUBSANADO y NO habilita la cobertura del fondo.
+
+        Lo resuelve CUMPLIMIENTO desde el backoffice (P-12, 1.3.1): exige el permiso
+        `INCUMPLIMIENTO_RESOLVER`. El organizador del grupo no resuelve descargos
+        (antes pedia `GRUPO_ADMINISTRAR`). Solo se resuelve un descargo presentado, y
+        una sola vez; la resolucion queda en el historial del expediente con quien la tomo.
       parameters:
         - name: expedienteId
           in: path
@@ -142,17 +308,21 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaResolucionDescargo' }
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin permiso INCUMPLIMIENTO_RESOLVER (el organizador tampoco lo tiene)
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
-  /incumplimientos/{expedienteId}/cobertura:
+  /incumplimientos/{expedienteId}/descargo/apelacion:
     post:
-      operationId: cubrirIncumplimiento         # CU-23
-      summary: Cubrir el incumplimiento con el fondo
+      operationId: apelarDescargo               # CU-25 (H3.S6.M2)
+      summary: Apelar el rechazo del descargo, dentro del plazo de apelacion
       description: >-
-        El fondo existe para que el incumplimiento de uno no se lleve puesto al grupo
-        entero. Pero cubrir todo siempre lo VACIA: gana el mas chico de cuatro limites
-        —porcentaje, tope por participante, tope del periodo y saldo—. Y cubrir NO
-        perdona: deja una deuda contra quien incumplio.
+        Solo la presenta quien recibio la imputacion y solo contra un descargo RECHAZADO, antes de que venza el plazo
+        de apelacion (parametro `aportaya.incumplimiento.plazo-de-apelacion`). Mientras la apelacion esta abierta el
+        expediente NO esta firme y CU-27 no restringe. Repetirla devuelve la que ya existe (200).
+        Errores: AP-CU25-07 (no hay descargo rechazado que apelar, o el plazo vencio); un expediente ajeno o inexistente es 404 AP-CU25-02.
       parameters:
         - name: expedienteId
           in: path
@@ -162,20 +332,62 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/EntradaCobertura' }
+            schema: { $ref: '#/components/schemas/EntradaApelacion' }
       responses:
         '200':
-          description: Cobertura aplicada, o rechazada con el limite que mando
+          description: Ya existia una apelacion de este expediente
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/SalidaCobertura' }
+              schema: { $ref: '#/components/schemas/SalidaApelacion' }
+        '201':
+          description: Apelacion presentada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaApelacion' }
+        '401':
+          description: Sin sesion
+        '404':
+          description: El expediente no existe o no es del que llama (AP-CU25-02, D4)
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /incumplimientos/{expedienteId}/descargo/apelacion/resolucion:
+    post:
+      operationId: resolverApelacion            # CU-25 (H3.S6.M2)
+      summary: Resolver la apelacion del descargo (cuatro ojos)
+      description: >-
+        La resuelve OTRA persona: ni el imputado (AP-CU25-05) ni quien resolvio el descargo (AP-CU25-09); lo exige el
+        caso de uso y, ademas, el trigger R-GAR-17 en la base. Aceptada cierra el expediente SUBSANADO; rechazada
+        lo deja firme. Exige `INCUMPLIMIENTO_RESOLVER`. AP-CU25-10: no hay apelacion que resolver o ya se resolvio.
+      parameters:
+        - name: expedienteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionApelacion' }
+      responses:
+        '200':
+          description: Apelacion resuelta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaResolucionApelacion' }
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin permiso INCUMPLIMIENTO_RESOLVER
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /incumplimientos/{expedienteId}/aval/ejecucion:
     post:
       operationId: ejecutarAval                 # CU-26
+      deprecated: true
       summary: Ejecutar el aval y subrogar la deuda
       description: >-
+        RETIRADA en 1.1.0 (F2.L2.M04, P-03: el aval entre participantes se elimino): responde 410 AP-CU26-08 sin efecto.
+
         Un avalista acepto responder por una cantidad CONCRETA. Cobrarle mas es
         cobrarle algo que nunca acepto (R-GAR-04), y el tope se mide contra lo YA
         ejecutado. Quien paga se subroga: la deuda no desaparece, cambia de acreedor.
@@ -185,6 +397,9 @@ paths:
           required: true
           schema: { type: string, format: uuid }
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU26-08
         '200':
           description: Aval ejecutado, con su subrogacion
           content:
@@ -256,8 +471,11 @@ paths:
   /garantia/fondos/{grupoId}/devolucion:
     post:
       operationId: devolverFondo                # CU-29
+      deprecated: true
       summary: Devolver los aportes del fondo al cerrar el grupo
       description: >-
+        RETIRADA en 1.1.0 (F1.L2.M03: grupoCerrado y deudasVivas no los afirma el cliente; la devolucion la dispara el sistema al cerrar el ciclo, F3.L2.M06): responde 410 AP-CU29-06 sin efecto.
+
         No se devuelve mas de lo aportado ni un importe negativo (R-GAR-06), y lo que el
         fondo gasto en cubrir lo pierden TODOS en proporcion: esa es la idea de un fondo
         mutual. El remanente se ajusta en la ultima devolucion para que la suma cierre
@@ -273,6 +491,9 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaDevolucionFondo' }
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU29-06
         '200':
           description: Fondo repartido
           content:
@@ -328,6 +549,20 @@ paths:
                 properties:
                   aprobado: { type: boolean }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404':
+          description: >-
+            El grupo del recurso no lo administra quien llama, o el recurso no existe (AP-CU66-05): la misma respuesta,
+            no se cuenta si existe (BOLA, regla 90.1.3). La pregunta se le hace a `grupos`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: >-
+            `grupos` no respondio y no se pudo confirmar quien administra el grupo (AP-CU66-06). Falla cerrado, nada
+            cambio; es reintentable (cabecera Retry-After).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /garantia/reemplazos/{reemplazoId}/ejecucion:
     post:
@@ -345,6 +580,20 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaReemplazo' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404':
+          description: >-
+            El grupo del recurso no lo administra quien llama, o el recurso no existe (AP-CU66-05): la misma respuesta,
+            no se cuenta si existe (BOLA, regla 90.1.3). La pregunta se le hace a `grupos`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: >-
+            `grupos` no respondio y no se pudo confirmar quien administra el grupo (AP-CU66-06). Falla cerrado, nada
+            cambio; es reintentable (cabecera Retry-After).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /garantia/grupos/{grupoId}/disolucion:
     post:
@@ -371,6 +620,20 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaDisolucion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404':
+          description: >-
+            El grupo del recurso no lo administra quien llama, o el recurso no existe (AP-CU67-05): la misma respuesta,
+            no se cuenta si existe (BOLA, regla 90.1.3). La pregunta se le hace a `grupos`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: >-
+            `grupos` no respondio y no se pudo confirmar quien administra el grupo (AP-CU67-06). Falla cerrado, nada
+            cambio; es reintentable (cabecera Retry-After).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /garantia/disoluciones/{disolucionId}/cierre:
     post:
@@ -391,6 +654,20 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaCierreDisolucion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404':
+          description: >-
+            El grupo del recurso no lo administra quien llama, o el recurso no existe (AP-CU67-05): la misma respuesta,
+            no se cuenta si existe (BOLA, regla 90.1.3). La pregunta se le hace a `grupos`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: >-
+            `grupos` no respondio y no se pudo confirmar quien administra el grupo (AP-CU67-06). Falla cerrado, nada
+            cambio; es reintentable (cabecera Retry-After).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /cobranza/restricciones/vigentes/{usuarioId}:
     get:
@@ -415,6 +692,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/RestriccionVigente' }
 
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -429,17 +707,36 @@ components:
     RestriccionVigente:
       type: object
       additionalProperties: false
-      required: [vigente, montoQueLaLevanta]
+      required: [vigente, montoQueLaLevanta, moneda, porMoneda]
       properties:
         vigente:           { type: boolean }
         nivel:             { type: [string, 'null'] }
-        montoQueLaLevanta: { type: string, pattern: '^-?\d+\.\d{2}$' }
+        montoQueLaLevanta:
+          type: [string, 'null']
+          pattern: '^-?\d+\.\d{2}$'
+          deprecated: true
+          description: >-
+            DEPRECADO desde 1.5.0: leer `porMoneda` (y `moneda`). Suma del saldo de las deudas vivas cuando
+            son todas de una sola moneda (la de `moneda`); "0.00" sin deudas vivas o sin restriccion vigente;
+            null cuando hay deudas en mas de una moneda, porque no se suman monedas distintas (regla 91.1.2).
+            Se conserva, siempre presente, para no romper a quien ya lo consume (regla 98.1.3).
+        moneda:
+          type: [string, 'null']
+          enum: [BOB, USD, null]
+          description: >-
+            La moneda de las deudas vivas, si son todas de una sola. Null si no hay deudas vivas (o no hay
+            restriccion vigente) o si hay deudas en mas de una moneda.
+        porMoneda:
+          type: array
+          description: >-
+            Lo que la levanta, una entrada por moneda con su suma. Vacio si no hay deudas vivas o no hay
+            restriccion vigente.
+          items: { $ref: '#/components/schemas/Dinero' }
     EntradaDeclaracion:
       type: object
       additionalProperties: false
       required: [codigoExpediente, usuarioId, participanteId, grupoId, obligacionId, tipo,
-                 severidad, origenDeteccion, montoInvolucrado, diasMora, tipoDeEvidencia,
-                 descripcionDeLaEvidencia]
+                 severidad, origenDeteccion, tipoDeEvidencia, descripcionDeLaEvidencia]
       properties:
         codigoExpediente: { type: string, maxLength: 20 }
         usuarioId:        { type: string, format: uuid }
@@ -460,8 +757,6 @@ components:
           type: string
           enum: [ALERTA_DE_RIESGO, AUDITORIA_INTERNA, AUTOMATICO_CONCILIACION,
                  AUTOMATICO_VENCIMIENTO, REPORTE_DE_ORGANIZADOR, REPORTE_DE_PARTICIPANTE]
-        montoInvolucrado: { $ref: '#/components/schemas/Dinero' }
-        diasMora:         { type: integer, minimum: 0 }
         afectoALaEntrega: { type: boolean, default: false }
         tipoDeEvidencia:
           type: string
@@ -503,6 +798,109 @@ components:
         descargoId: { type: string, format: uuid }
         estado:     { type: string }
         esNuevo:    { type: boolean }
+    ResumenDeDescargoPendiente:
+      type: object
+      additionalProperties: false
+      required: [expedienteId, codigoExpediente, tipo, severidad, estadoDelDescargo, montoInvolucrado, presentadoEn]
+      properties:
+        expedienteId:      { type: string, format: uuid }
+        codigoExpediente:  { type: string }
+        tipo:              { type: string }
+        severidad:         { type: string }
+        estadoDelDescargo: { type: string, enum: [PRESENTADO, EN_ANALISIS] }
+        montoInvolucrado:  { $ref: '#/components/schemas/Dinero' }
+        presentadoEn:      { type: string, format: date-time }
+    PaginaDeDescargosPendientes:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, limite, total]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/ResumenDeDescargoPendiente' }
+        pagina: { type: integer }
+        limite: { type: integer }
+        total:  { type: integer, format: int64 }
+    VistaDeDescargo:
+      type: object
+      additionalProperties: false
+      required: [descargoId, estado, argumento, evidenciasJson, presentadoEn, resolucion, resueltoEn]
+      properties:
+        descargoId:     { type: string, format: uuid }
+        estado:         { type: string, enum: [PRESENTADO, EN_ANALISIS, ACEPTADO, RECHAZADO] }
+        argumento:      { type: string }
+        evidenciasJson: { type: string, description: 'Referencias que el participante adjunto, tal como las presento.' }
+        presentadoEn:   { type: string, format: date-time }
+        resolucion:     { type: [string, 'null'], maxLength: 400 }
+        resueltoEn:     { type: [string, 'null'], format: date-time }
+    VistaDeEvidencia:
+      type: object
+      additionalProperties: false
+      required: [evidenciaId, tipo, descripcion, urlArchivo, hashArchivo, fechaHora]
+      properties:
+        evidenciaId: { type: string, format: uuid }
+        tipo:
+          type: string
+          enum: [ACTA_ACUERDO, CAPTURA_ESTADO, COMUNICACION, DOCUMENTO, EXTRACTO, LOG_SISTEMA]
+        descripcion: { type: string }
+        urlArchivo:  { type: [string, 'null'], description: 'Referencia al archivo; el archivo no viaja.' }
+        hashArchivo: { type: [string, 'null'] }
+        fechaHora:   { type: string, format: date-time }
+    AtrasosDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, atrasos]
+      properties:
+        grupoId: { type: string, format: uuid }
+        atrasos:
+          type: array
+          maxItems: 10000
+          items: { $ref: '#/components/schemas/AtrasoDeUnaObligacion' }
+    AtrasoDeUnaObligacion:
+      type: object
+      additionalProperties: false
+      required: [obligacionId, resolucion]
+      properties:
+        obligacionId: { type: string, format: uuid }
+        resolucion:
+          type: string
+          enum: [EN_PROCESO, FIRME, A_FAVOR_DE_LA_PERSONA, CERRADO_CON_ATRASO]
+    VistaDeExpediente:
+      type: object
+      additionalProperties: false
+      required:
+        - expedienteId
+        - codigoExpediente
+        - tipo
+        - severidad
+        - estado
+        - montoInvolucrado
+        - diasMoraAlDetectar
+        - numeroReincidencia
+        - notificadoEn
+        - fechaLimiteSubsanacion
+        - descargo
+        - evidencias
+      properties:
+        expedienteId:           { type: string, format: uuid }
+        codigoExpediente:       { type: string }
+        tipo:                   { type: string }
+        severidad:              { type: string }
+        estado:                 { type: string, description: 'El estado CORRIENTE, del historial; no el que tenia al detectar.' }
+        montoInvolucrado:       { $ref: '#/components/schemas/Dinero' }
+        diasMoraAlDetectar:     { type: integer }
+        numeroReincidencia:     { type: integer }
+        notificadoEn:           { type: [string, 'null'], format: date-time }
+        fechaLimiteSubsanacion: { type: [string, 'null'], format: date-time }
+        descargo:
+          oneOf:
+            - { $ref: '#/components/schemas/VistaDeDescargo' }
+            - { type: 'null' }
+        evidencias:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/VistaDeEvidencia' }
     EntradaResolucionDescargo:
       type: object
       additionalProperties: false
@@ -518,36 +916,35 @@ components:
         descargoId:          { type: string, format: uuid }
         estadoDelDescargo:   { type: string, enum: [ACEPTADO, RECHAZADO] }
         estadoDelExpediente: { type: string }
-    EntradaCobertura:
+    EntradaApelacion:
       type: object
       additionalProperties: false
-      required: [montoSolicitado, diasMora]
+      required: [argumento]
       properties:
-        montoSolicitado: { $ref: '#/components/schemas/Dinero' }
-        diasMora:        { type: integer, minimum: 0 }
-        aprobadaPor:
-          type: [string, 'null']
-          format: uuid
-          description: >-
-            obligatorio por encima del umbral de la politica. Automatizar la cobertura
-            de montos grandes es como se vacia un fondo sin que nadie mire
-    SalidaCobertura:
+        argumento: { type: string, maxLength: 2000 }
+    SalidaApelacion:
       type: object
       additionalProperties: false
-      required: [montoCubierto, limiteQueMando, requiereAprobacion, esNueva]
+      required: [apelacionId, estado, esNueva]
       properties:
-        coberturaId: { type: [string, 'null'], format: uuid }
-        deudaId:
-          type: [string, 'null']
-          format: uuid
-          description: cubrir NO perdona — queda la deuda contra quien incumplio
-        montoCubierto: { $ref: '#/components/schemas/Dinero' }
-        limiteQueMando:
-          type: string
-          enum: [PORCENTAJE_DEL_APORTE, TOPE_POR_PARTICIPANTE, TOPE_POR_PERIODO,
-                 SALDO_DEL_FONDO, DIAS_DE_MORA_INSUFICIENTES, MAXIMO_DE_COBERTURAS]
-        requiereAprobacion: { type: boolean }
-        esNueva:            { type: boolean }
+        apelacionId: { type: string, format: uuid }
+        estado:      { type: string }
+        esNueva:     { type: boolean }
+    EntradaResolucionApelacion:
+      type: object
+      additionalProperties: false
+      required: [aceptada, resolucion]
+      properties:
+        aceptada:   { type: boolean }
+        resolucion: { type: string, maxLength: 400 }
+    SalidaResolucionApelacion:
+      type: object
+      additionalProperties: false
+      required: [apelacionId, estado, estadoDelExpediente]
+      properties:
+        apelacionId:         { type: string, format: uuid }
+        estado:              { type: string, enum: [ACEPTADA, RECHAZADA] }
+        estadoDelExpediente: { type: string }
     SalidaEjecucionAval:
       type: object
       additionalProperties: false
@@ -631,7 +1028,7 @@ components:
           format: uuid
           description: null mientras se busca candidato
         deudaQueAsumeElEntrante:
-          allOf: [{ $ref: '#/components/schemas/Dinero' }]
+          allOf: [{ $ref: '#/components/schemas/DineroEntrada' }]
           description: >-
             lo que el entrante NO asume queda como deuda del saliente. Perdonarla se la
             cobraria a los demas participantes
@@ -652,9 +1049,9 @@ components:
       required: [participanteId, aportado, recibido]
       properties:
         participanteId: { type: string, format: uuid }
-        aportado:       { $ref: '#/components/schemas/Dinero' }
+        aportado:       { $ref: '#/components/schemas/DineroEntrada' }
         recibido:
-          allOf: [{ $ref: '#/components/schemas/Dinero' }]
+          allOf: [{ $ref: '#/components/schemas/DineroEntrada' }]
           description: lo que ya cobro de su turno. Sin esto, disolver premia al que llego primero
     LiquidacionDeParticipante:
       type: object
@@ -669,7 +1066,7 @@ components:
     EntradaDisolucion:
       type: object
       additionalProperties: false
-      required: [causal, motivo, totalAportado, totalEntregado, masaDisponible, posiciones]
+      required: [causal, motivo]
       properties:
         causal: { type: string, enum: [ACUERDO, CAUSA_GRAVE, MORA_GENERALIZADA, SIN_REEMPLAZO] }
         motivo:
@@ -679,13 +1076,6 @@ components:
           description: >-
             obligatorio. Un grupo se disuelve por algo, y ese algo tiene que quedar dicho
             para los que pierden con la decision
-        totalAportado:  { $ref: '#/components/schemas/Dinero' }
-        totalEntregado: { $ref: '#/components/schemas/Dinero' }
-        masaDisponible: { $ref: '#/components/schemas/Dinero' }
-        posiciones:
-          type: array
-          minItems: 1
-          items: { $ref: '#/components/schemas/PosicionDeParticipante' }
     SalidaDisolucion:
       type: object
       additionalProperties: false
@@ -709,6 +1099,20 @@ components:
         disolucionId: { type: string, format: uuid }
         estado:       { type: string, enum: [CERRADA] }
         cerradaEn:    { type: string, format: date-time }
+    DineroEntrada:
+      description: >-
+        Un importe que MANDA el cliente: nunca negativo (F1.L2.M04, regla 91.2.2). El signo lo da la operacion,
+        no el numero. `Dinero` admite signo porque tambien describe saldos que se devuelven.
+      type: object
+      additionalProperties: false
+      required: [monto, moneda]
+      properties:
+        monto:
+          type: string
+          pattern: '^\d+\.\d{2}$'
+        moneda:
+          type: string
+          enum: [BOB, USD]
     Dinero:
       type: object
       additionalProperties: false
@@ -730,6 +1134,13 @@ components:
         detalle:  { type: object }
         trazaId:  { type: string }
   responses:
+    Retirada:
+      description: >-
+        La operacion fue retirada del producto y ya no tiene efecto (410, no 404: existio y no hay que
+        reintentar). El codigo dice cual.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)
       content:

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'borde_con_halo.dart';
+import 'movimiento.dart';
 import '../tokens/tokens.dart';
 
 /// La caja de un campo: borde, relleno, adorno, ayuda y error.
@@ -11,6 +13,9 @@ abstract final class DecoracionDeCampo {
   static InputDecoration de(
     BuildContext context, {
     String? ayuda,
+    int lineasDeAyuda = 2,
+    String? ejemplo,
+    int? lineasDeEjemplo,
     String? error,
     bool exito = false,
     bool habilitado = true,
@@ -31,7 +36,9 @@ abstract final class DecoracionDeCampo {
     );
     return InputDecoration(
       filled: true,
-      fillColor: habilitado ? t.field : t.surface2,
+      // Relleno suave (H4.S1.M8): el campo se lee como un hueco para escribir, no
+      // como otra tarjeta blanca. Deshabilitado se funde con el fondo: se apaga.
+      fillColor: habilitado ? t.surface2 : t.bg,
       // El prefijo va DENTRO del adorno, no en `prefixText`: Flutter esconde
       // `prefixText` hasta que el campo tiene foco, y un `+591` que aparece recién al
       // tocar no le sirve a nadie — quien no lo ve lo escribe a mano y termina con
@@ -61,24 +68,60 @@ abstract final class DecoracionDeCampo {
               ),
             ),
       prefixIconConstraints: const BoxConstraints(minWidth: 0),
-      suffixIcon: sufijo,
+      suffixIcon:
+          sufijo ??
+          (exito && error == null
+              ? TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0.6, end: 1),
+                  duration: duracion(context, Movimiento.tildeDeValidez),
+                  curve: Movimiento.llega,
+                  builder: (context, escala, hijo) =>
+                      Transform.scale(scale: escala, child: hijo),
+                  child: Icon(Icons.check_rounded, color: t.ok),
+                )
+              : null),
       contentPadding: const EdgeInsets.symmetric(
         horizontal: Espacio.s4,
         vertical: Espacio.s4,
       ),
       enabledBorder: borde(colorBorde, Borde.fino),
-      focusedBorder: borde(
-        error != null ? t.err : t.brand,
-        Borde.foco - Borde.fino,
+      // Foco: línea de marca de 2 px y anillo suave por fuera; con error, en rojo.
+      focusedBorder: BordeConHalo(
+        borderRadius: BorderRadius.circular(Radios.md),
+        borderSide: BorderSide(
+          color: error != null ? t.err : t.brand,
+          width: Borde.desfase,
+        ),
+        halo: error != null ? t.errBg : t.halo,
+        anchoDeHalo: Borde.foco,
       ),
       disabledBorder: borde(t.border, Borde.fino),
       errorText: error,
+      // El ejemplo se ve pero no se lee como nombre: como `hintText`, Flutter lo
+      // fundía en la etiqueta del campo y el lector anunciaba «71234567» en vez de
+      // «Celular» (UX-M-06). Quien compone el campo lo anuncia como pista.
+      // `hint` no hereda el tope que `TextField` le daba a `hintText` (sus `maxLines`,
+      // con elipsis): sin él, con texto grande el ejemplo se partía y el campo crecía
+      // (golden `ingreso-360-200-desplazado`). Se lo pasa quien compone el campo.
+      hint: ejemplo == null
+          ? null
+          : ExcludeSemantics(
+              child: Text(
+                ejemplo,
+                style: Tipo.cuerpo.copyWith(color: t.textoDeEjemplo),
+                maxLines: lineasDeEjemplo,
+                overflow: lineasDeEjemplo == null
+                    ? null
+                    : TextOverflow.ellipsis,
+              ),
+            ),
+      hintStyle: Tipo.cuerpo.copyWith(color: t.textoDeEjemplo),
       errorStyle: texto.bodySmall?.copyWith(color: t.errTexto),
       helperText: error == null ? ayuda : null,
       helperStyle: texto.bodySmall?.copyWith(color: t.text3),
       // Dos renglones de ayuda y tres de error: en una fila de dos campos, uno que
       // crece y el otro no desalinea las cajas.
-      helperMaxLines: 2,
+      helperMaxLines: lineasDeAyuda,
       errorMaxLines: 3,
     );
   }

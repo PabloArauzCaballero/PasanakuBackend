@@ -1,0 +1,7 @@
+# H1.S1.M2 — aportes: GET /aportes/grupos/{grupoId}/excepciones-de-conciliacion (SERVICIO_TRANSPARENCIA, R-BIL-12)
+$ ./gradlew :servicios:aportes:webTest --tests '*ExcepcionesDelGrupoPactoWebTest' --tests '*RecaudoDiarioWebTest'
+ExcepcionesDelGrupoPactoWebTest tests=4 failures=0 ; RecaudoDiarioWebTest tests=5 failures=0
+$ ./gradlew :servicios:aportes:integrationTest --tests '*CU72ExcepcionesDelGrupoTest'   (PostgreSQL 16 real)
+CU72ExcepcionesDelGrupoTest tests=3 failures=0 errors=0
+TEST_BUG corregidos en la fixtura propia: faltaba mockear ConsultarPrimeraCuota/CU21PagarConSaldo; 'PENDIENTE' no es estado de pago (ck_pago_estado) -> EN_PROCESO.
+Generadores regenerados y commiteados (postman, catalogo, operaciones.json, barril dart, ejemplo consultarExcepcionesDelGrupo.json).

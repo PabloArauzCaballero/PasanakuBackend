@@ -1,14 +1,9 @@
 package bo.aportaya.grupos;
 
-import bo.aportaya.grupos.aplicacion.CU60Sortear;
 import bo.aportaya.grupos.infraestructura.SorteoRepositorio;
-import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.Ids;
-import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -21,12 +16,15 @@ import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** El armado de CU-60, con las piezas construidas a mano. */
+/**
+ * El armado comun de las pruebas del inicio (CU-69/CU-137), con las piezas construidas a mano. Nacio para CU-60; desde
+ * EJEC11 H9 (2026-12-02) {@code CU60Sortear} ya no existe y quedan la fixtura y el repositorio del sorteo de desempate
+ * (P-19).
+ */
 abstract class BaseDeCU60 {
 
     protected static DSLContext dsl;
     protected static TransactionTemplate transaccion;
-    protected static CU60Sortear sortear;
     protected static FixturaDeGrupos fixtura;
     protected static SorteoRepositorio sorteos;
     protected static Consumidos consumidos;
@@ -44,7 +42,6 @@ abstract class BaseDeCU60 {
         DSLContext dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         sorteos = new SorteoRepositorio();
-        sortear = new CU60Sortear(new Datos(dsl), sorteos, new Outbox("grupos"), Reloj.delSistema(), Ids.seguros());
         fixtura = new FixturaDeGrupos(dslFixtura);
         consumidos = new Consumidos("grupos");
         // Fuera de toda transaccion: creado dentro de una que despues revierte, la
@@ -83,10 +80,10 @@ abstract class BaseDeCU60 {
         });
     }
 
-    protected String rechazaLaBase(String sql) {
+    protected String rechazaLaBase(String sql, Object... parametros) {
         try {
             transaccion.execute(estado -> {
-                dsl.execute(sql);
+                dsl.execute(sql, parametros);
                 estado.setRollbackOnly();
                 return null;
             });

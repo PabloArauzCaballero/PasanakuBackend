@@ -5,7 +5,7 @@ import { VerificadorDeCertificado } from '../../verificadores/verificador-de-cer
 
 /**
  * CU-75 — `GET /verificar/:codigo`, ruta pública sin sesión. **No indexable**: es
- * información de una persona concreta (planes/14, regla 1). `noindex, nofollow` va
+ * información de una persona concreta (docs/planes/14, regla 1). `noindex, nofollow` va
  * acá en la meta, y en la cabecera `X-Robots-Tag` por `app.routes.server.ts`.
  */
 @Component({

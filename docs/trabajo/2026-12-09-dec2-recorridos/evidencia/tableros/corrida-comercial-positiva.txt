@@ -1,0 +1,7 @@
+Corrida 2026-12-09 stack local (8 servicios, dev server :4300 con proxy del ensayo); OP_TES=USR000008 con perfil interno (perfil_interno.py) + rol COMERCIAL por API real (asignar_rol.py -> 201)
+yarn playwright test -c playwright.real.config.ts tableros --trace on
+  ✓ financiero · pantalla = API = tabla = origen (9.3s)
+  ✓ comercial · sin permiso (negativa) (28.5s)
+  ✓ comercial · con permiso: pantalla = API = tabla (28.8s)
+  3 passed
+Capturas 3 viewports x 2 temas inspeccionadas (comercial-1440-light, comercial-390-dark): sin desbordes; los 'Sin datos' son periodo 2026-11 sin esos indicadores, con texto que orienta.

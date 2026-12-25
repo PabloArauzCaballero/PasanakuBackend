@@ -1,0 +1,31 @@
+# Despliegue de 551ffc8 en TEST (2026-12-07, 09:3x UTC)
+
+$ tail /opt/aportaya/logs/autodespliegue.log   (hora del host, UTC-4)
+[2026-12-07T04:15:26] construyendo docker
+[2026-12-07T04:22:10] construyendo docker
+[2026-12-07T04:32:44] construyendo /opt/aportaya/bin/construir-movil-web.sh
+OK   movil-web en 14s
+[2026-12-07T05:22:47] desplegando
+encolado aportaya-backoffice o7z9ouw9nbinbjpm7zbn449f en 551ffc81c91256c7c15cee0e6d5a5ac1e033d9ce
+encolado aportaya-movil l113she7qg4ew539ag5m6std en 551ffc81c91256c7c15cee0e6d5a5ac1e033d9ce
+[2026-12-07T05:22:50] listo en 551ffc8
+
+$ docker image inspect aportaya/web:test aportaya/backoffice:test
+aportaya/web:test        sha256:e5879942a226… creado 2026-12-07T04:28:34-04:00
+aportaya/backoffice:test sha256:46263624e1d3… creado 2026-12-07T04:22:04-04:00
+
+$ docker ps (contenedores recreados por Coolify) + docker inspect .Image
+web-wq7x2mnk4bt9chz6plrd8vef-20261207T093227         Up (healthy)  sha256:e5879942a226…
+backoffice-kd3vj8sxq5nw2ycm7htbra9f-20261207T093402  Up (healthy)  sha256:46263624e1d3…
+movil-zp6btn9c4mxk8vqjr2sdwh5y-20261207T093508       Up (healthy)  sha256:c823064d4ce1…
+
+$ curl -sk -o /dev/null -w '%{http_code}' <url>
+200 https://aportaya.161.97.85.216.sslip.io/
+200 https://app.aportaya.161.97.85.216.sslip.io/
+200 https://backoffice.aportaya.161.97.85.216.sslip.io/
+401 https://api.aportaya.161.97.85.216.sslip.io/api/v1/conversaciones
+401 https://aportaya.161.97.85.216.sslip.io/api/v1/conversaciones
+503 https://aportaya.backoffice.test.arauzsoftware.com/   (dominio alterno; fuera del DoD, anotado)
+
+$ docker logs --since 4h <notificaciones> | grep -ciE "DLT|dead.?letter"
+0

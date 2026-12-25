@@ -1,0 +1,19 @@
+H0.S1.M2 — intento del stack local (2026-12-09, sesión autónoma, contenedor cloud sin acceso a quay.io)
+Peldaño: DISCOVERED/BLOCKED (no se llegó a RUNS del stack completo)
+
+Qué se ejecutó
+- `sudo dockerd` levanta: `docker ps` responde (antes de eso, sin demonio).
+- `python3 scripts/generar_compose.py` -> "compose perfil `todo`: 17 servicios -> despliegue/compose/servicios.yml" (sin diff en git).
+- `docker compose -f despliegue/compose/base.yml -f despliegue/compose/servicios.yml --profile todo config` -> parsea, sin variables faltantes.
+- `docker compose ... up -d --wait postgres pgbouncer redis kafka schema-registry minio`:
+    postgres:16, confluentinc/cp-kafka:7.7.1 -> Pulled
+    quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z -> Error ... 401 Unauthorized (proxy del entorno)
+    exit=1
+- Base eclipse-temurin del Dockerfile por digest -> se descarga bien.
+
+Clasificación (regla 80.4): ENVIRONMENT. `minio` (y `minio/mc`) viven en quay.io, que este entorno no alcanza.
+Qué lo destraba: una máquina con acceso a quay.io (la de Pablo) o un espejo de esa imagen; luego
+`docker compose -f despliegue/compose/base.yml -f despliegue/compose/servicios.yml --profile todo up -d --build --wait`
+y `docker compose ps` + `curl /actuator/health` por servicio.
+No cubierto: build de las 17 imágenes de servicio, healthchecks de los servicios, Kong.
+Se bajó todo lo levantado (`compose down`); queda solo el contenedor `pg` de pruebas.

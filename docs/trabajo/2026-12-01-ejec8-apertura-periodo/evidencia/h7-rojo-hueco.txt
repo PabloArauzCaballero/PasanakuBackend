@@ -1,0 +1,12 @@
+$ (MUTACION TEMPORAL: PeriodosPorReconciliar.reavisar no publica el aviso; revertida despues) ./gradlew -q :servicios:grupos:integrationTest --tests "*CU21ReconciliacionDeCuotasTest*"  -> rc=1
+  FAIL CU21ReconciliacionDeCuotasTest · Dados dos grupos con periodos sin cuotas y lotes de a uno · Cuando corre la reconciliacion · Entonces recorre todos los lotes y re-avisa a los dos; un
+      org.opentest4j.AssertionFailedError: 
+expected: 2
+ but was: 1
+  PASS CU21ReconciliacionDeCuotasTest · Dado que aportes no contesta · Cuando corre la reconciliacion · Entonces cuenta los periodos sin respuesta y no supone nada: no publica ningun aviso
+  PASS CU21ReconciliacionDeCuotasTest · Dado un periodo recien abierto, dentro del margen del listener · Cuando corre la reconciliacion · Entonces no se le pregunta a aportes ni se lo vuelve
+  FAIL CU21ReconciliacionDeCuotasTest · Dado un periodo ABIERTO cuyo aviso de apertura nunca genero cuotas en aportes · Cuando corre la reconciliacion · Entonces se lo detecta y se vuelve a 
+      org.opentest4j.AssertionFailedError: 
+expected: 2
+ but was: 1
+TOTAL tests=4 fallidos=2

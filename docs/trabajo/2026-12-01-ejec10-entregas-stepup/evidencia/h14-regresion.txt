@@ -1,0 +1,48 @@
+# H14.S4.M1 regresion entregas --rerun-tasks (nube, 2026-12-02T19:25:13Z)
+$ ./gradlew :servicios:entregas:check webTest integrationTest testBarrido --rerun-tasks  → rc=0
+test: tests=62 fallas=0 errores=0 omitidas=0
+webTest: tests=100 fallas=0 errores=0 omitidas=0
+integrationTest: tests=169 fallas=0 errores=0 omitidas=0
+testBarrido: tests=2 fallas=0 errores=0 omitidas=0
+
+Corridas previas: (1) webTest 6 fallas — SeguridadWebTest no doblaba CU18VerificarPorOperador (TEST_BUG de cableado, sin tocar aserciones); (2) spotlessJavaCheck — formato aplicado con spotlessApply; (3) testBarrido 1 falla — CU18VerificacionPorOperadorTest 394 lineas > 300: partida en Base + CU18VerificacionPorOperadorTest (6) + CU18VerificacionPorOperadorRechazosTest (5), mismos casos.
+
+# Núcleo (regresión de la rama, sin cambios de código en este lote)
+$ ./gradlew :servicios:nucleo-financiero:check webTest integrationTest testBarrido --rerun-tasks  → rc=0
+test: tests=112 fallas=0 errores=0 omitidas=0
+webTest: tests=119 fallas=0 errores=0 omitidas=0
+integrationTest: tests=528 fallas=0 errores=0 omitidas=0
+testBarrido: tests=4 fallas=0 errores=0 omitidas=0
+
+# ci_pasos.sh final sobre el árbol commiteado 0471dd5a7
+=== 5 · generar_ddl.py deja diff vacio
+exit=0
+=== 6 · verificar_boveda.py
+exit=0
+=== 6b · verificar_seguridad.py
+exit=0
+=== 6c · verificar_carriles.py
+exit=0
+=== 6g · verificar_maqueta.py
+exit=0
+=== 6d · verificar_criterios.py
+exit=0
+=== 6i · verificar_narrativas + catalogo de datos al dia
+exit=0
+=== 6f · verificar_pruebas_web.py
+exit=0
+=== 6j · validar_flujos.py
+exit=0
+=== 6e · generar_k8s.py
+exit=0
+=== 6h · limites Compose
+exit=0
+=== contratos · Postman sin divergencia
+exit=0
+=== contratos · Catalogo de operaciones sin divergencia
+exit=0
+=== workflow boveda-y-esquema · inventario_endpoints --check
+exit=0
+=== workflow boveda-y-esquema · verificar_contratos_limites
+exit=0
+FALLOS: ninguno

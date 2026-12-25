@@ -1,0 +1,18 @@
+EJEC-7f @ c66f371d5 (tras merge nice-mayer @ 4ffb760c4) · gate de código, forma de la integradora (integracion-27-gradle-codigo.txt) · Postgres :5433, dockerd
+=== ./gradlew --no-daemon spotlessCheck
+BUILD SUCCESSFUL in 17s
+98 actionable tasks: 6 executed, 92 up-to-date
+exit=0
+=== ./gradlew --no-daemon check -x test -x jacocoTestCoverageVerification -x jacocoTestReport
+BUILD SUCCESSFUL in 3m 57s
+268 actionable tasks: 60 executed, 208 up-to-date
+exit=0
+=== ./gradlew --no-daemon testBarrido
+BUILD SUCCESSFUL in 20s
+147 actionable tasks: 147 up-to-date
+exit=0
+
+Nota (no es gate de la integradora): `./gradlew check --rerun-tasks` completo (con `test` y jacoco) falla en
+`:plataforma:comun-datos:jacocoTestCoverageVerification` (líneas 0.16 < 0.38, ramas 0.12 < 0.31). Esta rama no toca
+`plataforma/comun-datos` (git diff 872c7211c..HEAD -- plataforma/comun-datos vacío); la integradora excluye test/jacoco de
+`check` y corre la regresión por servicio. Registrado como hallazgo fuera de alcance.

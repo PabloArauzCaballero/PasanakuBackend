@@ -1,0 +1,81 @@
+# CONTRATO DE CONSUMIDOR PROPUESTO por EJEC-3 (app móvil) para `servicios/entregas`.
+# NO EXISTE en entregas.yaml 2.2.0. Dueños de la decisión: EJEC-1/EJEC-2 (servicios) y Pablo.
+# La app (apps/movil/lib/pantallas/pasanaku/cobro/) ya lo consume detrás de `PuertoDelCobro`;
+# mientras no exista, un 404/405 se muestra como «todavía no podemos mostrarte el detalle»
+# (LecturaDelCobroNoDisponible), nunca como «no tenés cobro».
+#
+# Fuentes de la forma (nada inventado fuera de lo que la base ya guarda):
+#   entregas.entrega_fondo (estado, monto_bolsa_bruto, total_deducciones, monto_neto_a_entregar,
+#   moneda, fecha_programada, fecha_entrega), entregas.deduccion_entrega (DeduccionEntrega del
+#   contrato), entregas.cuenta_bancaria_beneficiario (numero_enmascarado, estado_verificacion,
+#   bloqueada_hasta) y entregas.turno_del_grupo (numero de turno).
+openapi: 3.1.0
+info: { title: entregas (propuesta EJEC-3), version: 2.3.0-propuesta }
+paths:
+  /entregas/mi-cobro:
+    get:
+      operationId: consultarMiCobro            # CU-22 + CU-18, vista del beneficiario
+      summary: Mi turno, mi cuenta destino y mi entrega en un grupo
+      description: >-
+        Solo lo de QUIEN CONSULTA (el beneficiario sale del token, nunca de un parámetro):
+        sin datos de otros integrantes. Respuesta mínima (regla 90.1.8): el número de cuenta
+        solo enmascarado. Importes como cadena decimal con su moneda. 404 NO se usa para «no
+        tengo turno»: eso es 200 con turnoNumero nulo.
+      parameters:
+        - { name: grupoId, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: El cobro (puede no tener turno, cuenta ni entrega todavía)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MiCobro' }
+        '403': { description: No es integrante del grupo }
+        '401': { description: Sin token válido }
+components:
+  schemas:
+    Dinero:
+      type: object
+      required: [monto, moneda]
+      properties:
+        monto: { type: string, pattern: '^\d+\.\d{2}$' }
+        moneda: { type: string, minLength: 3, maxLength: 3 }
+    MiCobro:
+      type: object
+      additionalProperties: false
+      required: [grupoId]
+      properties:
+        grupoId: { type: string, format: uuid }
+        turnoNumero: { type: [integer, 'null'], minimum: 1 }
+        cuentaDestino:
+          type: [object, 'null']
+          required: [cuentaId, numeroEnmascarado, estado]
+          properties:
+            cuentaId: { type: string, format: uuid }
+            numeroEnmascarado: { type: string }
+            entidadFinanciera: { type: [string, 'null'] }
+            estado: { type: string, enum: [PENDIENTE, VERIFICADA, RECHAZADA] }
+            disponibleDesde: { type: [string, 'null'], format: date-time }
+        entrega:
+          type: [object, 'null']
+          required: [entregaId, estado, bruto, deducciones, totalDeducciones, neto]
+          properties:
+            entregaId: { type: string, format: uuid }
+            estado:
+              type: string
+              enum: [PROGRAMADA, LISTA_PARA_ENTREGA, CONFIRMADA, AUTORIZADA, EN_PROCESO_DESEMBOLSO,
+                     ENTREGADA, BLOQUEADA_POR_FONDO_INCOMPLETO, BLOQUEADA_POR_VALIDACION,
+                     RECHAZADA_POR_BENEFICIARIO, ANULADA, REVERSADA]
+            fechaProgramada: { type: [string, 'null'], format: date }
+            fechaEntrega: { type: [string, 'null'], format: date-time }
+            bruto: { $ref: '#/components/schemas/Dinero' }
+            totalDeducciones: { $ref: '#/components/schemas/Dinero' }
+            neto: { $ref: '#/components/schemas/Dinero' }
+            deducciones:
+              type: array
+              items:
+                type: object
+                required: [tipo, descripcion, monto]
+                properties:
+                  tipo: { type: string }
+                  descripcion: { type: string, maxLength: 200 }
+                  monto: { $ref: '#/components/schemas/Dinero' }

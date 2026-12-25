@@ -1,0 +1,77 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarRecargas",
+  "metodo": "get",
+  "ruta": "/billetera/recargas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "ordenRecargaId": "bb8232be-29f2-4f30-8270-ed8ee57511ee",
+            "cuentaBilleteraId": "807dc96d-6cac-44bb-8cd1-4dd6ed2a4e28",
+            "estado": "estado",
+            "medio": "medio",
+            "bruto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "acreditara": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "solicitadaEn": "2026-01-15T10:30:00Z",
+            "expiraEn": "2026-01-15T10:30:00Z",
+            "acreditadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "79b2a2c3-97c8-4b43-8e7a-e980117aee06"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "79b2a2c3-97c8-4b43-8e7a-e980117aee06"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "ordenRecargaId": "bb8232be-29f2-4f30-8270-ed8ee57511ee",
+            "cuentaBilleteraId": "807dc96d-6cac-44bb-8cd1-4dd6ed2a4e28",
+            "estado": "estado",
+            "medio": "medio",
+            "bruto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "acreditara": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "solicitadaEn": "2026-01-15T10:30:00Z",
+            "expiraEn": "2026-01-15T10:30:00Z",
+            "acreditadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "79b2a2c3-97c8-4b43-8e7a-e980117aee06"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU10-10",
+        "mensaje": "Cursor incompleto",
+        "detalle": {},
+        "trazaId": "traza-listarRecargas-rechazo"
+      }
+    }
+  }
+}

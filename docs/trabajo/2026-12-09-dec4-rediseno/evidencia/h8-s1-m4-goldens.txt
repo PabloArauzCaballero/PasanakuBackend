@@ -1,0 +1,8 @@
+H8.S1.M4 / H8.S1.M3 — suite tras mergear dec3-a, b2 y c (dec4, 2026-12-09, Linux, Flutter 3.44.8).
+1) apps/movil `flutter test -j 2`: primera corrida +2227 ~1 -65. Clasificación:
+   - TEST_BUG (4 tests): cu10_recargar_saldo_test (3) y recarga_estados_test (1) usaban enterText; b2 cambió Recargar a teclado propio. Se pasaron a `teclearMonto` (aserciones intactas) → «+11: All tests passed!».
+   - Goldens (61 casos, 14 archivos): PNG en conflicto entre ramas (se tomó la versión de c) vs `Alerta` y cabecera del alta de dec3-a. Regenerados con `--update-goldens` solo esos 14 archivos (64 PNG cambiados).
+   Segunda corrida completa: «+2292 ~1: All tests passed!» (0 fallos; el ~1 es el skip previo).
+2) packages/diseno_flutter `flutter test test/a11y test/goldens test/unidad test/widget`: «+496: All tests passed!». (test/capturas = generadores, no gate; fallan en dev igual por falta de cuadros.)
+3) Revisión visual de los goldens cambiados: hojas antes/ahora (HEAD vs nuevo), 7 hojas con una captura clara y una oscura de cada grupo (21 de 64 miradas); porcentaje de píxeles distintos de los 64 en h8-s1-m4-registro-goldens.txt. Lo visto: cabecera grande «Crear cuenta» con botón volver circular en el alta; ícono de Alerta en círculo tinteado; hoja «Compartir tu tarjeta», portada, ayuda y Estado de tu aporte con desplazamientos leves; ninguna pantalla rota, cortada ni con contraste perdido.
+No cubierto: los 43 PNG restantes se validaron por porcentaje de diferencia y por pertenecer al mismo grupo, no uno por uno → H8.S1.M4 queda A MEDIAS.

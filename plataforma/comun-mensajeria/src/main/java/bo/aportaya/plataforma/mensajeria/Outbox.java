@@ -29,6 +29,14 @@ public final class Outbox {
     }
 
     public void emitir(DSLContext dsl, EventoDominio evento) {
+        java.util.Map<String, Object> metadatos = new java.util.HashMap<>();
+        metadatos.put("tema", evento.tema());
+        // R12-03: solo una traza valida (Traza.canonico) se persiste y se reenvia; si no, la del correlation_id.
+        metadatos.put(
+                "trace_id",
+                bo.aportaya.plataforma.dominio.Traza.canonico(org.slf4j.MDC.get("trazaId"))
+                        .orElse(evento.correlationId().toString()));
+
         dsl.insertInto(DSL.table(DSL.name(esquema, "evento_dominio")))
                 .columns(
                         DSL.field("id"),
@@ -49,7 +57,7 @@ public final class Outbox {
                         DSL.val(evento.agregado()),
                         DSL.val(evento.agregadoId()),
                         DSL.val(comoJson(evento.carga())),
-                        DSL.val(comoJson(Map.of("tema", evento.tema()))),
+                        DSL.val(comoJson(metadatos)),
                         DSL.val(evento.correlationId()),
                         DSL.field("now()"),
                         DSL.val("PENDIENTE"),

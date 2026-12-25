@@ -1,0 +1,6 @@
+== r10-16-healthcheck-y-otel-a-vp
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+kong running
+      5 LLEGO GET /cuentas-bancarias/<uuid>/verificaci%6fn-de-prueba ua=
+      2 LLEGO POST /cuentas-bancarias/<uuid>/verificaci%6fn-de-prueba ua=lua-resty-http/0.17.2 (Lua) ng

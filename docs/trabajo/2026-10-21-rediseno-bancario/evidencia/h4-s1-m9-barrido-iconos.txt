@@ -1,0 +1,15 @@
+H4.S1.M9 — barrido de Icons.* de Material a IconosDeMarca (Lucide, ADR-053) — 2026-12-09
+Cambio: 118 usos (≈75 íconos distintos) en apps/movil/lib sustituidos por sustantivos de `IconosDeMarca`
+  (packages/diseno_flutter/lib/atomos/iconos_de_marca.dart: +57 sustantivos nuevos; el resto reutiliza los existentes: avisos, seguir, listo,
+  verificada, enEspera, estadoError, estadoInfo, compartir, billetera, tramiteFallido). Los tests de apps/movil que buscaban el ícono viejo se
+  actualizaron al sustantivo; dos pruebas (roles_color_acento: notificación; pantalla_detalle_miembro: «Volver») siguen con Icons.* porque ese ícono
+  lo dibuja un componente del PAQUETE (fuera del alcance de la fila).
+Prueba (DoD): git grep -n "Icons\." apps/movil/lib | wc -l  ->  0   (sin excepciones en lib)
+  flutter analyze (apps/movil) -> No issues found! ; dart format --set-exit-if-changed -> ok ; verificar_frontend.py movil -> TODO OK
+  flutter test (billetera pasanaku identidad alianzas navegacion widget unidad contrato) -> +1425: All tests passed!
+  Goldens: tras el barrido cambiaron 172 (esperado: la línea base estaba en verde); regenerados en Linux con
+  `flutter test test/goldens --update-goldens --concurrency=1` y luego `flutter test test/goldens` -> +322: All tests passed! (dos corridas)
+Visual: mirados perfil (claro 412), alta datos (claro 412), ingreso (claro 412) y billetera (oscuro 360): glifos Lucide de trazo uniforme,
+  sin recuadros «tofu», sin desbordes; el ícono de fecha, persona, celular y cámara se leen igual que antes.
+NO CUBIERTO: los íconos de los componentes de packages/diseno_flutter que aún usan Icons.* (p. ej. bandeja, atrás de PantallaConCabecera):
+  fuera de apps/movil/lib; queda anotado como deuda.

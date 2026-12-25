@@ -1,0 +1,3 @@
+$ flutter test test/widget/portada_test.dart test/widget/pautas_publicas_test.dart test/widget/pantalla_de_saldo_test.dart test/widget/tutoriales test/widget/acceso_escanear_test.dart test/billetera/recargar_inicio_test.dart test/widget/pantalla_extracto_test.dart   (plazo 420 s)
+00:04 +54: All tests passed!
+exit=0

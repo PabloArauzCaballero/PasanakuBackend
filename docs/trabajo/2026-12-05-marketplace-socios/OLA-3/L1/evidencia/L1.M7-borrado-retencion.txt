@@ -1,0 +1,10 @@
+$ ./gradlew :servicios:conversaciones:integrationTest --tests "*CU157*" -> EXIT=0
+$ ./gradlew :servicios:conversaciones:webTest -> EXIT=0
+integrationTest  CU157BorrarMensajeTest                     tests=5 skipped=0 failures=0 errors=0
+webTest          CarpetasWebTest                            tests=4 skipped=0 failures=0 errors=0
+webTest          ConversacionesWebTest                      tests=7 skipped=0 failures=0 errors=0
+webTest          EsqueletoDeTiempoRealWebTest               tests=6 skipped=0 failures=0 errors=0
+webTest          EsqueletoWebTest                           tests=27 skipped=0 failures=0 errors=0
+webTest          MensajesWebTest                            tests=9 skipped=0 failures=0 errors=0
+webTest          SeguridadWebTest                           tests=6 skipped=0 failures=0 errors=0
+Retencion: purga real en PostgreSQL (trigger R-CHT-01 exige vencimiento y sin denuncia abierta); baja de adjuntos contra AlmacenDeEnsayo (MinIO doble, L1-A5).

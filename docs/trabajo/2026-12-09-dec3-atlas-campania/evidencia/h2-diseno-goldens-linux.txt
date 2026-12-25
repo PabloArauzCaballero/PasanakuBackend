@@ -1,0 +1,84 @@
+Resolving dependencies...
+Downloading packages...
+  accessibility_tools 2.8.0 (3.0.0 available)
+  clock 1.1.2 (1.1.3 available)
+  crypto 3.0.7 (3.0.8 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  qr 3.0.2 (4.0.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.16 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  uuid 4.6.0 (4.7.0 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+19 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/estrellas_golden_test.dart
+00:00 +0: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/estrellas_golden_test.dart: estrellas · claro
+00:00 +1: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_niveles_golden_test.dart: cada nivel pinta lo suyo
+00:00 +2: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_niveles_golden_test.dart: cada nivel pinta lo suyo
+00:00 +3: loading /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/ilustraciones_golden_test.dart
+00:00 +3: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_niveles_golden_test.dart: el nivel por defecto sigue siendo el de siempre
+00:00 +4: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_niveles_golden_test.dart: tarjeta niveles · claro
+00:01 +5: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_niveles_golden_test.dart: tarjeta niveles · oscuro
+00:01 +6: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/ilustraciones_golden_test.dart: las cuatro ilustraciones · claro
+00:02 +7: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/chat/chat_golden_test.dart: organismos del chat · claro
+00:02 +8: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/chat/chat_golden_test.dart: organismos del chat · claro
+00:03 +9: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/chat/chat_golden_test.dart: organismos del chat · oscuro
+00:03 +10: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/chat/chat_golden_test.dart: (tearDownAll)
+00:05 +10: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Átomos · botones · claro
+00:06 +11: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Átomos · botones · claro
+00:06 +12: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/marca_golden_test.dart: la apertura, cuadro por cuadro
+00:06 +13: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Átomos · botones · oscuro
+00:06 +14: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Átomos · campos · claro
+00:07 +15: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Átomos · campos · oscuro
+00:07 +16: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/carrusel_de_categorias_golden_test.dart: carrusel de categorías · claro
+00:07 +17: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/carrusel_de_categorias_golden_test.dart: carrusel de categorías · claro
+00:08 +18: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/carrusel_de_categorias_golden_test.dart: carrusel de categorías · claro
+00:08 +19: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Átomos · indicadores · claro
+00:08 +20: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/carrusel_de_categorias_golden_test.dart: carrusel de categorías · oscuro
+00:08 +21: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Átomos · indicadores · oscuro
+00:08 +22: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Moléculas · claro
+00:08 +23: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Moléculas · oscuro
+00:08 +24: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Organismos · claro
+00:09 +25: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_mi_turno_llego_golden_test.dart: mi turno llegó · claro · 360 dp
+00:09 +26: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_mi_turno_llego_golden_test.dart: mi turno llegó · claro · 360 dp
+00:09 +27: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_mi_turno_llego_golden_test.dart: mi turno llegó · claro · 360 dp
+00:09 +28: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Móviles · oscuro
+00:09 +29: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Móviles · oscuro
+00:09 +30: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_mi_turno_llego_golden_test.dart: mi turno llegó · claro · 412 dp
+00:09 +31: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Reputación · etapas · claro
+00:09 +32: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_mi_turno_llego_golden_test.dart: mi turno llegó · oscuro · 412 dp
+00:09 +33: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Reputación · etapas · oscuro
+00:09 +34: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_mi_turno_llego_golden_test.dart: mi turno llegó · claro · 600 dp
+00:09 +35: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_mi_turno_llego_golden_test.dart: mi turno llegó · oscuro · 600 dp
+00:10 +36: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/atomos_h4_s1_golden_test.dart: atomos h4.s1 · claro
+00:11 +37: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/superficies_golden_test.dart: hoja inferior · claro
+00:11 +38: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/superficies_golden_test.dart: hoja inferior · claro
+00:11 +39: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/superficies_golden_test.dart: diálogo · claro
+00:11 +40: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/superficies_golden_test.dart: aviso · claro
+00:12 +41: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/superficies_golden_test.dart: hoja inferior · oscuro
+00:12 +42: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/superficies_golden_test.dart: diálogo · oscuro
+00:12 +43: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/organismos_h4_golden_test.dart: tarjeta de grupo · claro
+00:12 +44: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/organismos_h4_golden_test.dart: tarjeta de grupo · claro
+00:13 +45: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/organismos_h4_golden_test.dart: estados · claro
+00:13 +46: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/organismos_h4_golden_test.dart: teclado numérico · claro
+00:13 +47: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/organismos_h4_golden_test.dart: tarjeta de grupo · oscuro
+00:13 +48: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · claro · 360 dp
+00:13 +49: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · claro · 360 dp
+00:13 +50: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · claro · 360 dp
+00:14 +51: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · oscuro · 360 dp
+00:14 +52: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · claro · 412 dp
+00:14 +53: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · oscuro · 412 dp
+00:14 +54: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · claro · 600 dp
+00:14 +55: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · oscuro · 600 dp
+00:14 +56: All tests passed!

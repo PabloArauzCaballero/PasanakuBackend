@@ -43,6 +43,7 @@ public class CU27RestringirDeudor {
     private final ExpedienteRepositorio expedientes;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final FirmezaDelExpediente firmeza;
 
     public CU27RestringirDeudor(
             Datos datos,
@@ -51,7 +52,8 @@ public class CU27RestringirDeudor {
             DeudaRepositorio deudas,
             ExpedienteRepositorio expedientes,
             Outbox outbox,
-            Reloj reloj) {
+            Reloj reloj,
+            FirmezaDelExpediente firmeza) {
         this.datos = datos;
         this.gestion = gestion;
         this.fondos = fondos;
@@ -59,6 +61,7 @@ public class CU27RestringirDeudor {
         this.expedientes = expedientes;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.firmeza = firmeza;
     }
 
     @Transactional
@@ -81,6 +84,16 @@ public class CU27RestringirDeudor {
             if (entrada.motivo() == null || entrada.motivo().isBlank()) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(27, 2), "Una restriccion sin motivo escrito no se puede apelar.");
+            }
+
+            // H3.S6.M1 · regla 91.4: no se sanciona antes de que el expediente este FIRME (descargo vencido o resuelto,
+            // y apelacion cerrada). Se mide con el reloj inyectado, no con uno propio.
+            var situacion = firmeza.de(dsl, expediente, ahora);
+            if (!situacion.esFirme()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(27, 8),
+                        "El incumplimiento todavia no esta firme (" + situacion + "): no se restringe a nadie "
+                                + "antes de que termine su descargo y su apelacion.");
             }
 
             // R-GAR-05: una vigente por usuario. La segunda no abre otra.

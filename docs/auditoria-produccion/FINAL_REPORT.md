@@ -75,7 +75,7 @@ cableados y corriendo de verdad en CI (encuentran vulnerabilidades reales, no si
 |---|---|---|
 | Mergear PR #1 (`ci(security): instalar estandar y aplicar spotless`) | Pablo | 1 clic — [PR #1](https://github.com/PabloArauzCaballero/PasanakuBackend/pull/1) |
 | Mergear PR #2 (micro-PR troncal: CycloneDX + Redis) | Pablo | 1 clic — [PR #2](https://github.com/PabloArauzCaballero/PasanakuBackend/pull/2) |
-| Aplicar el ruleset mínimo `proteccion-minima` | Pablo | `gh api --method POST repos/PabloArauzCaballero/PasanakuBackend/rulesets --input entregables/ruleset-minimo.json` |
+| Aplicar el ruleset mínimo `proteccion-minima` | Pablo | `gh api --method POST repos/PabloArauzCaballero/PasanakuBackend/rulesets --input docs/entregables/ruleset-minimo.json` |
 | Redis en Coolify (producción) | Quien administra Coolify | Agregar el servicio Redis al stack desplegado, según ADR-050 |
 | `APORTAYA_CORS_ORIGENES` en cada entorno no-local/test | Quien despliega | Variable de entorno con el dominio real — sin ella el gateway no arranca (fail-closed, a propósito) |
 | Decidir F-04 (CRITICAL sin parche) | Quien apruebe el upgrade de Spring Boot/Cloud/Netty | Upgrade coordinado, fuera de este turno |
@@ -137,7 +137,7 @@ publicaron), F-04, F-06 y F-07. Cuando esos cuatro estén resueltos:
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H2.S2.M3 (real, no sintético) — ver §Desvíos | `HECHO` con desvío declarado | — |
-| H2.S5.M3 | `BLOQUEADO — DECISION_REQUIRED` | Un comando de Pablo (`entregables/ruleset-minimo.json`) |
+| H2.S5.M3 | `BLOQUEADO — DECISION_REQUIRED` | Un comando de Pablo (`docs/entregables/ruleset-minimo.json`) |
 | H2.S6.M5 (CI completo en verde) | `BLOQUEADO` estructural | F-04 (upgrade de dependencias) + F-06/F-07 (cobertura ajena) |
 | H5.S3.M4 (CI verde en SHA final) | `BLOQUEADO` estructural | Mismo motivo que H2.S6.M5 |
 | Carriles PR1–PR4 | `TODO` — sin publicar | Richard, Justin, Leo, Marcelo |

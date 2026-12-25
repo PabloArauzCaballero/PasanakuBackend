@@ -1,0 +1,32 @@
+M23
+  nucleo-financiero integrationTest CU11CostoDelRetiroTest: 4 tests, 0 omitidos, 0 fallos
+M21
+  nucleo-financiero integrationTest CU13RetencionDeRetiroTest: 5 tests, 0 omitidos, 0 fallos
+  nucleo-financiero integrationTest CU13Test: 9 tests, 0 omitidos, 0 fallos
+  nucleo-financiero integrationTest CU13InversionTest: 11 tests, 0 omitidos, 0 fallos
+  nucleo-financiero integrationTest CU13PactoInversionesTest: 2 tests, 0 omitidos, 0 fallos
+  nucleo-financiero integrationTest CU13RechazosTest: 6 tests, 0 omitidos, 0 fallos
+  nucleo-financiero integrationTest CU11RechazosTest: 13 tests, 0 omitidos, 0 fallos
+  nucleo-financiero integrationTest CU17RechazosTest: 4 tests, 0 omitidos, 0 fallos
+M24
+  cumplimiento integrationTest CUSelladoAppendOnlyRolRealTest: 4 tests, 0 omitidos, 0 fallos
+  cumplimiento integrationTest CU05AceptacionAppendOnlyTest: 1 tests, 0 omitidos, 0 fallos
+  cumplimiento integrationTest CU05Test: 13 tests, 0 omitidos, 0 fallos
+  cumplimiento integrationTest CU43Test: 9 tests, 0 omitidos, 0 fallos
+  cumplimiento integrationTest CU43ColaTest: 3 tests, 0 omitidos, 0 fallos
+  identidad integrationTest CUSelladoAppendOnlyRolRealTest: 2 tests, 0 omitidos, 0 fallos
+M16
+  identidad integrationTest CU04DesafiosEntreReplicasTest: 6 tests, 0 omitidos, 0 fallos
+  identidad integrationTest CU04StepUpBitacoraTest: 2 tests, 0 omitidos, 0 fallos
+  identidad integrationTest CU04TotpTest: 6 tests, 0 omitidos, 0 fallos
+  identidad integrationTest CU04SinEnumeracionTest: 3 tests, 0 omitidos, 0 fallos
+M17
+  identidad integrationTest CU04StepUpLigadoTest: 2 tests, 0 omitidos, 0 fallos
+  nucleo-financiero integrationTest SegundoFactorStepUpLigaduraTest: 7 tests, 0 omitidos, 0 fallos
+  nucleo-financiero integrationTest SegundoFactorStepUpTest: 9 tests, 0 omitidos, 0 fallos
+  nucleo-financiero webTest BilleteraFondeoWebTest: 7 tests, 0 omitidos, 0 fallos
+M19
+  identidad integrationTest CU69EmisorMiembroTest: 3 tests, 0 omitidos, 0 fallos
+  identidad integrationTest BuscarPorTelefonoRepositorioTest: 4 tests, 0 omitidos, 0 fallos
+  identidad webTest UsuariosAutorizacionNegativaWebTest: 7 tests, 0 omitidos, 0 fallos
+  grupos test HechosCaidaTest: 7 tests, 0 omitidos, 0 fallos

@@ -111,6 +111,23 @@ retroactivamente los recargos ya aplicados.
 
 ---
 
+### `PreferenciaPagoAutomatico` / `preferencia_pago_automatico`
+
+**Qué es.** La elección de una persona, en un grupo, de que su cuota se pague sola con el saldo de su
+billetera. Una fila por participante (`UNIQUE`), con el interruptor `activo`.
+
+**Para qué sirve (negocio).** Evita que alguien caiga en mora por un olvido cuando ya tiene el saldo. El
+cobro ocurre **al vencer** la fecha límite de pago, solo si el saldo cubre la cuota **completa**; si no
+alcanza no se cobra nada parcial y la cuota sigue por el camino normal (pago manual y mora). Es opcional y
+nunca se enciende por defecto (supuesto recomendado, a confirmar con Pablo).
+
+**Por qué debe existir.** La preferencia es un dato de la persona que el trabajo diario necesita leer; sin
+tabla propia habría que preguntarle al cliente, y el cliente no es fuente de verdad. El cobro en sí lo hace
+el mismo caso de uso del pago con saldo, con clave de idempotencia por cuota, de modo que un segundo disparo
+no cobra dos veces.
+
+---
+
 ### `PlanRegularizacion` / `plan_regularizacion`
 
 **Qué es.** El acuerdo de pago en cuotas para alguien que se atrasó.
@@ -153,6 +170,12 @@ prácticos:
   quiere eliminar.
 - `permiteMontoAbierto` cubre el pago parcial: hay grupos que aceptan que alguien
   ponga la mitad ahora y la mitad después.
+- `monto_comision` es la **línea de comisión de Pasanaku dentro del mismo QR** (H3.S8.M3, D21):
+  un porcentaje único sobre la cuota, cotizado por `tarifas` (`cotizacion_comision_id` la
+  identifica) y sin descuentos ni exenciones. `monto_exacto` es lo que se paga en total; la
+  cuota que llega al pozo es `monto_exacto - monto_comision`, de modo que la comisión nunca
+  sale del pozo. Cero mientras el tarifario cobra cero. Se asienta aparte, como devengo de
+  `tarifas`, no como parte del aporte.
 
 **Por qué debe existir.** Sin orden de cobro no hay forma de saber a qué
 obligación corresponde una transferencia que llegó al banco. Ese cruce es
@@ -300,27 +323,6 @@ Trigger: la suma de pagos acreditados por obligación no puede superar
 
 ---
 
-### `comprobante_manual` (tabla, sin clase equivalente)
-
-**Qué es.** La foto del comprobante que sube el participante cuando pagó por fuera
-del circuito automático.
-
-**Para qué sirve (negocio).** Cubre el caso real más frecuente de fricción:
-alguien transfirió desde su banco sin usar el QR, o pagó en efectivo, y ahora
-reclama que le acrediten. `estadoRevision`, `revisadoPor` y **`segundaRevisionPor`**
-implementan doble control: acreditar un pago que no existe es la forma más simple
-de robar en esta plataforma, y por eso un solo par de ojos no alcanza para montos
-relevantes.
-
-`hashArchivo` detecta el mismo comprobante subido dos veces —para dos aportes
-distintos—, que es el fraude más común y más fácil de intentar.
-
-**Por qué debe existir.** Sin flujo de comprobante manual, la gente que paga por
-fuera queda marcada como morosa injustamente; con flujo manual sin doble revisión
-ni hash, el sistema se vuelve trivial de defraudar.
-
----
-
 ### `ConstanciaPago` / `constancia_pago`
 
 **Qué es.** El comprobante que la plataforma emite, con código de verificación
@@ -353,6 +355,56 @@ quien la aprueba.**
 **Por qué debe existir.** Sin reembolso modelado, "devolver plata" se haría con un
 ajuste manual sobre el saldo, sin rastro, sin aprobación y sin asiento contable.
 Es el hueco por donde se va la plata en sistemas mal diseñados.
+
+---
+
+### `HistorialEstadoPago` / `historial_estado_pago`
+
+**Qué es.** Cada cambio de estado de un pago, como una fila nueva: de qué estado
+salió, a cuál llegó, por qué y cuándo.
+
+**Para qué sirve (negocio).** El pago es el hecho económico y no se edita
+(`R-BIL-30`). Cuando un aporte se compensa porque el libro no lo pudo aplicar, el
+pago pasa a `REVERSADO` agregando una fila acá; la fila del pago queda tal cual se
+escribió. El estado vigente es la última fila; sin filas, el de alta.
+
+**Por qué debe existir.** Un `UPDATE` sobre el pago borra lo que el pago decía antes
+y deja a la base sin forma de probarlo. Con el historial, desde cada estado se sale
+una sola vez (`uq_historial_estado_pago_salida`): dos reversos simultáneos del mismo
+pago no pueden pasar los dos.
+
+---
+
+### `HistorialEstadoWebhook` / `historial_estado_webhook`
+
+**Qué es.** Cómo terminó de procesarse cada aviso de la pasarela: de qué estado salió
+(`RECIBIDO`), a cuál llegó (`PROCESADO`, `DESCARTADO` o `FALLIDO`), el motivo y el pago
+que acreditó, si lo hubo.
+
+**Para qué sirve (negocio).** El aviso en crudo es el respaldo de una conciliación y no se
+edita (`R-BIL-30`, regla 91.1.3). Su resultado se agrega acá; la fila del aviso queda tal
+cual llegó. El estado vigente es la última fila; sin filas, `RECIBIDO`.
+
+**Por qué debe existir.** Un `UPDATE` sobre el aviso borra lo que la pasarela dijo y cómo
+lo tratamos. Desde cada estado se sale una sola vez (`uq_historial_estado_webhook_salida`).
+
+---
+
+### `HistorialEstadoReembolso` / `historial_estado_reembolso`
+
+**Qué es.** Cada cambio de estado de un reembolso: de qué estado a cuál, quién lo
+ejecutó y cuándo.
+
+**Para qué sirve (negocio).** La aprobación de un reembolso (`SOLICITADO` →
+`EJECUTADO`) queda como una fila nueva con quien aprobó, en vez de pisar la
+solicitud (`R-BIL-30`). Quien pidió la devolución y quien la aprobó quedan los dos
+a la vista, cada uno en su fila.
+
+**Por qué debe existir.** La devolución es la única salida legítima de plata que ya
+entró. Si la aprobación se escribe con `UPDATE`, una segunda escritura puede cambiar
+quién aprobó sin dejar rastro. Con el historial append-only y una sola salida por
+estado (`uq_historial_estado_reembolso_salida`), dos aprobaciones simultáneas no
+devuelven la plata dos veces.
 
 ---
 
@@ -470,7 +522,10 @@ antes de procesarla.
 **Para qué sirve (negocio).** Es el punto de entrada del dinero automático, y por
 eso es también el punto de mayor riesgo. Dos protecciones críticas:
 
-1. **`claveIdempotencia` es `UNIQUE`.** Las pasarelas reenvían el mismo evento —lo
+1. **`claveIdempotencia` es única, y la unicidad es GLOBAL** (proveedor + clave, entre meses): la
+   tabla está particionada por mes de `recibido_en` y retiene 24 meses (P-15), y un `UNIQUE` de una
+   tabla particionada tiene que incluir la columna de partición, así que la garantiza `webhook_clave`
+   (sin particionar). Las pasarelas reenvían el mismo evento —lo
    hacen sistemáticamente, por diseño, cuando no reciben confirmación a tiempo. Sin
    idempotencia, **un reintento del proveedor acredita el aporte dos veces**. Ese
    es el bug clásico que descuadra la bolsa y hace que alguien cobre de más.
@@ -485,6 +540,20 @@ proveedor, lo que vale es lo que él mandó, no lo que el sistema entendió.
 **Por qué debe existir.** Sin persistir los webhooks, un fallo de procesamiento
 pierde el evento para siempre y el pago nunca se acredita. Con la tabla, se
 reintenta (`intentosProcesamiento`) o se manda a cola muerta para revisión manual.
+
+---
+
+### `WebhookClave` / `webhook_clave`
+
+**Qué es.** El índice de deduplicación de los avisos de la pasarela: una fila por (proveedor, clave del
+evento), con el aviso al que pertenece y el mes en que llegó.
+
+**Para qué sirve (negocio).** Que el mismo evento reenviado un mes después siga siendo un duplicado y no
+acredite el aporte dos veces. Vive aparte de `webhook_pasarela` porque esa tabla se parte por mes para poder
+purgar lo vencido (24 meses) sin `DELETE`, y la unicidad global no cabe en una tabla particionada.
+
+**Por qué debe existir.** No es un hecho de dinero ni se sella: es un índice. La función de mantenimiento
+borra sus filas junto con la partición vencida de su aviso.
 
 ---
 
@@ -604,7 +673,6 @@ favor inexistente.
 | `ProveedorPago` | Si se cae el banco A el día de vencimiento, nadie puede pagar. |
 | `IntentoPago` | Los pagos fallidos no dejan rastro y el soporte no puede diagnosticar. |
 | `Pago` | No hay hecho económico; el "pagué" vuelve a ser palabra contra palabra. |
-| `comprobante_manual` | O se castiga injustamente a quien pagó por fuera, o se abre la puerta al fraude. |
 | `Conciliacion` + `Excepcion` | El saldo del grupo es una opinión, no un hecho. |
 | `WebhookPasarela` | Un reintento de la pasarela acredita dos veces el mismo aporte. |
 | Doble partida | Los descuadres se descubren meses después, sin forma de reconstruirlos. |

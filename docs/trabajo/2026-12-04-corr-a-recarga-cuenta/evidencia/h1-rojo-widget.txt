@@ -1,0 +1,41 @@
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.1.0 available)
+Got dependencies!
+57 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/pantalla_recargar_test.dart
+00:00 +0: volver a entrar a Recargar empieza una recarga nueva, no muestra la orden anterior
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: no matching candidates
+  Actual: _TextWidgetFinder:<Found 1 widget with text "Simular pago": [
+            Text("Simular pago", textAlign: center, overflow: ellipsis, maxLines: 2, dependencies:
+[DefaultSelectionStyle, DefaultTextStyle, MediaQuery]),
+          ]>
+   Which: means one was found but none were expected
+la orden anterior no puede reaparecer al volver
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/pantalla_recargar_test.dart:161:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/pantalla_recargar_test.dart line 161
+The test description was:
+  volver a entrar a Recargar empieza una recarga nueva, no muestra la orden anterior
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:01 +0 -1: volver a entrar a Recargar empieza una recarga nueva, no muestra la orden anterior [E]
+  Test failed. See exception logs above.
+  The test description was: volver a entrar a Recargar empieza una recarga nueva, no muestra la orden anterior
+  
+00:01 +0 -1: Some tests failed.
+
+Failing tests:
+  /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/pantalla_recargar_test.dart: volver a entrar a Recargar empieza una recarga nueva, no muestra la orden anterior
+exit=1

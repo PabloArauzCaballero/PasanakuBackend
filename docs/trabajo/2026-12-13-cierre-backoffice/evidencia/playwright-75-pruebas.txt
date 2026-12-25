@@ -1,0 +1,106 @@
+[WebServer] (node:80057) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:80061) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:80065) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:80066) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:80066) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] ▲ [WARNING] NG8113: Campo is not used within the template of AbrirCaso [plugin angular-compiler]
+[WebServer] 
+[WebServer]     /private/tmp/aportaya-backoffice-continuacion/apps/backoffice/src/app/rutas/cumplimiento/alertas/abrir-caso.ts:22:21:
+[WebServer]       22 │   imports: [Dialogo, Campo, AreaDeTexto, ErrorDeEnvio],
+[WebServer]          ╵                      ~~~~~
+[WebServer] 
+[WebServer] 
+[WebServer] ▲ [WARNING] NG8113: ExportarListado is not used within the template of PantallaBitacora [plugin angular-compiler]
+[WebServer] 
+[WebServer]     /private/tmp/aportaya-backoffice-continuacion/apps/backoffice/src/app/rutas/sistemas/bitacora/pantalla-bitacora.ts:36:158:
+[WebServer]       36 │ ...doDeError, EstadoVacio, ExportarListado, Fecha, Paginacion, Tab...
+[WebServer]          ╵                            ~~~~~~~~~~~~~~~
+[WebServer] 
+[WebServer] 
+
+Running 75 tests using 1 worker
+
+(node:80089) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › e2e/autenticador-obligatorio.e2e.ts:48:7 › L2 · autenticador obligatorio al ingresar › sin TOTP no se llega al tablero; con el QR y el primer código, sí (514ms)
+  ✓   2 [chromium] › e2e/autenticador-obligatorio.e2e.ts:80:11 › L2 · autenticador obligatorio al ingresar › captura del QR · movil · claro (266ms)
+  ✓   3 [chromium] › e2e/autenticador-obligatorio.e2e.ts:80:11 › L2 · autenticador obligatorio al ingresar › captura del QR · movil · oscuro (232ms)
+  ✓   4 [chromium] › e2e/autenticador-obligatorio.e2e.ts:80:11 › L2 · autenticador obligatorio al ingresar › captura del QR · tablet · claro (271ms)
+  ✓   5 [chromium] › e2e/autenticador-obligatorio.e2e.ts:80:11 › L2 · autenticador obligatorio al ingresar › captura del QR · tablet · oscuro (271ms)
+  ✓   6 [chromium] › e2e/autenticador-obligatorio.e2e.ts:80:11 › L2 · autenticador obligatorio al ingresar › captura del QR · escritorio · claro (366ms)
+  ✓   7 [chromium] › e2e/autenticador-obligatorio.e2e.ts:80:11 › L2 · autenticador obligatorio al ingresar › captura del QR · escritorio · oscuro (381ms)
+  ✓   8 [chromium] › e2e/autenticador-obligatorio.e2e.ts:101:5 › SUPER_ADMIN: clave, correo y autenticador antes de abrir la sesión (1.6s)
+  ✓   9 [chromium] › e2e/perfil-autenticador.e2e.ts:17:7 › L2 · Mi perfil → Autenticador › rota el autenticador: código actual, QR nuevo y primer código (463ms)
+  ✓  10 [chromium] › e2e/stepup-por-correo.e2e.ts:17:7 › alta de usuario interno con el código del correo — escritorio × light (1.5s)
+  ✓  11 [chromium] › e2e/stepup-por-correo.e2e.ts:17:7 › alta de usuario interno con el código del correo — escritorio × dark (1.4s)
+  ✓  12 [chromium] › e2e/visual-guia-procedimientos.e2e.ts:28:9 › «Ver procedimiento» lleva a la sección de la guía — movil × light (726ms)
+  ✓  13 [chromium] › e2e/visual-guia-procedimientos.e2e.ts:28:9 › «Ver procedimiento» lleva a la sección de la guía — movil × dark (716ms)
+  ✓  14 [chromium] › e2e/visual-guia-procedimientos.e2e.ts:28:9 › «Ver procedimiento» lleva a la sección de la guía — tablet × light (754ms)
+  ✓  15 [chromium] › e2e/visual-guia-procedimientos.e2e.ts:28:9 › «Ver procedimiento» lleva a la sección de la guía — tablet × dark (749ms)
+  ✓  16 [chromium] › e2e/visual-guia-procedimientos.e2e.ts:28:9 › «Ver procedimiento» lleva a la sección de la guía — escritorio × light (1.0s)
+  ✓  17 [chromium] › e2e/visual-guia-procedimientos.e2e.ts:28:9 › «Ver procedimiento» lleva a la sección de la guía — escritorio × dark (979ms)
+  ✓  18 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:53:9 › alta de usuario interno, botón primario — movil × light (446ms)
+  ✓  19 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:68:9 › roles internos, tarjetas y formulario — movil × light (475ms)
+  ✓  20 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:78:9 › catálogo, vista general de enlace_pago_rapido — movil × light (488ms)
+  ✓  21 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:53:9 › alta de usuario interno, botón primario — movil × dark (429ms)
+  ✓  22 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:68:9 › roles internos, tarjetas y formulario — movil × dark (456ms)
+  ✓  23 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:78:9 › catálogo, vista general de enlace_pago_rapido — movil × dark (418ms)
+  ✓  24 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:53:9 › alta de usuario interno, botón primario — tablet × light (450ms)
+  ✓  25 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:68:9 › roles internos, tarjetas y formulario — tablet × light (469ms)
+  ✓  26 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:78:9 › catálogo, vista general de enlace_pago_rapido — tablet × light (404ms)
+  ✓  27 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:53:9 › alta de usuario interno, botón primario — tablet × dark (466ms)
+  ✓  28 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:68:9 › roles internos, tarjetas y formulario — tablet × dark (468ms)
+  ✓  29 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:78:9 › catálogo, vista general de enlace_pago_rapido — tablet × dark (422ms)
+  ✓  30 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:53:9 › alta de usuario interno, botón primario — escritorio × light (454ms)
+  ✓  31 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:68:9 › roles internos, tarjetas y formulario — escritorio × light (473ms)
+  ✓  32 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:78:9 › catálogo, vista general de enlace_pago_rapido — escritorio × light (450ms)
+  ✓  33 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:53:9 › alta de usuario interno, botón primario — escritorio × dark (454ms)
+  ✓  34 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:68:9 › roles internos, tarjetas y formulario — escritorio × dark (487ms)
+  ✓  35 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:78:9 › catálogo, vista general de enlace_pago_rapido — escritorio × dark (449ms)
+  ✓  36 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:97:7 › módulos integrados: tarifario, mensajería, catálogos y grafo — movil × light (651ms)
+  ✓  37 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:97:7 › módulos integrados: tarifario, mensajería, catálogos y grafo — movil × dark (621ms)
+  ✓  38 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:97:7 › módulos integrados: tarifario, mensajería, catálogos y grafo — tablet × light (593ms)
+  ✓  39 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:97:7 › módulos integrados: tarifario, mensajería, catálogos y grafo — tablet × dark (595ms)
+  ✓  40 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:97:7 › módulos integrados: tarifario, mensajería, catálogos y grafo — escritorio × light (784ms)
+  ✓  41 [chromium] › e2e/visual-l5-visuales-rotos.e2e.ts:97:7 › módulos integrados: tarifario, mensajería, catálogos y grafo — escritorio × dark (785ms)
+  ✓  42 [chromium] › e2e/visual-parametros-cuatro-ojos.e2e.ts:53:9 › L10 — bandeja, propuesta propia e historial movil × light (1.3s)
+  ✓  43 [chromium] › e2e/visual-parametros-cuatro-ojos.e2e.ts:53:9 › L10 — bandeja, propuesta propia e historial movil × dark (1.3s)
+  ✓  44 [chromium] › e2e/visual-parametros-cuatro-ojos.e2e.ts:53:9 › L10 — bandeja, propuesta propia e historial tablet × light (1.3s)
+  ✓  45 [chromium] › e2e/visual-parametros-cuatro-ojos.e2e.ts:53:9 › L10 — bandeja, propuesta propia e historial tablet × dark (1.3s)
+  ✓  46 [chromium] › e2e/visual-parametros-cuatro-ojos.e2e.ts:53:9 › L10 — bandeja, propuesta propia e historial escritorio × light (1.3s)
+  ✓  47 [chromium] › e2e/visual-parametros-cuatro-ojos.e2e.ts:53:9 › L10 — bandeja, propuesta propia e historial escritorio × dark (1.3s)
+  ✓  48 [chromium] › e2e/visual-parametros-cuatro-ojos.e2e.ts:79:7 › L10 — rechazo con motivo: error en el campo, envío y aviso (movil × dark) (1.3s)
+  ✓  49 [chromium] › e2e/visual-parametros-cuatro-ojos.e2e.ts:79:7 › L10 — rechazo con motivo: error en el campo, envío y aviso (escritorio × light) (1.4s)
+  ✓  50 [chromium] › e2e/visual-parametros-cuatro-ojos.e2e.ts:107:5 › L10 — el diálogo de rechazo atrapa el foco, cierra con Escape y devuelve el foco (tablet claro) (1.2s)
+  ✓  51 [chromium] › e2e/visual-reportes.e2e.ts:50:9 › reportes catálogo — movil × light (293ms)
+  ✓  52 [chromium] › e2e/visual-reportes.e2e.ts:56:9 › reportes ejecución fallida — movil × light (413ms)
+  ✓  53 [chromium] › e2e/visual-reportes.e2e.ts:50:9 › reportes catálogo — movil × dark (291ms)
+  ✓  54 [chromium] › e2e/visual-reportes.e2e.ts:56:9 › reportes ejecución fallida — movil × dark (413ms)
+  ✓  55 [chromium] › e2e/visual-reportes.e2e.ts:50:9 › reportes catálogo — tablet × light (298ms)
+  ✓  56 [chromium] › e2e/visual-reportes.e2e.ts:56:9 › reportes ejecución fallida — tablet × light (399ms)
+  ✓  57 [chromium] › e2e/visual-reportes.e2e.ts:50:9 › reportes catálogo — tablet × dark (279ms)
+  ✓  58 [chromium] › e2e/visual-reportes.e2e.ts:56:9 › reportes ejecución fallida — tablet × dark (401ms)
+  ✓  59 [chromium] › e2e/visual-reportes.e2e.ts:50:9 › reportes catálogo — escritorio × light (298ms)
+  ✓  60 [chromium] › e2e/visual-reportes.e2e.ts:56:9 › reportes ejecución fallida — escritorio × light (419ms)
+  ✓  61 [chromium] › e2e/visual-reportes.e2e.ts:50:9 › reportes catálogo — escritorio × dark (303ms)
+  ✓  62 [chromium] › e2e/visual-reportes.e2e.ts:56:9 › reportes ejecución fallida — escritorio × dark (420ms)
+  ✓  63 [chromium] › e2e/visual-servicios-slo-ficha.e2e.ts:70:9 › lista con «Operativo · SLO incumplido» — movil × light (1.2s)
+  ✓  64 [chromium] › e2e/visual-servicios-slo-ficha.e2e.ts:78:9 › ficha de kyc con teclado — movil × light (1.3s)
+  ✓  65 [chromium] › e2e/visual-servicios-slo-ficha.e2e.ts:70:9 › lista con «Operativo · SLO incumplido» — movil × dark (1.2s)
+  ✓  66 [chromium] › e2e/visual-servicios-slo-ficha.e2e.ts:78:9 › ficha de kyc con teclado — movil × dark (1.3s)
+  ✓  67 [chromium] › e2e/visual-servicios-slo-ficha.e2e.ts:70:9 › lista con «Operativo · SLO incumplido» — tablet × light (1.2s)
+  ✓  68 [chromium] › e2e/visual-servicios-slo-ficha.e2e.ts:78:9 › ficha de kyc con teclado — tablet × light (1.3s)
+  ✓  69 [chromium] › e2e/visual-servicios-slo-ficha.e2e.ts:70:9 › lista con «Operativo · SLO incumplido» — tablet × dark (1.2s)
+  ✓  70 [chromium] › e2e/visual-servicios-slo-ficha.e2e.ts:78:9 › ficha de kyc con teclado — tablet × dark (1.3s)
+  ✓  71 [chromium] › e2e/visual-servicios-slo-ficha.e2e.ts:70:9 › lista con «Operativo · SLO incumplido» — escritorio × light (1.2s)
+  ✓  72 [chromium] › e2e/visual-servicios-slo-ficha.e2e.ts:78:9 › ficha de kyc con teclado — escritorio × light (1.3s)
+  ✓  73 [chromium] › e2e/visual-servicios-slo-ficha.e2e.ts:70:9 › lista con «Operativo · SLO incumplido» — escritorio × dark (1.3s)
+  ✓  74 [chromium] › e2e/visual-servicios-slo-ficha.e2e.ts:78:9 › ficha de kyc con teclado — escritorio × dark (1.3s)
+  ✓  75 [chromium] › e2e/visual-servicios-slo-ficha.e2e.ts:97:5 › ficha en error: mensaje accionable con reintento, sin el error crudo — escritorio × light (1.3s)
+
+  75 passed (1.2m)

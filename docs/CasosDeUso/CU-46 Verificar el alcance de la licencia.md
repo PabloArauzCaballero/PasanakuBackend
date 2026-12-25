@@ -129,6 +129,15 @@ Dada una licencia en estado SUSPENDIDA
 Cuando un usuario intenta recargar
 Entonces se rechaza
 Y cuando intenta retirar su saldo, se permite
+
+# Moneda del tope de monto del sandbox (EJEC-7b, B-10, regla 91.1.2; contrato 1.1.0)
+Dado un entorno de prueba con tope de monto en USD
+Cuando se verifica el alcance de su servicio
+Entonces los límites del sandbox traen el monto con su moneda USD
+
+Dado un entorno de prueba cuya moneda todavía no se cargó
+Cuando se verifica el alcance de su servicio
+Entonces el monto viaja con moneda nula y no se supone BOB
 ```
 
 ## Ver también

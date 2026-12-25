@@ -1,0 +1,28 @@
+H6.S2.M4 — DESCARTADO por tipo de detector no admitido (relevo g, 2026-12-03)
+$ sed -n 3,4p despliegue/alertas/reglas.yml
+# Cada regla es DATO: un detector (SQL de solo lectura), un responsable por rol del catalogo
+# sembrado, un procedimiento que existe en el repo, y el evento de notificacion con que se
+$ sed -n 78,84p despliegue/alertas/evaluar_alarmas.py
+def sql_de(regla, clave, config):
+    texto = regla[clave]
+    if texto == "@outbox_detenido":
+        return sql_del_outbox(config, True)
+    if texto == "@outbox_detenido_por_esquema":
+        return sql_del_outbox(config, False)
+    return texto
+$ sed -n 120,123p despliegue/alertas/evaluar_alarmas.py
+    sin_destinatario = 0
+    for regla in config["reglas"]:
+        conteo = int(float(consultar(psql, sql_de(regla, "detector", config), parametros)[0][0]))
+        abierta = previo.get(regla["id"], {}).get("tipo") == "alarma_disparada"
+$ sed -n 141,147p plataforma/comun-pruebas/.../AlarmasContratoTest.java
+            for (String clave : List.of("detector", "evidencia")) {
+                String sql = String.valueOf(r.get(clave));
+                if (sql.startsWith("@")) {
+                    continue;
+                }
+                if (!sql.strip().toLowerCase(java.util.Locale.ROOT).startsWith("select")) {
+                    faltas.add(r.get("id") + "." + clave + ": no empieza con SELECT");
+$ grep -c rule_files despliegue/observabilidad/prometheus.yml
+0
+Conclusion: reglas.yml solo admite detectores SQL (o los macros @outbox_detenido*) evaluados por psql; la metrica aportaya_kafka_cola_muerta_total vive en Prometheus (Micrometer) y Prometheus no tiene rule_files. Una regla sobre la metrica no es expresable en reglas.yml sin cambiar el evaluador (fuera del lote).

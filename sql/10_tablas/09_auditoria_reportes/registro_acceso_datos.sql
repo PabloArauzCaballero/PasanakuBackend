@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS comun.registro_acceso_datos (
   ip_origen                          INET NOT NULL,
   fecha_hora                         TIMESTAMPTZ NOT NULL,
   CONSTRAINT pk_registro_acceso_datos PRIMARY KEY (id, fecha_hora),
-  CONSTRAINT ck_registro_acceso_datos_tipo_dato CHECK (tipo_dato IN ('CUENTA_BANCARIA', 'DOCUMENTO_IDENTIDAD', 'HISTORIAL_PAGOS', 'TELEFONO')),
+  CONSTRAINT ck_registro_acceso_datos_tipo_dato CHECK (tipo_dato IN ('CORREO', 'CUENTA_BANCARIA', 'DOCUMENTO_IDENTIDAD', 'FICHA_PARTICIPANTE', 'HISTORIAL_PAGOS', 'TELEFONO')),
   CONSTRAINT ck_registro_acceso_datos_operacion CHECK (operacion IN ('BUSQUEDA', 'EXPORTACION', 'LECTURA'))
 ) PARTITION BY RANGE (fecha_hora);
 
@@ -30,13 +30,17 @@ BEGIN
     EXECUTE format(
       'CREATE TABLE IF NOT EXISTS comun.registro_acceso_datos_%s PARTITION OF comun.registro_acceso_datos FOR VALUES FROM (%L) TO (%L)',
       to_char(d + (i || ' month')::interval, 'YYYYMM'),
-      d + (i || ' month')::interval,
-      d + ((i + 1) || ' month')::interval);
+      (d + (i || ' month')::interval) AT TIME ZONE 'UTC',
+      (d + ((i + 1) || ' month')::interval) AT TIME ZONE 'UTC');
   END LOOP;
 END $$;
 
-COMMENT ON TABLE comun.registro_acceso_datos IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. [append-only] Poder demostrar todo lo anterior ante un reclamo o un regulador';
-COMMENT ON COLUMN comun.registro_acceso_datos.id IS 'PK';
+-- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).
+ALTER TABLE comun.registro_acceso_datos DROP CONSTRAINT IF EXISTS ck_registro_acceso_datos_tipo_dato;
+ALTER TABLE comun.registro_acceso_datos ADD CONSTRAINT ck_registro_acceso_datos_tipo_dato CHECK (tipo_dato IN ('CORREO', 'CUENTA_BANCARIA', 'DOCUMENTO_IDENTIDAD', 'FICHA_PARTICIPANTE', 'HISTORIAL_PAGOS', 'TELEFONO'));
+
+COMMENT ON TABLE comun.registro_acceso_datos IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. [append-only] El registro de quién consultó datos sensibles de quién, con qué justificación.';
+COMMENT ON COLUMN comun.registro_acceso_datos.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN comun.registro_acceso_datos.usuario_consultor_id IS 'FK, IDX';
 COMMENT ON COLUMN comun.registro_acceso_datos.usuario_afectado_id IS 'FK, IDX';
 COMMENT ON COLUMN comun.registro_acceso_datos.tipo_dato IS 'CK';

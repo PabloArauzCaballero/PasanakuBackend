@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "transparencia.certificado_emitido",
+  "description": "Carga de aportaya.transparencia.certificado_emitido. Extraido de: servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/CU75EmitirCertificado.java",
+  "type": "object",
+  "properties": {
+    "camposIncluidos": {},
+    "codigoVerificacion": {},
+    "expiraEn": {
+      "type": "string"
+    },
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "camposIncluidos",
+    "codigoVerificacion",
+    "expiraEn",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

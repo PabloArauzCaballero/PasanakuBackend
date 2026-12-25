@@ -1,0 +1,9 @@
+$ flutter test capas_propias + encabezado_de_saldo* + barra_pestanas*
+00:06 +28: All tests passed!
+$ dart analyze --fatal-infos lib test
+No issues found!
+$ verificar_frontend.py diseno
+
+TODO OK
+$ grep animadores de layout en héroe y barra
+grep exit 1

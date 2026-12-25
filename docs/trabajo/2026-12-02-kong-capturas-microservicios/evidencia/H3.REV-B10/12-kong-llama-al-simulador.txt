@@ -1,0 +1,10 @@
+== 06-healthcheck-al-simulador
+kong running
+      6 LLEGO GET /qr/s%69mulador/pagos/U ua=
+== 07-otel-al-simulador
+kong running
+== r10-07-otel-al-simulador con KONG_TRACING_INSTRUMENTATIONS=request y SAMPLING_RATE=1 (lo que pone el compose: docker-compose.coolify.yml:97-98)
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+kong running
+     11 LLEGO POST /qr/s%69mulador/pagos/U ua=lua-resty-http/0.17.2 (Lua) ng

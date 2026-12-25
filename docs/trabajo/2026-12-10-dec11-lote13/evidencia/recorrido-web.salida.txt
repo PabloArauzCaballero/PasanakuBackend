@@ -1,0 +1,44 @@
+SALDO ANTES: [
+  'Tu billetera Ayuda Avisos, ninguno sin leer Ocultar saldo Retenido: Bs 0,00 En custodia, s',
+  'Ocultar saldo Retenido: Bs 0,00 En custodia, separado del dinero de la empresa Aportar Rec',
+  'Retenido: Bs 0,00'
+]
+PANTALLA ACREDITADA: [
+  'Volver Recargar Tu recarga se acreditó. Ya está en tu saldo disponible. Acreditado Acredit',
+  'Volver',
+  'Tu recarga se acreditó. Ya está en tu saldo disponible. Acreditado Acreditado: Bs 50,00 Pa',
+  'Tu recarga se acreditó.',
+  'Ya está en tu saldo disponible.',
+  'Acreditado',
+  'Acreditado: Bs 50,00',
+  'Paso 1 de 3: Pedida, hecho. Paso 2 de 3: Confirma el banco, hecho. Paso 3 de 3: Acreditada',
+  'Tu saldo ahora',
+  'Tu saldo ahora: Bs 300,00',
+  'Volver a mi billetera',
+  'Inicio'
+]
+SALDO DESPUES: [
+  'Tu billetera Ayuda Avisos, ninguno sin leer Ocultar saldo Retenido: Bs 0,00 En custodia, s',
+  'Ocultar saldo Retenido: Bs 0,00 En custodia, separado del dinero de la empresa Aportar Rec',
+  'Retenido: Bs 0,00'
+]
+RED:
+200 GET /version
+200 POST /sesiones
+200 GET /billetera/cuentas/propia?moneda=BOB
+200 GET /billetera/e2e00000-0000-4000-8000-0000000b0002/saldo
+200 GET /grupos/participaciones
+200 GET /billetera/e2e00000-0000-4000-8000-0000000b0002/movimientos?limite=100
+422 GET /usuarios/e2e00000-0000-4000-8000-000000000002/verificacion
+200 POST /billetera/cotizaciones
+201 POST /billetera/recargas
+200 GET /billetera/recargas/69977543-c408-480f-8777-8d04253563fa
+200 POST /recargas-de-prueba/69977543-c408-480f-8777-8d04253563fa/pago
+200 GET /billetera/recargas/69977543-c408-480f-8777-8d04253563fa
+200 GET /billetera/e2e00000-0000-4000-8000-0000000b0002/saldo
+200 GET /billetera/e2e00000-0000-4000-8000-0000000b0002/saldo
+200 GET /billetera/e2e00000-0000-4000-8000-0000000b0002/movimientos?limite=100
+200 GET /grupos/participaciones
+200 GET /billetera/e2e00000-0000-4000-8000-0000000b0002/movimientos?limite=100
+200 GET /billetera/e2e00000-0000-4000-8000-0000000b0002/saldo
+CONSOLA: ["Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]

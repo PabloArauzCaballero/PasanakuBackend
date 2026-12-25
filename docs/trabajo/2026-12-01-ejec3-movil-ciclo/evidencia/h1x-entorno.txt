@@ -1,0 +1,85 @@
+# H1.S2.M1 — entorno real (EJEC-3x, 2026-12-03, rama claude/mvp-ejec3x-recorrido @ b471a2a61)
+
+## Imagen de MinIO: fuentes probadas
+quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z -> FAIL (proxy: quay.io no alcanzable)
+minio/minio:{RELEASE...,latest} (Docker Hub) -> FAIL pull access denied (MinIO ya no publica ahi)
+mirror.gcr.io/minio/minio:{RELEASE...,latest} -> FAIL not found
+ghcr.io/minio/minio -> denied; dl.min.io -> sin conexion; github releases -> 403
+=> binario compilado del CODIGO OFICIAL github.com/minio/minio via proxy.golang.org:
+   go install github.com/minio/minio@v0.0.0-20260212201848-7aac2a2c5b7c  (rc=0)
+   go install github.com/minio/mc@v0.0.0-20251106162529-77f82e18b540     (rc=0)
+   minio version DEVELOPMENT.GOGET (commit-id=DEVELOPMENT.GOGET)
+   Diferencia declarada: commit 2026-02-12 en vez del RELEASE.2025-09-07 que fija base.yml; imagen eclipse-temurin:21-jre + binario.
+
+## Stack: bash despliegue/ensayos/ciclo_central_stack.sh --sin-build
+[ciclo 01:39:18] sql vuelta 1: aplicar.sql rc=0
+[ciclo 01:39:18] sql vuelta 1: 60_semillas/sembrar.sql rc=0
+[ciclo 01:39:19] sql vuelta 1: 61_dev/sembrar_dev.sql rc=0
+[ciclo 01:39:21] sql vuelta 2: aplicar.sql rc=0
+[ciclo 01:39:21] sql vuelta 2: 60_semillas/sembrar.sql rc=0
+[ciclo 01:39:21] sql vuelta 2: 61_dev/sembrar_dev.sql rc=0
+[ciclo 01:39:21] semillas: filas antes de la vuelta 2 = 1849 · despues = 1849
+[ciclo 01:39:21] tablas: 463
+[ciclo 01:40:06] imagenes: 16
+[cuentas] creadas: 4 · completadas: 0
+[ciclo 01:40:28] arrancando 15 servicios + gateway + nginx
+[ciclo 01:41:17] servicios healthy: 16/16
+aportaya-aportes	Up 46 seconds (healthy)
+aportaya-auditoria	Up 44 seconds (healthy)
+aportaya-cumplimiento	Up 48 seconds (healthy)
+aportaya-entregas	Up 43 seconds (healthy)
+aportaya-erp	Up 46 seconds (healthy)
+aportaya-garantia	Up 48 seconds (healthy)
+aportaya-gateway	Up 48 seconds (healthy)
+aportaya-grupos	Up 46 seconds (healthy)
+aportaya-identidad	Up About a minute (healthy)
+aportaya-inversiones	Up 46 seconds (healthy)
+aportaya-kafka	Up 12 minutes (healthy)
+aportaya-nginx	Up 42 seconds (healthy)
+aportaya-notificaciones	Up 48 seconds (healthy)
+aportaya-nucleo-financiero	Up 45 seconds (healthy)
+aportaya-organizador	Up 47 seconds (healthy)
+aportaya-pgbouncer	Up 12 minutes (healthy)
+aportaya-postgres	Up 12 minutes (healthy)
+aportaya-publicidad	Up 45 seconds (healthy)
+aportaya-redis	Up 12 minutes (healthy)
+aportaya-tarifas	Up 44 seconds (healthy)
+aportaya-transparencia	Up 48 seconds (healthy)
+[ciclo 01:41:17] nginx /nginx-vivo -> 200
+
+## Jars de entregas y grupos (DESVIO declarado)
+En esta rama no compilan: e41918a62 trajo SOLO los OpenAPI de EJEC-10 (entregas 2.4.0) y EJEC-11 (grupos 2.0.0) sin su codigo:
+error: warnings found and -Werror specified
+/home/user/recorrido/servicios/entregas/src/main/java/bo/aportaya/entregas/web/EntregasController.java:70: error: method does not override or implement a method from a supertype
+Se construyeron en un worktree descartable con esos dos yaml en e41918a62^ (el codigo de servidor de esta rama, sin contrato ajeno):
+  git checkout e41918a62^ -- servicios/{entregas,grupos}/src/main/resources/openapi/*.yaml; ./gradlew :servicios:entregas:bootJar :servicios:grupos:bootJar -> rc=0
+Consecuencia: GET /entregas/mi-cobro y lo nuevo de grupos 2.0.0 NO existen en el servidor (lo esperado: no integrado).
+
+## MinIO real reemplaza al doble s3mock (alias de red 'minio', como base.yml)
+[2026-12-03 01:42:05 UTC]     0B aportaya-archivos/
+aportaya/aportaya-archivos versioning is enabled
+Access permission for `aportaya/aportaya-archivos` is `private`
+
+## docker ps
+aportaya-aportes	aportaya/aportes:local	Up About a minute (healthy)
+aportaya-auditoria	aportaya/auditoria:local	Up About a minute (healthy)
+aportaya-cumplimiento	aportaya/cumplimiento:local	Up About a minute (healthy)
+aportaya-entregas	aportaya/entregas:local	Up About a minute (healthy)
+aportaya-erp	aportaya/erp:local	Up About a minute (healthy)
+aportaya-garantia	aportaya/garantia:local	Up About a minute (healthy)
+aportaya-gateway	aportaya/gateway:local	Up About a minute (healthy)
+aportaya-grupos	aportaya/grupos:local	Up About a minute (healthy)
+aportaya-identidad	aportaya/identidad:local	Up 2 minutes (healthy)
+aportaya-inversiones	aportaya/inversiones:local	Up About a minute (healthy)
+aportaya-kafka	confluentinc/cp-kafka:7.7.1	Up 13 minutes (healthy)
+aportaya-minio	aportaya/minio-desde-fuente:local	Up 44 seconds
+aportaya-nginx	nginx:1.27-alpine	Up About a minute (healthy)
+aportaya-notificaciones	aportaya/notificaciones:local	Up About a minute (healthy)
+aportaya-nucleo-financiero	aportaya/nucleo-financiero:local	Up About a minute (healthy)
+aportaya-organizador	aportaya/organizador:local	Up About a minute (healthy)
+aportaya-pgbouncer	edoburu/pgbouncer:latest	Up 13 minutes (healthy)
+aportaya-postgres	postgres:16	Up 13 minutes (healthy)
+aportaya-publicidad	aportaya/publicidad:local	Up About a minute (healthy)
+aportaya-redis	redis:7.4.2-alpine	Up 13 minutes (healthy)
+aportaya-tarifas	aportaya/tarifas:local	Up About a minute (healthy)
+aportaya-transparencia	aportaya/transparencia:local	Up About a minute (healthy)

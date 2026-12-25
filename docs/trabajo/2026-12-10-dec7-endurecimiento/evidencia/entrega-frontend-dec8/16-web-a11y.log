@@ -1,0 +1,20 @@
+AVISO: sin guardián de RAM (C:/Users/Usuario/.claude/ram-guard/heavy.sh); corriendo directo
+Using Vitest configuration file: /home/user/wt/scripts/vitest-serial.config.mjs
+❯ Building...
+✔ Building...
+Application bundle generation complete. [2.384 seconds] - 2026-12-10T14:01:36.981Z
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/home/user/wt/apps/web[39m
+
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m      Tests [22m [1m[32m8 passed[39m[22m[90m (8)[39m
+[2m   Start at [22m 14:01:37
+[2m   Duration [22m 2.01s[2m (transform 247ms, setup 217ms, import 323ms, tests 1.05s, environment 324ms)[22m
+

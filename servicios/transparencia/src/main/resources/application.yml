@@ -18,7 +18,15 @@ spring:
     bootstrap-servers: ${KAFKA_URL}
 
 aportaya:
+  # F1.L5.M09: Idempotency-Key persistida en respuesta_idempotente (filtro de plataforma). Sin esto la clave se descarta.
+  idempotencia:
+    persistida: true
   esquema: transparencia
+  sello-por-periodo:
+    # aportes.periodo_recaudado, entregas.desembolso_acreditado y garantia.disolucion_cerrada: transparencia sella sola
+    # (F1.L5.M22; ENTREGA y DISOLUCION, l3l5 H1.S2.M14). ENCENDIDO por omision: apagado, el sello
+    # vuelve a depender de que una persona lo pida.
+    consumo-habilitado: ${SELLO_POR_PERIODO_CONSUMO_HABILITADO:true}
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:
@@ -28,8 +36,41 @@ aportaya:
     # A quien se le pregunta. El paquete del sorteo vive en `grupos` y ese esquema no
     # se lee desde aca (invariante 11): se pide por su contrato.
     grupos: ${URL_GRUPOS:http://grupos:8080}
+    # F1.L5.M21: si la identidad del titular esta verificada se le pregunta a identidad, no al cuerpo.
+    identidad: ${URL_IDENTIDAD:http://identidad:8080}
+    # F4.L5.M52: los hechos de dinero del sello salen del mayor y de aportes, no del cuerpo de quien llama (regla 98.1.1).
+    nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
+    aportes: ${URL_APORTES:http://aportes:8080}
+    # H3.S7.M3: «Grupo perfecto» pide la puntualidad de las cuotas a aportes y los atrasos con su expediente a garantia.
+    garantia: ${URL_GARANTIA:http://garantia:8080}
+  resiliencia:
+    # Circuit breaker de los clientes hacia otros servicios (regla 98.2.3). Valores SINTETICOS del plan de
+    # resiliencia (evidencia/carril-S2/DEUDA-circuit-breaker-clientes-http.md), los mismos de erp y garantia.
+    circuito:
+      ventana: 10                   # llamadas que se miran, y minimo para juzgar
+      umbral-de-fallos: 50          # % de fallos (red, timeout, 5xx, cuerpo ilegible) que lo abre
+      espera-abierto: PT30S         # cuanto se deja de llamar antes de probar
+      llamadas-de-prueba: 3         # llamadas de prueba en semiabierto
+  transparencia:
+    mayor:
+      timeout: PT3S
+      # Identidad de SERVICIO con que transparencia lee el mayor y aportes (rol SERVICIO_TRANSPARENCIA, regla 98.6). Vacia
+      # = sin credencial: CU-72 no sella desde el mayor (falla cerrado). A medias el servicio NO arranca. El vacio es la
+      # ausencia de credencial, no un secreto por omision (regla 90.3.4).
+      cuenta-servicio:
+        telefono: ${TRANSPARENCIA_SERVICIO_TELEFONO:}
+        clave: ${TRANSPARENCIA_SERVICIO_CLAVE}
+        factor-totp-semilla: ${TRANSPARENCIA_SERVICIO_TOTP_SEMILLA:}
   insignias:
     desempeno-minimo-de-organizador: 80
+  logros:
+    grupo-perfecto:
+      # Cuantas personas hacen falta para que haya «grupo»: el minimo de cupos del modelo (ck de desbloqueo_etapa, 3-40).
+      # Supuesto a confirmar con Pablo (H3.S7.M3).
+      minimo-de-participantes: 3
+      # H3.S7.M3: escucha grupos.ciclo_cerrado y evalua el logro. Encendido por omision; apagado, el logro solo se
+      # evalua si alguien invoca el caso de uso.
+      consumo-habilitado: ${GRUPO_PERFECTO_CONSUMO_HABILITADO:true}
   resenas:
     # Una opinion pesa menos que un pago: 0,05 contra 0,30 de puntualidad.
     peso-base: 0.0500
@@ -48,6 +89,10 @@ aportaya:
     # Los cortes de confianza, de mayor a menor. El nombre es lo que ve un tercero en
     # un certificado: moverlos cambia lo que significa «confiable» para todos a la vez.
     cortes: "REFERENTE:90, MUY_CONFIABLE:75, CONFIABLE:60, BASICO:40, EN_OBSERVACION:25"
+  etapas:
+    # Cuantas personas distintas puede pedir grupos de una vez: el maxItems del contrato
+    # (transparencia.yaml, consultarEtapasDePersonas). Moverlo exige mover los dos.
+    maximo-de-personas: 60
   riesgo:
     # De cuanto se paso una metrica sale la severidad, no de una tabla de humor.
     hasta-alto: 60

@@ -14,33 +14,37 @@ import org.junit.jupiter.api.Test;
 class CU28Test extends EscenarioDeDesembolso {
 
     @Test
-    @DisplayName(
-            "Dada una entrega autorizada con cuenta destino verificada · Cuando se emite la orden de desembolso · Entonces existe una orden_desembolso con clave_idempotencia · Y un intento_desembolso número 1")
+    @DisplayName("Dada una entrega autorizada con cuenta destino verificada · Cuando se emite la orden de desembolso ·"
+            + " Entonces existe una orden_desembolso con clave_idempotencia · Y un intento_desembolso número 1")
     void criterio1() {
         Caso c = caso(true, true);
 
-        SalidaOrden salida = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-1"), c.ctx()));
+        SalidaOrden salida = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-1"), tesoreria));
 
         assertThat(salida.esNueva()).isTrue();
         assertThat(salida.claveIdempotencia()).isEqualTo("des-1");
         assertThat(contar(
-                        "SELECT count(*)::int FROM entregas.orden_desembolso WHERE id = ? AND clave_idempotencia = 'des-1'",
+                        """
+                        SELECT count(*)::int FROM entregas.orden_desembolso WHERE id = ?
+                        AND clave_idempotencia = 'des-1'""",
                         salida.ordenId()))
                 .isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*)::int FROM entregas.intento_desembolso WHERE orden_desembolso_id = ? AND numero_intento = 1",
+                        """
+                        SELECT count(*)::int FROM entregas.intento_desembolso WHERE orden_desembolso_id = ?
+                        AND numero_intento = 1""",
                         salida.ordenId()))
                 .isEqualTo(1);
     }
 
     @Test
-    @DisplayName(
-            "Dada una orden ya emitida · Cuando el trabajo se ejecuta de nuevo con la misma clave · Entonces se devuelve la orden existente y no se crea una segunda")
+    @DisplayName("Dada una orden ya emitida · Cuando el trabajo se ejecuta de nuevo con la misma clave · Entonces se"
+            + " devuelve la orden existente y no se crea una segunda")
     void criterio2() {
         Caso c = caso(true, true);
 
-        SalidaOrden a = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-idem"), c.ctx()));
-        SalidaOrden b = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-idem"), c.ctx()));
+        SalidaOrden a = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-idem"), tesoreria));
+        SalidaOrden b = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-idem"), tesoreria));
 
         // Dos ordenes de la misma entrega es pagar dos veces, y no se descubre hasta
         // que alguien concilia el extracto.
@@ -52,10 +56,12 @@ class CU28Test extends EscenarioDeDesembolso {
 
     @Test
     @DisplayName(
-            "Dado un proveedor que responde cuenta inexistente · Cuando se procesa la respuesta · Entonces la orden queda RECHAZADA sin programar reintento · Y el saldo vuelve a estar disponible para el beneficiario")
+            "Dado un proveedor que responde cuenta inexistente · Cuando se procesa la respuesta · Entonces la orden"
+                    + " queda RECHAZADA sin programar reintento · Y el saldo vuelve a estar disponible para el"
+                    + " beneficiario")
     void criterio3() {
         Caso c = caso(true, true);
-        SalidaOrden orden = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-rechazo"), c.ctx()));
+        SalidaOrden orden = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-rechazo"), tesoreria));
 
         var intento = transaccion.execute(t -> desembolsoCU.anotarRespuesta(
                 new EntradaRespuesta(
@@ -97,11 +103,11 @@ class CU28Test extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName(
-            "Dada una orden acreditada que no cruza con el extracto bancario · Cuando se intenta cerrar el día · Entonces el cierre no puede marcarse cuadrado")
+    @DisplayName("Dada una orden acreditada que no cruza con el extracto bancario · Cuando se intenta cerrar el día ·"
+            + " Entonces el cierre no puede marcarse cuadrado")
     void criterio4() {
         Caso c = caso(true, true);
-        SalidaOrden orden = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-cruce"), c.ctx()));
+        SalidaOrden orden = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-cruce"), tesoreria));
         transaccion.execute(t -> desembolsoCU.anotarRespuesta(
                 new EntradaRespuesta(orden.ordenId(), arranco(), true, "REF-BANCO-9001", null, "OK"), c.ctx()));
 
@@ -135,8 +141,8 @@ class CU28Test extends EscenarioDeDesembolso {
     void reintento() {
         Caso c = caso(true, true);
 
-        SalidaOrden a = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-r"), c.ctx()));
-        SalidaOrden b = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-r"), c.ctx()));
+        SalidaOrden a = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-r"), tesoreria));
+        SalidaOrden b = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-r"), tesoreria));
 
         assertThat(b.ordenId()).isEqualTo(a.ordenId());
         assertThat(contar(
@@ -151,7 +157,7 @@ class CU28Test extends EscenarioDeDesembolso {
         // Dos acreditaciones de la misma orden: la segunda no vuelve a marcarla. Sin
         // eso, la entrega se daria por pagada dos veces.
         Caso c = caso(true, true);
-        SalidaOrden orden = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-conc"), c.ctx()));
+        SalidaOrden orden = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-conc"), tesoreria));
 
         var primera = transaccion.execute(t -> desembolsoCU.anotarRespuesta(
                 new EntradaRespuesta(orden.ordenId(), arranco(), true, "REF-1", null, "OK"), c.ctx()));
@@ -175,7 +181,7 @@ class CU28Test extends EscenarioDeDesembolso {
         // donde salio.
         Caso c = caso(true, true);
 
-        SalidaOrden orden = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-cuadre"), c.ctx()));
+        SalidaOrden orden = transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-cuadre"), tesoreria));
 
         var fila = dsl.fetchOne(
                 """
@@ -209,9 +215,38 @@ class CU28Test extends EscenarioDeDesembolso {
         // plata de un grupo hacia afuera.
         Caso c = caso(false, false);
 
-        assertThatThrownBy(() -> transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-sinver"), c.ctx())))
+        assertThatThrownBy(() -> transaccion.execute(t -> desembolsoCU.emitir(orden(c, "des-sinver"), tesoreria)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("sin verificar");
+        assertThat(contar("SELECT count(*)::int FROM entregas.orden_desembolso WHERE entrega_id = ?", c.entregaId()))
+                .isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un beneficiario con una medida vigente sobre su cuenta · Cuando se emite la orden de desembolso ·"
+                    + " Entonces se rechaza con ENTREGA_RETENIDA_POR_MEDIDA · Y la entrega sigue AUTORIZADA sin ninguna"
+                    + " orden_desembolso")
+    void criterioRetenidaPorMedida() {
+        Caso c = caso(true, true);
+        var base = orden(c, "des-retenida");
+        var retenida = new bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaOrden(
+                base.entregaId(),
+                base.proveedorId(),
+                base.cuentaDestinoId(),
+                base.glosa(),
+                base.claveIdempotencia(),
+                true,
+                null);
+
+        assertThatThrownBy(() -> transaccion.execute(t -> desembolsoCU.emitir(retenida, tesoreria)))
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU28-08"));
+        assertThat(contar(
+                        "SELECT count(*)::int FROM entregas.entrega_fondo WHERE id = ? AND estado = 'AUTORIZADA'",
+                        c.entregaId()))
+                .isEqualTo(1);
         assertThat(contar("SELECT count(*)::int FROM entregas.orden_desembolso WHERE entrega_id = ?", c.entregaId()))
                 .isZero();
     }

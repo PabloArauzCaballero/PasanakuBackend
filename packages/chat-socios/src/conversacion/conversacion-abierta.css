@@ -1,0 +1,8 @@
+/* Conversación abierta: solo tokens de @aportaya/tokens (regla 95.1.5). */
+:host { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--s3); }
+.estado { margin: var(--s3) 0; }
+.desplazable { flex: 1; min-height: calc(var(--s7) * 4); display: flex; flex-direction: column-reverse; overflow-y: auto; padding: var(--s2); border-radius: var(--r-md); background: var(--bg); }
+.desplazable:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: calc(var(--borde-desfase) * -1); }
+.mensajes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s3); }
+.mensajes > li { display: flex; flex-direction: column; }
+ap-chat-barra-de-composicion { flex: none; }

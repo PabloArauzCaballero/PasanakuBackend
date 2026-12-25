@@ -1,0 +1,38 @@
+H12.S3.M2 · regresion --rerun-tasks comun-mensajeria + notificaciones (2.a corrida, tras las correcciones de ci_pasos) — relevo g, 2026-12-03, HEAD 562a41fb7
+Entorno: dockerd local; postgres:16, apache/kafka:3.8.1 (Testcontainers); base de jOOQ 127.0.0.1:5433
+$ ./gradlew {:plataforma:comun-mensajeria,:servicios:notificaciones}:{spotlessCheck,check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} --rerun-tasks --continue
+CU80AvisoDeAccesoTest > Dado un aviso de acceso de operador pedido por identidad para un destinatario con correo verificado · Cuando notificaciones lo consume · Entonces el destinatario tiene en su bandeja una notificación ACCESO_DE_OPERADOR_CAMBIADO con la acción legible FAILED
+    java.lang.AssertionError: 
+    Expecting actual not to be null
+--
+> Task :servicios:notificaciones:integrationTest FAILED
+> Task :servicios:notificaciones:sagaTest NO-SOURCE
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+130 tests completed, 1 failed
+BUILD FAILED in 1m 49s
+
+Por corredor (XML de build/test-results):
+  comun-mensajeria e2eTest tests=1 failures=0 errors=0 skipped=0
+  comun-mensajeria integrationTest tests=19 failures=0 errors=0 skipped=0
+  comun-mensajeria test tests=32 failures=0 errors=0 skipped=0
+  comun-mensajeria testBarrido tests=2 failures=0 errors=0 skipped=0
+  notificaciones integrationTest tests=130 failures=1 errors=0 skipped=0
+  notificaciones test tests=89 failures=0 errors=0 skipped=0
+  notificaciones testBarrido tests=2 failures=0 errors=0 skipped=0
+  notificaciones webTest tests=47 failures=0 errors=0 skipped=0
+  TOTAL tests=322 failures=1 errors=0 skipped=0
+
+> Task :plataforma:comun-mensajeria:spotlessCheck
+> Task :servicios:notificaciones:spotlessCheck
+> Task :plataforma:comun-mensajeria:jacocoTestCoverageVerification
+> Task :plataforma:comun-mensajeria:testBarrido
+> Task :plataforma:comun-mensajeria:cobertura
+> Task :plataforma:comun-mensajeria:check
+> Task :servicios:notificaciones:jacocoTestCoverageVerification
+> Task :servicios:notificaciones:testBarrido
+> Task :servicios:notificaciones:cobertura
+> Task :servicios:notificaciones:check
+Unica roja: CU80AvisoDeAccesoTest#avisoConCorreoVerificado = D-15 (decidida por Pablo el 2026-12-03, implementacion agendada en EJEC-12 tanda 2; NO tocada por instruccion de este relevo). Sin aserciones debilitadas. Nuevas de H12: 35 (ClienteDelDueno 9, GruposYAportes 6, EntregasYSaldo 3, CU80AvisosConsultados 10, CU81RecordatoriosDeAportes 4, ConsumidorDeHechosConsultadosKafka 3), todas verdes. ArranqueTest verde con consultas/avisos/recordatorios apagados por omision.
+
+1.a corrida (antes de partir pruebas y del cambio de yml): 319 pruebas / 1 roja (la misma).

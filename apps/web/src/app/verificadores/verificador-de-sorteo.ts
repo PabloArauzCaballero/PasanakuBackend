@@ -9,7 +9,7 @@ import { GATEWAY } from '../nucleo/gateway'
  * CU-61 — Verificar públicamente el sorteo.
  *
  * Muestra el veredicto del servidor y, además, **recomputa en el navegador** con
- * `@aportaya/dominio-cliente` (los mismos átomos que usa el backend, ver planes/14
+ * `@aportaya/dominio-cliente` (los mismos átomos que usa el backend, ver docs/planes/14
  * F9.3): el punto de esta página es que no haga falta creernos.
  */
 @Component({

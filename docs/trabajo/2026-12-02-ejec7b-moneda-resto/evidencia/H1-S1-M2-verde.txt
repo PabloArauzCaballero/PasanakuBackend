@@ -1,0 +1,11 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU14*'   # DESPUES del fix R7-18
+BUILD SUCCESSFUL in 38s
+CU14CargosTest: tests=4 failures=0 errors=0 skipped=0
+CU14ContraAsientoTest: tests=12 failures=0 errors=0 skipped=0
+CU14CuatroOjosTest: tests=5 failures=0 errors=0 skipped=0
+CU14RechazosTest: tests=6 failures=0 errors=0 skipped=0
+CU14ReversosTest: tests=4 failures=0 errors=0 skipped=0
+CU14Test: tests=9 failures=0 errors=0 skipped=0
+TOTAL tests=40 fallidos=0
+   PASS · Dado un asiento con un contra-asiento escrito por fuera que no es su inverso · Cuando se autoriza el reverso · Entonces se rechaza con AP-CU14-06 y no se escribe nada
+   PASS · Dado un asiento que ya fue reversado por otro camino · Cuando se autoriza el reverso de su transacción · Entonces se adopta ese contra-asiento, el reverso queda ejecutado y el mayor sigue con uno solo

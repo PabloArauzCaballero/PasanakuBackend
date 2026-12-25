@@ -1,0 +1,39 @@
+INTEG-7 paso 1 (2026-12-03): partir CU14ReversarTransaccion (313) y CU14ContraAsientoTest (595) sin cambiar comportamiento, sobre nice-mayer b760d536f.
+Postgres 16 local 127.0.0.1:5433 (sql/aplicar.sql exit=0), dockerd 29.9.3, postgres:16 de Docker Hub (sin 429), TESTCONTAINERS_RYUK_DISABLED=true. Datos sintéticos.
+
+--- Qué se movió
+main: la armada de los eventos restitucion_requerida y transaccion_reversada sale a EventosDelReverso (final, estática, misma carga y mismo orden de claves); CU14 sigue emitiendo por outbox en la misma transacción.
+test: ayudantes y @AfterEach a BaseDeContraAsiento (abstracta, private→protected); casos en CU14ContraAsientoTest (4), CU14ContraAsientoBordesTest (3), CU14ContraAsientoDuplicadoTest (4).
+
+--- Líneas
+  279 servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU14ReversarTransaccion.java
+   65 servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/EventosDelReverso.java
+  186 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/BaseDeContraAsiento.java
+  121 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU14ContraAsientoBordesTest.java
+  149 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU14ContraAsientoDuplicadoTest.java
+  192 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU14ContraAsientoTest.java
+  992 total
+
+--- Tests y aserciones antes/después
+antes: CU14ContraAsientoTest @Test=11, assertThat en cuerpos=65
+después: @Test=11, assertThat en cuerpos=65
+integrationTest de núcleo: antes (integración 19) clases=96 tests=528 · después clases=98 tests=528
+
+$ ./gradlew --no-daemon --continue --rerun-tasks :servicios:nucleo-financiero:check :servicios:nucleo-financiero:integrationTest
+> Task :servicios:nucleo-financiero:spotlessCheck
+> Task :servicios:nucleo-financiero:testClasses
+> Task :servicios:nucleo-financiero:integrationTest
+> Task :servicios:nucleo-financiero:test
+> Task :servicios:nucleo-financiero:webTest
+> Task :servicios:nucleo-financiero:jacocoTestCoverageVerification
+> Task :servicios:nucleo-financiero:testBarrido
+BUILD SUCCESSFUL in 4m 12s
+43 actionable tasks: 43 executed
+rc=0
+
+Resultados JUnit (build/test-results):
+nucleo-financiero test: clases=24 tests=109 skipped=0 failures=0 errors=0
+nucleo-financiero webTest: clases=19 tests=113 skipped=0 failures=0 errors=0
+nucleo-financiero integrationTest: clases=98 tests=528 skipped=0 failures=0 errors=0
+nucleo-financiero testBarrido: clases=2 tests=4 skipped=0 failures=0 errors=0
+CU14ContraAsientoTest tests=4 · CU14ContraAsientoBordesTest tests=3 · CU14ContraAsientoDuplicadoTest tests=4

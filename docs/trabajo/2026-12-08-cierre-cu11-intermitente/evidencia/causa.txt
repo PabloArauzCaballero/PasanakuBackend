@@ -1,0 +1,22 @@
+CU11ServidorRealTest.corteAntesDeLlegar - 'HTTP/1.1 header parser received no bytes'
+Base: origin/dev efe586a58. PG16 descartable en 5433 (fuera del repo), esquema por sql/aplicar.sql, BD recreada desde plantilla antes de cada corrida.
+Comando de cada corrida: ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU11ServidorRealTest' --rerun
+  (el caso corre en integrationTest, NO en :test, que lo excluye). Bucle = @RepeatedTest temporal en corteAntesDeLlegar, NO commiteado.
+
+1) dev tal cual, 4 CPU, x40:                                  44 tests (40+4), 0 fallos
+2) dev tal cual, 1 CPU + 2 procesos de carga en la misma CPU, x100: 104 tests, 0 fallos  -> bucle-dev-x100-1cpu-carga-verde.xml
+3) kill-test A: servidor.py SIN 'Connection: close', sin retardo, 1 CPU+carga x100: 104 tests, 0 fallos (la carrera necesita que el cierre se demore)
+4) kill-test B: SIN 'Connection: close' + cierre demorado 50 ms tras la respuesta, x30 -> 34 tests, 34 FALLOS
+     30x corteAntesDeLlegar: 'expected: 1 but was: 0'
+      1x 'java.io.IOException: HTTP/1.1 header parser received no bytes'   <- la firma del avistamiento (ProveedorPythonLocal.control)
+      1x 'expected: PAGADO but was: EN_PROCESO'; 2x 'Control /control/resolver respondio 404'
+     -> kill-test-sin-cabecera-con-retardo-x30.xml
+5) kill-test C: CON 'Connection: close' y el MISMO retardo de 50 ms, x30 -> 34 tests, 0 fallos -> kill-test-con-cabecera-con-retardo-x30-verde.xml
+
+Causa: servidor.py habla HTTP/1.0 y cierra tras cada respuesta; sin 'Connection: close' java.net.http devuelve la conexion al pool y el
+POST siguiente (control/resolver del arnes, o el reintento del adaptador) sale por un socket que el servidor ya va a cerrar:
+'header parser received no bytes' / operacion no creada. Solo la cabecera cambia entre B y C (mismo retardo): rojo 34/34 -> verde 34/34.
+La causa ya estaba corregida en dev por 9d5252708 (H6.S1.M5, #629); los avistamientos de las integraciones 27/32 son anteriores.
+Hallazgo extra (montaje, NO del producto): reusar una BD externa entre corridas da 'uq_usuario_telefono_e164' duplicado
+(las fixturas no borran usuarios); con el contenedor por JVM no ocurre. Resuelto recreando la BD por corrida.
+Sin cambios de codigo de producto ni de arnes: ni timeouts, ni reintentos, ni skip.

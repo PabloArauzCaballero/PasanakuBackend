@@ -1,0 +1,6 @@
+# H7.S1.M6 — B3 de REV-15: AP-CU04-12 como aviso, no al código
+$ yarn ng test --include='src/app/rutas/operacion/entregas/**/*.spec.ts' --reporters=verbose
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > inválido > B3 de REV-15: AP-CU04-12 (atadura distinta) va como aviso de la tarjeta, no al campo del código, y pide releer 2ms
+ Test Files  5 passed (5)
+      Tests  41 passed (41)
+EXIT=0

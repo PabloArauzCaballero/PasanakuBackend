@@ -1,0 +1,16 @@
+# H19.S3.M2 · esquema x2 sobre f6e3bb2fc · 2026-12-03T01:48:13Z
+$ python3 scripts/generar_ddl.py (corrida 1) && git diff --stat -- sql/   -> rc=0, 0 lineas
+$ python3 scripts/generar_ddl.py (corrida 2) && git diff --stat -- sql/   -> rc=0, 0 lineas
+$ psql -d limpia -v ON_ERROR_STOP=1 -f sql/aplicar.sql (base nueva, corrida 1) -> rc=0, ERROR=0
+$ psql -d limpia -v ON_ERROR_STOP=1 -f sql/aplicar.sql (base nueva, corrida 2) -> rc=0, ERROR=0
+$ psql -d pasanaku -f sql/aplicar.sql (base existente de jOOQ, ya con el esquema de 3231ac99 + merge) -> rc=0, ERROR=0
+$ psql -d limpia -f sql/50_verificacion/prueba_humo.sql (1.a corrida en esa base) -> OK=165 FALLA=0
+OK    · R-AUD-01 las 61 tablas append-only están selladas
+  (base existente, 1.a corrida tras el merge, ver h19-merge.txt: OK=165 FALLA=0)
+
+## observacion (preexistente, fuera del lote): la humo no es re-ejecutable sobre la misma base
+2.a corrida en la misma base: rama OK=138 FALLA=27; nice-mayer sola (git archive f1c206a5 sql/, base nm): 1.a OK=165 FALLA=0, 2.a OK=138 FALLA=27; mismas lineas FALLA (duplicate key de sus fixtures fijas). Clase DATA/preexistente; no lo introduce H19.
+FALLA · alta de cuenta de plataforma → duplicate key value violates unique constraint "pk_cuenta_billetera"
+FALLA · alta de cuenta técnica de custodia → duplicate key value violates unique constraint "pk_cuenta_billetera"
+FALLA · R-BIL-07/16 disponible=80.00 retenido=20.00 total=100.00
+FALLA · R-UIF-01 umbral con cita normativa → duplicate key value violates unique constraint "uq_umbral_reporte_uif_concepto_operacion_e

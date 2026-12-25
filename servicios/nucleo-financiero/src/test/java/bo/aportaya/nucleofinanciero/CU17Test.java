@@ -92,8 +92,7 @@ class CU17Test extends BaseDeBilletera {
         // es exactamente la propiedad que hay que probar. Pedir mas de lo disponible
         // habria fallado por «insuficiente» y la prueba pasaria por otra razon.
         assertThatThrownBy(() -> transaccion.execute(t -> retiroCU.solicitar(
-                        new EntradaRetiro(
-                                "ret-bloq", c.cuenta(), bob("1000.00"), bob("5.00"), instrumento, true, true, false),
+                        new EntradaRetiro("ret-bloq", c.cuenta(), bob("1000.00"), bob("5.00"), instrumento, true, true),
                         c.ctx())))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("orden de autoridad");
@@ -134,9 +133,11 @@ class CU17Test extends BaseDeBilletera {
         Caso c = caso("8000.00");
         SalidaBloqueo b = bloquear(c, "3000.00", "OF-CARRERA");
 
-        transaccion.execute(t -> bloqueoCU.levantar(b.bloqueoId(), c.ctx()));
+        // F1.L1.M10 · R-BIL-32: lo levanta otra persona que la que lo registro.
+        ContextoSesion otra = contextoDe(fixtura.usuario());
+        transaccion.execute(t -> bloqueoCU.levantar(b.bloqueoId(), otra));
 
-        assertThatThrownBy(() -> transaccion.execute(t -> bloqueoCU.levantar(b.bloqueoId(), c.ctx())))
+        assertThatThrownBy(() -> transaccion.execute(t -> bloqueoCU.levantar(b.bloqueoId(), otra)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no esta vigente");
     }

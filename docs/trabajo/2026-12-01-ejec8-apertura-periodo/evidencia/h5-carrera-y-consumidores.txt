@@ -1,0 +1,18 @@
+### Carrera endpoint vs consumidores sobre el periodo 1 (corridas h5): una obligacion por cupo y una sola generacion por periodo
+ numero | obligaciones | cupos | generaciones 
+--------+--------------+-------+--------------
+      1 |            3 |     3 |            1
+      1 |            3 |     3 |            1
+      2 |            3 |     3 |            1
+      2 |            3 |     3 |            1
+(4 rows)
+
+### Resultado de cada consumidor en aportes (solo ids/resultados)
+grupo iniciado ce2fd364-0bfd-44db-a9ab-9f5c7a879cba (grupo e2f913fd-ad8e-4a84-8dad-74005c575db4, periodo 2048dab6-1b0b-4fa1-9653-51db3ee122a9) -> ABIERTA (3 obligaciones nuevas)
+periodo abierto a2803302-76b5-4e5e-91e7-77b1e3334659 (grupo e2f913fd-ad8e-4a84-8dad-74005c575db4, periodo 2048dab6-1b0b-4fa1-9653-51db3ee122a9) -> GENERADA (0 obligaciones nuevas)
+periodo abierto ddb1e684-8820-43f3-a7ef-fcf143541219 (grupo e2f913fd-ad8e-4a84-8dad-74005c575db4, periodo 7ba9ee95-459a-47c7-b6fa-918a9d44871f) -> GENERADA (3 obligaciones nuevas)
+periodo abierto ddb1e684-8820-43f3-a7ef-fcf143541219 (grupo e2f913fd-ad8e-4a84-8dad-74005c575db4, periodo 7ba9ee95-459a-47c7-b6fa-918a9d44871f) -> DUPLICADO (0 obligaciones nuevas)
+periodo abierto 2ab99b98-7e00-487b-8e16-99c34f0de808 (grupo 8f590dbd-1c9f-446c-adcb-ab97f0d37cb5, periodo 03f38073-409d-4440-872e-189cef8c06db) -> GENERADA (0 obligaciones nuevas)
+grupo iniciado b2c6b0d5-53ed-4fbe-bfaa-0b44944aa4e4 (grupo 8f590dbd-1c9f-446c-adcb-ab97f0d37cb5, periodo 03f38073-409d-4440-872e-189cef8c06db) -> ABIERTA (0 obligaciones nuevas)
+periodo abierto e4d54fcd-98eb-4ccf-b4c1-71cf977e437c (grupo 8f590dbd-1c9f-446c-adcb-ab97f0d37cb5, periodo babafbca-a154-4272-968e-f04a247836e7) -> GENERADA (3 obligaciones nuevas)
+periodo abierto e4d54fcd-98eb-4ccf-b4c1-71cf977e437c (grupo 8f590dbd-1c9f-446c-adcb-ab97f0d37cb5, periodo babafbca-a154-4272-968e-f04a247836e7) -> DUPLICADO (0 obligaciones nuevas)

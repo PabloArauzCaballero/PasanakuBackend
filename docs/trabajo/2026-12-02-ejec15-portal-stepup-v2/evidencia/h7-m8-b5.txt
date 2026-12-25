@@ -1,0 +1,10 @@
+# H7.S1.M8 — B5 de REV-15: dobles citan entregas 2.10.0 / núcleo 1.8.0 / identidad 1.2.0; vista() con los 16 required de VistaDeEntrega
+$ git show origin/claude/mvp-ejec10-entregas-stepup:servicios/entregas/.../entregas.yaml | grep version → 2.10.0; required de VistaDeEntrega:
+      required: [entregaId, estado, grupoId, periodoId, turnoId, cupoId, beneficiarioId, fechaProgramada,
+                 metodoDesembolso, bruto, deducciones, totalDeducciones, neto, moneda, puedoAutorizar, puedoEmitir]
+$ yarn typecheck
+EXIT=0
+$ yarn ng test --include='src/app/rutas/operacion/**/*.spec.ts' --include='src/app/rutas/cumplimiento/cuentas-destino/**/*.spec.ts'
+ Test Files  40 passed (40)
+      Tests  254 passed (254)
+EXIT=0

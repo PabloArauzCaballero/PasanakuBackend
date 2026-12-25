@@ -1,0 +1,15 @@
+# H9.S2.M3 — contrato y codigo sin campos de compatibilidad
+
+Contrato grupos.yaml: fuera DetalleDelGrupo.puedeSortear, SalidaFirmaDeReglamento.grupoConformado, EntradaGrupo.modalidadTurnos y EntradaGrupo.permitePermutaDeTurnos; OrdenDeCobro.criterio enum [CALIFICACION] (sin SORTEO).
+Codigo: ConsultarDetalleDelGrupo.Detalle sin puedeSortear; CU69FirmarReglamento.Firmado sin grupoConformado; OrdenDeCobro sin la rama SORTEO; CU20CrearGrupo.EntradaCreacion sin permitePermutaDeTurnos (huella y configurar); muertos: Consultas/ConsultasRepositorio.permitePermuta y grupoDelTurno (solo los usaba la permuta).
+Fixtura de pruebas: FixturaDeGrupos.turnos crea criterio_asignacion REPUTACION (antes SORTEO).
+
+Pruebas quitadas (compatibilidad): GruposOrdenDeCobroWebTest.grupoSorteado (criterio SORTEO), GruposControllerWebTest.modalidadFueraDelContrato (enum de modalidadTurnos; reemplazada por elOrdenNoSeElige).
+Aserciones sobre campos quitados reemplazadas por la observable equivalente: grupoConformado()==false -> estadoDelGrupo()==ABIERTO_A_INSCRIPCION (CU69FirmaYSorteoTest, CU69FirmaSinCupoTest); puedeSortear()==false -> quitada o ordenDeCobro()==null antes de /inicio; GruposFirmaYPerfilWebTest ahora exige que la firma devuelva ABIERTO_A_INSCRIPCION y sin grupoConformado; GruposOrdenDeCobroWebTest exige puedeSortear ausente.
+Prueba nueva: GruposControllerWebTest.elOrdenNoSeElige (3: modalidadTurnos SORTEO_ALEATORIO / POR_REPUTACION y permitePermutaDeTurnos -> 400 sin invocar CU-20).
+
+$ ./gradlew --no-daemon -q :servicios:grupos:test :servicios:grupos:webTest :servicios:grupos:integrationTest --tests '*CU137*' --tests '*CU69*' --tests '*CU20*' --tests '*CU63*' --tests '*CU68*' --tests '*CU64*' --continue   (1.a corrida)
+rc=1 · test 133/133 · webTest 178, failures=2 (GruposControllerWebTest$Crear: modalidadFueraDelContrato 422!=400, sinFechaDeInicio 422!=400) · integrationTest 250, failures=1 (CU20Test.claveReutilizadaConOtroGrupoNoCreaSegundoEfecto: no lanzo)
+Clasificacion: TEST_BUG las tres, por este cambio: (1) el campo ya no existe (la prueba nueva lo cubre); (2) el reemplazo de texto dependia de la coma tras fechaDeInicio, que quedo ultimo en la fixtura; (3) el pedido 'diferente' solo difería en permitePermutaDeTurnos, que ya no existe: ahora difiere en el nombre del grupo (sigue exigiendo el rechazo por idempotencia).
+$ ./gradlew --no-daemon -q :servicios:grupos:webTest --tests '*GruposControllerWebTest*' :servicios:grupos:integrationTest --tests '*CU20Test*'   (2.a)
+rc=0 · GruposControllerWebTest$Crear 16/16 (incluye 3 'elOrdenNoSeElige') · $Plazos 4/4 · CU20Test 20/20

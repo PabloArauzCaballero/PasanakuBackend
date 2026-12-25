@@ -19,9 +19,9 @@ import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ExtractoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LimiteRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ProveedorDeRetiroLocal;
+import bo.aportaya.nucleofinanciero.infraestructura.RegistroDeIdempotencia;
 import bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ReversoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.TransferenciaRepositorio;
@@ -65,6 +65,7 @@ abstract class BaseDeBilletera {
     protected static CU40EvaluarLimites limitesCU;
     protected static CU13RetenerSaldo retencionCU;
     protected static CU10RecargarSaldo recargaCU;
+
     protected static CU11RetirarSaldo retiroCU;
     protected static CU12TransferirSaldo transferenciaCU;
     protected static CU14ReversarTransaccion reversoCU;
@@ -83,9 +84,7 @@ abstract class BaseDeBilletera {
 
     @BeforeAll
     static void armarBilletera() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = fuente();
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
         dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
@@ -106,18 +105,13 @@ abstract class BaseDeBilletera {
                 new CuentaBilleteraRepositorio(),
                 new RetencionRepositorio(),
                 new Outbox("nucleo_financiero"),
-                Reloj.delSistema());
-        puente = fixtura.puenteDeCustodia();
-        recargaCU = new CU10RecargarSaldo(
-                new Datos(dsl),
-                new CuentaBilleteraRepositorio(),
-                new OrdenRecargaRepositorio(),
-                new LibroDeBilletera(),
-                limitesCU,
-                new Outbox("nucleo_financiero"),
                 Reloj.delSistema(),
-                java.time.Duration.ofMinutes(30),
-                puente);
+                new RegistroDeIdempotencia());
+        puente = fixtura.puenteDeCustodia();
+        // F1.L4.M23: el pago de un retiro con costo asienta el ingreso de la plataforma; sin esa cuenta no se asienta.
+        new FixturaDeSistema(dslFixtura, fixtura).ingresosDePlataforma("BOB");
+        FixturaDeEspejo.armar(dslFixtura, contable, puente);
+        recargaCU = SaldoMaximoDePrueba.recargaCon(SaldoMaximoDePrueba.GENEROSO);
         proveedorDeRetiro = new ProveedorDeRetiroLocal(new BigDecimal("666.66"), new BigDecimal("111.11"));
         var ordenRetiroRepo = new OrdenRetiroRepositorio();
         metricas = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
@@ -132,7 +126,8 @@ abstract class BaseDeBilletera {
                 Reloj.delSistema(),
                 puente,
                 proveedorDeRetiro,
-                metricas);
+                metricas,
+                new bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMonto());
         reconciliacionCU =
                 new bo.aportaya.nucleofinanciero.trabajos.ReconciliacionDeRetiros(proveedorDeRetiro, retiroCU);
         transferenciaCU = new CU12TransferirSaldo(
@@ -146,10 +141,21 @@ abstract class BaseDeBilletera {
         reversoCU = new CU14ReversarTransaccion(
                 new Datos(dsl),
                 new ReversoRepositorio(),
+                new bo.aportaya.nucleofinanciero.infraestructura.SolicitudReversoRepositorio(),
                 new CuentaBilleteraRepositorio(),
                 new LibroDeBilletera(),
                 new Outbox("nucleo_financiero"),
-                Reloj.delSistema());
+                Reloj.delSistema(),
+                new bo.aportaya.nucleofinanciero.aplicacion.CargoDelReverso(
+                        new ReversoRepositorio(), new Outbox("nucleo_financiero")),
+                // B-47: el contra-asiento del reverso lo escribe CU-24 en la misma transaccion.
+                new bo.aportaya.nucleofinanciero.aplicacion.ContraAsientoDelReverso(
+                        new ReversoRepositorio(),
+                        new bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento(
+                                new bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio(),
+                                new bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio(),
+                                new Outbox("nucleo_financiero"),
+                                Reloj.delSistema())));
         conciliaciones = new ConciliacionRepositorio();
         extractoCU = new CU15EmitirExtracto(
                 new Datos(dsl),
@@ -180,6 +186,29 @@ abstract class BaseDeBilletera {
                 new CuentaBilleteraRepositorio(),
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema());
+    }
+
+    /**
+     * La base de la corrida: la del contenedor compartido o, si esta {@code APORTAYA_TEST_DB_URL}, una
+     * PostgreSQL ya armada con {@code sql/aplicar.sql} y las semillas (el mismo gancho que {@code BaseDeCU04}
+     * de identidad, para correr sin Docker).
+     */
+    private static DataSource fuente() {
+        String urlExterna = System.getenv("APORTAYA_TEST_DB_URL");
+        if (urlExterna != null && !urlExterna.isBlank()) {
+            return new DriverManagerDataSource(
+                    urlExterna,
+                    System.getenv().getOrDefault("APORTAYA_TEST_DB_USER", "pasanaku"),
+                    System.getenv().getOrDefault("APORTAYA_TEST_DB_PASSWORD", ""));
+        }
+        var contenedor = BaseDePrueba.contenedor();
+        return new DriverManagerDataSource(contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+    }
+
+    /** Una sesion de OPERADOR (rol BACKOFFICE): la unica que aprueba o rechaza un retiro (H10). */
+    protected ContextoSesion operadorDe(UUID usuarioId) {
+        return ContextoSesion.de(
+                usuarioId, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

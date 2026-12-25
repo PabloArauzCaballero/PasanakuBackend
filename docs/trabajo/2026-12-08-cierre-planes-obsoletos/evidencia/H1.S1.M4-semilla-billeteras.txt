@@ -1,0 +1,28 @@
+# Semilla de billeteras sintéticas en base descartable (postgres:16, :5434): aplicar.sql + 60_semillas + 61_dev
+antes de la 2.a corrida: 2 billeteras sintéticas
+$ psql -v ON_ERROR_STOP=1 -c "<search_path de sembrar_dev.sql>" -f 61_dev/17-usuarios-e2e-sinteticos.sql   (segunda corrida)
+   7 DO
+   1 SET
+rc=
+después de la 2.a corrida: 2 billeteras sintéticas
+    numero_cuenta     |  tipo   | estado | nivel_debida_diligencia | moneda | permite_saldo_negativo | con_politica | sin_espejo 
+----------------------+---------+--------+-------------------------+--------+------------------------+--------------+------------
+ BOB-8000000000000001 | USUARIO | ACTIVA | SIMPLIFICADA            | BOB    | f                      | t            | t
+ BOB-8000000000000002 | USUARIO | ACTIVA | SIMPLIFICADA            | BOB    | f                      | t            | t
+(2 rows)
+
+
+# TEST (161.97.85.216), mecanismo declarado: despliegue/ensayos/sembrar_test.sh con las credenciales del archivo del servidor
+billeteras sintéticas antes: 0
+$ cat /opt/aportaya/cuentas-test.txt - | bash -s   (corrida 1)
+[sembrar] despues: usuarios=5 activos=5 roles_vigentes=5 factores_activos=7 organizador_habilitado=1 contratos_vigentes=1 admin_plataforma=1 credenciales=4 
+[sembrar] cambios: si (antes != despues)
+[sonda] A: http=200    (esperado: http=422 y AP-CU04-03 = credencial correcta, falta el segundo factor)
+[sonda] B: http=200    (esperado: igual)
+billeteras sintéticas después de la corrida 1: 2
+$ cat /opt/aportaya/cuentas-test.txt - | bash -s   (corrida 2)
+[sembrar] despues: usuarios=5 activos=5 roles_vigentes=5 factores_activos=7 organizador_habilitado=1 contratos_vigentes=1 admin_plataforma=1 credenciales=4 
+[sembrar] cambios: 0 (idempotente)
+[sonda] A: http=200    (esperado: http=422 y AP-CU04-03 = credencial correcta, falta el segundo factor)
+[sonda] B: http=200    (esperado: igual)
+billeteras sintéticas después de la corrida 2: 2

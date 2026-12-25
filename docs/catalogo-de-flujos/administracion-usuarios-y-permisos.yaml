@@ -1,0 +1,209 @@
+# Catálogo de flujos · alta de un operador interno, sus roles y su salida (CU-08, CU-09, CU-135).
+# Lo valida scripts/validar_flujos.py. Fuentes: identidad.yaml (operaciones y los códigos AP-CU08-*, AP-CU09-* y
+# AP-CU135-* de sus comentarios), CU-08, CU-09 y CU-135 en docs/CasosDeUso/, el caso de uso GestionarUsuariosInternos,
+# el trabajo programado VencimientoDeAccesos y las pruebas citadas en cada caso.
+# Todo ocurre dentro de identidad: no cruza servicios.
+#
+# Este archivo documenta SOLO caminos que existen hoy en el código. asignarRolesUsuarioInterno (el PUT que cambiaba
+# todos los roles sin step-up) está RETIRADO (410 AP-CU08-16, EJEC2 R2-01) y no figura: el rol se otorga y se
+# quita de a una asignación. Todo acto de gobierno exige antes la evidencia step-up de quien actúa
+# (abrirDesafioDeStepUp / verificarDesafioDeStepUp, propósito ADMIN); se escribe como precondición, no como paso.
+id: administracion-usuarios-y-permisos
+nombre: Dar de alta a un operador, otorgarle y quitarle roles
+objetivo: >-
+  Que una persona del equipo entre al backoffice solo con la invitación de un solo uso y su TOTP, con los roles que
+  alguien más le otorgó con motivo y step-up, sin pares incompatibles ni roles de riesgo creados por una sola
+  persona, y que al irse pierda todos sus accesos sin borrar el histórico.
+dinero: false
+casos_de_uso: [CU-08, CU-09, CU-135]
+
+hallazgos:
+  - >-
+    La única prueba del alta del operador (crearUsuarioInterno) es de la capa web con el caso de uso simulado
+    (UsuariosInternosControllerWebTest); el motivo obligatorio (AP-CU08-11) y el step-up del alta no tienen prueba
+    de integración propia. La fecha de nacimiento sí (CU08AltaConFechaRealTest, sobre la regla de dominio).
+
+huecos:
+  - >-
+    No hay prueba que recorra el flujo entero (alta → invitación completada → asignación → baja) sobre la misma
+    persona: cada tramo se prueba con su propia fixture.
+
+pasos:
+  - id: alta-del-operador
+    actor: ADMIN_ACCESOS   # con USUARIOS_INTERNOS_GESTIONAR y step-up ADMIN vigente
+    servicio: identidad
+    operacion: crearUsuarioInterno
+    precondicion: Quien actúa presenta evidenciaMfa y motivo; la persona trae fecha de nacimiento real y mayoría de edad.
+    exito: completar-invitacion   # cuenta sin clave provisional y una invitación de un solo uso al correo
+    errores:
+      - { codigo: AP-CU08-09, http: 422, significa: Sin evidencia step-up válida no hay acto, siguiente: FIN }
+      - { codigo: AP-CU08-11, http: 422, significa: El alta no viaja sin motivo, siguiente: FIN }
+      - { codigo: AP-CU08-13, http: 422, significa: La fecha de nacimiento es futura o falta, siguiente: FIN }
+      - { codigo: AP-CU08-14, http: 422, significa: La persona no cumplió 18 años, siguiente: FIN }
+
+  - id: completar-invitacion
+    actor: OPERADOR_INVITADO
+    servicio: identidad
+    operacion: completarInvitacion
+    precondicion: Token de invitación vigente, sin usar y del propósito correcto; el TOTP se generó con iniciarFactorDeInvitacion.
+    exito: asignar-rol   # credencial con la clave elegida, factor confirmado y token CONSUMIDO
+    errores:
+      - { codigo: AP-CU09-04, http: 422, significa: Invitación vencida, usada o de otro propósito (mismo mensaje), siguiente: FIN }
+      - { codigo: AP-CU09-02, http: 422, significa: Clave débil; el token no se consume, siguiente: FIN }
+      - { codigo: AP-CU04-04, http: 422, significa: El código TOTP no coincide; el token no se consume, siguiente: FIN }
+
+  - id: asignar-rol
+    actor: ADMIN_ACCESOS   # con ACCESOS_ADMINISTRAR y step-up ADMIN vigente
+    servicio: identidad
+    operacion: asignarRolDeOperador
+    precondicion: El destinatario es personal interno habilitado; el rol está en la lista blanca de roles internos.
+    exito: FIN   # asignación con quién y cuándo la otorgó, evento rol_asignado; repetirla devuelve la misma (200)
+    errores:
+      - { codigo: AP-CU08-01, http: 422, significa: El rol no existe, siguiente: FIN }
+      - { codigo: AP-CU08-03, http: 422, significa: El rol forma un par incompatible con otro que ya tiene (R-SEG-04), siguiente: FIN }
+      - { codigo: AP-CU08-04, http: 422, significa: Nadie se asigna un rol a sí mismo, siguiente: FIN }
+      - { codigo: AP-CU08-09, http: 422, significa: Sin evidencia step-up válida, siguiente: FIN }
+      - { codigo: AP-CU08-10, http: 422, significa: El destinatario no es personal interno habilitado, siguiente: FIN }
+    condiciones:
+      - si: El puesto necesita un rol personalizado que todavía no existe
+        siguiente: crear-rol
+      - si: La asignación se otorgó con vigencia hasta una fecha
+        siguiente: vencimiento-de-accesos
+      - si: La persona cambia de función
+        siguiente: revocar-asignacion
+      - si: La persona deja la empresa
+        siguiente: baja-del-empleado
+
+  - id: crear-rol
+    actor: ADMIN_ROLES   # con ROLES_INTERNOS_GESTIONAR y step-up
+    servicio: identidad
+    operacion: crearRol
+    precondicion: Código nuevo, no SERVICIO_* ni de participante; permisos existentes sin par incompatible; motivo.
+    exito: asignar-rol   # 201: el rol existe como no de sistema
+    errores:
+      - { codigo: AP-CU135-02, http: 422, significa: El código ya está en uso, siguiente: FIN }
+      - { codigo: AP-CU135-05, http: 422, significa: Los permisos reúnen un par incompatible, siguiente: FIN }
+      - { codigo: AP-CU135-09, http: 422, significa: Sin evidencia step-up válida, siguiente: FIN }
+    condiciones:
+      - si: El rol incluye un permiso de riesgo ALTO o CRITICO
+        siguiente: aprobar-solicitud   # 202: queda una solicitud pendiente de otra persona (cuatro ojos)
+
+  - id: aprobar-solicitud
+    actor: SEGUNDO_ADMIN_ROLES   # otra persona con ROLES_INTERNOS_GESTIONAR y step-up
+    servicio: identidad
+    operacion: aprobarSolicitudDeRol
+    precondicion: Solicitud pendiente propuesta por otra persona.
+    exito: asignar-rol   # recién ahora el rol existe; el evento nombra a quien lo propuso
+    errores:
+      - { codigo: AP-CU135-12, http: 422, significa: Quien propuso no aprueba su propia solicitud, siguiente: FIN }
+      - { codigo: AP-CU135-14, http: 422, significa: La solicitud ya se resolvió, siguiente: FIN }
+
+  - id: revocar-asignacion
+    actor: ADMIN_ACCESOS
+    servicio: identidad
+    operacion: revocarAsignacionDeRol
+    precondicion: Asignación existente de otra persona; motivo y step-up.
+    exito: FIN   # revocada con motivo, sin borrarse; revocarla otra vez responde que ya estaba revocada
+    errores:
+      - { codigo: AP-CU08-04, http: 422, significa: Nadie revoca su propia asignación, siguiente: FIN }
+      - { codigo: AP-CU08-06, http: 422, significa: Quedaría sin ningún administrador de accesos activo, siguiente: FIN }
+
+  - id: vencimiento-de-accesos
+    actor: SISTEMA
+    servicio: identidad
+    disparador: programado   # todos los días 00:05 America/La_Paz (identidad.accesos.cron-vencimiento)
+    componente: VencimientoDeAccesos
+    precondicion: Asignación con vigente_hasta pasado y sin revocar; se toma FOR UPDATE SKIP LOCKED.
+    exito: FIN   # revocada en su vigente_hasta con motivo VENCIMIENTO; la segunda corrida no la toca
+
+  - id: baja-del-empleado
+    actor: ADMIN_ACCESOS
+    servicio: identidad
+    operacion: darDeBajaUsuarioInterno
+    precondicion: Personal interno activo, de otra persona; motivo y step-up.
+    exito: FIN   # todas las asignaciones revocadas con motivo, sesiones cerradas, cuenta BAJA_LABORAL
+    errores:
+      - { codigo: AP-CU08-04, http: 422, significa: Nadie se da de baja a sí mismo por esta vía, siguiente: FIN }
+      - { codigo: AP-CU08-06, http: 422, significa: Era el último administrador de accesos activo, siguiente: FIN }
+      - { codigo: AP-CU08-10, http: 422, significa: No es personal interno habilitado, siguiente: FIN }
+
+casos:
+  validos:
+    - nombre: Alta del operador por la API   # capa web, con el caso de uso simulado
+      dado: Un pedido de alta con Idempotency-Key y datos válidos
+      entonces: Responde 201 con el usuario interno creado
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosInternosControllerWebTest.java#crearUsuarioInternoOk
+    - nombre: El operador completa su invitación
+      dado: Un operador recién dado de alta con una invitación vigente
+      entonces: Su credencial queda con la clave elegida, el factor confirmado y el token CONSUMIDO
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU09CuentaDeOperadorTest.java#criterio8
+    - nombre: Asignar un rol con justificación y step-up
+      dado: Un operador activo sin el rol
+      entonces: La asignación queda con quién y cuándo la otorgó y la bitácora registra rol_asignado
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU08GobiernoTest.java#asignaYDejaRastro
+    - nombre: Rol de riesgo alto con cuatro ojos
+      dado: Un operador crea un rol con un permiso de riesgo alto
+      entonces: El rol existe recién cuando otra persona aprueba la solicitud
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU135CuatroOjosTest.java#cuatroOjosCreaElRolAlAprobar
+    - nombre: Baja del empleado
+      dado: Un operador con asignaciones y una sesión abierta
+      entonces: Sus asignaciones quedan revocadas sin borrarse, la sesión se cierra y la cuenta queda BAJA_LABORAL
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU08BajaYVencimientoTest.java#bajaDelEmpleado
+  limite:
+    - nombre: La misma asignación dos veces
+      dado: Una asignación viva igual
+      entonces: Se devuelve la misma sin escribir otra ni emitir otro evento
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU08GobiernoTest.java#asignarEsIdempotente
+    - nombre: Revocar una asignación ya revocada
+      dado: Una asignación revocada
+      entonces: Responde que ya estaba revocada sin emitir otro evento
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU08GobiernoTest.java#revocarEsIdempotente
+    - nombre: El acceso temporal vence
+      dado: Una asignación vencida sin revocar
+      entonces: El trabajo diario la revoca con motivo VENCIMIENTO y una segunda corrida no la vuelve a tocar
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU08BajaYVencimientoTest.java#vencimientoDiario
+    - nombre: Repetir la baja
+      dado: Un operador ya dado de baja
+      entonces: Responde que ya estaba de baja sin emitir otro evento
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU08BajaYVencimientoTest.java#bajaIdempotente
+  invalidos:
+    - nombre: Alta con fecha de nacimiento futura
+      dado: Un alta de operador con fecha futura
+      entonces: Se rechaza
+      codigo: AP-CU08-13
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU08AltaConFechaRealTest.java#rechazaLaFechaFutura
+    - nombre: Invitación vencida, usada o ajena
+      dado: Una invitación que ya no sirve
+      entonces: Se rechaza con el mismo mensaje en los tres casos
+      codigo: AP-CU09-04
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU09CuentaDeOperadorTest.java#criterio9
+    - nombre: Acto de gobierno sin step-up
+      dado: Una asignación sin evidencia step-up válida
+      entonces: Se rechaza y no se escribe nada
+      codigo: AP-CU08-09
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU08GobiernoTest.java#sinStepUpNoHayActo
+    - nombre: Revocar la propia asignación
+      dado: Un administrador sobre sí mismo
+      entonces: Se rechaza
+      codigo: AP-CU08-04
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU08GobiernoTest.java#nadieSobreSiMismo
+    - nombre: Dejar el sistema sin administrador
+      dado: El único administrador de accesos activo
+      entonces: Revocar su asignación se rechaza
+      codigo: AP-CU08-06
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU08GobiernoTest.java#nuncaSinAdministrador
+    - nombre: Asignar un rol a un participante
+      dado: Un participante sin perfil interno
+      entonces: Se rechaza
+      codigo: AP-CU08-10
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU08GobiernoTest.java#soloOperadores
+    - nombre: Rol con un par incompatible
+      dado: Un rol nuevo con ENTREGA_AUTORIZAR y ENTREGA_EJECUTAR
+      entonces: No se escribe ningún rol
+      codigo: AP-CU135-05
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU135GobernarRolesTest.java#rechazaElParIncompatible
+    - nombre: Quien propone no aprueba
+      dado: Una solicitud pendiente
+      entonces: Su proponente no la puede aprobar y sigue pendiente
+      codigo: AP-CU135-12
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU135CuatroOjosTest.java#rechazaQueElProponenteResuelva

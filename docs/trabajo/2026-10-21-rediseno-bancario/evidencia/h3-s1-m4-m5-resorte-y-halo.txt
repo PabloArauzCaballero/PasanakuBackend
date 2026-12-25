@@ -1,0 +1,15 @@
+$ dart analyze --fatal-infos
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Analyzing diseno_flutter...
+No issues found!
+exit=0
+$ dart format --set-exit-if-changed lib test
+📎
+Formatted 248 files (0 changed) in 0.66 seconds.
+$ flutter test test/unidad test/widget
+00:45 +253: /home/user/wt-a/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: CampoDeFecha (R3-20) el botón de calendario mide al menos 48×48
+00:45 +254: /home/user/wt-a/packages/diseno_flutter/test/widget/semantica_de_campos_test.dart: RelojDePlazo (R3-22) lo que falta se dice una sola vez y concordado
+00:45 +255: All tests passed!

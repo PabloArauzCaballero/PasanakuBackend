@@ -1,0 +1,8 @@
+00:04 +23: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento sin nada que firmar el botón queda apagado
+00:04 +24: /home/user/PasanakuBackend/apps/movil/test/widget/crear_grupo_etapa_test.dart: si el catálogo falla, lo dice, ofrece reintentar y deja crear igual
+API rechazo GET <ruta-omitida> HTTP 503 codigo=AP-GEN-503 traza=traza-etapas
+00:04 +25: /home/user/PasanakuBackend/apps/movil/test/widget/crear_grupo_etapa_test.dart: el 422 AP-CU20-08 se traduce a qué cambiar
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU20-08 traza=traza-crear-de-prueba
+00:04 +26: All tests passed!
+--- grep de la palabra 'arena' en literales de apps/movil/lib (textos visibles):
+(fin; sin resultados = ningun literal visible la contiene)

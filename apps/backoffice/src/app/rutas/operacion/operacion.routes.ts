@@ -1,5 +1,26 @@
-import { Routes } from '@angular/router'
-import { requierePermiso } from '../../nucleo/permisos'
+import { inject } from '@angular/core'
+import { CanMatchFn, Router, Routes } from '@angular/router'
+import { aterrizaje, requierePermiso } from '../../nucleo/permisos'
+import { Sesion } from '../../nucleo/sesion'
+import { crearSondaDelSimulador } from './pagos-simulados/dominio/pagos-simulados'
+
+/** Como `requierePermiso`, pero basta con UNO de los permisos (el contrato de `listarDesembolsos` acepta dos). */
+/**
+ * R18-01 · EJEC-18c · la pantalla del simulador monta SOLO si el servidor lo tiene (perfil local/test de aportes, la
+ * única fuente de verdad): sondea `listarPagosSimuladosDelGrupo` con el `?grupo=` de la navegación. Si no (404, 5xx, sin
+ * red) devuelve `false` y el router sigue con la ruta hermana «no encontrada». Ninguna bandera paralela en el front.
+ */
+const simuladorDisponible: CanMatchFn = () => {
+  // El router suscribe todas las guardas a la vez: sin el permiso no se sondea (gana el redirect de `requierePermiso`).
+  if (!inject(Sesion).puede('ADMIN_PLATAFORMA')) return false
+  const grupo = inject(Router).currentNavigation()?.extractedUrl.queryParamMap.get('grupo') ?? undefined
+  return crearSondaDelSimulador()(grupo)
+}
+
+const requiereAlguno =
+  (...permisos: string[]): CanMatchFn =>
+  () =>
+    permisos.some((p) => inject(Sesion).puede(p)) || inject(Router).parseUrl('/tablero')
 
 /**
  * Las rutas del dominio operación. **Este archivo lo posee el carril B1**; el shell
@@ -15,11 +36,32 @@ import { requierePermiso } from '../../nucleo/permisos'
  * permiso cambió después de montar.
  */
 export const rutasOperacion: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'billetera/11111111-1111-4111-8111-111111111111' },
+  // H12.S1.M1 · antes redirigía a la billetera de una cuenta FIJA (un UUID de ejemplo) a cualquier operador que
+  // entrara a la sección: la puerta de entrada de operación es la pantalla que no depende de ninguna cuenta ni
+  // permiso fino. La billetera de un tercero se abre por enlace, con su cuenta, y la gobierna su permiso.
+  // 2026-10-26 (A1) · la raíz aterriza en la primera pestaña que la sesión puede abrir; `estado` queda como respaldo y
+  // sigue respondiendo por URL, aunque salió de las pestañas (repetía «Servicios y SLO» de Sistemas).
+  { path: '', pathMatch: 'full', redirectTo: aterrizaje('operacion', 'estado') },
   {
     path: 'billetera/:cuentaId',
     loadComponent: () => import('./billetera/pantalla-de-billetera').then((m) => m.PantallaDeBilletera),
     title: 'Billetera · AportaYa',
+    // H12.S1.M1 · ver la billetera de OTRA persona exige su permiso (`BILLETERA_VER_TERCEROS`, con segundo factor):
+    // pertenecer a la sección no alcanza (quien solo atiende reclamos no mira saldos ajenos). El servidor vuelve a decidir.
+    canMatch: [requierePermiso('BILLETERA_VER_TERCEROS')],
+  },
+  {
+    // EJEC-18 · solo donde aportes tiene la pasarela SIMULADA (local/test). R18-01: primero el permiso (sin él, al
+    // tablero), después la sonda al servidor; si el simulador no existe, la ruta hermana de abajo dice «no encontrada».
+    path: 'pagos-simulados',
+    loadComponent: () => import('./pagos-simulados/pantalla-de-pagos-simulados').then((m) => m.PantallaDePagosSimulados),
+    title: 'Pagos simulados · AportaYa',
+    canMatch: [requierePermiso('ADMIN_PLATAFORMA'), simuladorDisponible],
+  },
+  {
+    path: 'pagos-simulados',
+    loadComponent: () => import('./pagos-simulados/pagina-no-encontrada').then((m) => m.PaginaNoEncontrada),
+    title: 'No encontrada · AportaYa',
   },
   {
     path: 'reclamos',
@@ -32,6 +74,58 @@ export const rutasOperacion: Routes = [
     loadComponent: () => import('./solicitudes-escaladas/cola-de-solicitudes-escaladas').then((m) => m.ColaDeSolicitudesEscaladas),
     title: 'Solicitudes escaladas · AportaYa',
     canMatch: [requierePermiso('SOLICITUD_INGRESO_VER')],
+  },
+  {
+    // CU-10 · bandeja `listarRecargas` (exige RECARGA_VER). Solo lectura.
+    path: 'recargas',
+    pathMatch: 'full',
+    loadComponent: () => import('./recargas/bandeja-de-recargas').then((m) => m.BandejaDeRecargas),
+    title: 'Recargas de saldo · AportaYa',
+    canMatch: [requierePermiso('RECARGA_VER')],
+  },
+  {
+    // CU-10 · ficha de una recarga para operación (`verRecargaParaOperacion`, exige RECARGA_VER). Solo lectura.
+    path: 'recargas/:ordenId',
+    loadComponent: () => import('./recargas/ficha-de-recarga').then((m) => m.FichaDeRecarga),
+    title: 'Recarga de saldo · AportaYa',
+    canMatch: [requierePermiso('RECARGA_VER')],
+  },
+  {
+    // CU-50 · `listarConciliaciones` exige AUDITORIA_LEER; registrar (`conciliarCustodia`) exige el rol TESORERIA y la
+    // pantalla lo vuelve a chequear antes de montar el formulario.
+    path: 'custodia',
+    loadComponent: () => import('./custodia/pantalla-de-conciliaciones').then((m) => m.PantallaDeConciliaciones),
+    title: 'Conciliación de custodia · AportaYa',
+    canMatch: [requierePermiso('AUDITORIA_LEER')],
+  },
+  {
+    // CU-51 · `listarCierresDiarios` exige AUDITORIA_LEER; cerrar (`ejecutarCierreDiario`) exige el rol CONTABILIDAD.
+    path: 'cierres-diarios',
+    loadComponent: () => import('./cierres/pantalla-de-cierres').then((m) => m.PantallaDeCierres),
+    title: 'Cierres diarios · AportaYa',
+    canMatch: [requierePermiso('AUDITORIA_LEER')],
+  },
+  {
+    // CU-14 · `listarReversos` (solo lectura) exige AUDITORIA_LEER.
+    path: 'reversos',
+    loadComponent: () => import('./reversos/listado-de-reversos').then((m) => m.ListadoDeReversos),
+    title: 'Reversos · AportaYa',
+    canMatch: [requierePermiso('AUDITORIA_LEER')],
+  },
+  {
+    // CU-28 · `listarDesembolsos` (entregas) exige ENTREGA_EJECUTAR o AUDITORIA_LEER.
+    path: 'desembolsos',
+    loadComponent: () => import('./desembolsos/bandeja-de-desembolsos').then((m) => m.BandejaDeDesembolsos),
+    title: 'Desembolsos · AportaYa',
+    canMatch: [requiereAlguno('ENTREGA_EJECUTAR', 'AUDITORIA_LEER')],
+  },
+  {
+    // CU-22 + CU-28 · entregas. D35: el pozo se mide, se autoriza y se ordena solo; la pantalla explica el camino y no
+    // escribe. Monta con cualquiera de los dos permisos (solo lectura: el enlace a desembolsos lo vuelve a validar).
+    path: 'entregas',
+    loadComponent: () => import('./entregas/mesa-de-entrega').then((m) => m.MesaDeEntrega),
+    title: 'Entregas · AportaYa',
+    canMatch: [requiereAlguno('ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR')],
   },
   // `estado/` es de F6 (ficha F6, estructura congelada): la ficha se lo asigna al shell
   // aunque viva dentro del dominio `operacion` que B1 posee. Es la única entrada de esta

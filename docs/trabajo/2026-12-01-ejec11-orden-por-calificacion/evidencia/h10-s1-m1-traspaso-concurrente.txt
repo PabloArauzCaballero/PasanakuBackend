@@ -1,0 +1,14 @@
+# H10.S1.M1 — R11H9-02 traspaso concurrente del mismo cupo
+
+$ ./gradlew --no-daemon -q :servicios:grupos:integrationTest --tests '*CU64*'   (Postgres 16 real, Testcontainers)
+rc=0
+TEST-bo.aportaya.grupos.CU64HeredaElTurnoTest.xml tests=5 skipped=0 failures=0 errors=0
+TEST-bo.aportaya.grupos.CU64Test.xml tests=12 skipped=0 failures=0 errors=0
+TEST-bo.aportaya.grupos.CU64TitularYAcuerdoTest.xml tests=10 skipped=0 failures=0 errors=0
+TEST-bo.aportaya.grupos.CU64TraspasoConcurrenteTest.xml tests=7 skipped=0 failures=0 errors=0
+
+## Kill-test: CU64TraspasoConcurrenteTest SIN el arreglo (git stash de src/main), rc=1
+7 tests completed, 6 failed (el secuencial ya se rechazaba por el chequeo de titular previo)
+message="java.lang.AssertionError:  Expecting actual:   ["TRASPASADO", "TRASPASADO"] to contain exactly in any order:   ["TRASPASADO", "AP-CU64-01"] elements not found:   ["AP-CU64-01"] and elements n
+message="java.lang.AssertionError:  Expecting actual:   ["TRASPASADO", "TRASPASADO"] to contain exactly in any order:   ["TRASPASADO", "AP-CU64-06"] elements not found:   ["AP-CU64-06"] and elements n
+message="java.lang.AssertionError:  Expecting actual:   ["TRASPASADO", "TRASPASADO"] to contain exactly in any order:   ["TRASPASADO", "AP-CU64-06"] elements not found:   ["AP-CU64-06"] and elements n

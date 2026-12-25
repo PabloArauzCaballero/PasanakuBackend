@@ -52,15 +52,15 @@ class CU19RechazosTest extends BaseDeAportes {
                         "BILLETERA_MOVIL",
                         "ref-" + UUID.randomUUID(),
                         Optional.empty(),
-                        false,
                         true),
                 ctx));
         return new Caso(usuario, obligacion.id(), cobro.pagoId(), ctx);
     }
 
     private SalidaSolicitud solicitud(Caso c, String monto, ContextoSesion soporte) {
-        return transaccion.execute(
-                t -> reembolsoCU.solicitar(new EntradaReembolso(c.pago(), bob(monto), "DUPLICADO"), soporte));
+        return transaccion.execute(t -> reembolsoCU.solicitar(
+                new EntradaReembolso(c.pago(), bob(monto), "DUPLICADO", "reemb-" + java.util.UUID.randomUUID()),
+                soporte));
     }
 
     @Test
@@ -221,6 +221,41 @@ class CU19RechazosTest extends BaseDeAportes {
     }
 
     @Test
+    @DisplayName("rechaza un reembolso de 0.00 con AP-CU19-02 antes de la base, sin escribir nada (B-01)")
+    void rechazaMontoCeroAntesDeLaBase() {
+        Caso c = caso("500.00");
+        ContextoSesion soporte = contextoDe(fixtura.usuario());
+
+        assertThatThrownBy(() -> transaccion.execute(t -> reembolsoCU.solicitar(
+                        new EntradaReembolso(c.pago(), bob("0.00"), "DUPLICADO", "reemb-" + UUID.randomUUID()),
+                        soporte)))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .hasMessageContaining("mayor que cero")
+                .satisfies(
+                        e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU19-02"));
+        assertThat(contar("SELECT count(*)::int FROM aportes.reembolso WHERE pago_id = ?", c.pago()))
+                .isZero();
+        // La base sigue siendo el ultimo control: el mismo cero escrito a mano choca con ck_reembolso_monto.
+        assertThat(rechazaLaBase(
+                        """
+                        INSERT INTO aportes.reembolso (id, pago_id, monto, motivo, estado, solicitado_por, fecha_solicitud)
+                        VALUES (gen_random_uuid(), '%s', 0.00, 'DUPLICADO', 'SOLICITADO', '%s', now())
+                        """
+                                .formatted(c.pago(), c.usuario())))
+                .contains("ck_reembolso_monto");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un pago acreditado de Bs 500 · Cuando se pide un reembolso de Bs 0.01 · Entonces queda SOLICITADO con Bs 499.99 disponibles para reembolsar")
+    void admiteUnCentavo() {
+        Caso c = caso("500.00");
+        var salida = solicitud(c, "0.01", contextoDe(fixtura.usuario()));
+        assertThat(salida.estado()).isEqualTo("SOLICITADO");
+        assertThat(salida.disponibleRestante()).isEqualTo(bob("499.99"));
+    }
+
+    @Test
     @DisplayName("rechaza un motivo que la base no admite, antes de intentar escribirlo")
     void rechazaMotivoNoAdmitido() {
         // El CU-19 nombra MONTO_ERRONEO; ck_reembolso_motivo no lo admite. Manda la
@@ -229,8 +264,10 @@ class CU19RechazosTest extends BaseDeAportes {
         Caso c = caso("500.00");
         ContextoSesion soporte = contextoDe(fixtura.usuario());
 
-        assertThatThrownBy(() -> transaccion.execute(t ->
-                        reembolsoCU.solicitar(new EntradaReembolso(c.pago(), bob("100.00"), "MONTO_ERRONEO"), soporte)))
+        assertThatThrownBy(() -> transaccion.execute(t -> reembolsoCU.solicitar(
+                        new EntradaReembolso(
+                                c.pago(), bob("100.00"), "MONTO_ERRONEO", "reemb-" + java.util.UUID.randomUUID()),
+                        soporte)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no admitido");
         assertThat(rechazaLaBase(

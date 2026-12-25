@@ -7,9 +7,12 @@ import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor;
 import bo.aportaya.erp.aplicacion.CU104CobrarCuenta;
 import bo.aportaya.erp.aplicacion.CU105DepreciarActivo;
 import bo.aportaya.erp.aplicacion.CU106GenerarEstadoFinanciero;
+import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp;
 import bo.aportaya.erp.infraestructura.ActivosRepositorio;
 import bo.aportaya.erp.infraestructura.CobranzasRepositorio;
 import bo.aportaya.erp.infraestructura.ComprasRepositorio;
+import bo.aportaya.erp.infraestructura.ListadosDeErpRepositorio;
+import bo.aportaya.erp.infraestructura.ListadosDeTercerosRepositorio;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
 import bo.aportaya.erp.infraestructura.PresupuestoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -46,6 +49,8 @@ abstract class BaseDeErp {
     static CU104CobrarCuenta cobroCU;
     static CU105DepreciarActivo depreciacionCU;
     static CU106GenerarEstadoFinanciero estadoCU;
+    static ConsultarListadosDeErp listadosCU;
+    static bo.aportaya.erp.dominio.LibroContable libro;
 
     @BeforeAll
     static void armar() {
@@ -66,13 +71,27 @@ abstract class BaseDeErp {
         var activos = new ActivosRepositorio();
         var presupuestos = new PresupuestoRepositorio();
 
-        periodoCU = new CU100AbrirCerrarPeriodo(datos, periodos, outbox, Reloj.delSistema());
+        // H4.S5.M1: el libro lo da nucleo-financiero por contrato. Aca, un DOBLE declarado (LibroContableDeEnsayo) que
+        // responde lo que la base de PRUEBA tiene, para que las pruebas de CU-100 y CU-106 afirmen lo mismo que antes.
+        // El adaptador real: LibroContablePorHttpTest; el productor: LibroDelPeriodoRepositorioTest
+        // (nucleo-financiero).
+        libro = new LibroContableDeEnsayo(dslFixtura);
+        periodoCU = new CU100AbrirCerrarPeriodo(
+                datos, periodos, libro, outbox, Reloj.delSistema(), transaccion.getTransactionManager());
         presupuestoCU = new CU101Presupuestar(datos, presupuestos, outbox, Reloj.delSistema());
         terceroCU = new CU102AltaDeTercero(datos, compras, outbox);
         facturaCU = new CU103FacturaDeProveedor(datos, compras, periodos, presupuestos, outbox, Reloj.delSistema());
         cobroCU = new CU104CobrarCuenta(datos, cobranzas, outbox, Reloj.delSistema());
         depreciacionCU = new CU105DepreciarActivo(datos, activos, periodos, outbox, Reloj.delSistema());
-        estadoCU = new CU106GenerarEstadoFinanciero(datos, presupuestos, periodos, outbox, Reloj.delSistema());
+        estadoCU = new CU106GenerarEstadoFinanciero(
+                datos, presupuestos, periodos, libro, outbox, Reloj.delSistema(), transaccion.getTransactionManager());
+        listadosCU = listados(Reloj.delSistema());
+    }
+
+    /** Los listados del backoffice (carril A · A6) con el reloj que la prueba necesite. */
+    static ConsultarListadosDeErp listados(Reloj reloj) {
+        return new ConsultarListadosDeErp(
+                new Datos(dsl), new ListadosDeErpRepositorio(), new ListadosDeTercerosRepositorio(), reloj);
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

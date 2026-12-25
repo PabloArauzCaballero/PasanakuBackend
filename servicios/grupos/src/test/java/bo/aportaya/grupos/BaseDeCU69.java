@@ -55,9 +55,12 @@ abstract class BaseDeCU69 {
                 usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
     }
 
-    /** Un grupo con tres cupos, uno de ellos libre. */
+    /**
+     * Un grupo con tres cupos, uno de ellos libre, que todavia recibe integrantes. Desde el 2026-10-30 un grupo
+     * CONFORMADO (iniciado) no recibe a nadie por ningun camino: eso lo prueba {@code CU69IngresoCerradoTest}.
+     */
     protected UUID grupoConCupoLibre() {
-        UUID grupo = fixtura.grupoConformado(3);
+        UUID grupo = fixtura.grupoAbierto(3);
         fixtura.participantesConCupo(grupo, 3);
         dslFixtura.execute(
                 """
@@ -113,8 +116,20 @@ abstract class BaseDeCU69 {
                         suprimido,
                         yaEsParticipante,
                         3,
-                        fixtura.tokenDeInvitacion()),
+                        fixtura.tokenDeInvitacion(),
+                        java.time.OffsetDateTime.now().plusDays(7)),
                 contexto(emisor)));
+    }
+
+    protected bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.ConsumoInvitacion recibo(
+            UUID invitacion, UUID usuario) {
+        var fila = dslFixtura.fetchOne("SELECT token_id,grupo_id FROM grupos.invitacion WHERE id=?", invitacion);
+        return new bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.ConsumoInvitacion(
+                fila.get("token_id", UUID.class),
+                fila.get("grupo_id", UUID.class),
+                usuario,
+                UUID.randomUUID(),
+                Reloj.delSistema().ahora().atOffset(java.time.ZoneOffset.UTC));
     }
 
     protected String estadoDe(UUID invitacionId) {

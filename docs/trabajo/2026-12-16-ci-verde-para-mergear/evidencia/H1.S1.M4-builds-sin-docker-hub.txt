@@ -1,0 +1,25 @@
+# dockerd local con Docker Hub BLOQUEADO (/etc/hosts -> 127.0.0.9 y NO_PROXY para *.docker.io)
+$ docker pull alpine:3.20
+Error response from daemon: ... dial tcp 127.0.0.9:443: connect: connection refused   <- Docker Hub inaccesible
+
+$ docker pull mirror.gcr.io/library/kong:3.9.1 && docker tag ... kong:3.9.1 && despliegue/kong/construir_produccion.sh ci
+kong exit=0
+#2 [internal] load metadata for docker.io/library/kong:3.9.1
+GUARDIA OK: aportaya/kong:ci no arranca con la pasarela simulada fuera de local/test
+OK: aportaya/kong:ci trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) y la guardia de arranque
+
+$ docker build --network=host -f despliegue/Dockerfile --build-arg REGISTRO=mirror.gcr.io --build-arg BUILDKIT_SYNTAX=mirror.gcr.io/docker/dockerfile:1.7 --build-arg SERVICIO=identidad ...
+#1 resolve image config for docker-image://mirror.gcr.io/docker/dockerfile:1.7
+#1 DONE 0.3s
+#4 [internal] load metadata for mirror.gcr.io/library/eclipse-temurin@sha256:7739f0ffce786528961eea6bf46d9610ee968ac6127c9b2e93494757bdecce9f
+#5 [internal] load metadata for mirror.gcr.io/library/eclipse-temurin@sha256:92a2a4d7a928d057e7bd999c418d66c26a34eb9a0442f3ab67721c3f88110b2d
+#5 DONE 0.5s
+#4 [internal] load metadata for mirror.gcr.io/library/eclipse-temurin@sha256:7739f0ffce786528961eea6bf46d9610ee968ac6127c9b2e93494757bdecce9f
+#4 DONE 0.5s
+#6 DONE 0.0s
+#8 DONE 0.2s
+#7 DONE 2.0s
+#7 DONE 3.1s
+...
+#23 0.542 Attempt 1/1 failed. Reason: (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested 
+Lectura: las bases y el frontend del Dockerfile salen del espejo sin Docker Hub (lo cambiado). El paso #23 (gradle dentro de la imagen) cae por la CA del proxy TLS de ESTE contenedor, que la imagen no trae; en el runner de GitHub no hay ese proxy. Ese paso se verifica en CI (job "bootJar y docker build").

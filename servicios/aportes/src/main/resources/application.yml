@@ -16,14 +16,78 @@ spring:
         prepareThreshold: 0         # PgBouncer en modo transaccion
   kafka:
     bootstrap-servers: ${KAFKA_URL}
+    consumer:
+      # Un grupo de consumidores nuevo lee desde el principio: perderse un nucleo_financiero.aporte_no_aplicado deja una
+      # obligacion PAGADA sin que el dinero se haya movido (la compensacion es idempotente por pago, releer no cuesta nada).
+      auto-offset-reset: earliest
 
 aportaya:
+  # F1.L1.M05 (ANF-SEG-001): el secreto con que la pasarela firma su webhook. OBLIGATORIO y sin valor por
+  # omision: si falta, o tiene menos de 32 caracteres, el servicio NO arranca (regla 90.3.4). Un secreto
+  # propio de aportes, no el de notificaciones: cada proveedor firma con el suyo.
+  # D30 (Pablo, 2026-12-09): interruptor de SERVIDOR del dinero real. Fuera de local/test es OBLIGATORIO (true|false) y sin
+  # valor por omision: si falta, el servicio NO arranca (regla 90.3.4). false = beta cerrada: solo opera la pasarela
+  # simulada y todo adaptador real se niega (AP-CU99-07). despliegue/PRODUCCION-BETA.md
+  dinero-real:
+    habilitado: ${DINERO_REAL_HABILITADO:}
+  aportes:
+    webhook:
+      secreto: ${APORTES_WEBHOOK_SECRETO}
+    # H3.S1.M5: identidad de SERVICIO con que aportes lee el saldo del pozo del mayor (rol SERVICIO_APORTES, regla 98.6). Vacia =
+    # sin credencial: el cuadre del recaudo con el mayor dice SIN_MAYOR (falla cerrado). A medias (telefono sin clave) no arranca.
+    mayor:
+      timeout: PT3S
+      cuenta-servicio:
+        telefono: ${APORTES_SERVICIO_TELEFONO:}
+        clave: ${APORTES_SERVICIO_CLAVE:}
+        factor-totp-semilla: ${APORTES_SERVICIO_TOTP_SEMILLA:}
+    # Pasarela de pagos (puerto dominio.PasarelaDePagos). `simulada` = doble determinista, SOLO local/test: en cualquier otro
+    # perfil el arranque FALLA (GuardiaDePasarelaSimulada, regla 90.3.4). `real` exige el adaptador de infraestructura/pasarela/real
+    # (hoy no existe y el arranque lo dice). docs/operacion/pasarela-real-como-enchufar.md
+    pasarela:
+      modo: ${APORTES_PASARELA_MODO:simulada}
+      proveedor-codigo: ${APORTES_PASARELA_PROVEEDOR:QR_INTEROP}   # proveedor_pago sembrado (sql/60_semillas/14-proveedores-externos.sql)
+  # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose
+  # para que el tablero tenga serie con la base sembrada. El diario corre siempre (aportaya.indicadores.cron).
+  indicadores:
+    relleno:
+      meses: ${INDICADORES_RELLENO_MESES:0}
+      dias: ${INDICADORES_RELLENO_DIAS:0}
+  resiliencia:
+    # Circuit breaker de los clientes hacia otros servicios (regla 98.2.3). Valores SINTETICOS del plan de
+    # resiliencia (evidencia/carril-S2/DEUDA-circuit-breaker-clientes-http.md): no salen de medir trafico real.
+    circuito:
+      ventana: 10                   # llamadas que se miran, y minimo para juzgar
+      umbral-de-fallos: 50          # % de fallos (red, timeout, 5xx, cuerpo ilegible) que lo abre
+      espera-abierto: PT30S         # cuanto se deja de llamar antes de probar
+      llamadas-de-prueba: 3         # llamadas de prueba en semiabierto
+  servicios:
+    # A quien se le pregunta (invariante 11: por su contrato, nunca por su base).
+    grupos: ${URL_GRUPOS:http://grupos:8080}
+    tarifas: ${URL_TARIFAS:http://tarifas:8080}   # H3.S8.M3: la comision de Pasanaku sobre la cuota (cotizarComision)
+    # H3.S1.M5: el saldo del pozo se lee del mayor, que es de nucleo-financiero (regla 98.1.1).
+    nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
+    identidad: ${URL_IDENTIDAD:http://identidad:8080}
+  comisiones:
+    # H3.S8.M3: el tarifario con el que `tarifas` cotiza la comision de Pasanaku sobre la cuota. Es un identificador del
+    # catalogo de `tarifas` (GENERAL, sembrado), NO el porcentaje: ese lo publica `tarifas` y es decision de negocio (97.5.4).
+    codigo-tarifario: ${COMISION_CODIGO_TARIFARIO:GENERAL}
   esquema: aportes
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:
     jwks-uri: ${JWKS_URI}           # ADR-024: cada servicio valida la firma el mismo
   zona-horaria: America/La_Paz      # plazos habiles
+  compensacion:
+    # nucleo_financiero.aporte_no_aplicado (aporte PAGADO sin saldo): se revierte el pago y la obligacion vuelve a quedar
+    # pendiente. ENCENDIDO por omision: es el camino normal de un aporte sin saldo; apagado, la obligacion queda PAGADA sin
+    # que el dinero se haya movido.
+    consumo-habilitado: ${COMPENSACION_CONSUMO_HABILITADO:true}
+  grupo-iniciado:
+    # grupos.grupo_iniciado (el organizador inicio el grupo): se abre la obligacion de la cuota 1 de cada cupo ocupado,
+    # que el sorteo exige pagada (R-GRP-20). ENCENDIDO por omision: es el camino normal de todo grupo que arranca;
+    # apagado, ningun grupo nuevo puede llegar al sorteo.
+    consumo-habilitado: ${GRUPO_INICIADO_CONSUMO_HABILITADO:true}
   reembolso:
     # Lo que el titular tiene para disputar un cargo. Es politica comercial, no un
     # numero del codigo (invariante 10).

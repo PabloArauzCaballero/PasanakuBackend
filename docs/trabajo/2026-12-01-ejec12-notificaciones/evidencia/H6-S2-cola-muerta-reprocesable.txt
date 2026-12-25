@@ -1,0 +1,23 @@
+# H6.S2 — B-13 ampliado (pedido de la orquestadora, escenario REV-8)
+
+$ ./gradlew :plataforma:comun-mensajeria:test   (broker real)
+exit=0
+ColaMuertaKafkaTest tests="3" skipped="0" failures="0" errors="0"
+EventoDominioTest tests="3" skipped="0" failures="0" errors="0"
+InterceptorDeTrazaKafkaTest tests="2" skipped="0" failures="0" errors="0"
+PublicadorDeIndicadoresTest tests="6" skipped="0" failures="0" errors="0"
+RelevoAutoConfiguracionTest tests="3" skipped="0" failures="0" errors="0"
+RelevoConfiguracionTest tests="3" skipped="0" failures="0" errors="0"
+TrazaKafkaTest tests="1" skipped="0" failures="0" errors="0"
+# ColaMuertaKafkaTest#fallaPorPermisoYSeRecuperaReprocesando: PermissionDeniedDataAccessException -> DLT (1) -> contador aportaya.kafka.cola_muerta{topico}=1 -> permiso devuelto -> reproceso=1 -> aplicado 1 vez -> segundo reproceso=0
+# 1a corrida: RelevoConfiguracionTest x3 rojo = PRODUCT_BUG (bean de reproceso exigia ConsumerFactory sin condicionarlo) -> @ConditionalOnBean({KafkaTemplate, ConsumerFactory})
+
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*KafkaTest*"   (proceso real + Kafka real + Postgres real, rol svc_notificaciones)
+exit=0
+TEST-bo.aportaya.notificaciones.CU80AvisosDelCicloKafkaTest tests="1" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.notificaciones.CU80ColaMuertaKafkaTest tests="1" skipped="0" failures="0" errors="0"
+# CU80ColaMuertaKafkaTest: REVOKE INSERT ON notificaciones.notificacion FROM svc_notificaciones -> cobro publicado:
+cola muerta: topico=aportaya.aportes.aporte_cobrado particion=0 offset=1 event_id=06ce6037-671e-4f6f-8989-5f37cb18e855 causa=PSQLException
+ConsumidorDeAvisosDelCicloKafka [app=notificaciones traza=71464639-8fdf-4316-aa97-228add942552 cu= usr=] - aporte cobrado 06ce6037-671e-4f6f-8989-5f37cb18e855 (pago 89f38108-f151-425a-a243-6e769f50ea99) -> PREPARADO
+reproceso de aportaya.aportes.aporte_cobrado.DLT: 1 mensaje(s) republicados en aportaya.aportes.aporte_cobrado
+# -> 0 notificaciones y 0 evento_consumido mientras faltaba el permiso; GRANT -> reproceso -> 3 avisos preparados, evento_consumido=1

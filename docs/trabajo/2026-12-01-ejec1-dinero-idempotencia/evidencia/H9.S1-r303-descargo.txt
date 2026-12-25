@@ -1,0 +1,56 @@
+# H9.S1 · REV1-R3-03 · descargo, historial y evidencia del expediente con el rol real svc_garantia
+## ROJO con 2598aa18 (las tres tablas sin RLS)
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:garantia:integrationTest --tests "*CU25RolRealTest*" --rerun
+85:BUILD FAILED in 17s
+87:exit=1
+PASS  CU25RolRealTest :: rls: con el rol real svc_garantia el descargo se resuelve, sin 42501 por un candado de fila sobre una tabla append-only (EJ1-N1)  (1.304s)
+FAIL  CU25RolRealTest :: rls: con svc_garantia otro participante no lee el descargo ni el historial de un expediente ajeno; el titular si lee los suyos (REV1-R3-03)  (0.245s)
+PASS  CU25RolRealTest :: rls: con el rol real svc_garantia el imputado ve SU expediente y presenta su descargo dentro del plazo (EJ1-N2, regla 91.4)  (0.215s)
+PASS  CU25RolRealTest :: rechaza que el imputado resuelva su propio descargo con el rol real (AP-CU25-05): verlo no es decidirlo (EJ1-N2)  (0.248s)
+FAIL  CU25RolRealTest :: rls: con svc_garantia el imputado no puede aceptar su propio descargo en la base: 0 filas, sigue PRESENTADO (REV1-R3-03, regla 91.4)  (0.227s)
+PASS  CU25RolRealTest :: concurrencia: cuatro resoluciones simultaneas del mismo descargo con el rol real dejan una sola transicion (EJ1-N1)  (0.317s)
+FAIL  CU25RolRealTest :: rechaza por R-GAR-16: ni siquiera un rol privilegiado puede registrar al imputado como quien resuelve su descargo (REV1-R3-03)  (0.225s)
+PASS  CU25RolRealTest :: concurrencia: cuatro presentaciones simultaneas del descargo del mismo expediente dejan UN descargo (REV1-R2-04)  (0.235s)
+PASS  CU25RolRealTest :: rls: con el rol real otro participante no ve el expediente ajeno: ni lo lee ni le presenta descargo (EJ1-N2)  (0.207s)
+TOTAL: 9 · PASS 6 · FAIL 3 · SKIP 0
+55:CU25RolRealTest > rls: con svc_garantia otro participante no lee el descargo ni el historial de un expediente ajeno; el titular si lee los suyos (REV1-R3-03) FAILED
+56-    org.opentest4j.AssertionFailedError: 
+57-    expected: 0
+58-     but was: 2
+61:CU25RolRealTest > rls: con svc_garantia el imputado no puede aceptar su propio descargo en la base: 0 filas, sigue PRESENTADO (REV1-R3-03, regla 91.4) FAILED
+62-    org.opentest4j.AssertionFailedError: 
+63-    expected: 0
+64-     but was: 1
+67:CU25RolRealTest > rechaza por R-GAR-16: ni siquiera un rol privilegiado puede registrar al imputado como quien resuelve su descargo (REV1-R3-03) FAILED
+69-    Expecting code to raise a throwable.
+74:> Task :servicios:garantia:integrationTest FAILED
+76-FAILURE: Build failed with an exception.
+85:BUILD FAILED in 17s
+
+## VERDE con RLS + R-GAR-16 (docs/Restricciones.md → scripts/extraer_sql.py: 200 restricciones)
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:garantia:integrationTest --tests "*CU25*" --rerun
+BUILD SUCCESSFUL in 18s
+PASS  CU25RechazosTest :: rechaza por R-AUD-01  (0.191s)
+PASS  CU25RechazosTest :: rechaza por R-AUD-04  (0.204s)
+PASS  CU25RechazosTest :: rechaza por R-CON-01  (0.194s)
+PASS  CU25RechazosTest :: rechaza por R-GAR-01  (0.189s)
+PASS  CU25RechazosTest :: rechaza por R-GAR-02  (0.264s)
+PASS  CU25RolRealTest :: rls: con el rol real svc_garantia el descargo se resuelve, sin 42501 por un candado de fila sobre una tabla append-only (EJ1-N1)  (1.463s)
+PASS  CU25RolRealTest :: rls: con svc_garantia otro participante no lee el descargo ni el historial de un expediente ajeno; el titular si lee los suyos (REV1-R3-03)  (0.243s)
+PASS  CU25RolRealTest :: rls: con el rol real svc_garantia el imputado ve SU expediente y presenta su descargo dentro del plazo (EJ1-N2, regla 91.4)  (0.223s)
+PASS  CU25RolRealTest :: rechaza que el imputado resuelva su propio descargo con el rol real (AP-CU25-05): verlo no es decidirlo (EJ1-N2)  (0.219s)
+PASS  CU25RolRealTest :: rls: con svc_garantia el imputado no puede aceptar su propio descargo en la base: 0 filas, sigue PRESENTADO (REV1-R3-03, regla 91.4)  (0.196s)
+PASS  CU25RolRealTest :: concurrencia: cuatro resoluciones simultaneas del mismo descargo con el rol real dejan una sola transicion (EJ1-N1)  (0.327s)
+PASS  CU25RolRealTest :: rechaza por R-GAR-16: ni siquiera un rol privilegiado puede registrar al imputado como quien resuelve su descargo (REV1-R3-03)  (0.227s)
+PASS  CU25RolRealTest :: concurrencia: cuatro presentaciones simultaneas del descargo del mismo expediente dejan UN descargo (REV1-R2-04)  (0.207s)
+PASS  CU25RolRealTest :: rls: con el rol real otro participante no ve el expediente ajeno: ni lo lee ni le presenta descargo (EJ1-N2)  (0.21s)
+PASS  CU25Test :: concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto  (0.202s)
+PASS  CU25Test :: cuadre: la suma de debitos iguala la de creditos, al centavo  (0.17s)
+PASS  CU25Test :: compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado  (0.19s)
+PASS  CU25Test :: Dada una obligación vencida con recordatorios acusados · Cuando se declara el incumplimiento · Entonces el registro queda PRESUNTO con fecha_limite_descargo guardada · Y existen evidencias automáticas con es_inmutable en true  (0.162s)
+PASS  CU25Test :: Dado un registro presunto sin ningún recordatorio acusado · Cuando se intenta declararlo · Entonces se rechaza con SIN_AVISO_PROBADO  (0.137s)
+PASS  CU25Test :: Dado un participante que paga dentro del plazo de descargo · Cuando corre el cierre del plazo · Entonces el registro queda REGULARIZADO · Y no se habilita la cobertura del fondo  (0.193s)
+PASS  CU25Test :: Dado un registro confirmado · Cuando se intenta modificar una evidencia ya cargada · Entonces la base lo rechaza por append-only  (0.186s)
+PASS  CU25Test :: evento duplicado y fuera de orden: un solo efecto  (0.087s)
+PASS  CU25Test :: reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto  (0.175s)
+TOTAL: 23 · PASS 23 · FAIL 0 · SKIP 0

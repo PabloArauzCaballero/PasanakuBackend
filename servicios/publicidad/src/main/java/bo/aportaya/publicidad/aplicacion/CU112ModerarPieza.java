@@ -12,9 +12,12 @@ import bo.aportaya.publicidad.infraestructura.CreativaRepositorio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * CU-112 · Moderar una pieza creativa.
@@ -36,12 +39,19 @@ public class CU112ModerarPieza {
     private final CreativaRepositorio creativas;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final TransactionTemplate transaccion;
 
-    public CU112ModerarPieza(Datos datos, CreativaRepositorio creativas, Outbox outbox, Reloj reloj) {
+    public CU112ModerarPieza(
+            Datos datos,
+            CreativaRepositorio creativas,
+            Outbox outbox,
+            Reloj reloj,
+            PlatformTransactionManager transacciones) {
         this.datos = datos;
         this.creativas = creativas;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.transaccion = new TransactionTemplate(transacciones);
     }
 
     @Transactional
@@ -68,7 +78,11 @@ public class CU112ModerarPieza {
         });
     }
 
-    @Transactional
+    /**
+     * <p>R-PUB-05: quien sube no se autoaprueba. El duenio de la pieza es el usuario del anunciante
+     * ({@code anunciante.usuario_dueno_id}, D8-B), dato de este esquema: ya no se le pregunta a {@code organizador}
+     * (D25, 2026-12-10). Un anunciante sin duenio asignado no tiene quien pueda autoaprobarse.
+     */
     public Salida moderar(EntradaRevision entrada, ContextoSesion ctx) {
         var decision = new DecisionDeModeracion(entrada.decision(), entrada.motivo());
         if (!decision.esConocida()) {
@@ -81,7 +95,8 @@ public class CU112ModerarPieza {
         }
 
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        return datos.conContexto(ctx, dsl -> {
+        Optional<UUID> dueno = duenoDeLaPieza(entrada.piezaCreativaId(), ctx);
+        return transaccion.execute(estado -> datos.conContexto(ctx, dsl -> {
             var pieza = creativas
                     .bloqueada(dsl, entrada.piezaCreativaId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(112, 1), "Esa pieza creativa no existe."));
@@ -93,11 +108,9 @@ public class CU112ModerarPieza {
                         "Esa pieza ya esta " + pieza.estadoModeracion()
                                 + ": se sube una corregida, no se revisa dos veces.");
             }
-            // AP-CU112-03 · R-PUB-05: quien sube no se autoaprueba. El trigger
-            // fn_pub_moderador_distinto lo sostiene cuando el anunciante es un
-            // organizador; para un socio comercial no puede, y queda declarado.
-            creativas.usuarioDelAnunciante(dsl, pieza.anuncianteId()).ifPresent(dueno -> {
-                if (dueno.equals(ctx.usuarioId())) {
+            // AP-CU112-03 · R-PUB-05: quien sube no se autoaprueba. Se compara con el usuario duenio del anunciante.
+            dueno.ifPresent(usuario -> {
+                if (usuario.equals(ctx.usuarioId())) {
                     throw new ErrorDeNegocio(CodigoError.de(112, 3), "Quien subio la pieza no la modera (R-PUB-05).");
                 }
             });
@@ -120,7 +133,12 @@ public class CU112ModerarPieza {
                             UUID.fromString(ctx.traza().id())));
 
             return new Salida(revisionId, decision.estadoResultante());
-        });
+        }));
+    }
+
+    /** El usuario duenio del anunciante de la pieza, o vacio si no tiene duenio (o la pieza no existe). */
+    private Optional<UUID> duenoDeLaPieza(UUID piezaId, ContextoSesion ctx) {
+        return transaccion.execute(estado -> datos.conContexto(ctx, dsl -> creativas.duenoDeLaPieza(dsl, piezaId)));
     }
 
     public record EntradaPieza(UUID anuncianteId, String titulo, String texto, String urlRecurso, String tipoRecurso) {}

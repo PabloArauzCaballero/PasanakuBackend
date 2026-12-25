@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondoTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:20:32.263Z" hostname="vm" time="0.014">
+  <properties/>
+  <testcase name="limite: saldo igual al umbral → sin alerta; saldo cero → alerta por el umbral completo" classname="bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondoTest" time="0.006"/>
+  <testcase name="invalido: un umbral en PORCENTAJE no se adivina (DECISION_REQUIRED) y se rechaza" classname="bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondoTest" time="0.001"/>
+  <testcase name="correcto: saldo sobre el umbral → solvente; saldo bajo el umbral → alerta con lo que falta" classname="bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondoTest" time="0.001"/>
+  <testcase name="invalido: el mayor no responde → no verificable, nunca solvente; moneda distinta o saldo negativo → error" classname="bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondoTest" time="0.001"/>
+  <testcase name="invalido: el umbral sin cargar en el registro falla cerrado nombrando el parametro" classname="bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondoTest" time="0.002"/>
+  <system-out><![CDATA[17:20:32.267 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · ALERTA de solvencia del fondo: grupo=00000000-0000-0000-0000-00000000f0f0 bajo el umbral
+17:20:32.272 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · ALERTA de solvencia del fondo: grupo=00000000-0000-0000-0000-00000000f0f0 bajo el umbral
+17:20:32.274 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=00000000-0000-0000-0000-00000000f0f0
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

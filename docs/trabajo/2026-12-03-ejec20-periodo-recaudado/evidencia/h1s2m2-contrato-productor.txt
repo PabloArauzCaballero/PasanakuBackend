@@ -1,0 +1,8 @@
+
+> Task :servicios:aportes:contractTest
+
+BUILD SUCCESSFUL in 12s
+33 actionable tasks: 1 executed, 1 from cache, 31 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+servicios/aportes/build/test-results/contractTest/TEST-bo.aportaya.aportes.PeriodoRecaudadoPactoContratoTest.xml
+tests="3" skipped="0" failures="0" errors="0"

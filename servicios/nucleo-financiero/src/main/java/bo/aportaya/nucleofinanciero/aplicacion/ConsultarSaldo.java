@@ -1,50 +1,108 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
-import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
-import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.nucleofinanciero.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
- * El saldo de una billetera, con la hora del corte.
- *
- * <p>Es de solo lectura y aun asi abre transaccion: el contexto de sesion viaja con
- * {@code SET LOCAL} dentro de ella (invariante 3), y sin transaccion la politica de
- * fila no se aplica — la consulta no falla, devuelve las cuentas de todos.
+ * El saldo de una billetera, con la hora del corte, de quien es y cuanto esta afectado a un pozo.
  *
  * <p>Devuelve tambien {@code alCorteDe} porque un saldo sin momento no se puede
  * comparar con nada: dos capturas distintas del mismo numero no dicen si algo se movio.
+ *
+ * <p>Los numeros salen del LIBRO (H2.S1.M5), no de la columna cache de la cuenta: ver
+ * {@code CuentaBilleteraRepositorio}. {@code titularId} lo pide {@code inversiones} para comparar
+ * la cuenta con la sesion, y {@code comprometidoEnPozos} es la parte del disponible que
+ * {@code aportes} dice afectada a obligaciones (deuda vigente mas lo por aportar): no es un hecho
+ * de este servicio, se pregunta, y se pregunta aca, antes y fuera de la transaccion de lectura.
+ * Sin respuesta de {@code aportes} el campo se OMITE: el consumidor falla cerrado antes que
+ * invertir plata que quiza es de un pozo.
  */
 @Service
 public class ConsultarSaldo {
 
-    private final Datos datos;
-    private final CuentaBilleteraRepositorio cuentas;
-    private final Reloj reloj;
+    private final LecturaDeSaldo lectura;
+    private final HechosDeOtrosServicios afuera;
 
-    public ConsultarSaldo(Datos datos, CuentaBilleteraRepositorio cuentas, Reloj reloj) {
-        this.datos = datos;
-        this.cuentas = cuentas;
-        this.reloj = reloj;
+    public ConsultarSaldo(LecturaDeSaldo lectura, HechosDeOtrosServicios afuera) {
+        this.lectura = lectura;
+        this.afuera = afuera;
     }
 
-    @Transactional(readOnly = true)
     public Salida ejecutar(UUID cuentaId, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        return datos.conContexto(ctx, dsl -> {
-            var cuenta = cuentas.ver(dsl, cuentaId)
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(13, 1), "Esa cuenta no existe."));
-            return new Salida(cuenta.id(), cuenta.disponible(), cuenta.retenido(), ahora);
-        });
+        return ejecutar(cuentaId, ctx, false);
     }
 
-    public record Salida(UUID cuentaId, Dinero disponible, Dinero retenido, OffsetDateTime alCorteDe) {}
+    /** D2: {@code tienePermisoDelegado} sale del TOKEN ({@code BILLETERA_VER_TERCEROS}), nunca del cuerpo. */
+    public Salida ejecutar(UUID cuentaId, ContextoSesion ctx, boolean tienePermisoDelegado) {
+        return ejecutar(cuentaId, ctx, tienePermisoDelegado, null);
+    }
+
+    /** D9: {@code ipOrigen} es el origen de la peticion; la lectura de una cuenta ajena lo exige para dejar rastro. */
+    public Salida ejecutar(UUID cuentaId, ContextoSesion ctx, boolean tienePermisoDelegado, String ipOrigen) {
+        Salida propia = lectura.ejecutar(cuentaId, ctx, tienePermisoDelegado, ipOrigen);
+        if (propia.titularId() == null) {
+            // Una cuenta de grupo o de sistema no tiene un titular persona al que preguntarle.
+            return propia;
+        }
+        Dinero comprometido = afuera.comprometidoEnPozos(
+                        propia.titularId(), propia.disponible().moneda())
+                .orElse(null);
+        return new Salida(
+                propia.cuentaId(),
+                propia.disponible(),
+                propia.retenido(),
+                propia.alCorteDe(),
+                propia.titularId(),
+                comprometido,
+                gastable(propia.disponible(), comprometido));
+    }
+
+    /**
+     * F1.L6.M06 (DINERO-001, regla 91.1.5): lo gastable lo dice el servidor desde el libro. Sin comprometido
+     * informado no hay nada que restar ({@code null}); con un comprometido mayor que el disponible el libro es
+     * incoherente y NO se recorta a cero: se omite y el cliente muestra el estado de error.
+     */
+    static Dinero gastable(Dinero disponible, Dinero comprometido) {
+        if (comprometido == null || comprometido.moneda() != disponible.moneda()) {
+            return null;
+        }
+        if (comprometido.monto().compareTo(disponible.monto()) > 0) {
+            return null;
+        }
+        return Dinero.de(disponible.monto().subtract(comprometido.monto()), disponible.moneda());
+    }
+
+    /**
+     * @param titularId la persona dueña de la cuenta; {@code null} si es de un grupo o del sistema
+     * @param comprometidoEnPozos {@code null} cuando {@code aportes} no lo informo
+     */
+    public record Salida(
+            UUID cuentaId,
+            Dinero disponible,
+            Dinero retenido,
+            OffsetDateTime alCorteDe,
+            UUID titularId,
+            Dinero comprometidoEnPozos,
+            Dinero gastable) {
+
+        /** La forma sin titular ni compromisos: lo que devolvia antes de H2.S1.M5. */
+        public Salida(UUID cuentaId, Dinero disponible, Dinero retenido, OffsetDateTime alCorteDe) {
+            this(cuentaId, disponible, retenido, alCorteDe, null, null, null);
+        }
+
+        /** Sin gastable: lo que se arma antes de preguntarle a {@code aportes}. */
+        public Salida(
+                UUID cuentaId,
+                Dinero disponible,
+                Dinero retenido,
+                OffsetDateTime alCorteDe,
+                UUID titularId,
+                Dinero comprometidoEnPozos) {
+            this(cuentaId, disponible, retenido, alCorteDe, titularId, comprometidoEnPozos, null);
+        }
+    }
 }

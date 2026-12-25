@@ -1,0 +1,29 @@
+{
+  "servicio": "publicidad",
+  "operacion": "descargarPlantillaDeCatalogo",
+  "metodo": "get",
+  "ruta": "/socios/plantilla-de-catalogo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU143-01",
+        "mensaje": "Documento del socio repetido",
+        "detalle": {},
+        "trazaId": "traza-descargarPlantillaDeCatalogo-rechazo"
+      }
+    }
+  }
+}

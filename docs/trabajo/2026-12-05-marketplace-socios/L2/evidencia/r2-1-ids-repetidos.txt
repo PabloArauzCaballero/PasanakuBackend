@@ -1,0 +1,20 @@
+# R2-1 · marcarSugerenciasLeidas rechaza ids repetidos (400 AP-VAL-02) — 2026-12-06T14:51:36Z
+
+## Verde (con IdsSinRepetidos)
+$ ./gradlew -q :servicios:publicidad:spotlessApply :servicios:publicidad:webTest --tests '*SugerenciasLeidasWebTest' --tests '*MisComprasWebTest'
+EXIT=0
+SugerenciasLeidasWebTest tests=6 failures=0 errors=0 skipped=0
+MisComprasWebTest        tests=8 failures=0 errors=0 skipped=0
+
+## Mutante: sin IdsSinRepetidos.java (el modelo generado vuelve a deduplicar con LinkedHashSet)
+$ ./gradlew -q :servicios:publicidad:webTest --tests '*SugerenciasLeidasWebTest'
+MUTANTE_EXIT=1 · tests=6 failures=3 -> MUERTO
+<testcase name="correcto: dos ids distintos llegan al caso de uso en el orden enviado y responde 200 con marcadas"
+<testcase name="invalido: cincuenta ids con un repetido (el borde de tamano no tapa el repetido) es 400 AP-VAL-02"
+<failure message="java.lang.AssertionError: Status expected:<400> but was:<200>
+<testcase name="limite: un solo id y cincuenta ids distintos se aceptan con 200"
+<testcase name="invalido: el mismo UUID en mayusculas y en minusculas es el mismo id, 400 AP-VAL-02"
+<failure message="java.lang.AssertionError: Status expected:<400> but was:<200>
+<testcase name="invalido: el mismo id dos veces es 400 AP-VAL-02 y no se marca nada"
+<failure message="java.lang.AssertionError: Status expected:<400> but was:<200>
+<testcase name="invalido: lista vacia y cincuenta y uno ids son 400 sin llamar al caso de uso"

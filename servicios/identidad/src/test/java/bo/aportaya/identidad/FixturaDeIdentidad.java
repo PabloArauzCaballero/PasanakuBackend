@@ -1,5 +1,10 @@
 package bo.aportaya.identidad;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -17,7 +22,39 @@ final class FixturaDeIdentidad {
     private final DSLContext dsl;
 
     FixturaDeIdentidad(DSLContext dsl) {
-        this.dsl = dsl;
+        // B-04: en modo barrido la semilla se escribe como el dueno aunque vaya dentro de la transaccion.
+        this.dsl = TransaccionesDePrueba.comoDueno(dsl);
+        sembrarParesDeSegregacion();
+    }
+
+    /**
+     * Los pares incompatibles de la semilla REAL ({@code infra/seeders/minimos/10-roles-y-permisos.json}, bloque F1.L4.M11):
+     * la base de prueba no corre las semillas, asi que crea los permisos que los pares nombran y ejecuta el SQL del
+     * bloque tal cual. Re-ejecutable (ON CONFLICT DO NOTHING).
+     */
+    private void sembrarParesDeSegregacion() {
+        try {
+            Path p = Path.of("").toAbsolutePath();
+            while (p != null && !Files.isDirectory(p.resolve("infra/seeders"))) {
+                p = p.getParent();
+            }
+            JsonNode semilla = new ObjectMapper()
+                    .readTree(Files.readString(p.resolve("infra/seeders/minimos/10-roles-y-permisos.json")));
+            for (JsonNode bloque : semilla.get("bloques")) {
+                if (bloque.path("comentario").asText().startsWith("F1.L4.M11")) {
+                    String sql = bloque.get("sql").asText();
+                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\('([A-Z_]+)','([A-Z_]+)'")
+                            .matcher(sql);
+                    while (m.find()) {
+                        permisoDelCatalogo(m.group(1), "segregacion", "SEGREGAR");
+                        permisoDelCatalogo(m.group(2), "segregacion", "SEGREGAR");
+                    }
+                    dsl.execute(sql);
+                }
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("No se pudo leer la semilla de pares incompatibles", e);
+        }
     }
 
     UUID usuario(String telefono) {
@@ -99,8 +136,8 @@ final class FixturaDeIdentidad {
         UUID id = UUID.randomUUID();
         dsl.execute(
                 """
-                INSERT INTO identidad.permiso (id, codigo, descripcion, recurso, accion, requiere_mfa)
-                VALUES (?, ?, 'permiso de prueba', ?, ?, ?)
+                INSERT INTO identidad.permiso (id, codigo, descripcion, recurso, accion, nivel_riesgo, requiere_mfa)
+                VALUES (?, ?, 'permiso de prueba', ?, ?, 'BAJO', ?)
                 """,
                 id,
                 codigo,
@@ -108,6 +145,24 @@ final class FixturaDeIdentidad {
                 accion,
                 requiereMfa);
         return id;
+    }
+
+    /**
+     * Un permiso del catalogo REAL por su codigo. La base de prueba no corre las semillas, asi que lo crea si falta; si
+     * otra prueba ya lo creo, lo reusa (el codigo es unico). Va con segundo factor, como los de decision del catalogo.
+     */
+    UUID permisoDelCatalogo(String codigo, String recurso, String accion) {
+        dsl.execute(
+                """
+                INSERT INTO identidad.permiso (id, codigo, descripcion, recurso, accion, nivel_riesgo, requiere_mfa)
+                VALUES (gen_random_uuid(), ?, 'permiso del catalogo', ?, ?, 'CRITICO', true)
+                ON CONFLICT (codigo) DO NOTHING
+                """,
+                codigo,
+                recurso,
+                accion);
+        return dsl.fetchOne("SELECT id FROM identidad.permiso WHERE codigo = ?", codigo)
+                .get(0, UUID.class);
     }
 
     void darPermisoAlRol(UUID rolId, UUID permisoId) {
@@ -127,6 +182,40 @@ final class FixturaDeIdentidad {
                 usuarioId,
                 dispositivo);
         return id;
+    }
+
+    /**
+     * El correo que la persona confirmo con codigo en el alta: el token
+     * {@code VERIFICACION_CORREO} consumido, vinculado a la cuenta y con la huella del
+     * correo. Es lo mismo que deja CU-01, sin pasar por el envio.
+     */
+    void correoConfirmadoEnAlta(UUID usuarioId, String correo, String huellaDelCorreo) {
+        dsl.execute("UPDATE identidad.usuario SET correo = ? WHERE id = ?", correo, usuarioId);
+        dsl.execute(
+                """
+                INSERT INTO identidad.politica_token
+                    (proposito, ttl_segundos, longitud_codigo, max_intentos_validacion,
+                     max_reenvios_por_hora, cooldown_reenvio_segundos, max_emisiones_por_dia,
+                     canales_permitidos, exige_dispositivo_conocido, invalida_anteriores, vigente_desde)
+                VALUES ('VERIFICACION_CORREO', 600, 6, 5, 2, 60, 5, 'CORREO', false, true,
+                        '2026-10-07T00:00:00-04:00'::timestamptz)
+                ON CONFLICT (proposito, vigente_desde) DO NOTHING
+                """);
+        dsl.execute(
+                """
+                INSERT INTO identidad.token_verificacion
+                    (id, usuario_id, politica_id, tipo_token, proposito, hash_token, algoritmo_hash,
+                     canal_entrega, destino_enmascarado, estado, expira_en, max_intentos, reenvios,
+                     ip_origen, agente_usuario, correlation_id, clave_idempotencia, firma_hmac)
+                SELECT gen_random_uuid(), ?, p.id, 'OTP', 'VERIFICACION_CORREO', gen_random_uuid()::text, 'HMAC-SHA256',
+                       'CORREO', 'a***@example.com', 'CONSUMIDO', now() + interval '10 minutes', 5, 0,
+                       '127.0.0.1'::inet, 'prueba', gen_random_uuid(), gen_random_uuid()::text, ?
+                  FROM identidad.politica_token p
+                 WHERE p.proposito = 'VERIFICACION_CORREO'
+                 LIMIT 1
+                """,
+                usuarioId,
+                huellaDelCorreo);
     }
 
     void factor(UUID usuarioId, String tipo, boolean activo, boolean confirmado) {
@@ -156,6 +245,29 @@ final class FixturaDeIdentidad {
         return id;
     }
 
+    /**
+     * Ingresos normales con segundo factor, ya terminados: cada uno deja el par que deja
+     * CU-04 en la vida real — primero {@code FACTOR_REQUERIDO} (no exitoso) y enseguida el
+     * exitoso con el codigo. Con {@code clock_timestamp()} (no {@code now()}, que es la hora de la
+     * transaccion) lo sembrado antes queda antes.
+     */
+    void ingresosConSegundoFactor(UUID usuarioId, int cuantos) {
+        for (int i = 0; i < cuantos; i++) {
+            for (var exitoso : new boolean[] {false, true}) {
+                dsl.execute(
+                        """
+                        INSERT INTO identidad.intento_autenticacion
+                            (id, usuario_id, identificador_usado, fecha_hora, exitoso, motivo_fallo,
+                             ip_origen, agente_usuario, puntaje_riesgo)
+                        VALUES (gen_random_uuid(), ?, 'prueba', clock_timestamp(), ?, ?, '127.0.0.1', 'prueba', 0)
+                        """,
+                        usuarioId,
+                        exitoso,
+                        exitoso ? null : "FACTOR_REQUERIDO");
+            }
+        }
+    }
+
     void intentosFallidos(UUID usuarioId, int cuantos) {
         for (int i = 0; i < cuantos; i++) {
             dsl.execute(
@@ -163,7 +275,7 @@ final class FixturaDeIdentidad {
                     INSERT INTO identidad.intento_autenticacion
                         (id, usuario_id, identificador_usado, fecha_hora, exitoso, motivo_fallo,
                          ip_origen, agente_usuario, puntaje_riesgo)
-                    VALUES (gen_random_uuid(), ?, 'prueba', now(), false, 'CREDENCIAL_INVALIDA',
+                    VALUES (gen_random_uuid(), ?, 'prueba', clock_timestamp(), false, 'CREDENCIAL_INVALIDA',
                             '127.0.0.1', 'prueba', 0)
                     """,
                     usuarioId);

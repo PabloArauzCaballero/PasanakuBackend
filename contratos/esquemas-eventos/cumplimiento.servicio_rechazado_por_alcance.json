@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cumplimiento.servicio_rechazado_por_alcance",
+  "description": "Carga de aportaya.cumplimiento.servicio_rechazado_por_alcance. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU46VerificarAlcance.java",
+  "type": "object",
+  "properties": {
+    "estadoLicencia": {
+      "type": "string"
+    },
+    "motivo": {},
+    "servicio": {}
+  },
+  "required": [
+    "estadoLicencia",
+    "motivo",
+    "servicio"
+  ],
+  "additionalProperties": false
+}

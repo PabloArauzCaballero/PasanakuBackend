@@ -1,0 +1,13 @@
+$ flutter test test/pasanaku/traspaso_desde_el_grupo_test.dart test/pasanaku/acceso_al_traspaso_test.dart   (REV-C R-C-01 y R-C-07; plazo 420 s)
+test/pasanaku/traspaso_desde_el_grupo_test.dart: el detalle falla: hay error accionable y no hay puerta
+test/pasanaku/traspaso_desde_el_grupo_test.dart: grupo CANCELADO: la puerta no aparece aunque el cupo sea mío
+test/pasanaku/traspaso_desde_el_grupo_test.dart: grupo DISUELTO_ANTICIPADAMENTE: la puerta no aparece aunque el cupo sea mío
+test/pasanaku/traspaso_desde_el_grupo_test.dart: grupo EN_CURSO con mi cupo firmado: la puerta sí aparece
+test/pasanaku/traspaso_desde_el_grupo_test.dart: grupo FINALIZADO: la puerta no aparece aunque el cupo sea mío
+test/pasanaku/traspaso_desde_el_grupo_test.dart: grupo SUSPENDIDO con mi cupo firmado: la puerta sí aparece
+test/pasanaku/traspaso_desde_el_grupo_test.dart: mi cupo RESERVADO (falta firmar): la puerta no aparece
+test/pasanaku/traspaso_desde_el_grupo_test.dart: sin cupo propio en el grupo: la puerta no aparece
+test/pasanaku/traspaso_desde_el_grupo_test.dart: titular de un cupo: ve «Traspasar mi cupo» y abre el de SU cupo
+All tests passed!
+loading test/pasanaku/traspaso_desde_el_grupo_test.dart
+00:01 +11: All tests passed!  exit=0

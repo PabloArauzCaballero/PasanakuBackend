@@ -56,3 +56,52 @@
   "amr": ["totp"]
 }
 ```
+
+## v2 — evidencia de OPERADOR atada al acto (propuesta de los consumidores, EJEC10 · R10-03 de REV-10, 2026-12-02)
+
+**Estado: PROPUESTA.** Los consumidores ya la exigen (`entregas` 2.5.0, `nucleo-financiero` 1.7.0); `identidad` todavía
+emite v1, así que hasta que emita v2 ninguna firma de operador con evidencia pasa (falla cerrado) y, desde el
+2026-12-15T00:00:00Z (tope duro de la convivencia), tampoco sin ella. **La implementa el carril de `identidad`.**
+
+Problema que cierra: con v1, una evidencia `ADMIN` con `aud=aportaya-nucleo-financiero` servía en `entregas`, en
+`nucleo-financiero` y en `identidad` (cada uno con su propio almacén de `jti`): un MFA, hasta tres actos, y la
+evidencia pedida para la entrega A autorizaba la entrega B por otro monto.
+
+| Claim | Valor | Quién lo exige |
+|---|---|---|
+| `aud` | la del servicio que ejecuta el acto: `aportaya-entregas` o `aportaya-nucleo-financiero` | cada consumidor, la suya |
+| `proposito` | `ADMIN` | los dos |
+| `acto` | `AUTORIZAR_ENTREGA` · `EMITIR_DESEMBOLSO` · `ANULAR_DESEMBOLSO` (entregas; desde 2.6.0, R10-18; monto = el de la orden) · `VERIFICAR_CUENTA_DESTINO` (entregas, desde 2.8.0, P-25: SIN monto) · `APROBAR_RETIRO` · `RECHAZAR_RETIRO` (núcleo) | los dos |
+| `recurso` | UUID de la entrega (autorizar, emitir), de la **orden de desembolso** (`ANULAR_DESEMBOLSO`, desde entregas 2.8.0 — REV-13 B6; antes, la entrega: una evidencia atada a la entrega se rechaza con AP-CU28-20), de la **cuenta destino** (`VERIFICAR_CUENTA_DESTINO`) o de la orden de retiro (núcleo) | los dos |
+| `monto` / `moneda` | cadena decimal exacta del neto de la entrega / del monto de la orden / del monto solicitado del retiro, y su ISO-4217. **Ausentes** en `VERIFICAR_CUENTA_DESTINO` (no se mueve plata): si la evidencia los trae, se rechaza (AP-CU18-09) | los dos |
+
+Cómo se obtiene (cambio en `identidad`, a decidir por su dueño): `POST /sesiones/desafios` recibe además `audiencia`,
+`acto`, `recurso`, `monto` y `moneda`; `identidad` los firma tal cual en la evidencia. El consumidor compara cada uno
+contra el pedido real (el monto lo lee de su base, nunca del cliente) y consume el `jti` en su transacción.
+Pruebas de los consumidores (doble del emisor): `CU22StepUpAtaduraTest` (entregas), `CU11AprobacionStepUpTest`
+(`evidenciaAtada`, núcleo).
+
+**Pendiente en `identidad` (EJEC-13, 2026-12-02):** (1) para `ANULAR_DESEMBOLSO` el portal pide la evidencia con
+`recurso` = el `ordenId` (identidad la firma tal cual; solo cambia el comentario de `AtaduraDeEvidencia`); (2) emitir
+`VERIFICAR_CUENTA_DESTINO` para `aportaya-entregas` **sin** `monto` ni `moneda` (hoy `AtaduraDeEvidencia` exige monto
+para esa audiencia: sin el cambio, nadie verifica cuentas y el flujo falla cerrado). Pruebas de entregas contra el doble
+del emisor: `CU28AnulacionStepUpTest` (B6) y `CU18VerificacionPorOperadorTest` (P-25).
+
+## v3 — evidencia de RETIRO ligada al retiro (F1.L4.M17, IDCU-SEG-059, 2026-12-10)
+
+Aditivo y convivente con v1 y v2 (regla 96.4.1). Con `proposito: RETIRO`, `POST /sesiones/desafios` acepta el objeto opcional
+`ligadura` con los cinco valores del retiro que el titular vio: `cuentaBilleteraId`, `instrumentoDestinoId`, `monto`
+(cadena decimal exacta con dos decimales), `moneda` (ISO-4217) y `claveIdempotencia` (la misma `Idempotency-Key` del retiro).
+Todos o ninguno; con otro `proposito`, 422 `AP-CU04-12`.
+
+La evidencia que sale lleva un claim más:
+
+| Claim | Valor |
+|---|---|
+| `ligadura` | SHA-256 en hexadecimal minúscula de `retiro-v1\|<cuenta>\|<destino>\|<monto>\|<moneda>\|<clave>` (UTF-8) |
+
+`nucleo-financiero` recalcula la huella con el retiro que va a ejecutar y la compara en tiempo constante. Rechaza (sin consumir
+el `jti`, para poder reintentar con la evidencia correcta): otro monto, otro destino, otra cuenta, otra clave, o una evidencia
+sin `ligadura` mientras `aportaya.retiro.exigir-step-up-ligado=true` (por omisión). Una evidencia ligada NO sirve en una ruta
+donde el servidor fija la cuenta y el destino (retiro del socio). Vector fijo y pacto:
+`contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json` (lo leen las pruebas de los dos servicios).

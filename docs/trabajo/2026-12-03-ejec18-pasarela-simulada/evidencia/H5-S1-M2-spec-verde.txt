@@ -1,0 +1,22 @@
+Automatically searching for and using Vitest configuration file.
+❯ Building...
+✔ Building...
+Application bundle generation complete. [1.848 seconds] - 2026-12-03T05:41:39.233Z
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest-base.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.11 /home/user/ej18c/apps/backoffice
+
+ ✓  backoffice  src/app/rutas/grupos/rev18-enlace-simulador.spec.ts > R18-01 · enlace al simulador según el servidor · [UI contra HTTP simulado] > producción (la sonda responde 404): NO hay enlace 76ms
+ ✓  backoffice  src/app/rutas/grupos/rev18-enlace-simulador.spec.ts > R18-01 · enlace al simulador según el servidor · [UI contra HTTP simulado] > servidor caído (500): NO hay enlace (fail-closed) 16ms
+ ✓  backoffice  src/app/rutas/grupos/rev18-enlace-simulador.spec.ts > R18-01 · enlace al simulador según el servidor · [UI contra HTTP simulado] > TEST (la sonda responde 200): el enlace lleva a la pantalla con el grupo 16ms
+ ✓  backoffice  src/app/rutas/grupos/rev18-enlace-simulador.spec.ts > R18-01 · enlace al simulador según el servidor · [UI contra HTTP simulado] > sin ADMIN_PLATAFORMA no se pregunta al simulador ni hay enlace 14ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  05:41:39
+   Duration  896ms (transform 182ms, setup 187ms, import 192ms, tests 123ms, environment 305ms)
+
+EXIT=0

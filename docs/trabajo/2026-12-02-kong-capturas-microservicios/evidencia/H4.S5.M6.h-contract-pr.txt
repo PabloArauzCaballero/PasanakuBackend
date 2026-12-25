@@ -1,0 +1,187 @@
+# H4.S5.M6.h — micro-PR del CONTRACT (paso 3 del procedimiento de H4.S5.M6.g): auditoria.* AML → solo cumplimiento.*
+# Rama claude/kong-i6-contract desde origin/dev (8065be4dd). Fecha 2026-12-05.
+# Todo lo de abajo corrió contra PostgreSQL 16.16 LOCAL y efímero (contenedor mirror.gcr.io/library/postgres:16,
+# --network host, puerto 5433). NADA se aplicó en el VPS ni en ninguna base compartida.
+# Datos de las bases locales: semillas mínimas del repo + filas SINTÉTICAS declaradas (sin datos de personas).
+
+## Precondición (aportada por el orquestador, NO re-ejecutada desde esta sesión: sin acceso a TEST ni al VPS)
+- Expand en dev (#581) y en test (#585).
+- Conteo en TEST (consulta del paso 1 de H4.S5.M6.g, row_security=off):
+    regla_cumplimiento            origen=11 destino=11 faltan=0
+    lista_restrictiva_externa     origen=5  destino=5  faltan=0
+    reporte_operacion_sospechosa  origen=0  destino=0  faltan=0
+    alerta_cumplimiento           origen=0  destino=0  faltan=0
+    coincidencia_lista            origen=0  destino=0  faltan=0
+- Respaldo 97.3.6: pg_dump -Fc en el VPS → /opt/aportaya/respaldos/respaldo_h4s5m6_20261205T0123Z.dump,
+  restaurado en base descartable con conteos regla=11 lista=5 ros=0 alerta=0 coinc=0 (== origen).
+
+## 1. Fuente de verdad (regla 97.1): una línea
+$ git diff scripts/modelo.py
+@@ -165 +165 @@ MUDANZA_H4S5M6 = (
+-CONTRAER_H4S5M6 = False
++CONTRAER_H4S5M6 = True
+
+## 2. Generación (sin DDL a mano)
+$ python3 scripts/generar_ddl.py | tail -2
+sql/ generado: 367 tablas · 736 claves foráneas · 845 índices · 583 CHECK
+Sin pendientes a nivel de datos.
+exit=0
+$ git status --short
+ M scripts/modelo.py
+ M sql/aplicar.sql
+?? sql/15_infra/contract_h4s5m6_aml_auditoria.sql
+$ git diff sql/aplicar.sql
+@@ -424,2 +424,5 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
+ 
++-- 2c'''') H4.S5.M6: contract — quita las tablas de auditoria (encendido tras el conteo en TEST).
++\ir 15_infra/contract_h4s5m6_aml_auditoria.sql
++
+ -- 2d) Borradores de onboarding incompleto.
+
+## 3. El contract solo borra las 5 tablas de auditoria (nada más)
+$ grep -n -i -E "drop|delete|truncate|alter|cascade" sql/15_infra/contract_h4s5m6_aml_auditoria.sql
+4:-- aborta todo aplicar.sql sin borrar nada. DROP sin CASCADE, hijas antes que padres.
+24:  -- 2.a pasada: hijas antes que padres, sin CASCADE.
+30:    EXECUTE format('DROP TABLE auditoria.%I', t);
+$ grep -n "ARRAY\[" sql/15_infra/contract_h4s5m6_aml_auditoria.sql
+15:  FOREACH t IN ARRAY ARRAY['coincidencia_lista', 'alerta_cumplimiento', 'reporte_operacion_sospechosa', 'lista_restrictiva_externa', 'regla_cumplimiento'] LOOP
+25:  FOREACH t IN ARRAY ARRAY['coincidencia_lista', 'alerta_cumplimiento', 'reporte_operacion_sospechosa', 'lista_restrictiva_externa', 'regla_cumplimiento'] LOOP
+→ un único DROP, esquema fijo 'auditoria' (format('DROP TABLE auditoria.%I', t)), t ∈ las 5 tablas, sin CASCADE,
+  hijas antes que padres; ninguna sentencia toca cumplimiento.* ni otra tabla.
+
+## 4. aplicar.sql en base VACÍA (pasanaku, 5433)
+$ cd sql && psql -v ON_ERROR_STOP=1 -f aplicar.sql   (corrida 1) → exit=0   (9804 líneas; extracto H4.S5.M6)
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 regla_cumplimiento: no existe auditoria.regla_cumplimiento (base nueva o ya contraida); nada que copiar
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 lista_restrictiva_externa: no existe auditoria.lista_restrictiva_externa (base nueva o ya contraida); nada que copiar
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 reporte_operacion_sospechosa: no existe auditoria.reporte_operacion_sospechosa (base nueva o ya contraida); nada que copiar
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 alerta_cumplimiento: no existe auditoria.alerta_cumplimiento (base nueva o ya contraida); nada que copiar
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 coincidencia_lista: no existe auditoria.coincidencia_lista (base nueva o ya contraida); nada que copiar
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract coincidencia_lista: auditoria.coincidencia_lista ya no existe
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract alerta_cumplimiento: auditoria.alerta_cumplimiento ya no existe
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract reporte_operacion_sospechosa: auditoria.reporte_operacion_sospechosa ya no existe
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract lista_restrictiva_externa: auditoria.lista_restrictiva_externa ya no existe
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract regla_cumplimiento: auditoria.regla_cumplimiento ya no existe
+REVOKE
+DO
+COMMIT
+$ cd sql && psql -v ON_ERROR_STOP=1 -f aplicar.sql   (corrida 2, idempotencia) → exit=0
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract coincidencia_lista: auditoria.coincidencia_lista ya no existe
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract alerta_cumplimiento: auditoria.alerta_cumplimiento ya no existe
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract reporte_operacion_sospechosa: auditoria.reporte_operacion_sospechosa ya no existe
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract lista_restrictiva_externa: auditoria.lista_restrictiva_externa ya no existe
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract regla_cumplimiento: auditoria.regla_cumplimiento ya no existe
+$ tablas AML en auditoria / en cumplimiento / tablas base totales
+0 / 5 / 467
+
+## 5. Tres niveles del contrato (base descartable contract_ej = aplicar.sql + sembrar.sql; legado SINTÉTICO)
+Legado simulado: CREATE TABLE auditoria.<t> (LIKE cumplimiento.<t> INCLUDING DEFAULTS/CONSTRAINTS/INDEXES) + copia de filas
++ las 3 FK entre ellas (alerta→regla, alerta→ros, coincidencia→lista) para ejercitar el orden hijas→padres.
+$ psql -f 60_semillas/sembrar.sql → exit=0 ; cumplimiento: regla=11 lista=5 ros=0 alerta=0 coinc=0  (mismos números que TEST)
+
+### CORRECTO: legado recreado sin faltantes; aplicar.sql completo (migración + contract)
+legado exit=0
+auditoria: tablas=5 · cumplimiento: regla=11 lista=5 ros=0 alerta=0 coinc=0
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 regla_cumplimiento: origen=11 destino_antes=11 copiadas=0 destino_despues=11 faltan=0
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 lista_restrictiva_externa: origen=5 destino_antes=5 copiadas=0 destino_despues=5 faltan=0
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 reporte_operacion_sospechosa: origen=0 destino_antes=0 copiadas=0 destino_despues=0 faltan=0
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 alerta_cumplimiento: origen=0 destino_antes=0 copiadas=0 destino_despues=0 faltan=0
+psql:15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql:51: NOTICE:  H4.S5.M6 coincidencia_lista: origen=0 destino_antes=0 copiadas=0 destino_despues=0 faltan=0
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract coincidencia_lista: auditoria.coincidencia_lista eliminada (0 faltantes)
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract alerta_cumplimiento: auditoria.alerta_cumplimiento eliminada (0 faltantes)
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract reporte_operacion_sospechosa: auditoria.reporte_operacion_sospechosa eliminada (0 faltantes)
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract lista_restrictiva_externa: auditoria.lista_restrictiva_externa eliminada (0 faltantes)
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract regla_cumplimiento: auditoria.regla_cumplimiento eliminada (0 faltantes)
+aplicar exit=0
+auditoria: tablas=0 · cumplimiento: regla=11 lista=5 ros=0 alerta=0 coinc=0
+
+### LÍMITE: segunda corrida sobre base ya contraída
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract coincidencia_lista: auditoria.coincidencia_lista ya no existe
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract alerta_cumplimiento: auditoria.alerta_cumplimiento ya no existe
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract reporte_operacion_sospechosa: auditoria.reporte_operacion_sospechosa ya no existe
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract lista_restrictiva_externa: auditoria.lista_restrictiva_externa ya no existe
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract regla_cumplimiento: auditoria.regla_cumplimiento ya no existe
+aplicar exit=0
+auditoria: tablas=0 · cumplimiento: regla=11 lista=5 ros=0 alerta=0 coinc=0
+
+### INVÁLIDO (re-corrida): legado + 1 fila SINTETICA solo en auditoria.lista_restrictiva_externa; contract solo
+legado exit=0
+insert exit=0
+auditoria: tablas=5 (filas lista=6) · cumplimiento: regla=11 lista=5
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: ERROR:  H4.S5.M6 contract lista_restrictiva_externa: 1 filas de auditoria.lista_restrictiva_externa no estan en cumplimiento.lista_restrictiva_externa; no se borra nada
+CONTEXT:  PL/pgSQL function inline_code_block line 14 at RAISE
+contract exit=3
+auditoria: tablas=5 (filas lista=6) · cumplimiento: regla=11 lista=5
+
+### Sin CASCADE: una vista ajena que depende de auditoria.regla_cumplimiento hace fallar el contract
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract coincidencia_lista: auditoria.coincidencia_lista eliminada (0 faltantes)
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract alerta_cumplimiento: auditoria.alerta_cumplimiento eliminada (0 faltantes)
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract reporte_operacion_sospechosa: auditoria.reporte_operacion_sospechosa eliminada (0 faltantes)
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: NOTICE:  H4.S5.M6 contract lista_restrictiva_externa: auditoria.lista_restrictiva_externa eliminada (0 faltantes)
+psql:15_infra/contract_h4s5m6_aml_auditoria.sql:34: ERROR:  cannot drop table auditoria.regla_cumplimiento because other objects depend on it
+DETAIL:  view v_sintetica depends on table auditoria.regla_cumplimiento
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+CONTEXT:  SQL statement "DROP TABLE auditoria.regla_cumplimiento"
+PL/pgSQL function inline_code_block line 24 at EXECUTE
+contract exit=3
+auditoria: tablas=5 · cumplimiento: regla=11 lista=5 ros=0 alerta=0 coinc=0
+→ la transacción revierte: los 4 DROP previos no quedan (tablas=5).
+
+Nota honesta: el primer intento del nivel inválido no ejercitó nada (la fila sintética chocó con el índice único
+(version, nombre_lista) copiado y el INSERT falló, así que el contract corrió sobre un legado sin faltantes y borró).
+Se re-corrió con version='SINTETICA_CONTRACT' (salida de arriba).
+
+## 6. Verificación de deriva (97.2)
+$ python3 scripts/generar_ddl.py | tail -2   (2.ª corrida)
+sql/ generado: 367 tablas · 736 claves foráneas · 845 índices · 583 CHECK
+Sin pendientes a nivel de datos.
+exit=0
+$ python3 scripts/generar_semillas.py | tail -1
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+$ git status --short
+ M scripts/modelo.py
+ M sql/aplicar.sql
+?? sql/15_infra/contract_h4s5m6_aml_auditoria.sql
+$ git diff --stat
+ scripts/modelo.py | 2 +-
+ sql/aplicar.sql   | 3 +++
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+$ python3 scripts/verificar_boveda.py | tail -1
+TODO OK
+$ python3 scripts/verificar_seguridad.py | tail -1
+TODO OK · 11 aviso(s)
+$ grep -rn "auditoria\.\(regla_cumplimiento\|alerta_cumplimiento\|reporte_operacion_sospechosa\|lista_restrictiva_externa\|coincidencia_lista\)" servicios --include=*.java --include=*.kt --include=*.sql | wc -l
+0
+→ 2.ª generación estable (sin diff fuera de lo propio), bóveda OK.
+ORM ↔ base: jOOQ (:generateJooq) introspecciona la base 'pasanaku' YA CONTRAÍDA y los servicios compilan
+(paso 7). Ninguna clase del servicio referencia auditoria.<tablas mudadas> (grep = 0).
+
+## 7. Servicio consumidor (cumplimiento; auditoria por ser el dueño anterior), Testcontainers con PostgreSQL real
+# BaseDePrueba aplica /repo/sql/aplicar.sql (con el contract) en el contenedor postgres:16 (= mirror.gcr.io re-etiquetada
+# localmente por el 429 de Docker Hub). TESTCONTAINERS_RYUK_DISABLED=true. BD_USUARIO_ADMIN/BD_CLAVE_ADMIN=postgres
+# para generateJooq (1.ª corrida falló por ENVIRONMENT: FATAL: role "pasanaku" does not exist; base local sin ese rol).
+$ ./gradlew :servicios:cumplimiento:test :servicios:auditoria:test
+BUILD SUCCESSFUL in 32s
+$ ./gradlew :servicios:cumplimiento:integrationTest
+BUILD SUCCESSFUL in 45s
+$ ./gradlew :servicios:auditoria:integrationTest
+BUILD SUCCESSFUL in 21s
+Resultados JUnit (build/test-results/*/TEST-*.xml):
+servicios/cumplimiento/build/test-results/test: clases=4 tests=24 failures=0 errors=0 skipped=0
+servicios/auditoria/build/test-results/test: clases=14 tests=66 failures=0 errors=0 skipped=0
+servicios/cumplimiento/build/test-results/integrationTest: clases=65 tests=367 failures=0 errors=0 skipped=0
+servicios/auditoria/build/test-results/integrationTest: clases=17 tests=81 failures=0 errors=0 skipped=0
+
+## Peldaño
+TESTED/VERIFIED local: aplicar.sql con el contract sobre PostgreSQL real (vacía + legado sintético en 3 niveles) y suites
+de los servicios en verde. NO VERIFIED en entornos: el contract corre en TEST/prod recién con el despliegue normal de este PR.
+
+## No cubierto
+- No se re-ejecutó el conteo ni el respaldo en TEST/VPS desde esta sesión (aportados por el orquestador, pegados arriba).
+- El legado del ejercicio es sintético (LIKE + copia), no un volcado de TEST.
+- Otros entornos (prod) necesitan su propio conteo + respaldo antes de desplegar este PR (paso 2 de H4.S5.M6.g).
+- Retiro posterior (paso 4: quitar MUDANZA_/CONTRAER_H4S5M6, migración y contract del generador): otro PR.
+- PLAN.md de Kong NO se tocó (lo actualiza la sesión pasanaku-75).
+
+## Reversa
+Restaurar las 5 tablas desde el respaldo (pg_restore --no-owner --no-privileges del .dump de arriba) y poner
+CONTRAER_H4S5M6 = False + regenerar.

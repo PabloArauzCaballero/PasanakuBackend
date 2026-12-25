@@ -1,0 +1,49 @@
+# Rutas que existen SOLO en `local` y `test` (H3.S2.M6 y H3.S2.M7). Es la UNICA declaracion de la lista:
+#   * scripts/generar_gateway.py la lee: en produccion (kong.desplegado.yml) ninguna route que reenvia a un service
+#     las alcanza, y una route del borde, sin service, las corta con 404 (`gateway--<nombre>-fuera-de-produccion`);
+#   * inyectar.lua (guardia de arranque, viaja en la imagen junto a este archivo) no deja arrancar a Kong fuera de
+#     `local`/`test` si la config que va a servir las alcanza (exit 4).
+#
+# Campos de cada ruta:
+#   nombre    sufijo de la route de bloqueo de produccion.
+#   servicio  dueño de la ruta (su contrato OpenAPI tiene que declarar `camino`; el generador lo comprueba).
+#   camino    como en el contrato, sin /api/v1; `{x}` es un segmento cualquiera. Se corta el camino y todo lo que
+#             cuelga debajo, sin importar mayusculas ni separadores codificados.
+#   marca     texto que ninguna parte de la config de produccion puede contener fuera de las routes del borde que
+#             cortan (chequeo de TEXTO de la guardia, en minusculas).
+#   sondas    caminos ya normalizados como los ve el router de Kong (chequeo de ROUTER de la guardia): cada uno
+#             tiene que caer en una route del borde que corta, con prioridad mayor que cualquier otra que lo calce.
+#             Son EJEMPLOS, no la frontera: van con ids cortos (C, U, G) y con un UUID como los reales (ronda 2 de
+#             H3.S2.M7), y la guardia ademas exige, sin mirar sondas, que toda otra route quede por debajo de la
+#             terminadora o sea demostrablemente ajena (primer segmento literal distinto de el de `camino`).
+rutas:
+  - nombre: simulador
+    servicio: aportes
+    camino: /qr/simulador
+    marca: simul
+    sondas:
+      - /api/v1/qr/simulador
+      - /api/v1/qr/simulador/
+      - /api/v1/qr/simulador/pagos/U
+      - /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd
+      - /api/v1/qr/simulador/pagos/U/aviso
+      - /api/v1/qr/simulador/avisos-de-pago
+      - /api/v1/qr/simulador/grupos/G/pagos
+      - /api/v1/qr/simulador/grupos/G/avisos-de-pago
+      - /api/v1/QR/Simulador/pagos/U
+      - /api/v1/qr//simulador/pagos/U
+      - /api/v1/qr%2Fsimulador/pagos/U
+  # #591 (CORR-A H2): la validacion SIMULADA de una cuenta de cobro. En entregas existe solo con perfil local/test y
+  # `aportaya.cuentas.verificacion.modo=prueba` (VerificadorDeCuentaLocal); el borde de produccion la corta igual.
+  - nombre: verificacion-de-prueba
+    servicio: entregas
+    camino: /cuentas-bancarias/{cuentaId}/verificacion-de-prueba
+    marca: verificacion-de-prueba
+    sondas:
+      - /api/v1/cuentas-bancarias/C/verificacion-de-prueba
+      - /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba
+      - /api/v1/cuentas-bancarias/C/verificacion-de-prueba/
+      - /api/v1/cuentas-bancarias/C/verificacion-de-prueba/x
+      - /api/v1/Cuentas-Bancarias/C/Verificacion-De-Prueba
+      - /api/v1/cuentas-bancarias//C/verificacion-de-prueba
+      - /api/v1/cuentas-bancarias%2FC%2Fverificacion-de-prueba

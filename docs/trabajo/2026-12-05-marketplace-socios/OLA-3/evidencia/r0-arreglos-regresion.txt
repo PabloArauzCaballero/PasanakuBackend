@@ -1,0 +1,71 @@
+# H3.S0R.M10 · regresión local del servicio, contratos y verificadores sobre 087ee236c — 2026-12-05T11:01:43Z
+# Entorno: PostgreSQL 16 en --network host con sql/aplicar.sql aplicado; BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku; TESTCONTAINERS_RYUK_DISABLED=true
+
+$ ./gradlew :servicios:conversaciones:spotlessCheck :servicios:conversaciones:test :servicios:conversaciones:webTest --no-daemon
+> Task :servicios:conversaciones:spotlessCheck
+> Task :servicios:conversaciones:testClasses
+> Task :servicios:conversaciones:test
+> Task :servicios:conversaciones:webTest
+BUILD SUCCESSFUL in 2m 36s
+EXIT=0
+
+$ ./gradlew :servicios:conversaciones:integrationTest :plataforma:comun-pruebas:contractTest --no-daemon
+> Task :servicios:conversaciones:integrationTest
+> Task :plataforma:comun-pruebas:contractTest
+BUILD SUCCESSFUL in 32s
+EXIT=0
+
+$ (resumen de build/test-results/*.xml)
+testsuite name="bo.aportaya.conversaciones.ArquitecturaTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.conversaciones.web.EsqueletoDeTiempoRealWebTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.conversaciones.web.EsqueletoWebTest" tests="48" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.conversaciones.web.SeguridadWebTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.conversaciones.ArranqueTest" tests="2" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.plataforma.pruebas.DocumentacionVivaContratoTest" tests="1" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.plataforma.pruebas.PrefijoSinDosDuenosContratoTest" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.plataforma.pruebas.RutaEnPrefijoContratoTest" tests="1" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.plataforma.pruebas.seguridad.AlarmasContratoTest" tests="7" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.plataforma.pruebas.seguridad.MatrizDeAutorizacionContratoTest" tests="8" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.plataforma.pruebas.seguridad.RotacionDeSecretosContratoTest" tests="2" skipped="0" failures="0" errors="0"
+
+$ python3 scripts/generar_ddl.py
+Guardado mapa de esquemas: /home/user/ola3/scripts/metadata_enriquecida.json
+sql/ generado: 387 tablas · 772 claves foráneas · 909 índices · 616 CHECK
+Sin pendientes a nivel de datos.
+EXIT=0
+
+$ python3 -I scripts/verificar_boveda.py
+          cifras vigentes: 129 casos de uso · 387 tablas · 349 entidades · 218 restricciones · 64 ADR
+
+TODO OK
+EXIT=0
+
+$ python3 -I scripts/verificar_criterios.py
+casos de uso implementados y verificados: 111
+pendientes de implementar (18): CU-05 (identidad), CU-140 (publicidad), CU-141 (publicidad), CU-142 (publicidad), CU-151 (conversaciones), CU-152 (conversaciones), CU-153 (conversaciones), CU-154 (conversaciones) …
+Sin divergencias entre la boveda y el codigo.
+EXIT=0
+
+$ python3 -I scripts/verificar_narrativas.py
+  OK    · columnas con explicación de negocio: 4228/4647 (piso 3734)
+
+Sin fallas.
+EXIT=0
+
+$ python3 scripts/verificar_seguridad.py
+  (1367 archivos revisados; 0 bloquean, 10 son aviso)
+
+TODO OK · 12 aviso(s)
+EXIT=0
+
+$ python3 scripts/verificar_carriles.py
+AVISO · servicio sin ficha de carril: inversiones — M18 Inversion no tiene ficha en docs/planes/18 ni en docs/planes/21; dueno del codigo: @PabloArauzCaballero (.github/CODEOWNERS)
+AVISO · servicio sin ficha de carril: kyc — sale de identidad (carril 1A) por H4.S3 de docs/trabajo/2026-12-02-kong-capturas-microservicios; no tiene ficha en planes/18; dueno del codigo: el de identidad, @PabloArauzCaballero
+TODO OK (con avisos)
+EXIT=0
+
+$ python3 scripts/generar_gateway.py --verificar
+EXIT=0
+
+$ git status --short   (tras generar_ddl: vacío = sin deriva)
+(fin)

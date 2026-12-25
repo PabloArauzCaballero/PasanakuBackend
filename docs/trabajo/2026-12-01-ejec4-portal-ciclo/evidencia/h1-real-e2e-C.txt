@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+respuestas >=400: ["401 POST /api/v1/sesion/refrescar","422 POST /api/v1/sesiones","409 POST /api/v1/desembolsos"]
+  ✓  1 [chromium] › e2e-real/mesa-de-entrega.real.ts:157:5 › C · la orden ya viva no se duplica: el 409 real se traduce (22.7s)
+
+  1 passed (23.4s)

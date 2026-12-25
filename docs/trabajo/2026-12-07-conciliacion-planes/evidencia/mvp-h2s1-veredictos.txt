@@ -1,0 +1,33 @@
+# Evidencia H2.S1 mvp-ciclo-central (2026-12-07)
+$ plan_status.py --path docs/trabajo/2026-12-01-ejec3-movil-ciclo/PLAN.md
+  Avance: 123/126 microtareas HECHO  (97.6%)
+  Estados: HECHO=123  DESCARTADO=3
+TOTAL: 123/126 microtareas HECHO (97.6%)
+$ plan_status.py --path docs/trabajo/2026-12-01-ejec4-portal-ciclo/PLAN.md
+  Avance: 45/46 microtareas HECHO  (97.8%)
+  Estados: HECHO=45  DESCARTADO=1
+TOTAL: 45/46 microtareas HECHO (97.8%)
+$ plan_status.py --path docs/trabajo/2026-12-01-ejec7-importe-con-moneda/PLAN.md
+  Avance: 36/37 microtareas HECHO  (97.3%)
+  Estados: HECHO=36  DESCARTADO=1
+TOTAL: 36/37 microtareas HECHO (97.3%)
+$ plan_status.py --path docs/trabajo/2026-12-02-ejec7b-moneda-resto/PLAN.md
+  Avance: 49/49 microtareas HECHO  (100.0%)
+  Estados: HECHO=49
+TOTAL: 49/49 microtareas HECHO (100.0%)
+$ plan_status.py --path docs/trabajo/2026-12-01-ejec10-entregas-stepup/PLAN.md
+  Avance: 133/133 microtareas HECHO  (100.0%)
+  Estados: HECHO=133
+TOTAL: 133/133 microtareas HECHO (100.0%)
+
+$ git merge-base --is-ancestor <integracion> origin/dev
+d2ef5bfd4:EJEC-3y_en_nice-mayer -> ancestro de origin/dev (rc=0)
+1dcb1cca3:EJEC-10_en_nice-mayer -> ancestro de origin/dev (rc=0)
+5d8945b09:EJEC-20_en_nice-mayer -> ancestro de origin/dev (rc=0)
+fc627d869:PR578_nice-mayer_a_dev -> ancestro de origin/dev (rc=0)
+
+# Veredictos de revisora citados literalmente de REPORTE.md/PLAN.md de mvp-ciclo-central
+226:- CIERRE-T1 (2026-12-03): REV-3 vuelta 3 PASS, pero el merge contra nice-mayer `d467b12a5` da conflicto en `servicios/grupos/src/main/resources/openapi/grupos.yaml` (versión 1.1.0 vs 2.0.0, ADR-059): no integrada, pasa a tanda 2. Para destrabarla, quien e
+95:| H3.S2.M4 | Integración 25: `origin/claude/mvp-ejec10-entregas-stepup` (REV-10 10.ª pasada PASS) | merge y gates v
+6:- 46 microtareas: HECHO 45 · A MEDIAS 0 · DESCARTADO 1 (H5.S1.M3) · BLOQUEADO 0. REV-4 segunda vuelta (@76972d15) atendida en H7; pasada final (@392376d6, APROBADO CON OBSERVACIONES) en H8.
+3:> **AVANCE: 49 / 49 — 100,0 %.** Tanda 7f (nube, 2026-12-03) cerrada. La integración 27 quedó roja por el front y 

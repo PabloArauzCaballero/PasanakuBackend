@@ -1,0 +1,22 @@
+H8.S3.M1 · R12-14 (Media) · encender el consumidor de avisos no pierde lo publicado antes — nube, 2026-12-02
+
+Prueba nueva: CU80EncendidoSinOffsetsKafkaTest (proceso real de notificaciones, Kafka real, Postgres real, rol svc_notificaciones).
+El cobro se publica en @BeforeAll ANTES de levantar el contexto; spring.application.name propio => grupos <app>-avisos-* SIN offsets.
+BaseDeAvisosPorKafka ya NO fuerza auto-offset-reset (vale el del application.yml) y lleva @DirtiesContext (sin oyentes vivos de otra clase).
+
+1) ROJO — application.yml SIN auto-offset-reset (= latest de Kafka, el de producción antes del fix):
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CU80EncendidoSinOffsetsKafkaTest*"
+CU80EncendidoSinOffsetsKafkaTest > rls: Dado un aporte cobrado publicado mientras el consumidor de avisos estaba apagado y sus grupos sin offsets · Cuando el consumidor se enciende con el offset del archivo y llega el aplicado · Entonces el aviso se prepara y queda UN envio en cola_envio FAILED
+    java.lang.AssertionError: [esperando: los tres avisos preparados del cobro publicado ANTES de encender] 
+> Task :servicios:notificaciones:integrationTest FAILED
+BUILD FAILED in 1m 37s
+
+2) VERDE — application.yml con spring.kafka.consumer.auto-offset-reset: earliest (+ las otras dos clases Kafka, ya sin el earliest forzado):
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CU80EncendidoSinOffsetsKafkaTest*" --tests "*CU80AvisosDelCicloKafkaTest*" --tests "*CU80ColaMuertaKafkaTest*"
+BUILD SUCCESSFUL in 33s
+name="bo.aportaya.notificaciones.CU80AvisosDelCicloKafkaTest" tests="1" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU80ColaMuertaKafkaTest" tests="1" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU80EncendidoSinOffsetsKafkaTest" tests="1" skipped="0" failures="0" errors="0"
+$ ./gradlew :servicios:notificaciones:spotlessCheck  -> exit=0
+
+No cubierto: el corte por antigüedad del cobro tras un apagado largo (DECISION_REQUIRED D-13, dueño de CU-80); la ventana entre Started y partitions-assigned se cubre por el mismo mecanismo (grupo sin offsets => earliest) pero no con una prueba que publique exactamente en esa ventana.

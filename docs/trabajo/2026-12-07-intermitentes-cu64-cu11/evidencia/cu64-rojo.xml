@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.grupos.CU64TitularYAcuerdoTest" tests="110" skipped="0" failures="1" errors="0" timestamp="2026-12-07T19:13:18.002Z" hostname="vm" time="29.302">
+  <properties/>
+  <testcase name="Dado un cupo con turno futuro y la votación aprobada de ese cupo · Cuando su titular traspasa al entrante · Entonces el cupo cambia de participante y el acuerdo queda EJECUTADO" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.967"/>
+  <testcase name="rechaza un cupo que no es del grupo de la ruta (AP-CU64-01)" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.22"/>
+  <testcase name="rechaza la votacion aprobada para OTRA persona: no autoriza a meter a esta (AP-CU64-05)" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.235"/>
+  <testcase name="repetition 1 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.269"/>
+  <testcase name="repetition 2 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.247"/>
+  <testcase name="repetition 3 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.248"/>
+  <testcase name="repetition 4 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.227"/>
+  <testcase name="repetition 5 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.263"/>
+  <testcase name="repetition 6 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.233"/>
+  <testcase name="repetition 7 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.225"/>
+  <testcase name="repetition 8 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.217"/>
+  <testcase name="repetition 9 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.222"/>
+  <testcase name="repetition 10 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.228"/>
+  <testcase name="repetition 11 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.194"/>
+  <testcase name="repetition 12 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.211"/>
+  <testcase name="repetition 13 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.205"/>
+  <testcase name="repetition 14 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.228"/>
+  <testcase name="repetition 15 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.217"/>
+  <testcase name="repetition 16 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.21"/>
+  <testcase name="repetition 17 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.21"/>
+  <testcase name="repetition 18 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.198"/>
+  <testcase name="repetition 19 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.211"/>
+  <testcase name="repetition 20 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.214"/>
+  <testcase name="repetition 21 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.204"/>
+  <testcase name="repetition 22 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.209"/>
+  <testcase name="repetition 23 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.204"/>
+  <testcase name="repetition 24 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.197"/>
+  <testcase name="repetition 25 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.199"/>
+  <testcase name="repetition 26 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.209"/>
+  <testcase name="repetition 27 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.211"/>
+  <testcase name="repetition 28 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.198"/>
+  <testcase name="repetition 29 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.195"/>
+  <testcase name="repetition 30 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.183"/>
+  <testcase name="repetition 31 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.218"/>
+  <testcase name="repetition 32 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.232"/>
+  <testcase name="repetition 33 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.233"/>
+  <testcase name="repetition 34 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.203"/>
+  <testcase name="repetition 35 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.185"/>
+  <testcase name="repetition 36 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.173"/>
+  <testcase name="repetition 37 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.224"/>
+  <testcase name="repetition 38 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.227"/>
+  <testcase name="repetition 39 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.216"/>
+  <testcase name="repetition 40 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.201"/>
+  <testcase name="repetition 41 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.222"/>
+  <testcase name="repetition 42 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.185"/>
+  <testcase name="repetition 43 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.187"/>
+  <testcase name="repetition 44 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.186"/>
+  <testcase name="repetition 45 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.174"/>
+  <testcase name="repetition 46 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.181"/>
+  <testcase name="repetition 47 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.188"/>
+  <testcase name="repetition 48 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.176"/>
+  <testcase name="repetition 49 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.184"/>
+  <testcase name="repetition 50 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.18"/>
+  <testcase name="repetition 51 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.174"/>
+  <testcase name="repetition 52 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.165"/>
+  <testcase name="repetition 53 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.166"/>
+  <testcase name="repetition 54 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.175"/>
+  <testcase name="repetition 55 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.191"/>
+  <testcase name="repetition 56 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.199"/>
+  <testcase name="repetition 57 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.207"/>
+  <testcase name="repetition 58 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.191"/>
+  <testcase name="repetition 59 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.192"/>
+  <testcase name="repetition 60 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.186"/>
+  <testcase name="repetition 61 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.198"/>
+  <testcase name="repetition 62 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.191"/>
+  <testcase name="repetition 63 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.203"/>
+  <testcase name="repetition 64 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.17"/>
+  <testcase name="repetition 65 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.188"/>
+  <testcase name="repetition 66 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.181"/>
+  <testcase name="repetition 67 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.19"/>
+  <testcase name="repetition 68 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.186"/>
+  <testcase name="repetition 69 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.184"/>
+  <testcase name="repetition 70 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.185"/>
+  <testcase name="repetition 71 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.182"/>
+  <testcase name="repetition 72 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.199"/>
+  <testcase name="repetition 73 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.201"/>
+  <testcase name="repetition 74 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.189"/>
+  <testcase name="repetition 75 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.171"/>
+  <testcase name="repetition 76 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.185"/>
+  <testcase name="repetition 77 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.199"/>
+  <testcase name="repetition 78 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.178"/>
+  <testcase name="repetition 79 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.19"/>
+  <testcase name="repetition 80 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.194"/>
+  <testcase name="repetition 81 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.175"/>
+  <testcase name="repetition 82 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.171"/>
+  <testcase name="repetition 83 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.178"/>
+  <testcase name="repetition 84 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.175"/>
+  <testcase name="repetition 85 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.174"/>
+  <testcase name="repetition 86 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.168"/>
+  <testcase name="repetition 87 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.171"/>
+  <testcase name="repetition 88 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.158"/>
+  <testcase name="repetition 89 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.168"/>
+  <testcase name="repetition 90 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.164"/>
+  <testcase name="repetition 91 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.15"/>
+  <testcase name="repetition 92 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.171"/>
+  <testcase name="repetition 93 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.158"/>
+  <testcase name="repetition 94 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.15"/>
+  <testcase name="repetition 95 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.152"/>
+  <testcase name="repetition 96 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.154"/>
+  <testcase name="repetition 97 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.154"/>
+  <testcase name="repetition 98 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.159"/>
+  <testcase name="repetition 99 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.199"/>
+  <testcase name="repetition 100 of 100" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.178"/>
+  <testcase name="rechaza un acuerdo ya EJECUTADO: no vuelve a autorizar (AP-CU64-05)" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.141"/>
+  <testcase name="idempotencia: repetir el pedido ya traspasado con el MISMO acuerdo devuelve el mismo traspaso" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.155">
+    <failure message="bo.aportaya.plataforma.dominio.ErrorDeNegocio: Solo quien tiene el cupo puede traspasarlo." type="bo.aportaya.plataforma.dominio.ErrorDeNegocio">bo.aportaya.plataforma.dominio.ErrorDeNegocio: Solo quien tiene el cupo puede traspasarlo.
+	at bo.aportaya.grupos.aplicacion.CU64TraspasarCupo.noEsTitular(CU64TraspasarCupo.java:239)
+	at bo.aportaya.grupos.aplicacion.CU64TraspasarCupo.lambda$ejecutar$12(CU64TraspasarCupo.java:86)
+	at bo.aportaya.plataforma.datos.Datos.conContexto(Datos.java:52)
+	at bo.aportaya.grupos.aplicacion.CU64TraspasarCupo.ejecutar(CU64TraspasarCupo.java:72)
+	at bo.aportaya.grupos.CU64TitularYAcuerdoTest.lambda$ejecutar$19(CU64TitularYAcuerdoTest.java:216)
+	at org.springframework.transaction.support.TransactionTemplate.execute(TransactionTemplate.java:140)
+	at bo.aportaya.grupos.CU64TitularYAcuerdoTest.ejecutar(CU64TitularYAcuerdoTest.java:216)
+	at bo.aportaya.grupos.CU64TitularYAcuerdoTest.ejecutar(CU64TitularYAcuerdoTest.java:211)
+	at bo.aportaya.grupos.CU64TitularYAcuerdoTest.reintentoDelMismoAcuerdoDevuelveElMismoTraspaso(CU64TitularYAcuerdoTest.java:159)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <testcase name="rechaza la votacion aprobada de OTRO cupo: no autoriza este (AP-CU64-05)" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.137"/>
+  <testcase name="rechaza la votacion de traspaso que no dice quien entra (AP-CU64-05)" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.139"/>
+  <testcase name="rechaza a quien no tiene el cupo, aunque haya votacion aprobada (AP-CU64-06)" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.152"/>
+  <testcase name="rls · la lista de votaciones dice a quien entra aunque sea otro participante" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.134"/>
+  <testcase name="rechaza el traspaso sin acuerdo: el grupo siempre lo vota (AP-CU64-05)" classname="bo.aportaya.grupos.CU64TitularYAcuerdoTest" time="0.124"/>
+  <system-out><![CDATA[19:13:18.070 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+19:13:18.073 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+19:13:18.098 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+19:13:18.334 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+19:13:18.695 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+19:13:18.698 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+19:13:18.722 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+19:13:18.726 [Test worker] WARN org.testcontainers.utility.ResourceReaper -- 
+********************************************************************************
+Ryuk has been disabled. This can cause unexpected behavior in your environment.
+********************************************************************************
+19:13:18.732 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+19:13:18.733 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+19:13:18.737 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Using mirror.gcr.io/postgres:16 as a substitute image for postgres:16 (using image substitutor: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor'))
+19:13:18.800 [Test worker] INFO tc.mirror.gcr.io/postgres:16 -- Creating container for image: mirror.gcr.io/postgres:16
+19:13:18.806 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: mirror.gcr.io/postgres:16, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+19:13:18.816 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Using mirror.gcr.io/alpine:3.17 as a substitute image for alpine:3.17 (using image substitutor: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor'))
+19:13:19.195 [Test worker] INFO tc.mirror.gcr.io/postgres:16 -- Container mirror.gcr.io/postgres:16 is starting: 08d4fb43d28285b133d5dcb3abc3bc09aff5f2a8bbb2065efdc71d3842355518
+19:13:20.460 [Test worker] INFO tc.mirror.gcr.io/postgres:16 -- Container mirror.gcr.io/postgres:16 started in PT1.660288127S
+19:13:20.461 [Test worker] INFO tc.mirror.gcr.io/postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32770/pasanaku?loggerLevel=OFF)
+19:13:25.042 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+19:13:25.044 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: For dynamic SQL, DSL.noCondition() helps create optional conditions, just like DSL.noField() helps create optional fields in the fluent API.
+
+19:13:25.356 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -513,6 +513,32 @@ cumplimiento de acuerdo de nivel de servicio e incidentes atribuibles.
 
 ---
 
+### `CribadoContraparte` / `cribado_contraparte`
+
+**Qué es.** El cribado de una contraparte (hoy: un socio comercial y su representante legal) contra las
+listas restrictivas vigentes (MKT Ola 2, CU-143, D11).
+
+**Para qué sirve (negocio).** Que un socio no quede activo sin haber sido contrastado con las listas, y
+que una coincidencia potencial la resuelva un oficial de cumplimiento y no una regla automática.
+
+**Por qué debe existir.** `coincidencia_lista` es de personas usuarias; un socio es una empresa. La fila
+no guarda nombres ni documentos: solo el resultado, cuántas coincidencias hubo y qué versiones de las
+listas se consultaron.
+
+- `tipo_contraparte`: `PERSONA_JURIDICA` o `PERSONA_NATURAL`.
+- `referencia_id`: la contraparte por valor (el socio comercial de publicidad), sin FK entre servicios.
+- `usuario_id`: el representante, cuando se cribó también a la persona.
+- `resultado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`.
+- `coincidencias`: cuántas coincidencias encontró; cero o más.
+- `versiones_listas`: qué versiones de las listas se consultaron.
+- `solicitado_por`: el servicio que lo pidió.
+- `resuelto_por`: el oficial que resolvió la coincidencia.
+- `resuelto_en`: cuándo se resolvió.
+- `clave_idempotencia`: la clave del pedido; reintentar devuelve el mismo cribado.
+- `creado_en`: cuándo se cribó.
+
+---
+
 ## Cómo se conecta con el resto del modelo
 
 | Con | Por dónde | Para qué |

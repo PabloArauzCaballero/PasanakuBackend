@@ -1,0 +1,36 @@
+H13.S2.M2 · ci_pasos.sh sobre el árbol commiteado ab6a4f40f (git status limpio) — nube 2026-12-03 (relevo h)
+$ bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh
+exit=0
+=== 5 · generar_ddl.py deja diff vacio
+exit=0
+=== 6 · verificar_boveda.py
+exit=0
+=== 6b · verificar_seguridad.py
+exit=0
+=== 6c · verificar_carriles.py
+exit=0
+=== 6g · verificar_maqueta.py
+=== 4 · SIN RESTOS DEL STACK ANTERIOR ===
+exit=0
+=== 6d · verificar_criterios.py
+exit=0
+=== 6i · verificar_narrativas + catalogo de datos al dia
+exit=0
+=== 6f · verificar_pruebas_web.py
+exit=0
+=== 6j · validar_flujos.py
+exit=0
+=== 6e · generar_k8s.py
+exit=0
+=== 6h · limites Compose
+exit=0
+=== contratos · Postman sin divergencia
+exit=0
+=== contratos · Catalogo de operaciones sin divergencia
+exit=0
+=== workflow boveda-y-esquema · inventario_endpoints --check
+exit=0
+=== workflow boveda-y-esquema · verificar_contratos_limites
+exit=0
+FALLOS: ninguno
+(«=== 4 · SIN RESTOS DEL STACK ANTERIOR ===» es salida interna del paso 6g, no un paso: 15 pasos, 15 exit=0)

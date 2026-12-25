@@ -17,7 +17,7 @@ normas: [BCB, UIF art. 52 inc. i, antifraude]
 ## Actores y disparador
 
 - **Actor principal:** titular de la cuenta.
-- **Actores secundarios:** proveedor de pago; aprobador interno si el monto lo exige.
+- **Actores secundarios:** proveedor de pago.
 - **Disparador:** solicitud de retiro desde la app.
 
 ## Precondiciones
@@ -40,8 +40,7 @@ normas: [BCB, UIF art. 52 inc. i, antifraude]
 4. **En la misma transacción**: se crea [[orden_retiro]] con `clave_idempotencia` y
    se crea la [[retencion_saldo]] por el importe total
    (`motivo='ENTREGA_EN_CURSO'`), moviendo el importe de disponible a retenido.
-5. Si el monto supera el tope de política, se exige segundo aprobador
-   (`aprobada_por` ≠ solicitante, `R-SEG-04`) y/o se respeta
+5. No hay aprobación humana (F2.L4.M01, ADR-055/P-09, D5): la orden nace `AUTORIZADA` y se respeta
    `ventana_enfriamiento_hasta`.
 6. Se envía la instrucción al proveedor con la misma clave de idempotencia.
 7. Al confirmarse el pago, **en una transacción**:
@@ -97,6 +96,14 @@ export const ErroresCU11 = {
   BLOQUEO_DE_AUTORIDAD: 'AP-CU11-05',
   ENCAJE_INCUMPLIDO: 'AP-CU11-06',
   MFA_INVALIDO: 'AP-CU11-07',
+  ORDEN_NO_INSTRUIBLE: 'AP-CU11-08',
+  PAGO_NO_CONFIRMABLE: 'AP-CU11-09',
+  RETIRO_AUTOAPROBACION_PROHIBIDA: 'AP-CU11-10',
+  RETIRO_YA_RESUELTO: 'AP-CU11-11',
+  COSTO_NO_MENOR_AL_IMPORTE: 'AP-CU11-12',
+  CLAVE_DE_OTRA_PETICION: 'AP-CU11-13',
+  CURSOR_INCOMPLETO: 'AP-CU11-14',
+  PROVEEDOR_DE_DESEMBOLSO_NO_CONFIGURADO: 'AP-CU11-15',
 } as const
 ```
 
@@ -109,6 +116,16 @@ export const ErroresCU11 = {
 | `BLOQUEO_DE_AUTORIDAD` | Hay saldo inmovilizado por oficio |
 | `ENCAJE_INCUMPLIDO` | El sistema está en modo restringido (R-BIL-11) |
 | `MFA_INVALIDO` | Se envió evidencia de segundo factor, pero la firma, el vencimiento, el propósito o el `jti` no son válidos (R-BIL-09, H2) |
+| `ORDEN_NO_INSTRUIBLE` | Se intenta instruir al proveedor una orden que no está `AUTORIZADA`: otra instrucción ya la adelantó |
+| `PAGO_NO_CONFIRMABLE` | Se confirma el pago de una orden que no está `EN_PROCESO`, o el proveedor responde algo que no coincide con la orden (queda para revisión) |
+| `RETIRO_AUTOAPROBACION_PROHIBIDA` | Retirado en 2.0.0 (F2.L4.M01): ya no se emite |
+| `RETIRO_YA_RESUELTO` | Retirado en 2.0.0 (F2.L4.M01): ya no se emite |
+| `COSTO_NO_MENOR_AL_IMPORTE` | La cotización devuelve un costo que iguala o supera el importe del retiro |
+| `CLAVE_DE_OTRA_PETICION` | La `Idempotency-Key` ya identifica otra petición (otro retiro) |
+| `CURSOR_INCOMPLETO` | Retirado en 2.0.0 (F2.L4.M01): la bandeja ya no existe |
+| `PROVEEDOR_DE_DESEMBOLSO_NO_CONFIGURADO` | Fuera de `local`/`test` todavía no hay proveedor de desembolso contratado (P-15): nada sale, la orden queda `AUTORIZADA` con su saldo retenido |
+
+**Sin segunda aprobación (F2.L4.M01).** Se retiraron `GET /billetera/retiros` (bandeja), `POST /billetera/retiros/{ordenId}/aprobacion`, el estado `EN_REVISION` y el permiso de aprobación; contrato 2.0.0. Los códigos AP-CU11-10, AP-CU11-11, AP-CU11-14 y AP-CU11-17 quedan reservados, sin emitirse.
 
 ## Descomposición atómica
 
@@ -129,16 +146,18 @@ export const ErroresCU11 = {
 | `retiro.solicitado` | Retención del importe y evaluación antifraude | `BILLETERA_OPERAR` |
 | `retiro.pagado` | Transacción de billetera, asiento y umbrales UIF | — |
 | `retiro.rechazado` | Liberación de la retención y aviso | — |
+| `retiro.autorizado` (al nacer la orden) | Despacho al proveedor | — |
+| — (lectura de una orden de retiro, auditada) | — | `AUDITORIA_LEER` |
 
 ## Interfaz
 
 - **App:** *Retirar*: destino, monto, costo y neto a la vista antes de confirmar con biometría.
-- **Backoffice:** Cola de retiros en revisión, con el puntaje antifraude y la decisión del motor.
+- **Backoffice:** sin cola ni pantalla de aprobación de retiros (F2.L4.M01).
 
 ## Restricciones aplicables
 
 `R-BIL-01` · `R-BIL-02` · `R-BIL-06` · `R-BIL-07` · `R-BIL-08` · `R-BIL-09` ·
-`R-BIL-11` · `R-BIL-19` · `R-BIL-20` · `R-SEG-04` · `R-LIM-01` · `R-AUD-01` ·
+`R-BIL-11` · `R-BIL-19` · `R-BIL-20` · `R-LIM-01` · `R-AUD-01` ·
 `R-AUD-03` · `R-UIF-02`
 
 ## Evidencia que deja
@@ -146,7 +165,8 @@ export const ErroresCU11 = {
 [[orden_retiro]] · [[retencion_saldo]] · [[evaluacion_antifraude]] ·
 [[transaccion_billetera]] · [[movimiento_billetera]] · [[asiento_contable]] ·
 [[respuesta_idempotente]] ·
-[[registro_operacion_relevante]] (si aplica)
+[[registro_operacion_relevante]] (si aplica) ·
+[[discrepancia_proveedor]]
 
 ## Criterios de aceptación
 
@@ -173,13 +193,9 @@ Dado un instrumento de fondeo agregado hace una hora
 Cuando el usuario intenta retirar hacia él
 Entonces la operación se rechaza por período de enfriamiento
 
-Dado un retiro por encima del umbral de doble aprobacion
+Dado un retiro grande que pasa los controles automaticos
 Cuando se solicita
-Entonces la orden nace EN_REVISION, no AUTORIZADA
-
-Dado un retiro EN_REVISION
-Cuando un aprobador DISTINTO del solicitante lo aprueba
-Entonces la orden pasa a AUTORIZADA con aprobada_por igual al aprobador
+Entonces nace AUTORIZADA, nunca EN_REVISION, y se instruye al proveedor sin intervencion humana
 
 Dado un retiro bajo el umbral
 Cuando se solicita y queda AUTORIZADA
@@ -188,6 +204,98 @@ Entonces las metricas withdrawal_requested_total y withdrawal_approved_total sum
 Dado un retiro que no pasa una condicion dura
 Cuando se rechaza antes de crear la orden
 Entonces solo suma la metrica withdrawal_failed_total, nunca requested ni approved
+
+# Segundo factor ligado al retiro (F1.L4.M17): una evidencia sirve para un solo retiro
+Dada una evidencia de segundo factor firmada para este retiro (cuenta, destino, importe y clave)
+Cuando se solicita ese mismo retiro
+Entonces se crea una sola orden
+
+Dada una evidencia firmada para retirar 100.00 BOB
+Cuando se usa para retirar 900.00 BOB
+Entonces se rechaza y no se crea la orden
+
+Dado un codigo de 6 digitos sin la evidencia firmada por identidad
+Cuando se solicita el retiro con ese codigo
+Entonces se rechaza y no se crea la orden
+
+Dada una evidencia que ya autorizo un retiro
+Cuando se reutiliza con otra clave de idempotencia
+Entonces se rechaza y sigue habiendo una sola orden
+
+# Idempotencia: la clave es de cada billetera
+Dados dos titulares que usan la misma clave de idempotencia
+Cuando cada uno solicita su retiro
+Entonces cada billetera tiene su espacio de claves y cada uno tiene su propia orden
+Y la clave de uno no devuelve la orden del otro ni la rompe
+
+# Despacho al proveedor
+Dado un retiro cuyo proveedor liquida pero pierde la respuesta
+Cuando se despacha la orden
+Entonces se consulta al proveedor en vez de reenviar y el libro paga una sola vez
+Y repetir el despacho devuelve lo mismo sin otro envío
+
+Dado un envío al proveedor que se pierde antes de llegar
+Cuando se despacha la orden
+Entonces queda en proceso con el dinero retenido y sin débito
+Y el siguiente intento lo envía y, al confirmarse, el libro paga una vez
+
+Dado un proveedor caído
+Cuando se despacha la orden
+Entonces no se envía nada: sin poder preguntar no hay un segundo envío a ciegas
+Y la orden queda en proceso con el dinero retenido
+
+Dada una orden despachada que el proveedor rechaza en firme
+Cuando se resuelve la orden
+Entonces la orden queda RECHAZADA, la retención se libera y el saldo disponible vuelve
+Y el libro no se toca, tampoco al repetir la resolución
+
+Dada una orden despachada cuya respuesta del proveedor trae otro importe o referencia
+Cuando se resuelve la orden
+Entonces se registra una discrepancia MONTO_DISTINTO con el importe esperado y el informado
+Y la orden sigue en proceso, el dinero retenido y no se debita nada
+
+Dada una orden despachada cuya consulta al proveedor llega con firma inválida
+Cuando se resuelve la orden
+Entonces se registra una discrepancia FIRMA_INVALIDA
+Y nada se paga y el dinero sigue retenido
+
+Dada una orden ya pagada en el libro
+Cuando el proveedor dice después que la rechazó
+Entonces se registra un estado contradictorio
+Y el pago no se deshace: sigue PAGADA con su único débito
+
+# Contra el proveedor real
+Dado el proveedor real que liquida y pierde la respuesta
+Cuando se despacha la orden
+Entonces la consulta por referencia encuentra la operación y el libro paga una sola vez
+Y repetir el despacho devuelve lo mismo sin otra operación en el proveedor
+
+Dado el proveedor real que muere con la orden pendiente
+Cuando se resuelve la orden con el proveedor caído y luego vuelve con su archivo
+Entonces caído el resultado es desconocido y el dinero sigue retenido
+Y al volver se resuelve sin segundo envío: una operación y un débito
+
+Dado un envío que se corta antes de llegar al proveedor real
+Cuando se despacha la orden y se vuelve a intentar
+Entonces la primera vez no hay operación en el proveedor y el dinero sigue retenido
+Y el siguiente intento la crea una sola vez y el libro paga una vez
+
+Dada una orden despachada que el proveedor real rechaza
+Cuando se resuelve la orden
+Entonces el dinero vuelve a estar disponible y no queda nada retenido
+Y el libro no registra ningún débito
+
+Dado un encaje roto en BOB
+Cuando una orden BOB ya EN_PROCESO pasa a PAGADA
+Entonces la transición se acepta
+
+Dado un encaje roto en USD
+Cuando se pide un retiro en BOB
+Entonces el alta se acepta (otra moneda no afecta)
+
+Dado un encaje roto en BOB
+Cuando una orden BOB pendiente intenta pasar a AUTORIZADA
+Entonces R-BIL-11 la rechaza
 ```
 
 ## Ver también

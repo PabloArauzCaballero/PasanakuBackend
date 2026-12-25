@@ -72,15 +72,16 @@ OVERRIDES = {
     "obligacion_id": "obligacion_aporte", "obligacion_origen_id": "obligacion_aporte",
     "registro_id": "registro_incumplimiento", "registro_origen_id": "registro_incumplimiento",
     "fondo_id": "fondo_garantia", "deuda_id": "deuda_participante",
-    "cobertura_id": "cobertura_incumplimiento", "aval_id": "aval_participante",
+    "cobertura_id": "cobertura_incumplimiento",
     "gestion_id": "gestion_cobranza", "estrategia_id": "estrategia_cobranza",
-    "matriz_id": "matriz_sancion", "politica_cobertura_id": "politica_cobertura",
+    "matriz_id": "matriz_sancion",
     "politica_mora_id": "politica_mora", "politica_sancion_id": "politica_sancion",
     "acuerdo_grupo_id": "acuerdo", "entrega_id": "entrega_fondo",
     "entrega_afectada_id": "entrega_fondo", "asiento_id": "asiento_contable",
     "asiento_contable_id": "asiento_contable", "asiento_reversa_id": "asiento_contable",
     "cuenta_id": "cuenta_contable", "cuenta_contable_id": "cuenta_contable",
     "cuenta_destino_id": "cuenta_bancaria_beneficiario",
+    "revisa_a_id": "verificacion_cuenta_destino",
     "extracto_id": "extracto_bancario", "documento_id": "documento_identidad",
     "kyc_reforzado_id": "verificacion_kyc", "rotado_de_id": "token_verificacion",
     "token_id": "token_verificacion", "token_firma_id": "token_verificacion",
@@ -156,14 +157,22 @@ OVERRIDES = {
 }
 # FK por modulo cuando el nombre es ambiguo
 POR_MODULO = {
+    # (H5.S1.M3: el override de `kyc_reforzado_id` se fue con la tabla diligencia_reforzada_comprobada.)
     ("03", "proveedor_id"): "proveedor_pago", ("04", "proveedor_id"): "proveedor_pago",
     ("05", "proveedor_id"): "proveedor_mensajeria",
     ("10", "proveedor_id"): "proveedor_pago", ("11", "proveedor_id"): "proveedor_pago",
+    # F3.S8.M2 · el registro de parámetros financieros vive en tarifas (módulo 11); mismo mapa que modelo.py.
+    ("11", "parametro_id"): "parametro_financiero",
     ("04", "regla_id"): "regla_entrega", ("07", "regla_id"): "regla_automatizacion",
-    ("09", "regla_id"): "regla_cumplimiento",
+    # H4.S5.M6: alerta_cumplimiento se mudo del modulo 09 al 12 (esquema `cumplimiento`).
+    ("12", "regla_id"): "regla_cumplimiento",
     ("05", "evento_id"): "evento_notificable",
     ("08", "politica_id"): "politica_sancion",
     ("13", "plantilla_id"): "asiento_plantilla",
+    # MKT Ola 1 (H1.S1.M2): la categoria de la tienda (M14); mismo mapa que modelo.py.
+    ("14", "categoria_id"): "categoria_comercial",
+    # MKT Ola 2 (CU-143): mismo mapa que modelo.py.
+    ("14", "representante_legal_id"): "usuario",
 }
 # columnas de actor -> usuario
 ACTOR_A_USUARIO = re.compile(

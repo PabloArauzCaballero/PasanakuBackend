@@ -1,0 +1,31 @@
+# H2.S3.M3 ronda 2 — CI de #597 sobre e3689444c (merge de dev + correccion de enlaces)
+$ gh pr view 597 --json mergeable -q .mergeable
+MERGEABLE
+$ gh pr checks 597
+App — goldens (Linux)	pass	8m55s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47372847929/job/145233844471	
+App — navegación en simulador iOS (macOS)	pass	20m50s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47372847929/job/145233844468	
+Base efimera, semillas y permisos	pass	27s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47372847929/job/145233926449	
+Bóveda, seguridad, carriles y despliegue coherentes	pass	25s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47372847352/job/145180061166	
+Contratos y clientes generados	pass	2m9s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47372847929/job/145233841177	
+Dependencias vulnerables (OSV-Scanner) / osv-scan	pass	30s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47372847929/job/145233933936	
+Dependencias, secretos e imagen	pass	3m1s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47372847929/job/145233841506	
+Detectar impacto del cambio	pass	22s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47372847929/job/145233840394	
+Esquema, semillas y prueba de humo sobre PostgreSQL real	pass	42s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47372847352/job/145180061634	
+Formato, reglas propias y compilacion	pass	8m12s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47372847929/job/145233932161	
+Frontend — Flutter y Angular (ADR-044)	pass	29m7s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47372847929/job/145233841771	
+osv-scanner	pass	8s	https://github.com/PabloArauzCaballero/PasanakuBackend/runs/145180602932	
+Release iOS (macOS)	fail	15m2s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47372847929/job/145233840773	
+Punta a punta financiero — nucleo-financiero y outbox	skipping	0	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47372847929/job/145233843309	
+La boveda y el esquema no divergen	pass	1m38s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47372847929/job/145233929909	
+Trivy	pass	7s	https://github.com/PabloArauzCaballero/PasanakuBackend/runs/145190160122	
+Punta a punta — solo en main	skipping	0	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47372847929/job/145233844566	
+Los cinco corredores	pass	22m23s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47372847929/job/145233841716	
+bootJar y docker build, multietapa y sin root	pass	6m51s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47372847929/job/145233841823	
+exit=0
+
+## Release iOS (macOS): BR-22 (docs/trabajo/2026-12-04-correcciones-pre-build/INVENTARIO.md), flaky conocido del MVP, tambien rojo en dev
+intento 1 (job 145201023174): failure en 'release-ios · deep link (simulador)' -> deep_link_test 02 «deep link con la app abierta navega sin reiniciar»
+$ gh run rerun 47372847929 --failed   (una sola vez, por orden del orquestador)
+intento 2 (job 145233840773):
+  started=2026-12-04T17:32:36Z completed=2026-12-04T17:47:38Z conclusion=cancelled pasos_ejecutados=0
+-> cancelado sin ejecutar ningun paso (no dio veredicto). No se re-corrio de nuevo. Se anota como ajeno (BR-22), no como rojo del lote.

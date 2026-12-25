@@ -1,0 +1,26 @@
+# R7-16 · base descartable (docker postgres:16). Datos 100% SINTETICOS.
+$ (1) psql -f aplicar.sql   # esquema de dev @da44e755 (sin los indices nuevos)
+exit=0
+$ duplicado SINTETICO de R-AUD-15: dos contra-asientos del mismo original (session_replication_role=replica: sin lineas ni hash; base descartable)
+SET
+INSERT 0 1
+INSERT 0 2
+$ (2) psql -f aplicar.sql   # esquema de la RAMA -> tiene que CORTAR con R-AUD-15 y el conteo
+exit=3
+psql:/repo/sql/40_reglas/restricciones.sql:302: ERROR:  R-AUD-15: 1 asiento(s) con más de un contra-asiento; no se crea uq_asiento_contable_reversa_unica. Listarlos: SELECT asiento_reversa_id, count(*) FROM asiento_contable WHERE asiento_reversa_id IS NOT NULL GROUP BY 1 HAVING count(*) > 1
+$ se quita ese duplicado y se siembra uno de R-BIL-33 (dos transacciones -> el mismo asiento)
+SET
+DELETE 1
+INSERT 0 2
+$ (3) psql -f aplicar.sql   # -> tiene que CORTAR con R-BIL-33 y el conteo
+exit=3
+psql:/repo/sql/40_reglas/restricciones.sql:863: ERROR:  R-BIL-33: 1 asiento(s) enlazados por más de una transacción de billetera; no se crea uq_transaccion_billetera_asiento. Listarlos: SELECT asiento_contable_id, count(*) FROM transaccion_billetera WHERE asiento_contable_id IS NOT NULL GROUP BY 1 HAVING count(*) > 1
+$ sin duplicados -> aplicar pasa y crea los dos indices
+SET
+DELETE 1
+$ (4) psql -f aplicar.sql
+exit=0
+uq_asiento_contable_reversa_unica
+uq_transaccion_billetera_asiento
+$ (5) 2a aplicacion (idempotencia)
+exit=0

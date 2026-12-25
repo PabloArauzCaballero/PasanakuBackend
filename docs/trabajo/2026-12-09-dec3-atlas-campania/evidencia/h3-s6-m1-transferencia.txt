@@ -1,0 +1,21 @@
+LOGIN USR1 (+591***01) -> 200 requiereFactor=False token=si
+LOGIN USR2 (+591***02) -> 200 requiereFactor=False token=si
+saldos antes: USR1 3539.50 USR2 650.00
+-- resolver alias de un compañero de grupo (D1)
+GET   /grupos/participantes/alias/Juan                                                 -> 200
+POST  /billetera/transferencias                                                        -> 201
+   respuesta 1: {'transaccionId': '61bc5610-6e24-43bc-ab63-321e4996cb85', 'saldoDespues': {'monto': '3514.50', 'moneda': 'BOB'}, 'destinatarioId': '6ee3df1e-2efb-4312-9377-a6fab9bd90b4', 'obligacionSaldada': False}
+POST  /billetera/transferencias                                                        -> 201
+   respuesta 2 (misma clave): {'transaccionId': '61bc5610-6e24-43bc-ab63-321e4996cb85', 'saldoDespues': {'monto': '3514.50', 'moneda': 'BOB'}, 'destinatarioId': '6ee3df1e-2efb-4312-9377-a6fab9bd90b4', 'obligacionSaldada': False}
+saldos despues: USR1 3514.50 USR2 675.00
+SQL transacciones por la clave (debe ser 1): 1
+SQL patas del libro: DEBITO 25.00 -> saldo 3514.50 ; CREDITO 25.00 -> saldo 675.00
+SQL cuadre del libro de billetera (D=C): 25.00 = 25.00
+SQL asiento contable enlazado: NULL
+SQL cuadre global del mayor: 17200.00 = 17200.00 cuadra=true
+-- negativo: USR2 transfiere desde la cuenta de USR1 (objeto ajeno)
+POST  /billetera/transferencias                                                        -> 422 AP-CU12-02
+-- negativo: saldo insuficiente
+POST  /billetera/transferencias                                                        -> 422 AP-CU12-01
+-- negativo: alias inexistente
+POST  /billetera/transferencias                                                        -> 422 AP-CU12-02

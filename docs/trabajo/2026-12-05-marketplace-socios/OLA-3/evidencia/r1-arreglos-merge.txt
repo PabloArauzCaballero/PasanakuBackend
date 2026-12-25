@@ -1,0 +1,17 @@
+# R1 · merge de origin/dev en claude/marketplace-ola3-plan — commit 051cdcbc1
+$ git merge --no-edit origin/dev → conflictos:
+README.md, docs/planes/{01,02,05,06,07,18}.md (solo cifras: 387 vs 375 tablas, 218 vs 211 restricciones) → se conservó HEAD
+docs/catalogo-de-datos.md, scripts/metadata_enriquecida.json, servicios/auditoria/.../catalogo-datos.json (generados) → versión de dev + regenerados
+$ python3 scripts/generar_ddl.py && python3 scripts/inyectar_metadata.py && python3 scripts/generar_ddl.py && python3 scripts/catalogo_de_datos.py --escribir
+Generado: /home/user/PasanakuBackend/sql/60_semillas/24-metadata-comentarios.sql (4677 líneas, 387 tablas, 4192 columnas)
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+sql/ generado: 387 tablas · 772 claves foráneas · 910 índices · 616 CHECK
+Sin pendientes a nivel de datos.
+443 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+EXIT=0
+$ python3 -I scripts/verificar_boveda.py
+=== CIFRAS CITADAS ===
+  OK    · ninguna cifra desfasada en los planes 
+          cifras vigentes: 129 casos de uso · 387 tablas · 349 entidades · 218 restricciones · 64 ADR
+TODO OK · EXIT=0

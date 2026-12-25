@@ -25,6 +25,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
  * pidiendola, esta prueba lo diria — y seria un defecto, porque ataria el arranque de
  * los trece servicios al de identidad.
  */
+@org.springframework.test.context.ActiveProfiles("test")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class ArranqueTest {
 
@@ -41,6 +42,8 @@ class ArranqueTest {
         registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
+        // F1.L1.M05: sin el secreto del webhook, aportes no arranca. Este es solo de la prueba.
+        registro.add("APORTES_WEBHOOK_SECRETO", () -> "secreto-webhook-solo-para-el-arranque-de-prueba");
     }
 
     @Autowired
@@ -61,5 +64,23 @@ class ArranqueTest {
         assertThat(mapeadas).allSatisfy(ruta -> assertThat(PREFIJOS)
                 .as("la ruta %s no cae en ningun prefijo reservado", ruta)
                 .anySatisfy(prefijo -> assertThat(ruta).startsWith(prefijo)));
+    }
+
+    @Autowired
+    private org.springframework.context.ApplicationContext contexto;
+
+    @Test
+    @DisplayName("arranque: el trabajo diario de recargos por mora existe (sin el bean, ningun atraso genera recargo)")
+    void elTrabajoDeRecargosEstaCableado() {
+        assertThat(contexto.getBeansOfType(bo.aportaya.aportes.trabajos.RecargosDeMoraDiarios.class))
+                .hasSize(1);
+    }
+
+    @Test
+    @DisplayName(
+            "arranque: el trabajo diario de mora por vencimiento existe (R19-01: sin el bean, la cuota del ultimo periodo nunca pasa a EN_MORA)")
+    void elTrabajoDeMoraPorVencimientoEstaCableado() {
+        assertThat(contexto.getBeansOfType(bo.aportaya.aportes.trabajos.MoraPorVencimientoDiaria.class))
+                .hasSize(1);
     }
 }

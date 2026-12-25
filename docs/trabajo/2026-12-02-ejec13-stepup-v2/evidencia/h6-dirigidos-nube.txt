@@ -1,0 +1,17 @@
+# Re-ejecucion en la NUBE (sesion EJEC-13, 2026-12-02) de los dirigidos de H6 — la evidencia h6-dirigidos.txt venia de la Mac.
+# Entorno: PostgreSQL 16 en 127.0.0.1:5433 con sql/aplicar.sql (exit=0), dockerd levantado.
+$ ./gradlew --no-daemon -q :servicios:identidad:integrationTest --tests "*Arranque*" --tests "*CU01VerificacionCorreoTest" --tests "*CU04StepUpBitacoraTest" :servicios:auditoria:test --tests "*ConsumidorDeCambiosDeAcceso*" --rerun-tasks
+exit=0
+$ python3 -I cuenta.py <test-results>
+ArranqueEntradaMalFormadaTest tests=6 skipped=0 failures=0 errors=0
+ArranquePuertaDeEntradaTest tests=4 skipped=0 failures=0 errors=0
+ArranqueSinV1HastaTest tests=2 skipped=0 failures=0 errors=0
+ArranqueTest tests=1 skipped=0 failures=0 errors=0
+CU01VerificacionCorreoTest tests=2 skipped=0 failures=0 errors=0
+CU04StepUpBitacoraTest tests=2 skipped=0 failures=0 errors=0
+ArquitecturaTest tests=5 skipped=0 failures=0 errors=0
+ConsumidorDeCambiosDeAccesoTest tests=8 skipped=0 failures=0 errors=0
+
+$ grep -n INICIO_SESION sql/10_tablas/09_auditoria_reportes/bitacora_evento.sql docs/entidades/09_auditoria_reportes.puml
+30:INICIO_SESION'
+63:    INICIO_SESION

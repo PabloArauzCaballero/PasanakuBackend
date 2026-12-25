@@ -1,0 +1,9 @@
+# REV-B8 §5b banco arriba — 2026-12-04T01:48:15Z — HEAD 3d86207d5
+$ GRUPOS_REAL=1 CLAVES=/tmp/claude-0/r6/claves bash banco-r6/banco.sh arriba
+kong :8000 /api/v1/version -> 200
+kong :8001 /api/v1/version -> 200
+kong :8002 /api/v1/version -> 200
+kong :8003 /api/v1/version -> 200
+kafka exit=0
+grupos exit=0
+grupos readiness: {"status":"UP"} (intento 4)

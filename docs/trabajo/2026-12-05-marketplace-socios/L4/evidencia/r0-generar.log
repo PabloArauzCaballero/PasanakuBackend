@@ -1,0 +1,26 @@
+$ herramientas/iconos-3d/generar.sh 96 1600 herramientas/iconos-3d/.renders moda_calzado tecnologia educacion_libreria deportes movilidad_repuestos
+Saved: '/home/user/w614/herramientas/iconos-3d/.renders/moda_calzado.png'
+Saved: '/home/user/w614/herramientas/iconos-3d/.renders/tecnologia.png'
+Saved: '/home/user/w614/herramientas/iconos-3d/.renders/educacion_libreria.png'
+Saved: '/home/user/w614/herramientas/iconos-3d/.renders/deportes.png'
+Saved: '/home/user/w614/herramientas/iconos-3d/.renders/movilidad_repuestos.png'
+packages/diseno_flutter/assets/categorias/moda_calzado.webp	96px	3824 B
+packages/diseno_flutter/assets/categorias/2.0x/moda_calzado.webp	192px	8510 B
+packages/diseno_flutter/assets/categorias/3.0x/moda_calzado.webp	288px	13384 B
+packages/diseno_flutter/assets/categorias/tecnologia.webp	96px	2782 B
+packages/diseno_flutter/assets/categorias/2.0x/tecnologia.webp	192px	5616 B
+packages/diseno_flutter/assets/categorias/3.0x/tecnologia.webp	288px	9200 B
+packages/diseno_flutter/assets/categorias/educacion_libreria.webp	96px	3482 B
+packages/diseno_flutter/assets/categorias/2.0x/educacion_libreria.webp	192px	7738 B
+packages/diseno_flutter/assets/categorias/3.0x/educacion_libreria.webp	288px	12736 B
+packages/diseno_flutter/assets/categorias/deportes.webp	96px	3970 B
+packages/diseno_flutter/assets/categorias/2.0x/deportes.webp	192px	8982 B
+packages/diseno_flutter/assets/categorias/3.0x/deportes.webp	288px	14516 B
+packages/diseno_flutter/assets/categorias/movilidad_repuestos.webp	96px	3758 B
+packages/diseno_flutter/assets/categorias/2.0x/movilidad_repuestos.webp	192px	8406 B
+packages/diseno_flutter/assets/categorias/3.0x/movilidad_repuestos.webp	288px	13358 B
+
+real	15m22.939s
+user	59m54.074s
+sys	0m2.281s
+exit=0

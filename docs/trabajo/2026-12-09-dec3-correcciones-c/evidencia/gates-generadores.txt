@@ -1,0 +1,9 @@
+pendientes de implementar (7): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos)
+Sin divergencias entre la boveda y el codigo.
+generar_ddl.py rc=0
+catalogo_de_datos.py --escribir rc=0
+inyectar_metadata.py rc=0
+matriz_de_pruebas.py rc=0
+ M docs/trabajo/2026-12-09-dec3-correcciones-c/PLAN.md
+?? docs/trabajo/2026-12-09-dec3-correcciones-c/evidencia/gates-generadores.txt
+(sin lineas arriba = generadores sin diff)

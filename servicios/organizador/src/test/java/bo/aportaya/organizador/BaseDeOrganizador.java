@@ -1,13 +1,9 @@
 package bo.aportaya.organizador;
 
-import bo.aportaya.organizador.aplicacion.CU90PostularOrganizador;
-import bo.aportaya.organizador.aplicacion.CU91FirmarContrato;
-import bo.aportaya.organizador.aplicacion.CU92EvaluarDesempeno;
 import bo.aportaya.organizador.aplicacion.CU93SancionarOrganizador;
 import bo.aportaya.organizador.aplicacion.CU95DefinirAutomatizacion;
 import bo.aportaya.organizador.aplicacion.CU96EjecutarTarea;
 import bo.aportaya.organizador.infraestructura.AutomatizacionRepositorio;
-import bo.aportaya.organizador.infraestructura.ContratoRepositorio;
 import bo.aportaya.organizador.infraestructura.DesempenoRepositorio;
 import bo.aportaya.organizador.infraestructura.OrganizadorRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -17,7 +13,6 @@ import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
-import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -33,12 +28,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 /** El armado del carril de organizador, con las piezas construidas a mano. */
 abstract class BaseDeOrganizador {
 
-    /** Los limites del nivel inicial: son configuracion, no constantes del negocio. */
-    protected static final int GRUPOS_APRENDIZ = 2;
-
-    protected static final BigDecimal MONTO_APRENDIZ = new BigDecimal("30000.00");
-    protected static final BigDecimal UMBRAL_ASCENSO = new BigDecimal("85.00");
-    protected static final BigDecimal UMBRAL_DESCENSO = new BigDecimal("50.00");
     protected static final int INTENTOS_MAXIMOS_DE_TAREA = 3;
     protected static final Duration PLAZO_PARA_APELAR = Duration.ofDays(10);
 
@@ -47,10 +36,6 @@ abstract class BaseDeOrganizador {
     protected static TransactionTemplate transaccion;
     protected static FixturaDeOrganizador fixtura;
     protected static Consumidos consumidos;
-
-    protected static CU90PostularOrganizador postulacionCU;
-    protected static CU91FirmarContrato contratoCU;
-    protected static CU92EvaluarDesempeno desempenoCU;
     protected static CU93SancionarOrganizador sancionCU;
     protected static CU95DefinirAutomatizacion reglaCU;
     protected static CU96EjecutarTarea tareaCU;
@@ -72,12 +57,6 @@ abstract class BaseDeOrganizador {
         var desempenos = new DesempenoRepositorio();
         var automatizaciones = new AutomatizacionRepositorio();
 
-        postulacionCU = new CU90PostularOrganizador(
-                datos, organizadores, outbox, Reloj.delSistema(), GRUPOS_APRENDIZ, MONTO_APRENDIZ);
-        contratoCU =
-                new CU91FirmarContrato(datos, new ContratoRepositorio(), organizadores, outbox, Reloj.delSistema());
-        desempenoCU = new CU92EvaluarDesempeno(
-                datos, desempenos, organizadores, outbox, Reloj.delSistema(), UMBRAL_ASCENSO, UMBRAL_DESCENSO);
         sancionCU = new CU93SancionarOrganizador(
                 datos, desempenos, organizadores, outbox, Reloj.delSistema(), PLAZO_PARA_APELAR);
         reglaCU = new CU95DefinirAutomatizacion(datos, automatizaciones, outbox);
@@ -101,10 +80,10 @@ abstract class BaseDeOrganizador {
         return String.valueOf(raiz.getMessage());
     }
 
-    protected String rechazaLaBase(String sql) {
+    protected String rechazaLaBase(String sql, Object... parametros) {
         try {
             transaccion.execute(estado -> {
-                dsl.execute(sql);
+                dsl.execute(sql, parametros);
                 estado.setRollbackOnly();
                 return null;
             });

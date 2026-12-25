@@ -1,0 +1,10 @@
+$ ./gradlew :servicios:publicidad:webTest --tests '*PerfilDelSocioWebTest' :servicios:publicidad:integrationTest --tests '*CU146*' --no-daemon -q  -> EXIT=0
+<testsuite name="bo.aportaya.publicidad.socios.PerfilDelSocioWebTest" tests="3" skipped="0" failures="0" errors="0"
+  testcase name="editar: 200 para el ADMIN; VENTAS 403 AP-CU145-03; teléfono mal formado o logo de más de 500 400"
+  testcase name="ver: 200 con los campos protegidos listados y el representante sin nombre real"
+  testcase name="editar con razonSocial: 422 AP-CU146-01 con el campo; con un campo desconocido: 400 AP-VAL-01"
+<testsuite name="bo.aportaya.publicidad.socios.CU146PerfilDelSocioTest" tests="4" skipped="0" failures="0" errors="0"
+  testcase name="Dado un ADMIN del socio · Cuando envía razonSocial en el cuerpo · Entonces recibe 422 AP-CU146-01 con el campo razonSocial y nada cambia"
+  testcase name="Dado un ADMIN del socio · Cuando cambia la descripción y el teléfono · Entonces el perfil queda actualizado y la tienda lo muestra"
+  testcase name="Dado un usuario VENTAS del socio · Cuando intenta editar el perfil · Entonces recibe 403 y nada cambia"
+  testcase name="rechaza cambiar el estado desde el perfil: un socio POSTULADO sigue POSTULADO (R-PUB-12) y otro socio es 404"

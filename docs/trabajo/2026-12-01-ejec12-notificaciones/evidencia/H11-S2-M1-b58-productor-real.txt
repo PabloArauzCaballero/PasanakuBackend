@@ -1,0 +1,32 @@
+H11.S2.M1 · B-58 — consumidor de notificaciones contra el payload REAL de aportes (EJEC-8 en nice-mayer b5d216f85) — nube 2026-12-03
+
+1) Productor real: CU21CobrarAporte -> AvisoDeAporteCobrado -> outbox aportes.evento_dominio (Postgres de Testcontainers, imagen local derivada de postgres:16 con log_statement=mod SOLO para esta corrida; retirada después)
+$ ./gradlew :servicios:aportes:integrationTest --tests "*CU21EventoDeAporteTest*" --rerun-tasks
+BUILD SUCCESSFUL in 32s
+CU21EventoDeAporteTest tests=7 failures=0 errors=0 skipped=0
+
+2) Captura: parámetro $5 (payload) de cada INSERT de 'aportes.aporte_cobrado' en el log de PostgreSQL: 7 eventos (datos sintéticos de FixturaDeAportes, UUID aleatorios)
+  tipo=RECARGO_MORA     monto=25.00 BOB grupoNombre=None periodoNumero=None campos=10
+  tipo=APORTE_PERIODICO monto=500.00 BOB grupoNombre=None periodoNumero=None campos=10
+  tipo=APORTE_PERIODICO monto=25.00 BOB grupoNombre=Pasanaku sintético del ejemplo periodoNumero=2 campos=12
+  tipo=APORTE_PERIODICO monto=500.00 BOB grupoNombre=None periodoNumero=None campos=10
+  tipo=APORTE_PERIODICO monto=500.00 BOB grupoNombre=None periodoNumero=None campos=10
+  tipo=RECARGO_MORA     monto=25.00 BOB grupoNombre=Pasanaku sintético del ejemplo periodoNumero=2 campos=12
+  tipo=APORTE_PERIODICO monto=500.00 BOB grupoNombre=Pasanaku sintetico B58 periodoNumero=2 campos=12
+  guardados en servicios/notificaciones/src/test/resources/contrato-real/aportes-aporte-cobrado-capturado.json (con procedencia)
+
+3) Consumidor real (ConsumidorDeAvisosDelCicloKafka.leerCobro) sobre esos payloads, con las cabeceras que pone EnvelopeDeEvento (event_id, correlation_id)
+$ ./gradlew :servicios:notificaciones:test --tests "*ConsumidorContraProductorRealTest*" --tests "*ConsumidorDeAvisosDelCicloKafkaTest*" --rerun-tasks
+BUILD SUCCESSFUL in 19s (re-corrida en verde después del control rojo)
+ConsumidorContraProductorRealTest tests=4 failures=0 errors=0 skipped=0
+ConsumidorDeAvisosDelCicloKafkaTest tests=26 failures=0 errors=0 skipped=0
+  ContraProductorReal: correcto (v2 real: pago/usuario/monto+moneda/tipo/rótulo; real ⊇ consumidorExige del pacto) · límite (real sin rótulo → sin rótulo; RECARGO_MORA real → tipo leído) · inválido (real con rótulo partido / periodo 0 → IllegalArgumentException)
+
+4) Control rojo: periodoNumero de un payload capturado cambiado a texto "2" (como lo mandaría un productor roto)
+ConsumidorContraProductorRealTest > correcto: cada cobro v2 que emitio aportes real se lee con pago, usuario, importe con moneda, tipo y el rotulo (grupo y periodo) tal cual FAILED
+    java.lang.IllegalArgumentException: El rotulo del cobro (grupoNombre/periodoNumero) no cumple el pacto v2
+> Task :servicios:notificaciones:test FAILED
+BUILD FAILED in 18s
+  → captura restaurada (git diff vacío)
+
+Resultado: PASS contra lo que el productor real escribe en su outbox. No cubierto: el salto Kafka real aportes→notificaciones en un stack con ambos procesos (el relevo publica la columna tal cual; eso lo prueba comun-mensajeria, no se re-ejercitó acá).

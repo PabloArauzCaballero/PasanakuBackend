@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cumplimiento.evaluacion_producto_aprobada",
+  "description": "Carga de aportaya.cumplimiento.evaluacion_producto_aprobada. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU47EvaluarRiesgoDeProducto.java",
+  "type": "object",
+  "properties": {
+    "actaComite": {},
+    "producto": {},
+    "version": {}
+  },
+  "required": [
+    "actaComite",
+    "producto",
+    "version"
+  ],
+  "additionalProperties": false
+}

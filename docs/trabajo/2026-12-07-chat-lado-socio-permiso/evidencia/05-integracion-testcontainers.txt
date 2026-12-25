@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:conversaciones:integrationTest --tests "*AccesoDelLadoSocio*" (Testcontainers real, imagen via mirror.gcr.io; PG 5433 solo para generateJooq)
+> Task :servicios:conversaciones:integrationTest
+BUILD SUCCESSFUL in 29s
+36 actionable tasks: 15 executed, 21 up-to-date
+--- test-results XML
+<testsuite name="bo.aportaya.conversaciones.chat.AccesoDelLadoSocioRepositorioTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-07T19:11:01.524Z" hos
+testcase name="miembro ADMIN del socio envia del lado SOCIO y el mensaje queda con lado SOCIO"
+testcase name="miembro de OTRO socio, miembro VENTAS, miembro inactivo y sin membresia reciben 404 al enviar"
+testcase name="la bandeja y las carpetas de un socio ajeno o de VENTAS dan 404; el cliente tampoco las ve"

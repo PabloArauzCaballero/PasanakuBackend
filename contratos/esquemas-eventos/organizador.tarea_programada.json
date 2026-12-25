@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "organizador.tarea_programada",
+  "description": "Carga de aportaya.organizador.tarea_programada. Extraido de: servicios/organizador/src/main/java/bo/aportaya/organizador/aplicacion/CU96EjecutarTarea.java",
+  "type": "object",
+  "properties": {
+    "estado": {},
+    "grupoId": {
+      "type": "string"
+    },
+    "programadaPara": {
+      "type": "string"
+    },
+    "reglaCodigo": {}
+  },
+  "required": [
+    "estado",
+    "grupoId",
+    "programadaPara",
+    "reglaCodigo"
+  ],
+  "additionalProperties": false
+}

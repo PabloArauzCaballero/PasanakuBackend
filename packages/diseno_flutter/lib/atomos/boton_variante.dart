@@ -1,11 +1,3 @@
-/// Verde = estructura, naranja = acción: un solo [BotonVariante.primario] por pantalla.
-enum BotonVariante {
-  primario,
-  secundario,
-  fantasma,
-  peligro,
-  enlace,
-
-  /// Fantasma para usar **sobre el verde sólido** (tarjeta de saldo): texto y borde claros.
-  sobreVerde,
-}
+/// La acción principal es verde de marca; el naranja queda para la urgencia de pagar o
+/// aportar (ADR-053, A2); el rojo, para lo irreversible.
+enum BotonVariante { primario, urgencia, secundario, fantasma, peligro, enlace }

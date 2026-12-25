@@ -1,6 +1,7 @@
 package bo.aportaya.cumplimiento.aplicacion;
 
 import bo.aportaya.cumplimiento.dominio.ArchivoRegulatorio;
+import bo.aportaya.cumplimiento.dominio.SegregacionDelReporte;
 import bo.aportaya.cumplimiento.infraestructura.GobiernoRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.OperacionRelevanteRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.ReporteRegulatorioRepositorio;
@@ -8,6 +9,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
@@ -40,6 +42,14 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class CU43RemitirReportes {
+
+    /**
+     * La moneda de {@code monto_total} (EJEC-7b, B-10, regla 91.1.2). No es un supuesto: el total es la suma de
+     * {@code registro_operacion_relevante.monto_equivalente_usd}, que es USD por definicion de la columna (el
+     * equivalente que la UIF pide para comparar contra el umbral). Si un dia se sumara otra columna, esta constante
+     * deja de valer y tiene que cambiar con ella.
+     */
+    private static final Moneda MONEDA_DEL_EQUIVALENTE = Moneda.USD;
 
     private final Datos datos;
     private final ReporteRegulatorioRepositorio reportes;
@@ -110,6 +120,7 @@ public class CU43RemitirReportes {
                     limite,
                     pendientes.size(),
                     total,
+                    MONEDA_DEL_EQUIVALENTE.name(),
                     urlDeCodigo(catalogo.codigo(), entrada.periodo()),
                     hash,
                     ahora);
@@ -157,9 +168,16 @@ public class CU43RemitirReportes {
                             CodigoError.de(43, 1), "El periodo " + entrada.periodo() + " todavia no se genero."));
 
             // AP-CU43-02 · R-SEG-04.
-            if (entrada.aprobadoPor().equals(reporte.generadoPor())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(43, 2), "Quien aprueba el reporte no puede ser quien lo genero (R-SEG-04).");
+            // F1.L4.M07: `generado_por` admite NULL; un generador desconocido NO prueba segregacion (falla cerrado).
+            switch (SegregacionDelReporte.evaluar(reporte.generadoPor(), entrada.aprobadoPor())) {
+                case PERMITIDA -> {}
+                case APROBADOR_ES_EL_GENERADOR ->
+                    throw new ErrorDeNegocio(
+                            CodigoError.de(43, 2), "Quien aprueba el reporte no puede ser quien lo genero (R-SEG-04).");
+                case GENERADOR_DESCONOCIDO, APROBADOR_DESCONOCIDO ->
+                    throw new ErrorDeNegocio(
+                            CodigoError.de(43, 2),
+                            "No se puede verificar que quien aprueba el reporte no sea quien lo genero (R-SEG-04).");
             }
             if (!reportes.aprobar(dsl, reporte.id(), entrada.aprobadoPor())) {
                 throw new ErrorDeNegocio(CodigoError.de(43, 3), "Ese reporte ya no esta en estado GENERADO.");

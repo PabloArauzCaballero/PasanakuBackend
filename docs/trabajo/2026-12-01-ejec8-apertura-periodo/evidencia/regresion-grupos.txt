@@ -1,0 +1,19 @@
+$ ./gradlew --no-daemon --continue --rerun-tasks -p servicios/grupos integrationTest check
+> Task :servicios:grupos:testClasses
+> Task :servicios:grupos:integrationTest
+> Task :servicios:grupos:test
+> Task :servicios:grupos:webTest
+> Task :servicios:grupos:jacocoTestCoverageVerification
+> Task :servicios:grupos:cobertura
+> Task :servicios:grupos:spotlessJavaCheck
+> Task :servicios:grupos:testBarrido
+BUILD SUCCESSFUL in 3m 1s
+rc=0
+== resultados test (build/test-results/test)
+TOTAL tests=125 fallidos=0
+== resultados integrationTest (build/test-results/integrationTest)
+TOTAL tests=345 fallidos=0
+== resultados webTest (build/test-results/webTest)
+TOTAL tests=184 fallidos=0
+== resultados testBarrido (build/test-results/testBarrido)
+TOTAL tests=2 fallidos=0

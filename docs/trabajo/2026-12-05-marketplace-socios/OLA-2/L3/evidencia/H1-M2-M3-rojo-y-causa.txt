@@ -1,0 +1,20 @@
+$ ./gradlew :servicios:identidad:spotlessApply :servicios:identidad:integrationTest --tests '*CU145Aceptacion*' --tests '*CU145Revocacion*' --no-daemon
+CU145AceptacionDeSocioTest > Dada una invitacion de socio vigente · ... FAILED
+CU145RevocacionDeSocioTest > Dado un usuario del socio con ANUNCIANTE y una sesion abierta · ... FAILED
+BUILD FAILED in 26s
+EXIT=1
+
+Fallo 1: java.util.NoSuchElementException: No value present
+   at bo.aportaya.identidad.aplicacion.InvitacionesDeCuenta.lambda$completar$3(InvitacionesDeCuenta.java:243)
+Fallo 2: ERROR: R-SEG-10: el usuario <uuid> tiene rol operativo y no tiene segundo factor TOTP confirmado; no se abre sesión
+   at bo.aportaya.identidad.socios.BaseDeInvitacionDeSocio.sesionAbierta(BaseDeInvitacionDeSocio.java:207)
+
+Clasificacion (regla 80.4):
+- Fallo 1 = TEST_BUG. completar() archiva la credencial anterior con orElseThrow. La fixtura creaba la cuenta SIN
+  credencial, pero toda cuenta de participante nace con credencial en CU-01 (RegistroRepositorio.java:137,
+  insertInto(CREDENCIAL_ACCESO)), e invitarUsuarioDeSocio solo reusa cuentas existentes (correo sin cuenta -> L3-A7).
+  Arreglo: la fixtura siembra la credencial como CU-01. Riesgo residual registrado en el REPORTE (cuenta sin
+  credencial, inalcanzable por los flujos reales, daria 500).
+- Fallo 2 = TEST_BUG. ANUNCIANTE es rol operativo y la base (R-SEG-10) no abre sesion sin TOTP confirmado; en la vida
+  real el socio ya acepto con TOTP antes de tener sesion. Arreglo: la prueba confirma el TOTP antes de abrir la sesion.
+Ninguna asercion se debilito.

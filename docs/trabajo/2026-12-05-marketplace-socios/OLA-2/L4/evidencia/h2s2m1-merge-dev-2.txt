@@ -1,0 +1,3 @@
+$ git merge origin/dev
+CONFLICT (content): clientes/dart/nucleo-financiero/lib/aportaya_cliente_nucleofinanciero.dart (generado)
+Resolucion: version de dev + ./gradlew generateOpenApiClients -> git diff -- clientes vacio (el generado coincide con dev)

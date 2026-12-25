@@ -1,0 +1,16 @@
+H8.S4.M1 · pacto aportes-notificaciones-aporte-cobrado.json v2 (B-58) y lectura en el borde — nube, 2026-12-02
+
+Contrato real: origin/claude/mvp-ejec8-apertura-periodo — pacto aportes-nucleo-financiero-aporte-cobrado.json v2 y
+AvisoDeAporteCobrado.java (pone grupoNombre/periodoNumero JUNTOS desde HechosDeGrupos.Rotulo(String, int), o ninguno).
+NO está en esta rama (no se mergea): el borde se prueba contra el EJEMPLO del pacto v2 de notificaciones = doble declarado (regla 65).
+
+Tres niveles (ConsumidorDeAvisosDelCicloKafkaTest):
+  correcto : pactoConAportes — el ejemplo v2 se lee con rotulo (grupoNombre, periodoNumero=2)
+  límite   : cobroV1SinRotulo (sin campos / null explícito -> rotulo null); primerPeriodo (1; nombre sin espacios de borde)
+  inválido : rechazaElRotuloMalFormado x9 (periodo 0, -1, 1.5, "2", 3e9; nombre en blanco, no texto; solo nombre; solo periodo) -> IllegalArgumentException
+
+$ ./gradlew :servicios:notificaciones:spotlessApply :servicios:notificaciones:test --tests "*ConsumidorDeAvisosDelCicloKafkaTest*"
+BUILD SUCCESSFUL in 11s
+TEST-...ConsumidorDeAvisosDelCicloKafkaTest.xml: tests="26" skipped="0" failures="0" errors="0"   (antes de este cambio: 13)
+
+No cubierto: el productor real (aportes de EJEC-8) no corre aquí; no hay prueba del lado productor que lea ESTE pacto (la de aportes lee el pacto con núcleo). Pendiente al llegar EJEC-8 a dev.

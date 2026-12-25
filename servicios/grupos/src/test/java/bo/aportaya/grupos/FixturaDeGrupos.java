@@ -68,21 +68,80 @@ final class FixturaDeGrupos {
         return id;
     }
 
+    /**
+     * Un grupo que todavia recibe integrantes ({@code ABIERTO_A_INSCRIPCION}). Desde el 2026-10-30 es el UNICO estado en
+     * el que se entra por cualquier camino: un CONFORMADO ya inicio y responde AP-CU69-17.
+     */
+    UUID grupoAbierto(int cupos) {
+        UUID id = grupoConformado(cupos);
+        dsl.execute("UPDATE grupos.grupo SET estado = 'ABIERTO_A_INSCRIPCION' WHERE id = ?", id);
+        return id;
+    }
+
+    /**
+     * Cupos OCUPADO, cada uno con su participante ACTIVO, como los deja produccion: todo camino que ocupa un cupo
+     * (CU69Enlace, CU69FirmarReglamento) fija {@code participante_id}. Un OCUPADO sin titular es un estado que
+     * produccion no produce, y {@code grupos.turnos_asignados} lo rechaza al revelar el sorteo. Cada titular firmo
+     * el reglamento vigente (AP-CU60-05), como exige CU69FirmarReglamento antes de ocupar: sin titular, esa
+     * comprobacion no tenia a quien mirar y pasaba sin probar nada. Devuelve los cupos.
+     */
     List<UUID> cuposOcupados(UUID grupoId, int cuantos) {
+        UUID reglamento = reglamentoVigente(grupoId);
         List<UUID> creados = new ArrayList<>();
         for (int numero = 1; numero <= cuantos; numero++) {
             UUID id = UUID.randomUUID();
+            UUID participante = UUID.randomUUID();
             dsl.execute(
                     """
-                    INSERT INTO grupos.cupo (id, grupo_id, numero, estado, fraccion, asignado_en)
-                    VALUES (?, ?, ?, 'OCUPADO', 1.00, now())
+                    INSERT INTO grupos.participante
+                        (id, grupo_id, usuario_id, estado, es_organizador, fecha_ingreso,
+                         reputacion_al_ingresar, aportes_realizados, aportes_en_mora)
+                    VALUES (?, ?, ?, 'ACTIVO', false, now(), 0, 0, 0)
+                    """,
+                    participante,
+                    grupoId,
+                    usuario());
+            dsl.execute(
+                    """
+                    INSERT INTO grupos.cupo (id, grupo_id, numero, participante_id, estado, fraccion, asignado_en)
+                    VALUES (?, ?, ?, ?, 'OCUPADO', 1.00, now())
                     """,
                     id,
                     grupoId,
-                    (short) numero);
+                    (short) numero,
+                    participante);
+            dsl.execute(
+                    """
+                    INSERT INTO grupos.aceptacion_reglamento
+                        (reglamento_id, participante_id, aceptado_en, hash_firmado, ip_origen)
+                    VALUES (?, ?, now(), repeat('b', 64), '127.0.0.1'::inet)
+                    """,
+                    reglamento,
+                    participante);
             creados.add(id);
         }
         return creados;
+    }
+
+    /** La version vigente del reglamento del grupo; la crea (version 1) si el grupo todavia no tiene ninguna. */
+    UUID reglamentoVigente(UUID grupoId) {
+        var vigente = dsl.fetchOptional(
+                "SELECT id FROM grupos.reglamento_grupo WHERE grupo_id = ? AND vigente_hasta IS NULL", grupoId);
+        if (vigente.isPresent()) {
+            return vigente.get().get(0, UUID.class);
+        }
+        UUID reglamento = UUID.randomUUID();
+        dsl.execute(
+                """
+                INSERT INTO grupos.reglamento_grupo
+                    (id, grupo_id, version, contenido, hash_contenido, clausulas_mora, clausulas_abandono,
+                     vigente_desde, redactado_por)
+                VALUES (?, ?, 1, 'reglas de prueba', repeat('a', 64), 'mora', 'abandono', now(), ?)
+                """,
+                reglamento,
+                grupoId,
+                usuario());
+        return reglamento;
     }
 
     /** Participantes activos, cada uno con su cupo ocupado: de ahi sale el peso del voto. */
@@ -121,6 +180,19 @@ final class FixturaDeGrupos {
      * conserva a proposito por estar todo en un solo cluster.
      */
     UUID tokenDeInvitacion() {
+        return tokenConProposito("INVITACION_GRUPO");
+    }
+
+    UUID tokenDeFirma(UUID titular) {
+        UUID token = tokenConProposito("FIRMA_CONTRATO");
+        dsl.execute(
+                "UPDATE identidad.token_verificacion SET usuario_id=?, estado='CONSUMIDO', consumido_en=now() WHERE id=?",
+                titular,
+                token);
+        return token;
+    }
+
+    private UUID tokenConProposito(String proposito) {
         UUID politica = UUID.randomUUID();
         dsl.execute(
                 """
@@ -128,10 +200,12 @@ final class FixturaDeGrupos {
                     (id, proposito, ttl_segundos, longitud_codigo, max_intentos_validacion,
                      max_reenvios_por_hora, cooldown_reenvio_segundos, max_emisiones_por_dia,
                      canales_permitidos, exige_dispositivo_conocido, invalida_anteriores, vigente_desde)
-                VALUES (?, 'INVITACION_GRUPO', 604800, 8, 3, 3, 60, 10,
-                        ARRAY['IN_APP','CORREO'], false, true, now())
+                VALUES (?, ?, 604800, 8, 3, 3, 60, 10,
+                        ARRAY['IN_APP','CORREO'], false, true, now() - (? * interval '1 microsecond'))
                 """,
-                politica);
+                politica,
+                proposito,
+                java.util.concurrent.ThreadLocalRandom.current().nextLong(1_000_000_000L));
 
         UUID token = UUID.randomUUID();
         dsl.execute(
@@ -141,13 +215,14 @@ final class FixturaDeGrupos {
                      canal_entrega, destino_enmascarado, estado, emitido_en, expira_en,
                      intentos_fallidos, max_intentos, reenvios, ip_origen, agente_usuario,
                      correlation_id, clave_idempotencia, uso_unico)
-                VALUES (?, ?, 'ENLACE', 'INVITACION_GRUPO', encode(sha256(?::bytea), 'hex'), 'SHA256',
+                VALUES (?, ?, 'ENLACE', ?, encode(sha256(?::bytea), 'hex'), 'SHA256',
                         'IN_APP', '+591*****01', 'EMITIDO', now(), now() + interval '7 days',
                         0, 3, 0, '127.0.0.1'::inet, 'prueba', gen_random_uuid(),
                         gen_random_uuid()::text, true)
                 """,
                 token,
                 politica,
+                proposito,
                 // El hash es unico: dos tokens con el mismo hash serian el mismo token.
                 token.toString());
         return token;
@@ -179,7 +254,7 @@ final class FixturaDeGrupos {
                     INSERT INTO grupos.turno
                         (id, grupo_id, periodo_id, cupo_id, orden_asignado, estado,
                          criterio_asignacion, monto_estimado_cobro)
-                    VALUES (?, ?, ?, ?, ?, 'PROGRAMADO', 'SORTEO', 500.00)
+                    VALUES (?, ?, ?, ?, ?, 'PROGRAMADO', 'REPUTACION', 500.00)
                     """,
                     id,
                     grupoId,
@@ -206,10 +281,10 @@ final class FixturaDeGrupos {
                 """
                 INSERT INTO grupos.periodo
                     (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
-                     fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos)
+                     fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos)
                 VALUES (?, ?, ?, CURRENT_DATE + (? * 30), CURRENT_DATE + (? * 30) + 5,
                         CURRENT_DATE + (? * 30) + 8, CURRENT_DATE + (? * 30) + 10,
-                        'ABIERTO', ?, 0.00, 0)
+                        'ABIERTO', ?, 0)
                 """,
                 id,
                 grupoId,

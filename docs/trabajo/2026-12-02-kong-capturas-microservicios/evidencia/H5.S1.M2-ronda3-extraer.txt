@@ -1,0 +1,11 @@
+$ python3 scripts/registrar_esquemas.py extraer --verificar; echo exit=$?
+sitios `new EventoDominio(` leidos=237 · resueltos=237 · descartes=0 · tipos sin payload estable=50
+extraer --verificar: 224 esquemas en el codigo, 224 en disco, 0 con deriva
+exit=0
+$ python3 scripts/registrar_esquemas.py extraer | grep -c ^SIN_PAYLOAD   # (--verificar no lista los hallazgos, solo los cuenta)
+50
+$ python3 scripts/registrar_esquemas.py extraer; git status --porcelain contratos/ | wc -l   # determinista, no reescribe nada
+rc=0
+0
+$ ls contratos/esquemas-eventos/*.json | wc -l
+224

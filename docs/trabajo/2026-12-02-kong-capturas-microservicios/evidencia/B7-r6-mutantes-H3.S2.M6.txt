@@ -1,0 +1,61 @@
+# B7 ronda 6 — mutantes de H3.S2.M6 (los 9 de REV-B5 + 2 nuevos) — 2026-12-03T15:58:05Z — codigo final de la ronda 6 (incluye '\' en SEPARADORES_CODIFICADOS)
+$ banco-b7/mutantes.sh <worktree descartable>
+### 0. sin mutar
+Ran 24 tests in 18.557s
+OK
+### R1 (REV-B5, vivo): Dockerfile default -> kong.test.yml
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+Ran 24 tests in 19.401s
+FAILED (failures=1)
+### R2 (REV-B5, vivo): workflow nuevo -t aportaya/kong:${{ github.sha }} con kong.test.yml
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+Ran 24 tests in 20.635s
+FAILED (failures=1)
+### R3 (REV-B5, vivo): construir_produccion.sh con kong.yml
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+Ran 24 tests in 18.607s
+FAILED (failures=1)
+### R4 (REV-B5, vivo): --build-arg antes de -f
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+Ran 24 tests in 20.272s
+FAILED (failures=1)
+### R5 (REV-B5, vivo): bloqueo sin (?i)
+2
+FAIL: test_el_bloqueo_de_produccion_cubre_mayusculas_y_variantes_codificadas
+FAIL: test_lo_versionado_esta_al_dia
+Ran 24 tests in 18.204s
+FAILED (failures=2)
+### R6 (REV-B5, SOBREVIVIA): compose de produccion :1.4.0 + CONFIG kong.test.yml con dockerfile: entre context y args
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+Ran 24 tests in 18.962s
+FAILED (failures=1)
+### R7 (REV-B5, SOBREVIVIA): el mismo con args en lista
+      args: ["CONFIG=kong.test.yml"]
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+Ran 24 tests in 20.844s
+FAILED (failures=1)
+### R8 (REV-B5, SOBREVIVIA): docker build --build-arg=CONFIG=kong.test.yml -t aportaya/kong:1.4.0
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+Ran 24 tests in 21.454s
+FAILED (failures=1)
+### R9 (REV-B5, SOBREVIVIA): base.yml con args: vacio
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+Ran 24 tests in 21.567s
+FAILED (failures=1)
+### N1 (nuevo): la route de bloqueo sin su request-transformer vacio (vuelve el 500)
+FAIL: test_las_routes_que_cortan_en_produccion_no_pasan_por_la_reescritura_global
+FAIL: test_lo_versionado_esta_al_dia
+Ran 24 tests in 19.358s
+FAILED (failures=2)
+### N2 (nuevo): sin el corte de separadores codificados
+1
+FAIL: test_el_bloqueo_de_produccion_cubre_mayusculas_y_variantes_codificadas
+FAIL: test_las_routes_que_cortan_en_produccion_no_pasan_por_la_reescritura_global
+FAIL: test_lo_versionado_esta_al_dia
+Ran 24 tests in 20.699s
+FAILED (failures=3)
+### Z. sin mutar otra vez
+Ran 24 tests in 18.674s
+OK
+
+Resumen: 11/11 mutantes mueren (R6-R9 sobrevivian en REV-B5). Sin mutar: 2 corridas OK (antes y despues).

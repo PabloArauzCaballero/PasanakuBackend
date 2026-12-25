@@ -1,0 +1,17 @@
+$ ./gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue   (arbol final H2 / R10-15)
+> Task :servicios:identidad:integrationTest
+> Task :servicios:identidad:test
+> Task :servicios:identidad:webTest
+> Task :servicios:identidad:jacocoTestCoverageVerification
+> Task :servicios:identidad:cobertura
+> Task :servicios:identidad:spotlessCheck
+> Task :servicios:identidad:testBarrido
+BUILD SUCCESSFUL in 1m 58s
+exit=0
+test: clases=24 tests=182 skipped=0 failures=0 errors=0
+webTest: clases=36 tests=231 skipped=0 failures=0 errors=0
+integrationTest: clases=66 tests=324 skipped=0 failures=0 errors=0
+testBarrido: clases=1 tests=3 skipped=0 failures=0 errors=0
+
+# corrida previa (misma arbol): 1 fallo intermitente ajeno, CU01VerificacionCorreoTest.recorridoCompleto
+# causa: clave fija "clave-fuerte-2026" vs 4 ultimos digitos aleatorios de telefono/documento = 2026 -> PoliticaDeClave DERIVADA_DE_DATOS_PERSONALES. Clase TEST_BUG, preexistente; log en h2-regresion-flaky-cu01.log.txt

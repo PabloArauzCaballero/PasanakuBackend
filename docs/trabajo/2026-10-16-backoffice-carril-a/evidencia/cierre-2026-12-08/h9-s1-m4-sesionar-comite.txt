@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:cumplimiento:spotlessCheck test webTest integrationTest testBarrido contractTest --no-build-cache --continue   (2026-12-08, Postgres de esquema en :5433 para jOOQ, Testcontainers para integrationTest)
+BUILD SUCCESSFUL in 1m 29s
+  test=44 webTest=127 integrationTest=399 testBarrido=2 contractTest=0 tests (0 fallas, 0 errores, 0 omitidos)
+
+CU94AccionesTest (integración, base real) 5/5: correcto, reintento = mismo acta (esNuevo=false, 1 fila), mismo número con otro hash = AP-CU94-05 (1 fila), sin quórum = AP-CU94-01 (0 filas), comité inexistente = AP-CU94-06
+SesionDeComiteWebTest 6/6: 201, 200 en reintento, 403 sin GOBIERNO_SESIONAR (rol de oficial y rol inexistente), 401 sin sesión, 400 por actor/decisión/hash fuera del contrato, 422 AP-CU94-01
+Regenerado: postman (cumplimiento + humo), catalogo-operaciones.json (auditoria + backoffice); kong sin cambios

@@ -1,0 +1,2 @@
+$ grep -rln "^<<<<<<<\|^>>>>>>>" apps/movil servicios/grupos
+rc=1 (1 = ningún marcador)

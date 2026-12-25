@@ -1,11 +1,19 @@
+import 'dart:async';
+
 import 'package:aportaya_diseno/moviles/anclas_de_tutorial.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../proveedores/sesion.dart';
 import '../../proveedores/tutoriales.dart';
 import 'avance.dart';
 import 'escribano.dart';
 import 'estado_del_motor.dart';
 import 'modelo.dart';
+import 'registro.dart';
+import 'textos_del_motor.dart';
+
+export 'textos_del_motor.dart';
+part 'motor_acciones.dart';
 
 /// **El motor: dónde estoy, cómo sigo y qué hago si el paso no se puede dar.**
 ///
@@ -20,9 +28,18 @@ import 'modelo.dart';
 /// 3. **No inventa permisos.** Los tutoriales ya vienen filtrados por capacidad.
 class MotorDeTutoriales extends Notifier<EstadoDelMotor> {
   late final _escribano = EscribanoDeProgreso(ref);
+  EstadoDelMotor get _estado => state;
+  set _estado(EstadoDelMotor valor) => state = valor;
+
+  RegistroDeTutoriales get _registro => ref.read(registroDeTutorialesProvider);
+  Sesion get _sesion => ref.read(sesionProvider);
+
   AnclasDeTutorial? _anclas;
   void Function(String ruta)? _navegar;
   String Function()? _ubicacion;
+  Timer? _temporizadorDeEspera;
+  Completer<void>? _esperaEnCurso;
+  int _generacion = 0;
 
   @override
   EstadoDelMotor build() => EstadoDelMotor.apagado;
@@ -39,82 +56,18 @@ class MotorDeTutoriales extends Notifier<EstadoDelMotor> {
     _ubicacion = ubicacion;
   }
 
-  /// Empieza de cero. Si ya se había hecho, las repeticiones viajan.
-  Future<void> iniciar(String tutorialId, {int repeticiones = 0}) async {
-    final tutorial = ref.read(registroDeTutorialesProvider).buscar(tutorialId);
-    if (tutorial == null || tutorial.pasos.isEmpty) return;
-    state = EstadoDelMotor(tutorial: tutorial);
-    await _escribano.guardar(
-      progresoInicial(tutorial, DateTime.now(), repeticiones: repeticiones),
-    );
-    await _ir(0);
-  }
-
-  /// Retoma donde quedó. Un índice fuera de rango vuelve al último paso posible.
-  Future<void> continuar(String tutorialId, ProgresoDeTutorial progreso) async {
-    final tutorial = ref.read(registroDeTutorialesProvider).buscar(tutorialId);
-    if (tutorial == null || tutorial.pasos.isEmpty) return;
-    state = EstadoDelMotor(tutorial: tutorial);
-    await _ir(progreso.indice.clamp(0, tutorial.pasos.length - 1));
-  }
-
-  Future<void> avanzar() async {
-    if (!state.puedeAvanzar) {
-      state = state.copiaCon(
-        problema:
-            state.paso?.ayudaSiFalla ?? 'Hacé lo que pide el paso para seguir.',
-      );
-      return;
-    }
-    if (state.esUltimo) return _terminar();
-    await _ir(state.indice + 1);
-  }
-
-  Future<void> retroceder() async {
-    if (state.indice == 0) return;
-    await _ir(state.indice - 1);
-  }
-
-  /// Reintenta el paso actual: vuelve a buscar el objetivo desde cero.
-  Future<void> reintentar() => _ir(state.indice);
-
-  /// La acción que el paso pedía ya está hecha.
-  void marcarAccionCumplida() {
-    if (state.activo) state = state.copiaCon(accionCumplida: true);
-  }
-
-  /// Pide confirmación si va por la mitad; si recién empezó, cierra sin preguntar.
-  void pedirSalida() {
-    if (state.indice == 0 || state.esUltimo) {
-      omitir();
-      return;
-    }
-    state = state.copiaCon(confirmandoSalida: true);
-  }
-
-  void seguirEnElTutorial() {
-    state = state.copiaCon(confirmandoSalida: false);
-  }
-
-  /// Abandona: queda omitido, con el paso donde se fue. Se puede repetir después.
-  void omitir() {
-    final tutorial = state.tutorial;
-    if (tutorial != null) {
-      final ahora = DateTime.now();
-      _escribano.sinEsperar(
-        cerrado(
-          enPaso(
-            _escribano.de(tutorial, ahora),
-            state.indice,
-            state.paso?.id,
-            ahora,
-          ),
-          EstadoDeProgreso.omitido,
-          ahora,
-        ),
-      );
-    }
-    state = EstadoDelMotor.apagado;
+  Future<void> _pausarCancelable(Duration duracion) {
+    _temporizadorDeEspera?.cancel();
+    final espera = Completer<void>();
+    _esperaEnCurso = espera;
+    _temporizadorDeEspera = Timer(duracion, () {
+      if (!espera.isCompleted) espera.complete();
+      if (identical(_esperaEnCurso, espera)) {
+        _esperaEnCurso = null;
+        _temporizadorDeEspera = null;
+      }
+    });
+    return espera.future;
   }
 
   Future<void> _terminar() async {
@@ -132,7 +85,8 @@ class MotorDeTutoriales extends Notifier<EstadoDelMotor> {
 
   /// El corazón: navegar si el paso vive en otra pantalla, esperar al elemento y dejar
   /// todo listo. Cada regreso temprano deja un problema declarado, nunca silencio.
-  Future<void> _ir(int indice) async {
+  Future<void> _ir(int indice, {required int generacion}) async {
+    if (generacion != _generacion) return;
     final tutorial = state.tutorial;
     if (tutorial == null || indice >= tutorial.pasos.length) return;
     final paso = tutorial.pasos[indice];
@@ -157,11 +111,21 @@ class MotorDeTutoriales extends Notifier<EstadoDelMotor> {
     // persona en Ayuda, con el primer ancla imposible de encontrar.
     if (!_llegarA(paso.ruta ?? (indice == 0 ? tutorial.ruta : null))) return;
     if (paso.ancla == null) return;
-    final recuadro = await _anclas?.esperar(paso.ancla!, paso.espera);
-    if (!state.activo || state.indice != indice) return;
+    final recuadro = await _anclas?.esperar(
+      paso.ancla!,
+      paso.espera,
+      pausa: _pausarCancelable,
+      cancelada: () => generacion != _generacion,
+    );
+    if (generacion != _generacion || !state.activo || state.indice != indice) {
+      return;
+    }
     if (recuadro == null) {
       state = state.copiaCon(
-        problema: 'No encontramos «${paso.ancla}» en esta pantalla.',
+        // Sin el id interno del ancla («billetera.saldo»): no le dice nada a quien mira. Si esta
+        // parte de la pantalla no está (por ejemplo, la billetera todavía no está activa), se
+        // dice eso y se puede reintentar o salir de la guía.
+        problema: textoAnclaAusente,
       );
       return;
     }
@@ -174,21 +138,10 @@ class MotorDeTutoriales extends Notifier<EstadoDelMotor> {
     final actual = _ubicacion?.call() ?? '';
     if (actual == ruta || actual.startsWith('$ruta/')) return true;
     if (_navegar == null) {
-      state = state.copiaCon(problema: 'No pudimos abrir «$ruta» desde acá.');
+      state = state.copiaCon(problema: textoNoSePudoAbrir);
       return false;
     }
     _navegar!(ruta);
     return true;
-  }
-
-  /// Vuelve a medir el elemento del paso actual: la pantalla se desplazó o cambió de
-  /// tamaño y el agujero tiene que seguirla.
-  void medirDeNuevo() {
-    final ancla = state.paso?.ancla;
-    if (!state.activo || ancla == null) return;
-    final recuadro = _anclas?.recuadroDe(ancla);
-    if (recuadro != null && recuadro != state.recuadro) {
-      state = state.copiaCon(recuadro: recuadro);
-    }
   }
 }

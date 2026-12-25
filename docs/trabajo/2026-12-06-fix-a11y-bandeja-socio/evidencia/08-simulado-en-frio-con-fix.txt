@@ -1,0 +1,6 @@
+@aportaya/simulado:test:front: 
+
+ Tasks:    2 successful, 2 total
+Cached:    0 cached, 2 total
+  Time:    5.758s 
+

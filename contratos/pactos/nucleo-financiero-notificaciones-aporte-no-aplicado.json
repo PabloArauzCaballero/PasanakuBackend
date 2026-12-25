@@ -1,0 +1,26 @@
+{
+ "productor": "nucleo-financiero",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "B-42 (EJEC-12, 2026-12-02). El mayor no aplico el pago (saldo insuficiente): notificaciones CANCELA los avisos APORTE_ACREDITADO preparados para ese pago. No avisa el rechazo: APORTE_RECHAZADO existe en el catalogo pero esa decision (y su texto con {{motivo}} y {{fecha_limite}}) no es parte de B-42. Productor: ConsumoDeAportes (nucleo-financiero). Consumidor: AvisosDelCiclo via ConsumidorDeAvisosDelCicloKafka. Lo lee ConsumidorDeAvisosDelCicloKafkaTest#pactoDelNoAplicado.",
+ "topico": "aportaya.nucleo_financiero.aporte_no_aplicado",
+ "tipo": "nucleo_financiero.aporte_no_aplicado",
+ "agregado": "obligacion_aporte",
+ "cabeceras": ["event_id", "correlation_id", "trace_id"],
+ "campos": {
+  "pagoId": "uuid del pago que no se aplico"
+ },
+ "consumidorExige": ["pagoId"],
+ "ejemplo": {
+  "pagoId": "f0000000-0000-4000-8000-000000000001",
+  "obligacionId": "f0000000-0000-4000-8000-000000000002",
+  "grupoId": "f0000000-0000-4000-8000-000000000003",
+  "monto": "25.00",
+  "moneda": "BOB",
+  "motivo": "SALDO_INSUFICIENTE",
+  "codigo": "AP-CU12-01"
+ },
+ "garantias": [
+  "ningun aviso de acreditado sale para un pago no aplicado: sus notificaciones CREADA pasan a CANCELADA"
+ ]
+}

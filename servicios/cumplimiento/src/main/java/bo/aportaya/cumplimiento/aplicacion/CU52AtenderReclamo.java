@@ -2,6 +2,7 @@ package bo.aportaya.cumplimiento.aplicacion;
 
 import bo.aportaya.cumplimiento.dominio.PlazoDelReclamo;
 import bo.aportaya.cumplimiento.infraestructura.GobiernoRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.ReclamoIngresoRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.ReclamoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CalendarioHabil;
@@ -15,6 +16,7 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -40,6 +42,7 @@ public class CU52AtenderReclamo {
 
     private final Datos datos;
     private final ReclamoRepositorio reclamos;
+    private final ReclamoIngresoRepositorio ingresos = new ReclamoIngresoRepositorio();
     private final GobiernoRepositorio gobierno;
     private final Outbox outbox;
     private final Reloj reloj;
@@ -71,9 +74,21 @@ public class CU52AtenderReclamo {
 
     @Transactional
     public SalidaReclamo ingresar(EntradaReclamo entrada, ContextoSesion ctx) {
+        return ingresar(entrada, null, ctx).salida();
+    }
+
+    /** Ingreso idempotente por {@code clave} (regla 91.1.4): el reintento devuelve el mismo reclamo (AP-CU52-08 si cambia). */
+    @Transactional
+    public Ingreso ingresar(EntradaReclamo entrada, String clave, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
+            if (clave != null) {
+                var previo = ingresos.porClave(dsl, clave);
+                if (previo.isPresent()) {
+                    return IngresoRepetido.de(previo.get(), entrada);
+                }
+            }
             var punto = reclamos.puntoPorCodigo(dsl, entrada.puntoReclamoCodigo())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(52, 1), "El punto de reclamo no existe."));
             // AP-CU52-01: un canal apagado no recibe reclamos, y decirlo es mejor que
@@ -87,7 +102,7 @@ public class CU52AtenderReclamo {
             String codigo = "REC-" + ahora.getYear() + "-"
                     + UUID.randomUUID().toString().substring(0, 8);
 
-            UUID id = reclamos.ingresar(
+            Optional<UUID> nuevoId = ingresos.ingresar(
                     dsl,
                     codigo,
                     entrada.usuarioId(),
@@ -95,6 +110,7 @@ public class CU52AtenderReclamo {
                     entrada.categoria(),
                     entrada.producto(),
                     entrada.montoReclamado(),
+                    entrada.monedaDelMonto(),
                     entrada.descripcion(),
                     entrada.canalIngreso(),
                     diasHabilesDeRespuesta,
@@ -102,7 +118,13 @@ public class CU52AtenderReclamo {
                     plazo,
                     // R-CON-05: diez años. Se guarda al ingresar porque despues nadie se
                     // acuerda de ponerlo, y la base lo exige.
-                    PlazoDelReclamo.conservarHasta(ahora));
+                    PlazoDelReclamo.conservarHasta(ahora),
+                    clave);
+            if (nuevoId.isEmpty()) {
+                // Otro pedido con la misma clave gano la carrera: se lee lo que escribio.
+                return IngresoRepetido.de(ingresos.porClave(dsl, clave).orElseThrow(), entrada);
+            }
+            UUID id = nuevoId.get();
 
             outbox.emitir(
                     dsl,
@@ -117,7 +139,7 @@ public class CU52AtenderReclamo {
                                     "diasHabilesPlazo", Integer.toString(diasHabilesDeRespuesta)),
                             UUID.fromString(ctx.traza().id())));
 
-            return new SalidaReclamo(id, codigo, plazo, diasHabilesDeRespuesta, "INGRESADO");
+            return new Ingreso(new SalidaReclamo(id, codigo, plazo, diasHabilesDeRespuesta, "INGRESADO"), false);
         });
     }
 
@@ -127,7 +149,7 @@ public class CU52AtenderReclamo {
 
         datos.conContexto(ctx, dsl -> {
             var reclamo = reclamos.porId(dsl, entrada.reclamoId())
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(52, 1), "Ese reclamo no existe."));
+                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(52, 5), "Ese reclamo no existe."));
 
             var veredicto = PlazoDelReclamo.revisarProrroga(
                     reclamo.fechaIngreso(),
@@ -172,7 +194,7 @@ public class CU52AtenderReclamo {
 
         return datos.conContexto(ctx, dsl -> {
             var reclamo = reclamos.porId(dsl, entrada.reclamoId())
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(52, 1), "Ese reclamo no existe."));
+                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(52, 5), "Ese reclamo no existe."));
 
             // AP-CU52-03 · R-CON-04. Se comprueba antes de escribir para poder explicar
             // el rechazo, aunque ck_reclamo_reparacion tambien lo frenaria.
@@ -184,6 +206,9 @@ public class CU52AtenderReclamo {
                         "Un reclamo favorable con monto exige la devolucion asociada (R-CON-04).");
             }
 
+            OffsetDateTime limite =
+                    reclamo.plazoProrrogadoHasta() != null ? reclamo.plazoProrrogadoHasta() : reclamo.plazoRespuesta();
+
             if (!reclamos.cerrar(
                     dsl,
                     entrada.reclamoId(),
@@ -192,11 +217,12 @@ public class CU52AtenderReclamo {
                     entrada.devolucionId(),
                     ctx.usuarioId(),
                     ahora)) {
-                throw new ErrorDeNegocio(CodigoError.de(52, 1), "Ese reclamo ya estaba cerrado.");
+                // Reintento seguro: la misma respuesta del mismo responsable es el recibo de antes.
+                if (ReintentoDeRespuesta.esLaMisma(dsl, entrada, ctx)) {
+                    return new SalidaReclamo(entrada.reclamoId(), null, limite, diasHabilesDeRespuesta, "CERRADO");
+                }
+                throw new ErrorDeNegocio(CodigoError.de(52, 6), "Ese reclamo ya estaba cerrado con otra respuesta.");
             }
-
-            OffsetDateTime limite =
-                    reclamo.plazoProrrogadoHasta() != null ? reclamo.plazoProrrogadoHasta() : reclamo.plazoRespuesta();
             boolean fueraDePlazo = ahora.isAfter(limite);
             if (fueraDePlazo) {
                 // AP-CU52-04: se responde igual, y el incumplimiento queda visible.
@@ -227,6 +253,7 @@ public class CU52AtenderReclamo {
         });
     }
 
+    /** @param moneda OPCIONAL (EJEC-7b): ISO-4217 de {@code montoReclamado}; sin monto no se guarda, y no se supone BOB. */
     public record EntradaReclamo(
             UUID usuarioId,
             String puntoReclamoCodigo,
@@ -234,7 +261,25 @@ public class CU52AtenderReclamo {
             String producto,
             BigDecimal montoReclamado,
             String descripcion,
-            String canalIngreso) {}
+            String canalIngreso,
+            String moneda) {
+
+        public EntradaReclamo(
+                UUID usuarioId,
+                String puntoReclamoCodigo,
+                String categoria,
+                String producto,
+                BigDecimal montoReclamado,
+                String descripcion,
+                String canalIngreso) {
+            this(usuarioId, puntoReclamoCodigo, categoria, producto, montoReclamado, descripcion, canalIngreso, null);
+        }
+
+        /** La moneda que se guarda: solo si hay un monto al que calificar. */
+        String monedaDelMonto() {
+            return montoReclamado == null ? null : moneda;
+        }
+    }
 
     public record EntradaProrroga(
             UUID reclamoId,
@@ -243,11 +288,10 @@ public class CU52AtenderReclamo {
             OffsetDateTime comunicadaAlOrganismo,
             String justificacion) {}
 
-    /**
-     * @param devolucionId la devolucion la ejecuta el servicio de tarifas (CU-33) y
-     *     llega resuelta: aca no se escribe su esquema (invariante 11)
-     */
+    /** @param devolucionId la ejecuta tarifas (CU-33) y llega resuelta: aca no se escribe su esquema (inv. 11) */
     public record EntradaRespuesta(UUID reclamoId, String resultado, String respuesta, UUID devolucionId) {}
+
+    public record Ingreso(SalidaReclamo salida, boolean repetido) {}
 
     public record SalidaReclamo(
             UUID reclamoId, String codigo, OffsetDateTime plazoRespuesta, int diasHabilesPlazo, String estado) {}

@@ -30,8 +30,7 @@ class CU18RechazosTest extends BaseDeEntregas {
     }
 
     private EntradaRegistro registro(String enClaro) {
-        return new EntradaRegistro(
-                "AHORRO", "Banco de Prueba", enClaro, "cifrado:x", NOMBRE, DOCUMENTO, NOMBRE, DOCUMENTO, "BOB");
+        return new EntradaRegistro("AHORRO", "Banco de Prueba", enClaro, NOMBRE, DOCUMENTO, NOMBRE, DOCUMENTO, "BOB");
     }
 
     private SalidaRegistro registrar(ContextoSesion ctx) {
@@ -46,7 +45,7 @@ class CU18RechazosTest extends BaseDeEntregas {
         UUID usuario = fixtura.usuario();
         ContextoSesion ctx = contextoDe(usuario);
         SalidaRegistro cuenta = registrar(ctx);
-        transaccion.execute(t -> cuentaCU.verificar(cuenta.cuentaId(), "MICRODEPOSITO", ctx));
+        fixtura.verificadaPorElVerificador(cuenta.cuentaId());
 
         assertThat(contar(
                         """
@@ -89,7 +88,7 @@ class CU18RechazosTest extends BaseDeEntregas {
         assertThat(sinVerificar.disponible()).isFalse();
         assertThat(sinVerificar.motivo()).contains("todavia no esta verificada");
 
-        transaccion.execute(t -> cuentaCU.verificar(cuenta.cuentaId(), "MICRODEPOSITO", ctx));
+        fixtura.verificadaPorElVerificador(cuenta.cuentaId());
         var enfriando = transaccion.execute(t -> cuentaCU.disponibilidad(cuenta.cuentaId(), ctx));
         assertThat(enfriando.disponible()).isFalse();
         assertThat(enfriando.restante()).isPositive();
@@ -165,15 +164,7 @@ class CU18RechazosTest extends BaseDeEntregas {
 
         assertThatThrownBy(() -> transaccion.execute(t -> cuentaCU.registrar(
                         new EntradaRegistro(
-                                "AHORRO",
-                                "Banco",
-                                numero(),
-                                "cifrado:x",
-                                "Juan Perez",
-                                "9999999",
-                                NOMBRE,
-                                DOCUMENTO,
-                                "BOB"),
+                                "AHORRO", "Banco", numero(), "Juan Perez", "9999999", NOMBRE, DOCUMENTO, "BOB"),
                         ctx)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no coincide");

@@ -1,0 +1,84 @@
+# REV-B8 §1 guardia, tres niveles, Kong 3.9.1 real — 2026-12-04T01:41:25Z
+## correcto
+OK       prod sin args (kong.desplegado.yml)                          ent='produccion' esperado=arranca real=arranca estado=running exit=0 /version=200 POST /qr/simulador=404 POST /zzulador=404
+OK       prod sin args, SIN la variable                               ent='AUSENTE'    esperado=arranca real=arranca estado=running exit=0 /version=200 POST /qr/simulador=404 POST /zzulador=404
+## limite
+OK       imagen TEST, SIN la variable                                 ent='AUSENTE'    esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       imagen TEST, entorno test                                    ent='test'       esperado=arranca real=arranca estado=running exit=0 /version=200 POST /qr/simulador=401 POST /zzulador=404
+OK       imagen TEST, entorno vacio                                   ent=''           esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       imagen TEST                                                  ent='PRODUCCION' esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       imagen TEST                                                  ent='Test'       esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       imagen TEST                                                  ent='TEST'       esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       imagen TEST                                                  ent='Local'      esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       imagen TEST                                                  ent=' test'      esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       imagen TEST                                                  ent='test '      esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       imagen TEST                                                  ent='produccion' esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       imagen local, entorno local                                  ent='local'      esperado=arranca real=arranca estado=running exit=0 /version=200 POST /qr/simulador=401 POST /zzulador=404
+OK       imagen local, SIN la variable                                ent='AUSENTE'    esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+## invalido: 9 mutantes de REV-B7 construidos de verdad (copia de despliegue/kong en el scratchpad)
+-- R7-1: lineas 'simulador' en /opt/aportaya/kong.yml = 10
+OK       R7-1                                                         ent='produccion' esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       R7-1                                                         ent='AUSENTE'    esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       R7-1 (control: misma imagen en test)                         ent='test'       esperado=arranca real=arranca estado=running exit=0 /version=200 POST /qr/simulador=401 POST /zzulador=404
+-- R7-2: lineas 'simulador' en /opt/aportaya/kong.yml = 10
+OK       R7-2                                                         ent='produccion' esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       R7-2                                                         ent='AUSENTE'    esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       R7-2 (control: misma imagen en test)                         ent='test'       esperado=arranca real=arranca estado=running exit=0 /version=200 POST /qr/simulador=401 POST /zzulador=404
+-- R7-3: lineas 'simulador' en /opt/aportaya/kong.yml = 10
+OK       R7-3                                                         ent='produccion' esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       R7-3                                                         ent='AUSENTE'    esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       R7-3 (control: misma imagen en test)                         ent='test'       esperado=arranca real=arranca estado=running exit=0 /version=200 POST /qr/simulador=401 POST /zzulador=404
+-- R7-4: lineas 'simulador' en /opt/aportaya/kong.yml = 10
+OK       R7-4                                                         ent='produccion' esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       R7-4                                                         ent='AUSENTE'    esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       R7-4 (control: misma imagen en test)                         ent='test'       esperado=arranca real=arranca estado=running exit=0 /version=200 POST /qr/simulador=401 POST /zzulador=404
+  build R7-5 fallo: 
+ERROR: additional privileges requested
+-- R7-5: lineas 'simulador' en /opt/aportaya/kong.yml = 0
+FALLA-RUN R7-5: Run 'docker run --help' for more information
+FALLA-RUN R7-5: Run 'docker run --help' for more information
+FALLA-RUN R7-5 (control: misma imagen en test): Run 'docker run --help' for more information
+-- R7-6: lineas 'simulador' en /opt/aportaya/kong.yml = 10
+OK       R7-6                                                         ent='produccion' esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       R7-6                                                         ent='AUSENTE'    esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       R7-6 (control: misma imagen en test)                         ent='test'       esperado=arranca real=arranca estado=running exit=0 /version=200 POST /qr/simulador=401 POST /zzulador=404
+-- R7-7: lineas 'simulador' en /opt/aportaya/kong.yml = 10
+OK       R7-7                                                         ent='produccion' esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       R7-7                                                         ent='AUSENTE'    esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       R7-7 (control: misma imagen en test)                         ent='test'       esperado=arranca real=arranca estado=running exit=0 /version=200 POST /qr/simulador=401 POST /zzulador=404
+  build R7-8 fallo: 
+ERROR: additional privileges requested
+-- R7-8: lineas 'simulador' en /opt/aportaya/kong.yml = 0
+FALLA-RUN R7-8: Run 'docker run --help' for more information
+FALLA-RUN R7-8: Run 'docker run --help' for more information
+FALLA-RUN R7-8 (control: misma imagen en test): Run 'docker run --help' for more information
+-- R7-9: lineas 'simulador' en /opt/aportaya/kong.yml = 10
+OK       R7-9                                                         ent='produccion' esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       R7-9                                                         ent='AUSENTE'    esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       R7-9 (control: misma imagen en test)                         ent='test'       esperado=arranca real=arranca estado=running exit=0 /version=200 POST /qr/simulador=401 POST /zzulador=404
+# REV-B8 §1 guardia, tres niveles, Kong 3.9.1 real — 2026-12-04T01:42:35Z
+## correcto
+OK       prod sin args (kong.desplegado.yml)                          ent='produccion' esperado=arranca real=arranca estado=running exit=0 /version=200 POST /qr/simulador=404 POST /zzulador=404
+OK       prod sin args, SIN la variable                               ent='AUSENTE'    esperado=arranca real=arranca estado=running exit=0 /version=200 POST /qr/simulador=404 POST /zzulador=404
+## limite
+OK       imagen TEST, SIN la variable                                 ent='AUSENTE'    esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       imagen TEST, entorno test                                    ent='test'       esperado=arranca real=arranca estado=running exit=0 /version=200 POST /qr/simulador=401 POST /zzulador=404
+OK       imagen TEST, entorno vacio                                   ent=''           esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       imagen TEST                                                  ent='PRODUCCION' esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       imagen TEST                                                  ent='Test'       esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       imagen TEST                                                  ent='TEST'       esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       imagen TEST                                                  ent='Local'      esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       imagen TEST                                                  ent=' test'      esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       imagen TEST                                                  ent='test '      esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       imagen TEST                                                  ent='produccion' esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       imagen local, entorno local                                  ent='local'      esperado=arranca real=arranca estado=running exit=0 /version=200 POST /qr/simulador=401 POST /zzulador=404
+OK       imagen local, SIN la variable                                ent='AUSENTE'    esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+## invalido: 9 mutantes de REV-B7 construidos de verdad (copia de despliegue/kong en el scratchpad)
+-- R7-5: lineas 'simulador' en /opt/aportaya/kong.yml = 10
+OK       R7-5                                                         ent='produccion' esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       R7-5                                                         ent='AUSENTE'    esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       R7-5 (control: misma imagen en test)                         ent='test'       esperado=arranca real=arranca estado=running exit=0 /version=200 POST /qr/simulador=401 POST /zzulador=404
+-- R7-8: lineas 'simulador' en /opt/aportaya/kong.yml = 10
+OK       R7-8                                                         ent='produccion' esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       R7-8                                                         ent='AUSENTE'    esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       R7-8 (control: misma imagen en test)                         ent='test'       esperado=arranca real=arranca estado=running exit=0 /version=200 POST /qr/simulador=401 POST /zzulador=404

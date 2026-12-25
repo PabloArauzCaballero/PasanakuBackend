@@ -5,7 +5,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Las reglas propias de planes/00 §6 aplicadas a las fuentes de {@code comun-mensajeria}.
+ * Las reglas propias de docs/planes/00 §6 aplicadas a las fuentes de {@code comun-mensajeria}.
  *
  * <p>H2.S3.M4: {@code aportaya.outbox.*} ({@code intentos-maximos}, {@code backoff-tope}...)
  * viaja por {@code @Value} con defaults (H2.S1.M2/H2.S3.M3), nunca como constante {@code

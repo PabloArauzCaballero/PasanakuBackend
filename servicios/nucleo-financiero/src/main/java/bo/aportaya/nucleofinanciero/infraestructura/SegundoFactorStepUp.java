@@ -1,5 +1,7 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeEvidenciaMfa;
+import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
 import java.time.Instant;
 import java.util.List;
@@ -37,6 +39,8 @@ import org.springframework.stereotype.Component;
  *       evidencia valida de OTRO usuario no sirve para esta operacion.
  *   <li>{@code proposito = RETIRO}.
  *   <li>{@code acr = mfa}.
+ *   <li>F1.L4.M17: el claim {@code ligadura} = huella de (cuenta, destino, monto, moneda, clave) coincide con el
+ *       retiro que se ejecuta ({@link LigaduraDeRetiro}).
  *   <li>{@code jti} sin consumir — {@link ConsumoDeEvidenciaMfa}, un solo uso.
  * </ol>
  */
@@ -51,18 +55,58 @@ public class SegundoFactorStepUp implements SegundoFactor {
     private static final String PROPOSITO_RETIRO = "RETIRO";
     private static final String ACR_MFA = "mfa";
 
+    private static final String CLAIM_LIGADURA = "ligadura";
+
     private final JwtDecoder decodificador;
     private final ConsumoDeEvidenciaMfa consumo;
+    private final boolean exigirLigadura;
 
-    public SegundoFactorStepUp(JwtDecoder decodificador, ConsumoDeEvidenciaMfa consumo) {
+    /** F1.L4.M17: por omision la evidencia de un retiro DEBE venir ligada a ese retiro; ver {@link #verificadoPara}. */
+    @org.springframework.beans.factory.annotation.Autowired
+    public SegundoFactorStepUp(
+            JwtDecoder decodificador,
+            ConsumoDeEvidenciaMfa consumo,
+            @org.springframework.beans.factory.annotation.Value("${aportaya.retiro.exigir-step-up-ligado:true}")
+                    boolean exigirLigadura) {
         this.decodificador = decodificador;
         this.consumo = consumo;
+        this.exigirLigadura = exigirLigadura;
     }
 
+    public SegundoFactorStepUp(JwtDecoder decodificador, ConsumoDeEvidenciaMfa consumo) {
+        this(decodificador, consumo, true);
+    }
+
+    /**
+     * La evidencia SIN retiro concreto (rutas donde cuenta y destino los fija el servidor, como el retiro del socio): una
+     * evidencia ligada a otro retiro no sirve aca, porque esta ruta no puede comprobar lo que firmo.
+     */
     @Override
     public boolean verificado(UUID usuarioId, String factor) {
+        return jtiValido(usuarioId, factor, PROPOSITO_RETIRO, null)
+                // Ultimo paso a proposito: todo lo anterior es gratis (sin escritura); el
+                // consumo es lo unico con efecto, y solo se paga si el resto ya paso.
+                .map(jti -> consumo.consumir(jti, usuarioId, PROPOSITO_RETIRO))
+                .orElse(false);
+    }
+
+    /**
+     * F1.L4.M17 (IDCU-DEFECTO/SEG-059): la evidencia vale para el retiro que firmo. Se recalcula la huella con lo que el
+     * servidor va a ejecutar y se compara con el claim {@code ligadura} en tiempo constante; un monto, un destino, una
+     * cuenta o una clave distintos la rechazan, y el {@code jti} no se consume (el titular puede reintentar con la
+     * evidencia correcta). Sin el claim, solo pasa si {@code aportaya.retiro.exigir-step-up-ligado=false} (convivencia).
+     */
+    @Override
+    public boolean verificadoPara(UUID usuarioId, String factor, LigaduraDeRetiro ligadura) {
+        return jtiValido(usuarioId, factor, PROPOSITO_RETIRO, ligadura)
+                .map(jti -> consumo.consumir(jti, usuarioId, PROPOSITO_RETIRO))
+                .orElse(false);
+    }
+
+    private java.util.Optional<UUID> jtiValido(
+            UUID usuarioId, String factor, String proposito, LigaduraDeRetiro esperada) {
         if (factor == null || factor.isBlank()) {
-            return false;
+            return java.util.Optional.empty();
         }
 
         Jwt jwt;
@@ -72,7 +116,7 @@ public class SegundoFactorStepUp implements SegundoFactor {
             // Nunca el JWT en el log: es evidencia de identidad, dato sensible
             // (regla 90/`data-privacy-financial`). Solo el motivo de rechazo.
             BITACORA.warn("Evidencia MFA rechazada: {}", firmaOVigenciaInvalida.getMessage());
-            return false;
+            return java.util.Optional.empty();
         }
 
         // El JwtDecoder comun aplica el skew de reloj de ADR-024 (PT60S,
@@ -83,41 +127,59 @@ public class SegundoFactorStepUp implements SegundoFactor {
         // pasar.
         if (jwt.getExpiresAt() == null || !jwt.getExpiresAt().isAfter(Instant.now())) {
             BITACORA.warn("Evidencia MFA rechazada: vencida (fuera del margen de step-up, no del de sesion)");
-            return false;
+            return java.util.Optional.empty();
         }
 
         // getClaimAsString y no getIssuer(): `iss` acá es un identificador plano
         // (`aportaya-identidad`), no una URL, y getIssuer() fuerza esa conversion.
         if (!ISS.equals(jwt.getClaimAsString("iss"))) {
-            return false;
+            return java.util.Optional.empty();
         }
         List<String> audiencia = jwt.getAudience();
         if (audiencia == null || !audiencia.contains(AUD)) {
-            return false;
+            return java.util.Optional.empty();
         }
         if (!usuarioId.toString().equals(jwt.getSubject())) {
-            return false;
+            return java.util.Optional.empty();
         }
-        if (!PROPOSITO_RETIRO.equals(jwt.getClaimAsString("proposito"))) {
-            return false;
+        if (!proposito.equals(jwt.getClaimAsString("proposito"))) {
+            return java.util.Optional.empty();
         }
         if (!ACR_MFA.equals(jwt.getClaimAsString("acr"))) {
-            return false;
+            return java.util.Optional.empty();
+        }
+
+        String ligada = jwt.getClaimAsString(CLAIM_LIGADURA);
+        if (esperada == null) {
+            // Una evidencia ligada a un retiro concreto no se usa donde no hay retiro que comparar.
+            if (ligada != null) {
+                BITACORA.warn("Evidencia MFA rechazada: esta ligada a un retiro y la ruta no lo presenta");
+                return java.util.Optional.empty();
+            }
+        } else if (ligada == null) {
+            if (exigirLigadura) {
+                BITACORA.warn("Evidencia MFA rechazada: no esta ligada a este retiro");
+                return java.util.Optional.empty();
+            }
+        } else if (!java.security.MessageDigest.isEqual(
+                ligada.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                esperada.huella().getBytes(java.nio.charset.StandardCharsets.UTF_8))) {
+            // Ni el monto, ni el destino, ni la cuenta, ni la clave van al log: solo que no coincide (regla 90.2.1).
+            BITACORA.warn("Evidencia MFA rechazada: esta ligada a otro retiro");
+            return java.util.Optional.empty();
         }
 
         String jtiCrudo = jwt.getId();
         if (jtiCrudo == null || jtiCrudo.isBlank()) {
-            return false;
+            return java.util.Optional.empty();
         }
         UUID jti;
         try {
             jti = UUID.fromString(jtiCrudo);
         } catch (IllegalArgumentException jtiNoEsUuid) {
-            return false;
+            return java.util.Optional.empty();
         }
 
-        // Ultimo paso a proposito: todo lo anterior es gratis (sin escritura); el
-        // consumo es lo unico con efecto, y solo se paga si el resto ya paso.
-        return consumo.consumir(jti, usuarioId, PROPOSITO_RETIRO);
+        return java.util.Optional.of(jti);
     }
 }

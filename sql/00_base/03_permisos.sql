@@ -7,54 +7,132 @@
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA aportes TO svc_aportes;
 GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_aportes;
 GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_aportes;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA aportes TO svc_aportes;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_aportes;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA auditoria TO svc_auditoria;
 GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_auditoria;
 GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_auditoria;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA auditoria TO svc_auditoria;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_auditoria;
+GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA conversaciones TO svc_conversaciones;
+GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_conversaciones;
+GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_conversaciones;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA conversaciones TO svc_conversaciones;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_conversaciones;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA cumplimiento TO svc_cumplimiento;
 GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_cumplimiento;
 GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_cumplimiento;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA cumplimiento TO svc_cumplimiento;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_cumplimiento;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA entregas TO svc_entregas;
 GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_entregas;
 GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_entregas;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA entregas TO svc_entregas;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_entregas;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA erp TO svc_erp;
 GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_erp;
 GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_erp;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA erp TO svc_erp;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_erp;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA garantia TO svc_garantia;
 GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_garantia;
 GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_garantia;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA garantia TO svc_garantia;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_garantia;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA grupos TO svc_grupos;
 GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_grupos;
 GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_grupos;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA grupos TO svc_grupos;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_grupos;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA identidad TO svc_identidad;
 GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_identidad;
 GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_identidad;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA identidad TO svc_identidad;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_identidad;
+GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA inversiones TO svc_inversiones;
+GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_inversiones;
+GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_inversiones;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA inversiones TO svc_inversiones;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_inversiones;
+GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA kyc TO svc_kyc;
+GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_kyc;
+GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_kyc;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA kyc TO svc_kyc;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_kyc;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA notificaciones TO svc_notificaciones;
 GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_notificaciones;
 GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_notificaciones;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA notificaciones TO svc_notificaciones;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_notificaciones;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA nucleo_financiero TO svc_nucleo_financiero;
 GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_nucleo_financiero;
 GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_nucleo_financiero;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA nucleo_financiero TO svc_nucleo_financiero;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_nucleo_financiero;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA organizador TO svc_organizador;
 GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_organizador;
 GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_organizador;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA organizador TO svc_organizador;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_organizador;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA publicidad TO svc_publicidad;
 GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_publicidad;
 GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_publicidad;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA publicidad TO svc_publicidad;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_publicidad;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA tarifas TO svc_tarifas;
 GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_tarifas;
 GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_tarifas;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA tarifas TO svc_tarifas;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_tarifas;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA transparencia TO svc_transparencia;
 GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_transparencia;
 GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_transparencia;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA transparencia TO svc_transparencia;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_transparencia;
+
+-- Lectura de las bitacoras compartidas: ademas de rol_auditor, solo el servicio que existe para
+-- consultarlas (modelo.py -> COMPARTIDAS_LECTURA). Los demas svc_* siguen sin leer el rastro ajeno.
+GRANT SELECT ON comun.bitacora_evento TO svc_auditoria;
+
+-- L13 · Lectura para los reportes de CU-58: SELECT por columna, enumerado en
+--   modelo.py -> LECTURA_DE_REPORTES. El RLS de rol_aplicacion sigue rigiendo.
+GRANT USAGE ON SCHEMA aportes TO svc_auditoria;
+GRANT USAGE ON SCHEMA cumplimiento TO svc_auditoria;
+GRANT USAGE ON SCHEMA garantia TO svc_auditoria;
+GRANT USAGE ON SCHEMA grupos TO svc_auditoria;
+GRANT USAGE ON SCHEMA identidad TO svc_auditoria;
+GRANT USAGE ON SCHEMA nucleo_financiero TO svc_auditoria;
+GRANT USAGE ON SCHEMA organizador TO svc_auditoria;
+GRANT SELECT (pago_id, estado, diferencia_monto) ON aportes.conciliacion TO svc_auditoria;
+GRANT SELECT (id, grupo_id, periodo_id, participante_id, estado, monto_esperado, saldo_pendiente, moneda, fecha_vencimiento, dias_mora) ON aportes.obligacion_aporte TO svc_auditoria;
+GRANT SELECT (id, obligacion_id, fecha_hora_pago, monto, moneda, canal, estado, referencia_proveedor) ON aportes.pago TO svc_auditoria;
+GRANT SELECT (registrada_en, formulario, concepto_operacion, monto_equivalente_usd, usuario_id, reporte_regulatorio_id) ON cumplimiento.registro_operacion_relevante TO svc_auditoria;
+GRANT SELECT (id, grupo_id, moneda) ON garantia.fondo_garantia TO svc_auditoria;
+GRANT SELECT (fondo_id, fecha, tipo, monto, saldo_resultante, descripcion) ON garantia.movimiento_fondo TO svc_auditoria;
+GRANT SELECT (id, grupo_id, codigo_expediente, tipo, severidad, estado, monto_involucrado, monto_recuperado, detectado_en, notificado_en, cerrado_en) ON garantia.registro_incumplimiento TO svc_auditoria;
+GRANT SELECT (grupo_id, creador_id) ON grupos.alta_grupo TO svc_auditoria;
+GRANT SELECT (id, participante_id) ON grupos.cupo TO svc_auditoria;
+GRANT SELECT (id, organizador_id, estado) ON grupos.grupo TO svc_auditoria;
+GRANT SELECT (id, grupo_id, usuario_id) ON grupos.participante TO svc_auditoria;
+GRANT SELECT (cupo_id, orden_asignado) ON grupos.turno TO svc_auditoria;
+GRANT SELECT (id, codigo_publico) ON identidad.usuario TO svc_auditoria;
+GRANT SELECT (id, usuario_id, moneda) ON nucleo_financiero.cuenta_billetera TO svc_auditoria;
+GRANT SELECT (id, estado, moneda, saldo_segun_libro, saldo_segun_banco, fecha_saldo) ON nucleo_financiero.cuenta_custodia TO svc_auditoria;
+GRANT SELECT (transaccion_id, cuenta_billetera_id, orden, sentido, monto, glosa, saldo_disponible_posterior, registrado_en) ON nucleo_financiero.movimiento_billetera TO svc_auditoria;
+GRANT SELECT (id, tipo) ON nucleo_financiero.transaccion_billetera TO svc_auditoria;
+GRANT SELECT (id, usuario_id, estado) ON organizador.organizador TO svc_auditoria;
 
 GRANT SELECT ON ALL TABLES IN SCHEMA aportes TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA auditoria TO rol_auditor;
+GRANT SELECT ON ALL TABLES IN SCHEMA conversaciones TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA cumplimiento TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA entregas TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA erp TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA garantia TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA grupos TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA identidad TO rol_auditor;
+GRANT SELECT ON ALL TABLES IN SCHEMA inversiones TO rol_auditor;
+GRANT SELECT ON ALL TABLES IN SCHEMA kyc TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA notificaciones TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA nucleo_financiero TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA organizador TO rol_auditor;
@@ -67,51 +145,87 @@ GRANT SELECT ON ALL TABLES IN SCHEMA comun TO rol_auditor;
 -- Append-only: ni el rol dueño puede editar. La base rechaza; el
 -- analisis estatico solo adelanta el fallo (invariante 5).
 REVOKE UPDATE, DELETE ON garantia.abono_recuperacion FROM svc_garantia;
+REVOKE UPDATE, DELETE ON cumplimiento.aceptacion_contrato FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON cumplimiento.acta_comite FROM svc_cumplimiento;
+REVOKE UPDATE, DELETE ON grupos.alta_grupo FROM svc_grupos;
 REVOKE UPDATE, DELETE ON nucleo_financiero.asiento_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_auditoria;
+REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_entregas;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_erp;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_garantia;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_grupos;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_identidad;
+REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_kyc;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_notificaciones;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_organizador;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_tarifas;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_transparencia;
+REVOKE UPDATE, DELETE ON grupos.calificacion_turno FROM svc_grupos;
 REVOKE UPDATE, DELETE ON erp.cierre_periodo_contable FROM svc_erp;
 REVOKE UPDATE, DELETE ON publicidad.clic_anuncio FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON erp.cobro_cuenta_por_cobrar FROM svc_erp;
+REVOKE UPDATE, DELETE ON inversiones.comision_exito FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON transparencia.componente_score FROM svc_transparencia;
+REVOKE UPDATE, DELETE ON inversiones.comprobante_inversion FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON inversiones.conciliacion_interes FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON inversiones.consentimiento_inversion FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON publicidad.conversion_anuncio FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON erp.cuenta_por_cobrar FROM svc_erp;
+REVOKE UPDATE, DELETE ON grupos.decision_ingreso FROM svc_grupos;
 REVOKE UPDATE, DELETE ON erp.depreciacion_activo FROM svc_erp;
+REVOKE UPDATE, DELETE ON auditoria.despliegue_registrado FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON tarifas.devengo_comision FROM svc_tarifas;
+REVOKE UPDATE, DELETE ON inversiones.devengo_dpf FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON nucleo_financiero.discrepancia_proveedor FROM svc_nucleo_financiero;
+REVOKE UPDATE, DELETE ON inversiones.distribucion_interes FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON cumplimiento.envio_regulatorio FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON erp.estado_financiero_generado FROM svc_erp;
+REVOKE UPDATE, DELETE ON conversaciones.evento_conversacion FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON transparencia.evento_reputacion FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON cumplimiento.evento_riesgo_operativo FROM svc_cumplimiento;
+REVOKE UPDATE, DELETE ON identidad.evidencia_medida_cuenta FROM svc_identidad;
 REVOKE UPDATE, DELETE ON nucleo_financiero.evidencia_mfa_consumida FROM svc_nucleo_financiero;
+REVOKE UPDATE, DELETE ON identidad.evidencia_step_up_consumida FROM svc_identidad;
+REVOKE UPDATE, DELETE ON entregas.evidencia_step_up_entrega FROM svc_entregas;
 REVOKE UPDATE, DELETE ON erp.factura_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON publicidad.factura_publicidad FROM svc_publicidad;
+REVOKE UPDATE, DELETE ON kyc.foto_expediente FROM svc_kyc;
+REVOKE UPDATE, DELETE ON entregas.historial_estado_entrega FROM svc_entregas;
 REVOKE UPDATE, DELETE ON garantia.historial_estado_incumplimiento FROM svc_garantia;
+REVOKE UPDATE, DELETE ON identidad.historial_estado_medida_cuenta FROM svc_identidad;
+REVOKE UPDATE, DELETE ON aportes.historial_estado_pago FROM svc_aportes;
+REVOKE UPDATE, DELETE ON aportes.historial_estado_reembolso FROM svc_aportes;
+REVOKE UPDATE, DELETE ON aportes.historial_estado_webhook FROM svc_aportes;
 REVOKE UPDATE, DELETE ON publicidad.impresion_anuncio FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON auditoria.indicador_kpi FROM svc_auditoria;
+REVOKE UPDATE, DELETE ON identidad.intento_validacion_token FROM svc_identidad;
+REVOKE UPDATE, DELETE ON transparencia.logro_de_grupo FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_billetera FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_custodia FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON garantia.movimiento_fondo FROM svc_garantia;
+REVOKE UPDATE, DELETE ON aportes.pago FROM svc_aportes;
 REVOKE UPDATE, DELETE ON erp.pago_a_proveedor FROM svc_erp;
+REVOKE UPDATE, DELETE ON tarifas.parametro_congelado_grupo FROM svc_tarifas;
+REVOKE UPDATE, DELETE ON entregas.pedido_refondeo FROM svc_entregas;
+REVOKE UPDATE, DELETE ON aportes.reembolso FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_auditoria;
+REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_entregas;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_erp;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_garantia;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_grupos;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_identidad;
+REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_kyc;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_notificaciones;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_organizador;
@@ -121,8 +235,27 @@ REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON garantia.registro_incumplimiento FROM svc_garantia;
 REVOKE UPDATE, DELETE ON cumplimiento.registro_operacion_relevante FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON transparencia.registro_sellado FROM svc_transparencia;
+REVOKE UPDATE, DELETE ON auditoria.respaldo_registrado FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON nucleo_financiero.saldo_diario_billetera FROM svc_nucleo_financiero;
+REVOKE UPDATE, DELETE ON transparencia.snapshot_reputacion FROM svc_transparencia;
+REVOKE UPDATE, DELETE ON grupos.snapshot_sorteo FROM svc_grupos;
+REVOKE UPDATE, DELETE ON grupos.sustitucion_administrador FROM svc_grupos;
 REVOKE UPDATE, DELETE ON nucleo_financiero.transaccion_billetera FROM svc_nucleo_financiero;
+REVOKE UPDATE, DELETE ON inversiones.valor_cuota FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON entregas.verificacion_cuenta_destino FROM svc_entregas;
+REVOKE UPDATE, DELETE ON inversiones.version_condiciones FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON aportes.webhook_pasarela FROM svc_aportes;
+
+-- B-08 · DELETE tabla por tabla (BORRABLES en scripts/generar_ddl.py). Ninguna es append-only:
+--   el generador lo verifica. RLS sigue mandando donde la tabla la tiene.
+-- NO_BORRABLES: el DELETE se revoca de forma explícita (converge una base que lo tuvo).
+REVOKE DELETE ON cumplimiento.beneficiario_final FROM svc_cumplimiento;  -- declaración de debida diligencia: R-AUD-08 (Ley 393, 10 años); se rediseña con vigencia
+REVOKE DELETE ON cumplimiento.declaracion_pep FROM svc_cumplimiento;  -- declaración de debida diligencia: R-AUD-08
+REVOKE DELETE ON identidad.factor_mfa FROM svc_identidad;  -- factor de autenticación: se desactiva, no se borra (el DELETE de CU-04 se quita por código)
+REVOKE DELETE ON transparencia.puntaje_reputacion FROM svc_transparencia;  -- R-REP-02/CU-71: el recálculo cierra la vigencia; el anterior explica el orden de cobro
+REVOKE DELETE ON identidad.rol_permiso FROM svc_identidad;  -- D3 (Pablo, 2026-12-08): revocar un permiso cierra su vigencia (`vigente_hasta`), nunca se borra la fila
+-- EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83): cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta.
+GRANT DELETE ON notificaciones.cola_envio TO svc_notificaciones;
 
 -- ADR-029 · catalogo: lo lee todo el mundo (SELECT ya otorgado), pero
 --   la escritura en caliente la tiene solo el servicio dueño del ciclo
@@ -131,6 +264,7 @@ GRANT INSERT, UPDATE ON catalogo.impuesto TO svc_tarifas;
 GRANT INSERT, UPDATE ON catalogo.licencia_regulatoria TO svc_cumplimiento;
 GRANT INSERT, UPDATE ON catalogo.limite_operativo_billetera TO svc_cumplimiento;
 GRANT INSERT, UPDATE ON catalogo.tarifario TO svc_tarifas;
+GRANT INSERT, UPDATE ON catalogo.tipo_cambio TO svc_tarifas;
 GRANT INSERT, UPDATE ON catalogo.umbral_operativo TO svc_cumplimiento;
 GRANT INSERT, UPDATE ON catalogo.umbral_reporte_uif TO svc_cumplimiento;
 
@@ -143,6 +277,9 @@ REVOKE UPDATE ON aportes.evento_consumido FROM svc_aportes;
 REVOKE UPDATE ON auditoria.evento_dominio FROM svc_auditoria;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON auditoria.evento_dominio TO svc_auditoria;
 REVOKE UPDATE ON auditoria.evento_consumido FROM svc_auditoria;
+REVOKE UPDATE ON conversaciones.evento_dominio FROM svc_conversaciones;
+GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON conversaciones.evento_dominio TO svc_conversaciones;
+REVOKE UPDATE ON conversaciones.evento_consumido FROM svc_conversaciones;
 REVOKE UPDATE ON cumplimiento.evento_dominio FROM svc_cumplimiento;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON cumplimiento.evento_dominio TO svc_cumplimiento;
 REVOKE UPDATE ON cumplimiento.evento_consumido FROM svc_cumplimiento;
@@ -161,6 +298,12 @@ REVOKE UPDATE ON grupos.evento_consumido FROM svc_grupos;
 REVOKE UPDATE ON identidad.evento_dominio FROM svc_identidad;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON identidad.evento_dominio TO svc_identidad;
 REVOKE UPDATE ON identidad.evento_consumido FROM svc_identidad;
+REVOKE UPDATE ON inversiones.evento_dominio FROM svc_inversiones;
+GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON inversiones.evento_dominio TO svc_inversiones;
+REVOKE UPDATE ON inversiones.evento_consumido FROM svc_inversiones;
+REVOKE UPDATE ON kyc.evento_dominio FROM svc_kyc;
+GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON kyc.evento_dominio TO svc_kyc;
+REVOKE UPDATE ON kyc.evento_consumido FROM svc_kyc;
 REVOKE UPDATE ON notificaciones.evento_dominio FROM svc_notificaciones;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON notificaciones.evento_dominio TO svc_notificaciones;
 REVOKE UPDATE ON notificaciones.evento_consumido FROM svc_notificaciones;
@@ -180,15 +323,31 @@ REVOKE UPDATE ON transparencia.evento_dominio FROM svc_transparencia;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON transparencia.evento_dominio TO svc_transparencia;
 REVOKE UPDATE ON transparencia.evento_consumido FROM svc_transparencia;
 
+-- H4.S5.M6 · mientras las tablas AML viejas sigan en `auditoria` (entre el migrate y el contract), su
+--   rol dueño ya no las escribe: el dato vive en `cumplimiento`, y una escritura en la vieja se perderia
+--   en el contract (F-1 de REV-I7). Solo lectura. Sobre una base nueva o ya contraida no hace nada.
+DO $h4s5m6r$
+DECLARE t TEXT;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['regla_cumplimiento', 'lista_restrictiva_externa', 'reporte_operacion_sospechosa', 'alerta_cumplimiento', 'coincidencia_lista'] LOOP
+    IF to_regclass(format('auditoria.%I', t)) IS NOT NULL THEN
+      EXECUTE format('REVOKE INSERT, UPDATE, DELETE ON auditoria.%I FROM svc_auditoria', t);
+    END IF;
+  END LOOP;
+END $h4s5m6r$;
+
 -- rol_auditor no escribe en ningun lado, nunca.
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA aportes FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA auditoria FROM rol_auditor;
+REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA conversaciones FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA cumplimiento FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA entregas FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA erp FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA garantia FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA grupos FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA identidad FROM rol_auditor;
+REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA inversiones FROM rol_auditor;
+REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA kyc FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA notificaciones FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA nucleo_financiero FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA organizador FROM rol_auditor;
@@ -197,3 +356,28 @@ REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA tarifas FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA transparencia FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA catalogo FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA comun FROM rol_auditor;
+
+-- Las funciones de regla fijan su propio search_path. Viven todas en `aportes`, y una
+-- funcion sin `SET search_path` resuelve los nombres con el de QUIEN LA DISPARA: con el
+-- de un svc_* (su esquema, catalogo y comun) no encontraba ni las funciones hermanas ni
+-- digest() de pgcrypto, y ningun movimiento del libro se podia registrar. Fijarlo es
+-- ademas la defensa estandar contra el secuestro de search_path.
+DO $busqueda$
+DECLARE f RECORD; v_ruta TEXT;
+BEGIN
+  SELECT string_agg(quote_ident(nspname), ', ' ORDER BY nspname) INTO v_ruta
+    FROM pg_namespace WHERE nspname !~ '^pg_' AND nspname <> 'information_schema';
+  FOR f IN SELECT p.oid::regprocedure AS fn, p.proname AS nombre FROM pg_proc p
+             JOIN pg_namespace n ON n.oid = p.pronamespace
+            WHERE n.nspname = 'aportes' AND p.prokind = 'f' LOOP
+    EXECUTE format('ALTER FUNCTION %s SET search_path = %s', f.fn, v_ruta);
+    -- Las reglas cruzan esquemas a proposito (un movimiento de billetera dispara el registro
+    -- UIF; crear un grupo valida el contrato del organizador) y el rol que las dispara no
+    -- tiene acceso a esas tablas por diseño (invariante 11). Corren con los privilegios del
+    -- dueño, con el search_path de arriba fijo. Las fn_seg_* de las politicas de fila NO:
+    -- esas leen el contexto de quien consulta.
+    IF f.nombre !~ '^fn_seg_' THEN
+      EXECUTE format('ALTER FUNCTION %s SECURITY DEFINER', f.fn);
+    END IF;
+  END LOOP;
+END $busqueda$;

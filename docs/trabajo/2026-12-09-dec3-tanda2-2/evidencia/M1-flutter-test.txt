@@ -1,0 +1,13 @@
+$ yarn workspace @aportaya/movil test:front
+03:42 +1449: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido (R0-618 H2): mínimo de 17 cifras y máximo 1 no viaja; el error queda en el campo
+03:42 +1450: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: límite: la tienda sin ofertas no ofrece buscar ni filtrar
+03:42 +1451: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: límite: nada coincide → dice qué hacer y «Quitar filtros» vuelve a todo
+03:42 +1452: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido: 501 con filtros → «todavía no disponible» y «Ver toda la tienda»
+API rechazo GET <ruta-omitida> HTTP 501 codigo=AP-INT-501 traza=traza-sintetica
+03:43 +1453: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido: 400 AP-CU140-03 se explica sin el código ni el texto del backend
+API rechazo GET <ruta-omitida> HTTP 400 codigo=AP-CU140-03 traza=traza-sintetica
+03:43 +1454: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido: sin red → error de conexión con reintento; las categorías no tapan la tienda
+API rechazo GET <ruta-omitida> HTTP 500 codigo=AP-INT-01 traza=traza-sintetica
+03:43 +1455: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: correcto: tarjeta con estrellas y precio; tocar el comercio abre su página
+03:43 +1456: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: límite: 50 ítems en tres páginas por cursor opaco, sin repetir
+03:44 +1457: All tests passed!

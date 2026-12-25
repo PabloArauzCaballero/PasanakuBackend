@@ -1,0 +1,64 @@
+--- caso por caso
+           tabla            |       columna        | valor | esperado  |                obtenido                 | veredicto 
+----------------------------+----------------------+-------+-----------+-----------------------------------------+-----------
+ traspaso_cupo              | deuda_transferida    | -     | SIN_FILAS | SIN_FILAS                               | OK
+ periodo                    | monto_objetivo       | -0.01 | RECHAZADO | RECHAZADO ck_periodo_monto_objetivo     | OK
+ periodo                    | monto_objetivo       | 0.00  | ACEPTADO  | ACEPTADO                                | OK
+ periodo                    | monto_objetivo       | 0.01  | ACEPTADO  | ACEPTADO                                | OK
+ periodo                    | monto_recaudado      | -0.01 | RECHAZADO | RECHAZADO ck_periodo_monto_recaudado    | OK
+ periodo                    | monto_recaudado      | 0.00  | ACEPTADO  | ACEPTADO                                | OK
+ periodo                    | monto_recaudado      | 0.01  | ACEPTADO  | ACEPTADO                                | OK
+ turno                      | monto_estimado_cobro | -0.01 | RECHAZADO | RECHAZADO ck_turno_monto_estimado_cobro | OK
+ turno                      | monto_estimado_cobro | 0.00  | ACEPTADO  | ACEPTADO                                | OK
+ turno                      | monto_estimado_cobro | 0.01  | ACEPTADO  | ACEPTADO                                | OK
+ postulacion_emparejamiento | monto_deseado        | -     | SIN_FILAS | SIN_FILAS                               | OK
+ postulacion_emparejamiento | rango_monto_min      | -     | SIN_FILAS | SIN_FILAS                               | OK
+ postulacion_emparejamiento | rango_monto_max      | -     | SIN_FILAS | SIN_FILAS                               | OK
+ propuesta_grupo            | monto_aporte         | -     | SIN_FILAS | SIN_FILAS                               | OK
+(14 rows)
+
+--- constraints presentes (modelo -> base)
+           tabla            |                    conname                    |              pg_get_constraintdef              
+----------------------------+-----------------------------------------------+------------------------------------------------
+ traspaso_cupo              | ck_traspaso_cupo_deuda_transferida            | CHECK ((deuda_transferida >= (0)::numeric))
+ periodo                    | ck_periodo_monto_objetivo                     | CHECK ((monto_objetivo >= (0)::numeric))
+ periodo                    | ck_periodo_monto_recaudado                    | CHECK ((monto_recaudado >= (0)::numeric))
+ turno                      | ck_turno_monto_estimado_cobro                 | CHECK ((monto_estimado_cobro >= (0)::numeric))
+ postulacion_emparejamiento | ck_postulacion_emparejamiento_monto_deseado   | CHECK ((monto_deseado >= (0)::numeric))
+ postulacion_emparejamiento | ck_postulacion_emparejamiento_rango_monto_max | CHECK ((rango_monto_max >= (0)::numeric))
+ postulacion_emparejamiento | ck_postulacion_emparejamiento_rango_monto_min | CHECK ((rango_monto_min >= (0)::numeric))
+ propuesta_grupo            | ck_propuesta_grupo_monto_aporte               | CHECK ((monto_aporte >= (0)::numeric))
+(8 rows)
+
+--- ck_pago_canal intacto (7 canales)
+                                                                                                                                                         pg_get_constraintdef                                                                                                                                                          
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ CHECK (((canal)::text = ANY ((ARRAY['BILLETERA_MOVIL'::character varying, 'COMPENSACION_INTERNA'::character varying, 'EFECTIVO_AL_ORGANIZADOR'::character varying, 'FONDO_GARANTIA'::character varying, 'QR_INTEROPERABLE'::character varying, 'TARJETA'::character varying, 'TRANSFERENCIA_BANCARIA'::character varying])::text[])))
+(1 row)
+
+--- tablas sin filas: copia con los CHECK (sin FK ni NOT NULL), negativo debe dar 23514 y 0 debe pasar
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/verificar_importes_grupos.sql:76: NOTICE:  -0.01 traspaso_cupo.deuda_transferida  -> RECHAZADO 23514
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/verificar_importes_grupos.sql:76: NOTICE:  0.00 traspaso_cupo.deuda_transferida  -> ACEPTADO
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/verificar_importes_grupos.sql:76: NOTICE:  0.01 traspaso_cupo.deuda_transferida  -> ACEPTADO
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/verificar_importes_grupos.sql:76: NOTICE:  -0.01 postulacion_emparejamiento.monto_deseado  -> RECHAZADO 23514
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/verificar_importes_grupos.sql:76: NOTICE:  0.00 postulacion_emparejamiento.monto_deseado  -> ACEPTADO
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/verificar_importes_grupos.sql:76: NOTICE:  0.01 postulacion_emparejamiento.monto_deseado  -> ACEPTADO
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/verificar_importes_grupos.sql:76: NOTICE:  -0.01 postulacion_emparejamiento.rango_monto_min  -> RECHAZADO 23514
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/verificar_importes_grupos.sql:76: NOTICE:  0.00 postulacion_emparejamiento.rango_monto_min  -> ACEPTADO
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/verificar_importes_grupos.sql:76: NOTICE:  0.01 postulacion_emparejamiento.rango_monto_min  -> ACEPTADO
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/verificar_importes_grupos.sql:76: NOTICE:  -0.01 postulacion_emparejamiento.rango_monto_max  -> RECHAZADO 23514
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/verificar_importes_grupos.sql:76: NOTICE:  0.00 postulacion_emparejamiento.rango_monto_max  -> ACEPTADO
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/verificar_importes_grupos.sql:76: NOTICE:  0.01 postulacion_emparejamiento.rango_monto_max  -> ACEPTADO
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/verificar_importes_grupos.sql:76: NOTICE:  -0.01 propuesta_grupo.monto_aporte  -> RECHAZADO 23514
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/verificar_importes_grupos.sql:76: NOTICE:  0.00 propuesta_grupo.monto_aporte  -> ACEPTADO
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/verificar_importes_grupos.sql:76: NOTICE:  0.01 propuesta_grupo.monto_aporte  -> ACEPTADO
+
+=== Re-aplicación sobre una base existente (origin/dev, sin los CHECK) ===
+viejo exit=0 ; CHECK ck_periodo_monto_objetivo antes: 0
+reaplicado exit=0 ; CHECK nuevos presentes (4 comprobados): 4
+segunda_reaplicacion exit=0
+=== Regresión de esquema (regresion.sh con R=wt) ===
+aplicar.sql exit=0 / sembrar.sql exit=0 / sembrar_dev.sql exit=0
+humo: OK=165 FALLA=0 ERROR=1 (el ERROR es el rechazo esperado de R-BIL-01, igual que en dev)
+verificaciones: lineas_no_vacias=0
+=== generar_ddl.py dos veces: git diff --stat sql/ idéntico (5 files, +51 -3); sin diff de 'canal' ===

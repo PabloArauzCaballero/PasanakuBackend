@@ -45,7 +45,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 R = pathlib.Path(__file__).resolve().parent.parent
 SERVICIOS = R / "servicios"
-CATALOGO = R / "seeders/minimos/10-roles-y-permisos.json"
+CATALOGO = R / "infra/seeders/minimos/10-roles-y-permisos.json"
 
 # Controladores sin matriz propia todavia. SOLO PUEDE ACHICARSE.
 # Cada linea es trabajo pendiente con nombre y apellido, no una exencion.
@@ -81,14 +81,13 @@ ESTADO = {"OK": "200", "CREATED": "201", "ACCEPTED": "202", "NO_CONTENT": "204"}
 # estados, o el controlador deja de distinguirlos. Lo segundo perderia informacion que
 # hoy el cliente usa. Hasta que se decida, la lista impide que crezca.
 DIVERGENCIA_DE_ESTADO = {
-    "aportes": ["cobrarAporte", "solicitarReembolso", "registrarDisputa"],
-    "entregas": ["registrarCuentaDestino", "emitirOrdenDesembolso", "anotarRespuestaDesembolso"],
+    "aportes": ["solicitarReembolso", "registrarDisputa"],
+    "entregas": ["anotarRespuestaDesembolso"],  # EJEC10: emitirOrdenDesembolso declara su 200; 2.9.0 registrarCuentaDestino tambien (P-25b)
     "garantia": [
         "devolverFondo",
         "iniciarDisolucion",
         "declararIncumplimiento",
         "presentarDescargo",
-        "cubrirIncumplimiento",
         "ejecutarAval",
         "restringirDeudor",
         "proponerReemplazo",
@@ -96,9 +95,6 @@ DIVERGENCIA_DE_ESTADO = {
     "organizador": [
         "programarTarea",
         "anotarEjecucion",
-        "postularOrganizador",
-        "emitirContrato",
-        "evaluarDesempeno",
         "apelarSancion",
     ],
     "tarifas": ["cotizarComision", "devengarComision", "devolverComision", "cerrarLiquidacion"],
@@ -171,7 +167,15 @@ def controladores():
 
 
 def tiene_prueba(servicio, nombre):
-    return any((SERVICIOS / servicio).glob(f"src/test/java/**/{nombre}WebTest.java"))
+    """La matriz de un controlador: su `<Nombre>WebTest`, o pruebas web que lo levantan con
+    `@PruebaWeb(<Nombre>.class)` (un controlador grande reparte su matriz en varias, por el
+    limite de tamano de archivo)."""
+    pruebas = (SERVICIOS / servicio).glob("src/test/java/**/*WebTest.java")
+    declara = re.compile(r"@PruebaWeb\(\s*\{?[^)]*\b" + re.escape(nombre) + r"\.class")
+    return any(
+        p.name == f"{nombre}WebTest.java" or declara.search(p.read_text(encoding="utf-8"))
+        for p in pruebas
+    )
 
 
 def main():
@@ -211,7 +215,7 @@ def main():
                 if codigo not in catalogo:
                     fallas.append(
                         f"{servicio}/{nombre}: @Permiso(\"{codigo}\") no esta en el catalogo "
-                        f"(seeders/minimos/10-roles-y-permisos.json): el endpoint queda "
+                        f"(infra/seeders/minimos/10-roles-y-permisos.json): el endpoint queda "
                         f"inalcanzable para todos"
                     )
 

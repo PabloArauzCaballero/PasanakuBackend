@@ -1,0 +1,5 @@
+BUILD SUCCESSFUL in 27s
+TEST-bo.aportaya.aportes.PeriodoRecaudadoPactoContratoTest.xml tests="3" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.aportes.CU21PeriodoRecaudadoTest.xml tests="6" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.aportes.BarridoTest.xml tests="2" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.aportes.SinImportesEnLogsBarridoTest.xml tests="2" skipped="0" failures="0" errors="0"

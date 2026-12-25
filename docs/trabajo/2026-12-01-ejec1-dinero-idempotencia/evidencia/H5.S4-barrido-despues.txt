@@ -1,0 +1,26 @@
+# H5.S4 · barrido DESPUES del arreglo (base 5433 re-aplicada con la rama)
+$ python3 -I evidencia/barrido_for_update.py
+aportes            svc_aportes            aportes.obligacion_aporte                  servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/ObligacionRepositorio.java:56  OK (UPDATE)
+garantia           svc_garantia           garantia.fondo_garantia                    servicios/garantia/src/main/java/bo/aportaya/garantia/infraestructura/FondoRepositorio.java:39  OK (UPDATE)
+nucleo-financiero  svc_nucleo_financiero  nucleo_financiero.cuenta_billetera         servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/CuentaBilleteraRepositorio.java:51  OK (UPDATE)
+nucleo-financiero  svc_nucleo_financiero  nucleo_financiero.consumo_limite           servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/LimiteRepositorio.java:67  OK (UPDATE)
+nucleo-financiero  svc_nucleo_financiero  nucleo_financiero.orden_recarga            servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/OrdenRecargaRepositorio.java:75  OK (UPDATE)
+nucleo-financiero  svc_nucleo_financiero  nucleo_financiero.orden_retiro             servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/OrdenRetiroRepositorio.java:157  OK (UPDATE)
+nucleo-financiero  svc_nucleo_financiero  nucleo_financiero.qr_transferencia         servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/QrRepositorio.java:74  OK (UPDATE)
+nucleo-financiero  svc_nucleo_financiero  nucleo_financiero.solicitud_reverso        servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/SolicitudReversoRepositorio.java:69  OK (UPDATE)
+entregas           svc_entregas           entregas.orden_desembolso                  servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/DesembolsoRepositorio.java:46  OK (UPDATE)
+entregas           svc_entregas           entregas.entrega_fondo                     servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/EntregaRepositorio.java:38  OK (UPDATE)
+entregas           svc_entregas           entregas.fondeo_entrega                    servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/FondeoRepositorio.java:51  OK (UPDATE)
+entregas           svc_entregas           entregas.entrega_fondo                     servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/FondeoRepositorio.java:77  OK (UPDATE)
+candados: 12 · SIN PRIVILEGIO: 0
+exit=0
+
+## Candados dentro de funciones SQL (sql/40_reglas/restricciones.sql): todos SECURITY DEFINER -> corren como dueno, no con svc_*
+$ pg_proc.prosecdef por funcion con FOR UPDATE / FOR NO KEY UPDATE
+restricciones.sql:440 fn_bil_recalcular_saldos security_definer=t
+restricciones.sql:461 fn_bil_fijar_saldo_posterior security_definer=t
+restricciones.sql:853 fn_lim_evaluar security_definer=t
+restricciones.sql:2718 fn_gar_validar_tope_aval security_definer=t
+restricciones.sql:2800 fn_gar_aplicar_movimiento_reserva security_definer=t
+restricciones.sql:3430 fn_ctb_recalcular_saldo security_definer=t
+restricciones.sql:3740 fn_inv_doble_disponibilidad security_definer=t

@@ -1,0 +1,5 @@
+F1.L4.M13 (parte login) — CU04SinEnumeracionTest contra Postgres 16 (docker, 5433, aplicar.sql)
+== con el cambio
+    MEDICION_LOGIN existente=108.1ms inexistente=97.5ms
+BUILD SUCCESSFUL in 29s
+== kill-test (sin el senuelo): 3 tests FAILED (expected: 1 verificacion, hubo 0), BUILD FAILED

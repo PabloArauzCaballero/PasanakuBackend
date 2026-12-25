@@ -1,0 +1,25 @@
+# H9.S2.M1 · REV1-R3-02 · el listado de obligaciones falla cerrado (svc_aportes real, grupos con doble)
+## ROJO: ConsultarObligacionesDelParticipante con participanteEsDelUsuario (orElse(true))
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:aportes:integrationTest --tests "*CU21ObligacionesDelParticipanteTest*" --rerun
+CU21ObligacionesDelParticipanteTest > rechaza listar una participacion inexistente con la misma respuesta que una ajena: vacio, 404 (REV1-R3-02, falla cerrado) FAILED
+    Expecting an empty Optional but was containing value: Pagina[items=[], proximoDespuesDe=Optional.empty, proximoDespuesDeId=Optional.empty]
+CU21ObligacionesDelParticipanteTest > rechaza listar una participacion ajena SIN obligaciones: vacio, 404; antes respondia 200 con lista vacia y servia de oraculo de existencia (REV1-R3-02) FAILED
+    Expecting an empty Optional but was containing value: Pagina[items=[], proximoDespuesDe=Optional.empty, proximoDespuesDeId=Optional.empty]
+> Task :servicios:aportes:integrationTest FAILED
+BUILD FAILED in 23s
+(resumen junit del rojo: TOTAL 11 · PASS 9 · FAIL 2 — inexistente y ajena sin obligaciones devolvían una página vacía = 200)
+
+## VERDE: participanteEsDemostradamenteDelUsuario (orElse(false)); estado del participante sin cambio (su semántica "sin obligaciones = al dia" está documentada)
+BUILD SUCCESSFUL in 16s
+PASS  CU21ObligacionesDelParticipanteTest :: rechaza afirmar la pertenencia si grupos no contesta (AP-CU21-07): falla cerrado, no muestra nada (B-39)  (1.093s)
+PASS  CU21ObligacionesDelParticipanteTest :: rechaza una obligacion que no existe con la misma respuesta que una ajena: vacio (B-39)  (0.254s)
+PASS  CU21ObligacionesDelParticipanteTest :: rechaza listar una participacion inexistente con la misma respuesta que una ajena: vacio, 404 (REV1-R3-02, falla cerrado)  (0.214s)
+PASS  CU21ObligacionesDelParticipanteTest :: rls: las abiertas de la participacion propia, la que vence primero adelante, sin las pagadas ni las anuladas (B-39)  (0.329s)
+PASS  CU21ObligacionesDelParticipanteTest :: rechaza listar una participacion ajena CON obligaciones abiertas: vacio, 404 (REV1-R3-02)  (0.257s)
+PASS  CU21ObligacionesDelParticipanteTest :: rls: con svc_aportes la persona ve SU obligacion con el saldo pendiente exacto (esperado + recargo - pagado), su moneda, vencimiento, estado y periodo (B-39)  (0.248s)
+PASS  CU21ObligacionesDelParticipanteTest :: rechaza mostrar la obligacion de otra persona: vacio, la web contesta 404 sin confirmar que existe (B-39)  (0.221s)
+PASS  CU21ObligacionesDelParticipanteTest :: rls: el rol de las conexiones de esta prueba es svc_aportes, no el dueno de la base (B-39)  (0.09s)
+PASS  CU21ObligacionesDelParticipanteTest :: rls: paginacion por cursor (vencimiento, id): dos paginas de 2 y 1 sin repetir ni saltear (B-39)  (0.295s)
+PASS  CU21ObligacionesDelParticipanteTest :: rechaza listar una participacion ajena SIN obligaciones: vacio, 404; antes respondia 200 con lista vacia y servia de oraculo de existencia (REV1-R3-02)  (0.119s)
+PASS  CU21ObligacionesDelParticipanteTest :: rechaza listar las obligaciones de la participacion de otra persona: vacio, la web contesta 404 (B-39)  (0.193s)
+TOTAL: 11 · PASS 11 · FAIL 0 · SKIP 0

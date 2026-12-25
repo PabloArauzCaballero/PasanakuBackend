@@ -1,8 +1,11 @@
+import { provideHttpClient } from '@angular/common/http'
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideZonelessChangeDetection } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { describe, expect, it, vi } from 'vitest'
+import { GATEWAY } from '../../../nucleo/gateway'
 import { ES_FUENTE_SIMULADA, provideFuentesDeSistemas } from './proveedor-fuentes.demo'
-import { PUERTO_SERVICIOS } from './puertos'
+import { PUERTO_DESPLIEGUES, PUERTO_SERVICIOS } from './puertos'
 
 vi.mock('@aportaya/simulado/backoffice-sistemas', () => ({
   adaptadorSimuladoSistemas: {
@@ -18,9 +21,11 @@ describe('provideFuentesDeSistemas (versión demo) · elige por modo explícito,
     expect(datos).toHaveLength(1)
   })
 
-  it('en modo producción (aunque este archivo tenga el simulado disponible): fuente no disponible', async () => {
-    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), ...provideFuentesDeSistemas('produccion')] })
+  it('en modo producción (aunque este archivo tenga el simulado disponible): la fuente real, nunca el simulado', async () => {
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting(), { provide: GATEWAY, useValue: 'https://gw.test' }, ...provideFuentesDeSistemas('produccion')] })
     expect(TestBed.inject(ES_FUENTE_SIMULADA)).toBe(false)
-    await expect(TestBed.inject(PUERTO_SERVICIOS).obtener()).rejects.toMatchObject({ tipo: 'fuente-no-disponible' })
+    const promesa = TestBed.inject(PUERTO_DESPLIEGUES).obtener()
+    TestBed.inject(HttpTestingController).expectOne('https://gw.test/plataforma/despliegues?dias=30').flush({ desde: '2026-11-12T00:00:00Z', hasta: '2026-12-12T00:00:00Z', items: [] })
+    await expect(promesa).resolves.toMatchObject({ despliegues: [], interruptores: [] })
   })
 })

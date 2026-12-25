@@ -1,0 +1,38 @@
+Automatically searching for and using Vitest configuration file.
+❯ Building...
+✔ Building...
+Application bundle generation complete. [48.343 seconds] - 2026-12-12T19:25:13.762Z
+
+▲ [WARNING] NG8113: Campo is not used within the template of AbrirCaso [plugin angular-compiler]
+
+    /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/cumplimiento/alertas/abrir-caso.ts:22:21:
+      22 │   imports: [Dialogo, Campo, AreaDeTexto, ErrorDeEnvio],
+         ╵                      ~~~~~
+
+
+▲ [WARNING] NG8113: ExportarListado is not used within the template of PantallaBitacora [plugin angular-compiler]
+
+    /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/sistemas/bitacora/pantalla-bitacora.ts:36:158:
+      36 │ ...doDeError, EstadoVacio, ExportarListado, Fecha, Paginacion, Tab...
+         ╵                            ~~~~~~~~~~~~~~~
+
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest-base.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.11 /home/user/PasanakuBackend/apps/backoffice
+
+Not implemented: Window's confirm() method
+Not implemented: Window's confirm() method
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: navigation to another Document
+
+ Test Files  227 passed (227)
+      Tests  1645 passed (1645)
+   Start at  19:25:14
+   Duration  51.27s (transform 5.23s, setup 1.21s, import 5.80s, tests 43.18s, environment 382ms)
+

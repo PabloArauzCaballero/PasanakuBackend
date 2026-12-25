@@ -6,7 +6,7 @@ tabla: configuracion_grupo
 clase: ConfiguracionGrupo
 modulo: "02 — Grupos, Cupos, Turnos y Gobernanza"
 clave_primaria: [grupo_id]
-columnas: 10
+columnas: 9
 fk_salientes: 3
 fk_entrantes: 0
 append_only: false
@@ -23,7 +23,6 @@ append_only: false
 | `grupo_id` | UUID | PK FK | no | PK, FK |
 | `permite_cupos_multiples` | BOOLEAN | — | no | — |
 | `max_cupos_por_persona` | SMALLINT | — | no | — |
-| `permite_permuta_turnos` | BOOLEAN | — | no | — |
 | `requiere_avalista` | BOOLEAN | — | no | — |
 | `permite_ingreso_tardio` | BOOLEAN | — | no | — |
 | `hora_limite_pago` | TIME | — | no | — |

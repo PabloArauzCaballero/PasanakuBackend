@@ -1,0 +1,4 @@
+R1-1 #630 (head 2771714a6)
+integrationTest --tests '*CU141*' --tests '*CU142*' (PostgreSQL 16 Testcontainers) -> EXIT=0
+Mutante (orden anterior de chequeos): integrationTest --tests '*CU141RechazosTest*' -> '16 tests completed, 1 failed'
+Prueba: CU141RechazosTest.denunciarDeNuevoUnaOcultaYaDenunciadaDa404

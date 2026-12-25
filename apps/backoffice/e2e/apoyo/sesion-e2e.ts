@@ -73,13 +73,13 @@ export async function iniciarSesionDePrueba(page: Page, permisos: readonly strin
   })
 
   await page.goto('/ingreso')
-  await page.getByLabel('Teléfono').fill('71234567')
+  await page.getByLabel('Correo o teléfono').fill('71234567')
   await page.getByLabel('Contraseña', { exact: true }).fill('contrasena-e2e')
   await page.getByRole('button', { name: 'Continuar' }).click()
 
   // `ap-campo-otp` dispara `(completado)` sola al llegar a 6 dígitos, que ya llama a
   // `enviar()` — no hace falta (ni conviene) tocar el botón "Entrar" después de esto.
-  await page.getByLabel('Código de verificación').fill('123456')
+  await page.getByLabel(/Código (de verificación|del autenticador|del correo)/).fill('123456')
 
   await page.waitForURL(/\/tablero$/)
 }

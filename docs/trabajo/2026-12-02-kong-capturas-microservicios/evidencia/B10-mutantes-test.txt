@@ -1,0 +1,211 @@
+# B10 — punto 2: inventario del test (todo git ls-files + SIN-CLASIFICAR) contra 21 mutantes de construccion · 2026-12-03T20:45:43Z
+# W=HEAD 42f780bfe (test nuevo) · W0=d0175c4d3 (test que REV-B7 dio FAIL). Definiciones LITERALES de banco-r7/mutantes-r7.sh y banco-b9/mutantes.sh.
+$ W=... W0=... bash banco-b10/mutantes-test.sh
+
+## Resumen (test viejo -> test nuevo)
+## R7-1 | SOBREVIVE | MUERE
+## R7-2 | SOBREVIVE | MUERE
+## R7-3 | SOBREVIVE | MUERE
+## R7-4 | SOBREVIVE | MUERE
+## R7-5 | MUERE | MUERE
+## R7-6 | MUERE | MUERE
+## R7-7 | SOBREVIVE | MUERE
+## R7-8 | SOBREVIVE | MUERE
+## R7-9 | MUERE | MUERE
+## R6-1 | MUERE | MUERE
+## R6-2 | MUERE | MUERE
+## R6-3b | MUERE | MUERE
+## R6-4 | MUERE | MUERE
+## R6-5 | MUERE | MUERE
+## R6-6 | MUERE | MUERE
+## B9-1 | MUERE | MUERE
+## B9-2 | MUERE | MUERE
+## B9-3 | MUERE | MUERE
+## B9-4 | MUERE | MUERE
+## B9-5 | MUERE | MUERE
+## B9-6 | MUERE | MUERE
+
+## Detalle
+## R7-1
+  test viejo (d0175c4d3):
+      Ran 24 tests in 22.413s
+    => SOBREVIVE
+  test nuevo (HEAD):
+      AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('Makefile', '$', 'produccion')
+      Ran 24 tests in 19.749s
+    => MUERE
+## R7-2
+  test viejo (d0175c4d3):
+      Ran 24 tests in 21.542s
+    => SOBREVIVE
+  test nuevo (HEAD):
+      AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('compose.produccion.yaml', '1.4.0', 'produccion')
+      Ran 24 tests in 22.281s
+    => MUERE
+## R7-3
+  test viejo (d0175c4d3):
+      Ran 24 tests in 21.230s
+    => SOBREVIVE
+  test nuevo (HEAD):
+          self.assertNotEqual(etiqueta, "SIN-CLASIFICAR", (origen, config))
+      AssertionError: 'SIN-CLASIFICAR' == 'SIN-CLASIFICAR' : ('despliegue/publicar_kong.sh', '--build-arg dentro de una cadena o de una lista')
+    => MUERE
+## R7-4
+  test viejo (d0175c4d3):
+      Ran 24 tests in 22.484s
+    => SOBREVIVE
+  test nuevo (HEAD):
+          self.assertNotEqual(etiqueta, "SIN-CLASIFICAR", (origen, config))
+      AssertionError: 'SIN-CLASIFICAR' == 'SIN-CLASIFICAR' : ('scripts/publicar_kong.py', '--build-arg dentro de una cadena o de una lista')
+    => MUERE
+## R7-5
+  test viejo (d0175c4d3):
+      AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/publicar_kong.sh', '?', 'produccion')
+      Ran 24 tests in 20.219s
+    => MUERE
+  test nuevo (HEAD):
+      AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/publicar_kong.sh', '?', 'produccion')
+      Ran 24 tests in 20.196s
+    => MUERE
+## R7-6
+  test viejo (d0175c4d3):
+      AssertionError: '$CFG' not found in (None, 'kong.desplegado.yml') : ('.github/workflows/kong-prod.yml', '${{', 'produccion')
+      Ran 24 tests in 20.353s
+    => MUERE
+  test nuevo (HEAD):
+      AssertionError: '$CFG' not found in (None, 'kong.desplegado.yml') : ('.github/workflows/kong-prod.yml', '${{', 'produccion')
+      Ran 24 tests in 21.109s
+    => MUERE
+## R7-7
+  test viejo (d0175c4d3):
+      Ran 24 tests in 21.064s
+    => SOBREVIVE
+  test nuevo (HEAD):
+          self.assertNotEqual(etiqueta, "SIN-CLASIFICAR", (origen, config))
+      AssertionError: 'SIN-CLASIFICAR' == 'SIN-CLASIFICAR' : ('despliegue/publicar_kong.sh', 'Dockerfile por stdin (-f -)')
+    => MUERE
+## R7-8
+  test viejo (d0175c4d3):
+      Ran 24 tests in 22.250s
+    => SOBREVIVE
+  test nuevo (HEAD):
+      AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('.github/workflows/kong-bake.yml', '?', 'produccion')
+      Ran 24 tests in 22.253s
+    => MUERE
+## R7-9
+  test viejo (d0175c4d3):
+      AssertionError: '${KONG_CONFIG:-kong.test.yml}' not found in (None, 'kong.desplegado.yml') : ('despliegue/produccion/compose.yml', '1.4.0', 'produccion')
+      Ran 24 tests in 22.519s
+    => MUERE
+  test nuevo (HEAD):
+      AssertionError: '${KONG_CONFIG:-kong.test.yml}' not found in (None, 'kong.desplegado.yml') : ('despliegue/produccion/compose.yml', '1.4.0', 'produccion')
+      Ran 24 tests in 21.815s
+    => MUERE
+## R6-1
+  test viejo (d0175c4d3):
+      AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/publicar_kong.sh', '1.4.0', 'produccion')
+      Ran 24 tests in 22.417s
+    => MUERE
+  test nuevo (HEAD):
+      AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/publicar_kong.sh', '1.4.0', 'produccion')
+      Ran 24 tests in 22.609s
+    => MUERE
+## R6-2
+  test viejo (d0175c4d3):
+      AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/publicar_kong.sh', '1.4.0', 'produccion')
+      Ran 24 tests in 22.484s
+    => MUERE
+  test nuevo (HEAD):
+      AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/publicar_kong.sh', '1.4.0', 'produccion')
+      Ran 24 tests in 20.379s
+    => MUERE
+## R6-3b
+  test viejo (d0175c4d3):
+      AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('.github/workflows/kong-produccion.yml', '${{ github.sha }}', 'produccion')
+      Ran 24 tests in 20.606s
+    => MUERE
+  test nuevo (HEAD):
+      AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('.github/workflows/kong-produccion.yml', '${{ github.sha }}', 'produccion')
+      Ran 24 tests in 22.312s
+    => MUERE
+## R6-4
+  test viejo (d0175c4d3):
+      AssertionError: Lists differ: [('COPY', ['kong.test.yml'])] != [('COPY', ['${CONFIG}'])]
+      Ran 24 tests in 19.348s
+    => MUERE
+  test nuevo (HEAD):
+      AssertionError: Lists differ: [('COPY', ['kong.test.yml'])] != [('COPY', ['${CONFIG}'])]
+      Ran 24 tests in 19.943s
+    => MUERE
+## R6-5
+  test viejo (d0175c4d3):
+      AssertionError: 2 != 1 : un solo ARG CONFIG
+      Ran 24 tests in 18.513s
+    => MUERE
+  test nuevo (HEAD):
+      AssertionError: 2 != 1 : un solo ARG CONFIG
+      Ran 24 tests in 17.383s
+    => MUERE
+## R6-6
+  test viejo (d0175c4d3):
+      AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/kong/docker-bake.hcl', '1.4.0', 'produccion')
+      Ran 24 tests in 19.348s
+    => MUERE
+  test nuevo (HEAD):
+      AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/kong/docker-bake.hcl', '1.4.0', 'produccion')
+      Ran 24 tests in 21.246s
+    => MUERE
+## B9-1
+  test viejo (d0175c4d3):
+      AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/publicar_kong.sh', '1.4.0', 'produccion')
+      Ran 24 tests in 21.729s
+    => MUERE
+  test nuevo (HEAD):
+      AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/publicar_kong.sh', '1.4.0', 'produccion')
+      Ran 24 tests in 22.907s
+    => MUERE
+## B9-2
+  test viejo (d0175c4d3):
+      AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/docker-bake.json', '?', 'produccion')
+      Ran 24 tests in 22.222s
+    => MUERE
+  test nuevo (HEAD):
+      AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/docker-bake.json', '?', 'produccion')
+      Ran 24 tests in 20.722s
+    => MUERE
+## B9-3
+  test viejo (d0175c4d3):
+      AssertionError: <re.Match object; span=(0, 7), match='CONFIG='> is not None : ('ENV redefine CONFIG', 'CONFIG=kong.test.yml')
+      Ran 24 tests in 20.716s
+    => MUERE
+  test nuevo (HEAD):
+      AssertionError: <re.Match object; span=(0, 7), match='CONFIG='> is not None : ('ENV redefine CONFIG', 'CONFIG=kong.test.yml')
+      Ran 24 tests in 20.080s
+    => MUERE
+## B9-4
+  test viejo (d0175c4d3):
+      AssertionError: False is not true : ('COPY', '--chown=kong:kong . /opt/aportaya/')
+      Ran 24 tests in 22.177s
+    => MUERE
+  test nuevo (HEAD):
+      AssertionError: False is not true : ('COPY', '--chown=kong:kong . /opt/aportaya/')
+      Ran 24 tests in 21.277s
+    => MUERE
+## B9-5
+  test viejo (d0175c4d3):
+      AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('scripts/publicar_gateway.sh', '1.4.0', 'produccion')
+      Ran 24 tests in 19.902s
+    => MUERE
+  test nuevo (HEAD):
+      AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('scripts/publicar_gateway.sh', '1.4.0', 'produccion')
+      Ran 24 tests in 22.875s
+    => MUERE
+## B9-6
+  test viejo (d0175c4d3):
+      AssertionError: Lists differ: [('COPY', ['${CONFIG}']), ('ADD', ['kong.test.yml'])] != [('COPY', ['${CONFIG}'])]
+      Ran 24 tests in 20.138s
+    => MUERE
+  test nuevo (HEAD):
+      AssertionError: Lists differ: [('COPY', ['${CONFIG}']), ('ADD', ['kong.test.yml'])] != [('COPY', ['${CONFIG}'])]
+      Ran 24 tests in 21.632s
+    => MUERE

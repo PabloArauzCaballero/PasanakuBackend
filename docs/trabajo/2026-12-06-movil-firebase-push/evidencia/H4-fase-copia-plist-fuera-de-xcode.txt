@@ -1,0 +1,7 @@
+== caso con ==
+GoogleService-Info.plist copiado al bundle
+exit=0
+GoogleService-Info.plist
+== caso sin ==
+warning: GoogleService-Info.plist ausente: build SIN push (la bandeja sigue funcionando).
+exit=0

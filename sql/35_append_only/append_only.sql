@@ -13,9 +13,19 @@ CREATE TRIGGER tg_abono_recuperacion_append_only
   BEFORE UPDATE OR DELETE ON garantia.abono_recuperacion
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_aceptacion_contrato_append_only ON cumplimiento.aceptacion_contrato;
+CREATE TRIGGER tg_aceptacion_contrato_append_only
+  BEFORE UPDATE OR DELETE ON cumplimiento.aceptacion_contrato
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_acta_comite_append_only ON cumplimiento.acta_comite;
 CREATE TRIGGER tg_acta_comite_append_only
   BEFORE UPDATE OR DELETE ON cumplimiento.acta_comite
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_alta_grupo_append_only ON grupos.alta_grupo;
+CREATE TRIGGER tg_alta_grupo_append_only
+  BEFORE UPDATE OR DELETE ON grupos.alta_grupo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_asiento_contable_append_only ON nucleo_financiero.asiento_contable;
@@ -26,6 +36,11 @@ CREATE TRIGGER tg_asiento_contable_append_only
 DROP TRIGGER IF EXISTS tg_bitacora_evento_append_only ON comun.bitacora_evento;
 CREATE TRIGGER tg_bitacora_evento_append_only
   BEFORE UPDATE OR DELETE ON comun.bitacora_evento
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_calificacion_turno_append_only ON grupos.calificacion_turno;
+CREATE TRIGGER tg_calificacion_turno_append_only
+  BEFORE UPDATE OR DELETE ON grupos.calificacion_turno
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_cierre_periodo_contable_append_only ON erp.cierre_periodo_contable;
@@ -43,6 +58,31 @@ CREATE TRIGGER tg_cobro_cuenta_por_cobrar_append_only
   BEFORE UPDATE OR DELETE ON erp.cobro_cuenta_por_cobrar
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_comision_exito_append_only ON inversiones.comision_exito;
+CREATE TRIGGER tg_comision_exito_append_only
+  BEFORE UPDATE OR DELETE ON inversiones.comision_exito
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_componente_score_append_only ON transparencia.componente_score;
+CREATE TRIGGER tg_componente_score_append_only
+  BEFORE UPDATE OR DELETE ON transparencia.componente_score
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_comprobante_inversion_append_only ON inversiones.comprobante_inversion;
+CREATE TRIGGER tg_comprobante_inversion_append_only
+  BEFORE UPDATE OR DELETE ON inversiones.comprobante_inversion
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_conciliacion_interes_append_only ON inversiones.conciliacion_interes;
+CREATE TRIGGER tg_conciliacion_interes_append_only
+  BEFORE UPDATE OR DELETE ON inversiones.conciliacion_interes
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_consentimiento_inversion_append_only ON inversiones.consentimiento_inversion;
+CREATE TRIGGER tg_consentimiento_inversion_append_only
+  BEFORE UPDATE OR DELETE ON inversiones.consentimiento_inversion
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_conversion_anuncio_append_only ON publicidad.conversion_anuncio;
 CREATE TRIGGER tg_conversion_anuncio_append_only
   BEFORE UPDATE OR DELETE ON publicidad.conversion_anuncio
@@ -53,9 +93,19 @@ CREATE TRIGGER tg_cuenta_por_cobrar_append_only
   BEFORE UPDATE OR DELETE ON erp.cuenta_por_cobrar
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_decision_ingreso_append_only ON grupos.decision_ingreso;
+CREATE TRIGGER tg_decision_ingreso_append_only
+  BEFORE UPDATE OR DELETE ON grupos.decision_ingreso
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_depreciacion_activo_append_only ON erp.depreciacion_activo;
 CREATE TRIGGER tg_depreciacion_activo_append_only
   BEFORE UPDATE OR DELETE ON erp.depreciacion_activo
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_despliegue_registrado_append_only ON auditoria.despliegue_registrado;
+CREATE TRIGGER tg_despliegue_registrado_append_only
+  BEFORE UPDATE OR DELETE ON auditoria.despliegue_registrado
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_devengo_comision_append_only ON tarifas.devengo_comision;
@@ -63,9 +113,34 @@ CREATE TRIGGER tg_devengo_comision_append_only
   BEFORE UPDATE OR DELETE ON tarifas.devengo_comision
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_devengo_dpf_append_only ON inversiones.devengo_dpf;
+CREATE TRIGGER tg_devengo_dpf_append_only
+  BEFORE UPDATE OR DELETE ON inversiones.devengo_dpf
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_discrepancia_proveedor_append_only ON nucleo_financiero.discrepancia_proveedor;
+CREATE TRIGGER tg_discrepancia_proveedor_append_only
+  BEFORE UPDATE OR DELETE ON nucleo_financiero.discrepancia_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_distribucion_interes_append_only ON inversiones.distribucion_interes;
+CREATE TRIGGER tg_distribucion_interes_append_only
+  BEFORE UPDATE OR DELETE ON inversiones.distribucion_interes
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_envio_regulatorio_append_only ON cumplimiento.envio_regulatorio;
+CREATE TRIGGER tg_envio_regulatorio_append_only
+  BEFORE UPDATE OR DELETE ON cumplimiento.envio_regulatorio
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_estado_financiero_generado_append_only ON erp.estado_financiero_generado;
 CREATE TRIGGER tg_estado_financiero_generado_append_only
   BEFORE UPDATE OR DELETE ON erp.estado_financiero_generado
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_evento_conversacion_append_only ON conversaciones.evento_conversacion;
+CREATE TRIGGER tg_evento_conversacion_append_only
+  BEFORE UPDATE OR DELETE ON conversaciones.evento_conversacion
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_evento_reputacion_append_only ON transparencia.evento_reputacion;
@@ -78,9 +153,24 @@ CREATE TRIGGER tg_evento_riesgo_operativo_append_only
   BEFORE UPDATE OR DELETE ON cumplimiento.evento_riesgo_operativo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_evidencia_medida_cuenta_append_only ON identidad.evidencia_medida_cuenta;
+CREATE TRIGGER tg_evidencia_medida_cuenta_append_only
+  BEFORE UPDATE OR DELETE ON identidad.evidencia_medida_cuenta
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_evidencia_mfa_consumida_append_only ON nucleo_financiero.evidencia_mfa_consumida;
 CREATE TRIGGER tg_evidencia_mfa_consumida_append_only
   BEFORE UPDATE OR DELETE ON nucleo_financiero.evidencia_mfa_consumida
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_evidencia_step_up_consumida_append_only ON identidad.evidencia_step_up_consumida;
+CREATE TRIGGER tg_evidencia_step_up_consumida_append_only
+  BEFORE UPDATE OR DELETE ON identidad.evidencia_step_up_consumida
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_evidencia_step_up_entrega_append_only ON entregas.evidencia_step_up_entrega;
+CREATE TRIGGER tg_evidencia_step_up_entrega_append_only
+  BEFORE UPDATE OR DELETE ON entregas.evidencia_step_up_entrega
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_factura_proveedor_append_only ON erp.factura_proveedor;
@@ -93,9 +183,39 @@ CREATE TRIGGER tg_factura_publicidad_append_only
   BEFORE UPDATE OR DELETE ON publicidad.factura_publicidad
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_foto_expediente_append_only ON kyc.foto_expediente;
+CREATE TRIGGER tg_foto_expediente_append_only
+  BEFORE UPDATE OR DELETE ON kyc.foto_expediente
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_historial_estado_entrega_append_only ON entregas.historial_estado_entrega;
+CREATE TRIGGER tg_historial_estado_entrega_append_only
+  BEFORE UPDATE OR DELETE ON entregas.historial_estado_entrega
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_historial_estado_incumplimiento_append_only ON garantia.historial_estado_incumplimiento;
 CREATE TRIGGER tg_historial_estado_incumplimiento_append_only
   BEFORE UPDATE OR DELETE ON garantia.historial_estado_incumplimiento
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_historial_estado_medida_cuenta_append_only ON identidad.historial_estado_medida_cuenta;
+CREATE TRIGGER tg_historial_estado_medida_cuenta_append_only
+  BEFORE UPDATE OR DELETE ON identidad.historial_estado_medida_cuenta
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_historial_estado_pago_append_only ON aportes.historial_estado_pago;
+CREATE TRIGGER tg_historial_estado_pago_append_only
+  BEFORE UPDATE OR DELETE ON aportes.historial_estado_pago
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_historial_estado_reembolso_append_only ON aportes.historial_estado_reembolso;
+CREATE TRIGGER tg_historial_estado_reembolso_append_only
+  BEFORE UPDATE OR DELETE ON aportes.historial_estado_reembolso
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_historial_estado_webhook_append_only ON aportes.historial_estado_webhook;
+CREATE TRIGGER tg_historial_estado_webhook_append_only
+  BEFORE UPDATE OR DELETE ON aportes.historial_estado_webhook
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_impresion_anuncio_append_only ON publicidad.impresion_anuncio;
@@ -106,6 +226,16 @@ CREATE TRIGGER tg_impresion_anuncio_append_only
 DROP TRIGGER IF EXISTS tg_indicador_kpi_append_only ON auditoria.indicador_kpi;
 CREATE TRIGGER tg_indicador_kpi_append_only
   BEFORE UPDATE OR DELETE ON auditoria.indicador_kpi
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_intento_validacion_token_append_only ON identidad.intento_validacion_token;
+CREATE TRIGGER tg_intento_validacion_token_append_only
+  BEFORE UPDATE OR DELETE ON identidad.intento_validacion_token
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_logro_de_grupo_append_only ON transparencia.logro_de_grupo;
+CREATE TRIGGER tg_logro_de_grupo_append_only
+  BEFORE UPDATE OR DELETE ON transparencia.logro_de_grupo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_movimiento_billetera_append_only ON nucleo_financiero.movimiento_billetera;
@@ -128,9 +258,29 @@ CREATE TRIGGER tg_movimiento_fondo_append_only
   BEFORE UPDATE OR DELETE ON garantia.movimiento_fondo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_pago_append_only ON aportes.pago;
+CREATE TRIGGER tg_pago_append_only
+  BEFORE UPDATE OR DELETE ON aportes.pago
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_pago_a_proveedor_append_only ON erp.pago_a_proveedor;
 CREATE TRIGGER tg_pago_a_proveedor_append_only
   BEFORE UPDATE OR DELETE ON erp.pago_a_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_parametro_congelado_grupo_append_only ON tarifas.parametro_congelado_grupo;
+CREATE TRIGGER tg_parametro_congelado_grupo_append_only
+  BEFORE UPDATE OR DELETE ON tarifas.parametro_congelado_grupo
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_pedido_refondeo_append_only ON entregas.pedido_refondeo;
+CREATE TRIGGER tg_pedido_refondeo_append_only
+  BEFORE UPDATE OR DELETE ON entregas.pedido_refondeo
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_reembolso_append_only ON aportes.reembolso;
+CREATE TRIGGER tg_reembolso_append_only
+  BEFORE UPDATE OR DELETE ON aportes.reembolso
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_registro_acceso_datos_append_only ON comun.registro_acceso_datos;
@@ -153,12 +303,52 @@ CREATE TRIGGER tg_registro_sellado_append_only
   BEFORE UPDATE OR DELETE ON transparencia.registro_sellado
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_respaldo_registrado_append_only ON auditoria.respaldo_registrado;
+CREATE TRIGGER tg_respaldo_registrado_append_only
+  BEFORE UPDATE OR DELETE ON auditoria.respaldo_registrado
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_saldo_diario_billetera_append_only ON nucleo_financiero.saldo_diario_billetera;
 CREATE TRIGGER tg_saldo_diario_billetera_append_only
   BEFORE UPDATE OR DELETE ON nucleo_financiero.saldo_diario_billetera
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_snapshot_reputacion_append_only ON transparencia.snapshot_reputacion;
+CREATE TRIGGER tg_snapshot_reputacion_append_only
+  BEFORE UPDATE OR DELETE ON transparencia.snapshot_reputacion
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_snapshot_sorteo_append_only ON grupos.snapshot_sorteo;
+CREATE TRIGGER tg_snapshot_sorteo_append_only
+  BEFORE UPDATE OR DELETE ON grupos.snapshot_sorteo
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_sustitucion_administrador_append_only ON grupos.sustitucion_administrador;
+CREATE TRIGGER tg_sustitucion_administrador_append_only
+  BEFORE UPDATE OR DELETE ON grupos.sustitucion_administrador
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_transaccion_billetera_append_only ON nucleo_financiero.transaccion_billetera;
 CREATE TRIGGER tg_transaccion_billetera_append_only
   BEFORE UPDATE OR DELETE ON nucleo_financiero.transaccion_billetera
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_valor_cuota_append_only ON inversiones.valor_cuota;
+CREATE TRIGGER tg_valor_cuota_append_only
+  BEFORE UPDATE OR DELETE ON inversiones.valor_cuota
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_verificacion_cuenta_destino_append_only ON entregas.verificacion_cuenta_destino;
+CREATE TRIGGER tg_verificacion_cuenta_destino_append_only
+  BEFORE UPDATE OR DELETE ON entregas.verificacion_cuenta_destino
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_version_condiciones_append_only ON inversiones.version_condiciones;
+CREATE TRIGGER tg_version_condiciones_append_only
+  BEFORE UPDATE OR DELETE ON inversiones.version_condiciones
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_webhook_pasarela_append_only ON aportes.webhook_pasarela;
+CREATE TRIGGER tg_webhook_pasarela_append_only
+  BEFORE UPDATE OR DELETE ON aportes.webhook_pasarela
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();

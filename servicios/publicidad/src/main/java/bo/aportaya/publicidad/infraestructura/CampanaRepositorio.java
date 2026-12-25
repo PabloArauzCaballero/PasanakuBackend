@@ -145,14 +145,19 @@ public class CampanaRepositorio {
                 .where(DSL.field("id", UUID.class).eq(id)));
     }
 
-    /** Suma al consumido de la campana. Lo acota {@code ck_campana_pub_consumo}. */
-    public void sumarConsumo(DSLContext dsl, UUID campanaId, BigDecimal monto) {
-        dsl.update(DSL.table(DSL.name(ESQUEMA, "campana_publicitaria")))
-                .set(
-                        DSL.field("presupuesto_consumido", BigDecimal.class),
-                        DSL.field("presupuesto_consumido", BigDecimal.class).plus(monto))
-                .where(DSL.field("id", UUID.class).eq(campanaId))
-                .execute();
+    /**
+     * Suma al consumido de la campana CON la precondicion en la escritura (regla 96.3.2, F1.L5.M29): solo suma si
+     * {@code consumido + monto <= presupuesto_total}. Devuelve {@code false} si el tope no alcanza; la base sigue
+     * acotando con {@code ck_campana_pub_consumo}, pero ya no es la que responde.
+     */
+    public boolean sumarConsumo(DSLContext dsl, UUID campanaId, BigDecimal monto) {
+        var consumido = DSL.field("presupuesto_consumido", BigDecimal.class);
+        return dsl.update(DSL.table(DSL.name(ESQUEMA, "campana_publicitaria")))
+                        .set(consumido, consumido.plus(monto))
+                        .where(DSL.field("id", UUID.class).eq(campanaId))
+                        .and(consumido.plus(monto).le(DSL.field("presupuesto_total", BigDecimal.class)))
+                        .execute()
+                == 1;
     }
 
     /** Deja el conjunto sin entregar mas hoy. */

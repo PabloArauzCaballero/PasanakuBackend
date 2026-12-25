@@ -1,0 +1,8 @@
+  OK    · ninguna cifra desfasada en los planes 
+          cifras vigentes: 137 casos de uso · 393 tablas · 355 entidades · 224 restricciones · 65 ADR
+
+TODO OK
+rc=0
+sql/ generado: 393 tablas · 785 claves foráneas · 930 índices · 634 CHECK
+Sin pendientes a nivel de datos.
+sin deriva de esquema (ningun archivo de esquema cambio)

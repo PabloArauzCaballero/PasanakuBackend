@@ -19,6 +19,9 @@ CREATE INDEX IF NOT EXISTS ix_obligacion_aporte_estado
 CREATE INDEX IF NOT EXISTS ix_obligacion_aporte_fecha_vencimiento
   ON aportes.obligacion_aporte (fecha_vencimiento);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_preferencia_pago_automatico_participante_id
+  ON aportes.preferencia_pago_automatico (participante_id);
+
 CREATE INDEX IF NOT EXISTS ix_plan_regularizacion_participante_id
   ON aportes.plan_regularizacion (participante_id);
 
@@ -55,6 +58,14 @@ CREATE INDEX IF NOT EXISTS ix_intento_pago_orden_cobro_id
 CREATE INDEX IF NOT EXISTS ix_pago_obligacion_id
   ON aportes.pago (obligacion_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'aportes' AND c.relname = 'uq_pago_intento_pago_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX aportes.uq_pago_intento_pago_id;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_intento_pago_id
   ON aportes.pago (intento_pago_id);
 
@@ -67,11 +78,16 @@ CREATE INDEX IF NOT EXISTS ix_pago_estado
 CREATE INDEX IF NOT EXISTS ix_pago_fecha_hora_pago
   ON aportes.pago (fecha_hora_pago);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'aportes' AND c.relname = 'uq_pago_proveedor_id_referencia_proveedor'
+               AND NOT i.indnullsnotdistinct) THEN
+    DROP INDEX aportes.uq_pago_proveedor_id_referencia_proveedor;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_proveedor_id_referencia_proveedor
   ON aportes.pago (proveedor_id, referencia_proveedor) NULLS NOT DISTINCT;
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_comprobante_manual_pago_id
-  ON aportes.comprobante_manual (pago_id);
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_constancia_pago_pago_id
   ON aportes.constancia_pago (pago_id);
@@ -81,6 +97,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_constancia_pago_codigo_verificacion
 
 CREATE INDEX IF NOT EXISTS ix_reembolso_pago_id
   ON aportes.reembolso (pago_id);
+
+CREATE INDEX IF NOT EXISTS ix_historial_estado_pago_pago_id
+  ON aportes.historial_estado_pago (pago_id);
+
+CREATE INDEX IF NOT EXISTS ix_historial_estado_webhook_webhook_id
+  ON aportes.historial_estado_webhook (webhook_id);
+
+CREATE INDEX IF NOT EXISTS ix_historial_estado_reembolso_reembolso_id
+  ON aportes.historial_estado_reembolso (reembolso_id);
 
 CREATE INDEX IF NOT EXISTS ix_disputa_pago_pago_id
   ON aportes.disputa_pago (pago_id);
@@ -103,6 +128,14 @@ CREATE INDEX IF NOT EXISTS ix_movimiento_bancario_conciliado
 CREATE UNIQUE INDEX IF NOT EXISTS uq_conciliacion_pago_id
   ON aportes.conciliacion (pago_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'aportes' AND c.relname = 'uq_conciliacion_movimiento_bancario_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX aportes.uq_conciliacion_movimiento_bancario_id;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_conciliacion_movimiento_bancario_id
   ON aportes.conciliacion (movimiento_bancario_id);
 
@@ -123,6 +156,12 @@ CREATE INDEX IF NOT EXISTS ix_webhook_pasarela_recibido_en
 
 CREATE INDEX IF NOT EXISTS ix_webhook_pasarela_estado
   ON aportes.webhook_pasarela (estado);
+
+CREATE INDEX IF NOT EXISTS ix_webhook_clave_webhook_id
+  ON aportes.webhook_clave (webhook_id);
+
+CREATE INDEX IF NOT EXISTS ix_webhook_clave_recibido_en
+  ON aportes.webhook_clave (recibido_en);
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_tipo_cambio_moneda_destino_fecha_moneda_origen
   ON catalogo.tipo_cambio (moneda_destino, fecha, moneda_origen);

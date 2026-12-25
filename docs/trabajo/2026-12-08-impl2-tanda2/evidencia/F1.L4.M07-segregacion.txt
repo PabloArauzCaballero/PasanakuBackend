@@ -1,0 +1,13 @@
+> Task :servicios:cumplimiento:compileJava
+> Task :servicios:cumplimiento:classes
+> Task :servicios:cumplimiento:compileTestJava
+> Task :servicios:cumplimiento:testClasses
+
+> Task :servicios:cumplimiento:test
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+BUILD SUCCESSFUL in 32s
+38 actionable tasks: 14 executed, 24 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+tests="4" skipped="0" failures="0"

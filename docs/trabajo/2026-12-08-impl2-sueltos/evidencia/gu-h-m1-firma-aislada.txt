@@ -1,0 +1,4 @@
+Reproduccion AISLADA (solo la logica de firma de apps/movil/android/app/build.gradle.kts, sin plugin de Flutter ni SDK de Android)
+sin secretos: exit=1
+> Build de release SIN firma: faltan APORTAYA_KEYSTORE_FILE, APORTAYA_KEYSTORE_PASSWORD, APORTAYA_KEY_ALIAS, APORTAYA_KEY_PASSWORD. El release no se firma con la clave de depuracion. Defini esas varia
+con las 4 variables y un archivo: exit=0

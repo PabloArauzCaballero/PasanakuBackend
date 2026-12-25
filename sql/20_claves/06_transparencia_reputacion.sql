@@ -29,6 +29,16 @@ ALTER TABLE transparencia.componente_score
   ADD CONSTRAINT fk_componente_score_puntaje_id
   FOREIGN KEY (puntaje_id) REFERENCES transparencia.puntaje_reputacion (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE transparencia.desbloqueo_etapa DROP CONSTRAINT IF EXISTS fk_desbloqueo_etapa_etapa_id;
+ALTER TABLE transparencia.desbloqueo_etapa
+  ADD CONSTRAINT fk_desbloqueo_etapa_etapa_id
+  FOREIGN KEY (etapa_id) REFERENCES transparencia.etapa (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE transparencia.etapa DROP CONSTRAINT IF EXISTS fk_etapa_modelo_id;
+ALTER TABLE transparencia.etapa
+  ADD CONSTRAINT fk_etapa_modelo_id
+  FOREIGN KEY (modelo_id) REFERENCES transparencia.modelo_scoring (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE transparencia.evento_reputacion DROP CONSTRAINT IF EXISTS fk_evento_reputacion_grupo_id;
 ALTER TABLE transparencia.evento_reputacion
   ADD CONSTRAINT fk_evento_reputacion_grupo_id
@@ -58,6 +68,11 @@ ALTER TABLE transparencia.insignia_otorgada DROP CONSTRAINT IF EXISTS fk_insigni
 ALTER TABLE transparencia.insignia_otorgada
   ADD CONSTRAINT fk_insignia_otorgada_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE transparencia.logro_de_grupo DROP CONSTRAINT IF EXISTS fk_logro_de_grupo_grupo_id;
+ALTER TABLE transparencia.logro_de_grupo
+  ADD CONSTRAINT fk_logro_de_grupo_grupo_id
+  FOREIGN KEY (grupo_id) REFERENCES grupos.grupo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE transparencia.metrica_grupo DROP CONSTRAINT IF EXISTS fk_metrica_grupo_grupo_id;
 ALTER TABLE transparencia.metrica_grupo

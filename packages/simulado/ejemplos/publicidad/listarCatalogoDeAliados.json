@@ -1,0 +1,147 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarCatalogoDeAliados",
+  "metodo": "get",
+  "ruta": "/publicidad/catalogo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "publicacionId": "c47a0000-0000-4000-8000-0000000000d2",
+            "aliado": {
+              "socioId": "c47a0000-0000-4000-8000-0000000000a1",
+              "nombre": "Aliado de demostración 1 · Almacén",
+              "logoUrl": null
+            },
+            "titulo": "Bolsa de verduras de demostración",
+            "descripcion": "Oferta de DEMOSTRACIÓN (sintética).",
+            "imagenUrl": "https://cdn.ejemplo.invalid/demo.webp",
+            "precio": {
+              "monto": "40.00",
+              "moneda": "BOB"
+            },
+            "entregaEstimadaDias": 1,
+            "publicadaDesde": "2026-12-04T12:00:00Z",
+            "vigenteHasta": null,
+            "categoria": {
+              "codigo": "ALMACEN",
+              "nombre": "Almacén y abarrotes"
+            },
+            "calificacion": {
+              "promedio": null,
+              "cantidad": 0
+            }
+          },
+          {
+            "publicacionId": "c47a0000-0000-4000-8000-0000000000d1",
+            "aliado": {
+              "socioId": "c47a0000-0000-4000-8000-0000000000a1",
+              "nombre": "Aliado de demostración 1 · Almacén",
+              "logoUrl": null
+            },
+            "titulo": "Canasta familiar de demostración",
+            "descripcion": "Oferta de DEMOSTRACIÓN (sintética).",
+            "imagenUrl": "https://cdn.ejemplo.invalid/demo.webp",
+            "precio": {
+              "monto": "85.00",
+              "moneda": "BOB"
+            },
+            "entregaEstimadaDias": 2,
+            "publicadaDesde": "2026-12-04T12:00:00Z",
+            "vigenteHasta": null,
+            "categoria": {
+              "codigo": "ALMACEN",
+              "nombre": "Almacén y abarrotes"
+            },
+            "calificacion": {
+              "promedio": "4.5",
+              "cantidad": 2
+            }
+          },
+          {
+            "publicacionId": "c47a0000-0000-4000-8000-0000000000d3",
+            "aliado": {
+              "socioId": "c47a0000-0000-4000-8000-0000000000a2",
+              "nombre": "Aliado de demostración 2 · Tecnología",
+              "logoUrl": null
+            },
+            "titulo": "Auriculares de demostración",
+            "descripcion": "Oferta de DEMOSTRACIÓN (sintética).",
+            "imagenUrl": "https://cdn.ejemplo.invalid/demo.webp",
+            "precio": {
+              "monto": "320.00",
+              "moneda": "BOB"
+            },
+            "entregaEstimadaDias": 5,
+            "publicadaDesde": "2026-12-04T12:00:00Z",
+            "vigenteHasta": null,
+            "categoria": {
+              "codigo": "TECNOLOGIA",
+              "nombre": "Tecnología"
+            },
+            "calificacion": {
+              "promedio": "3.0",
+              "cantidad": 1
+            }
+          }
+        ],
+        "proximoFecha": null,
+        "proximoId": null,
+        "proximoCursor": "djEKUFJFQ0lPX0FTQwplZmQ2N2MxNzBjNTRkNGVlCjMyMC4wMApjNDdhMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwZDM"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoFecha": null,
+        "proximoId": null,
+        "proximoCursor": null
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "publicacionId": "c47a0000-0000-4000-8000-0000000000d9",
+            "aliado": {
+              "socioId": "c47a0000-0000-4000-8000-0000000000a2",
+              "nombre": "Aliado de demostración 2 · Tecnología",
+              "logoUrl": null
+            },
+            "titulo": "Oferta sin categoría ni reseñas",
+            "descripcion": null,
+            "imagenUrl": null,
+            "precio": {
+              "monto": "0.01",
+              "moneda": "BOB"
+            },
+            "entregaEstimadaDias": 30,
+            "publicadaDesde": "2026-12-04T12:00:00Z",
+            "vigenteHasta": null,
+            "categoria": null,
+            "calificacion": {
+              "promedio": null,
+              "cantidad": 0
+            }
+          }
+        ],
+        "proximoFecha": null,
+        "proximoId": null,
+        "proximoCursor": null
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU140-01",
+        "mensaje": "Ese orden no existe. Usa RECIENTES, PRECIO_ASC, PRECIO_DESC o MEJOR_CALIFICADOS.",
+        "detalle": {},
+        "trazaId": "traza-listarCatalogoDeAliados-rechazo"
+      }
+    }
+  }
+}

@@ -2,18 +2,17 @@ package bo.aportaya.garantia.web;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import bo.aportaya.garantia.aplicacion.CU29DevolverFondo;
+import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.CU67DisolverGrupo;
+import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
 import bo.aportaya.garantia.dominio.CuadreDeDisolucion;
-import bo.aportaya.garantia.dominio.DevolucionDelFondo;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -25,7 +24,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -53,13 +51,19 @@ class GarantiaControllerWebTest {
     private MockMvc mvc;
 
     @MockitoBean
-    private CU29DevolverFondo cu29;
+    private AdministradorDelGrupo administradorDelGrupo;
 
     @MockitoBean
     private CU66ReemplazarParticipante cu66;
 
     @MockitoBean
+    private ReclamosEnCurso reclamosEnCurso;
+
+    @MockitoBean
     private CU67DisolverGrupo cu67;
+
+    @MockitoBean
+    private bo.aportaya.garantia.aplicacion.CU67DisolverConCifrasDeSusDuenos cu67ConCifras;
 
     private static Dinero bob(String monto) {
         return Dinero.de(monto, Moneda.BOB);
@@ -70,57 +74,15 @@ class GarantiaControllerWebTest {
     class DevolverFondo {
 
         @Test
-        @DisplayName("CU-29 · el reparto viaja con el detalle por participante, no solo el total")
-        void repartoConDetalle() throws Exception {
-            when(cu29.devolver(any(), any()))
-                    .thenReturn(new CU29DevolverFondo.SalidaDevolucion(
-                            FONDO,
-                            bob("3000.00"),
-                            bob("2650.00"),
-                            bob("350.00"),
-                            List.of(new DevolucionDelFondo.Devolucion(PARTICIPANTE, bob("1000.00"), bob("883.34")))));
-
-            mvc.perform(post("/garantia/fondos/{id}/devolucion", GRUPO)
+        @DisplayName(
+                "F1.L2.M03 · devolver el fondo a pedido responde 410 AP-CU29-06: el cuerpo no decide la devolucion")
+        void devolucionAPedidoRetirada() throws Exception {
+            mvc.perform(post("/garantia/fondos/{grupoId}/devolucion", GRUPO)
                             .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"grupoCerrado\":true,\"deudasVivas\":0}"))
-                    .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.fondoId").value(FONDO.toString()))
-                    .andExpect(jsonPath("$.totalAportado.monto").value("3000.00"))
-                    .andExpect(jsonPath("$.totalDevuelto.monto").value("2650.00"))
-                    // Lo que el fondo se comio cubriendo incumplimientos: sin este
-                    // numero, la diferencia entre lo aportado y lo devuelto no se
-                    // explica y parece un faltante.
-                    .andExpect(jsonPath("$.consumidoPorCoberturas.monto").value("350.00"))
-                    // Y el detalle: cada uno tiene que poder ver SU numero.
-                    .andExpect(jsonPath("$.devoluciones[0].participanteId").value(PARTICIPANTE.toString()))
-                    .andExpect(jsonPath("$.devoluciones[0].aportado.monto").value("1000.00"))
-                    .andExpect(jsonPath("$.devoluciones[0].aDevolver.monto").value("883.34"));
-        }
-
-        @Test
-        @DisplayName("CU-29 · el estado del grupo y las deudas vivas llegan al caso de uso")
-        void loQueLlegaAlCasoDeUso() throws Exception {
-            when(cu29.devolver(any(), any()))
-                    .thenReturn(new CU29DevolverFondo.SalidaDevolucion(
-                            FONDO, bob("0.00"), bob("0.00"), bob("0.00"), List.of()));
-
-            mvc.perform(post("/garantia/fondos/{id}/devolucion", GRUPO)
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"grupoCerrado\":false,\"deudasVivas\":2}"))
-                    .andExpect(status().isCreated());
-
-            var capturada = ArgumentCaptor.forClass(CU29DevolverFondo.EntradaDevolucion.class);
-            verify(cu29).devolver(capturada.capture(), any());
-            // Devolver el fondo con deudas vivas o con el grupo abierto es lo que el
-            // caso de uso tiene que poder rechazar; si estos dos no llegaran, no podria.
-            org.assertj.core.api.Assertions.assertThat(capturada.getValue().grupoCerrado())
-                    .isFalse();
-            org.assertj.core.api.Assertions.assertThat(capturada.getValue().deudasVivas())
-                    .isEqualTo(2);
-            org.assertj.core.api.Assertions.assertThat(capturada.getValue().grupoId())
-                    .isEqualTo(GRUPO);
+                    .andExpect(status().isGone())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU29-06"));
         }
 
         @Test
@@ -131,7 +93,6 @@ class GarantiaControllerWebTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"deudasVivas\":0}"))
                     .andExpect(status().isBadRequest());
-            verifyNoInteractions(cu29);
         }
     }
 
@@ -141,19 +102,13 @@ class GarantiaControllerWebTest {
 
         private static final String CUERPO =
                 """
-                {"causal":"MORA_GENERALIZADA","motivo":"seis de diez cupos en mora por tres periodos",
-                 "totalAportado":{"monto":"12000.00","moneda":"BOB"},
-                 "totalEntregado":{"monto":"9000.00","moneda":"BOB"},
-                 "masaDisponible":{"monto":"3000.00","moneda":"BOB"},
-                 "posiciones":[{"participanteId":"b3000000-0000-4000-8000-000000000005",
-                                "aportado":{"monto":"1200.00","moneda":"BOB"},
-                                "recibido":{"monto":"0.00","moneda":"BOB"}}]}
+                {"causal":"MORA_GENERALIZADA","motivo":"seis de diez cupos en mora por tres periodos"}
                 """;
 
         @Test
         @DisplayName("CU-67 · 201 con la masa repartida y la liquidación de cada participante")
         void disolucionCuadrada() throws Exception {
-            when(cu67.iniciar(any(), any()))
+            when(cu67ConCifras.iniciar(eq(GRUPO), any(), any(), any()))
                     .thenReturn(new CU67DisolverGrupo.SalidaDisolucion(
                             DISOLUCION,
                             "INICIADA",
@@ -181,7 +136,7 @@ class GarantiaControllerWebTest {
         @Test
         @DisplayName("CU-67 · iniciar dos veces la misma disolución responde 200, no abre otra")
         void disolucionRepetida() throws Exception {
-            when(cu67.iniciar(any(), any()))
+            when(cu67ConCifras.iniciar(eq(GRUPO), any(), any(), any()))
                     .thenReturn(new CU67DisolverGrupo.SalidaDisolucion(
                             DISOLUCION, "INICIADA", bob("0.00"), bob("0.00"), bob("0.00"), List.of(), false));
 
@@ -194,6 +149,20 @@ class GarantiaControllerWebTest {
         }
 
         @Test
+        @DisplayName(
+                "F1.L2.M04 / 4.0.0 · 400: un importe en el cuerpo de la disolucion no se acepta (las cifras las leen sus duenos)")
+        void importeNegativo() throws Exception {
+            mvc.perform(post("/garantia/grupos/{id}/disolucion", GRUPO)
+                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(CUERPO.replace(
+                                    "}", ",\"masaDisponible\":{\"monto\":\"-3000.00\",\"moneda\":\"BOB\"}}")))
+                    .andExpect(status().isBadRequest());
+            verifyNoInteractions(cu67);
+            verifyNoInteractions(cu67ConCifras);
+        }
+
+        @Test
         @DisplayName("CU-67 · 400: una causal de disolución que el contrato no enumera")
         void causalFueraDelContrato() throws Exception {
             mvc.perform(post("/garantia/grupos/{id}/disolucion", GRUPO)
@@ -202,6 +171,7 @@ class GarantiaControllerWebTest {
                             .content(CUERPO.replace("MORA_GENERALIZADA", "SE_PELEARON")))
                     .andExpect(status().isBadRequest());
             verifyNoInteractions(cu67);
+            verifyNoInteractions(cu67ConCifras);
         }
 
         @Test

@@ -74,7 +74,7 @@ final class DoblesDeLaCoreografia {
         UUID lista = UUID.randomUUID();
         dsl.execute(
                 """
-                INSERT INTO auditoria.lista_restrictiva_externa
+                INSERT INTO cumplimiento.lista_restrictiva_externa
                     (id, nombre_lista, version, fecha_actualizacion, registros)
                 VALUES (?, ?, '1', now(), 1)
                 """,
@@ -82,7 +82,7 @@ final class DoblesDeLaCoreografia {
                 "lista-" + lista.toString().substring(0, 8));
         dsl.execute(
                 """
-                INSERT INTO auditoria.coincidencia_lista
+                INSERT INTO cumplimiento.coincidencia_lista
                     (id, lista_id, usuario_id, nombre_coincidente, puntaje_similitud, estado)
                 VALUES (gen_random_uuid(), ?, ?, ?, 0.95, 'CONFIRMADA')
                 """,
@@ -94,7 +94,7 @@ final class DoblesDeLaCoreografia {
     boolean hayCoincidenciaConfirmada(UUID usuarioId) {
         Integer cuantas = (Integer) dsl.fetchOne(
                         """
-                        SELECT count(*)::int FROM auditoria.coincidencia_lista
+                        SELECT count(*)::int FROM cumplimiento.coincidencia_lista
                          WHERE usuario_id = ? AND estado = 'CONFIRMADA'
                         """,
                         usuarioId)

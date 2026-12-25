@@ -1,0 +1,27 @@
+Generado: /home/user/wt/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+Generado: /home/user/wt/apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
+Generado: /home/user/wt/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite, sesionarComite
+  transparencia: sellarBloque
+    from modelo import PREFIJOS, REPLICAS_GATEWAY, RUTAS_SENSIBLES
+ModuleNotFoundError: No module named 'modelo'
+    from modelo import PREFIJOS, REPLICAS_GATEWAY, RUTAS_SENSIBLES
+ModuleNotFoundError: No module named 'modelo'
+431 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+--- matriz negativa
+nucleo-financiero    con= 27 huecos=  0
+organizador          con= 18 huecos=  0
+publicidad           con= 50 huecos=  0
+tarifas              con= 10 huecos=  0
+transparencia        con= 12 huecos=  0
+TOTAL con=310 huecos=0
+--- criterios
+  - CU-08 · identidad: prueba sin criterio en la boveda — «correcto: exporta 3 personas con encabezado, sin correo ni telefono, y deja 3 filas de rastro de quien exporto»
+  - CU-08 · identidad: prueba sin criterio en la boveda — «limite: un filtro sin coincidencias exporta solo el encabezado y no deja rastro»
+  - CU-08 · identidad: prueba sin criterio en la boveda — «limite: una celda que empieza como formula se neutraliza y una con coma se entrecomilla»
+  - CU-08 · identidad: prueba sin criterio en la boveda — «invalido: sin origen de la peticion la exportacion falla cerrada y no deja rastro»
+--- boveda
+  OK    · ninguna cifra desfasada en los planes 
+          cifras vigentes: 134 casos de uso · 375 tablas · 340 entidades · 225 restricciones · 66 ADR
+
+TODO OK

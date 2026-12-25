@@ -9,7 +9,8 @@ import java.util.UUID;
  * capa web: es lo que permite probar el organismo sin levantar un servidor.
  */
 public record EntradaAutenticacion(
-        String telefonoE164,
+        /* El telefono E.164 o el correo con el que la persona dice quien es. */
+        String identificador,
         char[] credencial,
         String huella,
         String plataforma,
@@ -18,7 +19,38 @@ public record EntradaAutenticacion(
         String trazaId,
         Optional<String> factorPresentado,
         boolean operacionSensible,
-        Duration vigenciaDeSesion) {
+        Duration vigenciaDeSesion,
+        Optional<String> codigoCorreo) {
+
+    public EntradaAutenticacion(
+            String identificador,
+            char[] credencial,
+            String huella,
+            String plataforma,
+            String ip,
+            String agente,
+            String trazaId,
+            Optional<String> factorPresentado,
+            boolean operacionSensible,
+            Duration vigenciaDeSesion) {
+        this(
+                identificador,
+                credencial,
+                huella,
+                plataforma,
+                ip,
+                agente,
+                trazaId,
+                factorPresentado,
+                operacionSensible,
+                vigenciaDeSesion,
+                Optional.empty());
+    }
+
+    /** El contrato ya valido el formato: un correo es lo unico que lleva arroba. */
+    public boolean esCorreo() {
+        return identificador.indexOf('@') >= 0;
+    }
 
     /** El «usuario» del contexto mientras todavia no hay usuario autenticado. */
     public static final UUID PROCESO_INGRESO = UUID.fromString("00000000-0000-4000-8000-000000000004");

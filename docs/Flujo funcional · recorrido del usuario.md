@@ -54,7 +54,7 @@ dinero. Sin límite vigente a la fecha, la operación se **rechaza**.
 - **Precondición:** ninguna (es la puerta de entrada).
 - **Implementa:** [[CU-01 Registro y apertura de billetera]] — crea la identidad, corre la
   verificación documental básica y abre la billetera en el mismo acto (la cuenta de billetera
-  la abre `nucleo-financiero` al consumir el evento `identidad.usuario_creado`, patrón evento
+  la abre `nucleo-financiero` al consumir el evento `identidad.usuario_registrado`, patrón evento
   S4 de [[ADR-028 Mecánica de saga]]).
 - **Encadena:** [[CU-05 Aceptar contrato de adhesión y tarifario]] — el alta no queda firme
   hasta aceptar el contrato de adhesión y el tarifario vigente, con su hash guardado.
@@ -94,9 +94,9 @@ dinero. Sin límite vigente a la fecha, la operación se **rechaza**.
   — verificación documental reforzada y declaración de persona expuesta y beneficiario final.
 - **Estado que deja:** usuario con nivel **profundo**; límites altos habilitados.
 
-### RF-05 · Habilitarse como organizador
+### RF-05 · Habilitarse como organizador — RETIRADO (D25: el creador con KYC administra, sin habilitación previa)
 - **Precondición:** RF-04 (nivel profundo).
-- **Implementa:** [[CU-90 Postular a organizador y habilitarse]] — requisitos medibles,
+- **Implementaba (retirado):** [[CU-90 Postular a organizador y habilitarse]] — requisitos medibles,
   capacitación con vigencia y contrato de organizador firmado con hash.
 - **Estado que deja:** organizador habilitado.
 
@@ -105,7 +105,7 @@ dinero. Sin límite vigente a la fecha, la operación se **rechaza**.
 - **Implementa:** [[CU-20 Crear grupo y congelar tarifario]] — crea el grupo, fija cupos y
   turnos y **congela el tarifario** vigente para todo el ciclo del grupo.
 - **Estado que deja:** grupo activo con su reglamento y tarifario congelado; `nucleo-financiero`
-  abre la cuenta del grupo al consumir `grupos.grupo_activado` (evento S5).
+  abre la cuenta del grupo al consumir `grupos.grupo_creado` (evento S5).
 
 ---
 
@@ -144,13 +144,17 @@ dinero. Sin límite vigente a la fecha, la operación se **rechaza**.
 
 ## 5 · Turno y transparencia
 
-### RF-10 · Sortear el turno
-- **Actor:** organizador / sistema. **Disparador:** el grupo llega al momento del sorteo.
-- **Implementa:** [[CU-60 Sortear los turnos]] — sorteo determinista y **verificable**: el
-  orden de cobro queda sellado y cualquiera puede reproducir el resultado
-  ([[CU-61 Verificar públicamente el sorteo]]).
-- **Estado que deja:** orden de turnos fijado y publicado, sin que nadie tenga que “creerle”
-  al organizador.
+### RF-10 · Asignar el orden de cobro por calificación
+- **Actor:** organizador (inicia el grupo) / sistema. **Disparador:** el organizador inicia el grupo
+  (`POST /grupos/{id}/inicio`); la última firma ya no lo conforma sola.
+- **Implementa:** [[CU-137 Asignar el orden de cobro por calificación]] ([[ADR-059 Orden de cobro por calificación|ADR-059]],
+  2026-12-02) — en la misma transacción del inicio, el orden sale de la calificación interna de cada integrante:
+  **mejor puntaje cobra primero**, quien no tiene historial va al final, empates por fecha de ingreso. El organizador
+  no tiene lugar especial. Queda una foto inmutable de la calificación usada.
+- **Estado que deja:** orden de turnos fijado e **inamovible** (sin permutas ni subastas). Cada integrante ve el
+  orden de todos y que el criterio fue la calificación, y **solo su** puntaje con los factores que lo explican.
+- **Antes (retirado):** sorteo verificable ([[CU-60 Sortear los turnos]], 410). Los grupos ya sorteados conservan
+  su orden y su verificación ([[CU-61 Verificar públicamente el sorteo]], deprecado).
 
 ---
 

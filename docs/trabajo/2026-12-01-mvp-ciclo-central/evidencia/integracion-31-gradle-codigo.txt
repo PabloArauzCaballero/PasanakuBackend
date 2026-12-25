@@ -1,0 +1,24 @@
+Integración 31 @ 3c5f01b77 · gate de código
+=== ./gradlew spotlessCheck
+> Task :servicios:aportes:spotlessJavaCheck FAILED
+FAILURE: Build failed with an exception.
+Execution failed for task ':servicios:aportes:spotlessJavaCheck' (registered by plugin 'aportaya.base').
+BUILD FAILED in 12s
+exit=1
+GATE_ROJO
+=== ./gradlew check -x test -x jacocoTestCoverageVerification -x jacocoTestReport
+> Task :servicios:aportes:spotlessJavaCheck FAILED
+FAILURE: Build failed with an exception.
+Execution failed for task ':servicios:aportes:spotlessJavaCheck' (registered by plugin 'aportaya.base').
+BUILD FAILED in 16s
+exit=1
+GATE_ROJO
+=== ./gradlew testBarrido
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+4 tests completed, 1 failed
+> Task :servicios:aportes:testBarrido FAILED
+FAILURE: Build failed with an exception.
+Execution failed for task ':servicios:aportes:testBarrido'.
+BUILD FAILED in 26s
+exit=1
+GATE_ROJO

@@ -1,16 +1,12 @@
 package bo.aportaya.entregas;
 
 import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino.EntradaRegistro;
-import bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega.EntradaLiquidacion;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.EntradaOrden;
-import bo.aportaya.entregas.dominio.LiquidacionDeEntrega;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 
@@ -40,6 +36,9 @@ abstract class EscenarioDeDesembolso extends BaseDeEntregas {
         return OffsetDateTime.now(ZoneOffset.UTC).minusMinutes(2);
     }
 
+    /** Quien emite en la prueba (Tesoreria): un operador distinto de quien autorizo. */
+    protected ContextoSesion tesoreria;
+
     protected record Caso(UUID usuario, UUID entregaId, UUID cuentaId, UUID proveedorId, ContextoSesion ctx) {}
 
     /** Una entrega autorizada con cuenta verificada y fuera de enfriamiento. */
@@ -50,48 +49,31 @@ abstract class EscenarioDeDesembolso extends BaseDeEntregas {
 
         var cuenta = transaccion.execute(t -> cuentaCU.registrar(
                 new EntradaRegistro(
-                        "AHORRO",
-                        "Banco de Prueba",
-                        "4012345678",
-                        "cifrado:x",
-                        NOMBRE,
-                        DOCUMENTO,
-                        NOMBRE,
-                        DOCUMENTO,
-                        "BOB"),
+                        "AHORRO", "Banco de Prueba", "4012345678", NOMBRE, DOCUMENTO, NOMBRE, DOCUMENTO, "BOB"),
                 ctx));
         if (cuentaVerificada) {
-            transaccion.execute(t -> cuentaCU.verificar(cuenta.cuentaId(), "MICRODEPOSITO", ctx));
+            fixtura.verificadaPorElVerificador(cuenta.cuentaId());
             if (fueraDeEnfriamiento) {
                 // Se adelanta el reloj de la cuenta: esperar 24 horas en una prueba no
                 // prueba nada, y lo que se verifica es que el plazo GUARDADO se respeta.
                 dsl.execute(
-                        "UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour' WHERE id = ?",
+                        """
+                        UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour'
+                        WHERE id = ?""",
                         cuenta.cuentaId());
             }
         }
 
-        var entrega = transaccion.execute(t -> entregaCU.liquidar(
-                new EntradaLiquidacion(
-                        escenario.grupoId(),
-                        escenario.periodoId(),
-                        escenario.turnoId(),
-                        escenario.cupoId(),
-                        escenario.participanteId(),
-                        bob("6000.00"),
-                        bob("6000.00"),
-                        List.of(new LiquidacionDeEntrega.Deduccion(
-                                "COMISION_PLATAFORMA", "Comision", bob("18.00"), UUID.randomUUID(), true)),
-                        "TRANSFERENCIA_BANCARIA",
-                        LocalDate.now()),
-                ctx));
-        ContextoSesion supervisor = contextoDe(fixtura.usuario());
-        transaccion.execute(t -> entregaCU.autorizar(entrega.entregaId(), supervisor));
+        UUID entregaId = entregaFondeada(escenario, "TRANSFERENCIA_BANCARIA", ctx);
+        // H9: autorizar y emitir son actos de operador; Riesgos autoriza y Tesoreria (otra persona, R1) emite.
+        ContextoSesion supervisor = deOperador();
+        tesoreria = deOperador();
+        transaccion.execute(t -> entregaCU.autorizar(entregaId, null, supervisor));
 
-        return new Caso(usuario, entrega.entregaId(), cuenta.cuentaId(), fixtura.proveedor(), ctx);
+        return new Caso(usuario, entregaId, cuenta.cuentaId(), fixtura.proveedor(), ctx);
     }
 
     protected EntradaOrden orden(Caso c, String clave) {
-        return new EntradaOrden(c.entregaId(), c.proveedorId(), c.cuentaId(), "Entrega de turno 1", clave, true);
+        return new EntradaOrden(c.entregaId(), c.proveedorId(), c.cuentaId(), "Entrega de turno 1", clave, false, null);
     }
 }

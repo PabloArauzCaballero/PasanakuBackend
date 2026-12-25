@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "inversiones.saldo_reservado",
+  "description": "Carga de aportaya.inversiones.saldo_reservado. Extraido de: servicios/inversiones/src/main/java/bo/aportaya/inversiones/aplicacion/AplicadorDeInstrucciones.java",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "additionalProperties": false
+}

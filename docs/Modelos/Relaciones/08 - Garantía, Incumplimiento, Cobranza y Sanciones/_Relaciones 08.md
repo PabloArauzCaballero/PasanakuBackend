@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/08-garantia-incumplimiento-cobranza-y-sanciones
 modulo: "08 — Garantía, Incumplimiento, Cobranza y Sanciones"
-relaciones_fk: 99
+relaciones_fk: 117
 ---
 
 # 08 — Garantía, Incumplimiento, Cobranza y Sanciones · relaciones
 
-Las **99 claves foráneas** que salen de las tablas de este módulo.
+Las **117 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -30,10 +30,6 @@ Las **99 claves foráneas** que salen de las tablas de este módulo.
 | [[apelacion_sancion.apelante_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[apelacion_sancion.resuelta_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[apelacion_sancion.sancion_id → sancion]] | [[sancion]] | — | no |
-| [[aval_participante.avalista_usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
-| [[aval_participante.grupo_id → grupo]] | [[grupo]] | ↗ 02 | no |
-| [[aval_participante.participante_avalado_id → participante]] | [[participante]] | ↗ 02 | no |
-| [[aval_participante.token_aceptacion_id → token_verificacion]] | [[token_verificacion]] | ↗ 01 | sí |
 | [[candidato_reemplazo.reemplazo_id → reemplazo_participante]] | [[reemplazo_participante]] | — | no |
 | [[candidato_reemplazo.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[castigo_deuda.aprobado_por → usuario]] | [[usuario]] | ↗ 01 | no |
@@ -58,15 +54,10 @@ Las **99 claves foráneas** que salen de las tablas de este módulo.
 | [[devolucion_fondo.participante_id → participante]] | [[participante]] | ↗ 02 | no |
 | [[disolucion_anticipada.acuerdo_grupo_id → acuerdo]] | [[acuerdo]] | ↗ 02 | sí |
 | [[disolucion_anticipada.grupo_id → grupo]] | [[grupo]] | ↗ 02 | no |
-| [[ejecucion_aval.aval_id → aval_participante]] | [[aval_participante]] | — | no |
-| [[ejecucion_aval.deuda_id → deuda_participante]] | [[deuda_participante]] | — | no |
-| [[ejecucion_aval.pago_id → pago]] | [[pago]] | ↗ 03 | sí |
-| [[ejecucion_aval.registro_id → registro_incumplimiento]] | [[registro_incumplimiento]] | — | no |
 | [[evidencia_incumplimiento.aportada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[evidencia_incumplimiento.registro_id → registro_incumplimiento]] | [[registro_incumplimiento]] | — | no |
 | [[fondo_garantia.cuenta_contable_id → cuenta_contable]] | [[cuenta_contable]] | ↗ 03 | no |
 | [[fondo_garantia.grupo_id → grupo]] | [[grupo]] | ↗ 02 | sí |
-| [[fondo_garantia.politica_cobertura_id → politica_cobertura]] | [[politica_cobertura]] | — | no |
 | [[gestion_cobranza.estrategia_id → estrategia_cobranza]] | [[estrategia_cobranza]] | — | no |
 | [[gestion_cobranza.gestor_asignado_id → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[gestion_cobranza.registro_id → registro_incumplimiento]] | [[registro_incumplimiento]] | — | no |
@@ -82,9 +73,6 @@ Las **99 claves foráneas** que salen de las tablas de este módulo.
 | [[movimiento_fondo.asiento_contable_id → asiento_contable]] | [[asiento_contable]] | ↗ 03 | sí |
 | [[movimiento_fondo.fondo_id → fondo_garantia]] | [[fondo_garantia]] | — | no |
 | [[movimiento_fondo.registrado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
-| [[plan_contingencia.acuerdo_grupo_id → acuerdo]] | [[acuerdo]] | ↗ 02 | sí |
-| [[plan_contingencia.grupo_id → grupo]] | [[grupo]] | ↗ 02 | no |
-| [[politica_cobertura.grupo_id → grupo]] | [[grupo]] | ↗ 02 | sí |
 | [[politica_sancion.grupo_id → grupo]] | [[grupo]] | ↗ 02 | sí |
 | [[promesa_pago.gestion_id → gestion_cobranza]] | [[gestion_cobranza]] | — | no |
 | [[promesa_pago.registrada_por → usuario]] | [[usuario]] | ↗ 01 | sí |

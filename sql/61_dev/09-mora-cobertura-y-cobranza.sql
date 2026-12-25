@@ -1,5 +1,5 @@
 -- Qué pasa cuando alguien no paga: expediente de incumplimiento con notificación probada y descargo abierto, cobertura del fondo de garantía, deuda subrogada a nombre del moroso y gestión de cobranza en etapa temprana.
--- GENERADO desde seeders/dev/09-mora-cobertura-y-cobranza.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/09-mora-cobertura-y-cobranza.json — no editar a mano.
 
 -- Estado NOTIFICADO: se detectó, se notificó y corre el plazo de descargo. Todavía no hay sanción.
 DO $siembra$
@@ -46,7 +46,7 @@ DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
     INSERT INTO transaccion_billetera (tipo, estado, moneda, monto_total, grupo_id, origen_tipo, origen_id, canal, clave_idempotencia, hash_registro, ocurrida_en, registrada_en) VALUES
-      ('COBERTURA_GARANTIA', 'APLICADA', 'BOB', 500.0, (SELECT id FROM grupo WHERE codigo_publico = 'GRP-DEMO-01'), 'COBERTURA_INCUMPLIMIENTO', (SELECT id FROM cobertura_incumplimiento LIMIT 1), 'BATCH', 'demo-cobertura-p2-04', '', now() - interval '3 days', now() - interval '3 days')
+      ('COBERTURA_GARANTIA', 'APLICADA', 'BOB', 500.0, (SELECT id FROM grupo WHERE codigo_publico = 'GRP-DEMO-01'), 'COBERTURA_INCUMPLIMIENTO', (SELECT c.id FROM cobertura_incumplimiento c JOIN fondo_garantia f ON f.id = c.fondo_id JOIN grupo g ON g.id = f.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01'), 'BATCH', 'demo-cobertura-p2-04', '', now() - interval '3 days', now() - interval '3 days')
     ON CONFLICT (COALESCE(iniciada_por, '00000000-0000-0000-0000-000000000000'::uuid), origen_tipo, clave_idempotencia) DO NOTHING;
   END IF;
 END $siembra$;
@@ -64,8 +64,8 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO movimiento_fondo (fondo_id, asiento_contable_id, tipo, monto, saldo_resultante, referencia_tipo, referencia_id, descripcion, fecha, registrado_por) VALUES
-      ((SELECT f.id FROM fondo_garantia f JOIN grupo g ON g.id = f.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01'), NULL, 'COBERTURA_APLICADA', 500.0, 100.0, 'cobertura_incumplimiento', (SELECT id FROM cobertura_incumplimiento WHERE registro_id = (SELECT id FROM registro_incumplimiento WHERE codigo_expediente = 'INC-DEMO-0001')), 'Cobertura del aporte impago del período 2 — USR000004', now() - interval '3 days', (SELECT id FROM usuario WHERE codigo_publico = 'USR000007'))
+    INSERT INTO movimiento_fondo (fondo_id, asiento_contable_id, tipo, monto, saldo_resultante, referencia_tipo, referencia_id, descripcion, fecha, registrado_por, clave_idempotencia) VALUES
+      ((SELECT f.id FROM fondo_garantia f JOIN grupo g ON g.id = f.grupo_id WHERE g.codigo_publico = 'GRP-DEMO-01'), NULL, 'COBERTURA_APLICADA', 500.0, 100.0, 'cobertura_incumplimiento', (SELECT id FROM cobertura_incumplimiento WHERE registro_id = (SELECT id FROM registro_incumplimiento WHERE codigo_expediente = 'INC-DEMO-0001')), 'Cobertura del aporte impago del período 2 — USR000004', now() - interval '3 days', (SELECT id FROM usuario WHERE codigo_publico = 'USR000007'), 'semilla-dev-09-movimiento_fondo-1')
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;

@@ -22,7 +22,7 @@
 #   AP-CU19-03  APROBACION_REQUERIDA  · sin firma el reembolso no sale
 #   AP-CU19-04  MISMO_SOLICITANTE     · quien aprueba no es quien solicito (R-SEG-04)
 #   AP-CU19-05  PROVEEDOR_SIN_SOPORTE · aca: motivo de reembolso que la DDL no admite.
-#                                       Ver el hueco declarado en planes/informes/carril-3A.md
+#                                       Ver el hueco declarado en docs/planes/informes/carril-3A.md
 #   AP-CU19-06  DISPUTA_DUPLICADA     · el proveedor reenvia; una disputa por pago
 #
 # CU-99 · Dar de alta un proveedor de pago y enrutar el cobro
@@ -33,19 +33,66 @@
 #   AP-CU99-04  SIN_COBERTURA         · ningun proveedor sano al que conmutar
 #   AP-CU99-05  CREDENCIAL_EN_TABLA   · ninguna clave entra a la fila, ni disfrazada
 #   AP-CU99-06  PROVEEDOR_DEGRADADO   · salud bajo el umbral: sale de la cola
+#   AP-CU99-07  DINERO_REAL_DESHABILITADO · D30: interruptor `aportaya.dinero-real.habilitado`=false; todo adaptador real
+#               se niega (422, detalle.operacion). Beta cerrada: solo opera la pasarela simulada.
 #
 # CU-100 · Recibir el webhook de la pasarela (carril PR4-seguridad, Q-02 DECIDIDA 2026-09-21)
 #   Sin codigos AP-CU100-xx: no lanza ErrorDeNegocio. Responde 401 (firma/ventana
 #   invalida, sin distinguir el motivo) o 200 con `estado` PROCESADO/DUPLICADO/
 #   DESCARTADO. Ver docs/auditoria-produccion/idempotencia-scope.md y
 #   docs/auditoria-produccion/carriles/PR4-seguridad.md §H1.S2.
+#
+# CU-21 (recaudo del pozo) · Cuanto del pozo del periodo es caja confirmada (carril C, H8)
+#   AP-CU21-05  RECAUDO_INCONSISTENTE · el periodo no tiene obligaciones, o mezcla monedas
+#   AP-CU21-06  OBLIGACION_AJENA      · la obligacion no es de quien paga
+#   AP-CU21-07  NO_VERIFICABLE        · grupos no contesta al verificarla: se deniega
+#
+# CU-21 (calendario de obligaciones) · Generar una obligacion por cupo al abrir el periodo (H8.S1.M1)
+#   AP-CU21-08  PERIODO_NO_CONFIRMADO     · grupos no contesto, contesto por otro periodo, o informo
+#                                           cupos/importes/fechas que no se pueden usar
+#   AP-CU21-09  CALENDARIO_NO_DISPONIBLE  · no hay calendario de feriados cargado para el anio:
+#                                           no se calcula el vencimiento, no se cuenta corrido
+#   AP-CU21-10  LO_FIJA_EL_SERVIDOR       · el cobro trajo canal, recargo, proveedor o esManual: los
+#                                           fija el servidor (F1.L1.M11)
+#   AP-CU21-11  OPERACION_RETIRADA        · (410) el cobro por cuerpo ya no existe: actualiza la app y paga con
+#                                           `pagarCuotaConSaldo` (D28; la ruta responde solo este 410)
+#   (el periodo que no esta ABIERTO responde AP-CU21-04)
+#
+# CU-21 (orden de cobro) · La comision de Pasanaku como linea aparte del mismo QR (H3.S8.M3, D21)
+#   AP-CU21-12  COMISION_NO_DISPONIBLE · tarifas no contesto, no tiene concepto, la cotizo en otra moneda, con un total que
+#                                        no cuadra o ya vencida: la orden NO se emite (ni se inventa ni se omite la comision)
 openapi: 3.1.0
 info:
   title: aportes
-  version: 1.0.0
+  version: 2.3.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    2.3.0 (2026-12-10) · H3.S1.M4 (pago automatico opcional de la cuota, supuesto a confirmar con Pablo). ADITIVO y COMPATIBLE:
+    dos operaciones nuevas, ninguna ruta ni esquema existente cambia. `consultarMiPagoAutomatico` y `fijarMiPagoAutomatico`
+    (`/aportes/participantes/{participanteId}/pago-automatico`) encienden o apagan la preferencia de la persona: solo la
+    persona titular de la participacion (404 sin cuerpo para la ajena, como `listarMisObligacionesAbiertas`). Con la
+    preferencia encendida, un trabajo diario (00:30 La Paz, ShedLock) cobra la cuota COMPLETA con el saldo de la billetera AL
+    VENCER la fecha limite, solo si el saldo la cubre, con la clave `auto:<obligacionId sin guiones>`; si no alcanza no cobra
+    parcial y la cuota sigue por el camino normal (pago manual y mora).
+
+    2.2.0 (2026-12-10) · H3.S8.M3 (D21, Pablo, a confirmar): la comision de Pasanaku es un porcentaje UNICO sobre la cuota, sin
+    descuentos ni exenciones, y viaja en el MISMO QR como linea aparte; nunca sale del pozo. ADITIVO y COMPATIBLE: ninguna
+    ruta ni esquema cambia de forma. (1) La orden de cobro (`aportes.orden_cobro`) suma a la cuota `monto_comision` y
+    `cotizacion_comision_id`; su `monto_exacto` es el TOTAL del QR (cuota + comision) y es lo que la pasarela confirma por
+    `recibirWebhookPasarela`: con comision cero (tarifario gratuito, todas las ordenes de antes) es la cuota, como siempre.
+    (2) A la obligacion se le acredita SOLO la cuota (`aportes.aporte_cobrado` lleva la cuota, sin comision). (3) La comision
+    sale APARTE como `aportes.comision_de_orden_cobrada` (pacto `contratos/pactos/aportes-tarifas-comision-cobrada.json`)
+    para que `tarifas` la devengue y la asiente. (4) Emitir la orden consulta a `tarifas` (`cotizarComision`, pacto
+    `contratos/pactos/aportes-tarifas-cotizar-comision.json`); si no contesta, 422 `AP-CU21-12` y no hay orden. El
+    porcentaje NO es de este servicio: lo publica `tarifas` (parametro financiero, regla 97.5.4).
+
+    2.0.0 (2026-12-09, D28) es INCOMPATIBLE (reglas 96.4.1 y 98.1.3): se RETIRA el cobro de cuota
+    por cuerpo (`POST /aportes/obligaciones/{obligacionId}/pagos`, CU-21; queda como `cobroDeCuotaRetirado`, 410) y su
+    esquema de entrada. La app movil ya paga con
+    `pagarCuotaConSaldo`. La ruta sigue publicada solo para las apps viejas y responde `410` AP-CU21-11
+    OPERACION_RETIRADA («actualiza la app») sin efecto alguno. Se borra cuando la telemetria no muestre llamadas. `pagarCuotaConSaldo` no cambia.
 
 servers:
   - url: /api/v1
@@ -53,12 +100,33 @@ servers:
 paths:
   /aportes/obligaciones/{obligacionId}/pagos:
     post:
-      operationId: cobrarAporte                # CU-21
-      summary: Acreditar el pago de una obligacion de aporte
+      operationId: cobroDeCuotaRetirado        # CU-21
+      summary: RETIRADA (410) · el cobro de cuota por cuerpo; usar pagarCuotaConSaldo
+      deprecated: true
       description: >-
-        El dinero lo mueve nucleo-financiero (invariante 12): esta operacion aplica el
-        pago a la obligacion y pide el movimiento por evento. La clave de idempotencia
-        se valida ANTES de escribir.
+        RETIRADA en 2.0.0 (D28): responde 410 AP-CU21-11 sin efecto y sin leer el cuerpo; el mensaje pide actualizar la
+        app. Se borra del contrato cuando la telemetria no muestre llamadas.
+      parameters:
+        - name: obligacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU21-11 OPERACION_RETIRADA
+        '401': { description: Sin sesion }
+        '403': { description: Sin BILLETERA_OPERAR }
+
+  /aportes/obligaciones/{obligacionId}/pago-con-saldo:
+    post:
+      operationId: pagarCuotaConSaldo          # CU-21
+      summary: Pagar el pendiente de una cuota con el saldo de la billetera
+      description: >-
+        F1.L1.M11. El cliente no dicta nada del cobro: el monto es el pendiente de la obligacion
+        leido por el servidor, el canal es el saldo de la billetera (P-06) y la referencia la fija
+        el servidor. El cuerpo es opcional y no admite campos: un `monto`, `canal` o `recargo`
+        se rechaza como campo no declarado (400). El recargo por mora es su propia obligacion.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
         - name: obligacionId
@@ -66,17 +134,24 @@ paths:
           required: true
           schema: { type: string, format: uuid }
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/EntradaCobro' }
+            schema: { $ref: '#/components/schemas/EntradaPagoConSaldo' }
       responses:
+        '201':
+          description: Cuota pagada con el saldo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCobro' }
         '200':
-          description: Pago acreditado, o el mismo de un reintento
+          description: La misma respuesta de un reintento con la misma clave
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaCobro' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU21-01 OBLIGACION_NO_VIGENTE · AP-CU21-04 PERIODO_CERRADO
+        # AP-CU21-06 OBLIGACION_AJENA · AP-CU21-07 NO_VERIFICABLE
 
   /pagos/{pagoId}/reembolsos:
     post:
@@ -102,7 +177,18 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaReembolso' }
+        '404':
+          description: >-
+            El pago no existe o no es de quien pide (F1.L1.M07, BOLA): la misma respuesta para los dos casos,
+            sin cuerpo, para no confirmar que el pago de otro existe
+        '400':
+          description: >-
+            B-01 · el cuerpo no cumple el contrato, p. ej. `monto.monto` negativo ("-50.00") o con otro formato:
+            `AP-VAL-01` con el error en el campo `monto.monto` (sobre de validacion de plataforma, no `Error`:
+            su `codigo` no es de un CU). No se solicita nada.
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU19-01 PAGO_NO_REEMBOLSABLE · AP-CU19-02 MONTO_INVALIDO: monto 0.00 (B-01), moneda distinta a la del
+        # pago, monto que excede lo disponible, o la misma Idempotency-Key con otro monto o persona.
 
   /pagos/reembolsos/{reembolsoId}/aprobacion:
     post:
@@ -153,6 +239,25 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /pagos/proveedores:
+    get:
+      operationId: listarProveedoresDePago      # Sistemas › Proveedores (2026-10-29)
+      summary: Los proveedores de pago dados de alta, por prioridad
+      description: >-
+        Solo lectura de aportes.proveedor_pago. Nunca devuelve referencia_credenciales ni url_base. Orden prioridad y
+        codigo. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+      responses:
+        '200':
+          description: Los proveedores
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 200
+                items: { $ref: '#/components/schemas/ProveedorDePagoResumen' }
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          description: Sin sesion
     post:
       operationId: darDeAltaProveedor          # CU-99
       summary: Dar de alta un proveedor de pago
@@ -174,6 +279,32 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaProveedor' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /pagos/webhooks-recibidos:
+    get:
+      operationId: listarWebhooksRecibidos      # Sistemas › Webhooks (2026-10-29)
+      summary: Los ultimos webhooks recibidos de las pasarelas
+      description: >-
+        Solo lectura de aportes.webhook_pasarela, del mas reciente al mas viejo (recibido_en desc, id). Nunca devuelve
+        el payload, la firma, la clave de idempotencia ni el error de procesamiento en crudo. Exige TABLERO_SISTEMAS_VER
+        o AUDITORIA_LEER.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200':
+          description: Los webhooks
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 100
+                items: { $ref: '#/components/schemas/WebhookRecibido' }
+        '400':
+          description: limite fuera de su dominio
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          description: Sin sesion
 
   /pagos/enrutamiento:
     post:
@@ -202,12 +333,18 @@ paths:
       summary: Recibir la confirmacion de la pasarela de pagos
       description: >-
         Ruta PUBLICA (sin sesion de usuario, Q-02 DECIDIDA 2026-09-21): la pasarela no
-        tiene un JWT nuestro. La autenticacion es HMAC-SHA256 sobre el cuerpo CRUDO con
-        `X-Firma`, mas `X-Timestamp` dentro de una ventana de +-5 minutos (invariante
-        de la firma: se verifica ANTES de leer una sola linea del payload).
+        tiene un JWT nuestro. La autenticacion es HMAC-SHA256 sobre
+        `X-Timestamp + "." + cuerpo CRUDO` con `X-Firma`, y ese mismo `X-Timestamp`
+        firmado tiene que caer dentro de una ventana de +-5 minutos (invariante de la
+        firma: se verifica ANTES de leer una sola linea del payload). Reenviar un
+        webhook capturado con otro timestamp rompe la firma.
 
         Evento repetido por `(proveedor_id, clave)` (`uq_webhook_idem`, invariante 7):
         mismo resultado, sin reprocesar ni duplicar el efecto financiero.
+
+        El monto confirmado de una ORDEN de cobro es el TOTAL del QR: la cuota mas la linea de comision de Pasanaku
+        (H3.S8.M3). Tiene que coincidir EXACTO; a la obligacion se le acredita solo la cuota y la comision sale aparte
+        (`aportes.comision_de_orden_cobrada`), una sola vez por orden.
 
         El cuerpo se declara `text/plain` a proposito, no `application/json`: la firma
         exige el byte exacto que mando la pasarela, y con `application/json` el
@@ -221,12 +358,12 @@ paths:
         - name: X-Firma
           in: header
           required: true
-          description: HMAC-SHA256 del cuerpo crudo, en hexadecimal minuscula
+          description: HMAC-SHA256 de `X-Timestamp + "." + cuerpo crudo`, en hexadecimal minuscula
           schema: { type: string, minLength: 64, maxLength: 64 }
         - name: X-Timestamp
           in: header
           required: true
-          description: segundos UNIX del momento en que la pasarela firmo, como cadena
+          description: segundos UNIX del momento en que la pasarela firmo, como cadena; forma parte del material firmado
           schema: { type: string, pattern: '^\d{1,15}$' }
       requestBody:
         required: true
@@ -255,11 +392,16 @@ paths:
       description: >-
         La consulta que hace posible que otros servicios decidan sin leer este esquema
         (invariante 11). `grupos` la usa antes de permitir una permuta o un traspaso;
-        `nucleo-financiero`, antes de cerrar una billetera. Sin ella, el dato lo
+        `nucleo-financiero`, antes de cerrar una billetera. El identificador es el `participanteId` de `grupos`
+        (una persona tiene uno POR GRUPO), NO el `usuarioId`: quien parte de un usuario resuelve primero sus
+        participaciones con `GET /grupos/participaciones` y pregunta por cada una. Sin ella, el dato lo
         tendria que afirmar quien pide — y el que pide seria juez de si esta al dia.
 
         Quien no tiene ninguna obligacion esta al dia: no deber nada porque todavia no
         se le pidio nada no es estar en mora.
+
+        F1.L1.M07 (BOLA): solo contesta sobre el participante que es la persona de la sesion (pertenencia
+        resuelta por `grupos`, como en el cobro). El de otra persona es 404.
       parameters:
         - name: participanteId
           in: path
@@ -271,6 +413,118 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/EstadoDelParticipante' }
+        '404':
+          description: El participante no es de quien pregunta; sin cuerpo, para no confirmar que existe
+
+  /aportes/obligaciones/{obligacionId}:
+    get:
+      operationId: consultarMiObligacion           # CU-21 · B-39, la vista de quien paga
+      summary: Una obligacion propia, con lo que falta pagar exacto
+      description: >-
+        Lo que la app necesita para pagar sin tomar el monto de la URL (regla 91.1.5): el saldo pendiente
+        exacto (esperado + recargo - pagado - condonado - cubierto por garantia) con su moneda, el vencimiento,
+        el estado y el periodo. Solo contesta si la obligacion es de la persona de la sesion: la pertenencia
+        participante -> usuario la afirma `grupos`, como en el cobro (F1.L1.M07). La de otra persona, o una que
+        no existe, es 404 sin cuerpo: no se confirma que exista.
+      parameters:
+        - name: obligacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La obligacion
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObligacionDelParticipante' }
+        '404':
+          description: No existe o no es de quien pregunta; sin cuerpo, para no confirmar que existe
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU21-07 NO_VERIFICABLE: grupos no contesto; no se afirma la pertenencia (falla cerrado)
+
+  /aportes/participantes/{participanteId}/obligaciones-abiertas:
+    get:
+      operationId: listarMisObligacionesAbiertas   # CU-21 · B-39
+      summary: Las obligaciones abiertas de una participacion propia, la que vence primero adelante
+      description: >-
+        Abiertas son las que todavia se deben pagar: PENDIENTE, PROGRAMADO, PAGADO_PARCIAL, VENCIDO y EN_MORA
+        (la misma definicion que `obligacionesAbiertas` de `consultarEstadoDelParticipante`). El identificador
+        es el `participanteId` de `grupos` (uno por grupo). Solo de la persona de la sesion (F1.L1.M07): la de
+        otra persona es 404. Paginado por cursor (vencimiento, id) ascendente: para la pagina siguiente se
+        mandan `proximoDespuesDe` y `proximoDespuesDeId` de la respuesta.
+      parameters:
+        - name: participanteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 60, default: 20 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no debe nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeObligaciones' }
+        '400':
+          description: limite fuera de 1..60, o cursor incompleto (despuesDe sin despuesDeId o al reves)
+        '404':
+          description: La participacion no es demostradamente de quien pregunta (ajena, inexistente o sin obligaciones de las que grupos pueda dar fe, REV1-R3-02); sin cuerpo, para no confirmar que existe
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU21-07 NO_VERIFICABLE
+
+  /aportes/participantes/{participanteId}/pago-automatico:
+    get:
+      operationId: consultarMiPagoAutomatico       # CU-21 · H3.S1.M4
+      summary: Si el pago automatico de la cuota esta encendido en una participacion propia
+      description: >-
+        Devuelve la preferencia de la persona de la sesion para ese participante; sin fila, apagada (`activo: false`).
+        La pertenencia participante -> usuario la afirma `grupos` (como en `listarMisObligacionesAbiertas`): la
+        participacion ajena, inexistente o sin cuotas de las que `grupos` pueda dar fe es 404 sin cuerpo.
+      parameters:
+        - name: participanteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La preferencia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PagoAutomaticoDelParticipante' }
+        '404':
+          description: La participacion no es demostradamente de quien pregunta; sin cuerpo, para no confirmar que existe
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU21-07 NO_VERIFICABLE
+    put:
+      operationId: fijarMiPagoAutomatico           # CU-21 · H3.S1.M4
+      summary: Encender o apagar el pago automatico de la cuota con el saldo de la billetera
+      description: >-
+        Idempotente: repetir el mismo valor deja la misma preferencia. Encendido, al VENCER la fecha limite de pago un trabajo
+        cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la
+        cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404
+        sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400.
+      parameters:
+        - name: participanteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPagoAutomatico' }
+      responses:
+        '200':
+          description: La preferencia que quedo guardada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PagoAutomaticoDelParticipante' }
+        '400': { description: Cuerpo invalido o con campos no declarados }
+        '404':
+          description: La participacion no es demostradamente de quien pregunta; sin cuerpo, para no confirmar que existe
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU21-07 NO_VERIFICABLE
 
   /aportes/grupos/{grupoId}/morosos:
     get:
@@ -291,6 +545,428 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Morosos' }
 
+  /aportes/grupos/{grupoId}/primera-cuota:
+    get:
+      operationId: consultarPrimeraCuota
+      summary: Que cupos del grupo ya pagaron la cuota 1 y cuales no
+      description: >-
+        La usa CU-60 antes de comprometer el sorteo: no se sortea con plata prometida
+        (R-GRP-20). La cuota 1 es la obligacion del periodo con el vencimiento mas
+        temprano del grupo; nace al iniciarse el grupo (evento grupos.grupo_iniciado).
+        Un cupo cuenta como pagado solo con su obligacion en PAGADO. Sin obligaciones
+        todavia, las dos listas vienen vacias y periodoId es nulo: quien pregunta
+        trata eso como «no se puede sortear».
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Los cupos con la cuota 1 pagada y los que faltan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PrimeraCuota' }
+
+  /aportes/periodos/{periodoId}/cuotas:
+    get:
+      operationId: consultarCuotasDelPeriodo
+      summary: Cuantas cuotas tiene generadas un periodo (CU-21)
+      description: >-
+        [CONTRATO · SOLO SERVICIO] La usa la reconciliacion de cuotas de `grupos` (B-15, R8-18) para detectar un periodo
+        ABIERTO cuyas cuotas nunca nacieron (aviso de apertura perdido o expirado del broker) y volver a avisarlo. Exige
+        la identidad de servicio `SERVICIO_GRUPOS`; una persona recibe 403. Respuesta minima: solo el id del periodo y
+        cuantas obligaciones APORTE_PERIODICO vigentes (no anuladas) tiene; cero si no tiene ninguna. CU-21.
+      parameters:
+        - name: periodoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Cuantas cuotas tiene el periodo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CuotasDelPeriodo' }
+
+  /aportes/periodos/{periodoId}/recaudo:
+    get:
+      operationId: consultarRecaudoDelPeriodo
+      summary: Cuanto del pozo del periodo es caja confirmada y cuanto falta
+      description: >-
+        Pozo 6.000 y 5.000 confirmados dejan un faltante de 1.000. Un aporte pendiente
+        NO es caja: solo cuenta lo que se acredito tras la confirmacion del proveedor.
+        La consulta que `entregas` necesita para pedir el respaldo empresarial sin leer
+        este esquema (invariante 11) y sin que el cliente afirme cuanto se recaudo.
+        El corte es el instante de la respuesta.
+      parameters:
+        - name: periodoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El recaudo, con las obligaciones que faltan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecaudoDelPeriodo' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /aportes/recaudo-diario:
+    get:
+      operationId: consultarRecaudoDiario       # CU-51 (backoffice carril A · H8)
+      summary: Lo recaudado, conciliado y en excepcion de un dia, por moneda
+      description: >-
+        Lo que nucleo-financiero necesita para cerrar el dia (CU-51) sin leer este esquema (invariante 11) y
+        sin que el operador afirme cuanto se recaudo. El dia es el de America/La_Paz (Reloj.ZONA). Cuenta los
+        pagos ACREDITADOS con acreditacion en ese dia; conciliado es la parte con conciliacion
+        CONCILIADO_AUTOMATICO o CONCILIADO_MANUAL; excepciones son las no RESUELTAS de esos pagos, por el
+        valor absoluto de su diferencia. Un total por moneda: sumar monedas distintas esta prohibido.
+        Exige CONTABILIDAD o AUDITORIA_LEER.
+      parameters:
+        - name: fecha
+          in: query
+          required: true
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: El resumen del dia (sin pagos, la lista va vacia)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecaudoDiario' }
+        '403':
+          description: Sin CONTABILIDAD ni AUDITORIA_LEER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /aportes/grupos/{grupoId}/excepciones-de-conciliacion:
+    get:
+      operationId: consultarExcepcionesDelGrupo   # CU-72 de transparencia · lectura de servicio (F4.L5.M52, R-BIL-12)
+      summary: Cuantas excepciones de conciliacion siguen abiertas en los pagos de un grupo en un periodo
+      description: >-
+        Lo que `transparencia` necesita para decidir si puede sellar un bloque (R-BIL-12: con excepciones abiertas no se
+        sella) sin leer este esquema (regla 98.1.1). Cuenta las excepciones NO RESUELTAS de los pagos ACREDITADOS de las
+        obligaciones del grupo con acreditacion en `[desde, hasta)`. Solo un numero: ningun dato de personas ni de
+        importes. Exige la identidad de servicio SERVICIO_TRANSPARENCIA (ADR-024).
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: desde
+          in: query
+          required: true
+          schema: { type: string, format: date-time }
+        - name: hasta
+          in: query
+          required: true
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: El conteo (0 si no hay excepciones abiertas)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExcepcionesDelGrupo' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_TRANSPARENCIA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /aportes/grupos/{grupoId}/puntualidad-por-participante:
+    get:
+      operationId: consultarPuntualidadDelGrupo   # CU-74 de transparencia · lectura de servicio (H3.S7.M3, «Grupo perfecto»)
+      summary: Si cada participante pago en fecha cada cuota periodica de un grupo
+      description: >-
+        Lo que `transparencia` necesita para decidir el logro «Grupo perfecto» al cerrarse el ciclo sin leer este esquema
+        (regla 98.1.1). Una fila por cuota APORTE_PERIODICO no anulada del grupo, agrupada por participante y ordenada por
+        vencimiento. `puntual` = la obligacion esta PAGADA y su pago efectivo cae, en hora de Bolivia, en o antes de su
+        fecha de vencimiento; condonada, exonerada, cubierta por el fondo, en mora o pagada tarde NO es puntual (supuesto a
+        confirmar con Pablo). `resueltas` = ninguna cuota del grupo sigue pendiente (todas estan pagadas, condonadas,
+        exoneradas o cubiertas). Solo identificadores y banderas: ningun importe ni dato de personas. Un grupo sin cuotas
+        es 200 con la lista vacia. Exige la identidad de servicio SERVICIO_TRANSPARENCIA (ADR-024).
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La puntualidad de cada participante
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PuntualidadDelGrupo' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_TRANSPARENCIA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /aportes/grupos/{grupoId}/aportado-por-participante:
+    get:
+      operationId: consultarAportadoPorParticipante   # CU-67 de garantia · lectura de servicio (dec8, decision de Pablo 2026-12-10)
+      summary: Lo aportado por cada participante de un grupo, sin recargos ni cobertura del fondo
+      description: >-
+        Lo que `garantia` necesita para disolver un grupo con las cifras de su dueno (regla 98.1.1). «Aportado» =
+        aportes COBRADOS y CONFIRMADOS: pagos ACREDITADOS (estado vigente segun el historial) de obligaciones de tipo
+        APORTE_PERIODICO, SIN recargos de mora, SIN lo cubierto por el fondo de garantia (canal FONDO_GARANTIA) y SIN
+        aportes al fondo ni comisiones (decision de Pablo, 2026-12-10, D24). Un bloque por moneda (regla 91.1.2): nunca
+        se suman monedas distintas. Los importes son cadenas decimales exactas. Exige la identidad de servicio
+        SERVICIO_GARANTIA (ADR-024). Version 1.1.0 del contrato (aditiva).
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Lo aportado por cada participante; un grupo sin aportes cobrados es 200 con la lista vacia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AportadoDelGrupo' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_GARANTIA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /aportes/obligaciones/{obligacionId}/para-declaracion:
+    get:
+      operationId: consultarObligacionParaDeclaracion   # CU-25 de garantia · lectura de servicio (dec9 lote5, H3.S1.M1)
+      summary: Lo que aportes afirma de una obligacion para declarar un incumplimiento (saldo y dias de mora)
+      description: >-
+        Lo que `garantia` necesita para declarar un incumplimiento sin que el cliente afirme el monto ni los dias de mora
+        (regla 98.1.1 y 91.1.5: el dueno del dato es aportes). `saldoPendiente` es el generado de la obligacion (esperado +
+        recargo - pagado - condonado - cubierto), cadena decimal exacta; `diasMora` es el que aportes guarda. La moneda
+        viaja al lado del importe (regla 91.1.2). Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una
+        obligacion inexistente es 404. Version 2.2.0 del contrato (aditiva).
+      parameters:
+        - name: obligacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La obligacion con su saldo y sus dias de mora
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObligacionParaDeclaracion' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_GARANTIA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: La obligacion no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /aportes/periodos/{periodoId}/obligaciones:
+    post:
+      operationId: generarObligacionesDelPeriodo   # CU-21 · H8.S1.M1
+      summary: Generar el calendario de obligaciones del periodo (una por cupo, sin duplicar)
+      description: >-
+        Quien es titular de cada cupo, de que turno es el periodo, cuanto se aporta y las fechas
+        contractuales las afirma `grupos` (el cuerpo no trae nada: solo el id del periodo). La
+        obligacion de cada cupo se crea UNA vez (R-GRP-03): repetir la llamada, o dos llamadas a la
+        vez, devuelven el mismo calendario con `creadas = 0` y no emiten un segundo evento.
+
+        `fechaContractual` es la del reglamento; `fechaDeLiquidacion` es la que se guarda como
+        vencimiento, corrida al siguiente dia habil si cae en feriado, sabado o domingo, y se
+        avisa al grupo. Sin calendario de feriados para el anio no se calcula.
+      parameters:
+        - name: periodoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: El calendario de obligaciones del periodo (nuevas y ya existentes)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalendarioDeObligaciones' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /qr/simulador/avisos-de-pago:
+    post:
+      operationId: emitirAvisoDePagoSimulado     # CU-100 (solo local/test)
+      summary: Disparar el aviso de pago de una orden de la pasarela SIMULADA
+      description: >-
+        SOLO existe en los perfiles `local` y `test` con `aportaya.aportes.pasarela.modo=simulada`: en cualquier otro
+        entorno la ruta no esta mapeada (404, fail-closed). Exige sesion y el permiso `ADMIN_PLATAFORMA`.
+
+        El doble de la pasarela firma el aviso con el secreto de verificacion del entorno y se entrega a CU-100 por el
+        camino REAL: se verifica la firma y la ventana, se deduplica por `(proveedor_id, clave_idempotencia)` y se concilia
+        contra el pago. No se saltea ninguna verificacion. Repetir la llamada devuelve DUPLICADO. Es un DOBLE: no prueba
+        ningun proveedor real. El proveedor del doble (`QR_INTEROP`) tiene que estar activo con webhook en `proveedor_pago`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAvisoSimulado' }
+      responses:
+        '200':
+          description: PROCESADO (primera vez), DUPLICADO (repeticion) o DESCARTADO (firma valida, regla de negocio lo rechaza)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAvisoSimulado' }
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin el permiso ADMIN_PLATAFORMA
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /qr/simulador/pagos/{pagoId}:
+    get:
+      operationId: consultarMiPagoSimulado     # CU-100 (solo local/test) · EJEC-18, boton de la app
+      summary: El pago propio cuya orden esta en la pasarela SIMULADA, con el estado de su aviso
+      description: >-
+        SOLO existe en `local`/`test` con `aportaya.aportes.pasarela.modo=simulada` (en cualquier otro entorno la ruta no
+        esta mapeada: 404). La app la usa para DECIDIR si muestra el boton «Simular pago recibido»: el servidor, no una
+        bandera del cliente, dice si hay pasarela simulada. Exige `BILLETERA_VER` y solo contesta si el pago es de la persona de la sesion (la
+        pertenencia la afirma `grupos`, como en `consultarMiObligacion`) y su referencia es de una orden del doble; lo
+        ajeno, lo inexistente y el pago sin orden simulada son 404 sin cuerpo. `estadoAviso` es el del webhook verificado
+        por CU-100: `PROCESADO` es lo unico que significa «la pasarela lo confirmo».
+      parameters:
+        - name: pagoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El pago y el estado del aviso de su orden simulada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PagoSimulado' }
+        '401':
+          description: Sin sesion
+        '404':
+          description: No existe, no es de quien pregunta, no tiene orden simulada, o el entorno no tiene pasarela simulada
+        '403':
+          description: Sin el permiso BILLETERA_VER
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU21-07 NO_VERIFICABLE: grupos no contesto; no se afirma la pertenencia (falla cerrado)
+
+  /qr/simulador/pagos/{pagoId}/aviso:
+    post:
+      operationId: simularAvisoDeMiPago        # CU-100 (solo local/test) · EJEC-18, boton de la app
+      summary: Simular que la pasarela avisa el pago de la orden de un pago propio
+      description: >-
+        SOLO existe en `local`/`test` con la pasarela simulada (si no, 404). Mismo camino que
+        `emitirAvisoDePagoSimulado`: el doble firma con el secreto del entorno y CU-100 verifica firma y ventana,
+        deduplica y concilia. La clave de idempotencia es la de la orden (`idEvento` derivado de la referencia): repetir
+        devuelve DUPLICADO y no escribe una segunda fila. El monto y la moneda son los de la orden, nunca del cliente (el
+        cuerpo no existe). Exige `BILLETERA_OPERAR` y solo vale para el pago de la persona de la sesion: lo ajeno es 404
+        sin cuerpo. Deja bitacora.
+      parameters:
+        - name: pagoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: PROCESADO (primera vez), DUPLICADO (repeticion) o DESCARTADO (firma valida, regla de negocio lo rechaza)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAvisoSimulado' }
+        '401':
+          description: Sin sesion
+        '404':
+          description: No existe, no es de quien pregunta, no tiene orden simulada, o el entorno no tiene pasarela simulada
+        '403':
+          description: Sin el permiso BILLETERA_OPERAR
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU100-11 la pasarela simulada no emitio esa orden (reinicio) · AP-CU100-12 el aviso no paso la verificacion
+        # AP-CU21-07 NO_VERIFICABLE
+
+  /qr/simulador/grupos/{grupoId}/pagos:
+    get:
+      operationId: listarPagosSimuladosDelGrupo   # CU-100 (solo local/test) · EJEC-18, backoffice
+      summary: Los pagos de un grupo cuya orden esta en la pasarela SIMULADA, con el estado de su aviso
+      description: >-
+        SOLO existe en `local`/`test` con la pasarela simulada (si no, 404). Exige `ADMIN_PLATAFORMA`. Respuesta minima:
+        ids, periodo, monto con su moneda y estado del aviso; nada de la persona. Hasta 500, ordenados por (periodo, pago).
+        Filtrable por periodo.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - { name: periodoId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Los pagos (vacio si el grupo no tiene ninguno con orden simulada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PagosSimuladosDelGrupo' }
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin el permiso ADMIN_PLATAFORMA
+
+  /qr/simulador/grupos/{grupoId}/avisos-de-pago:
+    post:
+      operationId: emitirAvisosSimuladosDelGrupo  # CU-100 (solo local/test) · EJEC-18, backoffice «Cargar pagos simulados»
+      summary: Simular el aviso de pago de uno, varios o todos los pagos de un periodo del grupo
+      description: >-
+        SOLO existe en `local`/`test` con la pasarela simulada (si no, 404). Exige `ADMIN_PLATAFORMA`. Cada pago va por
+        el MISMO camino que `emitirAvisoDePagoSimulado` (aviso firmado → CU-100 → conciliacion), uno por uno, con la
+        clave de idempotencia de SU orden: dos clics no acreditan dos veces (el segundo devuelve DUPLICADO por pago). Con
+        `alcance: TODOS` se avisan todos los del periodo que todavia no tienen aviso PROCESADO. Un `pagoId` que no es del grupo y
+        periodo pedidos, o sin orden simulada, se informa como `NO_ES_DEL_PERIODO` y no se avisa. Cada aviso deja bitacora.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAvisosSimuladosDelGrupo' }
+      responses:
+        '200':
+          description: El resultado por pago
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAvisosSimuladosDelGrupo' }
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin el permiso ADMIN_PLATAFORMA
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU100-13 alcance y pagoIds no concuerdan (SELECCION sin ids, o TODOS con ids) · AP-CU100-12 verificacion fallida
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -302,6 +978,298 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    EntradaAvisoSimulado:
+      type: object
+      additionalProperties: false
+      required: [referenciaProveedor]
+      properties:
+        referenciaProveedor: { type: string, minLength: 1, maxLength: 80, pattern: '^[A-Za-z0-9._:-]+$' }
+    SalidaAvisoSimulado:
+      type: object
+      additionalProperties: false
+      required: [estado, webhookId]
+      properties:
+        estado:    { type: string, enum: [PROCESADO, DUPLICADO, DESCARTADO] }
+        webhookId: { type: string, format: uuid }
+        pagoId:    { type: string, format: uuid }
+        motivo:    { type: string, maxLength: 200 }
+    PagoSimulado:
+      description: EJEC-18 · un pago cuya orden esta en la pasarela SIMULADA (solo local/test). Respuesta minima.
+      type: object
+      additionalProperties: false
+      required: [pagoId, obligacionId, periodoId, monto, estadoAviso]
+      properties:
+        pagoId:       { type: string, format: uuid }
+        obligacionId: { type: string, format: uuid }
+        periodoId:    { type: string, format: uuid }
+        monto:        { $ref: '#/components/schemas/Dinero' }
+        estadoAviso:
+          type: string
+          description: SIN_AVISO (la orden espera el aviso), PROCESADO (CU-100 verifico y concilio), DESCARTADO (llego y se rechazo)
+          enum: [SIN_AVISO, PROCESADO, DESCARTADO]
+    PagosSimuladosDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 500
+          items: { $ref: '#/components/schemas/PagoSimulado' }
+    EntradaAvisosSimuladosDelGrupo:
+      description: >-
+        `alcance` explicito: TODOS avisa los del periodo sin aviso PROCESADO (sin `pagoIds`); SELECCION avisa los
+        `pagoIds` (uno o varios). Una combinacion que no concuerda es 422 AP-CU100-13: una lista vacia nunca significa
+        «todos».
+      type: object
+      additionalProperties: false
+      required: [periodoId, alcance]
+      properties:
+        periodoId: { type: string, format: uuid }
+        alcance: { type: string, enum: [TODOS, SELECCION] }
+        pagoIds:
+          type: array
+          maxItems: 500
+          uniqueItems: true
+          items: { type: string, format: uuid }
+    ResultadoDeAvisoSimulado:
+      type: object
+      additionalProperties: false
+      required: [pagoId, estado]
+      properties:
+        pagoId: { type: string, format: uuid }
+        estado: { type: string, enum: [PROCESADO, DUPLICADO, DESCARTADO, NO_ES_DEL_PERIODO] }
+        motivo: { type: string, maxLength: 200 }
+    SalidaAvisosSimuladosDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [resultados]
+      properties:
+        resultados:
+          type: array
+          maxItems: 500
+          items: { $ref: '#/components/schemas/ResultadoDeAvisoSimulado' }
+    LineaDelCalendario:
+      type: object
+      additionalProperties: false
+      required: [obligacionId, cupoId, titularParticipanteId, turno, monto, estado, fechaContractual, fechaDeLiquidacion, finDeGracia, esNueva]
+      properties:
+        obligacionId:          { type: string, format: uuid }
+        cupoId:                { type: string, format: uuid }
+        titularParticipanteId: { type: string, format: uuid }
+        turno:                 { type: integer, minimum: 1 }
+        monto:                 { $ref: '#/components/schemas/Dinero' }
+        estado:                { type: string }
+        fechaContractual:      { type: string, format: date }
+        fechaDeLiquidacion:    { type: string, format: date }
+        finDeGracia:           { type: string, format: date }
+        esNueva:               { type: boolean }
+    DiaSalteadoDelCalendario:
+      type: object
+      additionalProperties: false
+      required: [fecha, motivo]
+      properties:
+        fecha:  { type: string, format: date }
+        motivo: { type: string }
+    CalendarioDeObligaciones:
+      type: object
+      additionalProperties: false
+      required: [periodoId, grupoId, turno, fechaContractual, fechaDeLiquidacion, corridaPorNoHabil, diasSalteados, creadas, obligaciones]
+      properties:
+        periodoId:          { type: string, format: uuid }
+        grupoId:            { type: string, format: uuid }
+        turno:              { type: integer, minimum: 1 }
+        fechaContractual:   { type: string, format: date }
+        fechaDeLiquidacion: { type: string, format: date }
+        corridaPorNoHabil:  { type: boolean }
+        creadas:            { type: integer, minimum: 0 }
+        diasSalteados:
+          type: array
+          maxItems: 60
+          items: { $ref: '#/components/schemas/DiaSalteadoDelCalendario' }
+        obligaciones:
+          type: array
+          maxItems: 500
+          items: { $ref: '#/components/schemas/LineaDelCalendario' }
+    ObligacionPendiente:
+      type: object
+      additionalProperties: false
+      required: [obligacionId, monto]
+      properties:
+        obligacionId: { type: string, format: uuid }
+        monto:        { $ref: '#/components/schemas/Dinero' }
+    ExcepcionesDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, desde, hasta, abiertas]
+      properties:
+        grupoId: { type: string, format: uuid }
+        desde: { type: string, format: date-time }
+        hasta: { type: string, format: date-time }
+        abiertas: { type: integer, minimum: 0, maximum: 1000000 }
+    PuntualidadDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, resueltas, participantes]
+      properties:
+        grupoId: { type: string, format: uuid }
+        resueltas: { type: boolean }
+        participantes:
+          type: array
+          maxItems: 1000
+          items: { $ref: '#/components/schemas/PuntualidadDeUnParticipante' }
+    PuntualidadDeUnParticipante:
+      type: object
+      additionalProperties: false
+      required: [participanteId, cuotas]
+      properties:
+        participanteId: { type: string, format: uuid }
+        cuotas:
+          type: array
+          maxItems: 1000
+          items: { $ref: '#/components/schemas/CuotaPuntual' }
+    CuotaPuntual:
+      type: object
+      additionalProperties: false
+      required: [obligacionId, vencimiento, puntual]
+      properties:
+        obligacionId: { type: string, format: uuid }
+        vencimiento: { type: string, format: date }
+        puntual: { type: boolean }
+    ObligacionParaDeclaracion:
+      type: object
+      additionalProperties: false
+      required: [obligacionId, grupoId, periodoId, cupoId, participanteId, saldoPendiente, moneda, diasMora, estado]
+      properties:
+        obligacionId:   { type: string, format: uuid }
+        grupoId:        { type: string, format: uuid }
+        periodoId:      { type: string, format: uuid }
+        cupoId:         { type: string, format: uuid }
+        participanteId: { type: string, format: uuid }
+        saldoPendiente: { type: string, description: Cadena decimal exacta, nunca negativa por el CHECK del saldo }
+        moneda:         { type: string, enum: [BOB, USD] }
+        diasMora:       { type: integer, minimum: 0 }
+        estado:         { type: string }
+    AportadoDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, porMoneda]
+      properties:
+        grupoId: { type: string, format: uuid }
+        porMoneda:
+          type: array
+          maxItems: 4
+          items: { $ref: '#/components/schemas/AportadoEnUnaMoneda' }
+    AportadoEnUnaMoneda:
+      type: object
+      additionalProperties: false
+      required: [moneda, total, porParticipante]
+      properties:
+        moneda: { type: string, enum: [BOB, USD] }
+        total:
+          type: string
+          pattern: '^\d+\.\d{2}$'
+        porParticipante:
+          type: array
+          maxItems: 1000
+          items: { $ref: '#/components/schemas/AportadoDeUnParticipante' }
+    AportadoDeUnParticipante:
+      type: object
+      additionalProperties: false
+      required: [participanteId, aportado]
+      properties:
+        participanteId: { type: string, format: uuid }
+        aportado:
+          type: string
+          pattern: '^\d+\.\d{2}$'
+    RecaudoDiario:
+      type: object
+      additionalProperties: false
+      required: [fecha, zonaHoraria, porMoneda, excepcionesAbiertas]
+      properties:
+        fecha: { type: string, format: date }
+        zonaHoraria: { type: string, description: 'el dia se corta en esta zona (America/La_Paz)' }
+        porMoneda:
+          type: array
+          maxItems: 10
+          items: { $ref: '#/components/schemas/RecaudoDiarioPorMoneda' }
+        excepcionesAbiertas: { type: integer, minimum: 0 }
+    RecaudoDiarioPorMoneda:
+      type: object
+      additionalProperties: false
+      required: [moneda, totalRecaudado, totalConciliado, totalExcepciones, cantidadPagos]
+      properties:
+        moneda: { type: string, pattern: '^[A-Z]{3}$' }
+        totalRecaudado: { type: string, pattern: '^\d+\.\d{2}$' }
+        totalConciliado: { type: string, pattern: '^\d+\.\d{2}$' }
+        totalExcepciones: { type: string, pattern: '^\d+\.\d{2}$' }
+        cantidadPagos: { type: integer, minimum: 0 }
+    RecaudoDelPeriodo:
+      type: object
+      additionalProperties: false
+      required: [periodoId, grupoId, corteEn, pozo, confirmado, cubiertoMutual, faltante, pendientes]
+      properties:
+        periodoId:      { type: string, format: uuid }
+        grupoId:
+          type: string
+          format: uuid
+          description: el grupo al que pertenece el periodo; permite a quien consulta verificar que el pedido no mezcla grupos
+        corteEn:        { type: string, format: date-time }
+        pozo:           { $ref: '#/components/schemas/Dinero' }
+        confirmado:     { $ref: '#/components/schemas/Dinero' }
+        cubiertoMutual: { $ref: '#/components/schemas/Dinero' }
+        faltante:       { $ref: '#/components/schemas/Dinero' }
+        pendientes:
+          type: array
+          maxItems: 500
+          items: { $ref: '#/components/schemas/ObligacionPendiente' }
+    ObligacionDelParticipante:
+      description: >-
+        B-39 · lo que la persona debe de UNA obligacion suya. Respuesta minima: nada de otros integrantes; el
+        nombre del grupo no va (es dato de `grupos`, la app lo tiene de `GET /grupos/participaciones`).
+      type: object
+      additionalProperties: false
+      required: [obligacionId, grupoId, periodoId, tipo, pendiente, estado, vence]
+      properties:
+        obligacionId: { type: string, format: uuid }
+        grupoId:      { type: string, format: uuid }
+        periodoId:    { type: string, format: uuid }
+        tipo:
+          type: string
+          enum: [AJUSTE_MANUAL, APORTE_FONDO_GARANTIA, APORTE_PERIODICO, COMISION_PLATAFORMA, RECARGO_MORA, REPOSICION_COBERTURA]
+        pendiente:
+          $ref: '#/components/schemas/Dinero'
+          description: saldo pendiente exacto, con su moneda (columna saldo_pendiente)
+        estado:
+          type: string
+          enum: [ANULADO, CONDONADO, CUBIERTO_POR_GARANTIA, EN_MORA, EXONERADO, PAGADO, PAGADO_PARCIAL, PENDIENTE, PROGRAMADO, REPROGRAMADO, VENCIDO]
+        vence: { type: string, format: date }
+    PagoAutomaticoDelParticipante:
+      description: >-
+        H3.S1.M4 · la preferencia de pago automatico de la cuota de UNA participacion propia. Respuesta minima.
+      type: object
+      additionalProperties: false
+      required: [participanteId, activo]
+      properties:
+        participanteId: { type: string, format: uuid }
+        activo:         { type: boolean }
+    EntradaPagoAutomatico:
+      type: object
+      additionalProperties: false
+      required: [activo]
+      properties:
+        activo: { type: boolean }
+    PaginaDeObligaciones:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 60
+          items: { $ref: '#/components/schemas/ObligacionDelParticipante' }
+        proximoDespuesDe:   { type: string, format: date }
+        proximoDespuesDeId: { type: string, format: uuid }
     EstadoDelParticipante:
       type: object
       additionalProperties: false
@@ -320,20 +1288,39 @@ components:
       properties:
         grupoId: { type: string, format: uuid }
         morosos: { type: integer }
-    EntradaCobro:
+    CuotasDelPeriodo:
       type: object
       additionalProperties: false
-      required: [monto, canal, referenciaProveedor]
+      required: [periodoId, generadas]
       properties:
-        monto:      { $ref: '#/components/schemas/Dinero' }
-        recargo:    { $ref: '#/components/schemas/Dinero' }
-        canal:
+        periodoId: { type: string, format: uuid }
+        generadas:
+          type: integer
+          minimum: 0
+          description: Obligaciones APORTE_PERIODICO vigentes (no anuladas) del periodo; cero si no tiene ninguna
+    PrimeraCuota:
+      type: object
+      additionalProperties: false
+      required: [grupoId, cuposPagados, cuposPendientes]
+      properties:
+        grupoId: { type: string, format: uuid }
+        periodoId:
           type: string
-          enum: [BILLETERA_MOVIL, COMPENSACION_INTERNA, EFECTIVO_AL_ORGANIZADOR,
-                 FONDO_GARANTIA, QR_INTEROPERABLE, TARJETA, TRANSFERENCIA_BANCARIA]
-        referenciaProveedor: { type: string, maxLength: 100 }
-        proveedorId: { type: string, format: uuid }
-        esManual:    { type: boolean, default: false }
+          format: uuid
+          nullable: true
+          description: El periodo de la cuota 1; nulo si el grupo todavia no tiene obligaciones
+        cuposPagados:
+          type: array
+          items: { type: string, format: uuid }
+        cuposPendientes:
+          type: array
+          items: { type: string, format: uuid }
+
+    EntradaPagoConSaldo:
+      type: object
+      additionalProperties: false
+      description: 'Sin campos a proposito (F1.L1.M11): todo lo del cobro lo fija el servidor.'
+      properties: {}
     SalidaCobro:
       type: object
       additionalProperties: false
@@ -353,11 +1340,13 @@ components:
       additionalProperties: false
       required: [monto, motivo]
       properties:
-        monto:  { $ref: '#/components/schemas/Dinero' }
+        # B-01 · mayor que cero: `Importe` corta el negativo (400) y CU-19 corta el 0.00 (422 AP-CU19-02) antes
+        # de la base (ck_reembolso_monto: monto > 0).
+        monto:  { $ref: '#/components/schemas/Importe' }
         motivo:
           type: string
           # Los cuatro que admite ck_reembolso_motivo. El CU-19 nombra otros tres que
-          # la DDL no acepta: el desvio esta en planes/informes/carril-3A.md.
+          # la DDL no acepta: el desvio esta en docs/planes/informes/carril-3A.md.
           enum: [DISPUTA, DUPLICADO, ERROR_MONTO, GRUPO_CANCELADO]
     SalidaReembolso:
       type: object
@@ -385,7 +1374,7 @@ components:
           type: string
           enum: [CONTRACARGO, DESCONOCIMIENTO, MONTO_INCORRECTO]
         descripcion:            { type: string, maxLength: 500 }
-        montoDisputado:         { $ref: '#/components/schemas/Dinero' }
+        montoDisputado:         { $ref: '#/components/schemas/Importe' }
         referenciaDelProveedor: { type: string, maxLength: 100 }
     SalidaDisputa:
       type: object
@@ -421,6 +1410,31 @@ components:
         prioridad:           { type: integer, minimum: 1, maximum: 999 }
         tieneContratoVigente: { type: boolean }
         pruebasCompletas:     { type: boolean }
+    ProveedorDePagoResumen:
+      type: object
+      additionalProperties: false
+      required: [id, codigo, nombre, tipo, activo, soportaWebhook, prioridad]
+      properties:
+        id: { type: string, format: uuid }
+        codigo: { type: string, maxLength: 30 }
+        nombre: { type: string, maxLength: 80 }
+        tipo: { type: string, enum: [BANCO, BILLETERA, PASARELA] }
+        activo: { type: boolean }
+        soportaWebhook: { type: boolean }
+        prioridad: { type: integer }
+    WebhookRecibido:
+      type: object
+      additionalProperties: false
+      required: [id, proveedorCodigo, evento, estado, firmaValida, recibidoEn, intentos]
+      properties:
+        id: { type: string, format: uuid }
+        proveedorCodigo: { type: string, maxLength: 30 }
+        evento: { type: string, maxLength: 60 }
+        estado: { type: string, enum: [DESCARTADO, DUPLICADO, FALLIDO, PROCESADO, RECIBIDO] }
+        firmaValida: { type: boolean }
+        recibidoEn: { type: string, format: date-time }
+        procesadoEn: { type: string, format: date-time }
+        intentos: { type: integer, minimum: 0 }
     SalidaProveedor:
       type: object
       additionalProperties: false
@@ -452,7 +1466,7 @@ components:
           description: >-
             Salud por codigo de proveedor, de quien la mide. No hay tabla de salud en
             aportes; un proveedor sin medicion se trata como sano porque acaba de
-            pasar contrato y pruebas. Hueco declarado en planes/informes/carril-3A.md.
+            pasar contrato y pruebas. Hueco declarado en docs/planes/informes/carril-3A.md.
     SalidaEnrutamiento:
       type: object
       additionalProperties: false
@@ -493,6 +1507,20 @@ components:
         moneda:
           type: string
           enum: [BOB, USD]
+    Importe:
+      description: >-
+        F1.L1.M01 · un importe de entrada: nunca negativo (regla 91.2.2). El signo lo da la operacion,
+        no el numero. Un "-50.00" se rechaza en el borde (400, campo `monto`) antes de llegar al caso de uso.
+      type: object
+      additionalProperties: false
+      required: [monto, moneda]
+      properties:
+        monto:
+          type: string
+          pattern: '^\d{1,12}\.\d{2}$'
+        moneda:
+          type: string
+          enum: [BOB, USD]
     Error:
       type: object
       additionalProperties: false
@@ -503,6 +1531,12 @@ components:
         detalle:  { type: object }
         trazaId:  { type: string }
   responses:
+    Retirada:
+      description: >-
+        La operacion fue retirada y ya no tiene efecto (410, no 404; existio y no hay que reintentar). El codigo dice cual.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)
       content:

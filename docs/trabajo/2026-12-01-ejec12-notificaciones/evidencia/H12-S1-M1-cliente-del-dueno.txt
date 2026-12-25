@@ -1,0 +1,14 @@
+H12.S1.M1 · ClienteDelDueno contra DuenoDeEnsayo (doble HTTP real del JDK) — relevo g, nube 2026-12-03
+Entorno: base de jOOQ postgres:16 en 127.0.0.1:5433 (sql/aplicar.sql exit 0)
+$ ./gradlew :servicios:notificaciones:spotlessApply :servicios:notificaciones:test --tests "*ClienteDelDuenoTest"
+BUILD SUCCESSFUL in 26s
+test ClienteDelDuenoTest tests 9 failures 0 errors 0 skipped 0
+  PASS rechaza sin credencial de servicio: no sale ningun pedido y la falla es reintentable (DuenoNoDisponible)
+  PASS rechaza cuerpo ilegible o vacio: fuera de contrato, sin reintentar
+  PASS correcto: Dado un dueño que contesta 200 · Cuando se consulta · Entonces vuelve el cuerpo y el pedido fue un GET con la credencial de SERVICIO y la traza del evento
+  PASS rechaza tiempo maximo: un dueño que tarda mas que el tiempo maximo es DuenoNoDisponible
+  PASS limite: Dado un dueño que responde 404 · Cuando se consulta · Entonces es vacio y no se reintenta
+  PASS rechaza con circuito abierto: tras una ventana de fallos no sale la llamada y la falla es DuenoNoDisponible
+  PASS limite: Dado un dueño que da 503 dos veces y despues 200 · Cuando se consulta · Entonces el GET se reintenta y vuelve el cuerpo (3 pedidos)
+  PASS rechaza 500 persistente: se agotan los 3 intentos y la falla es DuenoNoDisponible (reintentable, no cola muerta directa)
+  PASS rechaza 403 (credencial sin el permiso): reintentable y sin reintento HTTP; 400: fuera de contrato (cola muerta)

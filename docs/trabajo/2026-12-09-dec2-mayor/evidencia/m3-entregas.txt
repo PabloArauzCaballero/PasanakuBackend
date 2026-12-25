@@ -1,0 +1,1 @@
+ENTREGA | bruto=6000.00 deducciones=125.50 (2 lineas) neto=5874.50 | asiento D pozo=6000.00 = H desembolso 5874.50 + H reserva del fondo 125.50 | haber=6000.00

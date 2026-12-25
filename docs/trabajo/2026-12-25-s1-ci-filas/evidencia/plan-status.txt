@@ -1,0 +1,54 @@
+# plan_status.py sobre los planes tocados por S1 — 2026-12-25
+$ python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-16-ci-verde-para-mergear/PLAN.md
+docs/trabajo/2026-12-16-ci-verde-para-mergear/PLAN.md
+  Avance: 10/11 microtareas HECHO  (90.9%)
+  Estados: HECHO=10  BLOQUEADO=1
+  Sin cerrar:
+    - H2.S1.M1: BLOQUEADO
+  REPORTE.md: completo
+$ python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-16-l6-rutas-sin-sesion-declaradas/PLAN.md
+docs/trabajo/2026-12-16-l6-rutas-sin-sesion-declaradas/PLAN.md
+  Avance: 4/4 microtareas HECHO  (100.0%)
+  Estados: HECHO=4
+  REPORTE.md: completo
+$ python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-12-l5-visuales-rotos/PLAN.md
+docs/trabajo/2026-12-12-l5-visuales-rotos/PLAN.md
+  Avance: 9/9 microtareas HECHO  (100.0%)
+  Estados: HECHO=9
+  REPORTE.md: completo
+$ python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-12-l8-mapa-de-flujos-grafo/PLAN.md
+docs/trabajo/2026-12-12-l8-mapa-de-flujos-grafo/PLAN.md
+  Avance: 25/26 microtareas HECHO  (96.2%)
+  Estados: HECHO=25  A MEDIAS=1
+  Sin cerrar:
+    - H3.S1.M9: A MEDIAS
+  REPORTE.md: completo
+$ python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-12-l7-servicios-slo-ficha/PLAN.md
+docs/trabajo/2026-12-12-l7-servicios-slo-ficha/PLAN.md
+  Avance: 14/15 microtareas HECHO  (93.3%)
+  Estados: HECHO=14  BLOQUEADO=1
+  Sin cerrar:
+    - H4.S1.M5: BLOQUEADO
+  REPORTE.md: completo
+$ python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-13-cierre-backoffice/PLAN.md
+docs/trabajo/2026-12-13-cierre-backoffice/PLAN.md
+  Avance: 4/9 microtareas HECHO  (44.4%)
+  Estados: TODO=4  HECHO=4  BLOQUEADO=1
+  Sin cerrar:
+    - H3.S1.M1: BLOQUEADO
+  REPORTE.md: completo
+$ python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-09-dec4-backoffice/PLAN.md
+docs/trabajo/2026-12-09-dec4-backoffice/PLAN.md
+  Avance: 10/10 microtareas HECHO  (100.0%)
+  Estados: HECHO=10
+  REPORTE.md: completo
+$ python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-10-dec6-corr-h12/PLAN.md
+docs/trabajo/2026-12-10-dec6-corr-h12/PLAN.md
+  Avance: 11/11 microtareas HECHO  (100.0%)
+  Estados: HECHO=11
+  REPORTE.md: completo
+$ python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-25-s1-ci-filas/PLAN.md
+docs/trabajo/2026-12-25-s1-ci-filas/PLAN.md
+  Avance: 7/7 microtareas HECHO  (100.0%)
+  Estados: HECHO=7
+  REPORTE.md: FALTA

@@ -11,6 +11,7 @@ import { FichaDeFactura } from './ficha-de-factura'
 const FACTURA: FacturaDeProveedor = {
   facturaProveedorId: 'fac-1',
   numeroFactura: 'F-0001',
+  terceroComercialId: 't-1',
   terceroRazonSocial: 'Proveedor de prueba',
   ordenCompraId: null,
   fechaEmision: '2026-09-01',
@@ -19,7 +20,6 @@ const FACTURA: FacturaDeProveedor = {
   monto: { monto: '500.00', moneda: 'BOB' },
   montoPagado: { monto: '0.00', moneda: 'BOB' },
   saldoPendiente: { monto: '500.00', moneda: 'BOB' },
-  aprobadaPor: 'otra-cuenta',
   aprobadaPorLaSesion: false,
   asientoContableId: null,
 }
@@ -65,6 +65,13 @@ describe('FichaDeFactura · el contenedor es el único dueño del borrador (H4)'
     expect(confirmSpy).not.toHaveBeenCalled()
   })
 
+  it('formas de pago: solo las tres que admite el pago a proveedor (TRANSFERENCIA, CHEQUE, EFECTIVO), sin QR', () => {
+    const fixture = montar()
+    const etiquetas = Array.from(fixture.nativeElement.querySelectorAll('ap-grupo-radio label') as NodeListOf<HTMLElement>).map((l) => l.textContent?.trim())
+    expect(etiquetas).toEqual(['Transferencia', 'Cheque', 'Efectivo'])
+    expect(fixture.nativeElement.textContent).not.toContain('QR')
+  })
+
   it('validación: un monto que excede el saldo pendiente se marca y no se envía', () => {
     const fixture = montar()
     escribirMonto(fixture, '999')
@@ -83,7 +90,7 @@ describe('FichaDeFactura · el contenedor es el único dueño del borrador (H4)'
     botonConfirmar.click()
     fixture.detectChanges()
     const req = http.expectOne(URL)
-    expect(req.request.body).toEqual({ monto: '100', moneda: 'BOB', formaPago: 'TRANSFERENCIA' })
+    expect(req.request.body).toEqual({ monto: '100.00', moneda: 'BOB', formaPago: 'TRANSFERENCIA' })
     req.flush(FACTURA)
     fixture.detectChanges()
     expect(cerrada).toBe(true)

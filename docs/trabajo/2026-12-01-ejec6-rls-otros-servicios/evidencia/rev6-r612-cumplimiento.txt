@@ -1,0 +1,30 @@
+# REV-6 cuarta pasada: R6-12 — el instante se toma DESPUES del candado (CU-03 y CU-02)
+
+Correccion: CalificacionRiesgoRepositorio.instanteDeCambio(reloj, vigente) = max(reloj despues del candado, vigente_desde);
+CU03DeclararPep.recalificarSinBajar y CU02ElevarDiligencia.ejecutar lo usan para cerrar/abrir (y CU-02 para su diligencia).
+
+$ ./gradlew :servicios:cumplimiento:integrationTest --tests CU03ConcurrenciaRolRealTest   # CU03, CU02, CalificacionRiesgoRepositorio de 2c178c93
+CU03ConcurrenciaRolRealTest > REV-6 R6-12 · con svc_cumplimiento, el analista (CU-02) espera mientras se abre otra vigente: su elevacion NO se pierde FAILED
+      org.jooq.exception.DataException: SQL [update "cumplimiento"."calificacion_riesgo_cliente" set vigente_hasta = cast(? as timestamp with time zone) where (usuario_id = cast(? as uuid) and vigente_hasta is null)]; ERROR: range lower bound must be
+CU03ConcurrenciaRolRealTest > REV-6 R6-12 · con svc_cumplimiento, la persona se declara PEP y espera mientras un analista abre otra vigente: la declaracion NO se pierde FAILED
+      org.jooq.exception.DataException: SQL [update "cumplimiento"."calificacion_riesgo_cliente" set vigente_hasta = cast(? as timestamp with time zone) where (usuario_id = cast(? as uuid) and vigente_hasta is null)]; ERROR: range lower bound must be
+5 tests completed, 2 failed
+> Task :servicios:cumplimiento:integrationTest FAILED
+BUILD FAILED in 15s
+  (intercalado determinista: candado tomado por una conexion de fixture, el caso de uso espera (pg_locks), se abre otra vigente con clock_timestamp())
+
+$ ... # con la correccion
+BUILD SUCCESSFUL in 14s
+CU03ConcurrenciaRolRealTest 5/5
+
+## Carrera real x20 (CU-02 a CONTINUA x CU-03 PEP), con la correccion
+R6-12 carrera x20: ambos escribieron=0 rechazo de negocio (R-UIF-10)=20
+  En este entorno la declaracion PEP gano las 20: R-UIF-10 (tg_ddd_pep) exige EXACTAMENTE REFORZADA a un PEP y rechaza
+  CONTINUA, tambien en serie. La declaracion nunca se perdio y ninguna falla fue de concurrencia (ni rango, ni EXCLUDE).
+  El orden inverso (los dos escriben) lo cubren las dos pruebas deterministas. La carrera tambien pasa con 2c178c93:
+  es guarda, no prueba del defecto.
+
+$ ./gradlew --rerun-tasks --continue :servicios:cumplimiento:{spotlessCheck,test,integrationTest}
+BUILD SUCCESSFUL in 1m 16s
+cumplimiento:test: tests=16 failures=0 errors=0
+cumplimiento:integrationTest: tests=352 failures=0 errors=0

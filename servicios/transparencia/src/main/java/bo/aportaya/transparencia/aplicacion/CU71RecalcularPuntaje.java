@@ -96,9 +96,15 @@ public class CU71RecalcularPuntaje {
                     escalaDeConfianza);
 
             var anterior = reputaciones.puntajeDe(dsl, entrada.usuarioId());
-            // R-REP-02: un solo puntaje vigente. Se reemplaza, no se acumula: dos
-            // vigentes harian que dos consultas del mismo dia dieran numeros distintos.
-            reputaciones.borrarPuntaje(dsl, entrada.usuarioId());
+            // R-REP-02: un solo puntaje vigente. Se cierra la vigencia del anterior y se
+            // escribe el nuevo; el anterior se conserva con su modelo_id y sus componentes
+            // (CU-71: un puntaje que no se puede explicar no se puede defender).
+            // H6.S1.M8: el cierre es max(reloj, vigente_desde) y el nuevo arranca ahi. Si el anterior lo escribio otra
+            // replica con el reloj adelantado, cerrarlo con este reloj invertia el rango (ex_puntaje_vigente) y el
+            // recalculo se perdia. Mismo criterio que R6-12 en cumplimiento.
+            OffsetDateTime inicio = reputaciones
+                    .cerrarVigenciaParaRecalcular(dsl, entrada.usuarioId(), ahora)
+                    .orElse(ahora);
 
             UUID puntajeId = reputaciones.guardarPuntaje(
                     dsl,
@@ -108,8 +114,8 @@ public class CU71RecalcularPuntaje {
                     resultado,
                     entrada.indicadores(),
                     eventos,
-                    ahora,
-                    ahora.plus(periodoDeRecalculo));
+                    inicio,
+                    inicio.plus(periodoDeRecalculo));
 
             outbox.emitir(
                     dsl,

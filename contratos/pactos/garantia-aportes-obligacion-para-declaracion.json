@@ -1,0 +1,55 @@
+{
+  "consumidor": "garantia",
+  "productor": "aportes",
+  "version": 1,
+  "estado": "VIGENTE en dev (dec9 lote5, H3.S1.M1; supuesto a confirmar con Pablo). Version 1 (aditiva: ruta nueva, no cambia ningun contrato existente). Consumidor: ObligacionesEnMoraPorHttp (garantia). Productor: consultarObligacionParaDeclaracion en aportes.yaml. Pruebas: ObligacionesEnMoraPorHttpTest (garantia) y ObligacionParaDeclaracionPactoWebTest (aportes); la cuenta contra PostgreSQL real esta en CU67ObligacionParaDeclaracionTest.",
+  "descripcion": "Para declarar un incumplimiento (CU-25), garantia pregunta a aportes el saldo pendiente y los dias de mora de la obligacion: el cliente ya no los afirma (regla 98.1.1). Si aportes no responde, garantia no declara (503): un dueno que no contesta nunca se lee como cero.",
+  "identidades": {
+    "SERVICIO_GARANTIA": "Authorization: Bearer <credencial de servicio de garantia, firmada por identidad>; cualquier otro rol recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "en-mora",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/obligaciones/d9250000-0000-4000-8000-000000000001/para-declaracion",
+        "identidad": "SERVICIO_GARANTIA",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "obligacionId": "d9250000-0000-4000-8000-000000000001",
+          "grupoId": "d9250000-0000-4000-8000-000000000002",
+          "periodoId": "d9250000-0000-4000-8000-000000000003",
+          "cupoId": "d9250000-0000-4000-8000-000000000004",
+          "participanteId": "d9250000-0000-4000-8000-000000000005",
+          "saldoPendiente": "790.00",
+          "moneda": "BOB",
+          "diasMora": 7,
+          "estado": "EN_MORA"
+        }
+      }
+    },
+    {
+      "id": "inexistente",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/obligaciones/d9250000-0000-4000-8000-0000000000ff/para-declaracion",
+        "identidad": "SERVICIO_GARANTIA",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": { "estado": 404 }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/obligaciones/d9250000-0000-4000-8000-000000000001/para-declaracion",
+        "identidad": "SERVICIO_TRANSPARENCIA",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": { "estado": 403 }
+    }
+  ]
+}

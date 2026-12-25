@@ -1,0 +1,4 @@
+$ git grep -n "^<<<<<<<" -- . ":!*.md" ":!docs"
+exit-sin-resultados=0
+#60 state=closed merged=true base=test merged_at=2026-10-14T22:23:31Z
+#63 state=closed merged=true base=test merged_at=2026-10-14T22:37:35Z

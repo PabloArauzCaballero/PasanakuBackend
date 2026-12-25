@@ -1,0 +1,12 @@
+$ ./gradlew :servicios:tarifas:test :servicios:tarifas:webTest :servicios:tarifas:integrationTest (Testcontainers postgres:16, TESTCONTAINERS_RYUK_DISABLED=true) -> BUILD SUCCESSFUL
+tarifas test 73/0 · webTest 66/0 · integrationTest 167/0 (tests/fallos; incluye ArranqueTest: el contexto arranca con la tarea y el adaptador nuevos)
+name="bo.aportaya.tarifas.dominio.LectorDeLaPaginaDelBcbTest" tests="27" skipped="0" failures="0" errors="0"
+name="bo.aportaya.tarifas.infraestructura.PaginaDelBcbPorHttpTest" tests="5" skipped="0" failures="0" errors="0"
+name="bo.aportaya.tarifas.aplicacion.CargarTipoDeCambioOficialTest" tests="7" skipped="0" failures="0" errors="0"
+name="bo.aportaya.tarifas.CU30TipoDeCambioTest" tests="3" skipped="0" failures="0" errors="0"
+name="bo.aportaya.tarifas.TipoDeCambioRepositorioTest" tests="6" skipped="0" failures="0" errors="0"
+$ python3 scripts/verificar_criterios.py
+Sin divergencias entre la boveda y el codigo.
+$ python3 scripts/verificar_boveda.py
+TODO OK
+(las dos filas de CU30TipoDeCambioTest/TipoDeCambioRepositorioTest se actualizaron tras mover el test de R-TAR-21 a CU30; verificar_criterios: Sin divergencias; suites completas corridas antes del reordenamiento: 73/66/167 sin fallos)

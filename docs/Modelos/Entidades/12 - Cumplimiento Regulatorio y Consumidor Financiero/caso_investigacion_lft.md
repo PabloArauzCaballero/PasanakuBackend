@@ -26,7 +26,7 @@ append_only: false
 | `usuario_id` | UUID | FK IDX | no | FK, IDX, M1 |
 | `analista_id` | UUID | FK | no | FK |
 | `revisado_por` | UUID | FK | sí | FK, NULL |
-| `reporte_operacion_sospechosa_id` | UUID | FK | sí | FK, NULL, M9 |
+| `reporte_operacion_sospechosa_id` | UUID | FK | sí | FK, NULL |
 | `origen` | VARCHAR(25) | — | no | CK |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
 | `prioridad` | VARCHAR(10) | — | no | CK |
@@ -53,7 +53,7 @@ append_only: false
 | Columna | Referencia a | Módulo | Opcional | Relación |
 | --- | --- | :-: | :-: | --- |
 | `analista_id` | [[usuario]] | ↗ 01 | no | [[caso_investigacion_lft.analista_id → usuario]] |
-| `reporte_operacion_sospechosa_id` | [[reporte_operacion_sospechosa]] | ↗ 09 | sí | [[caso_investigacion_lft.reporte_operacion_sospechosa_id → reporte_operacion_sospechosa]] |
+| `reporte_operacion_sospechosa_id` | [[reporte_operacion_sospechosa]] | 12 | sí | [[caso_investigacion_lft.reporte_operacion_sospechosa_id → reporte_operacion_sospechosa]] |
 | `revisado_por` | [[usuario]] | ↗ 01 | sí | [[caso_investigacion_lft.revisado_por → usuario]] |
 | `usuario_id` | [[usuario]] | ↗ 01 | no | [[caso_investigacion_lft.usuario_id → usuario]] |
 

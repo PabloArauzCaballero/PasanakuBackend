@@ -1,0 +1,37 @@
+generar_ddl.py rc=0
+generar_semillas.py rc=0
+generar_catalogo_operaciones.py rc=0
+generar_postman.py rc=0
+generar_gateway.py rc=0
+inyectar_metadata.py rc=0
+catalogo_de_datos.py --escribir rc=0
+generar_compose.py rc=0
+generar_compose.py --coolify rc=0
+?? docs/trabajo/2026-12-06-sync-dev-a-test/evidencia/regen-y-verificadores-r2.txt
+== verificar_boveda.py
+          cifras vigentes: 137 casos de uso · 393 tablas · 355 entidades · 224 restricciones · 65 ADR
+
+TODO OK
+rc=0
+== verificar_seguridad.py
+  (1534 archivos revisados; 0 bloquean, 14 son aviso)
+
+TODO OK · 16 aviso(s)
+rc=0
+== verificar_criterios.py
+casos de uso implementados y verificados: 129
+pendientes de implementar (8): CU-05 (identidad), CU-153 (conversaciones), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos)
+Sin divergencias entre la boveda y el codigo.
+rc=0
+== generar_gateway.py --verificar
+rc=0
+== test_generar_gateway.py
+Ran 35 tests in 26.475s
+
+OK
+rc=0
+== test_verificar_criterios.py
+Ran 3 tests in 0.007s
+
+OK
+rc=0

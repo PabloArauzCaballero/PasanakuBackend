@@ -1,0 +1,5 @@
+$ ./gradlew -q :servicios:aportes:contractTest :servicios:entregas:test --tests '*PactosDeLaEntregaAutomatica*'   (tras actualizar el pacto, R20-03)
+exit=0
+TEST-bo.aportaya.aportes.PeriodoRecaudadoPactoContratoTest.xml: tests="3" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.entregas.consumo.PactosDeLaEntregaAutomaticaTest.xml: tests="6" skipped="0" failures="0" errors="0"
+$ python3 -c "import json;json.load(open(\"contratos/pactos/aportes-entregas-periodo-recaudado.json\"))"  -> JSON valido

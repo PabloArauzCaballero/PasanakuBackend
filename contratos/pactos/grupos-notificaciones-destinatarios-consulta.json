@@ -1,0 +1,72 @@
+{
+  "consumidor": "notificaciones",
+  "productor": "grupos",
+  "version": 1,
+  "estado": "PROPUESTO (endpoint faltante en grupos)",
+  "descripcion": "D-16 (decision TECNICA de la orquestadora, 2026-12-03, a confirmar por Pablo): notificaciones no cambia los eventos de otros servicios; resuelve destinatario y datos del aviso PREGUNTANDOLE al dueño con la credencial de servicio SERVICIO_NOTIFICACIONES (ese rol tampoco esta sembrado todavia en identidad). Pacto PROPUESTO por el consumidor: el endpoint NO EXISTE del lado productor; el consumidor (adaptador real GruposParaAvisosPorHttp) esta verificado contra un servidor HTTP doble que sirve este ejemplo (GruposYAportesParaAvisosPorHttpTest). Toda respuesta fuera del pacto se rechaza (cola muerta reprocesable); red/5xx/401/403 se reintentan. Falta: que el productor publique la operacion en su OpenAPI con @Permiso(\"SERVICIO_NOTIFICACIONES\") y corra la prueba del lado productor.",
+  "usos": [
+    "GRUPO_COMPLETO (grupos.grupo_iniciado): usuario titular de cada cupo, nombre del grupo, fecha del sorteo",
+    "SORTEO_REALIZADO (grupos.sorteo_revelado): turno y fecha de cada titular",
+    "APORTE_POR_VENCER/VENCIDO: participante -> usuario y nombre del grupo",
+    "ENTREGA_ACREDITADA: nombre del grupo"
+  ],
+  "identidades": {
+    "SERVICIO_NOTIFICACIONES": "Authorization: Bearer <token de la cuenta de servicio de notificaciones>; X-Request-Id: correlation_id del evento"
+  },
+  "interacciones": [
+    {
+      "id": "grupo-con-turnos",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/grupos/{grupoId}/destinatarios-de-avisos",
+        "identidad": "SERVICIO_NOTIFICACIONES"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": [
+          "grupoId",
+          "nombre",
+          "cuposTotales",
+          "fechaSorteo (fecha o null)",
+          "integrantes[].participanteId",
+          "integrantes[].usuarioId",
+          "integrantes[].turno (1..cuposTotales o null antes del sorteo)",
+          "integrantes[].fechaTurno (fecha o null, junto con turno)"
+        ],
+        "ejemplo": {
+          "grupoId": "e0000000-0000-4000-8000-000000000001",
+          "nombre": "Pasanaku sintetico",
+          "cuposTotales": 2,
+          "fechaSorteo": "2026-12-10",
+          "integrantes": [
+            {
+              "participanteId": "e0000000-0000-4000-8000-000000000021",
+              "usuarioId": "e0000000-0000-4000-8000-000000000031",
+              "turno": 2,
+              "fechaTurno": "2027-01-04"
+            },
+            {
+              "participanteId": "e0000000-0000-4000-8000-000000000022",
+              "usuarioId": "e0000000-0000-4000-8000-000000000032",
+              "turno": 1,
+              "fechaTurno": "2026-12-04"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "no-existe",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/grupos/{otro}/destinatarios-de-avisos",
+        "identidad": "SERVICIO_NOTIFICACIONES"
+      },
+      "respuesta": {
+        "estado": 404,
+        "consecuencia": "no se avisa: el hecho se registra y no sale nada"
+      }
+    }
+  ],
+  "no_viaja": "telefono, correo, documento, alias: el aviso no los necesita (respuesta minima, regla 90.1.8)"
+}

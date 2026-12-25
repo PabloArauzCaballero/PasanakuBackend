@@ -9,7 +9,7 @@
 /// para Servicios Financieros de ASFI y la Ley N° 708 de conciliación y arbitraje.
 ///
 /// **El tarifario no está inventado**: los importes son los del tarifario `GENERAL`
-/// v1 que siembra `seeders/minimos/04-tarifario.json`. Si ese tarifario cambia, este
+/// v1 que siembra `infra/seeders/minimos/04-tarifario.json`. Si ese tarifario cambia, este
 /// texto cambia con él —y por eso la cláusula de comisiones dice que el que manda es
 /// el publicado, no el que alguien recuerde—.
 ///

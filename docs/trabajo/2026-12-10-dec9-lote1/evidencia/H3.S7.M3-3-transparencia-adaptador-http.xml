@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.transparencia.infraestructura.clientes.PeriodosDelCicloPorHttpTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-10T15:11:40.696Z" hostname="vm" time="2.815">
+  <properties/>
+  <testcase name="INVALIDO · 403, 404, 500, JSON roto, otro grupo, valores fuera del contrato o participante repetido → vacio" classname="bo.aportaya.transparencia.infraestructura.clientes.PeriodosDelCicloPorHttpTest" time="0.865"/>
+  <testcase name="LIMITE · cada resolucion del expediente se traduce (EN_PROCESO, FIRME, CERRADO_CON_ATRASO) y una cuota tardia SIN expediente es ATRASO_FIRME (supuesto T1)" classname="bo.aportaya.transparencia.infraestructura.clientes.PeriodosDelCicloPorHttpTest" time="0.212"/>
+  <testcase name="INVALIDO · sin credencial no se llama a nadie; un dueno lento (mas que el timeout) → vacio" classname="bo.aportaya.transparencia.infraestructura.clientes.PeriodosDelCicloPorHttpTest" time="1.508"/>
+  <testcase name="LIMITE · un grupo sin cuotas ni expedientes es una respuesta valida (ciclo sin personas); un ciclo que no es el 1 se responde «no cerrado» sin llamar a nadie" classname="bo.aportaya.transparencia.infraestructura.clientes.PeriodosDelCicloPorHttpTest" time="0.01"/>
+  <testcase name="CORRECTO · los ejemplos de los dos pactos: la cuota tardia a favor de la persona es ATRASO_RECUPERADO, el otro participante es todo PUNTUAL, el ciclo esta resuelto y va la identidad de servicio" classname="bo.aportaya.transparencia.infraestructura.clientes.PeriodosDelCicloPorHttpTest" time="0.009"/>
+  <testcase name="CAIDA · con aportes apagado → vacio y tras la ventana su circuito abre; con garantia apagado tambien" classname="bo.aportaya.transparencia.infraestructura.clientes.PeriodosDelCicloPorHttpTest" time="0.206"/>
+  <system-out><![CDATA[15:11:43.461 [Test worker] WARN bo.aportaya.transparencia.infraestructura.clientes.ClienteConCircuito -- circuito hacia garantia: State transition from CLOSED to OPEN
+15:11:43.510 [Test worker] WARN bo.aportaya.transparencia.infraestructura.clientes.ClienteConCircuito -- circuito hacia aportes: State transition from CLOSED to OPEN
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

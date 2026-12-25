@@ -1,0 +1,54 @@
+# H4.S5 — paso 6h de CI: variables de cuentas de servicio en generar_compose.py (autorizado por el orquestador)
+# Fecha: 2026-12-03. Sin valores: las nueve variables se inyectan como ${X:-} (mismo patron que GARANTIA_SERVICIO_*).
+
+## ANTES (origin/claude/kong-i-fronteras 60abf8af)
+$ python3 scripts/generar_compose.py --coolify
+Variables que ningun valor cubre; agregalas al script antes de generar:
+  cumplimiento: CUMPLIMIENTO_SERVICIO_CLAVE
+  cumplimiento: CUMPLIMIENTO_SERVICIO_TELEFONO
+  cumplimiento: CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA
+  erp: ERP_SERVICIO_CLAVE
+  erp: ERP_SERVICIO_TELEFONO
+  erp: ERP_SERVICIO_TOTP_SEMILLA
+  publicidad: PUBLICIDAD_SERVICIO_CLAVE
+  publicidad: PUBLICIDAD_SERVICIO_TELEFONO
+  publicidad: PUBLICIDAD_SERVICIO_TOTP_SEMILLA
+exit=1
+
+## DESPUES
+$ python3 scripts/generar_compose.py --coolify
+compose desplegado (Coolify): 15 servicios -> docker-compose.coolify.yml
+  front backoffice -> despliegue/coolify/backoffice.yml
+  front web -> despliegue/coolify/web.yml
+  front movil -> despliegue/coolify/movil.yml
+exit=0
+$ python3 scripts/generar_compose.py
+compose perfil `todo`: 15 servicios -> despliegue/compose/servicios.yml
+exit=0
+$ python3 scripts/auditoria/verificar_limites_compose.py
+Límites de memoria/CPU, una réplica Java y Hikari TEST verificados en los cuatro compose.
+exit=0
+$ docker compose -f docker-compose.coolify.yml config -q   (warnings de variables no seteadas omitidos: 2>/dev/null)
+exit=0
+$ git diff --stat
+ docker-compose.coolify.yml | 15 +++++++++++++++
+ scripts/generar_compose.py | 22 ++++++++++++++++++++++
+ 2 files changed, 37 insertions(+)
+$ git diff docker-compose.coolify.yml | grep "^[+-] "
++      CUMPLIMIENTO_SERVICIO_CLAVE: ${CUMPLIMIENTO_SERVICIO_CLAVE:-}
++      CUMPLIMIENTO_SERVICIO_TELEFONO: ${CUMPLIMIENTO_SERVICIO_TELEFONO:-}
++      CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA: ${CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA:-}
++      URL_IDENTIDAD: http://identidad:8080
++      URL_NUCLEO_FINANCIERO: http://nucleo-financiero:8080
++      ERP_SERVICIO_CLAVE: ${ERP_SERVICIO_CLAVE:-}
++      ERP_SERVICIO_TELEFONO: ${ERP_SERVICIO_TELEFONO:-}
++      ERP_SERVICIO_TOTP_SEMILLA: ${ERP_SERVICIO_TOTP_SEMILLA:-}
++      URL_IDENTIDAD: http://identidad:8080
++      URL_NUCLEO_FINANCIERO: http://nucleo-financiero:8080
++      PUBLICIDAD_SERVICIO_CLAVE: ${PUBLICIDAD_SERVICIO_CLAVE:-}
++      PUBLICIDAD_SERVICIO_TELEFONO: ${PUBLICIDAD_SERVICIO_TELEFONO:-}
++      PUBLICIDAD_SERVICIO_TOTP_SEMILLA: ${PUBLICIDAD_SERVICIO_TOTP_SEMILLA:-}
++      URL_IDENTIDAD: http://identidad:8080
++      URL_ORGANIZADOR: http://organizador:8080
+
+Nota: las lineas URL_IDENTIDAD / URL_NUCLEO_FINANCIERO / URL_ORGANIZADOR las deriva url_de_servicio() de los application.yml del lote I; no son secretos y no se agregaron a mano.

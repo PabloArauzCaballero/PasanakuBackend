@@ -1,25 +1,29 @@
 import 'dart:io';
 
+import 'package:dio/dio.dart' show Dio;
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../dominio/puertos/almacen_seguro.dart';
 import '../dominio/puertos/avisos_push.dart';
 import '../dominio/puertos/biometria.dart';
 import '../dominio/puertos/camara.dart';
+import '../dominio/puertos/camara_en_vivo.dart';
 import '../dominio/puertos/conectividad.dart';
 import '../dominio/puertos/haptica.dart';
 import '../dominio/puertos/proteccion_pantalla.dart';
 import 'android/almacen_seguro_android.dart';
-import 'android/avisos_push_android.dart';
 import 'android/biometria_android.dart';
 import 'android/conectividad_android.dart';
 import 'android/haptica_android.dart';
 import 'android/proteccion_pantalla_android.dart';
 import 'ios/almacen_seguro_ios.dart';
-import 'ios/avisos_push_ios.dart';
 import 'ios/biometria_ios.dart';
+import 'avisos_push_firebase.dart';
+import 'avisos_push_sin_soporte.dart';
 import 'camara_del_sistema.dart';
+import 'camara_en_vivo_plugin.dart';
 import 'camara_prestada.dart';
+import 'registro_de_dispositivo_notificaciones.dart';
 import 'ios/haptica_ios.dart';
 import 'ios/proteccion_pantalla_ios.dart';
 
@@ -44,7 +48,7 @@ AlmacenSeguro almacenSeguroDeLaPlataforma() =>
 /// **Un solo adaptador para las dos plataformas** (H2.S1.M4): `connectivity_plus`
 /// es un plugin FEDERADO con implementación iOS real (no un canal propio sin
 /// receptor) y la sonda al gateway (`Dio`) es Dart puro, sin nada exclusivo de
-/// Android. Ver `entregables/decision-conectividad.md` para la cita de la versión
+/// Android. Ver `docs/entregables/decision-conectividad.md` para la cita de la versión
 /// instalada. Mantiene el nombre de archivo/clase `ConectividadAndroid` a propósito
 /// -- renombrarlo no es parte de este carril y solo agregaría ruido a un diff que ya
 /// toca bastante -- pero la resolución de acá abajo ya NO depende de la plataforma.
@@ -53,19 +57,34 @@ Conectividad conectividadDeLaPlataforma() => ConectividadAndroid();
 Haptica hapticaDeLaPlataforma() =>
     !kIsWeb && Platform.isIOS ? HapticaIos() : HapticaAndroid();
 
-/// **No soportado en iOS** (`capacidades.dart`): sin `local_auth` en
-/// `pubspec.yaml`, no hay cómo resolver `LocalAuthentication` sin agregar una
-/// dependencia nueva sin justificar (regla 90.4.2). `BiometriaIos` no abre ningún
-/// canal nativo.
+/// Face ID / Touch ID en iOS (`DesbloqueoLocalIos` en `AppDelegate.swift`), huella o
+/// PIN en Android (`DesbloqueoLocal.kt`): mismo canal y mismo contrato.
 Biometria biometriaDeLaPlataforma() =>
-    !kIsWeb && Platform.isIOS ? const BiometriaIos() : BiometriaAndroid();
+    !kIsWeb && Platform.isIOS ? BiometriaIos() : BiometriaAndroid();
 
-/// **No soportado en iOS** (`capacidades.dart`): el canal de Android habla con FCM,
-/// que no resuelve APNs. `AvisosPushIos` no abre ningún canal nativo; `/notificaciones
-/// /bandeja` sigue siendo la fuente de verdad (ADR-035), así que la app funciona
-/// igual sin push.
-AvisosPush avisosPushDeLaPlataforma() =>
-    !kIsWeb && Platform.isIOS ? AvisosPushIos() : AvisosPushAndroid();
+/// **Un solo adaptador para Android e iOS**: `AvisosPushFirebase`, sobre
+/// `firebase_messaging` (docs/trabajo/2026-12-06-movil-firebase-push). Sin la
+/// configuración de Firebase en el build degrada a token nulo; en iOS la entrega real
+/// depende además de la clave APNs en Firebase (`capacidades.dart`: degradado). La web
+/// espejo no tiene push. `/notificaciones/bandeja` sigue siendo la fuente de verdad
+/// (ADR-035), así que la app funciona igual sin push.
+AvisosPush avisosPushDeLaPlataforma(Dio Function() dio) => kIsWeb
+    ? AvisosPushSinSoporte()
+    : AvisosPushFirebase(
+        plataforma: Platform.isIOS ? 'ios' : 'android',
+        registro: RegistroDeDispositivoNotificaciones(dio),
+      );
+
+/// La baja del canal push al cerrar sesión (`null` en la web: no tiene push). El `Dio`
+/// se pide perezoso, como en el alta.
+Future<bool> Function(String acceso)? bajaDelCanalPushDeLaPlataforma(
+  Dio Function() dio,
+) {
+  if (kIsWeb) return null;
+  final registro = RegistroDeDispositivoNotificaciones(dio);
+  return (acceso) =>
+      registro.darDeBaja(headers: {'Authorization': 'Bearer $acceso'});
+}
 
 /// La cámara es la MISMA en las dos plataformas: la del sistema, con su permiso.
 /// No hay nada exclusivo de Android ni de iOS que justifique dos adaptadores, y el
@@ -81,14 +100,18 @@ Camara camaraDeLaPlataforma() => _camaraDeDesarrollo.isEmpty
     ? CamaraDelSistema()
     : CamaraPrestada(_camaraDeDesarrollo, CamaraDelSistema());
 
-/// **No soportado en iOS** (`capacidades.dart`, CRÍTICA de seguridad):
-/// `FLAG_SECURE` es de la API de Android; no hay un equivalente nativo registrado
-/// para iOS en este carril. `ProteccionPantallaIos` no abre ningún canal nativo, y
-/// `app.dart` bloquea el arranque en release de iOS mientras esto siga así
-/// (H2.S2.M3) en vez de dejar una pantalla de saldo sin protección de captura.
+/// El visor en vivo del escáner de identidad (CU-02): el mismo plugin `camera` en
+/// las dos plataformas, sin nada exclusivo de Android ni de iOS que justifique dos
+/// adaptadores. Una instancia por pantalla — se crea al entrar a `/registro/camara`
+/// y se libera al salir.
+CamaraEnVivo camaraEnVivoDeLaPlataforma() => CamaraEnVivoPlugin();
+
+/// **Degradado en iOS** (`capacidades.dart`, CRÍTICA de seguridad): el mismo
+/// canal que Android, atendido por `AppDelegate.swift` con el lienzo seguro de un
+/// `UITextField` en lugar de `FLAG_SECURE`, que iOS no tiene.
 ProteccionPantalla proteccionPantallaDeLaPlataforma() =>
     !kIsWeb && Platform.isIOS
-    ? const ProteccionPantallaIos()
+    ? ProteccionPantallaIos()
     : ProteccionPantallaAndroid();
 
 /// `IOS` o `ANDROID`, con los nombres que usa el contrato de identidad. Está acá y no

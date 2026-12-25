@@ -1,0 +1,17 @@
+{
+  "servicio": "entregas",
+  "operacion": "refondearPozo",
+  "metodo": "post",
+  "ruta": "/entregas/{entregaId}/refondeo",
+  "escenarios": {
+    "rechazo": {
+      "estado": 410,
+      "cuerpo": {
+        "codigo": "AP-CU22-25",
+        "mensaje": "La operación fue rechazada por la regla AP-CU22-25.",
+        "detalle": {},
+        "trazaId": "traza-refondearPozo-retirada"
+      }
+    }
+  }
+}

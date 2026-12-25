@@ -1,23 +1,20 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core'
-import { BandaDeProposito } from '@aportaya/ui/banda-de-proposito/banda-de-proposito'
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core'
+import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { PanelDeFactores } from '@aportaya/ui/panel-de-factores/panel-de-factores'
+import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { factoresDeEstimaciones, factoresDeHechos, type AlertaDeRiesgo } from '../dominio/cu97-alertas'
 import { textosCumplimiento } from '../textos'
 
 /**
- * CU-97 · Anticipar el riesgo con alertas tempranas. Una alerta es una razón para
- * ACOMPAÑAR, nunca una condena: la pantalla separa, en dos `PanelDeFactores`
- * distintos, los hechos ya registrados de las estimaciones del modelo, y nunca los
- * mezcla en un solo veredicto de "probablemente incumplirá".
+ * CU-97 · Anticipar el riesgo con alertas tempranas.
  */
 @Component({
   selector: 'ap-pantalla-de-alertas',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BandaDeProposito, PanelDeFactores],
+  imports: [CabeceraDePagina, PanelDeFactores],
   template: `
-    <ap-banda-de-proposito [texto]="t.proposito" />
-    <main>
-      <h1>{{ t.titulo }}</h1>
+    <section class="pantalla">
+      <ap-cabecera-de-pagina [titulo]="t.titulo" [descripcion]="t.proposito" />
       <p class="aviso">{{ t.aviso }}</p>
 
       <section aria-labelledby="hechos">
@@ -29,15 +26,18 @@ import { textosCumplimiento } from '../textos'
         <h2 id="estimaciones">{{ t.estimaciones }}</h2>
         <ap-panel-de-factores [veredicto]="t.estimaciones + ': ' + t.veredicto" [factores]="factoresDeEstimaciones(alerta())" />
       </section>
-    </main>
+    </section>
   `,
   styles: `
-    main { padding: var(--s5); max-width: 40rem; display: flex; flex-direction: column; gap: var(--s5); }
+    .pantalla { max-width: 40rem; display: flex; flex-direction: column; gap: var(--s5); }
     .aviso { color: var(--text-2); }
     h2 { font-size: 1em; color: var(--text-2); margin-bottom: var(--s2); }
   `,
 })
 export class PantallaDeAlertas {
+  constructor() {
+    inject(ExplicadorDeVista).fijar(this.t.proposito)
+  }
   protected readonly t = textosCumplimiento.alertas
   protected readonly factoresDeHechos = factoresDeHechos
   protected readonly factoresDeEstimaciones = factoresDeEstimaciones

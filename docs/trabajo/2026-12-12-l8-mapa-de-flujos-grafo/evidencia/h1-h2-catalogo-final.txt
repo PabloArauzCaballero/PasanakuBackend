@@ -1,0 +1,20 @@
+operaciones: 526 · servicio 'src': 0
+por flujo: {'(sin flujo)': 39, 'administracion-usuarios-y-permisos': 28, 'aporte-mora-cobertura': 31, 'contabilidad-y-cierre': 26, 'creacion-y-sorteo-grupo': 69, 'entrega-del-turno': 21, 'garantia-incumplimiento-cobranza': 17, 'gobierno-catalogo-y-metadatos': 10, 'inversiones-reserva-custodia': 20, 'notificaciones-y-mensajeria': 13, 'onboarding-kyc-cuenta': 59, 'publicidad-y-campanas': 68, 'recarga-y-retiro': 47, 'reportes-y-cumplimiento-uif': 35, 'tarifas-y-comisiones': 18, 'transparencia-y-reputacion': 25}
+asignacion: {'por-servicio': 409, 'por-paso': 78, '(sin flujo)': 39}
+flujos: 15 · sin nodos: []
+  administracion-usuarios-y-permisos: 8 nodos, 35 aristas, 1 huecos
+  aporte-mora-cobertura: 7 nodos, 20 aristas, 0 huecos
+  contabilidad-y-cierre: 6 nodos, 29 aristas, 3 huecos
+  creacion-y-sorteo-grupo: 11 nodos, 41 aristas, 1 huecos
+  entrega-del-turno: 5 nodos, 14 aristas, 0 huecos
+  garantia-incumplimiento-cobranza: 7 nodos, 25 aristas, 3 huecos
+  gobierno-catalogo-y-metadatos: 5 nodos, 13 aristas, 2 huecos
+  inversiones-reserva-custodia: 8 nodos, 34 aristas, 3 huecos
+  notificaciones-y-mensajeria: 5 nodos, 14 aristas, 2 huecos
+  onboarding-kyc-cuenta: 8 nodos, 26 aristas, 2 huecos
+  publicidad-y-campanas: 8 nodos, 23 aristas, 2 huecos
+  recarga-y-retiro: 5 nodos, 16 aristas, 0 huecos
+  reportes-y-cumplimiento-uif: 7 nodos, 25 aristas, 3 huecos
+  tarifas-y-comisiones: 6 nodos, 24 aristas, 2 huecos
+  transparencia-y-reputacion: 7 nodos, 18 aristas, 2 huecos
+aristas o enlaces rotos: []

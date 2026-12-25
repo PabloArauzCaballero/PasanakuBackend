@@ -1,0 +1,4 @@
+"bo.aportaya.transparencia.CU72DesdeElMayorTest" tests="3" skipped="0" failures="0" errors="0"
+"bo.aportaya.transparencia.CU72RechazosTest" tests="4" skipped="0" failures="0" errors="0"
+"bo.aportaya.transparencia.CU72Test" tests="9" skipped="0" failures="0" errors="0"
+BUILD SUCCESSFUL in 50s

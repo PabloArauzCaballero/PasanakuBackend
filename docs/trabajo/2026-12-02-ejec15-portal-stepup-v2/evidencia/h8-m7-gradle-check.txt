@@ -1,0 +1,5 @@
+# H8.M7 (parcial) · gradle check de garantia
+$ ./gradlew :servicios:garantia:spotlessCheck test webTest integrationTest check
+BUILD SUCCESSFUL in 1m 16s (spotless, ArchUnit, barrido de tamaño, cobertura jacoco incluidos)
+test=54, webTest=66, integrationTest=129; skipped=0 failures=0 errors=0
+Hallazgos propios corregidos en el camino: (1) barrido de tamaño: ExpedienteRepositorio pasó de 300 líneas -> las consultas de lectura se extrajeron a LecturaDeExpedientes; (2) spotless: orden de imports.

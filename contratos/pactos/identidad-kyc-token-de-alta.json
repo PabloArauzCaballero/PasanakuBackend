@@ -1,0 +1,39 @@
+{
+  "productor": "identidad",
+  "consumidor": "kyc",
+  "version": 1,
+  "estado": "VIGENTE en la rama del corte (H4.S3.M4, lote F, 2026-12-04, AMB-F4). Productor: EmisorParaKyc.tokenDeAlta (identidad), que devuelve POST /usuarios en tokenDeAlta. Consumidor: TokenDeAltaFirmado (kyc), que lo exige en la cabecera Token-De-Alta de las rutas del expediente antes de que exista una sesion. Pruebas: TokenDeAltaPactoContratoTest en identidad (productor) y en kyc (consumidor).",
+  "descripcion": "El permiso de la persona que acaba de darse de alta (CU-01) para completar SU expediente KYC (subir las fotos, consultar el estado, iniciar la verificacion) antes de tener sesion. Reemplaza el HMAC con la pimienta de identidad (web/TokenDeAlta), que kyc no puede validar sin compartir el secreto: ahora es un JWT RS256 firmado con la clave de identidad y kyc lo verifica con el JWKS publicado (ADR-024: un unico emisor). No es una sesion: no lleva rol, permisos ni sesion_id.",
+  "transporte": "respuesta de POST /usuarios (campo tokenDeAlta) y cabecera Token-De-Alta hacia kyc; nunca en la URL ni en un log",
+  "claims": {
+    "iss": "aportaya-identidad",
+    "aud": "contiene aportaya-kyc",
+    "sub": "uuid de identidad.usuario: el titular del expediente (debe ser el {id} de la ruta)",
+    "jti": "uuid",
+    "iat": "instante de emision",
+    "exp": "vigente, ESTRICTAMENTE en el futuro y sin margen de reloj; vigencia corta (identidad.alta.vigencia-token, 30 minutos por defecto)",
+    "proposito": "alta-expediente"
+  },
+  "consumidorExige": ["iss", "aud", "sub", "exp", "proposito"],
+  "productorNoIncluye": ["rol", "permisos", "sesion_id"],
+  "consumidorRechaza": [
+    "firma que no verifica con el JWKS de identidad (forjado)",
+    "sub distinto del usuario de la ruta",
+    "aud sin aportaya-kyc",
+    "proposito distinto de alta-expediente",
+    "iss distinto de aportaya-identidad",
+    "exp ausente, vencido o igual al instante de la validacion"
+  ],
+  "ejemplo": {
+    "iss": "aportaya-identidad",
+    "aud": ["aportaya-kyc"],
+    "sub": "f4000000-0000-4000-8000-000000000001",
+    "jti": "f4000000-0000-4000-8000-000000000002",
+    "proposito": "alta-expediente"
+  },
+  "garantias": [
+    "sin datos personales en los claims: solo identificadores (regla 90.2)",
+    "sin rol ni permisos: ninguna guardia de permiso lo deja pasar como sesion, y no abre ninguna otra ruta",
+    "kyc no conoce ningun secreto de identidad: solo su JWKS publico"
+  ]
+}

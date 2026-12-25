@@ -1,0 +1,52 @@
+# H6.S4 · regresion de los 5 servicios, EN SERIE, con --rerun en las tareas de test
+# Una corrida previa sin --rerun salio FROM-CACHE en aportes, nucleo-financiero y entregas (la cache de Gradle no ve sql/ como entrada): descartada como evidencia.
+$ for s in aportes tarifas garantia nucleo-financiero entregas; do TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:$s:test --rerun :servicios:$s:webTest --rerun :servicios:$s:integrationTest --rerun --continue; done
+=== aportes 01:11:51
+aportes exit=0 01:13:15
+=== tarifas 01:13:15
+tarifas exit=0 01:14:19
+=== garantia 01:14:19
+garantia exit=0 01:15:23
+=== nucleo-financiero 01:15:23
+nucleo-financiero exit=0 01:18:36
+=== entregas 01:18:36
+entregas exit=0 01:19:40
+FIN
+FROM-CACHE en los logs: 0
+
+## aportes
+66:BUILD SUCCESSFUL in 1m 23s
+TOTAL: 364 · PASS 364 · FAIL 0 · SKIP 0
+
+## tarifas
+66:BUILD SUCCESSFUL in 1m 3s
+TOTAL: 206 · PASS 206 · FAIL 0 · SKIP 0
+
+## garantia
+66:BUILD SUCCESSFUL in 1m 4s
+TOTAL: 188 · PASS 188 · FAIL 0 · SKIP 0
+
+## nucleo-financiero
+131:BUILD SUCCESSFUL in 3m 12s
+TOTAL: 733 · PASS 733 · FAIL 0 · SKIP 0
+
+## entregas
+66:BUILD SUCCESSFUL in 1m 4s
+TOTAL: 191 · PASS 191 · FAIL 0 · SKIP 0
+
+## pruebas de la segunda vuelta dentro de la regresion
+PASS  CU25RolRealTest :: rls: con el rol real svc_garantia el descargo se resuelve, sin 42501 por un candado de fila sobre una tabla append-only (EJ1-N1)  (0.302s)
+PASS  CU25RolRealTest :: concurrencia: cuatro resoluciones simultaneas del mismo descargo con el rol real dejan una sola transicion (EJ1-N1)  (0.278s)
+PASS  CU25RolRealTest :: concurrencia: cuatro presentaciones simultaneas del descargo del mismo expediente dejan UN descargo (REV1-R2-04)  (0.197s)
+PASS  CU20CongelarTarifaTest :: rls: congelar funciona con el rol real del servicio (svc_tarifas), no solo con el dueno de la base  (0.108s)
+PASS  CU31RolRealTest :: concurrencia: ocho cobros exitosos simultaneos del mismo devengo con el rol real dejan un solo cargo COBRADO (EJ1-N1, R-TAR-19)  (0.334s)
+PASS  CU31RolRealTest :: rls: con el rol real svc_tarifas el cobro de la comision se anota, sin 42501 por un candado de fila sobre una tabla append-only (EJ1-N1)  (0.229s)
+PASS  CU33RolRealTest :: rechaza devolver una comision sin factura (AP-CU33-03): nunca sale la plata sin el papel, y no se escribe nada (REV1-R2-01)  (0.235s)
+PASS  CU33RolRealTest :: rls: con svc_tarifas y RESPONSABLE_RIESGOS la devolucion de una comision facturada emite su nota de credito en la misma transaccion (REV1-R2-01, R-TAR-10)  (0.257s)
+PASS  ComisionesControllerWebTest :: CU-33 · REV1-R2-01 · el rol del token (RESPONSABLE_RIESGOS, el que tiene REVERSO_AUTORIZAR) llega intacto al ContextoSesion del caso de uso: de ahi sale app.rol  (0.621s)
+
+$ grep _clave plataforma/comun-web/build/resources/main/errores-restricciones.properties
+ck_abono_recuperacion_clave=R-GAR-15
+ck_deduccion_entrega_clave=R-DES-07
+ck_devolucion_comision_clave=R-TAR-18
+ck_movimiento_fondo_clave=R-GAR-14

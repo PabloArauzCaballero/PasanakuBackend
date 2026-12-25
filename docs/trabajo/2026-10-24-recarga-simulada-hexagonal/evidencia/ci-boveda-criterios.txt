@@ -1,0 +1,4 @@
+casos de uso implementados y verificados: 12
+pendientes de implementar (1): CU-57 (nucleo-financiero)
+Sin divergencias entre la boveda y el codigo.
+BUILD SUCCESSFUL in 35s

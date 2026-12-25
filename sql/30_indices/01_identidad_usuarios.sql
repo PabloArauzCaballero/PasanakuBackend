@@ -10,6 +10,14 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_usuario_telefono_e164
 CREATE INDEX IF NOT EXISTS ix_usuario_telefono_e164
   ON identidad.usuario (telefono_e164);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'identidad' AND c.relname = 'uq_usuario_correo'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX identidad.uq_usuario_correo;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_usuario_correo
   ON identidad.usuario (correo);
 
@@ -64,6 +72,9 @@ CREATE INDEX IF NOT EXISTS ix_sesion_usuario_id
 CREATE INDEX IF NOT EXISTS ix_sesion_expira_en
   ON identidad.sesion (expira_en);
 
+CREATE INDEX IF NOT EXISTS ix_sesion_revocada_en
+  ON identidad.sesion (revocada_en);
+
 CREATE INDEX IF NOT EXISTS ix_intento_autenticacion_usuario_id
   ON identidad.intento_autenticacion (usuario_id);
 
@@ -82,14 +93,11 @@ CREATE INDEX IF NOT EXISTS ix_bloqueo_cuenta_usuario_id
 CREATE INDEX IF NOT EXISTS ix_restriccion_usuario_usuario_id
   ON identidad.restriccion_usuario (usuario_id);
 
-CREATE INDEX IF NOT EXISTS ix_documento_identidad_usuario_id
-  ON identidad.documento_identidad (usuario_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_alcance_invitacion_token_id
+  ON identidad.alcance_invitacion (token_id);
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_documento_identidad_lugar_expedicion_hash_numero
-  ON identidad.documento_identidad (lugar_expedicion, hash_numero) NULLS NOT DISTINCT;
-
-CREATE INDEX IF NOT EXISTS ix_verificacion_kyc_usuario_id
-  ON identidad.verificacion_kyc (usuario_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_alcance_invitacion_clave_emision
+  ON identidad.alcance_invitacion (clave_emision);
 
 CREATE INDEX IF NOT EXISTS ix_referencia_personal_usuario_id
   ON identidad.referencia_personal (usuario_id);
@@ -97,8 +105,29 @@ CREATE INDEX IF NOT EXISTS ix_referencia_personal_usuario_id
 CREATE UNIQUE INDEX IF NOT EXISTS uq_rol_codigo
   ON identidad.rol (codigo);
 
+CREATE INDEX IF NOT EXISTS ix_solicitud_cambio_rol_rol_id
+  ON identidad.solicitud_cambio_rol (rol_id);
+
+CREATE INDEX IF NOT EXISTS ix_solicitud_cambio_rol_propuesta_por
+  ON identidad.solicitud_cambio_rol (propuesta_por);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_servicio_usuario_id
+  ON identidad.cuenta_servicio (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_cuenta_servicio_rol_id
+  ON identidad.cuenta_servicio (rol_id);
+
+CREATE INDEX IF NOT EXISTS ix_cuenta_servicio_vence_en
+  ON identidad.cuenta_servicio (vence_en);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_permiso_codigo
   ON identidad.permiso (codigo);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_par_incompatible_permiso_a_id_permiso_b_id
+  ON identidad.par_incompatible (permiso_a_id, permiso_b_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_usuario_interno_usuario_id
+  ON identidad.usuario_interno (usuario_id);
 
 CREATE INDEX IF NOT EXISTS ix_asignacion_rol_usuario_id
   ON identidad.asignacion_rol (usuario_id);
@@ -114,3 +143,65 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_reputacion_usuario_usuario_id
 
 CREATE INDEX IF NOT EXISTS ix_solicitud_baja_usuario_id
   ON identidad.solicitud_baja (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_progreso_tutorial_usuario_id
+  ON identidad.progreso_tutorial (usuario_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_progreso_tutorial_usuario_id_tutorial_id
+  ON identidad.progreso_tutorial (usuario_id, tutorial_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_politica_medida_cuenta_version
+  ON identidad.politica_medida_cuenta (version);
+
+CREATE INDEX IF NOT EXISTS ix_expediente_medida_cuenta_usuario_id
+  ON identidad.expediente_medida_cuenta (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_expediente_medida_cuenta_estado
+  ON identidad.expediente_medida_cuenta (estado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_expediente_medida_cuenta_clave_idempotencia
+  ON identidad.expediente_medida_cuenta (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_evidencia_medida_cuenta_expediente_medida_cuenta_id
+  ON identidad.evidencia_medida_cuenta (expediente_medida_cuenta_id);
+
+CREATE INDEX IF NOT EXISTS ix_historial_estado_medida_cuenta_expediente_medida_cuenta_id
+  ON identidad.historial_estado_medida_cuenta (expediente_medida_cuenta_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_apelacion_medida_cuenta_expediente_medida_cuenta_id
+  ON identidad.apelacion_medida_cuenta (expediente_medida_cuenta_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_evidencia_step_up_consumida_jti
+  ON identidad.evidencia_step_up_consumida (jti);
+
+CREATE INDEX IF NOT EXISTS ix_evidencia_step_up_consumida_usuario_id
+  ON identidad.evidencia_step_up_consumida (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_evidencia_step_up_consumida_vence_en
+  ON identidad.evidencia_step_up_consumida (vence_en);
+
+CREATE INDEX IF NOT EXISTS ix_desafio_step_up_usuario_id
+  ON identidad.desafio_step_up (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_desafio_step_up_expira_en
+  ON identidad.desafio_step_up (expira_en);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tope_de_consulta_operacion_ventana_desde_usuario_id
+  ON identidad.tope_de_consulta (operacion, ventana_desde, usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_solicitud_recuperacion_acceso_usuario_id
+  ON identidad.solicitud_recuperacion_acceso (usuario_id);
+
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'identidad' AND c.relname = 'uq_solicitud_recuperacion_acceso_token_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX identidad.uq_solicitud_recuperacion_acceso_token_id;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_recuperacion_acceso_token_id
+  ON identidad.solicitud_recuperacion_acceso (token_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_recuperacion_acceso_clave_idempotencia
+  ON identidad.solicitud_recuperacion_acceso (clave_idempotencia);

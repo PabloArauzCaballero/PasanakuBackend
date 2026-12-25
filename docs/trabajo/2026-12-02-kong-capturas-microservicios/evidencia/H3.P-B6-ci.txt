@@ -1,0 +1,19 @@
+# P-B6 — paso 6k en .github/workflows/ci.yml (job boveda) — 2026-12-03T04:43:32Z
+# Ampliación de alcance del orquestador: solo el agregado del test y del --verificar de generar_gateway.
+# El job boveda corre si cambia scripts/** (backend-core), despliegue/** (infra) o postman/** (contracts): docs/Arquitectura/dependency-impact.yaml
+$ python3 -c "yaml.safe_load(ci.yml) -> pasos 6k del job boveda"
+['6k · generar_gateway.py — Kong al día con el modelo y parseable']
+## El cuerpo del paso, ejecutado tal cual en la sesión (correcto):
+
+OK
+verificar=0
+parse successful
+parse successful
+step=0
+## Inválido: kong.yml con deriva respecto del generador
+$ echo "# deriva" >> despliegue/kong/kong.yml; python3 scripts/generar_gateway.py --verificar
+desactualizado (correr python3 scripts/generar_gateway.py): despliegue/kong/kong.yml
+exit=1
+$ (restaurado) python3 scripts/generar_gateway.py --verificar
+exit=0
+## No cubierto: el paso no se ejecutó en GitHub Actions desde esta sesión (lo corre el CI del PR #574).

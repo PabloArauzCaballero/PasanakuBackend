@@ -29,7 +29,23 @@ normas: [ASFI conciliación y contabilidad, UIF]
 ## Flujo principal
 
 1. Al abrir el período se generan las [[obligacion_aporte]] con `monto_esperado`,
-   `fecha_vencimiento` y `fecha_fin_gracia` según [[politica_mora]].
+   `fecha_vencimiento` y `fecha_fin_gracia` según [[politica_mora]] (H8.S1.M1): **una por cupo**
+   (`R-GRP-03`), con su titular (`participante_id`), el turno (número de período) y el estado
+   `PENDIENTE`. Quién es titular de cada cupo y cuánto aporta lo afirma `grupos`, no el cliente.
+   La fecha **contractual** es la del reglamento; `fecha_vencimiento` guarda la de **liquidación**:
+   si la contractual cae en feriado o fin de semana se corre al siguiente día hábil ([[CU-59 Mantener el calendario de días no hábiles]]), el fin de gracia conserva su largo, y se avisa al grupo.
+   Generar dos veces —o a la vez— no duplica nada y no emite un segundo evento.
+   El hecho lo publica `grupos`: `GET /grupos/periodos/{periodoId}/calendario-de-aportes` (titulares de los cupos
+   OCUPADOS, importe de cada uno, turno y fechas del reglamento; permiso `ADMIN_PLATAFORMA`, cuyo token viaja en la
+   llamada; un periodo inexistente responde `AP-CU21-08`). `aportes` lo consume con tiempo máximo y *circuit breaker*, y
+   si no contesta rechaza (flujo alternativo 1a).
+   **Disparo automático (B-15):** `grupos` abre cada período (el 1 al iniciar el grupo; los siguientes el día de su
+   `fecha_inicio`) y en la misma transacción publica el aviso `grupos.periodo_abierto` con ese mismo calendario; al recibirlo,
+   `aportes` genera las obligaciones con las mismas reglas, sin que operaciones las pida. Si el aviso no se llegó a procesar
+   (por ejemplo, `aportes` o su base estuvieron caídos, o el broker ya no lo retiene), la **reconciliación de cuotas** de
+   `grupos` lo detecta cada hora contra la fuente de verdad: por cada período `ABIERTO` le pregunta a `aportes` si ya tiene
+   obligaciones y, si no tiene, vuelve a publicar el aviso; `aportes` las genera una sola vez. La cantidad de períodos
+   abiertos sin obligaciones queda a la vista para alertar.
 2. El participante elige medio de pago:
    - **saldo** → [[CU-12 Transferir saldo entre billeteras]] hacia la cuenta del grupo;
    - **QR / pasarela** → se emite [[orden_cobro]] con `clave_idempotencia` y
@@ -50,8 +66,13 @@ normas: [ASFI conciliación y contabilidad, UIF]
 | :-: | --- | --- |
 | 2a | Webhook duplicado | Idempotencia: un solo pago acreditado (`R-BIL-06`) |
 | 2b | Pago por monto distinto | Se acredita como parcial (`PAGADO_PARCIAL`) o genera excepción de conciliación |
+| 1a | `grupos` no contesta, contesta por otro periodo o informa cupos o importes inutilizables | Rechazo `PERIODO_NO_CONFIRMADO`: no se genera nada |
+| 1b | No hay calendario de feriados cargado para el año del vencimiento | Rechazo `CALENDARIO_NO_DISPONIBLE`: no se calcula, no se cuenta corrido |
+| 1c | El período no está `ABIERTO` | Rechazo `PERIODO_CERRADO` |
+| 3b | El pago salió de la billetera y `nucleo-financiero` no pudo aplicarlo por falta de saldo (`AP-CU12-01`) | `nucleo-financiero` no mueve nada, marca el evento consumido y publica `aporte_no_aplicado`; `aportes` lo consume, el pago pasa a `REVERSADO` y la obligación vuelve a `PENDIENTE` (o `EN_MORA` si ya venció) por ese importe. Una vez por pago, aunque el aviso se repita. Un pago con reembolsos o en disputa no se compensa solo: lo resuelve una persona |
 | 3a | El pago no concilia con el extracto bancario | [[excepcion_conciliacion]] abierta; **bloquea el cierre diario** (`R-BIL-12`) |
 | 6a | Vence el plazo de gracia | Se genera recargo y, superado el umbral, [[registro_incumplimiento]] |
+| 2c | El cliente manda monto, canal, referencia, recargo o proveedor en `pagarCuotaConSaldo` | 400 por campo no declarado: el monto es el pendiente que lee el servidor, el canal es el saldo (P-06) y la referencia la fija el servidor (F1.L1.M11) |
 | — | El participante paga de más | El excedente queda como saldo a favor, no se "pierde" |
 
 ## Postcondiciones
@@ -77,11 +98,31 @@ export const SalidaCU21 = z.object({
   qr: z.object({ payloadEmv: z.string() }).nullable(),
 }).strict()
 
+export const SalidaGenerarCU21 = z.object({         // POST /aportes/periodos/{periodoId}/obligaciones
+  periodoId: z.string().uuid(), grupoId: z.string().uuid(), turno: z.number().int().min(1),
+  fechaContractual: z.string().date(), fechaDeLiquidacion: z.string().date(),
+  corridaPorNoHabil: z.boolean(), creadas: z.number().int().min(0),
+  diasSalteados: z.array(z.object({ fecha: z.string().date(), motivo: z.string() })),
+  obligaciones: z.array(z.object({
+    obligacionId: z.string().uuid(), cupoId: z.string().uuid(), titularParticipanteId: z.string().uuid(),
+    turno: z.number().int(), monto: MontoSchema, estado: z.string(),
+    fechaContractual: z.string().date(), fechaDeLiquidacion: z.string().date(),
+    finDeGracia: z.string().date(), esNueva: z.boolean(),
+  })),
+}).strict()
+
 export const ErroresCU21 = {
   OBLIGACION_NO_VIGENTE: 'AP-CU21-01',
   MONTO_NO_COINCIDE: 'AP-CU21-02',
   SALDO_INSUFICIENTE: 'AP-CU21-03',
   PERIODO_CERRADO: 'AP-CU21-04',
+  RECAUDO_INCONSISTENTE: 'AP-CU21-05',
+  OBLIGACION_AJENA: 'AP-CU21-06',
+  NO_VERIFICABLE: 'AP-CU21-07',
+  PERIODO_NO_CONFIRMADO: 'AP-CU21-08',
+  CALENDARIO_NO_DISPONIBLE: 'AP-CU21-09',
+  LO_FIJA_EL_SERVIDOR: 'AP-CU21-10',
+  OPERACION_RETIRADA: 'AP-CU21-11',
 } as const
 ```
 
@@ -90,7 +131,14 @@ export const ErroresCU21 = {
 | `OBLIGACION_NO_VIGENTE` | Está anulada, condonada o ya saldada |
 | `MONTO_NO_COINCIDE` | No coincide con lo esperado y el grupo no acepta parcial |
 | `SALDO_INSUFICIENTE` | Paga con saldo y no le alcanza |
-| `PERIODO_CERRADO` | El período ya se liquidó |
+| `PERIODO_CERRADO` | El período ya se liquidó, o no está abierto al generar las obligaciones |
+| `RECAUDO_INCONSISTENTE` | El período no tiene obligaciones, o mezcla monedas, al medir el recaudo |
+| `OBLIGACION_AJENA` | La obligación no es de quien paga |
+| `NO_VERIFICABLE` | `grupos` no contesta al verificar la obligación: se deniega |
+| `PERIODO_NO_CONFIRMADO` | `grupos` no confirma el período o sus cupos al generar las obligaciones |
+| `CALENDARIO_NO_DISPONIBLE` | No hay calendario de feriados cargado para el año del vencimiento |
+| `LO_FIJA_EL_SERVIDOR` | El cobro trajo un canal que no es el saldo, un recargo, un proveedor o `esManual`: los fija el servidor (F1.L1.M11). Ya no aplica a `cobrarAporte`, retirada (D28) |
+| `OPERACION_RETIRADA` | (410, `AP-CU21-11`) `cobrarAporte` (`POST /aportes/obligaciones/{id}/pagos`) ya no existe: la app vieja debe actualizarse y pagar con `pagarCuotaConSaldo` (D28) |
 
 ## Descomposición atómica
 
@@ -110,6 +158,24 @@ export const ErroresCU21 = {
 | --- | --- | --- |
 | `aporte.confirmado` | Reputación, tablero del grupo y cancelación de recordatorios | `BILLETERA_OPERAR` |
 | `aporte.vencido` | Recargo y, superado el umbral, incumplimiento | — |
+| `aporte_compensado` | Aviso a la persona de que su aporte no se aplicó por falta de saldo | — (consume `nucleo_financiero.aporte_no_aplicado`) |
+| `aportes.cuota_en_mora` | **P-16** (Pablo, 2026-12-03): cada cuota impaga pasa a `EN_MORA` (una vez) el día siguiente al fin de su gracia (trabajo diario, `disparador = VENCIMIENTO_DE_GRACIA`, R19-01) o al abrir un periodo posterior si ya estaba vencida (`APERTURA_DE_PERIODO`). Si un movimiento de saldo deja impaga una cuota con la gracia vencida (pago parcial `COBRO_PARCIAL`, reversa CU-14 `REVERSA_DE_APORTE`, reembolso CU-19 `REEMBOLSO`, compensación `COMPENSACION`), pasa a `EN_MORA` por el mismo punto (R19-07). Un solo aviso por cuota en toda su vida, aunque salga de la mora y vuelva a entrar. Este hecho abre el expediente de [[CU-25 Declarar el incumplimiento con descargo y evidencia]] en `garantia` (origen `AUTOMATICO_VENCIMIENTO`, con su plazo de descargo; R19-02). Pacto: `contratos/pactos/aportes-garantia-cuota-en-mora.json`. No sanciona ni toca importes | — (trabajo diario y `grupos.periodo_abierto`) |
+
+> **Cómo se mueve el dinero (carril I).** `aportes` no escribe el libro (invariante 12): al acreditar emite
+> `aportes.aporte_cobrado` (`pagoId`, `obligacionId`, `grupoId`, `participanteId`, `usuarioId`, `monto`, `moneda`, `canal`, `tipo` y, desde B-58, `grupoNombre` y `periodoNumero` cuando grupos los informa en la admisibilidad) por outbox y
+> `nucleo-financiero` lo CONSUME (`ConsumoDeAportes`). Con canal `BILLETERA_MOVIL` debita la billetera del participante, acredita la
+> del grupo (`APORTE_A_GRUPO`) y asienta DEBE 2.1.01 / HABER 2.1.02 en la misma transacción; el consumidor es idempotente por evento y
+> por pago, y un rechazo (sin cuenta, sin saldo, moneda sin cuenta en el plan) no escribe nada ni marca el evento. Con saldo insuficiente (`AP-CU12-01`) el rechazo es
+> DEFINITIVO: nucleo publica `nucleo_financiero.aporte_no_aplicado` y `aportes` compensa el pago (flujo alternativo 3b, `CU21CompensarAporte`).
+> Siguen pendientes, sin inventarse: los canales distintos de `BILLETERA_MOVIL` (entran por la conciliación y su propio asiento) y los
+> límites por concepto de [[CU-40 Evaluar límites antes de una operación]] sobre el aporte (decisión de Riesgos).
+
+> **Cómo se mueve el dinero (carril I).** `aportes` no escribe el libro (invariante 12): al acreditar emite
+> `aportes.aporte_cobrado` (`pagoId`, `obligacionId`, `grupoId`, `participanteId`, `usuarioId`, `monto`, `moneda`, `canal`, `tipo` y, desde B-58, `grupoNombre` y `periodoNumero` cuando grupos los informa en la admisibilidad) por outbox y
+> `nucleo-financiero` lo CONSUME (`ConsumoDeAportes`). Con canal `BILLETERA_MOVIL` debita la billetera del participante, acredita la
+> del grupo (`APORTE_A_GRUPO`) y asienta DEBE 2.1.01 / HABER 2.1.02 en la misma transacción; el consumidor es idempotente por evento y
+> por pago, y un rechazo (sin cuenta, sin saldo, moneda sin cuenta en el plan) no escribe nada ni marca el evento. Queda como decisión
+> pendiente cómo se compensa en `aportes` un aporte `PAGADO` que el libro no pudo aplicar.
 
 ## Interfaz
 
@@ -118,7 +184,7 @@ export const ErroresCU21 = {
 
 ## Restricciones aplicables
 
-`R-GRP-03` · `R-BIL-01` · `R-BIL-06` · `R-AUD-01` · `R-AUD-05` · `R-UIF-02`
+`R-GRP-03` · `R-GRP-22` · `R-BIL-01` · `R-BIL-06` · `R-BIL-37` · `R-AUD-01` · `R-AUD-05` · `R-UIF-02`
 
 ## Evidencia que deja
 
@@ -128,10 +194,22 @@ export const ErroresCU21 = {
 ## Criterios de aceptación
 
 ```gherkin
+Dado un aporte de Bs 500 pagado con saldo que nucleo-financiero no pudo aplicar por falta de saldo
+Cuando aportes consume el aviso aporte_no_aplicado
+Entonces el pago queda REVERSADO y la obligación vuelve a PENDIENTE con Bs 0 pagados
+
 Dada una obligación de Bs 500 pendiente
 Cuando el participante paga con saldo
 Entonces monto_pagado es 500 y estado es PAGADO
 Y la cuenta del grupo aumentó Bs 500
+
+Dada una obligación de Bs 100 pendiente
+Cuando el participante paga la cuota con saldo sin decir el monto
+Entonces se registra un pago de Bs 100 por BILLETERA_MOVIL con la referencia del servidor
+
+Dada una obligación de Bs 100 con Bs 30 ya pagados
+Cuando el participante paga la cuota con saldo
+Entonces se registra un pago de Bs 70 y la obligación queda PAGADO
 
 Dadas dos obligaciones con la misma clave de idempotencia
 Cuando se acredita cada pago
@@ -144,6 +222,226 @@ Entonces el cierre_diario no puede marcarse cuadrado
 Dado un aporte vencido con política de mora
 Cuando corre el proceso diario
 Entonces se crea una obligación de tipo RECARGO_MORA con obligacion_origen_id
+
+Dado un período abierto con tres cupos ocupados y un aporte de Bs 500
+Cuando se generan las obligaciones del período
+Entonces existe una obligación APORTE_PERIODICO por cupo con su titular, el turno, Bs 500 y estado PENDIENTE
+Y el calendario las enumera sin duplicar
+
+Dado un período cuyo vencimiento contractual cae en feriado
+Cuando se generan las obligaciones del período
+Entonces fecha_vencimiento es el siguiente día hábil y la fecha contractual queda explícita
+Y el evento avisa al grupo del corrimiento
+
+Dadas las obligaciones de un período ya generadas
+Cuando se generan otra vez, también a la vez
+Entonces no se crea ninguna obligación nueva ni un segundo evento
+
+Dado un pago a las 21:00 de La Paz del último día de gracia, que en UTC ya es el día siguiente
+Cuando se acredita el pago parcial
+Entonces la obligación no está vencida
+Y a la medianoche de La Paz sí lo está
+
+Dado un período con tres cuotas periódicas de Bs 500 y dos ya pagadas
+Cuando se acredita la última
+Entonces queda un único aviso periodo_recaudado COMPLETO del período, sin importes
+
+Dado un período con una cuota pendiente
+Cuando se acreditan las demás y la última se paga a medias
+Entonces no queda ningún aviso periodo_recaudado
+
+Dado el pago que completó el período
+Cuando el mismo pago llega otra vez con la misma clave
+Entonces sigue habiendo un solo aviso periodo_recaudado
+
+Dado un período recaudado y avisado
+Cuando una reversa devuelve una cuota a PENDIENTE
+Entonces el aviso no se retracta y el recaudo vuelve a informar faltante
+Y el nuevo pago de esa cuota avisa otra vez
+
+Dado un período ya recaudado
+Cuando se paga un recargo de mora del período
+Entonces no queda otro aviso periodo_recaudado
+
+Dadas las obligaciones generadas de un período con pagos acreditados y un extracto del banco
+Cuando se concilia el lote
+Entonces lo conciliado coincide con el recaudo confirmado del período
+Y las diferencias quedan con su causa y su responsable, sin crear ni mover ningún pago
+
+Dado un grupo iniciado con tres cupos ocupados y Bs 500 de aporte
+Cuando llega grupos.grupo_iniciado
+Entonces existe la obligación PENDIENTE de la cuota 1 de cada cupo
+Y se emite un solo evento de generación
+
+Dado el mismo evento entregado dos veces
+Cuando se procesa la segunda
+Entonces responde DUPLICADO sin crear obligaciones ni emitir nada
+
+Dado un inicio re-emitido con otro id de evento
+Cuando se procesa
+Entonces la unicidad periodo + cupo deja cero obligaciones nuevas y no se emite otro evento
+
+Dado un grupo con la cuota 1 abierta y un cupo que ya la pagó
+Cuando grupos pregunta por la primera cuota
+Entonces ese cupo está en pagados y los otros dos en pendientes, con el período de la cuota 1
+
+Dado un grupo sin obligaciones
+Cuando grupos pregunta por la primera cuota
+Entonces las dos listas vienen vacías y no hay período
+
+Dado un evento sin cupos
+Cuando se procesa
+Entonces se rechaza sin tocar la base ni marcarse consumido
+
+Dado un cupo con aporte en cero
+Cuando se procesa
+Entonces se rechaza entero: ningún cupo queda con obligación
+
+Dado un evento cuyo período no es el 1
+Cuando se procesa
+Entonces se rechaza: el inicio del grupo abre la cuota 1 y ninguna otra
+
+Dado un período que se abre con tres cupos ocupados
+Cuando aportes recibe el aviso de apertura del período
+Entonces cada cupo tiene su obligación del período PENDIENTE por el aporte pactado
+Y se avisa una sola vez que las obligaciones se generaron
+
+Dado un aviso de apertura que llega dos veces
+Cuando se procesa el segundo
+Entonces no se crea ninguna obligación nueva ni se repite el aviso de generación
+
+Dado un período cuyas obligaciones ya existen, aunque las haya creado otro camino
+Cuando llega otro aviso de apertura del mismo período
+Entonces no se crea ninguna obligación nueva ni se repite el aviso de generación
+
+Dado un aviso de apertura de un período que no está abierto
+Cuando se procesa
+Entonces se rechaza por PERIODO_CERRADO sin crear obligaciones ni darlo por procesado
+
+Dado un aviso de apertura sin cupos
+Cuando se procesa
+Entonces se rechaza sin crear obligaciones ni darlo por procesado
+
+Dado un período con tres obligaciones vigentes y otro sin ninguna
+Cuando grupos pregunta cuántas cuotas tiene cada período
+Entonces recibe tres y cero, sin datos de personas ni importes
+
+Dado el pago de la cuota del período 2 de un grupo que grupos informa con su nombre
+Cuando aportes avisa que el aporte se cobró
+Entonces el aviso trae el nombre del grupo y el número del período, además de lo que ya traía
+
+Dado el pago de una cuota cuyo nombre de grupo y número de período grupos no informó
+Cuando aportes avisa que el aporte se cobró
+Entonces el aviso sale como antes, sin nombre de grupo ni número de período supuestos
+
+Dado un período recaudado completo con un aporte de Bs 500 pagado con saldo
+Cuando nucleo-financiero avisa que no lo pudo aplicar y se compensa
+Entonces el recaudo que consulta entregas vuelve a informar faltante de Bs 500
+
+Dado un grupo con todas las cuotas del periodo 1 pagadas
+Cuando se abre el periodo 2
+Entonces se generan sus cuotas y ninguna pasa a mora ni se avisa mora
+
+Dado un grupo con una cuota del periodo 1 vencida e impaga
+Cuando se abre el periodo 2
+Entonces la apertura procede, esa cuota pasa a EN_MORA con su rastro y un aviso cuota_en_mora para el expediente, y las pagadas no cambian
+
+Dado un grupo con todas las cuotas del periodo 1 vencidas e impagas
+Cuando se abre el periodo 2
+Entonces la apertura procede y las tres pasan a EN_MORA, cada una con un rastro y un aviso
+
+Dado una cuota del periodo 1 pagada en parte y vencida
+Cuando se abre el periodo 2
+Entonces pasa a EN_MORA sin tocar ningun importe y el aviso lleva lo que falta
+
+Dado un grupo CONFORMADO (sin turnos sorteados) cuyo periodo 2 llega abierto
+Cuando aportes lo procesa
+Entonces genera las cuotas y pasa a mora igual: aportes no ve el estado del grupo; frenarlo es de grupos (anotado en el REPORTE)
+
+Dado una cuota del periodo 1 impaga cuya gracia vence HOY
+Cuando se abre el periodo 2
+Entonces sigue PENDIENTE: todavia no esta vencida
+
+Dado una apertura ya procesada
+Cuando el mismo aviso llega otra vez (reintento)
+Entonces no cambia nada: ni otra cuota, ni otro rastro, ni otro aviso de mora
+
+Dado una apertura ya procesada
+Cuando el mismo periodo llega reabierto con otro id de evento
+Entonces se procesa sin crear cuotas ni volver a pasar a mora ni avisar de nuevo
+
+Dado dos aperturas del mismo periodo procesadas a la vez con distinto id
+Cuando terminan
+Entonces cada cuota impaga paso a mora UNA vez, con un rastro y un aviso, y el periodo 2 tiene una cuota por cupo
+
+Dado otro grupo con una cuota vencida e impaga
+Cuando se abre el periodo 2 de este grupo
+Entonces la cuota del otro grupo no se toca
+
+Dado una apertura del periodo 2 que llega sin cupos
+Cuando se procesa
+Entonces se rechaza entera: la cuota impaga del periodo 1 sigue PENDIENTE y no queda aviso de mora
+
+Dado el calendario real de grupos (gracia 3 dias) y la cuota del periodo 1 impaga
+Cuando se abre el periodo 2 el dia en que empieza y despues vence la gracia del 1
+Entonces la apertura todavia no la toca y el vencimiento diario del dia siguiente a la gracia la pasa a EN_MORA una sola vez
+
+Dado el ultimo periodo de un grupo con una cuota impaga y otra pagada
+Cuando vence su gracia y no se abre ningun periodo mas
+Entonces el vencimiento diario pasa la impaga a EN_MORA y la pagada no cambia
+
+Dado dos corridas del vencimiento diario a la vez (dos replicas)
+Cuando las dos ven la misma cuota vencida
+Entonces pasa a EN_MORA una sola vez, con un rastro y un aviso
+
+Dada una cuota del periodo 1 vencida e impaga
+Cuando la mora falla DESPUES de su UPDATE dentro de la apertura del periodo 2
+Entonces no queda ni la marca del evento, ni las cuotas del 2, ni la mora, ni el aviso
+
+Dada una cuota vencida que se esta pagando (fila tomada por el pago)
+Cuando la apertura del periodo 2 llega a la vez
+Entonces espera, ve la cuota PAGADO y no la pasa a mora ni avisa
+
+Dada una cuota vencida y PAGADA
+Cuando la reversa CU-14 le quita el pago
+Entonces queda EN_MORA con UN aviso cuota_en_mora y su rastro, y el vencimiento diario no emite otro
+
+Dada una cuota vencida que el trabajo diario todavia no paso
+Cuando entra un pago PARCIAL (CU-21)
+Entonces queda EN_MORA con UN aviso y el vencimiento diario no emite otro
+
+Dada una cuota vencida y PAGADA
+Cuando se aprueba el reembolso CU-19 de ese pago
+Entonces queda EN_MORA con UN aviso
+
+Dada una cuota vencida y PAGADA
+Cuando nucleo avisa que el aporte no se aplico (compensacion CU-21)
+Entonces queda EN_MORA con UN aviso
+
+Dada una cuota que el vencimiento diario ya paso a EN_MORA y aviso
+Cuando se paga entera y despues se revierte el pago
+Entonces vuelve a EN_MORA y sigue habiendo UN solo aviso
+
+Dada una cuota vencida
+Cuando entran dos pagos PARCIALES seguidos y despues corre el vencimiento
+Entonces queda EN_MORA con UN solo aviso
+
+Dada una cuota NO vencida
+Cuando entra un pago parcial
+Entonces queda PAGADO_PARCIAL y sin aviso (la gracia no termino)
+
+Dada una cuota vencida
+Cuando se paga entera
+Entonces queda PAGADO y sin aviso
+
+Dada una cuota vencida y PAGADA
+Cuando la reversa CU-14 la deja impaga y el aviso no se puede publicar
+Entonces se revierte todo (pago ACREDITADO, cuota PAGADO, sin marca, sin rastro, sin aviso) y el reintento sano deja EN_MORA con UN aviso
+
+Dada una cuota vencida
+Cuando un pago parcial la deja EN_MORA y el aviso no se puede publicar
+Entonces no queda ni el pago, ni la mora, ni la marca, ni el aviso
+
 ```
 
 ## Ver también

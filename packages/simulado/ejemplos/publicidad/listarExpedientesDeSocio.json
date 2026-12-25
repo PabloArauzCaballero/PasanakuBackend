@@ -1,0 +1,54 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarExpedientesDeSocio",
+  "metodo": "get",
+  "ruta": "/socios/expedientes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "socioId": "fab93326-ac07-4eb4-86be-bd92a6c0c1da",
+            "razonSocial": "razonSocial",
+            "estado": "BORRADOR",
+            "faltantes": 0,
+            "creadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "socioId": "fab93326-ac07-4eb4-86be-bd92a6c0c1da",
+            "razonSocial": "razonSocial",
+            "estado": "BORRADOR",
+            "faltantes": 0,
+            "creadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU143-09",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-listarExpedientesDeSocio-rechazo"
+      }
+    }
+  }
+}

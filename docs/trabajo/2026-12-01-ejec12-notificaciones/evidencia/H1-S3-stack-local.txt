@@ -1,0 +1,55 @@
+# H1.S3 — stack local REAL (despliegue/ensayos/ciclo_central_stack.sh de la rama ejec5: 15 servicios + gateway + NGINX + Postgres/PgBouncer/Redis/Kafka) y recorrido scripts/ciclo_central_recorrido.py
+# (copias temporales de la rama ejec5, NO commiteadas: el script, el recorrido y el ajuste de NGINX de X-Request-Id)
+
+$ bash despliegue/ensayos/ciclo_central_stack.sh
+[ciclo 02:36:23] servicios healthy: 16/16
+[ciclo 02:36:23] nginx /nginx-vivo -> 200
+exit=0
+
+$ python3 scripts/ciclo_central_recorrido.py   (salida completa: H1-S3-recorrido-ejec5-*.txt)
+| Cuadre | PASS | descuadrados=0; mayor 300.00 == contrato 300.00 == pozo de entregas 300.00 |
+| P4b | PASS | compromiso 201, revelacion verificada, 3 turnos, segunda revelacion identica; invalidos: sorteo inexistente 422 AP-CU60-02, antes de la 1a cuota 422 AP-CU60-11 |
+| P5 | PASS | [real, sin dobles salvo las pasarelas de dev del producto] periodo 1 PROGRAMADO; cuota 1 creada por grupo_iniciado, 3/3 obligaciones PAGADO en base; 3/3 aportes PAGADO; duplicado mismo pagoId esNuevo=False filas=1; 3 asientos, cuadran=True; invalidos: canal QR 422 AP-CU21-10, sin clave 400; avisos QR_INTEROP=['PROCESADO', 'PROCESADO', 'PROCESADO', 'DUPLICADO', 422] |
+| Traza | PASS | aportes=si, cabecera Kafka=si, consumo en nucleo-financiero=si |
+DESVIO: Traza dio PASS y se esperaba FAIL
+RESULTADO: DISTINTO de lo esperado
+#   Traza: PASS (en EJEC-5 era FAIL B5 «consumo en nucleo-financiero=no (sin-traza)»): el guion lo marca DESVIO porque esperaba el FAIL conocido.
+#   P4b·verificacion publica y P7·periodo 2: FAIL preexistentes de grupos/transparencia y aportes (fuera de alcance; mismos que EJEC-5).
+
+# 1) Un aporte acreditado -> exactamente UNA notificacion en cola_envio (consultas en la base del stack; pagos enmascarados)
+   pago    | canal  |  estado   | envios | en_cola
+ 349dd5af… | CORREO | SUPRIMIDA |      0 |       0
+ 349dd5af… | IN_APP | EN_COLA   |      1 |       1
+ 349dd5af… | PUSH   | SUPRIMIDA |      0 |       0
+ 944edffa… | CORREO | SUPRIMIDA |      0 |       0
+ 944edffa… | IN_APP | EN_COLA   |      1 |       1
+ 944edffa… | PUSH   | SUPRIMIDA |      0 |       0
+ dce74a4c… | CORREO | SUPRIMIDA |      0 |       0
+ dce74a4c… | IN_APP | EN_COLA   |      1 |       1
+ dce74a4c… | PUSH   | SUPRIMIDA |      0 |       0
+ pagos_aplicados (outbox nucleo-financiero) | pagos_con_aviso_en_cola | eventos_consumidos
+                                          3 |                       3 |                  6
+   particion   |    proveedor    | canal  |  estado   | count
+ TRANSACCIONAL | BANDEJA_INTERNA | IN_APP | PENDIENTE |     3
+
+# 2) La traza cruza los servicios (trace_id del evento aportes.aporte_cobrado del pago 349dd5af…)
+aportes            [tomcat-handler-10] CU21CobrarAporte [app=aportes traza=53754107-eadc-4b61-b181-0453775cf479 cu=CU-21 usr=<enmascarado>] - CU-21 · Aporte cobrado registrado: pago=349dd5af-…
+nucleo-financiero  [kafka-2] ConsumidorDeAportesKafka [app=nucleo-financiero traza=53754107-eadc-4b61-b181-0453775cf479] - aporte cobrado 79e1b44d-… (pago 349dd5af-…) -> APLICADO
+notificaciones     [kafka-2] ConsumidorDeAvisosDelCicloKafka [app=notificaciones traza=53754107-eadc-4b61-b181-0453775cf479] - aporte cobrado 79e1b44d-… (pago 349dd5af-…) -> PREPARADO
+notificaciones     [kafka-3] ConsumidorDeAvisosDelCicloKafka [app=notificaciones traza=53754107-eadc-4b61-b181-0453775cf479] - aporte aplicado 93b8531e-… (pago 349dd5af-…) -> CONFIRMADO
+eventos emitidos por notificaciones con metadatos.trace_id=53754107-…: notificaciones.notificacion_encolada=1, notificaciones.notificacion_suprimida=2
+consumidores con traza=sin-traza: notificaciones 0 de 6 · nucleo-financiero 0 de 7
+
+# 3) B-41 en los contenedores: lineas con %n literal (REV-8 R8-09 contaba 89 en grupos)
+aportes: 0 · grupos: 0 · notificaciones: 0 · nucleo-financiero: 0 · identidad: 0
+
+# 4) Duplicado en el broker real: se re-publica el aporte_aplicado del pago 349dd5af… con el MISMO event_id y otro re-emitido (kafka-console-producer, cabeceras del outbox)
+antes: cola=1 -> despues: cola=1 · notificaciones del pago=3 · bandeja=1 · re-emitido consumido=1
+02:36:55.957 traza=53754107-… aporte aplicado 93b8531e… (pago 349dd5af…) -> CONFIRMADO
+02:40:25.748 traza=53754107-… aporte aplicado 93b8531e… (pago 349dd5af…) -> YA_PROCESADO
+02:40:25.766 traza=53754107-… aporte aplicado cb484026… (pago 349dd5af…) -> CONFIRMADO   (sin envio nuevo)
+
+# 5) Caida (98.8.4): docker stop aportaya-notificaciones; se publica un aporte_aplicado re-emitido del pago 944edffa…; docker start
+notificaciones APAGADO: exited · publicado con notificaciones caido; consumido=0
+notificaciones: healthy · al volver: consumido=1 · cola del pago=1
+02:40:51.861 traza=be8d7061-… aporte aplicado c4b9c44e… (pago 944edffa…) -> CONFIRMADO   (sin envio nuevo)

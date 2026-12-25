@@ -1,0 +1,106 @@
+import '../proveedores/sesion.dart';
+
+enum AccesoDeRuta { soloSinSesion, publica, privada }
+
+const _soloSinSesion = <String>{'/portada', '/tour', '/ingreso', '/registro'};
+const rutaDeVerificacionDeSesion = '/sesion/verificacion';
+
+/// Se interpone cuando una cuenta sin identidad verificada intenta mover dinero o
+/// participar en un pasanaku. Desde ahí se verifica (o se ve en qué va la revisión).
+const rutaDeIdentidadRequerida = '/identidad/requerida';
+
+/// La verificación de identidad desde adentro de la app (carnet, fotos, actividad).
+const rutaDeVerificarIdentidad = '/identidad/verificar';
+
+/// Lo que mueve dinero o compromete a la persona en un grupo. Ver la billetera, un
+/// grupo o una invitación sigue libre: la identidad se pide al operar, no al mirar.
+final _exigenIdentidad = <RegExp>[
+  RegExp(r'^/billetera/(recargar|retirar|transferir)$'),
+  RegExp(r'^/pasanaku/grupos/nuevo$'),
+  RegExp(r'^/pasanaku/grupos/[^/]+/pedir-cupo$'),
+  RegExp(r'^/pasanaku/obligaciones/[^/]+/aportar$'),
+  // UX-A11Y-001: el servidor ya los rechaza sin identidad; sin esto el 403 llegaba al enviar.
+  RegExp(r'^/pasanaku/grupos/[^/]+/retiro$'),
+  RegExp(r'^/pasanaku/grupos/[^/]+/cupos/[^/]+/traspaso$'),
+  // R3-17: registra la cuenta donde se deposita el pozo; el servidor lo valida igual.
+  RegExp(r'^/pasanaku/grupos/[^/]+/cobrar$'),
+  // CORR-A H2: la misma cuenta, desde el perfil.
+  RegExp(r'^/pasanaku/mi-cuenta-de-cobro$'),
+];
+
+bool exigeIdentidadVerificada(String ruta) {
+  final camino = Uri.parse(ruta).path;
+  return _exigenIdentidad.any((r) => r.hasMatch(camino));
+}
+
+const _publicas = <String>{
+  '/identidad/mfa',
+  '/identidad/verificacion-basica',
+  '/identidad/contrato',
+  '/identidad/bienvenida',
+  '/registro/camara',
+  '/registro/pautas',
+  '/registro/prueba-de-vida',
+  '/registro/subida',
+  '/registro/estado',
+};
+
+/// Unknown routes default private: adding a route can never silently expose it.
+AccesoDeRuta accesoDe(String ruta) {
+  final camino = Uri.parse(ruta).path;
+  if (_soloSinSesion.contains(camino)) return AccesoDeRuta.soloSinSesion;
+  if (camino.startsWith('/pasanaku/unirse/')) return AccesoDeRuta.publica;
+  if (_publicas.contains(camino)) return AccesoDeRuta.publica;
+  return AccesoDeRuta.privada;
+}
+
+String? decidirRuta({
+  required EstadoDeSesion estado,
+  required Uri destino,
+  bool requiereVerificacion = false,
+}) {
+  final acceso = accesoDe(destino.toString());
+  switch (estado) {
+    // UX-M-26: mientras la sesión se restaura, el destino pedido viaja en `volver`. Sin
+    // eso, abrir un enlace a una pantalla de adentro terminaba en el inicio.
+    case EstadoDeSesion.desconocida:
+    case EstadoDeSesion.anonima:
+      if (acceso != AccesoDeRuta.privada) return null;
+      return Uri(
+        path: '/ingreso',
+        queryParameters: {'volver': destino.toString()},
+      ).toString();
+    case EstadoDeSesion.activa:
+      // Sin la identidad verificada se entra igual a la app: el aviso del shell lo
+      // dice. Encerrar a la persona en una pantalla con «Salir» como única salida
+      // era lo que la hacía desinstalar la app. La verificación se pide recién al
+      // operar con dinero o entrar a un grupo (2026-10-17).
+      // Con sesión, una pantalla de ingreso lleva al destino que se había pedido
+      // (validado: solo una ruta privada interna) o al inicio.
+      if (acceso == AccesoDeRuta.soloSinSesion) {
+        return destinoTrasIngresar(destino.queryParameters['volver']);
+      }
+      if (requiereVerificacion &&
+          exigeIdentidadVerificada(destino.toString())) {
+        return Uri(
+          path: rutaDeIdentidadRequerida,
+          queryParameters: {'volver': destino.toString()},
+        ).toString();
+      }
+      return null;
+  }
+}
+
+/// A caller-controlled return path may only target an internal private screen.
+String destinoTrasIngresar(String? volver) {
+  if (volver == null || !volver.startsWith('/') || volver.startsWith('//')) {
+    return '/billetera/inicio';
+  }
+  final uri = Uri.tryParse(volver);
+  if (uri == null || uri.hasScheme || uri.hasAuthority) {
+    return '/billetera/inicio';
+  }
+  return accesoDe(volver) == AccesoDeRuta.privada
+      ? volver
+      : '/billetera/inicio';
+}

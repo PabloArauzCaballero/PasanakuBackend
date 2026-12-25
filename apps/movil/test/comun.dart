@@ -4,14 +4,29 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
+import 'package:aportaya_diseno/moviles/teclado_numerico.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/dominio/puertos/almacen_seguro.dart';
+import 'package:aportaya_movil/dominio/puertos/haptica.dart';
+import 'package:aportaya_movil/proveedores/haptica.dart';
+import 'package:aportaya_movil/proveedores/pagos_de_prueba.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
+
+/// El título de una pantalla con `PantallaConCabecera` se dibuja dos veces (el grande
+/// y la copia chica que entra al compactar), pero el lector lo anuncia una sola vez:
+/// como encabezado. Esto encuentra ese único encabezado.
+Finder encabezadoDePantalla(String titulo) => find.ancestor(
+  of: find.text(titulo),
+  matching: find.byWidgetPredicate(
+    (w) => w is Semantics && (w.properties.header ?? false),
+  ),
+);
 
 /// Almacén en memoria: las pruebas no tocan el Keystore.
 class AlmacenEnMemoria implements AlmacenSeguro {
@@ -23,6 +38,24 @@ class AlmacenEnMemoria implements AlmacenSeguro {
       _datos[clave] = valor;
   @override
   Future<void> borrar(String clave) async => _datos.remove(clave);
+}
+
+Future<Sesion> sesionActivaDePrueba() async {
+  final sesion = Sesion(
+    AlmacenEnMemoria(),
+    () => DateTime.utc(2026, 10, 11, 12),
+  );
+  await sesion.abrir(acceso: 'token-sintetico', refresco: 'refresco-sintetico');
+  return sesion;
+}
+
+Future<Sesion> sesionAnonimaDePrueba() async {
+  final sesion = Sesion(
+    AlmacenEnMemoria(),
+    () => DateTime.utc(2026, 10, 11, 12),
+  );
+  await sesion.hidratar();
+  return sesion;
 }
 
 /// La base para el Dio de pruebas — nunca `baseDelGateway`: en `flutter test` no hay
@@ -41,6 +74,13 @@ const String _baseDePrueba = 'https://pruebas.aportaya.bo/api/v1';
     ),
   );
   final adaptador = DioAdapter(dio: dio, matcher: const UrlRequestMatcher());
+  adaptador.onGet(
+    RegExp(r'/billetera/[^/]+/movimientos'),
+    (s) => s.reply(200, {
+      'cuentaId': '11111111-1111-4111-8111-111111111111',
+      'movimientos': <Object>[],
+    }),
+  );
   instalarInterceptores(dio, Sesion(AlmacenEnMemoria()));
   return (dio: dio, adaptador: adaptador);
 }
@@ -87,6 +127,19 @@ Map<String, dynamic> ejemplo(
       as Map<String, dynamic>;
 }
 
+/// La orden de recarga con QR del contrato, pero que vence DENTRO de [minutos]: la fecha fija
+/// del ejemplo ya pasó y la cuenta regresiva la mostraría vencida.
+Map<String, dynamic> recargaConQrVigente({int minutos = 10}) => {
+  ...Map<String, dynamic>.from(
+    ejemplo('nucleo-financiero', 'solicitarRecarga', 'qrDePrueba')['cuerpo']
+        as Map,
+  ),
+  'expiraEn': DateTime.now()
+      .add(Duration(minutes: minutos))
+      .toUtc()
+      .toIso8601String(),
+};
+
 String raizDelRepositorio() {
   var dir = Directory.current;
   while (!File('${dir.path}/settings.gradle.kts').existsSync()) {
@@ -104,18 +157,35 @@ Widget conApp(
   Widget hijo, {
   required Dio dio,
   Brightness brillo = Brightness.light,
+  bool movimientoReducido = false,
+  Haptica? haptica,
+  // Las pruebas representan la build de TEST, que enciende PAGOS_DE_PRUEBA.
+  bool pagosDePrueba = true,
+  // Los goldens de evidencia no llevan la cinta roja «DEBUG» de la esquina.
+  bool sinCintaDeDepuracion = false,
+  List<Override> extra = const [],
 }) => ProviderScope(
   // Igual que en main.dart: sin reintentos automáticos.
   retry: (retryCount, error) => null,
   overrides: [
     almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
     dioProvider.overrideWithValue(dio),
+    if (haptica != null) hapticaProvider.overrideWithValue(haptica),
+    pagosDePruebaProvider.overrideWithValue(pagosDePrueba),
+    ...extra,
   ],
   child: MaterialApp(
+    debugShowCheckedModeBanner: !sinCintaDeDepuracion,
     theme: temaDesde(Tokens.claro, Brightness.light),
     darkTheme: temaDesde(Tokens.oscuro, Brightness.dark),
     themeMode: brillo == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
     home: hijo,
+    builder: (context, child) => MediaQuery(
+      data: MediaQuery.of(
+        context,
+      ).copyWith(disableAnimations: movimientoReducido),
+      child: child!,
+    ),
   ),
 );
 
@@ -126,4 +196,36 @@ Future<void> asentar(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 250));
   await tester.pumpAndSettle();
+  await precargarImagenesDeMarca(tester);
+}
+
+/// El logo y el isotipo de Aporteo son imágenes del paquete de diseño: leer el recurso
+/// es E/S real, que el reloj falso del test no avanza. Sin precargarlas, el golden las
+/// muestra o no según si otro test del mismo archivo ya las había dejado en la caché.
+Future<void> precargarImagenesDeMarca(WidgetTester tester) async {
+  final contexto = tester.binding.rootElement;
+  if (contexto == null) return;
+  await tester.runAsync(() async {
+    for (final ruta in const [
+      'assets/marca/logo_aporteo.png',
+      'assets/marca/isotipo_aporteo.png',
+    ]) {
+      await precacheImage(
+        AssetImage(ruta, package: 'aportaya_diseno'),
+        contexto,
+      );
+    }
+  });
+  await tester.pump();
+}
+
+/// H6.S1: los importes se escriben con el teclado propio (`TecladoNumerico`), no con
+/// `enterText`. Toca una tecla por carácter; el punto de miles se ignora.
+Future<void> teclearMonto(WidgetTester t, String texto) async {
+  for (final c in texto.split('').where((c) => c != '.')) {
+    await t.tap(
+      find.descendant(of: find.byType(TecladoNumerico), matching: find.text(c)),
+    );
+    await t.pump();
+  }
 }

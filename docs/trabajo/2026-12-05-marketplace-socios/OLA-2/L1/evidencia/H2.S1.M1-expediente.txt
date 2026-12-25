@@ -1,0 +1,15 @@
+$ ./gradlew :servicios:publicidad:integrationTest --tests "*CU143AbrirExpedienteTest" --tests "*ExpedientesDeSocioRepositorioTest" --no-daemon -q  -> EXIT=0
+<testsuite name="bo.aportaya.publicidad.socios.CU143AbrirExpedienteTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-05T14:34:28.758Z" hostname="vm" time="10.218">
+testcase name="rechaza la misma clave con otro cuerpo (422 AP-CU143-02)"
+testcase name="reintento: la misma clave devuelve el mismo expediente y no crea otro socio"
+testcase name="rechaza una matrícula SEPREC ya registrada en otro socio (409 AP-CU143-01)"
+testcase name="rechaza un NIT ya registrado en otro socio (409 AP-CU143-01) y no crea nada"
+IDEMPOTENCIA | abrirExpedienteDeSocio x2 misma clave -> socioId=5d6fcf29-ea4b-41ab-a257-abd1ca780e5c / 5d6fcf29-ea4b-41ab-a257-abd1ca780e5c socios con ese NIT=1
+<testsuite name="bo.aportaya.publicidad.socios.ExpedientesDeSocioRepositorioTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-05T14:34:38.978Z" hostname="vm" time="0.494">
+testcase name="un socio inexistente es 404 y un cursor o un estado ilegibles son 400"
+testcase name="con núcleo caído la ficha se ve igual, sin cuenta y con la cuenta entre los faltantes"
+testcase name="la ficha recién abierta lista todo lo que falta, con la cuenta que informa núcleo"
+testcase name="la bandeja pagina por cursor sin repetir ni perder expedientes, filtrada por estado"
+
+$ ./gradlew :servicios:publicidad:webTest --tests "*ExpedienteDeSocioWebTest" --tests "*SociosControllerWebTest" --no-daemon -q  -> EXIT=0
+<testsuite name="bo.aportaya.publicidad.socios.ExpedienteDeSocioWebTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-05T14:35:42.226Z" hostname="vm" time="3.661">

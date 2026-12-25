@@ -1,0 +1,5 @@
+Comandos (2026-12-08, origin/dev=ef4874cc8):
+PR #180: test | merged=true | 2026-10-21T20:00:21Z | Llevar dev a test: «Tus pasanakus» en el inicio
+APK de prueba (Android) | success | test | 2efffc20cde91e44f6eeae6b3ec885fc9a27b509 | 2026-12-08T01:12:18Z
+apk-prueba-70 true 2026-12-08T01:32:42Z aportaya-test-70.apk
+origin/test contiene resumen_de_pasanakus.dart

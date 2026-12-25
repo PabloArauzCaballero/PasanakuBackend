@@ -1,0 +1,17 @@
+[ciclo 19:13:10] infra: postgres pgbouncer redis kafka
+[ciclo 19:13:22] kafka: faltan 276 topicos
+[ciclo 19:15:25] doble S3 (adobe/s3mock) arriba como 'minio:9000' con el bucket aportaya-archivos
+[ciclo 19:15:28] sql vuelta 1: aplicar.sql rc=0
+[ciclo 19:15:28] sql vuelta 1: 60_semillas/sembrar.sql rc=0
+[ciclo 19:15:28] sql vuelta 1: 61_dev/sembrar_dev.sql rc=0
+[ciclo 19:15:30] sql vuelta 2: aplicar.sql rc=0
+[ciclo 19:15:31] sql vuelta 2: 60_semillas/sembrar.sql rc=0
+[ciclo 19:15:31] sql vuelta 2: 61_dev/sembrar_dev.sql rc=0
+[ciclo 19:15:31] semillas: filas antes de la vuelta 2 = 1849 · despues = 1849
+[ciclo 19:15:31] tablas: 463
+[ciclo 19:15:31] gradle bootJar (15 servicios + gateway)
+[ciclo 19:17:23] imagenes: 16
+[ciclo 19:17:45] arrancando 15 servicios + gateway + nginx
+[ciclo 19:18:34] servicios healthy: 16/16
+[ciclo 19:18:34] nginx /nginx-vivo -> 200
+exit=0

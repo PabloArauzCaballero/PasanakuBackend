@@ -101,8 +101,8 @@ public final class BaseDePrueba {
     }
 
     private static String esquemas() {
-        return "aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad,"
-                + " notificaciones, nucleo_financiero, organizador, publicidad, tarifas,"
+        return "aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad,"
+                + " inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas,"
                 + " transparencia, catalogo, comun, public";
     }
 

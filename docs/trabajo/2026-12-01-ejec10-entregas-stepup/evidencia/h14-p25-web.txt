@@ -1,0 +1,5 @@
+# H14.S3.M4 P-25 contrato 2.8.0 + controlador + webTest
+$ ./gradlew :servicios:entregas:webTest --tests "*VerificacionPorOperadorWebTest*" --tests "*CuentasBancariasControllerWebTest*"  → rc=0
+bo.aportaya.entregas.web.VerificacionPorOperadorWebTest tests 4 fail 0 err 0 skip 0
+El enfriamiento y la cuenta principal tests 5 fail 0 err 0 skip 0
+POST /cuentas-bancarias — registrar tests 8 fail 0 err 0 skip 0

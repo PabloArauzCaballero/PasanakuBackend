@@ -1,0 +1,8 @@
+2026-12-06 22:19:22.511 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=conversaciones traza=sin-traza cu= usr=] - HikariPool-3 - Shutdown completed.
+2026-12-06 22:19:22.515 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=conversaciones traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-06 22:19:22.516 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=conversaciones traza=sin-traza cu= usr=] - Graceful shutdown complete
+2026-12-06 22:19:22.520 [SpringApplicationShutdownHook] INFO  b.a.c.web.tiempo_real.SocketsEnVivo [app=conversaciones traza=sin-traza cu= usr=] - sockets cerrados por apagado: 2026-12-06T22:19:22.520596509Z
+
+BUILD SUCCESSFUL in 3m 17s
+36 actionable tasks: 1 executed, 35 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html

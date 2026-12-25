@@ -1,0 +1,5 @@
+$ python3 .claude/hooks/plan_status.py --json  (integración 14, árbol con EJEC-16)
+trabajos 2026-11-2x: 32 · malformados: 0
+malformados en todo el repo: 25
+(los 25 malformados restantes son de 2026-10-* y 2026-12-01-ejec6, fuera del alcance de D-02)
+global: {'total': 2523, 'hechas': 2003, 'porcentaje': 79.4}

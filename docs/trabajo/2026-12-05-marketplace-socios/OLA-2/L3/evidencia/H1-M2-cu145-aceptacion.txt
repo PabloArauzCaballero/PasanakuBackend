@@ -1,0 +1,10 @@
+$ ./gradlew :servicios:identidad:spotlessApply :servicios:identidad:integrationTest --tests '*CU145*' --no-daemon
+BUILD SUCCESSFUL in 30s
+EXIT=0
+<testsuite name="bo.aportaya.identidad.socios.CU145AceptacionDeSocioTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-05T14:32:46.472Z"
+testcase name="Dado un token inventado · Entonces AP-CU09-04, igual que vencido o usado (no se distingue)"
+testcase name="Dada una invitacion de socio VENCIDA · Cuando se consulta, enrola o completa · Entonces AP-CU09-04"
+testcase name="Dada una invitacion de socio · Cuando se intenta completar SIN TOTP · Entonces se rechaza y el token sigue sin consumir (el factor es obligatorio)"
+testcase name="Dada una invitacion de socio vigente · Cuando la persona la consulta, enrola TOTP y elige su clave · Entonces queda con credencial y factor confirmado, el token CONSUMIDO y el enlace no sirve otra vez"
+testcase name="Dado un token reemplazado por una nueva invitacion · Entonces el viejo ya no sirve (AP-CU09-04) y el nuevo si"
+testcase name="Dado un token de OTRO proposito con el mismo valor firmado · Entonces la lectura del socio no lo acepta: AP-CU09-04"

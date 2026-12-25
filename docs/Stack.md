@@ -42,7 +42,7 @@ Y una octava, que no viene del modelo sino de cómo se construye:
 
 | Exigencia | De dónde viene | Qué le pide al stack |
 | --- | --- | --- |
-| **Cinco máquinas trabajando a la vez sin conflicto de merge** | `planes/07 Carriles de trabajo concurrente` | Que la unidad de propiedad sea grande y esté aislada: build propio, configuración propia, contrato propio, despliegue propio |
+| **Cinco máquinas trabajando a la vez sin conflicto de merge** | `docs/planes/07 Carriles de trabajo concurrente` | Que la unidad de propiedad sea grande y esté aislada: build propio, configuración propia, contrato propio, despliegue propio |
 
 Además: dos productos de frontend, no uno. La **app del participante** (billetera,
 QR, aportes) y el **backoffice** (oficial de cumplimiento, soporte, contabilidad,

@@ -1,0 +1,38 @@
+{
+  "servicio": "grupos",
+  "operacion": "consultarTitularDelParticipante",
+  "metodo": "get",
+  "ruta": "/grupos/participantes/{participanteId}/titular",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "participanteId": "6bfe365f-4e0f-4687-85f1-b0d8ba0dbce6",
+        "usuarioId": "35221e93-e0ab-455b-8589-8bc815cdb3ee"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "participanteId": "6bfe365f-4e0f-4687-85f1-b0d8ba0dbce6",
+        "usuarioId": "35221e93-e0ab-455b-8589-8bc815cdb3ee"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "participanteId": "6bfe365f-4e0f-4687-85f1-b0d8ba0dbce6",
+        "usuarioId": "35221e93-e0ab-455b-8589-8bc815cdb3ee"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU137-01",
+        "mensaje": "Calificaciones sin respuesta",
+        "detalle": {},
+        "trazaId": "traza-consultarTitularDelParticipante-rechazo"
+      }
+    }
+  }
+}

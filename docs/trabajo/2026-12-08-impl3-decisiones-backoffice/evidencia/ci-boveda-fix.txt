@@ -1,0 +1,3 @@
+CI rojo: verificar_boveda 'SQL concatenado' en CU15Test:211,238 y CU134BitacoraDeLecturaTest:45 → text blocks; verificar_boveda.py local:
+TODO OK
+gradle exit=0

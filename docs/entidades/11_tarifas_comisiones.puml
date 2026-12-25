@@ -44,7 +44,7 @@ legend top right
   HechoGenerador --> ConceptoTarifa (+ ReglaTarifa)
    --> Cotizacion --> Devengo --> Cargo --> Factura
    --> Liquidacion de ingresos
-  Ningun paso se saltea. Se puede exonerar, devolver o
+  Ningun paso se saltea. Se puede devolver o
   reversar, pero nunca borrar: el ingreso se explica
   hacia atras, operacion por operacion.
 endlegend
@@ -222,6 +222,49 @@ package "Motor de tarifas (parametrizable)" {
     + verificarIntegridad(): Boolean
   }
 
+  class ParametroFinanciero {
+    - id: UUID
+    - codigo: String <<catalogo cerrado: ADR-056 §6 y DECISIONES; sin valores>>
+    - descripcion: String
+    - unidad: String <<PORCENTAJE | DIAS | MONTO | CONTEO>>
+    - porNivel: Boolean <<un valor por nivel de puntualidad (codigos de transparencia)>>
+    --
+    + exigeMoneda(): Boolean
+  }
+
+  class VersionParametro {
+    - id: UUID
+    - parametroId: UUID
+    - nivelCodigo: String <<solo si el parametro es por nivel>>
+    - valor: Decimal <<>= 0; DECIMAL(16,6)>>
+    - moneda: String <<ISO 4217, solo si la unidad es MONTO>>
+    - vigenteDesde: DateTime
+    - procedenciaFuente: String
+    - procedenciaReferencia: String
+    - procedenciaFecha: Date
+    - propuestoPor: UUID <<del token>>
+    - propuestoEn: DateTime
+    - aprobadoPor: UUID <<del token; distinto de propuestoPor>>
+    - aprobadoEn: DateTime
+    - rechazadoPor: UUID <<del token; distinto de propuestoPor>>
+    - rechazadoEn: DateTime
+    - motivoRechazo: String <<obligatorio si RECHAZADA>>
+    - estado: String <<PROPUESTA | APROBADA | RECHAZADA>>
+    - claveIdempotencia: UUID
+    --
+    + aprobar(actor): void
+    + rechazar(actor, motivo): void
+  }
+
+  class ParametroCongeladoGrupo <<VO>> {
+    - id: UUID
+    - grupoId: UUID <<sin FK: el grupo es de grupos>>
+    - parametroId: UUID
+    - versionParametroId: UUID
+    - nivelCodigo: String
+    - congeladoEn: DateTime
+  }
+
   class SimulacionTarifa {
     - id: UUID
     - tarifarioId: UUID
@@ -267,7 +310,6 @@ package "Devengo y cobro" {
     DEVENGADO
     COBRADO_PARCIAL
     COBRADO
-    EXONERADO
     DEVUELTO
     INCOBRABLE
     REVERSADO
@@ -314,7 +356,6 @@ package "Devengo y cobro" {
     - claveIdempotencia: String
     --
     + cobrar(forma): CargoComision
-    + exonerar(motivo, autorizadoPor)
     + devolver(motivo): DevolucionComision
     + reversar(motivo)
   }
@@ -334,22 +375,6 @@ package "Devengo y cobro" {
     --
     + ejecutar(): Resultado
     + reintentar()
-  }
-
-  class ExencionComision <<Pol>> {
-    - id: UUID
-    - alcance: String <<USUARIO | GRUPO | CONCEPTO | SEGMENTO>>
-    - usuarioId: UUID
-    - grupoId: UUID
-    - conceptoTarifaId: UUID
-    - motivo: String <<PROMOCION | CORTESIA | RECLAMO | CONVENIO | POLITICA_SOCIAL>>
-    - porcentajeExencion: Decimal
-    - montoTope: Decimal
-    - vigenteDesde: DateTime
-    - vigenteHasta: DateTime
-    - autorizadaPor: UUID
-    --
-    + aplicaA(devengo): Boolean
   }
 
   class CampanaPromocional {
@@ -651,6 +676,7 @@ entity "tarifario" as tarif {
   # tarifario_anterior_id : UUID <<FK, NULL>>
   # aprobado_por : UUID <<FK, NULL>>
   acta_aprobacion : VARCHAR(80) <<NULL>>
+  clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
 entity "politica_redondeo" as redondeo {
@@ -742,6 +768,47 @@ entity "tarifa_congelada_grupo" as congelada {
   vigente_hasta_ciclo_nro : SMALLINT <<NULL>>
 }
 
+entity "parametro_financiero" as paramfin {
+  * id : UUID <<PK>>
+  --
+  codigo : VARCHAR(50) <<UQ>>
+  descripcion : VARCHAR(200)
+  unidad : VARCHAR(12) <<CK, NULL>>
+  por_nivel : BOOLEAN
+}
+
+entity "version_parametro" as versionparam {
+  * id : UUID <<PK>>
+  --
+  # parametro_id : UUID <<FK, IDX>>
+  nivel_codigo : VARCHAR(30) <<NULL>>
+  valor : DECIMAL(16,6)
+  moneda : CHAR(3) <<NULL>>
+  vigente_desde : TIMESTAMPTZ
+  procedencia_fuente : VARCHAR(200)
+  procedencia_referencia : VARCHAR(300)
+  procedencia_fecha : DATE
+  propuesto_por : UUID
+  propuesto_en : TIMESTAMPTZ
+  aprobado_por : UUID <<NULL>>
+  aprobado_en : TIMESTAMPTZ <<NULL>>
+  rechazado_por : UUID <<NULL>>
+  rechazado_en : TIMESTAMPTZ <<NULL>>
+  motivo_rechazo : VARCHAR(500) <<NULL>>
+  estado : VARCHAR(12) <<CK, IDX>>
+  clave_idempotencia : UUID <<UQ>>
+}
+
+entity "parametro_congelado_grupo" as paramcong {
+  * id : UUID <<PK>>
+  --
+  grupo_id : UUID <<IDX>>
+  # parametro_id : UUID <<FK>>
+  # version_parametro_id : UUID <<FK>>
+  nivel_codigo : VARCHAR(30) <<NULL>>
+  congelado_en : TIMESTAMPTZ
+}
+
 entity "simulacion_tarifa" as simul {
   * id : UUID <<PK>>
   --
@@ -829,24 +896,6 @@ entity "cargo_comision" as cargo {
   cobrado_en : TIMESTAMPTZ <<NULL>>
 }
 
-entity "exencion_comision" as exencion {
-  * id : UUID <<PK>>
-  --
-  # usuario_id : UUID <<FK, NULL, M1>>
-  # grupo_id : UUID <<FK, NULL, M2>>
-  # concepto_tarifa_id : UUID <<FK, NULL>>
-  # segmento_id : UUID <<FK, NULL>>
-  # autorizada_por : UUID <<FK>>
-  alcance : VARCHAR(15) <<CK, IDX>>
-  motivo : VARCHAR(25) <<CK>>
-  justificacion : VARCHAR(300)
-  porcentaje_exencion : DECIMAL(5,2) <<CK: 0-100>>
-  monto_tope : DECIMAL(12,2) <<NULL>>
-  vigente_desde : TIMESTAMPTZ
-  vigente_hasta : TIMESTAMPTZ <<NULL>>
-  activa : BOOLEAN <<IDX>>
-}
-
 entity "campana_promocional" as campana {
   * id : UUID <<PK>>
   --
@@ -877,7 +926,8 @@ entity "devolucion_comision" as devol {
   # devengo_id : UUID <<FK, IDX>>
   # transaccion_id : UUID <<FK, NULL, M10>>
   # reclamo_id : UUID <<FK, NULL, M12>>
-  # autorizada_por : UUID <<FK>>
+  # solicitada_por : UUID <<FK, NULL>>
+  # autorizada_por : UUID <<FK, NULL>>
   motivo : VARCHAR(30) <<CK>>
   detalle : VARCHAR(300)
   monto_devuelto : DECIMAL(12,2) <<CK: > 0>>
@@ -885,6 +935,7 @@ entity "devolucion_comision" as devol {
   estado : VARCHAR(15) <<CK, IDX>>
   solicitada_en : TIMESTAMPTZ
   ejecutada_en : TIMESTAMPTZ <<NULL>>
+  clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
 entity "cuenta_por_cobrar_comision" as cxc {
@@ -1015,7 +1066,7 @@ entity "nota_credito_debito" as notacd {
 entity "liquidacion_ingresos" as liqing {
   * id : UUID <<PK>>
   --
-  periodo : CHAR(7) <<UQ>>
+  periodo : CHAR(7) <<UQ+moneda>>
   fecha_inicio : DATE
   fecha_fin : DATE
   total_devengado : DECIMAL(16,2)
@@ -1026,6 +1077,7 @@ entity "liquidacion_ingresos" as liqing {
   total_impuestos : DECIMAL(16,2)
   total_costo_proveedores : DECIMAL(16,2)
   ingreso_neto : DECIMAL(16,2) <<GENERATED>>
+  moneda : CHAR(3) <<NULL>>
   cantidad_operaciones : INTEGER
   estado : VARCHAR(15) <<CK, IDX>>
   # asiento_contable_id : UUID <<FK, NULL, M3>>
@@ -1054,12 +1106,14 @@ tarif ||--|{ concepto : "contiene"
 tarif ||--o{ asigtar : "se asigna con"
 tarif ||--o{ simul : "se simula en"
 tarif ||--o{ congelada : "se congela en"
+paramfin ||--o{ versionparam : "se versiona en"
+paramfin ||--o{ paramcong : "se congela en"
+versionparam ||--o{ paramcong : "queda congelada en"
 tarif |o--o{ tarif : "sustituye a"
 tarif ||--o| cambiotar : "se cambia con"
 concepto ||--o{ reglatar : "escalona con"
 concepto ||--o{ cotiz : "cotiza"
 concepto ||--o{ devengo : "devenga"
-concepto ||--o{ exencion : "se exonera con"
 redondeo ||--o{ concepto : "redondea"
 segmento ||--o{ asigtar : "segmenta"
 cotiz ||--o| devengo : "se confirma como"

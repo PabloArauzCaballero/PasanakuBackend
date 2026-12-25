@@ -1,0 +1,5 @@
+$ yarn turbo run lint --concurrency=1 --continue
+ Tasks:    10 successful, 10 total
+Cached:    1 cached, 10 total
+  Time:    17.986s 
+rc=0

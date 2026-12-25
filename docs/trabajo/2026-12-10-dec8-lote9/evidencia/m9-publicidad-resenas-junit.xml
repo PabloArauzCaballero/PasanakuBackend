@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.publicidad.CU141CU142ActorAjenoTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T13:17:38.265Z" hostname="vm" time="9.72">
+  <properties/>
+  <testcase name="rechaza responderResena: el ajeno (no representante activo del socio) recibe 404 y la reseña queda sin respuesta" classname="bo.aportaya.publicidad.CU141CU142ActorAjenoTest" time="0.82"/>
+  <testcase name="rechaza denunciarResena: el ajeno que denuncia una reseña que ya no es visible recibe 404 y no se crea denuncia" classname="bo.aportaya.publicidad.CU141CU142ActorAjenoTest" time="0.22"/>
+  <testcase name="rechaza listarResenasDePublicacion y listarResenasDeSocio: el ajeno que pide algo que no está a la venta o un socio suspendido recibe 404" classname="bo.aportaya.publicidad.CU141CU142ActorAjenoTest" time="0.155"/>
+  <testcase name="rechaza calificarCompra: el ajeno que califica la compra de otra persona recibe 404 y no se crea reseña" classname="bo.aportaya.publicidad.CU141CU142ActorAjenoTest" time="0.166"/>
+  <testcase name="rechaza sugerirAlSocio: el ajeno que sugiere a un socio suspendido o inexistente recibe 404 y no se crea sugerencia" classname="bo.aportaya.publicidad.CU141CU142ActorAjenoTest" time="0.159"/>
+  <system-out><![CDATA[13:17:38.390 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+13:17:38.400 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+13:17:38.435 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+13:17:38.666 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+13:17:39.392 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+13:17:39.394 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+13:17:39.413 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+13:17:39.556 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+13:17:39.568 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+13:17:39.824 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 00797023b42c0277a9cf3dd54aad7343e282216d046b9c536e58e02b5407fbfb
+13:17:40.462 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.905883022S
+13:17:40.469 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+13:17:40.469 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+13:17:40.471 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+13:17:40.472 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+13:17:41.007 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 415716cb9f52614349460567afa221d5bddac699a274603406e57e714f5512f3
+13:17:41.966 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.494105917S
+13:17:41.968 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32773/pasanaku?loggerLevel=OFF)
+13:17:46.512 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+13:17:46.514 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: If you're using the code generator, you can profit from jOOQ's very useful implicit join syntax: https://blog.jooq.org/type-safe-implicit-join-through-path-navigation-in-jooq-3-11/
+
+13:17:46.763 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

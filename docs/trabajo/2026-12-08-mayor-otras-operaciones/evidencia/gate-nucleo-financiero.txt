@@ -1,0 +1,9 @@
+> Task :servicios:nucleo-financiero:spotlessJava UP-TO-DATE
+> Task :servicios:nucleo-financiero:spotlessJavaCheck UP-TO-DATE
+> Task :servicios:nucleo-financiero:spotlessKotlinGradle UP-TO-DATE
+> Task :servicios:nucleo-financiero:spotlessKotlinGradleCheck UP-TO-DATE
+> Task :servicios:nucleo-financiero:spotlessCheck UP-TO-DATE
+> Task :servicios:nucleo-financiero:integrationTest
+> Task :servicios:nucleo-financiero:test
+> Task :servicios:nucleo-financiero:testBarrido
+BUILD SUCCESSFUL in 3m 54s

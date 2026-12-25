@@ -1,0 +1,21 @@
+$ ./gradlew :servicios:publicidad:test --tests '*AccesosDeIdentidadPorHttpTest' :servicios:publicidad:webTest --tests '*UsuariosDelSocioWebTest' :servicios:publicidad:integrationTest --tests '*CU145*' --no-daemon -q (dos corridas: test+webTest EXIT=0, integrationTest EXIT=0)  -> EXIT=0
+<testsuite name="bo.aportaya.publicidad.socios.AccesosDeIdentidadPorHttpTest" tests="3" skipped="0" failures="0" errors="0"
+  testcase name="inválido: 422 con su código es rechazo; 500, sin credencial, sin usuario o sin respuesta a tiempo → NO_DISPONIBLE"
+  testcase name="límite: revocar responde 204 o 404 (ya no existe) y los dos cuentan como hecho"
+  testcase name="correcto: invitar devuelve el usuario y manda la misma clave; el correo va en el cuerpo"
+<testsuite name="bo.aportaya.publicidad.socios.UsuariosDelSocioWebTest" tests="5" skipped="0" failures="0" errors="0"
+  testcase name="consultarRepresentacion: 200 solo para SERVICIO_NUCLEO_FINANCIERO; portal u operador 403; sin vínculo 404"
+  testcase name="invitar sin sesión 401, sin permiso 403 y con un rol desconocido 400, sin llegar al caso de uso"
+  testcase name="mis socios: 200 con el rol; el operador sin PORTAL_SOCIO 403"
+  testcase name="listar 200; de otro socio 404; cambiar rol del último ADMIN 409 AP-CU145-04; revocar 200 REVOCADO"
+  testcase name="invitar: 201 con nombre de pila e inicial y sin el correo; 403-03, 409-02 y 503-05 con su código"
+<testsuite name="bo.aportaya.publicidad.socios.CU145UsuariosDelSocioTest" tests="7" skipped="0" failures="0" errors="0"
+  testcase name="Dado un socio ACTIVO con una publicación cargada · Cuando el operador invita al primer ADMIN dos veces con la misma clave · Entonces hay un solo usuario, un solo vínculo ADMIN y un solo correo"
+  testcase name="concurrencia: dos ADMIN que se bajan a VENTAS a la vez dejan uno ADMIN (R-SEG-01)"
+  testcase name="Dado un socio sin publicaciones · Cuando el operador intenta invitar al primer ADMIN · Entonces recibe 409 AP-CU145-02 y no se crea ningún usuario"
+  testcase name="rechaza invitar con identidad caída (503 AP-CU145-05, sin vínculo) y un correo de personal interno (422)"
+  testcase name="Dado un socio con un solo ADMIN · Cuando ese ADMIN intenta revocarse a sí mismo · Entonces recibe 409 AP-CU145-04 y sigue siendo ADMIN"
+  testcase name="reintento: revocar dos veces es idempotente y al último vínculo se le quita el acceso en identidad"
+  testcase name="Dado un usuario VENTAS del socio · Cuando intenta invitar a otro usuario · Entonces recibe 403 AP-CU145-03"
+  IDEMPOTENCIA | invitarUsuarioDelSocio x2 misma clave -> 8d69ac16-111f-3dc3-accf-8bb344591f29 / 8d69ac16-111f-3dc3-accf-8bb344591f29 correos=1
+  CONCURRENCIA | cambiarRolDeUsuarioDelSocio x2 ADMIN->VENTAS en paralelo -> [VENTAS, AP-CU145-04]

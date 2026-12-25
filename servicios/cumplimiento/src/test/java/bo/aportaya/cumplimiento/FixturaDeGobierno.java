@@ -26,14 +26,14 @@ class FixturaDeGobierno {
     /**
      * Un reporte de operacion sospechosa ya radicado.
      *
-     * <p>Vive en el esquema de {@code auditoria}: cumplimiento lo referencia pero no lo
-     * escribe (invariante 11). La fixtura lo arma porque la clave foranea lo exige.
+     * <p>Vive en el esquema de {@code cumplimiento} desde H4.S5.M6 (antes en {@code auditoria}).
+     * La fixtura lo arma porque la clave foranea del caso LFT lo exige.
      */
     UUID reporteSospechoso(UUID usuarioId) {
         UUID id = UUID.randomUUID();
         dsl.execute(
                 """
-                INSERT INTO auditoria.reporte_operacion_sospechosa
+                INSERT INTO cumplimiento.reporte_operacion_sospechosa
                     (id, usuario_id, tipologia, monto_total, periodo_analizado, narrativa, estado)
                 VALUES (?, ?, 'FRACCIONAMIENTO', 5000.00, ?, 'Narrativa de prueba del carril', 'BORRADOR')
                 """,
@@ -155,6 +155,24 @@ class FixturaDeGobierno {
                 "ACTA-" + SECUENCIA.incrementAndGet(),
                 "a".repeat(64));
         return id;
+    }
+
+    /** Un acta con el numero dado, con o sin quorum, para probar lo que CU-47 lee del servidor. */
+    void actaNumerada(String numero, boolean cumpleQuorum) {
+        UUID comiteId = comite("RIESGOS", 3, "[\"RIESGOS\", \"TECNOLOGIA\", \"CUMPLIMIENTO\"]", "TRIMESTRAL");
+        dsl.execute(
+                """
+                INSERT INTO cumplimiento.acta_comite
+                    (comite_gobierno_id, numero, fecha, asistentes, cumple_quorum,
+                     temas_tratados, decisiones, url_documento, hash_documento)
+                VALUES (?, ?, current_date, '[]'::jsonb, ?, '[]'::jsonb, '[]'::jsonb,
+                        'https://actas.bo/x', ?)
+                ON CONFLICT DO NOTHING
+                """,
+                comiteId,
+                numero,
+                cumpleQuorum,
+                "b".repeat(64));
     }
 
     UUID planDeContinuidad(String proceso, int rto, int rpo, int periodicidadMeses, LocalDate proximaPrueba) {

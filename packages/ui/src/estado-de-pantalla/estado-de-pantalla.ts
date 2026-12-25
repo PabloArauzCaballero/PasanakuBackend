@@ -2,6 +2,9 @@ import { NgTemplateOutlet } from '@angular/common'
 import { ChangeDetectionStrategy, Component, computed, contentChild, input, output, TemplateRef } from '@angular/core'
 import type { ResourceRef, ResourceStatus } from '@angular/core'
 import { EstadoVacio } from '../estado-vacio/estado-vacio'
+import { EstadoDeError } from '../estado-de-error/estado-de-error'
+import { Esqueleto } from '../esqueleto/esqueleto'
+import { Girador } from '../girador/girador'
 
 export type MotivoVacio = 'sinDatos' | 'porFiltro' | 'porPermiso'
 
@@ -28,36 +31,36 @@ export const RAMA_DE: Record<ResourceStatus, 'cargando' | 'obsoleto' | 'error' |
 @Component({
   selector: 'ap-estado-de-pantalla',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, EstadoVacio],
+  imports: [NgTemplateOutlet, EstadoVacio, EstadoDeError, Esqueleto, Girador],
   host: { 'aria-live': 'polite' },
   template: `
     @switch (rama()) {
     @case ('cargando') {
-      <div class="esqueleto" role="status" aria-live="polite" [attr.aria-label]="etiquetaDeCarga()">
-        <span></span><span></span><span></span>
-      </div>
+      <ap-esqueleto class="esqueleto" forma="filas" [lineas]="5" [etiqueta]="etiquetaDeCarga()" />
     }
     @case ('error') {
       <section class="error" role="alert" aria-live="assertive">
         @if (plantillaError(); as tpl) {
           <ng-container *ngTemplateOutlet="tpl; context: { $implicit: error() }" />
         } @else {
-          <p class="mensaje">{{ error().mensaje }}</p>
-          @if (error().trazaId) { <p class="traza">Código de seguimiento: {{ error().trazaId }}</p> }
-          @if (!esNoEncontrado()) {
-            <button type="button" (click)="reintentar.emit()">Volver a intentar</button>
-          }
+          <ap-estado-de-error [anunciar]="false" [titulo]="error().mensaje" [trazaId]="error().trazaId" [conReintento]="!esNoEncontrado()" (reintentar)="reintentar.emit()" />
         }
       </section>
     }
     @default {
-      <div [attr.aria-busy]="esObsoleto() ? 'true' : null">
+      <div [attr.aria-busy]="esObsoleto() ? 'true' : null" [class.obsoleto]="esObsoleto()">
+      @if (esObsoleto()) {
+        <div class="aviso-actualizando" role="status" aria-live="polite">
+          <ap-girador tamano="s4" etiqueta="Actualizando datos" />
+          <span>Actualizando…</span>
+        </div>
+      }
       @if (estaVacio()) {
       <section class="vacio" role="status" aria-live="polite" [class]="'vacio motivo-' + motivoVacio()">
         @if (plantillaVacio(); as tpl) {
           <ng-container *ngTemplateOutlet="tpl; context: { $implicit: motivoVacio() }" />
         } @else {
-          <ap-estado-vacio [motivo]="motivoVacio()" [titulo]="mensajeVacio()" explicacion="" [accionPropia]="accionVacio()" (actuar)="actuarEnVacio.emit()" />
+          <ap-estado-vacio [motivo]="motivoVacio()" [titulo]="mensajeVacio()" [explicacion]="explicacionVacio()" [accionPropia]="accionVacio()" (actuar)="actuarEnVacio.emit()" />
         }
       </section>
       } @else {
@@ -69,12 +72,14 @@ export const RAMA_DE: Record<ResourceStatus, 'cargando' | 'obsoleto' | 'error' |
   `,
   styles: `
     :host { display: block; }
-    .esqueleto span { display: block; height: var(--s5); margin-bottom: var(--s3); border-radius: var(--r-sm); background: var(--surface-2); }
-    .esqueleto span:nth-child(1) { width: 40%; } .esqueleto span:nth-child(2) { width: 60%; } .esqueleto span:nth-child(3) { width: 30%; }
-    .error, .vacio { padding: var(--s5); text-align: center; }
+    .error { text-align: left; } .vacio { padding: var(--s5); text-align: center; }
+    /* El vacío del kit ya es una tarjeta con su relleno: sin esto quedaba metida 24 px respecto del resto de la pantalla. */
+    .vacio:has(> ap-estado-vacio) { padding: 0; }
     .mensaje { color: var(--text); margin: 0 0 var(--s2); }
     .traza { color: var(--text-3); font-size: 0.85em; margin: 0 0 var(--s4); }
     .vacio p { color: var(--text-2); margin: 0; }
+    .obsoleto { opacity: 0.75; transition: opacity var(--mov-micro) ease; }
+    .aviso-actualizando { display: inline-flex; align-items: center; gap: var(--s2); font-size: 0.85rem; color: var(--text-3); margin-bottom: var(--s2); }
     button { min-height: var(--area-tactil); padding: 0 var(--s5); border: 0; border-radius: var(--r-md); background: var(--verde-solido); color: var(--sobre-verde-solido); font: inherit; font-weight: 600; cursor: pointer; }
     button:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
   `,
@@ -86,6 +91,8 @@ export class EstadoDePantalla<T> {
   readonly motivoVacio = input<MotivoVacio>('sinDatos')
   readonly etiquetaDeCarga = input('Cargando')
   readonly accionVacio = input<string>()
+  /** Por qué está vacío y qué hacer (regla 95.2.2). Por defecto `''`: no repite el título, igual que antes. */
+  readonly explicacionVacio = input('')
   readonly reintentar = output<void>()
   readonly actuarEnVacio = output<void>()
   /**

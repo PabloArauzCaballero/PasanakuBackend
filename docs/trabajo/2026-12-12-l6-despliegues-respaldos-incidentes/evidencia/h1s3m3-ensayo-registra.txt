@@ -1,0 +1,23 @@
+$ APORTAYA_REGISTRO_URL=http://127.0.0.1:18080 APORTAYA_REGISTRO_PREFIJO="" APORTAYA_OPERACION_SECRETO_DE_REGISTRO=<sintetico> bash despliegue/ensayos/restauracion/ensayo_restauracion.sh
+   [reparado] conciliacion: 164 ms
+   COMPUERTA: ABIERTA
+
+== RESUMEN
+respaldo (pg_dump + roles): 666 ms
+restauracion (pg_restore):  6911 ms
+RTO medido:                 14776 ms (instancia vacia -> compuerta abierta -> eventos reanudados)
+RPO observado:              3 s (asientos posteriores al respaldo: 7, repuestos desde la fuente)
+duracion total del ensayo:  34436 ms
+fallas: 0
+ENSAYO: PASS
+registrar-operacion: respaldos registrado (201)
+registrar-operacion: respaldos registrado (201)
+rc=0
+
+$ select ... from auditoria.respaldo_registrado where registrado_por = ensayo_restauracion.sh
+         tipo         |            origen             |           archivo            | tamano_bytes |     sha      | resultado 
+----------------------+-------------------------------+------------------------------+--------------+--------------+-----------
+ RESPALDO             | ensayo-restauracion-sintetico | ensayo-20261212T193223Z.dump |      4931053 | 3c2b553f1a48 | EXITOSO
+ RESTAURACION_PROBADA | ensayo-restauracion-sintetico | ensayo-20261212T193223Z.dump |      4931053 | 3c2b553f1a48 | EXITOSO
+(2 rows)
+

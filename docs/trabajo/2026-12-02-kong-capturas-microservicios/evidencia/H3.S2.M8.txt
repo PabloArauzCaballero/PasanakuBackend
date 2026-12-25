@@ -1,0 +1,263 @@
+# H3.S2.M8 — Error del borde con el contrato de la casa (EJEC-B13, 2026-12-04)
+# Kong 3.9.1 real: kong@sha256:76c14b93e989f7f4418039f7f9789ca32564016211c86ac1a18022f4788e7b9c (mirror.gcr.io/library/kong:3.9.1)
+# Datos sinteticos: upstream eco (H3.S2.M8-guiones/eco.py), UUIDs de prueba. Sin PII. La IP 172.18.0.1 del log es el puente Docker.
+
+## 0. Fuente del mecanismo (docs.konghq.com y developer.konghq.com NO resuelven desde la sesion de nube: ENOTFOUND)
+Codigo del tag, descargado de https://raw.githubusercontent.com/Kong/kong/3.9.1/<archivo> y comparado con la imagen:
+  igual a la imagen: kong/tools/http.lua, kong/error_handlers.lua, kong/pdk/response.lua, kong/templates/kong_defaults.lua, kong/init.lua
+kong.conf.default l. 237-244 (tag 3.9.1):
+  #error_template_json =  # Path to the custom json error template to override the default json kong error template.
+                          # ... the template may contain up to two `%s` placeholders for the error message and the request ID respectively.
+=> una sola plantilla para TODO error de Kong (error_handlers.lua: fmt(get_error_template(mime), message, rid), rid = request_id de Kong,
+   no el X-Request-Id de correlation-id). No da codigo por estado ni el trazaId de la casa -> descartado (ADR-060 §13).
+Elegido: post-function (OSS) global en header_filter/body_filter; kong.response.get_source() (pdk/response.lua l. 347-366):
+  KONG_UNEXPECTED -> "error" (error_page 502/504 -> /kong_error_handler), KONG_EXITED -> "exit" (balancer: "failure to get a peer", 503),
+  KONG_PROXIED -> "service" (respuesta del upstream: NO se toca).
+
+## 1. Generador
+$ python3 scripts/generar_gateway.py
+despliegue/kong/kong.yml — 15 servicios, 77 routes, 16 targets
+despliegue/kong/kong.test.yml — 15 servicios, 77 routes, 15 targets
+despliegue/kong/kong.desplegado.yml — 15 servicios, 75 routes, 15 targets
+postman/kong/humo-kong.postman_collection.json — humo de Kong
+$ python3 scripts/generar_gateway.py --verificar ; python3 -I scripts/test_generar_gateway.py
+verificar exit=0
+----------------------------------------------------------------------
+Ran 30 tests in 19.401s
+
+OK
+
+## 2. kong config parse (kong:3.9.1)
+$ kong config parse /k/kong.yml
+parse successful
+exit=0
+$ kong config parse /k/kong.test.yml
+parse successful
+exit=0
+$ kong config parse /k/kong.desplegado.yml
+parse successful
+exit=0
+
+## 3. Guardia de #602 completa: despliegue/kong/construir_produccion.sh m8 (corre probar_guardia.sh)
+PASS: 85 · FALLA: 0
+== correcto
+PASS  contenedor produccion sin simulador (entorno=produccion, estado=running version=200 simulador=404 simulador-uuid=404 verificacion-de-prueba=404)
+== limite
+PASS  contenedor config de TEST sin la variable (entorno=AUSENTE, estado=exited exit=4)
+PASS  contenedor config de TEST en test (entorno=test, estado=running version=200 simulador=401 simulador-uuid=401 verificacion-de-prueba=401)
+== invalido
+PASS  variante m8-post-function-del-generador-en-una-route (entorno=produccion, exit 4)
+PASS  variante m8-post-function-global-acotado (entorno=produccion, exit 4)
+PASS  variante m8-post-function-global-con-access (entorno=produccion, exit 4)
+PASS  variante m8-post-function-global-dos-funciones (entorno=produccion, exit 4)
+PASS  variante m8-post-function-global-otro-codigo (entorno=produccion, exit 4)
+PASS  contenedor config de TEST en produccion (entorno=produccion, estado=exited exit=4)
+PASS  contenedor X15 (route de aportes con termination acotado) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor Y1 (regex con UUID hacia verificacion-de-prueba) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor Y2 (regex sin U hacia el simulador) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor R4 (captura global que no es el sufijo) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor R1b (replace.uri de route) (entorno=produccion, estado=exited exit=4)
+GUARDIA OK: aportaya/kong:m8 no arranca con la pasarela simulada fuera de local/test
+OK: aportaya/kong:m8 trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) y la guardia de arranque
+exit=0
+
+## 4. Banco runtime de tres niveles: bash evidencia/H3.S2.M8-guiones/banco.sh aportaya/kong:m8
+#    imagen de PRODUCCION (kong.desplegado.yml), APORTAYA_ENTORNO=produccion, eco con alias transparencia, GET /api/v1/publico/grupos/<id>/bloques
+== correcto: upstream sano
+  -> HTTP 200 en 0.004897 s
+     Content-Type: application/json
+     X-Request-Id: 0b1c2d3e-0000-4000-8000-00000000beef
+     cuerpo: {"eco":"llego"}
+PASS  sano -> 200 del eco
+PASS  sano trae el cuerpo del eco
+== limite: el SERVICIO responde su propio 503 (no lo toca el borde)
+  -> HTTP 503 en 0.006679 s
+     Content-Type: application/json
+     X-Request-Id: f497b52a-bc9a-4976-b445-18dc5d66d15e
+     cuerpo: {"codigo":"AP-BD-06","mensaje":"La base tardo demasiado. Volve a intentar.","trazaId":"del-servicio"}
+PASS  503 del servicio pasa intacto
+PASS  503 del servicio conserva AP-BD-06
+== limite: upstream colgado (read_timeout 15 s, retries 2)
+  -> HTTP 504 en 45.009829 s
+     Content-Type: application/json; charset=utf-8
+     X-Request-Id: 0b1c2d3e-0000-4000-8000-00000000beef
+     cuerpo: {"codigo":"AP-BOR-03","mensaje":"El servicio tardó demasiado en responder. Antes de repetir la operación, revisá si ya quedó registrada.","trazaId":"0b1c2d3e-0000-4000-8000-00000000beef"}
+PASS  colgado -> 504 AP-BOR-03 con el trazaId del cliente
+  -> HTTP 504 en 45.008117 s
+     Content-Type: application/json; charset=utf-8
+     X-Request-Id: ba73df88-e2ca-4470-bfad-f238444120b5
+     cuerpo: {"codigo":"AP-BOR-03","mensaje":"El servicio tardó demasiado en responder. Antes de repetir la operación, revisá si ya quedó registrada.","trazaId":"ba73df88-e2ca-4470-bfad-f238444120b5"}
+PASS  colgado con Accept text/html -> igual JSON del contrato
+PASS  vuelve a 200 tras el 504 (healthcheck activo)
+== invalido: upstream responde HTTP invalido
+  -> HTTP 502 en 0.005733 s
+     Content-Type: application/json; charset=utf-8
+     X-Request-Id: 9daa6c40-ba3a-4e47-940e-30603cb1bcca
+     cuerpo: {"codigo":"AP-BOR-01","mensaje":"No pudimos completar tu pedido por un problema de comunicación. Volvé a intentar en unos minutos.","trazaId":"9daa6c40-ba3a-4e47-940e-30603cb1bcca"}
+PASS  basura -> 502 AP-BOR-01
+PASS  vuelve a 200 tras el 502
+  -> HTTP 503 en 0.008167 s
+     Content-Type: application/json; charset=utf-8
+     X-Request-Id: 084b2d90-2281-434e-aa00-9a13fdd84f7f
+     cuerpo: {"codigo":"AP-BOR-02","mensaje":"Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.","trazaId":"084b2d90-2281-434e-aa00-9a13fdd84f7f"}
+PASS  corta la conexion -> 503 AP-BOR-02 (pasivo saco el target)
+PASS  vuelve a 200
+== invalido: upstream APAGADO (docker stop real) -> sin replicas sanas
+  docker stop m8-eco: exited
+  intento 1: HTTP 503 {"codigo":"AP-BOR-02","mensaje":"Este servicio no está disp
+  -> HTTP 503 en 6.005726 s
+     Content-Type: application/json; charset=utf-8
+     X-Request-Id: bc004479-2bdf-45df-bf06-1eef5348bb69
+     cuerpo: {"codigo":"AP-BOR-02","mensaje":"Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.","trazaId":"bc004479-2bdf-45df-bf06-1eef5348bb69"}
+PASS  apagado -> 503 AP-BOR-02
+  -> HTTP 503 en 0.002849 s
+     Content-Type: application/json; charset=utf-8
+     X-Request-Id: 0b1c2d3e-0000-4000-8000-00000000beef
+     cuerpo: {"codigo":"AP-BOR-02","mensaje":"Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.","trazaId":"0b1c2d3e-0000-4000-8000-00000000beef"}
+PASS  apagado, con X-Request-Id del cliente -> 503 AP-BOR-02 con ese trazaId
+  -> HTTP 503 en 0.002375 s
+     Content-Type: application/json; charset=utf-8
+     X-Request-Id: cfc6e7e6-2aa4-4f15-b65c-30bd2c1118ef
+     cuerpo: {"codigo":"AP-BOR-02","mensaje":"Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.","trazaId":"cfc6e7e6-2aa4-4f15-b65c-30bd2c1118ef"}
+PASS  apagado, X-Request-Id invalido -> 503 con un UUID propio de Kong
+== log de error de Kong (ultimas lineas, para ver que el texto de Kong queda en el log y no en el cuerpo)
+2026/12/04 21:50:30 [error] 1417#0: *3187 [lua] init.lua:1343: balancer(): failed to retry the dns/balancer resolver for transparencia.upstream' with: failure to get a peer from the ring-balancer while connecting to upst
+2026/12/04 21:50:47 [error] 1417#0: *3377 upstream timed out (110: Connection timed out) while connecting to upstream, client: 172.18.0.1, server: kong, request: "GET /api/v1/publico/grupos/sano/bloques HTTP/1.1", upstre
+2026/12/04 21:50:50 [error] 1417#0: *3377 upstream timed out (110: Connection timed out) while connecting to upstream, client: 172.18.0.1, server: kong, request: "GET /api/v1/publico/grupos/sano/bloques HTTP/1.1", upstre
+2026/12/04 21:50:50 [error] 1417#0: *3377 [lua] init.lua:1343: balancer(): failed to retry the dns/balancer resolver for transparencia.upstream' with: failure to get a peer from the ring-balancer while connecting to upst
+BANCO OK
+exit=0
+
+## 5. Kill-test: el MISMO banco contra kong.desplegado.yml de la base (origin/claude/kong-b-segunda-defensa, sin post-function)
+#    imagen aportaya/kong:m8-antes (mismo Dockerfile e inyectar.lua, config de la base). Tiene que FALLAR.
+PASS  sano -> 200 del eco
+PASS  sano trae el cuerpo del eco
+PASS  503 del servicio pasa intacto
+PASS  503 del servicio conserva AP-BD-06
+FALLA colgado -> 504 AP-BOR-03 con el trazaId del cliente
+FALLA colgado con Accept text/html -> igual JSON del contrato
+PASS  vuelve a 200 tras el 504 (healthcheck activo)
+FALLA basura -> 502 AP-BOR-01
+PASS  vuelve a 200 tras el 502
+FALLA corta la conexion -> 503 AP-BOR-02 (pasivo saco el target)
+PASS  vuelve a 200
+FALLA apagado -> 503 AP-BOR-02
+FALLA apagado, con X-Request-Id del cliente -> 503 AP-BOR-02 con ese trazaId
+FALLA apagado, X-Request-Id invalido -> 503 con un UUID propio de Kong
+BANCO: 7 FALLA(s)
+# cuerpos que devolvia Kong antes (recortados):
+  cuerpo: { "message":"The upstream server is timing out", "request_id":"0b99b7767cca520d9dcb3032c4131b21" }
+  cuerpo: <!doctype html> <html> <head> <meta charset="utf-8">
+  cuerpo: { "message":"An invalid response was received from the upstream server", "request_id":"3b8176317d82e3091354823078da921d" }
+  cuerpo: { "message":"The upstream server is currently unavailable", "request_id":"d8888609cebe0f2a685b0c5c08e7d845" }
+  cuerpo: { "message":"The upstream server is currently unavailable", "request_id":"fc566c7cf855f45a1fd29e498797d47b" }
+  cuerpo: { "message":"failure to get a peer from the ring-balancer", "request_id":"c88eb71462f48b757caa2a63a1173e1e" }
+  cuerpo: { "message":"failure to get a peer from the ring-balancer", "request_id":"31b39b1fe405373fa9fe16645e34a05b" }
+exit=1 (esperado)
+
+## Veredicto
+PASS — correcto: sano 200 con el cuerpo del eco · limite: 503 propio del servicio (AP-BD-06) intacto; colgado -> 504 AP-BOR-03
+con el trazaId del cliente (45 s = read_timeout 15 s x 3 intentos), tambien con Accept text/html · invalido: cabecera invalida -> 502
+AP-BOR-01; conexion cortada -> 503 AP-BOR-02 (el pasivo saca el target con 1 fallo tcp y el reintento no tiene peer); docker stop
+real -> 503 AP-BOR-02, con X-Request-Id del cliente lo conserva, con uno invalido sale un UUID de Kong. Ningun cuerpo trae texto de
+Kong (el banco lo asserta: kong|upstream|peer|balancer|nginx|lua|stack|traceback); el texto de Kong queda solo en el error log.
+No cubierto: (1) una respuesta del upstream que ni siquiera tiene linea de estado HTTP la reenvia nginx como HTTP/0.9 (curl 000):
+es contenido del upstream, no un error del borde (observado en la primera corrida del banco, reemplazado por cabecera invalida);
+(2) los demas errores propios de Kong (404 no Route matched, 500 de rate-limiting con Redis caido, 401 jwt, 429) siguen con el
+cuerpo de Kong: fuera del CA (minimo 502/503/504); (3) Kong en TEST/VPS y la prueba de F (H4.S3.M7-caida.py) con kyc real: no
+corridas aca; (4) la coleccion de humo no tiene caso 5xx (exige apagar un servicio).
+
+## Integración: merge de origin/dev (#602 ronda 4 + #604) en claude/kong-b-error-borde (EJEC-B15, 2026-12-04)
+# Merge 013eaf8b7 (HEAD 8d8a2c731 + origin/dev fb3c5b8fc). Kong 3.9.1 real: kong@sha256:76c14b93e989f7f4418039f7f9789ca32564016211c86ac1a18022f4788e7b9c
+# Conflicto de fondo: la ronda 4 hace que la guardia admita SOLO los plugins globales del generador (HUELLAS_GLOBALES,
+# huella canonica). Con el merge, test_las_salidas_de_kong_que_admite_la_guardia_son_las_del_generador falla:
+#   AssertionError: {... 'post-function': '32cd91356130f01a68c5e3cb1083cd6d', ...} != {... sin post-function ...}
+#   Ran 31 tests -- FAILED (failures=1)
+# Ajuste (commit aparte): una linea en HUELLAS_GLOBALES de despliegue/kong/inyectar.lua:
+#   ["post-function"] = "32cd91356130f01a68c5e3cb1083cd6d", -- H3.S2.M8: error del borde (ademas, plugin_admitido)
+# plugin_admitido sigue exigiendo para post-function: solo global, solo header_filter/body_filter y las huellas md5 de
+# ERROR_DEL_BORDE_ENCABEZADO/_CUERPO. Las reglas de la ronda 4 no se tocaron.
+
+$ python3 scripts/test_generar_gateway.py        -> Ran 31 tests ... OK (exit 0)
+$ python3 scripts/generar_gateway.py --verificar -> exit 0
+$ python3 scripts/test_generar_compose.py        -> Ran 7 tests ... OK (exit 0)
+$ python3 scripts/generar_ddl.py ; python3 scripts/generar_semillas.py -> exit 0 y 0; git status: sin diff (solo inyectar.lua, el ajuste)
+
+$ despliegue/kong/construir_produccion.sh ejecb15   -> exit 0 (corre probar_guardia.sh): 132 PASS, 0 FALLA
+PASS  produccion sin simulador (entorno=produccion, exit 3)
+PASS  produccion sin simulador, sin la variable (entorno=AUSENTE, exit 3)
+PASS  contenedor produccion sin simulador (entorno=produccion, estado=running version=200 simulador=404 simulador-uuid=404 verificacion-de-prueba=404)
+PASS  variante a-marca-codificada-en-un-campo-libre (entorno=produccion, exit 4)
+PASS  variante a-marca-doblemente-codificada (entorno=produccion, exit 4)
+PASS  variante e-path-que-no-es-texto (entorno=produccion, exit 4)
+PASS  variante e-plugins-globales-como-objeto (entorno=produccion, exit 4)
+PASS  variante e-preserve-host-como-texto (entorno=produccion, exit 4)
+PASS  variante e-regex-priority-como-texto (entorno=produccion, exit 4)
+PASS  variante e-strip-path-como-texto (entorno=produccion, exit 4)
+PASS  variante e-upstream-sin-nombre (entorno=produccion, exit 4)
+PASS  variante m8-post-function-del-generador-en-una-route (entorno=produccion, exit 4)
+PASS  variante m8-post-function-global-acotado (entorno=produccion, exit 4)
+PASS  variante m8-post-function-global-con-access (entorno=produccion, exit 4)
+PASS  variante m8-post-function-global-dos-funciones (entorno=produccion, exit 4)
+PASS  variante m8-post-function-global-otro-codigo (entorno=produccion, exit 4)
+PASS  variante r10-03-hueco-en-routes (entorno=produccion, exit 4)
+PASS  variante r10-04-hueco-en-paths (entorno=produccion, exit 4)
+PASS  variante r10-05-services-como-objeto (entorno=produccion, exit 4)
+PASS  variante r10-08-ajena-abierta-con-hosts (entorno=produccion, exit 4)
+PASS  variante r10-08b-separadores-por-debajo-de-las-generales (entorno=produccion, exit 4)
+PASS  variante r10-08c-ajena-abierta-con-methods (entorno=produccion, exit 4)
+PASS  variante r10-08d-separadores-solo-punto-y-coma-en-50 (entorno=produccion, exit 4)
+PASS  variante r10-11-target-con-camino (entorno=produccion, exit 4)
+PASS  variante r10-11b-target-con-camino-sin-marca (entorno=produccion, exit 4)
+PASS  variante r10-16-healthcheck-y-otel-a-vp (entorno=produccion, exit 4)
+PASS  variante z1-healthcheck-al-simulador (entorno=produccion, exit 4)
+PASS  variante z1b-healthcheck-a-otro-camino-sin-marca (entorno=produccion, exit 4)
+PASS  variante z1c-healthcheck-activo-sin-http-path (entorno=produccion, exit 4)
+PASS  variante z1d-upstream-con-campo-fuera-del-schema (entorno=produccion, exit 4)
+PASS  variante z1e-healthcheck-con-campo-fuera-del-schema (entorno=produccion, exit 4)
+PASS  variante z1f-target-con-campo-fuera-del-schema (entorno=produccion, exit 4)
+PASS  variante z2-otel-al-simulador (entorno=produccion, exit 4)
+PASS  variante z2b-otel-a-otro-destino-sin-marca (entorno=produccion, exit 4)
+PASS  variante z2c-otel-con-logs-endpoint (entorno=produccion, exit 4)
+PASS  variante z2d-otel-con-endpoint-viejo (entorno=produccion, exit 4)
+PASS  variante z2e-rate-limiting-global-con-otro-redis (entorno=produccion, exit 4)
+PASS  variante z2f-plugin-global-de-mas (entorno=produccion, exit 4)
+PASS  variante z2g-plugin-global-de-menos (entorno=produccion, exit 4)
+PASS  variante z2h-plugin-global-repetido (entorno=produccion, exit 4)
+PASS  variante z2i-plugin-global-con-campo-distinto (entorno=produccion, exit 4)
+PASS  variante z3-otel-de-route (entorno=produccion, exit 4)
+PASS  variante z3b-rate-limiting-de-route-con-otro-redis (entorno=produccion, exit 4)
+PASS  variante z3c-rate-limiting-de-route-con-redis-host-viejo (entorno=produccion, exit 4)
+PASS  contenedor Z1 (healthcheck activo al simulador) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor Z2 (opentelemetry al simulador) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor R10-16 (healthcheck y opentelemetry a verificacion-de-prueba) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor R10-08 (ajena abierta con hosts) (entorno=produccion, estado=exited exit=4)
+GUARDIA OK: aportaya/kong:ejecb15 no arranca con la pasarela simulada fuera de local/test
+OK: aportaya/kong:ejecb15 trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) y la guardia de arranque
+
+$ bash evidencia/H3.S2.M8-guiones/banco.sh aportaya/kong:ejecb15 -> exit 0
+PASS  sano -> 200 del eco
+PASS  sano trae el cuerpo del eco
+PASS  503 del servicio pasa intacto
+PASS  503 del servicio conserva AP-BD-06
+PASS  colgado -> 504 AP-BOR-03 con el trazaId del cliente
+PASS  colgado con Accept text/html -> igual JSON del contrato
+PASS  vuelve a 200 tras el 504 (healthcheck activo)
+PASS  basura -> 502 AP-BOR-01
+PASS  vuelve a 200 tras el 502
+PASS  corta la conexion -> 503 AP-BOR-02 (pasivo saco el target)
+PASS  vuelve a 200
+PASS  apagado -> 503 AP-BOR-02
+PASS  apagado, con X-Request-Id del cliente -> 503 AP-BOR-02 con ese trazaId
+PASS  apagado, X-Request-Id invalido -> 503 con un UUID propio de Kong
+BANCO OK
+
+## Mutante (integración): sin la huella del post-function en HUELLAS_GLOBALES
+$ python3 scripts/test_generar_gateway.py -> Ran 31 tests -- FAILED (failures=1) (exit 1)
+$ probar_guardia.sh aportaya/kong:ejecb15-mut (imagen con el inyectar.lua mutado) -> exit 1; primeras FALLA:
+FALLA produccion sin simulador (entorno=produccion, exit 4, esperado: arranca): [aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'config (plugins globales)' lleva e
+FALLA produccion sin simulador, sin la variable (entorno=AUSENTE, exit 4, esperado: arranca): [aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'config (plugins glob
+FALLA contenedor produccion sin simulador (entorno=produccion, estado=exited version=000 simulador=000 simulador-uuid=000 verificacion-de-prueba=000, esperado: arranca)
+Restaurado: cmp con la copia buena -> igual; imagen del mutante borrada.
+
+Veredicto integración: PASS. No cubierto: la CI de #606 (se reporta en sesiones/entregas/B-m8m9.md §integración); Kong en TEST/VPS.

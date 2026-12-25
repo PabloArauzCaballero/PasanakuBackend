@@ -1,0 +1,30 @@
+# H4.S5.M6.f — pruebas de servicio con PostgreSQL real (Testcontainers, postgres:16 desde mirror.gcr.io por 429 de Docker Hub)
+# Entorno: dockerd local 29.9.3; jOOQ introspecciona PostgreSQL 16.15 local (127.0.0.1:5433/pasanaku) con sql/aplicar.sql de esta rama.
+# TESTCONTAINERS_RYUK_DISABLED=true (sin imagen ryuk por el 429); los contenedores se borran a mano entre corridas. Un build a la vez.
+
+$ ./gradlew :servicios:cumplimiento:test :servicios:auditoria:test
+BUILD SUCCESSFUL in 3m 16s
+$ ./gradlew :servicios:cumplimiento:integrationTest
+BUILD SUCCESSFUL in 4m 30s
+$ ./gradlew :servicios:auditoria:integrationTest
+BUILD SUCCESSFUL in 4m 1s
+$ ./gradlew :servicios:identidad:integrationTest --tests bo.aportaya.identidad.CU01Test   (doble tocado, ver desvíos)
+BUILD SUCCESSFUL in 40s
+$ ./gradlew :servicios:{cumplimiento,auditoria,identidad}:spotlessCheck   (1.ª: FALLA formato en CU130Test.java por la línea editada; se partió la línea)
+BUILD SUCCESSFUL in 1s
+$ ./gradlew :servicios:auditoria:integrationTest --tests bo.aportaya.auditoria.CU130Test   (re-corrida tras el formato)
+BUILD SUCCESSFUL in 16s
+
+## Resultados JUnit (build/test-results/*/TEST-*.xml)
+:servicios:cumplimiento:test  clases=3 tests=16 failures=0 errors=0 skipped=0
+:servicios:auditoria:test  clases=14 tests=66 failures=0 errors=0 skipped=0
+:servicios:cumplimiento:integrationTest  clases=64 tests=366 failures=0 errors=0 skipped=0
+   CU03Test: tests=13 fallas=0 skipped=0
+   CU44Test: tests=8 fallas=0 skipped=0
+:servicios:auditoria:integrationTest  clases=1 tests=5 failures=0 errors=0 skipped=0
+   CU130Test: tests=5 fallas=0 skipped=0
+:servicios:identidad:integrationTest  clases=1 tests=20 failures=0 errors=0 skipped=0
+   CU01Test: tests=20 fallas=0 skipped=0
+(la re-corrida filtrada de CU130Test reemplazó el directorio de resultados de auditoria:integrationTest. Resumen de la corrida
+ completa anterior, leído de los XML antes de la re-corrida: `:servicios:auditoria:integrationTest  clases=17 tests=81 failures=0
+ errors=0 skipped=0 · CU130Test: tests=5 fallas=0`. El cambio entre ambas es solo el salto de línea de spotless.)

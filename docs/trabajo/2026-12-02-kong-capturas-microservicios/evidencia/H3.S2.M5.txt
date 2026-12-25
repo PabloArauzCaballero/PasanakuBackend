@@ -1,0 +1,54 @@
+# H3.S2.M5 — cors con los orígenes actuales (2026-12-03T02:31:22Z)
+# Orígenes de local = los de application-local.yml del gateway viejo: http://localhost:4200 (backoffice y web con ng serve).
+# En kong.yml como regex anclada (^http://localhost:4200$): con un origen literal único Kong 3.9 devuelve ACAO a cualquiera
+# (cors/handler.lua configure_origin; observado en esta sesión antes del arreglo).
+
+## 1. Preflight del backoffice (origen permitido) -> 200 con los headers
+$ curl -s -i -X OPTIONS http://localhost/api/v1/grupos -H 'Origin: http://localhost:4200' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: authorization,content-type'
+HTTP/1.1 200 OK
+vary: Origin
+Access-Control-Allow-Origin: http://localhost:4200
+Access-Control-Allow-Headers: Authorization,Content-Type,X-Request-Id
+Access-Control-Allow-Methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+Access-Control-Max-Age: 600
+
+## 2. Preflight de un origen ajeno -> sin Access-Control-Allow-Origin
+$ curl -s -i -X OPTIONS http://localhost/api/v1/grupos -H 'Origin: https://sitio-ajeno.example' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: authorization,content-type'
+HTTP/1.1 200 OK
+vary: Origin
+Access-Control-Allow-Headers: Authorization,Content-Type,X-Request-Id
+Access-Control-Allow-Methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+Access-Control-Max-Age: 600
+
+## 3. Límite: origen parecido (puerto 42000) -> sin ACAO (la regex está anclada)
+$ curl -s -i -X OPTIONS http://localhost/api/v1/grupos -H 'Origin: http://localhost:42000' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: authorization,content-type'
+HTTP/1.1 200 OK
+vary: Origin
+Access-Control-Allow-Headers: Authorization,Content-Type,X-Request-Id
+Access-Control-Allow-Methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+Access-Control-Max-Age: 600
+
+## 4. Petición real (GET con token válido) desde el origen permitido y desde el ajeno
+$ curl -s -i -H 'Origin: http://localhost:4200' -H 'Authorization: Bearer <válido>' localhost/api/v1/permisos
+HTTP/1.1 200 
+vary: Origin
+Access-Control-Allow-Origin: http://localhost:4200
+Access-Control-Expose-Headers: X-Request-Id
+
+$ curl -s -i -H 'Origin: https://sitio-ajeno.example' -H 'Authorization: Bearer <válido>' localhost/api/v1/permisos
+HTTP/1.1 200 
+vary: Origin
+Access-Control-Expose-Headers: X-Request-Id
+
+## 5. Arranque con la guarda: entorno desplegado SIN APORTAYA_CORS_ORIGENES y con '*' -> no arranca
+$ docker run --rm -e APORTAYA_ENTORNO=production aportaya/kong:desplegado-prueba  (sin APORTAYA_CORS_ORIGENES)
+[aportaya-kong] sin origenes de CORS en el entorno 'production': falta APORTAYA_CORS_ORIGENES
+exit=2
+$ ... -e APORTAYA_CORS_ORIGENES='*'
+[aportaya-kong] APORTAYA_CORS_ORIGENES con '*': no se arranca con CORS abierto
+exit=2
+$ ... -e APORTAYA_CORS_ORIGENES='https://test.aportaya.example'  -> arranca; origins inyectados:
+["^https:\/\/test\\.aportaya\\.example$"]
+Kong is healthy at /tmp/kong
+
+Fuentes: cors/schema.lua y cors/handler.lua del tag 3.9.1. Doc (no alcanzable): https://docs.konghq.com/hub/kong-inc/cors/configuration/

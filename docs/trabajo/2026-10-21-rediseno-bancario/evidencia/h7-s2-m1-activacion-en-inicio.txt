@@ -1,0 +1,19 @@
+H7.S2.M1 · checklist de activación visible en Inicio con datos reales (2026-12-08)
+Entorno: Linux x86_64, Flutter 3.44.8 (declaración de imagen: ver h3-s1-m5-halo-en-raiz.txt).
+Pieza: `apps/movil/lib/pantallas/billetera/activacion_de_inicio.dart` (`pasosDeActivacion` pura + `ActivacionDeInicio`),
+montada en `CuerpoDeSaldo` debajo de las acciones. Lee `kycDeLaSesionProvider` (APROBADA = hecho), `misGruposProvider`
+(>= 1 grupo) y `movimientosBilleteraProvider` (>= 1 movimiento). Mientras algo no se sepa (cargando o error) NO se muestra:
+no se afirma «te falta» sin haberlo leído.
+AMBIGÜEDAD REGISTRADA (confirmar con Pablo): «primera recarga» = la billetera tiene algún movimiento, porque el contrato de
+movimientos no distingue recarga de otra entrada. Una EN_REVISION cuenta como identidad pendiente.
+
+$ flutter test test/widget/activacion_de_inicio_test.dart   -> +9: All tests passed!
+   (lógica pura ×4: avance, lo hecho no se toca, todo hecho, algo desconocido -> null · Inicio ×5: 0/3, 2/3, todo hecho se oculta,
+    en revisión = pendiente, verificación que falla no afirma nada)
+$ flutter test --update-goldens test/goldens/h7_activacion_visual_test.dart ; flutter test test/goldens/h7_activacion_visual_test.dart
+00:05 +18: All tests passed!   (0, 1 y 2 de 3 × claro/oscuro × 360/412/600 dp; segunda corrida sin --update-goldens)
+Revisadas con la vista: h7_activacion_cero_claro_412.png y h7_activacion_uno_oscuro_360.png (tarjeta legible, tilde + texto tachado en el
+paso hecho, barra de progreso, contraste correcto en oscuro).
+$ (movil) suites completas + goldens -> 04:45 +1800: All tests passed!   · flutter analyze -> No issues found!
+$ bash scripts/ci/sin_capturas.sh origin/dev -> OK (los PNG nuevos viven bajo `goldens/`, la allowlist del guard)
+Los datos de las pruebas son sintéticos y declarados (kyc, grupos y movimientos doblados, regla 65); no se probó contra backend real.

@@ -80,14 +80,17 @@ public class CU02ElevarDiligencia {
     @Transactional
     public SalidaDiligencia ejecutar(EntradaDiligencia entrada, ContextoSesion ctx) {
         NivelDeDiligencia destino = NivelDeDiligencia.valueOf(entrada.nivelDestino());
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-
         return datos.conContexto(ctx, dsl -> {
             // AP-CU02-04. Se compara contra la calificacion vigente, que es la que
             // manda: el tipo de la diligencia puede ir por detras mientras se tramita.
-            NivelDeDiligencia actual = calificaciones
-                    .vigenteDe(dsl, entrada.usuarioId())
-                    .map(c -> NivelDeDiligencia.valueOf(c.nivelDdRequerido()))
+            // REV-6 R6-10: se lee para cambiar (candado por persona + FOR UPDATE): una autodeclaracion PEP
+            // (CU-03) simultanea espera, y no decide con un dato viejo.
+            var vigente = calificaciones.vigenteParaCambiar(dsl, entrada.usuarioId());
+            // REV-6 R6-12: el instante se toma DESPUES del candado (nunca antes del inicio de la vigente): con la hora
+            // de entrada, quien espero cerraba la vigente que abrio el otro con un fin anterior a su inicio (500).
+            OffsetDateTime ahora =
+                    CalificacionRiesgoRepositorio.instanteDeCambio(reloj.ahora().atOffset(ZoneOffset.UTC), vigente);
+            NivelDeDiligencia actual = vigente.map(c -> NivelDeDiligencia.valueOf(c.nivelDdRequerido()))
                     .orElse(NivelDeDiligencia.SIMPLIFICADA);
             if (!destino.esSuperiorA(actual)) {
                 throw new ErrorDeNegocio(
@@ -120,29 +123,54 @@ public class CU02ElevarDiligencia {
                 return new SalidaDiligencia(observada, "OBSERVADA", faltantes, List.of());
             }
 
-            // AP-CU02-02 · R-UIF-10. Se comprueba aca para dar un mensaje util, y la
-            // base lo vuelve a comprobar con tg_ddd_pep: si divergieran, gana la base.
+            // AP-CU02-02 · R-UIF-10 (cuatro ojos reales, dec6). La primera firma es la del actor del token: nadie
+            // se aprueba a si mismo por el cuerpo. Un PEP no se completa aca: queda esperando a OTRA persona
+            // (confirmarSegundaRevisionDiligencia). La base lo vuelve a comprobar con tg_ddd_pep y ck_ddd_cuatro_ojos.
             boolean esPep = declaraciones.esPepVigente(dsl, entrada.usuarioId());
-            if (esPep && entrada.segundaRevisionPor().isEmpty()) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(2, 2),
-                        "Un PEP necesita dos revisores distintos: falta la segunda revision independiente.");
+            if (esPep) {
+                // Un reintento, o un segundo analista que vuelve a pedir lo mismo, no cambia ni quien firmo
+                // primero ni el nivel que esa firma aprobo.
+                var esperando =
+                        diligencias.vigenteDe(dsl, entrada.usuarioId()).filter(d -> "PENDIENTE_2DA".equals(d.estado()));
+                if (esperando.isPresent()) {
+                    return new SalidaDiligencia(esperando.get().id(), "PENDIENTE_2DA", List.of(), List.of());
+                }
+                UUID pendiente = abrirOElevar(dsl, entrada.usuarioId(), destino, "EN_PROCESO", ahora);
+                diligencias.esperarSegundaRevision(dsl, pendiente, ctx.usuarioId());
+                return new SalidaDiligencia(pendiente, "PENDIENTE_2DA", List.of(), List.of());
             }
-
             UUID diligenciaId = abrirOElevar(dsl, entrada.usuarioId(), destino, "EN_PROCESO", ahora);
-            diligencias.completar(dsl, diligenciaId, entrada.aprobadaPor(), entrada.segundaRevisionPor(), ahora);
+            diligencias.completar(dsl, diligenciaId, ctx.usuarioId(), ahora);
+            return completarYPublicar(
+                    dsl, ctx, entrada.usuarioId(), diligenciaId, destino, false, ctx.usuarioId(), ahora);
+        });
+    }
 
+    /**
+     * Cierra la diligencia ya firmada: cierra la calificacion vigente, abre la nueva, y publica los topes que
+     * se desbloquean. Lo comparten la elevacion de quien no es PEP y la segunda revision de un PEP.
+     */
+    SalidaDiligencia completarYPublicar(
+            org.jooq.DSLContext dsl,
+            ContextoSesion ctx,
+            UUID usuarioId,
+            UUID diligenciaId,
+            NivelDeDiligencia destino,
+            boolean esPep,
+            UUID aprobadaPor,
+            OffsetDateTime ahora) {
+        {
             // R-UIF-11: cerrar antes de abrir, siempre en ese orden.
             NivelRiesgo riesgo = esPep ? NivelRiesgo.ALTO : NivelRiesgo.MEDIO;
-            calificaciones.cerrarVigente(dsl, entrada.usuarioId(), ahora);
+            calificaciones.cerrarVigente(dsl, usuarioId, ahora);
             calificaciones.calificar(
                     dsl,
-                    entrada.usuarioId(),
+                    usuarioId,
                     riesgo.name(),
                     destino.name(),
                     periodicidad.mesesPara(riesgo),
                     BigDecimal.ZERO,
-                    Optional.of(entrada.aprobadaPor()),
+                    Optional.of(aprobadaPor),
                     "Elevacion a " + destino,
                     ahora);
 
@@ -150,6 +178,8 @@ public class CU02ElevarDiligencia {
                     .map(t -> new TopeNuevo(
                             t.concepto(),
                             t.montoMaximo() == null ? null : t.montoMaximo().toPlainString(),
+                            // EJEC-7b (B-10, regla 91.1.2): la moneda del tope sale del catalogo, no se supone.
+                            t.moneda(),
                             t.ventana()))
                     .toList();
 
@@ -160,35 +190,40 @@ public class CU02ElevarDiligencia {
                             "debida_diligencia",
                             diligenciaId,
                             Map.of(
-                                    "usuarioId", entrada.usuarioId().toString(),
+                                    "usuarioId", usuarioId.toString(),
                                     "nivel", destino.name(),
                                     "nivelRiesgo", riesgo.name()),
                             UUID.fromString(ctx.traza().id())));
 
             return new SalidaDiligencia(diligenciaId, "COMPLETA", List.of(), nuevos);
-        });
+        }
     }
+
+    private static final java.util.Set<String> TERMINADAS = java.util.Set.of("COMPLETA", "RECHAZADA", "VENCIDA");
 
     private UUID abrirOElevar(
             org.jooq.DSLContext dsl, UUID usuarioId, NivelDeDiligencia destino, String estado, OffsetDateTime ahora) {
+        // REV-6 R6-11 (mismo criterio que R6-09 en CU-03): se eleva SOLO la diligencia vigente y solo si sigue en
+        // curso.
+        // `elevarTipo` cambiaba el tipo de TODAS las de la persona: con una COMPLETA vieja de un solo revisor y PEP
+        // vigente, el trigger tg_ddd_pep (R-UIF-10) la rechazaba y la elevacion del analista respondia 500. Una
+        // diligencia terminada no se reetiqueta: se abre una nueva con su propio proceso.
         var existente = diligencias.vigenteDe(dsl, usuarioId);
-        if (existente.isPresent()) {
-            diligencias.elevarTipo(dsl, usuarioId, destino.name());
+        if (existente.isPresent() && !TERMINADAS.contains(existente.get().estado())) {
+            diligencias.elevarTipoDe(dsl, existente.get().id(), destino.name());
             return existente.get().id();
         }
         return diligencias.abrir(dsl, usuarioId, destino.name(), estado, SIN_DOCUMENTOS, SIN_DOCUMENTOS, ahora);
     }
 
     public record EntradaDiligencia(
-            ClaveIdempotencia clave,
-            UUID usuarioId,
-            String nivelDestino,
-            List<String> tiposDeDocumento,
-            UUID aprobadaPor,
-            Optional<UUID> segundaRevisionPor) {}
+            ClaveIdempotencia clave, UUID usuarioId, String nivelDestino, List<String> tiposDeDocumento
+            // dec6: sin aprobadaPor ni segundaRevisionPor. El aprobador es el actor del token.
+            ) {}
 
     public record SalidaDiligencia(
             UUID diligenciaId, String estado, List<String> faltantes, List<TopeNuevo> limitesNuevos) {}
 
-    public record TopeNuevo(String concepto, String monto, String ventana) {}
+    /** @param moneda ISO-4217 de {@code monto}, la de {@code catalogo.limite_operativo_billetera} (NOT NULL) */
+    public record TopeNuevo(String concepto, String monto, String moneda, String ventana) {}
 }

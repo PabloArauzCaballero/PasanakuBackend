@@ -1,5 +1,6 @@
 package bo.aportaya.cumplimiento.web;
 
+import bo.aportaya.cumplimiento.aplicacion.CU02ConfirmarSegundaRevision;
 import bo.aportaya.cumplimiento.aplicacion.CU02ElevarDiligencia;
 import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep;
 import bo.aportaya.cumplimiento.aplicacion.CU05AceptarContrato;
@@ -35,6 +36,7 @@ import org.springframework.http.ResponseEntity;
 final class AdhesionController {
 
     private final CU02ElevarDiligencia cu02;
+    private final CU02ConfirmarSegundaRevision cu02Segunda;
     private final CU03DeclararPep cu03;
     private final CU05AceptarContrato cu05;
     private final CU05ConsultarContratosVigentes vigentes;
@@ -51,12 +53,14 @@ final class AdhesionController {
 
     AdhesionController(
             CU02ElevarDiligencia cu02,
+            CU02ConfirmarSegundaRevision cu02Segunda,
             CU03DeclararPep cu03,
             CU05AceptarContrato cu05,
             CU05ConsultarContratosVigentes vigentes,
             SesionDeLaPeticion sesion,
             HttpServletRequest peticion) {
         this.cu02 = cu02;
+        this.cu02Segunda = cu02Segunda;
         this.cu03 = cu03;
         this.cu05 = cu05;
         this.vigentes = vigentes;
@@ -89,7 +93,19 @@ final class AdhesionController {
                 .toList());
     }
 
+    /**
+     * H13.S1.M2 · Cada quien declara y acepta lo suyo. El rol correcto sobre lo ajeno sigue
+     * siendo acceso indebido (90.1.2). La negativa es la generica de siempre (403 AP-SEG-01):
+     * no dice si el otro usuario existe ni que permiso faltaria.
+     */
+    private void soloElPropio(UUID usuarioId) {
+        if (!usuarioId.equals(sesion.actual().usuarioId())) {
+            throw new org.springframework.security.access.AccessDeniedException("no es el titular");
+        }
+    }
+
     ResponseEntity<SalidaAceptacion> aceptarContrato(UUID contratoId, EntradaAceptacion cuerpo) {
+        soloElPropio(cuerpo.getUsuarioId());
         Traza.marcarCasoDeUso("CU-05", cuerpo.getUsuarioId().toString());
 
         // La IP y el dispositivo salen de la peticion, no del cuerpo: son la evidencia
@@ -113,6 +129,10 @@ final class AdhesionController {
     }
 
     ResponseEntity<SalidaPep> declararPep(UUID usuarioId, EntradaPep cuerpo) {
+        // D4: lo ajeno en CU-03 es un 404 (como si no existiera), no un 403.
+        if (!usuarioId.equals(sesion.actual().usuarioId())) {
+            throw new bo.aportaya.cumplimiento.aplicacion.RecursoAjeno();
+        }
         Traza.marcarCasoDeUso("CU-03", usuarioId.toString());
 
         var salida = cu03.ejecutar(
@@ -147,11 +167,19 @@ final class AdhesionController {
                         new ClaveIdempotencia(idempotencyKey.toString()),
                         usuarioId,
                         cuerpo.getNivelDestino().getValue(),
-                        cuerpo.getDocumentos().stream().map(d -> d.getTipo()).toList(),
-                        cuerpo.getAprobadaPor(),
-                        Optional.ofNullable(cuerpo.getSegundaRevisionPor())),
+                        cuerpo.getDocumentos().stream().map(d -> d.getTipo()).toList()),
                 sesion.actual());
+        return ResponseEntity.status(HttpStatus.CREATED).body(aSalida(salida));
+    }
 
+    // R-UIF-10: la segunda revision del PEP la da otra persona; las dos firmas salen del token.
+    ResponseEntity<SalidaDiligencia> confirmarSegundaRevision(UUID diligenciaId) {
+        Traza.marcarCasoDeUso("CU-02", diligenciaId.toString());
+        var salida = cu02Segunda.ejecutar(diligenciaId, sesion.actual());
+        return ResponseEntity.ok(aSalida(salida));
+    }
+
+    private static SalidaDiligencia aSalida(CU02ElevarDiligencia.SalidaDiligencia salida) {
         var respuesta = new SalidaDiligencia();
         respuesta.setDiligenciaId(salida.diligenciaId());
         respuesta.setEstado(SalidaDiligencia.EstadoEnum.fromValue(salida.estado()));
@@ -161,10 +189,11 @@ final class AdhesionController {
                     var limite = new SalidaDiligenciaLimitesNuevosInner();
                     limite.setConcepto(t.concepto());
                     limite.setMonto(t.monto());
+                    limite.setMoneda(SalidaDiligenciaLimitesNuevosInner.MonedaEnum.fromValue(t.moneda()));
                     limite.setVentana(t.ventana());
                     return limite;
                 })
                 .toList());
-        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+        return respuesta;
     }
 }

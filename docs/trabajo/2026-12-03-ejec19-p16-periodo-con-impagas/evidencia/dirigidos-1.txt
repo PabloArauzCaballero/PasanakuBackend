@@ -1,0 +1,77 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=43455 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders UP-TO-DATE
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :buildSrc:compilePluginsBlocks UP-TO-DATE
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :buildSrc:generateScriptPluginAdapters UP-TO-DATE
+> Task :buildSrc:compileKotlin UP-TO-DATE
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors UP-TO-DATE
+> Task :buildSrc:processResources UP-TO-DATE
+> Task :buildSrc:classes UP-TO-DATE
+> Task :buildSrc:jar UP-TO-DATE
+> Task :plataforma:comun-mensajeria:processResources UP-TO-DATE
+> Task :plataforma:comun-pruebas:processResources UP-TO-DATE
+> Task :plataforma:comun-datos:processResources UP-TO-DATE
+> Task :plataforma:comun-web:erroresCatalogo UP-TO-DATE
+> Task :plataforma:comun-web:processResources UP-TO-DATE
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :servicios:aportes:generarServidorOpenApi UP-TO-DATE
+> Task :servicios:aportes:generateJooq UP-TO-DATE
+> Task :servicios:aportes:processResources UP-TO-DATE
+> Task :servicios:aportes:processTestResources UP-TO-DATE
+> Task :plataforma:comun-dominio:compileJava UP-TO-DATE
+> Task :plataforma:comun-dominio:processResources NO-SOURCE
+> Task :plataforma:comun-dominio:classes UP-TO-DATE
+> Task :plataforma:comun-dominio:jar UP-TO-DATE
+> Task :plataforma:comun-datos:compileJava UP-TO-DATE
+> Task :plataforma:comun-datos:classes UP-TO-DATE
+> Task :plataforma:comun-datos:jar UP-TO-DATE
+> Task :plataforma:comun-pruebas:compileJava UP-TO-DATE
+> Task :plataforma:comun-pruebas:classes UP-TO-DATE
+> Task :plataforma:comun-pruebas:jar UP-TO-DATE
+> Task :plataforma:comun-mensajeria:compileJava UP-TO-DATE
+> Task :plataforma:comun-mensajeria:classes UP-TO-DATE
+> Task :plataforma:comun-mensajeria:jar UP-TO-DATE
+> Task :plataforma:comun-web:compileJava UP-TO-DATE
+> Task :plataforma:comun-web:classes UP-TO-DATE
+> Task :plataforma:comun-web:jar UP-TO-DATE
+> Task :plataforma:comun-web:compileTestFixturesJava UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesClasses UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesJar UP-TO-DATE
+> Task :servicios:aportes:compileJava
+> Task :servicios:aportes:classes
+> Task :servicios:aportes:compileTestJava
+> Task :servicios:aportes:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:aportes:integrationTest
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=43455 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+BUILD SUCCESSFUL in 18s
+33 actionable tasks: 3 executed, 30 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+
+=== resumen de build/test-results/integrationTest (JUnit XML)
+name="bo.aportaya.aportes.CU21P16PeriodoConImpagasTest" tests="11" failures="0" errors="0" 
+  PASS "Dado un grupo CONFORMADO (sin turnos sorteados) cuyo periodo 2 llega abierto · Cuando aportes lo procesa · Entonces genera las cuotas y pasa a mora igual: aportes no ve el estado del grupo; frenarlo es de grupos (anotado en el REPORTE)"
+  PASS "Dado una cuota del periodo 1 impaga cuya gracia vence HOY · Cuando se abre el periodo 2 · Entonces sigue PENDIENTE: todavia no esta vencida"
+  PASS "Dado un grupo con una cuota del periodo 1 vencida e impaga · Cuando se abre el periodo 2 · Entonces la apertura procede, esa cuota pasa a EN_MORA con su rastro y un aviso cuota_en_mora para el expediente, y las pagadas no cambian"
+  PASS "Dado una apertura ya procesada · Cuando el mismo aviso llega otra vez (reintento) · Entonces no cambia nada: ni otra cuota, ni otro rastro, ni otro aviso de mora"
+  PASS "Dado una cuota del periodo 1 pagada en parte y vencida · Cuando se abre el periodo 2 · Entonces pasa a EN_MORA sin tocar ningun importe y el aviso lleva lo que falta"
+  PASS "Dado otro grupo con una cuota vencida e impaga · Cuando se abre el periodo 2 de este grupo · Entonces la cuota del otro grupo no se toca"
+  PASS "Dado una apertura ya procesada · Cuando el mismo periodo llega reabierto con otro id de evento · Entonces se procesa sin crear cuotas ni volver a pasar a mora ni avisar de nuevo"
+  PASS "Dado un grupo con todas las cuotas del periodo 1 vencidas e impagas · Cuando se abre el periodo 2 · Entonces la apertura procede y las tres pasan a EN_MORA, cada una con un rastro y un aviso"
+  PASS "Dado una apertura del periodo 2 que llega sin cupos · Cuando se procesa · Entonces se rechaza entera: la cuota impaga del periodo 1 sigue PENDIENTE y no queda aviso de mora"
+  PASS "Dado un grupo con todas las cuotas del periodo 1 pagadas · Cuando se abre el periodo 2 · Entonces se generan sus cuotas y ninguna pasa a mora ni se avisa mora"
+  PASS "Dado dos aperturas del mismo periodo procesadas a la vez con distinto id · Cuando terminan · Entonces cada cuota impaga paso a mora UNA vez, con un rastro y un aviso, y el periodo 2 tiene una cuota por cupo"
+name="bo.aportaya.aportes.CU21CuotaDelPeriodoTest" tests="5" failures="0" errors="0" 
+  PASS "Dado un aviso de apertura que llega dos veces · Cuando se procesa el segundo · Entonces no se crea ninguna obligación nueva ni se repite el aviso de generación"
+  PASS "Dado un aviso de apertura sin cupos · Cuando se procesa · Entonces se rechaza sin crear obligaciones ni darlo por procesado"
+  PASS "Dado un período que se abre con tres cupos ocupados · Cuando aportes recibe el aviso de apertura del período · Entonces cada cupo tiene su obligación del período PENDIENTE por el aporte pactado · Y se avisa una sola vez que las obligaciones se generaron"
+  PASS "Dado un aviso de apertura de un período que no está abierto · Cuando se procesa · Entonces se rechaza por PERIODO_CERRADO sin crear obligaciones ni darlo por procesado"
+  PASS "Dado un período cuyas obligaciones ya existen, aunque las haya creado otro camino · Cuando llega otro aviso de apertura del mismo período · Entonces no se crea ninguna obligación nueva ni se repite el aviso de generación"

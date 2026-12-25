@@ -1,0 +1,9 @@
+$ cd apps/movil && dart analyze --fatal-infos lib test
+No issues found!
+$ python3 scripts/verificar_frontend.py movil   -> TODO OK
+$ dart format --output=none --set-exit-if-changed lib test (movil y diseno) -> 0 changed
+$ python3 scripts/verificar_criterios.py -> Sin divergencias entre la boveda y el codigo.
+$ generar_ddl.py / catalogo_de_datos.py --escribir / inyectar_metadata.py / matriz_de_pruebas.py -> git status sin diff en archivos rastreados
+$ bash scripts/ci/sin_capturas.sh origin/dev -> sin_capturas: OK
+$ python3 scripts/verificar_maqueta.py -> TODO OK
+$ ./gradlew testBarrido -> SKIP: la regla tamano-archivo solo recorre *.java y este trabajo no toca Java; ademas la tarea exige Postgres :5433 (generateJooq) y no se levantó.

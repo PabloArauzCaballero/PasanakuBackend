@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "nucleo_financiero.qr_emitido",
+  "description": "Carga de aportaya.nucleo_financiero.qr_emitido. Extraido de: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/QrInterno.java",
+  "type": "object",
+  "properties": {
+    "cuentaBilleteraId": {
+      "type": "string"
+    },
+    "modalidad": {}
+  },
+  "required": [
+    "cuentaBilleteraId",
+    "modalidad"
+  ],
+  "additionalProperties": false
+}

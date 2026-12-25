@@ -1,0 +1,103 @@
+{
+  "descripcion": "Cargas REALES de aportes.aporte_cobrado que escribio el codigo de produccion de aportes (CU21CobrarAporte -> AvisoDeAporteCobrado -> outbox aportes.evento_dominio.payload, que el Relevo publica tal cual como valor del mensaje de Kafka). No es el ejemplo del pacto: es lo que el productor emitio. B-58 / H11.S2.M1 de EJEC-12.",
+  "procedencia": {
+    "productor": "servicios/aportes (EJEC-8, integrado en origin/claude/nice-mayer-29szbv b5d216f85)",
+    "comando": "./gradlew :servicios:aportes:integrationTest --tests \"*CU21EventoDeAporteTest*\" --rerun-tasks (7/7 verdes)",
+    "captura": "parametro $5 del INSERT en aportes.evento_dominio, leido del log de PostgreSQL (log_statement=mod en una imagen local derivada de postgres:16, solo para la captura)",
+    "fecha": "2026-12-03",
+    "datos": "SINTETICOS: usuarios, grupos y obligaciones de FixturaDeAportes con UUID aleatorios; ningun dato de persona real",
+    "recaptura": "repetir el comando con la misma captura y reemplazar 'eventos'; docs/trabajo/2026-12-01-ejec12-notificaciones/evidencia/H11-S2-M1-b58-productor-real.txt"
+  },
+  "eventos": [
+    {
+      "estado": "PAGADO",
+      "canal": "BILLETERA_MOVIL",
+      "usuarioId": "67e1b292-5773-4b08-8619-2f5157d5e1cc",
+      "grupoId": "e006bbc4-46d7-49ad-8ce0-5fff4ffcd4ab",
+      "monto": "25.00",
+      "obligacionId": "d507ebbd-211c-4874-850b-50347c39efd4",
+      "participanteId": "ccdf2e3c-bc76-425d-9060-b222def25c97",
+      "tipo": "RECARGO_MORA",
+      "moneda": "BOB",
+      "pagoId": "7981790e-44b3-40a3-ad51-2c171e151aa7"
+    },
+    {
+      "estado": "PAGADO",
+      "canal": "BILLETERA_MOVIL",
+      "usuarioId": "94a93d67-ef65-4874-ae31-74beaf009cdb",
+      "grupoId": "d5da9368-f3d5-435b-8570-4af9bbdc3931",
+      "monto": "500.00",
+      "obligacionId": "418b34e4-c274-40cf-be3a-28e4e51e2bfb",
+      "participanteId": "a9e5dde8-ac85-4774-b19e-4aea96cdf725",
+      "tipo": "APORTE_PERIODICO",
+      "moneda": "BOB",
+      "pagoId": "cdf16e7a-1aa1-445d-b75e-8f058a2eef91"
+    },
+    {
+      "periodoNumero": 2,
+      "tipo": "APORTE_PERIODICO",
+      "grupoId": "26cf794b-9311-4539-828c-a3ee7def832d",
+      "grupoNombre": "Pasanaku sintético del ejemplo",
+      "obligacionId": "c53aae89-e8ab-4c45-85ed-1c9e6198b8ec",
+      "usuarioId": "c0354f26-ce37-4fe9-a16f-a7f01b2fa630",
+      "moneda": "BOB",
+      "estado": "PAGADO",
+      "participanteId": "8d4d54e2-2257-45fa-aa70-d737b506224d",
+      "pagoId": "d510ae3a-6079-4b33-bb88-0efda907120e",
+      "monto": "25.00",
+      "canal": "BILLETERA_MOVIL"
+    },
+    {
+      "estado": "PAGADO",
+      "canal": "BILLETERA_MOVIL",
+      "usuarioId": "12f2d7f1-2116-48a1-b98d-3fefa784042b",
+      "grupoId": "32aff0f4-1480-4a99-ae1d-2b414131b77b",
+      "monto": "500.00",
+      "obligacionId": "a6395097-d9a1-4a65-b21c-c72f46ad4b57",
+      "participanteId": "5af7f07e-17e9-47a2-b7d8-c0b32eb26c0b",
+      "tipo": "APORTE_PERIODICO",
+      "moneda": "BOB",
+      "pagoId": "b2bd22a8-91da-4dce-854a-ff972bd91cf6"
+    },
+    {
+      "estado": "PAGADO",
+      "canal": "BILLETERA_MOVIL",
+      "usuarioId": "c8938232-8e8e-4c2d-89e1-46faa45d5880",
+      "grupoId": "07b54c3f-195e-4919-91f8-8bafbe0e6aac",
+      "monto": "500.00",
+      "obligacionId": "51877ab9-0c7e-4fd7-9648-ad7b80447778",
+      "participanteId": "bad11070-5b70-4c2c-852f-498b445df421",
+      "tipo": "APORTE_PERIODICO",
+      "moneda": "BOB",
+      "pagoId": "40b68174-35ec-468f-9375-89d648308d2f"
+    },
+    {
+      "periodoNumero": 2,
+      "tipo": "RECARGO_MORA",
+      "grupoId": "41a50e23-c7e7-4163-ae5e-5fbf70b9c5e6",
+      "grupoNombre": "Pasanaku sintético del ejemplo",
+      "obligacionId": "7a3d4eac-2e12-4f63-907c-6c7083b6b4dd",
+      "usuarioId": "9b623c04-8f6a-4b4c-9574-8cfc75e15ca6",
+      "moneda": "BOB",
+      "estado": "PAGADO",
+      "participanteId": "86d51fc1-34db-4ae9-b048-2c0276d10bed",
+      "pagoId": "7ede7f08-ade9-4004-9b34-e60002f6a297",
+      "monto": "25.00",
+      "canal": "BILLETERA_MOVIL"
+    },
+    {
+      "periodoNumero": 2,
+      "tipo": "APORTE_PERIODICO",
+      "grupoId": "e599b453-d832-4643-acc0-f8bb65323b1d",
+      "grupoNombre": "Pasanaku sintetico B58",
+      "obligacionId": "887ce16b-0f4b-46d9-83fa-5b3936f6cfe7",
+      "usuarioId": "54c5b249-8811-4986-ae91-326b631179f1",
+      "moneda": "BOB",
+      "estado": "PAGADO",
+      "participanteId": "22473db0-bf00-402f-a258-fed28ec11798",
+      "pagoId": "b4150eb7-2300-4b4e-a5a5-965139128cef",
+      "monto": "500.00",
+      "canal": "BILLETERA_MOVIL"
+    }
+  ]
+}

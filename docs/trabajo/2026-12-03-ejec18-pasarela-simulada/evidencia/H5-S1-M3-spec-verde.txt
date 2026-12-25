@@ -1,0 +1,261 @@
+Automatically searching for and using Vitest configuration file.
+❯ Building...
+✔ Building...
+Application bundle generation complete. [3.900 seconds] - 2026-12-03T05:43:06.653Z
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest-base.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.11 /home/user/ej18c/apps/backoffice
+
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.spec.ts > PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5 > muestra qué hace, que se abrió por identificador (la bandeja es aparte) y el formulario (estado inicial, sin pedir nada) 123ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.spec.ts > PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5 > enlace profundo retiros/:ordenId: la orden llega fijada por la ruta y el envío va a esa orden 27ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.spec.ts > PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5 > sin identificador ni decisión: un error junto a cada campo y ninguna petición 17ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.spec.ts > PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5 > un motivo de más de 500 caracteres se rechaza junto al campo, sin pedir nada 17ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.spec.ts > PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5 > entrada estricta: sin motivo NO manda la clave «motivo»; con motivo manda solo desenlace y motivo; la clave de idempotencia viaja 27ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.spec.ts > PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5 > el doble clic no duplica: una sola petición mientras la primera está en vuelo 15ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.spec.ts > PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5 > respuesta perdida: queda «sin confirmar», conserva lo escrito y el reintento sale con LA MISMA clave de idempotencia 21ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.spec.ts > PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5 > rechazo (422 AP-CU11-10): dice que no podés resolver lo que pediste vos y conserva lo escrito 16ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.spec.ts > PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5 > rechazo (409): cuenta que otra persona ya la resolvió, sin decir «falló» 20ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.spec.ts > PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5 > rechazo (422 AP-CU11-11, la forma vigente del contrato para «ya resuelta»): mismo texto que el 409, sin «falló» 15ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.spec.ts > PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5 > rechazo (404): la orden no existe y se puede corregir el identificador 14ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.spec.ts > PantallaDeAprobacionDeRetiro · [UI contra HTTP simulado] F5 > sin el permiso de aprobar: lo dice (el servidor igual rechazaría con 403, que se muestra sin detalle) 18ms
+ ✓  backoffice  src/app/rutas/operacion/estado/pantalla-de-estado.spec.ts > PantallaDeEstado · estado en la URL y exportación con permiso > sin el permiso de exportación, el botón no aparece 135ms
+ ✓  backoffice  src/app/rutas/operacion/estado/pantalla-de-estado.spec.ts > PantallaDeEstado · estado en la URL y exportación con permiso > con el permiso, el botón de exportar aparece 80ms
+ ✓  backoffice  src/app/rutas/operacion/estado/pantalla-de-estado.spec.ts > PantallaDeEstado · estado en la URL y exportación con permiso > pegar la URL con un filtro de nivel ya aplicado muestra solo esa página filtrada 40ms
+ ✓  backoffice  src/app/rutas/operacion/estado/pantalla-de-estado.spec.ts > PantallaDeEstado · estado en la URL y exportación con permiso > elegir un nivel en el selector lo escribe en la URL (sobrevive a recargar); «Limpiar» lo saca 93ms
+ ✓  backoffice  src/app/rutas/operacion/estado/pantalla-de-estado.spec.ts > PantallaDeEstado · estado en la URL y exportación con permiso > buscar por servicio y filtrar por salud trabajan sobre la tabla; sin coincidencias ofrece «Quitar filtros» 72ms
+ ✓  backoffice  src/app/rutas/operacion/estado/pantalla-de-estado.spec.ts > PantallaDeEstado · estado en la URL y exportación con permiso > la salud es la que contestó cada servicio: uno caído dice «no responde», no «arriba» 115ms
+ ✓  backoffice  src/app/rutas/operacion/estado/pantalla-de-estado.spec.ts > PantallaDeEstado · estado en la URL y exportación con permiso > mientras pregunta, ninguna fila dice «arriba» 71ms
+ ✓  backoffice  src/app/rutas/operacion/estado/pantalla-de-estado.spec.ts > PantallaDeEstado · estado en la URL y exportación con permiso > sin permiso (403): lo dice, y la tabla queda con la arquitectura sin estado 96ms
+ ✓  backoffice  src/app/rutas/operacion/estado/pantalla-de-estado.spec.ts > PantallaDeEstado · estado en la URL y exportación con permiso > si la consulta falla (500): «sin dato» y se puede volver a consultar 89ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.detalle.spec.ts > PantallaDeAprobacionDeRetiro · UX-P-01 · detalle del servidor y confirmación [UI contra HTTP simulado] > correcto: por enlace directo trae la orden del servidor (montos, segundo factor, quién pidió) y confirma con el neto antes de enviar 21ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.detalle.spec.ts > PantallaDeAprobacionDeRetiro · UX-P-01 · detalle del servidor y confirmación [UI contra HTTP simulado] > límite: la orden está en la segunda página de la bandeja: la sigue por cursor hasta encontrarla 15ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.detalle.spec.ts > PantallaDeAprobacionDeRetiro · UX-P-01 · detalle del servidor y confirmación [UI contra HTTP simulado] > inválido: si la orden no está en revisión no hay confirmación ni envío; si la bandeja falla, lo dice y no decide a ciegas 16ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.detalle.spec.ts > PantallaDeAprobacionDeRetiro · UX-P-01 · detalle del servidor y confirmación [UI contra HTTP simulado] > límite (tope de búsqueda): la orden en la página 10, la última que se recorre, se encuentra 24ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.detalle.spec.ts > PantallaDeAprobacionDeRetiro · UX-P-01 · detalle del servidor y confirmación [UI contra HTTP simulado] > límite (más allá del tope): con páginas por delante NO afirma que no exista: «no se pudo ubicar», sin confirmación ni envío 35ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.detalle.spec.ts > PantallaDeAprobacionDeRetiro · UX-P-01 · detalle del servidor y confirmación [UI contra HTTP simulado] > R4-16: si la orden la pidió quien mira (puedeDecidir=false) no se ofrece decidir: botón deshabilitado y el motivo a la vista 15ms
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.spec.ts > PantallaDeBilletera · los cuatro estados > cargando: lo dice mientras espera, sin pantalla en blanco 16ms
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.spec.ts > PantallaDeBilletera · los cuatro estados > éxito: muestra el saldo que respondió el contrato, formateado por Monto y sin recalcular 19ms
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.spec.ts > PantallaDeBilletera · los cuatro estados > vacío: una cuenta en cero lo dice, y aclara que no es una falla de consulta 19ms
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.spec.ts > PantallaDeBilletera · los cuatro estados > error: mensaje humano, reintento a la vista y traza para soporte; el texto del backend no se muestra 15ms
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.spec.ts > PantallaDeBilletera · los cuatro estados > sin red: no se queda cargando para siempre 13ms
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.spec.ts > PantallaDeBilletera · los cuatro estados > un 403 no dice más que «no tenés acceso»: detallarlo confirma que el recurso existe 16ms
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.spec.ts > PantallaDeBilletera · los cuatro estados > reintentar vuelve a pedir el saldo al servidor: nunca se ajusta en memoria 19ms
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.spec.ts > PantallaDeBilletera · actualizar y consultar otra cuenta (2026-10-26) > aceptado: «Actualizar saldo» vuelve a pedir el saldo al servidor 18ms
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.spec.ts > PantallaDeBilletera · actualizar y consultar otra cuenta (2026-10-26) > aceptado: «Consultar saldo» con un identificador válido navega a la billetera de esa cuenta (la ruta vuelve a decidir el permiso) 12ms
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.spec.ts > PantallaDeBilletera · actualizar y consultar otra cuenta (2026-10-26) > error: un identificador mal formado se marca en el campo, conserva lo escrito y no navega ni pide 10ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > correcto: rótulo de prueba siempre; elegir grupo lista el primer periodo; «todos» manda alcance TODOS y muestra el resultado 37ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > límite: la selección manda SELECCION con los ids como arreglo; repetir muestra DUPLICADO como «no se duplicó» 28ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > vacío: grupo sin pagos con orden simulada se explica y no hay acciones 19ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > inválido: 404 (entorno sin pasarela simulada) ⇒ lo dice y no ofrece acciones, sin el crudo 18ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > inválido: 422 del lote ⇒ texto propio y accionable, sin el crudo del servidor 26ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > sin permiso: sin ADMIN_PLATAFORMA no hay selector ni acciones, solo la explicación (el 403 del servidor es la barrera) 7ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/pantalla-de-pagos-simulados.spec.ts > PantallaDePagosSimulados · [UI contra HTTP simulado] EJEC-18 > correcto: con ?grupo= (enlace desde el detalle del grupo) llega preelegido y pide sus pagos sin tocar nada 23ms
+ ✓  backoffice  src/app/rutas/grupos/grupos.spec.ts > Grupos del backoffice · [UI contra HTTP simulado] > listado > cargando: avisa que está trayendo los grupos 17ms
+ ✓  backoffice  src/app/rutas/grupos/grupos.spec.ts > Grupos del backoffice · [UI contra HTTP simulado] > listado > con datos: estado legible, ocupación y aporte formateado desde el decimal en texto 28ms
+ ✓  backoffice  src/app/rutas/grupos/grupos.spec.ts > Grupos del backoffice · [UI contra HTTP simulado] > listado > vacío: dice que no hay grupos con ese estado 14ms
+ ✓  backoffice  src/app/rutas/grupos/grupos.spec.ts > Grupos del backoffice · [UI contra HTTP simulado] > listado > búsqueda: filtra por nombre o código en el cliente, y sin coincidencias orienta 39ms
+ ✓  backoffice  src/app/rutas/grupos/grupos.spec.ts > Grupos del backoffice · [UI contra HTTP simulado] > listado > filtro: un estado del esquema viaja al servidor; uno desconocido no se manda 28ms
+ ✓  backoffice  src/app/rutas/grupos/grupos.spec.ts > Grupos del backoffice · [UI contra HTTP simulado] > listado > error: mensaje accionable, sin el texto crudo del backend 15ms
+ ✓  backoffice  src/app/rutas/grupos/grupos.spec.ts > Grupos del backoffice · [UI contra HTTP simulado] > detalle > con datos: el nombre del grupo como título, sus datos y cada cupo con alias, libre y quién organiza 15ms
+ ✓  backoffice  src/app/rutas/grupos/grupos.spec.ts > Grupos del backoffice · [UI contra HTTP simulado] > detalle > vacío: un grupo sin cupos lo dice 12ms
+ ✓  backoffice  src/app/rutas/grupos/grupos.spec.ts > Grupos del backoffice · [UI contra HTTP simulado] > detalle > error: un grupo inexistente (AP-CU64-01) no muestra el texto crudo 10ms
+ ✓  backoffice  src/app/rutas/operacion/reclamos/bandeja-de-reclamos.spec.ts > BandejaDeReclamos · [UI contra HTTP simulado] CU-52 > aceptado: la primera página va sin estados (el servidor trae los abiertos) y la tabla recibe las filas tal cual 42ms
+ ✓  backoffice  src/app/rutas/operacion/reclamos/bandeja-de-reclamos.spec.ts > BandejaDeReclamos · [UI contra HTTP simulado] CU-52 > aceptado: el estado viaja al servidor; canal y búsqueda trabajan sobre la página; Siguiente usa (despuesDeLimite, despuesDeId) 54ms
+ ✓  backoffice  src/app/rutas/operacion/reclamos/bandeja-de-reclamos.spec.ts > BandejaDeReclamos · [UI contra HTTP simulado] CU-52 > aceptado: «Responder» pide la ficha; con el 200 del POST se anuncia el cierre (no antes) y la bandeja se vuelve a pedir 77ms
+ ✓  backoffice  src/app/rutas/operacion/reclamos/bandeja-de-reclamos.spec.ts > BandejaDeReclamos · [UI contra HTTP simulado] CU-52 > límite: sin RECLAMO_ATENDER no hay «Responder» ni se pide la ficha; un reclamo cerrado tampoco se responde 36ms
+ ✓  backoffice  src/app/rutas/operacion/reclamos/bandeja-de-reclamos.spec.ts > BandejaDeReclamos · [UI contra HTTP simulado] CU-52 > límite: bandeja vacía explicada 14ms
+ ✓  backoffice  src/app/rutas/operacion/reclamos/bandeja-de-reclamos.spec.ts > BandejaDeReclamos · [UI contra HTTP simulado] CU-52 > error: 403 ⇒ sin acceso y sin tabla; 422 AP-CU52-07 ⇒ error accionable sin el crudo y «Volver a intentar» 36ms
+ ✓  backoffice  src/app/rutas/operacion/reclamos/respuesta-a-reclamo.spec.ts > RespuestaAReclamo · [UI contra HTTP simulado] CU-52 > correcto: FAVORABLE con monto manda resultado, respuesta y devolucionId exactos, con Idempotency-Key; bloquea mientras envía 11ms
+ ✓  backoffice  src/app/rutas/operacion/reclamos/respuesta-a-reclamo.spec.ts > RespuestaAReclamo · [UI contra HTTP simulado] CU-52 > límite: sin resultado ni texto, o FAVORABLE con monto sin devolución, marca cada campo y no envía 12ms
+ ✓  backoffice  src/app/rutas/operacion/reclamos/respuesta-a-reclamo.spec.ts > RespuestaAReclamo · [UI contra HTTP simulado] CU-52 > límite: un resultado distinto de FAVORABLE no manda devolucionId aunque se haya escrito antes 7ms
+ ✓  backoffice  src/app/rutas/operacion/reclamos/respuesta-a-reclamo.spec.ts > RespuestaAReclamo · [UI contra HTTP simulado] CU-52 > inválido: 422 AP-CU52-03 marca la devolución, conserva lo escrito y no anuncia éxito 14ms
+ ✓  backoffice  src/app/rutas/operacion/reclamos/respuesta-a-reclamo.spec.ts > RespuestaAReclamo · [UI contra HTTP simulado] CU-52 > inválido: 403 no anuncia éxito; sin respuesta (0) queda «sin confirmar» y el reintento usa la misma clave 13ms
+ ✓  backoffice  src/app/rutas/operacion/comun/listado-por-cursor.spec.ts > crearListadoPorCursor · [doble del contrato PedirPorCursor] > aceptado: primera página de 10 sin cursor; Siguiente pide con el cursor del servidor; Ir a 3 recorre sin inventar cursor 5ms
+ ✓  backoffice  src/app/rutas/operacion/comun/listado-por-cursor.spec.ts > crearListadoPorCursor · [doble del contrato PedirPorCursor] > aceptado: cambiar filas por página vuelve a la 1 y pide con el nuevo límite; repetir el mismo tamaño no pide 4ms
+ ✓  backoffice  src/app/rutas/operacion/comun/listado-por-cursor.spec.ts > crearListadoPorCursor · [doble del contrato PedirPorCursor] > aceptado: el filtro de servidor viaja como `estados` y vuelve a la página 1; el local y la búsqueda (sin acentos) no piden 5ms
+ ✓  backoffice  src/app/rutas/operacion/comun/listado-por-cursor.spec.ts > crearListadoPorCursor · [doble del contrato PedirPorCursor] > límite: colección vacía ⇒ lista sin filas y sin página siguiente; «Limpiar» con solo criterios locales no vuelve a pedir 1ms
+ ✓  backoffice  src/app/rutas/operacion/comun/listado-por-cursor.spec.ts > crearListadoPorCursor · [doble del contrato PedirPorCursor] > límite: una sola fila ⇒ una página; búsqueda sin coincidencias ⇒ 0 filtradas con criterios activos 1ms
+ ✓  backoffice  src/app/rutas/operacion/comun/listado-por-cursor.spec.ts > crearListadoPorCursor · [doble del contrato PedirPorCursor] > error: 500 ⇒ estado error con el ErrorTraducido; «recargar» repite el pedido y se recupera 3ms
+ ✓  backoffice  src/app/rutas/operacion/comun/listado-por-cursor.spec.ts > crearListadoPorCursor · [doble del contrato PedirPorCursor] > error: 403 ⇒ denegado (no error genérico) 1ms
+ ✓  backoffice  src/app/rutas/operacion/comun/listado-por-cursor.spec.ts > crearListadoPorCursor · [doble del contrato PedirPorCursor] > error: una respuesta vieja que llega después de cambiar de página se descarta 4ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/formulario-de-conciliacion.spec.ts > FormularioDeConciliacion · [UI contra HTTP simulado] CU-50 > correcto: revisar abre la confirmación con la consecuencia exacta y SIN pedir nada; confirmar manda el cuerpo del contrato con Idempotency-Key y muestra el recibo con su id 26ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/formulario-de-conciliacion.spec.ts > FormularioDeConciliacion · [UI contra HTTP simulado] CU-50 > límite: un recibo descuadrado lo dice en texto («Descuadre» y «No cumple el encaje»), no solo con el tono 17ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/formulario-de-conciliacion.spec.ts > FormularioDeConciliacion · [UI contra HTTP simulado] CU-50 > límite: datos incompletos o mal formados marcan cada campo y no abren la confirmación 15ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/formulario-de-conciliacion.spec.ts > FormularioDeConciliacion · [UI contra HTTP simulado] CU-50 > límite: corregir un campo marcado le saca el error a ese campo y deja el resto marcado 12ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/formulario-de-conciliacion.spec.ts > FormularioDeConciliacion · [UI contra HTTP simulado] CU-50 > inválido: 422 AP-CU50-03 no muestra recibo y conserva lo escrito; 403 dice «sin acceso» 18ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/formulario-de-conciliacion.spec.ts > FormularioDeConciliacion · [UI contra HTTP simulado] CU-50 > inválido: sin respuesta queda «sin confirmar» y el reintento sale con la misma clave 21ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-fondeo.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 1 · fondear el pozo > correcto: revisar abre la confirmación SIN pedir nada; confirmar manda solo identificadores con Idempotency-Key y muestra el detalle en decimal exacto 17ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-fondeo.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 1 · fondear el pozo > límite: CON_PENDIENTE avisa la deuda conservada y el reintento idempotente (esNuevo=false) no se presenta como nuevo 17ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-fondeo.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 1 · fondear el pozo > límite: sin respuesta (0) no es «no pasó» — se conserva lo escrito y el reintento sale con la MISMA clave 12ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-fondeo.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 1 · fondear el pozo > inválido: identificadores, método y fecha mal formados se marcan en su campo y no sale nada 10ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-fondeo.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 1 · fondear el pozo > inválido: 422 AP-CU22-07 va al campo «Periodo», traducido, y lo escrito se conserva 13ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-fondeo.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 1 · fondear el pozo > inválido: importes en monedas distintas no se dibujan como un desglose engañoso 10ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-fondeo.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 1 · fondear el pozo > R4-18: al corregir un campo su error local desaparece; el resto sigue marcado 10ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-fondeo.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 1 · fondear el pozo > R4-17: «volver a fondear» con faltante es una escritura: pide confirmación y dice qué cambia, sin pedir nada antes 14ms
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.posiciones.spec.ts > PantallaDeBilletera · posiciones separadas (contrato pedido, con doble) > correcto: lo gastable, lo comprometido en pozos y lo retenido van separados y suman el total 15ms
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.posiciones.spec.ts > PantallaDeBilletera · posiciones separadas (contrato pedido, con doble) > límite: todo el disponible comprometido deja lo gastable en cero (no negativo) y no avisa de nada raro 15ms
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.posiciones.spec.ts > PantallaDeBilletera · posiciones separadas (contrato pedido, con doble) > límite: comprometido por encima del disponible se acota, lo gastable es cero y se avisa para conciliar 14ms
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.posiciones.spec.ts > PantallaDeBilletera · posiciones separadas (contrato pedido, con doble) > el ejemplo real del contrato (sin comprometidoEnPozos) NO afirma ninguna cifra gastable 14ms
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.posiciones.spec.ts > PantallaDeBilletera · posiciones separadas (contrato pedido, con doble) > inválido: monedas distintas, importe negativo o fuera de contrato → no se muestra ninguna cifra 43ms
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.posiciones.spec.ts > PantallaDeBilletera · posiciones separadas (contrato pedido, con doble) > cuenta en cero con todo informado: sigue siendo el estado vacío, no una falla 24ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/bandeja-de-retiros.spec.ts > BandejaDeRetiros · [UI contra HTTP simulado] CU-11 > aceptado: pide 10 sin cursor, pinta la página con su monto y moneda, y Siguiente pide con (proximoFecha, proximoId) 29ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/bandeja-de-retiros.spec.ts > BandejaDeRetiros · [UI contra HTTP simulado] CU-11 > aceptado: «Revisar y decidir» abre retiros/:ordenId SOLO con el id (UX-P-01: el detalle lo trae el servidor); una orden propia no ofrece el botón 32ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/bandeja-de-retiros.spec.ts > BandejaDeRetiros · [UI contra HTTP simulado] CU-11 > aceptado: el buscador y los filtros locales trabajan sobre la página cargada sin volver a pedir 45ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/bandeja-de-retiros.spec.ts > BandejaDeRetiros · [UI contra HTTP simulado] CU-11 > límite: bandeja vacía ⇒ lo explica, sin tabla ni error 13ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/bandeja-de-retiros.spec.ts > BandejaDeRetiros · [UI contra HTTP simulado] CU-11 > límite: búsqueda sin coincidencias ⇒ vacío por filtro con «Quitar filtros», que vuelve a mostrar la página 35ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/bandeja-de-retiros.spec.ts > BandejaDeRetiros · [UI contra HTTP simulado] CU-11 > error: 403 ⇒ «sin acceso», sin tabla ni mensaje crudo 13ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/bandeja-de-retiros.spec.ts > BandejaDeRetiros · [UI contra HTTP simulado] CU-11 > error: 500 ⇒ error accionable con código de seguimiento; «Volver a intentar» repite el pedido 26ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/pantalla-de-conciliaciones.spec.ts > PantallaDeConciliaciones · [UI contra HTTP simulado] CU-50 > aceptado: primera página sin cursor y la segunda con antesDe/antesDeId; se ve la cuenta de custodia de cada fila 24ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/pantalla-de-conciliaciones.spec.ts > PantallaDeConciliaciones · [UI contra HTTP simulado] CU-50 > aceptado: Tesorería abre el formulario con «Registrar conciliación»; registrar vuelve a pedir el historial 33ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/pantalla-de-conciliaciones.spec.ts > PantallaDeConciliaciones · [UI contra HTTP simulado] CU-50 > aceptado: buscar por cuenta de custodia y filtrar por estado trabajan sobre la página 29ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/pantalla-de-conciliaciones.spec.ts > PantallaDeConciliaciones · [UI contra HTTP simulado] CU-50 > límite: sin el rol TESORERIA no hay botón ni formulario (lo explica) y la bandeja vacía se explica 12ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/pantalla-de-conciliaciones.spec.ts > PantallaDeConciliaciones · [UI contra HTTP simulado] CU-50 > error: 403 ⇒ sin acceso y sin tabla; 422 AP-CU50-04 ⇒ error accionable, sin el crudo, y reintento 29ms
+ ✓  backoffice  src/app/rutas/operacion/reversos/listado-de-reversos.spec.ts > ListadoDeReversos · [UI contra HTTP simulado] CU-14 > aceptado: sin filtro no manda estados; Siguiente va con antesDe/antesDeId; la fila no ofrece Editar ni Eliminar 22ms
+ ✓  backoffice  src/app/rutas/operacion/reversos/listado-de-reversos.spec.ts > ListadoDeReversos · [UI contra HTTP simulado] CU-14 > aceptado: elegir un estado pide al servidor `estados` en una sola clave y vuelve a la página 1 21ms
+ ✓  backoffice  src/app/rutas/operacion/reversos/listado-de-reversos.spec.ts > ListadoDeReversos · [UI contra HTTP simulado] CU-14 > aceptado: el filtro de tipo y la búsqueda por motivo trabajan sobre la página 27ms
+ ✓  backoffice  src/app/rutas/operacion/reversos/listado-de-reversos.spec.ts > ListadoDeReversos · [UI contra HTTP simulado] CU-14 > límite: un estado sin reversos ⇒ vacío por filtro con «Quitar filtros», que vuelve a pedir sin estados 28ms
+ ✓  backoffice  src/app/rutas/operacion/reversos/listado-de-reversos.spec.ts > ListadoDeReversos · [UI contra HTTP simulado] CU-14 > límite: sin reversos ⇒ vacío sin datos con su explicación 10ms
+ ✓  backoffice  src/app/rutas/operacion/reversos/listado-de-reversos.spec.ts > ListadoDeReversos · [UI contra HTTP simulado] CU-14 > error: 403 ⇒ sin acceso y sin tabla; 422 ⇒ error accionable sin el mensaje crudo, con reintento 28ms
+ ✓  backoffice  src/app/rutas/operacion/cierres/pantalla-de-cierres.spec.ts > PantallaDeCierres · [UI contra HTTP simulado] CU-51 > aceptado: página por cursor (antesDe/antesDeId); los importes sin moneda lo dicen; sin Editar ni Eliminar 40ms
+ ✓  backoffice  src/app/rutas/operacion/cierres/pantalla-de-cierres.spec.ts > PantallaDeCierres · [UI contra HTTP simulado] CU-51 > aceptado: Contabilidad abre el formulario desde «Cerrar un día» (con los prerrequisitos) y un cierre vuelve a pedir el historial 40ms
+ ✓  backoffice  src/app/rutas/operacion/cierres/pantalla-de-cierres.spec.ts > PantallaDeCierres · [UI contra HTTP simulado] CU-51 > aceptado: el filtro de resultado deja solo los días con observaciones 28ms
+ ✓  backoffice  src/app/rutas/operacion/cierres/pantalla-de-cierres.spec.ts > PantallaDeCierres · [UI contra HTTP simulado] CU-51 > límite: sin el rol CONTABILIDAD no hay botón ni formulario (lo explica) y la lista vacía se explica 13ms
+ ✓  backoffice  src/app/rutas/operacion/cierres/pantalla-de-cierres.spec.ts > PantallaDeCierres · [UI contra HTTP simulado] CU-51 > error: 403 ⇒ sin acceso y sin tabla; 422 AP-CU51-05 ⇒ error accionable, sin el crudo, y se reintenta 32ms
+ ✓  backoffice  src/app/rutas/operacion/cierres/formulario-de-cierre.spec.ts > FormularioDeCierre · [UI contra HTTP simulado] CU-51 > correcto: confirma con la consecuencia, manda solo { fecha } con Idempotency-Key y muestra el comprobante con el 201 10ms
+ ✓  backoffice  src/app/rutas/operacion/cierres/formulario-de-cierre.spec.ts > FormularioDeCierre · [UI contra HTTP simulado] CU-51 > límite: un día ya cerrado (200, yaExistia) lo dice sin dar a entender que se cerró ahora 9ms
+ ✓  backoffice  src/app/rutas/operacion/cierres/formulario-de-cierre.spec.ts > FormularioDeCierre · [UI contra HTTP simulado] CU-51 > límite: hoy o un día futuro en La Paz no se pide; «hoy» se calcula en UTC−4 8ms
+ ✓  backoffice  src/app/rutas/operacion/cierres/formulario-de-cierre.spec.ts > FormularioDeCierre · [UI contra HTTP simulado] CU-51 > inválido: 422 AP-CU51-08 se explica sin comprobante; 403 dice «sin acceso»; sin respuesta queda «sin confirmar» 10ms
+ ✓  backoffice  src/app/rutas/operacion/dominio/cu52-reclamos.spec.ts > pedirReclamos · adaptador de la bandeja (CU-52) > correcto: devuelve las filas en el orden del servidor y el cursor (proximoLimite, proximoId) 2ms
+ ✓  backoffice  src/app/rutas/operacion/dominio/cu52-reclamos.spec.ts > pedirReclamos · adaptador de la bandeja (CU-52) > correcto: los estados elegidos viajan como una sola clave CSV y el cursor como despuesDeLimite/despuesDeId 1ms
+ ✓  backoffice  src/app/rutas/operacion/dominio/cu52-reclamos.spec.ts > pedirReclamos · adaptador de la bandeja (CU-52) > límite: página vacía o cursor nulo ⇒ no hay próxima 1ms
+ ✓  backoffice  src/app/rutas/operacion/dominio/cu52-reclamos.spec.ts > pedirReclamos · adaptador de la bandeja (CU-52) > inválido: el 422 AP-CU52-07 sale traducido (con código y estado), no crudo 2ms
+ ✓  backoffice  src/app/rutas/operacion/dominio/cu52-reclamos.spec.ts > pedirReclamos · adaptador de la bandeja (CU-52) > un reclamo cerrado o respondido no se responde; uno ingresado o elevado sí 1ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-orden.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la orden de desembolso > correcto: manda el cuerpo exacto con Idempotency-Key y muestra la orden con enlace a la bandeja 14ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-orden.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la orden de desembolso > límite: la orden repetida (esNueva=false) no se presenta como otra; glosa de 141 caracteres se marca 14ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-orden.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la orden de desembolso > inválido: quien autorizó en esta sesión no puede emitir (separación de funciones) y no sale nada 10ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-orden.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la orden de desembolso > inválido: sin saldo retenido no se pide; 422 AP-CU28-02 va al campo de la cuenta, traducido 10ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-orden.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la orden de desembolso > límite real: repetir con OTRA clave (409 R-DES-01, una orden viva por entrega) se explica sin mostrar el error crudo 12ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts > R18-01 · ruta directa al simulador · [UI contra HTTP simulado] > producción (404): la ruta lleva a «no encontrado», sin rótulo de prueba 14ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts > R18-01 · ruta directa al simulador · [UI contra HTTP simulado] > producción sin grupo en la URL: sondea con el UUID nulo y también lleva a «no encontrado» 8ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts > R18-01 · ruta directa al simulador · [UI contra HTTP simulado] > TEST (200): la ruta monta la pantalla del simulador 13ms
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts > R18-01 · ruta directa al simulador · [UI contra HTTP simulado] > sin ADMIN_PLATAFORMA: al tablero, sin preguntar al simulador 5ms
+ ✓  backoffice  src/app/rutas/operacion/desembolsos/bandeja-de-desembolsos.spec.ts > BandejaDeDesembolsos · [UI contra HTTP simulado] CU-28 > aceptado: sin estado el servidor decide (excepciones); el monto sale con su moneda; sin acciones de escritura 25ms
+ ✓  backoffice  src/app/rutas/operacion/desembolsos/bandeja-de-desembolsos.spec.ts > BandejaDeDesembolsos · [UI contra HTTP simulado] CU-28 > aceptado: el estado viaja como `estados` repetido (explode: true) y Siguiente usa el cursor descendente 28ms
+ ✓  backoffice  src/app/rutas/operacion/desembolsos/bandeja-de-desembolsos.spec.ts > BandejaDeDesembolsos · [UI contra HTTP simulado] CU-28 > aceptado: el filtro de último resultado y la búsqueda por código del proveedor trabajan sobre la página 32ms
+ ✓  backoffice  src/app/rutas/operacion/desembolsos/bandeja-de-desembolsos.spec.ts > BandejaDeDesembolsos · [UI contra HTTP simulado] CU-28 > límite: sin excepciones ⇒ vacío explicado 17ms
+ ✓  backoffice  src/app/rutas/operacion/desembolsos/bandeja-de-desembolsos.spec.ts > BandejaDeDesembolsos · [UI contra HTTP simulado] CU-28 > error: 403 ⇒ sin acceso; 500 ⇒ error accionable y «Volver a intentar» repite 38ms
+ ✓  backoffice  src/app/rutas/grupos/rev18-enlace-simulador.spec.ts > R18-01 · enlace al simulador según el servidor · [UI contra HTTP simulado] > producción (la sonda responde 404): NO hay enlace 11ms
+ ✓  backoffice  src/app/rutas/grupos/rev18-enlace-simulador.spec.ts > R18-01 · enlace al simulador según el servidor · [UI contra HTTP simulado] > servidor caído (500): NO hay enlace (fail-closed) 7ms
+ ✓  backoffice  src/app/rutas/grupos/rev18-enlace-simulador.spec.ts > R18-01 · enlace al simulador según el servidor · [UI contra HTTP simulado] > TEST (la sonda responde 200): el enlace lleva a la pantalla con el grupo 8ms
+ ✓  backoffice  src/app/rutas/grupos/rev18-enlace-simulador.spec.ts > R18-01 · enlace al simulador según el servidor · [UI contra HTTP simulado] > sin ADMIN_PLATAFORMA no se pregunta al simulador ni hay enlace 7ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.a11y.spec.ts > PantallaDeAprobacionDeRetiro · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones en el formulario inicial 344ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.a11y.spec.ts > PantallaDeAprobacionDeRetiro · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones con los errores de campo a la vista 211ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.a11y.spec.ts > PantallaDeAprobacionDeRetiro · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones con la decisión registrada 125ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.a11y.spec.ts > PantallaDeAprobacionDeRetiro · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones con el rechazo del servidor (autoaprobación) 219ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/pantalla-de-aprobacion-de-retiro.a11y.spec.ts > PantallaDeAprobacionDeRetiro · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones con el envío sin confirmar 198ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/comun/bandejas-l1.a11y.spec.ts > Bandejas del lote L1 · accesibilidad > retiros: sin violaciones con la página cargada 298ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/comun/bandejas-l1.a11y.spec.ts > Bandejas del lote L1 · accesibilidad > custodia (Tesorería): sin violaciones con la página cargada 328ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/comun/bandejas-l1.a11y.spec.ts > Bandejas del lote L1 · accesibilidad > cierres (Contabilidad): sin violaciones con la página cargada 305ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/comun/bandejas-l1.a11y.spec.ts > Bandejas del lote L1 · accesibilidad > reversos: sin violaciones con la página cargada 332ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/comun/bandejas-l1.a11y.spec.ts > Bandejas del lote L1 · accesibilidad > desembolsos: sin violaciones con la página cargada 313ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/comun/bandejas-l1.a11y.spec.ts > Bandejas del lote L1 · accesibilidad > retiros: sin violaciones con el error del servidor 144ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/comun/bandejas-l1.a11y.spec.ts > Bandejas del lote L1 · accesibilidad > custodia (Tesorería): sin violaciones con el error del servidor 149ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/comun/bandejas-l1.a11y.spec.ts > Bandejas del lote L1 · accesibilidad > cierres (Contabilidad): sin violaciones con el error del servidor 134ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/comun/bandejas-l1.a11y.spec.ts > Bandejas del lote L1 · accesibilidad > reversos: sin violaciones con el error del servidor 140ms
+ ✓  backoffice  src/app/rutas/operacion/comun/bandejas-l1.a11y.spec.ts > Bandejas del lote L1 · accesibilidad > desembolsos: sin violaciones con el error del servidor 165ms
+ ✓  backoffice  src/app/rutas/operacion/comun/bandejas-l1.a11y.spec.ts > Bandejas del lote L1 · accesibilidad > respuesta a un reclamo: sin violaciones con la ficha y los errores de campo a la vista 25ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/entregas/mesa-de-entrega.a11y.spec.ts > Mesa de entrega · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones en la mesa recién abierta (paso 1) 331ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/entregas/mesa-de-entrega.a11y.spec.ts > Mesa de entrega · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones con los errores por campo del fondeo 278ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/entregas/mesa-de-entrega.a11y.spec.ts > Mesa de entrega · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones con el detalle del fondeo 205ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/mesa-de-entrega.a11y.spec.ts > Mesa de entrega · accesibilidad (axe, [UI contra HTTP simulado]) > sin violaciones en la orden con el aviso de separación de funciones 213ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/formulario-de-conciliacion-vista.spec.ts > FormularioDeConciliacionVista · [Componente Dumb] > permite modificar valores mediante two-way data binding (models) 10ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/formulario-de-conciliacion-vista.spec.ts > FormularioDeConciliacionVista · [Componente Dumb] > muestra mensajes de error pasados como input 8ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/formulario-de-conciliacion-vista.spec.ts > FormularioDeConciliacionVista · [Componente Dumb] > muestra aviso superior cuando está definido 8ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/formulario-de-conciliacion-vista.spec.ts > FormularioDeConciliacionVista · [Componente Dumb] > emite el evento solicitarRevision al enviar el formulario 10ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/formulario-de-conciliacion-vista.spec.ts > FormularioDeConciliacionVista · [Componente Dumb] > respeta el estado deshabilitado en controles y botón 8ms
+ ✓  backoffice  src/app/rutas/operacion/solicitudes-escaladas/cola-de-solicitudes-escaladas.spec.ts > ColaDeSolicitudesEscaladas · sin contrato de cola (D-15) > aceptado: no hace ningún pedido y dice que la cola no existe, sin datos de ejemplo 7ms
+ ✓  backoffice  src/app/rutas/operacion/solicitudes-escaladas/cola-de-solicitudes-escaladas.spec.ts > ColaDeSolicitudesEscaladas · sin contrato de cola (D-15) > aceptado: con acceso a Admisiones, un identificador válido abre /admisiones/:id (en minúsculas y sin espacios) 11ms
+ ✓  backoffice  src/app/rutas/operacion/solicitudes-escaladas/cola-de-solicitudes-escaladas.spec.ts > ColaDeSolicitudesEscaladas · sin contrato de cola (D-15) > límite: sin acceso a Admisiones no se ofrece el formulario y se explica a quién le toca 6ms
+ ✓  backoffice  src/app/rutas/operacion/solicitudes-escaladas/cola-de-solicitudes-escaladas.spec.ts > ColaDeSolicitudesEscaladas · sin contrato de cola (D-15) > error: un identificador mal formado se marca en el campo, conserva lo escrito y no navega 15ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/recibo-de-conciliacion.spec.ts > ReciboDeConciliacion · [Componente Dumb] > muestra los datos de conciliación cuadrada con tono de éxito 8ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/recibo-de-conciliacion.spec.ts > ReciboDeConciliacion · [Componente Dumb] > muestra descuadre y alerta cuando no cumple el encaje 7ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/recibo-de-conciliacion.spec.ts > ReciboDeConciliacion · [Componente Dumb] > emite el evento otra al pulsar el botón de registrar otra 7ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/recibo-de-conciliacion.spec.ts > ReciboDeConciliacion · [Componente Dumb] > oculta el botón si permitirOtro es false 5ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.a11y.spec.ts > PantallaDeBilletera · accesibilidad > sin violaciones serias en el estado éxito 190ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.a11y.spec.ts > PantallaDeBilletera · accesibilidad > sin violaciones serias en el estado error 125ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.a11y.spec.ts > PantallaDeBilletera · accesibilidad > sin violaciones serias en el estado vacío 159ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.a11y.spec.ts > PantallaDeBilletera · accesibilidad > sin violaciones serias en el estado posiciones separadas (contrato pedido, doble) 222ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.a11y.spec.ts > PantallaDeBilletera · accesibilidad > sin violaciones serias en el estado comprometido mayor que el disponible (doble) 201ms
+ ✓  backoffice  src/app/rutas/operacion/billetera/pantalla-de-billetera.a11y.spec.ts > PantallaDeBilletera · accesibilidad > sin violaciones serias en el estado saldo incoherente (doble) 107ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/confirmacion-de-conciliacion.spec.ts > ConfirmacionDeConciliacion · [Componente Dumb] > no muestra ningún diálogo si pendiente es null 2ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/confirmacion-de-conciliacion.spec.ts > ConfirmacionDeConciliacion · [Componente Dumb] > muestra el diálogo con consecuencia exacta y saldos cuando hay pendiente 5ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/confirmacion-de-conciliacion.spec.ts > ConfirmacionDeConciliacion · [Componente Dumb] > emite el evento confirmar con la entrada exacta 4ms
+ ✓  backoffice  src/app/rutas/operacion/custodia/confirmacion-de-conciliacion.spec.ts > ConfirmacionDeConciliacion · [Componente Dumb] > emite el evento cancelar al pulsar cancelar 6ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-autorizacion.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 2 · autorizar > correcto: autoriza la entrega del enlace, sin cuerpo y sin Idempotency-Key, y dice quién autorizó 10ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-autorizacion.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 2 · autorizar > límite: autorizar de nuevo (422 AP-CU22-03) se explica en el campo de la entrega 8ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/paso-autorizacion.spec.ts > Mesa de entrega · [UI contra HTTP simulado] · paso 2 · autorizar > inválido: sin el permiso se avisa sin ocultar; el 403 del servidor se dice en castellano 8ms
+ ✓  backoffice  src/app/rutas/operacion/cierres/comprobante-de-cierre.spec.ts > ComprobanteDeCierre · [Componente Dumb] > muestra el comprobante de un cierre cuadrado exitoso 5ms
+ ✓  backoffice  src/app/rutas/operacion/cierres/comprobante-de-cierre.spec.ts > ComprobanteDeCierre · [Componente Dumb] > muestra observaciones y aviso cuando ya existía y está descuadrado 7ms
+ ✓  backoffice  src/app/rutas/operacion/cierres/comprobante-de-cierre.spec.ts > ComprobanteDeCierre · [Componente Dumb] > emite el evento otro al pulsar el botón de otro cierre 5ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > retiros monta con RETIRO_APROBAR 1ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > retiros/:ordenId monta con RETIRO_APROBAR 1ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > custodia monta con AUDITORIA_LEER 1ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > cierres-diarios monta con AUDITORIA_LEER 1ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > reversos monta con AUDITORIA_LEER 1ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > desembolsos monta con AUDITORIA_LEER 1ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > desembolsos monta con ENTREGA_EJECUTAR 1ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > entregas monta con ENTREGA_EJECUTAR 1ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > entregas monta con ENTREGA_AUTORIZAR 1ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > sin el permiso no monta: redirige al tablero 1ms
+ ✓  backoffice  src/app/rutas/operacion/operacion.routes.spec.ts > rutasOperacion · permisos del contrato (lote L1) > la mesa de entrega no monta solo con lectura de auditoría (no es una bandeja: escribe) 1ms
+ ✓  backoffice  src/app/rutas/operacion/cierres/formulario-de-cierre-vista.spec.ts > FormularioDeCierreVista · [Componente Dumb] > permite modificar la fecha vía two-way data binding (model) 5ms
+ ✓  backoffice  src/app/rutas/operacion/cierres/formulario-de-cierre-vista.spec.ts > FormularioDeCierreVista · [Componente Dumb] > muestra los requisitos de cierre diario 5ms
+ ✓  backoffice  src/app/rutas/operacion/cierres/formulario-de-cierre-vista.spec.ts > FormularioDeCierreVista · [Componente Dumb] > muestra el mensaje de error cuando errorFecha está definido 5ms
+ ✓  backoffice  src/app/rutas/operacion/cierres/formulario-de-cierre-vista.spec.ts > FormularioDeCierreVista · [Componente Dumb] > emite solicitarRevision al enviar el formulario 8ms
+ ✓  backoffice  src/app/rutas/operacion/cierres/formulario-de-cierre-vista.spec.ts > FormularioDeCierreVista · [Componente Dumb] > bloquea los controles cuando deshabilitado es true 5ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/estado/pantalla-de-estado.a11y.spec.ts > PantallaDeEstado · accesibilidad > sin violaciones serias, con la salud ya respondida (un servicio caído) y los filtros renderizados 1272ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/reclamos/bandeja-de-reclamos.a11y.spec.ts > BandejaDeReclamos · accesibilidad > sin violaciones serias con la bandeja cargada 324ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓  backoffice  src/app/rutas/operacion/solicitudes-escaladas/cola-de-solicitudes-escaladas.a11y.spec.ts > ColaDeSolicitudesEscaladas · accesibilidad > sin violaciones con el aviso de «sin contrato» y el formulario para abrir en Admisiones 80ms
+ ✓  backoffice  src/app/rutas/operacion/solicitudes-escaladas/cola-de-solicitudes-escaladas.a11y.spec.ts > ColaDeSolicitudesEscaladas · accesibilidad > sin violaciones con el identificador inválido marcado 76ms
+ ✓  backoffice  src/app/rutas/operacion/dominio/cu13.contrato.spec.ts > CU-13 · contrato > consultarSaldo · ok 0ms
+ ✓  backoffice  src/app/rutas/operacion/dominio/cu13.contrato.spec.ts > CU-13 · contrato > consultarSaldo · vacio 0ms
+ ✓  backoffice  src/app/rutas/operacion/dominio/cu13.contrato.spec.ts > CU-13 · contrato > consultarSaldo · adverso 0ms
+
+ Test Files  38 passed (38)
+      Tests  214 passed (214)
+   Start at  05:43:06
+   Duration  12.42s (transform 642ms, setup 283ms, import 895ms, tests 10.77s, environment 318ms)
+
+EXIT=0

@@ -1,7 +1,6 @@
 package bo.aportaya.cumplimiento.infraestructura;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -30,41 +29,6 @@ public class ReclamoRepositorio {
                 .where(DSL.field("codigo", String.class).eq(codigo))
                 .fetchOptional(f -> new Punto(
                         f.get("id", UUID.class), f.get("tipo", String.class), f.get("activo", Boolean.class)));
-    }
-
-    public UUID ingresar(
-            DSLContext dsl,
-            String codigo,
-            UUID usuarioId,
-            UUID puntoId,
-            String categoria,
-            String producto,
-            BigDecimal montoReclamado,
-            String descripcion,
-            String canal,
-            int diasHabiles,
-            OffsetDateTime ingreso,
-            OffsetDateTime plazoRespuesta,
-            LocalDate conservarHasta) {
-
-        UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name("cumplimiento", "reclamo_cliente")))
-                .set(DSL.field("id", UUID.class), id)
-                .set(DSL.field("codigo", String.class), codigo)
-                .set(DSL.field("usuario_id", UUID.class), usuarioId)
-                .set(DSL.field("punto_reclamo_id", UUID.class), puntoId)
-                .set(DSL.field("categoria", String.class), categoria)
-                .set(DSL.field("producto", String.class), producto)
-                .set(DSL.field("monto_reclamado", BigDecimal.class), montoReclamado)
-                .set(DSL.field("descripcion", String.class), descripcion)
-                .set(DSL.field("canal_ingreso", String.class), canal)
-                .set(DSL.field("estado", String.class), "INGRESADO")
-                .set(DSL.field("fecha_ingreso", OffsetDateTime.class), ingreso)
-                .set(DSL.field("dias_habiles_plazo", Short.class), (short) diasHabiles)
-                .set(DSL.field("plazo_respuesta", OffsetDateTime.class), plazoRespuesta)
-                .set(DSL.field("conservar_hasta", LocalDate.class), conservarHasta)
-                .execute();
-        return id;
     }
 
     public Optional<Reclamo> porId(DSLContext dsl, UUID id) {
@@ -222,6 +186,53 @@ public class ReclamoRepositorio {
                         f.get("plazo_prorrogado_hasta", OffsetDateTime.class),
                         f.get("fecha_respuesta", OffsetDateTime.class)));
     }
+
+    /**
+     * Los reclamos de una persona con lo que importa para saber si frenan un efecto: su estado, su
+     * resultado, cuando se respondio, y si tienen una instancia sin resolver o resuelta con
+     * resarcimiento. Solo lectura y sin el texto del reclamo ni de la respuesta (datos de la persona).
+     */
+    public List<CasoDelReclamo> casosDelUsuario(DSLContext dsl, UUID usuarioId) {
+        return dsl.fetch(
+                        """
+                        SELECT r.id, r.codigo, r.categoria, r.producto, r.estado, r.resultado, r.monto_reclamado,
+                               r.fecha_ingreso, r.fecha_respuesta,
+                               EXISTS (SELECT 1 FROM cumplimiento.instancia_reclamo i
+                                        WHERE i.reclamo_id = r.id AND i.estado IN ('PRESENTADA', 'EN_TRAMITE')) AS sin_resolver,
+                               EXISTS (SELECT 1 FROM cumplimiento.instancia_reclamo i
+                                        WHERE i.reclamo_id = r.id AND i.estado = 'RESUELTA'
+                                          AND COALESCE(i.monto_resarcido, 0) > 0) AS resarcida
+                          FROM cumplimiento.reclamo_cliente r
+                         WHERE r.usuario_id = ?
+                         ORDER BY r.fecha_ingreso, r.codigo
+                        """,
+                        usuarioId)
+                .map(f -> new CasoDelReclamo(
+                        f.get("id", UUID.class),
+                        f.get("codigo", String.class),
+                        f.get("categoria", String.class),
+                        f.get("producto", String.class),
+                        f.get("estado", String.class),
+                        f.get("resultado", String.class),
+                        f.get("monto_reclamado", BigDecimal.class),
+                        f.get("fecha_ingreso", OffsetDateTime.class),
+                        f.get("fecha_respuesta", OffsetDateTime.class),
+                        Boolean.TRUE.equals(f.get("sin_resolver", Boolean.class)),
+                        Boolean.TRUE.equals(f.get("resarcida", Boolean.class))));
+    }
+
+    public record CasoDelReclamo(
+            UUID id,
+            String codigo,
+            String categoria,
+            String producto,
+            String estado,
+            String resultado,
+            BigDecimal montoReclamado,
+            OffsetDateTime fechaIngreso,
+            OffsetDateTime fechaRespuesta,
+            boolean instanciaSinResolver,
+            boolean instanciaConResarcimiento) {}
 
     public record Punto(UUID id, String tipo, boolean activo) {}
 

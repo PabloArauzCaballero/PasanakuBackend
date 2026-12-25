@@ -1,0 +1,19 @@
+$ ./gradlew -q --continue :servicios:grupos:integrationTest --tests "*CU21ReconciliacionDeCuotasTest*" --tests "*ReconciliacionDeCuotasDePeriodosTest*" :servicios:grupos:test --tests "*CuotasDelPeriodoPorHttp*" :servicios:aportes:webTest --tests "*RecaudoWebTest*"  -> rc=0
+  PASS CU21ReconciliacionDeCuotasTest · Dados dos grupos con periodos sin cuotas y lotes de a uno · Cuando corre la reconciliacion · Entonces recorre todos los lotes y re-avisa a los dos; un
+  PASS CU21ReconciliacionDeCuotasTest · Dado que aportes no contesta · Cuando corre la reconciliacion · Entonces cuenta los periodos sin respuesta y no supone nada: no publica ningun aviso
+  PASS CU21ReconciliacionDeCuotasTest · Dado un periodo recien abierto, dentro del margen del listener · Cuando corre la reconciliacion · Entonces no se le pregunta a aportes ni se lo vuelve
+  PASS CU21ReconciliacionDeCuotasTest · Dado un periodo ABIERTO cuyo aviso de apertura nunca genero cuotas en aportes · Cuando corre la reconciliacion · Entonces se lo detecta y se vuelve a 
+  PASS ReconciliacionDeCuotasDePeriodosTest · R8-19: si aportes no contesto por algun periodo la vuelta es ERROR, cuenta los sin respuesta y no mueve el ultimo exito
+  PASS ReconciliacionDeCuotasDePeriodosTest · una vuelta que encontro dos periodos sin cuotas y los re-aviso es OK: expone 2 en el gauge, cuenta los re-avisos, fija el ultimo exito y deja la traza
+  PASS ReconciliacionDeCuotasDePeriodosTest · una falla (base caida, plazo vencido) no se escapa del @Scheduled: vuelta ERROR, sin ultimo exito, MDC limpio
+TOTAL tests=7 fallidos=0
+  PASS CuotasDelPeriodoPorHttpTest · Correcto: 200 del recaudo es «con cuotas», y se pregunta con el token de servicio de grupos
+  PASS CuotasDelPeriodoPorHttpTest · Limite: aportes tarda mas que el tiempo maximo, o grupos no tiene credencial de servicio: vacio
+  PASS CuotasDelPeriodoPorHttpTest · Invalido: otro 422, un 403 o un 500 no dicen nada sobre las cuotas: vacio
+  PASS CuotasDelPeriodoPorHttpTest · Correcto: 422 AP-CU21-05 es «sin cuotas»
+TOTAL tests=4 fallidos=0
+  PASS RecaudoWebTest · GET /recaudo · la identidad de servicio de grupos (reconciliacion de cuotas) recibe 200 si hay cuotas y 422 AP-CU21-05 si el periodo no tiene obligaci
+  PASS RecaudoWebTest · GET /recaudo · 422 con el codigo del contrato cuando el periodo no tiene obligaciones; 400 con un id mal formado
+  PASS RecaudoWebTest · GET /recaudo · 200 con los importes como cadena decimal y los pendientes por obligacion
+  PASS RecaudoWebTest · GET /recaudo · 403 sin el permiso de ejecutar la entrega y 401 sin sesion; no llega al caso de uso
+TOTAL tests=4 fallidos=0

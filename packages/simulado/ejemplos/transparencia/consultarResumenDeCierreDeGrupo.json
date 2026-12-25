@@ -1,0 +1,60 @@
+{
+  "servicio": "transparencia",
+  "operacion": "consultarResumenDeCierreDeGrupo",
+  "metodo": "get",
+  "ruta": "/reputacion/grupos/{grupoId}/resumen-de-cierre",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "06da5a04-c9cb-4d6e-8f11-e76ad0a61772",
+        "hechosRegistrados": 0,
+        "hechosQueSumaron": 0,
+        "hechosQueRestaron": 0,
+        "personasConHechos": 0,
+        "porTipo": [
+          {
+            "tipo": "tipo",
+            "cantidad": 1
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "06da5a04-c9cb-4d6e-8f11-e76ad0a61772",
+        "hechosRegistrados": 0,
+        "hechosQueSumaron": 0,
+        "hechosQueRestaron": 0,
+        "personasConHechos": 0,
+        "porTipo": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "06da5a04-c9cb-4d6e-8f11-e76ad0a61772",
+        "hechosRegistrados": 0,
+        "hechosQueSumaron": 0,
+        "hechosQueRestaron": 0,
+        "personasConHechos": 0,
+        "porTipo": [
+          {
+            "tipo": "tipo",
+            "cantidad": 1
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU61-01",
+        "mensaje": "Sorteo no revelado",
+        "detalle": {},
+        "trazaId": "traza-consultarResumenDeCierreDeGrupo-rechazo"
+      }
+    }
+  }
+}

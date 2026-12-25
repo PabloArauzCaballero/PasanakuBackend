@@ -1,0 +1,27 @@
+# R1 #616 · DoD gradle sobre el head bbe6d47b0 (L1 + origin/dev @ 8a2643b8b, que ya contiene #613 y #609)
+# BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku (pg-l1, PG16, --network host) TESTCONTAINERS_RYUK_DISABLED=true
+$ ./gradlew :servicios:publicidad:spotlessCheck :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest --continue --no-daemon
+> Task :servicios:publicidad:spotlessJava
+> Task :servicios:publicidad:spotlessJavaCheck
+> Task :servicios:publicidad:spotlessKotlinGradle UP-TO-DATE
+> Task :servicios:publicidad:spotlessKotlinGradleCheck UP-TO-DATE
+> Task :servicios:publicidad:spotlessCheck
+> Task :servicios:publicidad:testClasses UP-TO-DATE
+> Task :servicios:publicidad:test
+> Task :servicios:publicidad:webTest
+> Task :servicios:publicidad:integrationTest
+BUILD SUCCESSFUL in 1m 8s
+EXIT=0
+# conteo de build/test-results/<tarea>/*.xml:
+test: tests 40 · fallas 0 · errores 0 · omitidas 0
+   CursorDelCatalogoTest 12/0
+   OrdenDelCatalogoTest 9/0
+webTest: tests 49 · fallas 0 · errores 0 · omitidas 0
+   CatalogoDeAliadosWebTest 10/0
+   TiendaWebTest 9/0
+integrationTest: tests 102 · fallas 0 · errores 0 · omitidas 0
+   CU138CatalogoDeAliadosTest 7/0
+   CU140DesempatesTest 2/0
+   CU140PerfilDelSocioTest 3/0
+   CU140RechazosTest 9/0
+   CU140TiendaTest 5/0

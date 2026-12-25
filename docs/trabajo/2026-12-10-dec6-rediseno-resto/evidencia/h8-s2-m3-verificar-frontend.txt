@@ -1,0 +1,14 @@
+  OK    · el shell tiene proveedores/sesion.dart
+
+1 FALLAS
+rc=1
+=== packages/diseno_flutter (Flutter) ===
+  OK    · sin red en el sistema de diseño 
+  FALLA · sin literal de diseño ['packages/diseno_flutter/lib/atomos/desvanecido_inferior.dart:33']
+  OK    · sin formato de dinero 
+  OK    · sin plataforma 
+  OK    · sin print 
+  OK    · ningún archivo de más de 200 líneas (catalogo/ es datos y queda fuera) 
+
+1 FALLAS
+rc=1

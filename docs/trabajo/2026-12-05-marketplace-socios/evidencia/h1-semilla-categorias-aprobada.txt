@@ -1,0 +1,47 @@
+# Semilla de categorías (aprobada por Pablo 2026-12-06) — PG16 efímero, aplicar.sql EXIT=0
+## corrida 1
+sembrar EXIT=0
+1429:INSERT 0 14
+10920:COMMENT ON COLUMN publicidad.publicacion_comercial.categoria_id IS '[NEGOCIO] la categoría de la tienda a la que pertenece la oferta ([[categoria_comercial]]); es lo que filtra el carrusel de categorías. Nace opcional para no romper las ofertas que ya existían (expandir, regla 97.3.5) y se vuelve obligatoria cuando todas tengan una (R-PUB-09). [SISTEMA] uuid, opcional, clave foránea (FK) hacia `categoria_comercial`, con índice B-tree.';
+10990:COMMENT ON TABLE publicidad.categoria_comercial IS '[NEGOCIO] el catálogo de categorías de la tienda (Almacén y abarrotes, Tecnología, …) como concepto codificado: un `codigo` estable, el nombre que se muestra, su orden en el carrusel, la clave de su ícono 3D y si está activa.
+11001:COMMENT ON COLUMN publicidad.categoria_comercial.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+11003:COMMENT ON COLUMN publicidad.categoria_comercial.codigo IS '[NEGOCIO] identificador estable en mayúsculas (`ALMACEN`, `TECNOLOGIA`…); nunca cambia aunque cambie el nombre. Es lo que viaja en la API (`categoria=ALMACEN`). [SISTEMA] varchar(40), obligatoria (NOT NULL), restricción UNIQUE.';
+11005:COMMENT ON COLUMN publicidad.categoria_comercial.nombre IS '[NEGOCIO] el texto que ve la persona, tal cual. [SISTEMA] varchar(60), obligatoria (NOT NULL).';
+11007:COMMENT ON COLUMN publicidad.categoria_comercial.orden IS '[NEGOCIO] la posición en el carrusel, de menor a mayor. [SISTEMA] smallint, obligatoria (NOT NULL).';
+11009:COMMENT ON COLUMN publicidad.categoria_comercial.icono_clave IS '[NEGOCIO] la clave del ícono 3D; la app lo resuelve como `assets/categorias/<icono_clave>.webp` (contrato de assets del lote L4). [SISTEMA] varchar(60), obligatoria (NOT NULL), sensibilidad SECRETO.';
+11011:COMMENT ON COLUMN publicidad.categoria_comercial.activa IS '[NEGOCIO] una categoría inactiva no aparece en el carrusel ni admite publicaciones nuevas; las que ya la tienen se siguen viendo. [SISTEMA] boolean, obligatoria (NOT NULL).';
+11013:COMMENT ON COLUMN publicidad.categoria_comercial.creada_en IS '[NEGOCIO] cuándo se sembró. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+## corrida 2
+sembrar EXIT=0
+total INSERT con filas: 0
+INSERT 0 0 (sin cambios): 127
+## verificación (esquema publicidad)
+ total | codigos | iconos | ordenes | todas_activas 
+-------+---------+--------+---------+---------------
+    14 |      14 |     14 |      14 | t
+(1 row)
+
+         codigo          |           nombre           | orden |       icono_clave       | activa 
+-------------------------+----------------------------+-------+-------------------------+--------
+ ALMACEN                 | Almacén y abarrotes        |    10 | almacen                 | t
+ TECNOLOGIA              | Tecnología                 |    20 | tecnologia              | t
+ HOGAR                   | Hogar                      |    30 | hogar                   | t
+ SALUD_FARMACIA          | Salud y farmacia           |    40 | salud_farmacia          | t
+ BELLEZA_CUIDADO         | Belleza y cuidado personal |    50 | belleza_cuidado         | t
+ MODA_CALZADO            | Moda y calzado             |    60 | moda_calzado            | t
+ EDUCACION_LIBRERIA      | Educación y librería       |    70 | educacion_libreria      | t
+ BEBES_NINOS             | Bebés y niños              |    80 | bebes_ninos             | t
+ MASCOTAS                | Mascotas                   |    90 | mascotas                | t
+ DEPORTES                | Deportes                   |   100 | deportes                | t
+ FERRETERIA_CONSTRUCCION | Ferretería y construcción  |   110 | ferreteria_construccion | t
+ RESTAURANTES_COMIDA     | Restaurantes y comida      |   120 | restaurantes_comida     | t
+ MOVILIDAD_REPUESTOS     | Movilidad y repuestos      |   130 | movilidad_repuestos     | t
+ SERVICIOS               | Servicios                  |   140 | servicios               | t
+(14 rows)
+
+ huerfanos 
+-----------
+         0
+(1 row)
+
+## verificar_boveda EXIT=0; generadores (generar_semillas, generar_ddl, catalogo_de_datos --escribir, inyectar_metadata) sin diff fuera de sql/60_semillas/27-categorias-comerciales.sql

@@ -1,0 +1,41 @@
+# H5.S0.M1 — DDL aplicado a Postgres 16 real (mirror.gcr.io/library/postgres:16)
+$ python3 scripts/generar_ddl.py | tail -1
+Sin pendientes a nivel de datos.
+$ python3 scripts/generar_boveda.py | grep sin_resolver
+  "sin_resolver": [],
+$ python3 scripts/verificar_boveda.py | tail -1
+2 FALLAS
+$ psql -f sql/aplicar.sql (base nueva)  → exit 0
+$ psql -f <sql de origin/dev>/aplicar.sql && psql -f sql/aplicar.sql (actualización sobre base existente) → exit 0
+$ consultas de verificación (base actualizada):
+        table_name         |     column_name     | is_nullable |  column_default   
+---------------------------+---------------------+-------------+-------------------
+ compra_a_aliado_operacion | clave_idempotencia  | NO          | 
+ compra_a_aliado_operacion | compra_a_aliado_id  | NO          | 
+ compra_a_aliado_operacion | creada_en           | NO          | now()
+ compra_a_aliado_operacion | id                  | NO          | gen_random_uuid()
+ compra_a_aliado_operacion | tipo                | NO          | 
+ publicacion_comercial     | stock_reservado     | NO          | 0
+ publicacion_comercial     | stock_total         | YES         | 
+ retencion_saldo           | ejecucion_pendiente | NO          | false
+(8 rows)
+
+            conname             
+--------------------------------
+ ck_compra_a_aliado_retenida
+ ck_publicacion_comercial_stock
+ ck_retencion_referencia_motivo
+(3 rows)
+
+              indexname              
+-------------------------------------
+ ix_compra_a_aliado_pendientes
+ uq_cuenta_obligacion_aliados_moneda
+ uq_tx_compra_aliado_origen
+(3 rows)
+
+                                                                                                                                                                                          pg_get_constraintdef                                                                                                                                                                                          
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ CHECK (((motivo)::text = ANY ((ARRAY['ANTIFRAUDE'::character varying, 'APORTE_PROGRAMADO'::character varying, 'COMISION_PENDIENTE'::character varying, 'COMPRA_A_ALIADO'::character varying, 'COMPRA_EN_MERCADO'::character varying, 'DISPUTA'::character varying, 'ENTREGA_EN_CURSO'::character varying, 'INVERSION_VOLUNTARIA'::character varying, 'ORDEN_AUTORIDAD'::character varying])::text[])))
+(1 row)
+

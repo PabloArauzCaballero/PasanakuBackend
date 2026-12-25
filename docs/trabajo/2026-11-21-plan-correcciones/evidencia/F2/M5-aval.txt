@@ -1,0 +1,17 @@
+# H2.S1.M5 — aval entre participantes retirado del modelo (2026-12-08)
+Fuente de verdad: docs/entidades/*.puml + docs/Restricciones.md (regla 97.1). Cambios:
+ - 08_garantia_incumplimiento.puml: sin entidades aval_participante / ejecucion_aval (relacional y clases), sin relaciones ni nota.
+ - 01_identidad_usuarios.puml: sin referencia_personal.acepta_ser_avalista.
+ - Restricciones.md: sin R-GAR-03 ni R-GAR-04 (restricciones y trigger del aval). prueba_humo.sql: sin sus 2 comprobaciones.
+ - infra/seeders (dev + volumen): sin la clave acepta_ser_avalista.
+$ python3 scripts/generar_ddl.py  -> "sql/ generado: 391 tablas · 777 claves foráneas · 924 índices · 631 CHECK · Sin pendientes a nivel de datos."
+$ psql -f sql/aplicar.sql (base nueva)  -> exit 0 ; segunda corrida -> exit 0 (idempotente)
+$ psql -f sql/60_semillas/sembrar.sql x2 -> exit 0 / exit 0
+$ psql -f sql/61_dev/sembrar_dev.sql (app.entorno=dev) -> exit 0
+$ psql -f sql/50_verificacion/prueba_humo.sql -> 163 líneas OK (165 anteriores - 2 retiradas); lo no-OK es el mensaje esperado R-BIL-01 de una prueba negativa.
+Consulta de verificación: tablas aval_participante/ejecucion_aval = 0 ; columnas acepta_ser_avalista = 0
+$ ./gradlew :servicios:{garantia,grupos,identidad}:compileTestJava -> exit 0 (jOOQ regenerado contra la base nueva)
+$ ./gradlew :servicios:garantia:test :servicios:garantia:webTest -> 64/64 y 66/66, 0 fallos
+Deriva (97.2): jOOQ se regenera por introspección de la base viva y el build compila (-Werror); catalogo_de_datos.py --escribir regenerado (447 tablas).
+NO CORRIDO: integrationTest de garantia/grupos (CU69Test.criterio4 reescrito: la tabla ya no existe) por falta de Docker.
+Pendiente: regenerar la bóveda docs/Modelos (generar_boveda.py arrastra ~110 cambios ajenos ya vencidos; no se mezcló).

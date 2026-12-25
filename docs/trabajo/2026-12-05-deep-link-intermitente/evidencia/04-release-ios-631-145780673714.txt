@@ -1,0 +1,9 @@
+# H1.S2.M2 — Release iOS (macOS) sobre el head de #631 (0fa803e50, mismo SceneDelegate.swift que esta rama) · run 47536650197 · job 145780673714 · SUCCESS
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/actions/jobs/145780673714/logs | grep -E "deep_link_test 0[12].*(PASSED|passed)|Executed [0-9]+ tests" (deduplicado)
+		 Executed 2 tests, with 0 failures (0 unexpected) in 26.777 (26.807) seconds
+		 Executed 2 tests, with 0 failures (0 unexpected) in 26.777 (26.808) seconds
+		 Executed 2 tests, with 0 failures (0 unexpected) in 26.777 (26.809) seconds
+	2026-12-05 18:55:37.518156+0000 RunnerUITests-Runner[45111:130602] runDartTest("deep_link_test 01 URI de inicio abre la pantalla de unirse"): call finished, test result: PASSED
+	2026-12-05 18:55:48.532549+0000 RunnerUITests-Runner[45111:130602] runDartTest("deep_link_test 02 deep link con la app abierta navega sin reiniciar"): call finished, test result: PASSED
+	Test Case '-[RunnerUITests deep_link_test 01 URI de inicio abre la pantalla de unirse]' passed (16.443 seconds).
+	Test Case '-[RunnerUITests deep_link_test 02 deep link con la app abierta navega sin reiniciar]' passed (10.334 seconds).

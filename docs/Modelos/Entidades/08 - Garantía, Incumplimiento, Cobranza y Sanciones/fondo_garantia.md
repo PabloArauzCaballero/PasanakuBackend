@@ -42,7 +42,6 @@ append_only: false
 | --- | --- | :-: | :-: | --- |
 | `cuenta_contable_id` | [[cuenta_contable]] | ↗ 03 | no | [[fondo_garantia.cuenta_contable_id → cuenta_contable]] |
 | `grupo_id` | [[grupo]] | ↗ 02 | sí | [[fondo_garantia.grupo_id → grupo]] |
-| `politica_cobertura_id` | [[politica_cobertura]] | 08 | no | [[fondo_garantia.politica_cobertura_id → politica_cobertura]] |
 
 ## Referenciada por
 
@@ -54,7 +53,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[cobertura_incumplimiento]] · [[cuenta_contable]] · [[devolucion_fondo]] · [[grupo]] · [[movimiento_fondo]] · [[politica_cobertura]]
+[[cobertura_incumplimiento]] · [[cuenta_contable]] · [[devolucion_fondo]] · [[grupo]] · [[movimiento_fondo]]
 
 ## Ver también
 

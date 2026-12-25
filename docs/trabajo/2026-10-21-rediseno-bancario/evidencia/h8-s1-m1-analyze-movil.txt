@@ -1,0 +1,6 @@
+$ cd apps/movil && dart analyze --fatal-infos
+Analyzing movil...
+No issues found!
+$ dart format --set-exit-if-changed lib test
+Formatted 934 files (0 changed) in 1.75 seconds.
+exit=0

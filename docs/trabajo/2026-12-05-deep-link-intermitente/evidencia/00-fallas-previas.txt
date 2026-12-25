@@ -1,0 +1,22 @@
+# Fallas previas sin instrumentar: misma firma
+## job 145555302605
+2026-12-05 05:37:50.028 Df Runner[56632:27021] (Flutter) flutter: Enlace recibido por el enrutador: aportaya://unirse
+2026-12-05 05:38:10.916 Df Runner[57040:27462] [com.apple.FrontBoard:SceneClient] [(FBSceneManager):sceneID:bo.aportaya.aportayaMovil-default] Received action(s) in scene-update: UIOpenURLAction
+2026-12-05 05:38:21.545 Df Runner[57040:27462] (Flutter) flutter: «Invitación al grupo» no se vio en 10057 ms · en el árbol: 0 · tocables: 0 · ciclo de vida: null ·
+2026-12-05 05:38:21.545 Df Runner[57040:27462] (Flutter) flutter: ruta: /portada
+2026-12-05 05:38:21.779 Df Runner[57040:27462] (Flutter) flutter: PatrolBinding: tearDown(): count: 3, results: {01 URI de inicio abre la pantalla de unirse: success, deep_link_test 02 deep link con la app abierta navega sin reiniciar: {"methodName":"deep_link_test 02 deep link con la app abierta navega sin reiniciar","details":"══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞═════════════════\134nThe following TestFailure was thrown running a test:\134n«Invitación al grupo» no se vio en 10057 ms · en el árbol: 0 ·\134ntocables: 0 · ciclo de vida: null · ruta: /portada\134nTimeoutException after 0:00:10.000000: Finder \134"Found 0 widgets\134nwith text \134"Invitación al grupo\134": []\134" did not find any visible\134n(i.e. hit-testable) widgets\134n\134nWhen the exception was thrown, this was the stack:\134n#0      esperarVisibleConDiagnostico (file:///Users/runner/work/PasanakuBackend/PasanakuBackend/apps/movil/integration_test/_soporte.dart:56:5)\134n<asynchronous suspension>\134n#1      main.<anonymous closure> (file:///Users/runner/work/PasanakuBackend
+2026-12-05 05:38:22.003 Df Runner[57040:27462] (Flutter) flutter: PATROL_LOG {"timestamp":"2026-12-05T05:38:22.058512","type":"error","message":"«Invitación al grupo» no se vio en 10057 ms · en el árbol: 0 ·"}
+## job 145599749027
+[31m«Invitación al grupo» no se vio en 10042 ms · en el árbol: 0 ·[0m
+[31mtocables: 0 · ciclo de vida: null · ruta: /portada[0m
+	«Invitación al grupo» no se vio en 10042 ms · en el árbol: 0 ·
+	tocables: 0 · ciclo de vida: null · ruta: /portada
+2026-12-05 08:19:55.368 Df Runner[54094:252a0] (Flutter) flutter: Enlace recibido por el enrutador: aportaya://unirse
+2026-12-05 08:20:08.976 Df Runner[54372:25594] [com.apple.FrontBoard:SceneClient] [(FBSceneManager):sceneID:bo.aportaya.aportayaMovil-default] Received action(s) in scene-update: UIOpenURLAction
+## job 145647598410
+[31m«Invitación al grupo» no se vio en 10070 ms · en el árbol: 0 ·[0m
+[31mtocables: 0 · ciclo de vida: null · ruta: /portada[0m
+	«Invitación al grupo» no se vio en 10070 ms · en el árbol: 0 ·
+	tocables: 0 · ciclo de vida: null · ruta: /portada
+2026-12-05 11:14:51.156 Df Runner[45117:203c9] (Flutter) flutter: Enlace recibido por el enrutador: aportaya://unirse
+2026-12-05 11:15:05.218 Df Runner[45251:2057a] [com.apple.FrontBoard:SceneClient] [(FBSceneManager):sceneID:bo.aportaya.aportayaMovil-default] Received action(s) in scene-update: UIOpenURLAction

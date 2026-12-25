@@ -6,6 +6,11 @@ spring:
   threads:
     virtual:
       enabled: true                 # ADR-015: la carga es de E/S, no reactiva
+  jackson:
+    deserialization:
+      # H13.S1.M2 · el contrato dice `additionalProperties: false`: un campo que no declara se RECHAZA (400), no se
+      # ignora en silencio (96.2.2, mass assignment). El valor por omision de Spring Boot es `false`.
+      fail-on-unknown-properties: true
   datasource:
     url: ${BD_URL}                  # por PgBouncer, modo transaccion
     username: svc_auditoria
@@ -18,6 +23,29 @@ spring:
     bootstrap-servers: ${KAFKA_URL}
 
 aportaya:
+  # F1.L5.M09: Idempotency-Key persistida en respuesta_idempotente (filtro de plataforma). Sin esto la clave se descarta.
+  idempotencia:
+    persistida: true
+  # Tableros (D4): Prometheus lee del Collector OTel. Sin URL, el tablero de sistemas dice «fuente no disponible».
+  prometheus:
+    url: ${PROMETHEUS_URL:}
+    timeout: PT3S
+  # operacion/estado: a quien se le pregunta el readiness. Los nombres son los del compose (red interna, puerto 8080);
+  # la lista es la de la tabla de arquitectura (ADR-037). Vacia = la pantalla dice «sin fuente».
+  salud:
+    # L7 (2026-12-12): kyc, inversiones and conversaciones are probed too (owner's decision); they are compose
+    # services like the other fourteen. scripts/test_catalogo_de_servicios.py checks this list against servicios/*.
+    servicios: identidad,nucleo-financiero,aportes,tarifas,grupos,entregas,garantia,notificaciones,organizador,cumplimiento,auditoria,transparencia,erp,publicidad,kyc,inversiones,conversaciones
+    plantilla: http://%s:8080/actuator/health/readiness
+    # sistemas/servicios: el SLO de todos los servicios (decision del 2026-10-29) y cada cuanto se mide.
+    objetivo-slo: ${SALUD_OBJETIVO_SLO:99.5}
+    muestreo-cron: "0 * * * * *"
+    # sistemas/servicios (L7): how many recent incidents the service card shows; the contract caps it at 5.
+    incidentes-en-ficha: 5
+  indicadores:
+    relleno:
+      meses: ${INDICADORES_RELLENO_MESES:0}
+      dias: ${INDICADORES_RELLENO_DIAS:0}
   esquema: auditoria
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit

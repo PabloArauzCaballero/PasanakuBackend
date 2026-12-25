@@ -1,0 +1,51 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarMisSocios",
+  "metodo": "get",
+  "ruta": "/socios/mios",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "socioId": "74089dc3-c08f-4e21-8487-03e234983be4",
+            "razonSocial": "razonSocial",
+            "logoUrl": "https://ejemplo.bo/recurso",
+            "estado": "POSTULADO",
+            "rol": "ADMIN"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "socioId": "74089dc3-c08f-4e21-8487-03e234983be4",
+            "razonSocial": "razonSocial",
+            "logoUrl": "https://ejemplo.bo/recurso",
+            "estado": "POSTULADO",
+            "rol": "ADMIN"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU145-06",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-listarMisSocios-rechazo"
+      }
+    }
+  }
+}

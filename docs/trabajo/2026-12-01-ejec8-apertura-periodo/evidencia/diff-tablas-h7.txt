@@ -1,0 +1,18 @@
+$ diff paso|veredicto, corridas h7 2 y 3
+TABLAS IDENTICAS
+ Cuadre | PASS 
+ P1 | PASS 
+ P2 | PASS 
+ P3 | PASS 
+ P4a | PASS 
+ P4b | PASS 
+ P4b·verificacion publica | FAIL 
+ P5 | PASS 
+ P5·apertura | PASS 
+ P6 | PASS 
+ P6·acreditacion | BLOCKED 
+ P6·cuenta | PASS 
+ P7·periodo 2 | PASS 
+ Reversa | PASS 
+ Traza | FAIL 
+ Traza·id invalido | PASS 

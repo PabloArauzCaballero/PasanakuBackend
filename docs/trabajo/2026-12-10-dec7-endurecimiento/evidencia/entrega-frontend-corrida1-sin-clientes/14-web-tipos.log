@@ -1,0 +1,6 @@
+AVISO: sin guardián de RAM (/nonexistent); corriendo directo
+src/app/verificadores/calculadora-de-plazo.ts(3,39): error TS2307: Cannot find module 'clientes/angular/grupos' or its corresponding type declarations.
+src/app/verificadores/simulador-de-costos.ts(3,76): error TS2307: Cannot find module 'clientes/angular/tarifas' or its corresponding type declarations.
+src/app/verificadores/verificador-de-cadena.ts(3,47): error TS2307: Cannot find module 'clientes/angular/transparencia' or its corresponding type declarations.
+src/app/verificadores/verificador-de-certificado.ts(3,52): error TS2307: Cannot find module 'clientes/angular/transparencia' or its corresponding type declarations.
+src/app/verificadores/verificador-de-sorteo.ts(3,47): error TS2307: Cannot find module 'clientes/angular/transparencia' or its corresponding type declarations.

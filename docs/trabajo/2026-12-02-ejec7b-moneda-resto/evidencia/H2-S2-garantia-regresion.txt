@@ -1,0 +1,29 @@
+# H2.S2 garantia (B-10) — regresion 2026-12-02T03:47:24Z · rama claude/mvp-ejec7-importe-con-moneda
+$ ./gradlew :servicios:garantia:test :servicios:garantia:webTest :servicios:garantia:integrationTest --continue --rerun-tasks
+BUILD SUCCESSFUL in 1m 22s
+35 actionable tasks: 35 executed
+EXIT=0
+
+# Resumen desde build/test-results/<tarea>/TEST-*.xml
+test: tests=41 failures=0 errors=0 skipped=0
+webTest: tests=52 failures=0 errors=0 skipped=0
+integrationTest: tests=109 failures=0 errors=0 skipped=0
+
+# Dirigidos (mismo run)
+name="bo.aportaya.garantia.web.CobranzaControllerWebTest" tests="10" skipped="0" failures="0" errors="0" name="vm" 
+<testcase name="CU-27 · sin restricción vigente, el monto es cero y no nulo"
+<testcase name="CU-27 · 200 con la restricción vigente y CUÁNTO hay que pagar para levantarla"
+<testcase name="B-10 · deudas en BOB y USD: moneda null y una suma correcta por moneda en porMoneda"
+<testcase name="CU-27 · 403: un participante no consulta la restricción de otra persona"
+<testcase name="CU-27 · un participante consulta SU propia restricción sin administrar grupos"
+<testcase name="CU-27 · 400: levantar sin motivo — una sanción no se levanta sin constancia"
+<testcase name="CU-27 · 400: un identificador de usuario que no es un identificador"
+<testcase name="CU-27 · levantar una restricción exige un motivo escrito"
+<testcase name="B-10 · deuda en una sola moneda (BOB): moneda BOB y una entrada en porMoneda"
+<testcase name="B-10 · deuda en una sola moneda (USD): la moneda sale de la deuda, no de un BOB fijo"
+name="bo.aportaya.garantia.CU27ConsultarRestriccionTest" tests="5" skipped="0" failures="0" errors="0" name="vm" 
+<testcase name="Dado un usuario con deuda viva pero sin restriccion vigente · Entonces no vigente y porMoneda vacio"
+<testcase name="Dado un restringido sin deudas vivas · Entonces moneda vacia, porMoneda vacio y monto cero"
+<testcase name="Dado un restringido con deudas vivas en BOB y en USD · Entonces moneda vacia y una suma correcta por moneda; la deuda PAGADA no cuenta"
+<testcase name="Dado un restringido con dos deudas vivas en BOB · Entonces moneda BOB y porMoneda con la suma"
+<testcase name="Dado un restringido con deuda viva solo en USD · Entonces moneda USD: la moneda sale de la fila"

@@ -1,0 +1,40 @@
+CIERRE-T2 @ 39181bb97 · gate de código (job codigo de ci.yml + verificar_criterios; límite 300 líneas en testBarrido)
+=== ./gradlew spotlessCheck --console=plain
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+BUILD SUCCESSFUL in 2m 27s
+98 actionable tasks: 98 executed
+exit=0 (149s)
+=== ./gradlew check -x test -x jacocoTestCoverageVerification -x jacocoTestReport --console=plain
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plataforma:comun-web:erroresCatalogo
+catalogo de errores: 322 restricciones -> 168 reglas · errores-restricciones.properties
+mensajes de regla: 202 · errores-reglas.properties
+BUILD SUCCESSFUL in 5m 27s
+268 actionable tasks: 170 executed, 98 up-to-date
+exit=0 (327s)
+=== ./gradlew testBarrido --console=plain
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plataforma:comun-web:erroresCatalogo UP-TO-DATE
+BUILD SUCCESSFUL in 7s
+147 actionable tasks: 147 up-to-date
+exit=0 (7s)
+=== ./gradlew compileJava --console=plain
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+BUILD SUCCESSFUL in 4s
+61 actionable tasks: 61 up-to-date
+exit=0 (5s)
+=== ./gradlew erroresCatalogo --console=plain
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :plataforma:comun-web:erroresCatalogo UP-TO-DATE
+> Task :erroresCatalogo UP-TO-DATE
+BUILD SUCCESSFUL in 1s
+10 actionable tasks: 10 up-to-date
+exit=0 (2s)
+=== python3 scripts/verificar_criterios.py
+exit=0 (0s)
+--- cola de verificar_criterios.py
+casos de uso implementados y verificados: 109
+pendientes de implementar (7): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos)
+Sin divergencias entre la boveda y el codigo.
+--- testBarrido: UP-TO-DATE porque corrió dentro de check (mismo HEAD); límite 300 líneas
+FALLOS: ninguno

@@ -1,0 +1,137 @@
+== python3 scripts/generar_ddl.py
+sql/40_reglas/restricciones.sql: 21 bloques SQL, 220 restricciones · sql/50_verificacion/verificaciones.sql: 1 bloque(s) de control
+minimos  → sql/60_semillas: 28 archivos, 1195 filas
+dev      → sql/61_dev: 23 archivos, 685 filas
+volumen  → sql/62_volumen: 12 archivos, 6036 filas
+         → despliegue/ensayos/sembrar_test.sh: bloque SQL-GENERADO al dia (80 lineas)
+         → despliegue/ensayos/sandbox_licencia_test.sh: bloque SQL-GENERADO al dia (12 lineas)
+         → despliegue/ensayos/politica_invitacion_test.sh: bloque SQL-GENERADO al dia (47 lineas)
+         → despliegue/ensayos/proveedor_qr_test.sh: bloque SQL-GENERADO al dia (5 lineas)
+         → despliegue/ensayos/tipo_cambio_test.sh: bloque SQL-GENERADO al dia (12 lineas)
+         → despliegue/ensayos/catalogo_aliados_test.sh: bloque SQL-GENERADO al dia (56 lineas)
+         → despliegue/ensayos/sembrar_socio_test.sh: bloque SQL-GENERADO al dia (42 lineas)
+total: 7916 filas de semilla · validadas contra el modelo
+Generado: /home/user/wt-dec4/sql/60_semillas/24-metadata-comentarios.sql (4580 líneas, 380 tablas, 4102 columnas)
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/wt-dec4/scripts/metadata_enriquecida.json
+sql/ generado: 380 tablas · 744 claves foráneas · 881 índices · 602 CHECK
+Sin pendientes a nivel de datos.
+rc=0
+== python3 scripts/catalogo_de_datos.py --escribir
+436 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+rc=0
+== python3 scripts/inyectar_metadata.py
+Generado: /home/user/wt-dec4/sql/60_semillas/24-metadata-comentarios.sql (4580 líneas, 380 tablas, 4102 columnas)
+Guardado mapa de esquemas: /home/user/wt-dec4/scripts/metadata_enriquecida.json
+rc=0
+== python3 scripts/generar_catalogo_operaciones.py
+Total operaciones relevadas: 507
+Generado: /home/user/wt-dec4/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+Generado: /home/user/wt-dec4/apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
+Generado: /home/user/wt-dec4/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+rc=0
+== python3 scripts/generar_postman.py
+postman/coleccion/  17 colecciones · 507 operaciones
+postman/humo/       17 colecciones · 1521–2028 pruebas
+postman/entornos/   4 entornos
+postman/recorrido   5 pasos encadenados, de punta a punta
+
+AVISO · operaciones sin @Permiso hallado en el codigo:
+  identidad: abrirDesafioDeStepUp, verificarDesafioDeStepUp
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite, sesionarComite
+rc=0
+== python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 130
+pendientes de implementar (7): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos)
+Sin divergencias entre la boveda y el codigo.
+rc=0
+== python3 scripts/verificar_matriz_negativa.py --self-test
+PASS correcto: pide y rechaza
+PASS límite: pide pero no afirma rechazo
+PASS inválido: otro verbo no cuenta
+PASS correcto: caso de uso llamado dentro del rechazo con actor ajeno
+PASS límite: la preparación con actor legítimo no cuenta
+PASS inválido: otro método del mismo caso de uso no cuenta
+rc=0
+== python3 scripts/verificar_matriz_negativa.py
+aportes              con= 15 huecos=  3
+auditoria            con=  1 huecos=  8
+conversaciones       con= 12 huecos=  9
+cumplimiento         con=  8 huecos=  5
+entregas             con= 10 huecos=  1
+erp                  con=  6 huecos=  5
+garantia             con= 11 huecos=  2
+grupos               con= 16 huecos=  9
+identidad            con= 23 huecos= 13
+inversiones          con=  7 huecos=  2
+kyc                  con=  9 huecos=  1
+notificaciones       con=  1 huecos=  1
+nucleo-financiero    con= 24 huecos=  2
+organizador          con= 10 huecos=  8
+publicidad           con= 29 huecos= 21
+tarifas              con=  3 huecos=  6
+transparencia        con=  4 huecos=  8
+TOTAL con=189 huecos=104
+rc=0
+== python3 scripts/verificar_seguridad.py
+=== 1 · EL ESTÁNDAR ES COHERENTE ===
+  OK    · el estándar tiene sus nueve secciones
+  OK    · los 51 controles declaran cómo se verifican
+  OK    · las 12 restricciones citadas existen en el catálogo
+  OK    · las 9 brechas declaradas están numeradas sin huecos
+  OK    · la cifra de restricciones del estándar está al día (220)
+
+=== 2 · ACCESO ADMINISTRATIVO ===
+  OK    · ADR-038 registrado
+  OK    · ADR-038 vigente
+  OK    · R-SEG-10 está en la bóveda y llegó al SQL generado
+  OK    · R-SEG-11 está en la bóveda y llegó al SQL generado
+  OK    · R-SEG-12 está en la bóveda y llegó al SQL generado
+  OK    · los disparadores de operador no dependen de una función que el search_path puede no ver
+  OK    · los 83 permisos sembrados respetan R-SEG-12
+  OK    · el permiso SEGURIDAD_ACCESO_RESTABLECER está sembrado
+  OK    · el permiso SEGURIDAD_FACTOR_REINSCRIBIR está sembrado
+  OK    · los 6 operadores de dev tienen TOTP y pueden entrar
+
+=== 3 · PATRONES PROHIBIDOS ===
+  OK    · 5087 archivos de código sin patrones prohibidos
+
+=== 3b · RUTAS ABIERTAS, ENUMERADAS ===
+  OK    · el permiso de acceso abierto vive en un solo archivo
+  OK    · las 6 rutas abiertas son las declaradas y ninguna mas
+
+=== 4 · SECRETOS ===
+  OK    · ningún secreto versionado
+  OK    · ningún archivo .env en el árbol de trabajo
+  OK    · .gitignore excluye los archivos de entorno
+
+=== 5 · EL CICLO ESTÁ CABLEADO ===
+  OK    · la skill seguridad-aplicacion existe
+  OK    · la skill está en el índice de skills
+  OK    · el contrato de implementación exige este gate
+  OK    · el contrato de implementación remite al estándar de seguridad
+  OK    · el CI ejecuta el gate de seguridad
+
+=== 6 · CATÁLOGO COHERENTE CON LA ESPECIFICACIÓN ===
+  AVISO · S-8 · 4 permisos que un CU exige y el catálogo no tiene: ACTIVO, ADMIN, SOCIO_COMERCIAL, VENTAS
+  AVISO · S-9 · 5 propósitos de token sin canal activo (INICIO_SESION_SIN_CONTRASENA, VERIFICACION_TELEFONO, CAMBIO_CORREO, REFRESCO_SESION, FIRMA_CONTRATO): un flujo trabado invita a encender SMS
+
+=== 7 · SQL CON ENTRADA DINÁMICA (SQL-SEGURO) ===
+  AVISO · servicios/inversiones/src/main/java/bo/aportaya/inversiones/infraestructura/Sql.java:20 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/DesembolsoRepositorio.java:65 — DSL.condition(...) — condición SQL cruda (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/RetencionDeOrdenRepositorio.java:214 — DSL.condition(...) — condición SQL cruda (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/RetencionDeOrdenRepositorio.java:226 — DSL.condition(...) — condición SQL cruda (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/RetencionDeOrdenRepositorio.java:294 — DSL.condition(...) — condición SQL cruda (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/conversaciones/src/main/java/bo/aportaya/conversaciones/infraestructura/chat/CarpetaRepositorio.java:101 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/conversaciones/src/main/java/bo/aportaya/conversaciones/infraestructura/chat/CarpetaRepositorio.java:106 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/conversaciones/src/main/java/bo/aportaya/conversaciones/infraestructura/chat/ParticipanteRepositorio.java:89 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/conversaciones/src/main/java/bo/aportaya/conversaciones/infraestructura/chat/ConversacionRepositorio.java:152 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/ReversoRepositorio.java:107 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/DestinoRepositorio.java:48 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/DestinoRepositorio.java:62 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuarioRepositorio.java:56 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuarioRepositorio.java:57 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  (1634 archivos revisados; 0 bloquean, 14 son aviso)
+
+TODO OK · 16 aviso(s)
+rc=0

@@ -1,0 +1,59 @@
+{
+  "consumidor": "aportes",
+  "productor": "nucleo-financiero",
+  "version": 1,
+  "estado": "VIGENTE en la rama dec6-corr-h3a (H3.S1.M5). Consumidor: SaldoDelPozoPorHttp (aportes), usado por ConsultarRecaudoDelPeriodo. Productor: consultarSaldoDelPozo en nucleo-financiero.yaml (RutasDelPozoParaAportes). Pruebas: SaldoDelPozoPorHttpTest (aportes: cliente real contra un servidor HTTP del JDK que responde los ejemplos de este archivo) y SaldoDelPozoPactoWebTest (nucleo-financiero: el controlador real devuelve exactamente el ejemplo); la lectura contra PostgreSQL real esta en CU132SaldoDelPozoTest. Requiere aprovisionar la cuenta de servicio SERVICIO_APORTES en identidad (APORTES_SERVICIO_TELEFONO / _CLAVE / _TOTP_SEMILLA): sin ella el recaudo responde 503 y no se informa (falla cerrado).",
+  "descripcion": "H3.S1.M5 (regla 91.1.5): el «confirmado» del pozo que aportes le informa a entregas sale del MAYOR y no de monto_pagado. nucleo-financiero responde el saldo (haber menos debe) de la cuenta logica SALDO_GRUPOS en los asientos no borrador del grupo (el contra-asiento de una reversa cuenta), en la moneda pedida, como cadena decimal con dos decimales (nunca se suman monedas distintas, regla 91.1.2). Un grupo sin asientos responde 0.00, no 404. Si nucleo-financiero no responde o responde fuera del pacto, aportes falla cerrado (AP-CU132-02, 503 reintentable); si el saldo es MENOR que lo confirmado por los pagos tambien (AP-CU132-03: el evento aporte_cobrado todavia no se asento).",
+  "identidades": {
+    "SERVICIO_APORTES": "Authorization: Bearer <credencial de servicio de aportes, firmada por identidad>; cualquier otro rol recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "con-saldo",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/contabilidad/grupos/f1320000-0000-4000-8000-000000000001/saldo-del-pozo",
+        "consulta": {
+          "moneda": "BOB"
+        },
+        "identidad": "SERVICIO_APORTES",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupoId": "f1320000-0000-4000-8000-000000000001",
+          "saldo": {
+            "monto": "1500.00",
+            "moneda": "BOB"
+          }
+        }
+      }
+    },
+    {
+      "id": "sin-asientos",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/contabilidad/grupos/f1320000-0000-4000-8000-000000000002/saldo-del-pozo",
+        "consulta": {
+          "moneda": "BOB"
+        },
+        "identidad": "SERVICIO_APORTES"
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupoId": "f1320000-0000-4000-8000-000000000002",
+          "saldo": {
+            "monto": "0.00",
+            "moneda": "BOB"
+          }
+        },
+        "consecuencia": "un grupo sin asientos tiene pozo cero; no es 404"
+      }
+    }
+  ]
+}

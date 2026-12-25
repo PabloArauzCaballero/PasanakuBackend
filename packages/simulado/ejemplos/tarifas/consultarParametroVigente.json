@@ -1,0 +1,65 @@
+{
+  "servicio": "tarifas",
+  "operacion": "consultarParametroVigente",
+  "metodo": "get",
+  "ruta": "/tarifas/parametros/{codigo}/vigente",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "id": "a9ddd58a-3c33-4ff6-85ee-0a7ce611b580",
+          "codigo": "codigo",
+          "nivel": "nivel",
+          "valor": "valor",
+          "moneda": "moneda",
+          "vigenteDesde": "2026-01-15T10:30:00Z",
+          "estado": "PROPUESTA",
+          "propuestoPor": "380f2c9d-4808-4dc5-8007-c15880181a62",
+          "aprobadoPor": "00631f8a-4cb7-4be2-8cd4-44684d1a7b6c"
+        }
+      ]
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "id": "a9ddd58a-3c33-4ff6-85ee-0a7ce611b580",
+          "codigo": "codigo",
+          "nivel": "nivel",
+          "valor": "valor",
+          "moneda": "moneda",
+          "vigenteDesde": "2026-01-15T10:30:00Z",
+          "estado": "PROPUESTA",
+          "propuestoPor": "380f2c9d-4808-4dc5-8007-c15880181a62",
+          "aprobadoPor": "00631f8a-4cb7-4be2-8cd4-44684d1a7b6c"
+        }
+      ]
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "id": "a9ddd58a-3c33-4ff6-85ee-0a7ce611b580",
+          "codigo": "codigo",
+          "nivel": "nivel",
+          "valor": "valor",
+          "moneda": "moneda",
+          "vigenteDesde": "2026-01-15T10:30:00Z",
+          "estado": "PROPUESTA",
+          "propuestoPor": "380f2c9d-4808-4dc5-8007-c15880181a62",
+          "aprobadoPor": "00631f8a-4cb7-4be2-8cd4-44684d1a7b6c"
+        }
+      ]
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU132-06",
+        "mensaje": "Parametro sin cargar",
+        "detalle": {},
+        "trazaId": "traza-consultarParametroVigente-rechazo"
+      }
+    }
+  }
+}

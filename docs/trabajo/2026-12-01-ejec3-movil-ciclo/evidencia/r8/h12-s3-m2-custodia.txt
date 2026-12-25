@@ -1,0 +1,23 @@
+$ flutter test test/identidad/nota_de_custodia_visible_test.dart
+00:00 +1: ingreso 360 dark texto 130.0%: la nota de custodia no queda tapada por el pie
+00:01 +2: ingreso 360 dark texto 200.0%: la nota de custodia no queda tapada por el pie
+00:01 +3: ingreso 768 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+00:01 +4: ingreso 768 dark texto 130.0%: la nota de custodia no queda tapada por el pie
+00:01 +5: ingreso 768 dark texto 200.0%: la nota de custodia no queda tapada por el pie
+00:01 +6: ingreso 1280 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+00:01 +7: ingreso 1280 dark texto 130.0%: la nota de custodia no queda tapada por el pie
+00:02 +8: ingreso 1280 dark texto 200.0%: la nota de custodia no queda tapada por el pie
+00:02 +9: ingreso 360 light texto 100.0%: la nota de custodia no queda tapada por el pie
+00:02 +10: ingreso 360 light texto 130.0%: la nota de custodia no queda tapada por el pie
+00:02 +11: ingreso 360 light texto 200.0%: la nota de custodia no queda tapada por el pie
+00:02 +12: ingreso 768 light texto 100.0%: la nota de custodia no queda tapada por el pie
+00:02 +13: ingreso 768 light texto 130.0%: la nota de custodia no queda tapada por el pie
+00:02 +14: ingreso 768 light texto 200.0%: la nota de custodia no queda tapada por el pie
+00:02 +15: ingreso 1280 light texto 100.0%: la nota de custodia no queda tapada por el pie
+00:02 +16: ingreso 1280 light texto 130.0%: la nota de custodia no queda tapada por el pie
+00:03 +17: ingreso 1280 light texto 200.0%: la nota de custodia no queda tapada por el pie
+00:03 +18: (tearDownAll)
+00:03 +18: All tests passed!
+rc=0
+$ flutter test test/capturas
+05:15 +1526: All tests passed!  (corrida tras H12.S2.M2)

@@ -1,18 +1,18 @@
-import { HttpClient, httpResource, HttpContext } from '@angular/common/http'
-import { inject, Signal } from '@angular/core'
+import { HttpClient, httpResource } from '@angular/common/http'
+import { computed, inject, Signal } from '@angular/core'
 import type { Observable } from 'rxjs'
 import {
   ExpedienteEnRevisionEstadoEnum,
   type DecisionDeVerificacion,
   type EnlaceDeFoto,
   type ExpedienteEnRevision,
-} from 'clientes/angular/identidad'
+} from 'clientes/angular/kyc'
 import { GATEWAY } from '../../../nucleo/gateway'
-import { CLAVE_IDEMPOTENCIA, claveDeIdempotencia } from '../../../nucleo/idempotencia.interceptor'
+import { contextoIdempotente } from '../../../nucleo/idempotencia.interceptor'
 
 /**
  * CU-02 · el portal de riesgo: la cola de expedientes de identidad, sus fotos y la
- * decisión manual. Contrato real de `identidad`: `listarVerificaciones`,
+ * decisión manual. Contrato real de `kyc` (servido por el gateway en las mismas rutas `/identidad/verificaciones`): `listarVerificaciones`,
  * `verFotoDelExpediente` y `resolverVerificacion`.
  *
  * El HTTP vive acá y nunca en la pantalla (`scripts/verificar_frontend.py`: «sin red
@@ -29,6 +29,18 @@ export function expedientesEnEstado(estado: Signal<string>) {
       ? `${gateway}/identidad/verificaciones`
       : `${gateway}/identidad/verificaciones?estado=${e}`
   })
+}
+
+/**
+ * Un expediente por su `verificacionId`, para la ficha. El contrato no publica «consultar un expediente»: se pide la
+ * cola **sin filtro de estado** (trae los cuatro) y se elige el pedido. `undefined` = no está en la cola: o el id no
+ * existe, o no es visible para esta sesión — la ficha lo dice así, sin adivinar cuál de los dos.
+ */
+export function expedienteDe(verificacionId: Signal<string>) {
+  const gateway = inject(GATEWAY)
+  const recurso = httpResource<ExpedienteEnRevision[]>(() => (verificacionId() ? `${gateway}/identidad/verificaciones` : undefined))
+  const expediente = computed(() => (recurso.hasValue() ? (recurso.value() ?? []).find((e) => e.verificacionId === verificacionId()) : undefined))
+  return { recurso, expediente }
 }
 
 /**
@@ -55,8 +67,48 @@ export function recortar(cola: readonly ExpedienteEnRevision[], estado: string):
   return estado === POR_DECIDIR ? cola.filter(esperaDecision) : [...cola]
 }
 
+/** Lo que el servidor dijo del vencimiento del documento. */
+export type Vencimiento = 'vigente' | 'vencido' | 'sin-fecha'
+
+/**
+ * Lo decide el servidor (`documentoVigente`, con su reloj en hora de Bolivia), no el
+ * reloj de quien mira: un operador con la hora corrida no puede «revivir» un carnet.
+ * Sin fecha no hay forma de comprobarlo, y el servidor tampoco deja aprobar (AP-CU01-10).
+ */
+export function vencimientoDe(e: ExpedienteEnRevision): Vencimiento {
+  if (!e.fechaExpiracionDocumento) return 'sin-fecha'
+  return e.documentoVigente ? 'vigente' : 'vencido'
+}
+
+/** Un expediente ya resuelto no se vuelve a decidir desde el portal. */
+export function esPendiente(e: ExpedienteEnRevision): boolean {
+  return e.estado === ExpedienteEnRevisionEstadoEnum.Pendiente || e.estado === ExpedienteEnRevisionEstadoEnum.EnRevision
+}
+
+/** El tono del chip de estado: el color acompaña al texto del estado, nunca lo reemplaza. */
+export function tonoDelExpediente(e: ExpedienteEnRevision): 'ok' | 'error' | 'aviso' | 'neutro' {
+  if (e.estado === ExpedienteEnRevisionEstadoEnum.Aprobada) return 'ok'
+  if (e.estado === ExpedienteEnRevisionEstadoEnum.Rechazada) return 'error'
+  return e.estado === ExpedienteEnRevisionEstadoEnum.EnRevision ? 'aviso' : 'neutro'
+}
+
 /** Una cola vacía es una cola vacía: no hay nada que revisar, y eso es una buena noticia. */
 export const colaVacia = (cola: ExpedienteEnRevision[]): boolean => cola.length === 0
+
+/** La búsqueda del operador cubre el nombre, teléfono y correo del titular. */
+export function coincideConBusqueda(e: ExpedienteEnRevision, busqueda: string): boolean {
+  const normalizar = (valor: string) =>
+    valor
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('es')
+      .trim()
+  const termino = normalizar(busqueda)
+  return (
+    !termino ||
+    normalizar(`${e.nombreCompleto} ${e.telefono ?? ''} ${e.correo ?? ''}`).includes(termino)
+  )
+}
 
 /**
  * La carpeta del expediente en el servidor de archivos: `identidad/<usuarioId>/`.
@@ -107,7 +159,7 @@ export function crearResolver(): (verificacionId: string, cuerpo: DecisionDeVeri
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
   return (verificacionId: string, cuerpo: DecisionDeVerificacion) => {
-    const contexto = new HttpContext().set(CLAVE_IDEMPOTENCIA, claveDeIdempotencia())
+    const contexto = contextoIdempotente()
     return http.post<ExpedienteEnRevision>(`${gateway}/identidad/verificaciones/${verificacionId}/decision`, cuerpo, {
       context: contexto,
     })

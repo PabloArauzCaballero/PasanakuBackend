@@ -1,0 +1,10 @@
+@aportaya/dominio-cliente:test:front: [2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+@aportaya/simulado:test:front: [2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+@aportaya/diseno-flutter:test:front: 00:20 +152: All tests passed!
+@aportaya/tokens:test:front: [2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+@aportaya/ui:test:front: [2m Test Files [22m [1m[32m40 passed[39m[22m[90m (40)[39m
+@aportaya/tutoriales:test:front: [2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+@aportaya/movil:test:front: 02:58 +964: All tests passed!
+@aportaya/backoffice:test:front: [2m Test Files [22m [1m[32m204 passed[39m[22m[90m (204)[39m
+@aportaya/web:test:front: [2m Test Files [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+ Tasks:    14 successful, 14 total

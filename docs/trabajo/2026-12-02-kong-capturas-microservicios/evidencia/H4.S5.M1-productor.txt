@@ -1,0 +1,16 @@
+# H4.S5.M1 — productor: nucleo-financiero expone el libro agregado de un periodo para erp
+# 2026-12-03 · PostgreSQL 16 real (Testcontainers) + MockMvc
+$ ./gradlew :servicios:nucleo-financiero:webTest --tests '*LibroContableWebTest' --tests '*ConsumoDeLimitesWebTest' :servicios:nucleo-financiero:integrationTest --tests '*LibroDelPeriodoRepositorioTest' --tests '*ConsumoDeLimitesRepositorioTest' --console=plain
+BUILD SUCCESSFUL in 27s
+exit=0
+ name="bo.aportaya.nucleofinanciero.web.LibroContableWebTest"  tests="4"  skipped="0"  failures="0"  errors="0" 
+  PASS "403: CONTABILIDAD humana, un titular, otro servicio y una sesion sin permisos no leen el libro"
+  PASS "200: SERVICIO_ERP recibe totales por moneda y saldos por cuenta como cadena con moneda"
+  PASS "401: sin token; 400: periodo que no es UUID"
+  PASS "200: las cuentas de una plantilla con su marca de movimiento"
+ name="bo.aportaya.nucleofinanciero.LibroDelPeriodoRepositorioTest"  tests="3"  skipped="0"  failures="0"  errors="0" 
+  PASS "invalido: sin identidad SERVICIO_ERP no se lee; una cuenta inexistente no aparece; la sumarizadora se marca"
+  PASS "limite: un periodo sin asientos da listas vacias; dos monedas dan dos totales, nunca una suma"
+  PASS "correcto: debe y haber del periodo, y el saldo de cada cuenta con el signo de su naturaleza"
+
+Merge con EJEC-10 de nucleo-financiero.yaml (git merge-file ours base theirs): conflictos=0

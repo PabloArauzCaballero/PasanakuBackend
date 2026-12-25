@@ -1,5 +1,7 @@
 package bo.aportaya.transparencia.web;
 
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -10,8 +12,9 @@ import bo.aportaya.transparencia.aplicacion.CU74EvaluarInsignias;
 import bo.aportaya.transparencia.aplicacion.CU75EmitirCertificado;
 import bo.aportaya.transparencia.aplicacion.CU76PublicarResena;
 import bo.aportaya.transparencia.aplicacion.CU97EvaluarRiesgo;
+import bo.aportaya.transparencia.aplicacion.ConsultarEtapasDePersonas;
 import bo.aportaya.transparencia.aplicacion.ConsultarPuntaje;
-import bo.aportaya.transparencia.web.generado.ReputacionApi;
+import bo.aportaya.transparencia.aplicacion.ListarEtapas;
 import bo.aportaya.transparencia.web.generado.modelo.EntradaCertificado;
 import bo.aportaya.transparencia.web.generado.modelo.EntradaCierreAlerta;
 import bo.aportaya.transparencia.web.generado.modelo.EntradaCompensacion;
@@ -24,7 +27,6 @@ import bo.aportaya.transparencia.web.generado.modelo.EntradaRevocacionCertificad
 import bo.aportaya.transparencia.web.generado.modelo.EntradaRevocacionInsignia;
 import bo.aportaya.transparencia.web.generado.modelo.EntradaSellado;
 import bo.aportaya.transparencia.web.generado.modelo.EntradaSnapshot;
-import bo.aportaya.transparencia.web.generado.modelo.PuntajeDelUsuario;
 import bo.aportaya.transparencia.web.generado.modelo.SalidaCertificado;
 import bo.aportaya.transparencia.web.generado.modelo.SalidaEvaluacionRiesgo;
 import bo.aportaya.transparencia.web.generado.modelo.SalidaEventoReputacion;
@@ -42,16 +44,22 @@ import org.springframework.web.bind.annotation.RestController;
  * Las paginas de {@code /reputacion}.
  *
  * <p>Una sola clase porque el generador agrupa por el primer tramo de la ruta, y las
- * doce operaciones caen bajo {@code /reputacion}. La traduccion vive en
- * {@link MapeoDeTransparencia} y {@link MapeoDeReputacion}.
+ * doce operaciones caen bajo {@code /reputacion}. El puntaje propio y las etapas viven en
+ * {@link RutasDeEtapas}, y el perfil en el grupo en {@link RutasDePerfilEnGrupo}. La traduccion
+ * vive en {@link MapeoDeTransparencia} y {@link MapeoDeReputacion}.
  */
 @RestController
-public class ReputacionController implements ReputacionApi {
+public class ReputacionController extends RutasDeEtapas {
 
-    private final ConsultarPuntaje puntajes;
     private final CU70RegistrarEventoReputacion cu70;
     private final CU71RecalcularPuntaje cu71;
     private final CU72SellarBloque cu72;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.beans.factory.ObjectProvider<
+                    bo.aportaya.transparencia.aplicacion.CU72SellarDesdeElMayor>
+            desdeElMayor;
+
     private final CU74EvaluarInsignias cu74;
     private final CU75EmitirCertificado cu75;
     private final CU76PublicarResena cu76;
@@ -60,6 +68,8 @@ public class ReputacionController implements ReputacionApi {
 
     public ReputacionController(
             ConsultarPuntaje puntajes,
+            ListarEtapas etapas,
+            ConsultarEtapasDePersonas etapasDePersonas,
             CU70RegistrarEventoReputacion cu70,
             CU71RecalcularPuntaje cu71,
             CU72SellarBloque cu72,
@@ -68,7 +78,7 @@ public class ReputacionController implements ReputacionApi {
             CU76PublicarResena cu76,
             CU97EvaluarRiesgo cu97,
             SesionDeLaPeticion sesion) {
-        this.puntajes = puntajes;
+        super(sesion, puntajes, etapas, etapasDePersonas);
         this.cu70 = cu70;
         this.cu71 = cu71;
         this.cu72 = cu72;
@@ -77,26 +87,6 @@ public class ReputacionController implements ReputacionApi {
         this.cu76 = cu76;
         this.cu97 = cu97;
         this.sesion = sesion;
-    }
-
-    /**
-     * El puntaje de alguien, para quien tenga que decidir con el.
-     *
-     * <p>Quien no tiene historial no tiene cero: se responde SIN_HISTORIAL. Confundir
-     * «no se sabe» con «malo» le cerraria la puerta a todo el que empieza.
-     */
-    @Override
-    @Permiso("PARTICIPANTE")
-    public ResponseEntity<PuntajeDelUsuario> consultarPuntaje(UUID usuarioId) {
-        Traza.marcarCasoDeUso("CU-71", usuarioId.toString());
-
-        var puntaje = puntajes.ejecutar(usuarioId, sesion.actual());
-
-        var respuesta = new PuntajeDelUsuario();
-        respuesta.setTieneHistorial(puntaje.tieneHistorial());
-        respuesta.setPuntaje(puntaje.puntaje().toPlainString());
-        respuesta.setNivelDeConfianza(puntaje.nivelDeConfianza());
-        return ResponseEntity.ok(respuesta);
     }
 
     @Override
@@ -153,12 +143,40 @@ public class ReputacionController implements ReputacionApi {
         return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
     }
 
+    // F1.L5.M22: sellar escribe en la cadena; ya no lo cubre el permiso de LEER la bitacora.
     @Override
-    @Permiso("AUDITORIA_LEER")
+    @Permiso("CADENA_SELLAR")
+    @SuppressWarnings("deprecation") // la operacion esta deprecada en el contrato (F4.L5.M52) pero sigue vigente
     public ResponseEntity<SalidaSellado> sellarBloque(UUID idempotencyKey, EntradaSellado cuerpo) {
         Traza.marcarCasoDeUso("CU-72", cuerpo.getGrupoId().toString());
 
         var salida = cu72.sellar(MapeoDeReputacion.sellado(cuerpo), sesion.actual());
+
+        var respuesta = new SalidaSellado();
+        respuesta.setBloqueId(salida.bloqueId());
+        respuesta.setNumeroBloque(salida.numeroBloque());
+        respuesta.setHashAnterior(salida.hashAnterior());
+        respuesta.setRaizMerkle(salida.raizMerkle());
+        respuesta.setHashBloque(salida.hashBloque());
+        respuesta.setEntidadesSelladas(salida.entidadesSelladas());
+        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+    }
+
+    /** F4.L5.M52: el cuerpo dice que grupo y que periodo; los hechos los busca transparencia en su dueno. */
+    @Override
+    @Permiso("CADENA_SELLAR")
+    public ResponseEntity<SalidaSellado> sellarBloqueDesdeElMayor(
+            UUID idempotencyKey, bo.aportaya.transparencia.web.generado.modelo.EntradaSelladoDelMayor cuerpo) {
+        Traza.marcarCasoDeUso("CU-72", cuerpo.getGrupoId().toString());
+
+        var salida = desdeElMayor
+                .getObject()
+                .sellar(
+                        cuerpo.getGrupoId(),
+                        cuerpo.getMotivo().getValue(),
+                        cuerpo.getDesde(),
+                        cuerpo.getHasta(),
+                        sesion.actual());
 
         var respuesta = new SalidaSellado();
         respuesta.setBloqueId(salida.bloqueId());
@@ -218,13 +236,16 @@ public class ReputacionController implements ReputacionApi {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * H3.S7.M1: la calificacion se calcula solo con hechos; no hay calificaciones entre personas. Se retira la
+     * publicacion (410) sin borrar lo ya guardado. El caso de uso queda sin ruta hasta que se contraiga.
+     */
+    @Deprecated
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<SalidaResena> publicarResena(UUID idempotencyKey, EntradaResena cuerpo) {
-        Traza.marcarCasoDeUso("CU-76", cuerpo.getEvaluadoUsuarioId().toString());
-
-        var salida = cu76.publicar(MapeoDeReputacion.resena(cuerpo), sesion.actual());
-        return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeReputacion.resena(salida));
+        throw new OperacionRetirada(
+                CodigoError.de(76, 7), "Ya no hay calificaciones entre personas: la reputacion se calcula con hechos.");
     }
 
     @Override

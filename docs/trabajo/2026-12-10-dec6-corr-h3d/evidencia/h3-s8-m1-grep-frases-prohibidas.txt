@@ -1,0 +1,2 @@
+$ grep -rniE "el fondo cubre la entrega|una persona revisa" (html,ts,dart,java,json,yaml,sql,properties,py; sin docs/trabajo, docs/textos, build, node_modules)
+rc_grep=1 (1 = sin resultados)

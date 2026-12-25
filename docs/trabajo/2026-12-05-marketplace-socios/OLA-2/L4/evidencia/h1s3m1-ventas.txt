@@ -1,0 +1,11 @@
+$ yarn workspace @aportaya/portal-socios test --include='src/app/rutas/ventas/**/*.spec.ts'
+Automatically searching for and using Vitest configuration file.
+❯ Building...
+✔ Building...
+Application bundle generation complete. [4.059 seconds] - 2026-12-05T14:35:00.325Z
+ RUN  v4.1.11 /home/user/PasanakuBackend/apps/portal-socios
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  14:35:00
+   Duration  1.90s (transform 317ms, setup 326ms, import 352ms, tests 553ms, environment 516ms)
+exit=0

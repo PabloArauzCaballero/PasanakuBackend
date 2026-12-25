@@ -1,0 +1,5 @@
+$ ./gradlew :servicios:notificaciones:test --tests "*ConsumidorDeAvisosDelCicloKafkaTest*"
+exit=0
+tests="13" skipped="0" failures="0" errors="0"
+# pactos leidos: contratos/pactos/aportes-notificaciones-aporte-cobrado.json, nucleo-financiero-notificaciones-aporte-aplicado.json, nucleo-financiero-notificaciones-aporte-no-aplicado.json
+# invalidos (IllegalArgumentException -> DLT sin reintento): sin-usuario, moneda-desconocida, monto-cero, monto-negativo, tres-decimales, pago-no-uuid, no-es-objeto, no-es-json, sin cabecera event_id

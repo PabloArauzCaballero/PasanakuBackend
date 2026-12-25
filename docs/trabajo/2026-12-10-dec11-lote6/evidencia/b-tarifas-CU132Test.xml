@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.tarifas.CU132Test" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-10T22:08:58.501Z" hostname="vm" time="9.652">
+  <properties/>
+  <testcase name="Rechaza en la base a quien aprueba lo que propuso y un valor negativo (R-TAR-14, R-TAR-15)" classname="bo.aportaya.tarifas.CU132Test" time="0.987"/>
+  <testcase name="Rechaza reutilizar la misma clave de propuesta con distinta fuente, referencia o fecha" classname="bo.aportaya.tarifas.CU132Test" time="0.126"/>
+  <testcase name="rechaza: D34 · el tope del recargo es a lo sumo la cuota: 100 % entra y 100,01 % no (R-GRP-22, art. 534)" classname="bo.aportaya.tarifas.CU132Test" time="0.066"/>
+  <testcase name="Dado un código de parámetro que no existe · Cuando se consulta su historial · Entonces falla con AP-CU132-01" classname="bo.aportaya.tarifas.CU132Test" time="0.026"/>
+  <testcase name="Dada una versión de parámetro propuesta por una persona · Cuando la misma persona intenta aprobarla · Entonces la aprobación se rechaza y la versión sigue PROPUESTA" classname="bo.aportaya.tarifas.CU132Test" time="0.064"/>
+  <testcase name="Dado un parámetro con versiones aprobadas y propuestas · Cuando se consulta su historial · Entonces devuelve todas las versiones en orden de vigencia descendente" classname="bo.aportaya.tarifas.CU132Test" time="0.129"/>
+  <testcase name="Dada una versión de parámetro propuesta por una persona · Cuando otra persona la aprueba con su propio token · Entonces la versión queda APROBADA y rige desde su vigencia" classname="bo.aportaya.tarifas.CU132Test" time="0.093"/>
+  <testcase name="Dado un grupo que ya congeló un parámetro en un nivel · Cuando se intenta congelar otra versión del mismo parámetro y nivel para ese grupo · Entonces se rechaza y el grupo conserva la versión que congeló al iniciar" classname="bo.aportaya.tarifas.CU132Test" time="0.137"/>
+  <testcase name="Rechaza una segunda aprobación de otra persona: no reescribe la primera" classname="bo.aportaya.tarifas.CU132Test" time="0.089"/>
+  <testcase name="Dada una versión de parámetro APROBADA · Cuando alguien intenta cambiar su valor o borrarla · Entonces se rechaza y la corrección exige una versión nueva" classname="bo.aportaya.tarifas.CU132Test" time="0.124"/>
+  <testcase name="rechaza: D34 · la tasa del recargo de 3 % mensual entra y 3,01 % no (R-GRP-22, art. 409): 422 con motivo, no 500" classname="bo.aportaya.tarifas.CU132Test" time="0.056"/>
+  <testcase name="Reintento · repetir la propuesta con la misma clave no crea otra fila" classname="bo.aportaya.tarifas.CU132Test" time="0.06"/>
+  <system-out><![CDATA[22:08:58.583 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+22:08:58.586 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+22:08:58.611 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+22:08:58.849 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+22:08:59.252 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+22:08:59.254 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+22:08:59.274 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+22:08:59.384 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+22:08:59.392 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+22:08:59.541 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 209003e35df0aa4749237d21f91a98cf2156789c55c98914175ab4cb5e09af53
+22:08:59.852 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.467577655S
+22:08:59.857 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+22:08:59.858 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+22:08:59.858 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+22:08:59.859 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+22:09:00.238 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: f77285d8cec59d167aa23f01762cb99021946335a1a8d16b55aca19ba0ecec47
+22:09:01.553 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.694723334S
+22:09:01.555 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32825/pasanaku?loggerLevel=OFF)
+22:09:06.315 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+22:09:06.316 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: Want to hide some legacy columns from your queries? Use jOOQ's hidden column support: https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-database/codegen-database-hidden-columns/
+
+22:09:06.543 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "erp.presupuesto_creado",
+  "description": "Carga de aportaya.erp.presupuesto_creado. Extraido de: servicios/erp/src/main/java/bo/aportaya/erp/aplicacion/CU101Presupuestar.java",
+  "type": "object",
+  "properties": {
+    "centroCostoId": {
+      "type": "string"
+    },
+    "partidas": {},
+    "total": {}
+  },
+  "required": [
+    "centroCostoId",
+    "partidas",
+    "total"
+  ],
+  "additionalProperties": false
+}

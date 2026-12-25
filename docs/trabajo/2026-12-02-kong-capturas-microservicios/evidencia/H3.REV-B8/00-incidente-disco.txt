@@ -1,0 +1,14 @@
+# REV-B8 §0 incidente de ENTORNO (no es FAIL de Kong) — copia literal de la salida de s0.sh a las 01:29:25Z
+# El disco de la Mac se lleno (no por este revisor: su scratch ocupaba 14 MB y todavia no habia construido nada),
+# containerd de Docker Desktop quedo con errores de I/O. La sesion del MVP reinicio Docker Desktop; volvio 01:40:48Z.
+$ df -h /System/Volumes/Data
+/dev/disk3s5   460Gi   421Gi   119Mi   100%    5.8M  1.2M   83%   /System/Volumes/Data
+$ docker system df
+Error response from daemon: failed to retrieve image list: rpc error: code = Unknown desc = blob sha256:f5cbc081c256... expected at /var/lib/desktop-containerd/daemon/io.containerd.content.v1.content/blobs/sha256/f5cbc081c256...: input/output error
+$ docker run --rm -e KONG_DATABASE=off kong:3.9.1 kong version
+docker: Error response from daemon: rpc error: code = Unknown desc = blob sha256:76c14b93e989... expected at ...: input/output error
+
+# Tras el reinicio (espera2.sh, docker info cada 15 s, tope 10 min):
+DOCKER OK intento 2 2026-12-04T01:40:48Z
+/dev/disk3s5     460Gi   397Gi    23Gi    95%    5.0M  243M    2%   /System/Volumes/Data
+# 01:40:52Z: `docker run --rm kong:3.9.1 kong version` -> 3.9.1 · `docker system df` -> "rw layer snapshot not found for container cb01ec419ced" (contenedor ajeno, residuo del corte)

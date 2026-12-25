@@ -1,0 +1,1027 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+Downloading packages...
+! google_mlkit_commons 0.13.0 from path terceros/google_mlkit_commons (overridden)
+! google_mlkit_face_detection 0.15.1 from path terceros/google_mlkit_face_detection (overridden)
+Got dependencies!
+70 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/user/PasanakuBackend/apps/movil/test/widget/paso_perfil_transaccional_test.dart
+00:00 +0: /home/user/PasanakuBackend/apps/movil/test/widget/paso_perfil_transaccional_test.dart: las actividades entran en un renglón y existe «Otra»
+00:00 +1: /home/user/PasanakuBackend/apps/movil/test/widget/paso_perfil_transaccional_test.dart: la actividad muestra bloque y tarjeta de confianza
+00:00 +2: /home/user/PasanakuBackend/apps/movil/test/widget/shell_por_ancho_test.dart: celular 360: barra inferior de siempre, sin menú lateral
+00:01 +3: /home/user/PasanakuBackend/apps/movil/test/widget/shell_por_ancho_test.dart: celular 360: barra inferior de siempre, sin menú lateral
+00:01 +4: /home/user/PasanakuBackend/apps/movil/test/widget/paso_perfil_transaccional_test.dart: «Otra» pide «¿Cuál?» y no deja seguir sin escribirla
+00:01 +5: /home/user/PasanakuBackend/apps/movil/test/widget/paso_perfil_transaccional_test.dart: «Otra» pide «¿Cuál?» y no deja seguir sin escribirla
+00:01 +6: /home/user/PasanakuBackend/apps/movil/test/widget/paso_perfil_transaccional_test.dart: «Otra» pide «¿Cuál?» y no deja seguir sin escribirla
+00:01 +7: /home/user/PasanakuBackend/apps/movil/test/widget/paso_perfil_transaccional_test.dart: «Otra» pide «¿Cuál?» y no deja seguir sin escribirla
+00:01 +8: /home/user/PasanakuBackend/apps/movil/test/widget/paso_perfil_transaccional_test.dart: «Otra» pide «¿Cuál?» y no deja seguir sin escribirla
+00:01 +9: /home/user/PasanakuBackend/apps/movil/test/widget/shell_por_ancho_test.dart: escritorio 1280: menú lateral fijo, sin barra inferior
+00:01 +10: /home/user/PasanakuBackend/apps/movil/test/widget/paso_perfil_transaccional_test.dart: con una actividad de la lista, «¿Cuál?» no aparece
+00:02 +11: /home/user/PasanakuBackend/apps/movil/test/widget/paso_perfil_transaccional_test.dart: con una actividad de la lista, «¿Cuál?» no aparece
+00:02 +12: /home/user/PasanakuBackend/apps/movil/test/widget/paso_perfil_transaccional_test.dart: con una actividad de la lista, «¿Cuál?» no aparece
+00:02 +13: /home/user/PasanakuBackend/apps/movil/test/widget/shell_por_ancho_test.dart: el menú navega y enciende la entrada
+00:02 +14: /home/user/PasanakuBackend/apps/movil/test/widget/shell_por_ancho_test.dart: R-D-01/02: el lector de pantalla ve cada entrada y el logo, con tap
+00:02 +15: /home/user/PasanakuBackend/apps/movil/test/widget/cobro_de_recarga_test.dart: muestra el QR de la orden, el sello de prueba y el saldo actual
+00:03 +16: /home/user/PasanakuBackend/apps/movil/test/widget/cobro_de_recarga_test.dart: muestra el QR de la orden, el sello de prueba y el saldo actual
+00:03 +17: /home/user/PasanakuBackend/apps/movil/test/widget/cobro_de_recarga_test.dart: muestra el QR de la orden, el sello de prueba y el saldo actual
+00:03 +18: /home/user/PasanakuBackend/apps/movil/test/widget/shell_por_ancho_test.dart: R-D-06: la campana conserva el menú y va en columna de lectura
+00:03 +19: /home/user/PasanakuBackend/apps/movil/test/widget/cobro_de_recarga_test.dart: simular el pago sube el saldo DESDE el anterior, no desde cero, y termina exacto
+00:03 +20: /home/user/PasanakuBackend/apps/movil/test/widget/cobro_de_recarga_test.dart: simular el pago sube el saldo DESDE el anterior, no desde cero, y termina exacto
+00:03 +21: /home/user/PasanakuBackend/apps/movil/test/widget/cobro_de_recarga_test.dart: simular el pago sube el saldo DESDE el anterior, no desde cero, y termina exacto
+00:03 +22: /home/user/PasanakuBackend/apps/movil/test/widget/cobro_de_recarga_test.dart: si el pago falla, lo dice con su texto, el saldo no cambia y el reintento usa la misma clave
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU10-05 traza=traza-pago-de-prueba
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU10-05 traza=traza-pago-de-prueba
+00:04 +23: /home/user/PasanakuBackend/apps/movil/test/widget/cobro_de_recarga_test.dart: FLUJO-QR-001: una build sin PAGOS_DE_PRUEBA no ofrece simular aunque el QR sea de PRUEBA
+00:04 +24: /home/user/PasanakuBackend/apps/movil/test/widget/cobro_de_recarga_test.dart: CORR-A H1.S2.M4 · doble toque en «Simular pago»: un solo pedido y una sola acreditación
+00:04 +25: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_correo_test.dart: correcto: el campo Correo trae el correo de la cuenta
+00:04 +26: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_correo_test.dart: correcto: el campo Correo trae el correo de la cuenta
+00:04 +27: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_correo_test.dart: correcto: el campo Correo trae el correo de la cuenta
+00:05 +28: /home/user/PasanakuBackend/apps/movil/test/widget/visor_sin_aumento_test.dart: correcto un cuadro 9:16 en un iPhone (390×763) no se estira: conserva 9:16 y ocupa todo el ancho
+00:05 +29: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_correo_test.dart: el correo se ve pero no se edita, y no hay «Guardar» (2026-10-19)
+00:05 +30: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_correo_test.dart: el correo se ve pero no se edita, y no hay «Guardar» (2026-10-19)
+00:05 +31: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_correo_test.dart: el correo se ve pero no se edita, y no hay «Guardar» (2026-10-19)
+00:05 +32: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_correo_test.dart: el correo se ve pero no se edita, y no hay «Guardar» (2026-10-19)
+00:05 +33: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_correo_test.dart: el correo se ve pero no se edita, y no hay «Guardar» (2026-10-19)
+00:05 +34: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_correo_test.dart: el correo se ve pero no se edita, y no hay «Guardar» (2026-10-19)
+00:05 +35: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_correo_test.dart: el correo se ve pero no se edita, y no hay «Guardar» (2026-10-19)
+00:05 +36: /home/user/PasanakuBackend/apps/movil/test/widget/visor_sin_aumento_test.dart: orientación (R-B-06) en vertical 9:16, en apaisado 16:9
+00:05 +37: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_correo_test.dart: límite: una cuenta sin correo deja el campo vacío, sin inventar uno
+00:05 +38: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_correo_test.dart: límite: una cuenta sin correo deja el campo vacío, sin inventar uno
+00:05 +39: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_correo_test.dart: inválido: si la consulta falla el perfil sigue usable y el campo queda para escribir
+API rechazo GET <ruta-omitida> HTTP 503 codigo=AP-GW-503 traza=t-perfil
+API rechazo GET <ruta-omitida> HTTP 503 codigo=AP-GW-503 traza=t-perfil
+00:06 +40: /home/user/PasanakuBackend/apps/movil/test/widget/canal_de_verificacion_test.dart: un solo canal se informa sin dibujar un selector
+00:06 +41: /home/user/PasanakuBackend/apps/movil/test/widget/canal_de_verificacion_test.dart: un solo canal se informa sin dibujar un selector
+00:06 +42: /home/user/PasanakuBackend/apps/movil/test/widget/canal_de_verificacion_test.dart: un solo canal se informa sin dibujar un selector
+00:06 +43: /home/user/PasanakuBackend/apps/movil/test/widget/canal_de_verificacion_test.dart: un solo canal se informa sin dibujar un selector
+00:06 +44: /home/user/PasanakuBackend/apps/movil/test/widget/canal_de_verificacion_test.dart: un solo canal se informa sin dibujar un selector
+00:06 +45: /home/user/PasanakuBackend/apps/movil/test/widget/activacion_de_inicio_test.dart: Inicio (datos simulados, ver evidencia) correcto: persona nueva ve 0 de 3 y los tres pasos
+00:07 +46: /home/user/PasanakuBackend/apps/movil/test/widget/acceso_escanear_test.dart: correcto: el botón del medio de la barra abre el escáner de invitaciones (ADR-053, A6: escanear dejó la cabecera del inicio)
+00:07 +47: /home/user/PasanakuBackend/apps/movil/test/widget/acceso_escanear_test.dart: correcto: el botón del medio de la barra abre el escáner de invitaciones (ADR-053, A6: escanear dejó la cabecera del inicio)
+00:07 +48: /home/user/PasanakuBackend/apps/movil/test/widget/acceso_escanear_test.dart: correcto: el botón del medio de la barra abre el escáner de invitaciones (ADR-053, A6: escanear dejó la cabecera del inicio)
+00:07 +49: /home/user/PasanakuBackend/apps/movil/test/widget/acceso_escanear_test.dart: correcto: el botón del medio de la barra abre el escáner de invitaciones (ADR-053, A6: escanear dejó la cabecera del inicio)
+00:07 +50: /home/user/PasanakuBackend/apps/movil/test/widget/acceso_escanear_test.dart: correcto: el botón del medio de la barra abre el escáner de invitaciones (ADR-053, A6: escanear dejó la cabecera del inicio)
+00:08 +51: /home/user/PasanakuBackend/apps/movil/test/widget/capa_de_bloqueo_interaccion_test.dart: arranque en frío: la huella se pide recién cuando la app queda al frente
+00:08 +52: /home/user/PasanakuBackend/apps/movil/test/widget/capa_de_bloqueo_test.dart: sesión activa queda bajo candado al hidratar antes de operar
+00:08 +53: /home/user/PasanakuBackend/apps/movil/test/widget/capa_de_bloqueo_test.dart: sesión activa queda bajo candado al hidratar antes de operar
+00:09 +54: /home/user/PasanakuBackend/apps/movil/test/widget/capa_de_bloqueo_test.dart: sesión activa queda bajo candado al hidratar antes de operar
+00:09 +55: /home/user/PasanakuBackend/apps/movil/test/widget/capa_de_bloqueo_test.dart: sesión activa queda bajo candado al hidratar antes de operar
+00:09 +56: /home/user/PasanakuBackend/apps/movil/test/widget/capa_de_bloqueo_test.dart: sesión activa queda bajo candado al hidratar antes de operar
+00:09 +57: /home/user/PasanakuBackend/apps/movil/test/widget/capa_de_bloqueo_test.dart: al volver tras más de 60 s en segundo plano bloquea
+00:09 +58: /home/user/PasanakuBackend/apps/movil/test/widget/capa_de_bloqueo_test.dart: inactive y resumed no simulan salida por hoja del sistema
+00:09 +59: /home/user/PasanakuBackend/apps/movil/test/widget/capa_de_bloqueo_test.dart: tras cancelar biometría, una nueva vuelta de segundo plano reintenta
+00:09 +60: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_modal_test.dart: hoja modal abierto: el menú no se toca, no toma foco ni se lee
+00:10 +61: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_modal_test.dart: hoja modal abierto: el menú no se toca, no toma foco ni se lee
+00:10 +62: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_modal_test.dart: hoja modal abierto: el menú no se toca, no toma foco ni se lee
+00:10 +63: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_modal_test.dart: hoja modal abierto: el menú no se toca, no toma foco ni se lee
+00:11 +64: /home/user/PasanakuBackend/apps/movil/test/widget/bloqueo_plataforma_test.dart: release + seguridad crítica no soportada: pantalla de bloqueo, y el builder NUNCA se llama
+00:11 +65: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_modal_test.dart: diálogo abierto: el menú no se toca, no toma foco ni se lee
+00:11 +66: /home/user/PasanakuBackend/apps/movil/test/widget/bloqueo_plataforma_test.dart: release + capacidades plenas: se construye la app real, sin pantalla de bloqueo
+00:11 +67: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_modal_test.dart: R-D-16: en la bandeja sigue encendida la entrada de abajo
+00:11 +68: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_modal_test.dart: R-D-16: en la bandeja sigue encendida la entrada de abajo
+00:11 +69: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_modal_test.dart: R-D-16: en la bandeja sigue encendida la entrada de abajo
+00:11 +70: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_modal_test.dart: R-D-19.1: hoja abierta y la URL va a otra rama: el menú funciona
+00:12 +71: /home/user/PasanakuBackend/apps/movil/test/widget/alta_no_se_bloquea_test.dart: sin sesión, volver tras más de 60 s no bloquea el alta ni pierde lo cargado
+00:13 +72: /home/user/PasanakuBackend/apps/movil/test/widget/alta_no_se_bloquea_test.dart: sin sesión, volver tras más de 60 s no bloquea el alta ni pierde lo cargado
+00:13 +73: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_modal_test.dart: R-D-19.3: hoja en la rama A, ir a B y volver a A: en B el menú anda; en A la hoja sigue abierta (la rama conserva su pila) y el menú vuelve a quedar detrás
+00:13 +74: /home/user/PasanakuBackend/apps/movil/test/widget/alta_no_se_bloquea_test.dart: sin sesión, cinco minutos leyendo el alta no la bloquean
+00:14 +75: /home/user/PasanakuBackend/apps/movil/test/widget/paso_capturas_test.dart: (setUpAll)
+00:14 +75: /home/user/PasanakuBackend/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+00:14 +76: /home/user/PasanakuBackend/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+00:14 +77: /home/user/PasanakuBackend/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+00:14 +78: /home/user/PasanakuBackend/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+00:14 +79: /home/user/PasanakuBackend/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+00:15 +80: /home/user/PasanakuBackend/apps/movil/test/widget/deep_link_test.dart: app cerrada: aportaya://billetera abre /billetera/inicio
+Enlace recibido por el enrutador: aportaya://billetera
+00:15 +81: /home/user/PasanakuBackend/apps/movil/test/widget/deep_link_test.dart: app cerrada: aportaya://billetera abre /billetera/inicio
+00:16 +82: /home/user/PasanakuBackend/apps/movil/test/widget/paso_capturas_test.dart: el botón de pautas abre el contenido disponible
+00:16 +83: /home/user/PasanakuBackend/apps/movil/test/widget/deep_link_test.dart: app abierta: navegar a un deep link también redirige
+Enlace recibido por el enrutador: aportaya://billetera
+00:16 +84: /home/user/PasanakuBackend/apps/movil/test/widget/paso_capturas_test.dart: volver de prueba de vida actualiza las capturas y el carrusel
+00:16 +84: /home/user/PasanakuBackend/apps/movil/test/widget/deep_link_test.dart: una invitación externa abre su destino sin sesión ni pestañas
+Enlace recibido por el enrutador: aportaya://unirse
+00:16 +85: /home/user/PasanakuBackend/apps/movil/test/widget/paso_capturas_test.dart: volver de prueba de vida actualiza las capturas y el carrusel
+00:16 +86: /home/user/PasanakuBackend/apps/movil/test/widget/paso_capturas_test.dart: volver de prueba de vida actualiza las capturas y el carrusel
+00:16 +87: /home/user/PasanakuBackend/apps/movil/test/widget/deep_link_test.dart: las pautas abren directamente sin sesión ni shell
+00:16 +88: loading /home/user/PasanakuBackend/apps/movil/test/widget/portada_test.dart
+00:17 +88: /home/user/PasanakuBackend/apps/movil/test/widget/portada_test.dart: la app abre en la bienvenida, no adentro de la billetera
+00:17 +89: /home/user/PasanakuBackend/apps/movil/test/widget/hoja_antes_de_escanear_test.dart: solo abre el escáner después de cerrar la hoja y muestra la pauta de iOS
+00:18 +90: /home/user/PasanakuBackend/apps/movil/test/widget/hoja_antes_de_escanear_test.dart: solo abre el escáner después de cerrar la hoja y muestra la pauta de iOS
+00:18 +91: /home/user/PasanakuBackend/apps/movil/test/widget/portada_test.dart: la bienvenida está centrada
+00:18 +92: /home/user/PasanakuBackend/apps/movil/test/widget/portada_test.dart: marca, titular, garantías y botones entran en ese orden
+00:18 +93: /home/user/PasanakuBackend/apps/movil/test/widget/portada_test.dart: las puertas no reciben toques antes de hacerse visibles
+00:18 +94: /home/user/PasanakuBackend/apps/movil/test/widget/portada_test.dart: arrancando la app de verdad —no solo el enrutador— se llega a la bienvenida
+00:18 +95: /home/user/PasanakuBackend/apps/movil/test/widget/portada_test.dart: «Ya tengo cuenta» lleva al ingreso, sin barra de pestañas
+00:18 +96: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_pantallas_test.dart: movimientos escritorio: tabla con encabezados y el sentido en palabras
+00:19 +97: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_pantallas_test.dart: movimientos escritorio: tabla con encabezados y el sentido en palabras
+00:19 +98: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_pantallas_test.dart: movimientos escritorio: tabla con encabezados y el sentido en palabras
+00:19 +99: /home/user/PasanakuBackend/apps/movil/test/widget/portada_test.dart: el tour sigue teniendo cuatro láminas
+00:19 +100: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_pantallas_test.dart: movimientos celular: las filas de siempre, sin tabla
+00:19 +101: /home/user/PasanakuBackend/apps/movil/test/widget/portada_test.dart: «Siguiente» recorre las láminas, y «Empezar» abre el alta
+00:19 +102: /home/user/PasanakuBackend/apps/movil/test/widget/portada_test.dart: «Siguiente» recorre las láminas, y «Empezar» abre el alta
+00:19 +103: /home/user/PasanakuBackend/apps/movil/test/widget/portada_test.dart: «Siguiente» recorre las láminas, y «Empezar» abre el alta
+00:19 +104: /home/user/PasanakuBackend/apps/movil/test/widget/portada_test.dart: «Siguiente» recorre las láminas, y «Empezar» abre el alta
+00:19 +105: /home/user/PasanakuBackend/apps/movil/test/widget/portada_test.dart: «Siguiente» recorre las láminas, y «Empezar» abre el alta
+00:19 +106: /home/user/PasanakuBackend/apps/movil/test/widget/portada_test.dart: «Siguiente» recorre las láminas, y «Empezar» abre el alta
+00:19 +107: /home/user/PasanakuBackend/apps/movil/test/widget/portada_test.dart: «Saltar» va directo al alta, sin barra de pestañas
+00:20 +108: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_extracto_test.dart: sin período pide elegirlo, con una acción primaria
+00:20 +109: /home/user/PasanakuBackend/apps/movil/test/widget/pie_de_prueba_de_vida_test.dart: cuenta deja visible siempre la toma manual
+00:20 +110: /home/user/PasanakuBackend/apps/movil/test/widget/pie_de_prueba_de_vida_test.dart: cuenta deja visible siempre la toma manual
+00:20 +111: /home/user/PasanakuBackend/apps/movil/test/widget/pie_de_prueba_de_vida_test.dart: cuenta deja visible siempre la toma manual
+00:21 +112: /home/user/PasanakuBackend/apps/movil/test/widget/pie_de_prueba_de_vida_test.dart: foto tomada muestra la indicación siguiente
+00:21 +113: /home/user/PasanakuBackend/apps/movil/test/widget/pie_de_prueba_de_vida_test.dart: fase completa presenta el mensaje y el botón Continuar
+00:21 +114: /home/user/PasanakuBackend/apps/movil/test/widget/tarjeta_de_capturas_test.dart: permiso denegado (reintentable) ofrece galería sin captura manual
+00:21 +115: /home/user/PasanakuBackend/apps/movil/test/widget/miniaturas_de_vida_test.dart: anuncia cada estado y solo permite repetir la rechazada
+00:21 +116: /home/user/PasanakuBackend/apps/movil/test/widget/miniaturas_de_vida_test.dart: anuncia cada estado y solo permite repetir la rechazada
+00:22 +117: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_aportar_test.dart: sin canal, sin referencia y sin monto editable
+00:23 +118: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+00:23 +119: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+00:23 +120: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+00:23 +121: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+00:23 +121: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_aportar_test.dart: inválido: si el cobro falla, no hay tilde ni vibración de éxito
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU21-03 traza=t
+00:23 +122: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+00:23 +123: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+00:23 +123: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_aportar_test.dart: inválido: saldo insuficiente muestra el texto de la app, no el del servidor
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU21-03 traza=t
+00:23 +124: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+00:23 +125: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+00:23 +125: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_aportar_test.dart: inválido (doble del gateway): sin la ruta (AP-VAL-05) no deja pagar a ciegas
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-VAL-05 traza=t
+00:23 +126: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+00:23 +127: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: muestra el cierre en curso y no duplica el cierre
+00:24 +128: /home/user/PasanakuBackend/apps/movil/test/widget/tienda_en_la_barra_test.dart: la barra tiene «Tienda» y abre la tienda de aliados
+00:25 +129: /home/user/PasanakuBackend/apps/movil/test/widget/pautas_publicas_golden_test.dart: captura pautas públicas en 360 dp
+00:25 +130: /home/user/PasanakuBackend/apps/movil/test/widget/tienda_en_la_barra_test.dart: desde la tienda se vuelve a los grupos y a las otras pestañas
+00:25 +131: /home/user/PasanakuBackend/apps/movil/test/widget/tienda_en_la_barra_test.dart: sin sesión, la tienda lleva al ingreso (ruta privada)
+00:25 +132: /home/user/PasanakuBackend/apps/movil/test/widget/tienda_en_la_barra_test.dart: a 320 px la barra real (Inicio · Grupos · [QR] · Tienda · Perfil) tiene el QR al centro y pasa el área táctil
+00:26 +133: /home/user/PasanakuBackend/apps/movil/test/widget/tienda_en_la_barra_test.dart: en oscuro también se dibuja
+00:26 +134: /home/user/PasanakuBackend/apps/movil/test/widget/tienda_en_la_barra_test.dart: en oscuro también se dibuja
+00:26 +135: /home/user/PasanakuBackend/apps/movil/test/widget/heroe_del_grupo_test.dart: correcto: abrir el grupo desde la tarjeta hace volar el nombre
+00:27 +136: /home/user/PasanakuBackend/apps/movil/test/widget/heroe_del_grupo_test.dart: correcto: abrir el grupo desde la tarjeta hace volar el nombre
+00:27 +137: /home/user/PasanakuBackend/apps/movil/test/widget/heroe_del_grupo_test.dart: correcto: abrir el grupo desde la tarjeta hace volar el nombre
+00:27 +138: /home/user/PasanakuBackend/apps/movil/test/widget/ilustracion_de_pauta_golden_test.dart: golden de las nueve escenas de ejemplo
+00:28 +139: /home/user/PasanakuBackend/apps/movil/test/widget/ilustracion_de_pauta_golden_test.dart: golden de las nueve escenas de ejemplo
+00:28 +140: /home/user/PasanakuBackend/apps/movil/test/widget/ilustracion_de_pauta_golden_test.dart: golden de las nueve escenas de ejemplo
+00:28 +141: /home/user/PasanakuBackend/apps/movil/test/widget/ilustracion_de_pauta_golden_test.dart: golden de las nueve escenas de ejemplo
+00:28 +142: /home/user/PasanakuBackend/apps/movil/test/widget/ilustracion_de_pauta_golden_test.dart: golden de las nueve escenas de ejemplo
+00:28 +143: /home/user/PasanakuBackend/apps/movil/test/widget/ilustracion_de_pauta_golden_test.dart: golden de las nueve escenas de ejemplo
+00:28 +144: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_marco_test.dart: shellALaVista: pestañas sí; una ruta de arriba apilada encima, no
+00:28 +145: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_marco_test.dart: con el enrutador real: avisos con menú; el alta en columna; sin romper el cuadro
+00:29 +146: /home/user/PasanakuBackend/apps/movil/test/widget/enlace_en_caliente_test.dart: correcto con la portada abierta, el enlace del SO abre la invitación
+Enlace recibido por el enrutador: aportaya://unirse
+00:29 +147: /home/user/PasanakuBackend/apps/movil/test/widget/enlace_en_caliente_test.dart: límite el mismo enlace entregado dos veces deja una sola invitación
+Enlace recibido por el enrutador: aportaya://unirse
+Enlace recibido por el enrutador: aportaya://unirse
+00:30 +148: /home/user/PasanakuBackend/apps/movil/test/widget/paso_capturas_responsive_test.dart: el peek oculta títulos vecinos y conserva los rótulos
+00:30 +148: /home/user/PasanakuBackend/apps/movil/test/widget/enlace_en_caliente_test.dart: límite dos enlaces seguidos: gana el último que entregó el SO
+Enlace recibido por el enrutador: aportaya://unirse
+Enlace recibido por el enrutador: aportaya://unirse
+00:30 +149: /home/user/PasanakuBackend/apps/movil/test/widget/paso_capturas_responsive_test.dart: el peek oculta títulos vecinos y conserva los rótulos
+00:30 +149: /home/user/PasanakuBackend/apps/movil/test/widget/enlace_en_caliente_test.dart: límite el enlace que llega mientras se hidrata la sesión (sin enrutador todavía) abre la invitación al terminar
+Enlace recibido por el enrutador: aportaya://unirse
+00:30 +150: /home/user/PasanakuBackend/apps/movil/test/widget/paso_capturas_responsive_test.dart: el peek oculta títulos vecinos y conserva los rótulos
+00:30 +151: /home/user/PasanakuBackend/apps/movil/test/widget/enlace_en_caliente_test.dart: inválido un esquema ajeno no abre la invitación ni rompe la app
+00:30 +152: /home/user/PasanakuBackend/apps/movil/test/widget/enlace_en_caliente_test.dart: inválido un código mal formado no muestra la invitación como válida
+Enlace recibido por el enrutador: aportaya://unirse
+00:31 +153: /home/user/PasanakuBackend/apps/movil/test/widget/datos_entre_pantallas_test.dart: avatar del integrante soy yo y tengo foto: se ve la foto
+00:31 +154: /home/user/PasanakuBackend/apps/movil/test/widget/camino_de_etapas_test.dart: puntaje 575 → Etapa 2 · En marcha, 50 % hacia Constante (dark)
+00:31 +155: /home/user/PasanakuBackend/apps/movil/test/widget/camino_de_etapas_test.dart: puntaje 575 → Etapa 2 · En marcha, 50 % hacia Constante (dark)
+00:31 +156: /home/user/PasanakuBackend/apps/movil/test/widget/camino_de_etapas_test.dart: puntaje 575 → Etapa 2 · En marcha, 50 % hacia Constante (dark)
+00:31 +157: /home/user/PasanakuBackend/apps/movil/test/widget/datos_entre_pantallas_test.dart: cambiar de pestaña cierra el teclado y vuelve a pedir lo que la pantalla de atrás escucha
+00:31 +158: /home/user/PasanakuBackend/apps/movil/test/widget/datos_entre_pantallas_test.dart: cambiar de pestaña cierra el teclado y vuelve a pedir lo que la pantalla de atrás escucha
+00:32 +159: /home/user/PasanakuBackend/apps/movil/test/widget/camino_de_etapas_test.dart: puntaje 1000 → Etapa 10 · Pilar, sin siguiente y con la barra llena
+00:32 +160: /home/user/PasanakuBackend/apps/movil/test/widget/camino_de_etapas_test.dart: con movimiento reducido la barra aparece ya en su valor
+00:32 +161: /home/user/PasanakuBackend/apps/movil/test/widget/camino_de_etapas_test.dart: el camino muestra todas las etapas con su estado (dark)
+00:32 +162: /home/user/PasanakuBackend/apps/movil/test/widget/camino_de_etapas_test.dart: el camino muestra todas las etapas con su estado (light)
+00:32 +163: /home/user/PasanakuBackend/apps/movil/test/widget/camino_de_etapas_test.dart: sin historial: Etapa 1 · Inicial, nunca un cero ni un vacío
+00:32 +164: /home/user/PasanakuBackend/apps/movil/test/widget/camino_de_etapas_test.dart: catálogo vacío: orienta en vez de dibujar un camino mudo
+00:32 +165: /home/user/PasanakuBackend/apps/movil/test/widget/camino_de_etapas_test.dart: si el catálogo falla se ve el error con reintento
+00:32 +166: /home/user/PasanakuBackend/apps/movil/test/widget/camino_de_etapas_test.dart: solo un desbloqueo VIGENTE se anuncia
+00:32 +167: /home/user/PasanakuBackend/apps/movil/test/widget/camino_de_etapas_test.dart: el rótulo numera las etapas y deja sin número la de recuperación
+00:32 +168: /home/user/PasanakuBackend/apps/movil/test/widget/camino_de_etapas_test.dart: las cifras de la etapa son enteras y no inventan valores
+00:32 +169: /home/user/PasanakuBackend/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+00:33 +170: /home/user/PasanakuBackend/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+00:33 +171: /home/user/PasanakuBackend/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+00:33 +172: /home/user/PasanakuBackend/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+00:33 +173: /home/user/PasanakuBackend/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+00:33 +174: /home/user/PasanakuBackend/apps/movil/test/widget/roles_color_acento_test.dart: el tipo de movimiento no es un estado verde: Brightness.light
+00:33 +175: /home/user/PasanakuBackend/apps/movil/test/widget/crear_grupo_etapa_test.dart: sin tocar el selector, crear no manda etapa: vale la del servidor
+00:33 +176: /home/user/PasanakuBackend/apps/movil/test/widget/crear_grupo_etapa_test.dart: sin tocar el selector, crear no manda etapa: vale la del servidor
+00:34 +177: /home/user/PasanakuBackend/apps/movil/test/widget/crear_grupo_etapa_test.dart: una etapa más baja elegida viaja en etapaMinima
+00:34 +178: /home/user/PasanakuBackend/apps/movil/test/widget/idioma_test.dart: teléfono en inglés: el selector de fecha sale en español
+00:35 +179: /home/user/PasanakuBackend/apps/movil/test/widget/idioma_test.dart: teléfono en inglés: el selector de fecha sale en español
+00:35 +179: /home/user/PasanakuBackend/apps/movil/test/widget/crear_grupo_etapa_test.dart: si el catálogo falla, lo dice, ofrece reintentar y deja crear igual
+API rechazo GET <ruta-omitida> HTTP 503 codigo=AP-GEN-503 traza=traza-etapas
+00:35 +180: /home/user/PasanakuBackend/apps/movil/test/widget/idioma_test.dart: teléfono en inglés: el selector de fecha sale en español
+00:35 +180: /home/user/PasanakuBackend/apps/movil/test/widget/crear_grupo_etapa_test.dart: el 422 AP-CU20-08 se traduce a qué cambiar
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU20-08 traza=traza-crear-de-prueba
+00:35 +181: /home/user/PasanakuBackend/apps/movil/test/widget/idioma_test.dart: teléfono en inglés: el selector de fecha sale en español
+00:35 +182: /home/user/PasanakuBackend/apps/movil/test/widget/idioma_test.dart: teléfono en español de Bolivia: sigue en es_BO
+00:36 +183: /home/user/PasanakuBackend/apps/movil/test/widget/idioma_test.dart: los idiomas soportados son es_BO y es, en ese orden
+00:36 +184: /home/user/PasanakuBackend/apps/movil/test/widget/panel_de_pago_simulado_test.dart: correcto: rótulo + botón; avisa sin cuerpo y muestra lo releído
+00:36 +185: /home/user/PasanakuBackend/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro invitación creada · enlace largo
+00:36 +185: /home/user/PasanakuBackend/apps/movil/test/widget/panel_de_pago_simulado_test.dart: límite: 404 (producción, pago ajeno o sin orden simulada) ⇒ nada
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-DESCONOCIDO traza=af8c2338c918968d7cffadf4fad20272
+00:36 +186: /home/user/PasanakuBackend/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro invitación creada · enlace largo
+00:36 +187: /home/user/PasanakuBackend/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro invitación creada · enlace largo
+00:36 +187: /home/user/PasanakuBackend/apps/movil/test/widget/panel_de_pago_simulado_test.dart: inválido: aviso rechazado ⇒ mensaje propio y el botón sigue
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU100-12 traza=t
+00:36 +188: /home/user/PasanakuBackend/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro invitación creada · enlace largo
+00:37 +188: /home/user/PasanakuBackend/apps/movil/test/widget/panel_de_pago_simulado_test.dart: inválido: no se pudo leer ⇒ error accionable que relee
+API rechazo GET <ruta-omitida> HTTP 500 codigo=AP-GW-500 traza=bf099b2c13ec10936181411e3af59e04
+00:37 +189: /home/user/PasanakuBackend/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro invitación creada · enlace largo
+00:37 +190: /home/user/PasanakuBackend/apps/movil/test/widget/tarjeta_de_captura_ampliada_test.dart: imagen local tiene cache/gapless y abre el visor con zoom
+00:37 +191: /home/user/PasanakuBackend/apps/movil/test/widget/tarjeta_de_captura_ampliada_test.dart: imagen local tiene cache/gapless y abre el visor con zoom
+00:37 +192: /home/user/PasanakuBackend/apps/movil/test/widget/tarjeta_de_captura_ampliada_test.dart: imagen local tiene cache/gapless y abre el visor con zoom
+00:37 +192: /home/user/PasanakuBackend/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro detalle de la invitación recibida · error del servidor
+API rechazo POST /grupos/{ruta} HTTP 409 codigo=AP-CU69-03 traza=c81445fd2a8a78d4a2b6debc8389fb65
+00:37 +193: /home/user/PasanakuBackend/apps/movil/test/widget/tarjeta_de_captura_ampliada_test.dart: imagen local tiene cache/gapless y abre el visor con zoom
+00:38 +194: /home/user/PasanakuBackend/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro ingreso (login)
+00:38 +195: /home/user/PasanakuBackend/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro invitar a un contacto · formulario
+00:38 +196: /home/user/PasanakuBackend/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro organizar un grupo · formulario
+00:38 +197: /home/user/PasanakuBackend/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro organizar un grupo · grupo creado
+00:38 +198: /home/user/PasanakuBackend/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro organizar un grupo · grupo creado
+00:38 +199: /home/user/PasanakuBackend/apps/movil/test/widget/haptica_test.dart: solo primarios vibran; elecciones y puntos usan selección
+00:39 +200: /home/user/PasanakuBackend/apps/movil/test/widget/haptica_test.dart: solo primarios vibran; elecciones y puntos usan selección
+00:39 +201: /home/user/PasanakuBackend/apps/movil/test/widget/haptica_test.dart: solo primarios vibran; elecciones y puntos usan selección
+00:39 +202: /home/user/PasanakuBackend/apps/movil/test/widget/haptica_test.dart: solo primarios vibran; elecciones y puntos usan selección
+00:39 +202: /home/user/PasanakuBackend/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema oscuro detalle de la invitación recibida · error del servidor
+API rechazo POST /grupos/{ruta} HTTP 409 codigo=AP-CU69-03 traza=f46cd425eeffcdbadb8070f8eaa2b94d
+00:39 +203: /home/user/PasanakuBackend/apps/movil/test/widget/haptica_test.dart: solo primarios vibran; elecciones y puntos usan selección
+00:39 +204: /home/user/PasanakuBackend/apps/movil/test/widget/haptica_test.dart: solo primarios vibran; elecciones y puntos usan selección
+00:39 +205: /home/user/PasanakuBackend/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema oscuro invitar a un contacto · formulario
+00:39 +206: /home/user/PasanakuBackend/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema oscuro organizar un grupo · formulario
+00:39 +207: /home/user/PasanakuBackend/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema oscuro organizar un grupo · grupo creado
+00:39 +208: /home/user/PasanakuBackend/apps/movil/test/widget/capa_de_bloqueo_fallo_test.dart: inválido: el sistema no abre el diálogo → el candado lo dice
+00:40 +209: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: el carnet usa visor a pantalla completa con marco ID-1 y consejos superpuestos
+00:40 +210: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: el carnet usa visor a pantalla completa con marco ID-1 y consejos superpuestos
+00:40 +211: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: el carnet usa visor a pantalla completa con marco ID-1 y consejos superpuestos
+00:41 +212: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: Tomar foto entrega el carnet capturado
+00:41 +213: /home/user/PasanakuBackend/apps/movil/test/widget/aviso_permiso_prueba_de_vida_test.dart: prueba de vida explica el permiso (denegado)
+00:41 +214: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: foto rechazada en cámara de respaldo puede usarse sin repetirla
+00:41 +215: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: foto rechazada en cámara de respaldo puede usarse sin repetirla
+00:42 +216: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: el flujo de captura envuelve la foto aceptada en el mapa del alta
+00:42 +217: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: el flujo de captura envuelve la foto aceptada en el mapa del alta
+00:42 +218: /home/user/PasanakuBackend/apps/movil/test/widget/configuracion_invalida_test.dart: con configuración inválida: se ve la pantalla de bloqueo y no se crea el cliente HTTP
+00:42 +219: /home/user/PasanakuBackend/apps/movil/test/widget/configuracion_invalida_test.dart: con configuración inválida: se ve la pantalla de bloqueo y no se crea el cliente HTTP
+00:42 +220: /home/user/PasanakuBackend/apps/movil/test/widget/configuracion_invalida_test.dart: la pantalla de bloqueo no muestra ninguna URL
+00:43 +221: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_recargar_test.dart: doble toque en la recarga: una sola petición, la misma clave de idempotencia
+00:44 +222: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_recargar_test.dart: doble toque en la recarga: una sola petición, la misma clave de idempotencia
+00:44 +223: /home/user/PasanakuBackend/apps/movil/test/widget/escaner_del_carnet_test.dart: un escaneo que no tiene forma de carnet se rechaza y se avisa
+00:44 +224: /home/user/PasanakuBackend/apps/movil/test/widget/escaner_del_carnet_test.dart: un escaneo que no tiene forma de carnet se rechaza y se avisa
+00:44 +225: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_recargar_test.dart: volver a entrar a Recargar empieza una recarga nueva, no muestra la orden anterior
+00:45 +226: /home/user/PasanakuBackend/apps/movil/test/widget/escaner_del_carnet_test.dart: el rechazo ofrece usar la foto igual y cierra la hoja
+00:45 +227: /home/user/PasanakuBackend/apps/movil/test/widget/escaner_del_carnet_test.dart: repetir foto del carnet vuelve a escanear y continúa con la nueva
+00:46 +228: /home/user/PasanakuBackend/apps/movil/test/widget/halo_en_pantallas_raiz_test.dart: correcto: Inicio trae el halo raíz · dark
+00:46 +229: /home/user/PasanakuBackend/apps/movil/test/widget/halo_en_pantallas_raiz_test.dart: correcto: Inicio trae el halo raíz · dark
+00:46 +230: /home/user/PasanakuBackend/apps/movil/test/widget/halo_en_pantallas_raiz_test.dart: correcto: Inicio trae el halo raíz · light
+00:46 +231: /home/user/PasanakuBackend/apps/movil/test/widget/halo_en_pantallas_raiz_test.dart: inválido: Inicio tiene un solo halo, nunca uno apilado
+00:46 +232: /home/user/PasanakuBackend/apps/movil/test/widget/halo_en_pantallas_raiz_test.dart: correcto: Grupos trae el halo raíz · dark
+00:46 +233: /home/user/PasanakuBackend/apps/movil/test/widget/halo_en_pantallas_raiz_test.dart: correcto: Grupos trae el halo raíz · light
+00:47 +234: /home/user/PasanakuBackend/apps/movil/test/widget/halo_en_pantallas_raiz_test.dart: inválido: Grupos tiene un solo halo, nunca uno apilado
+00:47 +235: /home/user/PasanakuBackend/apps/movil/test/widget/halo_en_pantallas_raiz_test.dart: correcto: Perfil trae el halo raíz · dark
+00:47 +236: /home/user/PasanakuBackend/apps/movil/test/widget/halo_en_pantallas_raiz_test.dart: correcto: Perfil trae el halo raíz · dark
+00:47 +237: /home/user/PasanakuBackend/apps/movil/test/widget/halo_en_pantallas_raiz_test.dart: correcto: Perfil trae el halo raíz · dark
+00:47 +238: /home/user/PasanakuBackend/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema claro cargando: dice qué espera, no queda en blanco
+00:47 +239: /home/user/PasanakuBackend/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema claro cargando: dice qué espera, no queda en blanco
+00:47 +240: /home/user/PasanakuBackend/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema claro cargando: dice qué espera, no queda en blanco
+00:47 +241: /home/user/PasanakuBackend/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema claro con datos: pregunta la cuenta propia y muestra SU saldo, sin id fijo ni banco inventado
+00:48 +242: /home/user/PasanakuBackend/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema claro vacío: cuenta propia en cero muestra su saldo, recargar y qué esperar
+00:48 +243: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_mi_puntaje_test.dart: con historial muestra el número y el nivel en claro (dark)
+00:48 +243: /home/user/PasanakuBackend/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema claro AP-CU13-01: «tu billetera todavía no está activa», no una falla genérica; revisar de nuevo la encuentra
+API rechazo GET /billetera/cuentas/propia HTTP 422 codigo=AP-CU13-01 traza=traza-sin-billetera
+00:48 +244: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_mi_puntaje_test.dart: con historial muestra el número y el nivel en claro (dark)
+00:48 +244: /home/user/PasanakuBackend/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema claro error: otro rechazo sí es falla, con reintento y traza
+API rechazo GET /billetera/cuentas/propia HTTP 503 codigo=AP-GW-503 traza=traza-503
+00:48 +245: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_mi_puntaje_test.dart: con historial muestra el número y el nivel en claro (dark)
+00:48 +246: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_mi_puntaje_test.dart: con historial muestra el número y el nivel en claro (dark)
+00:48 +246: /home/user/PasanakuBackend/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema claro pantallas interiores (recargar…): sin billetera activa lo dicen, con su título
+API rechazo GET /billetera/cuentas/propia HTTP 422 codigo=AP-CU13-01 traza=traza-sin-billetera
+00:48 +247: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_mi_puntaje_test.dart: con historial muestra el número y el nivel en claro (dark)
+00:48 +248: /home/user/PasanakuBackend/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema oscuro cargando: dice qué espera, no queda en blanco
+00:48 +249: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_mi_puntaje_test.dart: con historial muestra el número y el nivel en claro (light)
+00:48 +250: /home/user/PasanakuBackend/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema oscuro con datos: pregunta la cuenta propia y muestra SU saldo, sin id fijo ni banco inventado
+00:48 +251: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_mi_puntaje_test.dart: sin historial no es un error ni un cero: orienta
+00:48 +252: /home/user/PasanakuBackend/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema oscuro vacío: cuenta propia en cero muestra su saldo, recargar y qué esperar
+00:49 +253: /home/user/PasanakuBackend/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema oscuro vacío: cuenta propia en cero muestra su saldo, recargar y qué esperar
+00:49 +254: /home/user/PasanakuBackend/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema oscuro AP-CU13-01: «tu billetera todavía no está activa», no una falla genérica; revisar de nuevo la encuentra
+API rechazo GET /billetera/cuentas/propia HTTP 422 codigo=AP-CU13-01 traza=traza-sin-billetera
+00:49 +255: /home/user/PasanakuBackend/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema oscuro error: otro rechazo sí es falla, con reintento y traza
+API rechazo GET /billetera/cuentas/propia HTTP 503 codigo=AP-GW-503 traza=traza-503
+00:49 +256: /home/user/PasanakuBackend/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema oscuro con ?cuenta= la pantalla no pregunta por la cuenta propia
+00:49 +257: /home/user/PasanakuBackend/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema oscuro pantallas interiores (recargar…): sin billetera activa lo dicen, con su título
+API rechazo GET /billetera/cuentas/propia HTTP 422 codigo=AP-CU13-01 traza=traza-sin-billetera
+00:49 +258: /home/user/PasanakuBackend/apps/movil/test/widget/lista_del_extracto_test.dart: agrupa por día, deja afuera lo de otro período y filtra
+00:50 +259: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+00:50 +260: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+00:50 +261: /home/user/PasanakuBackend/apps/movil/test/widget/lista_del_extracto_test.dart: si la lectura falla ofrece reintentar
+00:50 +262: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_de_saldo_test.dart: éxito: muestra el saldo que respondió el contrato, sin recalcular nada
+00:50 +263: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_de_saldo_test.dart: éxito: muestra el saldo que respondió el contrato, sin recalcular nada
+00:51 +264: /home/user/PasanakuBackend/apps/movil/test/widget/lista_del_extracto_test.dart: si ninguna app abre, lo avisa
+00:51 +265: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_de_saldo_test.dart: vacío: una cuenta en cero muestra su saldo, cómo recargar y por qué no hay movimientos
+00:51 +266: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_de_saldo_test.dart: error: mensaje humano, reintento a la vista y traza para soporte
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 401 codigo=AP-CU04-01 traza=traza-401
+00:51 +267: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_de_saldo_test.dart: sin red: no se queda cargando para siempre, y dice que no hay conexión
+00:51 +268: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_de_saldo_test.dart: un 403 no dice más que «no tenés acceso»
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 403 codigo=AP-SEG-03 traza=t
+00:51 +269: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_de_saldo_test.dart: reintentar vuelve a pedir el saldo al servidor: nunca se ajusta en memoria
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=t
+00:51 +270: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_de_saldo_test.dart: refrescar emite haptica de seleccion
+00:51 +271: /home/user/PasanakuBackend/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:51 +272: /home/user/PasanakuBackend/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:52 +273: /home/user/PasanakuBackend/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:52 +274: /home/user/PasanakuBackend/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:52 +275: /home/user/PasanakuBackend/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:52 +276: /home/user/PasanakuBackend/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:53 +277: /home/user/PasanakuBackend/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:54 +278: /home/user/PasanakuBackend/apps/movil/test/widget/iniciar_grupo_test.dart: antes del 75 % el botón está bloqueado y dice cuánto falta
+00:54 +279: /home/user/PasanakuBackend/apps/movil/test/widget/prueba_de_vida_test.dart: la pose equivocada no dispara y la pista dice qué hacer
+00:54 +280: /home/user/PasanakuBackend/apps/movil/test/widget/prueba_de_vida_test.dart: la pose equivocada no dispara y la pista dice qué hacer
+00:54 +281: /home/user/PasanakuBackend/apps/movil/test/widget/iniciar_grupo_test.dart: quien no organiza ve el progreso pero no el botón
+00:54 +282: /home/user/PasanakuBackend/apps/movil/test/widget/prueba_de_vida_test.dart: sin detector el respaldo manual queda visible
+00:54 +283: /home/user/PasanakuBackend/apps/movil/test/widget/iniciar_grupo_test.dart: tema dark: área táctil y contraste del bloque
+00:54 +284: /home/user/PasanakuBackend/apps/movil/test/widget/iniciar_grupo_test.dart: tema dark: área táctil y contraste del bloque
+00:54 +285: /home/user/PasanakuBackend/apps/movil/test/widget/prueba_de_vida_test.dart: sin detector el ciclo también captura automáticamente
+00:54 +286: /home/user/PasanakuBackend/apps/movil/test/widget/prueba_de_vida_test.dart: sin detector el ciclo también captura automáticamente
+00:54 +287: /home/user/PasanakuBackend/apps/movil/test/widget/prueba_de_vida_test.dart: sin detector el ciclo también captura automáticamente
+00:55 +288: /home/user/PasanakuBackend/apps/movil/test/widget/iniciar_grupo_test.dart: después del 75 % se habilita, confirma el achique, inicia con clave y vuelve a preguntar
+00:55 +289: /home/user/PasanakuBackend/apps/movil/test/widget/iniciar_grupo_test.dart: después del 75 % se habilita, confirma el achique, inicia con clave y vuelve a preguntar
+00:55 +290: /home/user/PasanakuBackend/apps/movil/test/widget/iniciar_grupo_test.dart: después del 75 % se habilita, confirma el achique, inicia con clave y vuelve a preguntar
+00:55 +291: /home/user/PasanakuBackend/apps/movil/test/widget/prueba_de_vida_test.dart: permiso bloqueado indica abrir los ajustes
+00:55 +292: /home/user/PasanakuBackend/apps/movil/test/widget/iniciar_grupo_test.dart: el 422 AP-CU69-16 del servidor se traduce y no se muestra crudo
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-16 traza=traza-inicio-de-prueba
+00:55 +293: /home/user/PasanakuBackend/apps/movil/test/widget/prueba_de_vida_test.dart: foto rechazada se borra y ofrece repetir la miniatura
+00:55 +293: /home/user/PasanakuBackend/apps/movil/test/widget/iniciar_grupo_test.dart: el 422 AP-CU69-17 del servidor se traduce y no se muestra crudo
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-17 traza=traza-inicio-de-prueba
+00:55 +294: /home/user/PasanakuBackend/apps/movil/test/widget/prueba_de_vida_test.dart: foto rechazada se borra y ofrece repetir la miniatura
+00:55 +295: /home/user/PasanakuBackend/apps/movil/test/widget/prueba_de_vida_test.dart: foto rechazada se borra y ofrece repetir la miniatura
+00:55 +295: /home/user/PasanakuBackend/apps/movil/test/widget/iniciar_grupo_test.dart: un rechazo definitivo (AP-CU69-17) no ofrece reintentar
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-17 traza=traza-inicio-de-prueba
+00:55 +296: /home/user/PasanakuBackend/apps/movil/test/widget/iniciar_grupo_test.dart: un rechazo definitivo (AP-CU69-17) no ofrece reintentar
+00:55 +297: /home/user/PasanakuBackend/apps/movil/test/widget/prueba_de_vida_test.dart: salir antes de terminar devuelve capturas parciales
+00:56 +298: /home/user/PasanakuBackend/apps/movil/test/widget/campos_del_alta_test.dart: nombres se acomodan a 360.0 dp
+00:56 +299: /home/user/PasanakuBackend/apps/movil/test/widget/campos_del_alta_test.dart: nombres se acomodan a 360.0 dp
+00:56 +300: /home/user/PasanakuBackend/apps/movil/test/widget/campos_del_alta_test.dart: nombres se acomodan a 412.0 dp
+00:56 +301: /home/user/PasanakuBackend/apps/movil/test/widget/campos_del_alta_test.dart: todos los campos de texto del paso de datos tienen ejemplo
+00:57 +302: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_baja_test.dart: la baja pide confirmación en una hoja y permite cancelar
+00:57 +303: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_baja_test.dart: la baja pide confirmación en una hoja y permite cancelar
+00:57 +304: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +305: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +306: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +307: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +308: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +309: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +310: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +311: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +312: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +313: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +314: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +315: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +316: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +317: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +318: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +319: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +320: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +321: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +322: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +323: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +324: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +325: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +326: /home/user/PasanakuBackend/apps/movil/test/widget/vista_enlace_con_tarjeta_test.dart: correcto: con enlace y nombre, la tarjeta lleva el nombre y el QR
+00:58 +327: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: con menú /pasanaku/escanear a 1280: menú lateral y columna de lectura
+00:58 +328: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: con menú /pasanaku/escanear a 1280: menú lateral y columna de lectura
+00:58 +329: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: con menú /pasanaku/escanear a 1280: menú lateral y columna de lectura
+00:59 +330: /home/user/PasanakuBackend/apps/movil/test/widget/mi_turno_llego_test.dart: correcto: entregada con neto > 0 celebra con el neto del servidor
+00:59 +331: /home/user/PasanakuBackend/apps/movil/test/widget/mi_turno_llego_test.dart: correcto: entregada con neto > 0 celebra con el neto del servidor
+00:59 +332: /home/user/PasanakuBackend/apps/movil/test/widget/mi_turno_llego_test.dart: correcto: entregada con neto > 0 celebra con el neto del servidor
+00:59 +333: /home/user/PasanakuBackend/apps/movil/test/widget/mi_turno_llego_test.dart: correcto: entregada con neto > 0 celebra con el neto del servidor
+00:59 +334: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: con menú /sesion/verificacion a 1280: menú lateral y columna de lectura
+00:59 +335: /home/user/PasanakuBackend/apps/movil/test/widget/mi_turno_llego_test.dart: límite: autorizada (todavía no cobrada) no celebra
+00:59 +336: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: con menú /sesion/verificacion a 412: igual que hoy, sin menú
+00:59 +337: /home/user/PasanakuBackend/apps/movil/test/widget/mi_turno_llego_test.dart: límite: en desembolso (en camino al banco) no celebra
+00:59 +338: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: entrada /portada a 1280: columna de entrada, sin menú ni marco
+00:59 +339: /home/user/PasanakuBackend/apps/movil/test/widget/mi_turno_llego_test.dart: inválido: entregada con neto cero no celebra una plata que no llegó
+00:59 +340: /home/user/PasanakuBackend/apps/movil/test/widget/mi_turno_llego_test.dart: inválido: entregada con neto cero no celebra una plata que no llegó
+00:59 +341: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: entrada /tour a 1280: columna de entrada, sin menú ni marco
+00:59 +342: /home/user/PasanakuBackend/apps/movil/test/widget/mi_turno_llego_test.dart: inválido: un estado desconocido no celebra
+01:00 +343: /home/user/PasanakuBackend/apps/movil/test/widget/mi_turno_llego_test.dart: inválido: un estado desconocido no celebra
+01:00 +344: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: entrada /ingreso a 1280: columna de entrada, sin menú ni marco
+01:00 +345: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: entrada /ingreso a 412: igual que hoy
+01:00 +346: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: entrada /registro a 1280: columna de entrada, sin menú ni marco
+01:00 +347: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: entrada /registro a 412: igual que hoy
+01:00 +348: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: entrada /registro/pautas a 1280: columna de entrada, sin menú ni marco
+01:00 +349: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: entrada /registro/pautas a 412: igual que hoy
+01:00 +350: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: entrada /identidad/mfa a 1280: columna de entrada, sin menú ni marco
+01:00 +351: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_camara_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre con el visor
+01:00 +352: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_camara_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre con el visor
+01:00 +353: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_camara_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre con el visor
+01:00 +354: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_camara_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre con el visor
+01:01 +355: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_camara_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre con el visor
+01:01 +356: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_camara_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre con el visor
+01:01 +357: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_camara_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre con el visor
+01:01 +358: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_camara_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre con el visor
+01:01 +359: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_camara_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre con el visor
+01:01 +360: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: entrada /ingreso a 1280 en la app compilada (AD3): sin cambios
+01:01 +361: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_camara_ciclo_de_vida_test.dart: una foto que falla no deja el botón cargando para siempre
+01:01 +362: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: a11y /ingreso a 1280: Tab lleva el foco a un control de la columna
+01:01 +363: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_camara_ciclo_de_vida_test.dart: la foto cortada por salir de la app no muestra error y al volver se puede sacar de nuevo
+01:01 +364: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: a11y /ingreso a 1280 en dark: contraste AA
+01:01 +365: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: a11y /portada a 1280 en dark: contraste AA
+01:01 +366: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: a11y /registro a 1280 en dark: contraste AA
+01:01 +367: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: a11y /ingreso a 1280 en light: contraste AA
+01:02 +368: /home/user/PasanakuBackend/apps/movil/test/widget/capa_de_bloqueo_animacion_test.dart: candado entra en 220 ms, sale en 160 ms y respeta reduce motion
+01:02 +369: /home/user/PasanakuBackend/apps/movil/test/widget/capa_de_bloqueo_animacion_test.dart: candado entra en 220 ms, sale en 160 ms y respeta reduce motion
+01:02 +370: /home/user/PasanakuBackend/apps/movil/test/widget/capa_de_bloqueo_animacion_test.dart: candado entra en 220 ms, sale en 160 ms y respeta reduce motion
+01:02 +370: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: a11y /pasanaku/escanear a 1280 en dark: contraste AA con el menú
+MissingPluginException(No implementation found for method stop on channel dev.steenbakker.mobile_scanner/scanner/method)
+01:02 +371: /home/user/PasanakuBackend/apps/movil/test/widget/capa_de_bloqueo_animacion_test.dart: candado entra en 220 ms, sale en 160 ms y respeta reduce motion
+01:02 +372: /home/user/PasanakuBackend/apps/movil/test/widget/capa_de_bloqueo_animacion_test.dart: candado entra en 220 ms, sale en 160 ms y respeta reduce motion
+01:02 +373: loading /home/user/PasanakuBackend/apps/movil/test/widget/capacidades_ui_test.dart
+01:03 +373: /home/user/PasanakuBackend/apps/movil/test/widget/capacidades_ui_test.dart: no soportado: el botón está deshabilitado y el motivo se lee en pantalla
+01:03 +374: /home/user/PasanakuBackend/apps/movil/test/widget/paso_datos_test.dart: identidad valida nombres y fecha, sin mezclar contacto ni CI
+01:03 +375: /home/user/PasanakuBackend/apps/movil/test/widget/paso_datos_test.dart: identidad valida nombres y fecha, sin mezclar contacto ni CI
+01:03 +376: /home/user/PasanakuBackend/apps/movil/test/widget/paso_datos_test.dart: identidad valida nombres y fecha, sin mezclar contacto ni CI
+01:04 +377: /home/user/PasanakuBackend/apps/movil/test/widget/paso_datos_test.dart: al completar identidad avanza a actividad y conserva los datos
+01:04 +378: /home/user/PasanakuBackend/apps/movil/test/widget/pautas_publicas_test.dart: la ruta pública muestra las cuatro parejas de documento
+01:05 +379: /home/user/PasanakuBackend/apps/movil/test/widget/pautas_publicas_test.dart: la pestaña Foto de frente muestra sus tres parejas bien/mal
+01:05 +380: /home/user/PasanakuBackend/apps/movil/test/widget/tour_test.dart: la última lámina ofrece solo «Empezar»
+01:06 +381: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_foto_test.dart: límite: sin foto (404) se ven las iniciales y «Agregar foto»
+01:06 +382: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_foto_test.dart: límite: sin foto (404) se ven las iniciales y «Agregar foto»
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-DESCONOCIDO traza=903f8d33a12b200f3868022b4cd5a364
+01:06 +383: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_foto_test.dart: correcto: elige una foto, la sube con PUT y la muestra
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-DESCONOCIDO traza=117ffa1660757036344c5326d8c0a073
+01:07 +384: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_foto_test.dart: correcto: elige una foto, la sube con PUT y la muestra
+01:08 +385: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_foto_test.dart: correcto: elige una foto, la sube con PUT y la muestra
+01:08 +386: /home/user/PasanakuBackend/apps/movil/test/widget/pestanas_test.dart: el extracto comparte rama con Inicio: lo enciende y desde ahí se vuelve a Inicio
+01:08 +387: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_foto_test.dart: inválido: si el servidor la rechaza (422) se dice y no se muestra una foto que no quedó
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-DESCONOCIDO traza=4dc655b7cc9d1a8268c370ead16c4db7
+01:08 +388: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_foto_test.dart: inválido: si el servidor la rechaza (422) se dice y no se muestra una foto que no quedó
+01:09 +389: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_foto_test.dart: inválido: si el servidor la rechaza (422) se dice y no se muestra una foto que no quedó
+01:09 +390: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_foto_test.dart: inválido: si el servidor la rechaza (422) se dice y no se muestra una foto que no quedó
+01:09 +391: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_foto_test.dart: inválido: si el servidor la rechaza (422) se dice y no se muestra una foto que no quedó
+01:09 +392: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_foto_test.dart: inválido: si el servidor la rechaza (422) se dice y no se muestra una foto que no quedó
+01:09 +393: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_foto_test.dart: inválido: si el servidor la rechaza (422) se dice y no se muestra una foto que no quedó
+01:09 +394: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_foto_test.dart: inválido: si el servidor la rechaza (422) se dice y no se muestra una foto que no quedó
+01:09 +395: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_foto_test.dart: inválido: si el servidor la rechaza (422) se dice y no se muestra una foto que no quedó
+01:09 +396: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_foto_test.dart: inválido: si el servidor la rechaza (422) se dice y no se muestra una foto que no quedó
+API rechazo PUT <ruta-omitida> HTTP 422 codigo=AP-DOM-01 traza=traza-de-prueba
+01:10 +397: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_perfil_foto_test.dart: cancelar la cámara no sube nada ni muestra error
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-DESCONOCIDO traza=286107c741f369dd6a03075d3f5ce387
+01:10 +398: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: lista solo lo que le sirve a quien mira
+01:11 +399: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: con sesión aparece el tutorial de la billetera
+01:11 +400: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: muestra el avance y marca lo importante y lo recomendado
+01:11 +401: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/motor_test.dart: iniciar muestra el primer paso, su cuenta y resalta el ancla
+01:11 +402: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/motor_test.dart: iniciar muestra el primer paso, su cuenta y resalta el ancla
+01:12 +403: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/motor_test.dart: iniciar muestra el primer paso, su cuenta y resalta el ancla
+01:12 +404: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: lo completado se ve completado y se puede repetir
+01:12 +405: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: lo completado se ve completado y se puede repetir
+01:12 +406: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/motor_test.dart: avanza con el botón, retrocede, y no pasa del primero hacia atrás
+01:12 +407: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/motor_test.dart: avanza con el botón, retrocede, y no pasa del primero hacia atrás
+01:12 +408: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/motor_test.dart: el último paso dice Terminar, completa y queda guardado
+01:12 +409: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/motor_test.dart: el primer paso hereda la ruta del tutorial
+01:12 +410: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/motor_test.dart: un paso de otra pantalla navega solo
+01:12 +411: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: correcto: tras completarla, Perfil la vuelve a lanzar de cero
+01:13 +412: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: correcto: tras completarla, Perfil la vuelve a lanzar de cero
+01:13 +413: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: correcto: tras completarla, Perfil la vuelve a lanzar de cero
+01:13 +414: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: correcto: tras completarla, Perfil la vuelve a lanzar de cero
+01:13 +415: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: inválido: sin la guía en el catálogo devuelve false y no arranca nada
+01:13 +416: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/autolanzamiento_inicio_test.dart: correcto: primera vez, arranca la guía y deja su avance
+01:14 +417: /home/user/PasanakuBackend/apps/movil/test/widget/menu_lateral_test.dart: todas las entradas a la vista, cada una con ícono, sin «Inicio»
+01:14 +418: /home/user/PasanakuBackend/apps/movil/test/widget/menu_lateral_test.dart: todas las entradas a la vista, cada una con ícono, sin «Inicio»
+01:14 +419: /home/user/PasanakuBackend/apps/movil/test/widget/tutoriales/autolanzamiento_inicio_test.dart: límite: ya estaba EstadoDeProgreso.completado, no se vuelve a ofrecer
+01:14 +420: /home/user/PasanakuBackend/apps/movil/test/widget/menu_lateral_test.dart: el logo vuelve a la billetera y una entrada navega a su ruta
+01:14 +421: /home/user/PasanakuBackend/apps/movil/test/widget/menu_lateral_test.dart: el logo vuelve a la billetera y una entrada navega a su ruta
+01:14 +422: /home/user/PasanakuBackend/apps/movil/test/widget/menu_lateral_test.dart: el logo vuelve a la billetera y una entrada navega a su ruta
+01:14 +423: /home/user/PasanakuBackend/apps/movil/test/widget/menu_lateral_test.dart: con teclado: Tab llega a la entrada y Enter la elige
+01:15 +424: /home/user/PasanakuBackend/apps/movil/test/widget/menu_lateral_test.dart: la entrada actual se anuncia seleccionada, no solo por color
+01:15 +425: /home/user/PasanakuBackend/apps/movil/test/widget/menu_lateral_test.dart: destinoActivo: hojas de la billetera y dominios enteros
+01:15 +426: /home/user/PasanakuBackend/apps/movil/test/widget/conexion_test.dart: sin conexión se ve un estado, nunca una pantalla en blanco
+01:15 +427: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_escanear_test.dart: correcto: un QR de invitación abre unirse y reemplaza el visor
+01:16 +428: /home/user/PasanakuBackend/apps/movil/test/widget/paso_contrato_de_alta_test.dart: no inventa una referencia cuando no hay traza
+01:16 +429: /home/user/PasanakuBackend/apps/movil/test/widget/paso_contrato_de_alta_test.dart: no inventa una referencia cuando no hay traza
+01:16 +430: /home/user/PasanakuBackend/apps/movil/test/widget/paso_contrato_de_alta_test.dart: no inventa una referencia cuando no hay traza
+01:16 +431: /home/user/PasanakuBackend/apps/movil/test/widget/paso_contrato_de_alta_test.dart: no inventa una referencia cuando no hay traza
+01:16 +432: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_escanear_test.dart: correcto: pegar el enlace a mano lleva a unirse
+01:17 +433: /home/user/PasanakuBackend/apps/movil/test/widget/paso_contrato_de_alta_test.dart: presenta el paso de contrato sin duplicar el error global
+01:17 +434: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_escanear_test.dart: inválido: pegar un enlace cualquiera se rechaza en su lugar
+01:17 +435: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_escanear_test.dart: correcto: cámara denegada ofrece Abrir ajustes y lo abre
+01:17 +436: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_escanear_test.dart: límite: si el sistema no abre los ajustes, la pantalla sigue en pie
+01:17 +437: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_escanear_test.dart: inválido: ProblemaDeCamara.noDisponible no ofrece Abrir ajustes (no ayudaría)
+01:17 +438: /home/user/PasanakuBackend/apps/movil/test/widget/pantalla_escanear_test.dart: inválido: ProblemaDeCamara.otro no ofrece Abrir ajustes (no ayudaría)
+01:17 +439: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+01:17 +440: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+01:17 +441: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+01:17 +442: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+01:17 +443: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+01:17 +444: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+01:18 +445: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+01:18 +446: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+01:18 +447: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+01:18 +448: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante límite: sin catálogo se ve el nombre, sin número ni insignia
+API rechazo GET <ruta-omitida> HTTP 503 codigo=AP-GEN-503 traza=t
+01:18 +449: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento correcto: el aviso lleva a la pantalla de firma
+01:18 +450: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento límite: sin nada que aceptar no hay aviso
+01:18 +451: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento correcto: en la firma se ve la versión y se manda su hash
+01:19 +452: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento correcto: en la firma se ve la versión y se manda su hash
+01:19 +453: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento correcto: en la firma se ve la versión y se manda su hash
+01:19 +454: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento inválido: si la versión cambió, se dice, se trae la vigente y se firma esa
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-05 traza=traza-refirma
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-05 traza=traza-refirma
+01:19 +455: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento inválido: AP-CU69-13 dice que no hay nada que firmar, sin texto ajeno
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-13 traza=t-13
+01:19 +456: /home/user/PasanakuBackend/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento sin nada que firmar el botón queda apagado
+01:19 +457: /home/user/PasanakuBackend/apps/movil/test/unidad/privacidad_capturas_test.dart: reemplazar una cara borra solo el archivo anterior
+01:19 +458: /home/user/PasanakuBackend/apps/movil/test/unidad/privacidad_capturas_test.dart: abandonar el alta borra capturas locales y vacía el formulario
+01:19 +459: /home/user/PasanakuBackend/apps/movil/test/unidad/privacidad_capturas_test.dart: limpiar seguimiento tras subir borra temporales y elimina rutas
+01:19 +460: /home/user/PasanakuBackend/apps/movil/test/unidad/privacidad_capturas_test.dart: mismo archivo al reemplazar se conserva
+01:19 +461: /home/user/PasanakuBackend/apps/movil/test/unidad/privacidad_capturas_test.dart: la representación de Captura para diagnóstico no revela la ruta
+01:19 +462: /home/user/PasanakuBackend/apps/movil/test/unidad/cliente_test.dart: un 403 llega traducido, con traza y sin el mensaje del backend
+API rechazo GET <ruta-omitida> HTTP 403 codigo=AP-SEG-03 traza=t-1
+01:19 +463: /home/user/PasanakuBackend/apps/movil/test/unidad/cliente_test.dart: 403 al crear grupo explica que hace falta ser organizador
+API rechazo POST /grupos/{ruta} HTTP 403 codigo=AP-SEG-03 traza=t-2
+01:19 +464: /home/user/PasanakuBackend/apps/movil/test/unidad/cliente_test.dart: 403 al consultar el expediente dice que la cuenta está en verificación
+API rechazo GET <ruta-omitida> HTTP 403 codigo=AP-SEG-03 traza=t-2
+01:19 +465: /home/user/PasanakuBackend/apps/movil/test/unidad/cliente_test.dart: el 403 de otra ruta no hereda esos textos
+API rechazo GET /grupos/{ruta} HTTP 403 codigo=AP-SEG-03 traza=t-2
+01:19 +466: /home/user/PasanakuBackend/apps/movil/test/unidad/cliente_test.dart: un 422 de cuenta repetida dice cuál dato ya tiene cuenta (detalle.campo)
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-03 traza=t-2
+01:19 +467: /home/user/PasanakuBackend/apps/movil/test/unidad/cliente_test.dart: cada AP-BD-0n tiene su texto y ninguno culpa al servidor
+01:19 +468: /home/user/PasanakuBackend/apps/movil/test/unidad/cliente_test.dart: sin red llega como ErrorDeRed
+01:19 +469: /home/user/PasanakuBackend/apps/movil/test/unidad/cliente_test.dart: traduce códigos de correo con su significado contextual
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-09 traza=t-correo
+01:20 +470: /home/user/PasanakuBackend/apps/movil/test/unidad/cliente_test.dart: traduce el requisito de confirmar correo al registrar
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-11 traza=t-alta
+01:20 +471: /home/user/PasanakuBackend/apps/movil/test/unidad/cliente_test.dart: el código de documento vencido mantiene su significado en el alta
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-07 traza=t-documento
+01:20 +472: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: AP-CU01-01 usa el texto definido para el contrato
+01:20 +473: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: AP-CU01-02 usa el texto definido para el contrato
+01:20 +474: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: AP-CU01-03 usa el texto definido para el contrato
+01:20 +475: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: AP-CU01-04 usa el texto definido para el contrato
+01:20 +476: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: AP-CU01-05 usa el texto definido para el contrato
+01:20 +477: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: AP-CU01-06 usa el texto definido para el contrato
+01:20 +478: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: AP-CU01-07 usa el texto definido para el contrato
+01:20 +479: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: AP-CU01-08 usa el texto definido para el contrato
+01:20 +480: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: AP-CU01-09 usa el texto definido para el contrato
+01:20 +481: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: AP-CU01-10 usa el texto definido para el contrato
+01:20 +482: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: AP-CU01-11 usa el texto definido para el contrato
+01:20 +483: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: AP-CU04-01 usa el texto definido para el contrato
+01:20 +484: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: AP-CU04-02 usa el texto definido para el contrato
+01:20 +485: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: AP-CU04-04 usa el texto definido para el contrato
+01:20 +486: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: AP-CU04-05 usa el texto definido para el contrato
+01:20 +487: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: AP-CU04-06 usa el texto definido para el contrato
+01:20 +488: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: AP-CU04-07 usa el texto definido para el contrato
+01:20 +489: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: AP-CU04-08 usa el texto definido para el contrato
+01:20 +490: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: los errores de infraestructura conservan un mensaje no culpabilizante
+01:20 +491: /home/user/PasanakuBackend/apps/movil/test/unidad/catalogo_de_errores_test.dart: solo los códigos que identifican un campo se mapean a un campo
+01:20 +492: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_borra_progreso_test.dart: correcto: al cerrar sesión se borra el progreso de tutoriales
+01:20 +493: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_borra_progreso_test.dart: límite: la huella de la instalación sobrevive al cierre
+01:20 +494: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_borra_progreso_test.dart: inválido: cerrar una sesión que ya estaba cerrada no falla
+01:20 +495: /home/user/PasanakuBackend/apps/movil/test/unidad/destinos_de_enlaces_test.dart: cada destino de enlace existe en el árbol de rutas, o es prefijo de una con parámetro
+01:20 +496: /home/user/PasanakuBackend/apps/movil/test/unidad/destinos_de_enlaces_test.dart: correcto: aportaya://aporte abre la pantalla donde se ve y se paga la cuota
+01:20 +497: /home/user/PasanakuBackend/apps/movil/test/unidad/destinos_de_enlaces_test.dart: límite: un segmento de más en aportaya://aporte no inventa una ruta
+01:20 +498: /home/user/PasanakuBackend/apps/movil/test/unidad/destinos_de_enlaces_test.dart: inválido: un host desconocido no se traduce
+01:20 +499: /home/user/PasanakuBackend/apps/movil/test/unidad/recarga_salir_en_vuelo_test.dart: salir con la orden en vuelo cierra la clave igual: volver con el mismo importe es otra operación
+01:21 +500: /home/user/PasanakuBackend/apps/movil/test/unidad/tope_de_sesion_test.dart: tope absoluto de sesión 7 h 59 min mantiene activa la sesión
+01:21 +501: /home/user/PasanakuBackend/apps/movil/test/unidad/tope_de_sesion_test.dart: tope absoluto de sesión 8 h exactas cierra con motivo caducada
+01:21 +502: /home/user/PasanakuBackend/apps/movil/test/unidad/tope_de_sesion_test.dart: tope absoluto de sesión el reloj atrasado cierra por seguridad
+01:21 +503: /home/user/PasanakuBackend/apps/movil/test/unidad/tope_de_sesion_test.dart: tope absoluto de sesión revisiones simultáneas ejecutan un solo cierre
+01:21 +504: /home/user/PasanakuBackend/apps/movil/test/unidad/lector_de_rostro_vision_test.dart: correcto: manda la cara más ancha, centro y ancho tal cual, yaw invertido
+01:21 +505: /home/user/PasanakuBackend/apps/movil/test/unidad/lector_de_rostro_vision_test.dart: límite: sin caras, o respuesta nula del canal, no hay lectura
+01:21 +506: /home/user/PasanakuBackend/apps/movil/test/unidad/lector_de_rostro_vision_test.dart: inválido: entradas sin ancho o que no son mapas se descartan
+01:21 +507: /home/user/PasanakuBackend/apps/movil/test/unidad/avisos_push_firebase_fallas_test.dart: un aviso sin data.ruta, o con ruta que no es texto, no emite nada
+01:21 +508: /home/user/PasanakuBackend/apps/movil/test/unidad/avisos_push_firebase_fallas_test.dart: el SDK lanza al pedir el token: token nulo, sin crash
+01:21 +509: /home/user/PasanakuBackend/apps/movil/test/unidad/avisos_push_firebase_fallas_test.dart: backend 4xx (rechazado): el token se devuelve igual
+01:21 +510: /home/user/PasanakuBackend/apps/movil/test/unidad/avisos_push_firebase_fallas_test.dart: backend 5xx (lanza): queda fallaTransitoria, sin crash
+01:21 +511: /home/user/PasanakuBackend/apps/movil/test/unidad/avisos_push_firebase_fallas_test.dart: backend que no contesta: vence el plazo y queda fallaTransitoria
+01:21 +512: /home/user/PasanakuBackend/apps/movil/test/unidad/avisos_push_firebase_fallas_test.dart: la inicialización que cuelga no pide permiso, no registra ni emite toques
+01:22 +513: /home/user/PasanakuBackend/apps/movil/test/unidad/captura_desde_archivo_test.dart: por qué la cámara va en 1080p una foto de 720p (1280×720) se rechaza por chica
+01:22 +514: /home/user/PasanakuBackend/apps/movil/test/unidad/captura_desde_archivo_test.dart: por qué la cámara va en 1080p una de 1080p (1920×1080 o 1080×1920) pasa
+01:22 +515: /home/user/PasanakuBackend/apps/movil/test/unidad/captura_desde_archivo_test.dart: por qué la proporción del carnet no se le pide a la cámara un cuadro entero 16:9 no tiene la proporción ID-1
+01:22 +516: /home/user/PasanakuBackend/apps/movil/test/unidad/captura_desde_archivo_test.dart: por qué la proporción del carnet no se le pide a la cámara un cuadro entero 4:3 tampoco
+01:22 +517: /home/user/PasanakuBackend/apps/movil/test/unidad/captura_desde_archivo_test.dart: una foto de la cámara de 1920×1080 se acepta como captura
+01:22 +518: /home/user/PasanakuBackend/apps/movil/test/unidad/captura_desde_archivo_test.dart: lo que devuelve el escáner sí tiene que tener forma de carnet
+01:22 +519: /home/user/PasanakuBackend/apps/movil/test/unidad/refrescador_compartido_test.dart: correcto: dos Refrescador distintos sobre la misma sesión comparten un único refresco
+01:22 +520: /home/user/PasanakuBackend/apps/movil/test/unidad/refrescador_compartido_test.dart: límite: terminado un refresco, el siguiente vuelve a salir (no queda pegado)
+01:22 +521: /home/user/PasanakuBackend/apps/movil/test/unidad/refrescador_compartido_test.dart: inválido: si el refresco falla, los dos que esperaban reciben false con una sola llamada
+01:22 +522: /home/user/PasanakuBackend/apps/movil/test/unidad/refrescador_compartido_test.dart: sesiones distintas no comparten refresco
+01:22 +523: /home/user/PasanakuBackend/apps/movil/test/unidad/retorno_de_invitacion_test.dart: conserva el enlace de invitación después del ingreso
+01:22 +524: /home/user/PasanakuBackend/apps/movil/test/unidad/retorno_de_invitacion_test.dart: rechaza redirecciones externas y destinos ajenos
+01:22 +525: /home/user/PasanakuBackend/apps/movil/test/unidad/capturas_del_expediente_test.dart: vacío: nada completo, falta el anverso primero
+01:22 +526: /home/user/PasanakuBackend/apps/movil/test/unidad/capturas_del_expediente_test.dart: nombra la primera que falta, en el orden de Atlas
+01:22 +527: /home/user/PasanakuBackend/apps/movil/test/unidad/capturas_del_expediente_test.dart: completo cuando están las cinco, y no antes
+01:22 +528: /home/user/PasanakuBackend/apps/movil/test/unidad/capturas_del_expediente_test.dart: quitar una captura la vuelve a dejar pendiente
+01:22 +529: /home/user/PasanakuBackend/apps/movil/test/unidad/capturas_del_expediente_test.dart: valorApi usa guion, no la convención name.toUpperCase()
+01:22 +530: /home/user/PasanakuBackend/apps/movil/test/unidad/capturas_del_expediente_test.dart: solo el carnet exige proporción; las tres pruebas de vida no
+01:23 +531: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: correcto aportaya://billetera → /billetera/inicio
+01:23 +532: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: correcto aportaya://notificaciones → /notificaciones/bandeja
+01:23 +533: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: correcto aportaya://aporte → /pasanaku/mi-estado
+01:23 +534: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: correcto /billetera/inicio → /billetera/inicio
+01:23 +535: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: correcto /notificaciones/bandeja → /notificaciones/bandeja
+01:23 +536: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: correcto aportaya://unirse/3f2a9c1e-8b47-4d21-9a66-0c5e7d1b2a34.abababababababababababababababababababababababababababababababab → /pasanaku/unirse/3f2a9c1e-8b47-4d21-9a66-0c5e7d1b2a34.abababababababababababababababababababababababababababababababab
+01:23 +537: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: correcto /pasanaku/unirse/3f2a9c1e-8b47-4d21-9a66-0c5e7d1b2a34.abababababababababababababababababababababababababababababababab → /pasanaku/unirse/3f2a9c1e-8b47-4d21-9a66-0c5e7d1b2a34.abababababababababababababababababababababababababababababababab
+01:23 +538: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: límite espacios alrededor se toleran
+01:23 +539: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: límite justo en el tope de 300 caracteres sigue rechazando lo que no es ruta
+01:23 +540: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: límite un tramo debajo de una ruta permitida pasa
+01:23 +541: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: límite límite: un .. dentro de un enlace lo normaliza Uri y no sale de la lista blanca
+01:23 +542: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: límite el prefijo parcial no cuenta (/billeteras no es /billetera)
+01:23 +543: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: inválido nulo → null
+01:23 +544: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: inválido vacío → null
+01:23 +545: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: inválido sitio externo → null
+01:23 +546: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: inválido http → null
+01:23 +547: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: inválido protocolo relativo → null
+01:23 +548: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: inválido javascript → null
+01:23 +549: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: inválido intent → null
+01:23 +550: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: inválido escape con .. → null
+01:23 +551: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: inválido ruta interna no publicada → null
+01:23 +552: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: inválido ruta de baja de cuenta → null
+01:23 +553: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: inválido con consulta → null
+01:23 +554: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: inválido con fragmento → null
+01:23 +555: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: inválido esquema propio desconocido → null
+01:23 +556: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: inválido invitación mal formada → null
+01:23 +557: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: inválido invitación con hash corto → null
+01:23 +558: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: inválido más largo que el tope → null
+01:23 +559: /home/user/PasanakuBackend/apps/movil/test/unidad/ruta_del_aviso_test.dart: inválido texto libre → null
+01:23 +560: /home/user/PasanakuBackend/apps/movil/test/unidad/purga_de_sesion_test.dart: el saldo de una sesión anterior se vuelve a pedir tras cerrar y entrar otra
+01:23 +561: /home/user/PasanakuBackend/apps/movil/test/unidad/vigilante_test.dart: no bloquea antes de cinco minutos sin interacción
+01:23 +562: /home/user/PasanakuBackend/apps/movil/test/unidad/vigilante_test.dart: bloquea por inactividad al cumplir cinco minutos
+01:23 +563: /home/user/PasanakuBackend/apps/movil/test/unidad/vigilante_test.dart: reinicia el límite con una interacción y bloquea al cumplirlo
+01:23 +564: /home/user/PasanakuBackend/apps/movil/test/unidad/vigilante_test.dart: volver antes de 60 segundos no bloquea
+01:23 +565: /home/user/PasanakuBackend/apps/movil/test/unidad/vigilante_test.dart: volver después de 60 segundos bloquea por segundo plano
+01:23 +566: /home/user/PasanakuBackend/apps/movil/test/unidad/vigilante_test.dart: inactive y resumed no cuenta como salida pero sí revisa inactividad
+01:23 +567: /home/user/PasanakuBackend/apps/movil/test/unidad/vigilante_test.dart: dos paused seguidos conservan la primera hora de salida
+01:23 +568: /home/user/PasanakuBackend/apps/movil/test/unidad/vigilante_test.dart: un reloj hacia atrás al revisar bloquea por seguridad
+01:23 +569: /home/user/PasanakuBackend/apps/movil/test/unidad/vigilante_test.dart: un reloj hacia atrás al volver bloquea por segundo plano
+01:23 +570: /home/user/PasanakuBackend/apps/movil/test/unidad/vigilante_test.dart: no vuelve a solicitar bloqueo cuando ya está bloqueada
+01:23 +571: /home/user/PasanakuBackend/apps/movil/test/unidad/vigilante_test.dart: no revisa inactividad mientras la app está fuera
+01:23 +572: /home/user/PasanakuBackend/apps/movil/test/unidad/vigilante_test.dart: desbloqueado reinicia el reloj de inactividad
+01:23 +573: /home/user/PasanakuBackend/apps/movil/test/unidad/vigilante_test.dart: hidden se trata como salida a segundo plano
+01:23 +574: /home/user/PasanakuBackend/apps/movil/test/unidad/vigilante_test.dart: detached no cuenta como salida
+01:23 +575: /home/user/PasanakuBackend/apps/movil/test/unidad/vigilante_test.dart: sin sesión (alta, portada, login) no hay candado volver tras más de 60 s no bloquea
+01:23 +576: /home/user/PasanakuBackend/apps/movil/test/unidad/vigilante_test.dart: sin sesión (alta, portada, login) no hay candado cinco minutos sin tocar no bloquean
+01:23 +577: /home/user/PasanakuBackend/apps/movil/test/unidad/vigilante_test.dart: sin sesión (alta, portada, login) no hay candado al abrir sesión el candado vuelve a regir
+01:24 +578: /home/user/PasanakuBackend/apps/movil/test/unidad/lectura_de_qr_test.dart: rutaDeInvitacionDesdeQr el enlace https que se comparte por WhatsApp o SMS correcto: el de la app web propia lleva a la pantalla de unirse
+01:24 +579: /home/user/PasanakuBackend/apps/movil/test/unidad/lectura_de_qr_test.dart: rutaDeInvitacionDesdeQr el enlace https que se comparte por WhatsApp o SMS límite: sin la dirección web conocida no se acepta ningún https
+01:24 +580: /home/user/PasanakuBackend/apps/movil/test/unidad/lectura_de_qr_test.dart: rutaDeInvitacionDesdeQr el enlace https que se comparte por WhatsApp o SMS inválido: el mismo camino en otro dominio no es una invitación
+01:24 +581: /home/user/PasanakuBackend/apps/movil/test/unidad/lectura_de_qr_test.dart: rutaDeInvitacionDesdeQr correcto: invitación válida lleva a la pantalla de unirse
+01:24 +582: /home/user/PasanakuBackend/apps/movil/test/unidad/lectura_de_qr_test.dart: rutaDeInvitacionDesdeQr límite: espacios alrededor se toleran
+01:24 +583: /home/user/PasanakuBackend/apps/movil/test/unidad/lectura_de_qr_test.dart: rutaDeInvitacionDesdeQr límite: justo en el tope de largo sigue siendo rechazado si no es invitación
+01:24 +584: /home/user/PasanakuBackend/apps/movil/test/unidad/lectura_de_qr_test.dart: rutaDeInvitacionDesdeQr inválido: nulo → null
+01:24 +585: /home/user/PasanakuBackend/apps/movil/test/unidad/lectura_de_qr_test.dart: rutaDeInvitacionDesdeQr inválido: vacío → null
+01:24 +586: /home/user/PasanakuBackend/apps/movil/test/unidad/lectura_de_qr_test.dart: rutaDeInvitacionDesdeQr inválido: solo espacios → null
+01:24 +587: /home/user/PasanakuBackend/apps/movil/test/unidad/lectura_de_qr_test.dart: rutaDeInvitacionDesdeQr inválido: URL web → null
+01:24 +588: /home/user/PasanakuBackend/apps/movil/test/unidad/lectura_de_qr_test.dart: rutaDeInvitacionDesdeQr inválido: esquema propio sin código → null
+01:24 +589: /home/user/PasanakuBackend/apps/movil/test/unidad/lectura_de_qr_test.dart: rutaDeInvitacionDesdeQr inválido: código mal formado → null
+01:24 +590: /home/user/PasanakuBackend/apps/movil/test/unidad/lectura_de_qr_test.dart: rutaDeInvitacionDesdeQr inválido: hash corto → null
+01:24 +591: /home/user/PasanakuBackend/apps/movil/test/unidad/lectura_de_qr_test.dart: rutaDeInvitacionDesdeQr inválido: otro destino interno → null
+01:24 +592: /home/user/PasanakuBackend/apps/movil/test/unidad/lectura_de_qr_test.dart: rutaDeInvitacionDesdeQr inválido: más largo que el tope → null
+01:24 +593: /home/user/PasanakuBackend/apps/movil/test/unidad/lectura_de_qr_test.dart: rutaDeInvitacionDesdeQr inválido: texto de un QR de cobro → null
+01:24 +594: /home/user/PasanakuBackend/apps/movil/test/unidad/lectura_de_qr_test.dart: CerrojoDeLectura correcto: la primera lectura pasa
+01:24 +595: /home/user/PasanakuBackend/apps/movil/test/unidad/lectura_de_qr_test.dart: CerrojoDeLectura límite: la segunda y la tercera no pasan
+01:24 +596: /home/user/PasanakuBackend/apps/movil/test/unidad/lectura_de_qr_test.dart: CerrojoDeLectura límite: tras liberar vuelve a pasar una sola vez
+01:24 +597: /home/user/PasanakuBackend/apps/movil/test/unidad/idempotencia_por_intento_test.dart: correcto el éxito cierra la clave: la próxima recarga es otra operación
+01:24 +598: /home/user/PasanakuBackend/apps/movil/test/unidad/idempotencia_por_intento_test.dart: límite: resultado desconocido conserva la clave timeout y reintento del mismo importe → misma clave, una sola orden
+01:24 +599: /home/user/PasanakuBackend/apps/movil/test/unidad/idempotencia_por_intento_test.dart: límite: resultado desconocido conserva la clave un 503 también conserva la clave
+01:24 +600: /home/user/PasanakuBackend/apps/movil/test/unidad/idempotencia_por_intento_test.dart: límite: resultado desconocido conserva la clave un 429 («probá de nuevo») conserva la clave
+01:24 +601: /home/user/PasanakuBackend/apps/movil/test/unidad/idempotencia_por_intento_test.dart: inválido: el rechazo definitivo libera la clave 422 por importe, corrección y reenvío → se procesa con otra clave
+01:24 +602: /home/user/PasanakuBackend/apps/movil/test/unidad/idempotencia_por_intento_test.dart: inválido: el rechazo definitivo libera la clave 422 y reenvío del MISMO contenido → clave nueva (la vieja se liberó)
+01:24 +603: /home/user/PasanakuBackend/apps/movil/test/unidad/idempotencia_por_intento_test.dart: esRechazoDefinitivo: 4xx sí; 408, 425, 429, 5xx y sin respuesta, no
+01:24 +604: /home/user/PasanakuBackend/apps/movil/test/unidad/seguimiento_del_alta_test.dart: las cinco capturas siguen disponibles después de reiniciar el alta
+01:24 +605: /home/user/PasanakuBackend/apps/movil/test/unidad/seguimiento_del_alta_test.dart: repetir una foto reemplaza solo esa cara
+01:24 +606: /home/user/PasanakuBackend/apps/movil/test/unidad/seguimiento_del_alta_test.dart: sin seguimiento, reemplazar no inventa uno
+01:24 +607: /home/user/PasanakuBackend/apps/movil/test/unidad/textos_en_espanol_test.dart: el copy del alta y del ingreso no expone palabras en inglés
+01:25 +608: /home/user/PasanakuBackend/apps/movil/test/unidad/refresco_movil_test.dart: el ingreso guarda tokenRefresco y nunca usa sesionId como reemplazo
+01:25 +609: /home/user/PasanakuBackend/apps/movil/test/unidad/refresco_movil_test.dart: si falta tokenRefresco no inventa uno y conserva solo la sesión de acceso
+El servidor no entregó tokenRefresco para la sesión móvil.
+01:25 +610: /home/user/PasanakuBackend/apps/movil/test/unidad/estado_de_verificacion_test.dart: solo APROBADA y RECHAZADA son finales
+01:25 +611: /home/user/PasanakuBackend/apps/movil/test/unidad/estado_de_verificacion_test.dart: sondea cada 2 s y se detiene apenas llega APROBADA
+01:25 +612: /home/user/PasanakuBackend/apps/movil/test/unidad/estado_de_verificacion_test.dart: RECHAZADA también corta el sondeo
+01:25 +613: /home/user/PasanakuBackend/apps/movil/test/unidad/estado_de_verificacion_test.dart: no sondea para siempre: tope de 20 consultas
+01:25 +614: /home/user/PasanakuBackend/apps/movil/test/unidad/estado_de_verificacion_test.dart: «Actualizar estado» a mano consulta de nuevo
+01:25 +615: /home/user/PasanakuBackend/apps/movil/test/unidad/estado_de_verificacion_test.dart: cada consulta lleva el Token-De-Alta de ESE alta; sin seguimiento no lleva ninguno
+01:25 +616: /home/user/PasanakuBackend/apps/movil/test/unidad/estado_de_verificacion_test.dart: contra el cliente real: el Token-De-Alta viaja como cabecera
+01:25 +617: /home/user/PasanakuBackend/apps/movil/test/unidad/estado_de_verificacion_test.dart: contra el cliente real: sin token no hay cabecera y el 403 llega como error
+API rechazo GET <ruta-omitida> HTTP 403 codigo=AP-SEG-01 traza=t-1
+01:25 +618: /home/user/PasanakuBackend/apps/movil/test/unidad/estado_de_verificacion_test.dart: un fallo de red queda como error y no reprograma
+01:25 +619: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_del_alta_test.dart: AP-CU01-01 tiene texto propio
+01:25 +620: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_del_alta_test.dart: AP-CU01-03 tiene texto propio
+01:25 +621: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_del_alta_test.dart: AP-CU01-06 tiene texto propio
+01:25 +622: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_del_alta_test.dart: AP-CU01-07 tiene texto propio
+01:25 +623: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_del_alta_test.dart: la clave rechazada dice qué cambiar
+01:25 +624: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_del_alta_test.dart: 502 dice que el servicio no está, no que falló la persona
+01:25 +625: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_del_alta_test.dart: 503 dice que el servicio no está, no que falló la persona
+01:25 +626: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_del_alta_test.dart: 504 dice que el servicio no está, no que falló la persona
+01:25 +627: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_del_alta_test.dart: un 500 sigue siendo «algo salió mal de nuestro lado»
+01:26 +628: /home/user/PasanakuBackend/apps/movil/test/unidad/juez_de_pose_test.dart: de frente, sostenido, dispara; un cuadro menos, no
+01:26 +629: /home/user/PasanakuBackend/apps/movil/test/unidad/juez_de_pose_test.dart: un cuadro malo en el medio reinicia la cuenta
+01:26 +630: /home/user/PasanakuBackend/apps/movil/test/unidad/juez_de_pose_test.dart: perfil izquierdo: giro positivo (hacia la izquierda de la persona)
+01:26 +631: /home/user/PasanakuBackend/apps/movil/test/unidad/juez_de_pose_test.dart: perfil derecho: giro negativo
+01:26 +632: /home/user/PasanakuBackend/apps/movil/test/unidad/juez_de_pose_test.dart: bordes del giro de perfil: 28 sí, 27 no, 71 es de más
+01:26 +633: /home/user/PasanakuBackend/apps/movil/test/unidad/juez_de_pose_test.dart: de frente no acepta la cabeza girada
+01:26 +634: /home/user/PasanakuBackend/apps/movil/test/unidad/juez_de_pose_test.dart: sin cara, dos caras, lejos, descentrado: no dispara y dice por qué
+01:26 +635: /home/user/PasanakuBackend/apps/movil/test/unidad/juez_de_pose_test.dart: ojos cerrados de frente no dispara; sin dato de ojos, no se exige
+01:26 +636: /home/user/PasanakuBackend/apps/movil/test/unidad/juez_de_pose_test.dart: cada pose corresponde a su cara del expediente
+01:26 +637: /home/user/PasanakuBackend/apps/movil/test/unidad/sesion_persiste_test.dart: la sesión sobrevive a cerrar y reabrir la app
+01:26 +638: /home/user/PasanakuBackend/apps/movil/test/unidad/sesion_persiste_test.dart: cerrar sesión borra los dos tokens del almacén
+01:26 +639: /home/user/PasanakuBackend/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+01:27 +640: /home/user/PasanakuBackend/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+01:27 +641: /home/user/PasanakuBackend/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+01:27 +642: /home/user/PasanakuBackend/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+01:27 +643: /home/user/PasanakuBackend/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+01:27 +644: /home/user/PasanakuBackend/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+01:27 +645: /home/user/PasanakuBackend/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+01:27 +646: /home/user/PasanakuBackend/apps/movil/test/unidad/proteccion_apilada_test.dart: límite: al cerrar la protegida de arriba, la de abajo sigue protegida
+01:27 +647: /home/user/PasanakuBackend/apps/movil/test/unidad/proteccion_apilada_test.dart: inválido: una protegida que se desmonta antes de activarse no apaga a otra
+01:27 +648: /home/user/PasanakuBackend/apps/movil/test/unidad/ciclo_de_pose_test.dart: 1. respira durante los primeros 1600 ms, sin cuenta
+01:27 +649: /home/user/PasanakuBackend/apps/movil/test/unidad/ciclo_de_pose_test.dart: 2. con detector y pose incorrecta, busca y muestra la pista
+01:27 +650: /home/user/PasanakuBackend/apps/movil/test/unidad/ciclo_de_pose_test.dart: 3. pose correcta inicia cuenta atrás en 3
+01:27 +651: /home/user/PasanakuBackend/apps/movil/test/unidad/ciclo_de_pose_test.dart: un tic de reloj conserva la última pose leída mientras sigue fresca
+01:27 +652: /home/user/PasanakuBackend/apps/movil/test/unidad/ciclo_de_pose_test.dart: 4. pose sostenida tres segundos dispara una sola vez
+01:27 +653: /home/user/PasanakuBackend/apps/movil/test/unidad/ciclo_de_pose_test.dart: 5. perder la pose borra la cuenta y vuelve a buscar
+01:27 +654: /home/user/PasanakuBackend/apps/movil/test/unidad/ciclo_de_pose_test.dart: 6. al recuperar la pose, reinicia la cuenta desde tres
+01:27 +655: /home/user/PasanakuBackend/apps/movil/test/unidad/ciclo_de_pose_test.dart: 7. detector activo sin pose correcta nunca dispara automáticamente
+01:27 +656: /home/user/PasanakuBackend/apps/movil/test/unidad/ciclo_de_pose_test.dart: 8. sin detector empieza la cuenta tras el respiro y dispara a los 4600 ms
+01:27 +657: /home/user/PasanakuBackend/apps/movil/test/unidad/ciclo_de_pose_test.dart: 9. detector silencioso dos segundos tras el último veredicto pasa a modo sin detector
+01:27 +658: /home/user/PasanakuBackend/apps/movil/test/unidad/ciclo_de_pose_test.dart: 10. tomar ahora dispara manualmente desde respiro, búsqueda y cuenta
+01:27 +659: /home/user/PasanakuBackend/apps/movil/test/unidad/ciclo_de_pose_test.dart: 11. foto tomada permanece 1100 ms y luego termina
+01:27 +660: /home/user/PasanakuBackend/apps/movil/test/unidad/ciclo_de_pose_test.dart: 12. reloj que retrocede reinicia la cuenta y no dispara antes de tiempo
+01:27 +661: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: correcto: da de baja el canal con el acceso vigente y cierra la sesión
+01:27 +662: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: límite: si la baja lanza, la sesión se cierra igual
+01:27 +663: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:28 +664: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:28 +665: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:28 +666: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:28 +667: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:28 +668: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:29 +669: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:29 +670: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:29 +671: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:29 +672: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:29 +673: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:29 +674: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:29 +675: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:29 +676: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:29 +677: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:29 +678: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:29 +679: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:29 +680: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:29 +681: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:29 +682: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:29 +683: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:29 +684: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: inválido: si la baja se cuelga, el cierre local no espera más que su plazo
+01:30 +685: /home/user/PasanakuBackend/apps/movil/test/unidad/cierre_de_sesion_baja_push_test.dart: sin baja configurada (web) el cierre sigue siendo el de siempre
+01:30 +686: /home/user/PasanakuBackend/apps/movil/test/unidad/cliente_refresco_test.dart: diez 401 concurrentes con token vencido comparten un único refresco
+01:30 +687: /home/user/PasanakuBackend/apps/movil/test/unidad/cliente_refresco_test.dart: si el servidor rechaza el refresco, la sesión se cierra una vez y las N fallan con su error original
+API rechazo GET <ruta-omitida> HTTP 401 codigo=AP-DESCONOCIDO traza=fc9fb0d75dd81b25737f642a8e929642
+API rechazo GET <ruta-omitida> HTTP 401 codigo=AP-DESCONOCIDO traza=3560215c8d383d3fbf4bd0d94401fa91
+API rechazo GET <ruta-omitida> HTTP 401 codigo=AP-DESCONOCIDO traza=65baad0533a8d78813475242400f1e39
+API rechazo GET <ruta-omitida> HTTP 401 codigo=AP-DESCONOCIDO traza=5b7de8cafd7dcfdc24eba225023e982e
+API rechazo GET <ruta-omitida> HTTP 401 codigo=AP-DESCONOCIDO traza=24e60d30d5c30d23cf4b96c91e4bb784
+01:30 +688: /home/user/PasanakuBackend/apps/movil/test/unidad/registro_de_dispositivo_notificaciones_test.dart: registrar correcto: PUT al canal-push con el token en el CUERPO, plataforma codificada y sin token en la URL
+01:30 +689: /home/user/PasanakuBackend/apps/movil/test/unidad/registro_de_dispositivo_notificaciones_test.dart: registrar correcto: iOS viaja como IOS
+01:30 +690: /home/user/PasanakuBackend/apps/movil/test/unidad/registro_de_dispositivo_notificaciones_test.dart: registrar límite: un token de 255 caracteres (el tope del contrato) sale entero
+01:30 +691: /home/user/PasanakuBackend/apps/movil/test/unidad/registro_de_dispositivo_notificaciones_test.dart: registrar inválido: una plataforma desconocida no sale a la red y es rechazado
+01:30 +692: /home/user/PasanakuBackend/apps/movil/test/unidad/registro_de_dispositivo_notificaciones_test.dart: registrar inválido: 400 del backend es rechazado (reintentar no sirve)
+01:30 +693: /home/user/PasanakuBackend/apps/movil/test/unidad/registro_de_dispositivo_notificaciones_test.dart: registrar inválido: 401 del backend es rechazado (reintentar no sirve)
+01:30 +694: /home/user/PasanakuBackend/apps/movil/test/unidad/registro_de_dispositivo_notificaciones_test.dart: registrar inválido: 403 del backend es rechazado (reintentar no sirve)
+01:30 +695: /home/user/PasanakuBackend/apps/movil/test/unidad/registro_de_dispositivo_notificaciones_test.dart: registrar inválido: 422 del backend es rechazado (reintentar no sirve)
+01:30 +696: /home/user/PasanakuBackend/apps/movil/test/unidad/registro_de_dispositivo_notificaciones_test.dart: registrar inválido: 408 es falla transitoria (se reintenta después)
+01:30 +697: /home/user/PasanakuBackend/apps/movil/test/unidad/registro_de_dispositivo_notificaciones_test.dart: registrar inválido: 429 es falla transitoria (se reintenta después)
+01:30 +698: /home/user/PasanakuBackend/apps/movil/test/unidad/registro_de_dispositivo_notificaciones_test.dart: registrar inválido: 500 es falla transitoria (se reintenta después)
+01:30 +699: /home/user/PasanakuBackend/apps/movil/test/unidad/registro_de_dispositivo_notificaciones_test.dart: registrar inválido: 502 es falla transitoria (se reintenta después)
+01:30 +700: /home/user/PasanakuBackend/apps/movil/test/unidad/registro_de_dispositivo_notificaciones_test.dart: registrar inválido: 503 es falla transitoria (se reintenta después)
+01:30 +701: /home/user/PasanakuBackend/apps/movil/test/unidad/registro_de_dispositivo_notificaciones_test.dart: registrar inválido: sin red es falla transitoria y NO lanza
+01:30 +702: /home/user/PasanakuBackend/apps/movil/test/unidad/registro_de_dispositivo_notificaciones_test.dart: registrar inválido: una respuesta ilegible no rompe la app (falla transitoria)
+01:30 +703: /home/user/PasanakuBackend/apps/movil/test/unidad/registro_de_dispositivo_notificaciones_test.dart: registrar el token no aparece en nada que el adaptador devuelva
+01:30 +704: /home/user/PasanakuBackend/apps/movil/test/unidad/registro_de_dispositivo_notificaciones_test.dart: darDeBaja correcto: DELETE al canal-push con el acceso y sin cuerpo
+01:30 +705: /home/user/PasanakuBackend/apps/movil/test/unidad/registro_de_dispositivo_notificaciones_test.dart: darDeBaja inválido: 401, 500 o sin red devuelven false y no lanzan
+01:30 +706: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_qr_test.dart: mensajeDe · QR interno vs interoperable (CU-12) correcto: cada rechazo del QR tiene su propio texto, ninguno es el genérico
+01:31 +707: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_qr_test.dart: mensajeDe · QR interno vs interoperable (CU-12) límite: el QR interoperable no habilitado no se llama «inválido» ni promete que se puede pagar
+01:31 +708: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_qr_test.dart: mensajeDe · QR interno vs interoperable (CU-12) inválido: un código de QR que no existe cae en el mensaje por estado, sin inventar interoperabilidad
+01:31 +709: /home/user/PasanakuBackend/apps/movil/test/unidad/enlaces_profundos_test.dart: aportaya://unirse/ABC123 abre la ruta de unirse a un pasanaku
+01:31 +710: /home/user/PasanakuBackend/apps/movil/test/unidad/enlaces_profundos_test.dart: aportaya://billetera sin resto va al inicio de billetera
+01:31 +711: /home/user/PasanakuBackend/apps/movil/test/unidad/enlaces_profundos_test.dart: un esquema distinto de aportaya no se traduce
+01:31 +712: /home/user/PasanakuBackend/apps/movil/test/unidad/enlaces_profundos_test.dart: un host sin traducción conocida no se traduce
+01:31 +713: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+01:32 +714: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+01:32 +715: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+01:32 +716: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+01:32 +717: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+01:32 +718: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+01:32 +719: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+01:32 +720: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+01:32 +721: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+01:32 +722: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+01:32 +723: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+01:32 +724: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+01:32 +725: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+01:32 +726: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+01:32 +727: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: correcto: con el ajuste, la URL es la de la pantalla empujada
+01:32 +728: /home/user/PasanakuBackend/apps/movil/test/unidad/subida_del_expediente_test.dart: sube las cinco en orden y termina con todas «subida»
+01:32 +729: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: límite: al volver, la URL vuelve a la pantalla de abajo
+01:32 +730: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: límite: al volver, la URL vuelve a la pantalla de abajo
+01:32 +731: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: límite: al volver, la URL vuelve a la pantalla de abajo
+01:32 +732: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: límite: al volver, la URL vuelve a la pantalla de abajo
+01:32 +733: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: límite: al volver, la URL vuelve a la pantalla de abajo
+01:32 +734: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: límite: al volver, la URL vuelve a la pantalla de abajo
+01:32 +735: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: límite: al volver, la URL vuelve a la pantalla de abajo
+01:32 +736: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: límite: al volver, la URL vuelve a la pantalla de abajo
+01:32 +737: /home/user/PasanakuBackend/apps/movil/test/unidad/subida_del_expediente_test.dart: a los 10 s sin respuesta pasa a «lenta», y no antes
+01:32 +738: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: inválido: esa URL como enlace directo sin sesión va al ingreso con volver
+01:32 +739: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: inválido: esa URL como enlace directo sin sesión va al ingreso con volver
+01:32 +740: /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart: con sesión, la URL empujada abre la misma pantalla como enlace
+01:33 +741: /home/user/PasanakuBackend/apps/movil/test/unidad/sesion_observable_test.dart: recién creada queda desconocida
+01:33 +742: /home/user/PasanakuBackend/apps/movil/test/unidad/sesion_observable_test.dart: hidratar almacén vacío la deja anónima y notifica una vez
+01:33 +743: /home/user/PasanakuBackend/apps/movil/test/unidad/sesion_observable_test.dart: hidrata tokens con inicio vigente como activa
+01:33 +744: /home/user/PasanakuBackend/apps/movil/test/unidad/sesion_observable_test.dart: un acceso sin refresco conserva sesión activa mientras el JWT siga vigente
+01:33 +745: /home/user/PasanakuBackend/apps/movil/test/unidad/sesion_observable_test.dart: tokens sin inicio conocido se invalidan con motivo de caducidad
+01:33 +746: /home/user/PasanakuBackend/apps/movil/test/unidad/sesion_observable_test.dart: abrir persiste tokens e inicio y notifica la transición
+01:33 +747: /home/user/PasanakuBackend/apps/movil/test/unidad/sesion_observable_test.dart: solo trata permisos explícitos del token como señal de navegación
+01:33 +748: /home/user/PasanakuBackend/apps/movil/test/unidad/sesion_observable_test.dart: si faltan permisos pero hay sub, permite consultar el estado propio
+01:33 +749: /home/user/PasanakuBackend/apps/movil/test/unidad/sesion_observable_test.dart: la sesión mantiene id y puerta UX según el permiso explícito
+01:33 +750: /home/user/PasanakuBackend/apps/movil/test/unidad/sesion_observable_test.dart: renovar rota tokens sin cambiar inicio ni notificar estado
+01:33 +751: /home/user/PasanakuBackend/apps/movil/test/unidad/sesion_observable_test.dart: cerrar borra credenciales, conserva huella y entrega motivo una vez
+01:33 +752: /home/user/PasanakuBackend/apps/movil/test/unidad/sesion_observable_test.dart: si falla la lectura del almacén hidratar falla de forma segura
+01:33 +753: /home/user/PasanakuBackend/apps/movil/test/unidad/sesion_observable_test.dart: la generación aumenta al abrir y al cerrar
+01:33 +754: /home/user/PasanakuBackend/apps/movil/test/unidad/avisos_push_firebase_test.dart: correcto con permiso, devuelve el token y lo registra una vez
+01:33 +755: /home/user/PasanakuBackend/apps/movil/test/unidad/avisos_push_firebase_test.dart: correcto el toque con la app viva emite la ruta de data.ruta
+01:33 +756: /home/user/PasanakuBackend/apps/movil/test/unidad/avisos_push_firebase_test.dart: correcto el aviso que abrió la app desde cerrada llega sin pedir permiso
+01:33 +757: /home/user/PasanakuBackend/apps/movil/test/unidad/avisos_push_firebase_test.dart: límite al rotar el token se registra el nuevo
+01:33 +758: /home/user/PasanakuBackend/apps/movil/test/unidad/avisos_push_firebase_test.dart: límite pedir el token dos veces no duplica la escucha de rotación
+01:33 +759: /home/user/PasanakuBackend/apps/movil/test/unidad/avisos_push_firebase_test.dart: límite permiso denegado: token nulo y no registra nada
+01:33 +760: /home/user/PasanakuBackend/apps/movil/test/unidad/avisos_push_firebase_test.dart: límite sin archivo de configuración (initializeApp lanza): token nulo, toques mudo
+01:33 +761: /home/user/PasanakuBackend/apps/movil/test/unidad/avisos_push_firebase_test.dart: límite FCM sin token (null o vacío): token nulo y sin registro
+01:33 +762: /home/user/PasanakuBackend/apps/movil/test/unidad/avisos_push_firebase_test.dart: límite con el adaptador real sobre el cliente generado: el token queda registrado en el backend
+01:33 +763: /home/user/PasanakuBackend/apps/movil/test/unidad/avisos_push_firebase_test.dart: límite la web espejo no tiene push: token nulo y toques mudo
+01:34 +764: /home/user/PasanakuBackend/apps/movil/test/unidad/abridor_de_avisos_test.dart: correcto: un toque con destino válido abre esa ruta
+01:34 +765: /home/user/PasanakuBackend/apps/movil/test/unidad/abridor_de_avisos_test.dart: un aviso a ruta privada sin sesión se envía al ingreso con retorno
+01:34 +766: /home/user/PasanakuBackend/apps/movil/test/unidad/abridor_de_avisos_test.dart: correcto: la invitación válida abre unirse
+01:34 +767: /home/user/PasanakuBackend/apps/movil/test/unidad/abridor_de_avisos_test.dart: límite: el mismo toque dos veces dentro de la ventana abre una vez
+01:34 +768: /home/user/PasanakuBackend/apps/movil/test/unidad/abridor_de_avisos_test.dart: límite: pasada la ventana el mismo destino vuelve a abrirse
+01:34 +769: /home/user/PasanakuBackend/apps/movil/test/unidad/abridor_de_avisos_test.dart: límite: destinos distintos seguidos abren ambos
+01:34 +770: /home/user/PasanakuBackend/apps/movil/test/unidad/abridor_de_avisos_test.dart: inválido: un destino externo o ajeno no abre nada
+01:34 +771: /home/user/PasanakuBackend/apps/movil/test/unidad/abridor_de_avisos_test.dart: inválido: un error del flujo no mata la escucha
+01:34 +772: /home/user/PasanakuBackend/apps/movil/test/unidad/abridor_de_avisos_test.dart: límite: tras detener no se abre nada más
+01:34 +773: /home/user/PasanakuBackend/apps/movil/test/unidad/usuario_id_del_token_test.dart: saca el sub del token de acceso
+01:34 +774: /home/user/PasanakuBackend/apps/movil/test/unidad/usuario_id_del_token_test.dart: sin token, o con un token que no es un JWT, no hay usuario
+01:34 +775: /home/user/PasanakuBackend/apps/movil/test/unidad/usuario_id_del_token_test.dart: un token sin sub, o con sub vacío o que no es texto, no hay usuario
+01:34 +776: /home/user/PasanakuBackend/apps/movil/test/unidad/textos_de_captura_test.dart: los rótulos del carrusel nombran cada cara
+01:34 +777: /home/user/PasanakuBackend/apps/movil/test/unidad/textos_de_captura_test.dart: los rótulos de subida nombran cada cara
+01:34 +778: /home/user/PasanakuBackend/apps/movil/test/unidad/textos_de_captura_test.dart: la prueba de vida usa el copy de cada pose y fase
+01:34 +779: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_grupos_test.dart: mensajeDe · grupos correcto: cada rechazo de crear grupo (CU-20) tiene texto propio y distinto
+01:34 +780: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_grupos_test.dart: mensajeDe · grupos correcto: los rechazos de invitar y unirse (CU-69) tienen texto propio
+01:34 +781: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_grupos_test.dart: mensajeDe · grupos límite: el enlace inválido explica las tres causas posibles sin acusar al servidor
+01:34 +782: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_grupos_test.dart: mensajeDe · grupos inválido: un código de CU-69 que la app no conoce sigue cayendo en el genérico
+01:34 +783: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_grupos_test.dart: mensajeDe · grupos correcto: AP-CU13-01 dice que la billetera todavía no está activa, no una falla
+01:35 +784: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_identidad_test.dart: mensajeDe · identidad correcto: cada rechazo de CU-04 tiene su texto y ninguno es el genérico
+01:35 +785: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_identidad_test.dart: mensajeDe · identidad límite: credencial inválida habla de celular y contraseña, no de «código»
+01:35 +786: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_identidad_test.dart: mensajeDe · identidad límite: demasiados intentos es AP-CU04-05, no el 04 (que es el código del factor)
+01:35 +787: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_identidad_test.dart: mensajeDe · identidad correcto: los cinco rechazos de documento y revisión son distintos y accionables
+01:35 +788: /home/user/PasanakuBackend/apps/movil/test/unidad/errores_identidad_test.dart: mensajeDe · identidad inválido: un código AP-CU01 desconocido sigue cayendo en el mensaje por estado
+01:35 +789: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: RegistroDeTutoriales sin capacidades solo se ve lo que no pide ninguna
+01:35 +790: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: RegistroDeTutoriales con sesión aparece lo suyo, y lo de organizador sigue oculto
+01:35 +791: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: RegistroDeTutoriales el tutorial de una pantalla es el de la ruta más específica
+01:35 +792: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: RegistroDeTutoriales una pantalla sin tutorial no inventa uno
+01:35 +793: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: RegistroDeTutoriales las categorías salen de lo disponible, no del catálogo entero
+01:35 +794: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: componerLista ordena: importante, a medias, pendiente, omitido y al final lo hecho
+01:35 +795: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: componerLista busca por título, descripción y categoría, sin importar mayúsculas
+01:35 +796: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: componerLista el filtro de pendientes incluye los omitidos: dejarlo a medias no es hacerlo
+01:35 +797: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: componerLista marca como continuable lo que quedó a mitad de camino
+01:35 +798: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: componerLista el recomendado es el primero sin requisitos pendientes; sin nada que hacer, no hay
+01:35 +799: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/avance_test.dart: arranca en el primer paso, en progreso y sin terminar
+01:35 +800: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/avance_test.dart: completar suma una repetición; omitir no
+01:35 +801: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/avance_test.dart: la fracción sale del paso, y completado es siempre 1
+01:35 +802: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/avance_test.dart: sin progreso, el tutorial está pendiente y en cero
+01:35 +803: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/avance_test.dart: cambiar la versión invalida lo hecho: vuelve a ofrecerse
+01:35 +804: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/avance_test.dart: lo abandonado a mitad de camino también se puede retomar
+01:35 +805: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/avance_test.dart: se continúa solo lo que quedó a medias en la versión vigente
+01:35 +806: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/avance_test.dart: el avance general no cuenta lo omitido como hecho
+01:35 +807: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/avance_test.dart: los requisitos pendientes son los que todavía no se completaron
+01:35 +808: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/autolanzamiento_test.dart: debeAutolanzar correcto: nunca se hizo, se lanza
+01:35 +809: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/autolanzamiento_test.dart: debeAutolanzar límite: versión nueva del tutorial, se ofrece de nuevo
+01:35 +810: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/autolanzamiento_test.dart: debeAutolanzar límite: ya EstadoDeProgreso.enProgreso en esta versión, no insiste
+01:35 +811: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/autolanzamiento_test.dart: debeAutolanzar límite: ya EstadoDeProgreso.omitido en esta versión, no insiste
+01:35 +812: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/autolanzamiento_test.dart: debeAutolanzar límite: ya EstadoDeProgreso.completado en esta versión, no insiste
+01:35 +813: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/autolanzamiento_test.dart: debeAutolanzar inválido: sin tutorial en el catálogo no lanza nada
+01:35 +814: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/autolanzamiento_test.dart: debeAutolanzar inválido: tutorial sin pasos no lanza nada
+01:36 +815: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/almacen_test.dart: guarda y devuelve lo guardado
+01:36 +816: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/almacen_test.dart: guardar dos veces el mismo tutorial deja una sola fila, la última
+01:36 +817: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/almacen_test.dart: reiniciar borra la fila de ese tutorial y deja el resto
+01:36 +818: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/almacen_test.dart: las fechas y las repeticiones sobreviven la ida y vuelta
+01:36 +819: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/almacen_test.dart: un contenido ilegible no rompe la app: se empieza de cero
+01:36 +820: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/almacen_test.dart: descarta filas que no tienen forma de progreso y conserva las buenas
+01:36 +821: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/validacion_test.dart: un catálogo sano no tiene nada que decir
+01:36 +822: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/validacion_test.dart: detecta ids duplicados: uno pisa al otro
+01:36 +823: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/validacion_test.dart: detecta un tutorial sin pasos
+01:36 +824: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/validacion_test.dart: detecta un paso que no resalta nada ni navega
+01:36 +825: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/validacion_test.dart: un paso sin ancla pero que pide navegar es válido: el objetivo es la ruta
+01:36 +826: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/validacion_test.dart: detecta una ruta que la app no sabe abrir, y acepta una subruta
+01:36 +827: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/validacion_test.dart: detecta requisitos y siguientes que no existen
+01:36 +828: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/validacion_test.dart: detecta una dependencia circular entre requisitos
+01:36 +829: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/validacion_test.dart: detecta pasos duplicados dentro de un tutorial
+01:36 +830: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/validacion_test.dart: devuelve TODOS los problemas, no el primero
+01:36 +831: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/catalogo_test.dart: el catálogo de la app no tiene ningún problema de configuración
+01:36 +832: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/catalogo_test.dart: las rutas declaradas como conocidas son las que la app monta de verdad
+01:36 +833: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/catalogo_test.dart: cada ancla de cada paso está marcada con MarcaDeTutorial en alguna pantalla
+01:36 +834: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/autolanzamiento_sesion_test.dart: las capacidades de tutorial siguen los cambios de sesión
+01:36 +835: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/autolanzamiento_sesion_test.dart: las capacidades de tutorial siguen los cambios de sesión
+01:36 +836: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/autolanzamiento_sesion_test.dart: las capacidades de tutorial siguen los cambios de sesión
+01:36 +837: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/autolanzamiento_sesion_test.dart: no ofrece la guía mientras la sesión no está activa
+01:36 +838: /home/user/PasanakuBackend/apps/movil/test/unidad/tutoriales/autolanzamiento_sesion_test.dart: cerrar sesión cancela la guía sin registrarla como omitida
+01:37 +839: /home/user/PasanakuBackend/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet acepta una foto grande con la proporción de un carnet ID-1
+01:37 +840: /home/user/PasanakuBackend/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet rechaza una foto más chica que el lado mínimo
+01:37 +841: /home/user/PasanakuBackend/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet acepta el lado mínimo de 1400 píxeles en orientación vertical
+01:37 +842: /home/user/PasanakuBackend/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet rechaza una proporción que no es la de un carnet
+01:37 +843: /home/user/PasanakuBackend/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet acepta ambos bordes exactos de la tolerancia (±12 %)
+01:37 +844: /home/user/PasanakuBackend/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet acepta el carnet ID-1 vertical
+01:37 +845: /home/user/PasanakuBackend/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet rechaza apenas fuera de la tolerancia
+01:37 +846: /home/user/PasanakuBackend/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — selfie solo mira el tamaño: una proporción cuadrada pasa
+01:37 +847: /home/user/PasanakuBackend/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — selfie igual rechaza una selfie demasiado chica
+01:37 +848: /home/user/PasanakuBackend/apps/movil/test/unidad/control_de_bloqueo_test.dart: bloquear publica el motivo y notifica a quienes observan el estado
+01:37 +849: /home/user/PasanakuBackend/apps/movil/test/unidad/control_de_bloqueo_test.dart: bloquear de nuevo no repite notificaciones ni cambia el primer motivo
+01:37 +850: /home/user/PasanakuBackend/apps/movil/test/unidad/control_de_bloqueo_test.dart: desbloquear limpia el motivo y notifica el cambio
+01:37 +851: /home/user/PasanakuBackend/apps/movil/test/unidad/control_de_bloqueo_test.dart: al arrancar bloquea con motivo arranque fuera de web
+01:37 +852: /home/user/PasanakuBackend/apps/movil/test/unidad/control_de_bloqueo_test.dart: al arrancar no bloquea en web
+01:37 +853: /home/user/PasanakuBackend/apps/movil/test/unidad/control_de_bloqueo_test.dart: olvidar borra el bloqueo al cerrar la sesión
+01:37 +854: /home/user/PasanakuBackend/apps/movil/test/unidad/control_de_bloqueo_test.dart: olvidar sin bloqueo no notifica un cambio inexistente
+01:37 +855: /home/user/PasanakuBackend/apps/movil/test/unidad/control_de_bloqueo_test.dart: un regreso al frente señala un nuevo episodio sin retirar el candado
+01:37 +856: /home/user/PasanakuBackend/apps/movil/test/unidad/control_de_bloqueo_test.dart: el provider publica los cambios del control
+01:37 +857: /home/user/PasanakuBackend/apps/movil/test/unidad/enchufe_de_rutas_test.dart: el enchufe del shell importa las rutas de cada dominio, y nada más las conoce
+01:37 +858: /home/user/PasanakuBackend/apps/movil/test/unidad/enchufe_de_rutas_test.dart: agregar una pantalla vacía en un dominio no cambia ningún archivo fuera de él
+01:38 +859: /home/user/PasanakuBackend/apps/movil/test/unidad/validaciones_test.dart: validación de partes del nombre admite tildes, ñ y ü
+01:38 +860: /home/user/PasanakuBackend/apps/movil/test/unidad/validaciones_test.dart: validación de partes del nombre admite apóstrofos y guiones en nombres
+01:38 +861: /home/user/PasanakuBackend/apps/movil/test/unidad/validaciones_test.dart: validación de partes del nombre rechaza números y puntuación ajena al nombre
+01:38 +862: /home/user/PasanakuBackend/apps/movil/test/unidad/validaciones_test.dart: validación de partes del nombre cada parte admite hasta 30 caracteres
+01:38 +863: /home/user/PasanakuBackend/apps/movil/test/unidad/validaciones_test.dart: validación de partes del nombre el primer nombre es obligatorio y usa el texto Atlas
+01:38 +864: /home/user/PasanakuBackend/apps/movil/test/unidad/validaciones_test.dart: validación de partes del nombre el nombre combinado supera el límite de 60 si llega a 61
+01:38 +865: /home/user/PasanakuBackend/apps/movil/test/unidad/validaciones_test.dart: validación de partes del nombre al menos uno de los apellidos debe estar escrito
+01:38 +866: /home/user/PasanakuBackend/apps/movil/test/unidad/validaciones_test.dart: validación de partes del nombre los apellidos juntos tampoco superan 60 caracteres
+01:38 +867: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos válidos host propio con TLS en release
+01:38 +868: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos válidos el simulado (Prism) en debug, vía 10.0.2.2 (alias del emulador)
+01:38 +869: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos válidos 10.0.2.2 en debug no necesita HOSTS_PERMITIDOS (defines-por-plataforma)
+01:38 +870: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos válidos 10.0.2.2 en debug, sin necesidad de lista (emulador de Android)
+01:38 +871: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos válidos 10.0.2.2 en release se rechaza, igual que localhost
+01:38 +872: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos válidos localhost en debug, sin necesidad de lista
+01:38 +873: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos límite con puerto explícito
+01:38 +874: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos límite con barra final
+01:38 +875: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos límite normaliza mayúsculas en el host
+01:38 +876: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos límite normaliza espacios en la lista de hosts permitidos
+01:38 +877: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto vacía
+01:38 +878: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto la lista de hosts vacía en release: inválido (nada puede ser "propio")
+01:38 +879: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto esquema no soportado
+01:38 +880: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto esquema de script
+01:38 +881: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto sin TLS en release
+01:38 +882: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto host ajeno, fuera de la lista compilada
+01:38 +883: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto sin la ruta versionada
+01:38 +884: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto la forma "//otro-host/..." nunca se acepta
+01:38 +885: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto localhost nunca se acepta en release
+01:38 +886: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto 10.0.2.2 nunca se acepta en release, ni estando en la lista
+01:38 +887: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto 127.0.0.1 nunca se acepta en release
+01:38 +888: /home/user/PasanakuBackend/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto nunca lanza, incluso con basura
+01:38 +889: /home/user/PasanakuBackend/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+01:38 +890: /home/user/PasanakuBackend/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+01:38 +891: /home/user/PasanakuBackend/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+01:38 +892: /home/user/PasanakuBackend/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+01:38 +893: /home/user/PasanakuBackend/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+01:38 +894: /home/user/PasanakuBackend/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+01:39 +895: /home/user/PasanakuBackend/apps/movil/test/billetera/resumen_de_pasanakus_test.dart: Tus pasanakus en el inicio correcto: un aviso por grupo que pide algo; el activo no avisa
+01:39 +895: /home/user/PasanakuBackend/apps/movil/test/unidad/guardian_de_sesion_test.dart: un 401 cierra la sesión y lleva al ingreso
+API rechazo GET <ruta-omitida> HTTP 401 codigo=AP-DESCONOCIDO traza=f2eb1d3835dadfb0c0b0f123ba2ebb83
+API rechazo GET /billetera/cuentas/propia HTTP 401 codigo=AP-DESCONOCIDO traza=56d2746c3137ecb4a929fd832836bd14
+01:39 +896: /home/user/PasanakuBackend/apps/movil/test/unidad/guardian_de_sesion_test.dart: un 401 cierra la sesión y lleva al ingreso
+API rechazo GET /billetera/cuentas/propia HTTP 401 codigo=AP-DESCONOCIDO traza=6748eb417e58fc25529e7b17659b69a4
+01:39 +897: /home/user/PasanakuBackend/apps/movil/test/unidad/guardian_de_sesion_test.dart: un 401 cierra la sesión y lleva al ingreso
+01:39 +898: /home/user/PasanakuBackend/apps/movil/test/billetera/resumen_de_pasanakus_test.dart: Tus pasanakus en el inicio límite: con todo al día, una sola línea y nada de la lista
+01:40 +899: /home/user/PasanakuBackend/apps/movil/test/billetera/resumen_de_pasanakus_test.dart: Tus pasanakus en el inicio R3-13 correcto: un grupo ACTIVO con cuota por pagar no está «al día»
+01:40 +900: /home/user/PasanakuBackend/apps/movil/test/billetera/resumen_de_pasanakus_test.dart: Tus pasanakus en el inicio R3-13 límite: la deuda manda sobre la cuota por pagar
+01:40 +901: /home/user/PasanakuBackend/apps/movil/test/billetera/resumen_de_pasanakus_test.dart: Tus pasanakus en el inicio R3-13 inválido: sin el estado de aporte no dice «al día»
+API rechazo GET <ruta-omitida> HTTP 503 codigo=AP-SIS-503 traza=t
+01:40 +902: /home/user/PasanakuBackend/apps/movil/test/billetera/resumen_de_pasanakus_test.dart: Tus pasanakus en el inicio sin grupos: lo dice y ofrece unirse o crear
+01:40 +903: /home/user/PasanakuBackend/apps/movil/test/billetera/resumen_de_pasanakus_test.dart: Tus pasanakus en el inicio inválido: si falla, ofrece volver a intentar sin romper el inicio
+API rechazo GET /grupos/{ruta} HTTP 500 codigo=AP-SIS-500 traza=t
+01:40 +904: /home/user/PasanakuBackend/apps/movil/test/billetera/recargar_inicio_test.dart: correcto: billetera inactiva → deslizar vuelve a preguntar
+01:41 +905: /home/user/PasanakuBackend/apps/movil/test/billetera/comprobante_de_retiro_test.dart: correcto: dice dónde está, el neto y el costo (dark)
+01:41 +906: /home/user/PasanakuBackend/apps/movil/test/billetera/recargar_inicio_test.dart: inválido: con error del servidor también se puede reintentar deslizando
+01:41 +907: /home/user/PasanakuBackend/apps/movil/test/billetera/recargar_inicio_test.dart: inválido: con error del servidor también se puede reintentar deslizando
+01:41 +908: /home/user/PasanakuBackend/apps/movil/test/billetera/comprobante_de_retiro_test.dart: límite: costo cero se muestra como cero, no se oculta
+01:41 +909: /home/user/PasanakuBackend/apps/movil/test/billetera/recargar_inicio_test.dart: límite: con la cuenta resuelta no se agrega un segundo gesto
+01:41 +910: /home/user/PasanakuBackend/apps/movil/test/billetera/recargar_inicio_test.dart: límite: con la cuenta resuelta no se agrega un segundo gesto
+01:41 +911: /home/user/PasanakuBackend/apps/movil/test/billetera/recargar_inicio_test.dart: el extracto del mismo período es la misma clave
+01:41 +912: /home/user/PasanakuBackend/apps/movil/test/billetera/explicacion_del_retenido_test.dart: correcto: con retenido explica qué es y que no se usa para otros pagos
+01:42 +913: /home/user/PasanakuBackend/apps/movil/test/dominio/cu10_recargar_saldo_test.dart: correcto: con costo, la solicitud cita el cotizacionId y va después de cotizar
+01:42 +914: /home/user/PasanakuBackend/apps/movil/test/dominio/cu10_recargar_saldo_test.dart: correcto: con costo, la solicitud cita el cotizacionId y va después de cotizar
+01:42 +915: /home/user/PasanakuBackend/apps/movil/test/dominio/cu10_recargar_saldo_test.dart: correcto: con costo, la solicitud cita el cotizacionId y va después de cotizar
+01:42 +916: /home/user/PasanakuBackend/apps/movil/test/dominio/cu10_recargar_saldo_test.dart: correcto: con costo, la solicitud cita el cotizacionId y va después de cotizar
+01:42 +917: /home/user/PasanakuBackend/apps/movil/test/dominio/cu10_recargar_saldo_test.dart: correcto: con costo, la solicitud cita el cotizacionId y va después de cotizar
+01:42 +918: /home/user/PasanakuBackend/apps/movil/test/capturas/rediseno/adaptador_por_contrato_test.dart: límite: cargando nunca responde
+01:42 +919: /home/user/PasanakuBackend/apps/movil/test/dominio/cu10_recargar_saldo_test.dart: límite: operación gratuita, la solicitud sale sin cotizacionId
+01:42 +920: /home/user/PasanakuBackend/apps/movil/test/dominio/cu10_recargar_saldo_test.dart: límite: operación gratuita, la solicitud sale sin cotizacionId
+01:42 +921: /home/user/PasanakuBackend/apps/movil/test/dominio/cu10_recargar_saldo_test.dart: límite: operación gratuita, la solicitud sale sin cotizacionId
+01:43 +922: /home/user/PasanakuBackend/apps/movil/test/dominio/cu10_recargar_saldo_test.dart: inválido: si la cotización falla (422), no se crea ninguna orden y se explica
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU10-01 traza=f11491544d1ed9ee6e8045e32220dbf5
+01:43 +923: /home/user/PasanakuBackend/apps/movil/test/capturas/rediseno/inventario_test.dart: el inventario de capturas cubre todas las rutas registradas
+01:43 +924: All tests passed!

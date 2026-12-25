@@ -1,0 +1,6 @@
+$ ./gradlew :servicios:garantia:integrationTest --tests "*ArranqueTest*" -> BUILD SUCCESSFUL (tests=2 failures=0)
+Antes de corregir application.yml el nuevo test fallaba: "Expected size: 1 but was: 0" (la clave del yml era aportaya.expediente-automatico.habilitado, sin garantia).
+$ python3 -m pytest -q scripts/test_generar_compose.py -> 9 passed, 736 subtests passed
+-      EXPEDIENTE_AUTOMATICO_HABILITADO: "${EXPEDIENTE_AUTOMATICO_HABILITADO:-false}"
++      EXPEDIENTE_AUTOMATICO_HABILITADO: "${EXPEDIENTE_AUTOMATICO_HABILITADO:-true}"
++      URL_GRUPOS: "http://grupos:8080"

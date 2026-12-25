@@ -1,0 +1,38 @@
+== nice-mayer(fb87494a8) vs origin/dev(da44e755c)
+129551a58983728fe097261e0216576c94ec5d74
+exit=0 (0 = sin conflictos)
+== nice-mayer(fb87494a8) vs origin/test(f729a5b56)
+129551a58983728fe097261e0216576c94ec5d74
+exit=0 (0 = sin conflictos)
+== claude/mvp-pre-pr(HEAD) vs dev/test
+dev exit=0
+test exit=0
+== commits en test que no estan en dev: 21 (todos merges/contenido ya en dev):
+f729a5b56 Merge pull request #558 from PabloArauzCaballero/dev
+0927a0357 Merge pull request #551 from PabloArauzCaballero/dev
+6cdc686aa Merge pull request #548 from PabloArauzCaballero/dev
+f0cb297f1 Merge pull request #546 from PabloArauzCaballero/dev
+0bd43d4e7 Merge pull request #544 from PabloArauzCaballero/dev
+66a8029a0 Merge pull request #542 from PabloArauzCaballero/dev
+a151e5949 Merge pull request #537 from PabloArauzCaballero/dev
+ea02d6afb Merge pull request #535 from PabloArauzCaballero/claude/fix-expandir-particiones-test
+e9bb04278 fix(despliegue): la expansion del esquema cambia la tabla madre, no las particiones
+2182ecddf Merge pull request #531 from PabloArauzCaballero/dev
+a24914d21 Merge pull request #528 from PabloArauzCaballero/dev
+f957167b4 Merge pull request #513 from PabloArauzCaballero/dev
+d75ac0693 Merge pull request #511 from PabloArauzCaballero/dev
+5dca19d6e Merge pull request #498 from PabloArauzCaballero/dev
+a9819e0f2 Merge pull request #469 from PabloArauzCaballero/dev
+2b5b1f544 Merge pull request #417 from PabloArauzCaballero/dev
+07fc69719 docs: metaprompt de auditoria profunda por modulo adaptado a Pasanaku y al flujo solo-QR sin respaldo (#398)
+5010085c9 Merge pull request #388 from PabloArauzCaballero/claude/modest-bell-jz1x9e-test
+40e220c4b docs(trabajo): iOS ya estaba arreglado en dev y test; cierre real de los rojos (23 / 25)
+0a961f66b Merge pull request #380 from PabloArauzCaballero/claude/docs-carriles-oct-sin-mergear-20261031
+927ba0b0e Merge pull request #382 from PabloArauzCaballero/pablo/feat/backoffice-como-atlas-h0-h1-2026-10-18
+== commits en dev que no estan en test: 3
+da44e755c Merge pull request #559 from PabloArauzCaballero/claude/gu-f5-runtime-real-m8
+a192f4912 GU-F5: H3.M8 contra identidad real (editar/retirar, cuatro ojos con dos operadores, revocar), capturas y reporte
+c60208604 GU-F5: prueba real de editar/retirar, cuatro ojos con dos operadores y revocar (en curso)
+== diff de contenido test->dev:
+ 17 files changed, 264 insertions(+)
+== nice-mayer adelante de dev: 282 commits; dev es ancestro de nice-mayer: si

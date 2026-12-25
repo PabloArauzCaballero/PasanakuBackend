@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist/tipos-demo",
+    "types": []
+  },
+  "include": ["demo/**/*.ts", "src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts"]
+}
