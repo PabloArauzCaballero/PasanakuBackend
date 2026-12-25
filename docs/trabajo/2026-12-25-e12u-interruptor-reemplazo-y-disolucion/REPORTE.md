@@ -45,17 +45,19 @@ Ninguna de este plan. Fuera de él: 64-B (que el reemplazo cambie al titular y l
 
 - Seguridad: la amenaza es que quien administra un grupo dispare un reparto que no paga. Lo frena el servidor (`InterruptorDeReemplazoYDisolucion`, `InterruptoresDeGrupos`). `LoIniciadoWebTest` prueba 401, 403 y 404 para las rutas nuevas de `garantia`, y `AcuerdosListadoWebTest` 401 y 403 para la de `grupos`.
 - Dinero: no se genera ningún asiento. Cancelar no devuelve nada porque calcular no movió nada.
+- App completa después de la revisión de R2: 2807 pruebas en verde. Seis imágenes de referencia de `h10_grupos_detalle` se regeneraron y se miraron una por una: solo cambia la tarjeta «Traspasar mi cupo».
 - Capturas de la app: 12, en 320, 412 y 834 de ancho, claro y oscuro, miradas. No desborda. La letra de prueba sale como bloques, así que el texto se comprobó con las pruebas y no con la imagen. No se publicaron.
 
 ## No cubierto
 - El servidor de TEST, los servicios juntos y Kafka con un acuerdo real.
 - Cancelar desde una pantalla: hoy solo se puede por la API.
-- Los recorridos completos de la app y del backoffice.
+- Los recorridos en teléfono de la app y los del backoffice.
 
 ## Desvíos del plan
 Se sumó el traspaso por decisión de la orquestadora.
 
 ## Riesgos residuales
+- Quien administra puede cancelar una votación ajena, también con votos puestos. Es la condición 195 (PRODUCCIÓN), requisito para encender: solo la cancela quien la propuso y mientras no tenga votos.
 - Encendido, quien administra puede iniciar una disolución sin votación. La orquestadora pidió que `garantia` exija el acuerdo votado; no entra acá porque `garantia` no guarda los acuerdos y tendría que preguntárselos a `grupos`. Va con la 64-B, antes de encender.
 - Un acuerdo de disolución aprobado y detenido en la cola muerta no se cancela desde `grupos`: no hay que reenviarlo sin revisar el grupo.
 - Los eventos nuevos `garantia.reemplazo_cancelado` y `garantia.disolucion_cancelada` no tienen oyente. Cuando se una #1114 hay que sumarlos a `eventos-sin-oyente.json`.

@@ -27,3 +27,6 @@ no leaks found
 
 $ quien llama a estas operaciones en apps/ (fuera del catalogo de consulta del backoffice)
 disolver, reemplazar: nadie. Traspasar: solo la app, ahora segun traspasoDisponible
+
+$ flutter test --exclude-tags capturas --dart-define=PAGOS_DE_PRUEBA=true   (toda la app, despues de regenerar las seis imagenes)
+08:40 +2807 ~2: All tests passed!
