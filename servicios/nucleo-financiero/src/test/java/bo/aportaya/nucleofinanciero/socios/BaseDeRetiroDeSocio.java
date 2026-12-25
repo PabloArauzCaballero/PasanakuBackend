@@ -105,7 +105,10 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 puente,
                 new ProveedorDeRetiroLocal(new BigDecimal("666.66"), new BigDecimal("111.11")),
                 new SimpleMeterRegistry(),
-                new bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMonto());
+                new bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMonto(),
+                // El retiro del socio no asienta aca: sin mapeo a proposito, si lo intentara fallaria.
+                new bo.aportaya.nucleofinanciero.aplicacion.AsientoEspejoDeSalida(
+                        null, new CuentaBilleteraRepositorio(), null, (logica, moneda) -> Optional.empty()));
         billeteraCU = new CU148ConsultarBilleteraDeSocio(
                 new Datos(dsl),
                 transaccion.getTransactionManager(),

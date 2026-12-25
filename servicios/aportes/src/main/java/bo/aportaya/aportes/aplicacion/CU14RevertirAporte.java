@@ -3,6 +3,7 @@ package bo.aportaya.aportes.aplicacion;
 import bo.aportaya.aportes.dominio.SaldoDeLaObligacion;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
+import bo.aportaya.aportes.infraestructura.PagoEnProcesoRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
 import bo.aportaya.aportes.infraestructura.ReversaDePagoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -94,6 +95,7 @@ public class CU14RevertirAporte {
     private final Outbox outbox;
     private final MoraDeCuotasVencidas mora;
     private final Reloj reloj;
+    private final PagoEnProcesoRepositorio enProceso = new PagoEnProcesoRepositorio();
 
     public CU14RevertirAporte(
             Datos datos,
@@ -142,6 +144,11 @@ public class CU14RevertirAporte {
                 return sinEfecto(Resultado.YA_REVERTIDO);
             }
             var pagoId = reversas.vigenteDeImporte(dsl, obligacion.get().id(), e.monto());
+            if (pagoId.isEmpty() && enProceso.hayEn(dsl, obligacion.get().id())) {
+                // El reverso llego antes que la confirmacion del debito (temas distintos, sin orden entre si): se
+                // reintenta.
+                throw new IllegalStateException("P-22: el pago de la obligacion todavia no se confirmo; se reintenta");
+            }
             if (pagoId.isEmpty()) {
                 // El sobre afirma un aporte que aca no esta en pie (otro importe, otra moneda, o ya compensado): no se
                 // adivina cual tocar. Queda registrado para operaciones (R8-24).

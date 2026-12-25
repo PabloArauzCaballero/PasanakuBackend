@@ -64,6 +64,18 @@ class ObligacionConAliadosSemillaRepositorioTest extends BaseDeCU24 {
                         UPDATE nucleo_financiero.cuenta_billetera SET saldo_disponible = 0, estado = 'CERRADA'
                          WHERE tipo = 'OBLIGACION_ALIADOS' AND moneda = 'BOB' AND estado <> 'CERRADA'
                         """);
+                // Lo mismo con la 2.3.02 suelta, sin madre, que deja BaseDeMayorDelSocio si corre antes: con ella
+                // puesta la
+                // semilla no inserta la suya. Se la crea siempre, para que el resultado no dependa del orden de las
+                // clases.
+                dsl.execute(
+                        """
+                        INSERT INTO nucleo_financiero.cuenta_contable
+                          (codigo, nombre, tipo, naturaleza, moneda, nivel, es_cuenta_de_movimiento, saldo)
+                        VALUES ('2.3.02', 'Suelta', 'PASIVO', 'ACREEDORA', 'BOB', 3, true, 0) ON CONFLICT (codigo) DO NOTHING
+                        """);
+                dsl.execute(
+                        "UPDATE nucleo_financiero.cuenta_contable SET codigo = '2.3.02.SUELTA' WHERE codigo = '2.3.02' AND cuenta_padre_id IS NULL");
                 sembrar();
             } catch (IOException e) {
                 throw new IllegalStateException(e);

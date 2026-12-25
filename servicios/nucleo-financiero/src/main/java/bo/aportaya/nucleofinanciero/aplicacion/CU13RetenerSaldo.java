@@ -81,13 +81,9 @@ public class CU13RetenerSaldo {
         return datos.conContexto(ctx, dsl -> {
             exigirTitular(dsl, entrada.cuentaBilleteraId(), ctx);
             CuerpoDeRetencion.exigirNoSerDeRetiro(entrada);
-            String huella = CuerpoDeRetencion.huella(entrada);
-            var previa = idempotencia.buscar(dsl, ctx.usuarioId(), OPERACION, clave, huella);
+            var previa = repetida(dsl, entrada, clave, ctx);
             if (previa.isPresent()) {
-                var guardado = CuerpoDeRetencion.leer(previa.get());
-                var cuenta = cuentas.ver(dsl, entrada.cuentaBilleteraId()).orElseThrow();
-                return new SalidaRetencion(
-                        guardado.retencionId(), cuenta.disponible(), cuenta.retenido(), guardado.expiraEn());
+                return previa.get();
             }
             var salida = retenerDentroDe(dsl, entrada, ctx);
             idempotencia.guardar(
@@ -95,12 +91,20 @@ public class CU13RetenerSaldo {
                     ctx.usuarioId(),
                     OPERACION,
                     clave,
-                    huella,
+                    CuerpoDeRetencion.huella(entrada),
                     201,
                     CuerpoDeRetencion.escribir(salida.retencionId(), salida.expiraEn()),
                     ahora);
             return salida;
         });
+    }
+
+    /** Lo que se respondio con esa clave, con los saldos de ahora. Toma el candado de la clave. */
+    Optional<SalidaRetencion> repetida(DSLContext dsl, EntradaRetencion entrada, String clave, ContextoSesion ctx) {
+        return idempotencia
+                .buscar(dsl, ctx.usuarioId(), OPERACION, clave, CuerpoDeRetencion.huella(entrada))
+                .map(cuerpo -> CuerpoDeRetencion.respuesta(
+                        cuerpo, cuentas.ver(dsl, entrada.cuentaBilleteraId()).orElseThrow()));
     }
 
     private void exigirTitular(DSLContext dsl, UUID cuentaId, ContextoSesion ctx) {
@@ -159,9 +163,7 @@ public class CU13RetenerSaldo {
                                 "motivo", motivo.name()),
                         UUID.fromString(ctx.traza().id())));
 
-        // Se relee la cuenta: el trigger ya corrio y los saldos de `cuenta` son los
-        // de antes. Devolver los viejos le mostraria a la app un disponible que ya
-        // no existe.
+        // Se relee la cuenta: el trigger ya corrio y los saldos de `cuenta` son los de antes.
         var despues = cuentas.ver(dsl, cuenta.id()).orElseThrow();
         return new SalidaRetencion(retencionId, despues.disponible(), despues.retenido(), expira.orElse(null));
     }
