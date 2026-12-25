@@ -367,6 +367,14 @@ Ejecutado (grupo de 3, le toca a «beto» el turno 1; pagan 2, el tercero no): e
 | G6-P | Uno no paga y llega la fecha de entrega | La entrega espera; el beneficiario sabe por qué y cuándo; el moroso entra en mora | A1: la entrega no se crea y el beneficiario no cobra (correcto que espere), **pero nada le avisa por qué**; el fondo no cubre porque está apagado |
 | G6-L | Texto público sobre el fondo | Solo promete lo que hoy es verdad | **La landing afirma cobertura activa que hoy no existe** (ver abajo); el tour de la app es honesto |
 
+### Escalera de mora a 30+ días, EJECUTADA con el fondo apagado (A1)
+Grupo de 3, una cuota impaga, calendario del período corrido 40 días atrás, `aportes` recreado con el cron de mora cada minuto.
+- La cuota pasó **PENDIENTE → EN_MORA** (cron de mora corrió).
+- Se emitió `aportes.cuota_en_mora`; garantía lo consumió (`evento_consumido garantia.cuotas-en-mora=1`) y **abrió el expediente**: `garantia.registro_incumplimiento` del grupo = 1 fila, estado **NOTIFICADO**. **El expediente NO depende del fondo** (`expediente-automatico.habilitado=true`); corre con el Modelo A apagado.
+- **Descargo:** el participante lo presenta por `POST /incumplimientos/{id}/descargo` (CU-25); el operador lo resuelve en `cumplimiento/descargos/pantalla-de-descargo.ts`. Estado NOTIFICADO = plazo de descargo abierto.
+- **Firmeza y restricción (CU-27):** se calculan al vencer el plazo de descargo (`Firmeza.de`: FIRME cuando `ahora > limiteDeDescargo`). No alcanzadas en runtime porque no se puede adelantar el reloj del servicio; por diseño quedarían FIRME → restricción. La app muestra la restricción al moroso (`estado_de_mora.dart`, `restriccionVigenteProvider`, `AvisoDeRestriccion`) cuando exista.
+- **Recargo: NO se aplicó** (`monto_recargo=0.00`, `dias_mora=0`) pese a 40 días vencida y a que el cron de recargos corrió. A revisar por aportes/E7: el recargo (`RecargosDeMoraDiarios`, que NO depende del Modelo A) no actualizó la cuota.
+
 ### Impago permanente, EJECUTADO contra `dev` (A1): la salida no existe hoy
 Grupo de 3, período 1 con 2 pagadas y 1 impaga, sin entregar. Saldos de las 3 personas 0,00/0,00; 2 asientos de PAGO cuadrados (100=100); grupo CONFORMADO; 0 descuadrados.
 - **Disolución CU-67 por la organizadora (ana):** 403 AP-SEG-01. Quien crea el grupo es solo `PARTICIPANTE`; `GRUPO_ADMINISTRAR` lo tiene el rol de sistema ORGANIZADOR, no ella.
