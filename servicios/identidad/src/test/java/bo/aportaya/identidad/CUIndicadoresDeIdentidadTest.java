@@ -6,7 +6,9 @@ import bo.aportaya.identidad.aplicacion.IndicadoresDeIdentidad;
 import bo.aportaya.identidad.infraestructura.IndicadoresDeIdentidadRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Indicador;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -51,7 +53,8 @@ class CUIndicadoresDeIdentidadTest extends BaseDeCU08 {
     @Test
     @DisplayName("límite: un período sin altas no tiene valor (SIN_DATOS)")
     void sinDatos() {
-        var c = leer(d -> new IndicadoresDeIdentidad(repositorio).calcular(d, PeriodoDeTablero.de("1980-01-01")));
+        var c = leer(d -> new IndicadoresDeIdentidad(repositorio, Reloj.delSistema())
+                .calcular(d, PeriodoDeTablero.de("1980-01-01")));
 
         assertThat(c)
                 .extracting(x -> x.indicador().codigo())
@@ -101,5 +104,26 @@ class CUIndicadoresDeIdentidadTest extends BaseDeCU08 {
 
         long despues = leer(x -> repositorio.activos(x, d, d));
         assertThat(despues).isEqualTo(antes);
+    }
+
+    private Indicador activosCalculadosEl(LocalDate hoy, LocalDate dia) {
+        var reloj = Reloj.fijo(hoy.atTime(2, 15).atZone(Reloj.ZONA).toInstant());
+        return leer(x -> new IndicadoresDeIdentidad(repositorio, reloj).calcular(x, PeriodoDeTablero.dia(dia)))
+                .get(1)
+                .indicador();
+    }
+
+    @Test
+    @DisplayName(
+            "límite: la noche siguiente cuenta; dos noches después no, porque la sesión siguió usándose y daría de más")
+    void activosEsUnaFoto() {
+        LocalDate dia = LocalDate.of(2161, 7, 7);
+        // Abierta el 6 y usada otra vez el 8: el 7 nadie entró, pero la sesión ya no lo dice.
+        sesion(usuarioNuevo(), dia.minusDays(1) + " 10:00:00-04", dia.plusDays(1) + " 10:00:00-04");
+        sesion(usuarioNuevo(), dia + " 09:00:00-04", dia + " 09:30:00-04");
+
+        assertThat(activosCalculadosEl(dia.plusDays(1), dia).valor()).isNotNull();
+        assertThat(activosCalculadosEl(dia.plusDays(2), dia).valor()).isNull();
+        assertThat(activosCalculadosEl(dia.plusDays(2), dia).motivo()).isEqualTo(Indicador.Motivo.SIN_HISTORIA);
     }
 }

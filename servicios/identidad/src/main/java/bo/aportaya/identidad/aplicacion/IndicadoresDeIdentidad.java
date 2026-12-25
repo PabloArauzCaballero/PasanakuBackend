@@ -4,8 +4,10 @@ import bo.aportaya.identidad.infraestructura.IndicadoresDeIdentidadRepositorio;
 import bo.aportaya.plataforma.dominio.Indicador;
 import bo.aportaya.plataforma.dominio.Indicador.Definicion;
 import bo.aportaya.plataforma.dominio.Indicador.Medicion;
+import bo.aportaya.plataforma.dominio.Indicador.Motivo;
 import bo.aportaya.plataforma.dominio.Indicador.Unidad;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores;
 import java.util.List;
 import org.jooq.DSLContext;
@@ -19,19 +21,27 @@ import org.springframework.stereotype.Component;
 public class IndicadoresDeIdentidad implements CalculadorDeIndicadores {
 
     private final IndicadoresDeIdentidadRepositorio repositorio;
+    private final Reloj reloj;
 
-    public IndicadoresDeIdentidad(IndicadoresDeIdentidadRepositorio repositorio) {
+    public IndicadoresDeIdentidad(IndicadoresDeIdentidadRepositorio repositorio, Reloj reloj) {
         this.repositorio = repositorio;
+        this.reloj = reloj;
     }
 
     @Override
     public List<Calculado> calcular(DSLContext dsl, PeriodoDeTablero periodo) {
         var desde = periodo.rango().inicio();
         var hasta = periodo.rango().fin();
+        // Una sesion guarda solo su ultima actividad: dias despues contaria a quien volvio a entrar mas tarde. Es una
+        // foto.
+        var activos = new Definicion("USUARIOS_ACTIVOS_HOY", Unidad.CONTEO, 0, false);
+        Indicador enElPeriodo = hasta.isBefore(reloj.hoy().minusDays(1))
+                ? Indicador.sinValor(activos, Motivo.SIN_HISTORIA)
+                : Indicador.publicar(activos, Medicion.conteo(repositorio.activos(dsl, desde, hasta)), null);
         return List.of(
                 conteo("USUARIOS_NUEVOS", "Usuarios nuevos", repositorio.registrados(dsl, desde, hasta)),
                 // OPERACION (tablero de sistemas, D5): quienes usaron la plataforma en el periodo.
-                conteo("USUARIOS_ACTIVOS_HOY", "Usuarios activos", repositorio.activos(dsl, desde, hasta)));
+                new Calculado(enElPeriodo, "Usuarios activos"));
     }
 
     private static Calculado conteo(String codigo, String nombre, long cuantos) {
