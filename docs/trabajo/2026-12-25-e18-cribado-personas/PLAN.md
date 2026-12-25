@@ -31,6 +31,7 @@
 
 | D8 | `kyc` guarda dos huellas con clave (HMAC, clave fuera de la base, con su identificador): número solo y número con extensión. La huella anterior no cambia | Orquestadora |
 | D9 | Sin huella nueva la persona queda «documento sin comparar», contada en pantalla; nunca limpia. `kyc` caído deja el control pendiente | Orquestadora |
+| D11 | Hay un freno por control. Las salidas vuelven cuando no queda ninguno, y el aviso sale solo cuando eso cambia | E18 |
 | D10 | Nombre y nacimiento se leen de `identidad` por páginas, con identidad de servicio y rastro por persona; no se guardan | E18 |
 
 ## Ambigüedades
@@ -82,10 +83,10 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Evento del freno | Solo identificador y si frena o libera; nada del motivo | `contractTest` de los dos lados → verde | TODO |
+| H3.S1.M1 | Evento del freno | Solo identificador y si frena o libera; nada del motivo | `contractTest` de los dos lados → verde | A MEDIAS |
 | H3.S1.M2 | Salidas frenadas en `nucleo-financiero` | Retiro, transferencia, pago y aporte rechazados con el mensaje común; lo que entra, entra | `integrationTest --tests '*SalidasFrenadas*'` → verde | TODO |
 | H3.S1.M3 | Turno retenido en `entregas` | Queda retenido y visible; al liberar, sale una vez | `integrationTest --tests '*TurnoRetenido*'` → verde | TODO |
-| H3.S1.M4 | Dos personas | Quien confirmó no puede liberar | `integrationTest --tests '*CU143ResolverCribado*'` → verde | TODO |
+| H3.S1.M4 | Dos personas | Quien descartó no puede liberar; la base también lo comprueba (R-UIF-22) | `:servicios:cumplimiento:integrationTest --tests '*FrenoDeSalidas*'` → verde | HECHO |
 | H3.S1.M5 | Reserva | Ninguna respuesta, aviso ni pantalla de la persona lo dice | `integrationTest --tests '*ReservaDelCribado*'` → verde | TODO |
 | H3.S1.M6 | De punta a punta | El kill-test, con Kafka real | `integrationTest --tests '*CribadoDePuntaAPunta*'` → verde | TODO |
 

@@ -1330,16 +1330,6 @@
         {
           "rol_id": {
             "$ref": "rol",
-            "codigo": "COMPLIANCE_MANAGER"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
-            "codigo": "OPERACIONES_RELEVANTES_VER"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
             "codigo": "OFICIAL_CUMPLIMIENTO"
           },
           "permiso_id": {

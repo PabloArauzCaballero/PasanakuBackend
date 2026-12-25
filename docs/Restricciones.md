@@ -1826,6 +1826,7 @@ ALTER TABLE tipo_cambio
 | R-UIF-12 | Un solo oficial de cumplimiento titular activo | UIF designación | [[CU-49 Designar al oficial de cumplimiento y capacitar]] |
 | R-UIF-14 | Un cribado de contraparte resuelto lleva quién y cuándo lo resolvió, el de una persona natural dice quién es, SIN_COINCIDENCIA equivale a cero coincidencias, y solo una coincidencia potencial se resuelve (una vez): lo resuelto o limpio no cambia más | UIF debida diligencia · cuatro ojos | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-UIF-20 | Toda operación confirmada se evalúa una vez, y la que no se pudo medir queda pendiente con su motivo | UIF arts. 52 y 53 | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
+| R-UIF-22 | Un freno de salidas por coincidencia lo libera una persona distinta de quien la descartó, y solo si fue descartada; liberado, no cambia más | Segregación de funciones | [[CU-06 Revisión periódica de conocimiento del cliente]] |
 | R-UIF-21 | Lo que debía generar formulario se compara con lo generado, sin usar el código del motor | Control interno | [[CU-41 Detectar umbral y registrar formulario PCC-01]] |
 
 ```sql
@@ -1918,6 +1919,35 @@ ALTER TABLE operacion_evaluada_uif
         ELSE evaluada_en IS NULL AND tipo_cambio_aplicado IS NULL AND monto_equivalente_usd IS NULL
              AND (usuario_id IS NULL) = (estado = 'SIN_TITULAR')
       END);
+
+-- R-UIF-22 · quién libera un freno de salidas. El de alta lo libera el sistema; el de una coincidencia exige que esté
+-- descartada y que libere otra persona. La base lo comprueba aunque el código no lo haga.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_liberar_freno() RETURNS trigger AS $$
+DECLARE
+  v_resultado TEXT;
+  v_resuelto_por UUID;
+BEGIN
+  IF OLD.liberado_en IS NOT NULL THEN
+    RAISE EXCEPTION 'R-UIF-22: el freno % ya esta liberado; no cambia mas', OLD.id;
+  END IF;
+  IF NEW.liberado_en IS NULL
+     OR (NEW.id, NEW.usuario_id, NEW.causa, NEW.origen_id, NEW.puesto_en)
+        IS DISTINCT FROM (OLD.id, OLD.usuario_id, OLD.causa, OLD.origen_id, OLD.puesto_en) THEN
+    RAISE EXCEPTION 'R-UIF-22: del freno % solo cambia quien y cuando lo libero', OLD.id;
+  END IF;
+  IF OLD.causa = 'COINCIDENCIA' THEN
+    SELECT c.resultado, c.resuelto_por INTO v_resultado, v_resuelto_por
+      FROM cumplimiento.cribado_contraparte c WHERE c.id = OLD.origen_id;
+    IF v_resultado IS DISTINCT FROM 'DESCARTADA' OR NEW.liberado_por IS NULL OR NEW.liberado_por = v_resuelto_por THEN
+      RAISE EXCEPTION 'R-UIF-22: el freno % lo libera otra persona, despues de descartar la coincidencia', OLD.id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_freno_de_salidas_liberar
+  BEFORE UPDATE ON cumplimiento.freno_de_salidas
+  FOR EACH ROW EXECUTE FUNCTION cumplimiento.fn_uif_liberar_freno();
 
 -- R-UIF-21 · lo que debía generar formulario y no lo tiene. Es la comparación independiente del motor: no usa su código,
 -- mide de nuevo cada operación evaluada contra el umbral que regía ese día (art. 52 y 53: ventana en días calendario que

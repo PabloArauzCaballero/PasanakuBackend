@@ -513,5 +513,14 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_persona_por_cribar_verificacion_id
 CREATE INDEX IF NOT EXISTS ix_persona_por_cribar_cribada_en
   ON cumplimiento.persona_por_cribar (cribada_en);
 
+CREATE INDEX IF NOT EXISTS ix_freno_de_salidas_usuario_id
+  ON cumplimiento.freno_de_salidas (usuario_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_freno_de_salidas_origen_id
+  ON cumplimiento.freno_de_salidas (origen_id);
+
+CREATE INDEX IF NOT EXISTS ix_freno_de_salidas_liberado_en
+  ON cumplimiento.freno_de_salidas (liberado_en);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_recorrido_de_lista_versiones_listas
   ON cumplimiento.recorrido_de_lista (versiones_listas);

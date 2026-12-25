@@ -1,8 +1,10 @@
 package bo.aportaya.cumplimiento.cribados.aplicacion;
 
+import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep;
 import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
 import bo.aportaya.cumplimiento.cribados.infraestructura.BitacoraDeCribados;
 import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio;
+import bo.aportaya.cumplimiento.cribados.infraestructura.FrenosRepositorio.Causa;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -45,14 +47,24 @@ public class CU143ResolverCribado {
     private final CribadosRepositorio cribados;
     private final BitacoraDeCribados bitacora;
     private final Outbox outbox;
+    private final FrenoDeSalidas freno;
+    private final CU03DeclararPep pep;
     private final Reloj reloj;
 
     public CU143ResolverCribado(
-            Datos datos, CribadosRepositorio cribados, BitacoraDeCribados bitacora, Outbox outbox, Reloj reloj) {
+            Datos datos,
+            CribadosRepositorio cribados,
+            BitacoraDeCribados bitacora,
+            Outbox outbox,
+            FrenoDeSalidas freno,
+            CU03DeclararPep pep,
+            Reloj reloj) {
         this.datos = datos;
         this.cribados = cribados;
         this.bitacora = bitacora;
         this.outbox = outbox;
+        this.freno = freno;
+        this.pep = pep;
         this.reloj = reloj;
     }
 
@@ -106,6 +118,16 @@ public class CU143ResolverCribado {
                                         "referenciaId", resuelto.referenciaId().toString(),
                                         "resultado", resuelto.resultado()),
                                 BitacoraDeCribados.correlacion(ctx)));
+            }
+            if ("PERSONA_NATURAL".equals(resuelto.tipo()) && "CONFIRMADA".equals(decision)) {
+                // Confirmada, no saca dinero aunque la coincidencia no fuera fuerte, y se abre la investigacion.
+                freno.poner(
+                        dsl,
+                        resuelto.referenciaId(),
+                        Causa.COINCIDENCIA,
+                        cribadoId,
+                        BitacoraDeCribados.correlacion(ctx));
+                pep.alConfirmarseCoincidencia(resuelto.referenciaId(), cribadoId, "el cribado " + cribadoId, ctx);
             }
             return Optional.of(resuelto);
         });

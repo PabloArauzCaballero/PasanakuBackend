@@ -559,6 +559,22 @@ contar cuántas esperan.
 
 ---
 
+### `FrenoDeSalidas` / `freno_de_salidas`
+
+**Qué es.** El registro de que una persona no puede sacar dinero por ahora, de qué control lo puso y de quién lo levantó.
+
+**Para qué sirve (negocio).** Que un control de cumplimiento tenga efecto sobre el dinero mientras se resuelve, y que
+levantarlo pida dos personas.
+
+**Por qué debe existir.** Una persona puede tener más de un freno a la vez: las salidas vuelven solo cuando no queda ninguno.
+
+**A nivel de sistema.**
+
+- `causa` y `origen_id`: el control de alta (la espera) o una coincidencia (el cribado). Hay un freno por origen.
+- `puesto_en`, `liberado_por` y `liberado_en`: quién lo levantó y cuándo; vacío mientras rige. `R-UIF-22`.
+
+---
+
 ### `RecorridoDeLista` / `recorrido_de_lista`
 
 **Qué es.** El avance de volver a cribar a todas las personas cuando cambia una versión de las listas.

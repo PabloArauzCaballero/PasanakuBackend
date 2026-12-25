@@ -194,4 +194,7 @@ class AutorizacionNegativaWebTest {
 
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado cu143Resolver;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.cribados.aplicacion.LiberarSalidas liberarSalidas;
 }

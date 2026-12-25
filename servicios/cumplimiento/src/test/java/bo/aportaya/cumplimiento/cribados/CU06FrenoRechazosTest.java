@@ -1,0 +1,66 @@
+package bo.aportaya.cumplimiento.cribados;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** CU-06 · R-UIF-22 en la base: quien puede levantar un freno de salidas, aunque el codigo no lo comprobara. */
+class CU06FrenoRechazosTest extends BaseDeCribados {
+
+    private static final String LIBERAR =
+            "UPDATE cumplimiento.freno_de_salidas SET liberado_en = now(), liberado_por = ? WHERE origen_id = ?";
+
+    private UUID cribado;
+    private UUID primera;
+
+    @BeforeEach
+    void coincidenciaConFreno() {
+        cribado = UUID.randomUUID();
+        primera = usuario();
+        UUID persona = usuario();
+        dslFixtura.execute(
+                """
+                INSERT INTO cumplimiento.cribado_contraparte
+                    (id, tipo_contraparte, referencia_id, usuario_id, resultado, coincidencias, fuerza,
+                     documento_comparado, versiones_listas, solicitado_por, clave_idempotencia)
+                VALUES (?, 'PERSONA_NATURAL', ?, ?, 'COINCIDENCIA_POTENCIAL', 1, 'FUERTE', true, 'V', 'PRUEBA', ?)
+                """,
+                cribado,
+                persona,
+                persona,
+                cribado.toString());
+        dslFixtura.execute(
+                """
+                INSERT INTO cumplimiento.freno_de_salidas (usuario_id, causa, origen_id, puesto_en)
+                VALUES (?, 'COINCIDENCIA', ?, now())
+                """,
+                persona,
+                cribado);
+    }
+
+    private void rechaza(UUID quien) {
+        assertThatThrownBy(() -> dslFixtura.execute(LIBERAR, quien, cribado)).hasMessageContaining("R-UIF-22");
+    }
+
+    @Test
+    @DisplayName("rechaza levantar el freno con la coincidencia sin resolver o confirmada (R-UIF-22)")
+    void sinDescartar() {
+        rechaza(usuario());
+        resolverCon(cribado, "CONFIRMADA", primera);
+        rechaza(usuario());
+    }
+
+    @Test
+    @DisplayName("rechaza que lo levante quien la descarto, o nadie, y que cambie despues de levantado (R-UIF-22)")
+    void mismaPersona() {
+        resolverCon(cribado, "DESCARTADA", primera);
+        rechaza(primera);
+        rechaza(null);
+        assertThat(dslFixtura.execute(LIBERAR, usuario(), cribado)).isEqualTo(1);
+        rechaza(usuario());
+    }
+}

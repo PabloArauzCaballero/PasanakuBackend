@@ -3,11 +3,13 @@ package bo.aportaya.cumplimiento.web;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ConsultarCribado;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143CribarContraparte;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado;
+import bo.aportaya.cumplimiento.cribados.aplicacion.LiberarSalidas;
 import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
 import bo.aportaya.cumplimiento.web.generado.CribadosApi;
 import bo.aportaya.cumplimiento.web.generado.modelo.Cribado;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaCribado;
+import bo.aportaya.cumplimiento.web.generado.modelo.EntradaLiberacionDeSalidas;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaResolucionDeCribado;
 import bo.aportaya.plataforma.web.errores.ErrorApi;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -35,16 +37,19 @@ public class CribadosController implements CribadosApi {
     private final CU143CribarContraparte cribar;
     private final CU143ConsultarCribado consultar;
     private final CU143ResolverCribado resolver;
+    private final LiberarSalidas liberar;
     private final SesionDeLaPeticion sesion;
 
     public CribadosController(
             CU143CribarContraparte cribar,
             CU143ConsultarCribado consultar,
             CU143ResolverCribado resolver,
+            LiberarSalidas liberar,
             SesionDeLaPeticion sesion) {
         this.cribar = cribar;
         this.consultar = consultar;
         this.resolver = resolver;
+        this.liberar = liberar;
         this.sesion = sesion;
     }
 
@@ -79,6 +84,15 @@ public class CribadosController implements CribadosApi {
     public ResponseEntity<Cribado> resolverCribado(
             UUID cribadoId, UUID idempotencyKey, EntradaResolucionDeCribado entrada) {
         return resolver.ejecutar(cribadoId, entrada.getDecision().getValue(), entrada.getFundamento(), sesion.actual())
+                .map(ficha -> ResponseEntity.ok(aContrato(ficha)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @Override
+    @Permiso("OFICIAL_CUMPLIMIENTO")
+    public ResponseEntity<Cribado> liberarSalidasDePersona(
+            UUID cribadoId, UUID idempotencyKey, EntradaLiberacionDeSalidas entrada) {
+        return liberar.ejecutar(cribadoId, entrada.getFundamento(), sesion.actual())
                 .map(ficha -> ResponseEntity.ok(aContrato(ficha)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

@@ -1,4 +1,4 @@
-> **AVANCE: 7 / 18 — 38,9 %.**
+> **AVANCE: 8 / 18 — 44,4 %.**
 
 # Reporte — Cribado de personas contra listas (condición 125, E18)
 
@@ -15,11 +15,16 @@
 | H2.S1.M3 | Una lista nueva criba a todas de a tandas, retoma donde quedó y no repite | el mismo | PASS, el mismo |
 | H2.S1.M4 | Alarma ALR-08: suena, no se repite y se resuelve | `ensayo_alarmas.sh` | PASS, el mismo |
 | H2.S1.M7 | Sin documento comparable queda dicho en el cribado y no cuenta como limpia | `integrationTest --tests '*CribadoDePersonas*'` | PASS, el mismo |
+| H3.S1.M4 | Una persona descarta y otra distinta devuelve las salidas; confirmada, se abre un caso y nadie la libera | `:servicios:cumplimiento:integrationTest --tests '*FrenoDeSalidas*'` | PASS, `evidencia/H3.S1.txt` |
 
 Además, sobre el trabajo anterior: una prueba de que una operación confirmada tarde hace registrar la posterior ya medida.
 
 ## A medias
-ninguna
+### H3.S1.M1 — Evento del freno
+- Qué anda: `cumplimiento` lo publica en la misma transacción, solo cuando cambia, con los campos del pacto y sin el motivo.
+- Qué no anda: `nucleo-financiero` todavía no lo escucha.
+- Qué falta exactamente: el oyente, su mitad del pacto y aplicar el freno (H3.S1.M2).
+- Dónde quedó: `FrenoDeSalidas` y `contratos/pactos/cumplimiento-nucleo-financiero-salidas-actualizadas.json`; compila.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -31,6 +36,7 @@ ninguna
 ## Evidencia
 - `evidencia/H1.S1.txt`
 - `evidencia/H2.S1.txt`
+- `evidencia/H3.S1.txt`
 - Artifact de capturas: ninguno, sin cambio visual.
 
 ## No cubierto

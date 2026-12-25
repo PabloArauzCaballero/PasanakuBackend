@@ -329,6 +329,11 @@ ALTER TABLE cumplimiento.factor_riesgo_evaluado
   ADD CONSTRAINT fk_factor_riesgo_evaluado_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE cumplimiento.freno_de_salidas DROP CONSTRAINT IF EXISTS fk_freno_de_salidas_liberado_por;
+ALTER TABLE cumplimiento.freno_de_salidas
+  ADD CONSTRAINT fk_freno_de_salidas_liberado_por
+  FOREIGN KEY (liberado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE cumplimiento.hallazgo_auditoria DROP CONSTRAINT IF EXISTS fk_hallazgo_auditoria_responsable_id;
 ALTER TABLE cumplimiento.hallazgo_auditoria
   ADD CONSTRAINT fk_hallazgo_auditoria_responsable_id

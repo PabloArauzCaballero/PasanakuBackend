@@ -18462,6 +18462,159 @@
     }
   },
   {
+    "id": "cumplimiento-liberarSalidasDePersona",
+    "servicio": "cumplimiento",
+    "metodo": "POST",
+    "ruta": "/cribados/{cribadoId}/liberacion",
+    "operationId": "liberarSalidasDePersona",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Otra persona de Cumplimiento devuelve las salidas de dinero, con la coincidencia ya descartada",
+    "explicacionNegocio": "Exige que la coincidencia este DESCARTADA (409 AP-CU143-13) y que libere alguien distinto de quien la descarto (409 AP-CU143-14, R-UIF-22). Repetirlo no cambia nada. Prohibido decirle a la persona que hubo un freno o por que.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `liberarSalidasDePersona`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "matriz_riesgo_lft",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `matriz_riesgo_lft` al invocar `liberarSalidasDePersona`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaLiberacionDeSalidas",
+      "campos": [
+        {
+          "nombre": "fundamento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 1000",
+          "descripcion": "Queda en la bitacora de cumplimiento"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Cribado",
+      "campos": [
+        {
+          "nombre": "cribadoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cribadoId de la operación"
+        },
+        {
+          "nombre": "referenciaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo referenciaId de la operación"
+        },
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA",
+          "descripcion": "Campo resultado de la operación"
+        },
+        {
+          "nombre": "coincidencias",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo coincidencias de la operación"
+        },
+        {
+          "nombre": "versionesListas",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 200",
+          "descripcion": "Campo versionesListas de la operación"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "creadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "fundamento": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "cribadoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resultado": "SIN_COINCIDENCIA",
+      "coincidencias": 0,
+      "versionesListas": "Ejemplo de texto",
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "creadoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Liberadas",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso de oficial de cumplimiento",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o no puso ningun freno",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU143-13 COINCIDENCIA_SIN_DESCARTAR · AP-CU143-14 MISMA_PERSONA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "entregas-registrarCuentaDestino",
     "servicio": "entregas",
     "metodo": "POST",

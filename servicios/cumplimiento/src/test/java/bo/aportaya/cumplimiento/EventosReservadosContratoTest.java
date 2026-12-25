@@ -31,7 +31,8 @@ class EventosReservadosContratoTest {
             "cumplimiento.consentimiento_registrado", Set.of("usuarioId", "finalidad"),
             "cumplimiento.contrato_aceptado", Set.of("usuarioId", "contratoId", "version"),
             "cumplimiento.diligencia_elevada", Set.of("usuarioId", "nivel", "elevadaEn"),
-            "cumplimiento.diligencia_observada", Set.of("usuarioId", "faltantes"));
+            "cumplimiento.diligencia_observada", Set.of("usuarioId", "faltantes"),
+            "cumplimiento.salidas_actualizadas", Set.of("usuarioId", "habilitadas", "decididaEn"));
 
     /** El extractor no puede armar su esquema; su carga son datos de la prueba de continuidad, sin personas. */
     private static final Set<String> SIN_ESQUEMA = Set.of("cumplimiento.prueba_continuidad_registrada");
@@ -63,7 +64,7 @@ class EventosReservadosContratoTest {
     }
 
     @Test
-    @DisplayName("solo cuatro eventos dicen de que persona son, y ninguno por que")
+    @DisplayName("solo cinco eventos dicen de que persona son, y ninguno por que")
     void personasSoloDondeCorresponde() throws IOException {
         Map<String, Set<String>> conPersona = new TreeMap<>();
         for (String tipo : EMITIDOS) {

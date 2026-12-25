@@ -348,6 +348,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/12_cumplimiento_asfi/coincidencia_lista.sql
 \ir 10_tablas/12_cumplimiento_asfi/cribado_contraparte.sql
 \ir 10_tablas/12_cumplimiento_asfi/persona_por_cribar.sql
+\ir 10_tablas/12_cumplimiento_asfi/freno_de_salidas.sql
 \ir 10_tablas/12_cumplimiento_asfi/recorrido_de_lista.sql
 --    módulo 13 — Contabilidad Financiera y ERP
 \ir 10_tablas/13_contabilidad_erp/ejercicio_fiscal.sql

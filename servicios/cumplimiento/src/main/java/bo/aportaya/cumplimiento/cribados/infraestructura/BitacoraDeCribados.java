@@ -52,6 +52,28 @@ public class BitacoraDeCribados {
                 ahora);
     }
 
+    /** La segunda persona que libero las salidas, con su fundamento, en la misma transaccion. */
+    public void liberacion(
+            DSLContext dsl, UUID cribadoId, String fundamento, ContextoSesion ctx, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                INSERT INTO comun.bitacora_evento
+                    (id, entidad, entidad_id, accion, actor_usuario_id, actor_rol, origen, correlation_id,
+                     valor_nuevo, motivo, fecha_hora)
+                VALUES (?, 'freno_de_salidas', ?, 'CAMBIO_ESTADO', ?, ?, ?, ?,
+                        jsonb_build_object('liberado', true, 'fundamento', ?::text),
+                        'R-UIF-22: segunda persona de cumplimiento', ?::timestamptz)
+                """,
+                UUID.randomUUID(),
+                cribadoId,
+                actor(ctx),
+                ctx.rol(),
+                origen(ctx),
+                correlacion(ctx),
+                fundamento,
+                ahora);
+    }
+
     /** R0-H14 · toda lectura de un cribado deja rastro (regla 90.2.7: incluidas las lecturas). Sin el contenido. */
     public void lectura(DSLContext dsl, UUID cribadoId, ContextoSesion ctx, OffsetDateTime ahora) {
         dsl.execute(

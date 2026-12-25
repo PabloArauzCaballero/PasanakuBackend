@@ -1,12 +1,20 @@
 package bo.aportaya.cumplimiento.cribados;
 
+import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ConsultarCribado;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143CribarContraparte;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado;
+import bo.aportaya.cumplimiento.cribados.aplicacion.FrenoDeSalidas;
+import bo.aportaya.cumplimiento.cribados.aplicacion.LiberarSalidas;
 import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
 import bo.aportaya.cumplimiento.cribados.infraestructura.BitacoraDeCribados;
 import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio;
+import bo.aportaya.cumplimiento.cribados.infraestructura.FrenosRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.FuenteDeListasDoble;
+import bo.aportaya.cumplimiento.infraestructura.CalificacionRiesgoRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.CasoLftRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.DeclaracionPepRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.DiligenciaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -40,6 +48,9 @@ abstract class BaseDeCribados {
     static CU143CribarContraparte cribarSinListas;
     static CU143ConsultarCribado consultar;
     static CU143ResolverCribado resolver;
+    static LiberarSalidas liberar;
+    static FrenoDeSalidas freno;
+    static FrenosRepositorio frenos;
 
     @BeforeAll
     static void armar() {
@@ -56,8 +67,26 @@ abstract class BaseDeCribados {
                 datos, repositorio, new FuenteDeListasDoble(false, "DOBLE-PRUEBA", REGISTROS), Reloj.delSistema(), 0.9);
         BitacoraDeCribados bitacora = new BitacoraDeCribados();
         consultar = new CU143ConsultarCribado(datos, repositorio, bitacora, Reloj.delSistema());
-        resolver =
-                new CU143ResolverCribado(datos, repositorio, bitacora, new Outbox("cumplimiento"), Reloj.delSistema());
+        var casos = new CasoLftRepositorio();
+        frenos = new FrenosRepositorio();
+        freno = new FrenoDeSalidas(frenos, new Outbox("cumplimiento"), Reloj.delSistema());
+        resolver = new CU143ResolverCribado(
+                datos,
+                repositorio,
+                bitacora,
+                new Outbox("cumplimiento"),
+                freno,
+                new CU03DeclararPep(
+                        datos,
+                        new DeclaracionPepRepositorio(),
+                        new CalificacionRiesgoRepositorio(),
+                        new DiligenciaRepositorio(),
+                        casos,
+                        Reloj.delSistema(),
+                        6,
+                        30),
+                Reloj.delSistema());
+        liberar = new LiberarSalidas(datos, repositorio, frenos, freno, bitacora, Reloj.delSistema());
     }
 
     // ---- armado

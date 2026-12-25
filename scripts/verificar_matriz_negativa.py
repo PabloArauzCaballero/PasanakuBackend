@@ -173,6 +173,7 @@ EXCEPCIONES: dict[tuple[str, str], str] = {
     ("cumplimiento", "reportarIncidente"): "incidente de seguridad de la empresa: lo acota RESPONSABLE_SEGURIDAD; el incidente no es de una persona",
     ("cumplimiento", "notificarTitulares"): "incidente de seguridad de la empresa: lo acota RESPONSABLE_SEGURIDAD (el incidente no es de una persona)",
     ("cumplimiento", "responderRequerimientoDeAutoridad"): "requerimiento de la autoridad a la empresa: lo acota OFICIAL_CUMPLIMIENTO",
+    ("cumplimiento", "liberarSalidasDePersona"): "cola de cribados: lo acota OFICIAL_CUMPLIMIENTO y exige otra persona que quien descarto (R-UIF-22)",
     ("cumplimiento", "resolverCribado"): "cola de cribados del oficial: lo acota OFICIAL_CUMPLIMIENTO; el oficial resuelve toda la cola por diseno (91.4)",
 }
 

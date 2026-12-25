@@ -237,6 +237,8 @@ ALTER TABLE cumplimiento.evento_riesgo_operativo ALTER COLUMN fecha_contabilizac
 ALTER TABLE cumplimiento.evento_riesgo_operativo ALTER COLUMN incidente_operativo_id DROP NOT NULL;
 ALTER TABLE cumplimiento.expediente_cliente ALTER COLUMN responsable_id DROP NOT NULL;
 ALTER TABLE cumplimiento.expediente_cliente ALTER COLUMN ubicacion_fisica DROP NOT NULL;
+ALTER TABLE cumplimiento.freno_de_salidas ALTER COLUMN liberado_en DROP NOT NULL;
+ALTER TABLE cumplimiento.freno_de_salidas ALTER COLUMN liberado_por DROP NOT NULL;
 ALTER TABLE cumplimiento.hallazgo_auditoria ALTER COLUMN responsable_id DROP NOT NULL;
 ALTER TABLE cumplimiento.incidente_seguridad ALTER COLUMN activo_informacion_id DROP NOT NULL;
 ALTER TABLE cumplimiento.incidente_seguridad ALTER COLUMN contenido_en DROP NOT NULL;

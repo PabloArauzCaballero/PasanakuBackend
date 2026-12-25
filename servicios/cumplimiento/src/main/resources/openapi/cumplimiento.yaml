@@ -118,10 +118,14 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 2.2.0
+  version: 2.3.0
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    2.3.0 (2026-12-25) · ADITIVO. `liberarSalidasDePersona`: la segunda persona de Cumplimiento devuelve las salidas de dinero
+    despues de que otra descarto la coincidencia (CU-143). Ninguna operacion existente cambia.
 
 
     2.2.0 (2026-12-25) · ADITIVO. Lecturas `listarFormulariosDeOperacion` y `consultarControlDeOperaciones` para
@@ -1257,6 +1261,8 @@ paths:
   #   AP-CU143-09  SOLO_SERVICIO        · cribarContraparte solo la pide SERVICIO_PUBLICIDAD
   #   AP-CU143-10  CRIBADO_YA_RESUELTO  · una coincidencia se resuelve una vez (R-UIF-14)
   #   AP-CU143-11  NADA_QUE_RESOLVER    · solo se resuelve una COINCIDENCIA_POTENCIAL
+  #   AP-CU143-13  COINCIDENCIA_SIN_DESCARTAR · no se liberan salidas sin descartar antes (R-UIF-22)
+  #   AP-CU143-14  MISMA_PERSONA · libera alguien distinto de quien descarto (R-UIF-22)
   #   AP-CU143-12  REPRESENTANTE_SIN_DATOS · con representante legal debe venir su nombre (422)
   # =====================================================================================================
 
@@ -1344,6 +1350,37 @@ paths:
         '404': { description: No existe }
         '409':
           description: AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin permiso de oficial de cumplimiento }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cribados/{cribadoId}/liberacion:
+    post:
+      operationId: liberarSalidasDePersona        # CU-143 (2.3.0)
+      summary: Otra persona de Cumplimiento devuelve las salidas de dinero, con la coincidencia ya descartada
+      description: >-
+        Exige que la coincidencia este DESCARTADA (409 AP-CU143-13) y que libere alguien distinto de quien la descarto
+        (409 AP-CU143-14, R-UIF-22). Repetirlo no cambia nada. Prohibido decirle a la persona que hubo un freno o por que.
+      parameters:
+        - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaLiberacionDeSalidas' }
+      responses:
+        '200':
+          description: Liberadas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cribado' }
+        '404': { description: No existe o no puso ningun freno }
+        '409':
+          description: AP-CU143-13 COINCIDENCIA_SIN_DESCARTAR · AP-CU143-14 MISMA_PERSONA
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -2364,6 +2401,12 @@ components:
         versionesListas: { type: string, maxLength: 200 }
         resueltoEn: { type: [string, 'null'], format: date-time }
         creadoEn: { type: string, format: date-time }
+    EntradaLiberacionDeSalidas:
+      type: object
+      additionalProperties: false
+      required: [fundamento]
+      properties:
+        fundamento: { type: string, minLength: 10, maxLength: 1000, description: Queda en la bitacora de cumplimiento }
     EntradaResolucionDeCribado:
       type: object
       additionalProperties: false

@@ -1,0 +1,34 @@
+{
+  "productor": "cumplimiento",
+  "consumidor": "nucleo-financiero",
+  "version": 1,
+  "estado": "EN CONSTRUCCION. Productor: FrenoDeSalidas, por outbox. Consumidor: pendiente en nucleo-financiero.",
+  "descripcion": "Si una persona puede sacar dinero de su billetera. Dice de quien es y si o no; nunca el motivo (deber de reserva). Lo que entra a la billetera no cambia.",
+  "topico": "aportaya.cumplimiento.salidas_actualizadas",
+  "tipo": "cumplimiento.salidas_actualizadas",
+  "agregado": "salidas_de_persona",
+  "cabeceras": [
+    "event_id",
+    "correlation_id",
+    "occurred_at"
+  ],
+  "campos": {
+    "usuarioId": "uuid de identidad.usuario (referencia logica, 98.1.1)",
+    "habilitadas": "true: puede sacar dinero; false: no",
+    "decididaEn": "ISO-8601 con zona, UTC: cuando se DECIDIO, no cuando se publico"
+  },
+  "consumidorExige": [
+    "usuarioId",
+    "habilitadas",
+    "decididaEn"
+  ],
+  "ejemplo": {
+    "usuarioId": "f1000000-0000-4000-8000-000000000003",
+    "habilitadas": false,
+    "decididaEn": "2026-12-25T12:00:00Z"
+  },
+  "garantias": [
+    "el evento sale en la misma transaccion que el cambio (outbox) y solo cuando cambia si puede o no",
+    "la clave es la persona: sus eventos llegan en orden; repetido, se aplica una vez por event_id, y uno anterior al ultimo aplicado se descarta"
+  ]
+}

@@ -45,6 +45,8 @@ class CribadoDePersonasRepositorioTest extends BaseDeCribados {
                 transaccion,
                 new CribadosRepositorio(),
                 new PersonasPorCribarRepositorio(),
+                freno,
+                frenos,
                 new FuenteDeListasDoble(true, version, registros),
                 fuentes,
                 fuentes,
@@ -66,7 +68,11 @@ class CribadoDePersonasRepositorioTest extends BaseDeCribados {
 
     private static boolean aprobar(UUID usuario, UUID verificacion, String decision) {
         return new ConsumidorDeVerificacionesKafka(
-                        new Datos(dslServicio), transaccion, new PersonasPorCribarRepositorio(), Reloj.delSistema())
+                        new Datos(dslServicio),
+                        transaccion,
+                        new PersonasPorCribarRepositorio(),
+                        freno,
+                        Reloj.delSistema())
                 .procesar(
                         UUID.randomUUID(),
                         """
@@ -145,6 +151,8 @@ class CribadoDePersonasRepositorioTest extends BaseDeCribados {
                 transaccion,
                 new CribadosRepositorio(),
                 new PersonasPorCribarRepositorio(),
+                freno,
+                frenos,
                 new FuenteDeListasDoble(false, version, LISTA),
                 fuentes,
                 fuentes,
@@ -240,7 +248,7 @@ class CribadoDePersonasRepositorioTest extends BaseDeCribados {
     @DisplayName("rechaza un aviso ilegible o sin decision")
     void avisoIlegible() {
         var oyente = new ConsumidorDeVerificacionesKafka(
-                new Datos(dslServicio), transaccion, new PersonasPorCribarRepositorio(), Reloj.delSistema());
+                new Datos(dslServicio), transaccion, new PersonasPorCribarRepositorio(), freno, Reloj.delSistema());
         for (String malo : List.of("no es json", "{}", "{\"decision\":\"APROBADA\",\"usuarioId\":\"x\"}")) {
             assertThatThrownBy(() -> oyente.procesar(UUID.randomUUID(), malo))
                     .isInstanceOf(IllegalArgumentException.class);

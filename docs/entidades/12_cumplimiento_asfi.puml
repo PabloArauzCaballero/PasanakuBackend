@@ -1018,6 +1018,18 @@ package "Prevencion AML: reglas, alertas, ROS y listas" {
     - cribadaEn: DateTime
   }
 
+  class FrenoDeSalidas <<AR>> {
+    - id: UUID
+    - usuarioId: UUID <<por valor: la persona (M1)>>
+    - causa: String <<COINCIDENCIA | CONTROL_DE_ALTA>>
+    - origenId: UUID <<por valor: la espera o el cribado que lo puso>>
+    - puestoEn: DateTime
+    - liberadoPor: UUID <<nulo si lo libero el sistema>>
+    - liberadoEn: DateTime
+    --
+    + estaVigente(): Boolean
+  }
+
   class RecorridoDeLista <<AR>> {
     - id: UUID
     - versionesListas: String
@@ -2120,6 +2132,25 @@ note bottom of persporcrib
   Una fila por verificacion de identidad aprobada: la persona
   espera su cribado. Se anota al llegar el aviso y se resuelve
   aparte, asi una dependencia caida no pierde a nadie.
+end note
+
+entity "freno_de_salidas" as frenosal {
+  * id : UUID <<PK>>
+  --
+  usuario_id : UUID <<IDX>>
+  causa : VARCHAR(20) <<CK>>
+  origen_id : UUID <<UQ, polimorfica>>
+  puesto_en : TIMESTAMPTZ
+  # liberado_por : UUID <<FK, NULL>>
+  liberado_en : TIMESTAMPTZ <<NULL, IDX>>
+}
+
+note bottom of frenosal
+  Mientras una persona tenga un freno sin liberado_en, no saca
+  dinero; lo que le entra, entra. El de alta lo libera el
+  sistema al cribarla sin coincidencias; el de una coincidencia,
+  una persona distinta de quien la descarto (R-UIF-22).
+  Reservado: la persona no lo ve ni se le dice.
 end note
 
 entity "recorrido_de_lista" as recorlista {
