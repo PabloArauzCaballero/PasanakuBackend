@@ -174,12 +174,23 @@ public class CotizadorPorHttp implements CotizadorDeComision {
             if (salida == null) {
                 throw new IllegalStateException("tarifas respondio sin cuerpo");
             }
+            exigirQueSeaDeEsteImporte(salida, montoBase);
             return Optional.of(salida);
         } catch (RestClientResponseException respondio) {
             if (esGratuita(respondio)) {
                 return Optional.empty();
             }
             throw respondio;
+        }
+    }
+
+    /** El precio de otro importe no es el precio de esta operacion. Un tarifas anterior a 5.3.0 no lo informa. */
+    private static void exigirQueSeaDeEsteImporte(Respuesta salida, Dinero montoBase) {
+        var cotizado = salida.montoBase();
+        if (cotizado != null
+                && (!montoBase.moneda().name().equals(cotizado.moneda())
+                        || montoBase.monto().compareTo(new BigDecimal(cotizado.monto())) != 0)) {
+            throw new IllegalStateException("tarifas cotizo otro importe que el pedido");
         }
     }
 
@@ -253,6 +264,7 @@ public class CotizadorPorHttp implements CotizadorDeComision {
     @JsonIgnoreProperties(ignoreUnknown = true)
     private record Respuesta(
             UUID cotizacionId,
+            Importe montoBase,
             Importe montoComision,
             Importe montoImpuesto,
             Importe montoTotal,

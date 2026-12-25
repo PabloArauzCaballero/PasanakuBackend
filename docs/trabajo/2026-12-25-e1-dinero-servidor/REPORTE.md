@@ -17,7 +17,7 @@ Comando de cada fila: `./gradlew :servicios:<servicio>:<tarea> --tests '<clase>'
 | H3.S1 | Desembolso simulado solo en perfiles de prueba y con flag. Con el flag en otro perfil, el servicio no arranca | `ArranqueSimulaciones`, `PagosDePruebaControllerWeb` | PASS |
 | H4.S1 | Pagar por QR a un negocio verificado, al instante, con asiento e idempotencia; siempre con segundo factor, también entre personas | `CU12PagoANegocioPorQr`, `CU12PagoPorQrRechazado`, `CU12SegundoFactorDelPago` | PASS |
 | H5.S1 | Libro de asientos para operadores: por operación, fecha y cuenta, paginado, con rastro de lectura | `CU24LibroDeAsientos`, `LibroDeAsientosWeb` | PASS |
-| H6.S1.M1 | Regresión después de la revisión: `nucleo-financiero` 852 de integración, 161 unitarias, 179 web y 4 de barrido, sin fallas (`evidencia/regresion-3.txt`); `entregas` 265 de integración y 117 web; cobertura sobre el mínimo en los dos | `evidencia/regresion-*.txt` | PASS |
+| H6.S1.M1 | Regresión después de la revisión: `nucleo-financiero` 860 de integración, 161 unitarias, 179 web y 4 de barrido, sin fallas (`evidencia/regresion-3.txt`); `entregas` 265 de integración y 117 web; cobertura sobre el mínimo en los dos | `evidencia/regresion-*.txt` | PASS |
 | Revisión de R1 y T2 | Los hallazgos de la tabla «Corregido en la revisión» | `CU11RetiroSimultaneo`, `CU12ClaveCompartida`, `CU12PactoTarifas`, `CU12ContraTarifasReal`, `CU24AsientosConRolReal` | PASS |
 
 ## A medias
@@ -52,7 +52,11 @@ Comando de cada fila: `./gradlew :servicios:<servicio>:<tarea> --tests '<clase>'
 |---|---|---|---|
 | P0 | R1, T2, E2 | Ningún pago por QR a un negocio salía: la clave que se mandaba a `tarifas` no era un UUID | Clave UUID estable por pago |
 | P0 | E1 | Con cualquier tarifa cargada, `nucleo-financiero` no podía leer la respuesta de `tarifas`: ni retiro ni pago | Ignora los campos que no usa. También va en #991 |
+| P0 | R1 | Otra cuenta podía cotizar antes por Bs 1 con la misma referencia y clave, y el retiro o el QR usaban ese precio | La cotización es de la cuenta que la pide (#991, integrado). Retirar 100,00 deja 97,00 y pagar 120,00 le deja 114,00 al negocio |
 | P1 | R1 | Dos toques al retirar: el segundo recibía un rechazo | Los dos reciben la misma orden; la confirmación se gasta una vez |
+| P2 | R1, E11 | Varios envíos juntos del primer retiro a una cuenta: cada tanto uno recibía un 409 de la base | Se turnan por cuenta. 250 cuentas nuevas con ocho envíos cada una: ninguna falla (`CU11MismaCuentaALaVez`; en rojo antes del arreglo) |
+| P2 | E1 | Si la cuenta ya era de otra persona, la base respondía un error en vez de un rechazo | Se rechaza con AP-CU11-04 y no se pisa |
+| Prueba | E1 | `CU17Listado` fallaba al azar cuando un UUID contenía «777» | Busca el importe, no los dígitos |
 | P1 | R1 | Una clave ya usada en una transferencia marcaba como usado el QR de otro | Se rechaza (AP-CU12-06) y el QR queda intacto |
 | P1 | R1 | El registro escribía importes junto al identificador de la persona | Solo identificadores |
 | P1 | T2 | Con varios toques al pagar, algunos leían «no se te cobró nada» aunque se cobró | Todos reciben el comprobante; ante la duda, no se afirma que no se cobró |
@@ -110,7 +114,8 @@ Riesgo residual: la evidencia del pago por QR usa en este PR el propósito `RETI
 - Se entrega en dos PR, como piden las reglas de la tanda.
 
 ## Riesgos residuales
-- La cotización reutilizable por otra cuenta (P1 de R1 en `tarifas`) se corrige en #991, que debe entrar antes que este PR.
+- Este PR integra #991, que debe entrar antes.
+- Con `identidad` 2.6.0 la app no puede pedir la confirmación con el propósito `PAGO_QR`: lo habilita el PR siguiente.
 - El puerto viejo `ProveedorDeRetiro`, `instruirPago` y `ReconciliacionDeRetiros` siguen en el código, sin uso: deuda para otro trabajo.
 - Cada retiro deja una línea en el rastro de lectura de la cuenta de cobro.
 - El retiro del saldo de un socio no lo despacha este trabajo: sigue detrás de su bandera.

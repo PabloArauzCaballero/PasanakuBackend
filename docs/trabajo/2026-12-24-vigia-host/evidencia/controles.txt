@@ -1,0 +1,15 @@
+APORTAYA_CORS_ORIGENES valida
+APORTAYA_CORS_ORIGENES contiene '*': Kong no arranca con CORS abierto
+rc=2
+#8 [internal] load .dockerignore
+#8 transferring context: 1.74kB done
+#8 DONE 0.0s
+Check complete, no warnings found.
+$ shellcheck -x despliegue/host/*.sh despliegue/host/pruebas/*.sh
+sin avisos (rc=0)
+----------------------------------------------------------------------
+Ran 16 tests in 0.568s
+
+OK
+compose generado sin deriva
+Límites de memoria/CPU, una réplica Java y Hikari TEST verificados en los cuatro compose.
