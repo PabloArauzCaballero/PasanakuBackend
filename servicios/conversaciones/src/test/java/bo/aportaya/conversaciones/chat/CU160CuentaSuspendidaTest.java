@@ -54,7 +54,7 @@ class CU160CuentaSuspendidaTest extends BaseDeSoporte {
     }
 
     @Test
-    @DisplayName("sin la cuenta suspendida no hay tope por dia: solo el de casos sin cerrar (AP-CU160-01)")
+    @DisplayName("rechaza · sin la cuenta suspendida no hay tope por dia, solo el de casos sin cerrar (AP-CU160-01)")
     void sinSuspension() {
         UUID persona = usuario();
         for (int i = 0; i < 3; i++) {
