@@ -91,7 +91,8 @@ public class AvisosDelExpediente {
                 // publicar cuando recupere el acceso.
                 return Resultado.SIN_ACCESO;
             }
-            String hecho = AvisoPorTodosSusCanales.claveDelHecho(n.aviso(), n.expedienteId(), n.usuarioId());
+            String hecho = AvisoPorTodosSusCanales.claveDelHecho(n.aviso(), n.expedienteId(), n.usuarioId())
+                    + n.marcaDelPlazo();
             var yaGuardado = notificaciones.guardadoEn(dsl, n.usuarioId(), hecho);
             if (yaGuardado.isPresent()) {
                 // Si le llego y la fecha que leyo sigue vigente, no se le repite: se le repite la constancia a
@@ -180,6 +181,7 @@ public class AvisosDelExpediente {
     /**
      * Una novedad del expediente, ya con tipos. {@code aviso} es el tipo del catalogo y {@code constancia} el nombre que
      * espera {@code garantia}. El plazo llega en dias habiles si empieza a correr con este aviso, o como fecha si ya corria.
+     * {@code plazoCumplido}: la fecha que termino, si el aviso es que el expediente quedo firme.
      * {@code accesoRecuperadoEn}: la cuenta estuvo bloqueada hasta entonces y el plazo empieza entero, con un aviso nuevo si o si.
      */
     public record Novedad(
@@ -191,9 +193,19 @@ public class AvisosDelExpediente {
             Map<String, String> variables,
             OptionalInt diasHabiles,
             Instant limiteConocido,
+            Instant plazoCumplido,
             Instant accesoRecuperadoEn) {
         public Novedad {
             variables = Map.copyOf(variables);
+        }
+
+        /**
+         * «Por vencer» y «firme» se avisan una vez por CADA plazo: si empezo de nuevo, la persona se entera de nuevo. En base 36
+         * porque la clave admite 120 letras.
+         */
+        String marcaDelPlazo() {
+            Instant plazo = limiteConocido != null ? limiteConocido : plazoCumplido;
+            return plazo == null ? "" : Long.toString(plazo.getEpochSecond(), 36) + ":";
         }
 
         boolean traePlazo() {

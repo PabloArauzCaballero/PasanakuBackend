@@ -255,4 +255,35 @@ class AvisosDelExpedienteRepositorioTest extends BaseDeMovimientos {
         assertThat(bandeja(persona)).isEmpty();
         assertThat(constancias(expediente)).isZero();
     }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({"descargo_por_vencer", "expediente_firme"})
+    @DisplayName(
+            "sale una vez por cada plazo: con la misma fecha no se repite, y si el plazo empezo de nuevo avisa otra vez")
+    void unaVezPorPlazo(String tema) {
+        UUID persona = fixtura.usuario();
+        UUID expediente = UUID.randomUUID();
+        String primero = cuerpo(expediente, persona, ",\"fechaLimite\":\"2026-12-24T19:00:00Z\"");
+        String segundo = cuerpo(expediente, persona, ",\"fechaLimite\":\"2027-01-11T19:00:00Z\"");
+
+        assertThat(novedad("garantia." + tema, UUID.randomUUID(), primero)).isEqualTo(Resultado.AVISADO);
+        assertThat(novedad("garantia." + tema, UUID.randomUUID(), primero)).isEqualTo(Resultado.YA_AVISADO);
+        assertThat(novedad("garantia." + tema, UUID.randomUUID(), segundo)).isEqualTo(Resultado.AVISADO);
+        assertThat(novedad("garantia." + tema, UUID.randomUUID(), segundo)).isEqualTo(Resultado.YA_AVISADO);
+
+        assertThat(bandeja(persona)).hasSize(2);
+    }
+
+    @Test
+    @DisplayName("limite: un «quedó firme» sin fecha, de antes de este cambio, avisa una sola vez")
+    void firmeSinFecha() {
+        UUID persona = fixtura.usuario();
+        String cuerpo = cuerpo(UUID.randomUUID(), persona, "");
+
+        assertThat(novedad("garantia.expediente_firme", UUID.randomUUID(), cuerpo))
+                .isEqualTo(Resultado.AVISADO);
+        assertThat(novedad("garantia.expediente_firme", UUID.randomUUID(), cuerpo))
+                .isEqualTo(Resultado.YA_AVISADO);
+        assertThat(bandeja(persona)).hasSize(1);
+    }
 }

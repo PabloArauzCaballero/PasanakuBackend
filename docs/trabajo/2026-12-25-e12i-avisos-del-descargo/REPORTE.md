@@ -1,4 +1,4 @@
-> **AVANCE: 16 / 16 — 100 %.**
+> **AVANCE: 18 / 18 — 100 %.**
 
 # Reporte — La persona se entera de que tiene plazo para defenderse (E12 · 66-A)
 
@@ -20,6 +20,8 @@
 | H1.S2.M6 | Si la fecha que leyó la persona ya venció y Riesgos pide avisar de nuevo, recibe otro aviso y el plazo corre desde ese | `AvisosDelExpedienteRepositorioTest` | PASS |
 | H1.S2.M8 | Todo texto de la app entra en la bandeja con los datos más largos posibles. Antes, un expediente con código de 20 letras no dejaba aviso | `AvisoEntraEnLaBandejaTest` | PASS |
 | H1.S2.M9 | A quien no puede entrar (bloqueada por seguridad) no se le avisa ningún plazo ni hay constancia; al volver, aviso nuevo y plazo entero | `AvisosDeCuentaRestringidaRepositorioTest` | PASS |
+| H1.S2.M10 | «Por vencer» y «firme» salen una vez por cada plazo: si empezó de nuevo, la persona se entera otra vez | `AvisosDelExpedienteRepositorioTest.unaVezPorPlazo` | PASS |
+| H1.S2.M11 | Una apelación rechazada mientras estaba bloqueada deja su constancia recién al volver. En la bandeja quedan los dos avisos | `AvisosAlRecuperarElAccesoRepositorioTest` | PASS |
 | H1.S2.M7 | Quien tiene la cuenta suspendida no puede abrir la bandeja: guardar el aviso ahí no es constancia. Sale cuando el correo o el aviso al teléfono es aceptado | `AvisosDeCuentaRestringidaRepositorioTest`, `CuentasRestringidasRepositorioTest` | PASS |
 | H2.S1.M1 | Un solo texto para todo aporte que no se pudo cobrar, sea cual sea el motivo | `AvisosDeMovimientosRepositorioTest` | PASS |
 | H3.S1.M1–M2 | Regresión, pactos, CU-80 y reporte | ver Evidencia | PASS |
