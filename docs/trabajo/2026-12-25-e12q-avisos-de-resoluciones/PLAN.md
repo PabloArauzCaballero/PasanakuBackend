@@ -31,6 +31,7 @@
 | H1.S2.M1 | Lectura, textos y pantalla bloqueada | cada pacto avisa a su persona; un evento viejo, a nadie | `LecturaDeResolucionesTest` → verde | HECHO |
 | H1.S2.M2 | Regresión de los cuatro servicios | 0 fallos | suites completas | HECHO |
 | H1.S2.M3 | «Rechazamos tu apelación» a quien tiene la cuenta suspendida no dice «quedó firme» (pedido de la orquestadora) | dice que el plazo sigue detenido; al volver sale el definitivo | `AvisosAlRecuperarElAccesoRepositorioTest` → verde | HECHO |
+| H1.S2.M4 | Recorrido con servicios reales | con `notificaciones` apagado el aviso espera; repetido, sale uno | `evidencia/recorrido-servicios-reales.txt` | HECHO |
 
 ## H2 — Restricción por deuda y recargo
 **CA:** la persona sabe que quedó restringida, que puede pagar igual, y cuándo se le levantó. **DoD:** la tabla. **Estado:** TODO

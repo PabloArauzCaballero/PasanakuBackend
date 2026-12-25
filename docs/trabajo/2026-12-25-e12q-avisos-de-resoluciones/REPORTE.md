@@ -1,4 +1,4 @@
-> **AVANCE: 6 / 13 — 46,2 %.**
+> **AVANCE: 7 / 14 — 50,0 %.**
 
 # Reporte — La persona se entera de lo que se resolvió sobre ella (condición 75)
 
@@ -14,6 +14,7 @@
 | H1.S2.M1 | Once avisos: reclamo respondido, prorrogado y resuelto en instancia superior; documento faltante; sanción y su apelación; expediente de cuenta abierto, confirmado, sin efecto y firme; entrega liberada | `LecturaDeResolucionesTest` | PASS |
 | H1.S2.M2 | Regresión de los cuatro servicios | ver Evidencia | PASS |
 | H1.S2.M3 | A quien tiene la cuenta suspendida se le dice que se rechazó su apelación y que el plazo sigue detenido | `AvisosAlRecuperarElAccesoRepositorioTest` | PASS |
+| H1.S2.M4 | Con cinco servicios reales, Kafka y PostgreSQL: 12 hechos publicados con `notificaciones` apagado dan 12 avisos al encenderlo, también con los que publicaron ya apagados; publicados otra vez, siguen siendo 12 | [salida](./evidencia/recorrido-servicios-reales.txt) | PASS, 0 en la cola de fallos |
 
 ## A medias
 ninguna
@@ -36,7 +37,8 @@ esquema dos veces desde dev y desde test: diferencia 0 (solo cambian semillas)
 - Artifact de capturas: ninguno: sin cambio visual.
 
 ## No cubierto
-- Un recorrido con los servicios reales y Kafka.
+- En el recorrido los hechos se escribieron en el outbox de cada servicio con el ejemplo del pacto: no se respondió un reclamo ni se acreditó un
+  turno por la API. Incluyó «te tocó la bolsa», que faltaba en el trabajo anterior.
 - «Presentaste una apelación» no se avisa: lo hizo la propia persona.
 
 ## Desvíos del plan
