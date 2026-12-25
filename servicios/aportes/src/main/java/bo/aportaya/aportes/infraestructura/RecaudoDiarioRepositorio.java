@@ -143,7 +143,12 @@ public class RecaudoDiarioRepositorio {
                         """
                 SELECT o.id, o.grupo_id, o.periodo_id, o.cupo_id, o.participante_id, o.moneda, o.estado, o.fecha_fin_gracia,
                        d.saldo,
-                       CASE WHEN d.saldo > 0 THEN GREATEST(CAST(? AS date) - o.fecha_fin_gracia, 0) ELSE 0 END AS dias
+                       CASE WHEN d.saldo > 0 THEN GREATEST(CAST(? AS date) - o.fecha_fin_gracia, 0) ELSE 0 END AS dias,
+                       NOT (true
+                """
+                                + PagoEnProcesoRepositorio.SIN_PAGO_EN_PROCESO
+                                + """
+                       ) AS pago_en_proceso
                   FROM aportes.obligacion_aporte o
                  CROSS JOIN LATERAL (
                        SELECT CASE WHEN o.estado IN ('PENDIENTE', 'PAGADO_PARCIAL', 'VENCIDO', 'EN_MORA')
@@ -164,6 +169,7 @@ public class RecaudoDiarioRepositorio {
                         f.get("moneda", String.class).trim(),
                         f.get("dias", Integer.class),
                         f.get("estado", String.class),
-                        f.get("fecha_fin_gracia", java.time.LocalDate.class)));
+                        f.get("fecha_fin_gracia", java.time.LocalDate.class),
+                        f.get("pago_en_proceso", Boolean.class)));
     }
 }

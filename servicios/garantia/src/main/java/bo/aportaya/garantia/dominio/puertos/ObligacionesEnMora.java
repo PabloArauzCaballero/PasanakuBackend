@@ -23,7 +23,8 @@ public interface ObligacionesEnMora {
             UUID participanteId,
             Dinero saldoPendiente,
             int diasMora,
-            LocalDate finDeGracia) {
+            LocalDate finDeGracia,
+            boolean pagoEnProceso) {
 
         /** El ultimo dia de gracia todavia se puede pagar: recien al siguiente la cuota esta atrasada. */
         public boolean terminoLaGracia(LocalDate hoy) {

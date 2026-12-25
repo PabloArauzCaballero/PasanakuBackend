@@ -70,7 +70,8 @@ public class ObligacionesEnMoraPorHttp implements ObligacionesEnMora {
                             .equals(cuerpo.path("obligacionId").asText(null))
                     || !cuerpo.path("saldoPendiente").isTextual()
                     || !cuerpo.path("moneda").isTextual()
-                    || !cuerpo.path("diasMora").isInt()) {
+                    || !cuerpo.path("diasMora").isInt()
+                    || !cuerpo.path("pagoEnProceso").isBoolean()) {
                 return Resultado.sinRespuesta();
             }
             BigDecimal monto = new BigDecimal(cuerpo.path("saldoPendiente").asText());
@@ -88,7 +89,8 @@ public class ObligacionesEnMoraPorHttp implements ObligacionesEnMora {
                             monto.toPlainString(),
                             Moneda.valueOf(cuerpo.path("moneda").asText())),
                     dias,
-                    LocalDate.parse(cuerpo.path("finDeGracia").asText())));
+                    LocalDate.parse(cuerpo.path("finDeGracia").asText()),
+                    cuerpo.path("pagoEnProceso").asBoolean()));
         } catch (RuntimeException fueraDeForma) {
             return Resultado.sinRespuesta();
         }

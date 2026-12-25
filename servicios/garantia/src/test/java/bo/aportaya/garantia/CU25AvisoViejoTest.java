@@ -44,7 +44,15 @@ class CU25AvisoViejoTest extends BaseDeGarantia {
 
     private static ObligacionesEnMora debiendo(CuotaEnMora c, Dinero saldo, java.time.LocalDate finDeGracia) {
         return id -> ObligacionesEnMora.Resultado.de(new ObligacionesEnMora.Lectura(
-                id, c.grupoId(), c.periodoId(), c.cupoId(), c.participanteId(), saldo, c.diasMora(), finDeGracia));
+                id,
+                c.grupoId(),
+                c.periodoId(),
+                c.cupoId(),
+                c.participanteId(),
+                saldo,
+                c.diasMora(),
+                finDeGracia,
+                false));
     }
 
     private Caso caso() {
@@ -195,6 +203,7 @@ class CU25AvisoViejoTest extends BaseDeGarantia {
 
         assertThat(procesar(cuota, c, pagaEnElMedio)).isEqualTo(Resultado.ANULADO);
         assertThat(anulados(cuota)).isEqualTo(1);
+        assertThat(avisos(c.usuario())).as("nunca se le dijo que debía").isZero();
         assertThat(contarPrevios(c.usuario())).as("no cuenta como antecedente").isZero();
 
         assertThat(procesar(cuota, c, pagaEnElMedio)).isEqualTo(Resultado.DUPLICADO);
@@ -215,6 +224,9 @@ class CU25AvisoViejoTest extends BaseDeGarantia {
                         : ObligacionesEnMora.Resultado.sinRespuesta()));
         assertThat(fallo).isInstanceOf(ExpedientePorCuotaEnMora.DeudaSinConfirmar.class);
         assertThat(expedientes(cuota.obligacionId())).isEqualTo(1);
+        assertThat(avisos(c.usuario()))
+                .as("sin confirmar la deuda no se le avisa")
+                .isZero();
 
         assertThat(enDosTransacciones(cuota, c, debiendo(cuota, Dinero.cero(Moneda.BOB))))
                 .isEqualTo(Resultado.ANULADO);
@@ -250,6 +262,26 @@ class CU25AvisoViejoTest extends BaseDeGarantia {
                         .de(id)))
                 .isEqualTo(Resultado.ANULADO);
         assertThat(anulados(cuota)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("reintento: si aportes vuelve y la deuda sigue, el aviso a la persona sale una sola vez")
+    void seConfirmaEnElReintento() {
+        var c = caso();
+        var cuota = cuota(c, UUID.randomUUID());
+        var respuestas = new java.util.concurrent.atomic.AtomicInteger();
+        org.assertj.core.api.Assertions.catchThrowable(() -> enDosTransacciones(
+                cuota,
+                c,
+                id -> respuestas.getAndIncrement() == 0
+                        ? seDebe(cuota).de(id)
+                        : ObligacionesEnMora.Resultado.sinRespuesta()));
+
+        assertThat(enDosTransacciones(cuota, c, seDebe(cuota))).isEqualTo(Resultado.ABIERTO);
+        assertThat(enDosTransacciones(cuota, c, seDebe(cuota))).isEqualTo(Resultado.DUPLICADO);
+
+        assertThat(expedientes(cuota.obligacionId())).isEqualTo(1);
+        assertThat(avisos(c.usuario())).isEqualTo(1);
     }
 
     private int anulados(CuotaEnMora cuota) {

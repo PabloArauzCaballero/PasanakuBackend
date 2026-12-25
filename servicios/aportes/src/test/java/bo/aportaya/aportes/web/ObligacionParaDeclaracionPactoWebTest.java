@@ -117,7 +117,8 @@ class ObligacionParaDeclaracionPactoWebTest {
                         e.path("moneda").asText(),
                         e.path("diasMora").asInt(),
                         e.path("estado").asText(),
-                        java.time.LocalDate.parse(e.path("finDeGracia").asText()))));
+                        java.time.LocalDate.parse(e.path("finDeGracia").asText()),
+                        e.path("pagoEnProceso").asBoolean())));
 
         String cuerpo = mvc.perform(get(i.at("/peticion/ruta").asText()).with(Sesiones.como("SERVICIO_GARANTIA")))
                 .andExpect(status().isOk())

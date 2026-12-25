@@ -34,6 +34,8 @@ class CU25DeclararCuotaExigibleTest extends BaseDeGarantia {
     private static final LocalDate FIN_DE_GRACIA = LocalDate.of(2026, 12, 10);
     private static final Instant DIA_SIGUIENTE = Instant.parse("2026-12-11T04:00:00Z");
 
+    private boolean pagoEnProceso;
+
     @AfterEach
     void limpiar() {
         fixtura.limpiar();
@@ -49,7 +51,8 @@ class CU25DeclararCuotaExigibleTest extends BaseDeGarantia {
                 e.participanteId(),
                 Dinero.de(saldo, Moneda.BOB),
                 0,
-                FIN_DE_GRACIA));
+                FIN_DE_GRACIA,
+                pagoEnProceso));
         var proveedor = new StaticListableBeanFactory();
         proveedor.addBean("duenos", aportes);
         var servicio = new DeclararConLaObligacionDeSuDueno(
@@ -138,6 +141,24 @@ class CU25DeclararCuotaExigibleTest extends BaseDeGarantia {
                         ErrorDeNegocio.class,
                         x -> assertThat(x.codigo().toString()).contains("AP-CU25-16"));
         nadieQuedaSenalado(c);
+    }
+
+    @Test
+    @DisplayName("rechaza declarar mientras un pago se está confirmando: 409 AP-CU25-17; si el pago falla, se declara")
+    void hayUnPagoEnProceso() {
+        var c = caso();
+        pagoEnProceso = true;
+        assertThatThrownBy(() -> declarar(c, "790.00", DIA_SIGUIENTE, "APORTE_IMPAGO", "AUDITORIA_INTERNA"))
+                .isInstanceOfSatisfying(ErrorDeNegocio.class, x -> {
+                    assertThat(x.codigo().toString()).isEqualTo("AP-CU25-17");
+                    assertThat(x.estadoHttp()).isEqualTo(409);
+                });
+        nadieQuedaSenalado(c);
+
+        pagoEnProceso = false;
+        assertThat(declarar(c, "790.00", DIA_SIGUIENTE, "APORTE_IMPAGO", "AUDITORIA_INTERNA")
+                        .esNuevo())
+                .isTrue();
     }
 
     @Test

@@ -181,6 +181,41 @@ class CU25MoraContraAportesRealTest extends BaseDeGarantia {
         assertThat(expedientes(c.cuota())).as(caso).isZero();
     }
 
+    @ParameterizedTest(name = "el pago termina {0}: {1} expedientes")
+    @CsvSource({"RECHAZADO, 1", "ACREDITADO, 0"})
+    @DisplayName("rechaza abrir mientras un pago se está confirmando: se reintenta, y abre solo si el pago falló")
+    void unPagoEnProceso(String fin, int abiertos) throws Exception {
+        var c = cuotaCuyaGraciaTerminoHace(2);
+        var aviso = esperarAviso(c.cuota());
+        UUID pago = (UUID) dslFixtura.fetchValue(
+                """
+                INSERT INTO aportes.pago (obligacion_id, monto, moneda, canal, estado, fecha_hora_pago, referencia_proveedor,
+                                          clave_idempotencia)
+                VALUES (?, 500.00, 'BOB', 'BILLETERA_MOVIL', 'EN_PROCESO', now(), 'ref-' || gen_random_uuid(),
+                        gen_random_uuid()::text)
+                RETURNING id
+                """,
+                c.cuota());
+        assertThatThrownBy(() -> llega(aviso, c, AportesReal.adaptador()))
+                .isInstanceOf(ExpedientePorCuotaEnMora.PagoSinConfirmar.class);
+        assertThat(expedientes(c.cuota())).isZero();
+
+        dslFixtura.execute(
+                """
+                INSERT INTO aportes.historial_estado_pago (id, pago_id, estado_anterior, estado_nuevo, motivo, fecha_hora)
+                VALUES (gen_random_uuid(), ?, 'EN_PROCESO', ?, 'prueba', now())
+                """,
+                pago,
+                fin);
+        if ("ACREDITADO".equals(fin)) {
+            dslFixtura.execute(
+                    "UPDATE aportes.obligacion_aporte SET estado = 'PAGADO', monto_pagado = 500.00 WHERE id = ?",
+                    c.cuota());
+        }
+        llega(aviso, c, AportesReal.adaptador());
+        assertThat(expedientes(c.cuota())).isEqualTo(abiertos);
+    }
+
     @Test
     @DisplayName("rechaza abrir si la cuota se reprogramó y su gracia corre de nuevo")
     void seReprogramo() throws Exception {

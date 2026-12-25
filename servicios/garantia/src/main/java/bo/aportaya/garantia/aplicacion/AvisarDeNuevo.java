@@ -158,8 +158,7 @@ public class AvisarDeNuevo {
                 && firmeza.limiteDeDescargo(dsl, id).isEmpty()) {
             return Optional.of(new Pendiente(
                     MARCA_DE_APERTURA,
-                    EventosDelExpediente.declaradoDeNuevo(
-                            e, diasParaResponder.de(dsl, id, Tipo.DESCARGO_HABILITADO), ctx)));
+                    EventosDelExpediente.declarado(e, diasParaResponder.de(dsl, id, Tipo.DESCARGO_HABILITADO), ctx)));
         }
         if (situacion == Situacion.EN_PLAZO_DE_APELACION
                 && firmeza.limiteDeApelacion(dsl, id).isEmpty()) {

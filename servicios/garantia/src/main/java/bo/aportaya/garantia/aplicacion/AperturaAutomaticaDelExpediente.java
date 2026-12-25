@@ -138,7 +138,7 @@ public class AperturaAutomaticaDelExpediente {
         if (!nuevo) {
             return Resultado.DUPLICADO;
         }
-        var salida = cu25.declarar(
+        var salida = cu25.abrir(
                 new EntradaDeclaracion(
                         codigoDe(e.obligacionId()),
                         usuarioId,
@@ -168,14 +168,25 @@ public class AperturaAutomaticaDelExpediente {
         return Resultado.ABIERTO;
     }
 
-    /** Despues de abrir se confirmo que la cuota se sigue debiendo: el expediente sigue su curso. */
+    /** Despues de abrir se confirmo que la cuota se sigue debiendo: recien ahora se le avisa a la persona. */
     @Transactional
     public Resultado confirmar(CuotaEnMora e) {
-        datos.conContexto(contexto(e), dsl -> consumidos.registrar(dsl, e.eventoId(), REVISADO));
-        return Resultado.ABIERTO;
+        ContextoSesion ctx = contexto(e);
+        return datos.conContexto(ctx, dsl -> {
+            if (!consumidos.registrar(dsl, e.eventoId(), REVISADO)) {
+                return Resultado.DUPLICADO;
+            }
+            cu25.avisar(
+                    expedientes
+                            .porObligacion(dsl, e.obligacionId())
+                            .orElseThrow()
+                            .id(),
+                    ctx);
+            return Resultado.ABIERTO;
+        });
     }
 
-    /** La cuota dejo de deberse (o de estar vencida) mientras se abria. Se cierra como error nuestro: no cuenta como atraso ni como reincidencia. */
+    /** La cuota dejo de deberse (o de estar vencida) mientras se abria. Se cierra como error nuestro: no cuenta como atraso ni como reincidencia, y a la persona no se le aviso. */
     @Transactional
     public Resultado anular(CuotaEnMora e) {
         return datos.conContexto(contexto(e), dsl -> {

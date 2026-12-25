@@ -16,7 +16,8 @@
         "moneda": "BOB",
         "diasMora": 0,
         "estado": "EN_MORA",
-        "finDeGracia": "2026-12-03"
+        "finDeGracia": "2026-12-03",
+        "pagoEnProceso": false
       }
     },
     "vacio": {
@@ -31,7 +32,8 @@
         "moneda": "BOB",
         "diasMora": 0,
         "estado": "EN_MORA",
-        "finDeGracia": "2026-12-03"
+        "finDeGracia": "2026-12-03",
+        "pagoEnProceso": false
       }
     },
     "adverso": {
@@ -46,7 +48,8 @@
         "moneda": "BOB",
         "diasMora": 0,
         "estado": "EN_MORA",
-        "finDeGracia": "2026-12-03"
+        "finDeGracia": "2026-12-03",
+        "pagoEnProceso": false
       }
     },
     "rechazo": {

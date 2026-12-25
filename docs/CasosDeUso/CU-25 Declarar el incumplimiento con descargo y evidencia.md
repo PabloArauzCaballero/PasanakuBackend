@@ -87,6 +87,8 @@ normas: [Debido proceso, ASFI Consumidor Financiero, gobernanza del grupo]
 > **La cuota tiene que ser exigible** (2026-12-25, garantia 5.4.0): por un atraso (`APORTE_ATRASADO`, `APORTE_IMPAGO`,
 > `APORTE_PARCIAL`) o por vencimiento automático, `garantia` comprueba por sí misma que terminó la gracia, contando el día en
 > hora de Bolivia, y que queda saldo; si no, `AP-CU25-16` y nada se escribe. El último día de gracia todavía se puede pagar.
+> Si hay un pago de esa cuota confirmándose, no se señala a nadie: `AP-CU25-17` por la ruta, y el aviso automático se
+> reintenta. En el camino automático la persona recibe el aviso recién cuando se confirmó otra vez que debe.
 > La fecha la da `aportes` (`finDeGracia`). Los demás tipos no dependen de esa fecha (*a confirmar con Pablo*).
 
 > **Condición 66 · leer lo propio y no correr el plazo a ciegas** (2026-12-25): la persona lee sus expedientes con

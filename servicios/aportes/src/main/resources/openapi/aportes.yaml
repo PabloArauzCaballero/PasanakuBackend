@@ -1171,7 +1171,7 @@ components:
     ObligacionParaDeclaracion:
       type: object
       additionalProperties: false
-      required: [obligacionId, grupoId, periodoId, cupoId, participanteId, saldoPendiente, moneda, diasMora, estado, finDeGracia]
+      required: [obligacionId, grupoId, periodoId, cupoId, participanteId, saldoPendiente, moneda, diasMora, estado, finDeGracia, pagoEnProceso]
       properties:
         obligacionId:   { type: string, format: uuid }
         grupoId:        { type: string, format: uuid }
@@ -1183,6 +1183,7 @@ components:
         diasMora:       { type: integer, minimum: 0 }
         estado:         { type: string }
         finDeGracia:    { type: string, format: date, description: 'Ultimo dia en que la cuota se puede pagar sin mora, hora de Bolivia.' }
+        pagoEnProceso:  { type: boolean, description: 'La persona ya pago y falta confirmar el debito. No baja el saldo: si el pago falla, la cuota se sigue debiendo.' }
     AportadoDelGrupo:
       type: object
       additionalProperties: false

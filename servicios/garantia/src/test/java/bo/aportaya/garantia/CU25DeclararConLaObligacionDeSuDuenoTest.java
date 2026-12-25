@@ -77,7 +77,8 @@ class CU25DeclararConLaObligacionDeSuDuenoTest extends BaseDeGarantia {
                 e.participanteId(),
                 Dinero.de(saldo, Moneda.BOB),
                 dias,
-                RELOJ.hoy().minusDays(1));
+                RELOJ.hoy().minusDays(1),
+                false);
     }
 
     private String corto() {
@@ -145,7 +146,8 @@ class CU25DeclararConLaObligacionDeSuDuenoTest extends BaseDeGarantia {
                 UUID.randomUUID(),
                 Dinero.de("1.00", Moneda.BOB),
                 1,
-                RELOJ.hoy().minusDays(1))));
+                RELOJ.hoy().minusDays(1),
+                false)));
         var deOtroGrupo = con(id -> Resultado.de(new Lectura(
                 e.obligacionId(),
                 UUID.randomUUID(),
@@ -154,7 +156,8 @@ class CU25DeclararConLaObligacionDeSuDuenoTest extends BaseDeGarantia {
                 e.participanteId(),
                 Dinero.de("1.00", Moneda.BOB),
                 1,
-                RELOJ.hoy().minusDays(1))));
+                RELOJ.hoy().minusDays(1),
+                false)));
 
         for (var servicio : new DeclararConLaObligacionDeSuDueno[] {inexistente, deOtroParticipante, deOtroGrupo}) {
             assertThatThrownBy(() -> transaccion.execute(t -> servicio.declarar(

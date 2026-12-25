@@ -57,5 +57,6 @@ public class ConsultarObligacionParaDeclaracion {
             String moneda,
             int diasMora,
             String estado,
-            LocalDate finDeGracia) {}
+            LocalDate finDeGracia,
+            boolean pagoEnProceso) {}
 }

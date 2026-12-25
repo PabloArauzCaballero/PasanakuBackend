@@ -32,6 +32,7 @@
 #   AP-CU25-14  AVISO_NO_PENDIENTE    · avisar de nuevo: a ese expediente no le falta ningun aviso (422)
 #   AP-CU25-15  PLAZO_FRENADO         · avisar de nuevo: su plazo esta frenado y se le avisa cuando recupere su cuenta (422)
 #   AP-CU25-16  CUOTA_NO_EXIGIBLE     · declarar un atraso: la gracia de la cuota no termino, o no tiene saldo (422)
+#   AP-CU25-17  PAGO_CONFIRMANDOSE    · declarar un atraso: hay un pago de esa cuota esperando el debito (409, temporal)
 #
 # CU-26 · Ejecutar el aval y subrogar la deuda
 #   AP-CU26-01  AVAL_NO_VIGENTE       · sin aval vigente no hay a quien ejecutarle
@@ -144,6 +145,7 @@ info:
     `APORTE_PARCIAL`) y para el origen `AUTOMATICO_VENCIMIENTO`, que la gracia de la cuota haya terminado (hora de Bolivia) y
     que quede saldo: si no, 422 AP-CU25-16 (CU-25, precondicion 1). La fecha la da `aportes` (`finDeGracia`) en la respuesta
     que ya se leia. Ningun campo cambia. `aportes` se publica antes que `garantia`: sin la fecha, 503 AP-CU25-12.
+    Con un pago de esa cuota confirmandose, 409 AP-CU25-17: es temporal, y si el pago falla se puede declarar.
 
     4.0.0 (2026-12-10) · H1.S1.M3 (dec9 lote5; D23 y D24 + decision de Pablo de CU-67 del 2026-12-10, a confirmar con
     Pablo), INCOMPATIBLE (96.4.1): `EntradaDisolucion` pierde `totalAportado`, `totalEntregado`, `masaDisponible` y
@@ -186,6 +188,8 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaDeclaracion' }
+        '409':
+          description: Hay un pago de esa cuota confirmandose (AP-CU25-17); probar mas tarde
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
     get:
       operationId: listarDescargosPendientes    # CU-25 (P-12)

@@ -2,6 +2,7 @@ package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.dominio.puertos.ObligacionesEnMora;
 import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ConflictoDeEstado;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -104,6 +105,10 @@ public class DeclararConLaObligacionDeSuDueno {
                     lectura.saldoPendiente().esCero()
                             ? "Esa cuota no tiene saldo pendiente: no se declara."
                             : "Esa cuota todavia se puede pagar: no se declara hasta que termine su gracia.");
+        }
+        if (lectura.pagoEnProceso()) {
+            throw new ConflictoDeEstado(
+                    CodigoError.de(25, 17), "Hay un pago de esa cuota confirmandose: proba de nuevo mas tarde.");
         }
     }
 

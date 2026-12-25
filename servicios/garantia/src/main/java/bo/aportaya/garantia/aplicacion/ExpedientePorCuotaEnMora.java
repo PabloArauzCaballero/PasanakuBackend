@@ -79,8 +79,12 @@ public class ExpedientePorCuotaEnMora {
         if (hoy.inexistente()) {
             return Optional.empty();
         }
-        return Optional.of(hoy.lectura()
-                .orElseThrow(() -> new DeudaSinConfirmar(e.obligacionId().toString())));
+        var lectura = hoy.lectura()
+                .orElseThrow(() -> new DeudaSinConfirmar(e.obligacionId().toString()));
+        if (lectura.estaEnMora(reloj.hoy()) && lectura.pagoEnProceso()) {
+            throw new PagoSinConfirmar(e.obligacionId().toString());
+        }
+        return Optional.of(lectura);
     }
 
     /** Aportes no contesto: se reintenta. Que no conteste nunca se lee como «no debe» ni como «debe». */
@@ -88,6 +92,14 @@ public class ExpedientePorCuotaEnMora {
         public DeudaSinConfirmar(String obligacionId) {
             super("Aportes no confirmo la deuda de la obligacion " + obligacionId
                     + ": el expediente queda para el reintento.");
+        }
+    }
+
+    /** La persona ya pago y falta el debito: se reintenta. Si el pago falla, la cuota se debe y recien ahi se le avisa. */
+    public static final class PagoSinConfirmar extends IllegalStateException {
+        public PagoSinConfirmar(String obligacionId) {
+            super("La obligacion " + obligacionId
+                    + " tiene un pago confirmandose: el expediente queda para el reintento.");
         }
     }
 

@@ -3,7 +3,6 @@ package bo.aportaya.garantia.aplicacion;
 import bo.aportaya.garantia.dominio.AvisoGuardado.Tipo;
 import bo.aportaya.garantia.dominio.EstadoDelExpediente;
 import bo.aportaya.garantia.dominio.EvidenciasDelDescargo;
-import bo.aportaya.garantia.dominio.PlazoDelExpediente;
 import bo.aportaya.garantia.infraestructura.ConstanciasDeAviso;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -41,10 +40,10 @@ public class CU25DeclararIncumplimiento {
     private final ExpedienteRepositorio expedientes;
     private final Outbox outbox;
     private final Reloj reloj;
-    private final CalendarioHabil calendario;
     private final int diasDeDescargo;
     private final int diasDeApelacion;
     private final RestriccionDelExpediente restriccion;
+    private final AperturaDelExpediente apertura;
     private final ConstanciasDeAviso constancias = new ConstanciasDeAviso();
 
     public CU25DeclararIncumplimiento(
@@ -59,97 +58,35 @@ public class CU25DeclararIncumplimiento {
         this.expedientes = expedientes;
         this.outbox = outbox;
         this.reloj = reloj;
-        this.calendario = calendario;
         this.diasDeDescargo = diasDeDescargo;
         this.diasDeApelacion = diasDeApelacion;
         this.restriccion = new RestriccionDelExpediente(outbox);
+        this.apertura = new AperturaDelExpediente(expedientes, calendario, diasDeDescargo);
     }
 
     @Transactional
     public SalidaDeclaracion declarar(EntradaDeclaracion entrada, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        var salida = abrir(entrada, ctx);
+        if (salida.esNuevo()) {
+            avisar(salida.expedienteId(), ctx);
+        }
+        return salida;
+    }
 
-        return datos.conContexto(ctx, dsl -> {
-            // Un expediente por obligacion: dos por el mismo impago le cobran dos veces
-            // la misma falta a la misma persona.
-            var previo = expedientes.porObligacion(dsl, entrada.obligacionId());
-            if (previo.isPresent()) {
-                var expediente = previo.get();
-                return new SalidaDeclaracion(
-                        expediente.id(),
-                        expediente.codigoExpediente(),
-                        expedientes.estadoCorriente(dsl, expediente.id()),
-                        expediente.fechaLimiteSubsanacion(),
-                        false);
-            }
-
-            // AP-CU25-01: sin evidencia no se declara. Declarar un incumplimiento sin
-            // con que probarlo deja al participante sin nada contra que defenderse.
-            if (entrada.descripcionDeLaEvidencia() == null
-                    || entrada.descripcionDeLaEvidencia().isBlank()) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(25, 1), "No se declara un incumplimiento sin evidencia que lo respalde.");
-            }
-
-            int reincidencia = expedientes.expedientesPreviosDe(dsl, entrada.usuarioId()) + 1;
-            // R19-02: la deteccion automatica (P-16) la declara el sistema, que no es una fila de identidad.usuario: el
-            // actor queda vacio (las tres columnas lo admiten) y el historial la marca es_automatico (CU-25, paso 6).
-            UUID actor = ctx.esSistema() ? null : ctx.usuarioId();
-            // Provisorio: el que vale se fija cuando consta el aviso a la persona (R-GAR-21).
-            OffsetDateTime limiteProvisorio = PlazoDelExpediente.limite(ahora, diasDeDescargo, calendario);
-
-            UUID expedienteId = expedientes.abrir(
-                    dsl,
-                    entrada.codigoExpediente(),
-                    entrada.usuarioId(),
-                    entrada.participanteId(),
-                    entrada.grupoId(),
-                    entrada.periodoId(),
-                    entrada.cupoId(),
-                    entrada.obligacionId(),
-                    entrada.tipo(),
-                    entrada.severidad(),
-                    entrada.origenDeteccion(),
-                    entrada.montoInvolucrado(),
-                    entrada.diasMora(),
-                    reincidencia,
-                    entrada.afectoALaEntrega(),
-                    actor,
-                    ahora,
-                    limiteProvisorio,
-                    ahora);
-
-            // La evidencia queda inmutable desde el momento en que entra.
-            expedientes.agregarEvidencia(
-                    dsl,
-                    expedienteId,
-                    entrada.tipoDeEvidencia(),
-                    entrada.descripcionDeLaEvidencia(),
-                    entrada.urlDeLaEvidencia(),
-                    entrada.hashDeLaEvidencia(),
-                    null,
-                    actor,
-                    ahora);
-
-            expedientes.registrarTransicion(
-                    dsl,
-                    expedienteId,
-                    null,
-                    EstadoDelExpediente.NOTIFICADO,
-                    "Incumplimiento declarado y notificado al participante",
-                    entrada.montoInvolucrado(),
-                    actor,
-                    ctx.esSistema(),
-                    ahora);
-
-            outbox.emitir(
-                    dsl,
-                    EventosDelExpediente.declarado(
-                            expedienteId, entrada, limiteProvisorio, diasDeDescargo, reincidencia, ctx));
-
-            return new SalidaDeclaracion(
-                    expedienteId, entrada.codigoExpediente(), EstadoDelExpediente.NOTIFICADO, limiteProvisorio, true);
+    @Transactional
+    public void avisar(UUID expedienteId, ContextoSesion ctx) {
+        datos.conContexto(ctx, dsl -> {
+            var expediente = expedientes.ver(dsl, expedienteId).orElseThrow();
+            outbox.emitir(dsl, EventosDelExpediente.declarado(expediente, diasDeDescargo, ctx));
+            return null;
         });
+    }
+
+    /** Sin avisar todavia: la deteccion automatica confirma primero que la cuota se sigue debiendo. */
+    @Transactional
+    SalidaDeclaracion abrir(EntradaDeclaracion entrada, ContextoSesion ctx) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        return datos.conContexto(ctx, dsl -> apertura.abrir(dsl, entrada, ctx, ahora));
     }
 
     /** El descargo del participante, dentro de su plazo. */

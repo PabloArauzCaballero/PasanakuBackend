@@ -102,6 +102,7 @@ class ObligacionesEnMoraPorHttpTest {
         assertThat(r.lectura().get().saldoPendiente().moneda().name()).isEqualTo("BOB");
         assertThat(r.lectura().get().diasMora()).isEqualTo(7);
         assertThat(r.lectura().get().finDeGracia()).isEqualTo("2026-12-03");
+        assertThat(r.lectura().get().pagoEnProceso()).isFalse();
         assertThat(r.lectura().get().participanteId().toString())
                 .isEqualTo(e.get("participanteId").asText());
         assertThat(autorizacion.get()).isEqualTo("Bearer token-de-servicio-garantia");
@@ -144,7 +145,8 @@ class ObligacionesEnMoraPorHttpTest {
     }
 
     @Test
-    @DisplayName("LIMITE · sin el fin de la gracia, o ilegible, es «sin respuesta»: nunca se lee como vencida")
+    @DisplayName(
+            "LIMITE · sin el fin de la gracia, ilegible, o sin decir si hay un pago en proceso, es «sin respuesta»: nunca se lee como vencida")
     void sinElFinDeLaGracia() throws Exception {
         JsonNode e = ejemplo();
         UUID id = UUID.fromString(e.get("obligacionId").asText());
@@ -153,7 +155,10 @@ class ObligacionesEnMoraPorHttpTest {
         var ilegible = (com.fasterxml.jackson.databind.node.ObjectNode) e.deepCopy();
         ilegible.put("finDeGracia", "ayer");
 
-        for (JsonNode cuerpo : new JsonNode[] {sin, ilegible}) {
+        var sinElPago = (com.fasterxml.jackson.databind.node.ObjectNode) e.deepCopy();
+        sinElPago.remove("pagoEnProceso");
+
+        for (JsonNode cuerpo : new JsonNode[] {sin, ilegible, sinElPago}) {
             Resultado r =
                     contra(200, JSON.writeValueAsString(cuerpo), 0, SERVICIO).de(id);
             assertThat(r.lectura().isPresent()).isFalse();
