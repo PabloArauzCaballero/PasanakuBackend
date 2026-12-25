@@ -18,17 +18,17 @@ La clave es `auto:<fecha>`: un intento por cuota y por día, aunque corran dos r
 - Ambigüedades: reintentar cada día durante la gracia, con un aviso por intento. Es un supuesto: confirmar con el usuario.
 
 ## H1 — La cuota se cobra sola, a nombre de la persona
-**CA:** Dada una persona con el pago encendido y saldo, cuando vence su cuota, entonces se pide un débito a su nombre y la cuota queda pagada con el débito hecho. **DoD:** pruebas con el rol real y regresión de `aportes`. **Estado:** EN CURSO
+**CA:** Dada una persona con el pago encendido y saldo, cuando vence su cuota, entonces se pide un débito a su nombre y la cuota queda pagada con el débito hecho. **DoD:** pruebas con el rol real y regresión de `aportes`. **Estado:** HECHO
 
 ### H1.S1 — El cobro
-**CA:** una vez por cuota y día, a nombre de quien corresponde. **DoD:** las de abajo. **Estado:** EN CURSO
+**CA:** una vez por cuota y día, a nombre de quien corresponde. **DoD:** las de abajo. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Preguntar por la persona y el período a `grupos`, con pacto | Correcto, límite e inválido; sin respuesta no se cobra | `:servicios:aportes:test --tests '*TitularParaCobroPorHttp*'` | EN CURSO |
-| H1.S1.M2 | Pedir el débito a nombre de la persona | `usuarioId` es el suyo; la cuota queda pagada recién con el débito | `:servicios:aportes:integrationTest --tests '*CU21PagoAutomatico*'` | TODO |
-| H1.S1.M3 | No alcanza: aviso, y se reintenta al día siguiente | Un intento por día; dos réplicas, uno solo | idem | TODO |
-| H1.S1.M4 | Interruptor de despliegue, apagado por omisión | Apagado, encender responde AP-CU21-16; encendido sin credencial, el servicio no arranca | `--tests '*ArranquePagoAutomatico*'` | TODO |
-| H1.S1.M5 | Regresión de `aportes` | 0 fallas | los cinco corredores | TODO |
+| H1.S1.M1 | Preguntar por la persona y el período a `grupos`, con pacto | Correcto, límite e inválido; sin respuesta no se cobra | `:servicios:aportes:test --tests '*TitularParaCobroPorHttp*'` | HECHO (`evidencia/pruebas.txt`) |
+| H1.S1.M2 | Pedir el débito a nombre de la persona | `usuarioId` es el suyo; la cuota queda pagada recién con el débito | `:servicios:aportes:integrationTest --tests '*CU21PagoAutomatico*'` | HECHO (`evidencia/pruebas.txt`) |
+| H1.S1.M3 | No alcanza: aviso, y se reintenta al día siguiente | Un intento por día; dos réplicas, uno solo | idem | HECHO (`evidencia/pruebas.txt`) |
+| H1.S1.M4 | Interruptor de despliegue, apagado por omisión | Apagado, encender responde AP-CU21-16; encendido sin credencial, el servicio no arranca | `--tests '*ArranquePagoAutomatico*'` | HECHO (`evidencia/pruebas.txt`) |
+| H1.S1.M5 | Regresión de `aportes` | 0 fallas | los cinco corredores | HECHO (`evidencia/pruebas.txt`) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

@@ -1,7 +1,5 @@
 package bo.aportaya.aportes;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import bo.aportaya.aportes.FixturaDeAportes.Obligacion;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
 import bo.aportaya.aportes.aplicacion.CU21CompensarAporte;
@@ -23,17 +21,11 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.Executors;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 
 /**
  * El pago automatico contra PostgreSQL real, con el rol del servicio. {@code grupos} es un DOBLE declarado (regla 65) y se
