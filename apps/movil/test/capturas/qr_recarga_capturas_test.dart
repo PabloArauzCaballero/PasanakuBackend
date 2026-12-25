@@ -79,7 +79,7 @@ void main() {
           await asentar(t);
           await teclearMonto(t, '150,00');
           await t.pump();
-          await t.tap(find.widgetWithText(FilledButton, 'Recargar'));
+          await t.tap(find.widgetWithText(FilledButton, 'Generar QR'));
           await asentar(t);
           if (estado != 'pendiente') {
             await t.ensureVisible(find.text('Simular pago'));

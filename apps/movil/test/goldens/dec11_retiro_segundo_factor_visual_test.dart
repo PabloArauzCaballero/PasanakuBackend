@@ -1,5 +1,4 @@
 import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
-import 'package:aportaya_movil/dominio/cu11_cuenta_de_retiro.dart';
 import 'package:aportaya_movil/pantallas/billetera/pantalla_retirar.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:flutter/material.dart';
@@ -7,22 +6,12 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../comun.dart';
+import '../comun_retiro.dart';
 import 'cargar_fuentes_de_aplicacion.dart';
 
 const _cuenta = '11111111-1111-4111-8111-111111111111';
-const _destino = '22222222-2222-4222-8222-222222222222';
 final _ahora = DateTime.utc(2026, 12, 10, 12);
 const _evidencia = 'imagenes/dec11_retiro/';
-
-class _Puerto implements PuertoCuentaDeRetiro {
-  @override
-  Future<CuentaDeRetiro?> actual() async => const CuentaDeRetiro(
-    instrumentoId: _destino,
-    entidadFinanciera: 'Banco de prueba',
-    enmascarado: '•••• 4321',
-    estado: EstadoDeInstrumento.verificado,
-  );
-}
 
 enum _Estado { formulario, codigo, codigoIncorrecto, sinFactor }
 
@@ -55,6 +44,7 @@ void main() {
             );
 
             final (:dio, :adaptador) = dioSimulado();
+            conRetiroDisponible(adaptador);
             adaptador
               ..onPost('/sesiones/desafios', (s) {
                 if (estado == _Estado.sinFactor) {
@@ -86,24 +76,12 @@ void main() {
                 dio: dio,
                 brillo: brillo,
                 movimientoReducido: true,
-                extra: [
-                  puertoCuentaDeRetiroProvider.overrideWithValue(_Puerto()),
-                  relojDeSesionProvider.overrideWithValue(() => _ahora),
-                ],
+                extra: [relojDeSesionProvider.overrideWithValue(() => _ahora)],
               ),
             );
-            await tester.pump();
-            await tester.pump();
+            await asentar(tester);
             if (estado != _Estado.formulario) {
-              await teclearMonto(tester, '250');
-              await tester.pump();
-              await tester.tap(
-                find.widgetWithText(
-                  FilledButton,
-                  'Confirmar con tu segundo factor',
-                ),
-              );
-              await asentar(tester);
+              await llegarAlCodigo(tester);
             }
             if (estado == _Estado.codigoIncorrecto) {
               await tester.enterText(
