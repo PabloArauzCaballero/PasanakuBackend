@@ -25,7 +25,7 @@ ninguna
 
 ## Evidencia
 ```text
-aportes            665 pruebas, 0 fallas
+aportes            675 pruebas, 0 fallas
 tarifas            440 pruebas, 0 fallas
 nucleo-financiero 1336 pruebas, 0 fallas
 backoffice unitarias  318 archivos, 1956 pruebas, 0 fallas
@@ -49,8 +49,14 @@ Desde dev: 1 permiso (DELETE en reaccion_chat), que dev sumó después de la bas
 ## Desvíos del plan
 - `CU14ReversaNoAplicadaTest` escribía el rechazo a mano porque no existía el caso de uso. Ahora usa el real.
 - La condición 160 sumó M4 y M5 a mitad de camino.
+- El primer cierre de la 160 usaba números que E11 ya tenía (`R-BIL-52` y `AP-CU19-07`) y pedía motivo también al cierre automático
+  de sus ramas, que no tiene persona. Pasó a `R-BIL-55` y `AP-CU19-08`, y el motivo se le exige solo a una persona. El 07 queda
+  documentado con el texto de E11: esta rama no lo emite.
+- Rechazar toma el mismo candado que autorizar y reversar. `CU19RechazoConReversaTest` lo corre diez veces en paralelo.
 
 ## Riesgos residuales
+- El rechazo contra el cierre automático de E11 (`ATENDIDO_POR_LA_REVERSA`) se probó solo a nivel de la restricción de base. Con las
+  dos ramas unidas hay que correr `CU19RechazoConReversaTest` otra vez.
 - Al rechazar una devolución que venía de un reclamo, quien lo atiende no se entera solo. El diálogo lo dice. El aviso y el dato de
   origen del reembolso van en rama aparte porque cruzan servicios.
 - Si alguna base tuviera un reembolso o una devolución rechazados a mano y sin motivo, la restricción nueva frenaría la

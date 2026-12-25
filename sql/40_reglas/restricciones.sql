@@ -1286,13 +1286,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_historial_estado_pago_salida
 CREATE UNIQUE INDEX IF NOT EXISTS uq_historial_estado_reembolso_salida
   ON historial_estado_reembolso (reembolso_id, estado_anterior);
 
--- R-BIL-52 · un reembolso rechazado dice por qué, y de ese estado no sale (condición 160). Que lo ejecuten y lo rechacen a la
--- vez lo resuelve uq_historial_estado_reembolso_salida: de SOLICITADO se sale una sola vez.
+-- R-BIL-55 · un reembolso rechazado dice por qué, y de ese estado no sale (condición 160). Que lo ejecuten y lo rechacen a la
+-- vez lo resuelve uq_historial_estado_reembolso_salida: de SOLICITADO se sale una sola vez. El motivo se le pide a la persona: el
+-- cierre automatico (la cuota se reverso, o termino el grupo) no tiene quien, y su causa queda en la bitacora.
 ALTER TABLE historial_estado_reembolso DROP CONSTRAINT IF EXISTS ck_historial_estado_reembolso_rechazo;
 ALTER TABLE historial_estado_reembolso DROP CONSTRAINT IF EXISTS ck_historial_estado_reembolso_rechazo;
 ALTER TABLE historial_estado_reembolso
   ADD CONSTRAINT ck_historial_estado_reembolso_rechazo CHECK (
-      estado_anterior <> 'RECHAZADO' AND (estado_nuevo <> 'RECHAZADO' OR motivo IS NOT NULL)
+      estado_anterior <> 'RECHAZADO'
+      AND (estado_nuevo <> 'RECHAZADO' OR ejecutado_por IS NULL OR motivo IS NOT NULL)
   );
 -- R-BIL-36 · el aviso de la pasarela se cierra una sola vez (F1.L1.M08, parte webhook): se sale de RECIBIDO por un
 -- solo estado, y dos procesamientos simultaneos del mismo aviso chocan aca, no en un if previo.
