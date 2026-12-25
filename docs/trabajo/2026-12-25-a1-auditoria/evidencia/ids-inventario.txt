@@ -1,0 +1,2 @@
+IDs del inventario: 70
+faltantes en AUDITORIA.md:

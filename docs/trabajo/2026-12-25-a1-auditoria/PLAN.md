@@ -21,8 +21,8 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Mandar los huecos sin dueño a la orquestadora | mensaje entregado | respuesta de `send_message` | EN CURSO |
-| H1.S1.M2 | `AUDITORIA.md` completa | todos los ID presentes | `evidencia/ids-inventario.txt` → 0 faltantes | TODO |
+| H1.S1.M1 | Mandar los huecos sin dueño a la orquestadora | mensaje entregado | respuesta de `send_message` | HECHO (entregado 05:12 UTC) |
+| H1.S1.M2 | `AUDITORIA.md` completa | todos los ID presentes | `evidencia/ids-inventario.txt` → 0 faltantes | HECHO (70 IDs, 0 faltantes) |
 
 ## H2 — Saber qué probar
 **CA:** Dado un flujo, cuando una probadora abre la matriz, entonces tiene datos, pasos y resultado esperado en tres escenarios.
