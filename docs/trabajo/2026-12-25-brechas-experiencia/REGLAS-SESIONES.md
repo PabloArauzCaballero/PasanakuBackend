@@ -202,7 +202,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 56 | TEST | Quien aprueba un permiso de un rol ve quiénes lo reciben; si la lista cambia, la aprobación se invalida | E13 |
 | 57 | TEST | Los servicios que usan cuenta de servicio no arrancan sin ella fuera de desarrollo, con error claro | D1 |
 | 58 | TEST | Una dependencia caída no saca de servicio a todo el servicio en Kong | E10 |
-| 59 | TEST | El segundo factor está encendido para compra y transferencia, y se comprueba que sin código se rechaza | D1 |
+| 59 | TEST | El segundo factor está encendido para compra y transferencia, con las tres piezas adentro (#1056, #977 y #1033), y se comprueba que sin código se rechaza | D1, E2, E3, E4 |
 | 60 | PRODUCCIÓN | La baja de cuenta pedida por la persona se completa | E17 |
 | 61 | PRODUCCIÓN | Toda afirmación pública sobre dinero, orden de cobro, plazos, costos, garantías o autorizaciones tiene respaldo; la valida el área legal | D1 |
 | 62 | TEST | Quien espera cobrar recibe aviso cuando falta un aporte del grupo | E12 |
@@ -222,6 +222,21 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 74 | PRODUCCIÓN | Todo pago confirmado por la pasarela se registra con su asiento, aunque llegue tarde | E6, E12 |
 | 75 | PRODUCCIÓN | Los avisos obligatorios se envían y dejan constancia | E12 |
 | 76 | PRODUCCIÓN | La sanción a quien organiza pasa por descargo antes de regir | E4 |
+| 77 | TEST | El personal de todos los departamentos puede usar el segundo factor | E17 |
+| 78 | TEST | Cada cargo sembrado puede terminar sus tareas y ninguna tarea queda sin nadie que la pueda hacer | E13, E14 |
+| 79 | TEST | La transferencia no se presenta como pago de una cuota | E1 |
+| 80 | TEST | La persona recibe aviso si una entrega, un retiro o una carga no se concreta, y si cambia su cuenta de cobro | E12 |
+| 81 | PRODUCCIÓN | Los consentimientos del contrato quedan guardados y la baja de datos se ejecuta | E17 |
+| 82 | PRODUCCIÓN | Los descuadres y los incidentes de transparencia generan alarma | E6 |
+| 83 | TEST | Transferir a un grupo sin indicar la cuota se rechaza y lleva a pagarla (provisorio) | E1 |
+| 84 | PRODUCCIÓN | Las reglas de un negocio en revisión valen también para sus movimientos de saldo | E1, E7 |
+| 85 | PRODUCCIÓN | Los formularios y las alertas de Cumplimiento se generan solos, con control y alarma | E18 |
+| 86 | PRODUCCIÓN | Los eventos sin destinatario no llevan datos sensibles y lo reservado a Cumplimiento no llega a la persona | E18, E12 |
+| 87 | PRODUCCIÓN | Los plazos de disputas con proveedores y de contingencia fiscal se vigilan | E1, E5, E15 |
+| 88 | TEST | Las operaciones que requieren registro para Cumplimiento se completan y quedan registradas | E18 |
+| 89 | PRODUCCIÓN | Una base con el esquema de `main` se actualiza a `dev` completa y sin perder filas | D1 |
+| 90 | TEST | Repetir un retiro en proceso devuelve el mismo retiro, sin apartar saldo de más | E1 |
+| 91 | TEST | El portal muestra la cuenta de retiro del negocio | E1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
