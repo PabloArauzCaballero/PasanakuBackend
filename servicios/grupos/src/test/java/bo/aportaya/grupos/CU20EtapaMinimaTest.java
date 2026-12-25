@@ -49,8 +49,8 @@ class CU20EtapaMinimaTest extends BaseDeCU20 {
         var creado = transaccion.execute(
                 t -> crearGrupo.ejecutar(conMinima(tarifario, new BigDecimal("550.00")), contexto()));
 
-        assertThat((BigDecimal)
-                        dsl.fetchValue("SELECT reputacion_minima FROM grupos.grupo WHERE id = ?", creado.grupoId()))
+        assertThat((BigDecimal) dslFixtura.fetchValue(
+                        "SELECT reputacion_minima FROM grupos.grupo WHERE id = ?", creado.grupoId()))
                 .isEqualByComparingTo("550.00");
         UUID ajeno = fixtura.usuario();
         var condiciones = transaccion.execute(t -> consultas.condicionesDeIngreso(
@@ -75,8 +75,8 @@ class CU20EtapaMinimaTest extends BaseDeCU20 {
         UUID tarifario = UUID.randomUUID();
         var creado = crear(tarifario);
 
-        assertThat((BigDecimal)
-                        dsl.fetchValue("SELECT reputacion_minima FROM grupos.grupo WHERE id = ?", creado.grupoId()))
+        assertThat((BigDecimal) dslFixtura.fetchValue(
+                        "SELECT reputacion_minima FROM grupos.grupo WHERE id = ?", creado.grupoId()))
                 .isEqualByComparingTo("0.00");
     }
 
@@ -145,8 +145,8 @@ class CU20EtapaMinimaTest extends BaseDeCU20 {
                     contexto()));
             assertThat(repetido.grupoId()).isEqualTo(creado.grupoId());
         }
-        assertThat((BigDecimal)
-                        dsl.fetchValue("SELECT reputacion_minima FROM grupos.grupo WHERE id = ?", creado.grupoId()))
+        assertThat((BigDecimal) dslFixtura.fetchValue(
+                        "SELECT reputacion_minima FROM grupos.grupo WHERE id = ?", creado.grupoId()))
                 .isEqualByComparingTo("500.00");
         // Otra etapa PEDIDA con la misma clave si es otra creacion.
         var otraPedida = new EntradaCreacion(

@@ -55,7 +55,8 @@ class CU43AccionesTest extends EscenarioDeAcciones {
                 t -> acciones().aprobarYEnviar(periodo, codigo, "PORTAL_WEB", constancia(), true, 0, aprobador));
 
         assertThat(envio.esNuevo()).isTrue();
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT aprobado_por FROM cumplimiento.reporte_regulatorio WHERE id = ?",
                                 reporte.salida().reporteId())
                         .get(0, UUID.class))

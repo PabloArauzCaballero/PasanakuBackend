@@ -139,7 +139,8 @@ class CU28SeparacionYRetencionTest extends BaseDeEntregas {
 
         assertThat(orden.esNueva()).isTrue();
         assertThat(ordenesDe(c.entregaId())).isEqualTo(1);
-        assertThat(dsl.fetchValue("SELECT ejecutada_por FROM entregas.entrega_fondo WHERE id = ?", c.entregaId()))
+        assertThat(dslFixtura.fetchValue(
+                        "SELECT ejecutada_por FROM entregas.entrega_fondo WHERE id = ?", c.entregaId()))
                 .isEqualTo(tesoreria.usuarioId());
     }
 
@@ -252,7 +253,7 @@ class CU28SeparacionYRetencionTest extends BaseDeEntregas {
         ContextoSesion autorizador = operador(fixtura.usuario());
         comoServicio(() -> entregaCU.autorizar(entregaId, null, autorizador));
 
-        var filas = dsl.fetch(
+        var filas = dslFixtura.fetch(
                 """
                 SELECT estado_anterior, estado_nuevo, ejecutado_por FROM entregas.historial_estado_entrega
                 WHERE entrega_id = ? ORDER BY fecha_hora, estado_nuevo""",
@@ -264,7 +265,8 @@ class CU28SeparacionYRetencionTest extends BaseDeEntregas {
         assertThat(filas.get(2).get("estado_anterior", String.class)).isEqualTo("PROGRAMADA");
         assertThat(filas.get(2).get("estado_nuevo", String.class)).isEqualTo("AUTORIZADA");
         assertThat(filas.get(2).get("ejecutado_por", UUID.class)).isEqualTo(autorizador.usuarioId());
-        assertThat(dsl.fetchValue("SELECT fondeada_por FROM entregas.fondeo_entrega WHERE entrega_id = ?", entregaId))
+        assertThat(dslFixtura.fetchValue(
+                        "SELECT fondeada_por FROM entregas.fondeo_entrega WHERE entrega_id = ?", entregaId))
                 .isEqualTo(fondeador.usuarioId());
     }
 

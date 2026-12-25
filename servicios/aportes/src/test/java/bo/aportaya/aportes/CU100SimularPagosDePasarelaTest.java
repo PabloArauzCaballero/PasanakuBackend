@@ -105,8 +105,8 @@ class CU100SimularPagosDePasarelaTest extends BaseDeAportes {
                 .execute(t -> cu.pagarConSaldo(
                         "sim-" + obligacionId, obligacionId, Optional.empty(), true, contextoDe(usuario)))
                 .pagoId();
-        var fila =
-                dsl.fetchOne("SELECT grupo_id, periodo_id FROM aportes.obligacion_aporte WHERE id = ?", obligacionId);
+        var fila = dslFixtura.fetchOne(
+                "SELECT grupo_id, periodo_id FROM aportes.obligacion_aporte WHERE id = ?", obligacionId);
         return new Pagado(usuario, pagoId, fila.get(0, UUID.class), fila.get(1, UUID.class));
     }
 

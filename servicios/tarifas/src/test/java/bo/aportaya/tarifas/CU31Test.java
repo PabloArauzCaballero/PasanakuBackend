@@ -113,7 +113,7 @@ class CU31Test extends BaseDeTarifas {
                         "SELECT count(*)::int FROM tarifas.evento_dominio WHERE agregado_id = ? AND tipo = 'tarifas.comision_devengada'",
                         salida.devengoId()))
                 .isEqualTo(1);
-        var f = dsl.fetchOne(
+        var f = dslFixtura.fetchOne(
                 """
                 SELECT payload->>'moneda' AS moneda, payload #>> '{asiento,origenTipo}' AS origen,
                        payload #>> '{asiento,origenId}' AS origen_id,
@@ -142,7 +142,7 @@ class CU31Test extends BaseDeTarifas {
         UUID referencia = UUID.randomUUID();
 
         // Un devengo por hecho y concepto: la BASE lo sostiene, no la aplicacion.
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO tarifas.devengo_comision
                     (id, concepto_tarifa_id, tarifario_id, usuario_obligado_id, referencia_tipo,
@@ -182,7 +182,7 @@ class CU31Test extends BaseDeTarifas {
         for (int intento = 1; intento <= INTENTOS_ANTES_DE_INCOBRABLE; intento++) {
             transaccion.execute(t -> devengoCU.anotarCobro(
                     new EntradaCobro(devengo.devengoId(), "DEBITO_DE_BILLETERA", false, "saldo insuficiente"),
-                    c.ctx()));
+                    c.ctx().comoSistema()));
         }
 
         // La deuda NO desaparece porque el debito falle: pasa a cobranza.
@@ -252,7 +252,7 @@ class CU31Test extends BaseDeTarifas {
         transaccion.execute(t -> devengoCU.anotarCobro(
                 new EntradaCobro(devengo.devengoId(), "DEDUCCION_DE_ENTREGA", true, null), c.ctx()));
 
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 """
                 SELECT d.monto_total AS devengado, c.monto_cobrado AS cobrado
                   FROM tarifas.devengo_comision d
