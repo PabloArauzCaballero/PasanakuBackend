@@ -71,6 +71,8 @@ normas: [ASFI Res. 540/2025, UIF EBR, ASFI Consumidor Financiero]
 | :-: | --- | --- |
 | 4 | El documento está vencido (`documento_identidad.fecha_expiracion` anterior a hoy en La Paz) | No se abre cuenta: `AP-CU01-07`. La persona escribe el vencimiento en el alta; el servidor lo compara con su propio reloj |
 | 4b | Revisión manual del expediente (sin proveedor de KYC contratado) | Una persona del portal de riesgo mira las cinco capturas y decide: `verificacion_kyc.estado` pasa a `APROBADA` o `RECHAZADA` con `revisada_por` y, si rechaza, `motivo_rechazo`. **El servidor** no aprueba un expediente ya resuelto (`AP-CU01-08`), sin las cinco fotos (`AP-CU01-09`), sin vencimiento del documento (`AP-CU01-10`) ni con el documento vencido (`AP-CU01-11`); rechazar sí se puede, con motivo. La fila se bloquea (`FOR UPDATE`) para que dos revisores no decidan el mismo expediente. Abrir una foto pide `DOCUMENTO_IDENTIDAD_VER` (solo Cumplimiento) y un motivo de lista cerrada, que queda en [[registro_acceso_datos]]; «revisión del alta» no vale sobre un expediente ya resuelto (`AP-CU01-14`, en `kyc.yaml`). Sin ese permiso la cola llega con el titular ofuscado |
+| 0a | Desde la misma red ya se pidieron los códigos de correo de las últimas 24 horas | No sale otro: `AP-CU01-15`, con la hora desde la que se puede volver a pedir. Otra red sigue pudiendo. Una red de celular la comparten muchas personas: el tope es configurable |
+| 0b | Entre todas las altas ya se usaron los correos de las últimas 24 horas | Se frena el alta y nada más: `AP-CU01-16`, con la hora. Los códigos de ingreso del personal y las invitaciones tienen un lugar reservado (`envio_de_correo`). La respuesta es la misma tenga o no cuenta el correo |
 | 4a | El proveedor de KYC rechaza el documento | `verificacion_kyc.estado='RECHAZADA'`; la cuenta no se crea; el usuario puede reintentar con límite de intentos ([[intento_validacion_token]]) |
 | 5a | Coincidencia en lista restrictiva confirmada | No se abre cuenta. Se abre [[caso_investigacion_lft]] con `origen='REVISION_PERIODICA'` y se evalúa reporte |
 | 6a | El usuario declara ser PEP | La apertura exige debida diligencia reforzada y aprobación de nivel superior antes de activar la cuenta |
@@ -121,11 +123,15 @@ export const ErroresCU01 = {
   VERIFICACION_YA_INICIADA: 'AP-CU01-12',
   // H4.S3.M4 · el alta cruza identidad y kyc: si el otro no responde, 422 controlado y no un 500
   DEPENDIENTE_NO_DISPONIBLE: 'AP-CU01-13',
-  LIMITE_DEL_PILOTO_DE_PERSONAS: 'AP-CU01-14',
+  // D31 · el tope de personas del piloto (POST /usuarios); ya lo usaba el contrato
+  LIMITE_DEL_PILOTO: 'AP-CU01-14',
+  // El codigo de correo del alta (POST /usuarios/verificaciones/correo); los dos traen `detalle.desde`
+  CODIGOS_DE_LA_RED_AL_TOPE: 'AP-CU01-15',
+  CODIGOS_DEL_ALTA_AL_TOPE: 'AP-CU01-16',
   // Antes de mirar ninguna cuenta; los tres traen `detalle.campo` (R-SEG-31)
-  FECHA_DE_NACIMIENTO_INVALIDA: 'AP-CU01-15',
-  MENOR_DE_EDAD: 'AP-CU01-16',
-  NOMBRE_INVALIDO: 'AP-CU01-17',
+  FECHA_DE_NACIMIENTO_INVALIDA: 'AP-CU01-17',
+  MENOR_DE_EDAD: 'AP-CU01-18',
+  NOMBRE_INVALIDO: 'AP-CU01-19',
 } as const
 ```
 
@@ -144,7 +150,9 @@ export const ErroresCU01 = {
 | `DOCUMENTO_VENCIDO_AL_APROBAR` | Se intentó aprobar con el documento vencido a la fecha de la decisión |
 | `VERIFICACION_YA_INICIADA` | La cuenta ya tiene su verificación abierta: no se abre una segunda |
 | `DEPENDIENTE_NO_DISPONIBLE` | kyc o identidad no respondieron a tiempo o su circuito está abierto: el alta no se completa y nada queda a medias; se reintenta |
-| `LIMITE_DEL_PILOTO_DE_PERSONAS` | Ya no quedan plazas del piloto, o las altas están en pausa |
+| `LIMITE_DEL_PILOTO` | Ya están ocupadas las plazas del piloto: por ahora no se abren cuentas nuevas |
+| `CODIGOS_DE_LA_RED_AL_TOPE` | Desde esa red ya se pidieron los códigos de las últimas 24 horas; dice desde cuándo volver a pedir |
+| `CODIGOS_DEL_ALTA_AL_TOPE` | Entre todas las altas ya salieron los códigos de las últimas 24 horas; dice desde cuándo volver a pedir |
 | `FECHA_DE_NACIMIENTO_INVALIDA` | La fecha falta, es futura o de hace más de 120 años |
 | `MENOR_DE_EDAD` | No tiene los años que pide `aportaya.identidad.edad-minima` (18, y nunca menos) |
 | `NOMBRE_INVALIDO` | Nombre o apellido vacío, o sin ninguna letra |

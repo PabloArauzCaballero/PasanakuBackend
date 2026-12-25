@@ -25,9 +25,9 @@ void main() {
       estado: 422,
       campoDelServidor: delServidor,
     ).campo;
-    expect(campo('AP-CU01-15'), CampoDeErrorApi.fechaNacimiento);
-    expect(campo('AP-CU01-16'), CampoDeErrorApi.fechaNacimiento);
-    expect(campo('AP-CU01-17', 'nombres'), CampoDeErrorApi.nombres);
-    expect(campo('AP-CU01-17', 'apellidos'), CampoDeErrorApi.apellidos);
+    expect(campo('AP-CU01-17'), CampoDeErrorApi.fechaNacimiento);
+    expect(campo('AP-CU01-18'), CampoDeErrorApi.fechaNacimiento);
+    expect(campo('AP-CU01-19', 'nombres'), CampoDeErrorApi.nombres);
+    expect(campo('AP-CU01-19', 'apellidos'), CampoDeErrorApi.apellidos);
   });
 }

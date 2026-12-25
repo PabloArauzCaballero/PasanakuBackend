@@ -9,8 +9,10 @@ import bo.aportaya.identidad.aplicacion.InvitacionesDeCuenta;
 import bo.aportaya.identidad.aplicacion.RecuperacionesDeAcceso;
 import bo.aportaya.identidad.aplicacion.ReglasDeGobierno;
 import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
+import bo.aportaya.identidad.dominio.RepartoDeCorreos;
 import bo.aportaya.identidad.dominio.puertos.CorreoDeCuenta;
 import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
+import bo.aportaya.identidad.infraestructura.CupoDeCorreosEnBase;
 import bo.aportaya.identidad.infraestructura.FactorTotpRepositorio;
 import bo.aportaya.identidad.infraestructura.LlavesDeFactor;
 import bo.aportaya.identidad.infraestructura.RecuperacionesRepositorio;
@@ -85,6 +87,7 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
                 tokens,
                 correo,
                 bitacora,
+                cupo(),
                 Reloj.delSistema(),
                 PiezasDeOperador.envios(datos, transaccion.getTransactionManager()),
                 false,
@@ -122,6 +125,19 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
     }
 
     // apoyo compartido
+
+    /** Una prueba del cupo devuelve aca el suyo. */
+    protected RepartoDeCorreos reparto() {
+        return PiezasDeOperador.DE_SOBRA;
+    }
+
+    protected CupoDeCorreosEnBase cupo() {
+        return PiezasDeOperador.cupo(
+                new Datos(dsl),
+                new GestorComoServicio(transaccion.getTransactionManager(), dsl),
+                Reloj.delSistema(),
+                reparto());
+    }
 
     protected UUID operadorConClaveInutilizable(String telefono) {
         UUID usuario = fixtura.usuario(telefono);

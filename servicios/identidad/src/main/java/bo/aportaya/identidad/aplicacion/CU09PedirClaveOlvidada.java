@@ -1,9 +1,11 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.RepartoDeCorreos.Parte;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.ClaveOlvidadaRepositorio;
 import bo.aportaya.identidad.infraestructura.ClaveOlvidadaRepositorio.Politica;
 import bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio;
+import bo.aportaya.identidad.infraestructura.CupoDeCorreosEnBase;
 import bo.aportaya.identidad.infraestructura.PersonaQueRecuperaRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -50,6 +52,7 @@ public class CU09PedirClaveOlvidada {
     private final PersonaQueRecuperaRepositorio dispositivos;
     private final ClaveOlvidadaRepositorio codigos;
     private final EnvioDeClaveOlvidada envio;
+    private final CupoDeCorreosEnBase cupo;
     private final Reloj reloj;
     private final int erroresPorDia;
     private final PisoDeRespuesta piso;
@@ -64,6 +67,7 @@ public class CU09PedirClaveOlvidada {
             PersonaQueRecuperaRepositorio personas,
             ClaveOlvidadaRepositorio codigos,
             EnvioDeClaveOlvidada envio,
+            CupoDeCorreosEnBase cupo,
             Reloj reloj,
             @Value("${aportaya.acceso.recuperacion.errores-por-dia:6}") int erroresPorDia,
             @Value("${aportaya.identidad.sin-enumeracion.piso-ms:0}") long pisoMs) {
@@ -76,6 +80,7 @@ public class CU09PedirClaveOlvidada {
         this.dispositivos = personas;
         this.codigos = codigos;
         this.envio = envio;
+        this.cupo = cupo;
         this.reloj = reloj;
         this.erroresPorDia = erroresPorDia;
         this.piso = new PisoDeRespuesta(pisoMs);
@@ -88,7 +93,8 @@ public class CU09PedirClaveOlvidada {
     public record Recibido(int vigenciaSegundos, int esperaParaReenviarSegundos) {}
 
     /** Un codigo para mandar. El plano solo vive aca y en el correo. */
-    record PorEnviar(UUID pedidoId, String destino, String codigo, Duration vigencia, ContextoSesion ctx) {
+    record PorEnviar(
+            UUID pedidoId, String destino, String codigo, Duration vigencia, UUID reserva, ContextoSesion ctx) {
         @Override
         public String toString() {
             return "PorEnviar[pedidoId=" + pedidoId + "]";
@@ -163,13 +169,28 @@ public class CU09PedirClaveOlvidada {
                         UUID.fromString(origen.traza().id())),
                 politica,
                 ahora);
-        if (emitido) {
-            codigos.invalidarAnteriores(dsl, usuario, pedido.pedidoId(), ahora);
+        if (!emitido) {
+            return Optional.empty();
         }
-        return emitido
-                ? Optional.of(new PorEnviar(
-                        pedido.pedidoId(), correo.get(), codigo, Duration.ofSeconds(politica.vigenciaSegundos()), ctx))
-                : Optional.empty();
+        var lugar = cupo.pedir(dsl, Parte.RECUPERACION, usuario, null);
+        if (!lugar.hay()) {
+            // La respuesta es la de siempre: contestar otra cosa diria que la cuenta existe. Un codigo anterior sigue
+            // sirviendo.
+            LOG.warn(
+                    "clave-olvidada: sin lugar en el cupo ({}); el pedido {} se descarta",
+                    lugar.motivo(),
+                    pedido.pedidoId());
+            codigos.descartar(dsl, pedido.pedidoId(), ahora);
+            return Optional.empty();
+        }
+        codigos.invalidarAnteriores(dsl, usuario, pedido.pedidoId(), ahora);
+        return Optional.of(new PorEnviar(
+                pedido.pedidoId(),
+                correo.get(),
+                codigo,
+                Duration.ofSeconds(politica.vigenciaSegundos()),
+                lugar.reserva(),
+                ctx));
     }
 
     private String nuevoCodigo(int digitos) {

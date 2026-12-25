@@ -51,11 +51,11 @@ class CU01DatosDeLaPersonaTest extends BaseDeCU01 {
     @Test
     @DisplayName("rechaza · menor, fecha imposible o nombre vacio: no se crea nada")
     void elServidorRechaza() {
-        rechazada("Ana", "Quispe", HOY.minusYears(18).plusDays(1), "AP-CU01-16");
-        rechazada("Ana", "Quispe", HOY.plusDays(1), "AP-CU01-15");
-        rechazada("Ana", "Quispe", HOY.minusYears(121), "AP-CU01-15");
-        rechazada("  ", "Quispe", LocalDate.of(1990, 1, 1), "AP-CU01-17");
-        rechazada("Ana", "\u200b\u200b", LocalDate.of(1990, 1, 1), "AP-CU01-17");
+        rechazada("Ana", "Quispe", HOY.minusYears(18).plusDays(1), "AP-CU01-18");
+        rechazada("Ana", "Quispe", HOY.plusDays(1), "AP-CU01-17");
+        rechazada("Ana", "Quispe", HOY.minusYears(121), "AP-CU01-17");
+        rechazada("  ", "Quispe", LocalDate.of(1990, 1, 1), "AP-CU01-19");
+        rechazada("Ana", "\u200b\u200b", LocalDate.of(1990, 1, 1), "AP-CU01-19");
     }
 
     @Test

@@ -67,7 +67,7 @@ String? errorTelefono(String valor) {
   return null;
 }
 
-/// Es ayuda: la regla es del servidor (AP-CU01-15 y AP-CU01-16). Cumplir los 18 hoy alcanza.
+/// Es ayuda: la regla es del servidor (AP-CU01-17 y AP-CU01-18). Cumplir los 18 hoy alcanza.
 String? errorFechaNacimiento(DateTime? fecha, {DateTime? hoy}) {
   if (fecha == null) return 'Elegí una fecha.';
   final h = hoy ?? DateTime.now();

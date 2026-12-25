@@ -41,7 +41,7 @@ class DatosDeLaPersonaTest {
     void edadMinimaConfigurable() {
         assertThatThrownBy(() -> DatosDeLaPersona.exigir("Ana", "Quispe", LocalDate.of(2006, 1, 1), HOY, 21))
                 .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {
-                    assertThat(e.codigo().valor()).isEqualTo("AP-CU01-16");
+                    assertThat(e.codigo().valor()).isEqualTo("AP-CU01-18");
                     assertThat(e.detalle())
                             .containsEntry("campo", "fechaNacimiento")
                             .containsEntry("edadMinima", 21);
@@ -54,7 +54,7 @@ class DatosDeLaPersonaTest {
     void nombresVacios(String nombre) {
         assertThatThrownBy(() -> DatosDeLaPersona.exigir(nombre, "Quispe", LocalDate.of(1990, 1, 1), HOY, 18))
                 .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {
-                    assertThat(e.codigo().valor()).isEqualTo("AP-CU01-17");
+                    assertThat(e.codigo().valor()).isEqualTo("AP-CU01-19");
                     assertThat(e.detalle()).containsEntry("campo", "nombres");
                 });
         assertThatThrownBy(() -> DatosDeLaPersona.exigir("Ana", nombre, LocalDate.of(1990, 1, 1), HOY, 18))

@@ -19,10 +19,18 @@ parametros:
   uif_dias: 35              # dias hacia atras que revisa el control de operaciones (sintetico)
   uif_pendiente_horas: 4    # horas que una operacion puede seguir sin medir: se mira el mismo dia (sintetico)
   uif_sin_recibir_minutos: 5 # minutos que una operacion confirmada puede tardar en llegar (orquestadora, 2026-12-25)
-  correo_tope: 500          # correos en 24 h: el mismo valor que NOTIFICACIONES_CORREO_TOPE_DIARIO
-  correo_aviso: 70          # por ciento del tope con que se avisa (orquestadora, 2026-12-25)
   requerimiento_horas: 48   # horas antes de vencer el plazo de una autoridad     (sintetico)
   activacion_minutos: 15    # minutos entre la verificacion aprobada y la cuenta activa   (sintetico)
+  correo_tope: 180          # correos en 24 h de notificaciones: el mismo valor que NOTIFICACIONES_CORREO_TOPE_DIARIO
+  correo_aviso: 70          # por ciento del tope con que se avisa (orquestadora, 2026-12-25)
+  correo_identidad_alta: 35          # correos en 24 h de identidad, por parte: los mismos valores que IDENTIDAD_CORREO_*
+  correo_identidad_recuperacion: 15
+  correo_identidad_ingreso: 20
+  correo_identidad_dinero: 200
+  correo_identidad_socio: 10
+  correo_identidad_interno: 30
+  correo_identidad_alta_por_red: 20  # altas en 24 h desde una misma red: el mismo valor que IDENTIDAD_CORREO_ALTA_POR_RED
+  correo_identidad_aviso: 80         # por ciento de cada parte con que se avisa (orquestadora, 2026-12-25)
   # E6 (2026-12-25) · reglas por metricas. PROVISORIOS como los de arriba: se fijan con trafico real.
   errores_porcentaje: 5     # % de respuestas 5xx de un servicio en 10 min       (provisorio)
   errores_minimo: 20        # pedidos en 10 min para que el % signifique algo    (provisorio)
@@ -206,9 +214,10 @@ reglas:
     aviso: "Los correos del día están por llegar al tope: cuando se llene, los avisos esperan y pueden no salir los códigos de ingreso."
     enlace: /sistemas/proveedores
     descripcion: >-
-      En las ultimas 24 horas salieron mas del :correo_aviso por ciento de los :correo_tope correos que
-      admite la casilla. Al llenarse, los avisos obligatorios esperan; si Google corta, tampoco salen
-      los codigos de ingreso.
+      En las ultimas 24 horas salieron mas del :correo_aviso por ciento de los :correo_tope correos de
+      los avisos, o mas del :correo_identidad_aviso por ciento de una de las partes de identidad (alta,
+      recuperar la clave, ingreso, confirmar dinero, negocios, personal) o del tope de altas de una sola red. Las dos cosas salen de la misma casilla. Al llenarse, los
+      avisos obligatorios esperan y esa parte se frena; si Google corta, tampoco salen los codigos de ingreso.
     severidad: ALTA
     reservada: false
     responsable_rol: ADMIN_PLATAFORMA
@@ -216,10 +225,30 @@ reglas:
     evento_notificable: OPERACION_CORREO_CERCA_DEL_TOPE
     runbook: docs/operacion/alarmas/ALR-05-correo-cerca-del-tope.md
     detector: |
-      SELECT CASE WHEN sum(correos) * 100 >= :correo_tope * :correo_aviso THEN sum(correos) ELSE 0 END
-        FROM aportes.fn_ops_correos_del_dia()
+      SELECT (SELECT CASE WHEN sum(correos) * 100 >= :correo_tope * :correo_aviso THEN sum(correos) ELSE 0 END
+                FROM aportes.fn_ops_correos_del_dia())
+           -- Los de una red ya estan entre los de alta: de los dos se toma el mayor, para no contar dos veces el mismo correo.
+           + (SELECT coalesce(sum(a.correos), 0) FROM (
+                SELECT max(p.correos) AS correos FROM (
+                  SELECT t.uso, c.parte, sum(c.correos) AS correos
+                    FROM aportes.fn_ops_correos_de_identidad() c
+                    JOIN (VALUES ('ALTA', 'ALTA', :correo_identidad_alta),
+                                 ('ALTA', 'ALTA_DE_UNA_RED', :correo_identidad_alta_por_red),
+                                 ('RECUPERACION', 'RECUPERACION', :correo_identidad_recuperacion),
+                                 ('INGRESO', 'INGRESO', :correo_identidad_ingreso),
+                                 ('DINERO', 'DINERO', :correo_identidad_dinero),
+                                 ('SOCIO', 'SOCIO', :correo_identidad_socio),
+                                 ('INTERNO', 'INTERNO', :correo_identidad_interno)) t (uso, parte, tope) ON t.parte = c.parte
+                   WHERE c.correos * 100 >= t.tope * :correo_identidad_aviso
+                   GROUP BY t.uso, c.parte) p
+                 GROUP BY p.uso) a)
     evidencia: |
-      SELECT aviso, correos FROM aportes.fn_ops_correos_del_dia() ORDER BY correos DESC LIMIT 5
+      SELECT aviso, correos FROM (
+        SELECT aviso, correos FROM aportes.fn_ops_correos_del_dia()
+        UNION ALL
+        SELECT 'identidad ' || replace(parte, 'ALTA_DE_UNA_RED', 'ALTA desde una misma red'), correos
+          FROM aportes.fn_ops_correos_de_identidad()) t
+       ORDER BY correos DESC LIMIT 5
 
   # ── E6 · por metricas (Prometheus). `detector` es PromQL y devuelve cuantos casos hay; sin resultado es cero.
   - id: ALR-36

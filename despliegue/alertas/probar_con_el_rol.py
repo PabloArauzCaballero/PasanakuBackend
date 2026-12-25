@@ -35,6 +35,9 @@ INSERT INTO notificaciones.envio_notificacion (notificacion_id, proveedor_id, ve
        clave_idempotencia, encolado_en, contenido_enviado, estado, orden, intentos, max_intentos, costo, moneda, enviado_en)
 SELECT gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 'CORREO', 'prueba', 'alr05-' || g, now(), 'prueba', 'ENVIADO', 1, 1, 1, 0,
        'BOB', now() - interval '1 hour' FROM generate_series(1, :cuantos) g;
+DELETE FROM identidad.envio_de_correo;
+INSERT INTO identidad.envio_de_correo (parte, reservado_en, huella_de_red)
+SELECT :'parte', now() - interval '1 hour', nullif(:'red', '') FROM generate_series(1, :de_identidad) g;
 SET LOCAL ROLE {ROL};
 %s;
 ROLLBACK;"""
@@ -44,11 +47,24 @@ def correos_cerca_del_tope(dueno, config):
     regla = next(r for r in config["reglas"] if r["id"] == "ALR-05")
     parametros = {k: str(v) for k, v in config["parametros"].items()}
     justo = -(-config["parametros"]["correo_tope"] * config["parametros"]["correo_aviso"] // 100)
+    def de(clave):  # el primer correo de esa parte que ya tiene que avisar
+        return -(-config["parametros"][clave] * config["parametros"]["correo_identidad_aviso"] // 100)
+
+    # avisos de notificaciones, parte de identidad, red (inventada), correos de esa parte, lo que tiene que contar
+    casos = [(justo - 1, "DINERO", "", 0, 0), (justo, "DINERO", "", 0, justo)]
+    for parte in ("ALTA", "RECUPERACION", "INGRESO", "DINERO", "SOCIO", "INTERNO"):
+        hasta = de("correo_identidad_" + parte.lower())
+        casos += [(0, parte, "", hasta - 1, 0), (0, parte, "", hasta, hasta)]
+    una_red = de("correo_identidad_alta_por_red")
+    casos += [(0, "ALTA", "red-de-prueba", una_red - 1, 0), (0, "ALTA", "red-de-prueba", una_red, una_red)]
+    todas = config["parametros"]["correo_identidad_alta"]  # la parte y la red pasan a la vez: cada correo cuenta una vez
+    casos += [(0, "ALTA", "red-de-prueba", todas, todas), (justo, "ALTA", "red-de-prueba", todas, justo + todas)]
     fallas = []
-    for cuantos, esperado in ((justo - 1, "0"), (justo, str(justo))):
-        visto = ev.consultar(dueno, CORREOS_DE_PRUEBA % regla["detector"], parametros | {"cuantos": str(cuantos)})[-1][0]
-        if visto != esperado:
-            fallas.append(f"ALR-05 con {cuantos} correos: conto {visto} y se esperaba {esperado}")
+    for cuantos, parte, red, de_identidad, esperado in casos:
+        valores = {"cuantos": str(cuantos), "parte": parte, "red": red, "de_identidad": str(de_identidad)}
+        visto = ev.consultar(dueno, CORREOS_DE_PRUEBA % regla["detector"], parametros | valores)[-1][0]
+        if visto != str(esperado):
+            fallas.append(f"ALR-05 con {cuantos} avisos y {de_identidad} de {parte}: conto {visto} y se esperaba {esperado}")
     return fallas
 
 

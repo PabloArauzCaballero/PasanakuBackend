@@ -78,4 +78,6 @@ const codigosDelDesafio = <String>{
   'AP-CU04-08',
   'AP-CU04-11',
   'AP-CU04-12',
+  'AP-CU04-16',
+  'AP-CU04-17',
 };

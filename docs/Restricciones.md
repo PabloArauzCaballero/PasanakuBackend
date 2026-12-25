@@ -6097,6 +6097,21 @@ RETURNS TABLE (aviso TEXT, correos BIGINT) AS $$
    GROUP BY 1
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
+-- ALR-05 (sigue) · los correos que mando identidad en las ultimas 24 horas, por parte del cupo, y los de alta que pidio cada red,
+-- sin decir cual. Solo cuenta: ni de quien son ni la huella de la red.
+CREATE OR REPLACE FUNCTION fn_ops_correos_de_identidad()
+RETURNS TABLE (parte TEXT, correos BIGINT) AS $$
+  SELECT c.parte::text, count(*)
+    FROM identidad.envio_de_correo c
+   WHERE c.devuelto_en IS NULL AND c.reservado_en > now() - interval '24 hours'
+   GROUP BY c.parte
+  UNION ALL
+  SELECT 'ALTA_DE_UNA_RED', count(*)
+    FROM identidad.envio_de_correo c
+   WHERE c.devuelto_en IS NULL AND c.reservado_en > now() - interval '24 hours' AND c.huella_de_red IS NOT NULL
+   GROUP BY c.huella_de_red
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
 -- ALR-16 · avisos de seguridad obligatorios (a los superusuarios) de las ultimas 24 horas que no salieron. ENVIADA quiere decir
 -- que el proveedor lo acepto, no que llego.
 CREATE OR REPLACE FUNCTION fn_ops_avisos_de_seguridad_sin_salir(p_minutos INTEGER)
@@ -6126,6 +6141,8 @@ REVOKE ALL ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_correos_del_dia() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_correos_del_dia() TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_correos_de_identidad() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_correos_de_identidad() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_avisos_de_seguridad_sin_salir(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_avisos_de_seguridad_sin_salir(INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) FROM PUBLIC;

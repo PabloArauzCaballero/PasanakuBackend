@@ -59,10 +59,10 @@ public final class DatosDeLaPersona {
         switch (revisar(fecha, hoy, edadMinima)) {
             case FALTA_O_FUTURA, DEMASIADO_ANTIGUA ->
                 throw new ErrorDeNegocio(
-                        CodigoError.de(1, 15), "Revisa tu fecha de nacimiento.", Map.of("campo", "fechaNacimiento"));
+                        CodigoError.de(1, 17), "Revisa tu fecha de nacimiento.", Map.of("campo", "fechaNacimiento"));
             case MENOR ->
                 throw new ErrorDeNegocio(
-                        CodigoError.de(1, 16),
+                        CodigoError.de(1, 18),
                         "Para abrir una cuenta hay que tener " + edadMinima + " anos cumplidos.",
                         Map.of("campo", "fechaNacimiento", "edadMinima", edadMinima));
             case VALIDA -> {
@@ -74,7 +74,7 @@ public final class DatosDeLaPersona {
     private static void exigirNombre(String valor, String campo, String mensaje) {
         String limpio = limpiar(valor);
         if (limpio.length() < 2 || limpio.chars().noneMatch(Character::isLetter)) {
-            throw new ErrorDeNegocio(CodigoError.de(1, 17), mensaje, Map.of("campo", campo));
+            throw new ErrorDeNegocio(CodigoError.de(1, 19), mensaje, Map.of("campo", campo));
         }
     }
 }

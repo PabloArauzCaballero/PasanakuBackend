@@ -347,7 +347,7 @@ void main() {
     adaptador.onPost(
       '/usuarios',
       (s) => s.reply(422, {
-        'codigo': 'AP-CU01-16',
+        'codigo': 'AP-CU01-18',
         'mensaje': 'menor',
         'trazaId': 'traza-edad',
       }),
