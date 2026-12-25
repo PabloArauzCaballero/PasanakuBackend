@@ -81,6 +81,8 @@ superadministradores sin el sí del usuario.
 | H1.S3.M17 | Asignar un rol sin permisos lo avisa (`MERCHANT_OPERATIONS` sigue sin ninguno, D6) | El aviso aparece solo con ese rol | `ng test` y capturas miradas | HECHO |
 | H1.S3.M18 | `SUPPORT_MANAGER` | Atiende y edita respuestas guardadas; no toca dinero | siembra y `contractTest` | BLOQUEADO (espera que #983 de E5 entre a `dev`: el permiso `TICKET_ATENDER` nace ahí) |
 | H1.S3.M19 | Generar cuotas a mano: se repite sin duplicar, pide un motivo y queda registrado (PRODUCCIÓN) | Dos pedidos dejan las mismas cuotas y dos filas en la bitácora; sin motivo, 400 | `CU21CalendarioTest` y `CalendarioWebTest` | HECHO (`-h29`) |
+| H1.S3.M20 | Una sola bandeja para lo que espera a otra persona, con rechazo y motivo | Seis clases; tres anchos y dos temas; sin permiso, la sección no aparece | `visual-segunda-persona.e2e.ts` y capturas miradas | HECHO |
+| H1.S3.M21 | Un pedido viejo de cambio de administrador no revive | Tras ir y volver, no se lista ni se aprueba, tampoco en la base | `CU68SustitucionRechazadaTest` | HECHO |
 
 ### H1.S4 — Respuesta a una autoridad, con dos personas
 **CA:** Dado un requerimiento, cuando una persona prepara la respuesta, entonces solo otra la aprueba, y el plazo avisa antes de vencer.
@@ -133,7 +135,7 @@ superadministradores sin el sí del usuario.
 | H3.S1.M1 | Correo registrado como canal verificado | El aviso no queda suprimido | recorrido real identidad → Kafka → notificaciones | TODO |
 | H3.S1.M2 | Destinatarios de Sistemas en cada aviso | Invitación, rol, alta, baja y revelación les llegan | `integrationTest` | HECHO |
 | H3.S1.M3 | Reintento y alarma si no sale | El fallo agotado se ve en el backoffice | correo local caído | TODO |
-| H3.S1.M4 | Fallas críticas y pendientes, con E6 y E10 | Una alerta crítica llega una sola vez | duplicado del mismo evento | TODO |
+| H3.S1.M4 | Fallas críticas y pendientes, con E6 y E10 | Una alerta crítica llega una sola vez | duplicado del mismo evento | HECHO (rama `claude/e13-aviso-superusuarios-20261225`; el evaluador es de E6) |
 
 ## H4 — Accesos revisados y usuarios de arranque
 **CA:** Dada una revisión, cuando se da de baja un acceso, entonces la sesión abierta deja de servir.
@@ -145,7 +147,7 @@ superadministradores sin el sí del usuario.
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | Accesos sin uso y constancia de revisión | El informe los separa y guarda quién revisó | `integrationTest` | TODO |
-| H4.S1.M2 | Revocar corta siempre la sesión | La petición siguiente recibe 401 | recorrido real | TODO |
+| H4.S1.M2 | Revocar corta siempre la sesión | La petición siguiente recibe 401 | recorrido real | A MEDIAS (`-h32`: el servidor cierra las sesiones siempre; falta el recorrido que muestre el 401) |
 | H4.S1.M3 | Siembra de los 14 roles raíz, sobre la de #993 | 14 invitados; la segunda corrida, 0 | `integrationTest` y correo local | TODO |
 | H4.S1.M4 | Recorrido con el servidor en marcha, un usuario por cargo | Ningún cargo entra donde la siembra y el código no lo dejan | `evidencia/recorrido-por-cargo.py` y su salida | HECHO |
 | H4.S1.M5 | Cada cargo termina sus tareas principales de punta a punta, desde la pantalla | La tarea queda hecha en la base | recorrido real por cargo | TODO |

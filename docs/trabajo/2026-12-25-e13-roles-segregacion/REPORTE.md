@@ -1,4 +1,4 @@
-> **AVANCE: 41 / 60 — 68,3 %.**
+> **AVANCE: 44 / 62 — 71,0 %.**
 
 # Reporte — Roles raíz y segregación de funciones (E13)
 
@@ -31,6 +31,10 @@
 | `-h27` (sobre `-h26`) | 8971ec12d | Devengar y reintentar inversiones a mano lo aprueba otra persona | Sin pedir |
 | `-h28` (sobre `-h27`) | ba9946974 | Al administrador de un grupo lo cambian dos personas | Sin pedir |
 | `-h29` (sobre `-h28`) | d1f1be72b | Generar cuotas a mano pide un motivo y queda en la bitácora | Sin pedir |
+| `-h30` (sobre `-h29`) | d40b47eb7 | Listas, rechazo y motivo para las tres segundas personas; permiso de compra grande, sin cargo | Sin pedir |
+| `-h31` (`-h30` y `-h16` de E5) | 243671f1e | La bandeja única, y las observaciones de R6 sobre `-h29`, que había rechazado | Pedida |
+| `-h32` (sobre `-h31`, con el `-h16` nuevo de E5) | 6dba41eb8 | Revocar o quitar un permiso cierra las sesiones; rechazo de reembolsos y comisiones en la bandeja | Pedida |
+| `claude/e13-aviso-superusuarios-20261225` (sobre `dev`, para TEST) | 3fec37e42 | Las alarmas críticas llegan por correo a los superusuarios (condición 173) | **Aprobada** por R4; falta la unión que dé F1 |
 | `-h19` (sobre `-h18`) | 18b1c09a4 | Preparada: no decide una identidad quien no ve el documento | No se integra hasta que decida el usuario |
 
 Cada rama va sobre la anterior, salvo `-h2`, que va sobre `dev`, y las que dicen otra cosa. Todas tienen `dev` en 48186822b; desde `-h6`, también #993 en 95a4a1553.
@@ -90,7 +94,21 @@ Séptima tanda, 2026-12-25 (salidas en `evidencia/septima-tanda.txt`):
 | H1.S3.M15 | Los dos auditores no generan estados financieros y encuentran los generados | `erp` y backoffice completos | PASS, 203 + 64 y 2039 |
 | H1.S3.M19 | Generar cuotas dos veces no duplica, y queda quién, por qué y cuántas | `CU21CalendarioTest`, `CalendarioWebTest` | PASS |
 
+Octava tanda, 2026-12-25 (salidas en `evidencia/octava-tanda.txt`):
+
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S3.M20 | Una bandeja con las seis clases, con rechazo | backoffice completo y `visual-segunda-persona.e2e.ts` | PASS, 1985 y 12; capturas miradas |
+| H1.S3.M21 | Un pedido viejo no revive | `integrationTest` de grupos | PASS, 464 |
+| H3.S1.M4 | Una alarma crítica llega una sola vez a cada superusuario | recorrido local con Kafka real y un doble de Gmail | PASS; evidencia en su rama |
+
 ## A medias
+### H4.S1.M2 — Revocar corta siempre la sesión
+- Qué anda: revocar una asignación, o quitarle un permiso a un cargo, cierra las sesiones en la misma transacción. Probado contra la base con el rol del servicio.
+- Qué no anda: nada conocido.
+- Qué falta exactamente: el recorrido con los servicios levantados que muestre el 401 en la petición siguiente.
+- Dónde quedó: `-h32`, compila y pasa.
+
 ### H1.S1.M2 — Permisos nuevos, pares y concesiones corregidas
 - Qué anda: 12 permisos y 5 pares nuevos; ningún rol junta un par.
 - Qué no anda: los pares de accesos, credenciales, técnicos y tarifas contra dinero no están sembrados. Los dos superadministradores los juntan.
@@ -107,7 +125,7 @@ Séptima tanda, 2026-12-25 (salidas en `evidencia/septima-tanda.txt`):
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H3.S1.M1 · El correo llega | TODO | La rama `-h3` de E12, que registra el canal |
-| H3.S1.M3, M4 · Alarma si el correo no sale, y fallas críticas | TODO | Contrato acordado con E6; falta la operación y que entren sus alarmas |
+| H3.S1.M3 · Alarma si el correo no sale | TODO | Las alarmas de E6 |
 | H2.S1.M9 · Decidir una identidad exige ver el documento | BLOQUEADO (`DECISION_REQUIRED`) | Que el usuario confirme si los superadministradores dejan de aprobar identidades |
 | H1.S3.M18 · `SUPPORT_MANAGER` | BLOQUEADO | Que #983 de E5 entre a `dev`: el permiso para atender tickets nace ahí |
 | H4.S1.M5 · Cada cargo termina sus tareas desde la pantalla | TODO | Nada; ver `RECORRIDO-POR-CARGO.md` para lo ya medido |
@@ -123,10 +141,10 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
 ## No cubierto
 - `-h15`, `-h16` y `-h18`: no se corrió el backoffice completo ni los servicios juntos.
 - `-h21` y `-h22`: no se probaron con los servicios juntos. El backoffice completo pasó en `-h12`; en `-h22` se corrió con el cambio de `-h23` puesto.
-- `-h24` a `-h29`: no se probaron con los servicios juntos, y `-h29` no se corrió en el backoffice. Las tres segundas personas no tienen pantalla: se usan por la API.
+- `-h24` a `-h32`: no se probaron con los servicios juntos. La bandeja se miró contra un servidor simulado.
 - La app móvil: no hay Flutter en este contenedor.
 - La bitácora de TEST no se miró: la corrida real fue sobre una base local con datos de prueba.
-- Un correo real, ni el recorrido identidad → Kafka → notificaciones.
+- Un correo real. El recorrido identidad → Kafka → notificaciones se hizo solo para el aviso de alarmas.
 - El paso de CI que prueba el guion del dueño del esquema: vuelve cuando el guion de D1 esté en `dev`.
 - `-h2` sola se corrió antes de su último commit, que cambia un teléfono de prueba; ese archivo sí corrió dentro de las ramas de arriba.
 - El recorrido por rol lee código: no ve un botón escondido por otro permiso, ni un segundo factor, ni un servidor en marcha.
@@ -152,7 +170,8 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
 
 ## Riesgos residuales
 - Con las tres segundas personas, el pedido y la aprobación los tiene el mismo cargo: hacen falta dos personas con ese cargo para completar cualquiera.
-- Un pedido de cambiar al administrador no vence ni se retira. Deja de servir cuando el grupo cambia de administrador; hasta entonces otra persona lo puede aprobar.
+- Un pedido de cambiar al administrador no vence, y si vence es una decisión de negocio. Otra persona lo puede rechazar, y deja de servir si el grupo cambia de administrador.
+- Si se asigna un cargo a los permisos de confirmar cobros, recargas y desembolsos o de aprobar compras grandes, hay que sumarlos a `FuncionesOperativas`: ninguna prueba lo recuerda.
 - `aportes` 4.0.0, `inversiones` 2.0.0 y `grupos` 4.0.0 cambian una respuesta o un cuerpo que ya existía; las versiones son provisorias.
 - Quien registra un requerimiento puede preparar su respuesta; aprobarla, no. De los oficios anteriores no se sabe quién los registró.
 - Pagar una factura de proveedor, crear una campaña y listar las campañas no lo termina ningún rol desde el backoffice. Lo del ERP lo corrige E14.
