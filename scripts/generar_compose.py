@@ -304,6 +304,7 @@ DE_DESARROLLO = {
     "IDENTIDAD_SIEMBRA_ARCHIVO": "",
     "IDENTIDAD_PISO_RESPUESTA_MS": "800",
     "IDENTIDAD_TOPE_AVISOS_ALTA_AJENA": "3",
+    "IDENTIDAD_TOPE_AVISOS_SUPERUSUARIOS": "48",
     # nucleo-financiero · consumo de aportes.aporte_cobrado (debita al participante, acredita al grupo, asienta en el mayor):
     # ENCENDIDO. Sin el, el aporte queda PAGADO en `aportes` y no mueve billetera ni mayor.
     "CONSUMO_DE_APORTES_HABILITADO": "true",
@@ -589,6 +590,7 @@ DE_ENTORNO = {
     "IDENTIDAD_SIEMBRA_ARCHIVO": "${IDENTIDAD_SIEMBRA_ARCHIVO:-}",
     "IDENTIDAD_PISO_RESPUESTA_MS": "${IDENTIDAD_PISO_RESPUESTA_MS:-800}",
     "IDENTIDAD_TOPE_AVISOS_ALTA_AJENA": "${IDENTIDAD_TOPE_AVISOS_ALTA_AJENA:-3}",
+    "IDENTIDAD_TOPE_AVISOS_SUPERUSUARIOS": "${IDENTIDAD_TOPE_AVISOS_SUPERUSUARIOS:-48}",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     # H4.S1.M1: sin arbol 9; las tres cuentas logicas mapean al plan MINIMO real (supuesto a confirmar con Contabilidad, A5).
     "CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB": "${CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB:-2.1.03}",

@@ -90,6 +90,19 @@
           "activo": true
         },
         {
+          "tipo": "ALARMA_CRITICA_DEL_SISTEMA",
+          "descripcion": "Una alarma crítica de la plataforma empezó, sigue o se resolvió: se avisa a los superusuarios de sistemas",
+          "categoria": "SOPORTE",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "CORREO",
+          "cadena_respaldo": "CORREO",
+          "activo": true
+        },
+        {
           "tipo": "ACCESO_DE_OPERADOR_CAMBIADO",
           "descripcion": "Cambió el acceso de un operador del backoffice (rol, estado, clave o factor): se avisa al afectado y a cumplimiento",
           "categoria": "SEGURIDAD",
@@ -2443,6 +2456,19 @@
           },
           "canal": "CORREO",
           "descripcion": "Novedades en tu ticket",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ALARMA_CRITICA_DEL_SISTEMA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ALARMA_CRITICA_DEL_SISTEMA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Alarmas críticas de la plataforma, a los superusuarios de sistemas (condición 173)",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -6202,6 +6228,23 @@
             "codigo": "string",
             "estado": "string",
             "detalle": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ALARMA_CRITICA_DEL_SISTEMA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Alarma crítica en AportaYa",
+          "cuerpo": "Hay novedades en las alarmas críticas de AportaYa: {{alarmas}}. El detalle y qué hacer en cada caso están en la campana del backoffice, con el mismo código. Este correo no lleva datos de personas ni importes.",
+          "variables": {
+            "alarmas": "string"
           },
           "botones": null,
           "url_encabezado_media": null,

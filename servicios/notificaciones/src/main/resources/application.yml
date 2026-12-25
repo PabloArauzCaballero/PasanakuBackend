@@ -42,6 +42,9 @@ aportaya:
     # B-06: consumidor de identidad.aviso_de_acceso_solicitado (ConsumidorDeAvisosDeAccesoKafka). Se apaga con false.
     aviso-de-acceso:
       habilitado: true
+    # Condicion 173: el correo de las alarmas criticas a los superusuarios. Se apaga con false.
+    aviso-de-alarmas:
+      habilitado: true
     avisos-del-ciclo:
       # B-58 (2026-12-02): encendido. R12-09 lo habia apagado hasta D-1 («(sin dato)» en el aviso); ahora el aviso se
       # arma solo con el grupo y el periodo que publica aportes (pacto v2) y, sin ellos, no sale. Encendido a pedido de

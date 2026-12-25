@@ -158,6 +158,7 @@ export const ErroresCU08 = {
   OPERACION_RETIRADA:           'AP-CU08-16',
   INVITACION_YA_USADA:          'AP-CU08-17',
   ESPERAR_PARA_REENVIAR:        'AP-CU08-18',
+  SIN_SUPERUSUARIOS:            'AP-CU08-19',
 } as const
 ```
 
@@ -181,6 +182,7 @@ export const ErroresCU08 = {
 | `OPERACION_RETIRADA` | `AP-CU08-16` · HTTP 410 · el reemplazo deprecado `PUT /usuarios-internos/{id}/roles` (GU-05) fue retirado: cambiaba roles sin step-up (R2-01). Responde sin efecto a quien tiene el permiso; sin permiso, 403 |
 | `INVITACION_YA_USADA` | `AP-CU08-17` · la persona ya definió su clave: no hay invitación que reenviar (CU-197) |
 | `ESPERAR_PARA_REENVIAR` | `AP-CU08-18` · se pide otra invitación antes de la espera o pasado el tope del día (CU-197) |
+| `SIN_SUPERUSUARIOS` | `AP-CU08-19` · el evaluador de alarmas pide avisar por correo y nadie tiene hoy un cargo de superusuario de sistemas con la cuenta activa: no se da por entregado (condición 173, [[CU-80 Despachar una notificación]]) |
 
 ### Contrato de eventos (bitácora y aviso) · forma v1
 
@@ -464,6 +466,10 @@ Entonces 403 (fuera de la lista blanca) y no se escribe ninguna asignacion
 Dado un rol de personal interno
 Cuando un administrador lo asigna por el caso de uso vigente
 Entonces se asigna y no se rompe lo bueno
+
+Dadas dos alarmas críticas
+Cuando el evaluador pide avisar
+Entonces sale un solo pedido con las dos, para cada superusuario de sistemas activo y para nadie más
 ```
 
 ## Ver también
