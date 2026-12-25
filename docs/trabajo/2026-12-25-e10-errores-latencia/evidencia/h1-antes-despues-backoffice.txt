@@ -1,0 +1,10 @@
+Banco: build de producción (dev a113bf50c), nginx 1.27 de la imagen, HTTP/2 + gzip delante como el borde de TEST, Chromium estrangulado.
+ANTES = configuración y build de dev d13dfb881
+https://127.0.0.1:8443/ · red 150 ms, 4000 kbit/s · mediana de 3 (mín-máx)
+primera    1477 ms (1469-1513) · 59 pedidos, 0 de solo preguntar · 388 KB · terceros 0
+segunda    1483 ms (1481-1494) · 59 pedidos, 57 de solo preguntar · 27 KB · terceros 0
+[1]+  Done                    ( yarn workspace @aportaya/simulado build > $S/sim.log 2>&1; echo "simulado $?"; cd apps/backoffice && yarn ng test --include='src/app/nucleo/entrada-estricta.spec.ts' --include='src/app/nucleo/version-nueva.spec.ts' 2>&1 | grep -E 'Test Files|Tests |FAIL|Error' | cut -c1-200 )
+DESPUES
+https://127.0.0.1:8444/ · red 150 ms, 4000 kbit/s · mediana de 3 (mín-máx)
+primera    1483 ms (1480-1492) · 59 pedidos, 0 de solo preguntar · 390 KB · terceros 0
+segunda     491 ms (489-493) · 4 pedidos, 2 de solo preguntar · 2 KB · terceros 0

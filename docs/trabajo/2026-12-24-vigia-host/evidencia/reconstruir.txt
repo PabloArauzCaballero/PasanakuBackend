@@ -1,0 +1,161 @@
+
+=== primer despliegue
+PASS desplegado
+[
+    {
+        "Id": "sha256:799422a0ff4b7817275e02ada40725f11413bdbd091d1d7a02fde6af15f1a1d0",
+        "RepoTags": [
+            "aportaya/aportes:sha-fa203ea491a8",
+            "aportaya/aportes:test"
+        ],
+        "RepoDigests": [
+            "aportaya/aportes@sha256:799422a0ff4b7817275e02ada40725f11413bdbd091d1d7a02fde6af15f1a1d0"
+        ],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-12-25T01:56:24.150061205Z",
+        "Config": {
+            "Env": [
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+            ],
+            "Cmd": [
+                "sleep",
+                "1000000"
+            ],
+            "WorkingDir": "/",
+            "ArgsEscaped": true
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 12110792,
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2",
+                "sha256:07687275ce8d012a4312bb625930f037eb4cae28ce0521765e90ee58f7589fcd"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-12-25T01:57:17.837956932Z"
+        },
+        "Descriptor": {
+            "mediaType": "application/vnd.oci.image.index.v1+json",
+            "digest": "sha256:799422a0ff4b7817275e02ada40725f11413bdbd091d1d7a02fde6af15f1a1d0",
+            "size": 855
+        },
+        "Identity": {
+            "Build": [
+                {
+                    "Ref": "iwjtin4bgze7fegeh0zc8kas8",
+                    "CreatedAt": "2026-12-25T01:57:17.061623685Z"
+                }
+            ]
+        }
+    }
+]
+PASS etiqueta sha ademas de :test
+PASS ancla creada con coolify.managed=false
+
+=== lock de Gradle pasajero: se espera y reintenta sin marcar nada
+PASS espero el lock
+PASS y desplego
+PASS :test es la nueva
+PASS la anterior conserva su etiqueta
+
+=== falla un front: no se toca el esquema ni se construyen servicios
+PASS no desplego
+PASS no aplico el esquema
+PASS no construyo servicios
+PASS programado un reintento (error no pasajero: 2 en total)
+
+=== antes de que venza la espera no reintenta
+PASS no hizo nada
+
+=== vencida la espera reintenta, y agotado el tope queda avisado
+PASS segundo intento
+PASS avisa que no insiste mas
+PASS agotado: ya no reintenta
+
+=== falla un servicio DESPUES del esquema: queda dicho y :test vuelve a lo desplegado
+PASS esquema marcado como adelantado
+PASS :test sigue siendo lo que corre
+PASS no desplego
+
+=== falla el disparo del despliegue: no se da por desplegado
+PASS no se marca como construido
+PASS queda para reintentar como pasajero
+PASS el reintento despliega
+PASS se limpia la marca de esquema adelantado
+
+=== retencion: los 2 ultimos y lo que corre
+PASS estan los dos ultimos
+PASS uno viejo que nadie usa (aportes-2) ya no esta
+PASS el viejo que SI esta corriendo (aportes-1) se conserva
+PASS la imagen que corre conserva una etiqueta
+[
+    {
+        "Id": "sha256:178778eb06c467523408612bf856bc8bfd917e9c0067f09a4b88a167189694ab",
+        "RepoTags": [
+            "aportaya/aportes:sha-89a15f8745a3"
+        ],
+        "RepoDigests": [
+            "aportaya/aportes@sha256:178778eb06c467523408612bf856bc8bfd917e9c0067f09a4b88a167189694ab"
+        ],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-12-25T01:56:42.802264854Z",
+        "Config": {
+            "Env": [
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+            ],
+            "Cmd": [
+                "sleep",
+                "1000000"
+            ],
+            "WorkingDir": "/",
+            "ArgsEscaped": true
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 12110792,
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2",
+                "sha256:ccae2014a00271f5b876d9e70b5fc152764696a07b3ae52abef9f1847310ca06"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-12-25T01:57:40.81151689Z"
+        },
+        "Descriptor": {
+            "mediaType": "application/vnd.oci.image.index.v1+json",
+            "digest": "sha256:178778eb06c467523408612bf856bc8bfd917e9c0067f09a4b88a167189694ab",
+            "size": 855
+        },
+        "Identity": {
+            "Build": [
+                {
+                    "Ref": "p2wou5d792uzxndrqgdnb235y",
+                    "CreatedAt": "2026-12-25T01:57:40.250289462Z"
+                }
+            ]
+        }
+    }
+]
+PASS sobrevive a docker image prune
+
+=== vuelta atras con un comando
+disparos antes: 4
+fa203ea491a8  imagenes=1
+c310f72eb112  imagenes=0
+89a15f8745a3  imagenes=7
+65494b1c29fc  imagenes=7
+[2026-12-25T01:57:49] VUELTA ATRAS a 89a15f8745a3 (el esquema no se toca)
+[2026-12-25T01:57:49] despliegue disparado; verificar en Coolify que termine
+PASS :test es la anterior
+PASS disparo un despliegue
+PASS el siguiente commit reconstruye todo
+PASS y aportes vuelve a la del commit
+PASS no queda la marca de vuelta atras
+PASS un sha que no esta se rechaza
+
+fallos: 0

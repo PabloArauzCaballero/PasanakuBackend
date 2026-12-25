@@ -65,13 +65,13 @@ entonces cada bloque tiene la misma cabecera de sección que el resto del backof
 **CA:** Mensajería, Revisar, Nueva plantilla y Alta de proveedor se ven sin recortes ni desborde en 390/768/1280 px,
 claro y oscuro.
 **DoD:** capturas inspeccionadas · consola y red sin errores nuevos · artifact de CI enlazado.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | Columna «Activa» sin recorte a 1280 px | sin desplazar, «Activa» termina antes de «Acciones» a 1280 px | E2E `columnaActivaEntera` + captura 1280 claro/oscuro | HECHO |
 | H2.S1.M2 | Capturas 3 viewports × 2 temas de las cuatro vistas, versionado el script (no las imágenes) | 24 capturas miradas; consola sin errores | `playwright test` del script | HECHO |
-| H2.S1.M3 | Artifact de CI con las capturas | job sube artifact `backoffice-capturas` que incluye L11 | revisión del workflow + run | A MEDIAS — anda: el paso f6b sube `docs/trabajo/**/evidencia/**/*.png`, donde escribe `capturar`. No anda todavía: el artifact no se observó. Falta: run 51694695534 terminado → abrir `backoffice-capturas-<sha>`, comprobar `l11-*.png` y anotar la URL. No hay contrato que simular: es observar el CI real |
+| H2.S1.M3 | Artifact de CI con las capturas | job sube artifact `backoffice-capturas` que incluye L11 | revisión del workflow + run | HECHO — run 51695431023 (success), artifact `backoffice-capturas-5865b5d…` con 30 `l11-*.png` y 6 `cierre-flujos-*`: https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51695431023/artifacts/17815198617 |
 | H2.S1.M4 | Cerrar la fila en el PLAN/REPORTE de L11 | estado y evidencia actualizados | lectura del archivo | HECHO |
 
 ## Riesgos y bloqueos previstos
