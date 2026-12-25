@@ -141,7 +141,7 @@ void main() {
             find.bySemanticsLabel(RegExp(r'^Saldo disponible: ')),
             findsOneWidget,
           );
-          expect(find.text('Recargar'), findsOneWidget);
+          expect(find.text('Cargar'), findsOneWidget);
           expect(find.textContaining('Banco Unión'), findsNothing);
           expect(
             find.textContaining(
@@ -166,7 +166,7 @@ void main() {
           );
           await montar(tester, const PantallaDeSaldo(), dio);
           await asentar(tester);
-          expect(find.text('Recargar'), findsOneWidget);
+          expect(find.text('Cargar'), findsOneWidget);
           await tester.scrollUntilVisible(
             find.textContaining('Todavía no tenés movimientos'),
             200,

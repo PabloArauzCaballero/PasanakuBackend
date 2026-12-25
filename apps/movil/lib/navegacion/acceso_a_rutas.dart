@@ -12,10 +12,15 @@ const rutaDeIdentidadRequerida = '/identidad/requerida';
 /// La verificación de identidad desde adentro de la app (carnet, fotos, actividad).
 const rutaDeVerificarIdentidad = '/identidad/verificar';
 
+/// Pagar a un negocio (CU-12): el escáner y la confirmación. El contenido del QR no va en
+/// ninguna de las dos: viaja en memoria (`qrPorPagarProvider`).
+const rutaDePagarConQr = '/billetera/pagar';
+const rutaDeConfirmarPago = '/billetera/pagar/confirmar';
+
 /// Lo que mueve dinero o compromete a la persona en un grupo. Ver la billetera, un
 /// grupo o una invitación sigue libre: la identidad se pide al operar, no al mirar.
 final _exigenIdentidad = <RegExp>[
-  RegExp(r'^/billetera/(recargar|retirar|transferir)$'),
+  RegExp(r'^/billetera/(recargar|retirar|transferir|pagar|pagar/confirmar)$'),
   RegExp(r'^/pasanaku/grupos/nuevo$'),
   RegExp(r'^/pasanaku/grupos/[^/]+/pedir-cupo$'),
   RegExp(r'^/pasanaku/obligaciones/[^/]+/aportar$'),
