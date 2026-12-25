@@ -94,7 +94,10 @@ WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
 """,
                 registra.usuarioId(),
                 titular);
-        assertThat(fila).contains("10.0.0.17").contains("CU-17").doesNotContain("777");
+        assertThat(fila)
+                .contains("10.0.0.17")
+                .contains("CU-17")
+                .doesNotContainPattern("\\b777\\b"); // el importe, no un UUID que lo contenga
 
         ContextoSesion otro = contextoDe(fixtura.usuario());
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> transaccion.execute(
