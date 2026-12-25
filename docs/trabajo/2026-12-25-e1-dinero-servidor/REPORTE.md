@@ -1,4 +1,4 @@
-> **AVANCE: 30 / 35 — 85,7 %.** Este reporte cubre el PR 1 (retiro, pago por QR y libro de asientos) y el PR 2 (confirmación por acto).
+> **AVANCE: 32 / 38 — 84,2 %.** Este reporte cubre el PR 1 (retiro, pago por QR y libro de asientos) y el PR 2 (confirmación por acto).
 
 # Reporte — E1: dinero en el servidor
 
@@ -22,6 +22,8 @@ Comando de cada fila: `./gradlew :servicios:<servicio>:<tarea> --tests '<clase>'
 | H4.S2.M9 | El pago por QR en el local no cobra comisión, y está escrito en la configuración (`QR_COMISION_EN_EL_LOCAL=CERO`). Con una tarifa cargada para la tienda, el negocio recibe el importe entero | `CU12PagoANegocioPorQr` | PASS |
 | H4.S2.M10 | Retiro y recarga se cotizan con los nombres del catálogo de `tarifas`. Antes, un precio cargado ahí no se cobraba y nadie se enteraba | `CU12ContraTarifasReal`, `CotizadorPorHttp` | PASS |
 | H4.S2.M11 | Una cuenta nueva espera 24 horas: a las 23:59 se rechaza, a las 24:00 se puede. El rechazo dice desde cuándo. Se carga entre dos personas (`docs/operacion/espera-de-cuenta-nueva.md`) | `CuentaEnEspera`, `CU11RetiroRechazado`, `EnfriamientoDeCuentasPorRegistro` | PASS |
+| H4.S2.M13 | El pacto de la compra con `publicidad`, probado de este lado: retener, marcar la entrega, pagar, liberar y leer la cuenta del negocio | `CU13PactoCompra`, `CU13PactoCompraEnConvivencia` | PASS |
+| H4.S2.M14 | El aviso `qr_pagado` trae monto, moneda y negocio | `CU12SegundoFactorDelPago` | PASS |
 | Revisión de R1 y T2 | Los hallazgos de la tabla «Corregido en la revisión» | `CU11RetiroSimultaneo`, `CU12ClaveCompartida`, `CU12PactoTarifas`, `CU12ContraTarifasReal`, `CU24AsientosConRolReal` | PASS |
 
 ## A medias
@@ -37,7 +39,7 @@ Comando de cada fila: `./gradlew :servicios:<servicio>:<tarea> --tests '<clase>'
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H4.S2.M12 | TODO | Nada externo: confirmar la cuota pagada con saldo (`aportes`) |
+| H4.S2.M12 y M15 | TODO | Nada externo: confirmar la cuota pagada con saldo (`aportes`) y la compra en el mercado entre personas |
 | H4.S2.M6 | TODO | El cambio está escrito en `…-h7`. E1 abre el PR y F1 lo fusiona, junto con las apps de E2 y E4 y `publicidad` de E3, y con el pacto publicidad → nucleo en verde |
 | H4.S2.M7 | TODO | Que E7 se fusione |
 
@@ -102,7 +104,7 @@ Riesgo residual: en TEST los dos interruptores quedan apagados hasta que la app 
 
 ## Entre servicios (regla 98.8)
 - **Saltos.** Retiro: nucleo → entregas (cuenta) y tarifas (costo). Pago a un negocio: nucleo → publicidad (¿activo?) y tarifas (comisión). Todos fuera de la transacción, con tiempo máximo y circuito.
-- **Contrato.** Con `entregas`, las dos mitades del pacto. Con `publicidad`, solo la mitad consumidora: la productora es de publicidad.
+- **Contrato.** Con `entregas`, las dos mitades del pacto. Con `publicidad`: la consumidora del QR, y la productora de la compra (`publicidad-nucleo-financiero.json`).
 - **Duplicado.** El mismo pedido dos veces y en paralelo, y dos réplicas del despacho a la vez: un solo efecto.
 - **Contrato con `tarifas`.** Las dos mitades del pacto `nucleo-financiero-tarifas-pago-por-qr-y-retiro.json`: cotizar un pago, un retiro y una recarga, y aceptar el precio (una vez, otra vez y el de otra cuenta).
 - **Dependido caído.** Se probó con un servidor local que tarda, contesta 500 o está apagado: el retiro y el pago se rechazan sin tocar el saldo.

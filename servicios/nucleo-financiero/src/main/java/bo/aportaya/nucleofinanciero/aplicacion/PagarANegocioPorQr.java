@@ -198,7 +198,14 @@ public class PagarANegocioPorQr {
                         "nucleo_financiero.qr_pagado",
                         "qr_transferencia",
                         qr.id(),
-                        Map.of("transaccionId", transaccionId.toString()),
+                        Map.of(
+                                "transaccionId", transaccionId.toString(),
+                                "monto", importe.monto().toPlainString(),
+                                "moneda", importe.moneda().name(),
+                                "socioComercialId",
+                                        qrs.negocioDe(dsl, qr.cuentaId())
+                                                .map(UUID::toString)
+                                                .orElse("")),
                         UUID.fromString(ctx.traza().id())));
         return comprobante(dsl, qr, transaccionId, importe, entrada);
     }
