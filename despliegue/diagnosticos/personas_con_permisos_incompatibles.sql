@@ -47,4 +47,7 @@ SELECT count(DISTINCT ar.usuario_id) AS administradores_de_accesos
  WHERE ar.revocada_en IS NULL
    AND (ar.vigente_hasta IS NULL OR ar.vigente_hasta > now());
 
+\echo 'S4 · el dueño del esquema ve todas las filas (tiene que decir t; correr con el MISMO usuario que aplica el esquema)'
+SELECT rolsuper OR rolbypassrls AS ve_todas_las_filas FROM pg_roles WHERE rolname = current_user;
+
 ROLLBACK;
