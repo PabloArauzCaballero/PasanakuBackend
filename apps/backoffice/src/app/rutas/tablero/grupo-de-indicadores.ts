@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
+import { GraficoDeEvolucion } from '@aportaya/ui/grafico-de-evolucion/grafico-de-evolucion'
 import { Icono } from '@aportaya/ui/icono/icono'
 import { TarjetaKPI } from '@aportaya/ui/tarjeta-kpi/tarjeta-kpi'
 import { ICONO_DE_GRUPO } from './dominio/catalogo-de-tableros'
+import { seDibuja } from './dominio/evolucion'
 import type { Tarjeta } from './dominio/indicadores'
 import { textosTablero } from './textos'
 
@@ -14,7 +16,7 @@ import { textosTablero } from './textos'
 @Component({
   selector: 'ap-grupo-de-indicadores',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ChipEstado, Icono, TarjetaKPI],
+  imports: [ChipEstado, GraficoDeEvolucion, Icono, TarjetaKPI],
   template: `
     <section class="bloque" [attr.aria-label]="nombre()">
       <h2><ap-icono [nombre]="icono()" tamano="s5" />{{ nombre() }}</h2>
@@ -26,6 +28,9 @@ import { textosTablero } from './textos'
                 <ap-tarjeta-kpi [etiqueta]="k.nombre" [valor]="k.moneda ? k.valor! : k.texto!" [moneda]="k.moneda" [variacion]="k.variacion" [icono]="icono()" />
                 @if (k.casos !== undefined) { <p class="casos">{{ t.casos(k.casos) }}</p> }
                 @if (k.corregido) { <p class="casos">{{ t.corregido }}</p> }
+                @if (k.evolucion?.haceUnAnio) { <p class="casos">{{ t.haceUnAnio(k.evolucion!.haceUnAnio!) }}</p> }
+                @if (k.evolucion?.desde) { <p class="casos">{{ t.datosDesde(k.evolucion!.desde!) }}</p> }
+                @if (seDibuja(k.evolucion)) { <ap-grafico-de-evolucion [etiqueta]="conMoneda(k)" [puntos]="k.evolucion!.puntos" /> }
               }
               @case ('suprimido') {
                 <div class="sin-valor" role="group" [attr.aria-label]="conMoneda(k)">
@@ -51,11 +56,12 @@ import { textosTablero } from './textos'
   styles: `
     .bloque { display: grid; gap: var(--s3); }
     h2 { display: flex; align-items: center; gap: var(--s2); margin: 0; font-size: 1.15em; color: var(--text); }
-    .grilla { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--s4); }
-    .sin-valor { display: grid; gap: var(--s2); align-content: start; height: 100%; box-sizing: border-box; padding: var(--s4); border: var(--borde-fino) dashed var(--border); border-radius: var(--r-lg); background: var(--surface); }
+    .grilla { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); align-items: start; gap: var(--s4); }
+    .sin-valor { display: grid; gap: var(--s2); align-content: start; box-sizing: border-box; padding: var(--s4); border: var(--borde-fino) dashed var(--border); border-radius: var(--r-lg); background: var(--surface); }
     .sin-valor p, .casos { margin: 0; }
     .rotulo { display: flex; align-items: center; gap: var(--s1); color: var(--text-2); font-weight: 600; font-size: .9em; }
     .explicacion, .casos { color: var(--text-2); }
+    ap-grafico-de-evolucion { margin-top: var(--s2); }
     .casos { margin-top: var(--s1); font-size: .85em; }
   `,
 })
@@ -63,6 +69,7 @@ export class GrupoDeIndicadores {
   protected readonly t = textosTablero.porRol
   readonly nombre = input.required<string>()
   readonly tarjetas = input.required<readonly Tarjeta[]>()
+  protected readonly seDibuja = seDibuja
   protected readonly icono = computed(() => ICONO_DE_GRUPO[this.nombre()] ?? 'grafico')
 
   /** Dos monedas ocultas del mismo indicador serían dos tarjetas iguales. */

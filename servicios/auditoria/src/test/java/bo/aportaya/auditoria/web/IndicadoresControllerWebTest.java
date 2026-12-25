@@ -92,6 +92,7 @@ class IndicadoresControllerWebTest {
                 "Responsable de riesgos",
                 "v3",
                 false,
+                suprimido ? Optional.empty() : Optional.of("2025-11"),
                 OffsetDateTime.of(2026, 2, 1, 6, 0, 0, 0, ZoneOffset.UTC));
     }
 
@@ -123,6 +124,7 @@ class IndicadoresControllerWebTest {
                 .andExpect(jsonPath("$.provisorio").value(true))
                 .andExpect(jsonPath("$.indicadores[0].codigo").value("MORA_30"))
                 .andExpect(jsonPath("$.indicadores[0].valor").value("6.85"))
+                .andExpect(jsonPath("$.indicadores[0].datosDesde").value("2025-11"))
                 .andExpect(jsonPath("$.indicadores[0].definicionVersion").value("v3"))
                 .andExpect(jsonPath("$.indicadores[0].duenoFamilia").value("Responsable de riesgos"));
     }

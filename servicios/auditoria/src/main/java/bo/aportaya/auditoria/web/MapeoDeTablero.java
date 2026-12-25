@@ -57,6 +57,7 @@ final class MapeoDeTablero {
                 .map(m -> Indicador.MotivoOcultoEnum.fromValue(m.name()))
                 .ifPresent(cuerpo::setMotivoOculto);
         cuerpo.setCorregido(indicador.corregido());
+        indicador.datosDesde().ifPresent(cuerpo::setDatosDesde);
         cuerpo.setSerie(mapearSerie(indicador.serie()));
         return cuerpo;
     }

@@ -3,6 +3,7 @@ import { inject, type Signal } from '@angular/core'
 import type { Indicador, SalidaTablero } from 'clientes/angular/auditoria'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { EMBUDO, type Esperado } from './catalogo-de-tableros'
+import { evolucion, PERIODOS_ANTERIORES, type Evolucion } from './evolucion'
 
 /**
  * Tableros por rol · el contrato de CU-98 (`publicarTablero`, `GET /indicadores`, auditoria.yaml), con los tipos del
@@ -57,6 +58,7 @@ export type Tarjeta = {
   oculto?: MotivoOculto
   /** Por qué no hay valor, si el servicio dueño lo dijo. */
   motivo?: MotivoSinValor
+  evolucion?: Evolucion
   /** El dueño recalculó el período después de publicarlo. */
   corregido?: boolean
 }
@@ -72,11 +74,11 @@ export function tarjetas(salida: SalidaTablero | undefined, esperados: readonly 
     // Un importe trae una entrada por moneda: una tarjeta cada una, nunca una suma.
     const suyos = (salida?.indicadores ?? []).filter((i) => i.codigo === e.codigo)
     if (!suyos.length) return [{ codigo: e.codigo, nombre: e.nombre, grupo: e.grupo, estado: 'sinDatos' as const, motivo: motivos.get(e.codigo)?.motivo, corregido: motivos.get(e.codigo)?.corregido || undefined }]
-    return suyos.map((i) => tarjeta(i, e))
+    return suyos.map((i) => tarjeta(i, e, salida!.periodo))
   })
 }
 
-function tarjeta(i: IndicadorPublicado, e: Esperado): Tarjeta {
+function tarjeta(i: IndicadorPublicado, e: Esperado, periodo: string): Tarjeta {
   if (i.suprimidoPorPrivacidad || i.valor === undefined) {
     return {
       codigo: e.codigo,
@@ -102,6 +104,7 @@ function tarjeta(i: IndicadorPublicado, e: Esperado): Tarjeta {
     texto: exacto ? undefined : esDinero ? `${decimal(i.valor)} ${i.unidad}` : conUnidad(i.valor, i.unidad),
     variacion: variacionEnPalabras(i.variacionPeriodoAnterior),
     casos: i.casos,
+    evolucion: evolucion(i, periodo),
     corregido: i.corregido || undefined,
   }
 }
@@ -116,6 +119,13 @@ export function montoExacto(valor: string): string | undefined {
   const [, entero, dos = '', resto = ''] = m
   if (/[1-9]/.test(resto)) return undefined
   return `${entero}.${dos.padEnd(2, '0')}`
+}
+
+/** Un valor como se lee fuera de una tarjeta: «Bs 1.500,00», «USD 20,00», «23,33 %». */
+export function textoDelValor(valor: string, unidad: string): string {
+  if (!MONEDAS.has(unidad)) return conUnidad(valor, unidad)
+  const [entero, centavos] = (montoExacto(valor) ?? valor).split('.')
+  return `${unidad === 'BOB' ? 'Bs' : unidad} ${decimal(entero!)}${centavos ? `,${centavos}` : ''}`
 }
 
 /** Decimal con coma de Bolivia, sin pasar por `number` para no perder exactitud. */
@@ -133,9 +143,9 @@ export function conUnidad(valor: string, unidad: string): string {
     case 'PORCENTAJE':
       return `${n} %`
     case 'DIAS':
-      return `${n} días`
+      return n === '1' ? '1 día' : `${n} días`
     case 'VECES':
-      return `${n} veces`
+      return n === '1' ? '1 vez' : `${n} veces`
     case 'MILISEGUNDOS':
       return `${n} ms`
     default:
@@ -175,6 +185,6 @@ export function recursoTablero(periodo: Signal<string>) {
   const gateway = inject(GATEWAY)
   return httpResource<SalidaTablero>(() => ({
     url: `${gateway}/indicadores`,
-    params: { periodo: periodo(), dimension: 'GLOBAL', periodosDeSerie: 12 },
+    params: { periodo: periodo(), dimension: 'GLOBAL', periodosDeSerie: PERIODOS_ANTERIORES },
   }))
 }

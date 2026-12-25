@@ -37,6 +37,25 @@ for (const t of TABLEROS) {
       await todas(page, P, `${t.tipo}-datos`)
     })
 
+    if (t.tipo === 'financiero') {
+      test('evolución: se recorre con el teclado, dice el hueco y la tabla trae lo mismo', async ({ page }) => {
+        await abrir(page, t.permiso, '/tablero/financiero', { '/indicadores': { cuerpo: t.datos } })
+        const tarjeta = page.locator('[data-indicador="SALDO_CARGADO"]').first()
+        const grafico = tarjeta.getByRole('slider', { name: 'Evolución de Saldo cargado (BOB)' })
+        await expect(tarjeta.getByText('Hay datos desde septiembre de 2025')).toBeVisible()
+        await expect(tarjeta.getByText('Mismo mes del año pasado: Bs 98.000,00')).toBeVisible()
+        await grafico.focus()
+        await expect(grafico).toHaveAttribute('aria-valuetext', /septiembre de 2026: Bs 184\.500,00/)
+        for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowLeft')
+        await expect(grafico).toHaveAttribute('aria-valuetext', 'marzo de 2026: Sin datos publicados')
+        await tarjeta.getByText('Ver en tabla').click()
+        await expect(tarjeta.getByRole('row')).toHaveCount(14)
+        await expect(tarjeta.getByRole('row', { name: 'marzo de 2026 Sin datos publicados' })).toBeVisible()
+        await capturar(page, P, 'financiero-evolucion', 'movil', 'light')
+        await capturar(page, P, 'financiero-evolucion', 'escritorio', 'dark')
+      })
+    }
+
     test('vacío: el período sin indicadores orienta, no muestra ceros', async ({ page }) => {
       await abrir(page, t.permiso, `/tablero/${t.tipo}`, { '/indicadores': { cuerpo: VACIO }, ...extra })
       await expect(page.getByText(/Todavía no hay indicadores de este período/)).toBeVisible()

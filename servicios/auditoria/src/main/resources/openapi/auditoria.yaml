@@ -1793,6 +1793,12 @@ components:
           description: >-
             Verdadero si el dueño recalculo el periodo despues de publicarlo y dio otro
             valor. `calculadoEn` es la fecha de la correccion.
+        datosDesde:
+          type: string
+          maxLength: 10
+          description: >-
+            El primer periodo de esta granularidad con un valor que quien pregunta puede ver.
+            Lo anterior no es cero: no se midio o no se publico. Ausente si el valor se suprimio.
         calculadoEn: { type: string, format: date-time }
 
     PaginaDeBitacora:

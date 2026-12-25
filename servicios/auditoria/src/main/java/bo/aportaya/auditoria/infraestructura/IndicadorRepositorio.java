@@ -198,6 +198,32 @@ public class IndicadorRepositorio {
         return descendente.reversed();
     }
 
+    /** El primer periodo de esa granularidad con un valor que ese publico puede ver. */
+    public Optional<String> primerPeriodo(
+            DSLContext dsl,
+            String codigo,
+            String dimension,
+            UUID dimensionId,
+            String unidad,
+            int largo,
+            Publico publico) {
+        var periodo = DSL.field("k.periodo", String.class);
+        return Optional.ofNullable(dsl.select(DSL.min(periodo))
+                .from(DSL.table(TABLA).as("k"))
+                .join(DSL.table(DEFINICION).as("dk"))
+                .on(DSL.field("dk.id").eq(DSL.field("k.definicion_indicador_id")))
+                .leftJoin(DSL.table(PUBLICADOS).as("p"))
+                .on(ES_SU_PUBLICACION)
+                .where(DSL.field("k.codigo").eq(codigo))
+                .and(DSL.field("k.dimension").eq(dimension))
+                .and(condicionDeDimension(dimensionId))
+                .and(UNIDAD.eq(unidad))
+                .and(DSL.length(periodo).eq(largo))
+                .and(directo(publico).or(PUBLICADO))
+                .andNot(IndicadorSinValorRepositorio.RETIRADO.and(directo(publico)))
+                .fetchOne(0, String.class));
+    }
+
     /** El valor guardado mas reciente anterior al periodo, si existe. Puede no ser el inmediato: lo dice su periodo. */
     public Optional<PuntoDeSerie> anteriorA(
             DSLContext dsl,

@@ -174,6 +174,16 @@ public class CU98PublicarTablero {
                 fila.definicionVersion(),
                 // Que se corrigio se dice; el valor anterior, no: restando se veria la operacion que lo cambio.
                 fila.cantidadCorrecciones() > 0,
+                suprimido
+                        ? Optional.empty()
+                        : indicadores.primerPeriodo(
+                                dsl,
+                                fila.codigo(),
+                                dimension.name(),
+                                dimensionId,
+                                fila.unidad(),
+                                entrada.periodo().length(),
+                                publico),
                 fila.calculadoEn());
     }
 
@@ -260,5 +270,6 @@ public class CU98PublicarTablero {
             String duenoFamilia,
             String definicionVersion,
             boolean corregido,
+            Optional<String> datosDesde,
             OffsetDateTime calculadoEn) {}
 }

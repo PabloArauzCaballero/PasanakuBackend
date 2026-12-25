@@ -118,6 +118,10 @@ class CUOcultamientoDeIndicadoresTest extends BaseDeOcultamiento {
         llega("2044-04", "15", "BOB", 8);
         llega("2044-03", "77", "BOB", 8);
 
+        // El primer mes que ve cada uno: el oculto no dice que existe.
+        llega("2043-12", "4", "BOB", 1);
+        assertThat(ve(Publico.AREAS, "2044-04").datosDesde()).contains("2044-01");
+        assertThat(ve(Publico.LIBRO, "2044-04").datosDesde()).contains("2043-12");
         var marzo = ve(Publico.AREAS, "2044-03");
         assertThat(marzo.serie()).extracting(PuntoDeSerie::periodo).containsExactly("2044-01");
         assertThat(marzo.variacionPeriodoAnterior()).isEmpty();
