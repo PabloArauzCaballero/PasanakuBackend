@@ -1,4 +1,4 @@
-# Lo que falta aprobar para TEST: 33
+# Lo que falta aprobar para TEST: 32
 
 Mirado contra GitHub el 25/12, 22:20 UTC, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
@@ -21,7 +21,6 @@ Mirado contra GitHub el 25/12, 22:20 UTC, con las correcciones de F1. «Unión»
 | 58 | Una dependencia caída no hace que Kong deje afuera a un servicio entero | E10 | R4 ya dio conforme | 8 y 9, como commit suelto | Que E10 y R4 digan por escrito que la cierra |
 | 209 | El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal | E10 y T1 | R4 | última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8) |
 | 210 | El detalle de un integrante del grupo responde en la app, respetando quién puede ver el contacto y con qué consentimiento | T1 | R4; R2 ya aprobó la app | última (#1179) | R4 en el servidor |
-| 219 | Los reembolsos de cuota cumplen la misma separación de personas que los reversos y las comisiones | E5 | R5 | última, si R5 la aprueba; no frena, salvo que R5 indique lo contrario | Vistos. `grupos` se despliega antes que `aportes` |
 | 203 | Toda recarga cobrada por el proveedor termina acreditada una sola vez o visible para Tesorería con alarma y aviso, también si se confirma ta | E6 | R1, R7 y T2 | última (#1186, 3a3b02238) | En revisión |
 | 214 | Cumplimiento resuelve una apelación desde el backoffice, con otra persona, y quien apeló ve el resultado en la app | E16 | R6 y R4 | última | Los vistos sobre 17fee4237 |
 | 215 | La campana de la app muestra los avisos de la persona, los conserva al cerrar y cuenta bien los no leídos | E8, con V1 | R2 | última | En el mismo commit que la 63 |

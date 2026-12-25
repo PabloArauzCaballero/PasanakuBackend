@@ -1087,7 +1087,7 @@ Tiene que salir: seis líneas `igual`. Si alguna difiere, repetir el paso 4-C co
 Tarda: construye los 17 servicios y los sitios, de a uno. Tiene que terminar en `listo en <código>`. El orden entre servicios
 ya lo pone el despliegue, no hay que hacer nada. Por eso no importa que cada cambio pida su propio orden: el esquema va siempre primero y los
 servicios se reemplazan todos juntos, con la entrada cerrada. **No desplegar servicios sueltos a mano desde Coolify**: ahí sí el orden importa
-(`entregas` antes que `nucleo-financiero`; `aportes` y `nucleo-financiero` juntos; `identidad` antes que `nucleo-financiero`, `cumplimiento` antes que `publicidad`, `garantia` antes que el backoffice, `grupos` antes que `aportes`, y `publicidad` al final; todo después del esquema).
+(`entregas` antes que `nucleo-financiero`; `aportes` y `nucleo-financiero` juntos; `identidad` antes que `nucleo-financiero`, `cumplimiento` antes que `publicidad`, `garantia` antes que el backoffice, `grupos` antes que `aportes` (al revés no se puede aprobar ningún reembolso de cuota, condición 219); con la 102, `tarifas` antes que `cumplimiento`; y `publicidad` al final; todo después del esquema).
 
 Si dice `SIN DESPLEGAR` y `faltan en Coolify variables de cuentas de servicio`, no se tocó nada: cargar en Coolify las que nombra y repetir el comando.
 Si no se puede resolver en el momento, reabrir como estaba: `docker start $(docker ps -aq --filter name='^gateway-' | head -1)`, y seguir con el paso 8 para volver a

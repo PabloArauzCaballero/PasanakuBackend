@@ -19,7 +19,6 @@ FILAS = '''
 58 | E10 | R4 ya dio conforme | 8 y 9, como commit suelto | Que E10 y R4 digan por escrito que la cierra
 209 | E10 y T1 | R4 | última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
 210 | T1 | R4; R2 ya aprobó la app | última (#1179) | R4 en el servidor
-219 | E5 | R5 | última, si R5 la aprueba; no frena, salvo que R5 indique lo contrario | Vistos. `grupos` se despliega antes que `aportes`
 203 | E6 | R1, R7 y T2 | última (#1186, 3a3b02238) | En revisión
 214 | E16 | R6 y R4 | última | Los vistos sobre 17fee4237
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63

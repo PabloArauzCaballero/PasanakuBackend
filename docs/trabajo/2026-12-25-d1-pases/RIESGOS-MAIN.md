@@ -227,3 +227,12 @@ Solo leen, y las dos tienen que dar `0`. Si no:
 
 - [ ] `CONSUMO_DE_ASIENTOS_HABILITADO` y el consumo de aportes, encendidos: con cualquiera apagado, `nucleo-financiero` no arranca en producción. No se apagan para hacerlo arrancar.
 - [ ] `CUENTAS_LOGICAS_APTO_PRODUCCION=true` se carga recién cuando Contabilidad confirme las cuentas por escrito (condición 21). Sin cargarla vale `false` y no arranca, a propósito.
+
+## 21. La cotización oficial (condición 102, E18)
+
+Requisito de red de producción: `tarifas`, y ningún otro servicio, sale por HTTPS (443) a `www.bcb.gob.bo`, solo a la portada, a las 08:00 y a las 12:00 de La Paz.
+Se cambian con `TIPO_CAMBIO_BCB_URL` y `TIPO_CAMBIO_BCB_CRON`; las omisiones ya son esas.
+
+Antes de abrir, tiene que haber una cotización vigente con su fuente. Si la descarga no anda, Tesorería la carga desde el backoffice. Se mira con la consulta «Tipo de cambio» del paso 3 de la guía.
+
+Orden de la 102: esquema, `tarifas`, `cumplimiento`. El despliegue completo lo respeta; solo importa si se despliega a mano. La rama de E18 todavía suma un cambio: revisar esta sección cuando cierre.

@@ -88,6 +88,7 @@ APROBADA = {'34': '#1098, R4; dentro de la 6',
             '94': '#1177: R5, R6 y R7 completos; visto por mensaje a F1',
             '104': '#1177: R5, R6 y R7 completos; visto por mensaje a F1',
             '121-A': '#1177: R5, R6 y R7 completos; visto por mensaje a F1',
+            '219': '6f9a3f239, R5, a falta de CI; visto por mensaje de la orquestadora; última unión',
             '229': '#1032 en bdf2e2d70, R4; última unión',
             '234': '#1014 en a0e97c1e3, R1, y #1023 en 7466e00e1, R3, que choca con `dev`: lo rehace E5 y vuelve a revisión; última unión'}
 SERVIDOR = {'144': 'crear y comparar los canales, paso 5-B',
@@ -125,7 +126,6 @@ ENVIADAS = {'7': '#977 ya en `dev`; falta confirmar el alta de proveedor complet
             '216': 'E7; revisan R4 y R2',
             '217': 'E6 y E14; revisan R3 y R7',
             '218': 'E7; revisa R4',
-            '219': 'E5; revisa R5',
             '202': 'V1 publicada; E2 a medias y E10 escrita, las dos sin subir',
             '227': '#1184, de Pablo, hacia `dev`',
             '228': 'depende de lo que mida E1'}
