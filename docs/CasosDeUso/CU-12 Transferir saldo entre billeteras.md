@@ -46,6 +46,18 @@ normas: [UIF art. 53 inc. g, límites BCB]
    [[CU-42 Detectar umbral y registrar ROG]].
 5. Se notifica a ambas partes.
 
+## Confirmación con segundo factor (3.0.0)
+
+Transferir y pagar por QR se confirman siempre con segundo factor, sin importar el monto (decisión del usuario, 2026-12-25). Antes de confirmar, la app pide el `destinoDeConfirmacion` (`POST /billetera/transferencias/destino` o la lectura del QR) y lo liga en el desafío de identidad (`TRANSFERENCIA` o `PAGO_QR`) junto con la billetera, el importe, la moneda y la clave. La evidencia se gasta en la transacción del movimiento.
+
+## Pago a un negocio por su QR (2.2.0)
+
+1. El negocio (ADMIN o VENTAS, socio ACTIVO) emite su QR: estático para el mostrador o dinámico con importe.
+2. La persona lo lee y ve el nombre verificado del negocio, consultado a `publicidad` en ese momento.
+3. Confirma con su segundo factor (3.0.0), siempre y también si cobra una persona: la evidencia queda ligada a la billetera, el QR y su destinatario, el importe, la moneda y la clave, y sirve una sola vez.
+4. Al pagar se debita su saldo y el negocio lo tiene **disponible al instante**, sin retención: la compra en la tienda, en cambio, sigue retenida hasta confirmar la entrega.
+5. En la misma transacción nace el asiento (debe saldo de usuarios; haber obligación con aliados y comisión, si la hay).
+
 ## Flujos alternativos
 
 | # | Situación | Resultado |
@@ -89,6 +101,14 @@ export const ErroresCU12 = {
   CLAVE_DE_OTRO_RESCATE: 'AP-CU12-06',
   CUSTODIA_NO_CONFIGURADA: 'AP-CU12-07',
   SOLO_SERVICIO: 'AP-CU12-08',
+  QR_YA_USADO: 'AP-CU12-09',
+  QR_INTEROPERABLE_NO_HABILITADO: 'AP-CU12-10',
+  IMPORTE_NO_CONFIRMADO: 'AP-CU12-11',
+  NEGOCIO_NO_VERIFICABLE: 'AP-CU12-12',
+  NEGOCIO_NO_HABILITADO: 'AP-CU12-13',
+  REPARTO_NO_VERIFICABLE: 'AP-CU12-14',
+  SEGUNDO_FACTOR_REQUERIDO: 'AP-CU12-15',
+  SEGUNDO_FACTOR_INVALIDO: 'AP-CU12-16',
 } as const
 ```
 
@@ -102,6 +122,14 @@ export const ErroresCU12 = {
 | `CLAVE_DE_OTRO_RESCATE` | La clave, o el rescate, ya identifica otro importe o destino |
 | `CUSTODIA_NO_CONFIGURADA` | No hay custodia de inversión activa en esa moneda |
 | `SOLO_SERVICIO` | Acreditar un rescate lo hace la identidad de servicio de inversiones, nunca el titular que lo espera |
+| `QR_YA_USADO` | El QR dinámico ya se pagó |
+| `QR_INTEROPERABLE_NO_HABILITADO` | El QR es de otro sistema de pagos: no se procesa |
+| `IMPORTE_NO_CONFIRMADO` | El importe falta, es cero o no es el del QR |
+| `NEGOCIO_NO_VERIFICABLE` | `publicidad` no pudo decir si el negocio puede cobrar: no se paga |
+| `NEGOCIO_NO_HABILITADO` | El negocio del QR no existe o no está activo |
+| `REPARTO_NO_VERIFICABLE` | `tarifas` no contestó la comisión del pago al negocio: no se paga |
+| `SEGUNDO_FACTOR_REQUERIDO` | Pagar por QR o transferir sin evidencia de segundo factor |
+| `SEGUNDO_FACTOR_INVALIDO` | La evidencia venció, ya se usó, o confirma otro destino, importe, billetera, clave o acto |
 
 El rescate de una inversión tiene además dos rechazos: `AP-CU12-17`, si no dice de qué orden sale o esa orden no es del titular
 que cobra, y `AP-CU12-18`, si el importe supera el capital de **esa** orden que queda en la custodia (`R-BIL-39`). Entran a la
@@ -205,6 +233,38 @@ Dada una custodia de inversión con fondos suficientes
 Cuando el servicio de inversiones acredita un rescate de Bs 300 al titular
 Entonces el titular recibe Bs 300 y la custodia baja Bs 300
 Y la transacción cuadra
+
+# Pago a un negocio por el QR del local (nucleo-financiero 2.2.0)
+Dado un QR con importe emitido por un negocio verificado
+Cuando la persona lo lee y lo paga con su saldo
+Entonces ve el nombre del negocio, y el negocio tiene el importe disponible al instante, sin retención
+Y queda un asiento: debe el saldo de la persona y haber la obligación con el negocio
+
+Dado un pago a un negocio con comisión en el tarifario
+Cuando se paga
+Entonces la comisión es su propia línea del asiento y el negocio recibe el resto
+Y si la comisión no se puede cotizar no se paga (AP-CU12-14)
+
+Dado un entorno de prueba con su negocio de prueba activo
+Cuando se pide su QR
+Entonces se paga por el mismo camino que el de cualquier negocio
+Y si el negocio no está activo no se emite
+
+Dado un pago a un negocio que se cobró por error
+Cuando dos operadores lo reversan
+Entonces la persona recupera el importe, el negocio lo pierde y nace el contra-asiento exacto
+
+# Segundo factor del pago por QR (nucleo-financiero 3.0.0): siempre, sin importar el monto
+Dado un QR de una persona o de un negocio
+Cuando quien paga lo confirma con su segundo factor
+Entonces se paga una vez y la evidencia queda gastada
+Y repetir la misma clave devuelve el mismo pago sin pedir otra
+
+# Segundo factor de la transferencia (nucleo-financiero 3.0.0): siempre, sin importar el monto
+Dada una transferencia a otra persona
+Cuando quien la envía la confirma con su segundo factor
+Entonces se hace una vez y la evidencia queda gastada
+Y repetir la misma clave devuelve la misma transferencia sin pedir otra
 ```
 
 ## Ver también

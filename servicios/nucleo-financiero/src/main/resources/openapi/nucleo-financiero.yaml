@@ -3,6 +3,7 @@
 # otro carril genere el cliente y programe contra vos sin esperar a que termines.
 #
 # Prefijos reservados de este servicio: /billetera /custodia /puntos-atencion /contabilidad
+#   /recargas-de-prueba /billeteras-de-socio /pagos-de-prueba
 #   Una ruta fuera de ellos es un rechazo automatico, no una discusion de diseno.
 #   Toda ruta exige sesion: 401 sin token, 403 con rol insuficiente.
 #
@@ -22,6 +23,8 @@
 #   AP-CU24-05  REVERSA_NO_COINCIDE  · las partidas del evento de reversa no son el inverso del original
 #   AP-CU24-06  ORIGEN_PENDIENTE     · el asiento que el evento reversa todavia no llego: se reintenta
 #   AP-CU24-07  EVENTO_ILEGIBLE      · el asiento propuesto por el evento no se puede leer
+#   AP-CU24-08  FILTRO_DE_LISTADO_INVALIDO · listarAsientos: rango de fechas al reves (2.2.0)
+#   AP-CU24-09  ASIENTO_NO_ENCONTRADO · 404 de verAsiento (2.2.0)
 #
 # CU-11 · el despacho al proveedor y la confirmacion del pago NO tienen ruta HTTP (los
 # corre el flujo de retiros y la reconciliacion). Sus codigos viven aca por la misma razon:
@@ -29,24 +32,63 @@
 #   AP-CU11-09  PAGO_NO_CONFIRMABLE  · la orden no esta EN_PROCESO, o el proveedor respondio
 #                                      algo que no coincide con la orden
 #   AP-CU11-15  PROVEEDOR_DE_DESEMBOLSO_NO_CONFIGURADO · no hay proveedor de desembolso
-#                                      contratado (P-15): la orden queda AUTORIZADA y retenida
+#                                      contratado (P-15): solicitarRetiro se rechaza SIN retener (2.2.0)
+#   AP-CU11-18  DESTINO_NO_VERIFICABLE · entregas no respondio por la cuenta de cobro: no se retiene nada (2.2.0)
+#   AP-CU11-19  DESEMBOLSO_DE_PRUEBA_NO_APLICA · la orden no admite el desembolso simulado (2.2.0)
+#   AP-CU11-20  CURSOR_NO_VALIDO     · listarMisRetiros: el cursor no se puede leer (2.2.0)
+#   AP-CU12-12  NEGOCIO_NO_VERIFICABLE · no se pudo confirmar que el negocio este activo: no se paga (2.2.0)
+#   AP-CU12-13  NEGOCIO_NO_HABILITADO · el negocio del QR no existe o no esta ACTIVO (2.2.0)
+#   AP-CU12-15  SEGUNDO_FACTOR_REQUERIDO · pagarQr o transferirSaldo sin evidenciaMfa: no se mueve saldo (3.0.0)
+#   AP-CU12-16  SEGUNDO_FACTOR_INVALIDO · la evidencia vencio, se uso, o confirma otra cosa: no se mueve saldo (3.0.0)
+#   AP-CU13-12  SEGUNDO_FACTOR_REQUERIDO · retenerSaldo de una compra sin evidenciaMfa (3.0.0)
+#   AP-CU13-13  SEGUNDO_FACTOR_INVALIDO · idem, vencida, usada o de otra cosa: no se aparta saldo (3.0.0)
+#   AP-CU12-14  REPARTO_NO_VERIFICABLE · tarifas no informo la comision del pago al negocio y no hay un pago hecho con esa clave (2.2.0).
+#                                            No afirma que no se cobro: reintentar con la MISMA clave devuelve el comprobante si ya se hizo
 #   AP-CU10-09  RECARGA_NO_ENCONTRADA · 404 de verRecarga: la orden no existe o no es de quien pregunta (1.11.0)
 #   AP-CU10-10  CURSOR_INCOMPLETO    · listarRecargas: despuesDeFecha y despuesDeId van juntos o ninguno (1.12.0)
 #   AP-CU11-16  RETIRO_NO_ENCONTRADO · 404 de consultarRetiro: la orden no existe (1.6.0, EJEC10)
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 2.3.0
+  version: 3.1.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    2.3.0 (2026-12-25) · EL RESCATE DE UNA INVERSION SALE DE SU PROPIO CAPITAL (R-BIL-39, ADR-094). `acreditarRescate` recibe
+    3.1.0 (2026-12-25) · EL RESCATE DE UNA INVERSION SALE DE SU PROPIO CAPITAL (R-BIL-39, ADR-094). `acreditarRescate` recibe
     `ordenInversionId`: la custodia es una cuenta comun y sin ese dato el rendimiento de una persona se pagaba con el capital de
     otra. El campo es opcional en el esquema para no romper el formato, pero sin el el pedido se rechaza con AP-CU12-17 y no se
     mueve nada: el unico consumidor, `inversiones`, lo deja pendiente y lo reintenta. Pasado el capital que queda de esa orden,
-    AP-CU12-18. Reversar una inversion ya rescatada se rechaza con AP-CU14-07. (2.2.0 es del dinero de punta a punta, #976.)
+    AP-CU12-18. Reversar una inversion ya rescatada se rechaza con AP-CU14-07.
+
+
+    3.0.0 (2026-12-25) · PAGAR POR QR, TRANSFERIR Y COMPRAR PIDEN SIEMPRE SEGUNDO FACTOR (decision del usuario, sin importar
+    el monto). CAMBIO INCOMPATIBLE (regla 98.1.3), por eso major: `pagarQr`, `transferirSaldo` y `retenerSaldo` con motivo
+    `COMPRA_A_ALIADO` sin `evidenciaMfa` se rechazan (AP-CU12-15; la compra, AP-CU13-12) y no se mueve ni se aparta saldo.
+    COMO SE CONFIRMA: (a) se pide el `destinoDeConfirmacion` (`leerQr`, `consultarDestinoDeTransferencia` o
+    `consultarDestinoDeCompra`); (b) se abre en identidad 2.7.0 un desafio con `proposito` PAGO_QR, TRANSFERENCIA o COMPRA y su
+    `ligadura`: `cuentaBilleteraId` = la que paga, `instrumentoDestinoId` = `destinoDeConfirmacion`, `monto`, `moneda` y
+    `claveIdempotencia` = la `Idempotency-Key` del acto; (c) se manda la evidencia. Es de un solo uso y se gasta con el
+    movimiento: si no se paga, sigue sirviendo hasta vencer. Vencida, ya usada, sin ligar, de otra persona, de otro proposito,
+    billetera, destino, importe o clave: AP-CU12-16 (compra, AP-CU13-13). Repetir un acto ya hecho con la misma clave devuelve
+    el original sin pedir evidencia. COMPRA: publicidad transporta `evidenciaMfa`, `publicacionId` y `claveDeCompra` (la
+    `Idempotency-Key` que uso la persona) y no los guarda ni los registra; aca se verifican. CONVIVENCIA: solo en los perfiles de
+    prueba, `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` en false admiten la ausencia mientras se
+    actualizan la app y publicidad; en produccion ese valor impide arrancar. Una evidencia presente se valida siempre. ORDEN DE
+    DESPLIEGUE: base, identidad 2.7.0, nucleo-financiero, publicidad y app. Consumidores: app (transferir), publicidad (comprar).
+    `SalidaPagoQr` suma `pagadoEn`.
+
+
+    2.2.0 (2026-12-25, sin publicar aparte) · DINERO DE PUNTA A PUNTA, aditivo en la forma. (1) RETIRO (CU-11): `instrumentoDestinoId` de
+    `solicitarRetiro` es la `cuentaId` de `GET /cuentas-bancarias/mia` (entregas): la cuenta de cobro propia, VERIFICADA y
+    pasado su enfriamiento; cualquier otra se rechaza con AP-CU11-04 (supuesto a confirmar: la cuenta de retiro es la de
+    cobro). La orden AUTORIZADA sale sola hacia el proveedor (EN_PROCESO) y termina PAGADA o RECHAZADA. Sin proveedor
+    habilitado se rechaza con AP-CU11-15 ANTES de retener (antes se retenia sin fecha). Nuevas `listarMisRetiros` y
+    `verMiRetiro`. (2) `simularDesembolso` y `emitirQrDeNegocioDePrueba` (`/pagos-de-prueba`), solo en ambientes de prueba
+    con su flag. (3) QR DE UN NEGOCIO: `emitirQrDeSocio` (portal); `leerQr` y `pagarQr` lo aceptan y suman `negocio`
+    opcional. Pagar en el local acredita al negocio AL INSTANTE; la compra en la tienda sigue retenida hasta la entrega.
+    (4) LIBRO DE ASIENTOS: `listarAsientos` y `verAsiento` (CU-24) para operadores, con rastro de lectura.
 
 
     2.0.0 (2026-12-10) · F2.L4.M01 (ADR-055/P-09, D5; supuesto a confirmar con Pablo): SE RETIRA LA DOBLE APROBACION HUMANA DE
@@ -443,6 +485,8 @@ paths:
         [CONTRATO] Retener no es debitar: el dinero sigue siendo del titular y por eso
         se ve como retenido y no desaparece. Lo que cambia es que deja de estar
         disponible mientras dure el motivo.
+        Una compra (`COMPRA_A_ALIADO`) pide siempre el segundo factor de quien compra (3.0.0, `proposito: COMPRA`). Los
+        otros motivos no cambian.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -459,7 +503,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU13-01 SALDO_INSUFICIENTE · AP-CU13-02 VENCIMIENTO_REQUERIDO
-          # AP-CU13-03 RETENCION_YA_EJECUTADA
+          # AP-CU13-03 RETENCION_YA_EJECUTADA · AP-CU13-12 SEGUNDO_FACTOR_REQUERIDO · AP-CU13-13 SEGUNDO_FACTOR_INVALIDO
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -752,6 +796,10 @@ paths:
         antes de retener, entre las dos cosas la persona podria gastar el mismo
         saldo en otra operacion y el retiro saldria contra un disponible que ya no
         existe. El proveedor se instruye FUERA de la transaccion (invariante 6).
+
+
+        2.2.0 · `instrumentoDestinoId` es la `cuentaId` de `GET /cuentas-bancarias/mia`. La evidencia step-up se pide
+        a identidad ligada a ese mismo identificador, el importe, la billetera y la Idempotency-Key.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -772,6 +820,8 @@ paths:
           # AP-CU11-05 BLOQUEO_DE_AUTORIDAD        · AP-CU11-06 ENCAJE_INCUMPLIDO
           # AP-CU11-07 MFA_INVALIDO (H2: evidencia provista pero no valida)
           # AP-CU11-13 la Idempotency-Key ya identifica otro retiro (otro importe, destino o cotizacion)
+          # AP-CU11-15 PROVEEDOR_DE_DESEMBOLSO_NO_CONFIGURADO (no se retuvo nada) · AP-CU11-18 DESTINO_NO_VERIFICABLE
+          # AP-CU24-02 la moneda no tiene cuenta del mayor: no se retiene
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -806,6 +856,118 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /billetera/{cuentaId}/retiros:
+    get:
+      operationId: listarMisRetiros             # CU-11 (2.2.0)
+      summary: Los retiros de una billetera propia, del mas nuevo al mas viejo
+      description: >-
+        Solo el titular: una billetera ajena o inexistente responde 404 igual. El destino, siempre enmascarado. Orden
+        (solicitadoEn, id) descendente; `proximoCursor` ausente = no hay mas.
+      parameters:
+        - { name: cuentaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - { name: cursor, in: query, required: false, schema: { type: string, maxLength: 200 } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeMisRetiros' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU11-20 CURSOR_NO_VALIDO
+        '404':
+          description: AP-CU11-16 · no existe o no es tuya
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/{cuentaId}/retiros/{ordenId}:
+    get:
+      operationId: verMiRetiro                  # CU-11 (2.2.0)
+      summary: Un retiro propio y en que estado esta
+      description: >-
+        AUTORIZADA = saldo retenido, por salir. EN_PROCESO = el proveedor lo tiene; todavia no se sabe el final.
+        PAGADA = salio hacia la cuenta. RECHAZADA = no salio y el saldo volvio al disponible. REVERSADA = se habia
+        pagado y se devolvio.
+      parameters:
+        - { name: cuentaId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: ordenId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: El retiro
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MiRetiro' }
+        '404':
+          description: AP-CU11-16 · no existe o no es tuyo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /pagos-de-prueba/retiros/{ordenId}/desembolso:
+    post:
+      operationId: simularDesembolso            # CU-11 · solo ambientes de prueba (2.2.0)
+      summary: El proveedor de PRUEBA paga o rechaza un retiro propio
+      description: >-
+        [CONTRATO] Existe SOLO con perfil local/test y `RETIRO_DESEMBOLSO_MODO=prueba`; en cualquier otro ambiente
+        responde 404, igual que una ruta inexistente, y con ese flag fuera de esos perfiles el proceso no arranca.
+        No es un segundo camino para mover saldo: solo cambia lo que contesta el proveedor de prueba; el pago, su
+        asiento y la devolucion son los de siempre. Repetirlo con el mismo resultado devuelve el mismo retiro; un
+        retiro ya cerrado no cambia de final (AP-CU11-19).
+      parameters:
+        - { name: ordenId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDesembolsoDePrueba' }
+      responses:
+        '200':
+          description: El retiro, ya PAGADA o RECHAZADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MiRetiro' }
+        '404':
+          description: El ambiente no simula desembolsos, o el retiro no existe o no es tuyo (AP-CU11-16)
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU11-19 el retiro ya termino con otro resultado
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /pagos-de-prueba/qr-de-negocio:
+    post:
+      operationId: emitirQrDeNegocioDePrueba    # CU-12 · solo ambientes de prueba (2.2.0)
+      summary: Un QR de un negocio de prueba, para pagarlo con saldo
+      description: >-
+        [CONTRATO] Existe SOLO con perfil local/test y `QR_NEGOCIO_DE_PRUEBA_SOCIO` configurado; si no, 404. Hace de
+        caja del local: emite el QR del negocio configurado y se paga con `leerQr` y `pagarQr`, sin ningun atajo. Con
+        `monto` es DINAMICO; sin `monto`, ESTATICO.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaQrDeNegocioDePrueba' }
+      responses:
+        '201':
+          description: QR emitido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaQrEmitido' }
+        '404':
+          description: El ambiente no tiene negocio de prueba
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU12-07 importe o concepto invalidos
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /billetera/transferencias:
     post:
       operationId: transferirSaldo             # CU-12
@@ -814,7 +976,9 @@ paths:
         La unica operacion donde el dinero no entra ni sale del sistema: cambia de
         bolsillo, y el saldo total permanece constante. Las dos cuentas se bloquean
         en orden de identificador — dos transferencias cruzadas que bloqueen cada
-        una primero la suya se esperan para siempre.
+        una primero la suya se esperan para siempre. Siempre pide segundo factor (3.0.0), tambien hacia un grupo: la
+        evidencia (`proposito: TRANSFERENCIA`) confirma la billetera, el `destinoDeConfirmacion`, el importe, la moneda y
+        la `Idempotency-Key`. Si el alias paso a ser de otra persona despues de confirmar, se rechaza.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -832,7 +996,52 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU12-01 SALDO_INSUFICIENTE          · AP-CU12-02 DESTINO_INEXISTENTE
           # AP-CU12-03 CUENTA_DESTINO_NO_OPERATIVA · AP-CU12-04 LIMITE_EXCEDIDO
-          # AP-CU12-05 P2P_NO_HABILITADO
+          # AP-CU12-05 P2P_NO_HABILITADO · AP-CU12-15 SEGUNDO_FACTOR_REQUERIDO · AP-CU12-16 SEGUNDO_FACTOR_INVALIDO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/transferencias/destino:
+    post:
+      operationId: consultarDestinoDeTransferencia   # CU-12 (3.0.0)
+      summary: A quien va una transferencia, antes de confirmarla
+      description: >-
+        No mueve nada. Resuelve el alias o el grupo a su cuenta y devuelve el identificador que se confirma con el segundo
+        factor. El destino viaja en el cuerpo, nunca en la URL.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDestinoDeTransferencia' }
+      responses:
+        '200':
+          description: El destino, con la cuenta enmascarada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DestinoPorConfirmar' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU12-02 DESTINO_INEXISTENTE
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/compras/destino:
+    post:
+      operationId: consultarDestinoDeCompra          # CU-13 / CU-139 (3.0.0)
+      summary: El identificador de una compra, para confirmarla con el segundo factor
+      description: >-
+        No mueve ni consulta nada: resume la publicacion y su negocio en el `destinoDeConfirmacion` que va en la ligadura.
+        No dice si la publicacion existe ni si esta a la venta: eso lo decide publicidad al comprar.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDestinoDeCompra' }
+      responses:
+        '200':
+          description: El identificador
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DestinoPorConfirmar' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1098,6 +1307,7 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU12-07 QR_NO_VALIDO · AP-CU12-08 QR_VENCIDO · AP-CU12-09 QR_YA_USADO
           # AP-CU12-10 QR_INTEROPERABLE_NO_HABILITADO
+          # AP-CU12-12 NEGOCIO_NO_VERIFICABLE · AP-CU12-13 NEGOCIO_NO_HABILITADO (QR de un negocio)
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1109,8 +1319,11 @@ paths:
       description: >-
         [CONTRATO] Es una transferencia comun entre billeteras (CU-12), atada al QR en la misma
         transaccion. Un QR dinamico se paga por SU importe, que quien paga tiene que confirmar;
-        y una sola vez: el segundo pago, de quien sea, se rechaza. Repetir la misma
-        `Idempotency-Key` devuelve el mismo comprobante sin mover plata de nuevo.
+        y una sola vez: el segundo pago, de quien sea, se rechaza. Si el QR es de un NEGOCIO (2.2.0), le acredita el
+        saldo al instante, sin retencion, y deja su asiento en el mayor. Siempre pide segundo factor (3.0.0): la
+        evidencia confirma la billetera que paga, el QR y su destinatario, el importe, la moneda y la
+        `Idempotency-Key`, y sirve una sola vez. Repetir la misma `Idempotency-Key` devuelve el mismo comprobante
+        sin mover plata de nuevo y sin pedir otra evidencia.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -1127,7 +1340,9 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU12-01 SALDO_INSUFICIENTE · AP-CU12-02 destino o titular · AP-CU12-07..10 del QR
-          # AP-CU12-11 IMPORTE_NO_CONFIRMADO
+          # AP-CU12-11 IMPORTE_NO_CONFIRMADO · AP-CU12-06 la clave ya identifica otro pago
+          # AP-CU12-12 NEGOCIO_NO_VERIFICABLE · AP-CU12-13 NEGOCIO_NO_HABILITADO · AP-CU12-14 REPARTO_NO_VERIFICABLE
+          # AP-CU12-15 SEGUNDO_FACTOR_REQUERIDO · AP-CU12-16 SEGUNDO_FACTOR_INVALIDO
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1248,6 +1463,62 @@ paths:
           description: Sin el rol CONTABILIDAD
         '401':
           $ref: '#/components/responses/NoAutenticado'
+  /contabilidad/asientos:
+    get:
+      operationId: listarAsientos               # CU-24 · libro de asientos (backoffice, 2.2.0)
+      summary: Los asientos del mayor con sus lineas, del mas nuevo al mas viejo
+      description: >-
+        Para Contabilidad y Auditoria. Los filtros se combinan (Y). Orden por `numero` descendente, que es unico: el
+        cursor es el `numero` de la ultima fila. Solo lectura: un asiento se corrige con su contra-asiento, nunca aca.
+        La lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). Exige AUDITORIA_LEER o CONTABILIDAD.
+      parameters:
+        - name: origenTipo
+          in: query
+          required: false
+          description: Clase de operacion que lo origino
+          schema: { $ref: '#/components/schemas/OrigenDeAsiento' }
+        - { name: origenId, in: query, required: false, description: La operacion exacta (transaccion entrega etc), schema: { type: string, format: uuid } }
+        - { name: desde, in: query, required: false, description: Primer dia (America/La_Paz) inclusive, schema: { type: string, format: date } }
+        - { name: hasta, in: query, required: false, description: Ultimo dia (America/La_Paz) inclusive, schema: { type: string, format: date } }
+        - { name: cuentaCodigo, in: query, required: false, description: Codigo exacto del plan; trae el asiento entero si alguna linea la toca, schema: { type: string, minLength: 1, maxLength: 20 } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: antesDeNumero, in: query, required: false, schema: { type: integer, format: int64, minimum: 1 } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeAsientos' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU24-08 FILTRO_DE_LISTADO_INVALIDO
+        '403':
+          description: Sin AUDITORIA_LEER ni CONTABILIDAD
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/asientos/{asientoId}:
+    get:
+      operationId: verAsiento                   # CU-24 · libro de asientos (backoffice, 2.2.0)
+      summary: Un asiento del mayor con sus lineas y su reversa
+      parameters:
+        - { name: asientoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: El asiento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AsientoDelMayor' }
+        '404':
+          description: AP-CU24-09 ASIENTO_NO_ENCONTRADO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin AUDITORIA_LEER ni CONTABILIDAD
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /contabilidad/reversos:
     get:
       operationId: listarReversos             # CU-14 (backoffice carril A · H8)
@@ -1761,6 +2032,44 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /billeteras-de-socio/{socioId}/qr:
+    post:
+      operationId: emitirQrDeSocio                # CU-12 / CU-148 (2.2.0)
+      summary: El negocio emite un QR para cobrar en el local
+      description: >-
+        Mismo QR interno de `emitirQr`, a nombre del negocio: ESTATICO (sin importe, reutilizable: el del mostrador) o
+        DINAMICO (con importe, de un solo uso y con vencimiento). Quien paga ve el nombre verificado del negocio y el
+        saldo se acredita al instante. ADMIN y VENTAS de un socio ACTIVO; ATENCION → 403 AP-CU148-01.
+      parameters:
+        - $ref: '#/components/parameters/SocioIdDeBilletera'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaQrDeSocio' }
+      responses:
+        '201':
+          description: QR emitido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaQrEmitido' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU12-07 QR_NO_VALIDO · AP-CU12-13 NEGOCIO_NO_HABILITADO
+        '404': { description: No representa al socio (o no existe) }
+        '403':
+          description: Sin PORTAL_SOCIO · AP-CU148-01 ROL_INSUFICIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU148-02 REPRESENTACION_NO_VERIFICABLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -1875,6 +2184,39 @@ components:
         monto:        { $ref: '#/components/schemas/Importe' }
         concepto:     { type: string, maxLength: 140 }
         obligacionId: { type: string, format: uuid }
+        evidenciaMfa:
+          type: string
+          maxLength: 4096
+          description: >-
+            El JWT de step-up de identidad (`proposito: TRANSFERENCIA`) ligado a ESTA transferencia (3.0.0). Sin el, 422
+            AP-CU12-15, salvo al repetir una ya hecha con la misma Idempotency-Key.
+    EntradaDestinoDeTransferencia:
+      type: object
+      additionalProperties: false
+      required: [tipo, valor]
+      properties:
+        tipo:  { type: string, enum: [ALIAS, GRUPO] }
+        valor: { type: string, maxLength: 120 }
+    EntradaDestinoDeCompra:
+      type: object
+      additionalProperties: false
+      required: [publicacionId, socioComercialId]
+      properties:
+        publicacionId: { type: string, format: uuid }
+        socioComercialId:
+          type: string
+          format: uuid
+          description: El negocio que vende. Sin el, el destino no coincide con el de la retencion y la compra se rechaza (AP-CU13-13)
+    DestinoPorConfirmar:
+      type: object
+      additionalProperties: false
+      required: [destinoDeConfirmacion]
+      properties:
+        destinoDeConfirmacion:
+          type: string
+          format: uuid
+          description: Va como `instrumentoDestinoId` en la ligadura del desafio de identidad
+        destinatario: { type: string, maxLength: 20, description: 'Numero de cuenta enmascarado; solo en una transferencia' }
     SalidaTransferencia:
       type: object
       additionalProperties: false
@@ -2255,6 +2597,19 @@ components:
             1.10.0 (MKT Ola 2, aditivo y opcional): el socio de la compra retenida. Solo con motivo COMPRA_A_ALIADO;
             con otro motivo → 422 AP-CU13-05. Con el, `pagarAlAliado` acredita la cuenta SOCIO_COMERCIAL del socio y
             `porLiberar` del portal sale de las retenciones (regla 91.1.5). Sin el, se acredita OBLIGACION_ALIADOS como en 1.9.0.
+        confirmacionDeCompra:
+          description: 3.0.0 · obligatoria con motivo COMPRA_A_ALIADO; con otro motivo → 422 AP-CU13-05.
+          $ref: '#/components/schemas/ConfirmacionDeCompra'
+    ConfirmacionDeCompra:
+      type: object
+      additionalProperties: false
+      description: >-
+        Lo que la persona confirmo. La publicacion y el negocio los pone publicidad de SUS datos, no de lo que mando la app.
+      required: [publicacionId, claveDeCompra, evidenciaMfa]
+      properties:
+        publicacionId: { type: string, format: uuid }
+        claveDeCompra: { type: string, minLength: 1, maxLength: 80, description: La Idempotency-Key con que la persona compro }
+        evidenciaMfa: { type: string, minLength: 1, maxLength: 4096, description: 'El JWT de step-up (`proposito: COMPRA`)' }
     SalidaRetencion:
       type: object
       additionalProperties: false
@@ -2330,6 +2685,98 @@ components:
       properties:
         transaccionId: { type: string, format: uuid }
         saldoDespues:  { $ref: '#/components/schemas/Dinero' }
+    NegocioDelQr:
+      type: object
+      description: 2.2.0 · solo si el QR es de un negocio. El nombre es la razon social verificada (publicidad).
+      additionalProperties: false
+      required: [socioId, nombre]
+      properties:
+        socioId: { type: string, format: uuid }
+        nombre: { type: string }
+    EntradaQrDeSocio:
+      type: object
+      additionalProperties: false
+      required: [modalidad]
+      properties:
+        modalidad: { type: string, enum: [DINAMICO, ESTATICO] }
+        monto: { $ref: '#/components/schemas/Importe' }
+        concepto: { type: string, maxLength: 140 }
+    EntradaQrDeNegocioDePrueba:
+      type: object
+      additionalProperties: false
+      properties:
+        monto: { $ref: '#/components/schemas/Importe' }
+        concepto: { type: string, maxLength: 140 }
+    EntradaDesembolsoDePrueba:
+      type: object
+      additionalProperties: false
+      required: [resultado]
+      properties:
+        resultado: { type: string, enum: [PAGADO, RECHAZADO] }
+    MiRetiro:
+      type: object
+      additionalProperties: false
+      required: [ordenRetiroId, estado, monto, costoRetiro, montoNeto, solicitadoEn, destino]
+      properties:
+        ordenRetiroId: { type: string, format: uuid }
+        estado: { type: string, enum: [PENDIENTE, AUTORIZADA, EN_PROCESO, PAGADA, RECHAZADA, REVERSADA] }
+        monto: { $ref: '#/components/schemas/Dinero' }
+        costoRetiro: { $ref: '#/components/schemas/Dinero' }
+        montoNeto: { $ref: '#/components/schemas/Dinero' }
+        solicitadoEn: { type: string, format: date-time }
+        resueltoEn: { type: string, format: date-time, description: Cuando quedo PAGADA o RECHAZADA; ausente mientras no termina }
+        destino:
+          type: object
+          additionalProperties: false
+          required: [entidadFinanciera, enmascarado]
+          properties:
+            entidadFinanciera: { type: string }
+            enmascarado: { type: string, maxLength: 30 }
+    PaginaDeMisRetiros:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/MiRetiro' } }
+        proximoCursor: { type: string, maxLength: 200 }
+    OrigenDeAsiento:
+      type: string
+      enum: [PAGO, ENTREGA, COBERTURA, COMISION, BILLETERA, AJUSTE, COBRO_CXC, DEPRECIACION_ACTIVO, FACTURA_PROVEEDOR]
+    AsientoDelMayor:
+      type: object
+      additionalProperties: false
+      required: [asientoId, numero, fecha, glosa, origenTipo, origenId, estado, moneda, totalDebe, totalHaber, lineas]
+      properties:
+        asientoId: { type: string, format: uuid }
+        numero: { type: integer, format: int64 }
+        fecha: { type: string, format: date-time }
+        glosa: { type: string }
+        origenTipo: { $ref: '#/components/schemas/OrigenDeAsiento' }
+        origenId: { type: string, format: uuid }
+        grupoId: { type: string, format: uuid }
+        estado: { type: string, enum: [BORRADOR, CONFIRMADO, REVERSADO], description: REVERSADO marca al contra-asiento, no al original }
+        reversaDe: { type: string, format: uuid, description: Si es un contra-asiento, el asiento que corrige }
+        reversadoPor: { type: string, format: uuid, description: Si ya fue corregido, su contra-asiento }
+        moneda: { type: string, enum: [BOB, USD], description: Un asiento no mezcla monedas (R-AUD-12) }
+        totalDebe: { type: string, pattern: '^\d+\.\d{2}$' }
+        totalHaber: { type: string, pattern: '^\d+\.\d{2}$' }
+        lineas: { type: array, items: { $ref: '#/components/schemas/LineaDelMayor' } }
+    LineaDelMayor:
+      type: object
+      additionalProperties: false
+      required: [cuentaCodigo, cuentaNombre, debe, haber]
+      properties:
+        cuentaCodigo: { type: string }
+        cuentaNombre: { type: string }
+        debe: { type: string, pattern: '^\d+\.\d{2}$' }
+        haber: { type: string, pattern: '^\d+\.\d{2}$' }
+    PaginaDeAsientos:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/AsientoDelMayor' } }
+        proximoAntesDeNumero: { type: integer, format: int64 }
     EntradaQr:
       type: object
       additionalProperties: false
@@ -2358,13 +2805,19 @@ components:
     SalidaQrLeido:
       type: object
       additionalProperties: false
-      required: [qrId, clase, modalidad, destinatario]
+      required: [qrId, clase, modalidad, destinatario, destinoDeConfirmacion]
       properties:
         qrId: { type: string, format: uuid }
         clase: { type: string, enum: [INTERNO], description: 'solo se responde por QR internos; los demas se rechazan' }
         modalidad: { type: string, enum: [DINAMICO, ESTATICO] }
         monto: { $ref: '#/components/schemas/Dinero' }
         destinatario: { type: string, maxLength: 20, description: 'numero de cuenta enmascarado' }
+        negocio: { $ref: '#/components/schemas/NegocioDelQr' }
+        destinoDeConfirmacion:
+          type: string
+          format: uuid
+          description: >-
+            Identifica este QR y a quien cobra. Va como `instrumentoDestinoId` en la ligadura del segundo factor (3.0.0).
         concepto: { type: string, maxLength: 140 }
         expiraEn: { type: string, format: date-time }
     EntradaPagoQr:
@@ -2374,19 +2827,27 @@ components:
       properties:
         contenido: { type: string, maxLength: 2048 }
         cuentaOrigenId: { type: string, format: uuid }
+        evidenciaMfa:
+          type: string
+          maxLength: 4096
+          description: >-
+            El JWT de step-up de identidad (`proposito: PAGO_QR`) ligado a ESTE pago. Obligatoria (sin ella, 422 AP-CU12-15), salvo al repetir
+            un pago ya hecho con la misma Idempotency-Key.
         monto:
           $ref: '#/components/schemas/Importe'
     SalidaPagoQr:
       type: object
       additionalProperties: false
-      required: [transaccionId, qrId, monto, destinatario, saldoDespues]
+      required: [transaccionId, qrId, monto, destinatario, saldoDespues, pagadoEn]
       properties:
         transaccionId: { type: string, format: uuid }
         qrId: { type: string, format: uuid }
         monto: { $ref: '#/components/schemas/Dinero' }
         destinatario: { type: string, maxLength: 20 }
+        negocio: { $ref: '#/components/schemas/NegocioDelQr' }
         concepto: { type: string, maxLength: 140 }
         saldoDespues: { $ref: '#/components/schemas/Dinero' }
+        pagadoEn: { type: string, format: date-time }
     Importe:
       description: >-
         F1.L1.M01 · un importe que ENTRA por el contrato: nunca negativo (regla 91.2.2). El signo lo da la

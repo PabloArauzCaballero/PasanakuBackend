@@ -2107,7 +2107,25 @@
       {
         "codigo": "AP-CU21-03",
         "http": null,
-        "condicion": "SALDO_INSUFICIENTE · lo evalua nucleo-financiero al debitar; aportes",
+        "condicion": "SALDO_INSUFICIENTE · AP-CU21-15 SALDO_NO_VERIFICABLE: no se registro ningun pago",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU21-15",
+        "http": null,
+        "condicion": "SALDO_NO_VERIFICABLE · nucleo-financiero no contesto: no se cobra, se puede reintentar",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU21-13",
+        "http": null,
+        "condicion": "CONFIRMACION_REQUERIDA · RESERVADO para la confirmacion con segundo factor; hoy no se emite",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU21-14",
+        "http": null,
+        "condicion": "CONFIRMACION_INVALIDA · RESERVADO para la confirmacion con segundo factor; hoy no se emite",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -32886,6 +32904,13 @@
           "descripcion": "Campo dispositivoConfiable de la operación"
         },
         {
+          "nombre": "enrolamiento",
+          "tipo": "PermisoDeEnrolamiento",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "CU-194: permiso opaco, corto y de un solo uso para activar el primer autenticador. No es un token de acceso: solo lo aceptan, en el cuerpo, las operaciones de `/cuenta/invitacion`."
+        },
+        {
           "nombre": "tokenAcceso",
           "tipo": "string",
           "requerido": false,
@@ -32918,6 +32943,10 @@
       "expiraEn": "2026-10-20T14:30:00Z",
       "requiereFactorAdicional": true,
       "dispositivoConfiable": true,
+      "enrolamiento": {
+        "token": {},
+        "venceEn": {}
+      },
       "tokenAcceso": "Ejemplo de texto",
       "tokenRefresco": "Ejemplo de texto"
     },
@@ -33264,12 +33293,20 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "true si el titular tiene un TOTP activo y confirmado."
+        },
+        {
+          "nombre": "codigosDeRespaldoDisponibles",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "CU-195: cuantos quedan sin usar."
         }
       ]
     },
     "payloadEjemplo": null,
     "payloadRespuesta": {
-      "confirmado": true
+      "confirmado": true,
+      "codigosDeRespaldoDisponibles": 0
     },
     "decisiones": [
       {
@@ -33404,6 +33441,101 @@
     }
   },
   {
+    "id": "identidad-regenerarCodigosDeRespaldo",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/sesion/factores/respaldo",
+    "operationId": "regenerarCodigosDeRespaldo",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "Generar codigos de respaldo nuevos y anular los anteriores",
+    "explicacionNegocio": "El titular sale del token. Exige un codigo vigente de su autenticador (no admite uno de respaldo) y aplica la politica de intentos y bloqueo del ingreso. Devuelve los codigos UNA sola vez; en la base queda solo su hash.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `regenerarCodigosDeRespaldo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "sesion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `sesion` al invocar `regenerarCodigosDeRespaldo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaConfirmacionTotp",
+      "campos": [
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9]{6}$",
+          "descripcion": "Campo codigo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaCodigosDeRespaldo",
+      "campos": [
+        {
+          "nombre": "codigos",
+          "tipo": "CodigosDeRespaldo",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "CU-195: codigos de un solo uso. Se muestran una sola vez; vacio si la cuenta no los lleva."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "codigo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "codigos": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Codigos nuevos",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-confirmarEnrolamientoTotp",
     "servicio": "identidad",
     "metodo": "POST",
@@ -33473,6 +33605,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo confirmadoEn de la operación"
+        },
+        {
+          "nombre": "codigosDeRespaldo",
+          "tipo": "CodigosDeRespaldo",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "CU-195: codigos de un solo uso. Se muestran una sola vez; vacio si la cuenta no los lleva."
         }
       ]
     },
@@ -33481,7 +33620,10 @@
     },
     "payloadRespuesta": {
       "factorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "confirmadoEn": "2026-10-20T14:30:00Z"
+      "confirmadoEn": "2026-10-20T14:30:00Z",
+      "codigosDeRespaldo": [
+        {}
+      ]
     },
     "decisiones": [
       {
@@ -33582,7 +33724,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Máx: 10",
-          "descripcion": "ALTA, CLAVE o FACTOR"
+          "descripcion": "ALTA, CLAVE, FACTOR o ENROLAR"
         },
         {
           "nombre": "nombres",
@@ -33864,7 +34006,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Máx: 10",
-          "descripcion": "ALTA, CLAVE o FACTOR"
+          "descripcion": "ALTA, CLAVE, FACTOR o ENROLAR"
         },
         {
           "nombre": "sesionesCerradas",
@@ -33872,6 +34014,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Mín: 0",
           "descripcion": "Campo sesionesCerradas de la operación"
+        },
+        {
+          "nombre": "codigosDeRespaldo",
+          "tipo": "CodigosDeRespaldo",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "CU-195: codigos de un solo uso. Se muestran una sola vez; vacio si la cuenta no los lleva."
         }
       ]
     },
@@ -33884,7 +34033,10 @@
     },
     "payloadRespuesta": {
       "alcance": "Ejemplo de texto",
-      "sesionesCerradas": 0
+      "sesionesCerradas": 0,
+      "codigosDeRespaldo": [
+        {}
+      ]
     },
     "decisiones": [
       {
@@ -34730,7 +34882,7 @@
     "modulo": "identidad",
     "cu": null,
     "proposito": "Abrir un desafio de segundo factor para una operacion sensible",
-    "explicacionNegocio": "Paso 1 del step-up (docs/auditoria-produccion/contratos/step-up-jwt.md). Lleva sesion: el desafio es de quien lo abre y de nadie mas. Lo abre el participante, el operador o el usuario de un socio (PORTAL_SOCIO, retiro de la billetera del socio).",
+    "explicacionNegocio": "Paso 1 del step-up (docs/auditoria-produccion/contratos/step-up-jwt.md). Lleva sesion: el desafio es de quien lo abre y de nadie mas. Lo abre el participante, el operador o el usuario de un socio (PORTAL_SOCIO, retiro de la billetera del socio). Mientras corre la espera de una reinscripcion del factor (ADR-038 §5) responde AP-CU04-11 y, desde 2.7.0, `detalle.habilitadoDesde` (ISO-8601, UTC; opcional): desde cuando se puede confirmar.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `abrirDesafioDeStepUp`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -34762,7 +34914,7 @@
           "nombre": "proposito",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: RETIRO, CAMBIO_CUENTA, ADMIN",
+          "validacion": "@NotNull / Requerido; Valores: RETIRO, PAGO_QR, TRANSFERENCIA, COMPRA",
           "descripcion": "Campo proposito de la operación"
         },
         {
@@ -34805,7 +34957,7 @@
           "tipo": "LigaduraDeRetiro",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "F1.L4.M17 (desde 2.1.0, aditivo): solo con `proposito: RETIRO`. Liga la evidencia a UN retiro: la cuenta de la billetera, el instrumento de destino, el monto exacto con su moneda y la clave de idempotencia con que se va a enviar. Identidad firma la huella SHA-256 de esos cinco valores en el claim `ligadura` y `nucleo-financiero` la recalcula con el retiro que ejecuta (contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json): la evidencia obtenida para un retiro de 10 BOB no sirve para uno de 1000 BOB ni para otro destino. Sin `ligadura`, la evidencia v1 de siempre. Los cinco campos juntos o ninguno; con `proposito` distinto de RETIRO responde 422 AP-CU04-12."
+          "descripcion": "F1.L4.M17 (desde 2.1.0, aditivo): con `proposito: RETIRO` y, desde 2.7.0, con PAGO_QR, TRANSFERENCIA y COMPRA (ahi es obligatoria e `instrumentoDestinoId` es el `destinoDeConfirmacion` de nucleo-financiero). Liga la evidencia a UN retiro: la cuenta de la billetera, el instrumento de destino, el monto exacto con su moneda y la clave de idempotencia con que se va a enviar. Identidad firma la huella SHA-256 de esos cinco valores en el claim `ligadura` y `nucleo-financiero` la recalcula con el retiro que ejecuta (contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json): la evidencia obtenida para un retiro de 10 BOB no sirve para uno de 1000 BOB ni para otro destino. Sin `ligadura`, la evidencia v1 de siempre. Los cinco campos juntos o ninguno; con CAMBIO_CUENTA o ADMIN responde 422 AP-CU04-12."
         }
       ]
     },
@@ -37347,6 +37499,290 @@
     }
   },
   {
+    "id": "identidad-consultarInvitacionDeOperador",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/usuarios-internos/{id}/invitacion",
+    "operationId": "consultarInvitacionDeOperador",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "Saber si la invitacion del operador salio, se uso o vencio",
+    "explicacionNegocio": "Saber si la invitacion del operador salio, se uso o vencio",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `consultarInvitacionDeOperador`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `usuario` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "alcance_invitacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `alcance_invitacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarInvitacionDeOperador",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro id"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeInvitacionDeOperador",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SIN_INVITACION, SIN_CONFIRMAR, ENVIADA, ACEPTADA",
+          "descripcion": "SIN_CONFIRMAR es que el proveedor de correo no confirmo haber aceptado el mensaje. ENVIADA es que lo acepto: no prueba que la persona lo haya leido."
+        },
+        {
+          "nombre": "destinoEnmascarado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 40",
+          "descripcion": "Campo destinoEnmascarado de la operación"
+        },
+        {
+          "nombre": "emitidaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo emitidaEn de la operación"
+        },
+        {
+          "nombre": "enviadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo enviadaEn de la operación"
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo venceEn de la operación"
+        },
+        {
+          "nombre": "puedeReenviar",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo puedeReenviar de la operación"
+        },
+        {
+          "nombre": "reenviarDesde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Presente si hay que esperar para reenviar."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "id": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "estado": "SIN_INVITACION",
+      "destinoEnmascarado": "Ejemplo de texto",
+      "emitidaEn": "2026-10-20T14:30:00Z",
+      "enviadaEn": "2026-10-20T14:30:00Z",
+      "venceEn": "2026-10-20T14:30:00Z",
+      "puedeReenviar": true,
+      "reenviarDesde": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Estado de la ultima invitacion",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Dar de alta a un operador, otorgarle y quitarle roles",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-reenviarInvitacionDeOperador",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/usuarios-internos/{id}/invitacion",
+    "operationId": "reenviarInvitacionDeOperador",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "Mandar otra invitacion al correo registrado y anular la anterior",
+    "explicacionNegocio": "Solo mientras la persona no definio su clave. El destino es siempre el correo registrado: no se puede indicar otro. Hay una espera entre envios y un tope diario (politica INVITACION_OPERADOR). El cooldown hace que repetir el pedido no mande dos correos.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `reenviarInvitacionDeOperador`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `reenviarInvitacionDeOperador`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "alcance_invitacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `alcance_invitacion` al invocar `reenviarInvitacionDeOperador`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaReenvioDeInvitacion",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 200",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeInvitacionDeOperador",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SIN_INVITACION, SIN_CONFIRMAR, ENVIADA, ACEPTADA",
+          "descripcion": "SIN_CONFIRMAR es que el proveedor de correo no confirmo haber aceptado el mensaje. ENVIADA es que lo acepto: no prueba que la persona lo haya leido."
+        },
+        {
+          "nombre": "destinoEnmascarado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 40",
+          "descripcion": "Campo destinoEnmascarado de la operación"
+        },
+        {
+          "nombre": "emitidaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo emitidaEn de la operación"
+        },
+        {
+          "nombre": "enviadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo enviadaEn de la operación"
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo venceEn de la operación"
+        },
+        {
+          "nombre": "puedeReenviar",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo puedeReenviar de la operación"
+        },
+        {
+          "nombre": "reenviarDesde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Presente si hay que esperar para reenviar."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "estado": "SIN_INVITACION",
+      "destinoEnmascarado": "Ejemplo de texto",
+      "emitidaEn": "2026-10-20T14:30:00Z",
+      "enviadaEn": "2026-10-20T14:30:00Z",
+      "venceEn": "2026-10-20T14:30:00Z",
+      "puedeReenviar": true,
+      "reenviarDesde": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Estado de la invitacion nueva",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Dar de alta a un operador, otorgarle y quitarle roles",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-asignarRolesUsuarioInterno",
     "servicio": "identidad",
     "metodo": "PUT",
@@ -37593,6 +38029,12 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU08-10",
+        "http": null,
+        "condicion": "CUENTA_NO_ACTIVA · AP-CU08-17 INVITACION_YA_USADA · AP-CU08-18 ESPERAR_PARA_REENVIAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -38080,6 +38522,12 @@
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU08-10",
+        "http": null,
+        "condicion": "CUENTA_NO_ACTIVA · AP-CU08-17 INVITACION_YA_USADA · AP-CU08-18 ESPERAR_PARA_REENVIAR",
+        "siguiente": "FIN"
       },
       {
         "codigo": "AP-CU08-01",
@@ -53052,7 +53500,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Aparta saldo sin sacarlo de la cuenta",
-    "explicacionNegocio": "[CONTRATO] Retener no es debitar: el dinero sigue siendo del titular y por eso se ve como retenido y no desaparece. Lo que cambia es que deja de estar disponible mientras dure el motivo.",
+    "explicacionNegocio": "[CONTRATO] Retener no es debitar: el dinero sigue siendo del titular y por eso se ve como retenido y no desaparece. Lo que cambia es que deja de estar disponible mientras dure el motivo. Una compra (`COMPRA_A_ALIADO`) pide siempre el segundo factor de quien compra (3.0.0, `proposito: COMPRA`). Los otros motivos no cambian.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `retenerSaldo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -53151,6 +53599,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "1.10.0 (MKT Ola 2, aditivo y opcional): el socio de la compra retenida. Solo con motivo COMPRA_A_ALIADO; con otro motivo → 422 AP-CU13-05. Con el, `pagarAlAliado` acredita la cuenta SOCIO_COMERCIAL del socio y `porLiberar` del portal sale de las retenciones (regla 91.1.5). Sin el, se acredita OBLIGACION_ALIADOS como en 1.9.0."
+        },
+        {
+          "nombre": "confirmacionDeCompra",
+          "tipo": "ConfirmacionDeCompra",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que la persona confirmo. La publicacion y el negocio los pone publicidad de SUS datos, no de lo que mando la app."
         }
       ]
     },
@@ -53198,7 +53653,12 @@
       "referenciaTipo": "Ejemplo de texto",
       "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "expiraEn": "2026-10-20T14:30:00Z",
-      "socioComercialId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "socioComercialId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "confirmacionDeCompra": {
+        "publicacionId": {},
+        "claveDeCompra": {},
+        "evidenciaMfa": {}
+      }
     },
     "payloadRespuesta": {
       "retencionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -54418,7 +54878,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Solicitar un retiro hacia una cuenta de destino",
-    "explicacionNegocio": "Retencion primero, pago despues, nunca al reves. Si se instruyera el pago antes de retener, entre las dos cosas la persona podria gastar el mismo saldo en otra operacion y el retiro saldria contra un disponible que ya no existe. El proveedor se instruye FUERA de la transaccion (invariante 6).",
+    "explicacionNegocio": "Retencion primero, pago despues, nunca al reves. Si se instruyera el pago antes de retener, entre las dos cosas la persona podria gastar el mismo saldo en otra operacion y el retiro saldria contra un disponible que ya no existe. El proveedor se instruye FUERA de la transaccion (invariante 6).\n\n2.2.0 · `instrumentoDestinoId` es la `cuentaId` de `GET /cuentas-bancarias/mia`. La evidencia step-up se pide a identidad ligada a ese mismo identificador, el importe, la billetera y la Idempotency-Key.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `solicitarRetiro`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -54814,6 +55274,628 @@
     }
   },
   {
+    "id": "nucleo-financiero-listarMisRetiros",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/billetera/{cuentaId}/retiros",
+    "operationId": "listarMisRetiros",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Los retiros de una billetera propia, del mas nuevo al mas viejo",
+    "explicacionNegocio": "Solo el titular: una billetera ajena o inexistente responde 404 igual. El destino, siempre enmascarado. Orden (solicitadoEn, id) descendente; `proximoCursor` ausente = no hay mas.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarMisRetiros`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cuenta_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `saldo_diario_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarMisRetiros",
+      "campos": [
+        {
+          "nombre": "cuentaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro cuentaId"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "cursor",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro cursor"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeMisRetiros",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo proximoCursor de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "cuentaId": "ejemplo-uuid",
+      "limite": "1",
+      "cursor": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoCursor": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay nada)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU11-16 · no existe o no es tuya",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-verMiRetiro",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/billetera/{cuentaId}/retiros/{ordenId}",
+    "operationId": "verMiRetiro",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Un retiro propio y en que estado esta",
+    "explicacionNegocio": "AUTORIZADA = saldo retenido, por salir. EN_PROCESO = el proveedor lo tiene; todavia no se sabe el final. PAGADA = salio hacia la cuenta. RECHAZADA = no salio y el saldo volvio al disponible. REVERSADA = se habia pagado y se devolvio.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `verMiRetiro`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cuenta_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `saldo_diario_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verMiRetiro",
+      "campos": [
+        {
+          "nombre": "cuentaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro cuentaId"
+        },
+        {
+          "nombre": "ordenId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro ordenId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "MiRetiro",
+      "campos": [
+        {
+          "nombre": "ordenRetiroId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenRetiroId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, AUTORIZADA, EN_PROCESO, PAGADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "costoRetiro",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo costoRetiro de la operación"
+        },
+        {
+          "nombre": "montoNeto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo montoNeto de la operación"
+        },
+        {
+          "nombre": "solicitadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitadoEn de la operación"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Cuando quedo PAGADA o RECHAZADA; ausente mientras no termina"
+        },
+        {
+          "nombre": "destino",
+          "tipo": "object",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo destino de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "cuentaId": "ejemplo-uuid",
+      "ordenId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "ordenRetiroId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "PENDIENTE",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "costoRetiro": {
+        "monto": {},
+        "moneda": {}
+      },
+      "montoNeto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "solicitadoEn": "2026-10-20T14:30:00Z",
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "destino": {
+        "entidadFinanciera": "Ejemplo de texto",
+        "enmascarado": "Ejemplo de texto"
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El retiro",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU11-16 · no existe o no es tuyo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-simularDesembolso",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/pagos-de-prueba/retiros/{ordenId}/desembolso",
+    "operationId": "simularDesembolso",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "El proveedor de PRUEBA paga o rechaza un retiro propio",
+    "explicacionNegocio": "[CONTRATO] Existe SOLO con perfil local/test y `RETIRO_DESEMBOLSO_MODO=prueba`; en cualquier otro ambiente responde 404, igual que una ruta inexistente, y con ese flag fuera de esos perfiles el proceso no arranca. No es un segundo camino para mover saldo: solo cambia lo que contesta el proveedor de prueba; el pago, su asiento y la devolucion son los de siempre. Repetirlo con el mismo resultado devuelve el mismo retiro; un retiro ya cerrado no cambia de final (AP-CU11-19).",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `simularDesembolso`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `simularDesembolso`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDesembolsoDePrueba",
+      "campos": [
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PAGADO, RECHAZADO",
+          "descripcion": "Campo resultado de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "MiRetiro",
+      "campos": [
+        {
+          "nombre": "ordenRetiroId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ordenRetiroId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, AUTORIZADA, EN_PROCESO, PAGADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "costoRetiro",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo costoRetiro de la operación"
+        },
+        {
+          "nombre": "montoNeto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo montoNeto de la operación"
+        },
+        {
+          "nombre": "solicitadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitadoEn de la operación"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Cuando quedo PAGADA o RECHAZADA; ausente mientras no termina"
+        },
+        {
+          "nombre": "destino",
+          "tipo": "object",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo destino de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "resultado": "PAGADO"
+    },
+    "payloadRespuesta": {
+      "ordenRetiroId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "PENDIENTE",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "costoRetiro": {
+        "monto": {},
+        "moneda": {}
+      },
+      "montoNeto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "solicitadoEn": "2026-10-20T14:30:00Z",
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "destino": {
+        "entidadFinanciera": "Ejemplo de texto",
+        "enmascarado": "Ejemplo de texto"
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El retiro, ya PAGADA o RECHAZADA",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ambiente no simula desembolsos, o el retiro no existe o no es tuyo (AP-CU11-16)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-emitirQrDeNegocioDePrueba",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/pagos-de-prueba/qr-de-negocio",
+    "operationId": "emitirQrDeNegocioDePrueba",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Un QR de un negocio de prueba, para pagarlo con saldo",
+    "explicacionNegocio": "[CONTRATO] Existe SOLO con perfil local/test y `QR_NEGOCIO_DE_PRUEBA_SOCIO` configurado; si no, 404. Hace de caja del local: emite el QR del negocio configurado y se paga con `leerQr` y `pagarQr`, sin ningun atajo. Con `monto` es DINAMICO; sin `monto`, ESTATICO.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `emitirQrDeNegocioDePrueba`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "qr_transferencia",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `qr_transferencia` al invocar `emitirQrDeNegocioDePrueba`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaQrDeNegocioDePrueba",
+      "campos": [
+        {
+          "nombre": "monto",
+          "tipo": "Importe",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "F1.L1.M01 · un importe que ENTRA por el contrato: nunca negativo (regla 91.2.2). El signo lo da la operacion, no el numero. Un \"-50.00\" se rechaza en el borde (400 AP-VAL-01, campo `monto`) antes de llegar al caso de uso. Mismo JSON que `Dinero`, que sigue describiendo saldos de salida con signo."
+        },
+        {
+          "nombre": "concepto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 140",
+          "descripcion": "Campo concepto de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaQrEmitido",
+      "campos": [
+        {
+          "nombre": "qrId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo qrId de la operación"
+        },
+        {
+          "nombre": "contenido",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Campo contenido de la operación"
+        },
+        {
+          "nombre": "modalidad",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: DINAMICO, ESTATICO",
+          "descripcion": "Campo modalidad de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "expiraEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo expiraEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "concepto": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "qrId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "contenido": "Ejemplo de texto",
+      "modalidad": "DINAMICO",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "expiraEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "QR emitido",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ambiente no tiene negocio de prueba",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "nucleo-financiero-transferirSaldo",
     "servicio": "nucleo-financiero",
     "metodo": "POST",
@@ -54822,7 +55904,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Transferir saldo entre billeteras",
-    "explicacionNegocio": "La unica operacion donde el dinero no entra ni sale del sistema: cambia de bolsillo, y el saldo total permanece constante. Las dos cuentas se bloquean en orden de identificador — dos transferencias cruzadas que bloqueen cada una primero la suya se esperan para siempre.",
+    "explicacionNegocio": "La unica operacion donde el dinero no entra ni sale del sistema: cambia de bolsillo, y el saldo total permanece constante. Las dos cuentas se bloquean en orden de identificador — dos transferencias cruzadas que bloqueen cada una primero la suya se esperan para siempre. Siempre pide segundo factor (3.0.0), tambien hacia un grupo: la evidencia (`proposito: TRANSFERENCIA`) confirma la billetera, el `destinoDeConfirmacion`, el importe, la moneda y la `Idempotency-Key`. Si el alias paso a ser de otra persona despues de confirmar, se rechaza.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `transferirSaldo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -54900,6 +55982,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo obligacionId de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "El JWT de step-up de identidad (`proposito: TRANSFERENCIA`) ligado a ESTA transferencia (3.0.0). Sin el, 422 AP-CU12-15, salvo al repetir una ya hecha con la misma Idempotency-Key."
         }
       ]
     },
@@ -54947,7 +56036,8 @@
         "moneda": {}
       },
       "concepto": "Ejemplo de texto",
-      "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "transaccionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -54975,6 +56065,250 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-consultarDestinoDeTransferencia",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/billetera/transferencias/destino",
+    "operationId": "consultarDestinoDeTransferencia",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "A quien va una transferencia, antes de confirmarla",
+    "explicacionNegocio": "No mueve nada. Resuelve el alias o el grupo a su cuenta y devuelve el identificador que se confirma con el segundo factor. El destino viaja en el cuerpo, nunca en la URL.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `consultarDestinoDeTransferencia`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `consultarDestinoDeTransferencia`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_billetera` al invocar `consultarDestinoDeTransferencia`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `saldo_diario_billetera` al invocar `consultarDestinoDeTransferencia`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDestinoDeTransferencia",
+      "campos": [
+        {
+          "nombre": "tipo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ALIAS, GRUPO",
+          "descripcion": "Campo tipo de la operación"
+        },
+        {
+          "nombre": "valor",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo valor de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "DestinoPorConfirmar",
+      "campos": [
+        {
+          "nombre": "destinoDeConfirmacion",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Va como `instrumentoDestinoId` en la ligadura del desafio de identidad"
+        },
+        {
+          "nombre": "destinatario",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 20",
+          "descripcion": "Numero de cuenta enmascarado; solo en una transferencia"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "tipo": "ALIAS",
+      "valor": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "destinoDeConfirmacion": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "destinatario": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El destino, con la cuenta enmascarada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-consultarDestinoDeCompra",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/billetera/compras/destino",
+    "operationId": "consultarDestinoDeCompra",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "El identificador de una compra, para confirmarla con el segundo factor",
+    "explicacionNegocio": "No mueve ni consulta nada: resume la publicacion y su negocio en el `destinoDeConfirmacion` que va en la ligadura. No dice si la publicacion existe ni si esta a la venta: eso lo decide publicidad al comprar.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `consultarDestinoDeCompra`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `consultarDestinoDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cuenta_billetera` al invocar `consultarDestinoDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `saldo_diario_billetera` al invocar `consultarDestinoDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDestinoDeCompra",
+      "campos": [
+        {
+          "nombre": "publicacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo publicacionId de la operación"
+        },
+        {
+          "nombre": "socioComercialId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El negocio que vende. Sin el, el destino no coincide con el de la retencion y la compra se rechaza (AP-CU13-13)"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "DestinoPorConfirmar",
+      "campos": [
+        {
+          "nombre": "destinoDeConfirmacion",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Va como `instrumentoDestinoId` en la ligadura del desafio de identidad"
+        },
+        {
+          "nombre": "destinatario",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 20",
+          "descripcion": "Numero de cuenta enmascarado; solo en una transferencia"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "publicacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "socioComercialId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": {
+      "destinoDeConfirmacion": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "destinatario": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El identificador",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -56315,6 +57649,20 @@
           "descripcion": "numero de cuenta enmascarado"
         },
         {
+          "nombre": "negocio",
+          "tipo": "NegocioDelQr",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "2.2.0 · solo si el QR es de un negocio. El nombre es la razon social verificada (publicidad)."
+        },
+        {
+          "nombre": "destinoDeConfirmacion",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Identifica este QR y a quien cobra. Va como `instrumentoDestinoId` en la ligadura del segundo factor (3.0.0)."
+        },
+        {
           "nombre": "concepto",
           "tipo": "string",
           "requerido": false,
@@ -56342,6 +57690,11 @@
         "moneda": {}
       },
       "destinatario": "Ejemplo de texto",
+      "negocio": {
+        "socioId": {},
+        "nombre": {}
+      },
+      "destinoDeConfirmacion": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "concepto": "Ejemplo de texto",
       "expiraEn": "2026-10-20T14:30:00Z"
     },
@@ -56383,7 +57736,7 @@
     "modulo": "qr",
     "cu": "CU-12",
     "proposito": "Pagar un QR interno confirmando destinatario e importe",
-    "explicacionNegocio": "[CONTRATO] Es una transferencia comun entre billeteras (CU-12), atada al QR en la misma transaccion. Un QR dinamico se paga por SU importe, que quien paga tiene que confirmar; y una sola vez: el segundo pago, de quien sea, se rechaza. Repetir la misma `Idempotency-Key` devuelve el mismo comprobante sin mover plata de nuevo.",
+    "explicacionNegocio": "[CONTRATO] Es una transferencia comun entre billeteras (CU-12), atada al QR en la misma transaccion. Un QR dinamico se paga por SU importe, que quien paga tiene que confirmar; y una sola vez: el segundo pago, de quien sea, se rechaza. Si el QR es de un NEGOCIO (2.2.0), le acredita el saldo al instante, sin retencion, y deja su asiento en el mayor. Siempre pide segundo factor (3.0.0): la evidencia confirma la billetera que paga, el QR y su destinatario, el importe, la moneda y la `Idempotency-Key`, y sirve una sola vez. Repetir la misma `Idempotency-Key` devuelve el mismo comprobante sin mover plata de nuevo y sin pedir otra evidencia.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `pagarQr`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -56442,6 +57795,13 @@
           "descripcion": "Campo cuentaOrigenId de la operación"
         },
         {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "El JWT de step-up de identidad (`proposito: PAGO_QR`) ligado a ESTE pago. Obligatoria (sin ella, 422 AP-CU12-15), salvo al repetir un pago ya hecho con la misma Idempotency-Key."
+        },
+        {
           "nombre": "monto",
           "tipo": "Importe",
           "requerido": false,
@@ -56482,6 +57842,13 @@
           "descripcion": "Campo destinatario de la operación"
         },
         {
+          "nombre": "negocio",
+          "tipo": "NegocioDelQr",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "2.2.0 · solo si el QR es de un negocio. El nombre es la razon social verificada (publicidad)."
+        },
+        {
           "nombre": "concepto",
           "tipo": "string",
           "requerido": false,
@@ -56494,12 +57861,20 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo saldoDespues de la operación"
+        },
+        {
+          "nombre": "pagadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pagadoEn de la operación"
         }
       ]
     },
     "payloadEjemplo": {
       "contenido": "Ejemplo de texto",
       "cuentaOrigenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "evidenciaMfa": "Ejemplo de texto",
       "monto": {
         "monto": {},
         "moneda": {}
@@ -56513,11 +57888,16 @@
         "moneda": {}
       },
       "destinatario": "Ejemplo de texto",
+      "negocio": {
+        "socioId": {},
+        "nombre": {}
+      },
       "concepto": "Ejemplo de texto",
       "saldoDespues": {
         "monto": {},
         "moneda": {}
-      }
+      },
+      "pagadoEn": "2026-10-20T14:30:00Z"
     },
     "decisiones": [
       {
@@ -56539,9 +57919,39 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU12-12",
+        "http": null,
+        "condicion": "NEGOCIO_NO_VERIFICABLE · AP-CU12-13 NEGOCIO_NO_HABILITADO · AP-CU12-14 REPARTO_NO_VERIFICABLE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-13",
+        "http": null,
+        "condicion": "NEGOCIO_NO_HABILITADO · el negocio del QR no existe o no esta ACTIVO (2.2.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-15",
+        "http": null,
+        "condicion": "SEGUNDO_FACTOR_REQUERIDO · AP-CU12-16 SEGUNDO_FACTOR_INVALIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-16",
+        "http": null,
+        "condicion": "SEGUNDO_FACTOR_INVALIDO · la evidencia vencio, se uso, o confirma otra cosa: no se mueve saldo (3.0.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-14",
+        "http": null,
+        "condicion": "REPARTO_NO_VERIFICABLE · tarifas no informo la comision del pago al negocio y no hay un pago hecho con esa clave (2.2.0).",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU12-07",
         "http": null,
-        "condicion": "QR_NO_VALIDO · AP-CU12-08 QR_VENCIDO · AP-CU12-09 QR_YA_USADO",
+        "condicion": "QR_NO_VALIDO · AP-CU12-13 NEGOCIO_NO_HABILITADO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -56560,6 +57970,12 @@
         "codigo": "AP-CU12-03",
         "http": null,
         "condicion": "CUENTA_NO_OPERATIVA · AP-CU12-07 QR_NO_VALIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-11",
+        "http": null,
+        "condicion": "IMPORTE_NO_CONFIRMADO · AP-CU12-06 la clave ya identifica otro pago",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -57190,6 +58606,352 @@
       "paso": "cerrar-dia",
       "precondicion": "Día terminado en America/La_Paz, sin asientos en BORRADOR con esa fecha; aportes informa el recaudo.",
       "exito": "conciliar-custodia"
+    }
+  },
+  {
+    "id": "nucleo-financiero-listarAsientos",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/contabilidad/asientos",
+    "operationId": "listarAsientos",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Los asientos del mayor con sus lineas, del mas nuevo al mas viejo",
+    "explicacionNegocio": "Para Contabilidad y Auditoria. Los filtros se combinan (Y). Orden por `numero` descendente, que es unico: el cursor es el `numero` de la ultima fila. Solo lectura: un asiento se corrige con su contra-asiento, nunca aca. La lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). Exige AUDITORIA_LEER o CONTABILIDAD.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarAsientos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarAsientos",
+      "campos": [
+        {
+          "nombre": "origenTipo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Clase de operacion que lo origino"
+        },
+        {
+          "nombre": "origenId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "La operacion exacta (transaccion entrega etc)"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Primer dia (America/La_Paz) inclusive"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Ultimo dia (America/La_Paz) inclusive"
+        },
+        {
+          "nombre": "cuentaCodigo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Codigo exacto del plan; trae el asiento entero si alguna linea la toca"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "antesDeNumero",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeNumero"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeAsientos",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoAntesDeNumero",
+          "tipo": "integer (int64)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDeNumero de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "origenTipo": "1",
+      "origenId": "ejemplo-uuid",
+      "desde": "1",
+      "hasta": "1",
+      "cuentaCodigo": "1",
+      "limite": "1",
+      "antesDeNumero": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoAntesDeNumero": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay nada)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin AUDITORIA_LEER ni CONTABILIDAD",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-verAsiento",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/contabilidad/asientos/{asientoId}",
+    "operationId": "verAsiento",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Un asiento del mayor con sus lineas y su reversa",
+    "explicacionNegocio": "Un asiento del mayor con sus lineas y su reversa",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `verAsiento`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verAsiento",
+      "campos": [
+        {
+          "nombre": "asientoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro asientoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "AsientoDelMayor",
+      "campos": [
+        {
+          "nombre": "asientoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo asientoId de la operación"
+        },
+        {
+          "nombre": "numero",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo numero de la operación"
+        },
+        {
+          "nombre": "fecha",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fecha de la operación"
+        },
+        {
+          "nombre": "glosa",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo glosa de la operación"
+        },
+        {
+          "nombre": "origenTipo",
+          "tipo": "OrigenDeAsiento",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PAGO, ENTREGA, COBERTURA, COMISION",
+          "descripcion": "Campo origenTipo de la operación"
+        },
+        {
+          "nombre": "origenId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo origenId de la operación"
+        },
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BORRADOR, CONFIRMADO, REVERSADO",
+          "descripcion": "REVERSADO marca al contra-asiento"
+        },
+        {
+          "nombre": "reversaDe",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si es un contra-asiento"
+        },
+        {
+          "nombre": "reversadoPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si ya fue corregido"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BOB, USD",
+          "descripcion": "Un asiento no mezcla monedas (R-AUD-12)"
+        },
+        {
+          "nombre": "totalDebe",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\d+\\.\\d{2}$",
+          "descripcion": "Campo totalDebe de la operación"
+        },
+        {
+          "nombre": "totalHaber",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\d+\\.\\d{2}$",
+          "descripcion": "Campo totalHaber de la operación"
+        },
+        {
+          "nombre": "lineas",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo lineas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "asientoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "asientoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "numero": 1,
+      "fecha": "2026-10-20T14:30:00Z",
+      "glosa": "Ejemplo de texto",
+      "origenTipo": "PAGO",
+      "origenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "BORRADOR",
+      "reversaDe": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "reversadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "moneda": "BOB",
+      "totalDebe": "150.00",
+      "totalHaber": "150.00",
+      "lineas": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El asiento",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin AUDITORIA_LEER ni CONTABILIDAD",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU24-09 ASIENTO_NO_ENCONTRADO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
     }
   },
   {
@@ -59144,6 +60906,24 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU11-18",
+        "http": null,
+        "condicion": "DESTINO_NO_VERIFICABLE · entregas no respondio por la cuenta de cobro: no se retiene nada (2.2.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU11-19",
+        "http": null,
+        "condicion": "DESEMBOLSO_DE_PRUEBA_NO_APLICA · la orden no admite el desembolso simulado (2.2.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU11-20",
+        "http": null,
+        "condicion": "CURSOR_NO_VALIDO · listarMisRetiros: el cursor no se puede leer (2.2.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU11-16",
         "http": 404,
         "condicion": "RETIRO_NO_ENCONTRADO · 404 de consultarRetiro: la orden no existe (1.6.0, EJEC10)",
@@ -59291,6 +61071,171 @@
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "No representa al socio (o no existe)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU148-02 REPRESENTACION_NO_VERIFICABLE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-emitirQrDeSocio",
+    "servicio": "nucleo-financiero",
+    "metodo": "POST",
+    "ruta": "/billeteras-de-socio/{socioId}/qr",
+    "operationId": "emitirQrDeSocio",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "El negocio emite un QR para cobrar en el local",
+    "explicacionNegocio": "Mismo QR interno de `emitirQr`, a nombre del negocio: ESTATICO (sin importe, reutilizable: el del mostrador) o DINAMICO (con importe, de un solo uso y con vencimiento). Quien paga ve el nombre verificado del negocio y el saldo se acredita al instante. ADMIN y VENTAS de un socio ACTIVO; ATENCION → 403 AP-CU148-01.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `emitirQrDeSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "qr_transferencia",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `qr_transferencia` al invocar `emitirQrDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaQrDeSocio",
+      "campos": [
+        {
+          "nombre": "modalidad",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: DINAMICO, ESTATICO",
+          "descripcion": "Campo modalidad de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Importe",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "F1.L1.M01 · un importe que ENTRA por el contrato: nunca negativo (regla 91.2.2). El signo lo da la operacion, no el numero. Un \"-50.00\" se rechaza en el borde (400 AP-VAL-01, campo `monto`) antes de llegar al caso de uso. Mismo JSON que `Dinero`, que sigue describiendo saldos de salida con signo."
+        },
+        {
+          "nombre": "concepto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 140",
+          "descripcion": "Campo concepto de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaQrEmitido",
+      "campos": [
+        {
+          "nombre": "qrId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo qrId de la operación"
+        },
+        {
+          "nombre": "contenido",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Campo contenido de la operación"
+        },
+        {
+          "nombre": "modalidad",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: DINAMICO, ESTATICO",
+          "descripcion": "Campo modalidad de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "expiraEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo expiraEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "modalidad": "DINAMICO",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "concepto": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "qrId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "contenido": "Ejemplo de texto",
+      "modalidad": "DINAMICO",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "expiraEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "QR emitido",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin PORTAL_SOCIO · AP-CU148-01 ROL_INSUFICIENTE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No representa al socio (o no existe)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -73743,7 +75688,7 @@
     "modulo": "tarifas",
     "cu": null,
     "proposito": "Calcular y guardar la comision de una operacion",
-    "explicacionNegocio": "Que el usuario vea el numero final ANTES de aceptar, y que ese numero quede guardado con su desglose. El reclamo tipico no es «me cobraron de mas»: es «nadie me aviso». Si la operacion pertenece a un grupo con tarifa congelada, manda el snapshot (R-TAR-07).",
+    "explicacionNegocio": "Que el usuario vea el numero final ANTES de aceptar, y que ese numero quede guardado con su desglose. El reclamo tipico no es «me cobraron de mas»: es «nadie me aviso». Si la operacion pertenece a un grupo con tarifa congelada, manda el snapshot (R-TAR-07). La pide quien opera su billetera (`BILLETERA_OPERAR`) o el servicio `publicidad` (`SERVICIO_PUBLICIDAD`), y ese servicio solo para el hecho `COMPRA_A_ALIADO`.",
     "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `cotizarComision`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -73826,6 +75771,13 @@
           "descripcion": "Campo cotizacionId de la operación"
         },
         {
+          "nombre": "montoBase",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo montoBase de la operación"
+        },
+        {
           "nombre": "montoComision",
           "tipo": "Dinero",
           "requerido": true,
@@ -73882,6 +75834,10 @@
     },
     "payloadRespuesta": {
       "cotizacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "montoBase": {
+        "monto": {},
+        "moneda": {}
+      },
       "montoComision": {
         "monto": {},
         "moneda": {}
@@ -73906,6 +75862,18 @@
         "http": 200,
         "condicion": "Cotizacion con su desglose y su vigencia",
         "siguiente": "devengar-comision"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin BILLETERA_OPERAR, o el servicio publicidad con un hecho que no es COMPRA_A_ALIADO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU00-02 la misma peticion esta en proceso (reintentar con la misma clave) · AP-CU00-01 o AP-CU30-07 la clave ya identifica otro pedido de esta cuenta",
+        "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "HTTP_422",

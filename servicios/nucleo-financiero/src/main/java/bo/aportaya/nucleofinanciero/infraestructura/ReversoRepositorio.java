@@ -122,9 +122,18 @@ public class ReversoRepositorio {
     }
 
     /**
-     * La recarga reversada deja de figurar como acreditada. El retiro no se marca: su UPDATE de estado dispara
-     * el control de encaje (R-BIL-11b), y deshacer una salida no puede quedar frenado por el encaje.
+     * El retiro reversado deja de figurar como pagado. El control de encaje no lo frena: desde F1.L4.M22 solo mira el alta
+     * y el paso a AUTORIZADA (R-BIL-11b).
      */
+    public void marcarRetiroReversado(DSLContext dsl, UUID ordenId) {
+        dsl.update(DSL.table(DSL.name("nucleo_financiero", "orden_retiro")))
+                .set(DSL.field("estado", String.class), "REVERSADA")
+                .where(DSL.field("id", UUID.class).eq(ordenId))
+                .and(DSL.field("estado").eq("PAGADA"))
+                .execute();
+    }
+
+    /** La recarga reversada deja de figurar como acreditada. */
     public void marcarRecargaReversada(DSLContext dsl, UUID ordenId) {
         dsl.update(DSL.table(DSL.name("nucleo_financiero", "orden_recarga")))
                 .set(DSL.field("estado", String.class), "REVERSADA")
