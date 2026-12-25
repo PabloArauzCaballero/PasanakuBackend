@@ -135,6 +135,7 @@ piezas() {
   mira "cuenta destino, app conectada" apps/movil/lib/pantallas/pasanaku/cobro/dominio/cobro_por_api.dart '/cuentas-bancarias/confirmacion'
   for s in garantia grupos; do mira "reemplazo y disolucion, interruptor en $s (E12 -h24)" servicios/$s/src/main/resources/application.yml 'REEMPLAZO_Y_DISOLUCION_HABILITADO:false'; done
   git -C "$r" grep -qE 'TRASPASO_DE_CUPO_HABILITADO:false' "$c" -- 'servicios/*/src/main/resources/application.yml' && echo "bien   traspaso de cupo, interruptor (E12)" || { echo "FALTA  traspaso de cupo, interruptor (E12)"; f=1; }
+  mira "comision al mayor (E15, condicion 28)" servicios/tarifas/src/main/java/bo/aportaya/tarifas/dominio/AsientoDeComision.java 'INGRESO_COMISIONES\("4\.1\.[0-9]+"\)'
   mira "aviso de version nueva (#1049)" apps/movil/lib/dominio/verificacion_contrato.dart "versionDeContratoCompilada = '2'"
   [ $f = 0 ] && echo SEGUIR || echo "PARAR: no empezar el pase y avisar a la orquestadora"
 }
@@ -428,11 +429,13 @@ Tiene que salir: `0` en todas (las entregas sin asiento solo se anotan, y se avi
 | Tarifas cargadas | **Parar** y avisar: no se carga ninguna antes del arreglo de comisiones. La de la entrega de turno no cuenta: viene de fábrica |
 
 - `asientos=false`: **ponerla en `true` en Coolify, después de correr la consulta de devoluciones de acá abajo. Es obligatorio en TEST** (condición 19). Con `false`, las entregas, las coberturas y las comisiones no llegan al mayor. Al encenderla:
-  - Se asientan solas, una sola vez, también las atrasadas. **Aparecen de golpe y con la fecha de ese día**, no con la del hecho. Avisar antes a Contabilidad.
+  - Se asientan solas, una sola vez, también las atrasadas. **Aparecen de golpe y con la fecha de ese día**, no con la del hecho: algo de noviembre asentado en enero queda en enero. El total es correcto; el mes, no.
+    Avisar antes a Contabilidad (confirmado por E15; #1075 no lo cambia).
   - **No cerrar ningún mes** hasta que terminen de entrar y Contabilidad los haya mirado.
   - Las entregas y las coberturas mueven también la billetera del grupo: los saldos de los grupos pueden cambiar.
   - Solo entra lo que Kafka todavía guarda (7 días, si nadie cambió ese plazo). Lo más viejo no se asienta solo: queda contado en «entregas sin asiento». Los servicios guardan
-    esos hechos sin borrarlos, así que se van a poder volver a publicar con una herramienta que escribe T1. **No cambiar esos registros a mano en la base.**
+    esos hechos sin borrarlos, así que se van a poder volver a publicar con una herramienta que escribe T1. **No cambiar esos registros a mano en la base, ni cargar
+    un asiento manual por ellos**: si después se procesa el hecho, se cuenta dos veces.
   - **Si `asientos=false` y el conteo de entregas sin asiento no da `0`, no empezar** y avisar a la orquestadora: hace falta esa herramienta, ya ensayada. Si da `0`, no hace falta para TEST.
 - **Devoluciones del fondo y comisiones devueltas**, siempre antes de encender. La del fondo mueve la billetera de cada persona; la comisión devuelta escribe solo en el mayor:
 
@@ -1153,7 +1156,7 @@ Tiene que decir `SEGUIR`: nada espera, cada persona recibió su parte una vez y 
 sql -tAc "SELECT 'entregas sin asiento: ' || count(*) FROM entregas.entrega_fondo e WHERE e.estado IN ('ENTREGADA', 'CONFIRMADA') AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.asiento_contable a WHERE a.origen_tipo = 'ENTREGA' AND a.origen_id = e.id)" | tee -a respaldos/entregas-sin-asiento.txt
 ```
 
-Tiene que salir `0`; el asiento tarda unos segundos. **Con otro número, el pase no se cierra**: comparar con el del paso 3. Si es el mismo, son entregas viejas y van a Contabilidad. Si subió, mirar el interruptor, que
+Tiene que salir `0`; el asiento tarda unos segundos. **Con otro número, el pase no se cierra**: comparar con el del paso 3. Si es el mismo, son entregas viejas: avisar a la orquestadora, porque hace falta la herramienta de T1. No cargar asientos a mano. Si subió, mirar el interruptor, que
 tiene que decir `SEGUIR`:
 
 ```bash

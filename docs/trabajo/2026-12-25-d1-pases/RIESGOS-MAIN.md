@@ -171,7 +171,8 @@ la guía de TEST.
 `CONSUMO_DE_ASIENTOS_HABILITADO` va en `true`. Con el perfil `production`, `nucleo-financiero` no arranca así hasta que se declare `CUENTAS_LOGICAS_APTO_PRODUCCION=true`, y eso se carga **solo después** de lo primero de esta lista:
 
 - [ ] Contabilidad confirmó por escrito a qué cuenta del plan va cada una. **Sin esa confirmación, el pase a producción no empieza.** No se resuelve apagando el interruptor.
-- [ ] Contabilidad sabe que lo atrasado entra de golpe con la fecha de ese día, y no hay ningún cierre de mes en curso.
+- [ ] La condición 28 (E15) está en `main`: sin ella ninguna comisión se asienta.
+- [ ] Contabilidad sabe que lo atrasado entra de golpe con la fecha de ese día, no la del hecho, y que no tiene que cargarlo a mano. No hay ningún cierre de mes en curso.
 - [ ] Antes de encender, `consultas/devoluciones-sin-aplicar.sql`: si algo espera, Tesorería lo mira primero. Después, nada espera y ninguna fila «mal» pasa de `0`.
 - [ ] La herramienta de T1 para volver a publicar lo que Kafka ya no guarda está aprobada y ensayada con mensajes vencidos.
 - [ ] Después del corte, «entregas sin asiento» da `0`.
