@@ -36,6 +36,7 @@
             "venceResolucionEn": "2026-01-15T10:30:00Z",
             "proximoVencimientoEn": "2026-01-15T10:30:00Z",
             "vencido": true,
+            "cuentaSuspendida": false,
             "resueltoEn": "2026-01-15T10:30:00Z",
             "cerradoEn": "2026-01-15T10:30:00Z"
           }
@@ -82,6 +83,7 @@
             "venceResolucionEn": "2026-01-15T10:30:00Z",
             "proximoVencimientoEn": "2026-01-15T10:30:00Z",
             "vencido": true,
+            "cuentaSuspendida": false,
             "resueltoEn": "2026-01-15T10:30:00Z",
             "cerradoEn": "2026-01-15T10:30:00Z"
           }
