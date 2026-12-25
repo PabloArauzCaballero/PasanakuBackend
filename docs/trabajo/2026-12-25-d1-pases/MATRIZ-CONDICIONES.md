@@ -1,9 +1,9 @@
 # Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 70 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 71 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 72: 1 cerrada, 9 preparadas, 62 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 73: 1 cerrada, 9 preparadas, 63 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -55,7 +55,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 44 | Una cuenta suspendida puede pagar sus cuotas | Abierta | No lo reproduje | E17 | TEST |
 | 45 | Un reverso que dejaría a alguien en negativo queda pendiente y visible en Tesorería | Abierta | No lo reproduje | E6 | TEST |
 | 46 | Alarma si no queda ningún superusuario a quien avisar | Abierta | No lo reproduje | E6 | TEST |
-| 47 | Las rutas de dinero, accesos, tarifas y datos personales piden permiso, no rol | Abierta | Faltan pasar 39 rutas de rol a permiso, según E13 (otras 11, de organizador, están retiradas y contestan 410). No las conté | E13 | Producción |
+| 47 | Las rutas de dinero, accesos, tarifas y datos personales piden permiso, no rol | Abierta | Faltan pasar 39 rutas de rol a permiso, según E13 (otras 11, de organizador, están retiradas y contestan 410). Lista en `RUTAS-POR-ROL.md` de su rama; no las conté | E13 | Producción |
 | 48 | Dar de alta a personal con permisos críticos pide una segunda persona | Abierta | Aprobada por R6 en `576f65b6f`; falta que entre a `dev` | E13 | TEST |
 | 49 | El pago automático de cuotas funciona de punta a punta, o no se puede activar | Abierta | #1040 lo apaga y avisa. La consulta ya está en la guía | E1 | TEST |
 | 50 | El fondo de garantía de un grupo terminado con atraso, o que no arrancó, se devuelve o queda pendiente y visible | Abierta | No lo reproduje | E6 | Antes de encender el fondo de garantía |
@@ -65,7 +65,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 54 | Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo | Abierta | No lo reproduje | E3 | TEST |
 | 55 | El cierre de mes nunca sella un total distinto al del libro, y el sistema rechaza cerrar un mes hasta que E15 `-h3` esté en la misma versión | Abierta | El disparador ya está en `dev`; no lo probé | E14, E15 | TEST |
 | 56 | Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir | Abierta | No lo reproduje | E13 | TEST |
-| 57 | Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta | Preparada | Los once en el banco: sin cuenta no arranca ninguno, con cuenta los once sanos (`evidencia/cuentas-de-servicio.txt`). #1038, aprobado por R6; sus tres sugerencias, en #1051 | D1 | TEST |
+| 57 | Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta | Preparada | Los once en el banco: sin cuenta no arranca ninguno, con cuenta los once sanos (`evidencia/cuentas-de-servicio.txt`). #1038, aprobado por R6; sus tres sugerencias, en #1051, que además frena el despliegue antes de tocar nada si falta una cuenta | D1 | TEST |
 | 58 | Una dependencia caída no hace que Kong deje afuera a un servicio entero | Abierta | Coordinado con #1018: no chocan en la lógica | E10 | TEST |
 | 59 | Transferir y comprar exigen segundo factor en TEST | Preparada | Es la condición 2. Ensayado con la rama de #1037 y los dos interruptores en `true` (`evidencia/sin-codigo.txt`). La app vieja pide actualizarse, sin tapar el saldo, y la nueva lleva a la descarga (#1049, revisa R3). Falta que entre #1037 | D1, E1 | TEST |
 | 60 | La baja de cuenta que pide la persona se completa | Abierta | Hoy nadie la atiende, según la orquestadora | E17 | Producción |
@@ -81,6 +81,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 68 | El saldo del libro no se recalcula entero en cada asiento, medido con un millón de líneas | Abierta | No lo reproduje | E15, E6 | Producción |
 | 69 | Si el banco devuelve una entrega ya confirmada, `entregas` lo publica y el turno del grupo vuelve atrás | Abierta | No lo reproduje | E11 | Producción |
 | 70 | Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado | Abierta | No lo reproduje | E4, E17 | TEST |
+| 71 | Responder un requerimiento de una autoridad exige dos personas distintas y muestra su plazo | Abierta | No lo reproduje | E13 | Producción |
 
 ## Fuera de la lista, y también frena
 

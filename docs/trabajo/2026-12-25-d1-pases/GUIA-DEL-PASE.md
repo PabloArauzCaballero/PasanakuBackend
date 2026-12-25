@@ -14,6 +14,7 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 
 ## Antes de empezar
 
+- [ ] #1037 (código para transferir y comprar) y #1049 (aviso de versión nueva) están **los dos** en el pase, y el APK nuevo se puede descargar. Si falta uno, no empezar.
 - [ ] La orquestadora confirmó que las condiciones de TEST están cerradas y que el PR del pase tiene el CI en verde.
 - [ ] Se sabe quién decide si hay que volver atrás, y está disponible.
 
@@ -310,12 +311,25 @@ Tiene que salir la misma cantidad dos veces: `existentes: N de N`. Tarda unos si
 
 ## Paso 6 · Construir y desplegar
 
+Primero, instalar los guiones de este pase, guardando los que hay. No se instalan solos, a propósito:
+
+```bash
+cp -a /opt/aportaya/bin /opt/aportaya/bin-antes-$(date -u +%Y%m%dT%H%M%SZ)
+for g in reconstruir-si-cambio.sh imagenes.sh volver-a.sh vigia.sh kafka_estado.py registrar-operacion.sh; do
+  install -m 755 /opt/aportaya/pase-nuevo/despliegue/host/$g /opt/aportaya/bin/$g && cmp /opt/aportaya/pase-nuevo/despliegue/host/$g /opt/aportaya/bin/$g && echo "igual $g"
+done
+```
+
+Tiene que salir: seis líneas `igual`. Después, construir:
+
 ```bash
 /opt/aportaya/bin/reconstruir-si-cambio.sh; tail -n 40 logs/autodespliegue.log
 ```
 
 Tarda: construye los 17 servicios y los sitios, de a uno. Tiene que terminar en `listo en <código>`. El orden entre servicios
 ya lo pone el despliegue, no hay que hacer nada.
+
+Si dice `SIN DESPLEGAR` y `faltan en Coolify variables de cuentas de servicio`, no se tocó nada: cargar en Coolify las que nombra y repetir el comando.
 
 Si dice `SIN DESPLEGAR`: **no abrir el gateway**. La base ya puede tener el esquema nuevo y el código viejo falla con él. Corregir
 la causa y repetir, o volver atrás.

@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 35 / 40 — 87,5 %.** Hoy no se puede fusionar: 62 de las 72 condiciones siguen abiertas.
+> **AVANCE: 37 / 42 — 88,1 %.** Hoy no se puede fusionar: 63 de las 73 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -19,6 +19,8 @@
 | H3.S2.M16 | Los once servicios no arrancan sin su cuenta, y arrancan con ella (#1038) | `ensayo/cuentas-de-servicio.sh` | PASS, `evidencia/cuentas-de-servicio.txt`; aprobado por R6 |
 | H3.S2.M18 | Transferir y comprar sin código se rechaza y no mueve plata; el código no sirve para otro importe | `ensayo/sin-codigo.py`, con la rama de #1037 | PASS, `evidencia/sin-codigo.txt` |
 | H3.S2.M19 | La app vieja pide actualizarse (#1049) | pruebas de la app y de Kong | PASS; sin revisar |
+| H3.S2.M22 | El autodespliegue frena si falta una cuenta de servicio (#1051) | `probar_reconstruir.sh` | PASS: 44 bien, 0 fallas; sin revisar |
+| H3.S2.M23 | Límite de tiempo en los trabajos del CI (#1050) | comparación del YAML | PASS; sin correr en Actions |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | `AFIRMACIONES-PUBLICAS.md` | PASS; aprobado por R3 |
 | H3.S2.M10 | Kafka 8.2.5 con los 17 servicios, ida, vuelta e ida; PR preparado sin abrir (`pr-kafka.md`) | `ensayo/kafka.sh`, `ensayo/kafka-trafico.sh` | PASS, `evidencia/kafka-17-servicios.txt` |
 | H3.S2.M11 | Prueba intermitente `accesibilidad-teclado` (#1024): el botón de ayuda llega tarde y la prueba no lo esperaba | navegador retrasado 1,5 s | PASS: antes 3 de 3 mal, después 5 de 5 bien; aprobado por R4 |
@@ -58,6 +60,8 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 - Capturas: miradas en la sesión, no publicadas como artifact.
 
 ## No cubierto
+- La comprobación de cuentas de #1051 no se corrió contra un Coolify de verdad.
+- El límite de tiempo de `e2e` en el CI (#1050) no sale de una medición: ese trabajo nunca corrió.
 - El botón «Actualizar» de #1049 no se probó en un teléfono, y el paso cambiado de `apk-de-prueba.yml` corre recién al fusionar en `test`.
 - Tutorial de la calculadora de plazos: dice «el número que ves acá es el que vale». Se corrige en #1010, cuando #1039 esté en `dev`.
 - Servidor, Coolify, Traefik, certificados, portal y datos reales de TEST; los guiones del servidor que no están en el repositorio.

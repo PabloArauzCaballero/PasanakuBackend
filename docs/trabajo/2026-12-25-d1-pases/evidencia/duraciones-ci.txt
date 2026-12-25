@@ -1,0 +1,26 @@
+325 corridas
+apk-de-prueba.yml            Compilar y publicar el APK                                   n=  54 max_ok=  22.2 max=  22.2
+boveda-y-esquema.yml         Bóveda, seguridad, carriles y despliegue coherentes          n=  60 max_ok=   0.7 max=   0.7
+boveda-y-esquema.yml         Esquema, semillas y prueba de humo sobre PostgreSQL real     n=  60 max_ok=   1.1 max=   1.1
+ci.yml                       App — goldens (Linux)                                        n=  14 max_ok=  12.1 max=  12.1
+ci.yml                       App — navegación en simulador iOS (macOS)                    n=  12 max_ok=  27.1 max=  27.1
+ci.yml                       Base efimera, semillas y permisos                            n= 109 max_ok=   0.8 max=   0.8
+ci.yml                       Contratos y clientes generados                               n=  78 max_ok=   4.2 max=   4.2
+ci.yml                       Dependencias vulnerables (OSV-Scanner) / osv-scan            n=  44 max_ok=   0.7 max=   0.7
+ci.yml                       Dependencias, secretos e imagen                              n= 109 max_ok=   4.0 max=   4.0
+ci.yml                       Detectar impacto del cambio                                  n= 147 max_ok=   0.9 max=   0.9
+ci.yml                       Formato, reglas propias y compilacion                        n=  84 max_ok=  11.4 max=  11.4
+ci.yml                       Frontend — Flutter y Angular (ADR-044)                       n=  34 max_ok=  54.9 max=  55.2
+ci.yml                       La boveda y el esquema no divergen                           n= 104 max_ok=   3.5 max=   3.5
+ci.yml                       Los cinco corredores                                         n=  52 max_ok=  36.8 max=  36.8
+ci.yml                       Portal del socio — lint, test, build, E2E y capturas         n= 106 max_ok=  11.3 max=  11.3
+ci.yml                       Punta a punta financiero — nucleo-financiero y outbox        n=   4 max_ok=   5.0 max=   5.0
+ci.yml                       Release iOS (macOS)                                          n=  11 max_ok=  55.4 max=  55.4
+ci.yml                       bootJar y docker build, multietapa y sin root                n=  60 max_ok=   8.1 max=   8.1
+goldens-linux-temporal.yml   Goldens · regenerar y verificar (Linux)                      n=   9 max_ok=  17.1 max=  17.1
+goldens-macos.yml            Goldens · regenerar y verificar (macOS)                      n=   1 max_ok=  13.2 max=  13.2
+pages-landing.yml            deploy                                                       n=   9 max_ok=   0.4 max=   0.4
+pruebas-grupos-temporal.yml  grupos e identidad · test, webTest, integrationTest          n=   4 max_ok=   4.1 max=   5.0
+repetir-invitacion.yml       repetir (1)                                                  n=   2 max_ok=  13.6 max=  13.6
+repetir-invitacion.yml       repetir (2)                                                  n=   2 max_ok=  12.1 max=  12.1
+repetir-invitacion.yml       repetir (3)                                                  n=   2 max_ok=  14.2 max=  14.2
