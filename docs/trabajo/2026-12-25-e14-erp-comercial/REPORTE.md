@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 53 / 58 — 91,4 %.**
+> **AVANCE: 54 / 58 — 93,1 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -55,6 +55,7 @@
 | H2.S2.M11 | El mismo número de factura o documento escrito con otros espacios, signos o mayúsculas se rechaza, también si llegan dos a la vez | `CU103NumerosParecidosTest`, misma rama, d2dd5a59e y el commit que sigue | PASS: ERP completo, 0 fallas. La serie cuenta: «1-12» y «11-2» son dos |
 | H2.S2.M37 | El aviso de estado financiero generado dice si es provisorio o definitivo | `CU106DefinitivoTest`, rama `claude/e14-ficha-y-aviso-20261225` | PASS |
 | H2.S2.M35 | El control diario cuenta los documentos vigentes cuyo asiento Contabilidad revirtió a mano (`revertido_en_libro`) | `CU210AnulacionEnElLibroTest`, misma rama | PASS: ERP completo, 0 fallas |
+| H2.S2.M36 | La factura guarda el IVA que dice el papel, opcional y sin calcularlo; se ve en la lista y en la descarga | `CU103ListadoTest`, `elegir-gasto.spec.ts`, `visual-gasto-y-cobro.e2e.ts` (red simulada), rama `claude/e14-iva-declarado-20261225` | PASS: ERP completo, 2064 pruebas de pantalla, 3 anchos × 2 temas |
 
 ## A medias
 ninguna
@@ -62,7 +63,10 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Resto de H2.S2, H2.S3 y H2.S4 (5 microtareas) | TODO | Nada, se sigue programando. La nota de crédito espera de E8 qué mes, a quién y cuánto; el IVA de compras, la función de E1 |
+| H2.S2.M12 · firma extra | TODO | El importe desde el que se pide: lo decide el usuario (DECISION_REQUIRED) |
+| H2.S2.M31 · nota de crédito | TODO | La parte de E15 en dev; la cuenta y el saldo a favor los decide Contabilidad |
+| H2.S3.M5 · ficha con su asiento | TODO | #1076, que trae la pantalla del asiento |
+| H2.S3.M12 · adjunto y borrador | TODO | Nada |
 | Entregas 2 a 7 | Sin descomponer: no cuentan en el total | Terminar la entrega 1 y las respuestas del usuario |
 
 ## Evidencia
