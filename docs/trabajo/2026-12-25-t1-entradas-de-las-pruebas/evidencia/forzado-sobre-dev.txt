@@ -1,0 +1,26 @@
+Forzado sobre dev b95f22c96: ./gradlew --no-build-cache --continue test webTest contractTest testBarrido sagaTest (sin UP-TO-DATE)
+     11 contractTest
+     12 contractTest NO-SOURCE
+      1 sagaTest
+     22 sagaTest NO-SOURCE
+     24 test
+      1 test FAILED
+     20 testBarrido
+      3 testBarrido NO-SOURCE
+     18 webTest
+      5 webTest NO-SOURCE
+
+AlmacenDelSocioPorMinioTest > inválido: con el almacén colgado, guardar corta en su timeout (< 2 s) con AlmacenNoDisponible FAILED
+    java.util.concurrent.TimeoutException: cortaEnElTimeout() timed out after 5 seconds
+
+La misma tarea sola: BUILD SUCCESSFUL; esa prueba tardo 3,627 s de un limite de 5 s.
+
+Sobre dev 1206eca31, comun-pruebas y garantia (lo unico que cambio):
+> Task :plataforma:comun-pruebas:test
+> Task :servicios:garantia:test
+> Task :plataforma:comun-pruebas:contractTest
+> Task :plataforma:comun-pruebas:testBarrido
+> Task :servicios:garantia:contractTest
+> Task :servicios:garantia:testBarrido
+> Task :servicios:garantia:webTest
+BUILD SUCCESSFUL in 58s

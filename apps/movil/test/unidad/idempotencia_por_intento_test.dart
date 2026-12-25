@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/dominio/cu10_recargar_saldo.dart';
+import 'package:aportaya_movil/dominio/rechazos_definitivos.dart';
 import 'package:aportaya_movil/proveedores/idempotencia.dart';
 
 /// DOBLE declarado del servidor de `nucleo-financiero` (regla 65): responde por
@@ -146,21 +147,49 @@ void main() {
   });
 
   test(
-    'esRechazoDefinitivo: 4xx sí; 408, 425, 429, 5xx y sin respuesta, no',
+    'esRechazoDefinitivo: solo un código que el contrato define, y nunca en un estado de «probá de nuevo»',
     () {
-      DioException con(int? estado) => DioException(
+      DioException con(int? estado, [String? codigo]) => DioException(
         requestOptions: RequestOptions(),
         response: estado == null
             ? null
-            : Response(requestOptions: RequestOptions(), statusCode: estado),
+            : Response(
+                requestOptions: RequestOptions(),
+                statusCode: estado,
+                data: {'codigo': ?codigo},
+              ),
       );
-      expect(esRechazoDefinitivo(con(400)), isTrue);
-      expect(esRechazoDefinitivo(con(409)), isTrue);
-      expect(esRechazoDefinitivo(con(422)), isTrue);
-      for (final duda in [408, 425, 429, 500, 503, null]) {
-        expect(esRechazoDefinitivo(con(duda)), isFalse, reason: '$duda');
+      expect(esRechazoDefinitivo(con(422, 'AP-CU10-02')), isTrue);
+      expect(esRechazoDefinitivo(con(400, 'AP-VAL-01')), isTrue);
+      expect(esRechazoDefinitivo(con(409, 'AP-CU141-01')), isTrue);
+      for (final sinCodigo in [400, 404, 409, 422]) {
+        expect(esRechazoDefinitivo(con(sinCodigo)), isFalse);
+      }
+      for (final duda in [401, 403, 408, 425, 429, 500, 503, null]) {
+        expect(
+          esRechazoDefinitivo(con(duda, 'AP-CU10-02')),
+          isFalse,
+          reason: '$duda',
+        );
       }
       expect(esRechazoDefinitivo(StateError('x')), isFalse);
     },
   );
+
+  test('ningún código está a la vez entre los que resuelven y los que no', () {
+    expect(
+      codigosDeRechazoDefinitivo.intersection(codigosQueNoResuelven),
+      isEmpty,
+    );
+    for (final hayOtra in [
+      'AP-CU00-01',
+      'AP-CU00-02',
+      'AP-CU11-13',
+      'AP-CU12-06',
+      'AP-CU139-08',
+      'AP-CU139-09',
+    ]) {
+      expect(codigosDeRechazoDefinitivo, isNot(contains(hayOtra)));
+    }
+  });
 }

@@ -44,7 +44,10 @@ public class CU11InstruirRetiro {
                 throw new ErrorDeNegocio(CodigoError.de(11, 4), "Solo quien pidio el retiro puede despacharlo.");
             }
             boolean abierta = "AUTORIZADA".equals(orden.estado()) || "EN_PROCESO".equals(orden.estado());
-            if (abierta) {
+            // Las condiciones frenan la SALIDA. Una orden EN_PROCESO ya salio (o pudo salir): impedirle cerrarse con el
+            // encaje
+            // roto dejaria retenido un pago que el proveedor quiza ya hizo (R-BIL-11b: las ya autorizadas siguen).
+            if ("AUTORIZADA".equals(orden.estado())) {
                 if (orden.enfriamientoHasta()
                         .filter(hasta -> hasta.isAfter(ahora))
                         .isPresent()) {
@@ -56,6 +59,8 @@ public class CU11InstruirRetiro {
                     throw new ErrorDeNegocio(
                             CodigoError.de(11, 6), "Con el encaje incumplido no salen retiros nuevos.");
                 }
+            }
+            if (abierta) {
                 ordenes.enviarAlProveedor(dsl, ordenId);
             }
             return new EnvioDeRetiro(

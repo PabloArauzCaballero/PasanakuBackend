@@ -172,6 +172,23 @@ class CotizarComisionPactoWebTest {
     }
 
     @Test
+    @DisplayName("pacto · invalido: una clave que no es UUID es 400 y el caso de uso ni se entera")
+    void claveQueNoEsUuid() throws Exception {
+        JsonNode i = interaccion("clave-que-no-es-uuid");
+
+        mvc.perform(post("/comisiones/cotizaciones")
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                        .header(
+                                "Idempotency-Key",
+                                i.at("/peticion/claveIdempotencia").asText())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(i.at("/peticion/cuerpo").toString()))
+                .andExpect(status().is(i.at("/respuesta/estado").asInt()))
+                .andExpect(jsonPath("$.codigo").value(i.at("/respuesta/codigo").asText()));
+        verifyNoInteractions(cu30);
+    }
+
+    @Test
     @DisplayName("pacto · invalido: sin BILLETERA_OPERAR es 403 y sin token 401: el caso de uso ni se entera")
     void sinPermiso() throws Exception {
         JsonNode i = interaccion("sin-permiso");
