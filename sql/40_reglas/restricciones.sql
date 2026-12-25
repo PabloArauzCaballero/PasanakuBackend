@@ -1209,7 +1209,8 @@ ALTER TABLE pago_sin_aplicar
         (monto IS NULL AND moneda IS NULL AND motivo = 'IMPORTE_ILEGIBLE')
      OR (monto > 0 AND moneda IN ('BOB', 'USD') AND motivo <> 'IMPORTE_ILEGIBLE')),
   ADD CONSTRAINT ck_pago_sin_aplicar_orden CHECK (
-        (motivo = 'ORDEN_INEXISTENTE') = (orden_cobro_id IS NULL) OR motivo = 'IMPORTE_ILEGIBLE'),
+        (orden_cobro_id IS NULL AND motivo IN ('ORDEN_INEXISTENTE', 'IMPORTE_DISTINTO', 'IMPORTE_ILEGIBLE'))
+     OR (orden_cobro_id IS NOT NULL AND motivo <> 'ORDEN_INEXISTENTE')),
   ADD CONSTRAINT ck_pago_sin_aplicar_cierre CHECK (
         (estado = 'PENDIENTE' AND resuelto_en IS NULL AND pago_id IS NULL)
      OR (estado = 'APLICADO' AND resuelto_en IS NOT NULL AND pago_id IS NOT NULL)

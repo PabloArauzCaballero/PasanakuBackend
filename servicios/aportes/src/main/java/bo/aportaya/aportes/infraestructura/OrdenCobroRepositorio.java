@@ -97,16 +97,22 @@ public class OrdenCobroRepositorio {
                 .fetchOne());
     }
 
+    public Optional<Orden> porId(DSLContext dsl, UUID id) {
+        return una(dsl.select(columnas())
+                .from(DSL.table(DSL.name("aportes", "orden_cobro")))
+                .where(DSL.field("id", UUID.class).eq(id))
+                .fetchOne());
+    }
+
     /**
-     * Marca la orden PAGADA solo si sigue abierta y vigente en {@code ahora}. {@code false} = no se pudo (vencida,
-     * ya pagada, anulada o inexistente): el llamador rechaza el pago.
+     * Marca la orden PAGADA, tambien si ya vencio: la vigencia limita cuando se puede EMPEZAR a pagar, no si la plata que
+     * entro cuenta. {@code false} = ya estaba pagada.
      */
-    public boolean marcarPagadaSiVigente(DSLContext dsl, UUID id, OffsetDateTime ahora) {
+    public boolean marcarPagada(DSLContext dsl, UUID id) {
         return dsl.update(DSL.table(DSL.name("aportes", "orden_cobro")))
                         .set(DSL.field("estado", String.class), "PAGADA")
                         .where(DSL.field("id", UUID.class).eq(id))
-                        .and(DSL.field("estado", String.class).in("GENERADA", "ENTREGADA", "ESCANEADA"))
-                        .and(DSL.field("expira_en", OffsetDateTime.class).gt(ahora))
+                        .and(DSL.field("estado", String.class).ne("PAGADA"))
                         .execute()
                 == 1;
     }

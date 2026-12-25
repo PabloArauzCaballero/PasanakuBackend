@@ -48,6 +48,12 @@
 #   DESCARTADO. Ver docs/auditoria-produccion/idempotencia-scope.md y
 #   docs/auditoria-produccion/carriles/PR4-seguridad.md §H1.S2.
 #
+# CU-173 · Resolver un pago por QR sin aplicar
+#   AP-CU173-01 PAGO_INEXISTENTE      · no hay un pago sin aplicar, o una propuesta, con ese identificador
+#   AP-CU173-02 YA_RESUELTO           · el pago ya se resolvio, ya tiene una propuesta sin revisar, o la propuesta ya se reviso
+#   AP-CU173-03 MISMA_PERSONA         · quien revisa no puede ser quien propuso (R-SEG-04)
+#   AP-CU173-04 NO_SE_PUEDE_ACREDITAR · la cuota no lo admite; `detalle.motivo` dice por que
+#
 # CU-21 (recaudo del pozo) · Cuanto del pozo del periodo es caja confirmada (carril C, H8)
 #   AP-CU21-05  RECAUDO_INCONSISTENTE · el periodo no tiene obligaciones, o mezcla monedas
 #   AP-CU21-06  OBLIGACION_AJENA      · la obligacion no es de quien paga
@@ -70,10 +76,16 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 4.1.0
+  version: 4.2.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    4.2.0 (2026-12-25) · NINGUN PAGO CONFIRMADO SE PIERDE (CU-173), aditivo. Una orden vencida se acredita igual si la cuota se
+    sigue debiendo. Lo que no se puede acreditar queda registrado con su asiento: el webhook responde `SIN_APLICAR` en vez de
+    `DESCARTADO`, y Tesoreria lo resuelve entre dos personas con `listarPagosSinAplicar`, `proponerResolucionDePago`,
+    `aprobarResolucionDePago` y `rechazarResolucionDePago`. Consumidor: backoffice.
+
 
     4.1.0 (2026-12-25) · EL PAGO AUTOMATICO COBRA DE VERDAD, donde esta habilitado (`disponible: true`). El dia que vence la cuota, y
     cada dia mientras no este en mora, se pide el debito a nombre de la persona. Hasta que ocurre la cuota sigue pendiente, con
@@ -322,6 +334,91 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaProveedor' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /pagos/sin-aplicar:
+    get:
+      operationId: listarPagosSinAplicar            # CU-173
+      summary: Los pagos que la pasarela confirmo y no se pudieron acreditar
+      description: >-
+        Del mas nuevo al mas viejo. Para la pagina siguiente, `despuesDe` con el ultimo identificador. Sin nombre, documento ni
+        cuenta de nadie: solo identificadores.
+      parameters:
+        - name: estado
+          in: query
+          schema: { type: string, enum: [PENDIENTE, APLICADO, ANULADO], default: PENDIENTE }
+        - name: despuesDe
+          in: query
+          schema: { type: string, format: uuid }
+        - name: limite
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      responses:
+        '200':
+          description: Una pagina de pagos sin aplicar
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PagosSinAplicar' }
+
+  /pagos/sin-aplicar/{pagoSinAplicarId}/resoluciones:
+    post:
+      operationId: proponerResolucionDePago         # CU-173
+      summary: Proponer como se resuelve un pago sin aplicar
+      description: >-
+        Primer acto: no mueve nada. APLICAR_A_LA_CUOTA acredita lo que entro a la cuota de su orden. ANULAR es para un aviso
+        repetido: el extracto del banco muestra que esa plata no entro. Lo ejecuta otra persona al aprobarlo.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: pagoSinAplicarId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionDePago' }
+      responses:
+        '201':
+          description: Propuesta registrada (o la misma, si la clave se repite)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResolucionDePago' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU173-01 · AP-CU173-02 · AP-CU173-04
+
+  /pagos/sin-aplicar/resoluciones/{resolucionId}/aprobacion:
+    post:
+      operationId: aprobarResolucionDePago          # CU-173
+      summary: Aprobar y ejecutar la propuesta de otra persona
+      parameters:
+        - name: resolucionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Aprobada y ejecutada }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU173-01 · AP-CU173-02 · AP-CU173-03 · AP-CU173-04 (la propuesta sigue sin revisar)
+
+  /pagos/sin-aplicar/resoluciones/{resolucionId}/rechazo:
+    post:
+      operationId: rechazarResolucionDePago         # CU-173
+      summary: Rechazar la propuesta de otra persona
+      description: El pago sigue pendiente y se puede proponer otra cosa.
+      parameters:
+        - name: resolucionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazoDeResolucion' }
+      responses:
+        '204': { description: Rechazada }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU173-01 · AP-CU173-02 · AP-CU173-03
+
   /pagos/webhooks-recibidos:
     get:
       operationId: listarWebhooksRecibidos      # Sistemas › Webhooks (2026-10-29)
@@ -416,8 +513,8 @@ paths:
         '200':
           description: >-
             Evento recibido: PROCESADO (primera vez, pago conciliado), DUPLICADO
-            (mismo resultado que la primera entrega) o DESCARTADO (firma valida pero
-            la regla de negocio lo rechaza: pago no encontrado o monto distinto)
+            (mismo resultado que la primera entrega), SIN_APLICAR (4.2.0: la plata entro y quedo registrada, pero no
+            corresponde a ninguna cuota que la admita; la resuelve Tesoreria) o DESCARTADO (firma valida y cuerpo ilegible)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaWebhook' }
@@ -1032,7 +1129,7 @@ components:
       additionalProperties: false
       required: [estado, webhookId]
       properties:
-        estado:    { type: string, enum: [PROCESADO, DUPLICADO, DESCARTADO] }
+        estado:    { type: string, enum: [PROCESADO, DUPLICADO, DESCARTADO, SIN_APLICAR] }
         webhookId: { type: string, format: uuid }
         pagoId:    { type: string, format: uuid }
         motivo:    { type: string, maxLength: 200 }
@@ -1081,7 +1178,7 @@ components:
       required: [pagoId, estado]
       properties:
         pagoId: { type: string, format: uuid }
-        estado: { type: string, enum: [PROCESADO, DUPLICADO, DESCARTADO, NO_ES_DEL_PERIODO] }
+        estado: { type: string, enum: [PROCESADO, DUPLICADO, DESCARTADO, SIN_APLICAR, NO_ES_DEL_PERIODO] }
         motivo: { type: string, maxLength: 200 }
     SalidaAvisosSimuladosDelGrupo:
       type: object
@@ -1549,6 +1646,57 @@ components:
           type: string
           enum: [REINTENTABLE, EN_VERIFICACION]
         puedeConsultarEstado: { type: boolean }
+    PagosSinAplicar:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/PagoSinAplicar' }
+    PagoSinAplicar:
+      type: object
+      additionalProperties: false
+      required: [id, motivo, estado, recibidoEn, sePuedeAplicar]
+      properties:
+        id:           { type: string, format: uuid }
+        monto:        { $ref: '#/components/schemas/Dinero' }
+        referencia:   { type: string, maxLength: 120, description: la que mando la pasarela }
+        ordenId:      { type: string, format: uuid }
+        obligacionId: { type: string, format: uuid }
+        motivo:
+          type: string
+          description: IMPORTE_ILEGIBLE no trae `monto` y no tiene asiento
+          enum: [ORDEN_INEXISTENTE, SIN_PAGADOR, IMPORTE_ILEGIBLE, IMPORTE_DISTINTO, ORDEN_YA_PAGADA, CUOTA_CERRADA, PAGO_EN_PROCESO]
+        estado:         { type: string, enum: [PENDIENTE, APLICADO, ANULADO] }
+        recibidoEn:     { type: string, format: date-time }
+        resueltoEn:     { type: string, format: date-time }
+        sePuedeAplicar: { type: boolean, description: tiene orden, pagador e importe; que la cuota lo admita se decide al aprobar }
+        propuesta:      { $ref: '#/components/schemas/ResolucionDePago' }
+    ResolucionDePago:
+      type: object
+      additionalProperties: false
+      required: [id, accion, motivo, propuestaPor, propuestaEn]
+      properties:
+        id:           { type: string, format: uuid }
+        accion:       { type: string, enum: [APLICAR_A_LA_CUOTA, ANULAR] }
+        motivo:       { type: string, maxLength: 300 }
+        propuestaPor: { type: string, format: uuid, description: para no ofrecerle la aprobacion a la misma persona }
+        propuestaEn:  { type: string, format: date-time }
+    EntradaResolucionDePago:
+      type: object
+      additionalProperties: false
+      required: [accion, motivo]
+      properties:
+        accion: { type: string, enum: [APLICAR_A_LA_CUOTA, ANULAR] }
+        motivo: { type: string, minLength: 20, maxLength: 300 }
+    EntradaRechazoDeResolucion:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 300 }
     SalidaWebhook:
       type: object
       additionalProperties: false
@@ -1556,14 +1704,14 @@ components:
       properties:
         estado:
           type: string
-          enum: [PROCESADO, DUPLICADO, DESCARTADO]
+          enum: [PROCESADO, DUPLICADO, DESCARTADO, SIN_APLICAR]
         webhookId: { type: string, format: uuid }
         pagoId:
           type: [string, 'null']
           format: uuid
         motivo:
           type: [string, 'null']
-          description: por que se descarto; null cuando el estado no es DESCARTADO
+          description: por que se descarto o quedo sin aplicar; null en los demas estados
     Dinero:
       type: object
       additionalProperties: false

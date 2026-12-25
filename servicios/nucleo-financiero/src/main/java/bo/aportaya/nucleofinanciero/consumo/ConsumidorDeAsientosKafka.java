@@ -65,7 +65,9 @@ public class ConsumidorDeAsientosKafka {
                 "aportaya.garantia.deuda_abonada",
                 "aportaya.garantia.recargo_aplicado",
                 "aportaya.garantia.recargo_anulado",
-                "aportaya.garantia.fondo_cerrado"
+                "aportaya.garantia.fondo_cerrado",
+                // CU-173: plata confirmada por la pasarela que no se pudo acreditar: D custodia / H pagos por aplicar.
+                "aportaya.aportes.pago_por_aplicar_registrado"
             },
             groupId = "${spring.application.name}-asientos")
     public void alRecibir(ConsumerRecord<String, String> registro) {
@@ -75,6 +77,19 @@ public class ConsumidorDeAsientosKafka {
                 ? conBilletera.procesar(evento).resultado().name()
                 : consumo.procesar(evento).resultado().name();
         // Identificadores, nunca importes ni datos de personas (regla 90.2).
+        BITACORA.info("evento {} ({}) -> {}", evento.eventoId(), evento.tipo(), resultado);
+    }
+
+    /**
+     * CU-173 · ese pago se acredito a su cuota, o se anulo: el contra-asiento. En OTRO oyente, con su hilo: si llega antes que el
+     * asiento que deshace se reintenta, y mientras tanto el hilo no lee los demas temas, tampoco el que esta esperando.
+     */
+    @KafkaListener(
+            topics = "aportaya.aportes.pago_por_aplicar_reversada",
+            groupId = "${spring.application.name}-pagos-por-aplicar")
+    public void alResolverUnPagoPorAplicar(ConsumerRecord<String, String> registro) {
+        var evento = leer(registro);
+        var resultado = consumo.procesar(evento).resultado();
         BITACORA.info("evento {} ({}) -> {}", evento.eventoId(), evento.tipo(), resultado);
     }
 
