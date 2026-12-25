@@ -16,20 +16,21 @@
 - La app no tiene pantalla para una sanción de organizador ni para una medida de cuenta: el aviso lleva a Ayuda.
 
 ## H1 — Reclamos, sanciones y expedientes de cuenta
-**CA:** cada resolución avisa una vez a su persona. **DoD:** la tabla. **Estado:** TODO
+**CA:** cada resolución avisa una vez a su persona. **DoD:** la tabla. **Estado:** HECHO
 ### H1.S1 — Productores (aditivo)
-**CA:** el evento dice de quién es. **DoD:** la tabla. **Estado:** TODO
+**CA:** el evento dice de quién es. **DoD:** la tabla. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | `cumplimiento`: `usuarioId` y `codigo` en respondido, prorrogado e instancia resuelta | están en el evento | pruebas de CU-52 y CU-53 → verde | TODO |
-| H1.S1.M2 | `organizador`: `usuarioId` en sanción y apelación resuelta | están en el evento | `CU93Test` → verde | TODO |
-| H1.S1.M3 | `identidad`: `resultado` en la decisión de la medida | está en el evento | pruebas de CU-134 → verde | TODO |
+| H1.S1.M1 | `cumplimiento`: `usuarioId` y `codigo` en respondido, prorrogado e instancia resuelta | están en el evento | pruebas de CU-52 y CU-53 → verde | HECHO |
+| H1.S1.M2 | `organizador`: `usuarioId` en sanción y apelación resuelta | están en el evento | `CU93Test` → verde | HECHO |
+| H1.S1.M3 | `identidad`: `resultado` en la decisión de la medida | está en el evento | pruebas de CU-134 → verde | HECHO |
 ### H1.S2 — Avisos
-**CA:** el texto dice qué pasó y cómo seguir, sin motivo libre ni datos de otros. **DoD:** la tabla. **Estado:** TODO
+**CA:** el texto dice qué pasó y cómo seguir, sin motivo libre ni datos de otros. **DoD:** la tabla. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Lectura, textos y pantalla bloqueada | cada pacto avisa a su persona; un evento viejo, a nadie | `LecturaDeResolucionesTest` → verde | TODO |
-| H1.S2.M2 | Regresión de los cuatro servicios | 0 fallos | suites completas | TODO |
+| H1.S2.M1 | Lectura, textos y pantalla bloqueada | cada pacto avisa a su persona; un evento viejo, a nadie | `LecturaDeResolucionesTest` → verde | HECHO |
+| H1.S2.M2 | Regresión de los cuatro servicios | 0 fallos | suites completas | HECHO |
+| H1.S2.M3 | «Rechazamos tu apelación» a quien tiene la cuenta suspendida no dice «quedó firme» (pedido de la orquestadora) | dice que el plazo sigue detenido; al volver sale el definitivo | `AvisosAlRecuperarElAccesoRepositorioTest` → verde | HECHO |
 
 ## H2 — Restricción por deuda y recargo
 **CA:** la persona sabe que quedó restringida, que puede pagar igual, y cuándo se le levantó. **DoD:** la tabla. **Estado:** TODO
@@ -40,14 +41,26 @@
 | H2.S1.M1 | `garantia.usuario_restringido` y `restriccion_levantada`, cuando entre #1065 (E4 está cambiando ese código) | un aviso por restricción | prueba con el pacto → verde | TODO |
 | H2.S1.M2 | `aportes.recargo_generado` | un aviso por recargo, con su importe solo en la app y el correo | prueba con el pacto → verde | TODO |
 
-## H3 — A mucha gente a la vez
-**CA:** está decidido a quién y por dónde. **DoD:** la decisión escrita. **Estado:** BLOQUEADO (DECISION_REQUIRED)
-### H3.S1 — Decisiones
-**CA:** respuesta registrada. **DoD:** la tabla. **Estado:** BLOQUEADO (DECISION_REQUIRED)
+## H3 — A mucha gente a la vez (condición 137, PRODUCCIÓN)
+Decisiones de la orquestadora del 2026-12-25, provisorias: la lista de afectados la carga Seguridad por identificador de persona y la confirma otra
+persona; sin lista no se marca como notificado, y «notificado» sale del conteo real de entregas con los fallidos a la vista; lo ya marcado sin
+destinatarios se muestra «sin constancia de aviso»; acceso solo `RESPONSABLE_SEGURIDAD` y `CUMPLIMIENTO`, con rastro. El cambio de tarifas va a la
+app y al teléfono de todos, con constancia por persona, y el preaviso no empieza a contar hasta que el aviso esté guardado.
+
+**CA:** quien tiene que enterarse recibe el aviso y queda constancia por persona. **DoD:** la tabla. **Estado:** TODO
+### H3.S1 — Incidente con datos personales
+**CA:** «notificado» es lo que se entregó. **DoD:** la tabla. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Incidente con datos personales: el sistema guarda cuántos afectados hay, no quiénes | se sabe a quién avisar | DECISION_REQUIRED: quién arma la lista y cómo se carga | BLOQUEADO |
-| H3.S1.M2 | Cambio de tarifas a todos | se sabe por qué canal | DECISION_REQUIRED: el correo no alcanza (tope de 500 por día) | BLOQUEADO |
+| H3.S1.M1 | Modelo y carga de la lista, con segunda persona | nadie confirma lo que cargó | pruebas de CU-55 con el rol real → verde | TODO |
+| H3.S1.M2 | Aviso por persona y conteo real | el estado sale de las constancias | recorrido con dos servicios → verde | TODO |
+| H3.S1.M3 | Pantalla con fallidos y «sin constancia de aviso» | se ven | specs y capturas | TODO |
+### H3.S2 — Cambio de tarifas
+**CA:** el preaviso cuenta desde que el aviso está guardado. **DoD:** la tabla. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S2.M1 | Aviso a todas las personas activas, por tandas | una vez por persona aunque se corte en el medio | prueba con dos tandas y un corte → verde | TODO |
+| H3.S2.M2 | El preaviso arranca con la constancia | sin constancia no entra en vigencia | prueba de CU-34 → verde | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
