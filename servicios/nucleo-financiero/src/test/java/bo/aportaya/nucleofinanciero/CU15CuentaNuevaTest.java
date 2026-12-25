@@ -47,7 +47,7 @@ class CU15CuentaNuevaTest extends BaseDeExtracto {
     }
 
     @Test
-    @DisplayName("rechaza confirmar la apertura de una cuenta ajena: responde como si no existiera; Soporte si la ve")
+    @DisplayName("rechaza confirmar la apertura de una cuenta ajena: responde como si no existiera; a Soporte no le dice el dia")
     void ajena() {
         var p = abiertaEl("2026-12-10T09:00:00");
         var otra = persona();
@@ -59,7 +59,9 @@ class CU15CuentaNuevaTest extends BaseDeExtracto {
 
         var deSoporte = pedido(p.cuenta(), "2026-11-01", "2026-11-30", Formato.CSV, Optional.of(Motivo.RECLAMO), true);
         assertThatThrownBy(() -> descarga.descargar(deSoporte, sesion(UUID.randomUUID(), "BACKOFFICE")))
-                .hasMessage("La cuenta no existía en esas fechas. Se abrió el 10/12/2026.");
+                .hasMessage("La cuenta todavía no existía en esas fechas.")
+                .extracting("detalle")
+                .isEqualTo(java.util.Map.of());
     }
 
     @Test

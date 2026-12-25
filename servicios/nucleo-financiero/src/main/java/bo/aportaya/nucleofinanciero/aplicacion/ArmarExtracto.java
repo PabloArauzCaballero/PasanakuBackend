@@ -87,12 +87,7 @@ public class ArmarExtracto {
 
             LocalDate apertura = libro.apertura(dsl, cuentaId);
             if (hasta.isBefore(apertura)) {
-                throw new ErrorDeNegocio(
-                        TODAVIA_SIN_CUENTA,
-                        cuenta.usuarioId().equals(ctx.usuarioId())
-                                ? "Todavía no tenías cuenta en esas fechas. La abriste el " + DIA.format(apertura) + "."
-                                : "La cuenta no existía en esas fechas. Se abrió el " + DIA.format(apertura) + ".",
-                        Map.of("abiertaEl", apertura.toString()));
+                throw todaviaSinCuenta(cuenta.usuarioId().equals(ctx.usuarioId()), apertura);
             }
 
             var inicio = comienzoDe(desde);
@@ -146,6 +141,16 @@ public class ArmarExtracto {
                                 "segunElCierre", segunLaReferencia.toString(),
                                 "segunElLibro", segunElLibro.toString()),
                         UUID.fromString(ctx.traza().id())));
+    }
+
+    /** El dia se le dice solo a su dueño: este rechazo no deja rastro, y a un operador no se le cuenta nada sin rastro. */
+    private static ErrorDeNegocio todaviaSinCuenta(boolean propia, LocalDate apertura) {
+        return propia
+                ? new ErrorDeNegocio(
+                        TODAVIA_SIN_CUENTA,
+                        "Todavía no tenías cuenta en esas fechas. La abriste el " + DIA.format(apertura) + ".",
+                        Map.of("abiertaEl", apertura.toString()))
+                : new ErrorDeNegocio(TODAVIA_SIN_CUENTA, "La cuenta todavía no existía en esas fechas.");
     }
 
     private void validarRango(LocalDate desde, LocalDate hasta, LocalDate hoy) {

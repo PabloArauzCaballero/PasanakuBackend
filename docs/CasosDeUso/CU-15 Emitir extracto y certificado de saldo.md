@@ -121,7 +121,7 @@ export const ErroresCU15 = {
 | `DEMASIADOS_A_LA_VEZ` | Ya se están generando dos PDF; se reintenta en segundos |
 | `TITULAR_NO_DISPONIBLE` | `identidad` no dio el nombre del titular; se reintenta más tarde |
 | `SE_PIDE_A_SOPORTE` | La cuenta no está activa: la persona pide su extracto a soporte |
-| `TODAVIA_SIN_CUENTA` | Todo el período es anterior a la apertura de la cuenta; la respuesta dice qué día se abrió |
+| `TODAVIA_SIN_CUENTA` | Todo el período es anterior a la apertura de la cuenta; a su dueño le dice qué día se abrió; a un operador, no |
 
 ## Descomposición atómica
 
