@@ -284,21 +284,4 @@ class CUCierreDelCicloTest extends BaseDeGarantia {
         assertThat(contar("SELECT count(*) FROM garantia.fondo_garantia WHERE id = ? AND estado = 'ACTIVO'", c.fondo()))
                 .isEqualTo(1);
     }
-
-    @Test
-    @DisplayName("rechaza: AP-CU31-06, con una devolucion que el fondo no pudo descontar el ciclo no se cierra")
-    void noCierraConPendientes() {
-        var c = caso(null);
-        dslFixtura.execute(
-                """
-                INSERT INTO garantia.devolucion_sin_saldo
-                  (fondo_id, camino, transaccion_devolucion_id, monto, moneda, saldo_del_fondo, correlation_id)
-                VALUES (?, 'REEMBOLSO', gen_random_uuid(), 325, 'BOB', 300, gen_random_uuid())
-                """,
-                c.fondo());
-        assertThatThrownBy(() ->
-                        servicio(c, mayor("300.00"), criterio()).cerrar(c.grupo(), Moneda.BOB, true, UUID.randomUUID()))
-                .hasMessageContaining("Tesoreria");
-        assertThat(saldoDelFondo(c)).isEqualByComparingTo("300.00");
-    }
 }

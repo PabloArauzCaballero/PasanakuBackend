@@ -199,4 +199,23 @@ class CU29DevolucionSinSaldoTest extends BaseDeRecargoYReverso {
                         .monto())
                 .isEqualByComparingTo("10.00");
     }
+
+    @Test
+    @DisplayName("rechaza: AP-CU31-06, con un pendiente abierto el cierre del ciclo tampoco reparte")
+    void noCierraElCiclo() {
+        var c = conSaldo("10.00");
+        revertir(c.reverso());
+        var cierre = new bo.aportaya.garantia.aplicacion.CierreDelCicloDelFondo(
+                new bo.aportaya.plataforma.datos.Datos(dsl),
+                transaccion,
+                new bo.aportaya.garantia.infraestructura.FondoRepositorio(),
+                new bo.aportaya.garantia.infraestructura.DeudaRepositorio(),
+                (grupo, moneda) -> java.util.Optional.of(Dinero.de("10.00", moneda)),
+                (grupo, aportantes) -> java.util.Optional.of(java.util.Map.of()),
+                new bo.aportaya.plataforma.mensajeria.Outbox("garantia"),
+                bo.aportaya.plataforma.dominio.Reloj.delSistema());
+        assertThatThrownBy(() -> cierre.cerrar(c.grupo(), Moneda.BOB, true, UUID.randomUUID()))
+                .hasMessageContaining("Tesoreria");
+        assertThat(saldo(c)).isEqualByComparingTo("10.00");
+    }
 }
