@@ -55,7 +55,8 @@ class CU100CaidaDelLibroTest extends BaseDeErp {
     private UUID enero(ContextoSesion ctx, int anio) {
         UUID ejercicio =
                 transaccion.execute(t -> periodoCU.abrirEjercicio(anio, ctx)).ejercicioId();
-        return dsl.fetchOne("SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id = ? AND mes = 1", ejercicio)
+        return dslFixtura
+                .fetchOne("SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id = ? AND mes = 1", ejercicio)
                 .get(0, UUID.class);
     }
 

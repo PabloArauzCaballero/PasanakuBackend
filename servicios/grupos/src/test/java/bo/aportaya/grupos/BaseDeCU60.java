@@ -1,10 +1,11 @@
 package bo.aportaya.grupos;
 
 import bo.aportaya.grupos.infraestructura.SorteoRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -12,7 +13,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -24,7 +24,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 abstract class BaseDeCU60 {
 
     protected static DSLContext dsl;
+    protected static DSLContext dslFixtura;
     protected static TransactionTemplate transaccion;
+    protected static TransactionTemplate transaccionDelDueno;
     protected static FixturaDeGrupos fixtura;
     protected static SorteoRepositorio sorteos;
     protected static Consumidos consumidos;
@@ -32,14 +34,14 @@ abstract class BaseDeCU60 {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_grupos");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
         // La fixtura escribe por SU PROPIA conexion, fuera de la transaccion que se
         // esta probando: sembrada dentro, una prueba que revierte se lleva puesta la
         // fila que las siguientes daban por hecha.
-        DSLContext dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        DataSource dueno = ComoElServicio.dueno();
+        dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
+        transaccionDelDueno = new TransactionTemplate(new DataSourceTransactionManager(dueno));
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         sorteos = new SorteoRepositorio();
         fixtura = new FixturaDeGrupos(dslFixtura);
@@ -56,17 +58,19 @@ abstract class BaseDeCU60 {
     }
 
     protected int turnosDe(UUID grupoId) {
-        return dsl.fetchCount(DSL.table("grupos.turno"), DSL.field("grupo_id").eq(grupoId));
+        return dslFixtura.fetchCount(
+                DSL.table("grupos.turno"), DSL.field("grupo_id").eq(grupoId));
     }
 
     protected String estadoDelSorteo(UUID sorteoId) {
-        return String.valueOf(dsl.fetchOne("SELECT estado FROM grupos.sorteo_turnos WHERE id = ?", sorteoId)
+        return String.valueOf(dslFixtura
+                .fetchOne("SELECT estado FROM grupos.sorteo_turnos WHERE id = ?", sorteoId)
                 .get(0));
     }
 
     protected void dejarUnaFilaEnLaBitacora() {
-        transaccion.execute(estado -> {
-            dsl.execute(
+        transaccionDelDueno.execute(estado -> {
+            dslFixtura.execute(
                     """
                     INSERT INTO comun.bitacora_evento
                         (id, secuencia, entidad, entidad_id, accion, origen, correlation_id,
@@ -80,10 +84,17 @@ abstract class BaseDeCU60 {
         });
     }
 
+    /** Un repositorio suelto con el contexto de sistema: sin sesion la politica de fila no deja ver nada. */
+    protected static <T> T comoSistema(java.util.function.Function<DSLContext, T> consulta) {
+        var sistema = ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+        return transaccion.execute(t -> new Datos(dsl).conContexto(sistema, consulta));
+    }
+
     protected String rechazaLaBase(String sql, Object... parametros) {
         try {
-            transaccion.execute(estado -> {
-                dsl.execute(sql, parametros);
+            transaccionDelDueno.execute(estado -> {
+                dslFixtura.execute(sql, parametros);
                 estado.setRollbackOnly();
                 return null;
             });

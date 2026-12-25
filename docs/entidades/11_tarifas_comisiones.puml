@@ -329,6 +329,8 @@ package "Devengo y cobro" {
     - validaHasta: DateTime
     - mostradaAlUsuarioEn: DateTime
     - aceptadaEn: DateTime
+    - cotizadaPor: UUID <<la cuenta del token: persona o servicio>>
+    - huellaPedido: String <<SHA-256 de lo que se pidio cotizar>>
     --
     + esVigente(): Boolean
   }
@@ -854,6 +856,8 @@ entity "cotizacion_comision" as cotiz {
   mostrada_al_usuario_en : TIMESTAMPTZ <<NULL>>
   aceptada_en : TIMESTAMPTZ <<NULL>>
   clave_idempotencia : VARCHAR(100)
+  cotizada_por : UUID <<NULL>>
+  huella_pedido : CHAR(64) <<NULL>>
 }
 
 entity "devengo_comision" as devengo {

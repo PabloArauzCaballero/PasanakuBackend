@@ -32,7 +32,7 @@ class CU47Test extends BaseDeCumplimiento {
         gobiernoFixtura.actaNumerada("ACTA-2026-04", true);
         gobiernoFixtura.actaNumerada("ACTA-SIN-QUORUM", false);
         // La licencia de funcionamiento, con RETIRO dentro del alcance autorizado.
-        dsl.execute("DELETE FROM catalogo.licencia_regulatoria");
+        dslFixtura.execute("DELETE FROM catalogo.licencia_regulatoria");
         fixtura.licencia(
                 "OTORGADA",
                 "[\"RETIRO\", \"RECARGA\", \"TRANSFERENCIA\"]",

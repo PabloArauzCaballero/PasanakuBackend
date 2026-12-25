@@ -40,7 +40,8 @@ let secuencia = 0
   `,
   styles: `
     fieldset { display: grid; gap: var(--s3); min-width: 0; margin: 0; padding: var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface-2); }
-    legend { padding: 0 var(--s2); font-weight: 600; color: var(--text-2); }
+    /* Flotante: queda adentro. Sin esto se dibuja sobre el borde y en móvil sale cruzado. */
+    legend { float: left; padding: 0; font-weight: 600; color: var(--text-2); }
     .texto, .pasos { margin: 0; font: var(--t-cuerpo-chico); color: var(--text-2); }
     .pasos { padding-left: var(--s5); display: grid; gap: var(--s1); }
     .qr { display: flex; justify-content: center; }

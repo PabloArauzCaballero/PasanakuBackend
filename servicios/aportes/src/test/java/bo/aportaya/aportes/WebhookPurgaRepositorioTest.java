@@ -20,13 +20,13 @@ class WebhookPurgaRepositorioTest extends BaseDeAportes {
 
     @BeforeEach
     void particionesDelMesEnCurso() {
-        dsl.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(current_date, 24, 3, true)");
+        dslFixtura.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(current_date, 24, 3, true)");
     }
 
     @AfterEach
     void limpiar() {
         // Solo las particiones que estas pruebas crean (anios 2020, 2022 y 2031, sueltas o no): jamas las reales.
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 DO $$ DECLARE r RECORD; BEGIN
                   FOR r IN SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -64,13 +64,13 @@ class WebhookPurgaRepositorioTest extends BaseDeAportes {
     @DisplayName("correcto · la particion vencida se SUELTA sin DELETE: la fila sobrevive intacta en la tabla suelta")
     void laParticionVencidaSeSueltaSinDelete() {
         UUID p = proveedor();
-        dsl.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(date '2020-03-10', 24, 3, true)");
+        dslFixtura.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(date '2020-03-10', 24, 3, true)");
         assertThat(registrar(p, "evt-vencido", utc("2020-03-15T10:00:00Z"))).isPresent();
         assertThat(registrar(p, "evt-vigente-2020", utc("2020-06-15T10:00:00Z")))
                 .isPresent();
 
         // Dos anios y dos meses despues: vencen marzo y abril de 2020 (su limite superior es <= 2020-05-01).
-        var r = dsl.fetchOne(
+        var r = dslFixtura.fetchOne(
                 """
                 SELECT creadas, sueltas, eliminadas, claves_purgadas
                   FROM aportes.fn_webhook_mantener_particiones(date '2022-05-01', 24, 0, false)
@@ -91,23 +91,23 @@ class WebhookPurgaRepositorioTest extends BaseDeAportes {
         assertThat(avisos("evt-vigente-2020")).isEqualTo(1);
 
         // Y descartarla es un DROP, no un DELETE.
-        dsl.execute("DROP TABLE aportes.webhook_pasarela_202003");
-        dsl.execute("DROP TABLE IF EXISTS aportes.webhook_pasarela_202004");
+        dslFixtura.execute("DROP TABLE aportes.webhook_pasarela_202003");
+        dslFixtura.execute("DROP TABLE IF EXISTS aportes.webhook_pasarela_202004");
     }
 
     @Test
     @DisplayName("correcto · con eliminar, la vencida se descarta (DETACH + DROP) y el mantenimiento es idempotente")
     void laVencidaSeDescartaYLaSegundaCorridaNoHaceNada() {
         UUID p = proveedor();
-        dsl.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(date '2020-03-10', 24, 0, true)");
+        dslFixtura.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(date '2020-03-10', 24, 0, true)");
         assertThat(registrar(p, "evt-descartado", utc("2020-03-20T10:00:00Z"))).isPresent();
 
-        var primera = dsl.fetchOne(
+        var primera = dslFixtura.fetchOne(
                 """
                 SELECT sueltas, eliminadas, claves_purgadas
                   FROM aportes.fn_webhook_mantener_particiones(date '2022-05-01', 24, 0, true)
                 """);
-        var segunda = dsl.fetchOne(
+        var segunda = dslFixtura.fetchOne(
                 """
                 SELECT creadas, sueltas, eliminadas, claves_purgadas, pendientes
                   FROM aportes.fn_webhook_mantener_particiones(date '2022-05-01', 24, 0, true)
@@ -131,7 +131,7 @@ class WebhookPurgaRepositorioTest extends BaseDeAportes {
         UUID p = proveedor();
         assertThat(registrar(p, "evt-en-desborde", utc("2010-01-01T00:00:00Z"))).isPresent();
 
-        dsl.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(date '2031-01-15', 24, 3, true)");
+        dslFixtura.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(date '2031-01-15', 24, 3, true)");
         assertThat(
                         contar(
                                 """
@@ -146,11 +146,11 @@ class WebhookPurgaRepositorioTest extends BaseDeAportes {
     @Test
     @DisplayName("invalido · parametros fuera de rango se rechazan")
     void parametrosInvalidos() {
-        assertThatThrownBy(() ->
-                        dsl.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(current_date, 0, 3, true)"))
+        assertThatThrownBy(() -> dslFixtura.fetch(
+                        "SELECT * FROM aportes.fn_webhook_mantener_particiones(current_date, 0, 3, true)"))
                 .hasMessageContaining("parametros fuera de rango");
-        assertThatThrownBy(() ->
-                        dsl.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(current_date, 24, -1, true)"))
+        assertThatThrownBy(() -> dslFixtura.fetch(
+                        "SELECT * FROM aportes.fn_webhook_mantener_particiones(current_date, 24, -1, true)"))
                 .hasMessageContaining("parametros fuera de rango");
     }
 
@@ -159,7 +159,7 @@ class WebhookPurgaRepositorioTest extends BaseDeAportes {
             "correcto · el trabajo mensual suelta lo vencido, cuenta en la metrica y la segunda corrida no hace nada")
     void elTrabajoMensualSueltaYMide() {
         UUID p = proveedor();
-        dsl.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(date '2020-03-10', 24, 0, true)");
+        dslFixtura.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(date '2020-03-10', 24, 0, true)");
         assertThat(registrar(p, "evt-trabajo", utc("2020-03-15T10:00:00Z"))).isPresent();
         var metricas = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
         var reloj = bo.aportaya.plataforma.dominio.Reloj.fijo(java.time.Instant.parse("2022-05-01T12:00:00Z"));

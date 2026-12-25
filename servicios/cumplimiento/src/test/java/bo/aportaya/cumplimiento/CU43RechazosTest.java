@@ -35,9 +35,9 @@ class CU43RechazosTest extends BaseDeCumplimiento {
         periodo =
                 LocalDate.now(ZoneOffset.UTC).minusMonths(MES.getAndIncrement()).format(PERIODO);
         generador = ContextoSesion.de(
-                fixtura.usuario(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+                fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
         aprobador = ContextoSesion.de(
-                fixtura.usuario(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+                fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     private String constancia() {

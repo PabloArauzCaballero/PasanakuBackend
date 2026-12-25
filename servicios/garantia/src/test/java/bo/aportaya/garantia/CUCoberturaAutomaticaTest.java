@@ -57,14 +57,16 @@ class CUCoberturaAutomaticaTest extends BaseDeCobertura {
                 .isEqualTo(1);
         assertThat(deudaViva(c)).isEqualTo(Dinero.de("500.00", Moneda.BOB));
         // Los asientos propuestos: cobertura D fondo / H pozo; deuda D cuenta por cobrar / H fondo.
-        String payload = (String) dsl.fetchOne(
+        String payload = (String) dslFixtura
+                .fetchOne(
                         "SELECT payload::text FROM garantia.evento_dominio WHERE tipo = 'garantia.cobertura_aplicada' AND agregado_id = (SELECT id FROM garantia.cobertura_incumplimiento WHERE obligacion_id = ?)",
                         c.obligacion())
                 .get(0);
         assertThat(payload).contains("FONDO_DEL_GRUPO", "POZO_DEL_GRUPO", "CUENTA_POR_COBRAR_AL_MOROSO");
         // F1.L5 (D24): ademas viaja UN asiento que el mayor registra, de origen COBERTURA, con las cuatro partidas y
         // cuadrado.
-        var asiento = (String) dsl.fetchOne(
+        var asiento = (String) dslFixtura
+                .fetchOne(
                         "SELECT payload->'asiento'->>'origenTipo' || '|' || (payload->'asiento'->>'origenId') || '|' || jsonb_array_length(payload->'asiento'->'partidas') || '|' || (SELECT SUM((p->>'debe')::numeric) - SUM((p->>'haber')::numeric) FROM jsonb_array_elements(payload->'asiento'->'partidas') p) FROM garantia.evento_dominio WHERE tipo = 'garantia.cobertura_aplicada' AND agregado_id = (SELECT id FROM garantia.cobertura_incumplimiento WHERE obligacion_id = ?)",
                         c.obligacion())
                 .get(0);
@@ -154,7 +156,7 @@ class CUCoberturaAutomaticaTest extends BaseDeCobertura {
                 .isEqualTo(1);
 
         // El fondo recibe plata (un aporte nuevo) y el reintento aplica la MISMA cobertura.
-        dsl.execute("UPDATE garantia.fondo_garantia SET saldo_disponible = 900.00 WHERE id = ?", c.fondo());
+        dslFixtura.execute("UPDATE garantia.fondo_garantia SET saldo_disponible = 900.00 WHERE id = ?", c.fondo());
         assertThat(cubrir(q)).isEqualTo(Resultado.CUBIERTA);
         assertThat(saldo(c)).isEqualByComparingTo("400.00");
         assertThat(contar(

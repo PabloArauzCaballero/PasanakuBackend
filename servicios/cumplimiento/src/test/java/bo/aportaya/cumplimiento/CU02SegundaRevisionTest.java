@@ -9,6 +9,7 @@ import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep.EntradaDeclaracion;
 import bo.aportaya.plataforma.dominio.ClaveIdempotencia;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -24,7 +25,7 @@ class CU02SegundaRevisionTest extends BaseDeCumplimiento {
         return transaccion.execute(e -> diligenciaCU.ejecutar(
                 new EntradaDiligencia(
                         ClaveIdempotencia.deHecho("diligencia", UUID.randomUUID()), sujeto, destino, documentos),
-                actor));
+                ComoElServicio.operador(actor)));
     }
 
     private static final List<String> PAPELES_REFORZADA = List.of("CEDULA", "DOMICILIO", "INGRESOS", "ORIGEN_FONDOS");
