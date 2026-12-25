@@ -105,6 +105,10 @@ export const ErroresCU65 = {
 cuyo dueño se retiró cierra sin entrega al pasar su fecha, y el grupo puede terminar. Lo que los demás pagan en ese período queda en la billetera
 del grupo: `entregas` le pregunta a `grupos` si el turno tiene dueño antes de fondear y otra vez antes de ordenar el pago.
 
+**Si el banco devuelve el pago (2026-12-25).** `entregas.turno_devuelto` vuelve el turno a pendiente y su período a abierto: el grupo no
+termina hasta que se pague de nuevo. Los dos avisos pueden llegar al revés; decide la fecha. Quien se había ido **antes** de cobrar vuelve
+a esperar lo que aportó. Quien cobró, pagó todas sus cuotas y **después** se fue sigue siendo el dueño de ese turno, y se le paga otra vez.
+
 ## Descomposición atómica
 
 | Nivel | Pieza | Responsabilidad |
@@ -183,6 +187,18 @@ Entonces grupos contesta que de nadie, y con dueño lo nombra
 Dado quien se retiró y terminó cobrando su turno
 Cuando el grupo termina
 Entonces no se le anuncia además la devolución
+
+Dado un turno pagado que el banco devolvió
+Cuando llega el aviso
+Entonces vuelve a estar pendiente y el grupo no termina hasta que se paga de nuevo
+
+Dado quien se fue sin haber cobrado y a quien igual se le pagó
+Cuando el banco devuelve ese pago
+Entonces al cerrar el ciclo se le anuncia lo que aportó, una sola vez
+
+Dado quien cobró, pagó todo y se fue
+Cuando el banco devuelve su pago
+Entonces el turno sigue siendo suyo y el grupo espera a que se le pague de nuevo
 ```
 
 ## Ver también

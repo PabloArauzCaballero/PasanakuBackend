@@ -743,6 +743,8 @@ COMMENT ON COLUMN grupos.turno.criterio_asignacion IS '[NEGOCIO] Atributo que re
 COMMENT ON COLUMN grupos.turno.monto_estimado_cobro IS '[NEGOCIO] Importe monetario correspondiente a estimado cobro en `turno`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
 COMMENT ON COLUMN grupos.turno.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), opcional.';
 COMMENT ON COLUMN grupos.turno.confirmado_en IS '[NEGOCIO] Marca temporal o fecha de confirmado en `turno`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN grupos.turno.cobrado_por IS '[NEGOCIO] Atributo que representa cobrado por en el modelo de `turno`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN grupos.turno.devuelto_en IS '[NEGOCIO] Marca temporal o fecha de devuelto en `turno`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE grupos.sorteo_turnos IS '[NEGOCIO] El sorteo del orden de cobro, con esquema criptográfico *commit-reveal* verificable.. **Esta entidad existe por una sola razón: el orden de cobro es el punto de desconfianza número uno del pasanaku.** Todo el mundo sospecha que el organizador acomodó el sorteo para que él o su gente cobre primero. En el pasanaku presencial esto se resuelve sorteando delante de todos con papelitos en una bolsa. Digitalmente hay que reconstruir esa garantía.
 
 El mecanismo:

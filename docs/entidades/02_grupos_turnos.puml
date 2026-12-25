@@ -880,6 +880,8 @@ entity "turno" as turno {
   monto_estimado_cobro : DECIMAL(14,2) <<CK: >= 0>>
   moneda : CHAR(3) <<NULL>>
   confirmado_en : TIMESTAMPTZ <<NULL>>
+  cobrado_por : UUID <<NULL, polimorfica>>
+  devuelto_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "sorteo_turnos" as sorteo {

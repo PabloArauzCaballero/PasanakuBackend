@@ -78,8 +78,7 @@ public class RetiroRepositorio {
                           JOIN grupos.grupo g ON g.id = p.grupo_id
                          WHERE s.estado = 'PENDIENTE'
                            AND s.posicion = 'ACREEDORA'
-                           AND NOT EXISTS (SELECT 1 FROM grupos.evento_consumido c
-                                            WHERE c.consumidor = ? AND c.id_evento = s.participante_id)
+                           AND NOT %s
                            AND (g.estado IN ('FINALIZADO', 'DISUELTO_ANTICIPADAMENTE', 'CANCELADO')
                                 OR (EXISTS (SELECT 1 FROM grupos.periodo pe WHERE pe.grupo_id = g.id)
                                     AND NOT EXISTS (SELECT 1 FROM grupos.periodo pe
@@ -88,7 +87,8 @@ public class RetiroRepositorio {
                          ORDER BY s.solicitado_en, s.id
                          LIMIT ?
                          FOR UPDATE OF s SKIP LOCKED
-                        """,
+                        """
+                                .formatted(TurnoRepositorio.YA_COBRO),
                         TurnoRepositorio.MARCA_DE_COBRO,
                         limite)
                 .map(r -> new RetiroPendiente(

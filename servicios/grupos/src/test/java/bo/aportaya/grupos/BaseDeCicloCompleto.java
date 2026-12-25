@@ -84,8 +84,12 @@ abstract class BaseDeCicloCompleto extends BaseDeInicio {
     }
 
     protected Resultado entregar(UUID grupo, Turno t, UUID evento) {
-        return comoServicio(() -> marcar.procesar(
-                new TurnoEntregado(evento, UUID.randomUUID(), grupo, t.periodoId(), t.id(), t.participanteId())));
+        return entregar(grupo, t, evento, OffsetDateTime.now());
+    }
+
+    protected Resultado entregar(UUID grupo, Turno t, UUID evento, OffsetDateTime cuando) {
+        return comoServicio(() -> marcar.procesar(new TurnoEntregado(
+                evento, UUID.randomUUID(), grupo, t.periodoId(), t.id(), t.participanteId(), cuando)));
     }
 
     protected List<UUID> cerrar() {
