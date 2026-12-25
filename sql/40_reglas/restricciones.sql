@@ -1199,6 +1199,78 @@ ALTER TABLE bloqueo_saldo
   ADD CONSTRAINT ck_bloqueo_saldo_cuatro_ojos
   CHECK (levantada_por IS NULL OR registrado_por IS NULL OR levantada_por <> registrado_por);
 
+-- R-BIL-41 · la plata que la pasarela confirmó y no se pudo acreditar (E6, condición 74). Lo recibido es un hecho: no se
+-- edita ni se borra. Sale de PENDIENTE una sola vez, y a la cuota solo con el pago que la acreditó.
+ALTER TABLE pago_sin_aplicar DROP CONSTRAINT IF EXISTS ck_pago_sin_aplicar_importe;
+ALTER TABLE pago_sin_aplicar DROP CONSTRAINT IF EXISTS ck_pago_sin_aplicar_orden;
+ALTER TABLE pago_sin_aplicar DROP CONSTRAINT IF EXISTS ck_pago_sin_aplicar_cierre;
+ALTER TABLE pago_sin_aplicar
+  ADD CONSTRAINT ck_pago_sin_aplicar_importe CHECK (
+        (monto IS NULL AND moneda IS NULL AND motivo = 'IMPORTE_ILEGIBLE')
+     OR (monto > 0 AND moneda IN ('BOB', 'USD') AND motivo <> 'IMPORTE_ILEGIBLE')),
+  ADD CONSTRAINT ck_pago_sin_aplicar_orden CHECK (
+        (motivo = 'ORDEN_INEXISTENTE') = (orden_cobro_id IS NULL) OR motivo = 'IMPORTE_ILEGIBLE'),
+  ADD CONSTRAINT ck_pago_sin_aplicar_cierre CHECK (
+        (estado = 'PENDIENTE' AND resuelto_en IS NULL AND pago_id IS NULL)
+     OR (estado = 'APLICADO' AND resuelto_en IS NOT NULL AND pago_id IS NOT NULL)
+     OR (estado = 'ANULADO' AND resuelto_en IS NOT NULL AND pago_id IS NULL));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_sin_aplicar_pago
+  ON pago_sin_aplicar (pago_id) WHERE pago_id IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION fn_bil_sellar_pago_sin_aplicar() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-BIL-41: un pago sin aplicar no se borra';
+  ELSIF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' THEN
+      RAISE EXCEPTION 'R-BIL-41: un pago sin aplicar nace PENDIENTE';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-BIL-41: el pago sin aplicar % ya esta resuelto', OLD.id;
+  ELSIF to_jsonb(NEW) - ARRAY['estado', 'pago_id', 'resuelto_en']
+        IS DISTINCT FROM to_jsonb(OLD) - ARRAY['estado', 'pago_id', 'resuelto_en'] THEN
+    RAISE EXCEPTION 'R-BIL-41: lo recibido no se edita, solo se resuelve';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+DROP TRIGGER IF EXISTS tg_pago_sin_aplicar_sellado ON pago_sin_aplicar;
+CREATE TRIGGER tg_pago_sin_aplicar_sellado
+  BEFORE INSERT OR UPDATE OR DELETE ON pago_sin_aplicar
+  FOR EACH ROW EXECUTE FUNCTION fn_bil_sellar_pago_sin_aplicar();
+
+ALTER TABLE resolucion_pago_sin_aplicar DROP CONSTRAINT IF EXISTS ck_resolucion_pago_sin_aplicar_cuatro_ojos;
+ALTER TABLE resolucion_pago_sin_aplicar DROP CONSTRAINT IF EXISTS ck_resolucion_pago_sin_aplicar_revision;
+ALTER TABLE resolucion_pago_sin_aplicar DROP CONSTRAINT IF EXISTS ck_resolucion_pago_sin_aplicar_rechazo;
+ALTER TABLE resolucion_pago_sin_aplicar
+  ADD CONSTRAINT ck_resolucion_pago_sin_aplicar_cuatro_ojos CHECK (revisada_por IS NULL OR revisada_por <> propuesta_por),
+  ADD CONSTRAINT ck_resolucion_pago_sin_aplicar_revision CHECK (
+        (estado = 'PENDIENTE' AND revisada_por IS NULL AND revisada_en IS NULL)
+     OR (estado <> 'PENDIENTE' AND revisada_por IS NOT NULL AND revisada_en IS NOT NULL)),
+  ADD CONSTRAINT ck_resolucion_pago_sin_aplicar_rechazo CHECK (estado <> 'RECHAZADA' OR motivo_rechazo IS NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_pago_sin_aplicar_viva
+  ON resolucion_pago_sin_aplicar (pago_sin_aplicar_id) WHERE estado = 'PENDIENTE';
+
+CREATE OR REPLACE FUNCTION fn_bil_sellar_resolucion_de_pago() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-BIL-41: una resolucion no se borra';
+  ELSIF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' THEN
+      RAISE EXCEPTION 'R-BIL-41: una resolucion nace PENDIENTE';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-BIL-41: esa resolucion ya esta revisada';
+  ELSIF to_jsonb(NEW) - ARRAY['estado', 'revisada_por', 'revisada_en', 'motivo_rechazo']
+        IS DISTINCT FROM to_jsonb(OLD) - ARRAY['estado', 'revisada_por', 'revisada_en', 'motivo_rechazo'] THEN
+    RAISE EXCEPTION 'R-BIL-41: de una resolucion solo se escribe su revision';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+DROP TRIGGER IF EXISTS tg_resolucion_pago_sin_aplicar_sellada ON resolucion_pago_sin_aplicar;
+CREATE TRIGGER tg_resolucion_pago_sin_aplicar_sellada
+  BEFORE INSERT OR UPDATE OR DELETE ON resolucion_pago_sin_aplicar
+  FOR EACH ROW EXECUTE FUNCTION fn_bil_sellar_resolucion_de_pago();
+
 -- R-BIL-33 · una transacción, su asiento (R7-14, EJEC-7). El 1:1 entre billetera y mayor no
 -- puede depender de que hoy haya solo dos escritores (ConsumoDeAportes y CU-14): si dos
 -- transacciones apuntaran al mismo asiento, reversar una revertiría el asiento entero
