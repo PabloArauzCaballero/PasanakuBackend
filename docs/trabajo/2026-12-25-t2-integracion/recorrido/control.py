@@ -24,6 +24,7 @@ ACEPTADAS = [(re.compile(r + r"\Z"), m) for r, m in (
     (r"CRIBADO_DOBLE_(DISPONIBLE|REGISTROS)", "nombres sinteticos para provocar una coincidencia; las listas de verdad no se prueban"),
     (r"CONSUMO_DE_SOCIOS_HABILITADO|SOCIOS_RETIROS_(HABILITADOS|ENFRIAMIENTO)", "para poder probar el retiro del negocio; la espera real (PT72H) no se prueba"),
     (r"PILOTO_MAX_(GRUPOS|PERSONAS)", "el ensayo crea mas personas que el piloto"),
+    (r"ALARMAS_VIGIA_HABILITADO|GRUPOS_PRECALENTAMIENTO_HABILITADO", "solo los enciende el despliegue"),
     (r"PORTAL_SOCIOS_URL|TABLEROS_URL|TRAZAS_HABILITADAS", "direcciones y trazas locales"))]
 def sql(q):
     p = subprocess.run(["docker", "exec", "-i", "aportaya-postgres", "psql", "-U", "pasanaku", "-d", "pasanaku", "-X", "-qtA", "-F", "|", "-v", "ON_ERROR_STOP=1"], input=q, capture_output=True, text=True)
