@@ -10639,6 +10639,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
 | `factura_publicidad_id` | UUID | Referencia por clave foránea a la entidad `factura_publicidad`. | UUID, obligatoria, referencia a `factura_publicidad`, restricción única. | NINGUNA |
 | `campana_publicitaria_id` | UUID | Referencia por clave foránea a la entidad `campana_publicitaria`. | UUID, obligatoria, referencia a `campana_publicitaria`, índice b-tree. | NINGUNA |
+| `periodo_consumo` | VARCHAR(7) | Atributo que representa periodo consumo en el modelo de `linea_factura_publicidad`. | VARCHAR(7), opcional. | NINGUNA |
 | `consumo` | DECIMAL(14,4) | Atributo que representa consumo en el modelo de `linea_factura_publicidad`. | DECIMAL(14,4), obligatoria. | NINGUNA |
 | `monto` | DECIMAL(14,2) | Importe monetario principal de la transacción o concepto financiero. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |

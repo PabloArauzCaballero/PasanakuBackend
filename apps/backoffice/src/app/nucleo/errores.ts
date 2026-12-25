@@ -105,6 +105,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU104-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU104-05': 'El cobro lo registra otra persona que quien abrió la cuenta. Si no consta quién la abrió, primero hay que reconfirmarla en Compras, «Por reconfirmar».',
   'AP-CU104-07': 'Esa factura de publicidad ya tiene su cuenta por cobrar. Buscala en la lista de cobros.',
+  'AP-CU104-08': 'La cuenta no coincide con su factura de publicidad. Revisá la factura, el importe y la moneda.',
   'AP-CU105-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU110-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU111-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',

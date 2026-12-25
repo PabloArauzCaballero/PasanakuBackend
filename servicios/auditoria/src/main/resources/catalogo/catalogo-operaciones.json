@@ -27022,6 +27022,12 @@
         "http": null,
         "condicion": "CUENTA_YA_ABIERTA · una factura de publicidad tiene una sola cuenta (R-CTB-30)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-08",
+        "http": null,
+        "condicion": "CUENTA_NO_COINCIDE_CON_LA_FACTURA · la factura de publicidad no existe o es por otro importe o moneda (R-PUB-52)",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -27146,6 +27152,12 @@
         "codigo": "AP-CU104-07",
         "http": null,
         "condicion": "CUENTA_YA_ABIERTA · una factura de publicidad tiene una sola cuenta (R-CTB-30)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-08",
+        "http": null,
+        "condicion": "CUENTA_NO_COINCIDE_CON_LA_FACTURA · la factura de publicidad no existe o es por otro importe o moneda (R-PUB-52)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -27323,6 +27335,12 @@
         "codigo": "AP-CU104-07",
         "http": null,
         "condicion": "CUENTA_YA_ABIERTA · una factura de publicidad tiene una sola cuenta (R-CTB-30)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-08",
+        "http": null,
+        "condicion": "CUENTA_NO_COINCIDE_CON_LA_FACTURA · la factura de publicidad no existe o es por otro importe o moneda (R-PUB-52)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -79503,6 +79521,27 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
           "descripcion": "Importe como CADENA decimal. Un number JSON es un doble."
+        },
+        {
+          "nombre": "aFacturar",
+          "tipo": "Monto",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
+          "descripcion": "Importe como CADENA decimal. Un number JSON es un doble."
+        },
+        {
+          "nombre": "liquidado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Ya hay una factura de este mes"
+        },
+        {
+          "nombre": "cuentaFrenada",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Algun mes de la cuenta cobro de mas y no se liquida ninguno hasta corregirlo (AP-CU114-11)"
         }
       ]
     },
@@ -79512,7 +79551,10 @@
     "payloadRespuesta": {
       "cuentaPublicitariaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "periodo": "Ejemplo de texto",
-      "total": "150.00"
+      "total": "150.00",
+      "aFacturar": "150.00",
+      "liquidado": true,
+      "cuentaFrenada": true
     },
     "decisiones": [
       {
@@ -79586,6 +79628,220 @@
         "http": null,
         "condicion": "COMPROBANTE_NO_CORRESPONDE · otro importe u otra moneda, anulado o rechazado (R-PUB-42)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-10",
+        "http": null,
+        "condicion": "CURSOR_DE_PENDIENTES_INVALIDO · el cursor viene a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-11",
+        "http": null,
+        "condicion": "CUENTA_FACTURADA_DE_MAS · un mes cobro de mas: no se liquida hasta corregirlo con una nota de credito",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-listarLiquidacionesPendientes",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/publicidad/liquidaciones-pendientes",
+    "operationId": "listarLiquidacionesPendientes",
+    "modulo": "publicidad",
+    "cu": "CU-114",
+    "proposito": "CU-114 · Meses terminados cuyo consumo y factura no coinciden",
+    "explicacionNegocio": "Del mes mas viejo al mas nuevo. Con `liquidado` en falso, el mes todavia no se liquido. En verdadero, entro consumo despues de liquidarlo: la factura no se toca y ese consumo va en la proxima que se emita para la cuenta, en su propia linea. Con `facturadoDeMas`, el mes cobro de mas y la cuenta no se liquida hasta corregirlo con una nota de credito. Cursor (periodo, cuenta).",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarLiquidacionesPendientes`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarLiquidacionesPendientes",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDePeriodo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDePeriodo"
+        },
+        {
+          "nombre": "despuesDeCuenta",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeCuenta"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeLiquidacionesPendientes",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoPeriodo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Patrón: ^\\d{4}-\\d{2}$",
+          "descripcion": "Campo proximoPeriodo de la operación"
+        },
+        {
+          "nombre": "proximaCuenta",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximaCuenta de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDePeriodo": "1",
+      "despuesDeCuenta": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoPeriodo": "valor",
+      "proximaCuenta": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina del listado (vacia si todo esta facturado)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-01",
+        "http": null,
+        "condicion": "SIN_CONSUMO_EN_EL_PERIODO · no hay obligacion de facturar cero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-02",
+        "http": null,
+        "condicion": "PERIODO_YA_LIQUIDADO · un periodo por cuenta (R-PUB-06)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-03",
+        "http": null,
+        "condicion": "EMISION_FISCAL_FALLIDA · el SIN rechazo o no respondio el comprobante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-04",
+        "http": null,
+        "condicion": "PERIODO_SIN_CERRAR · el mes no termino: lo que se consuma despues no se cobraria",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-05",
+        "http": null,
+        "condicion": "PERIODO_INVALIDO · el mes no existe (2026-13)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-06",
+        "http": null,
+        "condicion": "CONSUMO_EN_OTRA_MONEDA · dos monedas no se suman ni se convierten",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-07",
+        "http": null,
+        "condicion": "CUENTA_POR_COBRAR_NO_SE_MANDA · la abre erp al consumir el evento de la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-08",
+        "http": null,
+        "condicion": "COMPROBANTE_YA_USADO · un comprobante respalda una sola factura (R-PUB-41)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-09",
+        "http": null,
+        "condicion": "COMPROBANTE_NO_CORRESPONDE · otro importe u otra moneda, anulado o rechazado (R-PUB-42)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-10",
+        "http": null,
+        "condicion": "CURSOR_DE_PENDIENTES_INVALIDO · el cursor viene a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-11",
+        "http": null,
+        "condicion": "CUENTA_FACTURADA_DE_MAS · un mes cobro de mas: no se liquida hasta corregirlo con una nota de credito",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -79606,7 +79862,7 @@
     "modulo": "publicidad",
     "cu": "CU-114",
     "proposito": "CU-114 · Factura el gasto publicitario del mes",
-    "explicacionNegocio": "Interno (worker mensual). Solo un mes terminado y en la moneda de la cuenta. El comprobante fiscal vive en otro esquema: llega como dato, ya emitido. La factura es append-only y nace con el o no lo tiene nunca. La cuenta por cobrar la abre erp.",
+    "explicacionNegocio": "Interno (worker mensual). Solo un mes terminado y en la moneda de la cuenta. El comprobante fiscal vive en otro esquema: llega como dato, ya emitido. La factura es append-only y nace con el o no lo tiene nunca. La cuenta por cobrar la abre erp. Lo que se consumio en un mes ya liquidado despues de facturarlo entra en esta factura, en su propia linea.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `liquidarPeriodo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -79782,6 +80038,18 @@
         "codigo": "AP-CU114-09",
         "http": null,
         "condicion": "COMPROBANTE_NO_CORRESPONDE · otro importe u otra moneda, anulado o rechazado (R-PUB-42)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-10",
+        "http": null,
+        "condicion": "CURSOR_DE_PENDIENTES_INVALIDO · el cursor viene a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-11",
+        "http": null,
+        "condicion": "CUENTA_FACTURADA_DE_MAS · un mes cobro de mas: no se liquida hasta corregirlo con una nota de credito",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

@@ -101,6 +101,7 @@ class CU114FacturaPorKafkaTest {
 
     /** Lo que hace publicidad: guarda el hecho en su outbox y su relevo lo publica. */
     private static void facturar(UUID factura) {
+        new FixturaDeErp(dsl).facturaDePublicidad(factura, "125.50", "BOB");
         new Outbox("publicidad")
                 .emitir(
                         dsl,
@@ -183,14 +184,15 @@ class CU114FacturaPorKafkaTest {
     @DisplayName(
             "rechaza · con una cuenta abierta a mano por otro importe, la factura queda en la cola muerta, a la vista")
     void diferenciaALaVista() throws Exception {
-        UUID factura = UUID.randomUUID();
-        dsl.execute(
-                """
+        UUID factura = new FixturaDeErp(dsl).facturaDePublicidad(UUID.randomUUID(), "125.50", "BOB");
+        new FixturaDeErp(dsl)
+                .sinDisparadores(
+                        """
                 INSERT INTO erp.cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda, monto_cobrado,
                        fecha_vencimiento, estado, abierta_por)
                 VALUES ('FACTURA_PUBLICIDAD', ?, 1.00, 'USD', 0, current_date + 30, 'PENDIENTE', gen_random_uuid())
                 """,
-                factura);
+                        factura);
         UUID evento = UUID.randomUUID();
         publicar(evento, JSON.writeValueAsString(carga(factura)));
 

@@ -75,6 +75,7 @@ export const ErroresCU104 = {
   COBRA_QUIEN_ABRIO: 'AP-CU104-05',
   CLAVE_DE_OTRO_COBRO: 'AP-CU104-06',
   CUENTA_YA_ABIERTA: 'AP-CU104-07',
+  CUENTA_NO_COINCIDE_CON_LA_FACTURA: 'AP-CU104-08',
 } as const
 ```
 
@@ -84,6 +85,7 @@ export const ErroresCU104 = {
 | `MONTO_MAYOR_AL_SALDO` | El cobro excede `saldo_pendiente` |
 | `CUENTA_YA_INCOBRABLE` | Se intenta cobrar una cuenta ya marcada `INCOBRABLE` |
 | `CUENTA_YA_ABIERTA` | Esa factura de publicidad ya tiene su cuenta, la haya abierto el evento o una persona |
+| `CUENTA_NO_COINCIDE_CON_LA_FACTURA` | La factura de publicidad no existe, o es por otro importe u otra moneda |
 | — (evento, sin código HTTP) | La cuenta que ya tenía esa factura cobra otro importe u otra moneda: la factura **no** se da por atendida, va a la cola muerta y la resuelve Contabilidad (`docs/operacion/facturacion-de-publicidad.md`) |
 | `FILTRO_DE_LISTADO_INVALIDO` | En el listado del backoffice: cursor a medias (`antesDe` sin `antesDeId` o al revés) o un estado fuera del catálogo |
 | `COBRA_QUIEN_ABRIO` | Registra el cobro quien abrió la cuenta, o no consta quién la abrió y falta reconfirmarla (`R-CTB-52`) |

@@ -200,7 +200,7 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 43,
    "tablasDeNegocio": 39,
-   "columnas": 390,
+   "columnas": 391,
    "relaciones": 81,
    "appendOnly": 6,
    "conDatosPersonales": 3,
@@ -88910,6 +88910,16 @@
      "sistema": "UUID, obligatoria, referencia a campana_publicitaria, índice b-tree.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "periodo_consumo",
+     "tipo": "VARCHAR(7)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa periodo consumo en el modelo de linea_factura_publicidad.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(7), opcional.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "consumo",

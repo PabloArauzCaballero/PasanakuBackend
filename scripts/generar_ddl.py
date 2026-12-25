@@ -96,6 +96,8 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 COLUMNAS_AGREGADAS = {
     # ADR-086 · el permiso de avisos comerciales es por canal; lo ya guardado no tiene canal y queda NULL.
     ("consentimiento", "canal"),
+    # 2026-12-25 · E14 (condicion 104): de que mes es lo que cobra la linea. NULL en las de antes: el de su factura.
+    ("linea_factura_publicidad", "periodo_consumo"),
     # R-PUB-02 · de que mes es saldo_consumido_mes: con otro mes, lo consumido es cero. NULL en las cuentas de antes.
     ("cuenta_publicitaria", "mes_consumido"),
     # R-PUB-44 · la vista que ese toque cobro. NULL en los toques sin costo y en los de antes, que podian repetirse.

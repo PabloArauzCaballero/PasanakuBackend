@@ -909,6 +909,7 @@ ALTER TABLE publicidad.importacion_catalogo ALTER COLUMN confirmada_en DROP NOT 
 ALTER TABLE publicidad.importacion_catalogo ALTER COLUMN confirmada_por DROP NOT NULL;
 ALTER TABLE publicidad.impresion_anuncio ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE publicidad.impresion_anuncio ALTER COLUMN usuario_id DROP NOT NULL;
+ALTER TABLE publicidad.linea_factura_publicidad ALTER COLUMN periodo_consumo DROP NOT NULL;
 ALTER TABLE publicidad.paquete_asignado_socio ALTER COLUMN asignado_por DROP NOT NULL;
 ALTER TABLE publicidad.paquete_asignado_socio ALTER COLUMN motivo DROP NOT NULL;
 ALTER TABLE publicidad.paquete_asignado_socio ALTER COLUMN vigente_hasta DROP NOT NULL;

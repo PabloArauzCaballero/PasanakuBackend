@@ -170,6 +170,28 @@ class FixturaDeErp {
         return id;
     }
 
+    /** Una factura de publicidad como la que emite el otro servicio: `erp` no la escribe, por eso sin sus disparadores. */
+    UUID facturaDePublicidad(UUID id, String monto, String moneda) {
+        sinDisparadores(
+                """
+                INSERT INTO publicidad.factura_publicidad
+                    (id, cuenta_publicitaria_id, periodo, monto_total, moneda, estado, generada_en)
+                VALUES (?, gen_random_uuid(), '2026-01', ?::numeric, ?, 'GENERADA', now())
+                """,
+                id,
+                monto,
+                moneda);
+        return id;
+    }
+
+    /** Una fila como las que quedaron de antes de una regla nueva: la base la tiene y hoy no la aceptaria. */
+    void sinDisparadores(String sql, Object... valores) {
+        dsl.transaction(t -> {
+            t.dsl().execute("SET LOCAL session_replication_role = replica");
+            t.dsl().execute(sql, valores);
+        });
+    }
+
     /** Una cuenta sumarizadora: un total, no un destino de asiento (R-CTB-02). */
     UUID cuentaSumarizadora(String codigo, String tipo, String naturaleza) {
         UUID id = UUID.randomUUID();

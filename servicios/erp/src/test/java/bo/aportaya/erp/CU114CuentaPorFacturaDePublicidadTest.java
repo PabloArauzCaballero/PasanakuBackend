@@ -46,6 +46,10 @@ class CU114CuentaPorFacturaDePublicidadTest extends BaseDeErp {
         });
     }
 
+    private static UUID facturada() {
+        return fixtura.facturaDePublicidad(UUID.randomUUID(), "125.50", "BOB");
+    }
+
     private int cuentas(UUID factura) {
         return contar(
                 """
@@ -60,7 +64,7 @@ class CU114CuentaPorFacturaDePublicidadTest extends BaseDeErp {
     @Test
     @DisplayName("Correcto: abre la cuenta con el importe, la moneda y el plazo, y la informa al libro una vez")
     void abre() {
-        UUID factura = UUID.randomUUID();
+        UUID factura = facturada();
         assertThat(abrir(UUID.randomUUID(), factura)).isEqualTo(Resultado.ABIERTA);
         assertThat(cuentas(factura)).isEqualTo(1);
         assertThat(abrir(UUID.randomUUID(), factura)).isEqualTo(Resultado.YA_TIENE_CUENTA);
@@ -79,7 +83,7 @@ class CU114CuentaPorFacturaDePublicidadTest extends BaseDeErp {
     @Test
     @DisplayName("Limite: el mismo mensaje dos veces, y la misma factura en otro mensaje, dejan una sola cuenta")
     void repetido() {
-        UUID factura = UUID.randomUUID();
+        UUID factura = facturada();
         UUID evento = UUID.randomUUID();
         abrir(evento, factura);
         assertThat(abrir(evento, factura)).isEqualTo(Resultado.YA_TIENE_CUENTA);
@@ -90,7 +94,7 @@ class CU114CuentaPorFacturaDePublicidadTest extends BaseDeErp {
     @Test
     @DisplayName("Limite: la misma factura en dos mensajes a la vez deja una sola cuenta")
     void aLaVez() throws Exception {
-        UUID factura = UUID.randomUUID();
+        UUID factura = facturada();
         var barrera = new CyclicBarrier(2);
         Callable<Resultado> uno = () -> {
             barrera.await();
@@ -128,12 +132,12 @@ class CU114CuentaPorFacturaDePublicidadTest extends BaseDeErp {
     @DisplayName(
             "rechaza · R-CTB-30 · una cuenta por factura, la abra quien la abra: a mano y despues el evento, o al reves")
     void aManoYPorEvento() {
-        UUID primeroAMano = UUID.randomUUID();
+        UUID primeroAMano = facturada();
         aMano(primeroAMano);
         assertThat(abrir(UUID.randomUUID(), primeroAMano)).isEqualTo(Resultado.YA_TIENE_CUENTA);
         assertThat(cuentas(primeroAMano)).isEqualTo(1);
 
-        UUID primeroElEvento = UUID.randomUUID();
+        UUID primeroElEvento = facturada();
         abrir(UUID.randomUUID(), primeroElEvento);
         assertThatThrownBy(() -> aMano(primeroElEvento)).hasMessageContaining("ya tiene su cuenta");
         assertThat(cuentas(primeroElEvento)).isEqualTo(1);
@@ -143,9 +147,21 @@ class CU114CuentaPorFacturaDePublicidadTest extends BaseDeErp {
     @CsvSource({"1.00, USD", "125.50, USD", "125.49, BOB", "125.51, BOB"})
     @DisplayName("rechaza · una cuenta abierta a mano por otro importe o moneda no tapa la factura")
     void aManoPorOtroImporte(String monto, String moneda) {
-        UUID factura = UUID.randomUUID();
+        UUID factura = facturada();
         UUID evento = UUID.randomUUID();
-        aMano(factura, monto, moneda);
+        // Hoy la base no la deja abrir (R-PUB-52); esta es una de antes de esa regla.
+        assertThatThrownBy(() -> aMano(factura, monto, moneda))
+                .isInstanceOf(bo.aportaya.plataforma.dominio.ErrorDeNegocio.class)
+                .hasMessageContaining("no coincide con la factura");
+        fixtura.sinDisparadores(
+                """
+                INSERT INTO erp.cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda, monto_cobrado,
+                       fecha_vencimiento, estado, abierta_por)
+                VALUES ('FACTURA_PUBLICIDAD', ?, ?::numeric, ?, 0, current_date + 30, 'PENDIENTE', gen_random_uuid())
+                """,
+                factura,
+                monto,
+                moneda);
 
         // Dos veces: rechazar no lo deja marcado como atendido, asi que un reproceso vuelve a avisar.
         for (int i = 0; i < 2; i++) {
@@ -164,7 +180,7 @@ class CU114CuentaPorFacturaDePublicidadTest extends BaseDeErp {
     @Test
     @DisplayName("rechaza · la misma factura en otro mensaje y por otro importe no se da por atendida")
     void otroImporteDespues() {
-        UUID factura = UUID.randomUUID();
+        UUID factura = facturada();
         abrir(UUID.randomUUID(), factura);
         assertThatThrownBy(() -> abrir(UUID.randomUUID(), factura, "300.00"))
                 .isInstanceOf(CuentaPorFacturaDePublicidad.DiferenciaConLaCuenta.class);
@@ -176,7 +192,7 @@ class CU114CuentaPorFacturaDePublicidadTest extends BaseDeErp {
             "concurrencia · R-CTB-30 · una cuenta por factura: a mano y por evento a la vez, veinte veces, siempre queda una")
     void aManoYPorEventoALaVez() throws Exception {
         for (int i = 0; i < 20; i++) {
-            UUID factura = UUID.randomUUID();
+            UUID factura = facturada();
             var barrera = new CyclicBarrier(2);
             try (var hilos = Executors.newFixedThreadPool(2)) {
                 hilos.invokeAll(List.<Callable<Object>>of(
@@ -197,5 +213,14 @@ class CU114CuentaPorFacturaDePublicidadTest extends BaseDeErp {
     @DisplayName("Invalido: un plazo negativo no arranca")
     void plazoInvalido() {
         assertThatThrownBy(() -> conPlazo(-1)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName("rechaza · R-PUB-52 · no se abre la cuenta de una factura de publicidad que no existe")
+    void facturaInexistente() {
+        UUID factura = UUID.randomUUID();
+        assertThatThrownBy(() -> aMano(factura)).hasMessageContaining("no coincide con la factura");
+        assertThat(contar("SELECT count(*)::int FROM erp.cuenta_por_cobrar WHERE origen_id = ?", factura))
+                .isZero();
     }
 }

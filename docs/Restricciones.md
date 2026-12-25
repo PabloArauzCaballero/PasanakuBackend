@@ -2463,6 +2463,10 @@ BEGIN
     ELSIF r.esq = 'publicidad' AND r.t = 'compra_a_aliado' THEN
       -- El titular es quien compro, no la billetera: el duenio de una cuenta se resolveria leyendo nucleo_financiero.
       cond := 'comprada_por = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema()';
+    ELSIF r.esq = 'publicidad' AND r.t IN ('impresion_anuncio', 'clic_anuncio') THEN
+      -- La misma condición que «denegar por omisión», escrita para que se evalúe una vez por consulta y no una por fila:
+      -- liquidar suma todas las vistas de la cuenta, y con millones de filas eso era casi todo el tiempo.
+      cond := '(SELECT fn_seg_rol_privilegiado()) OR (SELECT fn_seg_es_sistema())';
     ELSIF NOT (r.t = ANY (visibles_por_titular) OR r.t = ANY (lectura_por_titular)) THEN
       cond := 'fn_seg_rol_privilegiado() OR fn_seg_es_sistema()';  -- denegar por omisión
     ELSIF r.por_usuario THEN
@@ -5615,6 +5619,9 @@ CREATE TRIGGER tg_factura_proveedor_correccion
 | R-PUB-40 | Las líneas de una factura de publicidad suman su total y van en su moneda, al cerrar la transacción que las escribe | Regla 91.2 (invariante en la base) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-PUB-41 | Un comprobante fiscal respalda una sola factura de publicidad | Regla 91.2 (invariante en la base) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-PUB-42 | El comprobante de una factura de publicidad es por el mismo importe y la misma moneda, y no está anulado ni rechazado | Regla 91.2 (invariante en la base) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
+| R-PUB-50 | Solo se factura un mes terminado, en hora de La Paz y según el reloj de la base | Control interno · ingreso completo | [[CU-114 Liquidar y facturar el gasto publicitario]] |
+| R-PUB-51 | Cada línea de la factura dice de qué mes es lo que cobra; lo que quedó afuera de un mes entra en la factura siguiente | Control interno · ingreso completo | [[CU-114 Liquidar y facturar el gasto publicitario]] |
+| R-PUB-52 | La cuenta por cobrar de una factura de publicidad tiene su mismo importe y moneda | Regla 91.1.5 (una sola verdad) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-PUB-30 | Quien cargó algo del expediente KYB (datos, documentos, representante o beneficiarios) no lo aprueba, y con beneficiarios finales declarados todos tienen el cribado limpio | Segregación de funciones · regla 91.2 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-31 | Un socio opera con un solo paquete vigente a la vez, y solo se le asigna estando ACTIVO; un socio con expediente publica solo con un paquete vigente | E7 · regla 91.2 (invariante en la base) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-32 | Los topes del paquete vigente (productos, usuarios, categorías, importación y publicidad) se cumplen aunque dos personas carguen a la vez | E7 · regla 96.3.2 (precondición en la escritura) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
@@ -6415,6 +6422,63 @@ DROP TRIGGER IF EXISTS tg_factura_publicidad_comprobante ON factura_publicidad;
 CREATE TRIGGER tg_factura_publicidad_comprobante
   BEFORE INSERT ON factura_publicidad
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_comprobante_coincide();
+
+-- R-PUB-50 · solo se factura un mes terminado, según el reloj de la base
+-- Con una hora de margen: una vista empezada a las 23:59 puede guardarse después de la medianoche. No mira las facturas
+-- que ya están: rige para las nuevas.
+CREATE OR REPLACE FUNCTION fn_pub_mes_terminado() RETURNS trigger AS $$
+BEGIN
+  IF now() < (((NEW.periodo || '-01')::date + INTERVAL '1 month') AT TIME ZONE 'America/La_Paz') + INTERVAL '1 hour' THEN
+    RAISE EXCEPTION 'R-PUB-50: el mes % todavía no terminó; lo que se consuma después no se cobraría', NEW.periodo;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_factura_publicidad_mes_terminado ON factura_publicidad;
+CREATE TRIGGER tg_factura_publicidad_mes_terminado
+  BEFORE INSERT ON factura_publicidad
+  FOR EACH ROW EXECUTE FUNCTION fn_pub_mes_terminado();
+
+-- R-PUB-51 · cada línea dice de qué mes es lo que cobra, y ese mes no es posterior al de su factura
+-- Lo que quedó afuera de una factura entra en la siguiente con su mes, sin tocar la anterior. Por eso la misma campaña
+-- puede tener dos líneas en una factura: el índice viejo no lo admitía.
+DROP INDEX IF EXISTS publicidad.uq_linea_factura_publicidad_campana_publicitaria_id_fa_2fbd9f;
+
+CREATE OR REPLACE FUNCTION fn_pub_linea_con_periodo() RETURNS trigger AS $$
+DECLARE
+  v_periodo TEXT;
+BEGIN
+  SELECT periodo INTO v_periodo FROM publicidad.factura_publicidad WHERE id = NEW.factura_publicidad_id;
+  NEW.periodo_consumo := coalesce(NEW.periodo_consumo, v_periodo);
+  IF NEW.periodo_consumo !~ '^[0-9]{4}-(0[1-9]|1[0-2])$' OR NEW.periodo_consumo > v_periodo THEN
+    RAISE EXCEPTION 'R-PUB-51: la línea es de % y su factura de %', NEW.periodo_consumo, v_periodo;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_linea_factura_publicidad_periodo ON linea_factura_publicidad;
+CREATE TRIGGER tg_linea_factura_publicidad_periodo
+  BEFORE INSERT ON linea_factura_publicidad
+  FOR EACH ROW EXECUTE FUNCTION fn_pub_linea_con_periodo();
+
+-- R-PUB-52 · la cuenta por cobrar de una factura de publicidad cobra lo que dice la factura
+-- La base es la única que ve los dos lados: `erp` no lee las tablas de `publicidad`. SECURITY DEFINER por eso. No compara
+-- al anunciante: los dos servicios todavía no comparten su identidad.
+CREATE OR REPLACE FUNCTION erp.fn_ctb_cuenta_de_publicidad() RETURNS trigger AS $$
+BEGIN
+  IF NEW.origen_tipo = 'FACTURA_PUBLICIDAD' AND NOT EXISTS (
+       SELECT 1 FROM publicidad.factura_publicidad f
+        WHERE f.id = NEW.origen_id AND f.monto_total = NEW.monto AND f.moneda = NEW.moneda) THEN
+    RAISE EXCEPTION 'R-PUB-52: la cuenta por cobrar no coincide con la factura de publicidad %: no existe, u otro importe o moneda',
+                    NEW.origen_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_cuenta_por_cobrar_publicidad ON cuenta_por_cobrar;
+CREATE TRIGGER tg_cuenta_por_cobrar_publicidad
+  BEFORE INSERT ON cuenta_por_cobrar
+  FOR EACH ROW EXECUTE FUNCTION erp.fn_ctb_cuenta_de_publicidad();
 ```
 
 ---
