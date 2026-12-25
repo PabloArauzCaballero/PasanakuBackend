@@ -53,24 +53,36 @@ describe('FormularioDeEjecucion · CU-58 [UI contra HTTP simulado]', () => {
     return f
   }
   const c = (f: ComponentFixture<FormularioDeEjecucion>) =>
-    f.componentInstance as unknown as { poner(n: string, v: string): void; enviar(): void; justificacion: { set(v: string): void }; formato: { set(v: string): void }; errores(): Record<string, string>; errorDeJustificacion(): string }
+    f.componentInstance as unknown as { poner(n: string, v: string): void; enviar(): void; justificacion: { set(v: string): void }; errores(): Record<string, string>; errorDeJustificacion(): string }
   const texto = (f: ComponentFixture<unknown>) => (f.nativeElement as HTMLElement).textContent ?? ''
 
   it('correcto: un campo por parámetro; manda solo lo declarado, con clave, y muestra filas (cero es respuesta) y huella', async () => {
     const f = montar(CONCILIACION)
     expect((f.nativeElement as HTMLElement).querySelector('input[type="date"]')).not.toBeNull()
     c(f).poner('fecha', '2026-10-28')
-    c(f).formato.set('CSV')
     c(f).enviar()
     const pedido = http.expectOne(URL)
     expect(pedido.request.method).toBe('POST')
-    expect(pedido.request.body).toEqual({ parametros: { fecha: '2026-10-28' }, formato: 'CSV' })
+    expect(pedido.request.body).toEqual({ parametros: { fecha: '2026-10-28' } })
     expect(pedido.request.headers.get('Idempotency-Key')).toBeTruthy()
     pedido.flush(SALIDA)
     await f.whenStable()
     f.detectChanges()
     expect(texto(f)).toContain('sin filas')
     expect(texto(f)).toContain('a'.repeat(64))
+  })
+
+  it('no da a entender que hay un archivo: no ofrece formato y lo dice, aunque el servidor devuelva una exportación', async () => {
+    const f = montar(CONCILIACION)
+    expect((f.nativeElement as HTMLElement).querySelector('ap-lista-de-opciones')).toBeNull()
+    expect(texto(f)).toContain('Todavía no genera un archivo para descargar')
+    c(f).poner('fecha', '2026-10-28')
+    c(f).enviar()
+    http.expectOne(URL).flush({ ...SALIDA, exportacionId: '00000000-0000-4000-8000-00000000e4b0' })
+    await f.whenStable()
+    f.detectChanges()
+    expect(texto(f)).not.toContain('00000000-0000-4000-8000-00000000e4b0')
+    expect(texto(f)).not.toContain('Exportación')
   })
 
   it('límite: el opcional puede ir vacío, el obligatorio no; sin parámetros declarados lo dice', async () => {
