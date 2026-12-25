@@ -53,6 +53,7 @@ class ListadoDeOfertas extends StatelessWidget {
               items: d.items,
               conSocio: conSocio,
               cargarMas: hayMas(d) ? cargarMas : null,
+              siguiente: d.proximoCursor ?? d.proximoId,
               accionDe: (o) => BotonDeGuardar(oferta: o),
             ),
     );

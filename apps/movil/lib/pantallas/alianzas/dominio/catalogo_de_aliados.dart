@@ -26,6 +26,11 @@ const EstadoDelCatalogo catalogoVacio = (
   proximoCursor: null,
 );
 
+/// El cursor de la página siguiente. Uno que se repite se toma como el final: seguirlo sería
+/// pedir la misma página para siempre.
+String? siguiente(String? previo, Object? nuevo) =>
+    nuevo is String && nuevo != previo ? nuevo : null;
+
 bool hayMas(EstadoDelCatalogo e) =>
     e.proximoCursor != null || e.proximoId != null;
 
@@ -49,8 +54,8 @@ EstadoDelCatalogo sumarOfertas(
         if (leer(j! as Json) case final o when vistas.add(o.id)) o,
     ],
     proximoFecha: fecha is String ? DateTime.parse(fecha) : null,
-    proximoId: pagina['proximoId'] as String?,
-    proximoCursor: pagina['proximoCursor'] as String?,
+    proximoId: siguiente(previo.proximoId, pagina['proximoId']),
+    proximoCursor: siguiente(previo.proximoCursor, pagina['proximoCursor']),
   );
 }
 

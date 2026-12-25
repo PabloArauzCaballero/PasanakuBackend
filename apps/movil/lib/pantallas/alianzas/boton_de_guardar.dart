@@ -33,11 +33,11 @@ class BotonDeGuardar extends ConsumerWidget {
         ),
         padding: EdgeInsets.zero,
         onPressed: () async {
-          final bien = await ref
+          final error = await ref
               .read(marcasDeGuardadoProvider.notifier)
               .alternar(oferta);
-          if (!bien && context.mounted) {
-            mostrarSnackbar(context, TextosDeLaTienda.guardarFallo);
+          if (error != null && context.mounted) {
+            mostrarSnackbar(context, error.mensaje);
           }
         },
         // El dibujo mide 32 y el toque 48: no tapa la foto y no se yerra.

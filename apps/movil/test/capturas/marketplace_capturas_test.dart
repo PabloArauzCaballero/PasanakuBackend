@@ -229,7 +229,11 @@ void main() {
   setUpAll(cargarFuentesReales);
 
   Future<void> tocar(WidgetTester t, String llave) async {
-    await t.ensureVisible(find.byKey(ValueKey(llave)));
+    // Al medio: arriba quedaría debajo de la cabecera fija.
+    await Scrollable.ensureVisible(
+      t.element(find.byKey(ValueKey(llave))),
+      alignment: 0.5,
+    );
     await _asentar(t);
     await t.tap(find.byKey(ValueKey(llave)));
     await _asentar(t);
@@ -281,11 +285,11 @@ void main() {
       '/alianzas/tienda/socios/$socioA',
       '',
       (t) async {
-        await t.ensureVisible(find.text('Retiro'));
+        await _bajar(t, 500);
         await _asentar(t);
         await t.tap(find.text('Retiro'));
         await _asentar(t);
-        await _bajar(t, 300);
+        await _bajar(t, 200);
       },
     ),
     ('guardados', '/alianzas/tienda/guardados', '', null),

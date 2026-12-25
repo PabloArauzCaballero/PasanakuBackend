@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_icono.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
@@ -62,8 +64,12 @@ class _Estado extends ConsumerState<BotonEscribirAlSocio> {
             .abrirCon(c, producto, widget.primerMensaje);
       }
       ref.invalidate(listaDeChatsProvider);
-      await context.push(
-        '/conversaciones/${Uri.encodeComponent(c.conversacionId)}',
+      // Sin esperar a que se cierre el hilo: si de ahí se vuelve con `go`, ese futuro no
+      // termina nunca y el botón quedaba girando.
+      unawaited(
+        context.push(
+          '/conversaciones/${Uri.encodeComponent(c.conversacionId)}',
+        ),
       );
     } on FalloDelChat catch (f) {
       if (mounted) mostrarSnackbar(context, f.mensaje);

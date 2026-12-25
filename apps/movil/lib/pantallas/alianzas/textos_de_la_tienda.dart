@@ -59,8 +59,6 @@ abstract final class TextosDeLaTienda {
   static const guardados = 'Guardados';
   static String guardar(String titulo, {required bool guardada}) =>
       guardada ? 'Quitar de guardados: $titulo' : 'Guardar: $titulo';
-  static const guardarFallo =
-      'No pudimos guardar el cambio. Revisá tu conexión y probá de nuevo.';
   static const sinGuardados = 'Todavía no guardaste nada';
   static const sinGuardadosDetalle =
       'Tocá la cinta en la foto de una oferta y la vas a encontrar acá.';

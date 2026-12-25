@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../dominio/cliente.dart';
 import '../../../proveedores/sesion.dart';
+import 'catalogo_de_aliados.dart' show siguiente;
 import 'compra.dart';
 import 'errores_de_la_tienda.dart';
 import 'lectura_de_la_tienda.dart';
@@ -37,6 +38,28 @@ class MisCompras extends AsyncNotifier<EstadoDeMisCompras> {
     }
   }
 
+  /// Trae la primera página y actualiza las que ya están, sin pasar por «cargando» y sin tocar
+  /// nada si falla: es la consulta que se repite sola mientras se muestra el código, y un corte
+  /// de un segundo no puede tapar la pantalla con un error.
+  Future<void> mirar() async {
+    if (_pidiendo || state.value == null) return;
+    _pidiendo = true;
+    try {
+      final nuevas = await _pedir(const (items: [], proximoCursor: null));
+      final actual = state.value;
+      if (actual == null) return;
+      final porId = {for (final c in nuevas.items) c.id: c};
+      state = AsyncData((
+        items: [for (final c in actual.items) porId[c.id] ?? c],
+        proximoCursor: actual.proximoCursor,
+      ));
+    } catch (_) {
+      // La próxima vuelta lo intenta de nuevo.
+    } finally {
+      _pidiendo = false;
+    }
+  }
+
   Future<EstadoDeMisCompras> _pedir(EstadoDeMisCompras previo) async {
     try {
       final r = await ref
@@ -56,7 +79,7 @@ class MisCompras extends AsyncNotifier<EstadoDeMisCompras> {
           for (final j in pagina['items'] as List<Object?>)
             if (Compra.desde(j! as Json) case final c when vistas.add(c.id)) c,
         ],
-        proximoCursor: pagina['proximoCursor'] as String?,
+        proximoCursor: siguiente(previo.proximoCursor, pagina['proximoCursor']),
       );
     } catch (e) {
       throw errorDeLaTienda(e);

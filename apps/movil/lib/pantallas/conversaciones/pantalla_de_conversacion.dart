@@ -68,10 +68,12 @@ class PantallaDeConversacion extends ConsumerWidget {
                     )),
                   )
                   case final p?)
+                // `go` y no `push`: la ficha vive dentro de las pestañas, y apilarla sobre
+                // el chat (que está encima de ellas) duplica las llaves del navegador.
                 CintaDeProducto(
                   producto: p,
                   alTocar: () =>
-                      context.push(rutaDeLaPublicacion(p.publicacionId)),
+                      context.go(rutaDeLaPublicacion(p.publicacionId)),
                 ),
             Expanded(
               child: EstadoDePantalla<EstadoDelHilo>(

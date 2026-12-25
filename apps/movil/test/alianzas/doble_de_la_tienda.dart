@@ -2,11 +2,13 @@ import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/pantallas/alianzas/rutas.dart';
+import 'package:aportaya_movil/pantallas/conversaciones/estado/proveedores.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
@@ -234,6 +236,47 @@ dobleDeLaTienda() {
   return (dio: dio, adaptador: adaptador, pedidos: pedidos);
 }
 
+/// Responde [ruta] según el pedido (el cursor, el cuerpo, cuántas veces va). La lista pide la
+/// página siguiente sola, así que la respuesta depende de qué se pidió y no de cuándo. Los
+/// estados ≥ 400 pasan por los traductores de errores reales de la app.
+void responderSegun(
+  Dio dio,
+  String ruta,
+  (int estado, Object? cuerpo) Function(RequestOptions o) responder, {
+  String metodo = 'GET',
+}) => dio.interceptors.insert(
+  0,
+  InterceptorsWrapper(
+    onRequest: (o, h) {
+      if (o.path != ruta || o.method != metodo) return h.next(o);
+      final (estado, cuerpo) = responder(o);
+      final r = Response<Object?>(
+        requestOptions: o,
+        statusCode: estado,
+        data: cuerpo,
+      );
+      if (estado < 400) {
+        return h.resolve(
+          Response<Map<String, dynamic>>(
+            requestOptions: o,
+            statusCode: estado,
+            data: cuerpo as Map<String, dynamic>?,
+          ),
+          true,
+        );
+      }
+      h.reject(
+        DioException.badResponse(
+          statusCode: estado,
+          requestOptions: o,
+          response: r,
+        ),
+        true,
+      );
+    },
+  ),
+);
+
 /// Los pedidos al catálogo general, en orden.
 List<Map<String, dynamic>> consultasDelCatalogo(List<RequestOptions> pedidos) =>
     [
@@ -265,12 +308,16 @@ Future<GoRouter> montarTienda(
   String inicial = rutaDeLaTienda,
   Size tamano = const Size(412, 2400),
   Brightness brillo = Brightness.light,
+  double letra = 1,
+  List<Override> extra = const [],
 }) async {
   final sesion = await sesionActivaDePrueba();
   addTearDown(sesion.dispose);
   t.view.physicalSize = tamano;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
+  t.platformDispatcher.textScaleFactorTestValue = letra;
+  addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
   final enrutador = GoRouter(
     initialLocation: inicial,
     routes: [
@@ -278,6 +325,15 @@ Future<GoRouter> montarTienda(
       GoRoute(
         path: '/pasanaku/mi-estado',
         builder: (c, s) => const Scaffold(body: Text('mis grupos')),
+      ),
+      GoRoute(
+        path: '/conversaciones',
+        builder: (c, s) => const Scaffold(body: Text('destino:bandeja')),
+      ),
+      GoRoute(
+        path: '/conversaciones/:id',
+        builder: (c, s) =>
+            Scaffold(body: Text('destino:hilo ${s.pathParameters['id']}')),
       ),
     ],
   );
@@ -290,6 +346,8 @@ Future<GoRouter> montarTienda(
           almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
           dioProvider.overrideWithValue(dio),
           sesionProvider.overrideWithValue(sesion),
+          teselasDelMapaProvider.overrideWithValue(false),
+          ...extra,
         ],
         child: MaterialApp.router(
           debugShowCheckedModeBanner: false,

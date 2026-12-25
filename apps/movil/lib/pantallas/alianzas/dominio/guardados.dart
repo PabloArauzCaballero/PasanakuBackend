@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/errores.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../dominio/cliente.dart';
@@ -19,20 +20,20 @@ class MarcasDeGuardado extends Notifier<Map<String, bool>> {
   }
 
   /// Marca o desmarca ya (optimista) y lo confirma con el servidor. Si falla, vuelve a como
-  /// estaba y devuelve `false` para que la pantalla lo diga. Dos toques seguidos hacen un
+  /// estaba y devuelve el error para que la pantalla lo diga. Dos toques seguidos hacen un
   /// solo pedido; las dos operaciones son idempotentes en el servidor.
-  Future<bool> alternar(Oferta o) async {
-    if (!_enCurso.add(o.id)) return true;
+  Future<ErrorPresentable?> alternar(Oferta o) async {
+    if (!_enCurso.add(o.id)) return null;
     final antes = state[o.id] ?? o.guardada ?? false;
     state = {...state, o.id: !antes};
     final dio = ref.read(dioProvider);
     final ruta = '/publicidad/catalogo/${Uri.encodeComponent(o.id)}/guardado';
     try {
       await (antes ? dio.delete<void>(ruta) : dio.put<void>(ruta));
-      return true;
-    } catch (_) {
+      return null;
+    } catch (e) {
       state = {...state, o.id: antes};
-      return false;
+      return errorDeLaTienda(e);
     } finally {
       _enCurso.remove(o.id);
     }

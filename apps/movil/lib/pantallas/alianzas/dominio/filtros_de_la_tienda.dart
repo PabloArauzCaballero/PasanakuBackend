@@ -1,28 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../proveedores/sesion.dart';
+import 'orden_de_la_tienda.dart';
 import 'zona_de_busqueda.dart';
 
+export 'orden_de_la_tienda.dart';
 export 'zona_de_busqueda.dart';
 
 /// Lo que el buscador espera después de la última tecla antes de pedir (CU-140 §Interfaz).
 /// Es una regla del producto (no pedir en cada letra), no una animación: vive acá.
 const esperaDelBuscador = Duration(milliseconds: 300);
-
-/// El orden del catálogo, por la lista blanca del contrato (AP-CU140-01). La app solo manda
-/// uno de estos cuatro valores; nunca texto escrito por la persona.
-enum OrdenDeLaTienda {
-  recientes('RECIENTES'),
-  precioAsc('PRECIO_ASC'),
-  precioDesc('PRECIO_DESC'),
-  mejorCalificados('MEJOR_CALIFICADOS'),
-
-  /// Exige una zona (AP-CU140-06): sin ella no se ofrece ni se manda.
-  cercania('CERCANIA');
-
-  const OrdenDeLaTienda(this.valor);
-  final String valor;
-}
 
 /// Un precio de filtro como lo pide el contrato: cadena decimal con dos cifras (`^\d+\.\d{2}$`).
 final _formaDelPrecio = RegExp(r'^\d+\.\d{2}$');

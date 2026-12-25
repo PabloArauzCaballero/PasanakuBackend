@@ -86,7 +86,8 @@ class _Lista extends ConsumerWidget {
       separatorBuilder: (_, _) => Divider(height: Borde.fino, color: t.border),
       itemBuilder: (context, i) => i == items.length
           ? PieDelCatalogo(
-              key: ValueKey('pie-${items.length}'),
+              // Cada página, un pie nuevo: aunque no haya sumado ninguna, sigue pidiendo.
+              key: ValueKey(estado.proximoCursor),
               cargando: TextosDeMisCompras.cargandoMas,
               textoDeFallo: TextosDeMisCompras.verMasFallo,
               cargarMas: ref.read(misComprasProvider.notifier).cargarMas,

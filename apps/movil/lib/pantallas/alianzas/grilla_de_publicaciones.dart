@@ -29,6 +29,7 @@ class GrillaDePublicaciones extends StatelessWidget {
     super.key,
     required this.items,
     required this.cargarMas,
+    this.siguiente,
     this.conSocio = true,
     this.accionDe,
   });
@@ -37,6 +38,9 @@ class GrillaDePublicaciones extends StatelessWidget {
 
   /// `null` si no hay más páginas.
   final Future<bool> Function()? cargarMas;
+
+  /// Lo que identifica la página que falta (su cursor).
+  final String? siguiente;
 
   /// `false` en la página del comercio: no se repite su nombre en cada tarjeta.
   final bool conSocio;
@@ -60,7 +64,8 @@ class GrillaDePublicaciones extends StatelessWidget {
           itemBuilder: (context, fila) {
             if (fila == filas) {
               return PieDelCatalogo(
-                key: ValueKey('pie-${items.length}'),
+                // Cada página, un pie nuevo: aunque no haya sumado ninguna, sigue pidiendo.
+                key: ValueKey(siguiente),
                 cargarMas: cargarMas!,
               );
             }

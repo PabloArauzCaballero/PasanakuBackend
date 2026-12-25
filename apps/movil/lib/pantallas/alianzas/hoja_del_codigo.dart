@@ -41,7 +41,7 @@ class _HojaDelCodigoState extends ConsumerState<HojaDelCodigo> {
     super.initState();
     _mirar = Timer.periodic(
       cadaCuantoSeMiraLaEntrega,
-      (_) => ref.invalidate(misComprasProvider),
+      (_) => ref.read(misComprasProvider.notifier).mirar(),
     );
   }
 

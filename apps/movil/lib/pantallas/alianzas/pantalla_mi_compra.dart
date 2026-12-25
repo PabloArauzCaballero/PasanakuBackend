@@ -22,35 +22,41 @@ class PantallaMiCompra extends ConsumerWidget {
   final String compraId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
-    body: PantallaConCabecera(
-      titulo: TextosDeMisCompras.pedido,
-      cuerpo: SafeArea(
-        top: false,
-        child: ListaConRefrescoDeMarca(
-          alRefrescar: () => ref.refresh(misComprasProvider.future),
-          padding: const EdgeInsets.all(Espacio.s4),
-          children: [
-            EstadoDePantalla<Compra?>(
-              valor: ref.watch(miCompraProvider(compraId)),
-              etiquetaDeCarga: TextosDeMisCompras.cargando,
-              esqueleto: const Esqueleto(filas: 5, alto: Espacio.s6),
-              reintentar: () => ref
-                ..invalidate(misComprasProvider)
-                ..invalidate(miCompraProvider(compraId)),
-              vacio: (c) => c == null,
-              tituloVacio: TextosDeMisCompras.noEstaTitulo,
-              mensajeVacio: TextosDeMisCompras.noEstaDetalle,
-              iconoVacio: IconosDeMarca.comprobante,
-              accionVacio: Boton(
-                texto: TextosDeMisCompras.volver,
-                onPressed: () => context.go(rutaDeMisCompras),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final compra = ref.watch(miCompraProvider(compraId));
+    return Scaffold(
+      body: PantallaConCabecera(
+        titulo: TextosDeMisCompras.pedido,
+        cuerpo: SafeArea(
+          top: false,
+          child: ListaConRefrescoDeMarca(
+            alRefrescar: () => ref.refresh(misComprasProvider.future),
+            padding: const EdgeInsets.all(Espacio.s4),
+            children: [
+              EstadoDePantalla<Compra?>(
+                // Al volver a pedir se sigue viendo lo que había: sin parpadeo.
+                valor: compra.isLoading && compra.hasValue
+                    ? AsyncData(compra.value)
+                    : compra,
+                etiquetaDeCarga: TextosDeMisCompras.cargando,
+                esqueleto: const Esqueleto(filas: 5, alto: Espacio.s6),
+                reintentar: () => ref
+                  ..invalidate(misComprasProvider)
+                  ..invalidate(miCompraProvider(compraId)),
+                vacio: (c) => c == null,
+                tituloVacio: TextosDeMisCompras.noEstaTitulo,
+                mensajeVacio: TextosDeMisCompras.noEstaDetalle,
+                iconoVacio: IconosDeMarca.comprobante,
+                accionVacio: Boton(
+                  texto: TextosDeMisCompras.volver,
+                  onPressed: () => context.go(rutaDeMisCompras),
+                ),
+                exito: (c) => SeguimientoDeLaCompra(compra: c!),
               ),
-              exito: (c) => SeguimientoDeLaCompra(compra: c!),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
