@@ -15,6 +15,7 @@ import bo.aportaya.transparencia.dominio.RachaDePuntualidad.Periodo;
 import bo.aportaya.transparencia.dominio.puertos.PeriodosDelCiclo;
 import bo.aportaya.transparencia.dominio.puertos.PeriodosDelCiclo.Ciclo;
 import bo.aportaya.transparencia.infraestructura.LogroDeGrupoRepositorio;
+import bo.aportaya.transparencia.infraestructura.LogroPendienteRepositorio;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,7 +44,8 @@ class GrupoPerfectoAlCerrarseElCicloResilienciaTest extends BaseDeTransparencia 
                 Reloj.delSistema(),
                 fabrica.getBeanProvider(PeriodosDelCiclo.class),
                 3);
-        return new OtorgarGrupoPerfectoAlCerrarseElCiclo(new Datos(dsl), otorgar);
+        return new OtorgarGrupoPerfectoAlCerrarseElCiclo(
+                new Datos(dsl), otorgar, new LogroPendienteRepositorio(), Reloj.delSistema());
     }
 
     private static Map<UUID, List<Periodo>> personas(int cuantas) {
@@ -130,7 +132,7 @@ class GrupoPerfectoAlCerrarseElCicloResilienciaTest extends BaseDeTransparencia 
 
     @Test
     @DisplayName("limite: un ciclo que no corresponde (atraso firme) se marca consumido y no otorga; con expedientes "
-            + "en proceso lanza, NO deja marca y el mismo mensaje se reintenta")
+            + "en proceso queda anotado como pendiente una sola vez, sin logro y sin gastar reintentos")
     void limite() {
         UUID grupo = fixtura.grupo();
         var firme = personas(4);
@@ -143,13 +145,17 @@ class GrupoPerfectoAlCerrarseElCicloResilienciaTest extends BaseDeTransparencia 
         var enProceso = personas(4);
         enProceso.put(UUID.randomUUID(), List.of(Periodo.ATRASO_EN_PROCESO));
         var espera = aviso(grupo, 2);
-        assertThatThrownBy(() -> procesar(con((g, c) -> Optional.of(new Ciclo(true, enProceso))), espera))
-                .isInstanceOf(ServicioNoDisponible.class);
-        assertThat(marcas(espera.eventoId())).isZero();
-        // Resuelto el expediente, el MISMO mensaje reintentado otorga el logro.
-        assertThat(procesar(con((g, c) -> Optional.of(new Ciclo(true, personas(4)))), espera))
-                .isEqualTo(Salida.OTORGADO);
-        assertThat(logros(grupo)).isEqualTo(1);
+        var conDescargoAbierto = con((g, c) -> Optional.of(new Ciclo(true, enProceso)));
+        assertThat(procesar(conDescargoAbierto, espera)).isEqualTo(Salida.PENDIENTE);
+        assertThat(procesar(conDescargoAbierto, espera)).isEqualTo(Salida.DUPLICADO);
+        assertThat(procesar(conDescargoAbierto, aviso(grupo, 2))).isEqualTo(Salida.PENDIENTE);
+
+        assertThat(marcas(espera.eventoId())).isEqualTo(1);
+        assertThat(logros(grupo)).isZero();
+        assertThat(contar(
+                        "SELECT count(*)::int FROM transparencia.logro_pendiente WHERE grupo_id = ? AND estado = 'PENDIENTE'",
+                        grupo))
+                .isEqualTo(1);
     }
 
     @Test
