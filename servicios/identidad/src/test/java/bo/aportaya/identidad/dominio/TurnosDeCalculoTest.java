@@ -112,6 +112,22 @@ class TurnosDeCalculoTest {
     }
 
     @Test
+    @DisplayName("concurrencia: con dos turnos libres, dos que llegan a la vez entran, aunque la cola sea de uno")
+    void conLugarLibreNoSeHaceCola() throws Exception {
+        for (int vuelta = 0; vuelta < 20_000; vuelta++) {
+            TurnosDeCalculo turnos = turnos(3, 1, 60_000);
+            var aLaVez = new java.util.concurrent.CyclicBarrier(2);
+            Callable<Boolean> pedido = () -> {
+                aLaVez.await();
+                return turnos.calcular(() -> true);
+            };
+            for (Future<Boolean> hecho : hilos.invokeAll(List.of(pedido, pedido))) {
+                assertThat(hecho.get()).isTrue();
+            }
+        }
+    }
+
+    @Test
     @DisplayName("limite: con la cola llena el siguiente no espera")
     void laColaTieneFin() throws Exception {
         TurnosDeCalculo turnos = turnos(3, 1, 60_000);
