@@ -2,7 +2,7 @@
 
 # Reporte — Alarmas de custodia (ALR-33 y ALR-34)
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e6-observabilidad-proveedores-20261225-h22`, sobre `-h17` (`d166e2150`) y la de E16 (`10786ff59`)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e6-observabilidad-proveedores-20261225-h22`, sobre `-h17` (`d166e2150`) y la de E16 (`170d3a8f9`)
 - Peldaño de evidencia alcanzado: `TESTED`
 
 ## Completado
@@ -17,13 +17,13 @@
 Ninguna.
 
 ## Pendiente
-- **Encender ALR-33 y ALR-34.** Falta que R1 apruebe el cálculo corregido de E16 (`10786ff59`), que ya descuenta 1.2.02 y no deja que una
+- **Encender ALR-33 y ALR-34.** Falta que R1 apruebe el cálculo corregido de E16 (`170d3a8f9`), que ya descuenta 1.2.02 y no deja que una
   cuenta en negativo tape el faltante de otra; los dos casos están en el ensayo. Se encienden borrando las dos líneas `apagada`.
 - H1.S1.M2, `DESCARTADO`: una variable decidía si lo cobrado en camino respalda. E16 definió que respalda siempre y se sacó.
 - ALR-35 (devoluciones de más): espera la función de E11.
 
 ## Evidencia
-[ensayo.txt](./evidencia/ensayo.txt): libro vacío, cuadrado con comisión, cuota cubierta por el fondo, fondo sobregirado, pago del moroso en camino, falta un centavo, sobra un centavo y
+[ensayo.txt](./evidencia/ensayo.txt): libro vacío, cuadrado con comisión, cuota cubierta por el fondo, fondo que cubre sin tener plata, fondo sobregirado, pago del moroso en camino, falta un centavo, sobra un centavo y
 contraasiento. Artifact de capturas: ninguno, sin cambio visual.
 
 [esquema-sobre-base-existente.txt](./evidencia/esquema-sobre-base-existente.txt): el esquema de toda la cadena (#1092, #1094 y esta) se aplica sobre una base de dev y una
