@@ -17,7 +17,7 @@ actualizado: 2026-09-09
 
 ## Qué pasa si alguien no aporta
 
-Un fondo de garantía cubre la falta de un participante para que quien ya cobró y quien todavía no, no se vean afectados. Quien incumple pasa por un proceso con descargo y apelación antes de cualquier sanción.
+Primero se le avisa y se le da plazo. Mientras falte su aporte, la entrega de ese turno espera, y quien tenía el turno cobra recién cuando se completa. AportaYa no pone la plata que falta. Quien incumple pasa por un proceso con descargo y apelación antes de cualquier sanción.
 
 ## Lo que no es
 

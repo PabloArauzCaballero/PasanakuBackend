@@ -2,7 +2,7 @@
 ruta: /
 titulo: "El pasanaku de siempre, sin el cuaderno"
 bajada: "AportaYa es una billetera móvil boliviana que digitaliza el pasanaku: el grupo aporta por períodos y cada participante recibe el fondo en su turno, con custodia y trazabilidad."
-descripcion: "Billetera móvil que digitaliza el pasanaku boliviano: ahorro rotativo comunitario con custodia, sorteo verificable y fondo de garantía."
+descripcion: "Billetera móvil que digitaliza el pasanaku boliviano: ahorro rotativo comunitario con custodia, sorteo verificable e historial que no se puede cambiar."
 indexable: true
 actualizado: 2026-09-09
 ---

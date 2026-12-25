@@ -17,7 +17,7 @@ Una comisión por operación, que se muestra completa —con impuestos incluidos
 
 ## ¿Qué pasa si alguien del grupo no aporta?
 
-Un fondo de garantía cubre esa falta para que el resto del grupo no se vea afectado. Quien incumple pasa por un proceso con descargo antes de cualquier sanción.
+Primero se le avisa y se le da plazo. Mientras falte su aporte, la entrega de ese turno espera, y quien tenía el turno cobra recién cuando se completa. AportaYa no pone la plata que falta. Quien incumple pasa por un proceso con descargo antes de cualquier sanción.
 
 ## ¿Cómo sé que el sorteo de turnos no está arreglado?
 

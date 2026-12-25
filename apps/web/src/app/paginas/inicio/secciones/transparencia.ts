@@ -62,7 +62,7 @@ export class TransparenciaInicio {
   ]
   protected readonly periodos = [
     { mes: 'Junio', aportaron: 10, nota: '', recibio: 'Rocío G.' },
-    { mes: 'Julio', aportaron: 9, nota: ' · el fondo de garantía cubrió el que faltó', recibio: 'Juan C.' },
+    { mes: 'Julio', aportaron: 10, nota: ' · uno pagó tarde y la entrega esperó', recibio: 'Juan C.' },
     { mes: 'Agosto', aportaron: 10, nota: '', recibio: 'Marisol C.' },
   ]
 }

@@ -114,7 +114,7 @@ const seoPreguntas: MetaDeRuta = {
     preguntasFrecuentes([
       { pregunta: '¿AportaYa presta dinero o paga intereses?', respuesta: 'No. Un pasanaku es ahorro rotativo: el dinero que recibís en tu turno es el que aportó el grupo, no un préstamo ni una inversión con rendimiento.' },
       { pregunta: '¿Cuánto cobra AportaYa?', respuesta: 'Una comisión por operación, que se muestra completa —con impuestos incluidos— antes de que confirmes cualquier movimiento.' },
-      { pregunta: '¿Qué pasa si alguien del grupo no aporta?', respuesta: 'Un fondo de garantía cubre esa falta para que el resto del grupo no se vea afectado, con un proceso de descargo antes de cualquier sanción.' },
+      { pregunta: '¿Qué pasa si alguien del grupo no aporta?', respuesta: 'Primero se le avisa y se le da plazo. Mientras falte su aporte, la entrega de ese turno espera, y quien tenía el turno cobra recién cuando se completa. AportaYa no pone la plata que falta. Quien incumple pasa por un proceso de descargo antes de cualquier sanción.' },
       { pregunta: '¿Cómo sé que el sorteo de turnos no está arreglado?', respuesta: 'El sorteo usa un algoritmo público en dos fases —compromiso y revelación— y cada resultado se puede verificar de forma independiente.' },
       { pregunta: '¿AportaYa está regulado por ASFI?', respuesta: 'Tenemos una solicitud de licencia en trámite ante la ASFI.' },
       { pregunta: '¿Qué hago si tengo un reclamo?', respuesta: 'Lo presentás desde la app o por los canales publicados en Reclamos, con un plazo de respuesta garantizado.' },
