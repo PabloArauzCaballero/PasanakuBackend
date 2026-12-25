@@ -77,6 +77,10 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 
 `nivel_gateway`, de la guía, con la imagen real de Kong y un doble de identidad: a `error` escribe las fallas, a `crit` no; la ficha sigue valiendo en los dos cambios, también con identidad caída; sin claves se niega y no cambia nada. El camino previsto por Kong (`/debug/node/log-level`) no sirve sin base de datos: lo rechaza. No se probó en el servidor.
 
+### Ensayo de datos con `dev` 7dffa87c8, corrido por T1
+
+`ensayo/datos.sh` desde la versión que tiene TEST (e0e600dbc): ninguna tabla pierde filas ni cambia su contenido, ninguna columna borrada, la segunda pasada no cambia nada, 0 líneas de deriva en 12.300 objetos, el mayor cuadra (17.000 = 17.000) y la vuelta atrás deja la base igual. Ocho tablas de catálogo ganan filas. Tardó 58 segundos. Salida en `evidencia/ensayo-datos-7dffa87c8-t1.txt`. `dev` todavía no está completo: no reemplaza el ensayo final.
+
 ### Ensayo de otra sesión, no repetido por mí
 
 A1 aplicó el esquema de `dev` 09133123a sobre su base de trabajo, ya usada, que venía de `dev` 6bbe43ddd con #993, #1053 y #1007. Informa: 11.903 filas antes y después; 538 tablas; la segunda pasada, sin cambios; mayor cuadrado en los dos momentos; menos de un minuto por pasada, sin cronometrar; los servicios viejos siguieron andando durante la actualización, y después quedaron sanos 22 de 23 (el otro es un doble del almacén, que no tiene chequeo de salud). También corrió `consultas/devoluciones-sin-aplicar.sql` sin errores: 0 esperan y 0 mal. Su evidencia: `docs/trabajo/2026-12-25-a1-auditoria/evidencia/upgrade-09133123a.md`, en `claude/a1-auditoria-20261225`. No parte de la versión que tiene TEST: no reemplaza el ensayo final.

@@ -1,0 +1,23 @@
+Lo corrio T1 en su contenedor, con ensayo/datos.sh; salida copiada de su mensaje (19:48 UTC). Datos sinteticos.
+test e0e600dbc -> dev 7dffa87c8 · 58 s · 435 MB de disco como maximo · ningun FAIL
+
+[19:47:34] 1. base de e0e600dbc: esquema, semillas minimas y de desarrollo
+[19:47:38]    tablas: 523; filas: 2093
+[19:47:38] 2. respaldo y restauracion probada
+[19:47:41]    respaldo 439 ms, restauracion 2252 ms; tablas distintas: 0
+[19:47:41] 3. trabajo de esquema de 7dffa87c8, primera pasada
+[19:47:55]    13607 ms; esquema: listo
+[19:47:55]    pierden filas: 0; cambian contenido: 0; ganan filas: 8; columnas borradas: 0
+[19:47:55] 4. segunda pasada del mismo trabajo (esquema y semillas)
+[19:48:09]    tablas que cambian en la segunda: 0
+[19:48:09] 5. deriva contra una base limpia de 7dffa87c8
+[19:48:13]    objetos: 12300; lineas de deriva: 0
+[19:48:13] 6. asientos: debe y haber tras el pase
+BOB | 17000.00 | 17000.00 | 53
+asientos descuadrados | 0
+[19:48:14] 7. vuelta atras: respaldo restaurado, cambio de nombre y esquema de e0e600dbc encima
+[19:48:29]    2413 ms; tablas distintas contra el punto de partida: 0
+[19:48:30] fin
+
+Las 8 que ganan filas: identidad.par_incompatible 6->9, permiso 84->88, politica_token 21->22, rol_permiso 278->285, rol 51->52;
+notificaciones.evento_notificable 40->78, plantilla_mensaje 126->242, version_plantilla 126->273.
