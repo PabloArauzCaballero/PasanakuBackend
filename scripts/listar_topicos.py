@@ -110,6 +110,14 @@ def oyentes() -> list[dict]:
                 t = re.search(r"\btopics\s*=\s*(\{.*?\}|\"(?:[^\"\\]|\\.)*\")", cuerpo, re.S)
                 if t:
                     topicos = [_java(x) for x in _LITERAL.findall(t.group(1))]
+                else:
+                    # `topics = TEMA` (o `{A, B}`) por constante: sin esto el topico no tenia DLT y un mensaje malo
+                    # detenia al oyente entero.
+                    ref = re.search(r"\btopics\s*=\s*(\{[^}]*\}|[A-Z_][A-Z0-9_]*)", cuerpo)
+                    for nombre in re.findall(r"[A-Z_][A-Z0-9_]*", ref.group(1)) if ref else []:
+                        const = re.search(r"\b%s\s*=\s*\"((?:[^\"\\]|\\.)*)\"" % nombre, texto)
+                        if const:
+                            topicos.append(_java(const.group(1)))
                 pat = re.search(r'\btopicPattern\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([A-Z_][A-Z0-9_]*))', cuerpo)
                 if pat:
                     if pat.group(1) is not None:
