@@ -146,7 +146,7 @@ c.sql(f"INSERT INTO grupos.evento_dominio (tipo, version, agregado, agregado_id,
 c.esperar(f"SELECT count(*) FROM grupos.evento_dominio WHERE tipo = 'grupos.reparto_del_cierre' AND payload->>'grupoId' = '{gid}' AND estado = 'PUBLICADO'", lambda v: v == "2", 90, 2)
 reg = ""
 for _ in range(30):
-    reg = subprocess.run(["docker", "logs", "--since", "3m", "aportaya-nucleo-financiero"], capture_output=True, text=True).stdout
+    reg = subprocess.run(["docker", "logs", "--since", "15m", "aportaya-nucleo-financiero"], capture_output=True, text=True).stdout
     if sum(gid in x and "CU-215" in x for x in reg.splitlines()) >= 3: break
     time.sleep(2)
 vistos = [x.split("CU-215")[1][len(gid) + 9:] for x in reg.splitlines() if gid in x and "CU-215" in x]
