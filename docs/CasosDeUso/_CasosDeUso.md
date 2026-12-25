@@ -254,6 +254,10 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-160 Pedir ayuda y conversar con soporte]] | Abrir un ticket desde Ayuda o desde un movimiento y seguirlo en vivo | Participante | ADR-075 · Regla 90.1.3 |
 | [[CU-161 Atender los tickets de soporte]] | Bandeja con vencimientos, tomar, reasignar, notas internas e historial | Soporte | ADR-075 · Regla 90.2.7 |
 | [[CU-159 Declarar un incidente operativo y llevarlo hasta resuelto]] | Incidente con etapa vigente y bitácora de cada paso | Sistemas | Regla 96.3 |
+| [[CU-194 Activar el primer autenticador desde el ingreso]] | Permiso corto y de un uso que solo enrola | Operador | NIST SP 800-63B-4 |
+| [[CU-195 Usar y regenerar códigos de respaldo]] | Entrar sin el teléfono, una vez por código | Operador | NIST SP 800-63B-4 |
+| [[CU-196 Recuperar el autenticador sin abrir un atajo]] | Otra persona aprueba; el dueño puede frenarlo | Operador · Seguridad | OWASP MFA |
+| [[CU-197 Invitar operadores por correo y sembrar uno por rol]] | Invitación con estado, reenvío y siembra | Sistemas | ISO/IEC 27001 A.5.16 |
 
 ### Inversiones voluntarias
 

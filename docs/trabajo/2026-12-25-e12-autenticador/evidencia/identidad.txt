@@ -1,0 +1,15 @@
+$ ./gradlew :servicios:identidad:test webTest contractTest testBarrido integrationTest
+BUILD SUCCESSFUL in 1m 41s (unitarias, web, contrato, barrido)
+BUILD SUCCESSFUL in 3m 33s (integracion, PostgreSQL 16)
+
+test: 267 pruebas, 0 fallos, 0 omitidas
+webTest: 234 pruebas, 0 fallos, 0 omitidas
+contractTest: 22 pruebas, 0 fallos, 0 omitidas
+testBarrido: 3 pruebas, 0 fallos, 0 omitidas
+integrationTest: 482 pruebas, 0 fallos, 0 omitidas
+  ArranquePermisoDeEnrolamientoTest: 1 pruebas, 0 fallos
+  CU194SesionDeEnrolamientoTest: 7 pruebas, 0 fallos
+  CU195CodigosDeRespaldoTest: 6 pruebas, 0 fallos
+  CU196RecuperacionTest: 3 pruebas, 0 fallos
+  CU197InvitacionTest: 4 pruebas, 0 fallos
+  CU197SiembraTest: 4 pruebas, 0 fallos

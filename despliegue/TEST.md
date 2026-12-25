@@ -817,6 +817,13 @@ diff <(git show origin/test:docker-compose.coolify.yml | grep -oE '\$\{[A-Z_0-9]
      <(git show origin/<rama-del-pase>:docker-compose.coolify.yml | grep -oE '\$\{[A-Z_0-9]+\}' | sort -u)
 ```
 
+## Primer ingreso al backoffice y siembra de operadores (ADR-092, 2026-12-25)
+
+Variables, orden y pasos para entrar: `docs/operacion/ingreso-al-backoffice.md`. Variables nuevas de identidad, opcionales y
+vacías por omisión: `IDENTIDAD_SIEMBRA_OPERADORES` y `IDENTIDAD_SIEMBRA_ARCHIVO`. Antes de redesplegar hay que correr
+`politica_invitacion_test.sh`: agrega la política `ENROLAMIENTO_FACTOR`. Con `IDENTIDAD_FACTOR_CORREO_OPERADOR=true` (D39) no
+se pide activar el autenticador.
+
 ## Correo real, URL del backoffice y métricas: variables del carril L4 (2026-12-12)
 
 Solo NOMBRES y valores no secretos. Los secretos se cargan en Coolify → aplicación `aportaya-api` →
