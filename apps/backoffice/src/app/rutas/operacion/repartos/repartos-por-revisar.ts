@@ -9,6 +9,7 @@ import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { fechaComoSeVe, montoComoSeVe } from '../comun/como-se-ve'
 import { crearListadoPorCursor } from '../comun/listado-por-cursor'
 import { ListadoPorCursorVista } from '../comun/listado-por-cursor-vista'
+import { CierresPorRevisar } from './cierres-por-revisar'
 import { pedidorDeRepartos, type Reparto } from './dominio/cu215-repartos'
 import { textosRepartos } from './textos'
 
@@ -36,7 +37,7 @@ const EXPORTABLES: ColumnaExportable<Reparto>[] = [
 @Component({
   selector: 'ap-repartos-por-revisar',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CabeceraDePagina, ChipEstado, Fecha, Monto, ListadoPorCursorVista],
+  imports: [CabeceraDePagina, ChipEstado, Fecha, Monto, ListadoPorCursorVista, CierresPorRevisar],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Tesorería" [titulo]="t.titulo" [descripcion]="t.proposito" />
@@ -51,6 +52,7 @@ const EXPORTABLES: ColumnaExportable<Reparto>[] = [
           }
         </ng-template>
       </ap-listado-por-cursor>
+      <ap-cierres-por-revisar />
     </section>
   `,
   styles: `
