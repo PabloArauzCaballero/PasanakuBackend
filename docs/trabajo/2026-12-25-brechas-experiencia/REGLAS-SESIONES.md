@@ -413,6 +413,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 265 | PRODUCCIÓN | Alarma si un día queda sin cerrar | E6, R3 |
 | 266 | PRODUCCIÓN | Los plazos de cumplimiento avisan antes de vencer y al vencer | E18, R4 |
 | 267 | PRODUCCIÓN | Las tareas programadas del organizador se ejecutan o no se ofrecen | E6, R2 |
+| 268 | PRODUCCIÓN | Quitar a un superusuario pide dos personas y siempre queda uno activo | E12, R4, R6 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
