@@ -30,3 +30,12 @@ Probado sobre bases creadas con dev 9046448f5 y con test e74ddb1b6, con datos si
 Con un dueño que no ve todos los cargos (política de fila): ERROR y ninguna fila cambia. La primera versión daba cero y borraba lo gastado.
 Humo sobre base nueva: 164 OK, 0 FALLA. CU-111, CU-113 topes y CU-114: 53 pruebas, 0 fallas.
 Lo ya cobrado por encima del límite antes del cambio sale en la factura de ese mes: si se cobra o se perdona lo decide Contabilidad.
+
+--- Revisión de R1 (P3) y pedido de F1 ---
+- El mes de la cuenta no retrocede: un cargo del mes anterior que llega tarde no entra (antes borraba lo contado del mes nuevo).
+  integrationTest --tests '*TopesDeGasto*': 9 de 9.
+- Consulta de solo lectura de quiénes se pasaron y por cuánto: docs/operacion/facturacion-de-publicidad.md, punto 3. Probada sobre una base
+  creada con test e74ddb1b6 y datos sintéticos; da lo mismo antes y después de aplicar el esquema:
+  LIMITE_DEL_MES · 2026-12 · acordado 10,00 · gastado 12,0000 · exceso 2,0000
+  PRESUPUESTO_DE_CAMPANA · acordado 1,00 · gastado 1,0450 · exceso 0,0450
+  Con un usuario que no ve todos los cargos: ERROR.

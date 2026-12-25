@@ -807,7 +807,11 @@ cuál factura respalda ese comprobante. No edites ni borres facturas a mano.
 
 Al aplicar el esquema, lo gastado en publicidad se recalcula una sola vez desde los cargos. El registro dice cuántas campañas
 habían pasado su presupuesto y cuántas cuentas su límite del mes (`NOTICE: R-PUB-02/03`): quedan en el tope y no gastan más.
-Lo ya cobrado de más **sigue en la factura de ese mes**. Si el número no es cero, avisá a Contabilidad antes de liquidar.
+Lo ya cobrado de más **sigue en la factura de ese mes**.
+
+**Antes de aplicar**, con el mismo usuario que aplica el esquema, corré la consulta de
+[facturacion-de-publicidad.md](../docs/operacion/facturacion-de-publicidad.md) (punto 3) y guardá el resultado: dice quiénes se
+pasaron y por cuánto. También comprueba que ese usuario ve todos los cargos: si da error, el esquema se va a cortar.
 
 Si aparece `query would be affected by row-level security`, el esquema se aplicó con un usuario que no ve todos los cargos: no
 cambió nada; hay que aplicarlo con el administrador de la base.
