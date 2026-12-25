@@ -54,17 +54,7 @@ class CatalogosOperativosEscrituraRepositorioTest extends BaseDeAuditoria {
 
     private List<EventoBitacora> eventos(String accion) {
         PaginaDeBitacora p = transaccion.execute(s -> bitacora.listar(
-                "elemento_catalogo_operativo",
-                accion,
-                OPERADOR,
-                desde,
-                null,
-                100,
-                null,
-                null,
-                contexto(),
-                "10.0.0.8",
-                false));
+                "elemento_catalogo_operativo", accion, OPERADOR, desde, null, 100, null, null, contexto(), "10.0.0.8"));
         return p.getItems();
     }
 

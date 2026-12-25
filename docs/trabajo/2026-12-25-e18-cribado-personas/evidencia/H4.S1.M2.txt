@@ -27,3 +27,9 @@ $ apps/backoffice: typecheck, lint, test:a11y (108) y test:front (1841)
 salida 0
 $ playwright test visual-operaciones-uif --trace off --workers=1
 30 passed. Miradas: control incompleto en movil oscuro, tablet claro y escritorio claro.
+
+--- Segunda pasada de R4: bitacora sin detalle para nadie, y humo de la base ---
+$ ./gradlew :servicios:auditoria:{test,integrationTest,webTest,contractTest,testBarrido} :plataforma:comun-pruebas:{contractTest,testBarrido}
+salida 0
+$ aplicar.sql, sembrar.sql y prueba_humo.sql sobre una base nueva
+159 OK · 0 FALLA (antes: 158 OK y 1 FALLA, la cuenta de tablas append-only no sumaba registro_en_reporte)

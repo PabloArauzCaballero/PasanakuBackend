@@ -1760,6 +1760,9 @@ components:
     EventoBitacora:
       type: object
       additionalProperties: false
+      description: >-
+        Los controles reservados de Cumplimiento vienen sin actor, valores ni motivo, y con entidadId y correlationId en ceros,
+        para cualquier permiso; tampoco aparecen al filtrar por actor.
       required: [id, secuencia, entidad, entidadId, accion, origen, correlationId, hashRegistro, fechaHora]
       properties:
         id: { type: string, format: uuid }

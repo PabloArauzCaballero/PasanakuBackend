@@ -109,7 +109,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S2.M1 | Lo que otras áreas pueden leer | Un solo motivo al compensar la cuota; la bitácora sin quién, qué ni por qué para quien no es de Cumplimiento; las dos tablas, solo el sistema | `:servicios:auditoria:integrationTest --tests '*CUBitacora*'` y `*SalidasFrenadas*` → verde | HECHO |
+| H3.S2.M1 | Lo que otras áreas pueden leer | Un solo motivo al compensar la cuota; la bitácora sin quién, sobre qué ni por qué, para nadie (el detalle vive en cumplimiento); las dos tablas, solo el sistema | `:servicios:auditoria:integrationTest --tests '*CUBitacora*'` y `*SalidasFrenadas*` → verde | HECHO |
 | H3.S2.M2 | Lo propio | Quien está cribado no lo ve, no lo resuelve ni lo libera, y no se le dice que existe; la base también lo impide | `:servicios:cumplimiento:integrationTest --tests '*Freno*'` → verde | HECHO |
 | H3.S2.M3 | Quien comparte grupo o negocio | Tampoco ve, resuelve ni libera; lo impide la base | `integrationTest --tests '*Freno*'` → verde | TODO |
 | H3.S2.M4 | Interruptor | Nace apagado; no enciende sin listas, identidad y kyc, y dice cuál falta; apagado en producción, alarma visible | pruebas de las dos posiciones y `ensayo_alarmas.sh` → verde | A MEDIAS |

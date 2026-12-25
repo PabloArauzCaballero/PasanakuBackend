@@ -3,6 +3,7 @@ package bo.aportaya.auditoria.infraestructura;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.JSONB;
@@ -141,7 +142,8 @@ public class BitacoraRepositorio {
                   FROM comun.bitacora_evento
                  WHERE (?::varchar IS NULL OR entidad = ?::varchar)
                    AND (?::varchar IS NULL OR accion = ?::varchar)
-                   AND (?::uuid IS NULL OR actor_usuario_id = ?::uuid)
+                   AND (?::uuid IS NULL
+                        OR (actor_usuario_id = ?::uuid AND entidad NOT IN ('cribado_contraparte', 'freno_de_salidas')))
                    AND (?::timestamptz IS NULL OR fecha_hora >= ?::timestamptz)
                    AND (?::timestamptz IS NULL OR fecha_hora <= ?::timestamptz)
                    AND (?::timestamptz IS NULL OR (fecha_hora, id) < (?::timestamptz, ?::uuid))
@@ -180,7 +182,37 @@ public class BitacoraRepositorio {
                 .map(this::mapearRegistro);
     }
 
+    /**
+     * Los controles de Cumplimiento sobre personas salen de aca sin quien, sobre que ni por que, para TODOS: el detalle se ve
+     * solo en cumplimiento, que sabe a quien no mostrarselo. Queda la fila, para que la cadena se vea entera. Tampoco se
+     * encuentran filtrando por actor: seria decirlo.
+     */
+    private static final Set<String> RESERVADAS = Set.of("cribado_contraparte", "freno_de_salidas");
+
+    private static final UUID SIN_DETALLE = new UUID(0, 0);
+
     private RegistroEvento mapearRegistro(Record r) {
+        if (RESERVADAS.contains(r.get("entidad", String.class))) {
+            return new RegistroEvento(
+                    r.get("id", UUID.class),
+                    r.get("secuencia", Long.class),
+                    r.get("entidad", String.class),
+                    SIN_DETALLE,
+                    r.get("accion", String.class),
+                    null,
+                    null,
+                    r.get("origen", String.class),
+                    null,
+                    null,
+                    SIN_DETALLE,
+                    null,
+                    null,
+                    null,
+                    null,
+                    r.get("hash_registro", String.class),
+                    r.get("hash_anterior", String.class),
+                    r.get("fecha_hora", OffsetDateTime.class));
+        }
         return new RegistroEvento(
                 r.get("id", UUID.class),
                 r.get("secuencia", Long.class),

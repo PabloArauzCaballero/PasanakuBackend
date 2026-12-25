@@ -150,17 +150,7 @@ class CatalogosOperativosRepositorioTest extends BaseDeAuditoria {
     /** The only audit row of {@code accion} with {@code motivo} written by the test operator since {@code desde}. */
     EventoBitacora evento(OffsetDateTime desde, String accion, String motivo) {
         PaginaDeBitacora pagina = transaccion.execute(s -> bitacora.listar(
-                "elemento_catalogo_operativo",
-                accion,
-                OPERADOR,
-                desde,
-                null,
-                100,
-                null,
-                null,
-                contexto(),
-                "10.0.0.8",
-                false));
+                "elemento_catalogo_operativo", accion, OPERADOR, desde, null, 100, null, null, contexto(), "10.0.0.8"));
         Optional<EventoBitacora> e = pagina.getItems().stream()
                 .filter(x -> motivo.equals(x.getMotivo()))
                 .findFirst();

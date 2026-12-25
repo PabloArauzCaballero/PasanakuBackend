@@ -22,9 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ConsultarBitacora {
 
-    /** Lo que Cumplimiento no comparte con las demas areas (deber de reserva): se ve solo con su permiso. */
-    static final java.util.Set<String> RESERVADAS = java.util.Set.of("cribado_contraparte", "freno_de_salidas");
-
     private final Datos datos;
     private final BitacoraRepositorio bitacoraRepositorio;
     private final ObjectMapper mapper;
@@ -47,8 +44,7 @@ public class ConsultarBitacora {
             OffsetDateTime antesDe,
             UUID antesDeId,
             ContextoSesion ctx,
-            String ipOrigen,
-            boolean veLoReservado) {
+            String ipOrigen) {
         exigirOrigen(ipOrigen);
         int limite = limiteParam != null ? Math.min(Math.max(limiteParam, 1), 100) : 25;
 
@@ -64,7 +60,7 @@ public class ConsultarBitacora {
         });
 
         List<EventoBitacora> items =
-                registros.stream().map(r -> aEventoBitacora(r, veLoReservado)).toList();
+                registros.stream().map(this::aEventoBitacora).toList();
 
         PaginaDeBitacora pagina = new PaginaDeBitacora(items);
         if (registros.size() == limite) {
@@ -77,14 +73,14 @@ public class ConsultarBitacora {
     }
 
     @Transactional
-    public Optional<EventoBitacora> buscarPorId(UUID id, ContextoSesion ctx, String ipOrigen, boolean veLoReservado) {
+    public Optional<EventoBitacora> buscarPorId(UUID id, ContextoSesion ctx, String ipOrigen) {
         exigirOrigen(ipOrigen);
         return datos.conContexto(ctx, dsl -> {
                     Optional<RegistroEvento> leido = bitacoraRepositorio.buscarPorId(dsl, id);
                     leido.map(RegistroEvento::actorUsuarioId).ifPresent(actor -> rastro(dsl, ctx, actor, ipOrigen));
                     return leido;
                 })
-                .map(r -> aEventoBitacora(r, veLoReservado));
+                .map(this::aEventoBitacora);
     }
 
     /** Sin origen de la peticion no se lee, haya o no actores en la pagina: el rastro no depende del contenido. */
@@ -105,7 +101,7 @@ public class ConsultarBitacora {
                 java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC));
     }
 
-    private EventoBitacora aEventoBitacora(RegistroEvento r, boolean veLoReservado) {
+    private EventoBitacora aEventoBitacora(RegistroEvento r) {
         EventoBitacora e = new EventoBitacora(
                 r.id(),
                 r.secuencia(),
@@ -116,10 +112,6 @@ public class ConsultarBitacora {
                 r.correlationId(),
                 r.hashRegistro(),
                 r.fechaHora());
-        e.setHashAnterior(r.hashAnterior());
-        if (RESERVADAS.contains(r.entidad()) && !veLoReservado) {
-            return e; // que hubo un hecho y cuando, para que la cadena se vea entera; ni quien, ni que, ni por que
-        }
         e.setActorUsuarioId(r.actorUsuarioId());
         e.setActorRol(r.actorRol());
         e.setIpOrigen(r.ipOrigen());
@@ -128,6 +120,7 @@ public class ConsultarBitacora {
         e.setValorNuevo(parsearJson(r.valorNuevoJson()));
         e.setCamposModificados(r.camposModificados());
         e.setMotivo(r.motivo());
+        e.setHashAnterior(r.hashAnterior());
         return e;
     }
 
