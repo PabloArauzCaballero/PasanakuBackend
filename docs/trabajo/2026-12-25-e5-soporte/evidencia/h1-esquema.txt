@@ -6,4 +6,5 @@ sembrar corrida 1 EXIT=0
 permisos TICKET_ATENDER: SOPORTE,SUPPORT_AGENT
 sembrar corrida 2 EXIT=0
 permisos TICKET_ATENDER: SOPORTE,SUPPORT_AGENT
-humo tras actualizar el conteo: OK=133 FALLA=27
+humo tras actualizar el conteo, sobre la base YA sembrada: OK=133 FALLA=27 (corrida inválida: la prueba exige una base recién aplicada)
+humo en base limpia (aplicar.sql + prueba_humo.sql): OK=160 FALLA=0

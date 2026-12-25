@@ -32,7 +32,7 @@ public class ConsumidorDeTicketsActualizadosKafka {
     }
 
     @KafkaListener(
-            topics = TEMA,
+            topics = "aportaya.conversaciones.ticket_actualizado", // literal: scripts/listar_topicos.py crea su DLT
             groupId = "conversaciones-soporte-${aportaya.conversaciones.tiempo-real.instancia:${HOSTNAME:local}}",
             properties = {"auto.offset.reset=latest"})
     public void alRecibir(ConsumerRecord<String, String> mensaje) {
