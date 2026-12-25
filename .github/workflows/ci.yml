@@ -195,8 +195,22 @@ jobs:
           python3 scripts/verificar_rol_real.py --self-test
           python3 scripts/verificar_rol_real.py
 
+      # PgBouncer reparte las conexiones por transaccion y no las limpia: una identidad fijada en la sesion la hereda
+      # quien venga despues.
+      - name: 6b6 · verificar_identidad_local.py — la identidad vive en la transacción, no en la conexión
+        run: |
+          python3 -I scripts/verificar_identidad_local.py --self-test
+          python3 -I scripts/verificar_identidad_local.py
+
+      # Un evento que nadie escucha no falla en ningun lado: se publica y no pasa nada (asi quedo sin ejecutar la devolucion
+      # al retirarse de un grupo). Todo evento tiene oyente o esta declarado con su motivo o su duena.
+      - name: 6b5 · verificar_eventos_sin_oyente.py — nadie habla solo
+        run: |
+          python3 scripts/verificar_eventos_sin_oyente.py --self-test
+          python3 scripts/verificar_eventos_sin_oyente.py
+
       # Condicion 147: la base guarda fracciones y porcentajes. Un 0.3 donde iba 0.003 cobra cien veces de mas.
-      - name: 6b5 · verificar_porcentajes.py — cada porcentaje sembrado, en su unidad y con tope
+      - name: 6b7 · verificar_porcentajes.py — cada porcentaje sembrado, en su unidad y con tope
         run: |
           python3 scripts/verificar_porcentajes.py --self-test
           python3 scripts/verificar_porcentajes.py
@@ -309,8 +323,9 @@ jobs:
         run: |
           cd sql && $PSQL -f aplicar.sql && cd ..
           $PSQL -f sql/50_verificacion/verificaciones.sql
-          $PSQL -f sql/50_verificacion/prueba_humo.sql | tee humo.txt
-          grep -q "FALLA" humo.txt && exit 1 || true
+          python3 scripts/ci/revisar_humo.py --self-test
+          $PSQL -f sql/50_verificacion/prueba_humo.sql > humo.txt 2> humo.err || { cat humo.err; exit 1; }
+          python3 scripts/ci/revisar_humo.py humo.txt humo.err
 
       - name: 8 · semillas minimas DOS veces — mismo estado, sin duplicados
         run: |

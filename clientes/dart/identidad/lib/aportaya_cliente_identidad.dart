@@ -65,6 +65,7 @@ export 'package:aportaya_cliente_identidad/src/model/entrada_nombres_de_usuarios
 export 'package:aportaya_cliente_identidad/src/model/entrada_notificacion_de_medida.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_pedido_de_clave_olvidada.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_pedir_recuperacion.dart';
+export 'package:aportaya_cliente_identidad/src/model/entrada_permiso_de_avisos.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_reenvio_de_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_registro.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_renovacion.dart';
@@ -95,7 +96,9 @@ export 'package:aportaya_cliente_identidad/src/model/pagina_de_accesos.dart';
 export 'package:aportaya_cliente_identidad/src/model/pagina_de_participantes.dart';
 export 'package:aportaya_cliente_identidad/src/model/participante_resumen.dart';
 export 'package:aportaya_cliente_identidad/src/model/permiso_catalogo.dart';
+export 'package:aportaya_cliente_identidad/src/model/permiso_de_avisos.dart';
 export 'package:aportaya_cliente_identidad/src/model/permiso_de_enrolamiento.dart';
+export 'package:aportaya_cliente_identidad/src/model/permisos_de_avisos_vigentes.dart';
 export 'package:aportaya_cliente_identidad/src/model/persona_para_socio.dart';
 export 'package:aportaya_cliente_identidad/src/model/progreso_de_tutorial.dart';
 export 'package:aportaya_cliente_identidad/src/model/rol_catalogo.dart';

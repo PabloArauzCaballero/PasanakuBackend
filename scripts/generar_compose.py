@@ -158,6 +158,9 @@ DE_DESARROLLO = {
     "CUMPLIMIENTO_SERVICIO_TELEFONO": "",
     "CUMPLIMIENTO_SERVICIO_CLAVE": "",
     "CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA": "",
+    # erp · CU-114: apagado; el plazo de vencimiento lo decide Contabilidad y no tiene valor supuesto.
+    "ERP_FACTURAS_PUBLICIDAD_HABILITADO": "false",
+    "ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO": "",
     "ERP_SERVICIO_TELEFONO": "",
     "ERP_SERVICIO_CLAVE": "",
     "ERP_SERVICIO_TOTP_SEMILLA": "",
@@ -291,6 +294,11 @@ DE_DESARROLLO = {
     "NOTIFICACIONES_CORREO_TOPE_DIARIO": "500",
     "NOTIFICACIONES_CORREO_RESERVADO": "200",
     "NOTIFICACIONES_DESPACHO_HABILITADO": "false",
+    "NOTIFICACIONES_CAMPANAS_HABILITADO": "false",
+    "NOTIFICACIONES_CONSULTAS_HABILITADO": "false",
+    "NOTIFICACIONES_SERVICIO_TELEFONO": "",
+    "NOTIFICACIONES_SERVICIO_CLAVE": "",
+    "NOTIFICACIONES_SERVICIO_TOTP_SEMILLA": "",
     # grupos · interruptores de decision pendiente: en desarrollo conservan el comportamiento de TEST.
     "ADMISION_HUMANA_OBLIGATORIA": "false",
     "SUSTITUCION_AUTOMATICA_ADMIN": "false",
@@ -473,6 +481,13 @@ DE_ENTORNO = {
     # notificaciones · L4: el despachador de cola_envio (CU-83) nace ENCENDIDO en el desplegado; sin el no sale ningun
     # mensaje. Se apaga con NOTIFICACIONES_DESPACHO_HABILITADO=false.
     "NOTIFICACIONES_DESPACHO_HABILITADO": "${NOTIFICACIONES_DESPACHO_HABILITADO:-true}",
+    # CU-181 (ADR-086): los avisos comerciales al telefono nacen apagados; los enciende Operacion.
+    "NOTIFICACIONES_CAMPANAS_HABILITADO": "${NOTIFICACIONES_CAMPANAS_HABILITADO:-false}",
+    # Con la cuenta SERVICIO_NOTIFICACIONES le pregunta a identidad quienes lo permiten hoy. Sin ella no sale ninguna.
+    "NOTIFICACIONES_CONSULTAS_HABILITADO": "${NOTIFICACIONES_CONSULTAS_HABILITADO:-false}",
+    "NOTIFICACIONES_SERVICIO_TELEFONO": "${NOTIFICACIONES_SERVICIO_TELEFONO:-}",
+    "NOTIFICACIONES_SERVICIO_CLAVE": "${NOTIFICACIONES_SERVICIO_CLAVE:-}",
+    "NOTIFICACIONES_SERVICIO_TOTP_SEMILLA": "${NOTIFICACIONES_SERVICIO_TOTP_SEMILLA:-}",
     # Con una sola replica la clave generada en memoria alcanza, pero aca se deja
     # inyectable: el dia que haya dos, cada una firmaria distinto y los tokens de
     # una los rechazaria la otra (ADR-037).
@@ -527,6 +542,9 @@ DE_ENTORNO = {
     "CUMPLIMIENTO_SERVICIO_TELEFONO": "${CUMPLIMIENTO_SERVICIO_TELEFONO:-}",
     "CUMPLIMIENTO_SERVICIO_CLAVE": "${CUMPLIMIENTO_SERVICIO_CLAVE:-}",
     "CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA": "${CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA:-}",
+    # CU-114: apagado hasta que Contabilidad diga el plazo de vencimiento. Encendido sin plazo, erp no arranca.
+    "ERP_FACTURAS_PUBLICIDAD_HABILITADO": "${ERP_FACTURAS_PUBLICIDAD_HABILITADO:-false}",
+    "ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO": "${ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO:-}",
     "ERP_SERVICIO_TELEFONO": "${ERP_SERVICIO_TELEFONO:-}",
     "ERP_SERVICIO_CLAVE": "${ERP_SERVICIO_CLAVE:-}",
     "ERP_SERVICIO_TOTP_SEMILLA": "${ERP_SERVICIO_TOTP_SEMILLA:-}",

@@ -21836,6 +21836,30 @@
         "http": null,
         "condicion": "MONEDAS_MEZCLADAS · el periodo tiene asientos en mas de una moneda: no se sella una suma",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-08",
+        "http": null,
+        "condicion": "SOLO_SERVICIO · de nucleo-financiero (totales del libro); este servicio no lo devuelve",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-09",
+        "http": null,
+        "condicion": "CIERRE_DESPLAZADO · R-CTB-17: otro cierre del mismo periodo se adelanto",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-10",
+        "http": null,
+        "condicion": "ASIENTOS_SIN_PERIODO · el libro tiene asientos que ningun periodo contiene: falta abrir uno",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-11",
+        "http": null,
+        "condicion": "PERIODO_SIN_TERMINAR · R-CTB-17: el mes se cierra despues de su ultimo dia",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -22026,7 +22050,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: ABIERTO, CERRADO",
+          "validacion": "@NotNull / Requerido; Valores: ABIERTO, EN_CIERRE, CERRADO",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -22099,7 +22123,7 @@
     "modulo": "erp",
     "cu": "CU-100",
     "proposito": "CU-100 · Cierra el mes contra su cuadre",
-    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CERRAR. El cierre es irreversible.",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CERRAR. El cierre es irreversible y va despues del ultimo dia del mes\n(422 AP-CU100-11). Mientras se leen los totales del libro el periodo queda EN_CIERRE y no recibe\nasientos; si algo falla vuelve a ABIERTO.\n",
     "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `cerrarPeriodoContable`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -22248,6 +22272,30 @@
         "http": null,
         "condicion": "MONEDAS_MEZCLADAS · el periodo tiene asientos en mas de una moneda: no se sella una suma",
         "siguiente": "FIN"
+      },
+      {
+        "codigo": "AP-CU100-08",
+        "http": null,
+        "condicion": "SOLO_SERVICIO · de nucleo-financiero (totales del libro); este servicio no lo devuelve",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-09",
+        "http": null,
+        "condicion": "CIERRE_DESPLAZADO · R-CTB-17: otro cierre del mismo periodo se adelanto",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-10",
+        "http": null,
+        "condicion": "ASIENTOS_SIN_PERIODO · el libro tiene asientos que ningun periodo contiene: falta abrir uno",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-11",
+        "http": null,
+        "condicion": "PERIODO_SIN_TERMINAR · R-CTB-17: el mes se cierra despues de su ultimo dia",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -24184,6 +24232,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de cuentas: cursor a medias o estado desconocido",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-05",
+        "http": null,
+        "condicion": "CUENTA_YA_ABIERTA · una factura de publicidad tiene una sola cuenta (R-CTB-30)",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -24342,6 +24396,12 @@
         "codigo": "AP-CU104-04",
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de cuentas: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-05",
+        "http": null,
+        "condicion": "CUENTA_YA_ABIERTA · una factura de publicidad tiene una sola cuenta (R-CTB-30)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -42549,6 +42609,480 @@
     }
   },
   {
+    "id": "identidad-verPermisoDeAvisos",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/identidad/permiso-de-avisos",
+    "operationId": "verPermisoDeAvisos",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "Si la persona de la sesion permite los avisos comerciales en su telefono, y el texto que se le muestra",
+    "explicacionNegocio": "Exige PARTICIPANTE. `otorgado` es falso mientras no lo haya permitido. El texto y su version los da el servidor: la app los muestra tal cual y devuelve la version al permitir.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `verPermisoDeAvisos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "permiso",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `permiso` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "rol_permiso",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `rol_permiso` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "tope_de_consulta",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `tope_de_consulta` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "PermisoDeAvisos",
+      "campos": [
+        {
+          "nombre": "otorgado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo otorgado de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Lo que se le muestra a la persona"
+        },
+        {
+          "nombre": "versionTexto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo versionTexto de la operación"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Desde cuando lo permite. Ausente si no lo permite."
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "otorgado": true,
+      "texto": "Ejemplo de texto",
+      "versionTexto": "Ejemplo de texto",
+      "desde": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El permiso propio",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-permitirAvisos",
+    "servicio": "identidad",
+    "metodo": "PUT",
+    "ruta": "/identidad/permiso-de-avisos",
+    "operationId": "permitirAvisos",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "La persona permite los avisos comerciales en su telefono",
+    "explicacionNegocio": "Exige PARTICIPANTE. Guarda la constancia (version y huella del texto, fecha y origen). Repetirlo no agrega nada.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `permitirAvisos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "permiso",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `permiso` al invocar `permitirAvisos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "rol_permiso",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `rol_permiso` al invocar `permitirAvisos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "tope_de_consulta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `permitirAvisos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPermisoDeAvisos",
+      "campos": [
+        {
+          "nombre": "versionTexto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 20",
+          "descripcion": "La version del texto que leyo."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PermisoDeAvisos",
+      "campos": [
+        {
+          "nombre": "otorgado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo otorgado de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Lo que se le muestra a la persona"
+        },
+        {
+          "nombre": "versionTexto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo versionTexto de la operación"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Desde cuando lo permite. Ausente si no lo permite."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "versionTexto": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "otorgado": true,
+      "texto": "Ejemplo de texto",
+      "versionTexto": "Ejemplo de texto",
+      "desde": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El permiso propio",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU181-02 · el texto cambio y hay que volver a leerlo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-retirarPermisoDeAvisos",
+    "servicio": "identidad",
+    "metodo": "DELETE",
+    "ruta": "/identidad/permiso-de-avisos",
+    "operationId": "retirarPermisoDeAvisos",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "La persona deja de recibir avisos comerciales",
+    "explicacionNegocio": "Exige PARTICIPANTE. No pide nada mas: retirarlo es tan facil como darlo. Si no lo habia dado, responde igual.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `retirarPermisoDeAvisos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "permiso",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `permiso` al invocar `retirarPermisoDeAvisos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "rol_permiso",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `rol_permiso` al invocar `retirarPermisoDeAvisos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "tope_de_consulta",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `retirarPermisoDeAvisos`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "PermisoDeAvisos",
+      "campos": [
+        {
+          "nombre": "otorgado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo otorgado de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Lo que se le muestra a la persona"
+        },
+        {
+          "nombre": "versionTexto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo versionTexto de la operación"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Desde cuando lo permite. Ausente si no lo permite."
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "otorgado": true,
+      "texto": "Ejemplo de texto",
+      "versionTexto": "Ejemplo de texto",
+      "desde": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El permiso propio, ya retirado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "identidad-consultarPermisosDeAvisos",
+    "servicio": "identidad",
+    "metodo": "GET",
+    "ruta": "/identidad/permiso-de-avisos/vigentes",
+    "operationId": "consultarPermisosDeAvisos",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "De una lista de personas, cuales permiten HOY los avisos comerciales en su telefono",
+    "explicacionNegocio": "SOLO `SERVICIO_NOTIFICACIONES`: se pregunta justo antes de mandar, para que un retiro demorado en la cola no termine en un aviso. Responde los identificadores que lo permiten; quien no esta, no lo permite o no existe.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `consultarPermisosDeAvisos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "permiso",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `permiso` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "rol_permiso",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `rol_permiso` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "tope_de_consulta",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `tope_de_consulta` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarPermisosDeAvisos",
+      "campos": [
+        {
+          "nombre": "usuarios",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro usuarios"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PermisosDeAvisosVigentes",
+      "campos": [
+        {
+          "nombre": "vigentes",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vigentes de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "usuarios": "1"
+    },
+    "payloadRespuesta": {
+      "vigentes": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Las personas que lo permiten",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-listarPermisos",
     "servicio": "identidad",
     "metodo": "GET",
@@ -53843,6 +54377,14 @@
       },
       {
         "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `campana_push` al invocar `registrarCanalPush`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -53986,6 +54528,14 @@
       },
       {
         "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `campana_push` al invocar `darDeBajaCanalPush`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -54008,6 +54558,3269 @@
         "codigo": "HTTP_401",
         "http": 401,
         "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-listarCampanasPush",
+    "servicio": "notificaciones",
+    "metodo": "GET",
+    "ruta": "/campanas-push",
+    "operationId": "listarCampanasPush",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Las campanas push, la mas nueva primero",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_GESTIONAR o PUSH_CAMPANA_APROBAR. Cursor (creadaEn, id).",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `listarCampanasPush`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `campana_push` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarCampanasPush",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "antesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDe"
+        },
+        {
+          "nombre": "antesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeCampanasPush",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoAntesDe",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDe de la operación"
+        },
+        {
+          "nombre": "proximoAntesDeId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoAntesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "antesDe": "1",
+      "antesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoAntesDe": "2026-10-20T14:30:00Z",
+      "proximoAntesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina de campanas",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-crearCampanaPush",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/campanas-push",
+    "operationId": "crearCampanaPush",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Crea una campana en borrador",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_GESTIONAR. No sale nada hasta que otra persona la apruebe.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `crearCampanaPush`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `campana_push` al invocar `crearCampanaPush`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaCampanaPush",
+      "campos": [
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Para reconocerla en la lista. No lo ve quien recibe el aviso."
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 50",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "cuerpo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo cuerpo de la operación"
+        },
+        {
+          "nombre": "ruta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Pantalla de la app que abre; lista cerrada."
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: TODOS, ANDROID, IOS, TOCARON_ANTES",
+          "descripcion": "Campo publico de la operación"
+        },
+        {
+          "nombre": "objetivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INFORMAR, PAGAR_APORTE",
+          "descripcion": "Campo objetivo de la operación"
+        },
+        {
+          "nombre": "programadaPara",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente: sale al aprobarla."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CampanaPush",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo campanaId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Para reconocerla en la lista. No lo ve quien recibe el aviso."
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 50",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "cuerpo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo cuerpo de la operación"
+        },
+        {
+          "nombre": "ruta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Pantalla de la app que abre; lista cerrada."
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: TODOS, ANDROID, IOS, TOCARON_ANTES",
+          "descripcion": "Campo publico de la operación"
+        },
+        {
+          "nombre": "objetivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INFORMAR, PAGAR_APORTE",
+          "descripcion": "Campo objetivo de la operación"
+        },
+        {
+          "nombre": "programadaPara",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente: sale al aprobarla."
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BORRADOR, EN_REVISION, APROBADA, ENVIANDO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "edicion",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo edicion de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        },
+        {
+          "nombre": "creadaPorMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien la creo no la puede aprobar."
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoRechazo de la operación"
+        },
+        {
+          "nombre": "empezoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo empezoEn de la operación"
+        },
+        {
+          "nombre": "terminoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo terminoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "nombre": "Ejemplo de texto",
+      "titulo": "Ejemplo de texto",
+      "cuerpo": "Ejemplo de texto",
+      "ruta": "Ejemplo de texto",
+      "publico": "TODOS",
+      "objetivo": "INFORMAR",
+      "programadaPara": "2026-10-20T14:30:00Z"
+    },
+    "payloadRespuesta": {
+      "campanaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "titulo": "Ejemplo de texto",
+      "cuerpo": "Ejemplo de texto",
+      "ruta": "Ejemplo de texto",
+      "publico": "TODOS",
+      "objetivo": "INFORMAR",
+      "programadaPara": "2026-10-20T14:30:00Z",
+      "estado": "BORRADOR",
+      "edicion": 1,
+      "creadaEn": "2026-10-20T14:30:00Z",
+      "creadaPorMi": true,
+      "motivoRechazo": "Ejemplo de texto",
+      "empezoEn": "2026-10-20T14:30:00Z",
+      "terminoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Campana en borrador",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU180-06 · la campana cambio de estado o de edicion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-listarPublicosDeCampana",
+    "servicio": "notificaciones",
+    "metodo": "GET",
+    "ruta": "/campanas-push/publicos",
+    "operationId": "listarPublicosDeCampana",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Los publicos que se pueden elegir, en palabras y con cuantas personas alcanzan hoy",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_GESTIONAR o PUSH_CAMPANA_APROBAR. Cuenta solo a quien acepto avisos comerciales y tiene un telefono activo.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `listarPublicosDeCampana`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `campana_push` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "ListaDePublicos",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Publicos",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-verPoliticaDeCampanas",
+    "servicio": "notificaciones",
+    "metodo": "GET",
+    "ruta": "/campanas-push/politica",
+    "operationId": "verPoliticaDeCampanas",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "El horario de descanso y el tope de avisos por persona",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_GESTIONAR o PUSH_CAMPANA_APROBAR.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `verPoliticaDeCampanas`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `campana_push` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "politica_marketing",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_marketing` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "propuesta_politica_marketing",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `propuesta_politica_marketing` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "PoliticaDeCampanas",
+      "campos": [
+        {
+          "nombre": "descansoDesde",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^([01]\\d|2[0-3]):[0-5]\\d$",
+          "descripcion": "Campo descansoDesde de la operación"
+        },
+        {
+          "nombre": "descansoHasta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^([01]\\d|2[0-3]):[0-5]\\d$",
+          "descripcion": "Campo descansoHasta de la operación"
+        },
+        {
+          "nombre": "maximoEnvios",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo maximoEnvios de la operación"
+        },
+        {
+          "nombre": "ventanaDias",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo ventanaDias de la operación"
+        },
+        {
+          "nombre": "provisoria",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Cierto mientras nadie del negocio confirmo los valores."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "PropuestaDePoliticaDeCampanas",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un cambio que espera la aprobacion de otra persona. Ausente si no hay ninguno."
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "descansoDesde": "Ejemplo de texto",
+      "descansoHasta": "Ejemplo de texto",
+      "maximoEnvios": 1,
+      "ventanaDias": 1,
+      "provisoria": true,
+      "propuesta": {
+        "id": {},
+        "descansoDesde": {},
+        "descansoHasta": {},
+        "maximoEnvios": {},
+        "ventanaDias": {},
+        "esPropia": {},
+        "propuestaEn": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Politica vigente",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-proponerPoliticaDeCampanas",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/campanas-push/politica/propuestas",
+    "operationId": "proponerPoliticaDeCampanas",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Propone cambiar el descanso o el tope; rige cuando otra persona lo aprueba",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_GESTIONAR o PUSH_CAMPANA_APROBAR. Una propuesta por vez. Repetirla con la misma clave no agrega otra.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `proponerPoliticaDeCampanas`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `campana_push` al invocar `proponerPoliticaDeCampanas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "politica_marketing",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_marketing` al invocar `proponerPoliticaDeCampanas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "propuesta_politica_marketing",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `propuesta_politica_marketing` al invocar `proponerPoliticaDeCampanas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPoliticaDeCampanas",
+      "campos": [
+        {
+          "nombre": "descansoDesde",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^([01]\\d|2[0-3]):[0-5]\\d$",
+          "descripcion": "Campo descansoDesde de la operación"
+        },
+        {
+          "nombre": "descansoHasta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^([01]\\d|2[0-3]):[0-5]\\d$",
+          "descripcion": "Campo descansoHasta de la operación"
+        },
+        {
+          "nombre": "maximoEnvios",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo maximoEnvios de la operación"
+        },
+        {
+          "nombre": "ventanaDias",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo ventanaDias de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PoliticaDeCampanas",
+      "campos": [
+        {
+          "nombre": "descansoDesde",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^([01]\\d|2[0-3]):[0-5]\\d$",
+          "descripcion": "Campo descansoDesde de la operación"
+        },
+        {
+          "nombre": "descansoHasta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^([01]\\d|2[0-3]):[0-5]\\d$",
+          "descripcion": "Campo descansoHasta de la operación"
+        },
+        {
+          "nombre": "maximoEnvios",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo maximoEnvios de la operación"
+        },
+        {
+          "nombre": "ventanaDias",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo ventanaDias de la operación"
+        },
+        {
+          "nombre": "provisoria",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Cierto mientras nadie del negocio confirmo los valores."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "PropuestaDePoliticaDeCampanas",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un cambio que espera la aprobacion de otra persona. Ausente si no hay ninguno."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "descansoDesde": "Ejemplo de texto",
+      "descansoHasta": "Ejemplo de texto",
+      "maximoEnvios": 1,
+      "ventanaDias": 1
+    },
+    "payloadRespuesta": {
+      "descansoDesde": "Ejemplo de texto",
+      "descansoHasta": "Ejemplo de texto",
+      "maximoEnvios": 1,
+      "ventanaDias": 1,
+      "provisoria": true,
+      "propuesta": {
+        "id": {},
+        "descansoDesde": {},
+        "descansoHasta": {},
+        "maximoEnvios": {},
+        "ventanaDias": {},
+        "esPropia": {},
+        "propuestaEn": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Lo que rige y el cambio pendiente, si queda alguno",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU181-03 · ya hay un cambio esperando aprobacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-aprobarPoliticaDeCampanas",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/campanas-push/politica/propuestas/{propuestaId}/aprobar",
+    "operationId": "aprobarPoliticaDeCampanas",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Aprueba el cambio; rige desde este momento",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_APROBAR y ser otra persona que la que lo propuso. La politica anterior queda guardada.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `aprobarPoliticaDeCampanas`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `campana_push` al invocar `aprobarPoliticaDeCampanas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "politica_marketing",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_marketing` al invocar `aprobarPoliticaDeCampanas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "propuesta_politica_marketing",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `propuesta_politica_marketing` al invocar `aprobarPoliticaDeCampanas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_aprobarPoliticaDeCampanas",
+      "campos": [
+        {
+          "nombre": "propuestaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro propuestaId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PoliticaDeCampanas",
+      "campos": [
+        {
+          "nombre": "descansoDesde",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^([01]\\d|2[0-3]):[0-5]\\d$",
+          "descripcion": "Campo descansoDesde de la operación"
+        },
+        {
+          "nombre": "descansoHasta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^([01]\\d|2[0-3]):[0-5]\\d$",
+          "descripcion": "Campo descansoHasta de la operación"
+        },
+        {
+          "nombre": "maximoEnvios",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo maximoEnvios de la operación"
+        },
+        {
+          "nombre": "ventanaDias",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo ventanaDias de la operación"
+        },
+        {
+          "nombre": "provisoria",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Cierto mientras nadie del negocio confirmo los valores."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "PropuestaDePoliticaDeCampanas",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un cambio que espera la aprobacion de otra persona. Ausente si no hay ninguno."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "propuestaId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "descansoDesde": "Ejemplo de texto",
+      "descansoHasta": "Ejemplo de texto",
+      "maximoEnvios": 1,
+      "ventanaDias": 1,
+      "provisoria": true,
+      "propuesta": {
+        "id": {},
+        "descansoDesde": {},
+        "descansoHasta": {},
+        "maximoEnvios": {},
+        "ventanaDias": {},
+        "esPropia": {},
+        "propuestaEn": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Lo que rige y el cambio pendiente, si queda alguno",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU181-06 · ese cambio no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU181-04 · lo pidio la misma persona, o AP-CU181-05 · ya se decidio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-rechazarPoliticaDeCampanas",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/campanas-push/politica/propuestas/{propuestaId}/rechazar",
+    "operationId": "rechazarPoliticaDeCampanas",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Descarta el cambio; sigue rigiendo lo de antes",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_GESTIONAR o PUSH_CAMPANA_APROBAR. Tambien puede hacerlo quien lo propuso.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `rechazarPoliticaDeCampanas`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `campana_push` al invocar `rechazarPoliticaDeCampanas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "politica_marketing",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `politica_marketing` al invocar `rechazarPoliticaDeCampanas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "propuesta_politica_marketing",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `propuesta_politica_marketing` al invocar `rechazarPoliticaDeCampanas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_rechazarPoliticaDeCampanas",
+      "campos": [
+        {
+          "nombre": "propuestaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro propuestaId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PoliticaDeCampanas",
+      "campos": [
+        {
+          "nombre": "descansoDesde",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^([01]\\d|2[0-3]):[0-5]\\d$",
+          "descripcion": "Campo descansoDesde de la operación"
+        },
+        {
+          "nombre": "descansoHasta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^([01]\\d|2[0-3]):[0-5]\\d$",
+          "descripcion": "Campo descansoHasta de la operación"
+        },
+        {
+          "nombre": "maximoEnvios",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo maximoEnvios de la operación"
+        },
+        {
+          "nombre": "ventanaDias",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo ventanaDias de la operación"
+        },
+        {
+          "nombre": "provisoria",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Cierto mientras nadie del negocio confirmo los valores."
+        },
+        {
+          "nombre": "propuesta",
+          "tipo": "PropuestaDePoliticaDeCampanas",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un cambio que espera la aprobacion de otra persona. Ausente si no hay ninguno."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "propuestaId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "descansoDesde": "Ejemplo de texto",
+      "descansoHasta": "Ejemplo de texto",
+      "maximoEnvios": 1,
+      "ventanaDias": 1,
+      "provisoria": true,
+      "propuesta": {
+        "id": {},
+        "descansoDesde": {},
+        "descansoHasta": {},
+        "maximoEnvios": {},
+        "ventanaDias": {},
+        "esPropia": {},
+        "propuestaEn": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Lo que rige y el cambio pendiente, si queda alguno",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU181-06 · ese cambio no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU181-05 · ya se decidio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-verCampanaPush",
+    "servicio": "notificaciones",
+    "metodo": "GET",
+    "ruta": "/campanas-push/{campanaId}",
+    "operationId": "verCampanaPush",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Una campana",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_GESTIONAR o PUSH_CAMPANA_APROBAR.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `verCampanaPush`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `campana_push` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verCampanaPush",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro campanaId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CampanaPush",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo campanaId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Para reconocerla en la lista. No lo ve quien recibe el aviso."
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 50",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "cuerpo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo cuerpo de la operación"
+        },
+        {
+          "nombre": "ruta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Pantalla de la app que abre; lista cerrada."
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: TODOS, ANDROID, IOS, TOCARON_ANTES",
+          "descripcion": "Campo publico de la operación"
+        },
+        {
+          "nombre": "objetivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INFORMAR, PAGAR_APORTE",
+          "descripcion": "Campo objetivo de la operación"
+        },
+        {
+          "nombre": "programadaPara",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente: sale al aprobarla."
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BORRADOR, EN_REVISION, APROBADA, ENVIANDO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "edicion",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo edicion de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        },
+        {
+          "nombre": "creadaPorMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien la creo no la puede aprobar."
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoRechazo de la operación"
+        },
+        {
+          "nombre": "empezoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo empezoEn de la operación"
+        },
+        {
+          "nombre": "terminoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo terminoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "campanaId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "campanaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "titulo": "Ejemplo de texto",
+      "cuerpo": "Ejemplo de texto",
+      "ruta": "Ejemplo de texto",
+      "publico": "TODOS",
+      "objetivo": "INFORMAR",
+      "programadaPara": "2026-10-20T14:30:00Z",
+      "estado": "BORRADOR",
+      "edicion": 1,
+      "creadaEn": "2026-10-20T14:30:00Z",
+      "creadaPorMi": true,
+      "motivoRechazo": "Ejemplo de texto",
+      "empezoEn": "2026-10-20T14:30:00Z",
+      "terminoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Campana",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU180-01 · esa campana no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-editarCampanaPush",
+    "servicio": "notificaciones",
+    "metodo": "PUT",
+    "ruta": "/campanas-push/{campanaId}",
+    "operationId": "editarCampanaPush",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Corrige una campana que todavia no se aprobo",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_GESTIONAR. Vuelve a borrador y sube la edicion.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `editarCampanaPush`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `campana_push` al invocar `editarCampanaPush`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaEdicionDeCampana",
+      "campos": [
+        {
+          "nombre": "edicion",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "La edicion que se esta corrigiendo."
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Para reconocerla en la lista. No lo ve quien recibe el aviso."
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 50",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "cuerpo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo cuerpo de la operación"
+        },
+        {
+          "nombre": "ruta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Pantalla de la app que abre; lista cerrada."
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: TODOS, ANDROID, IOS, TOCARON_ANTES",
+          "descripcion": "Campo publico de la operación"
+        },
+        {
+          "nombre": "objetivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INFORMAR, PAGAR_APORTE",
+          "descripcion": "Campo objetivo de la operación"
+        },
+        {
+          "nombre": "programadaPara",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente: sale al aprobarla."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CampanaPush",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo campanaId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Para reconocerla en la lista. No lo ve quien recibe el aviso."
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 50",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "cuerpo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo cuerpo de la operación"
+        },
+        {
+          "nombre": "ruta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Pantalla de la app que abre; lista cerrada."
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: TODOS, ANDROID, IOS, TOCARON_ANTES",
+          "descripcion": "Campo publico de la operación"
+        },
+        {
+          "nombre": "objetivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INFORMAR, PAGAR_APORTE",
+          "descripcion": "Campo objetivo de la operación"
+        },
+        {
+          "nombre": "programadaPara",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente: sale al aprobarla."
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BORRADOR, EN_REVISION, APROBADA, ENVIANDO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "edicion",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo edicion de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        },
+        {
+          "nombre": "creadaPorMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien la creo no la puede aprobar."
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoRechazo de la operación"
+        },
+        {
+          "nombre": "empezoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo empezoEn de la operación"
+        },
+        {
+          "nombre": "terminoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo terminoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "edicion": 1,
+      "nombre": "Ejemplo de texto",
+      "titulo": "Ejemplo de texto",
+      "cuerpo": "Ejemplo de texto",
+      "ruta": "Ejemplo de texto",
+      "publico": "TODOS",
+      "objetivo": "INFORMAR",
+      "programadaPara": "2026-10-20T14:30:00Z"
+    },
+    "payloadRespuesta": {
+      "campanaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "titulo": "Ejemplo de texto",
+      "cuerpo": "Ejemplo de texto",
+      "ruta": "Ejemplo de texto",
+      "publico": "TODOS",
+      "objetivo": "INFORMAR",
+      "programadaPara": "2026-10-20T14:30:00Z",
+      "estado": "BORRADOR",
+      "edicion": 1,
+      "creadaEn": "2026-10-20T14:30:00Z",
+      "creadaPorMi": true,
+      "motivoRechazo": "Ejemplo de texto",
+      "empezoEn": "2026-10-20T14:30:00Z",
+      "terminoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Campana corregida",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU180-01 · esa campana no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU180-06 · la campana cambio de estado o de edicion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-pedirAprobacionDeCampanaPush",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/campanas-push/{campanaId}/revision",
+    "operationId": "pedirAprobacionDeCampanaPush",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Pide que otra persona la apruebe",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_GESTIONAR.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `pedirAprobacionDeCampanaPush`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `campana_push` al invocar `pedirAprobacionDeCampanaPush`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_pedirAprobacionDeCampanaPush",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro campanaId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CampanaPush",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo campanaId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Para reconocerla en la lista. No lo ve quien recibe el aviso."
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 50",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "cuerpo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo cuerpo de la operación"
+        },
+        {
+          "nombre": "ruta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Pantalla de la app que abre; lista cerrada."
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: TODOS, ANDROID, IOS, TOCARON_ANTES",
+          "descripcion": "Campo publico de la operación"
+        },
+        {
+          "nombre": "objetivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INFORMAR, PAGAR_APORTE",
+          "descripcion": "Campo objetivo de la operación"
+        },
+        {
+          "nombre": "programadaPara",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente: sale al aprobarla."
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BORRADOR, EN_REVISION, APROBADA, ENVIANDO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "edicion",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo edicion de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        },
+        {
+          "nombre": "creadaPorMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien la creo no la puede aprobar."
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoRechazo de la operación"
+        },
+        {
+          "nombre": "empezoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo empezoEn de la operación"
+        },
+        {
+          "nombre": "terminoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo terminoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "campanaId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "campanaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "titulo": "Ejemplo de texto",
+      "cuerpo": "Ejemplo de texto",
+      "ruta": "Ejemplo de texto",
+      "publico": "TODOS",
+      "objetivo": "INFORMAR",
+      "programadaPara": "2026-10-20T14:30:00Z",
+      "estado": "BORRADOR",
+      "edicion": 1,
+      "creadaEn": "2026-10-20T14:30:00Z",
+      "creadaPorMi": true,
+      "motivoRechazo": "Ejemplo de texto",
+      "empezoEn": "2026-10-20T14:30:00Z",
+      "terminoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Campana",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU180-01 · esa campana no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU180-06 · la campana cambio de estado o de edicion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-pausarCampanaPush",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/campanas-push/{campanaId}/pausa",
+    "operationId": "pausarCampanaPush",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Frena lo que falta enviar",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_GESTIONAR o PUSH_CAMPANA_APROBAR.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `pausarCampanaPush`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `campana_push` al invocar `pausarCampanaPush`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_pausarCampanaPush",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro campanaId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CampanaPush",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo campanaId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Para reconocerla en la lista. No lo ve quien recibe el aviso."
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 50",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "cuerpo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo cuerpo de la operación"
+        },
+        {
+          "nombre": "ruta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Pantalla de la app que abre; lista cerrada."
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: TODOS, ANDROID, IOS, TOCARON_ANTES",
+          "descripcion": "Campo publico de la operación"
+        },
+        {
+          "nombre": "objetivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INFORMAR, PAGAR_APORTE",
+          "descripcion": "Campo objetivo de la operación"
+        },
+        {
+          "nombre": "programadaPara",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente: sale al aprobarla."
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BORRADOR, EN_REVISION, APROBADA, ENVIANDO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "edicion",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo edicion de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        },
+        {
+          "nombre": "creadaPorMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien la creo no la puede aprobar."
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoRechazo de la operación"
+        },
+        {
+          "nombre": "empezoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo empezoEn de la operación"
+        },
+        {
+          "nombre": "terminoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo terminoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "campanaId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "campanaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "titulo": "Ejemplo de texto",
+      "cuerpo": "Ejemplo de texto",
+      "ruta": "Ejemplo de texto",
+      "publico": "TODOS",
+      "objetivo": "INFORMAR",
+      "programadaPara": "2026-10-20T14:30:00Z",
+      "estado": "BORRADOR",
+      "edicion": 1,
+      "creadaEn": "2026-10-20T14:30:00Z",
+      "creadaPorMi": true,
+      "motivoRechazo": "Ejemplo de texto",
+      "empezoEn": "2026-10-20T14:30:00Z",
+      "terminoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Campana",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU180-01 · esa campana no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU180-06 · la campana cambio de estado o de edicion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-reanudarCampanaPush",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/campanas-push/{campanaId}/reanudacion",
+    "operationId": "reanudarCampanaPush",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Sigue donde quedo",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_GESTIONAR o PUSH_CAMPANA_APROBAR.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `reanudarCampanaPush`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `campana_push` al invocar `reanudarCampanaPush`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_reanudarCampanaPush",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro campanaId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CampanaPush",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo campanaId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Para reconocerla en la lista. No lo ve quien recibe el aviso."
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 50",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "cuerpo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo cuerpo de la operación"
+        },
+        {
+          "nombre": "ruta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Pantalla de la app que abre; lista cerrada."
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: TODOS, ANDROID, IOS, TOCARON_ANTES",
+          "descripcion": "Campo publico de la operación"
+        },
+        {
+          "nombre": "objetivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INFORMAR, PAGAR_APORTE",
+          "descripcion": "Campo objetivo de la operación"
+        },
+        {
+          "nombre": "programadaPara",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente: sale al aprobarla."
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BORRADOR, EN_REVISION, APROBADA, ENVIANDO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "edicion",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo edicion de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        },
+        {
+          "nombre": "creadaPorMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien la creo no la puede aprobar."
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoRechazo de la operación"
+        },
+        {
+          "nombre": "empezoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo empezoEn de la operación"
+        },
+        {
+          "nombre": "terminoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo terminoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "campanaId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "campanaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "titulo": "Ejemplo de texto",
+      "cuerpo": "Ejemplo de texto",
+      "ruta": "Ejemplo de texto",
+      "publico": "TODOS",
+      "objetivo": "INFORMAR",
+      "programadaPara": "2026-10-20T14:30:00Z",
+      "estado": "BORRADOR",
+      "edicion": 1,
+      "creadaEn": "2026-10-20T14:30:00Z",
+      "creadaPorMi": true,
+      "motivoRechazo": "Ejemplo de texto",
+      "empezoEn": "2026-10-20T14:30:00Z",
+      "terminoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Campana",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU180-01 · esa campana no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU180-06 · la campana cambio de estado o de edicion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-cancelarCampanaPush",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/campanas-push/{campanaId}/cancelacion",
+    "operationId": "cancelarCampanaPush",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "La cancela; lo que falta no sale",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_GESTIONAR o PUSH_CAMPANA_APROBAR.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `cancelarCampanaPush`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `campana_push` al invocar `cancelarCampanaPush`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_cancelarCampanaPush",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro campanaId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CampanaPush",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo campanaId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Para reconocerla en la lista. No lo ve quien recibe el aviso."
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 50",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "cuerpo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo cuerpo de la operación"
+        },
+        {
+          "nombre": "ruta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Pantalla de la app que abre; lista cerrada."
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: TODOS, ANDROID, IOS, TOCARON_ANTES",
+          "descripcion": "Campo publico de la operación"
+        },
+        {
+          "nombre": "objetivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INFORMAR, PAGAR_APORTE",
+          "descripcion": "Campo objetivo de la operación"
+        },
+        {
+          "nombre": "programadaPara",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente: sale al aprobarla."
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BORRADOR, EN_REVISION, APROBADA, ENVIANDO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "edicion",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo edicion de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        },
+        {
+          "nombre": "creadaPorMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien la creo no la puede aprobar."
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoRechazo de la operación"
+        },
+        {
+          "nombre": "empezoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo empezoEn de la operación"
+        },
+        {
+          "nombre": "terminoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo terminoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "campanaId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "campanaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "titulo": "Ejemplo de texto",
+      "cuerpo": "Ejemplo de texto",
+      "ruta": "Ejemplo de texto",
+      "publico": "TODOS",
+      "objetivo": "INFORMAR",
+      "programadaPara": "2026-10-20T14:30:00Z",
+      "estado": "BORRADOR",
+      "edicion": 1,
+      "creadaEn": "2026-10-20T14:30:00Z",
+      "creadaPorMi": true,
+      "motivoRechazo": "Ejemplo de texto",
+      "empezoEn": "2026-10-20T14:30:00Z",
+      "terminoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Campana",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU180-01 · esa campana no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU180-06 · la campana cambio de estado o de edicion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-aprobarCampanaPush",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/campanas-push/{campanaId}/aprobacion",
+    "operationId": "aprobarCampanaPush",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "La aprueba otra persona",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_APROBAR. Quien la creo no la aprueba (AP-CU180-03) y se aprueba la edicion que se leyo.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `aprobarCampanaPush`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `campana_push` al invocar `aprobarCampanaPush`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaAprobacionDeCampana",
+      "campos": [
+        {
+          "nombre": "edicion",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo edicion de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CampanaPush",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo campanaId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Para reconocerla en la lista. No lo ve quien recibe el aviso."
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 50",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "cuerpo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo cuerpo de la operación"
+        },
+        {
+          "nombre": "ruta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Pantalla de la app que abre; lista cerrada."
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: TODOS, ANDROID, IOS, TOCARON_ANTES",
+          "descripcion": "Campo publico de la operación"
+        },
+        {
+          "nombre": "objetivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INFORMAR, PAGAR_APORTE",
+          "descripcion": "Campo objetivo de la operación"
+        },
+        {
+          "nombre": "programadaPara",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente: sale al aprobarla."
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BORRADOR, EN_REVISION, APROBADA, ENVIANDO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "edicion",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo edicion de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        },
+        {
+          "nombre": "creadaPorMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien la creo no la puede aprobar."
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoRechazo de la operación"
+        },
+        {
+          "nombre": "empezoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo empezoEn de la operación"
+        },
+        {
+          "nombre": "terminoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo terminoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "edicion": 1
+    },
+    "payloadRespuesta": {
+      "campanaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "titulo": "Ejemplo de texto",
+      "cuerpo": "Ejemplo de texto",
+      "ruta": "Ejemplo de texto",
+      "publico": "TODOS",
+      "objetivo": "INFORMAR",
+      "programadaPara": "2026-10-20T14:30:00Z",
+      "estado": "BORRADOR",
+      "edicion": 1,
+      "creadaEn": "2026-10-20T14:30:00Z",
+      "creadaPorMi": true,
+      "motivoRechazo": "Ejemplo de texto",
+      "empezoEn": "2026-10-20T14:30:00Z",
+      "terminoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Campana aprobada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU180-01 · esa campana no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU180-06 · la campana cambio de estado o de edicion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-rechazarCampanaPush",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/campanas-push/{campanaId}/rechazo",
+    "operationId": "rechazarCampanaPush",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "La devuelve con un motivo",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_APROBAR.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `rechazarCampanaPush`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `campana_push` al invocar `rechazarCampanaPush`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRechazoDeCampana",
+      "campos": [
+        {
+          "nombre": "edicion",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo edicion de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CampanaPush",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo campanaId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Para reconocerla en la lista. No lo ve quien recibe el aviso."
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 50",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "cuerpo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo cuerpo de la operación"
+        },
+        {
+          "nombre": "ruta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Pantalla de la app que abre; lista cerrada."
+        },
+        {
+          "nombre": "publico",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: TODOS, ANDROID, IOS, TOCARON_ANTES",
+          "descripcion": "Campo publico de la operación"
+        },
+        {
+          "nombre": "objetivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: INFORMAR, PAGAR_APORTE",
+          "descripcion": "Campo objetivo de la operación"
+        },
+        {
+          "nombre": "programadaPara",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente: sale al aprobarla."
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BORRADOR, EN_REVISION, APROBADA, ENVIANDO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "edicion",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo edicion de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        },
+        {
+          "nombre": "creadaPorMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien la creo no la puede aprobar."
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoRechazo de la operación"
+        },
+        {
+          "nombre": "empezoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo empezoEn de la operación"
+        },
+        {
+          "nombre": "terminoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo terminoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "edicion": 1,
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "campanaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "titulo": "Ejemplo de texto",
+      "cuerpo": "Ejemplo de texto",
+      "ruta": "Ejemplo de texto",
+      "publico": "TODOS",
+      "objetivo": "INFORMAR",
+      "programadaPara": "2026-10-20T14:30:00Z",
+      "estado": "BORRADOR",
+      "edicion": 1,
+      "creadaEn": "2026-10-20T14:30:00Z",
+      "creadaPorMi": true,
+      "motivoRechazo": "Ejemplo de texto",
+      "empezoEn": "2026-10-20T14:30:00Z",
+      "terminoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Campana rechazada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU180-01 · esa campana no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU180-06 · la campana cambio de estado o de edicion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-probarCampanaPush",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/campanas-push/{campanaId}/prueba",
+    "operationId": "probarCampanaPush",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "La manda al telefono de quien la pide",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_GESTIONAR. No cuenta para los resultados ni para el tope. Sin un telefono propio registrado, AP-CU180-04.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `probarCampanaPush`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `campana_push` al invocar `probarCampanaPush`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_probarCampanaPush",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro campanaId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResultadoDePruebaDeCampana",
+      "campos": [
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACEPTADA, NO_SALIO",
+          "descripcion": "ACEPTADA es que el proveedor la acepto; no que llego."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "campanaId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "resultado": "ACEPTADA"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Que paso con la prueba",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU180-01 · esa campana no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-verResultadosDeCampanaPush",
+    "servicio": "notificaciones",
+    "metodo": "GET",
+    "ruta": "/campanas-push/{campanaId}/resultados",
+    "operationId": "verResultadosDeCampanaPush",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Los numeros de la campana, cada uno con su definicion",
+    "explicacionNegocio": "Exige PUSH_CAMPANA_GESTIONAR o PUSH_CAMPANA_APROBAR. Una medida sin `valor` es «sin medicion»: nunca se informa como cero.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `verResultadosDeCampanaPush`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `campana_push` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verResultadosDeCampanaPush",
+      "campos": [
+        {
+          "nombre": "campanaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro campanaId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResultadosDeCampana",
+      "campos": [
+        {
+          "nombre": "medidas",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo medidas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "campanaId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "medidas": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Resultados",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU180-01 · esa campana no existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-registrarToqueDeCampanaPush",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/campanas-push/toques/{envioId}",
+    "operationId": "registrarToqueDeCampanaPush",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "La app avisa que la persona toco el aviso",
+    "explicacionNegocio": "Exige PARTICIPANTE. Idempotente. Si el aviso no era de esa persona responde 404.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `registrarToqueDeCampanaPush`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "campana_push",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `campana_push` al invocar `registrarToqueDeCampanaPush`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_registrarToqueDeCampanaPush",
+      "campos": [
+        {
+          "nombre": "envioId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro envioId"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "envioId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Registrado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso de la operacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "AP-CU182-01 · ese aviso no existe, o no era de quien lo informa",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -67469,6 +71282,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `comprarAAliado`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -67666,6 +71487,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `confirmarEntregaDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -67856,6 +71685,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `cancelarCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -68025,6 +71862,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `emitirCodigoDeEntrega`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -68171,6 +72016,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -68252,6 +72105,14 @@
         "tabla": "factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -68545,6 +72406,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -68657,6 +72526,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -68748,6 +72625,14 @@
         "tabla": "factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -68975,6 +72860,14 @@
         "tabla": "factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -69372,6 +73265,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -69507,6 +73408,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `sugerirAlSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `sugerirAlSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -69700,6 +73609,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -69828,6 +73745,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `marcarSugerenciasLeidas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -69930,6 +73855,14 @@
         "tabla": "factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -70042,6 +73975,14 @@
         "tabla": "factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -70399,6 +74340,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `responderResena`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -70612,6 +74561,14 @@
       },
       {
         "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `denunciarResena`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -70745,6 +74702,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `postularSocioComercial`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `postularSocioComercial`.",
         "principal": true,
         "auditoria": false
       },
@@ -70896,6 +74861,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -71017,6 +74990,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `verificarSocioComercial`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `verificarSocioComercial`.",
         "principal": true,
         "auditoria": false
       },
@@ -71159,6 +75140,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -71298,6 +75287,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `darDeAltaAnunciante`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `darDeAltaAnunciante`.",
         "principal": true,
         "auditoria": false
       },
@@ -71473,6 +75470,14 @@
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -71604,6 +75609,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `crearCampana`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `crearCampana`.",
         "principal": true,
         "auditoria": false
       },
@@ -71762,6 +75775,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · estado que no existe o cursor a medias",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-05",
+        "http": null,
+        "condicion": "MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -71795,6 +75814,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `aprobarCampana`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `aprobarCampana`.",
         "principal": true,
         "auditoria": false
       },
@@ -71896,6 +75923,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · estado que no existe o cursor a medias",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-05",
+        "http": null,
+        "condicion": "MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -71929,6 +75962,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `rechazarCampana`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `rechazarCampana`.",
         "principal": true,
         "auditoria": false
       },
@@ -72023,6 +76064,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · estado que no existe o cursor a medias",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-05",
+        "http": null,
+        "condicion": "MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -72056,6 +76103,14 @@
         "tabla": "factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -72189,6 +76244,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `subirPiezaCreativa`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `subirPiezaCreativa`.",
         "principal": true,
         "auditoria": false
       },
@@ -72363,6 +76426,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `moderarPiezaCreativa`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `moderarPiezaCreativa`.",
         "principal": true,
         "auditoria": false
       },
@@ -72607,7 +76678,13 @@
       {
         "codigo": "AP-CU113-03",
         "http": 422,
-        "condicion": "PRESUPUESTO_AGOTADO · el cargo supera el presupuesto restante de la campana (422)",
+        "condicion": "PRESUPUESTO_AGOTADO · el cargo de una impresion supera lo que le queda a la campana (422)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU113-04",
+        "http": 422,
+        "condicion": "LIMITE_MENSUAL_ALCANZADO · R-PUB-02: el cargo de una impresion pasa el limite mensual de la cuenta (422)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -72761,8 +76838,14 @@
       {
         "codigo": "AP-CU113-03",
         "http": 422,
-        "condicion": "PRESUPUESTO_AGOTADO · el cargo supera el presupuesto restante de la campana (422)",
+        "condicion": "PRESUPUESTO_AGOTADO · el cargo de una impresion supera lo que le queda a la campana (422)",
         "siguiente": "FIN"
+      },
+      {
+        "codigo": "AP-CU113-04",
+        "http": 422,
+        "condicion": "LIMITE_MENSUAL_ALCANZADO · R-PUB-02: el cargo de una impresion pasa el limite mensual de la cuenta (422)",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -72783,7 +76866,7 @@
     "modulo": "publicidad",
     "cu": "CU-113",
     "proposito": "CU-113 · Registra el clic sobre una impresion",
-    "explicacionNegocio": "Interno del motor de entrega. En CPC, es el clic el que cuesta.",
+    "explicacionNegocio": "Interno del motor de entrega. En CPC, es el clic el que cuesta. Si no entra en lo que queda del dia, de la campana o del mes, o si la vista ya tuvo un clic cobrado, se registra con costo cero.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `registrarClic`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -72804,6 +76887,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `registrarClic`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `registrarClic`.",
         "principal": true,
         "auditoria": false
       },
@@ -72895,8 +76986,14 @@
       {
         "codigo": "AP-CU113-03",
         "http": 422,
-        "condicion": "PRESUPUESTO_AGOTADO · el cargo supera el presupuesto restante de la campana (422)",
+        "condicion": "PRESUPUESTO_AGOTADO · el cargo de una impresion supera lo que le queda a la campana (422)",
         "siguiente": "FIN"
+      },
+      {
+        "codigo": "AP-CU113-04",
+        "http": 422,
+        "condicion": "LIMITE_MENSUAL_ALCANZADO · R-PUB-02: el cargo de una impresion pasa el limite mensual de la cuenta (422)",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -72930,6 +77027,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `registrarConversion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `registrarConversion`.",
         "principal": true,
         "auditoria": false
       },
@@ -73030,7 +77135,13 @@
       {
         "codigo": "AP-CU113-03",
         "http": 422,
-        "condicion": "PRESUPUESTO_AGOTADO · el cargo supera el presupuesto restante de la campana (422)",
+        "condicion": "PRESUPUESTO_AGOTADO · el cargo de una impresion supera lo que le queda a la campana (422)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU113-04",
+        "http": 422,
+        "condicion": "LIMITE_MENSUAL_ALCANZADO · R-PUB-02: el cargo de una impresion pasa el limite mensual de la cuenta (422)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -73065,6 +77176,14 @@
         "tabla": "factura_publicidad",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `factura_publicidad` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `linea_factura_publicidad` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -73158,6 +77277,42 @@
         "http": null,
         "condicion": "EMISION_FISCAL_FALLIDA · el SIN rechazo o no respondio el comprobante",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-04",
+        "http": null,
+        "condicion": "PERIODO_SIN_CERRAR · el mes no termino: lo que se consuma despues no se cobraria",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-05",
+        "http": null,
+        "condicion": "PERIODO_INVALIDO · el mes no existe (2026-13)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-06",
+        "http": null,
+        "condicion": "CONSUMO_EN_OTRA_MONEDA · dos monedas no se suman ni se convierten",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-07",
+        "http": null,
+        "condicion": "CUENTA_POR_COBRAR_NO_SE_MANDA · la abre erp al consumir el evento de la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-08",
+        "http": null,
+        "condicion": "COMPROBANTE_YA_USADO · un comprobante respalda una sola factura (R-PUB-41)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-09",
+        "http": null,
+        "condicion": "COMPROBANTE_NO_CORRESPONDE · otro importe u otra moneda, anulado o rechazado (R-PUB-42)",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -73178,7 +77333,7 @@
     "modulo": "publicidad",
     "cu": "CU-114",
     "proposito": "CU-114 · Factura el gasto publicitario del mes",
-    "explicacionNegocio": "Interno (worker mensual). El comprobante fiscal y la cuenta por cobrar viven en otros esquemas: llegan como dato, ya emitidos. La factura es append-only y nace con ellos o no los tiene nunca.",
+    "explicacionNegocio": "Interno (worker mensual). Solo un mes terminado y en la moneda de la cuenta. El comprobante fiscal vive en otro esquema: llega como dato, ya emitido. La factura es append-only y nace con el o no lo tiene nunca. La cuenta por cobrar la abre erp.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `liquidarPeriodo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -73191,6 +77346,14 @@
         "tabla": "factura_publicidad",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `factura_publicidad` al invocar `liquidarPeriodo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "publicidad",
+        "tabla": "linea_factura_publicidad",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `linea_factura_publicidad` al invocar `liquidarPeriodo`.",
         "principal": true,
         "auditoria": false
       },
@@ -73218,14 +77381,14 @@
           "tipo": "['string', 'null'] (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "El comprobante fiscal, ya emitido por modulo 11. Sin el, la factura nace GENERADA y no puede avanzar: la tabla es append-only."
+          "descripcion": "El comprobante fiscal, ya emitido por modulo 11. Sin el, la factura nace GENERADA y no puede avanzar: la tabla es append-only. Respalda una sola factura (422 AP-CU114-08) y tiene que ser por el mismo importe y moneda, sin anular ni rechazar (422 AP-CU114-09)."
         },
         {
           "nombre": "cuentaPorCobrarId",
           "tipo": "['string', 'null'] (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La cuenta por cobrar, ya abierta por modulo 13 (CU-104)."
+          "descripcion": "No se manda: la cuenta por cobrar la abre erp al consumir el evento de la factura. Con valor, 422 AP-CU114-07."
         }
       ]
     },
@@ -73265,7 +77428,7 @@
           "tipo": "['string', 'null'] (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo cuentaPorCobrarId de la operación"
+          "descripcion": "Siempre vacia. La cuenta se busca en erp por su origen (FACTURA_PUBLICIDAD, id de la factura)."
         }
       ]
     },
@@ -73310,6 +77473,42 @@
         "codigo": "AP-CU114-03",
         "http": null,
         "condicion": "EMISION_FISCAL_FALLIDA · el SIN rechazo o no respondio el comprobante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-04",
+        "http": null,
+        "condicion": "PERIODO_SIN_CERRAR · el mes no termino: lo que se consuma despues no se cobraria",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-05",
+        "http": null,
+        "condicion": "PERIODO_INVALIDO · el mes no existe (2026-13)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-06",
+        "http": null,
+        "condicion": "CONSUMO_EN_OTRA_MONEDA · dos monedas no se suman ni se convierten",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-07",
+        "http": null,
+        "condicion": "CUENTA_POR_COBRAR_NO_SE_MANDA · la abre erp al consumir el evento de la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-08",
+        "http": null,
+        "condicion": "COMPROBANTE_YA_USADO · un comprobante respalda una sola factura (R-PUB-41)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-09",
+        "http": null,
+        "condicion": "COMPROBANTE_NO_CORRESPONDE · otro importe u otra moneda, anulado o rechazado (R-PUB-42)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

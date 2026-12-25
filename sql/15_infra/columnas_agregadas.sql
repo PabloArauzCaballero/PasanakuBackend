@@ -63,6 +63,8 @@ ALTER TABLE entregas.turno_del_grupo ADD COLUMN IF NOT EXISTS titular_usuario_id
 COMMENT ON COLUMN entregas.turno_del_grupo.titular_usuario_id IS 'NULL';
 ALTER TABLE entregas.verificacion_cuenta_destino ADD COLUMN IF NOT EXISTS revisa_a_id UUID;
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.revisa_a_id IS 'FK, UQ, NULL, P-25b la decision RECHAZADA que esta revision vuelve a decidir';
+ALTER TABLE erp.periodo_contable ADD COLUMN IF NOT EXISTS cierre_en_curso UUID;
+COMMENT ON COLUMN erp.periodo_contable.cierre_en_curso IS 'NULL';
 ALTER TABLE garantia.abono_recuperacion ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN garantia.abono_recuperacion.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE garantia.constancia_aviso_expediente ADD COLUMN IF NOT EXISTS origen VARCHAR(10) DEFAULT 'AVISO' NOT NULL;
@@ -95,6 +97,10 @@ ALTER TABLE grupos.turno ADD COLUMN IF NOT EXISTS entrega_id UUID;
 COMMENT ON COLUMN grupos.turno.entrega_id IS 'NULL, polimorfica';
 ALTER TABLE grupos.turno ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN grupos.turno.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+ALTER TABLE identidad.consentimiento ADD COLUMN IF NOT EXISTS canal VARCHAR(15);
+ALTER TABLE identidad.consentimiento DROP CONSTRAINT IF EXISTS ck_consentimiento_canal;
+ALTER TABLE identidad.consentimiento ADD CONSTRAINT ck_consentimiento_canal CHECK (canal IN ('CORREO', 'IN_APP', 'LLAMADA_VOZ', 'PUSH', 'SMS', 'WHATSAPP'));
+COMMENT ON COLUMN identidad.consentimiento.canal IS 'CK, NULL';
 ALTER TABLE identidad.rol_permiso ADD COLUMN IF NOT EXISTS vigente_hasta TIMESTAMPTZ;
 COMMENT ON COLUMN identidad.rol_permiso.vigente_hasta IS 'Hasta cuándo rigió esta versión; vacía mientras sigue vigente.';
 ALTER TABLE notificaciones.aviso_interno ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
@@ -136,6 +142,8 @@ ALTER TABLE publicidad.anunciante ADD COLUMN IF NOT EXISTS usuario_dueno_id UUID
 COMMENT ON COLUMN publicidad.anunciante.usuario_dueno_id IS 'NULL, IDX, M1';
 ALTER TABLE publicidad.clic_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN publicidad.clic_anuncio.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
+ALTER TABLE publicidad.clic_anuncio ADD COLUMN IF NOT EXISTS vista_cobrada UUID;
+COMMENT ON COLUMN publicidad.clic_anuncio.vista_cobrada IS 'NULL';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS cancelacion_pedida_en TIMESTAMPTZ;
 COMMENT ON COLUMN publicidad.compra_a_aliado.cancelacion_pedida_en IS 'NULL';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS entregada_en TIMESTAMPTZ;
@@ -148,6 +156,8 @@ ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS proximo_intento_
 COMMENT ON COLUMN publicidad.compra_a_aliado.proximo_intento_en IS 'NULL';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS sucursal_socio_id UUID;
 COMMENT ON COLUMN publicidad.compra_a_aliado.sucursal_socio_id IS 'la sucursal elegida para retirar ([[sucursal_socio]]); vacía si se coordina con el negocio. La fija la compra y no cambia (R-PUB-17).';
+ALTER TABLE publicidad.cuenta_publicitaria ADD COLUMN IF NOT EXISTS mes_consumido CHAR(7);
+COMMENT ON COLUMN publicidad.cuenta_publicitaria.mes_consumido IS 'NULL';
 ALTER TABLE publicidad.expediente_kyb_socio ADD COLUMN IF NOT EXISTS version INTEGER;
 COMMENT ON COLUMN publicidad.expediente_kyb_socio.version IS 'sube con cada edición del expediente; NULL es 0 (los anteriores a E7).';
 ALTER TABLE publicidad.impresion_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
