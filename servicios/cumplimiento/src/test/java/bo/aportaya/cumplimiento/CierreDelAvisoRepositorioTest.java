@@ -254,6 +254,19 @@ class CierreDelAvisoRepositorioTest extends BaseDeAfectados {
                         "UPDATE cumplimiento.estimacion_afectados_incidente SET cantidad = 1 WHERE incidente_seguridad_id = ?",
                         incidente))
                 .contains("R-SEG-21");
+        assertThat(rechazaLaBase(
+                        """
+                        INSERT INTO cumplimiento.estimacion_afectados_incidente
+                            (incidente_seguridad_id, numero, anterior, cantidad, motivo, estado, pedida_por, pedida_en,
+                             resuelta_por, resuelta_en)
+                        VALUES (?, 99, 30, 1, 'Bajarla a nombre de otra', 'APLICADA', ?, now(), ?, now())""",
+                        incidente,
+                        quienCarga.usuarioId(),
+                        quienConfirma.usuarioId()))
+                .contains("nace sin resolver");
+        assertThat(rechazaLaBase(
+                        "UPDATE cumplimiento.incidente_seguridad SET usuarios_afectados = 1 WHERE id = ?", incidente))
+                .contains("cambia con una estimación");
     }
 
     @Test

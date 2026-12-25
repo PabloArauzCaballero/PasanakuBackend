@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal, untracked } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { AreaDeTexto } from '@aportaya/ui/area-de-texto/area-de-texto'
 import { Boton } from '@aportaya/ui/boton/boton'
@@ -58,6 +58,8 @@ export class EstimacionDeAfectados {
   readonly ocupado = input(false)
   readonly guardada = output<string>()
   readonly decidir = output<'CONFIRMAR' | 'DESCARTAR'>()
+  /** Cuántas veces releyó la pantalla. */
+  readonly lectura = input(0)
   protected readonly t = textosDeIncidente.estimacion
   protected readonly textoCancelar = textosDeIncidente.cancelar
   protected readonly fecha = (iso: string) => formatearFecha(iso)
@@ -69,6 +71,14 @@ export class EstimacionDeAfectados {
   protected readonly aviso = signal('')
   protected readonly enviando = signal(false)
   protected readonly pedida = computed(() => this.estado().estimaciones.find((e) => e.estado === 'PEDIDA'))
+
+  constructor() {
+    // Ya se leyó lo que quedó: «no sabemos si quedó guardado» dejó de ser cierto.
+    effect(() => {
+      this.lectura()
+      untracked(() => this.aviso.set(''))
+    })
+  }
 
   protected enviar(): void {
     if (this.enviando()) return
@@ -83,7 +93,13 @@ export class EstimacionDeAfectados {
     if (this.error().cantidad || this.error().motivo) return
     this.enviando.set(true)
     this.api.estimar(this.estado().incidenteId, cantidad, motivo).subscribe({
-      next: () => this.guardada.emit(cantidad < actual ? this.t.bajaPedida : this.t.guardadaTexto),
+      next: () => {
+        this.enviando.set(false)
+        this.abierto.set(false)
+        this.cantidad.set('')
+        this.motivo.set('')
+        this.guardada.emit(cantidad < actual ? this.t.bajaPedida : this.t.guardadaTexto)
+      },
       error: (x: unknown) => {
         const e = traducirError(x)
         this.enviando.set(false)

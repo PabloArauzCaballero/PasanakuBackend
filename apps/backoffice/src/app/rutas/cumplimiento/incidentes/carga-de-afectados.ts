@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, effect, input, output, signal, untracked } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { AreaDeTexto } from '@aportaya/ui/area-de-texto/area-de-texto'
 import { Boton } from '@aportaya/ui/boton/boton'
@@ -42,6 +42,8 @@ import { textosDeIncidente, tiposDeDato } from './textos'
 export class CargaDeAfectados {
   readonly incidenteId = input.required<string>()
   readonly cargada = output<void>()
+  /** Cuántas veces releyó la pantalla. */
+  readonly lectura = input(0)
   protected readonly t = textosDeIncidente.carga
   private readonly api = crearAvisoALosAfectados()
   protected readonly texto = signal('')
@@ -52,6 +54,14 @@ export class CargaDeAfectados {
   protected readonly enviando = signal(false)
   protected readonly error = signal<string | undefined>(undefined)
   protected readonly aviso = signal('')
+
+  constructor() {
+    // Ya se leyó lo que quedó: «no sabemos si quedó guardado» dejó de ser cierto.
+    effect(() => {
+      this.lectura()
+      untracked(() => this.aviso.set(''))
+    })
+  }
 
   protected marcar(tipo: TipoDeDato, marcada: boolean): void {
     this.datos.update((d) => (marcada ? [...d, tipo] : d.filter((x) => x !== tipo)))
@@ -67,7 +77,13 @@ export class CargaDeAfectados {
     if (leido.error || this.sinDatos()) return
     this.enviando.set(true)
     this.api.cargar(this.incidenteId(), { usuarioIds: leido.ids, datos: this.datos(), ...(this.desde() ? { desde: this.desde() } : {}) }).subscribe({
-      next: () => this.cargada.emit(),
+      next: () => {
+        this.enviando.set(false)
+        this.texto.set('')
+        this.datos.set([])
+        this.desde.set('')
+        this.cargada.emit()
+      },
       error: (x: unknown) => {
         const e = traducirError(x)
         this.enviando.set(false)

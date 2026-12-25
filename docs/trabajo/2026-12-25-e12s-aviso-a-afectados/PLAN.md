@@ -74,6 +74,8 @@ Supuestos míos, a confirmar con Cumplimiento:
 | H4.S1.M3 | El cierre lo confirma alguien que no registró esos avisos | el servicio y la base lo rechazan | igual → verde | HECHO |
 | H4.S1.M4 | Al reabrir queda la fecha anterior | figura en la bitácora | `subirLaCantidad` → verde | HECHO |
 | H4.S1.M5 | Pantalla | capturas miradas | `test:front`, `test:a11y`, `aviso-a-afectados.e2e.ts` → verde | HECHO |
+| H4.S1.M6 | Lo escrito sobrevive a un corte, a «Actualizar» y a lo que se guarda en otra tarjeta; «Actualizar» siempre a mano; el foco va al resultado (revisión de R2) | 40 identificadores y su casilla siguen después de releer | `pantalla-de-incidente.conserva.spec.ts` y `aviso-a-afectados.e2e.ts` → verde | HECHO |
+| H4.S1.M7 | Una estimación nace sin resolver y la cantidad del incidente no se pisa (revisión de R3) | la base rechaza las dos | `estimacionesInvalidas` → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

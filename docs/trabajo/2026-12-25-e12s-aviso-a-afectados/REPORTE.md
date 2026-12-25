@@ -1,4 +1,4 @@
-> **AVANCE: 22 / 22 — 100 %.**
+> **AVANCE: 24 / 24 — 100 %.**
 
 # Reporte — Avisar de verdad a las personas afectadas por un incidente (condición 137, primera parte)
 
@@ -26,6 +26,8 @@
 | H4.S1.M2–M3 | El aviso por otro medio se registra solo para quien «no le llegó», deja rastro y no cierra; el cierre no lo confirma quien avisó | `otroMedioSoloAlQueNoLeLlego` y el recorrido, paso 9c | PASS |
 | H4.S1.M4 | Al reabrir, la bitácora guarda la fecha de notificado que tenía | `subirLaCantidad` | PASS |
 | H4.S1.M5 | Pantalla para cambiar la cantidad, confirmar la baja y ver cómo cambió | specs, accesibilidad y recorrido de pantalla | PASS |
+| H4.S1.M6 | Un corte, «Actualizar» o guardar en otra tarjeta no borran lo escrito; el foco va al resultado; ya cerrado, no manda a avisar | `test:front`, `test:a11y`, `playwright test aviso-a-afectados` | PASS: 1880, 114 y 7; 84 capturas, 5 de las nuevas miradas |
+| H4.S1.M7 | La base rechaza una estimación que nace resuelta y pisar la cantidad del incidente | `:servicios:cumplimiento:check integrationTest` | PASS, 653 |
 
 ## A medias
 ninguna

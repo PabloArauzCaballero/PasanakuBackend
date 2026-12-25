@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, effect, input, output, signal, untracked } from '@angular/core'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { Esqueleto } from '@aportaya/ui/esqueleto/esqueleto'
 import { EstadoDeError } from '@aportaya/ui/estado-de-error/estado-de-error'
@@ -44,6 +44,8 @@ export class PersonasDelAviso {
   readonly situacion = input.required<SituacionDePersona>()
   readonly titulo = input.required<string>()
   readonly conRegistro = input(false)
+  /** Cuántas veces releyó la pantalla: lo que se había pedido quedó viejo y se cierra. */
+  readonly lectura = input(0)
   readonly registrar = output<string>()
   protected readonly otro = textosDeIncidente.otroMedio
   protected readonly fecha = (iso: string) => formatearFecha(iso)
@@ -54,6 +56,17 @@ export class PersonasDelAviso {
   protected readonly siguiente = signal<string | undefined>(undefined)
   protected readonly cargando = signal(false)
   protected readonly error = signal<ErrorTraducido | undefined>(undefined)
+
+  constructor() {
+    effect(() => {
+      this.lectura()
+      untracked(() => {
+        this.ids.set(undefined)
+        this.siguiente.set(undefined)
+        this.error.set(undefined)
+      })
+    })
+  }
 
   protected pedir(): void {
     if (this.cargando()) return

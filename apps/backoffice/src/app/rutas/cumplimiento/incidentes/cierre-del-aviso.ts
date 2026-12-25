@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal, untracked } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { AreaDeTexto } from '@aportaya/ui/area-de-texto/area-de-texto'
 import { Boton } from '@aportaya/ui/boton/boton'
@@ -56,6 +56,8 @@ export class CierreDelAviso {
   readonly ocupado = input(false)
   readonly pedido = output<void>()
   readonly decidir = output<'CONFIRMAR' | 'DESCARTAR'>()
+  /** Cuántas veces releyó la pantalla. */
+  readonly lectura = input(0)
   protected readonly t = textosDeIncidente.cierre
   protected readonly fecha = (iso: string) => formatearFecha(iso)
   private readonly api = crearAvisoALosAfectados()
@@ -70,6 +72,14 @@ export class CierreDelAviso {
     return !!c && (!a.sePuedeCerrar || c.declarados !== a.declarados || c.afectados !== a.afectados || c.avisados !== a.avisados + a.avisadosPorOtroMedio)
   })
 
+  constructor() {
+    // Ya se leyó lo que quedó: «no sabemos si quedó guardado» dejó de ser cierto.
+    effect(() => {
+      this.lectura()
+      untracked(() => this.aviso.set(''))
+    })
+  }
+
   protected enviar(): void {
     if (this.enviando()) return
     const motivo = this.motivo().trim()
@@ -78,7 +88,11 @@ export class CierreDelAviso {
     if (this.error()) return
     this.enviando.set(true)
     this.api.pedirCierre(this.estado().incidenteId, motivo).subscribe({
-      next: () => this.pedido.emit(),
+      next: () => {
+        this.enviando.set(false)
+        this.motivo.set('')
+        this.pedido.emit()
+      },
       error: (x: unknown) => {
         const e = traducirError(x)
         this.enviando.set(false)

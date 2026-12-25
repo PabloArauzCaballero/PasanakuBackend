@@ -2572,6 +2572,9 @@ $$ LANGUAGE sql STABLE;
 
 CREATE OR REPLACE FUNCTION fn_seg_estimacion_afectados() RETURNS trigger AS $$
 BEGIN
+  IF TG_OP = 'INSERT' AND NEW.resuelta_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-SEG-21: una estimación nace sin resolver';
+  END IF;
   IF TG_OP = 'UPDATE' AND (OLD.estado <> 'PEDIDA'
        OR to_jsonb(NEW) - ARRAY['estado', 'resuelta_por', 'resuelta_en']
           <> to_jsonb(OLD) - ARRAY['estado', 'resuelta_por', 'resuelta_en']) THEN
@@ -2712,6 +2715,21 @@ DROP TRIGGER IF EXISTS tg_cierre_de_otra_persona ON cierre_aviso_incidente;
 CREATE TRIGGER tg_cierre_de_otra_persona
   BEFORE UPDATE ON cierre_aviso_incidente
   FOR EACH ROW EXECUTE FUNCTION fn_seg_cierre_de_otra_persona();
+
+-- La cantidad que se dijo al registrar no se pisa: cambia con una estimación, que dice quién y por qué.
+CREATE OR REPLACE FUNCTION fn_seg_declarados_no_se_pisan() RETURNS trigger AS $$
+BEGIN
+  IF NEW.usuarios_afectados IS DISTINCT FROM OLD.usuarios_afectados THEN
+    RAISE EXCEPTION 'R-SEG-21: la cantidad de afectados cambia con una estimación, no sobre el incidente';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_declarados_no_se_pisan ON incidente_seguridad;
+DROP TRIGGER IF EXISTS tg_declarados_no_se_pisan ON incidente_seguridad;
+CREATE TRIGGER tg_declarados_no_se_pisan
+  BEFORE UPDATE OF usuarios_afectados ON incidente_seguridad
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_declarados_no_se_pisan();
 
 DROP TRIGGER IF EXISTS tg_notificado_con_entregas ON incidente_seguridad;
 DROP TRIGGER IF EXISTS tg_notificado_con_entregas ON incidente_seguridad;

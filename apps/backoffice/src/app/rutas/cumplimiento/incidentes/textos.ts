@@ -40,6 +40,8 @@ export const textosDeIncidente = {
   noExiste: 'Ese incidente no existe.',
   noExisteExplicacion: 'Volvé a la lista y abrí el incidente desde ahí.',
   actualizar: 'Actualizar',
+  noSeActualizo: 'No pudimos actualizar: lo que ves puede haber cambiado. Probá de nuevo en un momento.',
+  cerrado: 'El aviso se cerró aunque los números no coincidían. El motivo está más abajo.',
   conteo: { declarados: 'Declarados', afectados: 'En las listas', avisados: 'Les llegó', porOtroMedio: 'Por otro medio', enCamino: 'En camino', sinEntregar: 'No les llegó' },
   notificadoEl: (fecha: string) => `Marcado como notificado el ${fecha}.`,
   lista: {

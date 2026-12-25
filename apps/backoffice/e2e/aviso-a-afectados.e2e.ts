@@ -74,6 +74,30 @@ test('cargar: el error va al campo sin repetir lo escrito; bien cargada, la tien
   await capturar(page, 'por-confirmar-propia')
 })
 
+test('corte al cargar: «Actualizar» queda a mano y no borra ni los identificadores ni las casillas', async ({ page }) => {
+  let cortar = false
+  await page.route(`${BASE}/${ID}/afectados`, (r) => (cortar ? r.abort('connectionfailed') : r.fulfill({ json: aviso() })))
+  await iniciarSesionDePrueba(page, ['ver:cumplimiento'], 'RESPONSABLE_SEGURIDAD')
+  await ir(page, `/cumplimiento/seguridad/incidentes/${ID}`)
+  const campo = page.getByLabel('Identificadores de persona')
+  const escrito = Array.from({ length: 40 }, (_, n) => persona(n + 1)).join('\n')
+  await campo.fill(escrito)
+  await page.getByText('Contraseña', { exact: true }).click()
+  cortar = true
+  await page.getByRole('button', { name: 'Cargar la lista' }).click()
+  await expect(page.getByText('No sabemos si quedó guardado')).toBeVisible()
+  await capturar(page, 'corte-al-cargar')
+  await page.getByRole('button', { name: 'Actualizar' }).click()
+  await expect(page.getByText('No pudimos actualizar')).toBeVisible()
+  await expect(campo).toHaveValue(escrito)
+  cortar = false
+  await page.getByRole('button', { name: 'Actualizar' }).click()
+  await expect(page.getByText('No pudimos actualizar')).toHaveCount(0)
+  await expect(page.getByText('No sabemos si quedó guardado')).toHaveCount(0)
+  await expect(campo).toHaveValue(escrito)
+  await expect(page.getByRole('checkbox', { name: 'Contraseña' })).toBeChecked()
+})
+
 test('confirmar: pregunta antes de avisar, con teclado se puede cancelar, y después muestra el conteo', async ({ page }) => {
   await page.route(`${BASE}/${ID}/afectados/${LISTA}/resolucion`, (r) => r.fulfill({ status: 204 }))
   await abrir(page, aviso({ situacion: 'POR_CONFIRMAR', listaPorConfirmar: lista(true) }), aviso({ situacion: 'AVISANDO', afectados: 2, avisados: 1, enCamino: 1 }))
@@ -115,6 +139,8 @@ test('fallidos: se ven a pedido; el cierre lo pide una persona con motivo y lo c
   await page.getByRole('button', { name: 'Confirmar el cierre' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Confirmar el cierre' }).click()
   await expect(page.getByText('Aviso cerrado.')).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Aviso cerrado.' })).toBeFocused()
+  await expect(page.getByText('El aviso se cerró aunque los números no coincidían.')).toBeVisible()
   await expect(page.getByText('Cerrado por dos personas')).toBeVisible()
   await capturar(page, 'cerrado')
   await expect(page.getByText('A alguien no le llegó')).toBeVisible()
