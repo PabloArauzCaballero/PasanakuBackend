@@ -358,6 +358,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 210 | TEST | El detalle de un integrante del grupo responde en la app, respetando quién puede ver el contacto y con qué consentimiento; un control impide lecturas sin transacción en todos los servicios | T1, R4, E8 |
 | 211 | PRODUCCIÓN | El teléfono de un integrante se comparte solo con la forma de permiso que elija el usuario, escrita en el reglamento y en la política; hasta entonces, apagado | T1, R4 |
 | 212 | PRODUCCIÓN | Una defensa, una apelación o una medida sin aviso confirmado que nadie atiende hace sonar un aviso a Cumplimiento por antigüedad | E6, E17, A1 |
+| 213 | PRODUCCIÓN | Cada tope de pedidos del borde tiene decidido y probado qué hace si su almacén no contesta, con mensaje claro y alarma | E10, E6, R4 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
