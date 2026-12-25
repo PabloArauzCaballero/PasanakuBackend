@@ -25,17 +25,17 @@
 - Ambigüedades: qué banco y qué guarda de sus claves. El contrato exige que recuerde la clave mientras la orden siga abierta; hay que pedírselo por escrito.
 
 ## H1 — Un solo contrato
-**CA:** Dado un pedido repetido, una respuesta perdida, un rechazo tardío o un aviso repetido o fuera de orden, cuando se procesa, entonces la plata sale una vez o ninguna. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** Dado un pedido repetido, una respuesta perdida, un rechazo tardío o un aviso repetido o fuera de orden, cuando se procesa, entonces la plata sale una vez o ninguna. **DoD:** los de abajo. **Estado:** HECHO
 
 ### H1.S1 — El contrato y quien lo cumple
-**CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | El puerto | Compara clave, importe y moneda; un estado incoherente no se construye | `*BancoPagador*` | TODO |
-| H1.S1.M2 | Los dos adaptadores que hay | El doble en memoria y el del proceso simulado pasan el contrato | `*Contrato*` en `nucleo-financiero` | TODO |
-| H1.S1.M3 | Quien manda la plata | Persona y negocio pasan el contrato, con la base real | `*ContratoConElBanco*` | TODO |
-| H1.S1.M4 | Sin el camino viejo | No queda `instruirPago` | `grep -rn instruirPago servicios` | TODO |
-| H1.S1.M6 | Un negocio repite un retiro con la misma clave (condición 181) | Sale el mismo aunque cambie la cuenta, el rol o la bandera; quien no puede ver los retiros no lo ve | `*CU149RetiroRepetido*` | TODO |
-| H1.S1.M7 | Un negocio pide un retiro igual a otro reciente con otra clave (R7 y E3) | 422 AP-CU11-25 y no sale otro, seguidos o a la vez; si dice que es otro, sale | `*CU149RetiroIgual*` | TODO |
-| H1.S1.M8 | Unión con la corrida 4 | Compila, verificadores en verde y regresión sobre la unión | `gen.sh` y M5 | TODO |
-| H1.S1.M5 | Regresión | 0 fallas | `nucleo-financiero`, `plataforma`, `testBarrido` | TODO |
+| H1.S1.M1 | El puerto | Compara clave, importe y moneda; un estado incoherente no se construye | `*BancoPagador*` | HECHO |
+| H1.S1.M2 | Los dos adaptadores que hay | El doble en memoria y el del proceso simulado pasan el contrato | `*Contrato*` en `nucleo-financiero` | HECHO |
+| H1.S1.M3 | Quien manda la plata | Persona y negocio pasan el contrato, con la base real | `*ContratoConElBanco*` | HECHO |
+| H1.S1.M4 | Sin el camino viejo | No queda `instruirPago` | `grep -rn instruirPago servicios` | HECHO |
+| H1.S1.M6 | Un negocio repite un retiro con la misma clave (condición 181) | Sale el mismo aunque cambie la cuenta, el rol o la bandera; quien no puede ver los retiros no lo ve | `*CU149RetiroRepetido*` | HECHO |
+| H1.S1.M7 | Un negocio pide un retiro igual a otro reciente con otra clave (R7 y E3) | 422 AP-CU11-25 y no sale otro, seguidos o a la vez; si dice que es otro, sale | `*CU149RetiroIgual*` | HECHO |
+| H1.S1.M8 | Unión con la corrida 4 | Compila, verificadores en verde y regresión sobre la unión | `gen.sh` y M5 | HECHO |
+| H1.S1.M5 | Regresión | 0 fallas | `nucleo-financiero`, `plataforma`, `testBarrido` | HECHO |
