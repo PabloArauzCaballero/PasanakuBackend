@@ -1,0 +1,58 @@
+# Plan — Revisión R6: roles, ERP comercial y tableros
+
+- Fecha: 2026-12-25 · Repos afectados: PasanakuBackend (solo revisión) · Predecesor: `2026-12-25-brechas-experiencia`
+- Resultado observable: la orquestadora recibe, por cada PR de E13, E14 y E16, un veredicto sobre un commit exacto con ataques ejecutados.
+- Kill-test: un ataque obligatorio sin salida pegada.
+
+## Alcance
+- IN: propuestas, ejecución de ataques, hallazgos y veredictos. Los ataques viven en una copia de trabajo descartable.
+- OUT: corregir código, fusionar, abrir PR, TEST, servidores.
+- Ambigüedades registradas: «todos los permisos, pero con datos ofuscados» frente a «profunda segregación de funciones»; la decide el usuario por medio de la orquestadora.
+
+## H1 — Línea de base de `dev` atacada
+**CA:** Dado `dev` d3d7f9ca5, cuando se ejecutan los ataques, entonces cada sospecha queda confirmada o descartada con salida.
+**DoD:** salidas reservadas, fuera del repositorio público.
+**Estado:** HECHO
+
+### H1.S1 — Ataques sobre lo que ya existe
+**CA:** cada sospecha tiene veredicto. **DoD:** pruebas ejecutadas con `svc_*`. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Ataque 1 sobre `dev` (detalle reservado) | Tiene veredicto con salida | Prueba dirigida de integración → salida reservada | HECHO |
+| H1.S1.M2 | Ataque 2 sobre `dev` (detalle reservado) | Tiene veredicto con salida | Prueba dirigida de integración → salida reservada | HECHO |
+| H1.S1.M3 | Ataque 3 sobre `dev` (detalle reservado) | Tiene veredicto con salida | Prueba dirigida de integración → salida reservada | HECHO |
+| H1.S1.M4 | Ataque 4 sobre `dev` (detalle reservado) | Tiene veredicto con salida | Prueba dirigida de integración → salida reservada | HECHO |
+
+HECHO significa ataque ejecutado, no defensa correcta. El detalle se comparte solo entre sesiones hasta la corrección.
+
+## H2 — Propuestas revisadas
+**CA:** E13, E14 y E16 tienen respuesta escrita antes de programar. **DoD:** mensaje enviado. **Estado:** HECHO
+
+### H2.S1 — Una respuesta por propuesta
+**CA:** dice qué se acepta y qué bloquea. **DoD:** mensaje enviado. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Propuesta de E13 | Respondida | `send_message` entregado | HECHO |
+| H2.S1.M2 | Propuesta de E14 | Respondida | `send_message` entregado | HECHO |
+| H2.S1.M3 | Propuesta de E16 | Respondida | `send_message` entregado | HECHO |
+
+## H3 — Veredicto por commit exacto
+**CA:** cada PR tiene aprobación o rechazo ligado a su commit. **DoD:** ataques ejecutados y mensaje a la orquestadora. **Estado:** BLOQUEADO
+
+### H3.S1 — Ejecución de los tres trabajos
+**CA:** feliz, peor caso y límite por flujo. **DoD:** salidas reservadas, fuera del repositorio público. **Estado:** BLOQUEADO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Ejecutar E13 | Veredicto enviado | Suite de ataques de roles, padrón y correos | BLOQUEADO |
+| H3.S1.M2 | Ejecutar E14 | Veredicto enviado | Suite de ataques del ERP | BLOQUEADO |
+| H3.S1.M3 | Ejecutar E16 | Veredicto enviado | Suite de ataques de tableros | BLOQUEADO |
+
+Bloqueo de H3: DECISION_REQUIRED (D-1, D-5 y D-8 de E13 definen los permisos) y el código a revisar no existe todavía; los contratos ya presentes en `dev` se atacaron en los niveles correcto, límite e inválido (H1). Lo destraban E13, E14 y E16.
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| El código todavía no existe | No hay commit que aprobar | Ataques de línea de base listos para repetir |

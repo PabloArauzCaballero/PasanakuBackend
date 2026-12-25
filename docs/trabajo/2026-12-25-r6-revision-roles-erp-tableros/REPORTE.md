@@ -1,0 +1,35 @@
+> **AVANCE: 7 / 10 — 70,0 %.**
+
+# Reporte — Revisión R6: roles, ERP comercial y tableros
+
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama(s): `claude/r6-revision-20261225`
+- Peldaño: `TESTED` para los ataques sobre `dev` d3d7f9ca5; `DISCOVERED` para las propuestas
+
+## Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1 a M4 | Cuatro ataques ejecutados sobre `dev` d3d7f9ca5 | Pruebas dirigidas de integración, PostgreSQL real | Ejecutados; hallazgos enviados a sus dueñas, salida reservada |
+| H2.S1.M1 a M3 | Propuestas de E13 (9fa8f1927), E14 (e7f4890135) y E16 (8e23e3894) respondidas | `send_message` | Entregado |
+
+## A medias
+ninguna
+
+## Pendiente
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H3.S1.M1 a M3 | BLOQUEADO | El primer commit con código de E13, E14 y E16 |
+
+## Evidencia
+La salida literal no se publica: el repositorio es público y hay correcciones en curso. Artifact de capturas: ninguno, sin cambio visual.
+
+## No cubierto
+Servicios completos levantados, gateway, pantallas, correos y tableros.
+
+## Desvíos del plan
+Se agregó H1.S1.M4. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
+
+## Riesgos residuales
+Hay hallazgos sin corregir en `dev`, comunicados a la orquestadora. El detalle se agrega cuando estén corregidos.
+
+## Decisiones y ambigüedades
+D-1 a D-8 de E13, las 7 preguntas de E14 y las 6 de E16 las decide el usuario, por medio de la orquestadora.
