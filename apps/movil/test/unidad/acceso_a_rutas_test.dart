@@ -11,6 +11,8 @@ void main() {
     '/billetera/recargar',
     '/billetera/retirar',
     '/billetera/transferir',
+    '/billetera/pagar',
+    '/billetera/pagar/confirmar',
     '/billetera/extracto',
     '/pasanaku/grupos/nuevo',
     '/pasanaku/grupos/demo/pedir-cupo',
@@ -35,7 +37,13 @@ void main() {
     '/soporte/tickets/demo',
     '/sesion/verificacion',
   ];
-  const soloSinSesion = ['/portada', '/tour', '/ingreso', '/registro'];
+  const soloSinSesion = [
+    '/portada',
+    '/tour',
+    '/ingreso',
+    '/ingreso/clave-olvidada',
+    '/registro',
+  ];
   const publicas = [
     '/identidad/mfa',
     '/identidad/verificacion-basica',
@@ -184,6 +192,8 @@ void main() {
       '/billetera/recargar',
       '/billetera/retirar',
       '/billetera/transferir',
+      '/billetera/pagar',
+      '/billetera/pagar/confirmar',
       '/pasanaku/grupos/nuevo',
       '/pasanaku/grupos/c6900000-0000-4000-8000-000000000001/pedir-cupo',
       '/pasanaku/obligaciones/c6900000-0000-4000-8000-000000000009/aportar',

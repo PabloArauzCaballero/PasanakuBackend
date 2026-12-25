@@ -36,7 +36,7 @@ const t = textosSocios.decision
     <ap-dialogo-de-confirmacion [titulo]="t.aprobar" [descripcion]="t.confirmarAprobar" [textoDeConfirmar]="t.aprobar" [cargando]="enviando()" [(abierto)]="confirmando" (confirmar)="enviar()" (cancelar)="confirmando.set(false)" />
   `,
   styles: `
-    :host { display: grid; gap: var(--s3); }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
     .titulo { font: var(--t-titulo-3); margin: 0; }
     .formulario { display: grid; gap: var(--s3); max-width: 36rem; }
   `,

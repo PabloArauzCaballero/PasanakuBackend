@@ -356,6 +356,36 @@ ssh root@161.97.85.216 'bash -s'              < despliegue/ensayos/tipo_cambio_t
 ssh root@161.97.85.216 'bash -s -- --retirar' < despliegue/ensayos/tipo_cambio_test.sh   # borra solo esa fila
 ```
 
+## «Simular» en la app web (E2, 2026-12-25)
+
+**Por qué.** El APK de prueba ya se compila con `PAGOS_DE_PRUEBA=true` (`.github/workflows/apk-de-prueba.yml`); la app web
+no lo pasaba, así que en el navegador no había forma de cargar saldo de prueba. El Dockerfile ahora acepta el argumento, y
+**va apagado por omisión**: sin él, ni el texto «Simular carga» ni la ruta quedan en el paquete.
+
+**Qué hay que cambiar en el host.** El guion que construye la imagen, `/opt/aportaya/bin/construir-movil-web.sh`, **no está en
+este repositorio**: el cambio no llega solo con el despliegue. A su `docker build` hay que agregarle el argumento:
+
+```bash
+docker build -f apps/movil/docker/Dockerfile.movil-web \
+  --build-arg PAGOS_DE_PRUEBA=true \
+  -t aportaya/movil-web:test .
+```
+
+Solo acepta `true` o `false`; otro valor corta la construcción. Con `true` contra el host de producción la app no arranca
+(`validarGateway`, `apps/movil/lib/dominio/configuracion.dart`).
+
+**Cómo comprobarlo**, sin entrar a la app (la respuesta esperada con el argumento es 1 o más; sin él, 0):
+
+```bash
+js=$(curl -s https://<app web>/flutter_bootstrap.js | grep -o 'main\.dart\.[0-9a-f]*\.js' | head -1)
+curl -s "https://<app web>/$js" | grep -c 'Simular carga'
+```
+
+**Lo que además tiene que simular el servidor.** La app muestra el botón; el que decide es `nucleo-financiero`, que fuera de un
+ambiente de prueba responde 404: el QR de carga de prueba (`aportaya.recarga.qr.modo=prueba`), el desembolso del retiro y el
+negocio de prueba (`RETIRO_DESEMBOLSO_MODO=prueba` y `QR_NEGOCIO_DE_PRUEBA_SOCIO`, del contrato 2.2.0). Si falta uno, la app lo
+dice («Este servidor no simula…») y no cambia nada.
+
 ## El corpus de identidad
 
 TEST se usa además para juntar un corpus de verificación de identidad: por cada persona
@@ -804,6 +834,7 @@ Plan y evidencia: `docs/trabajo/2026-12-12-l4-config-despliegue/`.
 | --- | --- | --- | --- | --- |
 | `URL_BACKOFFICE` | `identidad` (`EmisorDeInvitaciones`) | no | la URL pública del backoffice de TEST, `https://…` (la misma que publica Traefik para el front `backoffice`) | **identidad no arranca** (sin `:-`, Coolify la pide): vacía, que no sea http(s) o en `localhost` → «aportaya.acceso.url-backoffice (URL_BACKOFFICE) …». Como identidad va en la primera ola, ningún otro servicio valida tokens. Antes, el enlace de invitación del operador salía con `http://localhost:4200` |
 | `PUBLICIDAD_ENTREGA_PEPPER` | `publicidad` (CU-167) | **sí** | 32 caracteres o más, al azar: `openssl rand -hex 32` | con `PERFIL_SPRING=production` **publicidad no arranca** y el error nombra la variable; en TEST (`local`) arranca, pero pedir o confirmar un código de entrega responde 503 `AP-CU167-05`: nadie puede entregar y las compras vuelven al cliente a los 7 días. Cambiarla solo anula los códigos vigentes (10 minutos) |
+| `SOCIOS_KYB_NIVEL_KYC_MINIMO` | `publicidad` (CU-143) | no | `BASICO`: el nivel que kyc otorga al aprobar documento, fotos y revisión | con `INTERMEDIO`, el valor por defecto, nadie puede ser representante legal y **ningún negocio nuevo se aprueba**: ningún proceso otorga ese nivel. publicidad arranca y lo avisa en su registro. Chequeo tras desplegar: buscar `SOCIOS_KYB_NIVEL_KYC_MINIMO pide` en el registro de publicidad; no tiene que aparecer |
 | `PORTAL_SOCIOS_URL` | `identidad` | no | la URL pública del portal del socio, `https://…` | el enlace de invitación al portal sale vacío |
 | `NOTIFICACIONES_CORREO_PROVEEDOR` | `notificaciones` (`ConfiguracionDeCorreo`) | no | `gmail_api` para que salga correo de verdad; por omisión `simulado` | `simulado`: no sale ningún correo y la fila `CORREO_GMAIL_API` no enruta (los avisos por CORREO no se crean). Un valor distinto de `simulado`/`gmail_api` → **notificaciones no arranca** |
 | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | `identidad` y, desde L4, también `notificaciones` | **sí** (las tres) | las mismas que ya usa identidad (cliente OAuth de Google con alcance `https://www.googleapis.com/auth/gmail.send`) | con `gmail_api` y alguna vacía → **notificaciones no arranca** y el error nombra la variable (nunca el valor). Refresh token revocado → los envíos quedan con `CREDENCIAL_RECHAZADA` y, tras 5 intentos, en cola muerta |
@@ -846,7 +877,7 @@ El portal (`apps/portal-socios`) tiene su Dockerfile y su bloque en `scripts/gen
 `despliegue/coolify/portal-socios.yml`. **Todavía no se desplegó.** El orden importa (ver «Dos cosas de Coolify que
 cuestan caro»):
 
-1. Cargar `PUBLICIDAD_ENTREGA_PEPPER` y `PORTAL_SOCIOS_URL` en las variables de `aportaya-api`.
+1. Cargar `PUBLICIDAD_ENTREGA_PEPPER` y `PORTAL_SOCIOS_URL` en las variables de `aportaya-api`. Poner `SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO`.
 2. Instalar en el host la versión nueva de `despliegue/host/reconstruir-si-cambio.sh`: construye `aportaya/portal-socios:test`.
    A mano:
 

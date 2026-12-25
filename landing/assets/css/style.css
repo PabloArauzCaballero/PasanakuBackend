@@ -566,6 +566,14 @@ img,svg{max-width:100%}
 .banda .trama{position:absolute;inset:auto 0 0 0;height:120px;opacity:.14;pointer-events:none}
 .banda .nota{font-size:13.5px;color:rgba(var(--sobre-verde-rgb),.7);margin-top:var(--s5);position:relative}
 
+/* --- Rótulo de los datos inventados: la pantalla del héroe es una muestra y lo dice. --- */
+.rotulo-ejemplo{
+  position:absolute;top:calc(100% + var(--s2));left:var(--s5);
+  font-family:var(--font-d);font-size:11.5px;font-weight:700;white-space:nowrap;
+  padding:4px 11px;border-radius:var(--r-pill);
+  background:var(--surface);border:1px solid var(--border);color:var(--text-2);
+}
+
 /* --- Banda normativa: la credibilidad institucional no se declara con
      adjetivos, se lista con nombre y número de norma. --- */
 .marco-normativo{

@@ -42,6 +42,7 @@ void main() {
         conApp(
           const PantallaDeSaldo(cuentaId: cuenta),
           dio: dio,
+          pagosDePrueba: false,
           brillo: brillo,
         ),
       );

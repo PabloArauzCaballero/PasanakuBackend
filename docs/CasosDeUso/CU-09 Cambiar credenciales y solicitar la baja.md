@@ -49,6 +49,11 @@ normas: [ASFI Seguridad de la Información, ASFI Consumidor Financiero, Protecci
 4. **Recuperación.** Se emite [[token_verificacion]] de un solo uso y vencimiento
    corto al canal verificado. Cada intento se registra en
    [[intento_validacion_token]]; agotados los intentos, el token muere.
+   **Construido el 2026-12-25** ([[ADR-099 Recuperación de clave de la persona]]): `POST /cuenta/clave-olvidada` pide el
+   código y `POST /cuenta/clave-olvidada/confirmacion` lo presenta con la clave nueva. El canal es el correo confirmado en
+   el alta y **no alcanza solo**: el código sale únicamente si se pide desde un teléfono donde esa persona ya había
+   ingresado. Desde otro, por ahora la atiende soporte: la vía asistida es la segunda entrega. La respuesta del pedido es la misma exista o no la cuenta; un código errado, vencido, usado o inexistente da un
+   solo rechazo (`TOKEN_INVALIDO`); una clave que no cumple la política no gasta el código.
 5. Tras recuperar, la cuenta entra en **ventana de enfriamiento**: durante las horas
    que fija [[politica_billetera]] no se puede retirar ni cambiar el instrumento de
    cobro. Recuperar el acceso y vaciar la billetera en el mismo minuto es el patrón
@@ -234,6 +239,7 @@ export const ErroresCU09 = {
   SOLICITUD_NO_ENCONTRADA:         'AP-CU09-11',
   SOLICITUD_NO_DECIDIBLE:          'AP-CU09-12',
   RECUPERACIONES_ENCADENADAS:      'AP-CU09-13',
+  CUENTA_EN_ESPERA:                'AP-CU09-14',
 } as const
 ```
 
@@ -251,6 +257,7 @@ export const ErroresCU09 = {
 | `SOLICITUD_NO_ENCONTRADA` | La solicitud de recuperación no existe |
 | `SOLICITUD_NO_DECIDIBLE` | La solicitud ya fue decidida, emitida o venció |
 | `RECUPERACIONES_ENCADENADAS` | Se pide restablecer clave y autenticador con menos de 72 horas de diferencia (CU-196) |
+| `CUENTA_EN_ESPERA` | La persona recuperó su clave hace menos del plazo y quiere firmar un acto suyo con segundo factor (retirar, transferir, pagar un QR, comprar, cambiar la cuenta de cobro), o enrolar o rotar el autenticador. Pagar la cuota propia sigue disponible; `detalle.habilitadoDesde` dice desde cuándo |
 | `FACTOR_EN_ENFRIAMIENTO` | El operador reenroló su factor y la acción exige `requiere_mfa`; se responde con el tiempo restante |
 
 ## Descomposición atómica
@@ -379,6 +386,40 @@ Entonces no se consume el enlace ni se crea credencial
 Dado un enlace vencido, falso o de otro proposito
 Cuando se intenta completar el primer acceso
 Entonces no se crea credencial y se responde lo mismo
+
+Dada una persona con dos sesiones abiertas y el código que llegó a su correo
+Cuando lo presenta con una clave nueva
+Entonces entra solo con la clave nueva
+Y todas sus sesiones quedan cerradas
+Y queda el rastro y el pedido de aviso, uno solo de cada uno
+
+Dada una persona frenada por intentos fallidos
+Cuando recupera su clave
+Entonces entra en el momento con la nueva
+Y los errores anteriores dejan de contar
+
+Dada una persona para la que alguien pidió un código que nadie usó
+Cuando quiere retirar
+Entonces no hay ninguna espera
+
+Dada una persona con su correo confirmado que olvidó la clave
+Cuando pide el código con su celular
+Entonces le llega un código de ocho dígitos a ese correo
+Y en la base solo queda su hash
+
+Dada una persona que se acuerda de su correo y no de su celular
+Cuando pide el código con el correo, sin importar mayúsculas
+Entonces le llega igual
+
+Dado un celular o un correo sin cuenta, sin correo confirmado, de personal interno, dado de baja o con otro freno
+Cuando alguien pide el código
+Entonces la respuesta es la misma que para una cuenta que sí puede
+Y no sale ningún correo
+
+Dada una persona que ya usaba su cuenta en su teléfono
+Cuando otros piden códigos para ella desde teléfonos donde nunca ingresó
+Entonces no sale ningún correo
+Y ella pide el suyo y le sirve
 ```
 
 ## Ver también

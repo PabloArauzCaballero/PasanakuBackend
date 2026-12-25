@@ -1,0 +1,30 @@
+Alta de un negocio con los 17 servicios reales detrás del gateway, desde una base vacía (2026-12-25),
+sobre b1ce5beca, con el beneficiario en su propio campo.
+Dobles: listas restrictivas (registros sintéticos), almacén de archivos y aliado de inversiones. Todos los datos son sintéticos.
+SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO solo en este entorno: con INTERMEDIO, el valor por defecto, nadie puede ser representante,
+porque ningún proceso otorga ese nivel. Ya pasaba en dev; E7 lo corrige en su rama.
+
+== recorridos_t2.py d e  (beneficiario con documento 7654321)
+[d] ANDA (58s) tercera sucursal 409 AP-CU175-05; quien cargo no aprueba (403 AP-CU143-06); negocio activo, 2 sucursales;
+    subusuario {'crear producto': 403, 'ver billetera': 403, 'crear sucursal': 403, 'invitar': 403}
+[e] ANDA (30s) compra confirmada -> RETENIDA; cajero de la sucursal A sobre compra de la B: 404 AP-VAL-05; compra PAGADA;
+    comprador 400.00 -> 320.00; negocio disponible 78.40; asiento n.º 27 debe 80.00 = haber 80.00
+asientos descuadrados: 0
+
+== el mismo alta con un beneficiario cuyo pasaporte está en la lista (en la lista AB1234567, declarado ab-1234567)
+[d] FALLA aprobar: HTTP 409 AP-CU143-05, faltantes: CRIBADO_BENEFICIARIOS          <- es lo esperado: el control frena
+== el mismo alta con el pasaporte cd-1234567
+[d] ANDA (15s) negocio activo
+
+== cumplimiento.cribado_contraparte
+       resultado        | coincidencias | con_cuenta
+ SIN_COINCIDENCIA       |             0 | t   representante del primero
+ SIN_COINCIDENCIA       |             0 | f   beneficiario del primero
+ SIN_COINCIDENCIA       |             0 | t
+ COINCIDENCIA_POTENCIAL |             1 | f   beneficiario con el pasaporte en la lista
+ SIN_COINCIDENCIA       |             0 | t
+ SIN_COINCIDENCIA       |             0 | f
+
+== antes del arreglo, con un doble que exige que el representante sea una cuenta (como la clave foránea real)
+CU143CargarExpedienteTest: 9 tests completed, 7 failed
+    ErrorDeSocio: Un servicio que necesitamos para verificar al socio no respondio. Proba de nuevo.   (503 AP-CU143-08)

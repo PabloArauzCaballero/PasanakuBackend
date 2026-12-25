@@ -123,6 +123,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
     void armarDobles() {
         identidad = new DoblesDeSocios.Identidad();
         cumplimiento = new DoblesDeSocios.Cumplimiento();
+        cumplimiento.esUnaCuenta = id -> contar("SELECT count(*) FROM identidad.usuario WHERE id = ?", id) == 1;
         nucleo = new DoblesDeSocios.Nucleo();
         almacen = new DoblesDeSocios.Almacen();
         accesos = new DoblesDeSocios.Accesos(identidad);
