@@ -46,7 +46,7 @@ class CU149RetiroDelSocioTest extends BaseDeRetiroDeSocio {
                 .isEqualTo(destino);
 
         UUID orden = r.salida().ordenRetiroId();
-        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, orden));
+        EnCaminoAlBanco.dejar(dslFixtura, orden);
         var pago = transaccion.execute(t -> retiroCU.confirmarPago(orden, sistema));
 
         assertThat(estadoDe(orden)).isEqualTo("PAGADA");

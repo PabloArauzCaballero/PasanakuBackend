@@ -187,6 +187,10 @@ class CU149NegocioFrenadoTest extends BaseDeRetiroDeSocio {
     @DisplayName("concurrencia · el freno y el despacho a la vez: o se mandó antes del freno, o no se manda")
     void frenoYDespachoALaVez() {
         cuentaLista();
+        // Diez vueltas son diez retiros: aca no se mira cuantos admite el dia.
+        dslFixtura.execute(
+                "UPDATE catalogo.limite_operativo_billetera SET cantidad_maxima = NULL WHERE id = ANY (?)",
+                (Object) limitesInsertados.toArray(UUID[]::new));
         long version = 0;
         for (int vuelta = 0; vuelta < 10; vuelta++) {
             UUID orden = retirar("10.00", UUID.randomUUID().toString()).salida().ordenRetiroId();
