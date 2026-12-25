@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.transparencia.aplicacion.CU70RegistrarEventoReputacion.EntradaEvento;
 import bo.aportaya.transparencia.aplicacion.CU71RecalcularPuntaje.EntradaPuntaje;
 import bo.aportaya.transparencia.dominio.IndicadoresDeReputacion;
@@ -47,7 +48,7 @@ class CU71Test extends BaseDeTransparencia {
                             "Hecho " + indice,
                             true,
                             OffsetDateTime.now(ZoneOffset.UTC)),
-                    c.ctx()));
+                    ComoElServicio.operador(c.ctx())));
         }
     }
 
@@ -66,7 +67,8 @@ class CU71Test extends BaseDeTransparencia {
         conHistorial(c, 3);
 
         var salida = transaccion.execute(t -> puntajeCU.recalcular(
-                new EntradaPuntaje(c.usuario(), mediciones("0.9000", "0.1000"), List.of(), INDICADORES), c.ctx()));
+                new EntradaPuntaje(c.usuario(), mediciones("0.9000", "0.1000"), List.of(), INDICADORES),
+                ComoElServicio.operador(c.ctx())));
 
         assertThat(contar(
                         "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ? AND vigente_hasta IS NULL",
@@ -74,7 +76,8 @@ class CU71Test extends BaseDeTransparencia {
                 .isEqualTo(1);
         // R-REP-03, y lo verifica tg_puntaje_cuadra al confirmar la transaccion: si la
         // suma no diera, la fila no estaria.
-        var suma = dsl.fetchOne(
+        var suma = dslFixtura
+                .fetchOne(
                         """
                         SELECT COALESCE(SUM(cs.contribucion), 0) FROM transparencia.componente_score cs
                           JOIN transparencia.puntaje_reputacion p ON p.id = cs.puntaje_id
@@ -102,7 +105,8 @@ class CU71Test extends BaseDeTransparencia {
         conHistorial(c, 1); // el modelo v1 exige 3
 
         var salida = transaccion.execute(t -> puntajeCU.recalcular(
-                new EntradaPuntaje(c.usuario(), mediciones("0.9000", "0.1000"), List.of(), INDICADORES), c.ctx()));
+                new EntradaPuntaje(c.usuario(), mediciones("0.9000", "0.1000"), List.of(), INDICADORES),
+                ComoElServicio.operador(c.ctx())));
 
         assertThat(salida.nivelDeConfianza()).isEqualTo("SIN_HISTORIAL");
         // Y NO cero: quien recien llega no fallo. El puntaje es el de arranque del
@@ -118,13 +122,15 @@ class CU71Test extends BaseDeTransparencia {
         Caso c = caso();
         conHistorial(c, 3);
         transaccion.execute(t -> puntajeCU.recalcular(
-                new EntradaPuntaje(c.usuario(), mediciones("0.9000", "0.1000"), List.of(), INDICADORES), c.ctx()));
-        UUID snapshotAnterior = transaccion.execute(t -> puntajeCU.tomarSnapshot(c.usuario(), "PERIODICO", c.ctx()));
+                new EntradaPuntaje(c.usuario(), mediciones("0.9000", "0.1000"), List.of(), INDICADORES),
+                ComoElServicio.operador(c.ctx())));
+        UUID snapshotAnterior = transaccion.execute(
+                t -> puntajeCU.tomarSnapshot(c.usuario(), "PERIODICO", ComoElServicio.operador(c.ctx())));
 
         var recalculado = transaccion.execute(t -> puntajeCU.recalcular(
                 new EntradaPuntaje(
                         c.usuario(), mediciones("0.5000", "0.4000"), mediciones("0.9000", "0.1000"), INDICADORES),
-                c.ctx()));
+                ComoElServicio.operador(c.ctx())));
 
         // El puntaje nuevo referencia el modelo con el que se calculo.
         assertThat(contar(
@@ -148,7 +154,8 @@ class CU71Test extends BaseDeTransparencia {
         // La foto tomada antes del recalculo tambien conserva la version.
         assertThat(contar("SELECT count(*)::int FROM transparencia.snapshot_reputacion WHERE id = ?", snapshotAnterior))
                 .isEqualTo(1);
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT fotografia_factores->>'modelo' FROM transparencia.snapshot_reputacion WHERE id = ?",
                                 snapshotAnterior)
                         .get(0, String.class))
@@ -169,8 +176,8 @@ class CU71Test extends BaseDeTransparencia {
         conHistorial(c, 3);
         var entrada = new EntradaPuntaje(c.usuario(), mediciones("0.9000", "0.1000"), List.of(), INDICADORES);
 
-        var a = transaccion.execute(t -> puntajeCU.recalcular(entrada, c.ctx()));
-        var b = transaccion.execute(t -> puntajeCU.recalcular(entrada, c.ctx()));
+        var a = transaccion.execute(t -> puntajeCU.recalcular(entrada, ComoElServicio.operador(c.ctx())));
+        var b = transaccion.execute(t -> puntajeCU.recalcular(entrada, ComoElServicio.operador(c.ctx())));
 
         // El recalculo es idempotente en el resultado, no en la fila: el puntaje es el
         // mismo y sigue habiendo uno solo VIGENTE; el primero queda como historia (R9-01).
@@ -197,7 +204,7 @@ class CU71Test extends BaseDeTransparencia {
         Runnable intento = () -> {
             try {
                 barrera.await();
-                transaccion.execute(t -> puntajeCU.recalcular(entrada, c.ctx()));
+                transaccion.execute(t -> puntajeCU.recalcular(entrada, ComoElServicio.operador(c.ctx())));
             } catch (Exception e) {
                 errores.add(e);
             }
@@ -231,9 +238,10 @@ class CU71Test extends BaseDeTransparencia {
                                 "PUNTUALIDAD_DE_APORTE", new BigDecimal("20"), new BigDecimal("1.0000"))),
                         List.of(),
                         INDICADORES),
-                c.ctx()));
+                ComoElServicio.operador(c.ctx())));
 
-        var suma = dsl.fetchOne(
+        var suma = dslFixtura
+                .fetchOne(
                         """
                         SELECT COALESCE(SUM(cs.contribucion), 0) FROM transparencia.componente_score cs
                           JOIN transparencia.puntaje_reputacion p ON p.id = cs.puntaje_id
@@ -252,9 +260,9 @@ class CU71Test extends BaseDeTransparencia {
         var vieja = new EntradaPuntaje(c.usuario(), mediciones("0.9000", "0.1000"), List.of(), INDICADORES);
         var nueva = new EntradaPuntaje(c.usuario(), mediciones("0.5000", "0.4000"), List.of(), INDICADORES);
 
-        transaccion.execute(t -> puntajeCU.recalcular(nueva, c.ctx()));
-        var reprocesada = transaccion.execute(t -> puntajeCU.recalcular(vieja, c.ctx()));
-        var alDia = transaccion.execute(t -> puntajeCU.recalcular(nueva, c.ctx()));
+        transaccion.execute(t -> puntajeCU.recalcular(nueva, ComoElServicio.operador(c.ctx())));
+        var reprocesada = transaccion.execute(t -> puntajeCU.recalcular(vieja, ComoElServicio.operador(c.ctx())));
+        var alDia = transaccion.execute(t -> puntajeCU.recalcular(nueva, ComoElServicio.operador(c.ctx())));
 
         // Un recalculo con medicion vieja no deja dos puntajes: recalcular es
         // reemplazar, y el ultimo que corre manda.
@@ -272,7 +280,8 @@ class CU71Test extends BaseDeTransparencia {
         conHistorial(c, 3);
 
         // Paso fallido: tomar la foto de quien no tiene puntaje. No escribe nada.
-        assertThatThrownBy(() -> transaccion.execute(t -> puntajeCU.tomarSnapshot(c.usuario(), "PERIODICO", c.ctx())))
+        assertThatThrownBy(() -> transaccion.execute(
+                        t -> puntajeCU.tomarSnapshot(c.usuario(), "PERIODICO", ComoElServicio.operador(c.ctx()))))
                 .hasMessageContaining("no tiene puntaje");
         assertThat(contar(
                         "SELECT count(*)::int FROM transparencia.snapshot_reputacion WHERE usuario_id = ?",
@@ -281,8 +290,9 @@ class CU71Test extends BaseDeTransparencia {
 
         // Con el puntaje calculado, el mismo paso cierra y el estado queda cuadrado.
         transaccion.execute(t -> puntajeCU.recalcular(
-                new EntradaPuntaje(c.usuario(), mediciones("0.9000", "0.1000"), List.of(), INDICADORES), c.ctx()));
-        transaccion.execute(t -> puntajeCU.tomarSnapshot(c.usuario(), "PERIODICO", c.ctx()));
+                new EntradaPuntaje(c.usuario(), mediciones("0.9000", "0.1000"), List.of(), INDICADORES),
+                ComoElServicio.operador(c.ctx())));
+        transaccion.execute(t -> puntajeCU.tomarSnapshot(c.usuario(), "PERIODICO", ComoElServicio.operador(c.ctx())));
         assertThat(contar(
                         "SELECT count(*)::int FROM transparencia.snapshot_reputacion WHERE usuario_id = ?",
                         c.usuario()))

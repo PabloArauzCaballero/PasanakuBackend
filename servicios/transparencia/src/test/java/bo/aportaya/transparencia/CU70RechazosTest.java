@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.transparencia.aplicacion.CU70RegistrarEventoReputacion.EntradaEvento;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -41,7 +42,8 @@ class CU70RechazosTest extends BaseDeTransparencia {
         // evento_reputacion es append-only. Borrar un evento dejaria un puntaje que
         // nadie puede reconstruir; editarlo dejaria uno que nadie puede discutir.
         Caso c = caso();
-        var registrado = transaccion.execute(t -> eventoCU.registrar(evento(c, UUID.randomUUID()), c.ctx()));
+        var registrado = transaccion.execute(
+                t -> eventoCU.registrar(evento(c, UUID.randomUUID()), ComoElServicio.operador(c.ctx())));
 
         assertThat(rechazaLaBase(
                         "UPDATE transparencia.evento_reputacion SET impacto = 999 WHERE id = ?", registrado.eventoId()))
@@ -58,7 +60,7 @@ class CU70RechazosTest extends BaseDeTransparencia {
         Caso c = caso();
         UUID referencia = UUID.randomUUID();
 
-        transaccion.execute(t -> eventoCU.registrar(evento(c, referencia), c.ctx()));
+        transaccion.execute(t -> eventoCU.registrar(evento(c, referencia), ComoElServicio.operador(c.ctx())));
 
         assertThat(contar(
                         """
@@ -74,7 +76,7 @@ class CU70RechazosTest extends BaseDeTransparencia {
         UUID otra = UUID.randomUUID();
         try {
             transaccion.execute(t -> {
-                eventoCU.registrar(evento(c, otra), c.ctx());
+                eventoCU.registrar(evento(c, otra), ComoElServicio.operador(c.ctx()));
                 throw new IllegalStateException("fallo despues de emitir");
             });
         } catch (RuntimeException esperado) {
@@ -93,7 +95,7 @@ class CU70RechazosTest extends BaseDeTransparencia {
         // por algo que hizo una vez, y el numero deja de significar lo que dice.
         Caso c = caso();
         UUID referencia = UUID.randomUUID();
-        transaccion.execute(t -> eventoCU.registrar(evento(c, referencia), c.ctx()));
+        transaccion.execute(t -> eventoCU.registrar(evento(c, referencia), ComoElServicio.operador(c.ctx())));
 
         assertThat(rechazaLaBase(
                         """
@@ -122,7 +124,7 @@ class CU70RechazosTest extends BaseDeTransparencia {
                                 "Sin regla declarada en el modelo v1",
                                 false,
                                 OffsetDateTime.now(ZoneOffset.UTC)),
-                        c.ctx())))
+                        ComoElServicio.operador(c.ctx()))))
                 .hasMessageContaining("no tiene regla");
     }
 }

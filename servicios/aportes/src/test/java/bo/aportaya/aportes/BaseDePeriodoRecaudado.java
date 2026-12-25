@@ -23,7 +23,8 @@ abstract class BaseDePeriodoRecaudado extends BaseDeReversaDeAporte {
     protected Periodo periodoCon(int cuotas) {
         UUID usuario = fixtura.usuario();
         var primera = fixtura.obligacion(usuario, "500.00", 10);
-        UUID periodo = dsl.fetchOne("SELECT periodo_id FROM aportes.obligacion_aporte WHERE id = ?", primera.id())
+        UUID periodo = dslFixtura
+                .fetchOne("SELECT periodo_id FROM aportes.obligacion_aporte WHERE id = ?", primera.id())
                 .get(0, UUID.class);
         List<UUID> obligaciones = new ArrayList<>(List.of(primera.id()));
         for (int i = 1; i < cuotas; i++) {
@@ -34,7 +35,7 @@ abstract class BaseDePeriodoRecaudado extends BaseDeReversaDeAporte {
 
     private UUID otraCuota(UUID grupo, UUID periodo, short numero) {
         UUID participante = UUID.randomUUID();
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO grupos.participante
                     (id, grupo_id, usuario_id, estado, es_organizador, fecha_ingreso,
@@ -45,7 +46,7 @@ abstract class BaseDePeriodoRecaudado extends BaseDeReversaDeAporte {
                 grupo,
                 fixtura.usuario());
         UUID cupo = UUID.randomUUID();
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO grupos.cupo (id, grupo_id, numero, participante_id, estado, fraccion, asignado_en)
                 VALUES (?, ?, ?, ?, 'OCUPADO', 1.0, now())
@@ -55,7 +56,7 @@ abstract class BaseDePeriodoRecaudado extends BaseDeReversaDeAporte {
                 numero,
                 participante);
         UUID obligacion = UUID.randomUUID();
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO aportes.obligacion_aporte
                     (id, grupo_id, periodo_id, cupo_id, participante_id, tipo, monto_esperado,
@@ -92,7 +93,8 @@ abstract class BaseDePeriodoRecaudado extends BaseDeReversaDeAporte {
     }
 
     protected String payloadDelAviso(UUID periodo) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         "SELECT payload::text FROM aportes.evento_dominio WHERE tipo = ? AND agregado_id = ?",
                         TIPO,
                         periodo)
@@ -100,7 +102,8 @@ abstract class BaseDePeriodoRecaudado extends BaseDeReversaDeAporte {
     }
 
     protected BigDecimal faltante(UUID periodo) {
-        return (BigDecimal) dsl.fetchOne(
+        return (BigDecimal) dslFixtura
+                .fetchOne(
                         """
                         SELECT sum(monto_esperado - least(monto_pagado, monto_esperado) - monto_cubierto_garantia)
                           FROM aportes.obligacion_aporte

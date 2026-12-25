@@ -44,7 +44,7 @@ class CU21R19RevisionP16Test extends BaseDeMoraAlAbrir {
     private UUID periodoEnGrupos(
             UUID grupoId, int numero, LocalDate inicio, LocalDate limite, LocalDate gracia, int c) {
         UUID id = UUID.randomUUID();
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO grupos.periodo (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia, fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos) VALUES (?, ?, ?, ?, ?, ?, ?, 'ABIERTO', ?, 0)
                 """,
@@ -66,7 +66,8 @@ class CU21R19RevisionP16Test extends BaseDeMoraAlAbrir {
     void calendarioRealLaMoraLlegaAlVencerLaGracia() {
         var p = fixtura.periodoAbierto(1, R_LIMITE_1, R_GRACIA_1);
         procesar(evento(periodo(p, p.periodoId(), 1, R_LIMITE_1, R_GRACIA_1)), el(R_LIMITE_1.minusDays(29)));
-        UUID cuota1 = dsl.fetchOne("SELECT id FROM aportes.obligacion_aporte WHERE periodo_id = ?", p.periodoId())
+        UUID cuota1 = dslFixtura
+                .fetchOne("SELECT id FROM aportes.obligacion_aporte WHERE periodo_id = ?", p.periodoId())
                 .get(0, UUID.class);
         UUID p2 = periodoEnGrupos(p.grupoId(), 2, R_INICIO_2, R_LIMITE_2, R_GRACIA_2, 1);
         UUID p3 = periodoEnGrupos(p.grupoId(), 3, R_INICIO_3, R_LIMITE_3, R_GRACIA_3, 1);
@@ -87,7 +88,8 @@ class CU21R19RevisionP16Test extends BaseDeMoraAlAbrir {
         assertThat(estado(cuota1)).isEqualTo("EN_MORA");
         assertThat(rastros(cuota1)).isEqualTo(1);
         assertThat(avisosDeMora(cuota1)).isEqualTo(1);
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 """
                                 SELECT (payload->>'diasMora')::int FROM aportes.evento_dominio WHERE tipo = 'aportes.cuota_en_mora' AND agregado_id = ?
                                 """,
@@ -113,8 +115,8 @@ class CU21R19RevisionP16Test extends BaseDeMoraAlAbrir {
     void ultimoPeriodoTambienPasaAMora() {
         var p = fixtura.periodoAbierto(2, R_LIMITE_1, R_GRACIA_1);
         procesar(evento(periodo(p, p.periodoId(), 1, R_LIMITE_1, R_GRACIA_1)), el(R_LIMITE_1.minusDays(29)));
-        var ids = dsl.fetch(
-                        "SELECT id FROM aportes.obligacion_aporte WHERE periodo_id = ? ORDER BY cupo_id", p.periodoId())
+        var ids = dslFixtura
+                .fetch("SELECT id FROM aportes.obligacion_aporte WHERE periodo_id = ? ORDER BY cupo_id", p.periodoId())
                 .getValues(0, UUID.class);
         pagada(ids.get(1));
 
@@ -123,7 +125,8 @@ class CU21R19RevisionP16Test extends BaseDeMoraAlAbrir {
         assertThat(avisosDeMora(ids.get(0))).isEqualTo(1);
         assertThat(estado(ids.get(1))).isEqualTo("PAGADO");
         assertThat(avisosDeMora(ids.get(1))).isZero();
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 """
                                 SELECT payload->>'disparador' FROM aportes.evento_dominio WHERE tipo = 'aportes.cuota_en_mora' AND agregado_id = ?
                                 """,

@@ -80,7 +80,7 @@ class CU20CongelarTarifaTest extends BaseDeTarifas {
 
         assertThat(procesar(evento(grupo, tarifario))).isEqualTo(Resultado.CONGELADA);
 
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 """
                 SELECT tarifario_id, hash_snapshot, jsonb_array_length(snapshot_conceptos -> 'conceptos') AS conceptos,
                        snapshot_conceptos ->> 'tarifarioId' AS en_snapshot,
@@ -96,7 +96,7 @@ class CU20CongelarTarifaTest extends BaseDeTarifas {
                 .hasSize(64)
                 .isEqualTo(fila.get("recalculado", String.class));
 
-        var respuesta = dsl.fetchOne(
+        var respuesta = dslFixtura.fetchOne(
                 """
                 SELECT payload ->> 'grupoId' AS g, payload ->> 'tarifarioId' AS t, payload ->> 'hashSnapshot' AS h
                   FROM tarifas.evento_dominio WHERE agregado_id = ? AND tipo = 'tarifas.tarifa_congelada'
@@ -133,12 +133,14 @@ class CU20CongelarTarifaTest extends BaseDeTarifas {
         assertThat(procesar(evento(grupo, otro))).isEqualTo(Resultado.YA_CONGELADA);
 
         assertThat(tarifasDe(grupo)).isEqualTo(1);
-        assertThat(dsl.fetchOne("SELECT tarifario_id FROM tarifas.tarifa_congelada_grupo WHERE grupo_id = ?", grupo)
+        assertThat(dslFixtura
+                        .fetchOne("SELECT tarifario_id FROM tarifas.tarifa_congelada_grupo WHERE grupo_id = ?", grupo)
                         .get(0, UUID.class))
                 .isEqualTo(primero);
         // ...y responde con lo que QUEDO congelado, no con lo que traia el evento.
         assertThat(respuestasDe(grupo)).isEqualTo(2);
-        assertThat(dsl.fetch(
+        assertThat(dslFixtura
+                        .fetch(
                                 "SELECT payload ->> 'tarifarioId' FROM tarifas.evento_dominio WHERE agregado_id = ? AND tipo = 'tarifas.tarifa_congelada'",
                                 grupo)
                         .getValues(0, String.class))
