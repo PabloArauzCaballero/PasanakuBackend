@@ -82,6 +82,8 @@ normas: [ASFI Consumidor Financiero, reglas de marca y contracargo, contabilidad
 
 ## Contrato · `openapi/aportes.yaml`
 
+`listarReembolsosPendientes` (2.4.0): lo que espera la segunda firma, con el importe del pago, sus otros reembolsos y lo que queda. No autoriza nada: al aprobar se comprueba todo otra vez.
+
 ```ts
 export const EntradaCU19 = z.object({
   claveIdempotencia: z.string().uuid(),

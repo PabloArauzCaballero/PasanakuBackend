@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · tarifas",
-    "description": "# AportaYa · tarifas\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**19 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · tarifas\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**20 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -333,6 +333,93 @@
       ]
     },
     {
+      "name": "listarDevolucionesPendientes · Devoluciones de comision que esperan la segunda firma, de la mas vieja a la mas nueva",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/comisiones/devoluciones/pendientes",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "comisiones",
+            "devoluciones",
+            "pendientes"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "limite",
+              "value": "1",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "despuesDe",
+              "value": "{{momento_ahora}}",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "despuesDeId",
+              "value": "{{despuesDeId}}",
+              "description": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## Devoluciones de comision que esperan la segunda firma, de la mas vieja a la mas nueva\n\nCada una con su importe, su motivo, quien la pidio, lo cobrado, lo ya devuelto y lo que queda. `impedimento` dice por que quien mira no puede autorizarla; ausente no lo garantiza: el servidor comprueba todo otra vez al autorizar. Cursor (solicitada, id) ascendente. Exige REVERSO_AUTORIZAR.\n\n| | |\n| --- | --- |\n| **Servicio** | `tarifas` |\n| **Operacion** | `listarDevolucionesPendientes` |\n| **Ruta** | `GET /api/v1/comisiones/devoluciones/pendientes` |\n| **Permiso** | `REVERSO_AUTORIZAR` |\n| **Respuestas** | `200`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 400, 401, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "autorizarDevolucionDeComision · Autorizar la devolucion de una comision y emitir la nota de credito",
       "request": {
         "method": "POST",
@@ -361,7 +448,7 @@
             }
           ]
         },
-        "description": "## Autorizar la devolucion de una comision y emitir la nota de credito\n\nSegundo acto: lo hace OTRA persona, con su propio token (REVERSO_AUTORIZAR). Recien aca se devuelve y se emite la nota de credito (la factura NUNCA se edita, R-TAR-10). Quien solicito la misma devolucion es 422 AP-CU33-04. Es idempotente por estado: autorizar otra vez una ya ejecutada devuelve la misma respuesta (mismo devolucionId y nota) sin devolver ni emitir nada otra vez, por eso no lleva Idempotency-Key. Se vuelve a comprobar el tope contra lo ya devuelto: 422 AP-CU33-01.\n\n| | |\n| --- | --- |\n| **Servicio** | `tarifas` |\n| **Operacion** | `autorizarDevolucionDeComision` |\n| **Ruta** | `POST /api/v1/comisiones/devoluciones/{devolucionId}/autorizacion` |\n| **Permiso** | `REVERSO_AUTORIZAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Autorizar la devolucion de una comision y emitir la nota de credito\n\nSegundo acto: lo hace OTRA persona, con su propio token (REVERSO_AUTORIZAR). Recien aca se devuelve y se emite la nota de credito (la factura NUNCA se edita, R-TAR-10). Quien solicito la misma devolucion es 422 AP-CU33-04. Quien pago la comision no la pide ni la autoriza: 422 AP-CU33-06. Es idempotente por estado: autorizar otra vez una ya ejecutada devuelve la misma respuesta (mismo devolucionId y nota) sin devolver ni emitir nada otra vez, por eso no lleva Idempotency-Key. Se vuelve a comprobar el tope contra lo ya devuelto: 422 AP-CU33-01.\n\n| | |\n| --- | --- |\n| **Servicio** | `tarifas` |\n| **Operacion** | `autorizarDevolucionDeComision` |\n| **Ruta** | `POST /api/v1/comisiones/devoluciones/{devolucionId}/autorizacion` |\n| **Permiso** | `REVERSO_AUTORIZAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1573,6 +1660,10 @@
     },
     {
       "key": "cotizacionId",
+      "value": ""
+    },
+    {
+      "key": "despuesDeId",
       "value": ""
     },
     {

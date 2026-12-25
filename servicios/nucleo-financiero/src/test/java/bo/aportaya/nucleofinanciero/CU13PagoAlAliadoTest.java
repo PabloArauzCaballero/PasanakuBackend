@@ -157,7 +157,7 @@ class CU13PagoAlAliadoTest extends BaseDePagoAlAliado {
                         pago.transaccionId(),
                         "ERROR_OPERATIVO",
                         "Devolucion acordada de una compra a un aliado: la paga el aliado"),
-                contextoDe(usuario),
+                contextoDe(fixtura.usuario()),
                 fixtura.usuario());
 
         BigDecimal[] sumas = sistemaFx.sumas(reverso.transaccionReversoId());

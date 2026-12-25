@@ -164,6 +164,10 @@ COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.socio_comercial_id IS 'NU
 ALTER TABLE nucleo_financiero.retencion_saldo ADD COLUMN IF NOT EXISTS ejecucion_pendiente BOOLEAN DEFAULT FALSE NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ADD COLUMN IF NOT EXISTS socio_comercial_id UUID;
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.socio_comercial_id IS 'NULL, IDX, polimorfica';
+ALTER TABLE nucleo_financiero.solicitud_reverso ADD COLUMN IF NOT EXISTS motivo_rechazo VARCHAR(300);
+COMMENT ON COLUMN nucleo_financiero.solicitud_reverso.motivo_rechazo IS 'NULL';
+ALTER TABLE nucleo_financiero.solicitud_reverso ADD COLUMN IF NOT EXISTS rechazada_por UUID;
+COMMENT ON COLUMN nucleo_financiero.solicitud_reverso.rechazada_por IS 'FK, NULL';
 ALTER TABLE nucleo_financiero.transaccion_billetera ADD COLUMN IF NOT EXISTS orden_inversion_id UUID;
 COMMENT ON COLUMN nucleo_financiero.transaccion_billetera.orden_inversion_id IS 'NULL, IDX, polimorfica';
 ALTER TABLE organizador.organizador ADD COLUMN IF NOT EXISTS moneda CHAR(3);

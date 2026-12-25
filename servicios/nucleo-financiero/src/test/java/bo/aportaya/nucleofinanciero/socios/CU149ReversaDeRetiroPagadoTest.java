@@ -63,8 +63,10 @@ class CU149ReversaDeRetiroPagadoTest extends BaseDeRetiroDeSocio {
                         pago.transaccionId(),
                         "ERROR_OPERATIVO",
                         "Retiro pagado a una cuenta equivocada del negocio, se devuelve el importe al socio"),
+                reversoCU.porComprobar(pago.transaccionId(), quienPide),
                 quienPide));
-        var reverso = transaccion.execute(t -> reversoCU.autorizar(solicitud.solicitudId(), quienAutoriza));
+        var reverso = transaccion.execute(t -> reversoCU.autorizar(
+                solicitud.solicitudId(), reversoCU.porComprobar(pago.transaccionId(), quienAutoriza), quienAutoriza));
 
         assertThat(reverso.generaObligacionDeRestitucion()).isFalse();
         assertThat(saldoDelLibro(cuentaDelSocio)).isEqualByComparingTo("1000.00");

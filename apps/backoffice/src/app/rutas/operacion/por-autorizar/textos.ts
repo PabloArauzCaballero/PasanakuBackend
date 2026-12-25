@@ -1,0 +1,60 @@
+export type Impedimento = 'LA_PEDISTE' | 'TENES_PARTE' | 'COMPRA_ENTREGADA' | 'PAGO_CON_QR' | 'SIN_SOLICITANTE' | 'NO_QUEDA'
+
+const MOTIVOS: Readonly<Record<string, string>> = {
+  ANULACION: 'Anulación',
+  CONTRACARGO: 'Contracargo',
+  ERROR_OPERATIVO: 'Error operativo',
+  ORDEN_AUTORIDAD: 'Orden de autoridad',
+  ENTREGA_ANULADA: 'Entrega anulada',
+  ERROR_DE_TARIFA: 'Error de tarifa',
+  FALLA_DE_SERVICIO: 'Falla del servicio',
+  RECLAMO_PROCEDENTE: 'Reclamo a favor de la persona',
+  DISPUTA: 'Disputa',
+  DUPLICADO: 'Pago duplicado',
+  ERROR_MONTO: 'Importe equivocado',
+  GRUPO_CANCELADO: 'Grupo cancelado',
+}
+
+/** Devoluciones por autorizar (CU-14, CU-19, CU-33). */
+export const textosPorAutorizar = {
+  titulo: 'Devoluciones por autorizar',
+  proposito: 'Lo que otra persona pidió devolver y espera una segunda firma. Autorizar mueve plata y no se deshace. Si no podés firmar algo, acá dice por qué y lo resuelve otra persona del cargo.',
+  clases: {
+    reversos: { titulo: 'Reversos', explica: 'Deshacen una transacción de la billetera.', vacio: 'No hay reversos esperando.' },
+    comisiones: { titulo: 'Comisiones', explica: 'Devuelven una comisión cobrada y emiten su nota de crédito.', vacio: 'No hay comisiones por devolver.' },
+    reembolsos: { titulo: 'Reembolsos de cuotas', explica: 'Devuelven el pago de una cuota; la cuota vuelve a quedar pendiente por ese importe.', vacio: 'No hay reembolsos esperando.' },
+  },
+  vacioExplica: 'Cuando alguien pida uno, aparece acá. Lo más viejo va primero.',
+  errorTitulo: { reversos: 'No pudimos cargar los reversos.', comisiones: 'No pudimos cargar las comisiones.', reembolsos: 'No pudimos cargar los reembolsos.' },
+  motivos: MOTIVOS,
+  sobre: { transaccion: 'Transacción', comision: 'Comisión', pago: 'Pago' },
+  cifras: { cobrado: 'Se cobró', yaDevuelto: 'Ya se devolvió', sinEsta: 'Queda por devolver, sin contar esta', pago: 'Importe del pago', otros: 'Otros reembolsos del mismo pago', conEste: 'Queda del pago después de este' },
+  pidio: 'Lo pidió',
+  vos: 'Vos',
+  sinSolicitante: 'No quedó registrado',
+  cuando: 'Pedido',
+  asiento: 'Ver el asiento que se va a registrar',
+  sinAsiento: 'La transacción original no tiene asiento: no se registra ninguno.',
+  tabla: { cuenta: 'Cuenta', debe: 'Debe', haber: 'Haber' },
+  restitucion: 'Ya no hay saldo para devolverlo. Si autorizás, no se mueve plata: queda registrada una deuda.',
+  impedimentos: {
+    LA_PEDISTE: 'La pediste vos: la firma otra persona.',
+    TENES_PARTE: 'Tenés parte en esta operación: la firma otra persona.',
+    COMPRA_ENTREGADA: 'Es de una compra ya entregada: no se reversa desde acá. Rechazala y registrá el caso en Soporte.',
+    PAGO_CON_QR: 'Los pagos con QR todavía no se reversan. Rechazala.',
+    SIN_SOLICITANTE: 'No quedó quién la pidió: no se puede autorizar.',
+    NO_QUEDA: 'Este importe es más de lo que queda por devolver.',
+  } satisfies Record<Impedimento, string>,
+  autorizar: 'Autorizar',
+  rechazar: 'Rechazar',
+  retirar: 'Retirar mi pedido',
+  confirmar: {
+    titulo: 'Autorizar la devolución',
+    texto: (importe: string) => `Vas a autorizar ${importe}. Queda registrado con tu nombre y no se puede deshacer.`,
+    boton: 'Autorizar',
+  },
+  rechazo: { titulo: 'Rechazar la solicitud', texto: 'No se mueve plata. La transacción queda libre y se puede volver a pedir.', motivo: 'Por qué la rechazás', ayuda: 'Queda en el registro. Al menos 20 letras.', falta: 'Contá por qué, con al menos 20 letras.' },
+  autorizado: 'Listo: quedó autorizado.',
+  rechazado: 'Listo: quedó rechazado.',
+  mas: 'Ver más',
+} as const

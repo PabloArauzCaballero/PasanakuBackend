@@ -54,7 +54,7 @@ class BloqueoAutoridadWebTest extends BaseDeOperacionesWeb {
     @Test
     @DisplayName("correcto: otra persona con BLOQUEO_AUTORIDAD_LEVANTAR levanta el bloqueo (200 LEVANTADO)")
     void otraPersonaLevanta() throws Exception {
-        when(cu17.levantar(eq(BLOQUEO), any()))
+        when(cu17.levantar(eq(BLOQUEO), any(), any()))
                 .thenReturn(new CU17BloquearPorAutoridad.SalidaLevantamiento(BLOQUEO, "LEVANTADO"));
         levantar(Sesiones.enSesion(
                         Sesiones.OTRO_USUARIO,
@@ -64,13 +64,13 @@ class BloqueoAutoridadWebTest extends BaseDeOperacionesWeb {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.bloqueoId").value(BLOQUEO.toString()))
                 .andExpect(jsonPath("$.estado").value("LEVANTADO"));
-        verify(cu17).levantar(eq(BLOQUEO), any());
+        verify(cu17).levantar(eq(BLOQUEO), any(), any());
     }
 
     @Test
     @DisplayName("invalido: quien registro el bloqueo no lo levanta (422 AP-CU17-04)")
     void mismaPersonaNoLevanta() throws Exception {
-        when(cu17.levantar(eq(BLOQUEO), any()))
+        when(cu17.levantar(eq(BLOQUEO), any(), any()))
                 .thenThrow(new ErrorDeNegocio(
                         CodigoError.de(17, 4),
                         "Quien registro el bloqueo no puede levantarlo: lo levanta otra persona."));
@@ -106,13 +106,13 @@ class BloqueoAutoridadWebTest extends BaseDeOperacionesWeb {
     void tokenSinSesion() throws Exception {
         levantar(Sesiones.de(Sesiones.OTRO_USUARIO, "SUPERVISOR_CUMPLIMIENTO", "BLOQUEO_AUTORIDAD_LEVANTAR"))
                 .andExpect(status().isUnauthorized());
-        verify(cu17, never()).levantar(any(), any());
+        verify(cu17, never()).levantar(any(), any(), any());
     }
 
     @Test
     @DisplayName("limite: levantar un bloqueo que ya no esta vigente responde 422 AP-CU17-05")
     void yaLevantado() throws Exception {
-        when(cu17.levantar(eq(BLOQUEO), any()))
+        when(cu17.levantar(eq(BLOQUEO), any(), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(17, 5), "Ese bloqueo no esta vigente."));
         levantar(Sesiones.enSesion(
                         Sesiones.OTRO_USUARIO,

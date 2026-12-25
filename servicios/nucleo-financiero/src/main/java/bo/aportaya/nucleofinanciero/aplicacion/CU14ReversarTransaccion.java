@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.Ajenos;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
@@ -18,6 +19,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
@@ -48,7 +50,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CU14ReversarTransaccion {
 
-    private static final int MOTIVO_MINIMO = 20;
+    static final int MOTIVO_MINIMO = 20;
 
     private final Datos datos;
     private final ReversoRepositorio reversos;
@@ -81,9 +83,9 @@ public class CU14ReversarTransaccion {
         this.contra = contra;
     }
 
-    /** Primer acto: registra la solicitud, con quien la pide tomado de la sesion. No mueve saldo. */
+    /** Primer acto: registra la solicitud. {@code comprobados}: los que {@link InteresEnLaBilletera} vio que no son de quien pide. */
     @Transactional
-    public SalidaSolicitud solicitar(EntradaReverso entrada, ContextoSesion ctx) {
+    public SalidaSolicitud solicitar(EntradaReverso entrada, Ajenos comprobados, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         if (entrada.motivo() == null || entrada.motivo().trim().length() < MOTIVO_MINIMO) {
             // Un motivo de tres palabras no explica nada seis meses despues, que es
@@ -97,6 +99,8 @@ public class CU14ReversarTransaccion {
                 return repetida(previa.get(), entrada, ctx);
             }
             exigirReversable(dsl, entrada.transaccionOriginalId());
+            SinInteres.EN_EL_REVERSO.exigir(
+                    reversos.titulares(dsl, entrada.transaccionOriginalId()), comprobados, Set.of(ctx.usuarioId()));
             var creada = solicitudes.crear(
                     dsl,
                     entrada.transaccionOriginalId(),
@@ -117,13 +121,22 @@ public class CU14ReversarTransaccion {
         });
     }
 
-    /** Quien pidio la solicitud, para que la capa web lo compare con quien autoriza (CuatroOjos). */
+    /** Los negocios y grupos con billetera en la transaccion; se leen aparte porque a sus duenos se les pregunta afuera. */
     @Transactional(readOnly = true)
-    public UUID solicitadaPor(UUID solicitudId, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> solicitudes
-                .ver(dsl, solicitudId)
-                .map(Solicitud::solicitadaPor)
-                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(14, 5), "Esa solicitud de reverso no existe.")));
+    public Ajenos porComprobar(UUID transaccionId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> Ajenos.de(reversos.titulares(dsl, transaccionId)));
+    }
+
+    /** Lo que la capa web compara antes del segundo acto: quien la pidio (CuatroOjos) y que transaccion reversaria. */
+    @Transactional(readOnly = true)
+    public PorAutorizar verSolicitud(UUID solicitudId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> solicitudes.ver(dsl, solicitudId))
+                .map(s -> new PorAutorizar(s.solicitadaPor(), s.transaccionOriginalId()))
+                .orElseThrow(() -> inexistente());
+    }
+
+    private static ErrorDeNegocio inexistente() {
+        return new ErrorDeNegocio(CodigoError.de(14, 5), "Esa solicitud de reverso no existe.");
     }
 
     /**
@@ -131,16 +144,15 @@ public class CU14ReversarTransaccion {
      *
      * <p>Quien autoriza es {@code ctx.usuarioId()}, del token. La capa web ya lo comparo con
      * {@code CuatroOjos}; aca se vuelve a exigir porque el caso de uso no confia en quien lo
-     * llama, y la base lo exige una tercera vez ({@code ck_solicitud_reverso_cuatro_ojos}).
+     * llama, y la base lo exige una tercera vez ({@code ck_solicitud_reverso_cuatro_ojos}). Ni quien pidio ni quien autoriza
+     * puede tener una billetera en la transaccion (R-BIL-46, {@link SinInteres}): {@code comprobados} son los negocios y
+     * grupos que {@link InteresEnLaBilletera} comprobo que no son de ninguno de los dos.
      */
     @Transactional
-    public SalidaReverso autorizar(UUID solicitudId, ContextoSesion ctx) {
+    public SalidaReverso autorizar(UUID solicitudId, Ajenos comprobados, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
-            var solicitud = solicitudes
-                    .bloquear(dsl, solicitudId)
-                    .orElseThrow(
-                            () -> new ErrorDeNegocio(CodigoError.de(14, 5), "Esa solicitud de reverso no existe."));
+            var solicitud = solicitudes.bloquear(dsl, solicitudId).orElseThrow(() -> inexistente());
             // AP-CU14-02 · R-SEG-04 · R-BIL-27.
             if (solicitud.solicitadaPor().equals(ctx.usuarioId()) || ctx.esSistema()) {
                 throw new ErrorDeNegocio(
@@ -149,6 +161,10 @@ public class CU14ReversarTransaccion {
             if (!solicitud.pendiente()) {
                 throw new ErrorDeNegocio(CodigoError.de(14, 5), "Esa solicitud de reverso ya fue resuelta.");
             }
+            SinInteres.EN_EL_REVERSO.exigir(
+                    reversos.titulares(dsl, solicitud.transaccionOriginalId()),
+                    comprobados,
+                    Set.of(solicitud.solicitadaPor(), ctx.usuarioId()));
             var salida = ejecutar(dsl, solicitud, ctx.usuarioId(), ctx, ahora);
             if (!solicitudes.marcarEjecutada(dsl, solicitud.id(), ctx.usuarioId(), salida.reversoId(), ahora)) {
                 throw new ErrorDeNegocio(CodigoError.de(14, 5), "Otra autorizacion resolvio esa solicitud primero.");
@@ -203,14 +219,8 @@ public class CU14ReversarTransaccion {
         // el error fue nuestro y la deuda queda a la vista, no escondida en un
         // saldo negativo que la persona no entiende.
         List<Pata> espejo = new ArrayList<>();
-        boolean generaRestitucion = false;
+        boolean generaRestitucion = RestitucionDelReverso.haceFalta(dsl, cuentas, original);
         for (var pata : original.patas()) {
-            if ("CREDITO".equals(pata.sentido())) {
-                var cuenta = cuentas.ver(dsl, pata.cuentaId()).orElseThrow();
-                if (pata.monto().esMayorQue(cuenta.disponible()) && !cuenta.permiteNegativo()) {
-                    generaRestitucion = true;
-                }
-            }
             espejo.add(new Pata(pata.cuentaId(), pata.sentidoInverso(), pata.monto(), "Reverso de: " + pata.glosa()));
         }
 
@@ -270,6 +280,8 @@ public class CU14ReversarTransaccion {
 
     /** Sin autorizador: quien autoriza es otra peticion, con otro token. */
     public record EntradaReverso(String claveIdempotencia, UUID transaccionOriginalId, String tipo, String motivo) {}
+
+    public record PorAutorizar(UUID solicitadaPor, UUID transaccionOriginalId) {}
 
     public record SalidaSolicitud(UUID solicitudId, String estado) {}
 

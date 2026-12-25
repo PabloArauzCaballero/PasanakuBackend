@@ -178,8 +178,8 @@
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
    "tablas": 34,
    "tablasDeNegocio": 31,
-   "columnas": 402,
-   "relaciones": 79,
+   "columnas": 404,
+   "relaciones": 80,
    "appendOnly": 8,
    "conDatosPersonales": 5,
    "servicio": "nucleo-financiero"
@@ -61942,6 +61942,16 @@
       "obligatoria": false
      },
      {
+      "columna": "rechazada_por",
+      "tabla": "solicitud_reverso",
+      "esquema": "nucleo_financiero",
+      "columnaDestino": "id",
+      "restriccion": "fk_solicitud_reverso_rechazada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "usuario_id",
       "tabla": "instrumento_fondeo",
       "esquema": "nucleo_financiero",
@@ -80418,8 +80428,10 @@
     "porQue": "Si el autorizador viaja en el cuerpo de una sola petición, cualquiera escribe el identificador de otra persona y los cuatro ojos son uno. Separar el pedido del hecho deja el reverso (reverso_transaccion) como registro de lo ejecutado, siempre con su autorizador, como exige R-SEG-04."
    },
    "reglas": [
+    "ck_solicitud_reverso_estado",
     "ck_solicitud_reverso_cuatro_ojos",
     "ck_solicitud_reverso_resuelta",
+    "ck_solicitud_reverso_rechazo",
     "uq_solicitud_reverso_viva"
    ],
    "columnas": [
@@ -80542,6 +80554,28 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "rechazada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "motivo_rechazo",
+     "tipo": "VARCHAR(300)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo rechazo en el modelo de solicitud_reverso.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(300), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -80585,11 +80619,21 @@
       "alBorrar": "SET NULL",
       "cardinalidad": "1:1",
       "obligatoria": false
+     },
+     {
+      "columna": "rechazada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_solicitud_reverso_rechazada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
      }
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, reverso_transaccion, transaccion_billetera. Reglas nombradas: ck_solicitud_reverso_cuatro_ojos, ck_solicitud_reverso_resuelta, uq_solicitud_reverso_viva.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, reverso_transaccion, transaccion_billetera. Reglas nombradas: ck_solicitud_reverso_estado, ck_solicitud_reverso_cuatro_ojos, ck_solicitud_reverso_resuelta, ck_solicitud_reverso_rechazo, uq_solicitud_reverso_viva.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

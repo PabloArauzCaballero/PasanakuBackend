@@ -64,6 +64,8 @@ normas: [SIN, ASFI atención de reclamos]
 
 ## Contrato · `openapi/tarifas.yaml`
 
+`listarDevolucionesPendientes` (5.5.0): lo que espera la segunda firma, con lo cobrado, lo ya devuelto y lo que queda. No autoriza nada: al autorizar se comprueba todo otra vez.
+
 ```ts
 export const EntradaCU33 = z.object({
   claveIdempotencia: z.string().uuid(),
@@ -92,6 +94,7 @@ export const ErroresCU33 = {
   FACTURA_SIN_ENVIAR: 'AP-CU33-03',
   MISMA_PERSONA: 'AP-CU33-04',
   DEVOLUCION_NO_AUTORIZABLE: 'AP-CU33-05',
+  BENEFICIARIO_NO_DECIDE: 'AP-CU33-06',
 } as const
 ```
 
@@ -101,6 +104,7 @@ export const ErroresCU33 = {
 | `DEVENGO_NO_COBRADO` | No hay nada que devolver |
 | `FACTURA_SIN_ENVIAR` | Primero se envía la factura offline y luego la nota |
 | `MISMA_PERSONA` | Quien solicitó la devolución no la autoriza (`R-TAR-22`) |
+| `BENEFICIARIO_NO_DECIDE` | Quien pagó la comisión recibe la devolución: no la pide ni la autoriza (`R-TAR-24`) |
 | `DEVOLUCION_NO_AUTORIZABLE` | No existe o ya no está `SOLICITADA` |
 
 ## Descomposición atómica
@@ -161,6 +165,10 @@ Entonces queda EJECUTADA con una nota de crédito y un evento y con dos personas
 Dado dos devoluciones SOLICITADAS que juntas superan lo cobrado
 Cuando se autoriza la segunda después de la primera
 Entonces la segunda se rechaza (R-TAR-11) y sigue SOLICITADA
+
+Dado un devengo cobrado a una persona
+Cuando esa persona pide o autoriza su devolución
+Entonces se rechaza con AP-CU33-06 y no sale plata ni nota de crédito
 ```
 
 ## Ver también

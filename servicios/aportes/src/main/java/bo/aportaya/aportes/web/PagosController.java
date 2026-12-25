@@ -5,6 +5,7 @@ import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago;
 import bo.aportaya.aportes.aplicacion.CU99ActivarProveedor;
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
 import bo.aportaya.aportes.aplicacion.ConsultarPlataformaDePagos;
+import bo.aportaya.aportes.aplicacion.ReembolsosPendientes;
 import bo.aportaya.aportes.web.generado.PagosApi;
 import bo.aportaya.aportes.web.generado.modelo.EntradaDisputa;
 import bo.aportaya.aportes.web.generado.modelo.EntradaEnrutamiento;
@@ -12,6 +13,7 @@ import bo.aportaya.aportes.web.generado.modelo.EntradaProveedor;
 import bo.aportaya.aportes.web.generado.modelo.EntradaRechazo;
 import bo.aportaya.aportes.web.generado.modelo.EntradaReembolso;
 import bo.aportaya.aportes.web.generado.modelo.PaginaDeProveedoresPorActivar;
+import bo.aportaya.aportes.web.generado.modelo.PaginaDeReembolsosPendientes;
 import bo.aportaya.aportes.web.generado.modelo.ProveedorDePagoResumen;
 import bo.aportaya.aportes.web.generado.modelo.SalidaDisputa;
 import bo.aportaya.aportes.web.generado.modelo.SalidaEjecucionReembolso;
@@ -30,6 +32,8 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -268,5 +272,26 @@ public class PagosController implements PagosApi {
                     return salida;
                 })
                 .toList());
+    }
+
+    private ObjectProvider<ReembolsosPendientes> pendientes;
+
+    /** Por setter: el constructor no cambia. */
+    @Autowired
+    void conPendientes(ObjectProvider<ReembolsosPendientes> pendientes) {
+        this.pendientes = pendientes;
+    }
+
+    @Override
+    @Permiso("REVERSO_AUTORIZAR")
+    public ResponseEntity<PaginaDeReembolsosPendientes> listarReembolsosPendientes(
+            Integer limite, OffsetDateTime despuesDe, UUID despuesDeId) {
+        Traza.marcarCasoDeUso("CU-19", "pendientes");
+        // Un cursor a medias es entrada mal formada (400 AP-VAL-02), no una regla del caso de uso.
+        if ((despuesDe == null) != (despuesDeId == null)) {
+            throw new jakarta.validation.ConstraintViolationException("cursor a medias", java.util.Set.of());
+        }
+        return ResponseEntity.ok(MapeoDeReembolsosPendientes.pagina(
+                pendientes.getObject().listar(despuesDe, despuesDeId, limite, sesion.actual())));
     }
 }

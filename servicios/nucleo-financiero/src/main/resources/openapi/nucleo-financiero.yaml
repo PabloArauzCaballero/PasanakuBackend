@@ -50,10 +50,26 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.1.1
+  version: 3.13.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.13.0 (2026-12-25) · REVERSOS PENDIENTES (CU-14), aditivo: `listarReversosPendientes`, con el asiento que saldria y por que
+    quien mira no puede autorizar. Nada de lo existente cambia.
+
+
+    3.12.0 (2026-12-25) · CAMBIA LO QUE SE ACEPTA (condicion 132). `solicitarReverso` y `autorizarReverso` rechazan el pago de una
+    compra entregada (AP-CU14-11: el caso se registra en soporte) y un pago con QR (AP-CU14-12). Antes se aceptaban. Una solicitud de antes
+    sobre esos pagos ya no se ejecuta; se cierra con `rechazarReverso`. No cambian los campos.
+
+
+    3.9.0 (2026-12-25) · Reversos y bloqueos los deciden personas sin parte en ellos (condicion 105, R-BIL-46). `solicitarReverso`
+    y `autorizarReverso`: 422 AP-CU14-08 si quien pide o autoriza tiene una billetera en la transaccion (propia, de su negocio o
+    de un grupo suyo) y AP-CU14-09 si no se pudo comprobar. Levantar un bloqueo: AP-CU17-07 y AP-CU17-08. Un cliente que use a
+    otra persona no nota nada. Se AGREGA `rechazarReverso`, para cerrar una solicitud que no se va a autorizar; `SalidaSolicitudReverso.estado`
+    suma RECHAZADA y CADUCADA. Si quien la pidio tiene parte, al querer autorizarla la solicitud caduca sola (AP-CU14-10).
 
 
     3.1.1 (2026-12-25) · CORRECCION. `SalidaRetiro.estado` suma EN_PROCESO y REVERSADA: repetir con la misma clave un retiro que
@@ -1050,6 +1066,32 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /billetera/reversos/pendientes:
+    get:
+      operationId: listarReversosPendientes    # CU-14
+      summary: Solicitudes de reverso que esperan la segunda firma, de la mas vieja a la mas nueva
+      description: >-
+        Cada una con su importe, su motivo, quien la pidio y el asiento que se escribiria al autorizarla. `impedimento` dice por que
+        quien mira no puede autorizarla; ausente no lo garantiza: el servidor comprueba todo otra vez al autorizar, tambien si es
+        parte de un negocio o de un grupo de la operacion. Cursor (solicitadaEn, id) ascendente. Exige REVERSO_AUTORIZAR.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada pendiente)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeReversosPendientes' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU14-04 FILTRO_DE_LISTADO_INVALIDO
+        '403':
+          description: Sin REVERSO_AUTORIZAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /billetera/reversos:
     post:
       operationId: solicitarReverso            # CU-14, primer acto
@@ -1076,6 +1118,8 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU14-01 TRANSACCION_NO_REVERSABLE · AP-CU14-02 MOTIVO_INSUFICIENTE
+          # AP-CU14-08 BENEFICIARIO_NO_DECIDE · AP-CU14-09 INTERES_NO_VERIFICABLE
+          # AP-CU14-11 COMPRA_ENTREGADA_SIN_REVERSA · AP-CU14-12 PAGO_CON_QR_SIN_REVERSA (condicion 132)
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1104,6 +1148,41 @@ paths:
           # AP-CU14-03 SALDO_INSUFICIENTE_PARA_REVERSO · AP-CU14-05 SOLICITUD_NO_PENDIENTE
           # AP-CU14-06 CONTRA_ASIENTO_NO_INVERSO (el asiento ya tiene un contra-asiento que no es su inverso exacto)
           # AP-CU14-07 INVERSION_YA_RESCATADA (R-BIL-39: devolverla dos veces saldria del capital de otra persona)
+          # AP-CU14-08 BENEFICIARIO_NO_DECIDE (quien pidio o quien autoriza tiene una billetera en la transaccion,
+          # propia o de su negocio) · AP-CU14-09 INTERES_NO_VERIFICABLE (no se pudo saber: no se reversa)
+          # AP-CU14-10 SOLICITUD_CADUCADA (quien la pidio tiene parte: se cerro sola; se pide de nuevo)
+          # AP-CU14-11 COMPRA_ENTREGADA_SIN_REVERSA · AP-CU14-12 PAGO_CON_QR_SIN_REVERSA (condicion 132)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/reversos/{solicitudId}/rechazo:
+    post:
+      operationId: rechazarReverso             # CU-14, la otra salida
+      summary: Rechazar una solicitud de reverso pendiente
+      description: >-
+        No mueve saldo: cierra la solicitud con quien la rechazo, cuando y por que, y libera la transaccion para que se pida
+        de nuevo. La rechaza cualquiera con REVERSO_AUTORIZAR que no tenga parte en la transaccion, y quien la pidio puede retirarla siempre.
+        Repetir el pedido la misma persona devuelve lo mismo.
+      parameters:
+        - name: solicitudId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazoDeReverso' }
+      responses:
+        '200':
+          description: La solicitud quedo RECHAZADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaSolicitudReverso' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU14-02 MOTIVO_INSUFICIENTE · AP-CU14-05 SOLICITUD_NO_PENDIENTE
+          # AP-CU14-08 BENEFICIARIO_NO_DECIDE · AP-CU14-09 INTERES_NO_VERIFICABLE
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1252,6 +1331,8 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU17-04 MISMA_PERSONA_LEVANTA · AP-CU17-05 BLOQUEO_NO_VIGENTE
+          # AP-CU17-07 BENEFICIARIO_NO_DECIDE (la billetera bloqueada es de quien levanta, o de su negocio)
+          # AP-CU17-08 INTERES_NO_VERIFICABLE (no se pudo saber de quien es: no se levanta)
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '403':
@@ -2164,7 +2245,13 @@ components:
       required: [solicitudId, estado]
       properties:
         solicitudId: { type: string, format: uuid }
-        estado:      { type: string, enum: [SOLICITADA, EJECUTADA] }
+        estado:      { type: string, enum: [SOLICITADA, EJECUTADA, RECHAZADA, CADUCADA] }
+    EntradaRechazoDeReverso:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 20, maxLength: 300 }
     SalidaReverso:
       type: object
       additionalProperties: false
@@ -2420,6 +2507,41 @@ components:
         cerradoPor: { type: string, format: uuid }
         cerradoEn: { type: string, format: date-time }
         reabiertoEn: { type: [string, 'null'], format: date-time }
+    PaginaDeReversosPendientes:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/ReversoPendiente' } }
+        proximoDespuesDe: { type: [string, 'null'], format: date-time }
+        proximoDespuesDeId: { type: [string, 'null'], format: uuid }
+    ReversoPendiente:
+      type: object
+      additionalProperties: false
+      required: [solicitudId, transaccionOriginalId, tipoDeTransaccion, ocurridaEn, tipo, motivo, solicitadaPor, solicitadaEn, monto, moneda, dejaRestitucion, contraAsiento]
+      properties:
+        solicitudId: { type: string, format: uuid }
+        transaccionOriginalId: { type: string, format: uuid }
+        tipoDeTransaccion: { type: string, maxLength: 30 }
+        ocurridaEn: { type: string, format: date-time }
+        tipo: { type: string, enum: [ANULACION, CONTRACARGO, ERROR_OPERATIVO, ORDEN_AUTORIDAD] }
+        motivo: { type: string, maxLength: 300 }
+        solicitadaPor: { type: string, format: uuid }
+        solicitadaEn: { type: string, format: date-time }
+        monto: { type: string, pattern: '^\d+\.\d{2}$', description: En la moneda de `moneda` }
+        moneda: { type: string, enum: [BOB, USD] }
+        dejaRestitucion: { type: boolean, description: Ya no hay saldo para devolverlo; al autorizar no se mueve plata y queda una deuda a la vista }
+        impedimento: { type: string, enum: [LA_PEDISTE, TENES_PARTE, COMPRA_ENTREGADA, PAGO_CON_QR], description: Por que quien mira no puede autorizarla }
+        contraAsiento: { type: array, maxItems: 100, description: Vacio si la transaccion original no tiene asiento, items: { $ref: '#/components/schemas/LineaDelContraAsiento' } }
+    LineaDelContraAsiento:
+      type: object
+      additionalProperties: false
+      required: [cuentaCodigo, cuentaNombre, debe, haber]
+      properties:
+        cuentaCodigo: { type: string, maxLength: 30 }
+        cuentaNombre: { type: string, maxLength: 200 }
+        debe: { type: string, pattern: '^\d+\.\d{2}$' }
+        haber: { type: string, pattern: '^\d+\.\d{2}$' }
     PaginaDeReversos:
       type: object
       additionalProperties: false
