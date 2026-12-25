@@ -1,0 +1,29 @@
+{
+ "productor": "publicidad",
+ "consumidor": "erp",
+ "version": 1,
+ "descripcion": "CU-114 → CU-104. Al generar la factura mensual, publicidad publica el hecho por su outbox y erp abre la cuenta por cobrar, una sola por factura. El importe viaja con su moneda, como texto. conCuentaPorCobrar en verdadero: quien liquido ya la habia abierto y erp no abre otra.",
+ "topico": "aportaya.publicidad.factura_publicidad_generada",
+ "tipo": "publicidad.factura_publicidad_generada",
+ "agregado": "factura_publicidad",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "trace_id"
+ ],
+ "consumidorExige": [
+  "facturaPublicidadId",
+  "montoTotal",
+  "moneda",
+  "conCuentaPorCobrar"
+ ],
+ "ejemplo": {
+  "facturaPublicidadId": "e8000000-0000-4000-8000-0000000000f1",
+  "cuentaPublicitariaId": "e8000000-0000-4000-8000-0000000000c1",
+  "periodo": "2026-12",
+  "montoTotal": "125.50",
+  "moneda": "BOB",
+  "estado": "GENERADA",
+  "conCuentaPorCobrar": false
+ }
+}

@@ -571,6 +571,7 @@ APPEND_ONLY = {
     "cierre_periodo_contable",
     # --- M14: publicidad y campañas ---
     "impresion_anuncio", "clic_anuncio", "conversion_anuncio", "factura_publicidad",
+    "linea_factura_publicidad",
     # --- M17: conversaciones (ADR-071) ---
     # El feed de cambios de una conversacion es lo que se reanuda tras un corte: reescribirlo
     # haria que dos clientes reanuden historias distintas (R-CON-03).

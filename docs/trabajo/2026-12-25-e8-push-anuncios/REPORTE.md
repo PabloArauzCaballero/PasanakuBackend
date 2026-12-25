@@ -1,4 +1,4 @@
-> **AVANCE: 11 / 37 — 29,7 %.**
+> **AVANCE: 13 / 37 — 35,1 %.** Cuenta lo de esta rama; los avisos al teléfono están en otra rama local.
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
@@ -19,6 +19,8 @@
 | H1.S2.M5 | Capturas por permiso, en tres anchos y dos temas | `visual-campanas-por-permiso.e2e.ts` | PASS, miradas |
 | H1.S2.M2 | El administrador ve Publicidad; no aprueba ni modera | `matriz-de-roles.spec` + siembra dos veces | PASS |
 | H1.S2.M3 | Quien crea ve sus campañas, sin «Revisar» | `pantalla-de-campanas.spec` | PASS |
+| H3.S1.M6 | La factura tiene una línea por campaña y suma el total al centavo | `--tests '*LineasDeFactura*' '*CU114*'` | PASS · `evidencia/h3-factura-publicidad.txt` |
+| H3.S1.M8 | `erp` abre una sola cuenta por cobrar por factura | `:servicios:erp:integrationTest --tests '*CU114*'` | PASS |
 
 ## A medias
 ### H3.S1.M5 — P0: la entrega y la liquidación de anuncios fallan con el rol real de la base
@@ -30,7 +32,7 @@
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H2, H3, H4 (25 microtareas sin empezar) | TODO | nada externo; siguen en esta rama y en PR separados |
+| H2, H3, H4 (23 microtareas sin empezar en esta rama) | TODO | nada externo; siguen en esta rama y en PR separados |
 
 ## Evidencia
 - `evidencia/h1.txt`. Artifact de capturas: `backoffice-capturas-<sha>` del CI de #978.
@@ -50,6 +52,8 @@
 - Con el horario corregido, los avisos no obligatorios entre las 17:00 y las 21:00 salen en el día y los de 4:00 a 8:00 esperan. Es lo que la configuración ya decía.
 
 ## Decisiones y ambigüedades
+- **Falta que Contabilidad decida** el plazo de vencimiento de la factura de publicidad (sin él, `erp` no la consume) y si el ingreso se devenga al facturar.
+- La cuenta por cobrar nace sin tercero: `publicidad` y `erp` no comparten todavía la identidad comercial del anunciante.
 - `ADMIN_PLATAFORMA` y `SUPER_ADMIN` reciben `PUBLICIDAD_ADMINISTRAR`, que no abre nada de socios.
 - Deuda, sanción, restricción, entrega de la bolsa y transferencia recibida van en neutro en la pantalla bloqueada (acordado con la orquestadora y R3).
 - `menu.ts` es de E5: la orquestadora autorizó cambiar tres `requiere`.

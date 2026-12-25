@@ -114,11 +114,51 @@ class CU113CU114RolRealTest extends EscenarioDeCampana {
                         """,
                         factura.facturaPublicidadId()))
                 .isEqualTo(1);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM publicidad.linea_factura_publicidad WHERE factura_publicidad_id = ? AND monto = 0.06",
+                        factura.facturaPublicidadId()))
+                .isEqualTo(1);
         assertThatThrownBy(() -> comoServicio(() -> liquidacionCU.liquidar(pedido, operaciones)))
                 .hasMessageContaining("ya esta liquidado");
         assertThat(contar(
                         "SELECT count(*)::int FROM publicidad.factura_publicidad WHERE cuenta_publicitaria_id = ?",
                         cuentaId))
+                .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "CU-114 · con tres campanas hay una linea por cada una, la suma es el total al centavo y el evento lleva la moneda")
+    void lineasPorCampana() {
+        // 0.0250 cada una: 0.0750 → 0.08. Por piso da 0.02 a cada una y sobran dos centavos.
+        for (int i = 0; i < 3; i++) {
+            campanaEnAire("500.00", "0.025", "25.00", "CPM");
+            comoServicio(() -> entregaCU.entregar(new Entrada(espacioId, fixtura.usuario()), operaciones));
+        }
+        var factura = comoServicio(() -> liquidacionCU.liquidar(
+                new CU114LiquidarPublicidad.Entrada(
+                        cuentaId, YearMonth.now(Reloj.ZONA).toString(), null, null),
+                operaciones));
+
+        assertThat(factura.montoTotal()).isEqualByComparingTo("0.08");
+        assertThat(contar(
+                        """
+                        SELECT count(*)::int FROM publicidad.factura_publicidad f
+                         WHERE f.id = ?
+                           AND (SELECT count(*) FROM publicidad.linea_factura_publicidad l WHERE l.factura_publicidad_id = f.id) = 3
+                           AND (SELECT SUM(l.monto) FROM publicidad.linea_factura_publicidad l
+                                 WHERE l.factura_publicidad_id = f.id) = f.monto_total
+                        """,
+                        factura.facturaPublicidadId()))
+                .isEqualTo(1);
+        assertThat(contar(
+                        """
+                        SELECT count(*)::int FROM publicidad.evento_dominio
+                         WHERE tipo = 'publicidad.factura_publicidad_generada' AND payload->>'facturaPublicidadId' = ?
+                           AND payload->>'moneda' = 'BOB' AND payload->>'montoTotal' = '0.08'
+                           AND payload->>'conCuentaPorCobrar' = 'false'
+                        """,
+                        factura.facturaPublicidadId().toString()))
                 .isEqualTo(1);
     }
 }

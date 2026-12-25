@@ -4,16 +4,24 @@
   "description": "Carga de aportaya.publicidad.factura_publicidad_generada. Extraido de: servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU114LiquidarPublicidad.java",
   "type": "object",
   "properties": {
+    "conCuentaPorCobrar": {},
     "cuentaPublicitariaId": {
       "type": "string"
     },
     "estado": {},
+    "facturaPublicidadId": {
+      "type": "string"
+    },
+    "moneda": {},
     "montoTotal": {},
     "periodo": {}
   },
   "required": [
+    "conCuentaPorCobrar",
     "cuentaPublicitariaId",
     "estado",
+    "facturaPublicidadId",
+    "moneda",
     "montoTotal",
     "periodo"
   ],

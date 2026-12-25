@@ -235,3 +235,9 @@ CREATE INDEX IF NOT EXISTS ix_factura_publicidad_cuenta_publicitaria_id
 
 CREATE INDEX IF NOT EXISTS ix_factura_publicidad_estado
   ON publicidad.factura_publicidad (estado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_linea_factura_publicidad_campana_publicitaria_id_fa_2fbd9f
+  ON publicidad.linea_factura_publicidad (campana_publicitaria_id, factura_publicidad_id);
+
+CREATE INDEX IF NOT EXISTS ix_linea_factura_publicidad_campana_publicitaria_id
+  ON publicidad.linea_factura_publicidad (campana_publicitaria_id);

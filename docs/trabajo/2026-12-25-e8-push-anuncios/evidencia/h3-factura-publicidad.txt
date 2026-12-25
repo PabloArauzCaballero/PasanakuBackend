@@ -1,0 +1,18 @@
+H3.S1.M6 y M8 · factura con lineas y cuenta por cobrar en erp. Commit local, sin subir.
+
+$ ./gradlew :servicios:erp:{test,webTest,integrationTest} :servicios:publicidad:{test,webTest,integrationTest}
+BUILD SUCCESSFUL in 2m 6s
+erp 15 + 52 + 134 · publicidad 110 + 183 + 250 · 0 fallas
+
+Los cinco puntos de la regla 91.6:
+1. Asientos: ninguno. Abrir la cuenta no asienta; el ingreso nace al cobrar (CU-104). Pendiente que Contabilidad decida
+   si corresponde devengarlo al facturar.
+2. Idempotencia: CU114CuentaPorFacturaDePublicidadTest. Mismo mensaje dos veces, misma factura en otro mensaje y dos a la
+   vez: una sola cuenta. La garantia es la clave unica de evento_consumido sobre el id de la factura.
+3. Cuadre: CU113CU114RolRealTest#lineasPorCampana. 3 x 0,0250 = 0,0750 -> total 0,08; 3 lineas que suman 0,08.
+   LineasDeFacturaTest: de 1 a 60 campanas, la suma de las lineas es siempre el total.
+4. Reversa: NO existe todavia (H3.S1.M7).
+5. Redondeo: total a medio centavo hacia arriba, una sola vez; reparto por piso y los centavos que sobran, de a uno, a las
+   campanas de mayor consumo; a igual consumo, por identificador.
+
+No cubierto: el recorrido por Kafka real entre los dos servicios, y erp caido de verdad.
