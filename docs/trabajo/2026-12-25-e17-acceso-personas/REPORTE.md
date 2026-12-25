@@ -1,4 +1,4 @@
-> **AVANCE: 17 / 30 — 56,7 %.**
+> **AVANCE: 22 / 30 — 73,3 %.**
 
 # Reporte — Acceso de personas
 
@@ -21,6 +21,8 @@
 | H1.S3.M3 | Dos personas distintas, cada una con su segundo factor (rama `-h2`) | el mismo recorrido, pasos 8 a 14 y 22 | PASS |
 | H1.S3.M4 | Espera, aviso a la dueña y freno (rama `-h2`) | el mismo recorrido, pasos 15 a 21 | PASS |
 | H2.S1.M5 | Consulta de solo lectura de cuentas con edad, fecha o nombre inválidos (rama `-h3`) | `psql -f despliegue/diagnosticos/altas_con_datos_invalidos.sql` | PASS: encuentra los siete casos sembrados y no cambia datos |
+| H1.S1.M9 | Durante la espera la cuota propia se paga con código, solo en un grupo en el que ya estaba (rama `-h7`, con la mitad de aportes de E1) | `integrationTest --tests '*CuotaTrasRecuperarClave*'` y recorrido con identidad, grupos, aportes y nucleo-financiero reales | PASS, 5 pruebas y 14 pasos (`evidencia/h1-cuota-en-la-espera.txt` en `-h7`) |
+| H2.S1.M1 a M4 | El alta exige 18 años, una fecha posible y un nombre, en el servidor y en la base; la ficha muestra la edad y señala a un menor (rama `-h5`, #1098) | suites de identidad y kyc, 282 pruebas y 9 e2e del backoffice | PASS |
 | H4.S1.M1 y M2 | Una cuenta suspendida paga su cuota (rama `-h4`) | recorrido antes y después, en la rama `-h4` | PASS |
 
 ## A medias
@@ -47,9 +49,8 @@
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S1.M9 y M10 | TODO | #1006, #993 y el propósito de la cuota (E1) |
-| H2.S1.M1 a M4 | TODO | Sigue después del punto 1 |
-| H3.S1.M1 a M4 | TODO | Se apoya en #993 (E12), que cambia el mismo caso de uso |
+| H1.S1.M10 | TODO | La segunda barrera en `comun-web`; va después de la condición 35 |
+| H3.S1.M1 a M4 | TODO en esta rama | En la rama `-h8`: escrito, con pruebas en verde; falta la regresión, el recorrido real y R4 |
 
 ## Evidencia
 
@@ -74,7 +75,8 @@ PASS 13 bitacora de auditoria por Kafka, uno por cambio · 2
 
 ## No cubierto
 
-- Transferir, pagar un QR y comprar durante la espera: ese segundo factor llega con #1006. Se prueba al integrarlo. Invertir y activar el pago automático no piden esa firma: lo tienen que exigir sus servicios (E1, E3).
+- Mientras `CUOTA_EXIGIR_SEGUNDO_FACTOR` esté en false (así queda en TEST hasta que esté la app de E2), una cuota se paga con saldo sin código y sin mirar la espera. Hasta encenderlo, esa parte de la condición no se cumple ahí.
+- Invertir no pide segundo factor: la espera no lo alcanza.
 - El envío real por Gmail: el canal de correo fue un doble en el recorrido. El texto del correo no se vio en un cliente real.
 - El recorrido por Kong: se llamó a identidad directo. Las rutas y su límite están generados y verificados, no ejercitados.
 - La app en un teléfono físico o emulador.
