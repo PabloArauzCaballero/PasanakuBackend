@@ -2,10 +2,14 @@ package bo.aportaya.publicidad.socios.dominio;
 
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * Lo que una persona puede en UN negocio, leido de la base en este pedido (E7, CU-145). Es el unico punto de decision:
  * toda operacion del portal pide su permiso con {@link #exigir} y, si toca una sucursal, con {@link #exigirEnSucursal}.
+ *
+ * <p>Sin todas las sucursales no hay ningun permiso de dinero, venga de la plantilla o de una fila guardada: se quita ACA,
+ * al armar el acceso, para que valga en cada uso aunque a la persona le recorten sucursales despues.
  *
  * @param todasLasSucursales sin limite por sucursal
  * @param sucursales las elegidas, vacio con {@code todasLasSucursales}
@@ -14,7 +18,11 @@ public record AccesoDelSocio(
         RolDelSocio rol, Set<PermisoDelSocio> permisos, boolean todasLasSucursales, Set<UUID> sucursales) {
 
     public AccesoDelSocio {
-        permisos = Set.copyOf(permisos);
+        permisos = todasLasSucursales
+                ? Set.copyOf(permisos)
+                : permisos.stream()
+                        .filter(p -> !PermisoDelSocio.DE_DINERO.contains(p))
+                        .collect(Collectors.toUnmodifiableSet());
         sucursales = todasLasSucursales ? Set.of() : Set.copyOf(sucursales);
     }
 

@@ -1,0 +1,84 @@
+package bo.aportaya.cumplimiento.cribados.aplicacion;
+
+import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
+import bo.aportaya.cumplimiento.cribados.dominio.ParticipacionEnExpediente;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Supplier;
+import org.springframework.stereotype.Service;
+
+/**
+ * CU-143 paso 6a (E7) · la puerta de toda decision del oficial sobre una coincidencia: antes de escribir, los cuatro ojos.
+ * Quien abrio, cargo o envio el expediente no la resuelve ni pide datos, aunque ademas sea oficial. Lo sabe publicidad; se le
+ * pregunta FUERA de la transaccion y, si no contesta, no se decide.
+ */
+@Service
+public class CU143DecidirCoincidencia {
+
+    static final CodigoError INTERVINO = CodigoError.de(143, 15);
+    static final CodigoError SIN_SABER = CodigoError.de(143, 8);
+
+    private final CU143ConsultarCribado consultar;
+    private final ParticipacionEnExpediente participacion;
+    private final CU143ResolverCribado resolver;
+    private final CU143PedirDatos pedirDatos;
+
+    public CU143DecidirCoincidencia(
+            CU143ConsultarCribado consultar,
+            ParticipacionEnExpediente participacion,
+            CU143ResolverCribado resolver,
+            CU143PedirDatos pedirDatos) {
+        this.consultar = consultar;
+        this.participacion = participacion;
+        this.resolver = resolver;
+        this.pedirDatos = pedirDatos;
+    }
+
+    /** 403: intervino en el expediente. */
+    public static final class Intervino extends ErrorDeNegocio {
+        private static final long serialVersionUID = 1L;
+
+        public Intervino() {
+            super(INTERVINO, "Cargaste o enviaste este expediente: la coincidencia la resuelve otra persona.");
+        }
+    }
+
+    /** 503: publicidad no dijo quien intervino. */
+    public static final class NoSeSupoQuienIntervino extends ErrorDeNegocio {
+        private static final long serialVersionUID = 1L;
+
+        public NoSeSupoQuienIntervino() {
+            super(
+                    SIN_SABER,
+                    "No pudimos comprobar quien cargo el expediente. No cambio nada: proba de nuevo en unos minutos.");
+        }
+    }
+
+    /** @return vacio si el cribado no existe (404) */
+    public Optional<FichaDeCribado> resolver(
+            UUID cribadoId, String decision, String fundamento, String evidencia, ContextoSesion ctx) {
+        return siEsAjeno(cribadoId, ctx, () -> resolver.ejecutar(cribadoId, decision, fundamento, evidencia, ctx));
+    }
+
+    public Optional<FichaDeCribado> pedirDatos(
+            UUID cribadoId, List<String> datos, String fundamento, ContextoSesion ctx) {
+        return siEsAjeno(cribadoId, ctx, () -> pedirDatos.ejecutar(cribadoId, datos, fundamento, ctx));
+    }
+
+    private Optional<FichaDeCribado> siEsAjeno(
+            UUID cribadoId, ContextoSesion ctx, Supplier<Optional<FichaDeCribado>> decidir) {
+        Optional<FichaDeCribado> ficha = consultar.ejecutar(cribadoId, ctx);
+        if (ficha.isEmpty()) {
+            return ficha;
+        }
+        return switch (participacion.de(ficha.get().referenciaId(), ctx.usuarioId())) {
+            case INTERVINO -> throw new Intervino();
+            case SIN_SABER -> throw new NoSeSupoQuienIntervino();
+            case NO_INTERVINO -> decidir.get();
+        };
+    }
+}

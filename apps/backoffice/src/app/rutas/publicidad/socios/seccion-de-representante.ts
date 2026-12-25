@@ -34,7 +34,7 @@ const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     }
   `,
   styles: `
-    :host { display: grid; gap: var(--s3); }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
     .titulo { font: var(--t-titulo-3); margin: 0; }
     .nota { color: var(--text-2); margin: 0; font: var(--t-cuerpo-chico); }
     .fila { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin: 0; }
@@ -45,7 +45,8 @@ const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export class SeccionDeRepresentante {
   readonly expediente = input.required<ExpedienteDeSocio>()
   readonly editable = input(true)
-  readonly cambio = output<ExpedienteDeSocio>()
+  /** El expediente como quedó; vacío si hay que volver a pedirlo. */
+  readonly cambio = output<ExpedienteDeSocio | undefined>()
 
   private readonly acciones = accionesDeExpediente()
   protected readonly t = t
@@ -66,13 +67,14 @@ export class SeccionDeRepresentante {
     this.enviando.set(true)
     this.rechazo.set(null)
     try {
-      const e = await this.acciones.designarRepresentante(this.expediente().socioId, this.correo().trim())
+      const e = await this.acciones.designarRepresentante(this.expediente().socioId, this.expediente().version ?? 0, this.correo().trim())
       this.correo.set('')
       this.intento.set(false)
       this.cambio.emit(e)
     } catch (x) {
       const r = traducirRechazo(x)
       this.rechazo.set(r.estado === 404 ? { ...r, mensaje: t.noExiste, campo: 'representante' } : r)
+      if (r.codigo === 'AP-CU143-13') this.cambio.emit(undefined) // otra persona cambió algo: se trae lo último
     } finally {
       this.enviando.set(false)
     }

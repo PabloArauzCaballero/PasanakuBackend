@@ -37,16 +37,29 @@ public class CU67DisolverGrupo {
     private final DisolucionRepositorio disoluciones;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final InterruptorDeReemplazoYDisolucion interruptor;
 
-    public CU67DisolverGrupo(Datos datos, DisolucionRepositorio disoluciones, Outbox outbox, Reloj reloj) {
+    public CU67DisolverGrupo(
+            Datos datos,
+            DisolucionRepositorio disoluciones,
+            Outbox outbox,
+            Reloj reloj,
+            InterruptorDeReemplazoYDisolucion interruptor) {
         this.datos = datos;
         this.disoluciones = disoluciones;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.interruptor = interruptor;
+    }
+
+    /** Antes de preguntarles las cifras a sus duenos: apagado, no se molesta a nadie ni se toca nada. */
+    void exigirHabilitada() {
+        interruptor.exigirDisolucion();
     }
 
     @Transactional
     public SalidaDisolucion iniciar(EntradaDisolucion entrada, ContextoSesion ctx) {
+        exigirHabilitada();
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
@@ -120,6 +133,7 @@ public class CU67DisolverGrupo {
      */
     @Transactional
     public SalidaCierre cerrar(UUID disolucionId, ContextoSesion ctx) {
+        exigirHabilitada();
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {

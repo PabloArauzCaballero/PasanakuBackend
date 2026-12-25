@@ -22,7 +22,7 @@ describe('SeccionDeRepresentante · CU-143', () => {
       boton(f.nativeElement, 'Designar representante')!.click()
       await esperar(f)
       const p = http.expectOne(`${EXP}/representante-legal`)
-      expect(p.request.body).toEqual({ correo: 'rep@ejemplo.invalid' })
+      expect(p.request.body).toEqual({ version: 3, correo: 'rep@ejemplo.invalid' })
       p.flush(errorApi(codigo), { status: estado, statusText: 'x' })
       await esperar(f)
       expect(f.nativeElement.querySelector('ap-campo')!.textContent).toContain(dice)

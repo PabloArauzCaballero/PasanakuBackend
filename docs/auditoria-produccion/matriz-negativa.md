@@ -4,25 +4,25 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**329 con prueba negativa · 0 huecos** sobre 329 endpoints con identificador de recurso.
+**353 con prueba negativa · 0 huecos** sobre 353 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
 | aportes | 24 | 0 |
 | auditoria | 14 | 0 |
 | conversaciones | 21 | 0 |
-| cumplimiento | 14 | 0 |
+| cumplimiento | 15 | 0 |
 | entregas | 13 | 0 |
 | erp | 11 | 0 |
-| garantia | 16 | 0 |
+| garantia | 17 | 0 |
 | grupos | 27 | 0 |
-| identidad | 38 | 0 |
+| identidad | 41 | 0 |
 | inversiones | 9 | 0 |
 | kyc | 10 | 0 |
 | notificaciones | 6 | 0 |
 | nucleo-financiero | 28 | 0 |
 | organizador | 18 | 0 |
-| publicidad | 57 | 0 |
+| publicidad | 76 | 0 |
 | tarifas | 11 | 0 |
 | transparencia | 12 | 0 |
 
@@ -74,6 +74,7 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | publicidad | calificarCompra | CU141RechazosTest.java#compraAjena (declarado) |
 | publicidad | responderResena | CU141RechazosTest.java#responderSinRepresentar (declarado) |
 | publicidad | denunciarResena | CU141RechazosTest.java#denunciarInvisible (declarado) |
+| publicidad | consultarParticipacionEnExpediente | CU143CoincidenciasTest.java#quienIntervino (coincidencias.intervino) |
 | publicidad | subirDocumentoDeSocio | CU143DocumentosDelExpedienteTest.java#expedienteAjeno (declarado) |
 | publicidad | descargarDocumentoDeSocio | DocumentoDeSocioWebTest.java#descargar (declarado) |
 | publicidad | cargarImportacionDeCatalogo | ImportacionDeCatalogoWebTest.java#cargarRechazos (declarado) |

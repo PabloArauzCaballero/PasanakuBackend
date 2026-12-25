@@ -59,6 +59,8 @@ aceptan lo que los servicios reales rechazan (C3, C6).
 | D3 | Orden credenciales/catálogo: el pedido del 2026-12-05 exigía catálogo antes | Manda el pedido nuevo: alcanza con aprobado + paquete | Usuario |
 | D4 | Datos para una cuenta nueva (L3-A7) | Los declara quien invita (teléfono y fecha de nacimiento), como GU-17 con los operadores; solo si el correo no tiene cuenta | Usuario / legal |
 | D5 | Umbral 20 % y si alcanza el nivel de KYC exigido | Configuración | Cumplimiento |
+| D10 | Nivel de identidad del representante: ¿alcanza BASICO o hay que construir cómo se obtiene INTERMEDIO? | **Decidido** (2026-12-25, trasladado por la orquestadora): BASICO, declarado en la configuración | Usuario |
+| D11 | ¿Quien trabaja en algunas sucursales puede ver o mover el dinero del negocio? | **No** (decisión provisoria de la orquestadora, 2026-12-25; el usuario puede cambiarla) | Usuario |
 | D6 | «Quien carga no aprueba» | No aprueba nadie que haya cargado **algo** del expediente, no solo quien lo abrió | Usuario |
 
 ## H1 — Reproducción real
@@ -122,7 +124,7 @@ aceptan lo que los servicios reales rechazan (C3, C6).
 **CA:** cuatro estados resueltos en cada vista. **DoD:** igual al hito.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Asistente único con pasos y estado | Se recorre entero con teclado | specs backoffice | A MEDIAS |
+| H4.S1.M1 | Asistente único con pasos y estado | Se recorre entero con teclado | `e2e/socios/alta-con-teclado.e2e.ts` | HECHO |
 | H4.S1.M2 | Paquetes en el backoffice | Crear, editar y asignar | specs backoffice | HECHO |
 | H4.S1.M3 | Portal: usuarios y permisos | Invitar, editar, reenviar, revocar, conflicto de versión | specs portal | HECHO |
 | H4.S1.M4 | Capturas miradas y corregidas | Sin P0/P1 propios | artifact | HECHO |
@@ -136,7 +138,7 @@ aceptan lo que los servicios reales rechazan (C3, C6).
 |---|---|---|---|---|
 | H5.S1.M1 | Recorrido real con matriz negativa | Los siete casos del encargo | `evidencia/` | HECHO |
 | H5.S1.M2 | Gates del CI en local | Verde o declarado | `evidencia/` | HECHO |
-| H5.S1.M3 | Reporte y PR | PR abierto, sin fusionar | URL | HECHO |
+| H5.S1.M3 | Reporte y PR | PR abierto, sin fusionar | URL | A MEDIAS |
 
 ### H5.S2 — Integración con E3 (agregada: sus sucursales reales en lugar del doble)
 **CA:** cada operación del negocio exige su permiso, su sucursal y el cupo del paquete. **DoD:** suites de publicidad y portal.
@@ -146,6 +148,55 @@ aceptan lo que los servicios reales rechazan (C3, C6).
 | H5.S2.M2 | Tope de sucursales y sucursal del mismo negocio en la base (R-PUB-32, R-PUB-33) | La base rechaza sin pasar por Java | `*CU168*`, `*CU145*` | HECHO |
 | H5.S2.M3 | El menú y los botones del portal por permiso | A medida ve solo lo suyo | specs del portal | HECHO |
 | H5.S2.M4 | Chat según permiso y paquete | El aviso a conversaciones no habilita de más | `*CU145DifundirMiembros*` | HECHO |
+
+### H5.S3 — Revisión de R4 y unión con #977 (agregada)
+**CA:** cada falla ejecutada por la revisora deja de ocurrir y tiene su prueba. **DoD:** suites y recorrido real en verde.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H5.S3.M1 | Dos invitaciones a la vez a la misma persona | Una entra entera, la otra 409 | `CU145InvitacionesSimultaneasTest` | HECHO |
+| H5.S3.M2 | Decidir y designar sobre lo que se miró | Documento reemplazado → 409 | `CU143CargarExpedienteTest` y recorrido 6 | HECHO |
+| H5.S3.M3 | Permiso en CU-141 y CU-142 | Sin permiso 403 | `CU141CU142ActorAjenoTest` | HECHO |
+| H5.S3.M4 | Cambiar la cuenta bancaria, aparte de retirar | Quien solo retira no la cambia | `CU145InvitacionesSimultaneasTest` | HECHO |
+| H5.S3.M5 | CU-165 → CU-175 | Sin número repetido | `verificar_boveda.py` | HECHO |
+| H5.S3.M6 | Unión sobre `3b9c6bf41` | El esquema aplica sobre vacía, `dev` y #977 | `migra` ×3 | HECHO |
+| H5.S3.M7 | Que el alta termine con una persona verificada de verdad | El representante cumple el nivel | recorrido 0 a 3 | HECHO |
+| H5.S3.M8 | Pruebas con rol real según `verificar_rol_real.py` de T1 | El verificador pasa | sobre la unión con #977 (`d6e7bb5c2`): salida 0 | HECHO |
+
+### H5.S4 — Listas simuladas en TEST y pantallas contra servicios reales (agregada)
+**CA:** un alta termina en TEST con datos inventados, avisando siempre que el control no fue real. **DoD:** suites, recorrido y pantallas reales.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H5.S4.M1 | Prenderlas solo por variable; en producción no arranca | Sin variable, 503 | `DobleDeListasSoloFueraDeProduccionTest` | HECHO |
+| H5.S4.M2 | Cada resultado guarda que fue simulado; en producción no alcanza para aprobar | La marca no se puede cambiar | `CU143CribadoDeContraparteTest`, `CU143ListasSimuladasTest` | HECHO |
+| H5.S4.M3 | Cartel en el control y en la decisión | Se ve también ya aprobado | `aviso-de-listas-simuladas.spec.ts`, capturas | HECHO |
+| H5.S4.M4 | Sin coincidencia, con coincidencia y fuente caída, con datos inventados | Los tres responden distinto | recorrido, pasos 5 y 14 | HECHO |
+| H5.S4.M5 | Las pantallas contra los servicios reales | Alta, aprobación, invitación y subusuario sin simulado | `recorrido/pantallas-reales.cjs` | HECHO |
+| H5.S4.M6 | El aviso al chat por Kafka real | Permiso, paquete y revocación llegan al chat | recorrido, paso 15 | HECHO |
+| H5.S4.M7 | Observaciones menores de R4 | Decidir sin versión → 400; mensaje de teléfono neutro; una sola espera de animaciones | `ExpedienteDeSocioWebTest`, specs | HECHO |
+| H5.S4.M8 | Propuesta de paquetes para que elija el usuario | Contenido y topes, sin precios | `PROPUESTA-PAQUETES.md` | HECHO |
+
+### H5.S5 — Unión con #977 y #993, y dinero por sucursal (agregada)
+**CA:** las dos ramas conviven sin perder comportamiento y nadie limitado a una sucursal toca el dinero del negocio. **DoD:** suites, recorrido y pantallas sobre la unión.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H5.S5.M1 | Unir `d6e7bb5c2` y `c5aa4103e` | Compila, suites en verde | publicidad, identidad, cumplimiento, conversaciones | HECHO |
+| H5.S5.M2 | Saldo, retiro y cuenta bancaria solo con todas las sucursales (D11) | 422 al darlo; al usarlo no vale aunque la fila exista | `CU145PermisosDelUsuarioTest`, recorrido 12 y 15 | HECHO |
+| H5.S5.M3 | El portal no ofrece dinero a quien trabaja en algunas sucursales | Se desmarca y se explica | `editor-de-acceso.spec.ts` | HECHO |
+| H5.S5.M4 | Sesión cortada: va al ingreso y dice qué pasó | No dice «no representás a ningún negocio» | specs y pantallas reales, paso 11 | HECHO |
+
+### H5.S6 — Coincidencias, personas sin rol y aviso de persona expuesta (agregada, pedida por la orquestadora)
+**CA:** ninguna coincidencia, persona sin rol ni negocio sin administrador queda sin alguien que lo vea y pueda resolverlo. **DoD:** suites, recorrido y pantallas reales.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H5.S6.M1 | El oficial descarta, confirma o pide datos, con motivo y evidencia | Quien cargó no decide; quien carga no ve el motivo | `CU143DecidirCoincidenciaTest`, recorrido 14 | HECHO |
+| H5.S6.M2 | Pantalla del oficial | Tres anchos, dos temas, teclado | `e2e/coincidencias.e2e.ts`, pantallas reales | HECHO |
+| H5.S6.M3 | Abrir los documentos de un alta | El oficial y el operador los descargan | `seccion-de-documentos.spec.ts`, pantallas reales | HECHO |
+| H5.S6.M4 | Un vínculo sin rol no pasa; el operador le da uno en un paso | Reglas de invitar, versión y bitácora | `CU145AsignarRolTest`, recorrido 16 | HECHO |
+| H5.S6.M5 | Negocio sin administrador visible en la bandeja | Aunque no esté en lo cargado | `bandeja-de-socios.spec.ts`, recorrido 16 | HECHO |
+| H5.S6.M6 | Cumplimiento escucha `kyc.verificacion_requiere_cumplimiento` | Una alerta por persona, aunque el aviso se repita | `CU03AvisoDePepTest`, recorrido 17 | HECHO |
+| H5.S6.M7 | Un resultado dudoso con indicio también avisa, «sin confirmar» (commit aparte) | No bloquea a nadie | `CUVerificacionAutomaticaTest`, `CU03AvisoDePepTest` | HECHO |
+
+M7 de H5.S3 se destrabó con la decisión D10: BASICO, el nivel que kyc otorga.
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

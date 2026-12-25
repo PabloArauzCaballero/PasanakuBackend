@@ -97,12 +97,22 @@ export async function prepararPortal(page: Page, opciones: { rol?: Rol; nivel?: 
   return vigia
 }
 
-/** Espera a que las animaciones finitas (la entrada de la vista, 220 ms) terminen: axe y las capturas miden el reposo. */
+/**
+ * Espera el reposo: que no quede NINGUNA animación finita, tampoco las que empiezan cuando termina otra o al llegar los
+ * datos. Esperar solo las que ya habían empezado dejaba a axe midiendo colores a medio aparecer (P2 de R4). Sin pausas
+ * fijas: dos cuadros seguidos sin animaciones.
+ */
 export async function esperarAnimaciones(page: Page): Promise<void> {
-  // Un clic vuelve antes de que la vista pinte: sin estos dos cuadros la animación de entrada todavía no existe y se mide a
-  // medio aparecer (axe leía el contraste de un cajón transparente).
-  await page.evaluate(() => new Promise((listo) => requestAnimationFrame(() => requestAnimationFrame(() => listo(null)))))
-  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))))
+  await page.evaluate(async () => {
+    const finitas = () => document.getAnimations().filter((a) => a.playState !== 'finished' && a.effect?.getTiming().iterations !== Infinity)
+    const cuadro = () => new Promise((listo) => requestAnimationFrame(listo))
+    for (let quietos = 0; quietos < 2; ) {
+      const vivas = finitas()
+      await Promise.all(vivas.map((a) => a.finished.catch(() => undefined)))
+      await cuadro()
+      quietos = vivas.length || finitas().length ? 0 : quietos + 1
+    }
+  })
 }
 
 /** Espera a que la vista termine de cargar (sin esqueletos a la vista) y quede quieta. */

@@ -24,14 +24,15 @@ const t = textosSocios.revision
     }
   `,
   styles: `
-    :host { display: grid; gap: var(--s3); }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
     p { margin: 0; color: var(--text-2); }
     ap-boton { justify-self: start; }
   `,
 })
 export class SeccionDeRevision {
   readonly expediente = input.required<ExpedienteDeSocio>()
-  readonly cambio = output<void>()
+  /** El expediente como quedó; vacío si hay que volver a pedirlo. */
+  readonly cambio = output<ExpedienteDeSocio | undefined>()
 
   private readonly acciones = accionesDeExpediente()
   protected readonly t = t
@@ -44,12 +45,11 @@ export class SeccionDeRevision {
     this.enviando.set(true)
     this.rechazo.set(null)
     try {
-      await this.acciones.enviarARevision(this.expediente().socioId, this.expediente().version ?? 0)
-      this.cambio.emit()
+      this.cambio.emit(await this.acciones.enviarARevision(this.expediente().socioId, this.expediente().version ?? 0))
     } catch (e) {
       const r = traducirRechazo(e)
       this.rechazo.set(r)
-      if (r.estado === 409) this.cambio.emit()
+      if (r.estado === 409) this.cambio.emit(undefined)
     } finally {
       this.enviando.set(false)
     }

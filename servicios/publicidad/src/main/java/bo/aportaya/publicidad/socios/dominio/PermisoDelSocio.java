@@ -18,6 +18,8 @@ public enum PermisoDelSocio {
     VENTAS_ENTREGAR(VENTAS_VER),
     BILLETERA_VER(null),
     BILLETERA_RETIRAR(BILLETERA_VER),
+    /** Cambiar a que cuenta va el dinero: aparte de retirar, para que nadie de uno creyendo que da el otro. */
+    CUENTA_BANCARIA_GESTIONAR(BILLETERA_VER),
     RESENAS_VER(null),
     RESENAS_RESPONDER(RESENAS_VER),
     SUGERENCIAS_VER(null),
@@ -28,6 +30,13 @@ public enum PermisoDelSocio {
     PERFIL_EDITAR(PERFIL_VER),
     PUBLICIDAD_GESTIONAR(null),
     USUARIOS_ADMINISTRAR(null);
+
+    /**
+     * El dinero es de TODO el negocio: no hay saldo por sucursal. Quien trabaja solo en algunas no lo ve, no lo retira ni
+     * cambia a que cuenta va ({@link AccesoDelSocio}).
+     */
+    public static final Set<PermisoDelSocio> DE_DINERO =
+            Set.copyOf(EnumSet.of(BILLETERA_VER, BILLETERA_RETIRAR, CUENTA_BANCARIA_GESTIONAR));
 
     private final PermisoDelSocio requiere;
 

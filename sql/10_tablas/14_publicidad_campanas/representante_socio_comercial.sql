@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS publicidad.representante_socio_comercial (
   registrado_por                     UUID NOT NULL,
   creado_en                          TIMESTAMPTZ DEFAULT now() NOT NULL,
   version                            INTEGER,
+  version_difundida                  INTEGER,
   CONSTRAINT pk_representante_socio_comercial PRIMARY KEY (id),
   CONSTRAINT ck_representante_socio_comercial_estado CHECK (estado IN ('ACTIVO', 'REVOCADO')),
   CONSTRAINT ck_representante_socio_comercial_rol CHECK (rol IN ('ADMIN', 'ATENCION', 'A_MEDIDA', 'VENTAS')),

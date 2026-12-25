@@ -103,6 +103,25 @@ abstract class FixturaDeSocios {
                 .get(0, UUID.class);
     }
 
+    /** Un usuario limitado a esas sucursales (fixtura). */
+    static UUID limitado(UUID socio, String rol, UUID... sucursales) {
+        UUID u = vinculado(socio, rol);
+        fixtura.execute(
+                "UPDATE publicidad.representante_socio_comercial SET alcance_sucursales = 'ELEGIDAS' WHERE usuario_id = ?",
+                u);
+        for (UUID s : sucursales) {
+            fixtura.execute(
+                    """
+                    INSERT INTO publicidad.sucursal_usuario_socio (representante_socio_comercial_id, sucursal_id, otorgado_por, otorgado_en)
+                    SELECT id, ?, ?, now() FROM publicidad.representante_socio_comercial WHERE usuario_id = ?
+                    """,
+                    s,
+                    u,
+                    u);
+        }
+        return u;
+    }
+
     static ContextoSesion portal(UUID usuarioId) {
         return ContextoSesion.de(
                 usuarioId, "ANUNCIANTE", new Traza(UUID.randomUUID().toString()));

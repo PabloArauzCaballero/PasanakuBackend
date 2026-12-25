@@ -1,0 +1,117 @@
+{
+  "servicio": "garantia",
+  "operacion": "verVistaPreviaDeDisolucion",
+  "metodo": "get",
+  "ruta": "/garantia/grupos/{grupoId}/disolucion/vista-previa",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "masaARepartir": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "totalADevolver": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "totalACobrar": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "liquidaciones": [
+          {
+            "participanteId": "f6ac8be9-1b54-4b09-8df8-00e0120116f2",
+            "aportado": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "recibido": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "aDevolver": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "aCobrarle": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ],
+        "alcanza": true,
+        "alcanzaConLoQueHay": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "masaARepartir": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "totalADevolver": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "totalACobrar": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "liquidaciones": [],
+        "alcanza": false,
+        "alcanzaConLoQueHay": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "masaARepartir": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "totalADevolver": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "totalACobrar": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "liquidaciones": [
+          {
+            "participanteId": "f6ac8be9-1b54-4b09-8df8-00e0120116f2",
+            "aportado": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "recibido": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "aDevolver": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "aCobrarle": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ],
+        "alcanza": true,
+        "alcanzaConLoQueHay": true
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU67-05",
+        "mensaje": "Grupo no administrado",
+        "detalle": {},
+        "trazaId": "traza-verVistaPreviaDeDisolucion-rechazo"
+      }
+    }
+  }
+}

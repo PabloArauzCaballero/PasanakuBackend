@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core'
 import { Router, RouterLink } from '@angular/router'
 import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
@@ -12,9 +12,9 @@ import type { Tono } from '@aportaya/ui/tono/tono'
 import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import type { ColumnaExportable } from '@aportaya/ui/exportar-listado/exportar'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
+import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
-import { filtroEnElServidor } from '../dominio/lotes-por-cursor'
-import { TAMANO_DE_LOTE_DE_EXPEDIENTES, lotesDeExpedientes } from './dominio/expedientes'
+import { TAMANO_DE_LOTE_DE_EXPEDIENTES, lotesDeExpedientes, recursoSinAdministrador } from './dominio/expedientes'
 import { ESTADOS_DE_EXPEDIENTE, type EstadoExpediente, type ExpedienteEnLista } from './dominio/tipos'
 import { textosSocios } from './textos'
 
@@ -29,13 +29,20 @@ export const TONO_DE_EXPEDIENTE: Record<EstadoExpediente, Tono> = { BORRADOR: 'n
 @Component({
   selector: 'ap-bandeja-de-socios',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeFila, Boton, CabeceraDePagina, ChipEstado, Fecha, Icono, ListadoDeDatos, RouterLink, TarjetaKPI],
+  imports: [AccionesDeFila, Alerta, Boton, CabeceraDePagina, ChipEstado, Fecha, Icono, ListadoDeDatos, RouterLink, TarjetaKPI],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Publicidad" [titulo]="t.bandeja.titulo" [descripcion]="t.bandeja.proposito">
         <a acciones class="enlace" routerLink="/publicidad/socios/paquetes">{{ t.bandeja.paquetes }}</a>
         <ap-boton acciones variante="primario" icono="mas" (pulsado)="nuevo()">{{ t.bandeja.nuevo }}</ap-boton>
       </ap-cabecera-de-pagina>
+      @if (sinAdministrador.error()) { <ap-alerta tono="aviso">{{ t.bandeja.noSePudoContar }}</ap-alerta> }
+      @else if (cuantosSinAdministrador(); as n) {
+        <ap-alerta tono="aviso">
+          <span class="aviso">{{ t.bandeja.avisoSinAdministrador(n, haySinContar()) }}
+            @if (!soloSinAdministrador()) { <ap-boton tamano="sm" (pulsado)="listado.filtrar('sinAdministrador', 'true')">{{ t.bandeja.verSinAdministrador }}</ap-boton> }</span>
+        </ap-alerta>
+      }
       @if (lotes.carga().tipo === 'lista') {
         <div class="cifras">
           <ap-tarjeta-kpi etiqueta="Cargados" [valor]="'' + lotes.filas().length" icono="lista" [pista]="lotes.hayMas() ? 'Hay más en el servidor' : 'Todos los del filtro'" />
@@ -55,7 +62,7 @@ export const TONO_DE_EXPEDIENTE: Record<EstadoExpediente, Tono> = { BORRADOR: 'n
         <ng-template #celda let-e let-columna="columna">
           @switch (columna.clave) {
             @case ('razonSocial') { <span class="nombre"><ap-icono nombre="banco" tamano="s4" />{{ e.razonSocial }}</span> }
-            @case ('estado') { <ap-chip-estado [tono]="tono(e)">{{ textoDeEstado(e) }}</ap-chip-estado> }
+            @case ('estado') { <span class="chips"><ap-chip-estado [tono]="tono(e)">{{ textoDeEstado(e) }}</ap-chip-estado> @if (e.sinAdministrador) { <ap-chip-estado tono="aviso">{{ t.bandeja.sinAdministrador }}</ap-chip-estado> }</span> }
             @case ('faltantes') { <span [class.completo]="e.faltantes === 0">{{ t.bandeja.faltan(e.faltantes) }}</span> }
             @case ('creadoEn') { <ap-fecha [iso]="e.creadoEn" /> }
             @default { {{ e[columna.clave] }} }
@@ -74,6 +81,8 @@ export const TONO_DE_EXPEDIENTE: Record<EstadoExpediente, Tono> = { BORRADOR: 'n
     .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
     .cifras { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
     .nombre { display: inline-flex; align-items: center; gap: var(--s2); max-width: 34ch; font-weight: 600; color: var(--text); white-space: normal; overflow-wrap: anywhere; }
+    .chips { display: inline-flex; flex-wrap: wrap; justify-content: inherit; gap: var(--s1); }
+    .aviso { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
     .completo { color: var(--text-2); }
     .enlace { color: var(--brand-texto); font: var(--t-cuerpo-fuerte); text-decoration: none; min-height: var(--area-tactil); display: inline-flex; align-items: center; }
     .enlace:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
@@ -85,6 +94,10 @@ export class BandejaDeSocios {
   private readonly router = inject(Router)
   protected readonly t = t
   protected readonly lotes = lotesDeExpedientes()
+  protected readonly sinAdministrador = recursoSinAdministrador()
+  protected readonly cuantosSinAdministrador = computed(() => (this.sinAdministrador.hasValue() ? this.sinAdministrador.value().items.length : 0))
+  protected readonly haySinContar = computed(() => this.sinAdministrador.hasValue() && !!this.sinAdministrador.value().proximoCursor)
+  protected readonly soloSinAdministrador = computed(() => this.listado.selectores().some((s) => s.nombre === 'sinAdministrador' && s.valor === 'true'))
   protected readonly tamanoDeLote = TAMANO_DE_LOTE_DE_EXPEDIENTES
   protected readonly porId = (e: ExpedienteEnLista) => e.socioId
   protected readonly tono = (e: ExpedienteEnLista) => TONO_DE_EXPEDIENTE[e.estado]
@@ -97,6 +110,7 @@ export class BandejaDeSocios {
     camposDeBusqueda: ['razonSocial', (e) => t.estados[e.estado]],
     filtros: [
       { nombre: 'estado', etiqueta: 'Estado', valor: (e) => e.estado, opciones: ESTADOS_DE_EXPEDIENTE.map((v) => ({ valor: v, texto: t.estados[v] })), ayuda: 'Se consulta al servidor.' },
+      { nombre: 'sinAdministrador', etiqueta: t.bandeja.filtroAdministrador, valor: (e) => String(e.sinAdministrador), opciones: [{ valor: 'true', texto: t.bandeja.sinAdministrador }], ayuda: 'Se consulta al servidor.' },
     ],
     valorParaOrden: (e, clave) => (e as Record<string, unknown>)[clave],
   })
@@ -111,12 +125,18 @@ export class BandejaDeSocios {
     { clave: 'razonSocial', titulo: 'Razón social' },
     { clave: 'estado', titulo: 'Estado', valor: (e) => t.estados[e.estado] },
     { clave: 'faltantes', titulo: 'Requisitos faltantes' },
+    { clave: 'sinAdministrador', titulo: 'Sin administrador', valor: (e) => (e.sinAdministrador ? 'Sí' : 'No') },
     { clave: 'creadoEn', titulo: 'Abierto' },
   ]
 
   constructor() {
     inject(ExplicadorDeVista).fijar(t.bandeja.proposito)
-    filtroEnElServidor(this.listado, this.lotes)
+    // Los dos filtros viajan juntos: cambiar uno no olvida el otro.
+    const elegidos = computed(() => JSON.stringify(Object.fromEntries(this.listado.selectores().filter((s) => s.valor).map((s) => [s.nombre, s.valor]))))
+    effect(() => {
+      const filtros = JSON.parse(elegidos()) as Record<string, string>
+      untracked(() => this.lotes.recargar(filtros))
+    })
   }
 
   protected nuevo(): void {

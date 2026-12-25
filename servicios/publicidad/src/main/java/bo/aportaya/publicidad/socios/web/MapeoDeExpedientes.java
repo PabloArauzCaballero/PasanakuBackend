@@ -66,6 +66,7 @@ public final class MapeoDeExpedientes {
                 .beneficiarios(v.beneficiarios().stream()
                         .map(MapeoDeExpedientes::beneficiario)
                         .toList())
+                .listasSimuladas(v.listasSimuladas())
                 .resueltoEn(f.resueltoEn());
         if (f.representanteLegalId() != null) {
             salida.representanteLegal(new ExpedienteDeSocioRepresentanteLegal(
@@ -148,7 +149,8 @@ public final class MapeoDeExpedientes {
                         PaginaDeExpedientesItemsInner.EstadoEnum.fromValue(
                                 f.resumen().estado()),
                         f.faltantes(),
-                        f.resumen().creadoEn()))
+                        f.resumen().creadoEn(),
+                        f.resumen().sinAdministrador()))
                 .toList());
         p.proximoCursor().ifPresent(salida::proximoCursor);
         return salida;

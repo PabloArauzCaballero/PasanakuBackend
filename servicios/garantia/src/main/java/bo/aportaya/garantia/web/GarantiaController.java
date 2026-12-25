@@ -4,20 +4,24 @@ import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.CU67DisolverConCifrasDeSusDuenos;
 import bo.aportaya.garantia.aplicacion.CU67DisolverGrupo;
+import bo.aportaya.garantia.aplicacion.ConsultarGruposTrabados;
 import bo.aportaya.garantia.web.generado.GarantiaApi;
 import bo.aportaya.garantia.web.generado.modelo.AprobarReemplazo200Response;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDevolucionFondo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDisolucion;
+import bo.aportaya.garantia.web.generado.modelo.PaginaDeGruposTrabados;
 import bo.aportaya.garantia.web.generado.modelo.SalidaCierreDisolucion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDevolucionFondo;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDisolucion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaReemplazo;
+import bo.aportaya.garantia.web.generado.modelo.VistaPreviaDeDisolucion;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -38,18 +42,37 @@ public class GarantiaController implements GarantiaApi {
     private final CU67DisolverConCifrasDeSusDuenos cu67ConCifras;
     private final SesionDeLaPeticion sesion;
     private final AdministradorDelGrupo administrador;
+    private final ObjectProvider<ConsultarGruposTrabados> trabados;
 
     public GarantiaController(
             CU66ReemplazarParticipante cu66,
             CU67DisolverGrupo cu67,
             CU67DisolverConCifrasDeSusDuenos cu67ConCifras,
             SesionDeLaPeticion sesion,
-            AdministradorDelGrupo administrador) {
+            AdministradorDelGrupo administrador,
+            ObjectProvider<ConsultarGruposTrabados> trabados) {
         this.cu66 = cu66;
         this.cu67 = cu67;
         this.cu67ConCifras = cu67ConCifras;
         this.sesion = sesion;
         this.administrador = administrador;
+        this.trabados = trabados;
+    }
+
+    @Override
+    @Permiso("PARTICIPANTES_LEER")
+    public ResponseEntity<PaginaDeGruposTrabados> listarGruposTrabados(Integer pagina, Integer limite) {
+        Traza.marcarCasoDeUso("CU-66", "grupos-trabados");
+        var p = trabados.getObject().listar(pagina, limite, sesion.actual(), OrigenDeLaPeticion.ip());
+        return ResponseEntity.ok(MapeoDeGruposTrabados.pagina(p, pagina, limite));
+    }
+
+    @Override
+    @Permiso("BILLETERA_VER_TERCEROS")
+    public ResponseEntity<VistaPreviaDeDisolucion> verVistaPreviaDeDisolucion(UUID grupoId) {
+        Traza.marcarCasoDeUso("CU-67", grupoId.toString());
+        return ResponseEntity.ok(MapeoDeGruposTrabados.vistaPrevia(
+                trabados.getObject().vistaPrevia(grupoId, sesion.actual(), OrigenDeLaPeticion.ip())));
     }
 
     /**
@@ -66,11 +89,11 @@ public class GarantiaController implements GarantiaApi {
                 "El fondo ya no se devuelve a pedido: lo devuelve el sistema al cerrar el ciclo.");
     }
 
+    /** Lo aprueba la plataforma, no quien organiza el grupo: antes una sola persona lo proponia, aprobaba y ejecutaba. */
     @Override
-    @Permiso("GRUPO_ADMINISTRAR")
+    @Permiso("RIESGOS_GESTIONAR")
     public ResponseEntity<AprobarReemplazo200Response> aprobarReemplazo(UUID reemplazoId) {
         Traza.marcarCasoDeUso("CU-66", reemplazoId.toString());
-        administrador.exigirDelReemplazo(reemplazoId, sesion.actual());
 
         var respuesta = new AprobarReemplazo200Response();
         respuesta.setAprobado(cu66.aprobar(reemplazoId, sesion.actual()));

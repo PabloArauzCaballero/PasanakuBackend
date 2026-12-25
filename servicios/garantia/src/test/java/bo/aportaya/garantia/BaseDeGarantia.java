@@ -7,7 +7,9 @@ import bo.aportaya.garantia.aplicacion.CU29DevolverFondo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.CU67DisolverGrupo;
 import bo.aportaya.garantia.aplicacion.FirmezaDelExpediente;
+import bo.aportaya.garantia.aplicacion.InterruptorDeReemplazoYDisolucion;
 import bo.aportaya.garantia.infraestructura.ApelacionRepositorio;
+import bo.aportaya.garantia.infraestructura.BitacoraDeGarantia;
 import bo.aportaya.garantia.infraestructura.DeudaRepositorio;
 import bo.aportaya.garantia.infraestructura.DisolucionRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
@@ -81,6 +83,9 @@ abstract class BaseDeGarantia {
     /** DOBLE de `grupos` (regla 65): responde el titular, o «no se sabe», o cae. No es el colaborador real. */
     protected static final TitularesDeEnsayo titulares = new TitularesDeEnsayo();
 
+    /** Prendido solo en las pruebas: el flujo completo se sigue ejercitando aunque en los entornos este apagado. */
+    protected static final InterruptorDeReemplazoYDisolucion PRENDIDO = new InterruptorDeReemplazoYDisolucion(true);
+
     protected static CU66ReemplazarParticipante reemplazoCU;
     protected static CU67DisolverGrupo disolucionCU;
 
@@ -111,9 +116,18 @@ abstract class BaseDeGarantia {
                 new ApelacionDelDescargo(datos, expedientes, apelaciones, firmeza, outbox, RELOJ, Duration.ofDays(5));
         restriccionCU = new CU27RestringirDeudor(datos, gestion, fondos, deudas, expedientes, outbox, RELOJ, firmeza);
         devolucionCU = new CU29DevolverFondo(datos, fondos, outbox, Reloj.delSistema(), titulares);
-        reemplazoCU =
-                new CU66ReemplazarParticipante(datos, gestion, fondos, deudas, expedientes, outbox, Reloj.delSistema());
-        disolucionCU = new CU67DisolverGrupo(datos, new DisolucionRepositorio(), outbox, Reloj.delSistema());
+        reemplazoCU = new CU66ReemplazarParticipante(
+                datos,
+                gestion,
+                fondos,
+                deudas,
+                expedientes,
+                outbox,
+                RELOJ,
+                firmeza,
+                new BitacoraDeGarantia(),
+                PRENDIDO);
+        disolucionCU = new CU67DisolverGrupo(datos, new DisolucionRepositorio(), outbox, Reloj.delSistema(), PRENDIDO);
     }
 
     @BeforeEach

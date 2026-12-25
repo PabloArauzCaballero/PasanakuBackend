@@ -7,6 +7,7 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.publicidad.socios.aplicacion.ApoyoDeUsuariosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.AsignacionDeAcceso;
+import bo.aportaya.publicidad.socios.aplicacion.AsignarRolAVinculo;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb.EntradaExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.CU144CargarCatalogo;
@@ -78,6 +79,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
     CU144CargarCatalogo cu144;
     CU145UsuariosDelSocio cu145;
     CambiarAccesoDelUsuario cambios;
+    AsignarRolAVinculo asignarRol;
     CargarExpediente cargar;
     CribarExpediente cribar;
     CU175PaquetesDeSocio cu175;
@@ -97,7 +99,8 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         config = new ConfiguracionDeSocios(
                 List.of("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE"),
                 "INTERMEDIO",
-                new java.math.BigDecimal("20"));
+                new java.math.BigDecimal("20"),
+                true);
         expedientesRepo = new ExpedienteKybRepositorio();
         roles = new RolesDelSocio(new VinculosDelSocioRepositorio());
         // La categoria HOGAR de la semilla 27 (aplicar.sql no siembra): la misma fila, idempotente.
@@ -130,7 +133,13 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         cargar = new CargarExpediente(tx, expedientesRepo, cargaRepo, expedientes, accesos, config, Reloj.delSistema());
         cribar = new CribarExpediente(
                 tx, expedientesRepo, cargaRepo, expedientes, accesos, cumplimiento, Reloj.delSistema());
-        cu175 = new CU175PaquetesDeSocio(tx, roles, paquetesRepo, new BitacoraDelSocio(), Reloj.delSistema());
+        cu175 = new CU175PaquetesDeSocio(
+                tx,
+                roles,
+                paquetesRepo,
+                new BitacoraDelSocio(),
+                new bo.aportaya.publicidad.socios.infraestructura.DifusionDeMiembrosRepositorio(),
+                Reloj.delSistema());
         cu143 = new CU143AltaDeSocioConKyb(
                 tx, expedientesRepo, expedientes, cargaRepo, nucleo, new Outbox("publicidad"), Reloj.delSistema());
         documentos = new DocumentosDelExpediente(
@@ -146,6 +155,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         SucursalesDelSocio delNegocio = new SucursalesDelSocioRepositorio();
         cu145 = new CU145UsuariosDelSocio(tx, roles, usuariosRepo, accesos, delNegocio, apoyo);
         cambios = new CambiarAccesoDelUsuario(tx, usuariosRepo, accesos, delNegocio, apoyo);
+        asignarRol = new AsignarRolAVinculo(tx, usuariosRepo, accesos, delNegocio, apoyo);
         cu146 = new CU146PerfilDelSocio(tx, roles);
         cu147 = new CU147ProductosDelSocio(
                 tx,
@@ -195,7 +205,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
     }
 
     ExpedientesDeSocio.Vista designar(UUID socio, UUID usuario, ContextoSesion ctx) {
-        return cargar.designarRepresentante(socio, usuario, null, ctx);
+        return cargar.designarRepresentante(socio, usuario, null, version(socio), ctx);
     }
 
     ExpedientesDeSocio.Vista cribar(UUID socio, String clave, ContextoSesion ctx) {

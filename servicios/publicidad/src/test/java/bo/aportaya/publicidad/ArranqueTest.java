@@ -48,6 +48,7 @@ class ArranqueTest {
         // CU-167: el secreto de los codigos no tiene valor por omision; vacio = sin codigos, y el servicio arranca
         // igual.
         registro.add("PUBLICIDAD_ENTREGA_PEPPER", () -> "");
+        registro.add("SOCIOS_KYB_NIVEL_KYC_MINIMO", () -> "BASICO");
     }
 
     @Autowired

@@ -123,6 +123,7 @@ public class GestionRepositorio {
             Dinero deudaRetenida,
             boolean conservaTurno,
             String estado,
+            UUID propuestoPor,
             OffsetDateTime ahora) {
 
         UUID id = UUID.randomUUID();
@@ -136,6 +137,7 @@ public class GestionRepositorio {
                 .set(DSL.field("deuda_asumida_por_entrante", BigDecimal.class), deudaAsumida.monto())
                 .set(DSL.field("deuda_retenida_por_saliente", BigDecimal.class), deudaRetenida.monto())
                 .set(DSL.field("conserva_orden_de_turno", Boolean.class), conservaTurno)
+                .set(DSL.field("propuesto_por", UUID.class), propuestoPor)
                 .set(DSL.field("estado", String.class), estado)
                 .set(DSL.field("fecha", OffsetDateTime.class), ahora)
                 .execute();
@@ -159,13 +161,49 @@ public class GestionRepositorio {
                 .fetchOptional(0, UUID.class);
     }
 
-    public boolean cambiarEstadoDeReemplazo(DSLContext dsl, UUID id, String desde, String hacia) {
-        return dsl.update(DSL.table(DSL.name("garantia", "reemplazo_participante")))
-                        .set(DSL.field("estado", String.class), hacia)
-                        .where(DSL.field("id", UUID.class)
-                                .eq(id)
-                                .and(DSL.field("estado", String.class).eq(desde)))
-                        .execute()
+    /** {@code propuestoPor} nulo: de antes de que se guardara. */
+    public record Reemplazo(UUID id, UUID expedienteId, String estado, UUID propuestoPor, UUID aprobadoPor) {}
+
+    public java.util.Optional<Reemplazo> reemplazo(DSLContext dsl, UUID id) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT id, registro_id, estado, propuesto_por, aprobado_por
+                          FROM garantia.reemplazo_participante WHERE id = ?::uuid
+                        """,
+                        id)
+                .map(f -> new Reemplazo(
+                        f.get("id", UUID.class),
+                        f.get("registro_id", UUID.class),
+                        f.get("estado", String.class),
+                        f.get("propuesto_por", UUID.class),
+                        f.get("aprobado_por", UUID.class)));
+    }
+
+    /** La precondicion va en la escritura (y la base la repite, R-GAR-19): propuesto, y por otra persona. */
+    public boolean aprobarReemplazo(DSLContext dsl, UUID id, UUID quien, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        UPDATE garantia.reemplazo_participante
+                           SET estado = 'APROBADO', aprobado_por = ?::uuid, aprobado_en = ?::timestamptz
+                         WHERE id = ?::uuid AND estado = 'PROPUESTO' AND propuesto_por <> ?::uuid
+                        """,
+                        quien,
+                        ahora,
+                        id,
+                        quien)
+                == 1;
+    }
+
+    public boolean ejecutarReemplazo(DSLContext dsl, UUID id, UUID quien) {
+        return dsl.execute(
+                        """
+                        UPDATE garantia.reemplazo_participante SET estado = 'EJECUTADO', ejecutado_por = ?::uuid
+                         WHERE id = ?::uuid AND estado = 'APROBADO' AND propuesto_por <> ?::uuid AND aprobado_por <> ?::uuid
+                        """,
+                        quien,
+                        id,
+                        quien,
+                        quien)
                 == 1;
     }
 

@@ -141,8 +141,12 @@ public class PaquetesDeSocioRepositorio {
                         f.get("usuarios", Integer.class))));
     }
 
-    /** Bloquea la asignacion vigente: quien cuenta para sumar uno mas se ordena con los otros (R-PUB-32). */
+    /**
+     * Bloquea la asignacion vigente: quien cuenta para sumar uno mas se ordena con los otros (R-PUB-32). Primero el
+     * negocio, en el mismo orden que quien cambia el paquete: si no, un cambio en el medio dejaria la cuenta sin tope.
+     */
     public void bloquearVigente(DSLContext dsl, UUID socioId) {
+        dsl.fetch("SELECT id FROM publicidad.socio_comercial WHERE id = ?::uuid FOR SHARE", socioId);
         dsl.fetch(
                 """
                 SELECT id FROM publicidad.paquete_asignado_socio

@@ -101,10 +101,17 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 4.0.0
+  version: 5.0.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    5.0.0 (2026-12-25) · E7 · INCOMPATIBLE en dos cuerpos: `resolverExpedienteDeSocio` y `designarRepresentanteLegal` exigen la
+    `version` leida: se decide sobre los papeles que se miraron (subir un documento la cambia) y dos personas no designan a
+    dos representantes en silencio; una vieja responde 409 AP-CU143-13. Sin convivencia: el unico consumidor es el
+    backoffice, que se publica junto. Aditivo: permiso `CUENTA_BANCARIA_GESTIONAR`, aparte de retirar, y la interna
+    `consultarPermisosDeDinero`. Los paquetes pasan a CU-175 (antes CU-165), con sus codigos AP-CU175-xx.
 
 
     4.0.0 (2026-12-25) · MARKETPLACE E3 (CU-139, CU-140, CU-147, CU-167, CU-168, CU-169). INCOMPATIBLE en una operacion:
@@ -1339,6 +1346,7 @@ paths:
   #   AP-CU143-12  REPRESENTANTE_SIN_NOMBRE       · lo emite cumplimiento si le llega una persona sin nombre (publicidad siempre lo manda, E7)
   #   AP-CU143-13  VERSION_DESACTUALIZADA         · otra persona cambio el expediente mientras se editaba (E7)
   #   AP-CU143-14  BENEFICIARIOS_INVALIDOS        · la declaracion no cumple la cascada del D.S. 4904, art. 17 (E7)
+  #   AP-CU143-15  INTERVINO_EN_EL_EXPEDIENTE     · lo emite cumplimiento: quien cargo o envio no resuelve la coincidencia (E7)
   #   (AP-CU143-09 SOLO_SERVICIO · AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER los devuelve
   #    cumplimiento en `cribarContraparte` y `resolverCribado`; viven tambien aca porque CU-143 es de publicidad)
   #
@@ -1364,6 +1372,7 @@ paths:
   #   AP-CU145-14  SUCURSAL_DESCONOCIDA           · la sucursal no es de este negocio (E7)
   #   AP-CU145-15  DEMASIADOS_ENVIOS          · ya se le mandaron hoy las invitaciones que permite la politica (E7)
   #   AP-CU145-16  SIN_ROL_ASIGNADO           · 403: el vinculo es de antes de los roles; hay que volver a invitar a la persona con uno
+  #   AP-CU145-17  DINERO_SIN_TODAS_LAS_SUCURSALES · la billetera y la cuenta son de todo el negocio: no se dan a quien trabaja en algunas (E7)
   #
   # CU-175 · Definir los paquetes y habilitarle uno a un negocio (E7)
   #   AP-CU175-01  PAQUETE_NO_DISPONIBLE          · no existe o esta retirado
@@ -1457,6 +1466,7 @@ paths:
       summary: La bandeja de expedientes KYB del backoffice, del mas nuevo al mas viejo
       parameters:
         - { name: estado, in: query, required: false, schema: { type: string, enum: [BORRADOR, EN_REVISION, OBSERVADO, APROBADO, RECHAZADO] } }
+        - { name: sinAdministrador, in: query, required: false, description: 'true = solo los aprobados que hoy no tienen a nadie que administre', schema: { type: boolean, default: false } }
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
         - $ref: '#/components/parameters/CursorOpaco'
       responses:
@@ -1473,6 +1483,65 @@ paths:
         '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
         '401': { description: 'Sin sesion' }
 
+  /socios/coincidencias:
+    get:
+      operationId: listarCoincidenciasDeSocios     # CU-143 (E7): la bandeja del oficial de cumplimiento
+      summary: Las coincidencias en listas de negocios y beneficiarios que faltan resolver, de la mas vieja a la mas nueva
+      description: >-
+        Solo `OFICIAL_CUMPLIMIENTO`. Aca estan los nombres, que cumplimiento no guarda; la decision se toma en cumplimiento
+        (`resolverCribado`, `pedirDatosDeCribado`). `intervine` = esa persona cargo o envio el expediente y no puede decidir.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina con desempate estable por id
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeCoincidencias' }
+        '400':
+          description: AP-VAL-02 · cursor ilegible
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin OFICIAL_CUMPLIMIENTO }
+        '401': { description: 'Sin sesion' }
+
+  /socios/coincidencias/{cribadoId}:
+    get:
+      operationId: verCoincidenciaDeSocio         # CU-143 (E7)
+      summary: Una coincidencia sin resolver, para decidirla
+      description: Solo `OFICIAL_CUMPLIMIENTO`. Ya resuelta, o de un expediente resuelto → 404.
+      parameters:
+        - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La coincidencia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CoincidenciaDeSocio' }
+        '404': { description: No existe o ya no espera una decision }
+        '403': { description: Sin OFICIAL_CUMPLIMIENTO }
+        '401': { description: 'Sin sesion' }
+
+  /socios/interno/{socioId}/participacion/{usuarioId}:
+    get:
+      operationId: consultarParticipacionEnExpediente   # CU-143 (E7, interna): cuatro ojos de la coincidencia
+      summary: "[CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente del negocio"
+      description: Solo `SERVICIO_CUMPLIMIENTO`, antes de resolver una coincidencia. Sin expediente → 404.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Si intervino
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ParticipacionEnExpediente' }
+        '404': { description: No existe }
+        '403': { description: No es el servicio autorizado }
+        '401': { description: Sin token }
+
   /socios/expedientes/{socioId}:
     get:
       operationId: verExpedienteDeSocio            # CU-143 (1.4.0)
@@ -1486,7 +1555,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ExpedienteDeSocio' }
         '404': { description: No existe }
-        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
+        '403': { description: Sin PUBLICIDAD_ANUNCIANTES ni OFICIAL_CUMPLIMIENTO (solo lectura) }
         '401': { description: 'Sin sesion' }
 
     patch:
@@ -2161,6 +2230,50 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '401': { description: 'Sin sesion' }
 
+  /socios/{socioId}/usuarios/{representanteId}/rol:
+    post:
+      operationId: asignarRolAPersonaVinculada         # CU-145 (5.0.0)
+      summary: Da rol y acceso a quien quedo vinculada sin rol, de antes de los roles del portal
+      description: >-
+        Un vinculo sin rol no deja entrar y el sistema no le adivina uno. Mismas reglas que invitar: negocio aprobado y
+        con paquete, cupo de usuarios, nadie da lo que no tiene, y dinero solo con todas las sucursales. Identidad le da
+        el acceso y le manda su enlace si todavia no puede entrar. Repetir el pedido devuelve lo mismo.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/RepresentanteId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRolDelSocio' }
+      responses:
+        '200':
+          description: Usuario con su rol y el estado de su acceso
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioDelSocio' }
+        '404': { description: 'No existe, es de otro socio o su vinculo esta revocado' }
+        '409':
+          description: AP-CU145-02 NEGOCIO_NO_LISTO · AP-CU145-12 VERSION_DESACTUALIZADA (o ya tiene rol) · AP-CU145-13 TOPE_DE_USUARIOS
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU145-07 PERSONAL_INTERNO · AP-CU145-14 SUCURSAL_AJENA · AP-CU145-17 DINERO_CON_SUCURSALES
+        '503':
+          description: AP-CU145-05 IDENTIDAD_NO_DISPONIBLE (el vinculo sigue sin rol)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin permiso · AP-CU145-03 ROL_INSUFICIENTE · AP-CU145-11 PERMISO_NO_OTORGABLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: Sin sesion }
+
   /socios/{socioId}/usuarios/{representanteId}/reenvio:
     post:
       operationId: reenviarInvitacionDelSocio         # CU-145 (3.0.0)
@@ -2735,6 +2848,26 @@ paths:
         '404': { description: No lo representa (o el socio no existe) }
         '403': { description: No es el servicio autorizado }
         '401': { description: Sin token }
+  /socios/interno/{socioId}/usuarios/{usuarioId}/permisos-de-dinero:
+    get:
+      operationId: consultarPermisosDeDinero       # CU-145 / CU-148 / CU-149 (E7, interna)
+      summary: "[CONTRATO · SOLO SERVICIO] Que puede hacer el usuario con el dinero del socio"
+      description: >-
+        Solo `SERVICIO_NUCLEO_FINANCIERO`. Reemplaza a `consultarRepresentacion` para autorizar por permiso: retirar y
+        cambiar la cuenta bancaria son dos permisos distintos. Mientras nucleo-financiero use la anterior, `rol` es ADMIN
+        solo para quien tiene los dos. Sin vinculo ACTIVO con rol → 404.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Lo que puede
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PermisosDeDinero' }
+        '404': { description: No lo representa (o el socio no existe) }
+        '403': { description: No es el servicio autorizado }
+        '401': { description: Sin token }
 
 components:
   parameters:
@@ -3038,7 +3171,7 @@ components:
     EntradaRevision:
       type: object
       additionalProperties: false
-      required: [decision]
+      required: [decision, version]
       properties:
         decision: { type: string, enum: [APROBADA, RECHAZADA] }
         motivo:
@@ -3685,7 +3818,7 @@ components:
       enum: [ADMIN, VENTAS, ATENCION, A_MEDIDA]
     PermisoDelSocio:
       type: string
-      enum: [PRODUCTOS_VER, PRODUCTOS_EDITAR, PRODUCTOS_PUBLICAR, SUCURSALES_VER, SUCURSALES_GESTIONAR, VENTAS_VER, VENTAS_ENTREGAR, BILLETERA_VER, BILLETERA_RETIRAR, RESENAS_VER, RESENAS_RESPONDER, SUGERENCIAS_VER, SUGERENCIAS_GESTIONAR, CHAT_ATENDER, ANALITICA_VER, PERFIL_VER, PERFIL_EDITAR, PUBLICIDAD_GESTIONAR, USUARIOS_ADMINISTRAR]
+      enum: [PRODUCTOS_VER, PRODUCTOS_EDITAR, PRODUCTOS_PUBLICAR, SUCURSALES_VER, SUCURSALES_GESTIONAR, VENTAS_VER, VENTAS_ENTREGAR, BILLETERA_VER, BILLETERA_RETIRAR, CUENTA_BANCARIA_GESTIONAR, RESENAS_VER, RESENAS_RESPONDER, SUGERENCIAS_VER, SUGERENCIAS_GESTIONAR, CHAT_ATENDER, ANALITICA_VER, PERFIL_VER, PERFIL_EDITAR, PUBLICIDAD_GESTIONAR, USUARIOS_ADMINISTRAR]
     EntradaDeVersion:
       type: object
       additionalProperties: false
@@ -3938,9 +4071,40 @@ components:
             paqueteId: { type: string, format: uuid }
             nombre: { type: string }
         usuariosActivos: { type: integer, minimum: 0 }
+        listasSimuladas: { type: boolean, description: 'true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa' }
         pasoActual: { type: string, enum: [DATOS, DOCUMENTOS, PERSONAS, CUENTA, DECISION, PAQUETE, ACCESOS, LISTO, RECHAZADO], description: El primer paso pendiente; es donde retoma el asistente }
         resueltoEn: { type: [string, 'null'], format: date-time }
         creadoEn: { type: string, format: date-time }
+    PaginaDeCoincidencias:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/CoincidenciaDeSocio' } }
+        proximoCursor: { type: [string, 'null'], maxLength: 200 }
+    CoincidenciaDeSocio:
+      type: object
+      additionalProperties: false
+      required: [cribadoId, socioId, razonSocial, sobre, nombre, documentoEnmascarado, estado, intervine, listasSimuladas, desde]
+      properties:
+        cribadoId: { type: string, format: uuid }
+        socioId: { type: string, format: uuid }
+        razonSocial: { type: string }
+        sobre: { type: string, enum: [NEGOCIO, BENEFICIARIO], description: NEGOCIO incluye a su representante legal }
+        nombre: { type: string }
+        documentoEnmascarado: { type: string }
+        estado: { type: string, enum: [POR_RESOLVER, ESPERA_DATOS] }
+        intervine: { type: boolean }
+        listasSimuladas: { type: boolean }
+        desde: { type: string, format: date-time, description: Cuando se abrio el expediente }
+    ParticipacionEnExpediente:
+      type: object
+      additionalProperties: false
+      required: [socioId, usuarioId, intervino]
+      properties:
+        socioId: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        intervino: { type: boolean }
     PaginaDeExpedientes:
       type: object
       additionalProperties: false
@@ -3951,19 +4115,22 @@ components:
           items:
             type: object
             additionalProperties: false
-            required: [socioId, razonSocial, estado, faltantes, creadoEn]
+            required: [socioId, razonSocial, estado, faltantes, creadoEn, sinAdministrador]
             properties:
               socioId: { type: string, format: uuid }
               razonSocial: { type: string }
               estado: { type: string, enum: [BORRADOR, EN_REVISION, OBSERVADO, APROBADO, RECHAZADO] }
               faltantes: { type: integer, minimum: 0 }
               creadoEn: { type: string, format: date-time }
+              sinAdministrador: { type: boolean, description: Aprobado y sin ningun usuario administrador activo }
         proximoCursor: { type: [string, 'null'], maxLength: 200 }
     EntradaRepresentanteLegal:
       type: object
       additionalProperties: false
-      description: Exactamente uno de los dos. El correo es lo que un operador conoce; viaja en el cuerpo.
+      required: [version]
+      description: Exactamente uno de los dos, y la version leida. El correo es lo que un operador conoce; viaja en el cuerpo.
       properties:
+        version: { type: integer, minimum: 0, description: 'La del expediente que se estaba mirando: si otra persona lo cambio, 409 AP-CU143-13' }
         usuarioId: { type: [string, 'null'], format: uuid }
         correo: { type: [string, 'null'], format: email, maxLength: 120 }
     EntradaDecisionDeExpediente:
@@ -4080,6 +4247,17 @@ components:
       required: [items]
       properties:
         items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/UsuarioDelSocio' } }
+        sinRol: { type: array, maxItems: 100, description: 'Solo para el operador: personas vinculadas sin rol, que no entran hasta que se les asigne uno', items: { $ref: '#/components/schemas/PersonaSinRol' } }
+    PersonaSinRol:
+      type: object
+      additionalProperties: false
+      required: [representanteId, nombre, desde, version]
+      properties:
+        representanteId: { type: string, format: uuid }
+        nombre: { type: string }
+        correoEnmascarado: { type: [string, 'null'] }
+        desde: { type: string, format: date-time }
+        version: { type: integer, minimum: 0 }
     EntradaInvitacionAlPortal:
       type: object
       additionalProperties: false
@@ -4228,6 +4406,20 @@ components:
             sinLeer: { type: integer, minimum: 0 }
             promedioEstrellas: { type: [string, 'null'], pattern: '^[1-5]\.\d$' }
         ventasConfirmadas: { type: integer, minimum: 0, description: Cantidad de compras ENTREGA_CONFIRMADA o PAGADA; los importes salen de la billetera (CU-148) }
+    PermisosDeDinero:
+      type: object
+      additionalProperties: false
+      required: [socioId, usuarioId, permisos, todasLasSucursales, sucursalesPermitidas, estadoSocio]
+      properties:
+        socioId: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        todasLasSucursales: { type: boolean, description: 'false: `permisos` viene vacio, el dinero es de todo el negocio' }
+        sucursalesPermitidas: { type: array, items: { type: string, format: uuid }, description: 'Las ACTIVAS donde puede operar, siempre explicitas, tambien si son todas' }
+        permisos:
+          type: array
+          description: 'De BILLETERA_VER, BILLETERA_RETIRAR y CUENTA_BANCARIA_GESTIONAR, los que tiene. Vacio: no ve dinero'
+          items: { $ref: '#/components/schemas/PermisoDelSocio' }
+        estadoSocio: { type: string, enum: [POSTULADO, ACTIVO, SUSPENDIDO, DADO_DE_BAJA] }
     Representacion:
       type: object
       additionalProperties: false

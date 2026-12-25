@@ -1,0 +1,17 @@
+/* CU-143 · resolución de coincidencias: solo tokens; no fija colores, así que vale en claro y oscuro. */
+.pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+.pantalla > * { margin: 0; }
+.volver { display: inline-flex; align-items: center; gap: var(--s1); justify-self: start; min-height: var(--area-tactil); color: var(--brand-texto); font: var(--t-cuerpo-chico); font-weight: 600; text-decoration: none; }
+.volver:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
+.tarjeta { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); max-width: 56rem; padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+.tarjeta h2 { margin: 0; font: var(--t-titulo-3); }
+.nota { margin: 0; color: var(--text-2); font: var(--t-cuerpo-chico); }
+.lista { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.lista li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); padding: var(--s2) 0; border-bottom: var(--borde-fino) solid var(--border); overflow-wrap: anywhere; }
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+fieldset { display: grid; justify-items: start; min-width: 0; margin: 0; padding: 0; border: 0; }
+legend { padding: 0; font: var(--t-cuerpo-fuerte); }
+/* El control nativo va oculto con posición absoluta: contenido acá para que el foco lo traiga a la vista. */
+ap-casilla, ap-grupo-radio { display: block; position: relative; }
+.error { margin: 0; color: var(--err-texto); font: var(--t-cuerpo-chico); }
+.acciones { display: flex; flex-wrap: wrap; gap: var(--s2); }

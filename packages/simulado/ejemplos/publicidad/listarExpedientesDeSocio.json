@@ -13,7 +13,8 @@
             "razonSocial": "razonSocial",
             "estado": "BORRADOR",
             "faltantes": 0,
-            "creadoEn": "2026-01-15T10:30:00Z"
+            "creadoEn": "2026-01-15T10:30:00Z",
+            "sinAdministrador": true
           }
         ],
         "proximoCursor": "proximoCursor"
@@ -35,7 +36,8 @@
             "razonSocial": "razonSocial",
             "estado": "BORRADOR",
             "faltantes": 0,
-            "creadoEn": "2026-01-15T10:30:00Z"
+            "creadoEn": "2026-01-15T10:30:00Z",
+            "sinAdministrador": true
           }
         ],
         "proximoCursor": "proximoCursor"

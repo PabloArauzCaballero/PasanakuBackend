@@ -76,7 +76,10 @@ public class CU150AnaliticaDelSocio {
             throw new ErrorDeSocio(400, "AP-CU150-01", "El rango va de 1 a 366 dias.", Map.of("campo", "desde"));
         }
         return tx.en(ctx, dsl -> {
-            roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.ANALITICA_VER, "AP-CU150-02");
+            if (!roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.ANALITICA_VER, "AP-CU150-02")
+                    .todasLasSucursales()) {
+                throw ErrorDeSocio.rolInsuficiente("AP-CU150-02"); // son los numeros de TODO el negocio
+            }
             var motor = new MotorDeSentimiento(opiniones.terminos(dsl));
             List<Resena> resenas = opiniones.publicadasDelRango(dsl, socioId, inicio, fin);
             long[] socio = new long[5];

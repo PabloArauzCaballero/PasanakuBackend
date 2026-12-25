@@ -21,6 +21,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/caso_en_bandeja.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/compromiso_de_sesion.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/contrato_vigente.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/cribado.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/dato_pedido.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/dinero.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/efecto_de_reclamos.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_aceptacion.dart';
@@ -32,6 +33,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/entrada_diligencia_docum
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_envio_reporte.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_generacion_reporte.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_incidente.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/entrada_pedido_de_datos.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_pep.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_pep_beneficiarios_finales_inner.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_prueba_de_continuidad.dart';

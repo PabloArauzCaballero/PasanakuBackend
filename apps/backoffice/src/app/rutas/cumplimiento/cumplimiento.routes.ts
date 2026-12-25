@@ -62,6 +62,20 @@ export const rutasCumplimiento: Routes = [
     title: 'Descargo del expediente · AportaYa',
   },
   {
+    // CU-143 paso 6a · la bandeja y la decisión del oficial sobre una coincidencia en listas.
+    path: 'coincidencias',
+    pathMatch: 'full',
+    canMatch: [guardiaDe('coincidencias')],
+    loadComponent: () => import('./coincidencias/bandeja-de-coincidencias').then((m) => m.BandejaDeCoincidencias),
+    title: 'Coincidencias de negocios · AportaYa',
+  },
+  {
+    path: 'coincidencias/:cribadoId',
+    canMatch: [guardiaDe('coincidencias')],
+    loadComponent: () => import('./coincidencias/pantalla-de-coincidencia').then((m) => m.PantallaDeCoincidencia),
+    title: 'Resolver la coincidencia · AportaYa',
+  },
+  {
     path: 'alertas',
     // `full`: si no, su `canMatch` corre por prefijo sobre `alertas/:id` y redirige antes de probar la ruta del detalle.
     pathMatch: 'full',

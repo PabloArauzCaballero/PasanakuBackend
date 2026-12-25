@@ -47,6 +47,37 @@ class CU145ReenviarInvitacionDeSocioTest extends BaseDeInvitacionDeSocio {
 
     @Test
     @DisplayName(
+            "E7 · habilitar por id: da el rol y manda el enlace una sola vez; quien ya entra recibe solo el aviso; el"
+                    + " personal interno no; quien no existe, tampoco")
+    void habilitar() {
+        UUID usuario = usuario(correoNuevo());
+        UUID clave = UUID.randomUUID();
+        assertThat(habilitado(clave, usuario)).contains(new InvitacionesDeSocio.Invitado(usuario, true, true));
+        assertThat(habilitado(clave, usuario)).contains(new InvitacionesDeSocio.Invitado(usuario, true, true));
+        assertThat(correo.enlaces).hasSize(1);
+        assertThat(rolesVivos(usuario)).containsExactly("ANUNCIANTE");
+        UUID yaEntra = usuario(correoNuevo());
+        totpConfirmado(yaEntra);
+        assertThat(habilitado(UUID.randomUUID(), yaEntra))
+                .contains(new InvitacionesDeSocio.Invitado(yaEntra, true, false));
+        assertThat(rolesVivos(yaEntra)).containsExactly("ANUNCIANTE");
+        assertThat(habilitado(UUID.randomUUID(), UUID.randomUUID())).isEmpty();
+        UUID interna = usuario(correoNuevo());
+        personalInterno(interna);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> habilitado(UUID.randomUUID(), interna))
+                .isInstanceOfSatisfying(
+                        bo.aportaya.plataforma.dominio.ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU145-07"));
+        assertThat(rolesVivos(interna)).doesNotContain("ANUNCIANTE");
+        assertThat(correo.enlaces).hasSize(1);
+    }
+
+    private Optional<InvitacionesDeSocio.Invitado> habilitado(UUID clave, UUID usuario) {
+        return transaccion.execute(e -> socios.habilitar(clave, usuario, comoServicio()));
+    }
+
+    @Test
+    @DisplayName(
             "E7 · no se le llena el correo a nadie: la sexta invitacion del dia es 422 AP-CU145-15 y la quinta sigue viva")
     void topeDiario() {
         String suCorreo = correoNuevo();

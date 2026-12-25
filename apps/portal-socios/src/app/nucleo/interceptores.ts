@@ -45,7 +45,7 @@ export const sesionInterceptor: HttpInterceptorFn = (req, next) => {
       if (!(error instanceof HttpErrorResponse) || error.status !== 401 || req.context.get(YA_REINTENTADA)) return throwError(() => error)
       return refresco.refrescar().pipe(
         catchError(() => {
-          sesion.cerrar()
+          sesion.terminar()
           return throwError(() => error)
         }),
         tap((nueva) => sesion.abrir(nueva.acceso)),

@@ -73,6 +73,15 @@ public class UsuariosDeSocioController implements UsuariosDeSocioApi {
 
     @Override
     @Permiso("SERVICIO_PUBLICIDAD")
+    public ResponseEntity<SalidaInvitacionDeSocio> habilitarAccesoDeSocio(UUID usuarioId, UUID idempotencyKey) {
+        return invitaciones
+                .habilitar(idempotencyKey, usuarioId, sesion.actual())
+                .map(i -> ResponseEntity.ok(salida(i)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @Override
+    @Permiso("SERVICIO_PUBLICIDAD")
     public ResponseEntity<PersonaParaSocio> buscarPersonaParaSocio(CorreoAComprobar entrada) {
         return personas.buscar(entrada.getCorreo(), sesion.actual())
                 .map(p -> ResponseEntity.ok(persona(p)))

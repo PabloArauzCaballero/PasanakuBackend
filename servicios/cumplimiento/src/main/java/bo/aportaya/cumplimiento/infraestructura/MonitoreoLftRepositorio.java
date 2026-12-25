@@ -103,6 +103,15 @@ public class MonitoreoLftRepositorio {
         return id;
     }
 
+    /** Si esa regla ya tiene a la persona en la bandeja, sin cerrar. */
+    public boolean tieneAlertaSinCerrar(DSLContext dsl, UUID reglaId, UUID usuarioId) {
+        return dsl.fetchExists(
+                DSL.table(DSL.name("cumplimiento", "alerta_monitoreo_lft")),
+                DSL.field("regla_monitoreo_id", UUID.class).eq(reglaId),
+                DSL.field("usuario_id", UUID.class).eq(usuarioId),
+                DSL.field("cerrada_en").isNull());
+    }
+
     /** Una regla activa tal como la evalua el detector: todo lo que mide sale de la fila, nada del codigo. */
     public record ReglaActiva(
             UUID id,

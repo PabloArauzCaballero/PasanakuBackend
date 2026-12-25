@@ -114,6 +114,7 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
 
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
+    @PermisoAlternativo("OFICIAL_CUMPLIMIENTO") // para resolver una coincidencia mira los papeles; no los cambia
     public ResponseEntity<org.springframework.core.io.Resource> descargarDocumentoDeSocio(
             UUID socioId, UUID documentoId) {
         Traza.marcarCasoDeUso("CU-143", "documento");
@@ -166,9 +167,11 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
 
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
-    public ResponseEntity<PaginaDeExpedientes> listarExpedientesDeSocio(String estado, Integer limite, String cursor) {
-        return ResponseEntity.ok(
-                MapeoDeExpedientes.pagina(expedientes.getObject().listar(estado, limite, cursor, sesion.actual())));
+    public ResponseEntity<PaginaDeExpedientes> listarExpedientesDeSocio(
+            String estado, Boolean sinAdministrador, Integer limite, String cursor) {
+        return ResponseEntity.ok(MapeoDeExpedientes.pagina(expedientes
+                .getObject()
+                .listar(estado, Boolean.TRUE.equals(sinAdministrador), limite, cursor, sesion.actual())));
     }
 
     @Override
@@ -197,6 +200,7 @@ abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
 
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
+    @PermisoAlternativo("OFICIAL_CUMPLIMIENTO")
     public ResponseEntity<ExpedienteDeSocio> verExpedienteDeSocio(UUID socioId) {
         Traza.marcarCasoDeUso("CU-143", socioId.toString());
         return ResponseEntity.ok(MapeoDeExpedientes.expediente(

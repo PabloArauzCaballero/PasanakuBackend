@@ -33,9 +33,36 @@ public final class CuadreDeDisolucion {
             java.util.UUID participanteId, Dinero aportado, Dinero recibido, Dinero aDevolver, Dinero aCobrarle) {}
 
     public record Resultado(
-            Dinero masaARepartir, Dinero totalADevolver, Dinero totalACobrar, List<Liquidacion> liquidaciones) {}
+            Dinero masaARepartir, Dinero totalADevolver, Dinero totalACobrar, List<Liquidacion> liquidaciones) {
 
+        /** Lo que hay mas lo que deben cubre lo que hay que devolver. */
+        public boolean alcanza() {
+            return !totalADevolver.esMayorQue(masaARepartir.mas(totalACobrar));
+        }
+
+        /** Hoy, sin contar lo que todavia hay que cobrarles a otros. */
+        public boolean alcanzaConLoQueHay() {
+            return !totalADevolver.esMayorQue(masaARepartir);
+        }
+    }
+
+    /** Reparte y exige que alcance: es lo que vale para disolver. */
     public static Resultado liquidar(Dinero masaDisponible, List<Posicion> posiciones) {
+        Resultado r = calcular(masaDisponible, posiciones);
+        // AP-CU67-03: la masa disponible tiene que alcanzar para lo que se debe
+        // devolver. Si no alcanza, la disolucion NO procede: repartir de menos sin
+        // decirlo es como se pierde la confianza de todos a la vez.
+        if (!r.alcanza()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(67, 3),
+                    "La disolucion no cuadra: hay que devolver " + r.totalADevolver() + " y solo se dispone de "
+                            + masaDisponible + " mas " + r.totalACobrar() + " por cobrar.");
+        }
+        return r;
+    }
+
+    /** El mismo reparto, sin exigir que alcance: para mirarlo antes de decidir. */
+    public static Resultado calcular(Dinero masaDisponible, List<Posicion> posiciones) {
         if (posiciones.isEmpty()) {
             throw new ErrorDeNegocio(CodigoError.de(67, 2), "No hay participantes que liquidar.");
         }
@@ -67,16 +94,6 @@ public final class CuadreDeDisolucion {
                         debe));
                 totalACobrar = totalACobrar.mas(debe);
             }
-        }
-
-        // AP-CU67-03: la masa disponible tiene que alcanzar para lo que se debe
-        // devolver. Si no alcanza, la disolucion NO procede: repartir de menos sin
-        // decirlo es como se pierde la confianza de todos a la vez.
-        if (totalADevolver.esMayorQue(masaDisponible.mas(totalACobrar))) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(67, 3),
-                    "La disolucion no cuadra: hay que devolver " + totalADevolver + " y solo se dispone de "
-                            + masaDisponible + " mas " + totalACobrar + " por cobrar.");
         }
 
         return new Resultado(masaDisponible, totalADevolver, totalACobrar, List.copyOf(liquidaciones));

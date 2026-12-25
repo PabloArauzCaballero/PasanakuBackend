@@ -1,0 +1,48 @@
+{
+  "servicio": "publicidad",
+  "operacion": "consultarPermisosDeDinero",
+  "metodo": "get",
+  "ruta": "/socios/interno/{socioId}/usuarios/{usuarioId}/permisos-de-dinero",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "aedb5b36-8b41-4fe2-859a-74d43a1c8b18",
+        "usuarioId": "a30e3e65-b8ac-44c9-8ba2-baac5bbac32e",
+        "permisos": [
+          "PRODUCTOS_VER"
+        ],
+        "estadoSocio": "POSTULADO"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "aedb5b36-8b41-4fe2-859a-74d43a1c8b18",
+        "usuarioId": "a30e3e65-b8ac-44c9-8ba2-baac5bbac32e",
+        "permisos": [],
+        "estadoSocio": "POSTULADO"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "aedb5b36-8b41-4fe2-859a-74d43a1c8b18",
+        "usuarioId": "a30e3e65-b8ac-44c9-8ba2-baac5bbac32e",
+        "permisos": [
+          "PRODUCTOS_VER"
+        ],
+        "estadoSocio": "POSTULADO"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU145-09",
+        "mensaje": "Faltan datos de la persona",
+        "detalle": {},
+        "trazaId": "traza-consultarPermisosDeDinero-rechazo"
+      }
+    }
+  }
+}

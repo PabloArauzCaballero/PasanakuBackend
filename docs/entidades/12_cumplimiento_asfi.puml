@@ -2018,6 +2018,7 @@ entity "cribado_contraparte" as cribcon {
   resultado : VARCHAR(25) <<CK, IDX>>
   coincidencias : SMALLINT <<CK: >= 0>>
   versiones_listas : VARCHAR(200)
+  listas_simuladas : BOOLEAN <<NULL>>
   solicitado_por : VARCHAR(40)
   # resuelto_por : UUID <<FK, NULL>>
   resuelto_en : TIMESTAMPTZ <<NULL>>

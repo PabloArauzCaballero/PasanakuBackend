@@ -103,6 +103,7 @@ describe('cadena de red', () => {
     fallar(pedido(ctrl, 'POST', '/sesion/refrescar'), 401, {})
     expect(((await p) as ErrorTraducido).estado).toBe(401)
     expect(TestBed.inject(Sesion).abierta()).toBe(false)
+    expect(TestBed.inject(Sesion).terminada()).toBe(true)
   })
 })
 

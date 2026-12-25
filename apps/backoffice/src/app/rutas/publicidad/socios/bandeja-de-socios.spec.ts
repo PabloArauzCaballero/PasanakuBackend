@@ -6,7 +6,7 @@ import { BandejaDeSocios } from './bandeja-de-socios'
 import { SOCIO } from './socios.apoyo'
 
 const URL = `${GW}/socios/expedientes?limite=50`
-const fila = (p: Record<string, unknown> = {}) => ({ socioId: SOCIO, razonSocial: 'Panadería Sintética SRL', estado: 'EN_REVISION', faltantes: 2, creadoEn: '2026-12-01T12:00:00Z', ...p })
+const fila = (p: Record<string, unknown> = {}) => ({ socioId: SOCIO, razonSocial: 'Panadería Sintética SRL', estado: 'EN_REVISION', faltantes: 2, sinAdministrador: false, creadoEn: '2026-12-01T12:00:00Z', ...p })
 
 /** CU-143 · La bandeja de expedientes contra el doble del gateway (regla 65): datos, vacío, error, filtro y cursor opaco. */
 describe('BandejaDeSocios · CU-143', () => {
@@ -42,6 +42,32 @@ describe('BandejaDeSocios · CU-143', () => {
     http.expectOne(`${URL}&cursor=opaco==`).flush({ items: [fila({ socioId: 's-2', razonSocial: 'Segunda SRL' })], proximoCursor: null })
     await esperar(f)
     expect(texto(f)).toContain('Segunda SRL')
+  })
+
+  it('aceptado · avisa cuántos aprobados quedaron sin administrador, aunque no estén en lo cargado, y los filtra en el servidor', async () => {
+    const http = configurar(['PUBLICIDAD_ANUNCIANTES'])
+    const f = await montar(BandejaDeSocios)
+    const solo = `${GW}/socios/expedientes?sinAdministrador=true&limite=50`
+    http.expectOne(URL).flush({ items: [fila()], proximoCursor: 'c-1' })
+    http.expectOne(solo).flush({ items: [fila({ socioId: 's-9', sinAdministrador: true })], proximoCursor: null })
+    await esperar(f)
+    expect(texto(f)).toContain('Hay 1 negocio aprobado sin nadie que lo administre')
+    boton(f.nativeElement, 'Ver esos negocios')!.click()
+    await esperar(f)
+    http.expectOne(`${URL}&sinAdministrador=true`).flush({ items: [fila({ socioId: 's-9', razonSocial: 'Sin Nadie SRL', estado: 'APROBADO', faltantes: 0, sinAdministrador: true })], proximoCursor: null })
+    await esperar(f)
+    expect(texto(f)).toContain('Sin Nadie SRL')
+    expect(texto(f)).toContain('Sin administrador')
+    expect(boton(f.nativeElement, 'Ver esos negocios')).toBeUndefined()
+  })
+
+  it('inválido · si no se puede contar, lo dice en vez de callarlo', async () => {
+    const http = configurar(['PUBLICIDAD_ANUNCIANTES'])
+    const f = await montar(BandejaDeSocios)
+    http.expectOne(URL).flush({ items: [fila()], proximoCursor: null })
+    http.expectOne(`${GW}/socios/expedientes?sinAdministrador=true&limite=50`).flush({}, { status: 503, statusText: 'x' })
+    await esperar(f)
+    expect(texto(f)).toContain('No pudimos comprobar si hay negocios sin administrador')
   })
 
   it('límite · vacío orienta (dice por qué y qué hacer)', async () => {

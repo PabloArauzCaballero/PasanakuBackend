@@ -70,6 +70,13 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('RECLAMO_VER')],
   },
   {
+    // CU-66 y CU-67 · solo lectura (`listarGruposTrabados`, exige PARTICIPANTES_LEER).
+    path: 'grupos-en-problemas',
+    loadComponent: () => import('./grupos-trabados/pantalla-de-grupos-trabados').then((m) => m.PantallaDeGruposTrabados),
+    title: 'Grupos en problemas · AportaYa',
+    canMatch: [requierePermiso('PARTICIPANTES_LEER')],
+  },
+  {
     path: 'solicitudes-escaladas',
     loadComponent: () => import('./solicitudes-escaladas/cola-de-solicitudes-escaladas').then((m) => m.ColaDeSolicitudesEscaladas),
     title: 'Solicitudes escaladas · AportaYa',

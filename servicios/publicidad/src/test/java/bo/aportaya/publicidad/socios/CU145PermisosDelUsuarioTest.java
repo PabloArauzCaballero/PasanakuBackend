@@ -130,6 +130,63 @@ class CU145PermisosDelUsuarioTest extends BaseDePermisos {
 
     @Test
     @DisplayName(
+            "rechaza el dinero de todo el negocio a quien trabaja en algunas sucursales: 422 al darlo, y al usarlo aunque lo tuviera de antes")
+    void dineroSoloConTodasLasSucursales() {
+        UUID socio = socioActivoConProducto();
+        UUID admin = vinculado(socio, "ADMIN");
+        UUID centro = sucursalDe(socio);
+        for (PermisoDelSocio dinero : PermisoDelSocio.DE_DINERO) {
+            rechaza(
+                    422,
+                    "AP-CU145-17",
+                    () -> invitar(
+                            socio,
+                            admin,
+                            new AsignacionDeAcceso(
+                                    "A_MEDIDA", List.of(PermisoDelSocio.VENTAS_VER, dinero), false, Set.of(centro))));
+        }
+        UUID ventas = invitar(socio, admin, en("VENTAS", centro));
+        sinDinero(socio, ventas);
+
+        // Tenia todo y le recortan las sucursales por fuera del portal: la fila del permiso sigue, pero ya no vale.
+        UUID tesorera = invitar(
+                socio, admin, aMedida(PermisoDelSocio.BILLETERA_RETIRAR, PermisoDelSocio.CUENTA_BANCARIA_GESTIONAR));
+        assertThat(cu145.representacion(socio, tesorera, sesionDe(usuario())).permisosDeDinero())
+                .containsExactlyInAnyOrderElementsOf(PermisoDelSocio.DE_DINERO);
+        limitarPorFuera(vinculo(socio, tesorera), centro);
+        sinDinero(socio, tesorera);
+    }
+
+    private void sinDinero(UUID socio, UUID persona) {
+        var r = cu145.representacion(socio, persona, sesionDe(usuario()));
+        assertThat(r.permisosDeDinero()).isEmpty();
+        assertThat(r.rol()).as("nucleo no recibe un rol que vea dinero").isEqualTo("ATENCION");
+        var acceso = tx.en(portal(persona), d -> roles.resolver(d, socio, portal(persona), false));
+        for (PermisoDelSocio dinero : PermisoDelSocio.DE_DINERO) {
+            rechaza(403, "X", () -> acceso.exigir(dinero, "X"));
+        }
+        assertThat(cu145.misSocios(portal(persona)))
+                .allSatisfy(
+                        m -> assertThat(m.acceso().permisos()).doesNotContainAnyElementsOf(PermisoDelSocio.DE_DINERO));
+    }
+
+    private static void limitarPorFuera(UUID vinculo, UUID sucursal) {
+        fixtura.execute(
+                """
+                INSERT INTO publicidad.sucursal_usuario_socio
+                    (representante_socio_comercial_id, sucursal_id, otorgado_por, otorgado_en)
+                SELECT id, ?::uuid, usuario_id, now()
+                  FROM publicidad.representante_socio_comercial WHERE id = ?::uuid
+                """,
+                sucursal,
+                vinculo);
+        fixtura.execute(
+                "UPDATE publicidad.representante_socio_comercial SET alcance_sucursales = 'ELEGIDAS' WHERE id = ?::uuid",
+                vinculo);
+    }
+
+    @Test
+    @DisplayName(
             "rechaza una sucursal ajena (422), limitar a un ADMIN (400) y dar más allá de las sucursales propias (403)")
     void sucursales() {
         UUID socio = socioActivoConProducto();
@@ -184,5 +241,48 @@ class CU145PermisosDelUsuarioTest extends BaseDePermisos {
         cambios.revocar(socio, vinculo(socio, ana), UUID.randomUUID().toString(), portal(admin), false);
         rechaza(404, "AP-VAL-05", () -> cu150.ver(socio, null, null, sesionAbierta));
         rechaza(404, "AP-VAL-05", () -> cu145.representacion(socio, ana, sesionDe(usuario())));
+    }
+
+    @Test
+    @DisplayName("rechaza a un vínculo anterior a los roles (CU-139) hasta que lo vuelven a invitar con un rol")
+    void reinvitarSinRol() {
+        UUID socio = socioActivoConProducto();
+        UUID admin = vinculado(socio, "ADMIN");
+        UUID previo = usuario();
+        fixtura.execute(
+                "INSERT INTO publicidad.representante_socio_comercial (socio_comercial_id, usuario_id, estado, registrado_por) VALUES (?, ?, 'ACTIVO', ?)",
+                socio,
+                previo,
+                previo);
+        rechaza(404, "AP-VAL-05", () -> tx.en(portal(previo), d -> roles.resolver(d, socio, portal(previo), false)));
+        accesos.porCorreo.put("previo@ejemplo.bo", previo);
+        cu145.invitar(
+                socio,
+                new bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad.Invitado(
+                        "previo@ejemplo.bo", "Persona Previa", null, null),
+                rol("ATENCION"),
+                UUID.randomUUID().toString(),
+                portal(admin),
+                false);
+        var acceso = tx.en(portal(previo), d -> roles.resolver(d, socio, portal(previo), false));
+        assertThat(acceso.puede(PermisoDelSocio.RESENAS_RESPONDER)).isTrue();
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza informar una sucursal cerrada: las que puede operar van siempre explícitas, también con todas")
+    void sucursalesPermitidas() {
+        UUID socio = socioActivoConProducto();
+        UUID admin = vinculado(socio, "ADMIN");
+        UUID centro = sucursalDe(socio);
+        UUID norte = sucursalDe(socio);
+        UUID cerrada = sucursalDe(socio);
+        fixtura.execute("UPDATE publicidad.sucursal_socio SET estado = 'INACTIVA' WHERE id = ?", cerrada);
+        var deTodas = cu145.representacion(socio, admin, sesionDe(usuario()));
+        assertThat(deTodas.todasLasSucursales()).isTrue();
+        assertThat(deTodas.sucursalesPermitidas()).contains(centro, norte).doesNotContain(cerrada);
+        var deUna = cu145.representacion(socio, invitar(socio, admin, en("VENTAS", centro)), sesionDe(usuario()));
+        assertThat(deUna.todasLasSucursales()).isFalse();
+        assertThat(deUna.sucursalesPermitidas()).containsExactly(centro);
     }
 }

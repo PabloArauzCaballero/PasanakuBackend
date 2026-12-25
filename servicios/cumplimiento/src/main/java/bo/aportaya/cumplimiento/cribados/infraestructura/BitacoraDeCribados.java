@@ -3,6 +3,7 @@ package bo.aportaya.cumplimiento.cribados.infraestructura;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
@@ -28,6 +29,7 @@ public class BitacoraDeCribados {
             UUID cribadoId,
             String decision,
             String fundamento,
+            String evidencia,
             ContextoSesion ctx,
             OffsetDateTime ahora) {
         dsl.execute(
@@ -37,7 +39,7 @@ public class BitacoraDeCribados {
                      valor_anterior, valor_nuevo, motivo, fecha_hora)
                 VALUES (?, ?, ?, 'CAMBIO_ESTADO', ?, ?, ?, ?,
                         jsonb_build_object('resultado', 'COINCIDENCIA_POTENCIAL'),
-                        jsonb_build_object('resultado', ?::text, 'fundamento', ?::text),
+                        jsonb_build_object('resultado', ?::text, 'fundamento', ?::text, 'evidencia', ?::text),
                         'R-UIF-14: resolucion del oficial de cumplimiento', ?::timestamptz)
                 """,
                 UUID.randomUUID(),
@@ -48,6 +50,36 @@ public class BitacoraDeCribados {
                 origen(ctx),
                 correlacion(ctx),
                 decision,
+                fundamento,
+                evidencia,
+                ahora);
+    }
+
+    /** E7 · el oficial pidio mas datos: que pidio y por que, en la misma transaccion que el evento. */
+    public void pedidoDeDatos(
+            DSLContext dsl,
+            UUID cribadoId,
+            List<String> pedidos,
+            String fundamento,
+            ContextoSesion ctx,
+            OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                INSERT INTO comun.bitacora_evento
+                    (id, entidad, entidad_id, accion, actor_usuario_id, actor_rol, origen, correlation_id,
+                     valor_nuevo, motivo, fecha_hora)
+                VALUES (?, ?, ?, 'ACTUALIZACION', ?, ?, ?, ?,
+                        jsonb_build_object('datosPedidos', ?::text, 'fundamento', ?::text),
+                        'R-UIF-14: el oficial pidio mas datos', ?::timestamptz)
+                """,
+                UUID.randomUUID(),
+                ENTIDAD,
+                cribadoId,
+                actor(ctx),
+                ctx.rol(),
+                origen(ctx),
+                correlacion(ctx),
+                String.join(",", pedidos),
                 fundamento,
                 ahora);
     }

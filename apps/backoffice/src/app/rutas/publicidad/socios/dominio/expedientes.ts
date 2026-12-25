@@ -26,12 +26,12 @@ export function lotesDeExpedientes() {
   const siguiente = signal<string | null>(null)
   const cargandoMas = signal(false)
   const errorDeMas = signal<string | null>(null)
-  let estado = ''
+  let filtros: Readonly<Record<string, string>> = {}
   let consulta = 0
 
   const pedir = (cursor: string | null) => {
     let params = new HttpParams().set('limite', TAMANO_DE_LOTE_DE_EXPEDIENTES)
-    if (estado) params = params.set('estado', estado)
+    for (const [clave, valor] of Object.entries(filtros)) if (valor) params = params.set(clave, valor)
     if (cursor) params = params.set('cursor', cursor)
     return firstValueFrom(http.get<PaginaDeExpedientes>(url, { params }))
   }
@@ -80,13 +80,19 @@ export function lotesDeExpedientes() {
     cargandoMas: cargandoMas.asReadonly(),
     errorDeMas: errorDeMas.asReadonly(),
     recargar(nuevos?: Readonly<Record<string, string>>): void {
-      if (nuevos) estado = nuevos['estado'] ?? ''
+      if (nuevos) filtros = nuevos
       void tareas.run(primerLote)
     },
     cargarMas(): void {
       void tareas.run(loteSiguiente)
     },
   }
+}
+
+/** Los aprobados sin nadie que administre, en toda la bandeja y no solo en lo cargado (hasta un lote). */
+export function recursoSinAdministrador() {
+  const gateway = inject(GATEWAY)
+  return httpResource<PaginaDeExpedientes>(() => ({ url: `${gateway}/socios/expedientes`, params: { sinAdministrador: true, limite: TAMANO_DE_LOTE_DE_EXPEDIENTES } }))
 }
 
 /** La ficha: se vuelve a pedir tras cada acción (invalidación explícita, no recarga de todo). */
@@ -108,8 +114,8 @@ export function accionesDeExpediente() {
       return firstValueFrom(http.patch<ExpedienteDeSocio>(`${base}/${socioId}`, { version, ...datos }, idem()))
     },
     /** El correo viaja en el cuerpo, nunca en la URL (regla 90.2.2). */
-    designarRepresentante(socioId: string, correo: string): Promise<ExpedienteDeSocio> {
-      return firstValueFrom(http.put<ExpedienteDeSocio>(`${base}/${socioId}/representante-legal`, { correo }, idem()))
+    designarRepresentante(socioId: string, version: number, correo: string): Promise<ExpedienteDeSocio> {
+      return firstValueFrom(http.put<ExpedienteDeSocio>(`${base}/${socioId}/representante-legal`, { version, correo }, idem()))
     },
     declararBeneficiarios(socioId: string, version: number, beneficiarios: EntradaBeneficiario[]): Promise<ExpedienteDeSocio> {
       return firstValueFrom(http.put<ExpedienteDeSocio>(`${base}/${socioId}/beneficiarios`, { version, beneficiarios }, idem()))
@@ -141,13 +147,16 @@ export function accionesDeExpediente() {
           ),
       ).then((r) => r.body as DocumentoDeSocio)
     },
+    /** El archivo tal cual; el servidor deja rastro de quién lo abrió. */
+    descargarDocumento(socioId: string, documentoId: string): Promise<Blob> {
+      return firstValueFrom(http.get(`${base}/${socioId}/documentos/${documentoId}/contenido`, { responseType: 'blob' }))
+    },
     solicitarCribado(socioId: string): Promise<ExpedienteDeSocio> {
       return firstValueFrom(http.post<ExpedienteDeSocio>(`${base}/${socioId}/cribado`, {}, { context: contextoIdempotente() }))
     },
-    resolver(socioId: string, decision: DecisionDeExpediente, motivo: string | null, version?: number): Promise<ExpedienteDeSocio> {
+    resolver(socioId: string, decision: DecisionDeExpediente, motivo: string | null, version: number): Promise<ExpedienteDeSocio> {
       // La versión que se está mirando: si alguien cambió algo en el medio, no se decide a ciegas (409 AP-CU143-13).
-      const mirada = version === undefined ? {} : { version }
-      const cuerpo = decision === 'APROBAR' ? { decision, ...mirada } : { decision, motivo, ...mirada }
+      const cuerpo = decision === 'APROBAR' ? { decision, version } : { decision, motivo, version }
       return firstValueFrom(http.post<ExpedienteDeSocio>(`${base}/${socioId}/decision`, cuerpo, { context: contextoIdempotente() }))
     },
   }

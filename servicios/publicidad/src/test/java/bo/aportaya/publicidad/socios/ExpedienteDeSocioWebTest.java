@@ -157,14 +157,16 @@ class ExpedienteDeSocioWebTest {
                         "Comercio de prueba",
                         "BORRADOR",
                         VistaDeExpediente.vista().ficha().creadoEn(),
-                        UUID.randomUUID()),
+                        UUID.randomUUID(),
+                        true),
                 3);
-        when(expedientes.listar(eq("BORRADOR"), eq(10), isNull(), any()))
+        when(expedientes.listar(eq("BORRADOR"), eq(false), eq(10), isNull(), any()))
                 .thenReturn(new ExpedientesDeSocio.Pagina(List.of(fila), Optional.of("c1")));
         mvc.perform(get("/socios/expedientes?estado=BORRADOR&limite=10")
                         .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].faltantes").value(3))
+                .andExpect(jsonPath("$.items[0].sinAdministrador").value(true))
                 .andExpect(jsonPath("$.proximoCursor").value("c1"));
         mvc.perform(get("/socios/expedientes").with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
                 .andExpect(status().isForbidden());
@@ -184,8 +186,8 @@ class ExpedienteDeSocioWebTest {
             "designar representante: 200; sin KYC 409 AP-CU143-04; identidad caída 503 AP-CU143-08; desde el portal 403")
     void designar() throws Exception {
         UUID usuario = UUID.randomUUID();
-        String cuerpo = "{\"usuarioId\":\"" + usuario + "\"}";
-        when(cargar.designarRepresentante(eq(SOCIO), eq(usuario), isNull(), any()))
+        String cuerpo = "{\"usuarioId\":\"" + usuario + "\",\"version\":3}";
+        when(cargar.designarRepresentante(eq(SOCIO), eq(usuario), isNull(), eq(3), any()))
                 .thenReturn(VistaDeExpediente.vista())
                 .thenThrow(ErrorDeSocio.conflicto("AP-CU143-04", "sin kyc"))
                 .thenThrow(ErrorDeSocio.noDisponible("AP-CU143-08", "caido"));
@@ -260,7 +262,7 @@ class ExpedienteDeSocioWebTest {
         mvc.perform(post("/socios/expedientes/" + SOCIO + "/decision")
                         .header("Idempotency-Key", UUID.randomUUID())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"decision\":\"QUIZAS\"}")
+                        .content("{\"version\":3,\"decision\":\"QUIZAS\"}")
                         .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")))
                 .andExpect(status().isBadRequest());
     }
@@ -275,5 +277,58 @@ class ExpedienteDeSocioWebTest {
                         .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")))
                 .andExpect(status().isBadRequest());
         org.mockito.Mockito.verifyNoInteractions(cu143);
+    }
+
+    @MockitoBean
+    private bo.aportaya.publicidad.socios.aplicacion.CoincidenciasDeSocio coincidencias;
+
+    @Test
+    @DisplayName(
+            "coincidencias: la bandeja es del oficial y la participación de cumplimiento; el resto 403, sin sesión 401, y el oficial mira la ficha sin poder cambiarla")
+    void coincidencias() throws Exception {
+        UUID cribado = UUID.randomUUID();
+        when(coincidencias.pendientes(any(), any(), any()))
+                .thenReturn(new bo.aportaya.publicidad.socios.aplicacion.CoincidenciasDeSocio.Pagina(
+                        List.of(new bo.aportaya.publicidad.socios.dominio.CoincidenciaDeSocio(
+                                cribado,
+                                SOCIO,
+                                "Comercio de prueba",
+                                false,
+                                "Persona Duena",
+                                "1000001",
+                                true,
+                                false,
+                                true,
+                                java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC))),
+                        java.util.Optional.empty()));
+        when(coincidencias.intervino(any(), any(), any())).thenReturn(true);
+        var oficial = Sesiones.como("OFICIAL_CUMPLIMIENTO");
+        var comercial = Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES");
+        String interna = "/socios/interno/" + SOCIO + "/participacion/" + UUID.randomUUID();
+        mvc.perform(get("/socios/coincidencias").with(oficial))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].sobre").value("BENEFICIARIO"))
+                .andExpect(jsonPath("$.items[0].estado").value("ESPERA_DATOS"))
+                .andExpect(jsonPath("$.items[0].documentoEnmascarado").value("***001"));
+        mvc.perform(get(interna).with(Sesiones.como("SERVICIO_CUMPLIMIENTO", "SERVICIO_CUMPLIMIENTO")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.intervino").value(true));
+        mvc.perform(get("/socios/coincidencias").with(comercial)).andExpect(status().isForbidden());
+        mvc.perform(get(interna).with(oficial)).andExpect(status().isForbidden());
+        mvc.perform(get(interna).with(Sesiones.como("SERVICIO_NUCLEO_FINANCIERO", "SERVICIO_NUCLEO_FINANCIERO")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/socios/coincidencias")).andExpect(status().isUnauthorized());
+        when(coincidencias.ver(any(), any())).thenThrow(ErrorDeSocio.noEncontrado());
+        mvc.perform(get("/socios/coincidencias/" + cribado).with(oficial)).andExpect(status().isNotFound());
+        mvc.perform(get("/socios/coincidencias/" + cribado).with(comercial)).andExpect(status().isForbidden());
+        mvc.perform(get("/socios/coincidencias/" + cribado)).andExpect(status().isUnauthorized());
+        when(expedientes.consultar(any(), any(), any())).thenReturn(VistaDeExpediente.vista());
+        mvc.perform(get("/socios/expedientes/" + SOCIO).with(oficial)).andExpect(status().isOk());
+        mvc.perform(post("/socios/expedientes/" + SOCIO + "/decision")
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decision\":\"APROBAR\",\"version\":3}")
+                        .with(oficial))
+                .andExpect(status().isForbidden());
     }
 }

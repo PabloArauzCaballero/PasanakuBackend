@@ -15,6 +15,10 @@ CREATE TABLE IF NOT EXISTS garantia.reemplazo_participante (
   conserva_orden_de_turno            BOOLEAN DEFAULT FALSE NOT NULL,
   estado                             VARCHAR(15) NOT NULL,
   fecha                              TIMESTAMPTZ NOT NULL,
+  propuesto_por                      UUID,
+  aprobado_por                       UUID,
+  aprobado_en                        TIMESTAMPTZ,
+  ejecutado_por                      UUID,
   CONSTRAINT pk_reemplazo_participante PRIMARY KEY (id),
   CONSTRAINT ck_reemplazo_participante_estado CHECK (estado IN ('APROBADO', 'BUSCANDO', 'EJECUTADO', 'FALLIDO', 'PROPUESTO'))
 );

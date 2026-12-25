@@ -62,6 +62,28 @@ test.describe('capturas · backend simulado', () => {
     })
   }
 
+  test('usuarios: invitar con permisos a medida y en algunas sucursales, y cambiar el acceso', async ({ page }) => {
+    const vigia = await prepararPortal(page)
+    await cadaCombinacion(page, 'usuarios-invitar--datos', async () => {
+      await page.goto('/usuarios')
+      await esperarVista(page, 'Usuarios')
+      await page.getByRole('button', { name: 'Invitar persona' }).click()
+      const cajon = page.getByRole('dialog', { name: 'Invitar a una persona' })
+      await cajon.getByRole('radio', { name: /medida/i }).check()
+      await cajon.getByRole('checkbox', { name: 'Crear y editar productos' }).check()
+      await expect(cajon.getByRole('checkbox', { name: 'Ver los productos' })).toBeChecked()
+      await cajon.getByRole('radio', { name: /algunas/i }).check()
+      await cajon.getByRole('checkbox', { name: 'Centro' }).check()
+    })
+    await cadaCombinacion(page, 'usuarios-acceso--datos', async () => {
+      await page.goto('/usuarios')
+      await esperarVista(page, 'Usuarios')
+      await page.getByRole('button', { name: 'Cambiar acceso de Persona Sintética B' }).click()
+      await page.getByRole('dialog').getByRole('radio', { name: /Atención/ }).check()
+    })
+    vigia.verificar()
+  })
+
   test('estados internos de la tienda: entrega, sucursal, fotos y conversación', async ({ page }) => {
     const vigia = await prepararPortal(page)
     await cadaCombinacion(page, 'ventas-entrega--datos', async () => {

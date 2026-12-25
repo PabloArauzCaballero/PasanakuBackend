@@ -12,3 +12,42 @@ $ sql: aplicar + semillas + dev x2, base vacia        ->  sin errores; segunda s
 $ sql: base de origin/dev con datos, y encima la nueva x2 -> sin errores
 $ prueba_humo.sql en las dos bases                    ->  160 OK (el ERROR R-BIL-01 es deliberado del guion)
 $ verificadores python del CI                         ->  todos con salida 0
+
+--- sobre la union con #977 (daf92d714) ---
+$ ./gradlew :servicios:publicidad:{spotlessCheck,test,webTest,integrationTest} :servicios:conversaciones:spotlessCheck
+BUILD SUCCESSFUL in 4m 20s
+$ ./gradlew :servicios:conversaciones:integrationTest --tests '*Miembro*'   -> en verde
+$ ./gradlew :servicios:publicidad:testBarrido :servicios:conversaciones:testBarrido -> salida 0
+$ portal: 157 pruebas; Playwright portal, accesibilidad y teclado 18 de 18; capturas de usuarios, sucursales y sugerencias 10 de 10
+$ backoffice: e2e/socios 15 de 15
+$ sql: base vacia, base de dev y base de #977, cada una con la nueva x2 -> sin errores, 160 OK de humo en las tres
+$ siembra repetida: mismo numero de filas en todas las tablas
+CONCURRENCIA | dos invitaciones, revocada=false -> [A_MEDIDA, AP-CU145-01] queda A_MEDIDA:PRODUCTOS_VER
+CONCURRENCIA | dos invitaciones, revocada=true -> [AP-CU145-01, ADMIN] queda ADMIN:
+$ backoffice: e2e/socios/alta-con-teclado 1 de 1 (sin mouse)
+$ recorrido real con una persona verificada por kyc (BASICO): 130 de 130
+
+--- listas simuladas, pantallas reales y chat por Kafka ---
+$ ./gradlew :servicios:cumplimiento:{test,webTest} y integrationTest --tests '*Cribad*'   -> BUILD SUCCESSFUL in 1m 13s
+$ ./gradlew :servicios:publicidad:{test,webTest,integrationTest} :servicios:identidad:webTest -> BUILD SUCCESSFUL in 4m 11s
+$ backoffice: test:front 1842 passed, test:a11y 107 passed, e2e/socios 16 passed (3 anchos x 2 temas, con el cartel)
+$ portal: 157 passed
+$ aplicar.sql sobre la base del stack, que tenia el esquema y los datos anteriores -> salida 0, sin errores
+$ recorrido_nuevo.py contra servicios, PostgreSQL y Kafka reales (conversaciones incluido) -> 155 de 155
+$ pantallas-reales.cjs -> 14 de 14 (evidencia/04)
+
+--- union local con #977 (d6e7bb5c2) y #993 (c5aa4103e) ---
+$ :servicios:publicidad:{test,webTest,integrationTest}  -> 5 fallas por no declarar SOCIOS_KYB_NIVEL_KYC_MINIMO en dos pruebas nuevas; declarado, esas dos clases: BUILD SUCCESSFUL
+$ :servicios:identidad:{test,webTest,integrationTest} :servicios:cumplimiento:{test,webTest} -> BUILD SUCCESSFUL in 3m 54s
+$ :servicios:cumplimiento '*Cribad*' y :servicios:conversaciones '*Miembro*' -> BUILD SUCCESSFUL
+$ portal: 160 passed; verificar_rol_real.py -> salida 0
+$ recorrido_nuevo.py -> 162 de 162; pantallas-reales.cjs -> 14 de 14, sin parches locales
+
+--- coincidencias, personas sin rol y aviso de persona expuesta (sobre la union local) ---
+$ :servicios:{publicidad,cumplimiento,identidad}:{test,webTest,integrationTest} --continue
+  -> una falla propia: CU145InvitarUsuarioDeSocioTest escribia el prefijo de telefono reservado (TelefonosDePruebaTest). El resto en verde.
+$ corregido: :servicios:identidad:test -> salida 0
+$ backoffice: 1980 passed en 324 archivos (accesibilidad incluida); lint y tipos sin fallas; e2e socios y coincidencias 23 de 23
+$ gates python (criterios, seguridad, matriz negativa, rutas del frontend...) -> todos con salida 0
+CONCURRENCIA | dos operadores asignan rol -> [ADMIN, AP-CU145-12] queda ADMIN
+$ recorrido_nuevo.py -> 195 de 195 · pantallas-reales.cjs -> 17 de 17

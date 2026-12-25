@@ -1,0 +1,78 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "pedirDatosDeCribado",
+  "metodo": "post",
+  "ruta": "/cribados/{cribadoId}/pedidos-de-datos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "cribadoId": "71d1fcae-93c5-4d0c-8214-d1a2059729ba",
+        "referenciaId": "0dadd8e0-d8e4-4540-8549-4da0e6926e20",
+        "resultado": "SIN_COINCIDENCIA",
+        "coincidencias": 0,
+        "versionesListas": "versionesListas",
+        "listasSimuladas": true,
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "cribadoId": "71d1fcae-93c5-4d0c-8214-d1a2059729ba",
+        "referenciaId": "0dadd8e0-d8e4-4540-8549-4da0e6926e20",
+        "resultado": "SIN_COINCIDENCIA",
+        "coincidencias": 0,
+        "versionesListas": "versionesListas",
+        "listasSimuladas": false,
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "cribadoId": "71d1fcae-93c5-4d0c-8214-d1a2059729ba",
+        "referenciaId": "0dadd8e0-d8e4-4540-8549-4da0e6926e20",
+        "resultado": "SIN_COINCIDENCIA",
+        "coincidencias": 0,
+        "versionesListas": "versionesListas",
+        "listasSimuladas": true,
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "cribadoId": "71d1fcae-93c5-4d0c-8214-d1a2059729ba",
+        "referenciaId": "0dadd8e0-d8e4-4540-8549-4da0e6926e20",
+        "resultado": "SIN_COINCIDENCIA",
+        "coincidencias": 0,
+        "versionesListas": "versionesListas",
+        "listasSimuladas": true,
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU143-10",
+        "mensaje": "Cribado ya resuelto",
+        "detalle": {},
+        "trazaId": "traza-pedirDatosDeCribado-rechazo"
+      }
+    }
+  }
+}

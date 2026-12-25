@@ -22,6 +22,7 @@ public class CribadosRepositorio {
             String resultado,
             int coincidencias,
             String versionesListas,
+            boolean listasSimuladas,
             String solicitadoPor,
             String clave,
             OffsetDateTime ahora) {}
@@ -29,7 +30,8 @@ public class CribadosRepositorio {
     public Optional<FichaDeCribado> porClave(DSLContext dsl, String clave) {
         return dsl.fetchOptional(
                         """
-                        SELECT id, referencia_id, resultado, coincidencias, versiones_listas, resuelto_en, creado_en
+                        SELECT id, referencia_id, resultado, coincidencias, versiones_listas, listas_simuladas,
+                               resuelto_en, creado_en
                           FROM cumplimiento.cribado_contraparte
                          WHERE clave_idempotencia = ?
                         """,
@@ -40,9 +42,23 @@ public class CribadosRepositorio {
     public Optional<FichaDeCribado> porId(DSLContext dsl, UUID id) {
         return dsl.fetchOptional(
                         """
-                        SELECT id, referencia_id, resultado, coincidencias, versiones_listas, resuelto_en, creado_en
+                        SELECT id, referencia_id, resultado, coincidencias, versiones_listas, listas_simuladas,
+                               resuelto_en, creado_en
                           FROM cumplimiento.cribado_contraparte
                          WHERE id = ?
+                        """,
+                        id)
+                .map(CribadosRepositorio::ficha);
+    }
+
+    /** Con la fila bloqueada: nadie la resuelve mientras se le piden datos. */
+    public Optional<FichaDeCribado> porIdParaDecidir(DSLContext dsl, UUID id) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT id, referencia_id, resultado, coincidencias, versiones_listas, listas_simuladas,
+                               resuelto_en, creado_en
+                          FROM cumplimiento.cribado_contraparte
+                         WHERE id = ? FOR UPDATE
                         """,
                         id)
                 .map(CribadosRepositorio::ficha);
@@ -54,8 +70,8 @@ public class CribadosRepositorio {
                         """
                         INSERT INTO cumplimiento.cribado_contraparte
                             (id, tipo_contraparte, referencia_id, usuario_id, resultado, coincidencias,
-                             versiones_listas, solicitado_por, clave_idempotencia, creado_en)
-                        VALUES (?, 'PERSONA_JURIDICA', ?, ?, ?, ?, ?, ?, ?, ?::timestamptz)
+                             versiones_listas, listas_simuladas, solicitado_por, clave_idempotencia, creado_en)
+                        VALUES (?, 'PERSONA_JURIDICA', ?, ?, ?, ?, ?, ?, ?, ?, ?::timestamptz)
                         ON CONFLICT (clave_idempotencia) DO NOTHING
                         """,
                         UUID.randomUUID(),
@@ -64,6 +80,7 @@ public class CribadosRepositorio {
                         nuevo.resultado(),
                         (short) nuevo.coincidencias(),
                         nuevo.versionesListas(),
+                        nuevo.listasSimuladas(),
                         nuevo.solicitadoPor(),
                         nuevo.clave(),
                         nuevo.ahora())
@@ -103,6 +120,8 @@ public class CribadosRepositorio {
                 f.get("resultado", String.class),
                 f.get("coincidencias", Short.class),
                 f.get("versiones_listas", String.class),
+                // NULL = de antes de la marca: nunca hubo una fuente real, asi que se lee como simulado.
+                !Boolean.FALSE.equals(f.get("listas_simuladas", Boolean.class)),
                 f.get("resuelto_en", OffsetDateTime.class),
                 f.get("creado_en", OffsetDateTime.class));
     }

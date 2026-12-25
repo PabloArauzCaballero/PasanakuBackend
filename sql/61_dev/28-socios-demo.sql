@@ -61,6 +61,14 @@ BEGIN
   END IF;
 END $siembra$;
 
+-- SINTETICO · E7 (CU-143): quien subió los documentos de demostración figura como quien cargó el expediente, igual que en una carga real (R-PUB-30).
+INSERT INTO actuacion_expediente_kyb (socio_comercial_id, realizada_por, tipo, realizada_en)
+SELECT d.socio_comercial_id, d.subido_por, 'DOCUMENTO', min(d.creado_en)
+  FROM documento_socio_comercial d
+ WHERE d.socio_comercial_id = '5a5d0000-0000-4000-8000-0000000000a1'
+   AND NOT EXISTS (SELECT 1 FROM actuacion_expediente_kyb a WHERE a.socio_comercial_id = d.socio_comercial_id AND a.realizada_por = d.subido_por AND a.tipo = 'DOCUMENTO')
+ GROUP BY d.socio_comercial_id, d.subido_por;
+
 -- SINTETICO · los tres usuarios del portal con su rol.
 DO $siembra$
 BEGIN

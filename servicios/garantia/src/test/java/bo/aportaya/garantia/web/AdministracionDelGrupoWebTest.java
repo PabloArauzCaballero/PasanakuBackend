@@ -100,13 +100,14 @@ class AdministracionDelGrupoWebTest {
     }
 
     @Test
-    @DisplayName("404 al aprobar y al ejecutar el reemplazo de otro grupo: el caso de uso no corre")
+    @DisplayName(
+            "quien organiza no aprueba un reemplazo (403) y ejecutar el de otro grupo es 404: el caso de uso no corre")
     void reemplazoAjeno() throws Exception {
         doThrow(new NoEsDelGrupo(66)).when(administrador).exigirDelReemplazo(eq(REEMPLAZO), any());
 
+        // 6.0.0: quien organiza ya no aprueba, ni en su grupo ni en otro.
         mvc.perform(como(post("/garantia/reemplazos/{id}/aprobacion", REEMPLAZO)))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.codigo").value("AP-CU66-05"));
+                .andExpect(status().isForbidden());
         mvc.perform(como(post("/garantia/reemplazos/{id}/ejecucion", REEMPLAZO)))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.codigo").value("AP-CU66-05"));

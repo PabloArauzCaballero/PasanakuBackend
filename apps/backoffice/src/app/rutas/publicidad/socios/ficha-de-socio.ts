@@ -23,6 +23,7 @@ import { SeccionDeCuenta } from './seccion-de-cuenta'
 import { SeccionDeDocumentos } from './seccion-de-documentos'
 import { SeccionDePaquete } from './seccion-de-paquete'
 import { SeccionDeRepresentante } from './seccion-de-representante'
+import type { ExpedienteDeSocio } from './dominio/tipos'
 import { textosSocios } from './textos'
 
 const t = textosSocios
@@ -60,26 +61,26 @@ const t = textosSocios
               @case ('datos') {
                 <h2 class="titulo">{{ t.pasos.datos }}</h2>
                 @if (resuelto()) { <p class="nota">{{ t.datos.soloLectura }}</p><dl>@for (d of datos(); track d.nombre) { <div><dt>{{ d.nombre }}</dt><dd>{{ d.valor }}</dd></div> }</dl> }
-                @else { <ap-formulario-de-datos [expediente]="e" (listo)="expediente.reload()" (recargar)="expediente.reload()" /> }
+                @else { <ap-formulario-de-datos [expediente]="e" (listo)="recibir($event)" (recargar)="expediente.reload()" /> }
               }
               @case ('documentos') { <ap-seccion-de-documentos [socioId]="e.socioId" [documentos]="e.documentos" [editable]="!resuelto()" (subido)="expediente.reload()" /> }
               @case ('personas') {
-                <ap-seccion-de-representante [expediente]="e" [editable]="!resuelto()" (cambio)="expediente.reload()" />
+                <ap-seccion-de-representante [expediente]="e" [editable]="!resuelto()" (cambio)="recibir($event)" />
                 <hr />
-                <ap-seccion-de-beneficiarios [expediente]="e" [editable]="!resuelto()" (cambio)="expediente.reload()" (recargar)="expediente.reload()" />
+                <ap-seccion-de-beneficiarios [expediente]="e" [editable]="!resuelto()" (cambio)="recibir($event)" (recargar)="expediente.reload()" />
               }
               @case ('cuenta') {
                 <ap-seccion-de-cuenta [socioId]="e.socioId" [cuenta]="cuenta.hasValue() ? cuenta.value() : null" (cambio)="cuenta.reload(); expediente.reload()" />
                 <hr />
-                <ap-seccion-de-cribado [expediente]="e" [editable]="!resuelto()" (cambio)="expediente.reload()" />
+                <ap-seccion-de-cribado [expediente]="e" [editable]="!resuelto()" (cambio)="recibir($event)" />
               }
-              @case ('decision') { <ap-paso-de-decision [expediente]="e" (cambio)="expediente.reload()" /> }
+              @case ('decision') { <ap-paso-de-decision [expediente]="e" (cambio)="recibir($event)" /> }
               @case ('paquete') { <ap-seccion-de-paquete [expediente]="e" (cambio)="expediente.reload()" /> }
               @case ('accesos') { <ap-seccion-de-accesos [expediente]="e" (cambio)="expediente.reload()" /> }
             }
             <div class="pie">
-              @if (vecino(-1); as p) { <ap-boton variante="fantasma" icono="flechaIzquierda" (pulsado)="ir(p)">{{ t.pasos.anterior }}</ap-boton> }
-              @if (vecino(1); as p) { <ap-boton icono="flechaDerecha" (pulsado)="ir(p)">{{ t.pasos.seguir(t.pasos[p]) }}</ap-boton> }
+              @if (vecino(-1); as p) { <ap-boton tamano="sm" variante="fantasma" icono="flechaIzquierda" (pulsado)="ir(p)">{{ t.pasos.anterior }}</ap-boton> }
+              @if (vecino(1); as p) { <ap-boton class="siguiente" tamano="sm" icono="flechaDerecha" (pulsado)="ir(p)">{{ t.pasos.seguir }}</ap-boton> }
             </div>
           </div>
         </div>
@@ -91,7 +92,7 @@ const t = textosSocios
     .volver, .enlace { color: var(--brand-texto); font: var(--t-cuerpo-fuerte); text-decoration: none; min-height: var(--area-tactil); display: inline-flex; align-items: center; justify-self: start; }
     .volver:focus-visible, .enlace:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
     .asistente { display: grid; gap: var(--s4); grid-template-columns: minmax(0, 1fr); align-items: start; }
-    .panel { display: grid; gap: var(--s4); min-width: 0; padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+    .panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
     .panel:focus { outline: none; }
     .titulo { font: var(--t-titulo-3); margin: 0; }
     .nota { color: var(--text-2); margin: 0; font: var(--t-cuerpo-chico); }
@@ -99,8 +100,8 @@ const t = textosSocios
     dl { display: grid; gap: var(--s3) var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); margin: 0; }
     dt { color: var(--text-2); font: var(--t-cuerpo-chico); }
     dd { margin: 0; overflow-wrap: anywhere; }
-    .pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s3); padding-top: var(--s4); border-top: var(--borde-fino) solid var(--border); }
-    .pie ap-boton:last-child { margin-inline-start: auto; }
+    .pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2); padding-top: var(--s4); border-top: var(--borde-fino) solid var(--border); }
+    .siguiente { margin-inline-start: auto; }
     @media (min-width: 64rem) { .asistente { grid-template-columns: 17rem minmax(0, 1fr); } }
   `,
 })
@@ -147,6 +148,15 @@ export class FichaDeSocio {
           { nombre: d.correo, valor: e.emailContacto ?? '—' },
         ]
   })
+
+  /**
+   * Lo guardado ya trae el expediente con su versión nueva: se usa eso. Volver a pedirlo dejaba un momento con la versión
+   * vieja, y lo siguiente que se guardaba parecía pisar a otra persona.
+   */
+  protected recibir(e: ExpedienteDeSocio | undefined): void {
+    if (e) this.expediente.set(e)
+    else this.expediente.reload()
+  }
 
   protected ir(p: Paso): void {
     this.abierto.set(p)

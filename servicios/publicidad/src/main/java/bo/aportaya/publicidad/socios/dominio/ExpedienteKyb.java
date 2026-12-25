@@ -75,5 +75,10 @@ public final class ExpedienteKyb {
             OffsetDateTime creadoEn) {}
 
     public record Resumen(
-            UUID socioId, String razonSocial, String estado, OffsetDateTime creadoEn, UUID expedienteId) {}
+            UUID socioId,
+            String razonSocial,
+            String estado,
+            OffsetDateTime creadoEn,
+            UUID expedienteId,
+            boolean sinAdministrador) {}
 }

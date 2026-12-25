@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ConsultarCribado;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143CribarContraparte;
+import bo.aportaya.cumplimiento.cribados.aplicacion.CU143DecidirCoincidencia;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado;
 import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
@@ -53,7 +54,8 @@ class CribadosControllerWebTest {
     private static final UUID CRIBADO = UUID.fromString("00000000-0000-4000-8000-0000000000cc");
     private static final String CUERPO = "{\"tipoContraparte\":\"PERSONA_JURIDICA\",\"referenciaId\":\"" + SOCIO
             + "\",\"razonSocial\":\"Socio Sintetico SRL\",\"nit\":\"1234567\"}";
-    private static final String RESOLUCION = "{\"decision\":\"DESCARTADA\",\"fundamento\":\"homonimo sin relacion\"}";
+    private static final String RESOLUCION =
+            "{\"decision\":\"DESCARTADA\",\"fundamento\":\"homonimo sin relacion\",\"evidencia\":\"cedula revisada\"}";
     private static final OffsetDateTime CREADO = OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC);
 
     @Autowired
@@ -66,10 +68,11 @@ class CribadosControllerWebTest {
     private CU143ConsultarCribado consultar;
 
     @MockitoBean
-    private CU143ResolverCribado resolver;
+    private CU143DecidirCoincidencia decidir;
 
     private static FichaDeCribado ficha(String resultado, int coincidencias, OffsetDateTime resuelto) {
-        return new FichaDeCribado(CRIBADO, SOCIO, resultado, coincidencias, "DOBLE-DECLARADO-A2-11", resuelto, CREADO);
+        return new FichaDeCribado(
+                CRIBADO, SOCIO, resultado, coincidencias, "DOBLE-DECLARADO-A2-11", true, resuelto, CREADO);
     }
 
     private static MockHttpServletRequestBuilder cribarCon(String cuerpo) {
@@ -91,7 +94,7 @@ class CribadosControllerWebTest {
     }
 
     private void sinTocarCasosDeUso() {
-        verifyNoInteractions(cribar, consultar, resolver);
+        verifyNoInteractions(cribar, consultar, decidir);
     }
 
     // ---- autorizacion
@@ -158,6 +161,7 @@ class CribadosControllerWebTest {
                 .andExpect(jsonPath("$.resultado").value("COINCIDENCIA_POTENCIAL"))
                 .andExpect(jsonPath("$.coincidencias").value(1))
                 .andExpect(jsonPath("$.versionesListas").value("DOBLE-DECLARADO-A2-11"))
+                .andExpect(jsonPath("$.listasSimuladas").value(true))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("Sintetico"))))
                 .andExpect(content().string(Matchers.not(Matchers.containsString("1234567"))));
     }
@@ -215,7 +219,7 @@ class CribadosControllerWebTest {
     @Test
     @DisplayName("el oficial resuelve: 200 con DESCARTADA y resueltoEn; el fundamento no vuelve en la respuesta")
     void resolver200() throws Exception {
-        when(resolver.ejecutar(eq(CRIBADO), eq("DESCARTADA"), any(), any()))
+        when(decidir.resolver(eq(CRIBADO), eq("DESCARTADA"), any(), any(), any()))
                 .thenReturn(Optional.of(ficha("DESCARTADA", 1, CREADO.plusHours(1))));
 
         mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
@@ -231,7 +235,7 @@ class CribadosControllerWebTest {
         CU143ResolverCribado.Conflicto yaResuelto = Mockito.mock(CU143ResolverCribado.Conflicto.class);
         when(yaResuelto.codigo()).thenReturn(bo.aportaya.plataforma.dominio.CodigoError.de(143, 10));
         when(yaResuelto.getMessage()).thenReturn("Esa coincidencia ya fue resuelta.");
-        when(resolver.ejecutar(any(), any(), any(), any())).thenThrow(yaResuelto);
+        when(decidir.resolver(any(), any(), any(), any(), any())).thenThrow(yaResuelto);
         mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("AP-CU143-10"));
@@ -239,14 +243,14 @@ class CribadosControllerWebTest {
         CU143ResolverCribado.Conflicto nada = Mockito.mock(CU143ResolverCribado.Conflicto.class);
         when(nada.codigo()).thenReturn(bo.aportaya.plataforma.dominio.CodigoError.de(143, 11));
         when(nada.getMessage()).thenReturn("Ese cribado no tiene coincidencias que resolver.");
-        Mockito.reset(resolver);
-        when(resolver.ejecutar(any(), any(), any(), any())).thenThrow(nada);
+        Mockito.reset(decidir);
+        when(decidir.resolver(any(), any(), any(), any(), any())).thenThrow(nada);
         mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("AP-CU143-11"));
 
-        Mockito.reset(resolver);
-        when(resolver.ejecutar(any(), any(), any(), any())).thenReturn(Optional.empty());
+        Mockito.reset(decidir);
+        when(decidir.resolver(any(), any(), any(), any(), any())).thenReturn(Optional.empty());
         mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
                 .andExpect(status().isNotFound());
     }
@@ -256,7 +260,8 @@ class CribadosControllerWebTest {
             "resolucion fuera del contrato (decision SIN_COINCIDENCIA, fundamento corto, sin Idempotency-Key): 400 sin resolver")
     void resolverEntradaInvalida() throws Exception {
         var oficial = Sesiones.como("OFICIAL_CUMPLIMIENTO");
-        mvc.perform(resolverCon("{\"decision\":\"SIN_COINCIDENCIA\",\"fundamento\":\"homonimo sin relacion\"}")
+        mvc.perform(resolverCon(
+                                "{\"decision\":\"SIN_COINCIDENCIA\",\"fundamento\":\"homonimo sin relacion\",\"evidencia\":\"cedula revisada\"}")
                         .with(oficial))
                 .andExpect(status().isBadRequest());
         mvc.perform(resolverCon("{\"decision\":\"DESCARTADA\",\"fundamento\":\"corto\"}")
@@ -295,5 +300,55 @@ class CribadosControllerWebTest {
         mvc.perform(consultarCribado().with(sesion)).andExpect(status().isForbidden());
         mvc.perform(resolverCon(RESOLUCION).with(sesion)).andExpect(status().isForbidden());
         sinTocarCasosDeUso();
+    }
+
+    private static MockHttpServletRequestBuilder pedirDatosCon(String cuerpo) {
+        return post("/cribados/" + CRIBADO + "/pedidos-de-datos")
+                .header("Idempotency-Key", CLAVE)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(cuerpo);
+    }
+
+    @Test
+    @DisplayName("cuatro ojos: quien intervino recibe 403 AP-CU143-15; si no se sabe, 503 con Retry-After")
+    void cuatroOjos() throws Exception {
+        when(decidir.resolver(any(), any(), any(), any(), any())).thenThrow(new CU143DecidirCoincidencia.Intervino());
+        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("AP-CU143-15"));
+        Mockito.reset(decidir);
+        when(decidir.resolver(any(), any(), any(), any(), any()))
+                .thenThrow(new CU143DecidirCoincidencia.NoSeSupoQuienIntervino());
+        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.codigo").value("AP-CU143-08"))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("Retry-After", "30"));
+    }
+
+    @Test
+    @DisplayName(
+            "pedir datos: el oficial 200; fuera de la lista, sin datos o sin motivo 400; otro rol 403; sin sesión 401")
+    void pedirDatos() throws Exception {
+        String valido = "{\"datos\":[\"DOMICILIO\"],\"fundamento\":\"Falta comparar el domicilio\"}";
+        when(decidir.pedirDatos(eq(CRIBADO), eq(java.util.List.of("DOMICILIO")), any(), any()))
+                .thenReturn(Optional.of(ficha("COINCIDENCIA_POTENCIAL", 1, null)));
+        mvc.perform(pedirDatosCon(valido).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.resultado").value("COINCIDENCIA_POTENCIAL"));
+        Mockito.clearInvocations(decidir);
+        for (String invalido : new String[] {
+            "{\"datos\":[],\"fundamento\":\"Falta comparar el domicilio\"}",
+            "{\"datos\":[\"PORQUE_ESTA_EN_LA_LISTA\"],\"fundamento\":\"Falta comparar el domicilio\"}",
+            "{\"datos\":[\"DOMICILIO\"]}"
+        }) {
+            mvc.perform(pedirDatosCon(invalido).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+                    .andExpect(status().isBadRequest());
+        }
+        mvc.perform(pedirDatosCon(valido).with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
+                .andExpect(status().isForbidden());
+        mvc.perform(pedirDatosCon(valido)).andExpect(status().isUnauthorized());
+        verifyNoInteractions(cribar);
+        Mockito.verify(decidir, Mockito.never()).pedirDatos(any(), any(), any(), any());
     }
 }

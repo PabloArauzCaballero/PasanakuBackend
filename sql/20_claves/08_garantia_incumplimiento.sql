@@ -324,10 +324,20 @@ ALTER TABLE garantia.reemplazo_participante
   ADD CONSTRAINT fk_reemplazo_participante_acuerdo_grupo_id
   FOREIGN KEY (acuerdo_grupo_id) REFERENCES grupos.acuerdo (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE garantia.reemplazo_participante DROP CONSTRAINT IF EXISTS fk_reemplazo_participante_aprobado_por;
+ALTER TABLE garantia.reemplazo_participante
+  ADD CONSTRAINT fk_reemplazo_participante_aprobado_por
+  FOREIGN KEY (aprobado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE garantia.reemplazo_participante DROP CONSTRAINT IF EXISTS fk_reemplazo_participante_cupo_id;
 ALTER TABLE garantia.reemplazo_participante
   ADD CONSTRAINT fk_reemplazo_participante_cupo_id
   FOREIGN KEY (cupo_id) REFERENCES grupos.cupo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE garantia.reemplazo_participante DROP CONSTRAINT IF EXISTS fk_reemplazo_participante_ejecutado_por;
+ALTER TABLE garantia.reemplazo_participante
+  ADD CONSTRAINT fk_reemplazo_participante_ejecutado_por
+  FOREIGN KEY (ejecutado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE garantia.reemplazo_participante DROP CONSTRAINT IF EXISTS fk_reemplazo_participante_grupo_id;
 ALTER TABLE garantia.reemplazo_participante
@@ -343,6 +353,11 @@ ALTER TABLE garantia.reemplazo_participante DROP CONSTRAINT IF EXISTS fk_reempla
 ALTER TABLE garantia.reemplazo_participante
   ADD CONSTRAINT fk_reemplazo_participante_participante_saliente_id
   FOREIGN KEY (participante_saliente_id) REFERENCES grupos.participante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE garantia.reemplazo_participante DROP CONSTRAINT IF EXISTS fk_reemplazo_participante_propuesto_por;
+ALTER TABLE garantia.reemplazo_participante
+  ADD CONSTRAINT fk_reemplazo_participante_propuesto_por
+  FOREIGN KEY (propuesto_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE garantia.reemplazo_participante DROP CONSTRAINT IF EXISTS fk_reemplazo_participante_registro_id;
 ALTER TABLE garantia.reemplazo_participante

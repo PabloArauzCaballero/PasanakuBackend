@@ -41,7 +41,7 @@ normas: [Política comercial interna, RFC 7946 (coordenadas), Regla 90.1.3 (obje
 | 1e | Llegó al máximo de su paquete | 409 `AP-CU175-05`, con el tope |
 | 1f | Quien crea está limitado a unas sucursales | 403 `AP-CU168-01`: solo edita las suyas |
 | 1d | La misma clave repetida | La misma sucursal, sin otra fila |
-| 2a | `VENTAS` o `ATENCION` intentan crear o editar | 403 `AP-CU168-01` |
+| 2a | Quien no tiene el permiso `SUCURSALES_GESTIONAR` (`VENTAS` o `ATENCION`) intenta crear o editar | 403 `AP-CU168-01` |
 | 2b | La sucursal es de otro negocio, o no le toca a ese usuario | 404 |
 | 2c | Se desactiva una con compras pendientes | Deja de ofrecerse; esas compras la conservan |
 | 3a | El negocio no está `ACTIVO` | 404 igual que si no existiera |

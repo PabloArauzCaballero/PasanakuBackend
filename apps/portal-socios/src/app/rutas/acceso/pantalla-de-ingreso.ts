@@ -27,6 +27,7 @@ const POR_CODIGO: Partial<Record<string, CampoDeIngreso>> = { 'AP-CU04-01': 'cla
   template: `
     <ap-marco-de-acceso ceja="Portal del socio" [titulo]="paso() === 'credenciales' ? 'Ingresá a tu negocio' : 'Confirmá que sos vos'" [bajada]="bajada()">
       @if (sesion.estado() === 'FALLO') { <ap-alerta tono="aviso">No pudimos revisar si ya tenías la sesión abierta. Ingresá de nuevo; si el problema sigue, probá en unos minutos.</ap-alerta> }
+      @if (sesion.terminada()) { <ap-alerta tono="info">Tu sesión terminó. Ingresá de nuevo; si no podés, preguntale a quien administra tu negocio si seguís teniendo acceso.</ap-alerta> }
       <form novalidate (submit)="$event.preventDefault(); enviar()">
         @if (paso() === 'credenciales') {
           <ap-campo etiqueta="Correo" tipo="email" autocompletar="username" [(valor)]="correo" [error]="errorDe('correo')" (valorChange)="error.set(null)" />

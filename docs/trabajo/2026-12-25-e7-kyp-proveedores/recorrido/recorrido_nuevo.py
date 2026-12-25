@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """E7 · el alta completa y la matriz negativa por HTTP (gateway y servicios REALES, PostgreSQL y Kafka reales), con dos operadores.
 
-Uso: recorrido_nuevo.py <TMP del stack de despliegue/ensayos/ciclo_central_stack.sh>. Datos sinteticos.
+Uso: recorrido_nuevo.py <TMP del stack de despliegue/ensayos/ciclo_central_stack.sh>, con conversaciones tambien arriba. Datos sinteticos.
 
 Unico doble: el buzon de correo. En perfil local el enlace no sale del servicio y la base guarda solo su HMAC, asi que el guion
 reemplaza ese HMAC por el de un token propio (con la clave LOCAL del compose, que no es un secreto). El resto del camino de la
@@ -23,7 +23,8 @@ TMP = pathlib.Path(sys.argv[1])
 VERBOSO = "-v" in sys.argv
 c.PYLIB, c.SECRETOS = TMP / "pylib", TMP / "secretos-e7"
 c.OPERADORES = {"carga": ("SINT-E7-CAR", "+59170009701", "OPERADOR_PUBLICIDAD"),
-                "aprueba": ("SINT-E7-APR", "+59170009702", "OPERADOR_PUBLICIDAD")}
+                "aprueba": ("SINT-E7-APR", "+59170009702", "OPERADOR_PUBLICIDAD"),
+                "cumplimiento": ("SINT-E7-CUM", "+59170009703", "OFICIAL_CUMPLIMIENTO")}
 CLAVE_LOCAL = "invitaciones-local-no-es-la-de-produccion-0001"
 fallas, total = [], 0
 
@@ -59,6 +60,20 @@ def cierto(que, ok, dato=""):
 prep = c.preparar()
 tok = {a: c.ingresar(t, prep["clave"], prep["huella"], s, a)[0] for a, (t, s) in prep["ops"].items()}
 CARGA, APRUEBA = tok["carga"], tok["aprueba"]
+
+
+def persona_verificada():
+    """Una persona que se registra, manda documento y fotos, y a la que cumplimiento aprueba: sin tocar su nivel a mano."""
+    t, s = prep["ops"]["cumplimiento"]
+    c.CTX["tok_cum"], _ = c.ingresar(t, prep["clave"], prep["huella"], s, "cumplimiento")
+    p = c.alta(prep, "representante legal")
+    ruta = f"/socios/expedientes/{SONDA}"
+    antes = c.http("GET", ruta, CARGA)["version"]
+    ver("0 sin verificar todavia no puede representar", c.http("PUT", f"{ruta}/representante-legal", CARGA, {"version": antes, "correo": p["correo"]}, idem=True), 409, "AP-CU143-04")
+    c.subir_fotos(p)
+    ver("0 cumplimiento aprueba su identidad", c.aprobar(p), 200)
+    cierto("0 kyc le otorgo BASICO", c.uno(f"SELECT nivel_kyc || '/' || estado FROM identidad.usuario WHERE id='{p['uid']}'") == "BASICO/ACTIVO")
+    return p
 
 
 def persona_de(usuario_id):
@@ -103,7 +118,7 @@ def alta(nombre, n):
     cierto("2 repetir la subida con la misma clave no guarda otro", d1 == c.uno(f"SELECT count(*) FROM publicidad.documento_socio_comercial WHERE socio_comercial_id='{sid}'") == "3")
     ver("2 un ejecutable con nombre de PDF", c.http("POST", f"{ruta}/documentos", CARGA, idem=True, multipart=({"tipo": "OTRO"}, ("d.pdf", b"MZ\x90\x00 ejecutable", "application/pdf"))), 422, "AP-CU143-03")
     ver("3 representante: nadie con ese correo", c.http("PUT", f"{ruta}/representante-legal", CARGA, {"version": c.http("GET", ruta, CARGA)["version"], "correo": f"nadie{n}@ejemplo.invalid"}, idem=True), 404)
-    correo_rep = c.uno("SELECT correo FROM identidad.usuario WHERE codigo_publico='SINT-SOC-ADM'")
+    correo_rep = REPRESENTANTE["correo"]
     ver("3 representante por su correo", c.http("PUT", f"{ruta}/representante-legal", CARGA, {"version": c.http("GET", ruta, CARGA)["version"], "correo": correo_rep}, idem=True), 200)
     v = c.http("GET", ruta, CARGA)["version"]
     bf = lambda pct, doc: {"nombre": f"Persona Sintetica {doc}", "documento": doc, "criterio": "PARTICIPACION", "porcentaje": pct, "expuestoPoliticamente": False}
@@ -116,6 +131,8 @@ def alta(nombre, n):
     ver("5 la verifica otra persona", c.http("POST", f"/billeteras-de-socio/{sid}/cuenta-bancaria/verificacion", APRUEBA, {"decision": "VERIFICAR"}, idem=True), 200)
     r = ver("5 control en listas (empresa, representante y beneficiarios)", c.http("POST", f"{ruta}/cribado", CARGA, {}, idem=True), 200)
     cierto("5 no falta nada", r["faltantes"] == [], r["faltantes"])
+    cierto("5 el expediente dice que las listas son simuladas", r["listasSimuladas"] is True)
+    ver("6 decidir sin decir que version se miraba", c.http("POST", f"{ruta}/decision", APRUEBA, {"decision": "APROBAR"}, idem=True), 400)
     ver("6 quien cargo no aprueba", c.http("POST", f"{ruta}/decision", CARGA, {"decision": "APROBAR", "version": c.http("GET", ruta, CARGA)["version"]}, idem=True), 403, "AP-CU143-06")
     ver("6 reemplazan un documento despues de que se miro", c.http("POST", f"{ruta}/documentos", CARGA, idem=True, multipart=({"tipo": "PODER_REPRESENTANTE"}, ("p.png", c.png_sintetico(2), "image/png"))), 201)
     ver("6 no se aprueba lo que ya no es lo mirado", c.http("POST", f"{ruta}/decision", APRUEBA, {"decision": "APROBAR", "version": r["version"]}, idem=True), 409, "AP-CU143-13")
@@ -127,8 +144,58 @@ def alta(nombre, n):
     return sid
 
 
+def listas_simuladas(n):
+    """Coincidencia y fuente caida, con los nombres inventados que trae la configuracion."""
+    for i, (caso, nombre) in enumerate((("propia", "Comercial Ficticia de Prueba SA"), ("coincidencia", "Empresa Sintetica Restringida SRL"), ("fuente caida", "Empresa Sintetica Sin Fuente SRL"))):
+        e = c.http("POST", "/socios/expedientes", CARGA, {"razonSocial": nombre, "nit": str((5 + i) * 10**8 + n), "matriculaSeprec": f"LST-{i}-{n}", "domicilioLegal": "Calle Ficticia 1", "emailContacto": f"l{i}{n}@ejemplo.invalid"}, idem=True)
+        ruta = f"/socios/expedientes/{e['socioId']}"
+        c.http("PUT", f"{ruta}/representante-legal", CARGA, {"version": e["version"], "correo": REPRESENTANTE["correo"]}, idem=True)
+        if caso == "fuente caida":
+            ver("14 fuente caida: falla cerrado", c.http("POST", f"{ruta}/cribado", CARGA, {}, idem=True), 503, "AP-CU143-08")
+            r = c.http("GET", ruta, CARGA)
+            cierto("14 fuente caida: no queda ningun resultado y sigue faltando", r.get("cribado") is None and "CRIBADO" in r["faltantes"] and not r["listasSimuladas"])
+            continue
+        if caso == "propia":
+            cid = c.http("POST", f"{ruta}/cribado", CARGA, {}, idem=True)["cribado"]["cribadoId"]
+            yo = c.uno("SELECT id FROM identidad.usuario WHERE codigo_publico='SINT-E7-CUM'")
+            c.sql(f"INSERT INTO publicidad.actuacion_expediente_kyb (socio_comercial_id, tipo, realizada_por, realizada_en) VALUES ('{e['socioId']}', 'DOCUMENTO', '{yo}', now())")
+            cierto("14 si el oficial cargo algo de ese alta, la bandeja lo dice", c.http("GET", f"/socios/coincidencias/{cid}", tok["cumplimiento"])["intervine"] is True)
+            ver("14 y no la resuelve", c.http("POST", f"/cribados/{cid}/resolucion", tok["cumplimiento"], {"decision": "DESCARTADA", "fundamento": "Homonimo sintetico de prueba", "evidencia": "Documento sintetico revisado"}, idem=True), 403, "AP-CU143-15")
+            ver("14 ni pide datos", c.http("POST", f"/cribados/{cid}/pedidos-de-datos", tok["cumplimiento"], {"datos": ["DOMICILIO"], "fundamento": "Falta comparar el domicilio"}, idem=True), 403, "AP-CU143-15")
+            continue
+        r = ver("14 coincidencia: queda observado", c.http("POST", f"{ruta}/cribado", CARGA, {}, idem=True), 200)
+        cierto("14 coincidencia: en revision, avisada como simulada, y no alcanza para aprobar", r["cribado"]["resultado"] == "COINCIDENCIA_POTENCIAL" and r["listasSimuladas"] and "CRIBADO" in r["faltantes"])
+        cid = r["cribado"]["cribadoId"]
+        ver("14 quien carga no la resuelve", c.http("POST", f"/cribados/{cid}/resolucion", CARGA, {"decision": "DESCARTADA", "fundamento": "Homonimo sintetico de prueba", "evidencia": "Documento sintetico revisado"}, idem=True), 403)
+        of = tok["cumplimiento"]
+        en = ver("14 el oficial la ve en su bandeja, con nombre y sin el documento entero", c.http("GET", f"/socios/coincidencias/{cid}", of), 200)
+        cierto("14 no intervino en este alta", en["intervine"] is False and en["nombre"] == nombre and en["documentoEnmascarado"].startswith("***"))
+        ver("14 quien vende no ve esa bandeja", c.http("GET", "/socios/coincidencias", CARGA), 403)
+        ver("14 mira el alta sin poder cambiarla", c.http("GET", ruta, of), 200)
+        ver("14 no puede aprobar el alta", c.http("POST", f"{ruta}/decision", of, {"decision": "APROBAR", "version": r["version"]}, idem=True), 403)
+        ver("14 pedir un dato fuera de la lista", c.http("POST", f"/cribados/{cid}/pedidos-de-datos", of, {"datos": ["PORQUE_SI"], "fundamento": "Falta comparar el domicilio"}, idem=True), 400)
+        ver("14 pide mas datos", c.http("POST", f"/cribados/{cid}/pedidos-de-datos", of, {"datos": ["DOMICILIO"], "fundamento": "Falta comparar el domicilio"}, idem=True), 200)
+        fin = time.time() + 40
+        while not (r := c.http("GET", ruta, CARGA)).get("motivoDecision") and time.time() < fin:
+            time.sleep(1)
+        cierto("14 quien carga lee que falta, no por que", r["estado"] == "OBSERVADO" and "comprobante de domicilio" in r["motivoDecision"] and "lista" not in r["motivoDecision"].lower(), r.get("motivoDecision"))
+        resolver = lambda quien: c.http("POST", f"/cribados/{cid}/resolucion", quien, {"decision": "DESCARTADA", "fundamento": "Homonimo sintetico de prueba", "evidencia": "Documento sintetico revisado"}, idem=True)
+        ver("14 sin decir que reviso", c.http("POST", f"/cribados/{cid}/resolucion", of, {"decision": "DESCARTADA", "fundamento": "Homonimo sintetico de prueba"}, idem=True), 400)
+        ver("14 el oficial ajeno la descarta", resolver(of), 200)
+        ver("14 una sola vez", c.http("POST", f"/cribados/{cid}/resolucion", of, {"decision": "CONFIRMADA", "fundamento": "Homonimo sintetico de prueba", "evidencia": "Documento sintetico revisado"}, idem=True), 409, "AP-CU143-10")
+        fin = time.time() + 40  # el aviso viaja por Kafka
+        while (r := c.http("GET", ruta, CARGA))["cribado"]["resultado"] != "DESCARTADA" and time.time() < fin:
+            time.sleep(1)
+        cierto("14 el aviso llega por Kafka y la marca de simulada sigue", r["cribado"]["resultado"] == "DESCARTADA" and r["listasSimuladas"] and "CRIBADO" not in r["faltantes"])
+        ver("14 ya no esta en la bandeja", c.http("GET", f"/socios/coincidencias/{cid}", of), 404)
+
+
 GENERAL = "e7000000-0000-4000-8000-000000000001"
 n = uuid.uuid4().int % 10**7
+print("\n### Una persona verificada de verdad por kyc")
+sonda = ver("0 un expediente para probar el representante", c.http("POST", "/socios/expedientes", CARGA, {"razonSocial": f"Negocio Sonda {n}", "nit": str(2 * 10**8 + n), "matriculaSeprec": f"SON-{n}", "domicilioLegal": "Calle Ficticia 1", "emailContacto": f"s{n}@ejemplo.invalid"}, idem=True), 201)
+SONDA = sonda["socioId"]
+REPRESENTANTE = persona_verificada()
 print("\n### Alta completa de un negocio")
 A = alta("Negocio Sintetico A", n)
 print("\n### Paquete con topes")
@@ -190,6 +257,20 @@ tb = ingresar(f"beto{n}@ejemplo.invalid", persona_de(beto["usuarioId"]))
 ss = ver("12 mira las sucursales", c.http("GET", f"/socios/{A}/sucursales", tb), 200)
 cierto("12 ve solo la suya", [x["sucursalId"] for x in (ss.get("items") or ss.get("sucursales") or [])] == [centro])
 ver("12 no toca la ajena", c.http("PUT", f"/socios/{A}/sucursales/{norte}", tb, {"nombre": "Ajena", "estado": "ACTIVA", **local}, idem=True), 403)
+ver("12 limitado a una sucursal no ve la billetera, aunque Ventas la incluya", c.http("GET", f"/billeteras-de-socio/{A}", tb), 403)
+for x in ("BILLETERA_VER", "BILLETERA_RETIRAR", "CUENTA_BANCARIA_GESTIONAR"):
+    ver(f"12 no se le puede dar {x}", c.http("PATCH", f"{sub}/{beto['representanteId']}", adm, {"rol": "A_MEDIDA", "permisos": [x], "todasLasSucursales": False, "sucursales": [centro], "version": 3}, idem=True), 422, "AP-CU145-17")
+pieza, pub, cx = (str(uuid.uuid4()) for _ in range(3))
+c.sql(f"""INSERT INTO publicidad.pieza_creativa (id, anunciante_id, titulo, texto, url_recurso, tipo_recurso, estado_moderacion)
+          SELECT '{pieza}', id, 'Producto sintetico', 'Sintetico', 'x', 'IMAGEN', 'APROBADA' FROM publicidad.anunciante WHERE socio_comercial_id='{A}'""")
+c.sql(f"""INSERT INTO publicidad.publicacion_comercial (id, socio_comercial_id, pieza_creativa_id, categoria_id, precio, moneda, entrega_estimada_dias, vigente_desde, estado)
+          SELECT '{pub}', '{A}', '{pieza}', id, 10, 'BOB', 1, now(), 'BORRADOR' FROM publicidad.categoria_comercial WHERE codigo='HOGAR'""")
+c.sql(f"""INSERT INTO publicidad.compra_a_aliado (id, publicacion_comercial_id, socio_comercial_id, comprada_por, cuenta_billetera_id, retencion_id, monto, moneda, estado, clave_idempotencia, sucursal_socio_id, actualizada_en)
+          VALUES ('{cx}', '{pub}', '{A}', '{u['usuarioId']}', gen_random_uuid(), gen_random_uuid(), 10, 'BOB', 'RETENIDA', '{cx}', '{norte}', now())""")
+ver("12 no confirma la entrega de otra sucursal", c.http("POST", f"/socios/{A}/ventas/{cx}/entrega", tb, {"codigo": "12345678"}, idem=True), 404)
+ver("12 la ruta anterior no admite la sesion del portal", c.http("POST", f"/publicidad/compras/{cx}/entrega", tb, {"codigo": "12345678"}, idem=True), 403)
+ver("12 ni la ve", c.http("GET", f"/socios/{A}/ventas/{cx}", tb), 404)
+cierto("12 y la compra sigue retenida", c.uno(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{cx}'") == "RETENIDA")
 ver("12 ventas de su sucursal", c.http("GET", f"/socios/{A}/ventas", tb), 200)
 ver("12 no ve los numeros de todo el negocio", c.http("GET", f"/socios/{A}/analitica", tb), 403, "AP-CU150-02")
 ver("11 la unica administradora no se puede quitar", c.http("POST", f"{sub}/{u['representanteId']}/revocacion", adm, {}, idem=True), 409, "AP-CU145-04")
@@ -207,5 +288,65 @@ cierto("13 ve los dos con permisos distintos", {i["socioId"]: i["plantilla"] for
 ver("13 administradora en A, no en B", c.http("GET", f"/socios/{B}/usuarios", adm), 403, "AP-CU145-03")
 ver("13 revocarla de B", c.http("POST", f"/socios/{B}/usuarios/{r['representanteId']}/revocacion", CARGA, {}, idem=True), 200)
 ver("13 sigue en A con la misma sesion", c.http("GET", sub, adm), 200)
+print("\n### Un negocio sin administrador y una persona vinculada sin rol")
+sin_admin = lambda: B in [i["socioId"] for i in c.http("GET", "/socios/expedientes?sinAdministrador=true&limite=50", CARGA)["items"]]
+cierto("16 la bandeja dice que B quedo sin administrador", sin_admin())
+vieja = c.alta(prep, "vinculada antes de los roles")
+c.sql(f"INSERT INTO publicidad.representante_socio_comercial (socio_comercial_id, usuario_id, estado, registrado_por) VALUES ('{B}', '{vieja['uid']}', 'ACTIVO', '{vieja['uid']}')")
+sr = next(iter(ver("16 el operador la ve sin rol", c.http("GET", f"/socios/{B}/usuarios", CARGA), 200)["sinRol"]))
+darle = f"/socios/{B}/usuarios/{sr['representanteId']}/rol"
+ver("16 con una version vieja no pasa", c.http("POST", darle, CARGA, {"rol": "ADMIN", "version": sr["version"] + 5}, idem=True), 409, "AP-CU145-12")
+ver("16 dinero con sucursales elegidas no pasa", c.http("POST", darle, CARGA, {"rol": "A_MEDIDA", "permisos": ["BILLETERA_RETIRAR"], "todasLasSucursales": False, "sucursales": [str(uuid.uuid4())], "version": sr["version"]}, idem=True), 422, "AP-CU145-17")
+ver("16 la administradora de A no puede hacerlo en B", c.http("POST", darle, adm, {"rol": "ADMIN", "version": sr["version"]}, idem=True), 404)
+ra = ver("16 un paso: rol y enlace", c.http("POST", darle, CARGA, {"rol": "ADMIN", "version": sr["version"]}, idem=True), 200)
+cierto("16 le mandamos el enlace", ra["invitacionEnviada"] is True and ra["rol"] == "ADMIN")
+cierto("16 B ya no figura sin administrador", not sin_admin())
+tv = ingresar(vieja["correo"], persona_de(vieja["uid"]))
+ver("16 entra y administra B", c.http("GET", f"/socios/{B}/usuarios", tv), 200)
+cierto("16 queda quien lo hizo", c.uno(f"SELECT count(*) FROM comun.bitacora_evento WHERE entidad_id='{sr['representanteId']}'") == "1")
+
+print("\n### Una persona expuesta politicamente llega a Cumplimiento (Kafka real; el aviso de kyc se escribe en su outbox)")
+c.sql("""INSERT INTO kyc.evento_dominio (tipo, agregado, agregado_id, payload, correlation_id) SELECT 'kyc.verificacion_requiere_cumplimiento', 'verificacion_kyc', x, jsonb_build_object('verificacionId', x, 'usuarioId', '%s', 'motivo', 'PEP'), gen_random_uuid() FROM (SELECT gen_random_uuid() AS x) y""" % vieja["uid"])
+alerta = f"SELECT count(*) FROM cumplimiento.alerta_monitoreo_lft a JOIN cumplimiento.regla_monitoreo_lft r ON r.id=a.regla_monitoreo_id WHERE r.codigo='PEP_NO_DECLARADA' AND a.usuario_id='{vieja['uid']}'"
+fin = time.time() + 40
+while c.uno(alerta) == "0" and time.time() < fin:
+    time.sleep(1)
+cierto("17 hay una alerta abierta", c.uno(alerta) == "1")
+t_, s_ = prep["ops"]["cumplimiento"]
+of_ = c.ingresar(t_, prep["clave"], prep["huella"], s_, "cumplimiento")[0]
+r = ver("17 el oficial la ve en su bandeja de alertas", c.http("GET", "/cumplimiento/alertas?limite=100", of_), 200)
+cierto("17 con su tipologia y sin decir quien es", any("expuesta" in str(i) for i in r["items"]) and vieja["uid"] not in str(r.cuerpo if hasattr(r, "cuerpo") else r["items"]))
+
+print("\n### Listas simuladas: los otros dos casos")
+listas_simuladas(n)
+print("\n### El chat se entera por Kafka (servicio conversaciones real)")
+bandeja = f"/conversaciones/socios/{A}/bandeja"
+def se_entera(que, token, estados):
+    """El aviso es asincrono: se espera el estado, con tope."""
+    fin = time.time() + 40
+    while (r := c.http("GET", bandeja, token)).estado not in estados and time.time() < fin:
+        time.sleep(1)
+    cierto(f"15 {que}", r.estado in estados, f"-> {r.estado} {r.get('codigo') or ''}")
+def acceso(rol, **mas):
+    v = c.uno(f"SELECT version FROM publicidad.representante_socio_comercial WHERE id='{beto['representanteId']}'")
+    ver(f"15 pasar a {rol}", c.http("PATCH", f"{sub}/{beto['representanteId']}", adm, {"rol": rol, "version": int(v), **mas}, idem=True), 200)
+se_entera("la administradora ve la bandeja", adm, (200,))
+acceso("ATENCION")
+se_entera("atencion ve la bandeja", tb, (200,))
+acceso("A_MEDIDA", permisos=["RESENAS_VER"])
+se_entera("sin el permiso de chat deja de verla", tb, (403, 404))
+acceso("A_MEDIDA", permisos=["CHAT_ATENDER"])
+se_entera("a medida con el permiso de chat la ve", tb, (200,))
+acceso("VENTAS")
+ver("15 con todas las sucursales, Ventas si ve la billetera", c.http("GET", f"/billeteras-de-socio/{A}", tb), 200)
+acceso("ATENCION")
+sin = c.http("POST", "/socios/paquetes", CARGA, {"codigo": f"SC_{n}", "nombre": "Sin chat", "descripcion": "Sintetico", "incluyeChat": False, "incluyePublicidad": False, "incluyeImportacion": False, "todasLasCategorias": True, "categorias": []}, idem=True)
+ver("15 paquete sin chat", c.http("PUT", f"/socios/{A}/paquete", CARGA, {"paqueteId": sin["paqueteId"], "motivo": "Prueba de paquete sin chat"}, idem=True), 200)
+se_entera("con un paquete sin chat, atencion deja de verla", tb, (403, 404))
+se_entera("con un paquete sin chat, la administradora tambien", adm, (403, 404))
+ver("15 volver a un paquete con chat", c.http("PUT", f"/socios/{A}/paquete", CARGA, {"paqueteId": GENERAL, "motivo": "Prueba de paquete con chat"}, idem=True), 200)
+se_entera("vuelve a verla", tb, (200,))
+ver("15 revocar a quien atiende", c.http("POST", f"{sub}/{beto['representanteId']}/revocacion", adm, {}, idem=True), 200)
+se_entera("revocado: ya no la ve", tb, (401, 403, 404))
 print(f"\n{total - len(fallas)} de {total} PASS · fallas: {fallas or 'ninguna'}")
 sys.exit(1 if fallas else 0)

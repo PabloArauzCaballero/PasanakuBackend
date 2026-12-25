@@ -58,7 +58,7 @@ fn_<dominio>_<accion>  función
 | `R-RIS` | Riesgo operativo y continuidad | 3 |
 | `R-REP` | Reputación y transparencia | 7 |
 | `R-NOT` | Notificaciones | 3 |
-| `R-GAR` | Garantía, incumplimiento y cobranza | 13 |
+| `R-GAR` | Garantía, incumplimiento y cobranza | 14 |
 | `R-DES` | Desembolsos y entregas | 6 |
 | `R-ORG` | Organizador y automatización | 7 |
 | `R-CTB` | Contabilidad financiera y ERP | 11 |
@@ -2138,10 +2138,10 @@ BEGIN
     RAISE EXCEPTION 'R-UIF-14: una coincidencia potencial solo se resuelve como CONFIRMADA o DESCARTADA (cribado %)', OLD.id;
   END IF;
   IF (NEW.id, NEW.tipo_contraparte, NEW.referencia_id, NEW.usuario_id, NEW.coincidencias,
-      NEW.versiones_listas, NEW.solicitado_por, NEW.clave_idempotencia, NEW.creado_en)
+      NEW.versiones_listas, NEW.listas_simuladas, NEW.solicitado_por, NEW.clave_idempotencia, NEW.creado_en)
      IS DISTINCT FROM
      (OLD.id, OLD.tipo_contraparte, OLD.referencia_id, OLD.usuario_id, OLD.coincidencias,
-      OLD.versiones_listas, OLD.solicitado_por, OLD.clave_idempotencia, OLD.creado_en) THEN
+      OLD.versiones_listas, OLD.listas_simuladas, OLD.solicitado_por, OLD.clave_idempotencia, OLD.creado_en) THEN
     RAISE EXCEPTION 'R-UIF-14: al resolver el cribado % solo cambian resultado, resuelto_por y resuelto_en', OLD.id;
   END IF;
   RETURN NEW;
@@ -3715,6 +3715,7 @@ CREATE TRIGGER tg_notificacion_supresion
 | R-GAR-17 | La apelación de un descargo rechazado no la resuelve el imputado ni quien resolvió ese descargo (cuatro ojos reales) | Debido proceso (regla 91.4, 91.2.5; F1.S2.M1) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-18 | Todo importe de las tablas de garantía que sobreviven al modelo A (deuda, subrogación, abono de recuperación, movimiento del fondo, castigo y quita) es mayor o igual que cero: el signo lo da el tipo o la cuenta, no el número | Dinero (regla 91.2.2; F1.L2.M11) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-19 | El reverso que llega antes que su recargo queda registrado una sola vez por transacción original, y solo lo ve el sistema | Exactitud del dinero (regla 91.1.4, 98.3.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
+| R-GAR-19 | Un reemplazo lo propone, lo aprueba y lo ejecuta gente distinta, y queda quién fue cada una | Debido proceso (regla 91.4) | [[CU-66 Reemplazar a un participante moroso]] |
 
 ```sql
 -- R-GAR-01 · notificar es lo que hace correr el plazo, y el plazo se persiste
@@ -3962,6 +3963,28 @@ BEGIN
     EXECUTE format('ALTER TABLE garantia.%I ADD CONSTRAINT %I CHECK (%I >= 0)', v_tabla, v_nombre, v_col);
   END LOOP;
 END $r_gar_18$;
+
+-- R-GAR-19 · personas distintas en un reemplazo (regla 91.4). Por disparador y no por CHECK: las filas de antes no guardaban
+-- quien las aprobo y no se inventa.
+CREATE OR REPLACE FUNCTION fn_gar_reemplazo_personas_distintas() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado = OLD.estado OR NEW.estado NOT IN ('APROBADO', 'EJECUTADO') THEN
+    RETURN NEW;
+  END IF;
+  IF NEW.propuesto_por IS NULL OR NEW.aprobado_por IS NULL OR NEW.aprobado_por = NEW.propuesto_por THEN
+    RAISE EXCEPTION 'R-GAR-19: el reemplazo % lo aprueba una persona distinta de quien lo propuso', NEW.id;
+  END IF;
+  IF NEW.estado = 'EJECUTADO'
+     AND (NEW.ejecutado_por IS NULL OR NEW.ejecutado_por IN (NEW.propuesto_por, NEW.aprobado_por)) THEN
+    RAISE EXCEPTION 'R-GAR-19: el reemplazo % lo ejecuta una persona distinta de quien lo propuso y lo aprobo', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_reemplazo_personas_distintas ON garantia.reemplazo_participante;
+CREATE TRIGGER tg_reemplazo_personas_distintas
+  BEFORE UPDATE OF estado ON garantia.reemplazo_participante
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_reemplazo_personas_distintas();
 ```
 
 ---
@@ -4600,11 +4623,12 @@ ALTER TABLE estado_cuenta_billetera
 | R-PUB-19 | Una persona guarda una publicación una sola vez y solo ella ve lo que guardó | Regla 90.2 (datos de la persona) | [[CU-169 Guardar publicaciones de la tienda]] |
 | R-PUB-20 | Una compra tiene un solo código de entrega vigente; usado o anulado no vuelve a servir | NIST SP 800-63B-4 (un uso) · Regla 90.2.9 (solo el hash) | [[CU-167 Entregar una compra con un código de un solo uso]] |
 | R-PUB-21 | Una compra pasa a entrega confirmada solo con un código usado, y queda quién la confirmó y cuándo | Regla 91.3 (nada se paga antes de confirmarse) · 91.2 | [[CU-167 Entregar una compra con un código de un solo uso]] |
+| R-PUB-22 | Cada cambio de rol o de acceso de un representante sube su versión en uno, y ninguna otra escritura la cambia | Regla 98.3.4 (consumidor idempotente y con desorden) · 98.4.3 (desfase de la réplica) | [[CU-145 Invitar y administrar a los usuarios del socio]] |
 | R-PUB-14 | Una importación de catálogo cuadra sus filas, solo se confirma sin errores y CONFIRMADA o DESCARTADA no cambian más | D12 · nada se publica sin vista previa | [[CU-144 Cargar el catálogo de un socio]] |
 | R-PUB-30 | Quien cargó algo del expediente KYB (datos, documentos, representante o beneficiarios) no lo aprueba, y con beneficiarios finales declarados todos tienen el cribado limpio | Segregación de funciones · regla 91.2 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-31 | Un socio opera con un solo paquete vigente a la vez, y solo se le asigna estando ACTIVO; un socio con expediente publica solo con un paquete vigente | E7 · regla 91.2 (invariante en la base) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
-| R-PUB-32 | Los topes del paquete vigente (productos, usuarios, categorías, importación y publicidad) se cumplen aunque dos personas carguen a la vez | E7 · regla 96.3.2 (precondición en la escritura) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
-| R-PUB-33 | Un permiso o una sucursal se otorga una sola vez a la vez a cada usuario del socio, y quien lo quita queda registrado | R-SEG-08 · regla 96.8.3 | [[CU-145 Invitar y administrar a los usuarios del socio]] |
+| R-PUB-32 | Los topes del paquete vigente (productos, sucursales, usuarios, categorías, importación y publicidad) se cumplen aunque dos personas carguen a la vez | E7 · regla 96.3.2 (precondición en la escritura) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
+| R-PUB-33 | Un permiso o una sucursal se otorga una sola vez a la vez a cada usuario del socio, quien lo quita queda registrado, y la sucursal es del mismo negocio que el usuario | R-SEG-08 · regla 96.8.3 | [[CU-145 Invitar y administrar a los usuarios del socio]] |
 | R-PUB-34 | Un beneficiario final declarado por participación lleva su porcentaje, entre 0 y 100, y los vigentes no suman más de 100 | D.S. 4904, art. 17 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 
 ```sql
@@ -4902,11 +4926,11 @@ CREATE TRIGGER tg_socio_comercial_activo_con_expediente
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_expediente_kyb_coherente() RETURNS trigger AS $$
 BEGIN
   IF TG_OP = 'UPDATE' AND OLD.estado IN ('APROBADO', 'RECHAZADO')
-     AND (NEW.estado, NEW.socio_comercial_id, NEW.cribado_id, NEW.resultado_cribado,
+     AND (NEW.estado, NEW.socio_comercial_id, NEW.cribado_id, NEW.resultado_cribado, NEW.listas_simuladas,
           NEW.kyc_representante_aprobado, NEW.motivo_decision, NEW.abierto_por, NEW.resuelto_por,
           NEW.resuelto_en, NEW.clave_idempotencia)
          IS DISTINCT FROM
-         (OLD.estado, OLD.socio_comercial_id, OLD.cribado_id, OLD.resultado_cribado,
+         (OLD.estado, OLD.socio_comercial_id, OLD.cribado_id, OLD.resultado_cribado, OLD.listas_simuladas,
           OLD.kyc_representante_aprobado, OLD.motivo_decision, OLD.abierto_por, OLD.resuelto_por,
           OLD.resuelto_en, OLD.clave_idempotencia) THEN
     RAISE EXCEPTION 'R-PUB-12: el expediente % ya esta %; la decision no cambia', OLD.id, OLD.estado;
@@ -4949,8 +4973,44 @@ CREATE TRIGGER tg_importacion_catalogo_terminal
   BEFORE UPDATE ON publicidad.importacion_catalogo
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_importacion_terminal();
 
+-- R-PUB-22 · la version de un vinculo (E3, CU-145): el que consume el aviso se queda con la mayor. La pone la base para que
+-- ningun camino de escritura (portal, operador, semilla) cambie un rol sin avisar.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_version_de_miembro() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    NEW.version := 1;
+    NEW.version_difundida := NULL;
+  ELSIF NEW.rol IS DISTINCT FROM OLD.rol OR NEW.estado IS DISTINCT FROM OLD.estado
+        OR NEW.alcance_sucursales IS DISTINCT FROM OLD.alcance_sucursales
+        OR coalesce(NEW.version, 0) = coalesce(OLD.version, 0) + 1 THEN
+    -- E7: cambiar solo los permisos o las sucursales tambien la sube; lo pide quien edita, y siempre es de a uno.
+    NEW.version := coalesce(OLD.version, 0) + 1;
+  ELSIF NEW.version IS DISTINCT FROM OLD.version THEN
+    RAISE EXCEPTION 'R-PUB-22: la version del vinculo % solo sube', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_representante_socio_version
+  BEFORE INSERT OR UPDATE ON publicidad.representante_socio_comercial
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_version_de_miembro();
+
+CREATE INDEX IF NOT EXISTS ix_representante_socio_sin_difundir
+  ON publicidad.representante_socio_comercial (id)
+  WHERE rol IS NOT NULL AND (version_difundida IS NULL OR version_difundida < coalesce(version, 0));
+
 -- R-PUB-30 · quien cargo no aprueba (E7, CU-143): R-PUB-12 solo miraba a quien ABRIO el expediente; quien subio los
 -- documentos o designo al representante podia aprobarlo. Y un beneficiario final con el cribado sin limpiar no deja aprobar.
+-- Migracion: lo cargado antes de E7 tambien cuenta. El documento ya decia quien lo subio.
+INSERT INTO publicidad.actuacion_expediente_kyb (socio_comercial_id, realizada_por, tipo, realizada_en)
+SELECT d.socio_comercial_id, d.subido_por, 'DOCUMENTO', min(d.creado_en)
+  FROM publicidad.documento_socio_comercial d
+ WHERE NOT EXISTS (SELECT 1 FROM publicidad.actuacion_expediente_kyb a
+                    WHERE a.socio_comercial_id = d.socio_comercial_id AND a.realizada_por = d.subido_por
+                      AND a.tipo = 'DOCUMENTO')
+ GROUP BY d.socio_comercial_id, d.subido_por
+ON CONFLICT DO NOTHING;
+
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_expediente_carga_no_aprueba() RETURNS trigger AS $$
 BEGIN
   IF NEW.estado = 'APROBADO' AND OLD.estado IS DISTINCT FROM 'APROBADO' THEN
@@ -5027,6 +5087,8 @@ DECLARE
   v_paquete UUID;
   v publicidad.paquete_socio;
 BEGIN
+  -- Primero el negocio: si alguien le esta cambiando el paquete, se espera y se lee el nuevo, no ninguno.
+  PERFORM 1 FROM publicidad.socio_comercial WHERE id = p_socio FOR SHARE;
   SELECT a.paquete_socio_id INTO v_paquete FROM publicidad.paquete_asignado_socio a
    WHERE a.socio_comercial_id = p_socio AND a.vigente_hasta IS NULL FOR UPDATE;
   IF v_paquete IS NOT NULL THEN
@@ -5094,6 +5156,23 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_representante_socio_en_paquete
   BEFORE INSERT OR UPDATE OF estado, rol ON publicidad.representante_socio_comercial
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_usuario_en_paquete();
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_sucursal_en_paquete() RETURNS trigger AS $$
+DECLARE
+  v publicidad.paquete_socio;
+BEGIN
+  v := publicidad.fn_pub_paquete_vigente(NEW.socio_comercial_id);
+  IF v.id IS NOT NULL AND v.max_sucursales IS NOT NULL
+     AND (SELECT count(*) FROM publicidad.sucursal_socio s
+           WHERE s.socio_comercial_id = NEW.socio_comercial_id AND s.id <> NEW.id) >= v.max_sucursales THEN
+    RAISE EXCEPTION 'R-PUB-32: el paquete % admite % sucursales', v.codigo, v.max_sucursales USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_sucursal_socio_en_paquete
+  BEFORE INSERT ON publicidad.sucursal_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_sucursal_en_paquete();
 
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_importacion_en_paquete() RETURNS trigger AS $$
 DECLARE

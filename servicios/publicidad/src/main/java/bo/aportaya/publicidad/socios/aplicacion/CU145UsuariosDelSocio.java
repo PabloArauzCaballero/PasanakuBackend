@@ -1,5 +1,7 @@
 package bo.aportaya.publicidad.socios.aplicacion;
 
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -16,12 +18,15 @@ import bo.aportaya.publicidad.socios.dominio.VinculoDelSocio.MiSocio;
 import bo.aportaya.publicidad.socios.infraestructura.SucursalesDelSocio;
 import bo.aportaya.publicidad.socios.infraestructura.UsuariosDelSocioRepositorio;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 
 /**
@@ -86,7 +91,7 @@ public class CU145UsuariosDelSocio {
         var invitacion = identidad.invitar(invitado, socioId, clave);
         ApoyoDeUsuariosDelSocio.exigirHecha(invitacion);
         UUID usuarioId = invitacion.usuarioId();
-        VinculoDelSocio v = tx.comoSistema(ctx, dsl -> {
+        VinculoDelSocio v = vincular(ctx, dsl -> {
             // De nuevo: mientras identidad respondia, a quien invita le pudieron quitar el permiso.
             AccesoDelSocio acceso =
                     pedido.validar(dsl, socioId, apoyo.quienInvita(dsl, socioId, ctx, operador), sucursales);
@@ -119,6 +124,22 @@ public class CU145UsuariosDelSocio {
         return apoyo.conPersona(v, Optional.of(invitacion.enviada()), ctx);
     }
 
+    /** Dos invitaciones a la vez a una persona nueva: entra una y la otra se entera (409), sin mezclar lo pedido. */
+    private VinculoDelSocio vincular(ContextoSesion ctx, Function<DSLContext, VinculoDelSocio> alta) {
+        try {
+            return tx.comoSistema(ctx, alta);
+        } catch (RuntimeException falla) {
+            if (TransaccionDeSocios.violo(falla, "uq_representante_socio_usuario")) {
+                throw yaEsUsuaria();
+            }
+            throw falla;
+        }
+    }
+
+    static ErrorDeSocio yaEsUsuaria() {
+        return ErrorDeSocio.conflicto("AP-CU145-01", "Esa persona ya es usuaria de este socio.");
+    }
+
     /**
      * D9 (H7.S5.M2 fila 25): cuando el que lista es un OPERADOR del backoffice deja una fila de rastro por persona
      * vinculada (misma transaccion, sin origen no se lee). Si lista el propio administrador del socio no hay lectura de
@@ -127,19 +148,24 @@ public class CU145UsuariosDelSocio {
     public List<Usuario> listar(UUID socioId, ContextoSesion ctx, boolean operador, String ipOrigen) {
         List<VinculoDelSocio> vinculos = tx.comoSistema(ctx, dsl -> {
             roles.exigir(dsl, socioId, ctx, operador, PermisoDelSocio.USUARIOS_ADMINISTRAR, "AP-CU145-03");
-            List<VinculoDelSocio> todos = usuarios.delSocio(dsl, socioId);
+            List<VinculoDelSocio> todos = new ArrayList<>(usuarios.delSocio(dsl, socioId));
             if (operador) {
-                todos.stream()
-                        .map(VinculoDelSocio::usuarioId)
-                        .distinct()
-                        .forEach(persona -> bo.aportaya.plataforma.datos.RastroDeLectura.registrar(
-                                dsl,
-                                ctx.usuarioId(),
-                                persona,
-                                "FICHA_PARTICIPANTE",
-                                "CU-145: usuarios del socio (PUBLICIDAD_ANUNCIANTES)",
-                                ipOrigen,
-                                apoyo.ahora()));
+                todos.addAll(usuarios.sinRol(dsl, socioId)); // para que les asigne uno; el negocio los reinvita
+                // Como sistema: la politica de fila no deja que una persona escriba el rastro de otra (E7, C13).
+                Datos.comoSistema(dsl, () -> {
+                    todos.stream()
+                            .map(VinculoDelSocio::usuarioId)
+                            .distinct()
+                            .forEach(persona -> RastroDeLectura.registrar(
+                                    dsl,
+                                    ctx.usuarioId(),
+                                    persona,
+                                    "FICHA_PARTICIPANTE",
+                                    "CU-145: usuarios del socio (PUBLICIDAD_ANUNCIANTES)",
+                                    ipOrigen,
+                                    apoyo.ahora()));
+                    return null;
+                });
             }
             return todos;
         });
@@ -185,16 +211,19 @@ public class CU145UsuariosDelSocio {
         return apoyo.conPersona(v, Optional.of(true), ctx);
     }
 
-    private static ErrorDeSocio yaEsUsuaria() {
-        return ErrorDeSocio.conflicto("AP-CU145-01", "Esa persona ya es usuaria de este socio.");
-    }
-
     public List<MiSocio> misSocios(ContextoSesion ctx) {
         return tx.comoSistema(ctx, dsl -> usuarios.misSocios(dsl, ctx.usuarioId()));
     }
 
     /** {@code consultarRepresentacion}: el vinculo ACTIVO con rol y el estado del socio; si no, 404. */
-    public record Representacion(UUID socioId, UUID usuarioId, String rol, String estadoSocio) {}
+    public record Representacion(
+            UUID socioId,
+            UUID usuarioId,
+            String rol,
+            Set<PermisoDelSocio> permisosDeDinero,
+            boolean todasLasSucursales,
+            List<UUID> sucursalesPermitidas,
+            String estadoSocio) {}
 
     public Representacion representacion(UUID socioId, UUID usuarioId, ContextoSesion ctx) {
         return tx.comoSistema(ctx, dsl -> {
@@ -205,17 +234,22 @@ public class CU145UsuariosDelSocio {
                     socioId,
                     usuarioId,
                     rolParaLaBilletera(v.acceso()),
+                    PermisoDelSocio.DE_DINERO.stream().filter(v.acceso()::puede).collect(Collectors.toSet()),
+                    v.acceso().todasLasSucursales(),
+                    usuarios.sucursalesActivas(dsl, socioId).stream()
+                            .filter(v.acceso()::alcanza)
+                            .toList(),
                     usuarios.estadoDelSocio(dsl, socioId).orElseThrow());
         });
     }
 
     /**
-     * nucleo-financiero es el unico que consulta y solo conoce tres roles: ADMIN retira y maneja la cuenta, VENTAS mira la
-     * billetera y ATENCION no ve dinero. Se le dice el que corresponde a los permisos de BILLETERA, nunca uno que
-     * habilite mas.
+     * El rol para un nucleo-financiero que todavia no lee {@code permisosDeDinero}: su ADMIN retira Y cambia la cuenta
+     * bancaria, asi que solo lo recibe quien tiene los dos permisos. Con uno solo puede mirar (VENTAS) hasta que nucleo
+     * los distinga: nunca un rol que habilite mas. ATENCION no ve dinero.
      */
     static String rolParaLaBilletera(AccesoDelSocio a) {
-        if (a.puede(PermisoDelSocio.BILLETERA_RETIRAR)) {
+        if (a.puede(PermisoDelSocio.BILLETERA_RETIRAR) && a.puede(PermisoDelSocio.CUENTA_BANCARIA_GESTIONAR)) {
             return RolDelSocio.ADMIN.name();
         }
         return (a.puede(PermisoDelSocio.BILLETERA_VER) ? RolDelSocio.VENTAS : RolDelSocio.ATENCION).name();

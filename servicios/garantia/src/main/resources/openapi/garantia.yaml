@@ -63,12 +63,17 @@
 #   AP-CU66-02  SIN_ACUERDO_DE_EXPULSION · aca: el entrante asume mas de lo que hay
 #   AP-CU66-03  CANDIDATO_NO_ELEGIBLE · el entrante es el mismo que sale
 #   AP-CU66-04  MOROSO_REGULARIZADO   · aca: el reemplazo no estaba aprobado
+#   AP-CU66-07  AUN_SIN_FIRMEZA       · descargo o apelacion en curso, o el expediente ya se cerro (regla 91.4)
+#   AP-CU66-08  MISMA_PERSONA         · proponer, aprobar y ejecutar lo hacen personas distintas (R-GAR-19)
+#   AP-CU66-09  REEMPLAZO_APAGADO     · ejecutar esta apagado: el cupo todavia no cambiaria de titular
 #
 # CU-67 · Disolver el grupo anticipadamente
 #   AP-CU67-01  SIN_ACUERDO_NI_CAUSAL · sin motivo escrito no se disuelve
 #   AP-CU67-02  ENTREGA_EN_CURSO      · aca: no hay participantes que liquidar
 #   AP-CU67-03  LIQUIDACION_NO_CUADRA · la masa no alcanza para lo que hay que devolver
 #   AP-CU67-04  GRUPO_YA_DISUELTO     · la disolucion no estaba lista para cerrarse
+#   AP-CU67-07  DISOLUCION_APAGADA    · iniciar y cerrar estan apagados: todavia nadie recibiria su parte
+#   AP-CU67-08  TITULAR_SIN_CONFIRMAR · 503: no se sabe de quien es una cifra; la vista previa no se muestra
 #
 #
 # CU-23 (respaldo empresarial) · Reservar, cubrir y recuperar con la empresa (carril C, H7/H8)
@@ -88,7 +93,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 5.0.0
+  version: 6.0.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -531,7 +536,10 @@ paths:
   /garantia/reemplazos/{reemplazoId}/aprobacion:
     post:
       operationId: aprobarReemplazo             # CU-66
-      summary: Aprobar el reemplazo — lo decide el grupo
+      summary: Aprobar el reemplazo — otra persona, de la plataforma
+      description: >-
+        6.0.0 (INCOMPATIBLE): exige RIESGOS_GESTIONAR; quien organiza el grupo ya no puede aprobar. Tiene que ser alguien que
+        no lo propuso (AP-CU66-08), y el incumplimiento seguir firme (AP-CU66-07). Queda quien aprobo y cuando.
       parameters:
         - name: reemplazoId
           in: path
@@ -550,16 +558,7 @@ paths:
                   aprobado: { type: boolean }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
         '404':
-          description: >-
-            El grupo del recurso no lo administra quien llama, o el recurso no existe (AP-CU66-05): la misma respuesta,
-            no se cuenta si existe (BOLA, regla 90.1.3). La pregunta se le hace a `grupos`.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Error' }
-        '503':
-          description: >-
-            `grupos` no respondio y no se pudo confirmar quien administra el grupo (AP-CU66-06). Falla cerrado, nada
-            cambio; es reintentable (cabecera Retry-After).
+          description: El reemplazo no existe (AP-CU66-05)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -567,7 +566,7 @@ paths:
   /garantia/reemplazos/{reemplazoId}/ejecucion:
     post:
       operationId: ejecutarReemplazo            # CU-66
-      summary: Ejecutar el reemplazo aprobado
+      summary: Ejecutar el reemplazo aprobado (APAGADO por omision, AP-CU66-09)
       parameters:
         - name: reemplazoId
           in: path
@@ -595,10 +594,57 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
+  /garantia/grupos-trabados:
+    get:
+      operationId: listarGruposTrabados         # CU-66 (6.0.0) · backoffice
+      summary: Los grupos con alguien que no paga, del que lleva mas tiempo trabado al mas reciente
+      description: >-
+        Solo lectura. Exige PARTICIPANTES_LEER. Un grupo por fila, con sus expedientes abiertos por falta de pago y si cada
+        uno ya esta firme. No dice quien es la persona. Deja una fila de rastro por persona.
+      parameters:
+        - { name: pagina, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: Una pagina de grupos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeGruposTrabados' }
+        '400': { description: pagina o limite fuera de su dominio }
+        '401': { description: Sin sesion }
+        '403': { description: Sin permiso PARTICIPANTES_LEER }
+
+  /garantia/grupos/{grupoId}/disolucion/vista-previa:
+    get:
+      operationId: verVistaPreviaDeDisolucion   # CU-67 (6.0.0) · backoffice
+      summary: Cuanto recibiria o deberia cada integrante si el grupo se disolviera hoy; no guarda nada
+      description: >-
+        Exige BILLETERA_VER_TERCEROS. Las cifras las dan sus duenos (aportes, entregas y el mayor) y el reparto es el mismo
+        de la disolucion. Deja una fila de rastro por integrante.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El reparto calculado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VistaPreviaDeDisolucion' }
+        '401': { description: Sin sesion }
+        '403': { description: Sin permiso BILLETERA_VER_TERCEROS }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '503':
+          description: Un dueno de las cifras no respondio (AP-CU67-05) o no se sabe de quien es una (AP-CU67-08)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   /garantia/grupos/{grupoId}/disolucion:
     post:
       operationId: iniciarDisolucion            # CU-67
-      summary: Calcular la disolucion anticipada del grupo
+      summary: Calcular la disolucion anticipada del grupo (APAGADO por omision, AP-CU67-07)
       description: >-
         Es el peor momento posible: unos ya cobraron y otros no, y todos pusieron. La
         posicion de cada uno es lo aportado menos lo recibido. Repartir sin mirar eso le
@@ -638,7 +684,7 @@ paths:
   /garantia/disoluciones/{disolucionId}/cierre:
     post:
       operationId: cerrarDisolucion             # CU-67
-      summary: Cerrar la disolucion
+      summary: Cerrar la disolucion (APAGADO por omision, AP-CU67-07)
       description: >-
         La cuenta del grupo cierra EN CERO (R-GRP-13). Un grupo disuelto con saldo es
         plata de alguien que quedo sin dueno.
@@ -1091,6 +1137,66 @@ components:
           type: array
           items: { $ref: '#/components/schemas/LiquidacionDeParticipante' }
         esNueva: { type: boolean }
+    PaginaDeGruposTrabados:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, limite, total, accionesHabilitadas]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/GrupoTrabado' }
+        pagina: { type: integer }
+        limite: { type: integer }
+        total:  { type: integer, format: int64 }
+        accionesHabilitadas: { type: boolean, description: false = ejecutar un reemplazo y disolver estan apagados }
+    GrupoTrabado:
+      type: object
+      additionalProperties: false
+      required: [grupoId, desde, atrasos]
+      properties:
+        grupoId: { type: string, format: uuid }
+        desde:   { type: string, format: date-time, description: Desde cuando hay un expediente abierto }
+        atrasos:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/AtrasoDelGrupoTrabado' }
+    AtrasoDelGrupoTrabado:
+      type: object
+      additionalProperties: false
+      required: [expedienteId, codigo, estado, situacion, diasDeAtraso, monto, frenaLaEntrega]
+      properties:
+        expedienteId: { type: string, format: uuid }
+        codigo:       { type: string }
+        estado:       { type: string, description: El corriente, del historial }
+        situacion:
+          type: string
+          enum: [EN_PLAZO_DE_DESCARGO, DESCARGO_SIN_RESOLVER, EN_PLAZO_DE_APELACION, EN_APELACION, TERMINADO, FIRME]
+        diasDeAtraso:   { type: integer, minimum: 0 }
+        monto:          { $ref: '#/components/schemas/Dinero' }
+        frenaLaEntrega: { type: boolean, description: Si su falta afecto la entrega de otra persona }
+        limiteDeDescargo: { type: [string, 'null'], format: date-time }
+        reemplazo:      { $ref: '#/components/schemas/ReemplazoEnCurso' }
+    ReemplazoEnCurso:
+      type: object
+      additionalProperties: false
+      required: [reemplazoId, estado]
+      properties:
+        reemplazoId: { type: string, format: uuid }
+        estado:      { type: string, enum: [BUSCANDO, PROPUESTO, APROBADO, EJECUTADO] }
+    VistaPreviaDeDisolucion:
+      type: object
+      additionalProperties: false
+      required: [masaARepartir, totalADevolver, totalACobrar, liquidaciones, alcanza, alcanzaConLoQueHay]
+      properties:
+        masaARepartir:  { $ref: '#/components/schemas/Dinero' }
+        totalADevolver: { $ref: '#/components/schemas/Dinero' }
+        totalACobrar:   { $ref: '#/components/schemas/Dinero' }
+        liquidaciones:
+          type: array
+          items: { $ref: '#/components/schemas/LiquidacionDeParticipante' }
+        alcanza:            { type: boolean, description: Lo que hay mas lo que deben cubre lo que hay que devolver }
+        alcanzaConLoQueHay: { type: boolean, description: Lo que hay hoy ya alcanza, sin esperar a cobrar }
     SalidaCierreDisolucion:
       type: object
       additionalProperties: false

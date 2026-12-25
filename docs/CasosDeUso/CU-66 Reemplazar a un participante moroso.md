@@ -52,6 +52,10 @@ normas: [Debido proceso, gobernanza del grupo]
    - se emite `evento_dominio` `participante.reemplazado`.
 5. El grupo recibe el aviso con el nuevo integrante y su turno.
 
+> **Estado (2026-12-25, garantia 6.0.0).** El reemplazo exige el incumplimiento firme, y proponer, aprobar y ejecutar lo hacen
+> personas distintas (`R-GAR-19`), con registro de cada una. **Ejecutar está apagado** (`AP-CU66-09`): el paso 4 todavía no cambia el
+> titular del cupo. El acuerdo de expulsión no se comprueba: falta decidir si el grupo vota.
+
 ## Flujos alternativos
 
 | # | Situación | Resultado |
@@ -92,6 +96,9 @@ export const ErroresCU66 = {
   MOROSO_REGULARIZADO:     'AP-CU66-04',
   GRUPO_NO_ADMINISTRADO:   'AP-CU66-05',  // 404: el grupo del reemplazo no es de quien llama, o no existe
   GRUPOS_NO_RESPONDE:      'AP-CU66-06',  // 503: no se pudo confirmar quien administra el grupo
+  AUN_SIN_FIRMEZA:         'AP-CU66-07',  // descargo o apelacion en curso, o expediente cerrado
+  MISMA_PERSONA:           'AP-CU66-08',
+  REEMPLAZO_APAGADO:       'AP-CU66-09',
 } as const
 ```
 
@@ -103,6 +110,10 @@ export const ErroresCU66 = {
 | `MOROSO_REGULARIZADO` | Se puso al día durante el proceso: conserva su cupo y el reemplazo se cierra |
 | `GRUPO_NO_ADMINISTRADO` | 404. Quien llama no administra el grupo del reemplazo, o el reemplazo no existe: misma respuesta (BOLA) |
 | `GRUPOS_NO_RESPONDE` | 503 reintentable. `grupos` no respondió y no se pudo confirmar quién administra el grupo; no se hizo nada |
+
+| `AUN_SIN_FIRMEZA` | La persona todavía puede defenderse, o el expediente ya se cerró. Se comprueba al proponer, aprobar y ejecutar |
+| `MISMA_PERSONA` | Lo hace quien ya intervino, o la persona a la que se reemplaza |
+| `REEMPLAZO_APAGADO` | Ejecutar está apagado: no se cambia nada |
 
 ## Descomposición atómica
 
@@ -119,19 +130,21 @@ export const ErroresCU66 = {
 | Emite | Dispara | Exige |
 | --- | --- | --- |
 | `reemplazo.abierto` | Convocatoria a candidatos con plazo | `GRUPO_ADMINISTRAR` |
-| `participante.reemplazado` | Evento de reputación, continuidad de cobranza, aviso al grupo | `GRUPO_ADMINISTRAR` |
+| `participante.reemplazado` | Evento de reputación, continuidad de cobranza, aviso al grupo | `GRUPO_ADMINISTRAR`; aprobar, `RIESGOS_GESTIONAR` |
 | — | Trabajo que vence la búsqueda y activa el plan de contingencia | — |
 
 ## Interfaz
 
 - **App:** el grupo ve *Se busca reemplazo* con el plazo; los candidatos reciben la
   invitación con el detalle del cupo.
+- **Backoffice, «Grupos en problemas» (solo lectura):** grupos con alguien que no paga, días de atraso, si su expediente está firme
+  y el reemplazo en curso (`listarGruposTrabados`).
 - **Backoffice:** bandeja de reemplazos con el incumplimiento de origen, los
   candidatos y la deuda que queda en gestión.
 
 ## Restricciones aplicables
 
-`R-GRP-10` · `R-GRP-11` · `R-AUD-01` · `R-AUD-04`
+`R-GRP-10` · `R-GRP-11` · `R-AUD-01` · `R-AUD-04` · `R-GAR-19` (personas distintas)
 
 ## Evidencia que deja
 

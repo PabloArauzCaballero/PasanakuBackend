@@ -130,6 +130,44 @@ Cómo activarlo: en Coolify, recurso del stack de TEST → variables → `CODIGO
 → redesplegar **solo** identidad. Cómo apagarlo: borrar la variable (o dejarla vacía) y redesplegar.
 El valor elegido se comparte por el canal del equipo, nunca en el repositorio ni en un PR.
 
+## Listas de sancionados SIMULADAS en TEST (2026-12-25)
+
+El control en listas del alta de un negocio (CU-143) todavía no tiene una fuente real: la elige Cumplimiento. Hasta entonces
+TEST puede usar listas **inventadas**, que se prenden solo cargando en Coolify:
+
+| Variable | Valor en TEST | Qué hace |
+|---|---|---|
+| `CRIBADO_LISTAS_SIMULADAS` | `true` | Prende las listas simuladas. Sin ella, el control responde 503 y ningún alta termina |
+| `CRIBADO_DOBLE_REGISTROS` | (tiene valor) | Los nombres «sancionados», inventados: `nombre\|nit` separados por `;` |
+| `CRIBADO_DOBLE_SIN_RESPUESTA` | (tiene valor) | El nombre inventado que simula la fuente caída |
+| `CRIBADO_DOBLE_DISPONIBLE` | (tiene valor) | En `false`, toda la fuente aparece caída |
+
+Las tres últimas ya traen un valor: no hace falta cargarlas. Para probar cada caso, abrí un negocio con esta razón social:
+
+| Caso | Razón social | NIT | Resultado |
+|---|---|---|---|
+| Sin coincidencia | cualquiera inventada | cualquiera salvo `9990001` | «Sin coincidencias» |
+| Con coincidencia | `Empresa Sintetica Restringida SRL` | `9990001` | «Coincidencia en revisión»: no se puede aprobar |
+| Fuente caída | `Empresa Sintetica Sin Fuente SRL` | cualquiera | «No respondió»: no se guarda ningún resultado |
+
+- El backoffice muestra «Listas simuladas: no sirve como control real» junto al resultado y en la decisión, también después de
+  aprobar. Cada resultado guarda que fue simulado, y la base no deja cambiarlo.
+- Con `PERFIL_SPRING=production` o `staging`, cumplimiento **no arranca** si la variable está en `true`; y publicidad no deja
+  aprobar un negocio cuyo control fue simulado.
+- Si una base con altas de prueba llegara a otro entorno, esos negocios se encuentran así. Tiene que dar cero filas antes de
+  usar una base en producción:
+
+  ```sql
+  SELECT s.id, s.estado
+    FROM publicidad.expediente_kyb_socio e JOIN publicidad.socio_comercial s ON s.id = e.socio_comercial_id
+   WHERE e.estado = 'APROBADO'
+     AND (e.listas_simuladas IS NOT FALSE
+          OR EXISTS (SELECT 1 FROM publicidad.beneficiario_final_socio b
+                      WHERE b.socio_comercial_id = s.id AND b.sustituido_en IS NULL AND b.listas_simuladas IS NOT FALSE));
+  ```
+
+- **Producción queda bloqueada para altas** hasta que Cumplimiento elija la fuente real y se conecte.
+
 ## Operador de TEST con código por correo (D39, 2026-12-11)
 
 Pablo entra al backoffice de TEST con **correo y clave** y recibe el segundo factor **por correo**, porque en TEST no hay SMS
@@ -804,6 +842,9 @@ Plan y evidencia: `docs/trabajo/2026-12-12-l4-config-despliegue/`.
 | --- | --- | --- | --- | --- |
 | `URL_BACKOFFICE` | `identidad` (`EmisorDeInvitaciones`) | no | la URL pública del backoffice de TEST, `https://…` (la misma que publica Traefik para el front `backoffice`) | **identidad no arranca** (sin `:-`, Coolify la pide): vacía, que no sea http(s) o en `localhost` → «aportaya.acceso.url-backoffice (URL_BACKOFFICE) …». Como identidad va en la primera ola, ningún otro servicio valida tokens. Antes, el enlace de invitación del operador salía con `http://localhost:4200` |
 | `PUBLICIDAD_ENTREGA_PEPPER` | `publicidad` (CU-167) | **sí** | 32 caracteres o más, al azar: `openssl rand -hex 32` | con `PERFIL_SPRING=production` **publicidad no arranca** y el error nombra la variable; en TEST (`local`) arranca, pero pedir o confirmar un código de entrega responde 503 `AP-CU167-05`: nadie puede entregar y las compras vuelven al cliente a los 7 días. Cambiarla solo anula los códigos vigentes (10 minutos) |
+| `SOCIOS_CUENTAS_PIMIENTA` | `nucleo-financiero` (CU-149) | **sí** | 32 caracteres o más, al azar: `openssl rand -hex 32` | registrar la cuenta bancaria de un negocio responde 503 y ningún expediente se puede aprobar (E7, C12). No se cambia después de cargar cuentas: las huellas dejan de coincidir |
+| `SOCIOS_KYB_NIVEL_KYC_MINIMO` | `publicidad` (CU-143) | no | `BASICO` (decisión del 2026-12-25): el que kyc otorga al aprobar documento, fotos y revisión | **publicidad no arranca** sin ella; el compose ya la declara. Con `INTERMEDIO` nadie puede ser representante legal: ningún proceso lo otorga |
+| `SOCIOS_KYB_UMBRAL_PARTICIPACION` | `publicidad` (CU-143) | no | porcentaje desde el que un beneficiario final se declara; por omisión `20` (D.S. 4904, art. 17) | vale 20 |
 | `PORTAL_SOCIOS_URL` | `identidad` | no | la URL pública del portal del socio, `https://…` | el enlace de invitación al portal sale vacío |
 | `NOTIFICACIONES_CORREO_PROVEEDOR` | `notificaciones` (`ConfiguracionDeCorreo`) | no | `gmail_api` para que salga correo de verdad; por omisión `simulado` | `simulado`: no sale ningún correo y la fila `CORREO_GMAIL_API` no enruta (los avisos por CORREO no se crean). Un valor distinto de `simulado`/`gmail_api` → **notificaciones no arranca** |
 | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | `identidad` y, desde L4, también `notificaciones` | **sí** (las tres) | las mismas que ya usa identidad (cliente OAuth de Google con alcance `https://www.googleapis.com/auth/gmail.send`) | con `gmail_api` y alguna vacía → **notificaciones no arranca** y el error nombra la variable (nunca el valor). Refresh token revocado → los envíos quedan con `CREDENCIAL_RECHAZADA` y, tras 5 intentos, en cola muerta |
@@ -846,7 +887,7 @@ El portal (`apps/portal-socios`) tiene su Dockerfile y su bloque en `scripts/gen
 `despliegue/coolify/portal-socios.yml`. **Todavía no se desplegó.** El orden importa (ver «Dos cosas de Coolify que
 cuestan caro»):
 
-1. Cargar `PUBLICIDAD_ENTREGA_PEPPER` y `PORTAL_SOCIOS_URL` en las variables de `aportaya-api`.
+1. Cargar `PUBLICIDAD_ENTREGA_PEPPER`, `SOCIOS_CUENTAS_PIMIENTA` y `PORTAL_SOCIOS_URL` en las variables de `aportaya-api`.
 2. Instalar en el host la versión nueva de `despliegue/host/reconstruir-si-cambio.sh`: construye `aportaya/portal-socios:test`.
    A mano:
 

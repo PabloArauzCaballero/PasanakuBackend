@@ -48,6 +48,7 @@ class CompraPorHttpRealRepositorioTest extends BaseDeCompras {
 
     @DynamicPropertySource
     static void configuracion(DynamicPropertyRegistry registro) {
+        registro.add("SOCIOS_KYB_NIVEL_KYC_MINIMO", () -> "BASICO");
         HttpReal.configurar(registro);
     }
 

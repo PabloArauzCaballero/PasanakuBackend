@@ -55,6 +55,9 @@ normas: [Regla 90.1.11 (enlace de propósito único con vencimiento), Regla 90.2
 | 1c | Invita, cambia o revoca alguien sin `USUARIOS_ADMINISTRAR` | 403 `AP-CU145-03` |
 | 1d | Da un permiso o una sucursal que no tiene, o toca a quien puede más | 403 `AP-CU145-11` |
 | 1e | El paquete no admite más usuarios | 409 `AP-CU145-13`; no sale ningún correo |
+| 1g | Da un permiso de dinero (saldo, retirar, cuenta bancaria) con sucursales elegidas | 422 `AP-CU145-17`: la billetera es de todo el negocio |
+| 1h | La persona quedó vinculada sin rol, de antes de los roles del portal | No entra y nadie le adivina uno. El operador le asigna un rol en un paso (`asignarRolAPersonaVinculada`), con las reglas de invitar, versión y bitácora; o la vuelven a invitar |
+| 1i | Un negocio aprobado se queda sin nadie que lo administre | La bandeja lo avisa y lo filtra (`sinAdministrador`), también si no está en lo cargado |
 | 1f | La sucursal no es de este negocio | 422 `AP-CU145-14` |
 | 2a | identidad no responde | 503 `AP-CU145-05`; no queda vínculo a medias; reintentar con la misma clave retoma |
 | 2b | `invitarUsuarioDeSocio` con token de persona | 403 `AP-CU145-06` |
@@ -79,7 +82,8 @@ Publicidad 1.4.0: `listarMisSocios`, `listarUsuariosDelSocio`, `invitarUsuarioDe
 (`SERVICIO_NUCLEO_FINANCIERO`). Identidad 1.3.0, prefijo `/usuarios-de-socio`:
 `invitarUsuarioDeSocio`, `revocarAccesoDeSocio` (`SERVICIO_PUBLICIDAD`). E7: publicidad 3.0.0 suma
 `reenviarInvitacionDelSocio` y exige `version` al cambiar el acceso; identidad 2.7.0 suma
-`buscarPersonaParaSocio`, `consultarAccesosDeSocio` y `reenviarInvitacionDeSocio`.
+`buscarPersonaParaSocio`, `consultarAccesosDeSocio` y `reenviarInvitacionDeSocio`. Publicidad 5.0.0 suma `asignarRolAPersonaVinculada` e
+identidad 2.9.0, `habilitarAccesoDeSocio`.
 
 ```ts
 export const EntradaCU145 = z.object({
@@ -109,6 +113,8 @@ export const ErroresCU145 = {
   TOPE_DE_USUARIOS: 'AP-CU145-13',
   SUCURSAL_DESCONOCIDA: 'AP-CU145-14',
   DEMASIADOS_ENVIOS: 'AP-CU145-15',
+  SIN_ROL_ASIGNADO: 'AP-CU145-16',
+  DINERO_CON_SUCURSALES: 'AP-CU145-17',
 } as const
 ```
 
@@ -129,6 +135,8 @@ export const ErroresCU145 = {
 | `TOPE_DE_USUARIOS` | El paquete no admite más usuarios |
 | `SUCURSAL_DESCONOCIDA` | La sucursal no es de este negocio |
 | `DEMASIADOS_ENVIOS` | Ya se mandaron hoy las invitaciones que permite la política |
+| `SIN_ROL_ASIGNADO` | La persona quedó vinculada antes de los roles: 403 que le dice que pida uno (#977) |
+| `DINERO_CON_SUCURSALES` | Un permiso de dinero a quien no trabaja en todas las sucursales |
 
 ## Descomposición atómica
 
@@ -138,7 +146,7 @@ export const ErroresCU145 = {
 | Átomo | `AccesoDelSocio` | Qué puede una persona en un negocio y en qué sucursales; `exigir`, `exigirEnSucursal` |
 | Molécula | `UsuariosDelSocioRepositorio` | Vínculos, permisos y sucursales con la versión en la escritura |
 | Molécula | `AccesosDeIdentidadPorHttp` | Invitar, reenviar, revocar y consultar, con timeout; falla cerrado |
-| Organismo | `CU145UsuariosDelSocio`, `CambiarAccesoDelUsuario` | Invitar, reenviar, listar · editar y revocar |
+| Organismo | `CU145UsuariosDelSocio`, `CambiarAccesoDelUsuario`, `AsignarRolAVinculo` | Invitar, reenviar, listar · editar y revocar · dar rol a quien no tiene |
 | Organismo (identidad) | `InvitacionesDeSocio` | Cuenta, rol global y token con `EmisorDeInvitaciones` |
 | Organismo (identidad) | `PersonasDeSocio` | Buscar por correo, estado del acceso y abrir la cuenta |
 | Página | Portal «Usuarios» y backoffice «Accesos» | Lista, invitar, permisos, reenviar, revocar |
@@ -158,8 +166,9 @@ export const ErroresCU145 = {
 
 ## Restricciones aplicables
 
-`R-PUB-08` (un vínculo por socio y usuario) · `R-PUB-32` (tope de usuarios) · `R-PUB-33` (un permiso y una
-sucursal vigentes por usuario) · `R-SEG-08` (una asignación vigente por usuario, rol y ámbito) · `R-SEG-01` (el secreto solo como hash con pimienta).
+`R-PUB-08` (un vínculo por socio y usuario) · `R-PUB-22` (cada cambio de acceso sube la versión que se difunde) · `R-PUB-32`
+(tope de usuarios) · `R-PUB-33` (un permiso y una sucursal vigentes por usuario) · `R-SEG-08` (una asignación vigente por
+usuario, rol y ámbito) · `R-SEG-01` (el secreto solo como hash con pimienta).
 
 ## Evidencia que deja
 
@@ -204,6 +213,14 @@ Entonces puede exactamente lo que le dieron y lo demás es 403
 Dada una persona que trabaja en dos negocios
 Cuando la revocan de uno
 Entonces conserva el otro, con los permisos que tenía en ese
+
+Dado un negocio cuya única persona quedó sin rol
+Cuando el operador se lo asigna
+Entonces entra, queda registrado quién lo hizo y el negocio deja de figurar sin administrador
+
+Dado un vínculo que cambió de rol y después se revocó
+Cuando corre la difusión, aunque corra dos veces
+Entonces sale un solo aviso con el estado vigente y su versión
 ```
 
 ## Ver también

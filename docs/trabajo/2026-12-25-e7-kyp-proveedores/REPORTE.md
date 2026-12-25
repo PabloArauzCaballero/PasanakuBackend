@@ -1,10 +1,13 @@
-> **AVANCE: 27 / 28 — 96.4 %.**
+> **AVANCE: 54 / 55 — 98,2 %.**
+
+Describe toda la rama de E7, no solo lo que entró en #977.
 
 # Reporte — E7 · KYP del proveedor: alta, paquetes, accesos y subusuarios
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e7-kyp-proveedores-20261225` (incluye la de E3, PR #977)
-- Peldaño alcanzado: servidor y contratos `REGRESSION_VERIFIED` en publicidad e identidad · pantallas `TESTED` con backend
-  simulado y capturas miradas. El peldaño del trabajo es el más bajo: **`TESTED`**.
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e7-kyp-proveedores-20261225` (unida en local con #977 `d6e7bb5c2` y #993 `c5aa4103e`)
+- Peldaño alcanzado: servidor y contratos `REGRESSION_VERIFIED` en publicidad, identidad y cumplimiento · pantallas `VERIFIED`
+  contra los servicios reales, con capturas miradas. El peldaño del trabajo es el más bajo: **`VERIFIED`**.
+- **Orden: #977 y #993 entran antes.** Sin #993, un operador que solo tiene Publicidad no pasa del ingreso al backoffice.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -15,26 +18,36 @@
 | H3.S2 | Paquetes exigidos en el servidor y en la base, también con dos altas a la vez | `*CU175*` y recorrido, paso 7 | PASS |
 | H3.S3 | Invitación de un solo uso con segundo factor, reenvío, revocación inmediata, permisos por acción y sucursal | `*CU145*` y recorrido, pasos 8 a 13 | PASS |
 | H3.S4 | Suben documentos y se registra la cuenta bancaria | recorrido, pasos 2 y 5 | PASS |
+| H4.S1.M1 | Asistente único de siete pasos, retomable, recorrible entero solo con teclado | `e2e/socios/alta-con-teclado.e2e.ts` | PASS |
 | H4.S1.M2–M4 | Paquetes en el backoffice, usuarios en el portal, capturas miradas y corregidas | E2E de `e2e/socios` y `e2e/capturas` | PASS |
-| H5 | Recorrido real con matriz negativa, gates e integración con E3 | `recorrido/recorrido_nuevo.py` | **118 de 118 PASS** |
+| H5.S3 | Las fallas que ejecutó la revisora R4, cada una con su prueba; permiso de cuenta bancaria aparte de retirar | suites de publicidad | PASS |
+| H5.S4.M1–M4 | Listas simuladas en TEST: por variable, marcadas, avisadas y rechazadas en producción | suites y recorrido, pasos 5 y 14 | PASS |
+| H5.S4.M5 | Alta, aprobación, invitación y subusuario por las pantallas, contra los servicios reales | `recorrido/pantallas-reales.cjs` | **17 de 17 PASS** · `evidencia/04-pantallas-reales.txt` |
+| H5.S4.M6 | El chat se entera por Kafka real de permisos, paquete y revocación | recorrido, paso 15 | PASS |
+| H5.S4.M7–M8 | Observaciones menores de R4 y propuesta de paquetes | specs · `PROPUESTA-PAQUETES.md` | PASS |
+| H5 | Recorrido real con matriz negativa, gates e integración con E3 | `recorrido/recorrido_nuevo.py` | **195 de 195 PASS** |
+| H5.S5 | Unión con #977 y #993; dinero solo con todas las sucursales; sesión cortada bien explicada | suites, recorrido y pantallas sobre la unión | PASS |
+| H5.S6.M1–M3 | El oficial resuelve coincidencias por pantalla, con cuatro ojos, y abre los documentos del alta | suites, recorrido 14, pantallas reales | PASS |
+| H5.S6.M4–M5 | Personas sin rol: el operador se lo asigna en un paso. La bandeja avisa y filtra los negocios sin administrador | `*CU145*` y recorrido, paso 16 | PASS |
+| H5.S6.M6 | Una persona expuesta que no lo declaró llega a la bandeja de alertas de Cumplimiento | `*CU03*` y recorrido, paso 17 | PASS |
+| H5.S6.M7 | Un resultado dudoso con indicio de persona expuesta también llega a Cumplimiento, marcado «sin confirmar» | `*CU03AvisoDePep*`, `CUVerificacionAutomaticaTest` | PASS |
+| H5.S3.M8 | Control de rol real de T1 | `verificar_rol_real.py` | salida 0 |
 
 La matriz negativa del encargo, contra los servicios reales: otro negocio (403/404), subusuario sin permiso (403), sucursal
 ajena (403/404/422), usuario revocado con la sesión abierta (el mismo token deja de entrar), sin sesión (401), escalar los
 propios permisos (403 `AP-CU145-11`) y edición simultánea (una entra, la otra recibe 409 `AP-CU145-12`).
 
 ## A medias
-### H4.S1.M1 — Asistente único con pasos y estado
-- Qué anda: los siete pasos, el avance guardado en el servidor, retomar donde quedó, el aviso cuando otra persona guardó antes,
-  el foco que acompaña al cambio de paso y las pruebas automáticas de accesibilidad.
-- Qué no anda: nada conocido.
-- Qué falta exactamente: recorrerlo entero solo con teclado y con lector de pantalla; el E2E usa el mouse.
-- Dónde quedó: `apps/backoffice/src/app/rutas/publicidad/socios`, compila y con pruebas en verde.
+### H5.S1.M3 — Reporte y PR
+- Qué anda: reporte y evidencia. Qué no anda: el PR no está abierto. Qué falta: que se fusionen #977 y #993. Dónde quedó: esta rama.
 
 ## Pendiente
-Ninguna.
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| ninguna | | |
 
 ## Evidencia
-- `evidencia/01-reproduccion.txt`, `evidencia/02-recorrido-nuevo.txt`, `evidencia/03-pruebas-y-gates.txt`.
+- `evidencia/01-reproduccion.txt`, `02-recorrido-nuevo.txt`, `03-pruebas-y-gates.txt` y `04-pantallas-reales.txt`.
 - Artifact de capturas: los publica el CI del PR: `backoffice-capturas-<sha>`, `backoffice-e2e-reporte` y `portal-socios-capturas`.
 - Lo que cambió por mirar las capturas: «Nuevo socio» se desbordaba en los tres anchos; nombres de paso que se partían en
   móvil; «vence» en invitaciones ya vencidas; un estado cortado; botones de avance mal alineados; y los controles del cajón
@@ -43,6 +56,7 @@ Ninguna.
 ## Seguridad (regla 90.6)
 | Amenaza | Control | Prueba |
 |---|---|---|
+| Mover dinero del negocio desde una sola sucursal | `AccesoDelSocio` quita los permisos de dinero; `AP-CU145-17` al darlos | `CU145PermisosDelUsuarioTest`, recorrido 12 |
 | Ver o tocar otro negocio | `RolesDelSocio.exigir` contra el vínculo en cada pedido; 404 | recorrido 10 |
 | Escalar permisos o invitar a alguien que puede más | `ApoyoDeUsuariosDelSocio`, `AP-CU145-11` | `CU145PermisosDelUsuarioTest`, recorrido 10 |
 | Quien carga se aprueba a sí mismo | servicio y R-PUB-30 en la base | `CU143CargarExpedienteTest`, recorrido 6 |
@@ -57,33 +71,58 @@ Este trabajo no genera asientos ni cambia importes: no toca `nucleo-financiero` 
 ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 
 ## No cubierto
+- Que `nucleo-financiero` use `consultarPermisosDeDinero`: es de E1. Hasta entonces, quien solo tiene «retirar» o solo
+  «cuenta bancaria» puede mirar la billetera y nada más (falla cerrado).
 - El correo real: el envío es simulado y el recorrido abre el enlace reemplazando su huella en la base local.
-- Las listas de cumplimiento reales: el stack local usa la fuente de prueba de cumplimiento.
-- Las pantallas contra los servicios reales: los E2E usan backend simulado; los servicios reales se recorrieron por HTTP.
+- Las listas de cumplimiento reales: no existe todavía una fuente. Todo lo probado usa las simuladas.
+- Apagar publicidad de verdad al resolver una coincidencia: el 503 está probado con el cliente sin respuesta, no con el servicio caído.
+- Las pantallas de personas sin rol y de negocios sin administrador se miraron con backend simulado; contra los servicios reales
+  se probó el mismo camino por HTTP (paso 16).
+- El aviso de persona expuesta se escribió en la salida de kyc: todavía no hay un verificador contratado que lo genere.
+- El entorno TEST: no se accedió, por instrucción. Allí hay que cargar `CRIBADO_LISTAS_SIMULADAS=true`.
+- Las pantallas reales se recorrieron en escritorio y tema claro; los tres anchos y dos temas, con backend simulado.
 - Confirmar una entrega real estando limitado a una sucursal: probado contra PostgreSQL, no en el recorrido.
 - La app sigue mostrando «Escribir» en negocios cuyo paquete no incluye chat: nadie del negocio puede atenderlo.
+- Lector de pantalla con una persona; las pruebas automáticas de accesibilidad sí pasan.
 - Carga y rendimiento.
 
 ## Desvíos del plan
-- Se integró la rama de E3 antes de cerrar, para usar sus sucursales en lugar de un doble. El PR contiene #977.
+- Por las pantallas reales apareció un defecto propio: guardar dos cosas seguidas mostraba «Otra persona cambió este
+  expediente» sin que hubiera nadie más. La ficha usaba la versión vieja hasta volver a consultar. Corregido, con prueba.
+- Se integró la rama de E3 tres veces; la última, `d6e7bb5c2`. Donde las dos resolvían lo mismo quedó lo de E3. Un vínculo sin rol no
+  pasa por ninguna ruta, por decisión de la orquestadora: se le asigna uno.
 - Se tocaron archivos del resto del portal (`nucleo/roles.ts`, `socio-activo.ts`, `guardas.ts` y los botones de productos,
-  ventas, reseñas, sugerencias, perfil y sucursales): el menú decidía por rol fijo y una persona «a medida» no veía nada.
+  ventas, reseñas, sugerencias, perfil y sucursales). En la unión quedó la versión de E3; de esta rama, solo sugerencias y la
+  regla de analítica.
 - Se tocó el filtro de idempotencia de plataforma (C10): sin eso ningún archivo sube.
 
 ## Riesgos residuales
+- **Antes de pasar a TEST o producción hay que contar a las personas sin rol**: dejan de entrar hasta que se les asigne uno.
+  `SELECT socio_comercial_id, count(*) FROM publicidad.representante_socio_comercial WHERE rol IS NULL AND estado = 'ACTIVO' GROUP BY 1;`
+- Las alertas `PEP_NO_DECLARADA` y `PEP_SIN_CONFIRMAR` son filas de la semilla 08. Sin ellas el aviso no se pierde: queda en la cola muerta.
+- «Sin administrador» cuenta a quien tiene el rol, aunque todavía no haya abierto su invitación.
 - `ap-casilla` (de `packages/ui`) dibuja un guion y no un tilde al marcarse, y en una lista de permisos puede leerse como
   «parcial». Es un componente compartido: queda anotado, no se cambió.
+- **Producción queda bloqueada para altas** hasta que Cumplimiento elija la fuente real de listas y se conecte. Es a propósito:
+  sin fuente el control responde 503, y con las simuladas prendidas el servicio no arranca.
+- En TEST las altas terminan solo si se carga `CRIBADO_LISTAS_SIMULADAS=true` (`despliegue/TEST.md`).
+- `consultarPermisosDeDinero` y el rol que recibe `nucleo-financiero` ya excluyen a quien trabaja en algunas sucursales. Usuarios
+  de hoy afectados: ninguno, porque en `dev` todavía no se puede limitar a nadie por sucursal.
 - Sin `SOCIOS_CUENTAS_PIMIENTA` cargada en TEST, la cuenta bancaria vuelve a responder 503 (`despliegue/TEST.md`).
 
 ## Decisiones y ambigüedades
 | # | Pregunta | Supuesto tomado | Confirma |
 |---|---|---|---|
-| D1 | Contenido y **precio** de cada paquete | Solo existe `GENERAL`, sin topes. No hay campo de precio | Usuario |
+| D1 | Contenido y **precio** de cada paquete | Solo existe `GENERAL`, sin topes. Hay una propuesta para elegir: `PROPUESTA-PAQUETES.md` | Usuario |
 | D2 | «Que no se choquen» | Aislamiento, versión en cada edición, autoría por persona, una persona en varios negocios | Usuario |
 | D3 | Accesos sin catálogo cargado | Alcanza con aprobado y con paquete | Usuario |
 | D4 | Teléfono y nacimiento de una cuenta nueva | Los declara quien invita | Usuario / legal |
 | D5 | Umbral de 20 % y nivel de KYC exigido | Configuración | Cumplimiento |
 | D6 | «Quien carga no aprueba» | Nadie que haya cargado algo del expediente | Usuario |
+| D10 | Nivel de identidad del representante | **Decidido**: BASICO (documento, cinco fotos y revisión humana), declarado en la configuración | Usuario, trasladado por la orquestadora |
+| D11 | Dinero y sucursales | **Provisorio, de la orquestadora:** ver el saldo, retirar y cambiar la cuenta, solo con todas las sucursales. Ventas limitada a una pierde el saldo | Usuario |
+| D12 | Persona vinculada sin rol | **De la orquestadora, lo confirma R4:** no entra; el rol lo elige una persona, nunca el sistema | Usuario |
+| D13 | Severidad de una persona expuesta que no lo declaró | ALTA, solo alerta: no bloquea ni recalifica a nadie | Cumplimiento |
 | D7 | ¿Atención confirma entregas? | No, como decidió E3; se puede dar a medida | Usuario |
 | D8 | Analítica para quien trabaja en algunas sucursales | No la ve: son números de todo el negocio | Usuario |
 | D9 | Quitar el último acceso de una persona | Cierra también su sesión abierta en la app; su cuenta sigue | Usuario |

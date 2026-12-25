@@ -1,0 +1,41 @@
+{
+  "servicio": "publicidad",
+  "operacion": "consultarParticipacionEnExpediente",
+  "metodo": "get",
+  "ruta": "/socios/interno/{socioId}/participacion/{usuarioId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "2e7bda80-a558-4eac-8b23-442cd3d4792c",
+        "usuarioId": "4d164fb3-1147-44c3-8c51-ab705e5e3476",
+        "intervino": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "2e7bda80-a558-4eac-8b23-442cd3d4792c",
+        "usuarioId": "4d164fb3-1147-44c3-8c51-ab705e5e3476",
+        "intervino": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "2e7bda80-a558-4eac-8b23-442cd3d4792c",
+        "usuarioId": "4d164fb3-1147-44c3-8c51-ab705e5e3476",
+        "intervino": true
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU143-09",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-consultarParticipacionEnExpediente-rechazo"
+      }
+    }
+  }
+}

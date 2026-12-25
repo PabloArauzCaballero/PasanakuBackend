@@ -13,6 +13,7 @@ export 'package:aportaya_cliente_garantia/src/api/default_api.dart';
 
 export 'package:aportaya_cliente_garantia/src/model/aprobar_reemplazo200_response.dart';
 export 'package:aportaya_cliente_garantia/src/model/atraso_de_una_obligacion.dart';
+export 'package:aportaya_cliente_garantia/src/model/atraso_del_grupo_trabado.dart';
 export 'package:aportaya_cliente_garantia/src/model/atrasos_del_grupo.dart';
 export 'package:aportaya_cliente_garantia/src/model/devolucion_de_participante.dart';
 export 'package:aportaya_cliente_garantia/src/model/dinero.dart';
@@ -27,11 +28,14 @@ export 'package:aportaya_cliente_garantia/src/model/entrada_resolucion_apelacion
 export 'package:aportaya_cliente_garantia/src/model/entrada_resolucion_descargo.dart';
 export 'package:aportaya_cliente_garantia/src/model/entrada_restriccion.dart';
 export 'package:aportaya_cliente_garantia/src/model/error.dart';
+export 'package:aportaya_cliente_garantia/src/model/grupo_trabado.dart';
 export 'package:aportaya_cliente_garantia/src/model/levantar_restriccion200_response.dart';
 export 'package:aportaya_cliente_garantia/src/model/levantar_restriccion_request.dart';
 export 'package:aportaya_cliente_garantia/src/model/liquidacion_de_participante.dart';
 export 'package:aportaya_cliente_garantia/src/model/pagina_de_descargos_pendientes.dart';
+export 'package:aportaya_cliente_garantia/src/model/pagina_de_grupos_trabados.dart';
 export 'package:aportaya_cliente_garantia/src/model/posicion_de_participante.dart';
+export 'package:aportaya_cliente_garantia/src/model/reemplazo_en_curso.dart';
 export 'package:aportaya_cliente_garantia/src/model/restriccion_vigente.dart';
 export 'package:aportaya_cliente_garantia/src/model/resumen_de_descargo_pendiente.dart';
 export 'package:aportaya_cliente_garantia/src/model/salida_apelacion.dart';
@@ -48,4 +52,5 @@ export 'package:aportaya_cliente_garantia/src/model/salida_restriccion.dart';
 export 'package:aportaya_cliente_garantia/src/model/vista_de_descargo.dart';
 export 'package:aportaya_cliente_garantia/src/model/vista_de_evidencia.dart';
 export 'package:aportaya_cliente_garantia/src/model/vista_de_expediente.dart';
+export 'package:aportaya_cliente_garantia/src/model/vista_previa_de_disolucion.dart';
 

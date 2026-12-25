@@ -81,6 +81,7 @@ export const MENU: readonly Grupo[] = [
               { ruta: '/admisiones', texto: 'Admisiones a grupos', icono: 'personaMas', requiere: [p('ver:admisiones')] },
               // Al final: Operación sigue abriendo en Admisiones, donde está la decisión del día (menu.spec).
               { ruta: '/grupos', texto: 'Grupos', icono: 'grupo', requiere: [p('ver:grupos')] },
+              { ruta: '/operacion/grupos-en-problemas', texto: 'Grupos en problemas', icono: 'alerta', requiere: [OPERACION, p('PARTICIPANTES_LEER')] },
           ] },
           { ruta: '/operacion/solicitudes-escaladas', texto: 'Solicitudes escaladas', icono: 'bandera', requiere: [OPERACION, p('SOLICITUD_INGRESO_VER')] },
         ],

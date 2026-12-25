@@ -68,6 +68,10 @@ aportaya:
         telefono: ${GARANTIA_SERVICIO_TELEFONO:}
         clave: ${GARANTIA_SERVICIO_CLAVE}
         factor-totp-semilla: ${GARANTIA_SERVICIO_TOTP_SEMILLA:}
+    reemplazo-y-disolucion:
+      # CU-66 y CU-67: APAGADO. Prendido, «ejecutar» no le cambia el titular al cupo y «cerrar» no le paga a nadie: faltan
+      # las piezas de grupos y de nucleo-financiero (InterruptorDeReemplazoYDisolucion). No prenderlo antes.
+      habilitado: ${REEMPLAZO_Y_DISOLUCION_HABILITADO:false}
     expediente-automatico:
       # La clave completa es aportaya.garantia.expediente-automatico.habilitado: hasta EJEC-19d el bloque colgaba de
       # `aportaya:` (sin `garantia`) y la variable de entorno nunca encendia el consumidor.

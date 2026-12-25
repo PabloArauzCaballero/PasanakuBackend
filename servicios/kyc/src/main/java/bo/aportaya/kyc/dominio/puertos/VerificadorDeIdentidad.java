@@ -38,6 +38,11 @@ public interface VerificadorDeIdentidad {
         public static Veredicto claroPeroPep(String referencia) {
             return new Veredicto(Resultado.CLARO, true, referencia);
         }
+
+        /** No pudo asegurar que sea la misma persona, pero lo que encontro apunta a alguien expuesto politicamente. */
+        public static Veredicto dudosoYQuizasPep(String referencia) {
+            return new Veredicto(Resultado.DUDOSO, true, referencia);
+        }
     }
 
     enum Resultado {

@@ -14,6 +14,12 @@ export const textosSocios = {
     explicacionVacio: 'Empezá con «Nuevo socio». Si esperabas uno, revisá el filtro de estado.',
     ayudaBusqueda: 'Buscá por razón social o estado.',
     abrir: 'Abrir expediente',
+    sinAdministrador: 'Sin administrador',
+    filtroAdministrador: 'Administración',
+    avisoSinAdministrador: (n: number, hayMas: boolean) =>
+      n === 1 && !hayMas ? 'Hay 1 negocio aprobado sin nadie que lo administre. Entrá y dale ese rol a alguien del negocio.' : `Hay ${hayMas ? 'más de ' : ''}${n} negocios aprobados sin nadie que los administre. Entrá a cada uno y dale ese rol a alguien del negocio.`,
+    verSinAdministrador: 'Ver esos negocios',
+    noSePudoContar: 'No pudimos comprobar si hay negocios sin administrador.',
     faltan: (n: number) => (n === 0 ? 'Completo' : n === 1 ? 'Falta 1 requisito' : `Faltan ${n} requisitos`),
   },
   estados: {
@@ -54,6 +60,8 @@ export const textosSocios = {
     subido: 'Documento guardado.',
     reemplazado: 'Reemplazado',
     vigente: 'Vigente',
+    descargar: (tipo: string) => `Descargar ${tipo}`,
+    noSeBajo: 'No pudimos descargar ese documento. Probá de nuevo.',
   },
   tiposDeDocumento: {
     NIT: 'NIT',
@@ -61,9 +69,13 @@ export const textosSocios = {
     PODER_REPRESENTANTE: 'Poder del representante',
     OTRO: 'Otro',
   } satisfies Record<TipoDeDocumento, string>,
+  listasSimuladas: {
+    titulo: 'Listas simuladas: no sirve como control real',
+    detalle: 'El resultado se comparó con nombres inventados para pruebas. Este negocio no fue controlado contra las listas de verdad.',
+  },
   cribados: {
     SIN_COINCIDENCIA: 'Sin coincidencias',
-    COINCIDENCIA_POTENCIAL: 'Coincidencia potencial: la revisa cumplimiento',
+    COINCIDENCIA_POTENCIAL: 'Coincidencia en revisión',
     CONFIRMADA: 'Coincidencia confirmada',
     DESCARTADA: 'Coincidencia descartada',
   } satisfies Record<ResultadoDeCribado, string>,
@@ -137,6 +149,14 @@ export const textosSocios = {
     revocar: 'Quitar acceso',
     confirmarRevocar: (nombre: string) => `${nombre} deja de entrar al portal de este negocio en su próximo clic, aunque tenga la sesión abierta. ¿Confirmás?`,
     revocado: 'Acceso quitado.',
+    sinAdministrador: 'Este negocio no tiene a nadie que lo administre. Invitá a una persona o dale el rol de administración a alguien ya vinculado.',
+    sinRol: 'Personas sin rol',
+    explicacionSinRol: 'Quedaron vinculadas al negocio antes de que existieran los roles y no pueden entrar al portal. Confirmá con el negocio qué hace cada una antes de elegir.',
+    elegirRol: (nombre: string) => `Rol de ${nombre}`,
+    sinElegir: 'Elegí un rol',
+    darAcceso: 'Dar acceso',
+    rolAsignado: (nombre: string, enviada?: boolean | null) => (enviada ? `${nombre} ya tiene rol. Le mandamos el enlace para activar su acceso.` : `${nombre} ya tiene rol y entra con su clave de siempre.`),
+    faltaElegirRol: 'Elegí qué rol le corresponde.',
   },
   accesos: {
     INVITACION_PENDIENTE: 'Invitación enviada',
