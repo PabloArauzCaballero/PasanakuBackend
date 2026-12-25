@@ -37,7 +37,7 @@ class RutasConvertidasContratoTest {
                     ruta[0],
                     ruta[1],
                     partes[2],
-                    lista(partes[3]),
+                    lista(partes[3].replace("*", "")),
                     partes.length > 4 ? lista(partes[4].substring(1)) : Set.of());
         }
 

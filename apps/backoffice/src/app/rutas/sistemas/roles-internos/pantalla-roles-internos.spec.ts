@@ -93,17 +93,41 @@ describe('PantallaRolesInternos · listado del kit en los tres niveles', () => {
     expect(texto(el.querySelector('ap-cajon-lateral'))).toContain(ROLES_EJEMPLO[0]!.permisos[0]!)
   })
 
-  it('una asignación pendiente dice qué rol es, lleva a la ficha de quien lo recibiría y avisa que no vence', async () => {
+  const PEDIDO = { id: 'sol-1', tipo: 'ASIGNAR', rolId: 'r-1', codigo: 'TESORERIA', nombre: 'Tesorería y conciliación', permisos: ['ENTREGA_EJECUTAR', 'TABLERO_VER'], permisosDeRiesgo: ['ENTREGA_EJECUTAR'], motivo: 'Cobertura de licencia', propuestaPor: 'usr-9', propuestaPorNombre: 'Persona Que Pide', propuestaEn: '2026-12-25T10:00:00Z', venceEn: '2099-01-01T10:00:00Z', usuarioId: 'usr-1', vigenteHasta: null, recibirian: [{ usuarioId: 'usr-1', nombre: 'Persona Sintética' }] } as const
+
+  async function panelCon(pedido: object) {
     TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: GATEWAY, useValue: GW_DE_PRUEBA }] })
     const http = TestBed.inject(HttpTestingController)
     const f = TestBed.createComponent(PantallaRolesInternos)
     f.detectChanges()
     http.expectOne(`${GW_DE_PRUEBA}/roles?asignablesAPersonalInterno=true`).flush(ROLES_EJEMPLO)
-    http.expectOne(`${GW_DE_PRUEBA}/roles/solicitudes`).flush([{ id: 'sol-1', tipo: 'ASIGNAR', rolId: 'r-1', codigo: 'TESORERIA', nombre: 'Tesorería y conciliación', permisos: ['ENTREGA_EJECUTAR'], motivo: 'Cobertura de licencia', propuestaPor: 'usr-9', propuestaEn: '2026-12-25T10:00:00Z', usuarioId: 'usr-1', vigenteHasta: null }])
-    const el = await estabilizar(f)
-    const panel = el.querySelector('ap-panel-de-solicitudes-de-rol')!
+    http.expectOne(`${GW_DE_PRUEBA}/roles/solicitudes`).flush([pedido])
+    return (await estabilizar(f)).querySelector('ap-panel-de-solicitudes-de-rol')!
+  }
+
+  it('una asignación pendiente dice quién la pide, quién recibiría el rol, qué permisos son de riesgo y que no vence', async () => {
+    const panel = await panelCon(PEDIDO)
     expect(texto(panel)).toContain('Dar el rol · Tesorería y conciliación')
-    expect(texto(panel)).toContain('sin fecha de fin')
+    expect(texto(panel)).toContain('Lo pide Persona Que Pide')
+    expect(texto(panel)).toContain('Permisos de riesgo alto: ENTREGA_EJECUTAR')
+    expect(texto(panel)).toContain('Sin fecha de fin')
+    expect(panel.querySelector('a')!.textContent).toBe('Persona Sintética')
     expect(panel.querySelector('a')!.getAttribute('href')).toBe('/sistemas/usuarios-internos/usr-1')
+  })
+
+  it('el plazo se lee en hora de Bolivia, también cuando en UTC ya es el día siguiente', async () => {
+    const panel = await panelCon({ ...PEDIDO, vigenteHasta: '2027-01-16T03:59:59Z' })
+    expect(texto(panel)).toContain('Hasta el 15/01/2027')
+  })
+
+  it('un cambio de rol nombra a todas las personas que recibirían el permiso', async () => {
+    const panel = await panelCon({ ...PEDIDO, tipo: 'EDITAR', usuarioId: null, recibirian: [{ usuarioId: 'usr-1', nombre: 'Persona Uno' }, { usuarioId: 'usr-2', nombre: 'Persona Dos' }] })
+    expect(texto(panel)).toMatch(/Lo reciben: +Persona Uno *, +Persona Dos/)
+  })
+
+  it('un pedido vencido lo dice y no ofrece aprobarlo', async () => {
+    const panel = await panelCon({ ...PEDIDO, venceEn: '2020-01-02T03:00:00Z' })
+    expect(texto(panel)).toContain('Venció el 01/01/2020')
+    expect(Array.from(panel.querySelectorAll('button')).map((b) => b.textContent!.trim())).toEqual(['Rechazar'])
   })
 })

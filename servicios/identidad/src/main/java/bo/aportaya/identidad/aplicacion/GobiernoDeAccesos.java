@@ -185,6 +185,7 @@ public class GobiernoDeAccesos {
                             pedido.vigenteHasta(),
                             pedido.justificacion()),
                     ctx);
+            pedidas.exigirQueSigaSinHacerFalta(dsl, pedido.rolId());
             String codigo = gobierno.asignacion(dsl, salida.asignacionId())
                     .map(Asignacion::rolCodigo)
                     .orElse("");

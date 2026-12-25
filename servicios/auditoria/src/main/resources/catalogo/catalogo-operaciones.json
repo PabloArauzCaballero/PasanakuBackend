@@ -39410,7 +39410,15 @@
         ],
         "motivo": "Ejemplo de texto",
         "propuestaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-        "propuestaEn": "2026-10-20T14:30:00Z"
+        "propuestaPorNombre": "Ejemplo de texto",
+        "propuestaEn": "2026-10-20T14:30:00Z",
+        "venceEn": "2026-10-20T14:30:00Z",
+        "recibirian": [
+          {}
+        ],
+        "permisosDeRiesgo": [
+          {}
+        ]
       }
     ],
     "decisiones": [
@@ -39451,7 +39459,7 @@
     "modulo": "Roles",
     "cu": null,
     "proposito": "Aprobar la solicitud de otra persona y aplicar el cambio",
-    "explicacionNegocio": "Exige step-up y motivo. La persona que propuso no puede resolver su propia solicitud (AP-CU135-12, y la base lo impide). Al aprobar se vuelven a comprobar todas las reglas del rol.",
+    "explicacionNegocio": "Exige step-up y motivo. La persona que propuso no puede resolver su propia solicitud (AP-CU135-12, y la base lo impide). Al aprobar se vuelven a comprobar todas las reglas del rol, y que quienes lo tienen sean los mismos que en `recibirian`: si cambiaron, se rechaza con AP-CU135-15 y hay que pedirlo de nuevo.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `aprobarSolicitudDeRol`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",

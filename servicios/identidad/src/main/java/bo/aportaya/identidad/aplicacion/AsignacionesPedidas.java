@@ -59,8 +59,15 @@ final class AsignacionesPedidas {
         asignar.exigirSinConflicto(dsl, pedida.usuarioId(), rolId, ahora);
         Optional<UUID> yaPedida = roles.asignacionPendiente(dsl, rolId, pedida.usuarioId());
         if (yaPedida.isPresent()) {
-            exigirQueSeaElMismo(dsl, yaPedida.get(), pedida, ahora);
-            return yaPedida;
+            Solicitud vieja =
+                    PropuestaDeRol.leer(roles.solicitud(dsl, yaPedida.get()).orElseThrow());
+            if (!ReglasDeRolPersonalizado.solicitudVencida(vieja.propuestaEn(), ahora)) {
+                exigirQueSeaElMismo(vieja, pedida);
+                return yaPedida;
+            }
+            // Un pedido vencido ya no se puede aprobar: el nuevo lo reemplaza sin esperar a que otra persona lo
+            // rechace.
+            roles.vencer(dsl, vieja.id(), ahora);
         }
         var rol = roles.rol(dsl, rolId).orElseThrow();
         String justificacion = pedida.justificacion();
@@ -86,20 +93,32 @@ final class AsignacionesPedidas {
         return Optional.of(solicitud);
     }
 
-    /** Con otro plazo u otra razon, o ya vencido, no es el mismo pedido: decir que si dejaria aprobado algo distinto. */
-    private void exigirQueSeaElMismo(DSLContext dsl, UUID solicitud, AsignacionPedida nueva, OffsetDateTime ahora) {
-        Solicitud vieja = PropuestaDeRol.leer(roles.solicitud(dsl, solicitud).orElseThrow());
+    /**
+     * Despues de dar un rol en el acto: si mientras tanto le sumaron un permiso alto, ya no alcanza con una persona. La
+     * escritura espero el candado del catalogo, asi que aca se ve el rol como queda. El rechazo deshace la asignacion.
+     */
+    void exigirQueSigaSinHacerFalta(DSLContext dsl, UUID rolId) {
+        if (haceFalta(dsl, rolId)) {
+            throw rolCambiado();
+        }
+    }
+
+    private static ErrorDeNegocio rolCambiado() {
+        return new ErrorDeNegocio(
+                ReglasDeRolPersonalizado.SOLICITUD_DESACTUALIZADA,
+                "Le cambiaron los permisos a ese rol mientras lo dabas. Volve a intentarlo.");
+    }
+
+    /** Con otro plazo u otra razon no es el mismo pedido: decir que si dejaria aprobado algo distinto. */
+    private static void exigirQueSeaElMismo(Solicitud vieja, AsignacionPedida nueva) {
         AsignacionPedida anterior = vieja.asignacion().orElseThrow();
         boolean mismoPlazo = anterior.vigenteHasta()
                 .map(OffsetDateTime::toInstant)
                 .equals(nueva.vigenteHasta().map(OffsetDateTime::toInstant));
-        boolean vigente = !vieja.propuestaEn()
-                .plus(ReglasDeRolPersonalizado.VIGENCIA_DE_LA_SOLICITUD)
-                .isBefore(ahora);
-        if (!mismoPlazo || !vigente || !anterior.justificacion().equals(nueva.justificacion())) {
+        if (!mismoPlazo || !anterior.justificacion().equals(nueva.justificacion())) {
             throw new ErrorDeNegocio(
                     ReglasDeRolPersonalizado.YA_HAY_OTRA_SOLICITUD,
-                    "Ya hay un pedido de este rol para esa persona, con otro plazo u otra justificacion, o vencido. Otra"
+                    "Ya hay un pedido de este rol para esa persona, con otro plazo u otra justificacion. Otra"
                             + " persona tiene que resolverlo antes de pedirlo de nuevo.");
         }
     }
@@ -126,6 +145,9 @@ final class AsignacionesPedidas {
                         pedida.vigenteHasta(),
                         pedida.justificacion() + " · Aprobada: " + motivo),
                 ctx);
+        if (!accesos.permisosDelRol(dsl, s.rolId()).equals(s.permisos())) {
+            throw rolCambiado();
+        }
         return new Resultado("APLICADO", s.rolId(), s.id());
     }
 }
