@@ -203,8 +203,7 @@ class CribadosControllerWebTest {
         mvc.perform(consultarCribado().with(Sesiones.como("SERVICIO_PUBLICIDAD")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.resultado").value("SIN_COINCIDENCIA"));
-        mvc.perform(consultarCribado().with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
-                .andExpect(status().isOk());
+        mvc.perform(consultarCribado().with(Sesiones.como("CRIBADO_VER"))).andExpect(status().isOk());
 
         Mockito.reset(consultar);
         when(consultar.ejecutar(any(), any())).thenReturn(Optional.empty());
@@ -218,7 +217,7 @@ class CribadosControllerWebTest {
         when(resolver.ejecutar(eq(CRIBADO), eq("DESCARTADA"), any(), any()))
                 .thenReturn(Optional.of(ficha("DESCARTADA", 1, CREADO.plusHours(1))));
 
-        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("CRIBADO_RESOLVER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.resultado").value("DESCARTADA"))
                 .andExpect(jsonPath("$.resueltoEn").exists())
@@ -232,7 +231,7 @@ class CribadosControllerWebTest {
         when(yaResuelto.codigo()).thenReturn(bo.aportaya.plataforma.dominio.CodigoError.de(143, 10));
         when(yaResuelto.getMessage()).thenReturn("Esa coincidencia ya fue resuelta.");
         when(resolver.ejecutar(any(), any(), any(), any())).thenThrow(yaResuelto);
-        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("CRIBADO_RESOLVER")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("AP-CU143-10"));
 
@@ -241,13 +240,13 @@ class CribadosControllerWebTest {
         when(nada.getMessage()).thenReturn("Ese cribado no tiene coincidencias que resolver.");
         Mockito.reset(resolver);
         when(resolver.ejecutar(any(), any(), any(), any())).thenThrow(nada);
-        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("CRIBADO_RESOLVER")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("AP-CU143-11"));
 
         Mockito.reset(resolver);
         when(resolver.ejecutar(any(), any(), any(), any())).thenReturn(Optional.empty());
-        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("CRIBADO_RESOLVER")))
                 .andExpect(status().isNotFound());
     }
 
@@ -255,7 +254,7 @@ class CribadosControllerWebTest {
     @DisplayName(
             "resolucion fuera del contrato (decision SIN_COINCIDENCIA, fundamento corto, sin Idempotency-Key): 400 sin resolver")
     void resolverEntradaInvalida() throws Exception {
-        var oficial = Sesiones.como("OFICIAL_CUMPLIMIENTO");
+        var oficial = Sesiones.como("CRIBADO_RESOLVER");
         mvc.perform(resolverCon("{\"decision\":\"SIN_COINCIDENCIA\",\"fundamento\":\"homonimo sin relacion\"}")
                         .with(oficial))
                 .andExpect(status().isBadRequest());

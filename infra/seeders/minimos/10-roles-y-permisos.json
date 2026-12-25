@@ -1330,6 +1330,69 @@
           "requiere_mfa": false,
           "nivel_riesgo": "ALTO",
           "exige_motivo": false
+        },
+        {
+          "codigo": "CRIBADO_VER",
+          "descripcion": "Consultar el cribado de una contraparte contra listas (CU-143)",
+          "recurso": "cribado_contraparte",
+          "accion": "LEER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "CRIBADO_RESOLVER",
+          "descripcion": "Resolver una coincidencia del cribado de una contraparte contra listas (CU-143)",
+          "recurso": "cribado_contraparte",
+          "accion": "RESOLVER",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "DILIGENCIA_ELEVAR",
+          "descripcion": "Elevar la debida diligencia de una persona",
+          "recurso": "debida_diligencia",
+          "accion": "ELEVAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "DILIGENCIA_CONFIRMAR",
+          "descripcion": "Confirmar como segunda persona una debida diligencia elevada",
+          "recurso": "debida_diligencia",
+          "accion": "CONFIRMAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "REQUERIMIENTO_AUTORIDAD_VER",
+          "descripcion": "Ver los requerimientos de una autoridad (CU-45)",
+          "recurso": "requerimiento_autoridad",
+          "accion": "LEER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "REQUERIMIENTO_AUTORIDAD_GESTIONAR",
+          "descripcion": "Registrar y responder un requerimiento de una autoridad (CU-45)",
+          "recurso": "requerimiento_autoridad",
+          "accion": "GESTIONAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "INCIDENTE_TITULARES_NOTIFICAR",
+          "descripcion": "Avisar a las personas afectadas por un incidente de seguridad",
+          "recurso": "incidente_seguridad",
+          "accion": "NOTIFICAR_TITULARES",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
         }
       ],
       "comentario": "`requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros."
@@ -4450,6 +4513,76 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "AUTOMATIZACION_REGLA_ACTIVAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CRIBADO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CRIBADO_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANALISTA_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DILIGENCIA_ELEVAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANALISTA_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DILIGENCIA_CONFIRMAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REQUERIMIENTO_AUTORIDAD_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REQUERIMIENTO_AUTORIDAD_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "RESPONSABLE_SEGURIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "INCIDENTE_TITULARES_NOTIFICAR"
           }
         }
       ]

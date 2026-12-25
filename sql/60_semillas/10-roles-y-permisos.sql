@@ -156,7 +156,14 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('ORGANIZADOR_SANCION_APLICAR', 'Aplicar una sanción a un organizador; quien la recibe puede apelar (CU-93)', 'sancion_organizador', 'APLICAR', TRUE, 'CRITICO', TRUE),
   ('ORGANIZADOR_APELACION_RESOLVER', 'Resolver la apelación de una sanción a un organizador (CU-93)', 'apelacion_sancion_org', 'RESOLVER', TRUE, 'CRITICO', TRUE),
   ('AUTOMATIZACION_REGLA_DEFINIR', 'Definir una regla que dispara tareas automáticas; no la pone en marcha (CU-95)', 'regla_automatizacion', 'DEFINIR', FALSE, 'ALTO', FALSE),
-  ('AUTOMATIZACION_REGLA_ACTIVAR', 'Poner en marcha una regla de tareas automáticas ya definida (CU-95)', 'regla_automatizacion', 'ACTIVAR', FALSE, 'ALTO', FALSE)
+  ('AUTOMATIZACION_REGLA_ACTIVAR', 'Poner en marcha una regla de tareas automáticas ya definida (CU-95)', 'regla_automatizacion', 'ACTIVAR', FALSE, 'ALTO', FALSE),
+  ('CRIBADO_VER', 'Consultar el cribado de una contraparte contra listas (CU-143)', 'cribado_contraparte', 'LEER', FALSE, 'ALTO', FALSE),
+  ('CRIBADO_RESOLVER', 'Resolver una coincidencia del cribado de una contraparte contra listas (CU-143)', 'cribado_contraparte', 'RESOLVER', TRUE, 'CRITICO', TRUE),
+  ('DILIGENCIA_ELEVAR', 'Elevar la debida diligencia de una persona', 'debida_diligencia', 'ELEVAR', FALSE, 'ALTO', FALSE),
+  ('DILIGENCIA_CONFIRMAR', 'Confirmar como segunda persona una debida diligencia elevada', 'debida_diligencia', 'CONFIRMAR', FALSE, 'ALTO', FALSE),
+  ('REQUERIMIENTO_AUTORIDAD_VER', 'Ver los requerimientos de una autoridad (CU-45)', 'requerimiento_autoridad', 'LEER', FALSE, 'ALTO', FALSE),
+  ('REQUERIMIENTO_AUTORIDAD_GESTIONAR', 'Registrar y responder un requerimiento de una autoridad (CU-45)', 'requerimiento_autoridad', 'GESTIONAR', TRUE, 'CRITICO', TRUE),
+  ('INCIDENTE_TITULARES_NOTIFICAR', 'Avisar a las personas afectadas por un incidente de seguridad', 'incidente_seguridad', 'NOTIFICAR_TITULARES', TRUE, 'CRITICO', TRUE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
 
@@ -472,7 +479,14 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'ORGANIZADOR_SANCION_APLICAR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'ORGANIZADOR_APELACION_RESOLVER')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'AUTOMATIZACION_REGLA_DEFINIR')),
-  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'AUTOMATIZACION_REGLA_ACTIVAR'))
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'AUTOMATIZACION_REGLA_ACTIVAR')),
+  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'CRIBADO_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'CRIBADO_RESOLVER')),
+  ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'DILIGENCIA_ELEVAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'DILIGENCIA_CONFIRMAR')),
+  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'REQUERIMIENTO_AUTORIDAD_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'REQUERIMIENTO_AUTORIDAD_GESTIONAR')),
+  ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_SEGURIDAD'), (SELECT id FROM permiso WHERE codigo = 'INCIDENTE_TITULARES_NOTIFICAR'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).

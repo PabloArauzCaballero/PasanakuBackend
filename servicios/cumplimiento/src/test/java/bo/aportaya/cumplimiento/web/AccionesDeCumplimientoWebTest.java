@@ -164,7 +164,7 @@ class AccionesDeCumplimientoWebTest {
         pedir(
                         "/uif/requerimientos/" + ID + "/respuesta",
                         "{\"respuestaUrl\":\"https://oficios.bo/r/1\"}",
-                        "OFICIAL_CUMPLIMIENTO")
+                        "REQUERIMIENTO_AUTORIDAD_GESTIONAR")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.requerimientoId").value(ID.toString()));
         verify(acciones).responderRequerimiento(eq(ID), eq("https://oficios.bo/r/1"), any());
@@ -176,7 +176,7 @@ class AccionesDeCumplimientoWebTest {
         pedir(
                         "/uif/requerimientos/" + ID + "/respuesta",
                         "{\"respuestaUrl\":\"https://oficios.bo/r/1\",\"plazoRespuesta\":\"2099-01-01T00:00:00Z\"}",
-                        "OFICIAL_CUMPLIMIENTO")
+                        "REQUERIMIENTO_AUTORIDAD_GESTIONAR")
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(acciones);
     }
