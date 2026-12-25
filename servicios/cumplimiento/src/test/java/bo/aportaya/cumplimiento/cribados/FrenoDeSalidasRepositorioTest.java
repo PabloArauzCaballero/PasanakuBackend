@@ -155,6 +155,22 @@ class FrenoDeSalidasRepositorioTest extends BaseDeCribados {
     }
 
     @Test
+    @DisplayName("si el recorrido de la lista la alcanza antes que el aviso de su alta, el control de alta rige igual")
+    void recorridoAntesQueElAlta() {
+        UUID limpia = persona("Otra Persona Distinta", "7654321 LP");
+        UUID soloElNombre = persona("Persona Sintetica Listada", "5555555 SC");
+        cribado(LISTA).todas();
+        assertThat(avisos(soloElNombre))
+                .as("a revisar, con la cuenta sin abrir")
+                .isEmpty();
+        aprobar(limpia);
+        aprobar(soloElNombre);
+        cribado(LISTA).pedidas();
+        assertThat(avisos(limpia)).containsExactly(false, true);
+        assertThat(avisos(soloElNombre)).containsExactly(false);
+    }
+
+    @Test
     @DisplayName("cuenta abierta y lista nueva: una coincidencia fuerte frena; una a revisar, no")
     void cuentaAbierta() {
         UUID fuerte = conCuentaAbierta("Persona Sintetica Listada", "1234567 LP");

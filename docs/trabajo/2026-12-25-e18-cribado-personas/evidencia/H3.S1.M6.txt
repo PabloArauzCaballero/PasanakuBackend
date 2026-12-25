@@ -1,0 +1,11 @@
+$ ./gradlew :servicios:cumplimiento:{test,integrationTest,webTest,contractTest,testBarrido}
+BUILD SUCCESSFUL in 3m 1s
+
+$ for i in 1..10; do ./gradlew :servicios:cumplimiento:integrationTest --rerun --tests '*CribadoDePuntaAPunta*'; done
+salidas: 0 0 0 0 0 0 0 0 0 0
+PASS CribadoDePuntaAPuntaRepositorioTest · quien esta limpia queda habilitada sola; quien coincide, recien cuando una la descarta y otra la libera
+
+Antes de corregir fallaba una de cada dos, por dos causas:
+- PRODUCT_BUG: el recorrido general antes del aviso de alta. Corregido; prueba FrenoDeSalidasRepositorioTest · «si el recorrido de la
+  lista la alcanza antes que el aviso de su alta, el control de alta rige igual».
+- TEST_BUG: la prueba suponia que los avisos llegan en orden. Ahora los ordena por decididaEn, como los oyentes.

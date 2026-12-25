@@ -1,4 +1,4 @@
-> **AVANCE: 14 / 22 — 63,6 %.**
+> **AVANCE: 15 / 22 — 68,2 %.**
 
 # Reporte — Cribado de personas contra listas (condición 125, E18)
 
@@ -20,6 +20,7 @@
 | H3.S1.M1 | El aviso sale de `cumplimiento` y lo aplica `nucleo-financiero`, una vez y en orden; no lleva motivo | `contractTest` de los dos lados; `CU11SalidasDePersonaKafkaTest` | PASS, `evidencia/H3.S1.M2.txt` |
 | H3.S1.M2 | De esa billetera no sale dinero por ningún camino, lo que entra entra, y el rechazo es el de una cuenta que no opera | `:servicios:nucleo-financiero:integrationTest --tests '*SalidasFrenadas*'` | PASS, el mismo |
 | H3.S1.M3 | El pozo que le toca espera, como con cualquier retención, y sale una sola orden por el neto cuando se levanta; la que ya salió no se toca | `:servicios:entregas:integrationTest --tests '*TurnoRetenido*'` | PASS, el mismo |
+| H3.S1.M6 | De la identidad aprobada al aviso que leen los otros servicios, con el servicio entero, su rol de base y Kafka reales. Identidad, kyc y listas son dobles | `:servicios:cumplimiento:integrationTest --tests '*CribadoDePuntaAPunta*'`, diez veces seguidas | PASS, `evidencia/H3.S1.M6.txt` |
 | H3.S1.M7 | Una coincidencia ya descartada no frena otra vez si nada cambió; si cambia la lista, la persona, su riesgo o pasan doce meses, se revisa. La base también lo comprueba (R-UIF-23) | `:servicios:cumplimiento:integrationTest --tests '*DecisionAnterior*'` | PASS, `evidencia/H3.S1.M7.txt` |
 | H3.S1.M8 | Quien cuenta plazos recibe si el de una persona está detenido, sin causa, y lo recibe otra vez cada día | `:servicios:nucleo-financiero:integrationTest --tests '*PlazosDePersonas*'` | PASS, el mismo |
 | H3.S1.M9 | `inversiones` rechaza la orden en firme y no lo cuenta como caída del libro | `:servicios:inversiones:{integrationTest,contractTest}` | PASS, el mismo |
@@ -33,7 +34,7 @@ ninguna
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H2.S1.M1, M5, M6 | TODO | La base que dé F1 después de #1080 y #1097 |
-| H3.S1.M5 y M6 | TODO | Nada: es lo siguiente |
+| H3.S1.M5 | TODO | Nada: es lo siguiente |
 | H4 | TODO | Nada: va después de H3 |
 | Fuente de las listas | DECISION_REQUIRED | Cumplimiento, por la orquestadora |
 
@@ -42,13 +43,14 @@ ninguna
 - `evidencia/H2.S1.txt`
 - `evidencia/H3.S1.txt`
 - `evidencia/H3.S1.M2.txt`
+- `evidencia/H3.S1.M6.txt`
 - `evidencia/H3.S1.M7.txt`
 - Artifact de capturas: ninguno, sin cambio visual.
 
 ## No cubierto
 - El cribado de personas contra los servicios reales de `identidad` y `kyc`: hoy sus dobles están declarados en las pruebas y,
   sin adaptador, el servicio falla cerrado. Tampoco Kafka real en este aviso.
-- Los dos servicios reales a la vez: el aviso de esta prueba se publica con la forma de su pacto (H3.S1.M6).
+- Los dos servicios reales a la vez: cada uno se probó con Kafka real contra el mismo pacto, por separado.
 - Las pantallas.
 - El plazo detenido en `garantia` y `aportes`: acá está solo el lado que avisa; lo que hace quien escucha es de E4.
 - La carrera se probó con una transferencia y con el despacho de un retiro; los demás caminos toman el mismo candado, sin prueba propia de carrera.
@@ -61,6 +63,9 @@ ninguna
 - Se sumó H3.S1.M9: `inversiones` leía este rechazo como caída del libro y habría abierto su cortacircuitos.
 - `AP-CU11-22` queda fuera de la tabla de CU-11 hasta que se integre el código 21, que viene por otra rama.
 
+- La prueba de punta a punta destapó un defecto propio, ya corregido con su prueba: si el recorrido de una lista alcanzaba a una
+  persona antes que el aviso de su alta, el control de alta no regía.
+
 ## Dinero (regla 91)
 - El freno no mueve saldo ni genera asientos: las pruebas comparan el saldo del libro antes y después.
 - La cuota rechazada se compensa por el camino que ya existía (`aporte_no_aplicado`); no hay contra-asiento porque no hubo asiento.
@@ -68,6 +73,9 @@ ninguna
 - Redondeo: no aplica, no se calcula ningún importe.
 
 ## Riesgos residuales
+- El publicador común de la bandeja de salida toma cada tanda sin orden: dos avisos seguidos de una misma persona pueden salir al
+  revés. Los oyentes de este trabajo ordenan por la hora de la decisión. No se tocó: es de la plataforma y quedó informado.
+- Quien ya tenía cuenta antes de este cambio pasa una vez por el control de alta, la próxima que verifique su identidad (D19).
 - `CRIBADO_HUELLA_CLAVE` hay que cargarla en cada ambiente. Sin ella el servicio anda y todo se revisa de nuevo.
 - Mientras el aviso viaja, una salida ya pedida puede completarse. Si el aviso no llega a publicarse suena la alarma de
   `outbox` detenido, y si no se puede aplicar queda en la cola de fallos.
