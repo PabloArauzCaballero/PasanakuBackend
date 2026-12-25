@@ -49,6 +49,16 @@ A1 ya tiene lógica HTTP verificada para varios; T2 tiene los suyos. «Nuevo» =
 1. Harness común + D1 (ya tengo la lógica; es el exemplar). 2. D4, D10 (lógica lista, solo harness).
 3. D5 (consolidar MFA). 4. D8, D9, D11, D12, D13 (nuevos). D2/D3/D6/D7 los cierra/coordina T2.
 
+## Siembra dedicada para el extracto-positivo (D13), hecha HOY 2026-12-25
+
+Cuenta DEDICADA sembrada con movimientos de hoy para conciliar el extracto al centavo cuando el día cierre
+(tras 04:00 UTC, medianoche de Bolivia). Guion `grupo_umbral.py` caso `d13_seed` (fuera del repo). Cuadre 0/0.
+- Cuenta sintética: `31978f9a-6a0f-4196-89af-e5746a2e5165` (usuario `8a5a19d5-…`, grupo `d9765dea-…`). Son uuids sintéticos, no PII.
+- Tipos sembrados: **carga, cuota (APORTE_A_GRUPO), transferencia enviada, transferencia recibida, reverso (CU-14, 4 ojos riesgos1/riesgos2)**. Movimientos: CREDITO 6.900 (carga) + 250 (recibida); DEBITO 4.176 (cuota) + 300 (enviada); + el contra-asiento del reverso.
+- **No sembrados:** retiro (falló por el flujo de cuenta: la cuenta de cobro de entregas no sirve como instrumento de retiro de núcleo — AP-VAL-02; se arma aparte con el flujo CU-11 correcto), turno cobrado (depende del sorteo; se monta aparte), compra (marketplace, dominio P2/T2).
+- **Respaldo:** `pg_dump -Fc` de la base en `scratchpad/ciclo_central/d13-seed-backup.dump` (5,4 MB) + ids en `scratchpad/ciclo_central/d13-seed.txt`. **No se suben al repo** (público; el dump y el guion runnable quedan fuera por la restricción del usuario). Si el entorno se recicla y el scratchpad se pierde, el recovery es **re-correr `d13_seed`** (crea otra cuenta dedicada) antes del cierre.
+- **Recordatorio** `send_later` para 04:15 UTC (trigger `trig_01DuXaeonZ9LhoqJoX6VmAa2`): correr `POST /contabilidad/cierres-diarios {fecha:2026-12-25}` (op CONTABILIDAD), emitir el extracto de la cuenta dedicada y conciliar al centavo.
+
 ## Coordinación con T2 (pendiente)
 
 T2 = `session_017i5ct9NfrEwf4crjoW9RQS` (lo dio la orquestadora). Antes de escribir D3/D6/D7 (que la matriz
