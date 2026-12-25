@@ -9,6 +9,7 @@
 | `arriba.sh` / `reanudar.sh` | Stack completo vía `arranque_completo.sh` con 0,5 CPU y 512 MB, como TEST |
 | `entorno.sh`, `limites-test.yml`, `infra-caos.yml`, `sin-minio.yml` | Lo único que se le cambia al compose desplegado |
 | `caos.py` | Los casos, la carga sostenida y la tabla |
+| `rafaga.py` | Ingresos simultáneos contra `identidad` (memoria) |
 
 Casos: `kafka-5min kafka-ausente postgres pgbouncer redis identidad consumidor todo`, y `carga <min>`.
 Se pueden correr sueltos con el stack arriba: `D3_DIR=... CAOS_ETIQUETA=dev python3 caos.py redis`.

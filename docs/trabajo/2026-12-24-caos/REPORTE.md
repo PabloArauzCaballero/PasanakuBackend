@@ -1,10 +1,14 @@
 # Reporte — Ensayo de caos y encolador (N3)
 
-> **AVANCE: 14 / 15 — 93,3 %.**
+> **AVANCE: 19 / 22 — 86,4 %.** Las ocho caídas y la carga pasan sin perder ni duplicar dinero. Quedan sin corregir
+> D3 (reembolso QR, decisión de Contabilidad), D5 (dos oyentes sin productor) y D9/D10 (menores).
+
+**Lo urgente:** N1 ya está en `dev` (PR #990). Con ella, **4 ingresos simultáneos matan a `identidad` por memoria**
+(512 MB) y todos reciben 503. Corregido en esta rama (D11). Conviene no desplegar `dev` a TEST sin este arreglo.
 
 - Fecha: 2026-12-24 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/n3-caos-20261224` (sale de `dev` @ a1839f59f)
-- Peldaño: `VERIFIED` para las caídas sobre `dev` (contenedores parados de verdad); `TESTED` para los tres arreglos.
-  No se corrió la regresión completa de los módulos: no es `REGRESSION_VERIFIED`.
+- Peldaño: `VERIFIED` para las caídas (contenedores parados de verdad) y para D11 (ráfaga real). D1, D4 y D6: `TESTED`.
+  Regresión de `identidad` y `garantia` en verde. No hay E2E de UI ni regresión de los otros servicios.
 
 ## Resultados sobre `dev` (0,5 CPU, 512 MB, 17 servicios + Kong)
 
@@ -26,9 +30,33 @@ con consumidor. Perdidos/duplicados: aportes de prueba, cada uno enviado dos vec
 En todos: 0 asientos con debe≠haber, 0 transacciones aplicadas dos veces, 0 eventos `FALLIDO`.
 JSON con las fotos antes/durante/después en `evidencia/dev/`.
 
-## Resultados sobre la rama N1 (`claude/n1-hilos-kafka-20261224` @ 7eb0b3cdf)
+## Contraste con la rama N1 (`claude/n1-hilos-kafka-20261224` @ 7eb0b3cdf, ya mezclada en `dev`)
 
-Pendiente.
+| Caso | dev antes: sanos / drenado / reinicios | N1: sanos / drenado / reinicios | N1: perdidos / duplicados |
+|---|---|---|---|
+| Kafka parado 5 min | 15 / 92 / 0 | 20 / 45 / 0 | 0 / 0 |
+| **Kafka ausente al arrancar** | 51 / 85 / **84** (7/18 sanos a los 300 s) | 25 / 136 / **0** (18/18 a los 143 s) | 0 / 0 |
+| Postgres reiniciado | 10 / 15 / 0 | 0 / 5 / 0 | 0 / 0 |
+| PgBouncer reiniciado | 0 / 5 / 0 | 0 / 5 / 0 | 0 / 0 |
+| Redis parado | 0 / 6 / 0 | 0 / 5 / 0 | 0 / 0 |
+| identidad parado | 62 / 68 / 0 | 62 / 67 / 0 | 0 / 0 |
+| Consumidor muerto a mitad | 73 / 78 / 1 | 62 / 66 / 1 | 0 / 0 |
+| Todo a la vez | 36 / 74 / 0 | 31 / 66 / 0 | 0 / 0 |
+| Carga 30 min | pasa (122 aportes) | **falla: cortada a los 7 min, `identidad` muerta por OOM** | — |
+
+**Rama final** (`dev` con N1 + arreglos de esta rama): Kafka ausente 22 / 144 / 0 reinicios; carga 30 min
+**124 aportes, 0 perdidos, 0 duplicados, 18/18, 0 reinicios**. Los otros siete casos no se repitieron en esta rama.
+
+### D11 · ingresos simultáneos contra `identidad` (`rafaga.py`, 512 MB)
+
+| Versión | Ráfagas de 4 | Ráfagas de 8 |
+|---|---|---|
+| `dev` antes de N1 | 4/4 sin reinicios | 3 sin reinicios y **1 con OOM** |
+| N1 | **3/3 con OOM** (503 a todos) | **1/1 con OOM** |
+| N1 + cupo de Argon2 | 3/3 sin reinicios | 3/3 sin reinicios (pico 474 MB) |
+
+Causa (inferida, coherente con lo medido): Argon2id reserva 64 MB nativos por cálculo; con hilos virtuales y 0,5 CPU salían
+casi de a uno, con hilos de plataforma se solapan. Arreglo: `Argon2Hasheador` con un cupo por procesador.
 
 ## Completado
 
@@ -38,6 +66,10 @@ Pendiente.
 | H1.S1.M2 | El stack completo levanta con límites de TEST | `arriba.sh` + `reanudar.sh` | 18 `healthy`, `FIN rc=0` |
 | H1.S1.M3 | Guion de casos, carga y tabla | `caos.py base` | 18/18, 35 grupos, 0 en DLT |
 | H2.S1.M1–M8 | Las ocho caídas | `caos.py <caso>` | tabla de arriba |
+| H3.S1.M1 | Contraste con N1 | `caos.py` sobre esa rama | tabla de arriba; `evidencia/n1/`, `evidencia/n3/` |
+| H5 D11 | Cupo de Argon2 en identidad | `Argon2HasheadorCupoTest`; `rafaga.py 4 4 4 8 8 8` | 2/2; 6 ráfagas sin reinicios |
+| Regresión | identidad y garantía completas | `./gradlew …:test …:integrationTest …:webTest …:spotlessCheck` | 952 y 427 pruebas, 0 fallos, 0 saltadas |
+| H6.S1.M1 | Reporte, tabla y PR contra `dev` | — | PR de esta rama |
 | H2.S2.M1 | Carga sostenida 30 min | `caos.py carga 30` | `perdidos 0, duplicados 0, sanos_min 18/18` |
 | H4.S1.M1 | Auditoría de los 42 consumidores | [CONSUMIDORES.md](./CONSUMIDORES.md) | 3 corregidos, 1 decisión, resto descrito |
 | H5 D1 | Reverso antes que su recargo ya no se pierde (garantía) | `:servicios:garantia:integrationTest --tests '*CUIngresoAlFondoTest'` | 13/13; sin el arreglo, 2 fallan |
@@ -52,14 +84,19 @@ ninguna
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S1.M1 (contraste con N1) | TODO | en ejecución |
+| H5.S1.M5 (D3) | BLOQUEADO | Pablo / Contabilidad: la contrapartida del reembolso de un cobro QR |
+| H5.S1.M6 (D5) | BLOQUEADO | Pablo: publicar `sorteo_revelado` y `habilitacion_revocada` o quitar los oyentes |
+| H5.S1.M7 (D9, D10) | TODO | priorizarlo; hoy dejan `WARN` |
 
-## Para N1 (`plataforma/` y `application.yml`, no tocados)
+## Para N1 / plataforma (`plataforma/` y `application.yml`, no tocados)
 
-1. **Bucle de reinicio sin Kafka** (el incidente, reproducido). `caos.py kafka-ausente`. Causa literal:
+1. **Bucle de reinicio sin Kafka** (el incidente, reproducido en `dev` y **resuelto por N1**). `caos.py kafka-ausente`. Causa literal:
    `ConfigException: No resolvable bootstrap urls given in bootstrap.servers` al construir el consumidor (con el
    contenedor parado, `kafka` no resuelve). `evidencia/dev/kafka-ausente-causa-del-bucle.txt`. Mientras dura, los pagos
-   responden 401 (identidad está entre los que se reinician).
+   responden 401.
+0. **Sigue abierto con N1:** tras reiniciar **sin** Kafka los 18 quedan `healthy` pero **toda petición con sesión responde
+   401** hasta que Kafka vuelve (la lista de revocaciones falla cerrado, ADR-030 §3). Es por diseño; hay que decidir si
+   es aceptable en una caída larga como la del incidente. Reproducción: `caos.py kafka-ausente`, respuestas «durante».
 2. **`auto-offset-reset: earliest` falta** en `entregas`, `garantia`, `transparencia`, `publicidad` y `auditoria`
    (`application.yml`). Reproducción: publicar en un tópico que escucha, borrar el grupo
    (`kafka-consumer-groups --delete`) con el servicio apagado y arrancarlo: el mensaje no se procesa. (Por lectura;
@@ -76,6 +113,8 @@ ninguna
 
 ## No cubierto
 
+- **El OOM solo se probó por ingresos.** Alta de usuario y cambio de clave usan el mismo cupo, sin ráfaga propia.
+  El margen queda corto (474 de 512 MB): conviene que Pablo evalúe subir la memoria de `identidad`.
 - **MinIO**: la imagen no se puede bajar aquí; relleno que solo pasa el healthcheck. Subida de archivos sin probar.
 - **Kafka de un nodo**, sin réplicas; sin Coolify ni Traefik; sin caída del host real.
 - El dinero ejercitado es **el aporte con saldo** (aportes → núcleo → garantía/notificaciones). No entregas, recargas,
@@ -106,6 +145,8 @@ ninguna
 
 ## Decisiones y ambigüedades
 
+- Cupo de Argon2 = procesadores que ve la JVM (1 con 0,5 CPU): las esperas de ingreso se encolan. Ajustable con
+  `aportaya.seguridad.hashes-simultaneos`.
 - **DECISION_REQUIRED (Pablo / Contabilidad) — D3:** ¿el reembolso de un aporte cobrado por QR debe revertir billetera y
   mayor contra la cuenta puente (espejo del cobro)? Hoy responde `CANAL_SIN_BILLETERA` y no escribe nada. No lo cambié.
 - Supuesto: «mismos límites de TEST» = `cpus 0.5` y `512m` del compose, sin pisar `JAVA_TOOL_OPTIONS`.

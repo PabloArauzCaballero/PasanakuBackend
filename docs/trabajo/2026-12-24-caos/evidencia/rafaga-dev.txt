@@ -1,0 +1,12 @@
+rafaga de  1: respuestas=['200'] memoria_max_vista=445MB reinicios=0
+rafaga de  2: respuestas=['200', '200'] memoria_max_vista=452MB reinicios=0
+rafaga de  4: respuestas=['200', '200', '200', '200'] memoria_max_vista=455MB reinicios=0
+rafaga de  8: respuestas=['200', '200', '200', '503', '503', '503', '503', '503'] memoria_max_vista=509MB reinicios=1
+rafaga de 16: respuestas=['200', '200', '200', '200', '200', '200', '200', '200', '200', '200', '200', '200', '200', '200', '200', '200'] memoria_max_vista=505MB reinicios=0
+== dev (repeticiones)
+rafaga de  4: respuestas=['200', '200', '200', '200'] memoria_max_vista=453MB reinicios=0
+rafaga de  4: respuestas=['200', '200', '200', '200'] memoria_max_vista=456MB reinicios=0
+rafaga de  4: respuestas=['200', '200', '200', '200'] memoria_max_vista=459MB reinicios=0
+rafaga de  8: respuestas=['200', '200', '200', '200', '200', '200', '200', '200'] memoria_max_vista=464MB reinicios=0
+rafaga de  8: respuestas=['200', '200', '200', '200', '200', '200', '200', '200'] memoria_max_vista=463MB reinicios=0
+rafaga de  8: respuestas=['200', '200', '200', '200', '200', '200', '200', '200'] memoria_max_vista=465MB reinicios=0
