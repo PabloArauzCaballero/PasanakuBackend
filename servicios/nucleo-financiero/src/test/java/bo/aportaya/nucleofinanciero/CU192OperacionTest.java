@@ -85,10 +85,12 @@ class CU192OperacionTest extends BaseDelLibro {
 
     @Test
     @DisplayName(
-            "Dada una transferencia entre personas · Cuando contabilidad abre la operación · Entonces dice que ese tipo todavía no genera asiento")
+            "Dada una transferencia anterior a que tuviera asiento · Cuando contabilidad abre la operación · Entonces no figura como una falla")
     void sinRegla() {
         UUID transferencia = UUID.randomUUID();
-        UUID transaccion = movimiento("TRANSFERENCIA_P2P", "TRANSFERENCIA_P2P", transferencia, "35.00", "BOB", null);
+        UUID transaccion = AntesDeLaRegla.hacer(
+                dslFixtura,
+                () -> movimiento("TRANSFERENCIA_P2P", "TRANSFERENCIA_P2P", transferencia, "35.00", "BOB", null));
         movimiento("REVERSO", "AJUSTE", transaccion, "35.00", "BOB", null);
 
         var r = libro("operaciones/TRANSFERENCIA/" + transferencia).json();

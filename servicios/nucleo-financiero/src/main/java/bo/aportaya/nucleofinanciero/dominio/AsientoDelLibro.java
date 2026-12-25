@@ -36,7 +36,13 @@ public record AsientoDelLibro(
         return reversadoPor.isPresent() ? Situacion.REVERSADO : Situacion.VIGENTE;
     }
 
-    public record Linea(String codigo, String nombre, BigDecimal debe, BigDecimal haber, String moneda) {}
+    /** {@code auxiliarId}: la billetera de la que es la linea. Falta en los asientos que no la guardan. */
+    public record Linea(
+            String codigo, String nombre, BigDecimal debe, BigDecimal haber, String moneda, Optional<UUID> auxiliarId) {
+        public Linea(String codigo, String nombre, BigDecimal debe, BigDecimal haber, String moneda) {
+            this(codigo, nombre, debe, haber, moneda, Optional.empty());
+        }
+    }
 
     /** La operacion que lo origino. {@code transaccionId} y {@code tipo} faltan si no movio una billetera (entrega). */
     public record Operacion(ClaseDeOperacion clase, UUID id, Optional<UUID> transaccionId, Optional<String> tipo) {}

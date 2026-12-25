@@ -84,6 +84,7 @@ public class CU24RegistrarAsiento {
                     r.debe(),
                     r.haber(),
                     r.moneda().name(),
+                    r.auxiliarId(),
                     descripcion);
         }
 
@@ -139,7 +140,8 @@ public class CU24RegistrarAsiento {
         Dinero totalHaber = totalDebe;
         for (AsientoRepositorio.MovimientoExistente m : movimientos) {
             // El inverso intercambia debe y haber de cada línea, cuenta por cuenta.
-            asientos.agregarMovimiento(dsl, reversa.id(), m.cuentaId(), m.haber(), m.debe(), m.moneda(), glosaReversa);
+            asientos.agregarMovimiento(
+                    dsl, reversa.id(), m.cuentaId(), m.haber(), m.debe(), m.moneda(), m.auxiliarId(), glosaReversa);
             totalDebe = totalDebe.mas(Dinero.de(m.haber(), monedaDelOriginal));
             totalHaber = totalHaber.mas(Dinero.de(m.debe(), monedaDelOriginal));
         }
@@ -195,10 +197,11 @@ public class CU24RegistrarAsiento {
                             "monedaPartida",
                             p.moneda().name()));
         }
-        return new PartidaResuelta(cuenta.id(), p.debe(), p.haber(), p.moneda());
+        return new PartidaResuelta(
+                cuenta.id(), p.debe(), p.haber(), p.moneda(), p.auxiliarId().orElse(null));
     }
 
-    private record PartidaResuelta(UUID cuentaId, BigDecimal debe, BigDecimal haber, Moneda moneda) {}
+    private record PartidaResuelta(UUID cuentaId, BigDecimal debe, BigDecimal haber, Moneda moneda, UUID auxiliarId) {}
 
     public record EntradaAsiento(
             OrigenAsiento origenTipo, UUID origenId, List<Partida> partidas, String glosa, Optional<UUID> grupoId) {

@@ -21,7 +21,8 @@ const CERO = '0.00'
           <tbody>
             @for (l of asiento().lineas; track $index) {
               <tr>
-                <th scope="row"><code>{{ l.cuentaCodigo }}</code> {{ l.cuentaNombre }}</th>
+                <th scope="row"><code>{{ l.cuentaCodigo }}</code> {{ l.cuentaNombre }}
+                  @if (l.billeteraId) { <span class="auxiliar">{{ t.billetera }} <code>{{ l.billeteraId }}</code></span> }</th>
                 <td>@if (l.debe !== CERO) { <ap-monto [monto]="l.debe" [moneda]="l.moneda" [etiqueta]="t.debe" /> }</td>
                 <td>@if (l.haber !== CERO) { <ap-monto [monto]="l.haber" [moneda]="l.moneda" [etiqueta]="t.haber" /> }</td>
               </tr>
@@ -53,6 +54,7 @@ const CERO = '0.00'
     thead th { color: var(--text-2); font: var(--t-cuerpo-chico); }
     tfoot th, tfoot td { font-weight: 700; border-bottom: 0; }
     code { font-family: var(--mono); }
+    .auxiliar { display: block; color: var(--text-2); font: var(--t-cuerpo-chico); }
     .solo-lector { position: absolute; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
   `,
 })

@@ -179,7 +179,8 @@ public class LibroDeAsientosRepositorio {
                         DSL.field("c.nombre", String.class).as("nombre"),
                         DSL.field("m.debe", BigDecimal.class).as("debe"),
                         DSL.field("m.haber", BigDecimal.class).as("haber"),
-                        DSL.field("m.moneda", String.class).as("moneda"))
+                        DSL.field("m.moneda", String.class).as("moneda"),
+                        DSL.field("m.auxiliar_id", UUID.class).as("auxiliar"))
                 .from(DSL.table(DSL.name(ESQUEMA, "movimiento_contable")).as("m"))
                 .join(DSL.table(DSL.name(ESQUEMA, "cuenta_contable")).as("c"))
                 .on(DSL.field("c.id", UUID.class).eq(DSL.field("m.cuenta_id", UUID.class)))
@@ -195,7 +196,8 @@ public class LibroDeAsientosRepositorio {
                                 r.get("nombre", String.class),
                                 r.get("debe", BigDecimal.class),
                                 r.get("haber", BigDecimal.class),
-                                r.get("moneda", String.class).strip()));
+                                r.get("moneda", String.class).strip(),
+                                Optional.ofNullable(r.get("auxiliar", UUID.class))));
     }
 
     /** El numero con el que contabilidad nombra a cada uno de esos asientos. */

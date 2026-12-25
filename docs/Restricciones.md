@@ -4144,6 +4144,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-09 | El saldo de una cuenta contable se deriva del libro, no lo escribe la aplicación | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-10 | Un movimiento contable es de la misma moneda que su cuenta, y la cuenta no cambia de moneda con movimientos | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-11 | Un pago a proveedor por factura y clave de idempotencia: reintentar el mismo pago no lo duplica | Control interno · idempotencia de dinero (regla 91.1.4) | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-12 | Una transferencia de billetera nace con su asiento contable; las anteriores a la regla quedan como estaban | Toda operación con plata tiene su asiento (pedido del usuario, 2026-12-25) | [[CU-12 Transferir saldo entre billeteras]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4385,6 +4386,15 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_cuenta_contable_moneda_inmutable
   BEFORE UPDATE OF moneda ON cuenta_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_moneda_inmutable();
+
+-- R-CTB-12 · una transferencia nace con su asiento
+--
+-- NOT VALID a proposito: las filas viejas no lo tienen y el libro es de solo agregar (R-AUD-01), asi que no se completan
+-- aca; se exige a toda fila nueva. Una transferencia sin asiento es, entonces, anterior a la regla.
+ALTER TABLE transaccion_billetera
+  ADD CONSTRAINT ck_transferencia_con_asiento CHECK (
+      tipo <> 'TRANSFERENCIA_P2P' OR asiento_contable_id IS NOT NULL
+  ) NOT VALID;
 
 -- R-CTB-11 · un pago a proveedor por factura y clave de idempotencia
 -- La clave se ampara en la factura (como R-DES-01 en la entrega). Es opcional en la base

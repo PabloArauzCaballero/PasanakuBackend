@@ -4410,6 +4410,16 @@ CREATE TRIGGER tg_cuenta_contable_moneda_inmutable
   BEFORE UPDATE OF moneda ON cuenta_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_moneda_inmutable();
 
+-- R-CTB-12 · una transferencia nace con su asiento
+--
+-- NOT VALID a proposito: las filas viejas no lo tienen y el libro es de solo agregar (R-AUD-01), asi que no se completan
+-- aca; se exige a toda fila nueva. Una transferencia sin asiento es, entonces, anterior a la regla.
+ALTER TABLE transaccion_billetera DROP CONSTRAINT IF EXISTS ck_transferencia_con_asiento;
+ALTER TABLE transaccion_billetera
+  ADD CONSTRAINT ck_transferencia_con_asiento CHECK (
+      tipo <> 'TRANSFERENCIA_P2P' OR asiento_contable_id IS NOT NULL
+  ) NOT VALID;
+
 -- R-CTB-11 · un pago a proveedor por factura y clave de idempotencia
 -- La clave se ampara en la factura (como R-DES-01 en la entrega). Es opcional en la base
 -- porque los pagos anteriores a esta regla no la tienen: PostgreSQL trata dos NULL como

@@ -3,12 +3,15 @@ package bo.aportaya.nucleofinanciero;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.nucleofinanciero.aplicacion.CU12TransferirSaldo.EntradaTransferencia;
+import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
+import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -118,18 +121,22 @@ class CU14ContraAsientoDuplicadoTest extends BaseDeContraAsiento {
         UUID paga = fixtura.usuario();
         UUID origen = fixtura.billetera(paga, "ESTANDAR", new BigDecimal("500.00"));
         UUID destino = fixtura.billetera(fixtura.usuario(), "ESTANDAR", BigDecimal.ZERO);
-        UUID original = transaccion
-                .execute(x -> transferenciaCU.ejecutar(
-                        new EntradaTransferencia(
+        var monto = Dinero.de("80.00", Moneda.BOB);
+        // Es de antes de que la transferencia tuviera asiento (R-CTB-12).
+        UUID original = AntesDeLaRegla.hacer(
+                dslFixtura,
+                () -> transaccion.execute(x -> new LibroDeBilletera()
+                        .registrar(
+                                dsl,
+                                "TRANSFERENCIA_P2P",
+                                "TRANSFERENCIA_P2P",
+                                UUID.randomUUID(),
+                                "APP",
+                                monto,
                                 "b47-p2p-" + UUID.randomUUID(),
-                                origen,
-                                destino,
-                                Dinero.de("80.00", Moneda.BOB),
-                                "cobro",
-                                Optional.empty(),
-                                Optional.empty()),
-                        contextoDe(paga)))
-                .transaccionId();
+                                Optional.of(paga),
+                                List.of(Pata.debito(origen, monto, "cobro"), Pata.credito(destino, monto, "cobro")),
+                                OffsetDateTime.now(ZoneOffset.UTC))));
         long asientosAntes = contar("SELECT count(*) FROM nucleo_financiero.asiento_contable");
 
         var salida = autorizar(

@@ -43,7 +43,7 @@ normas: [Ley 393 (libros y conservación), Regla 91.1.5, Regla 90.2.7]
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
-| 3a | Ese tipo de operación todavía no genera asiento | `SIN_REGLA_CONTABLE`: falta la definición de Contabilidad, no es una falla puntual |
+| 3a | Ese tipo de operación todavía no genera asiento, o es una transferencia anterior a que lo generara (`R-CTB-12`) | `SIN_REGLA_CONTABLE`: falta la definición de Contabilidad, no es una falla puntual |
 | 3b | Debería tenerlo y no lo tiene | `SIN_ASIENTO` |
 | 3d | Lo tiene, por otro importe o en otra moneda | `ASIENTO_NO_COINCIDE`. Un asiento que cubre a varias personas se compara con la suma de sus movimientos |
 | 3c | El libro no conoce plata movida por esa operación | `SIN_MOVIMIENTO`, sin afirmar que falte |
@@ -120,9 +120,9 @@ Dada una devolución del fondo a dos personas con un solo asiento
 Cuando se controla el período
 Entonces ninguno de los dos movimientos figura como faltante
 
-Dada una transferencia entre personas
+Dada una transferencia anterior a que tuviera asiento
 Cuando contabilidad abre la operación
-Entonces dice que ese tipo todavía no genera asiento
+Entonces no figura como una falla
 
 Dada una operación que el libro no conoce
 Cuando contabilidad la abre

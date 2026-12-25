@@ -186,6 +186,16 @@ Dado un usuario que acumula USD 1.000 en transferencias desde billetera en 3 dí
 Cuando ejecuta la que alcanza el umbral
 Entonces existe un registro_operacion_relevante con formulario ROG-03
 
+# Asiento contable (ADR-095)
+Dada una transferencia entre dos personas
+Cuando se ejecuta
+Entonces nace con su asiento en el pasivo con usuarios
+Y cada línea dice de qué billetera es
+
+Dada una transferencia de una persona a un grupo
+Cuando se ejecuta
+Entonces el pasivo pasa de usuarios a la cuenta que declara la billetera del grupo
+
 # Saldo disponible y doble gasto
 Dada una billetera con Bs 500 de los cuales Bs 300 están retenidos
 Cuando se intenta transferir Bs 250 y después Bs 200

@@ -50,10 +50,16 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.1.0
+  version: 3.4.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.4.0 (2026-12-25) · LA TRANSFERENCIA TIENE SU ASIENTO (R-CTB-12, ADR-095, provisorio hasta que Contabilidad confirme).
+    Aditivo: `LineaDelMayor` suma `billeteraId` opcional, el auxiliar que dice de quien es cada linea, y la planilla suma la
+    columna «Billetera» al final. `transferir` y pagar el QR de una persona responden AP-CU24-02, sin mover plata, si la moneda no
+    tiene cuenta del plan: la misma condicion que ya tenia la recarga. (3.2.0 y 3.3.0 son del rescate y del reclamo.)
 
 
     3.1.0 (2026-12-25) · EL LIBRO DE ASIENTOS DEL BACKOFFICE (CU-192, CU-193, ADR-091), aditivo y solo lectura.
@@ -2838,6 +2844,7 @@ components:
         debe: { type: string, pattern: '^\d+\.\d{2}$' }
         haber: { type: string, pattern: '^\d+\.\d{2}$' }
         moneda: { type: string, enum: [BOB, USD] }
+        billeteraId: { type: string, format: uuid, description: De que billetera es la linea (3.4.0). Falta si el asiento no la guarda }
     SituacionDeAsiento:
       type: string
       enum: [VIGENTE, REVERSADO, REVERSA]

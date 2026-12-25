@@ -22,6 +22,9 @@ public enum SituacionContable {
     /**
      * Los tipos sin asiento definido. Es una lista cerrada a proposito: un tipo que no este aca se informa como
      * {@link #SIN_ASIENTO}. Cuando Contabilidad defina el asiento de uno, sale de esta lista.
+     *
+     * <p>La transferencia ya genera asiento y sigue aca por las viejas: la base no deja nacer una nueva sin el (R-CTB-12), asi
+     * que una transferencia sin asiento es siempre anterior a la regla y no una falla que haya que buscar.
      */
     public static final List<String> TIPOS_SIN_REGLA =
             List.of("TRANSFERENCIA_P2P", "INVERSION", "RESCATE_INVERSION", "COMPRA_EN_MERCADO");

@@ -759,6 +759,7 @@ ALTER TABLE nucleo_financiero.instrumento_fondeo ALTER COLUMN socio_comercial_id
 ALTER TABLE nucleo_financiero.instrumento_fondeo ALTER COLUMN token_proveedor DROP NOT NULL;
 ALTER TABLE nucleo_financiero.instrumento_fondeo ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.instrumento_fondeo ALTER COLUMN verificado_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.movimiento_contable ALTER COLUMN auxiliar_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.movimiento_custodia ALTER COLUMN movimiento_bancario_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_recarga ALTER COLUMN acreditada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_recarga ALTER COLUMN cotizacion_id DROP NOT NULL;
