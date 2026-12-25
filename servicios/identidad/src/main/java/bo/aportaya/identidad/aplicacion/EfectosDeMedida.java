@@ -179,7 +179,7 @@ final class EfectosDeMedida {
     CalendarioHabil calendario(DSLContext dsl, OffsetDateTime desde) {
         Set<java.time.LocalDate> no =
                 medidas.noHabiles(dsl, desde.toLocalDate(), desde.toLocalDate().plusDays(90));
-        return no::contains;
+        return PlazosDeMedida.calendario(no);
     }
 
     CU134GestionarMedida.Vista vista(DSLContext dsl, UUID id) {
