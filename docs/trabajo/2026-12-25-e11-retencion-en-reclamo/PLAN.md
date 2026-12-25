@@ -15,25 +15,25 @@
 
 ## H1 — Congelar y resolver
 **CA:** Dado un reclamo abierto, cuando pasa el plazo, entonces la retención sigue; cuando soporte decide, entonces la plata va a uno solo.
-**DoD:** pruebas con el rol real, carreras y regresión. **Estado:** TODO
+**DoD:** pruebas con el rol real, carreras y regresión. **Estado:** A MEDIAS
 
 ### H1.S1 — Datos y casos
-**CA:** la base impide cerrar una retención en reclamo sin resolverlo. **DoD:** `integrationTest --tests '*Reclamo*'`. **Estado:** TODO
+**CA:** la base impide cerrar una retención en reclamo sin resolverlo. **DoD:** `integrationTest --tests '*Reclamo*'`. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | `reclamo_id` y `reclamo_resuelto_en`, regla R-BIL-40 | Cerrar sin resolver falla en la base | `*CU13Reclamo*` | TODO |
-| H1.S1.M2 | `congelarRetencionDeCompra` | Repetir da lo mismo; vencida, cerrada u otro reclamo se rechazan | ídem | TODO |
-| H1.S1.M3 | `resolverReclamoDeCompra` a favor del negocio | Mismo pago de siempre, asiento cuadrado, una vez | ídem | TODO |
-| H1.S1.M4 | `resolverReclamoDeCompra` a favor del cliente | Vuelve a su disponible, el mayor no cambia, una vez | ídem | TODO |
-| H1.S1.M5 | Vencimiento y cancelación respetan el reclamo; la entrega con código lo cierra | Tres casos | ídem | TODO |
-| H1.S1.M6 | Carreras: congelar y vencer; código y cliente; dos decisiones contrarias | Gana una sola en cada ronda | ídem | TODO |
+| H1.S1.M1 | `reclamo_id` y `reclamo_resuelto_en`, regla R-BIL-40 | Cerrar sin resolver falla en la base | `*CU13Reclamo*` | HECHO |
+| H1.S1.M2 | `congelarRetencionDeCompra` | Repetir da lo mismo; vencida, cerrada u otro reclamo se rechazan | ídem | HECHO |
+| H1.S1.M3 | `resolverReclamoDeCompra` a favor del negocio | Mismo pago de siempre, asiento cuadrado, una vez | ídem | HECHO |
+| H1.S1.M4 | `resolverReclamoDeCompra` a favor del cliente | Vuelve a su disponible, el mayor no cambia, una vez | ídem | HECHO |
+| H1.S1.M5 | Vencimiento y cancelación respetan el reclamo; la entrega con código lo cierra | Tres casos | ídem | HECHO |
+| H1.S1.M6 | Carreras: congelar y vencer; código y cliente; dos decisiones contrarias | Gana una sola en cada ronda | ídem | HECHO |
 
 ### H1.S2 — Entrega
-**CA:** nada se rompe. **DoD:** regresión y PR. **Estado:** TODO
+**CA:** nada se rompe. **DoD:** regresión y PR. **Estado:** A MEDIAS
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Generados, controles y regresión | 0 fallos | suites y scripts | TODO |
-| H1.S2.M2 | REPORTE, PR y aviso a E3, E5, R1 | PR abierto | URL | TODO |
+| H1.S2.M1 | Generados, controles y regresión | 0 fallos | suites y scripts | HECHO |
+| H1.S2.M2 | REPORTE, PR y aviso a E3, E5, R1 | PR abierto | URL | A MEDIAS: reporte escrito; el PR se abre cuando entre #976 |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
