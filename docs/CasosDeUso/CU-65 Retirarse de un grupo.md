@@ -86,6 +86,8 @@ export const ErroresCU65 = {
   PARTICIPANTE_NO_ACTIVO:  'AP-CU65-01',
   POSICION_DEUDORA_SIN_PLAN:'AP-CU65-02',
   RETIRO_RECHAZADO_POR_GRUPO:'AP-CU65-03',
+  TURNO_EN_CURSO:          'AP-CU65-04',
+  CUOTAS_POR_CONFIRMAR:    'AP-CU65-05',
 } as const
 ```
 
@@ -94,6 +96,18 @@ export const ErroresCU65 = {
 | `PARTICIPANTE_NO_ACTIVO` | Ya está retirado, expulsado o el cupo cambió de manos |
 | `POSICION_DEUDORA_SIN_PLAN` | Cobró su turno y quiere irse sin plan de pago ni garantía |
 | `RETIRO_RECHAZADO_POR_GRUPO` | El acuerdo requerido por el reglamento fue rechazado |
+| `TURNO_EN_CURSO` | El período de su turno está abierto y todavía no se entregó: hasta saber si cobró no se sabe si le deben o si debe |
+| `CUOTAS_POR_CONFIRMAR` | Hay un período abierto cuyas cuotas aportes todavía no confirmó: no figuran en lo que debe. La confirmación corre cada hora |
+
+**Cómo se sabe quién cobró y si el grupo arrancó (2026-12-25).** `entregas.turno_entregado` marca el turno `COBRADO` y el período
+`LIQUIDADO`. Un grupo arrancó cuando alguno de sus períodos abrió; el nombre de su estado no alcanza, porque iniciar lo deja
+`CONFORMADO`. A quien ya cobró se le cuentan también las cuotas de los períodos que todavía no abrieron. El período de un turno
+cuyo dueño se retiró cierra sin entrega al pasar su fecha, y el grupo puede terminar. Lo que los demás pagan en ese período queda en la billetera
+del grupo: `entregas` le pregunta a `grupos` si el turno tiene dueño antes de fondear y otra vez antes de ordenar el pago.
+
+**Si el banco devuelve el pago (2026-12-25).** `entregas.turno_devuelto` vuelve el turno a pendiente y su período a abierto: el grupo no
+termina hasta que se pague de nuevo. Los dos avisos pueden llegar al revés; decide la fecha. Quien se había ido **antes** de cobrar vuelve
+a esperar lo que aportó. Quien cobró, pagó todas sus cuotas y **después** se fue sigue siendo el dueño de ese turno, y se le paga otra vez.
 
 ## Descomposición atómica
 
@@ -142,9 +156,49 @@ Dado un participante que ya cobró su turno y no debe nada
 Cuando solicita el retiro
 Entonces se retira al instante, sin esperar el cierre
 
+Dado quien ya cobró en un grupo a mitad de ciclo
+Cuando pide su retiro
+Entonces se rechaza con lo que le falta aportar, contando los períodos que todavía no abrieron
+
+Dado quien se retira a mitad de ciclo sin haber cobrado
+Cuando pasa la fecha de su turno
+Entonces el período cierra sin entrega, el grupo termina y recién ahí se anuncia lo suyo
+
+Dado un grupo de tres con sus tres entregas confirmadas
+Cuando corre el cierre
+Entonces los turnos quedan COBRADO, los períodos LIQUIDADO y el grupo termina una sola vez
+
+Dado un período ya entregado al que le falta una cuota atrasada
+Cuando se pregunta si admite el pago
+Entonces lo admite, y uno cancelado no
+
 Dado un grupo que todavía no arrancó
 Cuando un participante se retira
 Entonces el cupo queda LIBRE y se le devuelve lo aportado íntegro, al instante
+
+Dado un período abierto cuyas cuotas aportes todavía no confirmó
+Cuando alguien pide su retiro
+Entonces espera con AP-CU65-05, y confirmadas las cuotas se resuelve
+
+Dado un turno cuyo dueño se retiró
+Cuando otro servicio pregunta de quién es
+Entonces grupos contesta que de nadie, y con dueño lo nombra
+
+Dado quien se retiró y terminó cobrando su turno
+Cuando el grupo termina
+Entonces no se le anuncia además la devolución
+
+Dado un turno pagado que el banco devolvió
+Cuando llega el aviso
+Entonces vuelve a estar pendiente y el grupo no termina hasta que se paga de nuevo
+
+Dado quien se fue sin haber cobrado y a quien igual se le pagó
+Cuando el banco devuelve ese pago
+Entonces al cerrar el ciclo se le anuncia lo que aportó, una sola vez
+
+Dado quien cobró, pagó todo y se fue
+Cuando el banco devuelve su pago
+Entonces el turno sigue siendo suyo y el grupo espera a que se le pague de nuevo
 ```
 
 ## Ver también

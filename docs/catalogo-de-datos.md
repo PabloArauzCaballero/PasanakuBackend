@@ -6193,6 +6193,8 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 | `monto_estimado_cobro` | DECIMAL(14,2) | Importe monetario correspondiente a estimado cobro en `turno`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
 | `confirmado_en` | TIMESTAMPTZ | Marca temporal o fecha de confirmado en `turno`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `cobrado_por` | UUID | Atributo que representa cobrado por en el modelo de `turno`. | UUID, opcional. | NINGUNA |
+| `devuelto_en` | TIMESTAMPTZ | Marca temporal o fecha de devuelto en `turno`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `voto_participante`
 

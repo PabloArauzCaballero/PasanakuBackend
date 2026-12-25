@@ -1,0 +1,42 @@
+{
+  "productor": "entregas",
+  "consumidor": "grupos",
+  "version": 1,
+  "estado": "VIGENTE desde 2026-12-25 (E11)",
+  "descripcion": "El proveedor confirmo el pago de la entrega de un turno: grupos marca ese turno COBRADO y su periodo LIQUIDADO, y con eso el grupo puede terminar y quien ya cobro no se retira como si no hubiera cobrado. Lo emite entregas por el outbox en la MISMA transaccion que acredita la orden (AcreditacionDePago). El completado de lo ya pasado (CompletarTurnosEntregados, apagado por omision) emite este mismo aviso para las entregas anteriores. Va aparte de entregas.desembolso_acreditado porque aquel lleva el asiento del mayor y repetirlo podria asentar dos veces. No lleva importes; de la persona, solo el id de su participante.",
+  "topico": "aportaya.entregas.turno_entregado",
+  "tipo": "entregas.turno_entregado",
+  "agregado": "entrega_fondo",
+  "cabeceras": [
+    "event_id",
+    "correlation_id"
+  ],
+  "campos": {
+    "entregaId": "uuid de la entrega",
+    "grupoId": "uuid del grupo",
+    "periodoId": "uuid del periodo de ese turno",
+    "turnoId": "uuid del turno entregado",
+    "participanteId": "uuid del participante que cobro: si ya se habia retirado, grupos no le anuncia la devolucion",
+    "entregadoEn": "ISO-8601 con zona: cuando se registro el aviso (en el completado, cuando se completo)"
+  },
+  "consumidorExige": [
+    "grupoId",
+    "periodoId",
+    "turnoId",
+    "participanteId",
+    "entregadoEn"
+  ],
+  "ejemplo": {
+    "entregaId": "e2000000-0000-4000-8000-000000000001",
+    "grupoId": "e2000000-0000-4000-8000-000000000002",
+    "periodoId": "e2000000-0000-4000-8000-000000000003",
+    "turnoId": "e2000000-0000-4000-8000-000000000004",
+    "participanteId": "e2000000-0000-4000-8000-000000000006",
+    "entregadoEn": "2026-12-25T12:00:00Z"
+  },
+  "garantias": [
+    "entregas publica el aviso en la misma transaccion que acredita la orden (outbox)",
+    "puede llegar mas de una vez, con el mismo identificador o con otro: grupos marca una sola vez por turno",
+    "un aviso cuyo turno, periodo y grupo no coinciden con los de grupos se rechaza y no se marca consumido"
+  ]
+}

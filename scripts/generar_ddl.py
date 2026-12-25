@@ -92,6 +92,10 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · que participante cobro el turno y cuando devolvio el banco su ultimo pago. NULL en los que no se cobraron, en los
+    # cobrados antes y en los que nunca se devolvieron.
+    ("turno", "cobrado_por"),
+    ("turno", "devuelto_en"),
     # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
     # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
     ("cotizacion_comision", "cotizada_por"),
