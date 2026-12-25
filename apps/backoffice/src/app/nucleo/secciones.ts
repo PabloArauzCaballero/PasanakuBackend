@@ -22,6 +22,7 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
   // `operacion/solicitudes-escaladas`: sin ellos acá, quien solo los tuviera no veía la sección.
   'ver:operacion': [
     'RECARGA_VER',
+    'RETIRO_VER',
     'BILLETERA_VER_TERCEROS',
     'RECLAMO_ATENDER',
     'RECLAMO_VER',

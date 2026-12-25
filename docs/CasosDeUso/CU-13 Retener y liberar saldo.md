@@ -45,6 +45,7 @@ normas: [Integridad de saldo, ASFI Consumidor Financiero]
 | 1a | Saldo insuficiente | No se crea la retención; el hecho que la requería no puede avanzar |
 | 5a | La retención vence sin resolverse | Un proceso diario la libera por `expira_en` y deja constancia. Ninguna retención queda viva indefinidamente |
 | — | La retención se **ejecuta con destino** (inversión voluntaria → custodia de inversión) | Una operación **de servicio a servicio** (`SERVICIO_INVERSIONES`; un usuario final recibe 403 aunque opere su billetera) cierra la retención `EJECUTADA` y escribe el movimiento en la **misma transacción**. El pago de una compra del mercado de turnos se **retiró** con la cesión (D-L2-1): `pagarAlTercero` responde 410 `AP-CU13-10` sin efecto |
+| — | El negocio reclama que entregó y el cliente no lo confirma | `publicidad` congela la retención: no vence ni se cancela (`R-BIL-40`). Soporte decide y la plata va **una sola vez** al negocio (el pago de siempre, con su asiento) o vuelve al disponible del cliente (sin asiento: nunca salió). Si el cliente muestra su código antes, se paga y el reclamo queda cerrado |
 | — | Retención por orden de autoridad | No expira: solo se levanta con [[CU-17 Bloquear saldo por orden de autoridad]] |
 | — | El titular reclama por saldo retenido | Se responde con la fila: motivo, monto, referencia y vencimiento ([[CU-52 Atender un reclamo en plazo]]) |
 
@@ -84,6 +85,10 @@ export const ErroresCU13 = {
   SOLO_SERVICIO: 'AP-CU13-09',
   OPERACION_RETIRADA: 'AP-CU13-10',
   COMISION_NO_DISPONIBLE: 'AP-CU13-11',
+  SEGUNDO_FACTOR_REQUERIDO: 'AP-CU13-12',
+  SEGUNDO_FACTOR_INVALIDO: 'AP-CU13-13',
+  RECLAMO_AJENO_O_INEXISTENTE: 'AP-CU13-14',
+  COMPRA_EN_RECLAMO: 'AP-CU13-15',
 } as const
 ```
 
@@ -100,6 +105,10 @@ export const ErroresCU13 = {
 | `SOLO_SERVICIO` | Quien llama no es la identidad de servicio que esta operación exige |
 | `OPERACION_RETIRADA` | Se pidió pagar una compra del mercado de turnos, retirado con la cesión (D-L2-1): 410 sin efecto |
 | `COMISION_NO_DISPONIBLE` | `tarifas` no respondió la comisión de una compra a un aliado: no se paga sin saber el reparto (falla cerrado, CORR-C H5) |
+| `SEGUNDO_FACTOR_REQUERIDO` | La compra en la tienda llegó sin la evidencia del segundo factor |
+| `SEGUNDO_FACTOR_INVALIDO` | La evidencia venció, ya se usó o confirma otra cosa: no se aparta saldo |
+| `RECLAMO_AJENO_O_INEXISTENTE` | La compra ya tiene otro reclamo, no tiene ninguno, o ese reclamo es de otra compra |
+| `COMPRA_EN_RECLAMO` | Se quiso cancelar una compra con un reclamo de entrega abierto |
 
 ## Descomposición atómica
 
@@ -124,7 +133,7 @@ export const ErroresCU13 = {
 
 ## Restricciones aplicables
 
-`R-BIL-02` · `R-BIL-03` · `R-BIL-07` · `R-BIL-08` · `R-BIL-16` · `R-BIL-24` · `R-BIL-25` · `R-BIL-26` · `R-BIL-38` · `R-AUD-04`
+`R-BIL-02` · `R-BIL-03` · `R-BIL-07` · `R-BIL-08` · `R-BIL-16` · `R-BIL-24` · `R-BIL-25` · `R-BIL-26` · `R-BIL-38` · `R-BIL-40` · `R-AUD-04`
 
 ## Evidencia que deja
 
@@ -169,6 +178,18 @@ Entonces AP-CU13-03 con estado LIBERADA y el saldo no se duplica
 Dada una sesión de usuario final
 Cuando intenta liberar la retención de otro por esta vía
 Entonces AP-CU13-09 y la retención sigue RETENIDA
+
+Dada una compra con un reclamo de entrega abierto
+Cuando pasa el vencimiento
+Entonces la retención sigue vigente y la plata no vuelve sola
+
+Dado un reclamo de entrega abierto
+Cuando soporte decide a favor del negocio
+Entonces se paga una sola vez, el asiento cuadra y la decisión contraria se rechaza con AP-CU13-03
+
+Dado un reclamo de entrega abierto
+Cuando soporte decide a favor del cliente
+Entonces la plata vuelve a su disponible, el libro no cambia y la decisión contraria se rechaza con AP-CU13-03
 
 Dada una retención que no es de una compra en el mercado
 Cuando entregas la quiere liberar

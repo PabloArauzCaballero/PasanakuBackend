@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.retencion_saldo (
   expira_en                          TIMESTAMPTZ,
   ejecucion_pendiente                BOOLEAN DEFAULT FALSE NOT NULL,
   socio_comercial_id                 UUID,
+  reclamo_id                         UUID,
+  reclamo_resuelto_en                TIMESTAMPTZ,
   creada_en                          TIMESTAMPTZ DEFAULT now() NOT NULL,
   liberada_en                        TIMESTAMPTZ,
   CONSTRAINT pk_retencion_saldo PRIMARY KEY (id),
@@ -38,4 +40,6 @@ COMMENT ON COLUMN nucleo_financiero.retencion_saldo.referencia_id IS 'NULL, poli
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.monto IS 'CK: > 0';
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.estado IS 'CK, IDX';
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.expira_en IS 'NULL, IDX';
+COMMENT ON COLUMN nucleo_financiero.retencion_saldo.reclamo_id IS 'NULL, UQ, polimorfica';
+COMMENT ON COLUMN nucleo_financiero.retencion_saldo.reclamo_resuelto_en IS 'NULL';
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.liberada_en IS 'NULL';

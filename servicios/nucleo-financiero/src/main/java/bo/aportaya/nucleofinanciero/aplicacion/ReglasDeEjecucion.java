@@ -2,6 +2,7 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.dominio.VigenciaDeRetencion.Motivo;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.ReclamoDeRetencionRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio.Retencion;
 import bo.aportaya.plataforma.datos.Datos;
@@ -65,6 +66,11 @@ final class ReglasDeEjecucion {
                     CodigoError.de(13, 5),
                     "Esa retencion es de un retiro en curso: la cierra la orden de retiro, no la billetera.",
                     Map.of("referenciaTipo", RetencionRepositorio.REFERENCIA_DE_RETIRO));
+        }
+        if (new ReclamoDeRetencionRepositorio().abierto(dsl, retencion.id())) {
+            return new ErrorDeNegocio(
+                    CodigoError.de(13, 15),
+                    "Esa compra tiene un reclamo abierto: la plata la mueve quien lo resuelve.");
         }
         return new ErrorDeNegocio(CodigoError.de(13, 3), retenciones.motivoDeNoCierre(dsl, retencion.id()));
     }

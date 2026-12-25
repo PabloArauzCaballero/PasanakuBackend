@@ -52,6 +52,13 @@ describe('menú del backoffice', () => {
     expect(riesgo?.grupo?.map((h) => h.texto)).toEqual(['Incidentes de seguridad'])
   })
 
+  it('CU-11: «Retiros de saldo» solo aparece con RETIRO_VER, y con solo ese permiso Operación abre en ella', () => {
+    const hojasDe = (permisos: string[]) => pantallasVisibles(entrada('operacion'), sesion(permisos)).flatMap(hojas).map((h) => h.texto)
+    expect(hojasDe(['RETIRO_VER'])).toEqual(['Retiros de saldo'])
+    expect(destinoDe(entrada('operacion'), sesion(['RETIRO_VER']))).toBe('/operacion/retiros')
+    expect(hojasDe(['RECARGA_VER'])).toEqual(['Recargas de saldo'])
+  })
+
   it('MKT Ola 3 · H3.S5.M2: «Denuncias del chat» solo aparece con CONVERSACIONES_MODERAR; con solo ese permiso Publicidad abre en ella', () => {
     const textosDePublicidad = (permisos: string[]) => pantallasVisibles(entrada('publicidad'), sesion(permisos)).map((p) => p.texto)
     expect(textosDePublicidad(['CONVERSACIONES_MODERAR'])).toEqual(['Denuncias del chat'])

@@ -178,7 +178,7 @@
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
    "tablas": 34,
    "tablasDeNegocio": 31,
-   "columnas": 402,
+   "columnas": 404,
    "relaciones": 79,
    "appendOnly": 8,
    "conDatosPersonales": 5,
@@ -77642,6 +77642,7 @@
    },
    "notaDeSistema": "saldo_retenido de la cuenta = SUM(retenciones VIGENTES). Las retenciones vencidas se liberan por job; expira_en es obligatorio salvo en las de autoridad.",
    "reglas": [
+    "ck_retencion_reclamo",
     "ck_retencion_referencia_motivo",
     "ck_retencion_expira"
    ],
@@ -77773,6 +77774,27 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "reclamo_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de reclamo en retencion_saldo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "reclamo_resuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de reclamo resuelto en retencion_saldo.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "creada_en",
      "tipo": "TIMESTAMPTZ",
      "nulable": false,
@@ -77849,7 +77871,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cuenta_billetera, identidad.usuario, transaccion_billetera. La referencian bloqueo_saldo, orden_retiro. Reglas nombradas: ck_retencion_referencia_motivo, ck_retencion_expira.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cuenta_billetera, identidad.usuario, transaccion_billetera. La referencian bloqueo_saldo, orden_retiro. Reglas nombradas: ck_retencion_reclamo, ck_retencion_referencia_motivo, ck_retencion_expira.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

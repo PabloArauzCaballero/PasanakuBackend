@@ -9155,7 +9155,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 
 **Casos de uso que la nombran.** CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-13 Retener y liberar saldo (`debitarInversion`, `retenerSaldo`, `cerrarRetencion`, `consultarSaldo`, `comprarAAliado`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-17 Bloquear saldo por orden de autoridad (`bloquearPorAutoridad`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`) · CU-44 De alerta de monitoreo a reporte de operación sospechosa (`cribarContraparte`, `listarBandejaDeAlertas`, `listarBandejaDeCasos`, `abrirCasoLft`, `obtenerCasoLft`, `decidirCasoLft`) · CU-139 Comprar a un aliado con saldo retenido (`editarProductoDelSocio`) · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`) · CU-149 Retirar el saldo del socio
 
-**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_billetera`, `identidad.usuario`, `transaccion_billetera`. La referencian `bloqueo_saldo`, `orden_retiro`. Reglas nombradas: `ck_retencion_referencia_motivo`, `ck_retencion_expira`.
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_billetera`, `identidad.usuario`, `transaccion_billetera`. La referencian `bloqueo_saldo`, `orden_retiro`. Reglas nombradas: `ck_retencion_reclamo`, `ck_retencion_referencia_motivo`, `ck_retencion_expira`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -9171,6 +9171,8 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 | `expira_en` | TIMESTAMPTZ | Marca temporal o fecha de expira en `retencion_saldo`. | TIMESTAMPTZ, opcional, índice b-tree. | NINGUNA |
 | `ejecucion_pendiente` | BOOLEAN | Atributo que representa ejecucion pendiente en el modelo de `retencion_saldo`. | BOOLEAN, obligatoria. | NINGUNA |
 | `socio_comercial_id` | UUID | Identificador de referencia para el concepto de socio comercial en `retencion_saldo`. | UUID, opcional, índice b-tree. | NINGUNA |
+| `reclamo_id` | UUID | Identificador de referencia para el concepto de reclamo en `retencion_saldo`. | UUID, opcional, restricción única. | NINGUNA |
+| `reclamo_resuelto_en` | TIMESTAMPTZ | Marca temporal o fecha de reclamo resuelto en `retencion_saldo`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `creada_en` | TIMESTAMPTZ | Marca temporal UTC en que la entidad fue creada en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `liberada_en` | TIMESTAMPTZ | Marca temporal o fecha de liberada en `retencion_saldo`. | TIMESTAMPTZ, opcional. | NINGUNA |
 

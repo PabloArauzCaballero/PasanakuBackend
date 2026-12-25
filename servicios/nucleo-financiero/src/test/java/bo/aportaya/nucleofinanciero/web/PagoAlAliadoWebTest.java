@@ -12,6 +12,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13PagarAlAliado;
+import bo.aportaya.nucleofinanciero.aplicacion.CU13ReclamoDeCompra;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU15EmitirExtracto;
@@ -32,6 +33,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
  * CORR-C H5 · contrato del lado PRODUCTOR de lo que {@code publicidad} le pide a nucleo por una compra a un aliado
@@ -58,6 +60,9 @@ class PagoAlAliadoWebTest {
 
     @MockitoBean
     private CU13PagarAlAliado pagoAlAliado;
+
+    @MockitoBean
+    private CU13ReclamoDeCompra reclamos;
 
     private static final String DEBITO =
             """
@@ -121,6 +126,80 @@ class PagoAlAliadoWebTest {
     private static final String PAGO = "/billetera/retenciones/{id}/pago-a-aliado";
     private static final String MARCA = "/billetera/retenciones/{id}/ejecucion-pendiente";
     private static final String LIBERACION = "/billetera/retenciones/{id}/liberacion-de-compra";
+
+    private static final String RECLAMO = "/billetera/retenciones/{id}/reclamo";
+    private static final String RESOLUCION = "/billetera/retenciones/{id}/reclamo/resolucion";
+    private static final UUID EL_RECLAMO = UUID.fromString("eeeeeeee-0000-4000-8000-000000000005");
+    private static final String CONGELAR = "{\"reclamoId\":\"" + EL_RECLAMO + "\"}";
+    private static final String RESOLVER = "{\"reclamoId\":\"" + EL_RECLAMO + "\",\"aFavorDe\":\"CLIENTE\"}";
+
+    @Test
+    @DisplayName("200: SERVICIO_PUBLICIDAD congela y resuelve un reclamo; abierto no dice a favor de quién")
+    void reclamoDelServicio() throws Exception {
+        when(reclamos.congelar(eq(RETENCION), eq(EL_RECLAMO), any()))
+                .thenReturn(new CU13ReclamoDeCompra.SalidaReclamo(RETENCION, EL_RECLAMO, null, null));
+        when(reclamos.resolver(
+                        eq(RETENCION), eq(EL_RECLAMO), eq(CU13ReclamoDeCompra.AFavorDe.CLIENTE), eq(CLAVE), any()))
+                .thenReturn(new CU13ReclamoDeCompra.SalidaReclamo(
+                        RETENCION,
+                        EL_RECLAMO,
+                        CU13ReclamoDeCompra.AFavorDe.CLIENTE,
+                        java.time.OffsetDateTime.parse("2026-12-25T10:00:00Z")));
+
+        mvc.perform(post(RECLAMO, RETENCION)
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType("application/json")
+                        .content(CONGELAR)
+                        .with(Sesiones.como("SERVICIO_PUBLICIDAD")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reclamoId").value(EL_RECLAMO.toString()))
+                .andExpect(jsonPath("$.aFavorDe").doesNotExist());
+        mvc.perform(post(RESOLUCION, RETENCION)
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType("application/json")
+                        .content(RESOLVER)
+                        .with(Sesiones.como("SERVICIO_PUBLICIDAD")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.aFavorDe").value("CLIENTE"))
+                .andExpect(jsonPath("$.saldoDisponible").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("400: una decisión que no es NEGOCIO ni CLIENTE no llega al caso de uso")
+    void decisionDesconocida() throws Exception {
+        mvc.perform(post(RESOLUCION, RETENCION)
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType("application/json")
+                        .content(RESOLVER.replace("CLIENTE", "SOPORTE"))
+                        .with(Sesiones.como("SERVICIO_PUBLICIDAD")))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(reclamos);
+    }
+
+    @Test
+    @DisplayName(
+            "401 sin token y 403 a la persona, a soporte y a otro servicio: nadie más congela ni resuelve un reclamo")
+    void reclamoDeOtros() throws Exception {
+        mvc.perform(conCuerpo(post(RECLAMO, RETENCION), CONGELAR)).andExpect(status().isUnauthorized());
+        mvc.perform(conCuerpo(post(RESOLUCION, RETENCION), RESOLVER)).andExpect(status().isUnauthorized());
+        for (var quien : new org.springframework.test.web.servlet.request.RequestPostProcessor[] {
+            Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR", "BILLETERA_VER"),
+            Sesiones.como("SOPORTE", "TICKET_ATENDER"),
+            Sesiones.como("SERVICIO_INVERSIONES")
+        }) {
+            mvc.perform(conCuerpo(post(RECLAMO, RETENCION), CONGELAR).with(quien))
+                    .andExpect(status().isForbidden());
+            mvc.perform(conCuerpo(post(RESOLUCION, RETENCION), RESOLVER).with(quien))
+                    .andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(reclamos);
+    }
+
+    private static MockHttpServletRequestBuilder conCuerpo(MockHttpServletRequestBuilder pedido, String cuerpo) {
+        return pedido.header("Idempotency-Key", CLAVE)
+                .contentType("application/json")
+                .content(cuerpo);
+    }
 
     @Test
     @DisplayName("200: SERVICIO_PUBLICIDAD libera (cancela) la retención de una compra; responde el cierre")

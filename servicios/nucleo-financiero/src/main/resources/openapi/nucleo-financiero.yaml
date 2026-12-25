@@ -50,10 +50,26 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.0.0
+  version: 3.4.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.4.0 (2026-12-25) · BANDEJA DE RETIROS, aditivo: `listarRetiros` (`GET /billetera/retiros`) para operacion, con el permiso
+    nuevo RETIRO_VER. Solo lectura.
+
+
+    3.3.0 (2026-12-25) · RECLAMO DE ENTREGA (R-BIL-40), aditivo y solo para `SERVICIO_PUBLICIDAD`: `congelarRetencionDeCompra` y
+    `resolverReclamoDeCompra`. Con el reclamo abierto la retencion no vence, y `liberarRetencionDeCompra` responde AP-CU13-15;
+    `marcarEjecucionPendiente` y `pagarAlAliado` siguen y cierran el reclamo. Ninguna compra sin reclamo cambia.
+
+
+    3.2.0 (2026-12-25) · EL RESCATE DE UNA INVERSION SALE DE SU PROPIO CAPITAL (R-BIL-39, ADR-094). `acreditarRescate` recibe
+    `ordenInversionId`: la custodia es una cuenta comun y sin ese dato el rendimiento de una persona se pagaba con el capital de
+    otra. El campo es opcional en el esquema para no romper el formato, pero sin el el pedido se rechaza con AP-CU12-17 y no se
+    mueve nada: el unico consumidor, `inversiones`, lo deja pendiente y lo reintenta. Pasado el capital que queda de esa orden,
+    AP-CU12-18. Reversar una inversion ya rescatada se rechaza con AP-CU14-07. (3.1.0 es del libro de asientos.)
 
 
     3.0.0 (2026-12-25) · PAGAR POR QR, TRANSFERIR Y COMPRAR PIDEN SIEMPRE SEGUNDO FACTOR (decision del usuario, sin importar
@@ -671,7 +687,76 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU13-03 RETENCION_YA_EJECUTADA (o entrega ya confirmada) · AP-CU13-05 MOTIVO_INCOMPATIBLE
-          # AP-CU13-09 SOLO_SERVICIO
+          # AP-CU13-09 SOLO_SERVICIO · AP-CU13-15 COMPRA_EN_RECLAMO (3.3.0)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/retenciones/{retencionId}/reclamo:
+    post:
+      operationId: congelarRetencionDeCompra    # CU-13 / CU-139
+      summary: Deja quieta la plata de una compra mientras hay un reclamo de entrega
+      description: >-
+        [CONTRATO · SOLO SERVICIO] Lo pide `publicidad` (`SERVICIO_PUBLICIDAD`; una sesion de usuario final recibe 403)
+        cuando el negocio dice que entrego y el cliente no lo confirma. Con el reclamo abierto la retencion no vence y no se
+        cancela (R-BIL-40); sigue VIGENTE. Solo una `COMPRA_A_ALIADO` vigente, sin vencer y sin la entrega confirmada.
+        Repetirlo con el mismo `reclamoId` responde igual.
+      parameters:
+        - name: retencionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaReclamoDeCompra' }
+      responses:
+        '200':
+          description: Congelada (o ya lo estaba por ese mismo reclamo)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaReclamoDeCompra' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU13-03 vencida, entregada o cerrada · AP-CU13-05 · AP-CU13-09 · AP-CU13-14 RECLAMO_AJENO_O_INEXISTENTE
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/retenciones/{retencionId}/reclamo/resolucion:
+    post:
+      operationId: resolverReclamoDeCompra      # CU-13 / CU-139
+      summary: Paga la compra al negocio o la devuelve al cliente, segun lo que decidio soporte
+      description: >-
+        [CONTRATO · SOLO SERVICIO] Lo pide `publicidad` con la decision de una persona. `NEGOCIO` hace el mismo pago que
+        `pagarAlAliado`: asiento, comision e idempotencia. `CLIENTE` libera la retencion: la plata vuelve a su disponible, el
+        mayor no cambia y `retencion_liberada` sale con `motivo` RECLAMO_RESUELTO. Ocurre una sola vez: repetir la misma
+        decision responde igual y la contraria, AP-CU13-03. Si antes se entrego con el codigo, el reclamo ya quedo resuelto a
+        favor del negocio. Si `tarifas` no responde, no se paga y el reclamo sigue abierto (AP-CU13-11).
+      parameters:
+        - name: retencionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionDeReclamo' }
+      responses:
+        '200':
+          description: Resuelto (o la misma respuesta si se repite). Sin saldos de la persona.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaReclamoDeCompra' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU13-03 ya resuelto al reves · AP-CU13-05 · AP-CU13-09 · AP-CU13-11 · AP-CU13-14 RECLAMO_AJENO_O_INEXISTENTE
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '403':
@@ -770,7 +855,7 @@ paths:
           # AP-CU12-01 la custodia no cubre · AP-CU12-02 destino inexistente o de otra moneda
           # AP-CU12-03 destino no operativo · AP-CU12-06 CLAVE_DE_OTRA_OPERACION
           # AP-CU12-07 CUSTODIA_NO_CONFIGURADA · AP-CU12-08 SOLO_SERVICIO
-          # AP-CU12-17 INVERSION_NO_IDENTIFICADA · AP-CU12-18 EXCEDE_EL_CAPITAL (2.3.0)
+          # AP-CU12-17 INVERSION_NO_IDENTIFICADA · AP-CU12-18 EXCEDE_EL_CAPITAL (3.2.0)
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '403':
@@ -786,6 +871,34 @@ paths:
   # ADR-039 retiro el efectivo del alcance el 20-08-2026.
 
   /billetera/retiros:
+    get:
+      operationId: listarRetiros              # CU-11 (bandeja de operacion, 3.4.0)
+      summary: Bandeja de retiros para operacion, con los que llevan mas tiempo en curso primero
+      description: >-
+        [CONTRATO] Para el backoffice: exige RETIRO_VER. Sin `estado`, los que estan en curso (la plata sigue apartada), del mas
+        viejo al mas nuevo. Con `TODOS`, la historia completa del mas nuevo al mas viejo. `trabado` marca los que estan en curso
+        hace mas de lo normal y `trabados` dice cuantos hay en total. Cursor por (solicitadaEn, id). Cada fila trae
+        identificadores, estado e importes con su moneda, y nada de la persona ni de su cuenta de destino. Es de solo lectura:
+        un retiro no se aprueba ni se cancela desde aca. Cada lectura deja rastro por titular (regla 90.2.7).
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: estado, in: query, required: false, schema: { type: string, enum: [PENDIENTE, AUTORIZADA, EN_PROCESO, PAGADA, RECHAZADA, REVERSADA, TODOS] } }
+        - { name: pedidoAntesDe, in: query, required: false, description: Solo los pedidos en ese momento o antes, schema: { type: string, format: date-time } }
+        - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina de la bandeja (vacia si no hay retiros con ese filtro)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaRetiros' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU11-21 FILTRO_DE_RETIROS_INVALIDO
+        '403':
+          description: Sin el permiso RETIRO_VER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
     post:
       operationId: solicitarRetiro             # CU-11
       summary: Solicitar un retiro hacia una cuenta de destino
@@ -2598,6 +2711,33 @@ components:
         solicitadaEn: { type: string, format: date-time }
         expiraEn: { type: string, format: date-time }
         acreditadaEn: { type: [string, 'null'], format: date-time }
+    ItemRetiro:
+      type: object
+      additionalProperties: false
+      required: [ordenRetiroId, cuentaBilleteraId, estado, solicitado, costo, neto, solicitadaEn, trabado]
+      properties:
+        ordenRetiroId: { type: string, format: uuid }
+        cuentaBilleteraId: { type: string, format: uuid }
+        estado: { type: string, enum: [PENDIENTE, AUTORIZADA, EN_PROCESO, PAGADA, RECHAZADA, REVERSADA] }
+        solicitado: { $ref: '#/components/schemas/Dinero' }
+        costo: { $ref: '#/components/schemas/Dinero' }
+        neto: { $ref: '#/components/schemas/Dinero' }
+        alerta: { type: string, maxLength: 40, description: 'Alerta del monitoreo al pedirlo (p. ej. MONTO_ALTO). No frena el retiro.' }
+        solicitadaEn: { type: string, format: date-time }
+        pagadaEn: { type: string, format: date-time }
+        trabado: { type: boolean, description: En curso hace mas de lo normal }
+    PaginaRetiros:
+      type: object
+      additionalProperties: false
+      required: [items, trabados]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/ItemRetiro' }
+        trabados: { type: integer, minimum: 0, description: 'Cuantos hay trabados en total, no en la pagina' }
+        proximoFecha: { type: [string, 'null'], format: date-time }
+        proximoId:    { type: [string, 'null'], format: uuid }
     PaginaRecargas:
       type: object
       additionalProperties: false
@@ -2750,6 +2890,31 @@ components:
         retencionId:   { type: string, format: uuid }
         montoAlAliado: { $ref: '#/components/schemas/Dinero' }
         comision:      { $ref: '#/components/schemas/Dinero' }
+    EntradaReclamoDeCompra:
+      type: object
+      additionalProperties: false
+      required: [reclamoId]
+      properties:
+        reclamoId: { type: string, format: uuid }
+    EntradaResolucionDeReclamo:
+      type: object
+      additionalProperties: false
+      required: [reclamoId, aFavorDe]
+      properties:
+        reclamoId: { type: string, format: uuid }
+        aFavorDe:  { type: string, enum: [NEGOCIO, CLIENTE] }
+    SalidaReclamoDeCompra:
+      type: object
+      additionalProperties: false
+      required: [retencionId, reclamoId]
+      properties:
+        retencionId: { type: string, format: uuid }
+        reclamoId:   { type: string, format: uuid }
+        aFavorDe:
+          type: string
+          enum: [NEGOCIO, CLIENTE]
+          description: Solo con el reclamo ya resuelto.
+        resueltoEn: { type: string, format: date-time }
     EntradaAcreditacionRescate:
       type: object
       additionalProperties: false
@@ -2761,7 +2926,7 @@ components:
         ordenInversionId:
           type: string
           format: uuid
-          description: La orden de inversion de la que sale el capital (2.3.0). Sin ella, AP-CU12-17.
+          description: La orden de inversion de la que sale el capital (3.2.0). Sin ella, AP-CU12-17.
     SalidaAcreditacionRescate:
       type: object
       additionalProperties: false

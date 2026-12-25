@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:nucleo-financiero:{spotlessApply,check,test,webTest,contractTest,testBarrido,integrationTest} --no-parallel --continue
+BUILD SUCCESSFUL in 7m 52s
+test 172 fallos 0 · webTest 185 fallos 0 · contractTest 16 fallos 0 · testBarrido 4 fallos 0 · integrationTest 912 fallos 0 (ninguna salteada)
+
+CU11BandejaDeRetirosTest 5 fallos 0 · BandejaDeRetirosWebTest 3 fallos 0
+
+$ yarn workspace @aportaya/backoffice test:front      → Test Files 263 passed · Tests 1828 passed
+$ yarn workspace @aportaya/backoffice typecheck       → sin errores
+$ playwright test visual-retiros --trace off          → 18 passed; repetidas las 6 de datos tras mover la columna: 6 passed

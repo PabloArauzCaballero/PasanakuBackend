@@ -114,6 +114,7 @@ export const ErroresCU11 = {
   DESTINO_NO_VERIFICABLE: 'AP-CU11-18',
   DESEMBOLSO_DE_PRUEBA_NO_APLICA: 'AP-CU11-19',
   CURSOR_NO_VALIDO: 'AP-CU11-20',
+  FILTRO_DE_RETIROS_INVALIDO: 'AP-CU11-21',
 } as const
 ```
 
@@ -139,8 +140,15 @@ export const ErroresCU11 = {
 | `DESTINO_NO_VERIFICABLE` | `entregas` no contesta o contesta incompleto: no se retiene nada |
 | `DESEMBOLSO_DE_PRUEBA_NO_APLICA` | Simulación de prueba: el retiro ya terminó de otra forma |
 | `CURSOR_NO_VALIDO` | El cursor de «mis retiros» no es legible |
+| `FILTRO_DE_RETIROS_INVALIDO` | Bandeja de operación (3.4.0): cursor a medias o estado que no existe |
 
 **Sin segunda aprobación (F2.L4.M01).** Se retiraron `GET /billetera/retiros` (bandeja), `POST /billetera/retiros/{ordenId}/aprobacion`, el estado `EN_REVISION` y el permiso de aprobación; contrato 2.0.0. Los códigos AP-CU11-10, AP-CU11-11, AP-CU11-14 y AP-CU11-17 quedan reservados, sin emitirse.
+
+**Bandeja de operación, de solo lectura (3.4.0, 2026-12-25).** `GET /billetera/retiros` vuelve a existir con otro sentido: no hay
+nada que aprobar. Muestra los retiros en curso (`PENDIENTE`, `AUTORIZADA`, `EN_PROCESO`) del más viejo al más nuevo y marca como
+**trabado** al que lleva más de `RETIRO_TRABADO_DESPUES_DE` (30 minutos si no se configura; **supuesto a confirmar con
+Tesorería**). `TODOS` da la historia del más nuevo al más viejo; `pedidoAntesDe` filtra por antigüedad. No trae a la persona ni su
+cuenta de destino. Exige `RETIRO_VER` y cada lectura deja una fila de rastro por titular.
 
 ## Descomposición atómica
 
@@ -163,11 +171,13 @@ export const ErroresCU11 = {
 | `retiro.rechazado` | Liberación de la retención y aviso | — |
 | `retiro.autorizado` (al nacer la orden) | Despacho al proveedor | — |
 | — (lectura de una orden de retiro, auditada) | — | `AUDITORIA_LEER` |
+| — (bandeja de retiros, auditada) | — | `RETIRO_VER` |
 
 ## Interfaz
 
 - **App:** *Retirar*: destino, monto, costo y neto a la vista antes de confirmar con biometría.
-- **Backoffice:** sin cola ni pantalla de aprobación de retiros (F2.L4.M01).
+- **Backoffice:** *Operación › Recargas y retiros › Retiros de saldo*: los que siguen en curso, con los que más esperan arriba y un
+  aviso de cuántos están trabados. Es de solo lectura: no hay cola ni pantalla de aprobación (F2.L4.M01).
 
 ## Restricciones aplicables
 
@@ -335,6 +345,19 @@ Entonces no toca nada: la orden sigue AUTORIZADA y nadie recibe un envío
 Dado un retiro de 100.00 con un costo de 2.00
 Cuando se paga
 Entonces el asiento debe 100.00 al saldo de la persona y haber 98.00 de custodia y 2.00 de ingreso
+
+# La bandeja de operación (3.4.0), de solo lectura
+Dado un retiro en curso hace dos horas y otro de recién
+Cuando operación abre la bandeja
+Entonces el viejo está primero y marcado como trabado, y los terminados no aparecen
+
+Dados varios retiros, dos pedidos en el mismo instante
+Cuando operación recorre la bandeja por cursor
+Entonces ve cada uno una sola vez, en los dos sentidos
+
+Dados retiros de distinta antigüedad y estado
+Cuando operación filtra
+Entonces ve solo ese estado y solo los pedidos antes de esa hora
 ```
 
 ## Ver también

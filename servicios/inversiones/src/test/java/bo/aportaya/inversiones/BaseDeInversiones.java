@@ -32,6 +32,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.Instant;

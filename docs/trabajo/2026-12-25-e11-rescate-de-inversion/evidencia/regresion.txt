@@ -1,18 +1,12 @@
 exit 0
-BUILD SUCCESSFUL in 7m 44s
+BUILD SUCCESSFUL in 9m 52s
 nucleo-financiero test 161 fallos 0 salteadas 0
-nucleo-financiero webTest 166 fallos 0 salteadas 0
-nucleo-financiero contractTest 12 fallos 0 salteadas 0
+nucleo-financiero webTest 179 fallos 0 salteadas 0
+nucleo-financiero contractTest 16 fallos 0 salteadas 0
 nucleo-financiero testBarrido 4 fallos 0 salteadas 0
-nucleo-financiero integrationTest 758 fallos 0 salteadas 0
+nucleo-financiero integrationTest 873 fallos 0 salteadas 0
 inversiones test 36 fallos 0 salteadas 0
 inversiones webTest 38 fallos 0 salteadas 0
 inversiones contractTest 23 fallos 0 salteadas 0
 inversiones testBarrido 2 fallos 0 salteadas 0
 inversiones integrationTest 163 fallos 0 salteadas 0
-
-== sagaTest, que no estaba en esta regresion y el CI mostro en rojo (corregida la prueba) ==
-$ ./gradlew :servicios:inversiones:sagaTest --rerun
-BUILD SUCCESSFUL in 40s
-OrdenSagaTest 6 fallos 0 · ReintentoDelRelojSagaTest 2 fallos 0
-La repeticion de todas las suites con --rerun sobre la union con dev 6849329f2 va en un comentario del PR.

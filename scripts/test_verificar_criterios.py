@@ -14,6 +14,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
+import codigos_de_error as ce  # noqa: E402
 import verificar_criterios as vc  # noqa: E402
 
 
@@ -50,6 +51,29 @@ class CuPorNumeroEntero(unittest.TestCase):
     def test_invalido_la_clase_de_otro_cu_no_cuenta_como_implementacion(self):
         self.assertIsNone(vc.clase_de_aplicacion("svc", "14"))
         self.assertEqual(vc.clase_de_aplicacion("svc", "148").name, "CU148Billetera.java")
+
+
+class UnCodigoUnSignificado(unittest.TestCase):
+    """Dos ramas tomaron AP-CU13-12 para cosas distintas y git las unio sin choque (2026-12-25)."""
+
+    CONTRATO = "# AP-CU13-12 SEGUNDO_FACTOR_REQUERIDO\n# AP-CU13-11 COMISION_NO_DISPONIBLE\n"
+    FICHA = "  SEGUNDO_FACTOR_REQUERIDO: 'AP-CU13-12',\n"
+
+    def test_correcto_el_mismo_nombre_en_los_dos_lados(self):
+        self.assertEqual(ce.repetidos(ce.nombres([self.CONTRATO], [self.FICHA]), {}), [])
+
+    def test_limite_un_conocido_pasa_pero_no_con_un_nombre_mas(self):
+        vistos = ce.nombres([self.CONTRATO], ["  OTRO_NOMBRE: 'AP-CU13-12',"])
+        conocidos = {"AP-CU13-12": ["OTRO_NOMBRE", "SEGUNDO_FACTOR_REQUERIDO"]}
+        self.assertEqual(ce.repetidos(vistos, conocidos), [])
+        vistos["AP-CU13-12"].add("UN_TERCERO")
+        self.assertEqual(len(ce.repetidos(vistos, conocidos)), 1)
+
+    def test_invalido_el_choque_que_paso(self):
+        otra_rama = "          # AP-CU13-03 · AP-CU13-12 RECLAMO_DE_OTRA_COMPRA\n"
+        fallas = ce.repetidos(ce.nombres([self.CONTRATO + otra_rama], [self.FICHA]), {})
+        self.assertEqual(len(fallas), 1)
+        self.assertIn("RECLAMO_DE_OTRA_COMPRA, SEGUNDO_FACTOR_REQUERIDO", fallas[0])
 
 
 if __name__ == "__main__":

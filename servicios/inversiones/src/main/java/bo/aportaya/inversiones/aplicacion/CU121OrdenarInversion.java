@@ -121,6 +121,13 @@ public class CU121OrdenarInversion {
                     9,
                     "Por ahora no se pueden hacer inversiones nuevas. Tus inversiones y rescates siguen igual.");
         }
+        // Solo frena ordenes NUEVAS: repetir una que ya existe la hace avanzar, y los rescates no pasan por aca.
+        if (!habilitadas) {
+            throw Errores.de(
+                    121,
+                    9,
+                    "Por ahora no se pueden hacer inversiones nuevas. Tus inversiones y rescates siguen igual.");
+        }
         verificarSaldo(e, ctx);
         UUID ordenId =
                 tx.en(() -> datos.conContexto(ctx.comoSistema(), dsl -> crear(dsl, e, hash, previa.producto(), ctx)));
