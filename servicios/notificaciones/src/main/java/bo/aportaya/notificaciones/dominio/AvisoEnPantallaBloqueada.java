@@ -117,7 +117,8 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "El retiro del negocio no se completó",
                     "El dinero volvió al saldo del negocio.",
                     BANDEJA),
-            hecho("ENTREGA_ACREDITADA", "Novedades de tu pasanaku", "Mirá qué pasó en tus movimientos.", EXTRACTO),
+            // La plata va a la cuenta del banco: en los movimientos de la billetera no esta.
+            hecho("ENTREGA_ACREDITADA", "Novedades de tu pasanaku", "Mirá el detalle en la app.", BANDEJA),
             hecho(
                     "REPARTO_COMPLETA_BOLSA",
                     "Terminó tu pasanaku y hay novedades",
@@ -187,7 +188,11 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
             hecho("PAGO_APLICADO_DESPUES", "Tu pago ya figura", "Miralo en la app.", MI_ESTADO),
             hecho("PAGO_DEVUELTO", "Resolvimos un pago tuyo", "Mirá cómo quedó en la app.", MI_ESTADO),
             hecho("PASANAKU_TERMINADO", "Tu pasanaku terminó", "Mirá cómo quedó en la app.", GRUPOS),
-            hecho("PAGO_AUTOMATICO_APAGADO", "Revisá cómo pagás tu cuota", "Cambió algo. Miralo en la app.", MI_ESTADO),
+            hecho(
+                    "PAGO_AUTOMATICO_APAGADO",
+                    "Revisá cómo pagás tus cuotas",
+                    "Cambió algo. Miralo en la app.",
+                    MI_ESTADO),
             hecho(
                     "RECLAMO_DE_ENTREGA_ABIERTO",
                     "Necesitamos tu respuesta",

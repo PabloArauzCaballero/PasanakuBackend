@@ -4,6 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.notificaciones.aplicacion.AvisosDeMovimientos.Resultado;
+import bo.aportaya.notificaciones.consumo.MovimientosDeEnsayo;
+import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -65,6 +69,70 @@ class AvisosQueFaltabanRepositorioTest extends BaseDeMovimientos {
                 .isEqualTo(1);
         assertThat(llega(APAGADO, UUID.randomUUID(), UUID.randomUUID(), DE_NOCHE, "{\"motivo\":\"NO_DISPONIBLE\"}"))
                 .isEqualTo(Resultado.SIN_DESTINATARIO);
+    }
+
+    @Test
+    @DisplayName(
+            "el pago automatico apagado en dos grupos a la vez es UN aviso; repetido, sigue uno; otra corrida avisa de nuevo")
+    void pagoAutomaticoApagadoEnDosGrupos() {
+        UUID persona = fixtura.usuario();
+        UUID corrida = UUID.randomUUID();
+        UUID evento = UUID.randomUUID();
+
+        assertThat(apagado(persona, evento, corrida, DE_NOCHE)).isEqualTo(Resultado.AVISADO);
+        assertThat(apagado(persona, evento, corrida, DE_NOCHE)).isEqualTo(Resultado.YA_PROCESADO);
+        apagado(persona, UUID.randomUUID(), corrida, DE_NOCHE);
+        assertThat(bandeja(persona)).hasSize(1);
+
+        apagado(persona, UUID.randomUUID(), UUID.randomUUID(), DE_NOCHE);
+        assertThat(bandeja(persona)).hasSize(2);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"true,PUSH", "false,CORREO"})
+    @DisplayName(
+            "el pago automatico apagado sale por el telefono, o por correo si no hay, aunque tarde y con la baja puesta")
+    void pagoAutomaticoApagadoNoSePierde(boolean conTelefono, String esperado) {
+        proveedorDePush();
+        fixtura.proveedor("CORREO_DE_PRUEBA", "CORREO", 1, new BigDecimal("0.00"), 100, true);
+        UUID persona = conTelefono ? personaConTelefono() : fixtura.usuario();
+        fixtura.canalVerificado(persona, "CORREO", persona + "@ejemplo.invalid");
+        dslFixtura.execute(
+                """
+                INSERT INTO notificaciones.lista_supresion
+                    (id, identificador, canal, motivo, categoria, activa, agregado_en, permanente)
+                SELECT gen_random_uuid(), identificador, tipo, 'SOLICITUD_LEGAL', 'TODAS', true, now(), true
+                  FROM notificaciones.canal_vinculado WHERE usuario_id = ? AND tipo IN ('PUSH', 'CORREO')
+                """,
+                persona);
+
+        assertThat(apagado(persona, UUID.randomUUID(), UUID.randomUUID(), DE_NOCHE.minus(Duration.ofDays(3))))
+                .isEqualTo(Resultado.AVISADO_TARDE);
+
+        assertThat(bandeja(persona)).hasSize(1);
+        assertThat(dslFixtura
+                        .fetch(
+                                """
+                                SELECT e.canal FROM notificaciones.cola_envio c
+                                  JOIN notificaciones.envio_notificacion e ON e.id = c.envio_id
+                                  JOIN notificaciones.notificacion n ON n.id = e.notificacion_id
+                                 WHERE n.usuario_id = ? AND e.canal <> 'IN_APP'
+                                """,
+                                persona)
+                        .getValues(0, String.class))
+                .as(estados(persona))
+                .containsExactly(esperado);
+    }
+
+    private Resultado apagado(UUID persona, UUID evento, UUID corrida, Instant cuando) {
+        var movimiento = MovimientosDeEnsayo.leer(
+                APAGADO,
+                evento,
+                UUID.randomUUID(),
+                corrida,
+                cuando,
+                "{\"usuarioId\":\"" + persona + "\",\"motivo\":\"NO_DISPONIBLE\"}");
+        return comoServicio(() -> movimientos.avisar(movimiento, sistema()));
     }
 
     @Test

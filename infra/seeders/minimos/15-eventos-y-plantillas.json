@@ -247,10 +247,10 @@
         },
         {
           "tipo": "PAGO_AUTOMATICO_APAGADO",
-          "descripcion": "Se apagó el pago automático de una cuota",
+          "descripcion": "Se apagó el pago automático de las cuotas; no se puede desactivar y espera al horario de envío",
           "categoria": "TRANSACCIONAL",
-          "es_obligatorio": false,
-          "prioridad": "ALTA",
+          "es_obligatorio": true,
+          "prioridad": "BAJA",
           "es_transaccional": true,
           "permite_agrupacion": false,
           "ventana_deduplicacion_min": 0,
@@ -9051,7 +9051,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Apagamos el pago automático",
-          "cuerpo": "{{fecha}} · Apagamos el pago automático de tu cuota porque todavía no está disponible. No se te cobró nada con él. Pagá tu cuota desde la app antes de su fecha.",
+          "cuerpo": "{{fecha}} · Apagamos el pago automático de tus cuotas porque todavía no está disponible. No se te cobró nada con él. Pagá cada cuota desde la app antes de su fecha.",
           "variables": {
             "fecha": "string"
           },
@@ -9068,7 +9068,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Apagamos el pago automático",
-          "cuerpo": "{{fecha}} · Apagamos el pago automático de tu cuota porque todavía no está disponible. No se te cobró nada con él. Pagá tu cuota desde la app antes de su fecha.",
+          "cuerpo": "{{fecha}} · Apagamos el pago automático de tus cuotas porque todavía no está disponible. No se te cobró nada con él. Pagá cada cuota desde la app antes de su fecha.",
           "variables": {
             "fecha": "string"
           },
@@ -9085,7 +9085,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Apagamos el pago automático",
-          "cuerpo": "{{fecha}} · Apagamos el pago automático de tu cuota porque todavía no está disponible. No se te cobró nada con él. Pagá tu cuota desde la app antes de su fecha.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Apagamos el pago automático de tus cuotas porque todavía no está disponible. No se te cobró nada con él. Pagá cada cuota desde la app antes de su fecha.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string"
           },

@@ -226,5 +226,10 @@ public class DespachoDeAviso {
         static Paso noSale(SalidaDespacho salida) {
             return new Paso(salida, null, false, null, null, null, null, null);
         }
+
+        /** A cualquier hora sale lo obligatorio, salvo lo de prioridad BAJA: no se puede apagar, pero espera a las 8. */
+        boolean saleYa() {
+            return obligatorio && !"BAJA".equals(evento.prioridad());
+        }
     }
 }

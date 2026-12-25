@@ -113,13 +113,17 @@ final class LecturaDeMovimientos {
     }
 
     /**
-     * Lo que identifica al hecho para no avisarlo dos veces. Casi siempre es el agregado del evento, salvo tres: volver a
+     * Lo que identifica al hecho para no avisarlo dos veces. Casi siempre es el agregado del evento, salvo cuatro: el pago
+     * automatico apagado se avisa por persona y no por grupo; volver a
      * registrar la misma cuenta del negocio avisa OTRA vez (acordado con publicidad), y una cuota puede fallar con mas de
      * un pago. La entrega se sigue por su periodo: antes del pago todavia no hay orden.
      */
     private static UUID hecho(ConsumerRecord<String, String> registro, JsonNode cuerpo, UUID evento) {
         return switch (registro.topic()) {
             case CUENTA_DEL_NEGOCIO -> evento;
+            // Llega uno por grupo: la corrida que los apago es la misma, y a la persona se le dice una vez.
+            case PAGO_AUTOMATICO_APAGADO ->
+                UUID.fromString(ConsumidorDeAvisosDelCicloKafka.cabecera(registro, "correlation_id"));
             case APORTE_COMPENSADO, APORTE_REVERTIDO -> uuid(cuerpo, "pagoId");
             case PAGO_SIN_APLICAR, PAGO_RESUELTO -> uuid(cuerpo, "ordenId");
             case RECLAMO_ABIERTO, RECLAMO_TERMINADO -> uuid(cuerpo, "reclamoId");
