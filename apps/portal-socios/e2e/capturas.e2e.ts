@@ -5,7 +5,7 @@ import { importacion } from '../pruebas/doble/publicidad'
 import { esperarAnimaciones, esperarVista, json, prepararPortal, type Nivel } from './apoyo/doble'
 
 /**
- * Prueba visual (regla 95.7 / visual-proof) — «backend simulado». Diez vistas × tres viewports × dos temas × tres
+ * Prueba visual (regla 95.7 / visual-proof) — «backend simulado». Doce vistas × tres viewports × dos temas × tres
  * niveles (datos, vacío, error/501), más los estados que no se ven al entrar (cajón de producto, revisión de la
  * importación, paso del código del retiro, menú del teléfono). Las capturas van FUERA del repo
  * (`.playwright/portal-socios-capturas`, artifact de CI): `scripts/ci/sin_capturas.sh` rechaza imágenes versionadas.
@@ -18,6 +18,7 @@ const VISTAS: [string, string][] = [
   ['analitica', 'Analítica y sentimiento'], ['productos', 'Productos'], ['importar', 'Importar catálogo'], ['ventas', 'Ventas'],
   ['billetera', 'Billetera'], ['retirar', 'Retirar'], ['resenas', 'Reseñas'], ['sugerencias', 'Sugerencias'],
   ['perfil', 'Perfil del negocio'], ['usuarios', 'Usuarios'],
+  ['sucursales', 'Sucursales'], ['chats', 'Chats con clientes'],
 ]
 
 async function cadaCombinacion(page: Page, nombre: string, ir: () => Promise<void>): Promise<void> {
@@ -60,6 +61,36 @@ test.describe('capturas · backend simulado', () => {
       vigia.verificar()
     })
   }
+
+  test('estados internos de la tienda: entrega, sucursal, fotos y conversación', async ({ page }) => {
+    const vigia = await prepararPortal(page)
+    await cadaCombinacion(page, 'ventas-entrega--datos', async () => {
+      await page.goto('/ventas')
+      await esperarVista(page, 'Ventas')
+      await page.getByRole('button', { name: /^Confirmar entrega de/ }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Confirmar entrega' }).click()
+      await page.getByText('Escribí los 8 dígitos').waitFor()
+    })
+    await cadaCombinacion(page, 'sucursales-cajon--datos', async () => {
+      await page.goto('/sucursales')
+      await esperarVista(page, 'Sucursales')
+      await page.getByRole('button', { name: 'Editar Centro' }).click()
+      await page.getByRole('dialog', { name: 'Editar sucursal' }).waitFor()
+    })
+    await cadaCombinacion(page, 'productos-fotos--datos', async () => {
+      await page.goto('/productos')
+      await esperarVista(page, 'Productos')
+      await page.getByRole('button', { name: /^Fotos de Juego/ }).click()
+      await page.getByRole('img', { name: 'De costado' }).waitFor()
+    })
+    await cadaCombinacion(page, 'chats-conversacion--datos', async () => {
+      await page.goto('/chats')
+      await esperarVista(page, 'Chats con clientes')
+      await page.getByText('Ana R.').first().click()
+      await page.getByText('Perfecto, paso mañana').last().waitFor()
+    })
+    vigia.verificar()
+  })
 
   test('estados internos: cajón de producto, revisión de importación, código de retiro y menú del teléfono', async ({ page }) => {
     const vigia = await prepararPortal(page)

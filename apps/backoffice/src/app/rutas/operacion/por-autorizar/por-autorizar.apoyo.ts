@@ -8,7 +8,7 @@ import { PantallaPorAutorizar } from './pantalla-por-autorizar'
 export const ID = (n: number) => `00000000-0000-4000-8000-0000000000${String(n).padStart(2, '0')}`
 export const reverso = (p: object = {}) => ({
   solicitudId: ID(1), transaccionOriginalId: ID(2), tipoDeTransaccion: 'APORTE_A_GRUPO', ocurridaEn: '2026-12-20T15:00:00Z', tipo: 'ERROR_OPERATIVO', motivo: 'Se cobró dos veces la misma cuota.', solicitadaPor: ID(3), solicitadaEn: '2026-12-21T15:00:00Z',
-  monto: '300.00', moneda: 'BOB', dejaRestitucion: false, contraAsiento: [{ cuentaCodigo: '2.1.01', cuentaNombre: 'Saldo de grupos', debe: '300.00', haber: '0.00' }, { cuentaCodigo: '2.1.02', cuentaNombre: 'Saldo de personas', debe: '0.00', haber: '300.00' }], ...p,
+  monto: '300.00', moneda: 'BOB', yaDevuelto: '0.00', queda: '300.00', dejaRestitucion: false, contraAsiento: [{ cuentaCodigo: '2.1.01', cuentaNombre: 'Saldo de grupos', debe: '300.00', haber: '0.00' }, { cuentaCodigo: '2.1.02', cuentaNombre: 'Saldo de personas', debe: '0.00', haber: '300.00' }], ...p,
 })
 export const comision = (p: object = {}) => ({
   devolucionId: ID(4), devengoId: ID(5), motivo: 'RECLAMO_PROCEDENTE', detalle: 'Reclamo aceptado', forma: 'ABONO_BILLETERA', solicitadaPor: ID(3), solicitadaEn: '2026-12-21T15:00:00Z', monto: '10.00', moneda: 'BOB', cobrado: '18.00', yaDevuelto: '5.00', queda: '13.00', ...p,

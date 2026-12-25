@@ -66,10 +66,12 @@ normas: [ASFI Consumidor Financiero, reglas de marca y contracargo, contabilidad
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 1a | Se pide reembolsar más de lo pagado | Rechazo `MONTO_EXCEDE_PAGO`; el acumulado de reembolsos previos también cuenta |
-| 2a | La persona del cargo no lo aprueba | Lo rechaza con su motivo: queda `RECHAZADO`, no se mueve plata, lo que tomaba del pago queda libre y no cambia más (`R-BIL-56`). Se puede pedir otro |
-| 2b | Quien lo pidió se arrepiente | Lo retira mientras está `SOLICITADO`; no cuenta como firma. El de otra persona se contesta como inexistente |
-| 2c | Se aprueba y se rechaza a la vez | Gana uno solo; el otro recibe `AP-CU19-03` |
+| 2c | La persona del cargo no lo aprueba | Lo rechaza con su motivo: queda `RECHAZADO`, no se mueve plata, lo que tomaba del pago queda libre y no cambia más (`R-BIL-56`). Se puede pedir otro |
+| 2d | Quien lo pidió se arrepiente | Lo retira mientras está `SOLICITADO`; no cuenta como firma. El de otra persona se contesta como inexistente |
+| 2e | Se aprueba y se rechaza a la vez | Gana uno solo; el otro recibe `AP-CU19-03` |
 | 3a | El beneficiario ya gastó el saldo | El reembolso deja la cuenta en deuda, no en saldo negativo: se crea [[deuda_participante]] y entra a cobranza (`R-BIL-02`) |
+| 2a | La persona se fue y la cuota vuelve con el reparto al terminar el grupo ([[CU-215 Repartir lo que queda al terminar el grupo]]) | `AP-CU19-07`; los reembolsos ya pedidos quedan `RECHAZADO`. Si uno se aprobó y el libro no lo hizo, también pasa a `RECHAZADO` y la cuota recupera lo pagado |
+| 2b | Un operador reversa ese mismo pago ([[CU-14 Reversar una transacción]]) antes de que se apruebe el reembolso | La plata vuelve por la reversa; el pedido queda `RECHAZADO` como atendido por la reversa, se le avisa a la persona y ya no se puede aprobar (`AP-CU19-01`) |
 | 4a | El proveedor rechaza el reembolso | Queda `RECHAZADO` con el motivo; se resuelve por transferencia manual con evidencia y aprobación adicional |
 | 4b | El proveedor no responde | Reintento con espera creciente; agotado, se abre [[excepcion_conciliacion]] y **bloquea el cierre diario** (`R-BIL-12`) |
 | 6a | La disputa llega vencida por retraso del proveedor | Se responde igual y se deja constancia de la fecha de recepción real: el plazo se cuenta desde que lo supimos |
@@ -133,8 +135,8 @@ export const ErroresCU19 = {
 | `APROBACION_REQUERIDA` | Supera el techo que la política deja aprobar a soporte |
 | `MISMO_SOLICITANTE` | Quien aprueba es quien solicitó (`R-SEG-04`) |
 | `PROVEEDOR_SIN_SOPORTE` | El proveedor no admite reembolso automático; hay que ir por el procedimiento manual |
-| `DISPUTA_DUPLICADA` | Ya existe disputa abierta para ese pago y tipo |
 | `CUOTA_DEVUELTA_AL_CIERRE` | La cuota se devuelve con el reparto al terminar el grupo |
+| `DISPUTA_DUPLICADA` | Ya existe disputa abierta para ese pago y tipo |
 | `MOTIVO_INSUFICIENTE` | El rechazo no explica qué pasó |
 
 ## Descomposición atómica
@@ -200,9 +202,42 @@ Dado un reembolso ya ejecutado
 Cuando el webhook del proveedor llega dos veces
 Entonces el saldo se debita una sola vez
 
+Dada una cuota que se devolvió al terminar el grupo
+Cuando se pide o se aprueba su reembolso
+Entonces se rechaza, y el que estaba pedido queda RECHAZADO
+
+Dado un reembolso aprobado que el libro no hizo
+Cuando llega su rechazo
+Entonces queda RECHAZADO y la cuota recupera lo pagado, una sola vez
+
 Dado un período recaudado completo con un pago de Bs 500
 Cuando se ejecuta un reembolso aprobado de ese pago
 Entonces el recaudo que consulta entregas vuelve a informar faltante de Bs 500
+
+Dada una cuota de quien ya se fue del grupo
+Cuando se le reembolsa, entera o en parte
+Entonces no se le vuelve a cobrar, y si el libro no hizo el reembolso queda como estaba
+
+# Si un operador reversa el pago (CU-14): solo cuenta como devuelto lo que se devolvió
+Dado un pago con un reembolso pedido y sin aprobar
+Cuando se reversa ese pago
+Entonces la cuota queda pendiente, el pedido se cierra solo con su aviso y ya no se puede aprobar
+
+Dado un reembolso aprobado que el libro no hizo porque gano la reversa
+Cuando llegan los dos avisos en cualquier orden
+Entonces la cuota queda pendiente y la plata volvio una sola vez
+
+Dada una cuota pagada en dos veces por el mismo importe
+Cuando se reversa el primer pago
+Entonces cambia ese y no el otro, y el reembolso del otro sigue en pie
+
+Dada una cuota de quien ya se fue del grupo
+Cuando se reversa su pago
+Entonces queda anulada y no se le vuelve a cobrar
+
+Dado un reembolso hecho por error
+Cuando se reversa el reembolso
+Entonces la cuota vuelve a figurar pagada, una sola vez, y se puede devolver de nuevo
 
 Dado un reembolso SOLICITADO
 Cuando otra persona del cargo lo rechaza con su motivo

@@ -61,12 +61,15 @@ normas: [Ley 393 (conservación e integridad), ASFI riesgo operativo]
 | 2b | Quien pidió intenta autorizar su propia solicitud | `AP-CU14-02`; nada se mueve (`R-BIL-27`) |
 | 2c | Se autoriza dos veces la misma solicitud | `AP-CU14-05`; el reverso existe una sola vez |
 | 2d | El asiento ya tiene un contra-asiento que no es su inverso exacto | `AP-CU14-06`; nada se escribe |
+| 2f | Se reversa la cuota de alguien que se fue de un grupo que ya terminó, o el pago de ese reparto | `AP-CU14-01`; esa plata ya se repartió ([[CU-215 Repartir lo que queda al terminar el grupo]]) |
 | 2e | Se reversa una inversión que ya se rescató, entera o en parte | `AP-CU14-07`; no se paga dos veces el mismo capital (`R-BIL-39`). Primero se reversa el rescate. Reversar un rescate devuelve ese capital a su orden y se puede volver a rescatar |
-| 2f | Quien pide o quien autoriza tiene una billetera en la transacción, propia, de su negocio o de su grupo | `AP-CU14-08`; nada se mueve (`R-BIL-46`) |
-| 2g | No se puede comprobar si el negocio o el grupo de la transacción es suyo | `AP-CU14-09`; nada se mueve |
-| 2h | La solicitud no se va a autorizar | La rechaza quien la pidió, u otra persona con el permiso y sin parte, con su motivo: queda `RECHAZADA` con quién, cuándo y por qué, no mueve saldo y se puede pedir de nuevo |
-| 2i | Al autorizarla, quien la pidió tiene parte (o pasó a tenerla) | `AP-CU14-10`: la solicitud queda `CADUCADA`, nada se mueve y otra persona la pide de nuevo |
-| 2j | Se pide o se autoriza a mano la reversa de una compra entregada o de un pago con QR | `AP-CU14-11` o `AP-CU14-12`; nada se mueve. Una solicitud pendiente de esas se puede rechazar |
+| 2g | El movimiento ya se devolvió por otra vía, entero o en parte | `AP-CU14-01`, al pedir y al autorizar; entre todas las vías no vuelve más de lo que se movió (`R-BIL-51`) |
+| 2h | Quien pide o quien autoriza tiene una billetera en la transacción, propia, de su negocio o de su grupo | `AP-CU14-08`; nada se mueve (`R-BIL-46`) |
+| 2i | No se puede comprobar si el negocio o el grupo de la transacción es suyo | `AP-CU14-09`; nada se mueve |
+| 2j | La solicitud no se va a autorizar | La rechaza quien la pidió, u otra persona con el permiso y sin parte, con su motivo: queda `RECHAZADA` con quién, cuándo y por qué, no mueve saldo y se puede pedir de nuevo |
+| 2k | Al autorizarla, quien la pidió tiene parte (o pasó a tenerla) | `AP-CU14-10`: la solicitud queda `CADUCADA`, nada se mueve y otra persona la pide de nuevo |
+| 2l | Se pide o se autoriza a mano la reversa de una compra entregada o de un pago con QR | `AP-CU14-11` o `AP-CU14-12`; nada se mueve. Una solicitud pendiente de esas se puede rechazar |
+| 2m | Se pide o se autoriza a mano la reversa de una cuota pagada con QR | `AP-CU14-13`; nada se mueve y el caso va a Finanzas. Una pagada con saldo se reversa como siempre |
 | 1a | Se intenta reversar dos veces | Rechazo por unicidad (`R-BIL-15`) |
 | — | Se reversa un débito de inversión, un rescate o el pago de una compra del mercado | Es el mismo espejo: cada pata vuelve en sentido contrario (la custodia de inversión o el vendedor devuelven lo recibido), la original queda íntegra y, si la contraparte ya gastó, se genera la obligación de restitución. Probado en `CU13InversionTest`, `CU13MercadoTest` y `CU12RescateTest` (casos `compensa`) |
 | — | Contracargo del proveedor | Además del reverso, se abre disputa y se evalúa cargo al usuario según contrato |
@@ -112,12 +115,13 @@ export const ErroresCU14 = {
   SOLICITUD_CADUCADA: 'AP-CU14-10',
   COMPRA_ENTREGADA_SIN_REVERSA: 'AP-CU14-11',
   PAGO_CON_QR_SIN_REVERSA: 'AP-CU14-12',
+  CUOTA_CON_QR_SIN_REVERSA: 'AP-CU14-13',
 } as const
 ```
 
 | Error | Cuándo se devuelve |
 | --- | --- |
-| `TRANSACCION_NO_REVERSABLE` | No está aplicada o ya fue reversada (R-BIL-15) |
+| `TRANSACCION_NO_REVERSABLE` | No está aplicada, ya fue reversada (R-BIL-15) o ya se devolvió por otra vía (R-BIL-51) |
 | `FALTA_AUTORIZACION` | Quien autoriza no puede ser quien solicita (R-SEG-04, R-BIL-27) |
 | `SALDO_INSUFICIENTE_PARA_REVERSO` | Se generó obligación de restitución en su lugar |
 | `FILTRO_DE_LISTADO_INVALIDO` | El listado recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
@@ -129,6 +133,7 @@ export const ErroresCU14 = {
 | `SOLICITUD_CADUCADA` | Al autorizar se vio que quien la pidió tiene parte: la solicitud se cerró sola y se pide de nuevo |
 | `COMPRA_ENTREGADA_SIN_REVERSA` | La transacción es el pago de una compra ya entregada: no se reversa a mano, el caso se registra en Soporte |
 | `PAGO_CON_QR_SIN_REVERSA` | Es un pago con QR: no se reversa a mano mientras `REVERSO_DE_PAGO_CON_QR_HABILITADO` esté apagado |
+| `CUOTA_CON_QR_SIN_REVERSA` | Es una cuota pagada con QR: no se reversa a mano mientras `REVERSO_DE_CUOTA_CON_QR_HABILITADO` esté apagado |
 
 **Listado de reversos (backoffice carril A · H8).** `GET /contabilidad/reversos` (`listarReversos`,
 `AUDITORIA_LEER`) filtra por `estados` (sin filtro: todos) y pagina por `(solicitadaEn, id)` del más
@@ -159,7 +164,7 @@ A-7 del carril).
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-03` · `R-AUD-06` · `R-AUD-15` · `R-BIL-33` · `R-BIL-02` · `R-BIL-15` · `R-BIL-27` · `R-BIL-39` · `R-SEG-04`
+`R-AUD-01` · `R-AUD-03` · `R-AUD-06` · `R-AUD-15` · `R-BIL-33` · `R-BIL-02` · `R-BIL-15` · `R-BIL-27` · `R-BIL-39` · `R-BIL-51` · `R-SEG-04`
 
 ## Evidencia que deja
 
@@ -251,6 +256,10 @@ Dado un pago con QR
 Cuando alguien pide o autoriza a mano su reversa
 Entonces se rechaza con AP-CU14-12 y no se mueve saldo
 
+Dada una cuota pagada con QR
+Cuando alguien pide o autoriza a mano su reversa
+Entonces se rechaza con AP-CU14-13 y no se mueve saldo, y una pagada con saldo se reversa como siempre
+
 Dada una solicitud de reverso pendiente
 Cuando la rechaza quien tiene parte en la transacción
 Entonces se rechaza con AP-CU14-08 y la solicitud sigue pendiente
@@ -316,6 +325,20 @@ Entonces se genera la restitución y ni la billetera ni el mayor se mueven
 Dado un reverso ya ejecutado
 Cuando se reversa el reverso
 Entonces el mayor y la billetera vuelven al efecto de la operación original
+
+# Una sola devolución entre todas las vías (R-BIL-51)
+Dada una cuota ya reembolsada, entera o en parte
+Cuando se pide o se autoriza su reverso
+Entonces se rechaza con AP-CU14-01 y no vuelve más de lo que se movió
+
+Dado un reembolso hecho por error
+Cuando se lo reversa
+Entonces la cuota se puede devolver otra vez, una sola
+
+# Lo que hace aportes con la cuota está en CU-19
+Dada una cuota pagada por la billetera
+Cuando se reversa su aporte
+Entonces el aviso a aportes dice qué pago se devolvió
 ```
 
 ## Ver también

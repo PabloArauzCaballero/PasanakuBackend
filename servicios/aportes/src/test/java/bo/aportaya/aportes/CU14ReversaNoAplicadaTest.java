@@ -4,13 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.aportes.aplicacion.CU14RevertirAporte.Resultado;
 import bo.aportaya.aportes.aplicacion.CU14RevertirAporte.TransaccionReversada;
-import bo.aportaya.aportes.aplicacion.CU19RechazarReembolso;
 import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago.EntradaReembolso;
+import bo.aportaya.aportes.aplicacion.CU19SeguirElCierre;
 import bo.aportaya.aportes.consumo.ConsumidorDeTransaccionesReversadasKafka;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
+import bo.aportaya.aportes.infraestructura.CierreDeAportesRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
-import bo.aportaya.aportes.infraestructura.RechazoDeReembolsoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -94,7 +94,8 @@ class CU14ReversaNoAplicadaTest extends BaseDeReversaDeAporte {
                 r.transaccionOriginalId(),
                 r.origenTipo(),
                 r.origenId(),
-                r.monto());
+                r.monto(),
+                java.util.Optional.empty());
         assertThat(revertir(otroEvento).resultado()).isEqualTo(Resultado.SIN_PAGO_QUE_COINCIDA);
 
         assertThat(filasNoAplicadas(r.transaccionOriginalId())).isEqualTo(1);
@@ -102,13 +103,15 @@ class CU14ReversaNoAplicadaTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName("limite · NO_REVERTIBLE (pago con reembolso) deja la fila con el pagoId; cuando operaciones rechaza el"
-            + " reembolso, la re-entrega de la misma original SE APLICA una vez y no agrega otra fila")
+    @DisplayName(
+            "limite · NO_REVERTIBLE (aviso de antes, pago con reembolso aprobado) deja la fila con el pagoId; cuando el"
+                    + " reembolso se rechaza, la re-entrega de la misma original SE APLICA una vez y no agrega otra fila")
     void reprocesoTrasDestrabar() {
         Caso c = pagado("500.00", 10);
         var solicitud = transaccion.execute(t -> reembolsoCU.solicitar(
                 new EntradaReembolso(c.pago(), bob("100.00"), "DUPLICADO", "r824-" + UUID.randomUUID()),
                 contextoDe(fixtura.usuario())));
+        transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), contextoDe(fixtura.usuario())));
         var r = reverso(c.obligacion(), "500.00");
 
         assertThat(revertir(r).resultado()).isEqualTo(Resultado.NO_REVERTIBLE);
@@ -116,25 +119,29 @@ class CU14ReversaNoAplicadaTest extends BaseDeReversaDeAporte {
                 .isEqualTo(c.pago().toString());
         assertThat(estadoDelPago(c.pago())).isEqualTo("ACREDITADO");
 
-        var rechazo = new CU19RechazarReembolso(
-                new Datos(dsl),
-                new PagoRepositorio(),
-                new ObligacionRepositorio(),
-                new RechazoDeReembolsoRepositorio(),
-                new AuditoriaRepositorio(),
-                Reloj.delSistema());
-        transaccion.executeWithoutResult(t -> rechazo.rechazar(
-                solicitud.reembolsoId(),
-                "La transaccion ya se reverso: el reembolso no corresponde.",
-                true,
-                contextoDe(fixtura.usuario())));
+        // El libro avisa que no hizo ese reembolso (doble de su pacto).
+        transaccion.execute(t -> new CU19SeguirElCierre(
+                        new Datos(dsl),
+                        new PagoRepositorio(),
+                        new ObligacionRepositorio(),
+                        new CierreDeAportesRepositorio(),
+                        consumidos,
+                        new AuditoriaRepositorio(),
+                        Reloj.delSistema())
+                .rechazado(new CU19SeguirElCierre.ReembolsoRechazado(
+                        UUID.randomUUID(),
+                        UUID.randomUUID(),
+                        solicitud.reembolsoId(),
+                        c.pago(),
+                        "APORTE_YA_DEVUELTO")));
         var reentrega = new TransaccionReversada(
                 UUID.randomUUID(),
                 UUID.randomUUID(),
                 r.transaccionOriginalId(),
                 r.origenTipo(),
                 r.origenId(),
-                r.monto());
+                r.monto(),
+                java.util.Optional.empty());
 
         assertThat(revertir(reentrega).resultado()).isEqualTo(Resultado.REVERTIDO);
         assertThat(revertir(reverso(c.obligacion(), "500.00")).resultado()).isEqualTo(Resultado.SIN_PAGO_QUE_COINCIDA);
@@ -144,7 +151,8 @@ class CU14ReversaNoAplicadaTest extends BaseDeReversaDeAporte {
                                 r.transaccionOriginalId(),
                                 r.origenTipo(),
                                 r.origenId(),
-                                r.monto()))
+                                r.monto(),
+                                java.util.Optional.empty()))
                         .resultado())
                 .isEqualTo(Resultado.YA_REVERTIDO);
 

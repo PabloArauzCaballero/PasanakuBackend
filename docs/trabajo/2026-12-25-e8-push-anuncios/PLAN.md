@@ -20,7 +20,9 @@
 ### Ambigüedades y supuestos
 - El administrador recibe `PUBLICIDAD_ADMINISTRAR`, un permiso nuevo que no abre altas ni cuentas de socios (pedido de la orquestadora y de R3).
 - El consentimiento de marketing vive en `identidad.consentimiento` (tipo `MARKETING`), en un PR propio (pedido de la orquestadora).
-- Límite de frecuencia y horario de descanso de marketing: valores provisorios, configurables. Confirmar con el usuario.
+- Límite de frecuencia y horario de descanso de marketing: provisorios (20:00 a 09:00, 2 cada 7 días). Informados al usuario; falta confirmación expresa.
+- Factura de publicidad ya cobrada: qué hacer con el importe (propuesta: saldo a favor). La orquestadora se lo lleva al usuario; mientras, se rechaza.
+- El asiento del ingreso nace al cobrar (CU-104). Para Contabilidad: si además se devenga al facturar.
 - Conversión de una campaña push: definición provisoria en ADR-086. Confirmar con el usuario.
 
 ## H1 — Lo roto (PR 1)
@@ -61,32 +63,38 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | ADR-086 con el estándar investigado, y CU-180 a 182 | el ADR nombra fuentes y qué cambió en el diseño | `python3 scripts/verificar_boveda.py` | TODO |
-| H2.S1.M2 | Modelo: campaña, destinatario, consentimiento, política y evento de apertura | esquema aplica dos veces y sin deriva | `psql -f aplicar.sql` + verificaciones | TODO |
-| H2.S1.M3 | Consentimiento de marketing separado, con baja | sin consentimiento no recibe; la baja no toca lo transaccional | `--tests '*ConsentimientoDeMarketing*'` | TODO |
-| H2.S1.M4 | Ciclo de la campaña con cuatro ojos | quien la creó no la aprueba; editar vuelve a borrador | `--tests '*CU180*'` | TODO |
-| H2.S1.M5 | Envío reanudable y sin duplicados | corte a mitad y dos réplicas: una por persona | `--tests '*CU181*'` | TODO |
-| H2.S1.M6 | Frecuencia y descanso configurables | límite, borde y exceso | `--tests '*PoliticaDeMarketing*'` | TODO |
-| H2.S1.M7 | Medición con definiciones; lo no medible, nulo | aceptado ≠ entregado; apertura única por envío | `--tests '*CU182*'` | TODO |
-| H2.S1.M8 | Matriz negativa por endpoint | 401 y 403 por operación | `./gradlew :servicios:notificaciones:webTest` | TODO |
+| H2.S1.M1 | ADR-086 con el estándar investigado, y CU-180 a 182 | el ADR nombra fuentes y qué cambió en el diseño | `python3 scripts/verificar_boveda.py` | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S1.M2 | Modelo: campaña, destinatario, consentimiento, política y evento de apertura | esquema aplica dos veces y sin deriva | `psql -f aplicar.sql` + verificaciones | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S1.M3 | Consentimiento de marketing separado, con baja | sin consentimiento no recibe; la baja no toca lo transaccional | `--tests '*ConsentimientoDeMarketing*'` | HECHO en el servidor (`evidencia/h2-permiso.txt`, commit local); la pantalla es H4.S1.M2 |
+| H2.S1.M4 | Ciclo de la campaña con cuatro ojos | quien la creó no la aprueba; editar vuelve a borrador | `--tests '*CU180*'` | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S1.M5 | Envío reanudable y sin duplicados | corte a mitad y dos réplicas: una por persona | `--tests '*CU181*'` | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S1.M6 | Frecuencia y descanso configurables | límite, borde y exceso | `--tests '*PoliticaDeMarketing*'` | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S1.M7 | Medición con definiciones; lo no medible, nulo | aceptado ≠ entregado; apertura única por envío | `--tests '*CU182*'` | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S1.M8 | Matriz negativa por endpoint | 401 y 403 por operación | `./gradlew :servicios:notificaciones:webTest` | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S1.M9 | El aviso comercial vence al empezar el próximo descanso; el de dinero no (R5 P1-1) | `ttl` y `apns-expiration` solo en el comercial | `--tests '*ProveedoresDePush*' '*AnteLaDuda*' '*PoliticaDeMarketingTest*'` | HECHO (`evidencia/h2-revision-r5.txt`) |
+| H2.S1.M10 | El tope cuenta todo intento que pudo llegar (R5 P1-2) | sin respuesta del proveedor, nunca más de 2 | `--tests '*AnteLaDuda*'` | HECHO (`evidencia/h2-revision-r5.txt`) |
+| H2.S1.M11 | `identidad` confirma el permiso antes de mandar (R5 P1-3) | retiro demorado o `identidad` caída: no sale | `--tests '*AnteLaDuda*' '*PermisosDeAvisosPorHttp*'` y `identidad` `*CU181*` | HECHO (`evidencia/h2-revision-r5.txt`) |
+| H2.S1.M12 | Horario y tope se cambian entre dos, controlado en la base (R5, segunda persona) | una sola persona no puede, ni por SQL con el rol del servicio | `--tests '*PoliticaDeDos*' '*PoliticaDeAvisosWeb*'` | HECHO (`evidencia/h2-revision-r5.txt`) |
+| H2.S1.M13 | Reloj atrasado, medición aparte y fila huérfana (R5 P2) | el retiro vale siempre; medir no frena el aviso de dinero | `--tests '*CU181*' '*CU182*'` | HECHO (`evidencia/h2-revision-r5.txt`) |
+| H2.S1.M14 | Pantallas: cambio pedido y aprobación en el backoffice; permiso apagado y error en la app | sin identificadores; tres anchos y dos temas mirados | spec, `visual-avisos.e2e.ts` y goldens | HECHO (`evidencia/h2-revision-r5.txt`) |
 
 ### H2.S3 — Pedidos de E5 (#983)
 **CA:** la respuesta de soporte avisa y ningún oyente pierde mensajes en silencio. **DoD:** pruebas de `notificaciones` y `scripts/listar_topicos.py`. **Estado:** TODO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S3.M1 | Push «te respondieron» de soporte | texto neutro, sin el mensaje, con la ruta al ticket; un evento repetido avisa una vez | `integrationTest --tests '*Soporte*'` | TODO |
-| H2.S3.M2 | Cola muerta de los dos oyentes que faltan | los dos figuran en el listado de tópicos | `python3 scripts/listar_topicos.py` | TODO |
+| H2.S3.M1 | Push «te respondieron» de soporte | texto neutro, sin el mensaje, con la ruta al ticket; un evento repetido avisa una vez | `integrationTest --tests '*Soporte*'` | DESCARTADO: pasó a E5 por decisión de la orquestadora |
+| H2.S3.M2 | Cola muerta de los dos oyentes que faltan | los dos figuran en el listado de tópicos | `python3 scripts/listar_topicos.py` | DESCARTADO: lo resolvió E12 en `listar_topicos.py` |
 
 ### H2.S2 — Backoffice
 **CA:** lo usa alguien que no es de sistemas. **DoD:** specs, a11y y capturas miradas. **Estado:** TODO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | Lista y editor con público en palabras y vista previa del teléfono | sin identificadores técnicos a la vista | spec + a11y | TODO |
-| H2.S2.M2 | Prueba, pedido de aprobación, aprobación y pausa | quien creó no ve aprobar | spec | TODO |
-| H2.S2.M3 | Resultados con definición y «sin medición» | nulo nunca se ve como cero | spec | TODO |
-| H2.S2.M4 | Entrada de menú (pedida a E5) y capturas | tres anchos y dos temas miradas | e2e de capturas | TODO |
+| H2.S2.M1 | Lista y editor con público en palabras y vista previa del teléfono | sin identificadores técnicos a la vista | spec + a11y | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S2.M2 | Prueba, pedido de aprobación, aprobación y pausa | quien creó no ve aprobar | spec | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S2.M3 | Resultados con definición y «sin medición» | nulo nunca se ve como cero | spec | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S2.M4 | Entrada de menú (pedida a E5) y capturas | tres anchos y dos temas miradas | e2e de capturas | HECHO (`evidencia/h2-avisos.txt`, commit local) |
 
 ## H3 — Anuncios (PR 4 servidor y backoffice)
 **CA:** Dado un operador, cuando sube la imagen, elige lugar, público, fechas y tope, entonces el anuncio aprobado sale en ese lugar y se ven impresiones, clics y porcentaje.
@@ -101,7 +109,15 @@
 | H3.S1.M1 | ADR-087, CU-183 y catálogo de espacios y públicos en palabras | listables por API | `verificar_boveda.py` + prueba web | TODO |
 | H3.S1.M2 | Subida de imagen validada por contenido | tipo falso y exceso de tamaño rechazados | `--tests '*ImagenDePieza*'` | TODO |
 | H3.S1.M3 | Desempeño con impresiones, clics y porcentaje | cero impresiones da «sin medición» | `--tests '*Desempeno*'` | TODO |
-| H3.S1.M5 | Entregar, medir y liquidar anuncios con el rol real de la base (P0) | impresión registrada, tope diario y consumo correctos con `svc_publicidad` | `integrationTest --tests '*CU113CU114RolReal*'` | A MEDIAS: arreglado y probado en un commit local; falta subirlo en el PR de anuncios |
+| H3.S1.M5 | Entregar, medir y liquidar anuncios con el rol real de la base (P0) | impresión registrada, tope diario y consumo correctos con `svc_publicidad` | `integrationTest --tests '*CU113CU114RolReal*'` | HECHO (`evidencia/h3-anuncios-rol-real.txt`) |
+| H3.S1.M6 | La factura mensual tiene líneas y el residuo se asigna a una, de forma determinista (patrón `ResiduoDeRedondeo` de `garantia`) | la suma de líneas es igual al total, también con residuo | `test --tests '*LineasDeFactura*'` | HECHO (`evidencia/h3-factura-publicidad.txt`) |
+| H3.S1.M7 | Corregir una factura NO cobrada con un documento inverso (patrón `nota_credito_debito`), con dos personas. La nota de crédito resta en `FacturacionRepositorio.facturados()`: si no, la cuenta con un mes facturado de más sigue frenada (AP-CU114-11, de E14) | la original no cambia; repetir no duplica; quien la pide no la aprueba; una ya cobrada se rechaza con motivo claro | `integrationTest --tests '*CorreccionDeFactura*'` | TODO |
+| H3.S1.M8 | `erp` crea la cuenta por cobrar al consumir `publicidad.factura_publicidad_generada`; CU-114 corregido a evento con outbox | el mismo mensaje, o la misma factura en otro mensaje, deja una sola cuenta por cobrar | `:servicios:erp:integrationTest --tests '*FacturaDePublicidad*'` + prueba de contrato | HECHO (`evidencia/h3-factura-publicidad.txt`) |
+| H3.S1.M9 | Una sola moneda por cuenta: ni campaña ni factura en otra (R5 P1-1) | se rechaza al crear, al aprobar y al liquidar; nunca se convierte | `integrationTest --tests '*CU114CierreYMoneda*' --tests '*CU111Rechazos*'` | HECHO (`evidencia/h3-revision-r5.txt`) |
+| H3.S1.M10 | Solo se liquida un mes terminado y existente (R5 P1-2) | el mes en curso se rechaza y nada queda sin cobrar | `integrationTest --tests '*CU114CierreYMoneda*'` | HECHO (`evidencia/h3-revision-r5.txt`) |
+| H3.S1.M11 | Una cuenta por cobrar por factura, decidida por la base (R5 P1-3 y P1-4) | a mano y por evento a la vez, 20 veces, queda una | `:servicios:erp:integrationTest --tests '*CU114CuentaPorFactura*'` | HECHO (`evidencia/h3-revision-r5.txt`) |
+| H3.S1.M12 | Las líneas suman el total y van en su moneda, controlado en la base (R5 P2) | una línea de más se rechaza al confirmar | `prueba_humo.sql` + `--tests '*CU114CierreYMoneda*'` | HECHO (`evidencia/h3-revision-r5.txt`) |
+| H3.S1.M17 | Los topes de quien anuncia se cumplen: total de la campaña, día y límite mensual de la cuenta (condición 113) | ninguna vista pasa un tope, tampoco con vistas simultáneas, y la factura del mes no pasa el límite | `integrationTest --tests '*TopesDeGasto*'` | HECHO (`evidencia/h3-topes-de-gasto.txt`) |
 | H3.S1.M4 | Pantallas del backoffice con vista previa | sin identificadores técnicos | spec + capturas | TODO |
 
 ## H4 — La app (PR 5)
@@ -115,7 +131,7 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | Anuncio marcado, con impresión y clic | lista cerrada de lugares; falla en silencio sin hueco | `flutter test test/anuncios` | TODO |
-| H4.S1.M2 | Consentimiento de avisos comerciales | apagado por omisión; el fallo no lo da por guardado | `flutter test test/notificaciones` | TODO |
+| H4.S1.M2 | Consentimiento de avisos comerciales | apagado por omisión; el fallo no lo da por guardado | `flutter test test/notificaciones` | HECHO (`evidencia/h2-permiso.txt`, commit local) |
 | H4.S1.M3 | Registrar la apertura del push | una por envío | `flutter test test/unidad` | TODO |
 | H4.S1.M4 | CU-184: la bandeja muestra los avisos del servidor | cuatro estados | `flutter test test/notificaciones` | TODO |
 

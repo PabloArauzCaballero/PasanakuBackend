@@ -1,0 +1,77 @@
+{
+  "servicio": "notificaciones",
+  "operacion": "listarCampanasPush",
+  "metodo": "get",
+  "ruta": "/campanas-push",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "campanaId": "94aec5b6-870b-4cf8-83a5-b94e1bba42ae",
+            "nombre": "nombre",
+            "titulo": "titulo",
+            "cuerpo": "cuerpo",
+            "ruta": "ruta",
+            "publico": "TODOS",
+            "objetivo": "INFORMAR",
+            "programadaPara": "2026-01-15T10:30:00Z",
+            "estado": "BORRADOR",
+            "edicion": 1,
+            "creadaEn": "2026-01-15T10:30:00Z",
+            "creadaPorMi": true,
+            "motivoRechazo": "motivoRechazo",
+            "empezoEn": "2026-01-15T10:30:00Z",
+            "terminoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "30fb16e5-b0ca-44a3-8031-8246e1c5ab88"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "30fb16e5-b0ca-44a3-8031-8246e1c5ab88"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "campanaId": "94aec5b6-870b-4cf8-83a5-b94e1bba42ae",
+            "nombre": "nombre",
+            "titulo": "titulo",
+            "cuerpo": "cuerpo",
+            "ruta": "ruta",
+            "publico": "TODOS",
+            "objetivo": "INFORMAR",
+            "programadaPara": "2026-01-15T10:30:00Z",
+            "estado": "BORRADOR",
+            "edicion": 1,
+            "creadaEn": "2026-01-15T10:30:00Z",
+            "creadaPorMi": true,
+            "motivoRechazo": "motivoRechazo",
+            "empezoEn": "2026-01-15T10:30:00Z",
+            "terminoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "30fb16e5-b0ca-44a3-8031-8246e1c5ab88"
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU180-06",
+        "mensaje": "La operación fue rechazada por la regla AP-CU180-06.",
+        "detalle": {},
+        "trazaId": "traza-listarCampanasPush-rechazo"
+      }
+    }
+  }
+}

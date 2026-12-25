@@ -52,27 +52,44 @@ public class CobroPorQr {
         return new Lectura(qr, qr.negocioId().map(id -> new Negocio(id, exigirHabilitado(id))));
     }
 
+    /**
+     * Varios toques mandan la misma clave a la vez. El que se cruza con otro que ya pago encuentra el QR usado, el codigo gastado o
+     * el saldo descontado: antes de contestar ese rechazo se mira si esta clave ya tiene su pago, y se devuelve.
+     */
     public Pago pagar(EntradaPagoQr entrada, ContextoSesion ctx) {
         Optional<UUID> negocio = internos.negocioQueCobra(entrada.contenido(), ctx);
+        var hecho = yaPagado(entrada, negocio, ctx);
+        if (hecho.isPresent()) {
+            return hecho.get();
+        }
+        try {
+            return cobrar(entrada, negocio, ctx);
+        } catch (ErrorDeNegocio rechazo) {
+            return yaPagado(entrada, negocio, ctx).orElseThrow(() -> rechazo);
+        }
+    }
+
+    private Pago cobrar(EntradaPagoQr entrada, Optional<UUID> negocio, ContextoSesion ctx) {
+        var permiso = confirmado(entrada, ctx);
         if (negocio.isEmpty()) {
-            var hecho = personas.previo(entrada, ctx);
-            return new Pago(
-                    hecho.isPresent() ? hecho.get() : personas.pagar(entrada, confirmado(entrada, ctx), ctx),
-                    Optional.empty());
+            return new Pago(personas.pagar(entrada, permiso, ctx), Optional.empty());
+        }
+        String nombre = exigirHabilitado(negocio.get());
+        return new Pago(negocios.pagar(entrada, permiso, ctx), Optional.of(new Negocio(negocio.get(), nombre)));
+    }
+
+    /** Ya se pago: el comprobante no depende de que el negocio siga activo ni de que publicidad conteste hoy. */
+    private Optional<Pago> yaPagado(EntradaPagoQr entrada, Optional<UUID> negocio, ContextoSesion ctx) {
+        if (negocio.isEmpty()) {
+            return personas.previo(entrada, ctx).map(c -> new Pago(c, Optional.empty()));
         }
         UUID id = negocio.get();
-        var previo = negocios.previo(entrada, ctx);
-        if (previo.isPresent()) {
-            // Ya se pago: el comprobante no depende de que el negocio siga activo ni de que publicidad conteste hoy.
-            return new Pago(
-                    previo.get(),
-                    directorio.consultar(id) instanceof Habilitado h
-                            ? Optional.of(new Negocio(id, h.nombre()))
-                            : Optional.empty());
-        }
-        var permiso = confirmado(entrada, ctx);
-        String nombre = exigirHabilitado(id);
-        return new Pago(negocios.pagar(entrada, permiso, ctx), Optional.of(new Negocio(id, nombre)));
+        return negocios.previo(entrada, ctx)
+                .map(c -> new Pago(
+                        c,
+                        directorio.consultar(id) instanceof Habilitado h
+                                ? Optional.of(new Negocio(id, h.nombre()))
+                                : Optional.empty()));
     }
 
     /** El segundo factor de este pago, y de ningun otro. Un pago ya hecho no llega aca: se devuelve sin pedirlo. */

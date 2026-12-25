@@ -99,6 +99,16 @@ ALTER TABLE nucleo_financiero.descuadre_custodia
   ADD CONSTRAINT fk_descuadre_custodia_resuelto_por
   FOREIGN KEY (resuelto_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE nucleo_financiero.devolucion_de_movimiento DROP CONSTRAINT IF EXISTS fk_devolucion_de_movimiento_transaccion_id;
+ALTER TABLE nucleo_financiero.devolucion_de_movimiento
+  ADD CONSTRAINT fk_devolucion_de_movimiento_transaccion_id
+  FOREIGN KEY (transaccion_id) REFERENCES nucleo_financiero.transaccion_billetera (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE nucleo_financiero.devolucion_de_movimiento DROP CONSTRAINT IF EXISTS fk_devolucion_de_movimiento_transaccion_original_id;
+ALTER TABLE nucleo_financiero.devolucion_de_movimiento
+  ADD CONSTRAINT fk_devolucion_de_movimiento_transaccion_original_id
+  FOREIGN KEY (transaccion_original_id) REFERENCES nucleo_financiero.transaccion_billetera (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE nucleo_financiero.estado_cuenta_billetera DROP CONSTRAINT IF EXISTS fk_estado_cuenta_billetera_cuenta_billetera_id;
 ALTER TABLE nucleo_financiero.estado_cuenta_billetera
   ADD CONSTRAINT fk_estado_cuenta_billetera_cuenta_billetera_id
@@ -228,6 +238,11 @@ ALTER TABLE nucleo_financiero.regla_antifraude DROP CONSTRAINT IF EXISTS fk_regl
 ALTER TABLE nucleo_financiero.regla_antifraude
   ADD CONSTRAINT fk_regla_antifraude_aprobada_por
   FOREIGN KEY (aprobada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE nucleo_financiero.reparto_del_cierre DROP CONSTRAINT IF EXISTS fk_reparto_del_cierre_transaccion_id;
+ALTER TABLE nucleo_financiero.reparto_del_cierre
+  ADD CONSTRAINT fk_reparto_del_cierre_transaccion_id
+  FOREIGN KEY (transaccion_id) REFERENCES nucleo_financiero.transaccion_billetera (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE nucleo_financiero.respuesta_idempotente DROP CONSTRAINT IF EXISTS fk_respuesta_idempotente_usuario_id;
 ALTER TABLE nucleo_financiero.respuesta_idempotente

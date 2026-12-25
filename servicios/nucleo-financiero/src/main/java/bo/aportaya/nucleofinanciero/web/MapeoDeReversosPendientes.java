@@ -35,6 +35,8 @@ final class MapeoDeReversosPendientes {
         r.setSolicitadaEn(p.solicitadaEn());
         r.setMonto(p.monto().toString());
         r.setMoneda(ReversoPendiente.MonedaEnum.fromValue(p.monto().moneda().name()));
+        r.setYaDevuelto(f.yaDevuelto().toString());
+        r.setQueda(f.queda().toString());
         r.setDejaRestitucion(f.dejaRestitucion());
         r.setImpedimento(f.impedimento()
                 .map(i -> ReversoPendiente.ImpedimentoEnum.fromValue(i.name()))

@@ -2,7 +2,9 @@ package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.CuotaEnMora;
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.Resultado;
+import bo.aportaya.garantia.dominio.puertos.ObligacionesEnMora;
 import bo.aportaya.garantia.dominio.puertos.TitularDelParticipante;
+import bo.aportaya.plataforma.dominio.Reloj;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -20,18 +22,47 @@ import org.springframework.stereotype.Service;
 public class ExpedientePorCuotaEnMora {
 
     private final TitularDelParticipante titulares;
+    private final ObligacionesEnMora obligaciones;
     private final AperturaAutomaticaDelExpediente apertura;
+    private final Reloj reloj;
 
-    public ExpedientePorCuotaEnMora(TitularDelParticipante titulares, AperturaAutomaticaDelExpediente apertura) {
+    public ExpedientePorCuotaEnMora(
+            TitularDelParticipante titulares,
+            ObligacionesEnMora obligaciones,
+            AperturaAutomaticaDelExpediente apertura,
+            Reloj reloj) {
         this.titulares = titulares;
+        this.obligaciones = obligaciones;
         this.apertura = apertura;
+        this.reloj = reloj;
     }
 
+    /**
+     * El aviso puede tener dias: garantia estuvo apagada, o escucha por primera vez y lee la historia. Por eso se pregunta
+     * cuanto se debe HOY: a quien ya pago no se le abre un expediente, y el importe y los dias de mora son los de hoy.
+     */
     public Resultado procesar(CuotaEnMora e) {
+        var hoy = obligaciones.de(e.obligacionId());
+        if (hoy.inexistente()) {
+            return Resultado.YA_NO_SE_DEBE;
+        }
+        var deuda = hoy.lectura()
+                .orElseThrow(() -> new DeudaSinConfirmar(e.obligacionId().toString()));
+        if (deuda.saldoPendiente().esCero()) {
+            return Resultado.YA_NO_SE_DEBE;
+        }
         var usuario = titulares
                 .usuarioDe(e.participanteId())
                 .orElseThrow(() -> new TitularNoResuelto(e.participanteId().toString()));
-        return apertura.abrir(e, usuario);
+        return apertura.abrir(e.alDia(deuda.saldoPendiente(), reloj.hoy()), usuario);
+    }
+
+    /** Aportes no contesto: se reintenta. Que no conteste nunca se lee como «no debe» ni como «debe». */
+    public static final class DeudaSinConfirmar extends IllegalStateException {
+        public DeudaSinConfirmar(String obligacionId) {
+            super("Aportes no confirmo la deuda de la obligacion " + obligacionId
+                    + ": el expediente queda para el reintento.");
+        }
     }
 
     /** No se sabe de quien es el participante: se reintenta, no se adivina. Lleva el id, nunca datos de la persona. */

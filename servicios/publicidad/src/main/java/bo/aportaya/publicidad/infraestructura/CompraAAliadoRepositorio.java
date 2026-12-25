@@ -27,6 +27,7 @@ public class CompraAAliadoRepositorio {
                    p.stock_total, p.stock_reservado
               FROM publicidad.publicacion_comercial p
               JOIN publicidad.socio_comercial s ON s.id = p.socio_comercial_id AND s.estado = 'ACTIVO'
+               AND publicidad.socio_verificado(s.id)
               JOIN publicidad.pieza_creativa c ON c.id = p.pieza_creativa_id AND c.estado_moderacion = 'APROBADA'
               JOIN publicidad.anunciante a ON a.id = c.anunciante_id AND a.estado = 'ACTIVO'
                AND a.socio_comercial_id = p.socio_comercial_id
@@ -69,14 +70,37 @@ public class CompraAAliadoRepositorio {
                 .map(CompraAAliadoRepositorio::compra);
     }
 
+    /** La compra con su fila bloqueada hasta el fin de la transaccion: serializa confirmar, emitir y contar intentos. */
+    public Optional<Compra> bloqueada(DSLContext dsl, UUID compraId) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        "SELECT * FROM publicidad.compra_a_aliado WHERE id = ?::uuid FOR UPDATE", compraId))
+                .map(CompraAAliadoRepositorio::compra);
+    }
+
+    /** RETENIDA → ENTREGA_CONFIRMADA con quien y cuando; la base exige ademas el codigo usado (R-PUB-21). */
+    public boolean confirmarEntrega(DSLContext dsl, UUID compraId, UUID quien, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        UPDATE publicidad.compra_a_aliado
+                           SET estado = 'ENTREGA_CONFIRMADA', entregada_en = ?::timestamptz, entregada_por = ?::uuid,
+                               actualizada_en = ?::timestamptz
+                         WHERE id = ?::uuid AND estado = 'RETENIDA' AND cancelacion_pedida_en IS NULL
+                        """,
+                        ahora,
+                        quien,
+                        ahora,
+                        compraId)
+                == 1;
+    }
+
     /** La compra nace PENDIENTE_RETENCION; la UNIQUE de la clave es la ultima barrera contra el doble envio. */
     public void registrar(DSLContext dsl, Compra c) {
         dsl.execute(
                 """
                 INSERT INTO publicidad.compra_a_aliado
                     (id, publicacion_comercial_id, socio_comercial_id, comprada_por, cuenta_billetera_id, monto,
-                     moneda, estado, clave_idempotencia, creada_en, actualizada_en)
-                VALUES (?::uuid, ?::uuid, ?::uuid, ?::uuid, ?::uuid, ?::numeric, ?, 'PENDIENTE_RETENCION', ?, ?::timestamptz, ?::timestamptz)
+                     moneda, estado, clave_idempotencia, creada_en, actualizada_en, sucursal_socio_id)
+                VALUES (?::uuid, ?::uuid, ?::uuid, ?::uuid, ?::uuid, ?::numeric, ?, 'PENDIENTE_RETENCION', ?, ?::timestamptz, ?::timestamptz, ?::uuid)
                 """,
                 c.id(),
                 c.publicacionId(),
@@ -87,7 +111,8 @@ public class CompraAAliadoRepositorio {
                 c.moneda(),
                 c.claveIdempotencia(),
                 c.creadaEn(),
-                c.creadaEn());
+                c.creadaEn(),
+                c.sucursalId().orElse(null));
     }
 
     /** PENDIENTE_RETENCION → RETENIDA, con la retencion y su vencimiento. */
@@ -171,14 +196,7 @@ public class CompraAAliadoRepositorio {
                 == 1;
     }
 
-    /** La compra que motivo una retencion: lo que el consumidor de {@code retencion_liberada} necesita. */
-    public Optional<Compra> porRetencion(DSLContext dsl, UUID retencionId) {
-        return Optional.ofNullable(dsl.fetchOne(
-                        "SELECT * FROM publicidad.compra_a_aliado WHERE retencion_id = ?::uuid", retencionId))
-                .map(CompraAAliadoRepositorio::compra);
-    }
-
-    /** Si ese usuario representa (ACTIVO) a ese socio: el control a nivel de objeto de la confirmacion. */
+    /** Si ese usuario representa (ACTIVO) a ese socio, con cualquier rol. No alcanza para confirmar una entrega (CU-167). */
     public boolean representa(DSLContext dsl, UUID usuarioId, UUID socioId) {
         return dsl.fetchOne(
                         """
@@ -224,7 +242,7 @@ public class CompraAAliadoRepositorio {
         return estado;
     }
 
-    private static Compra compra(Record f) {
+    static Compra compra(Record f) {
         return new Compra(
                 f.get("id", UUID.class),
                 f.get("publicacion_comercial_id", UUID.class),
@@ -238,7 +256,11 @@ public class CompraAAliadoRepositorio {
                 f.get("clave_idempotencia", String.class),
                 Optional.ofNullable(f.get("expira_en", OffsetDateTime.class)),
                 Optional.ofNullable(f.get("transaccion_pago_id", UUID.class)),
-                f.get("creada_en", OffsetDateTime.class));
+                f.get("creada_en", OffsetDateTime.class),
+                Optional.ofNullable(f.get("sucursal_socio_id", UUID.class)),
+                Optional.ofNullable(f.get("motivo_cierre", String.class)),
+                Optional.ofNullable(f.get("cancelacion_pedida_en", OffsetDateTime.class)),
+                Optional.ofNullable(f.get("intentos_de_cierre", Integer.class)).orElse(0));
     }
 
     public record Oferta(UUID id, UUID socioId, BigDecimal precio, String moneda, int entregaEstimadaDias) {}
@@ -258,5 +280,9 @@ public class CompraAAliadoRepositorio {
             String claveIdempotencia,
             Optional<OffsetDateTime> expiraEn,
             Optional<UUID> transaccionPagoId,
-            OffsetDateTime creadaEn) {}
+            OffsetDateTime creadaEn,
+            Optional<UUID> sucursalId,
+            Optional<String> motivoCierre,
+            Optional<OffsetDateTime> cancelacionPedidaEn,
+            int intentosDeCierre) {}
 }

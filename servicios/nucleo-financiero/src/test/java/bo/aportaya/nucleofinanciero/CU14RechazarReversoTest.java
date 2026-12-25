@@ -53,7 +53,7 @@ class CU14RechazarReversoTest extends BaseDeNegocioPorQr {
     }
 
     private void ajenoAlNegocio(UUID quien) {
-        otros.contesta("/socios/interno/" + negocio + "/representantes/" + quien, 404, "{}");
+        otros.contesta("/socios/interno/" + negocio + "/representantes/" + quien, 404, "{\"codigo\":\"AP-VAL-05\"}");
     }
 
     private static UUID solicitudDe(Http r) {

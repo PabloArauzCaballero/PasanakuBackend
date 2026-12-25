@@ -47,6 +47,23 @@ public class PagosSinReversaDirectaRepositorio {
                         transaccionId);
     }
 
+    /**
+     * Una cuota pagada con QR entro del banco: la debita la cuenta puente de custodia, que no es de nadie, y no la billetera de una
+     * persona. Se mira el libro, que no se depura. Una pata que no se puede ver cuenta como del puente: ante la duda, no se reversa.
+     */
+    public boolean esCuotaConQr(DSLContext dsl, UUID transaccionId) {
+        return existe(
+                dsl,
+                """
+                SELECT EXISTS (
+                  SELECT 1 FROM nucleo_financiero.transaccion_billetera t
+                    JOIN nucleo_financiero.movimiento_billetera m ON m.transaccion_id = t.id AND m.sentido = 'DEBITO'
+                    LEFT JOIN nucleo_financiero.cuenta_billetera c ON c.id = m.cuenta_billetera_id
+                   WHERE t.id = ? AND t.origen_tipo = 'OBLIGACION_APORTE'
+                     AND c.usuario_id IS NULL AND c.grupo_id IS NULL AND c.socio_comercial_id IS NULL)""",
+                transaccionId);
+    }
+
     private static boolean existe(DSLContext dsl, String sql, UUID transaccionId) {
         return Boolean.TRUE.equals(dsl.fetchValue(sql, transaccionId));
     }

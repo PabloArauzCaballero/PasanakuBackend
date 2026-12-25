@@ -51,7 +51,7 @@ class CU14BeneficiarioNoDecideTest extends BaseDeNegocioPorQr {
     }
 
     private void ajenoAlNegocio(UUID quien) {
-        otros.contesta("/socios/interno/" + negocio + "/representantes/" + quien, 404, "{}");
+        otros.contesta("/socios/interno/" + negocio + "/representantes/" + quien, 404, "{\"codigo\":\"AP-VAL-05\"}");
     }
 
     private void enElGrupo(UUID grupo, UUID quien, boolean pertenece) {
@@ -185,6 +185,15 @@ class CU14BeneficiarioNoDecideTest extends BaseDeNegocioPorQr {
         otros.contesta("/socios/interno/" + negocio + "/representantes/" + otra, 500, "{}");
         assertThat(pide(otra, pago).codigo()).isEqualTo("AP-CU14-09");
         assertThat(solicitudesDe(pago)).isZero();
+
+        // Un 404 de otro (un proxy, una ruta que cambio) no dice que sea ajena.
+        otros.contesta(
+                "/socios/interno/" + negocio + "/representantes/" + cajero,
+                404,
+                "{\"status\":404,\"error\":\"Not Found\"}");
+        assertThat(pide(cajero, pago).codigo()).isEqualTo("AP-CU14-09");
+        assertThat(solicitudesDe(pago)).isZero();
+        representa(negocio, cajero, "ATENCION", "ACTIVO");
 
         ajenoAlNegocio(otra);
         UUID solicitud = solicitudDe(pide(otra, pago));

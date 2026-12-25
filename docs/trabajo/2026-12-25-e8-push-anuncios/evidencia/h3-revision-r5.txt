@@ -1,0 +1,30 @@
+H3.S1.M9 a M12 · arreglos de la revision R5 sobre #998. Cada caso se escribio primero y se vio en rojo contra el codigo
+de 2ca6c6690 (8 fallas), y despues en verde.
+
+caso                                                            antes                       ahora
+campana en USD sobre cuenta en BOB, al crear y al aprobar       se aceptaba                 AP-CU111-05
+consumo en USD ya guardado en una cuenta en BOB                 se facturaba como BOB       AP-CU114-06, sin factura
+liquidar el mes en curso, o a las 00:00 del siguiente           facturaba                   AP-CU114-04, sin factura
+consumo entrado antes del cierre                                quedaba sin cobrar          entra en la unica factura
+pedido con cuentaPorCobrarId ajeno o inventado                  se guardaba y erp no abria  AP-CU114-07, sin factura
+mes 2026-13                                                     error interno               AP-CU114-05
+cuenta abierta a mano y por el evento, 20 veces a la vez        dos cuentas                 una (R-CTB-30)
+linea agregada a una factura emitida                            se aceptaba                 R-PUB-40
+
+== Segunda vuelta · P1: una cuenta abierta a mano por otro importe tapaba la factura ==
+Regla: si la factura ya tiene cuenta, se compara importe y moneda; si difieren, el evento se rechaza
+(cola muerta, log ERROR con identificadores) y no queda marcado como atendido. Kafka y PostgreSQL reales, svc_erp.
+$ gradlew :servicios:erp:check :servicios:erp:webTest :servicios:erp:integrationTest
+erp: integrationTest 144 · test 14 · testBarrido 2 · webTest 52 (0 fallas, 0 salteadas)   BUILD SUCCESSFUL
+Contraprueba, sin comparar el importe: 11 tests completed, 3 failed (125.49, 125.51 y otro importe en otro mensaje)
+P2: consultas y procedimiento en docs/operacion/facturacion-de-publicidad.md; corridas contra PostgreSQL.
+No cubierto: el cliente (el evento no lo trae) y anular la cuenta mal abierta (no existe el documento en erp).
+
+== P2 de R1: un mismo comprobante fiscal respaldaba dos facturas ==
+R-PUB-41: índice único sobre el comprobante. R-PUB-42: la base compara importe, moneda y estado (no ANULADA ni RECHAZADA);
+publicidad no lee las tablas de tarifas. AP-CU114-08 y AP-CU114-09, con su texto en el backoffice.
+$ gradlew :servicios:publicidad:check :servicios:publicidad:webTest :servicios:publicidad:integrationTest
+publicidad: integrationTest 276 (la última sola, con todo CU114) · test 110 · testBarrido 2 · webTest 183 (0 fallas, 0 salteadas)
+Contraprueba, sin las dos reglas: 8 tests completed, 7 failed
+Humo: 164 OK, 0 FALLA, sobre base limpia y sobre base sembrada como en el CI
+No cubierto: un comprobante que se anula DESPUÉS de emitida la factura.

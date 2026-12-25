@@ -60,6 +60,9 @@ public class ConsumidorDeAportesKafka {
                     "pago {}: el saldo no alcanza; se publico aporte_no_aplicado para que aportes compense el pago",
                     aporte.pagoId());
         }
+        if (salida.resultado() == ConsumoDeAportes.Resultado.RECHAZADO_POR_CUENTA) {
+            BITACORA.warn("pago {}: la billetera de quien paga no esta operativa; se rechazo", aporte.pagoId());
+        }
         if (salida.resultado() == ConsumoDeAportes.Resultado.CANAL_SIN_BILLETERA) {
             BITACORA.warn(
                     "pago {}: el canal {} no sale de una billetera; su contrapartida entra por la conciliacion, no por"
@@ -88,7 +91,8 @@ public class ConsumidorDeAportesKafka {
                     // Opcional a proposito: los eventos publicados antes de 2026-10-16 no lo traen.
                     opcional(cuerpo, "tipo"),
                     // D34 (pacto v3): opcional; sin el, un recargo va al fondo del grupo.
-                    opcional(cuerpo, "fondoNoAlcanzo").map(Boolean::parseBoolean));
+                    opcional(cuerpo, "fondoNoAlcanzo").map(Boolean::parseBoolean),
+                    opcional(cuerpo, "participanteId").map(UUID::fromString));
         } catch (JsonProcessingException | IllegalArgumentException | ErrorDeDominio | ArithmeticException ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer: " + ilegible.getMessage(), ilegible);
         }
