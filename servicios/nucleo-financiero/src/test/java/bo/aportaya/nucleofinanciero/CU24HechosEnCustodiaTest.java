@@ -87,7 +87,7 @@ class CU24HechosEnCustodiaTest extends BaseDeCustodia {
     void laSecuenciaDelMoroso() {
         desdeCero(d -> {
             asiento(d, "D 1.1.01 1000", "H 2.1.01 1000");
-            asiento(d, "D 1.1.01 50", "H 2.1.03 50");
+            asiento(d, "D 1.1.01 200", "H 2.1.03 200");
             asiento(d, "D 2.1.01 300", "H 2.1.02 300");
             sinAviso(d, "recargo", "D 1.2.02 5", "H 2.1.03 5");
             sinAviso(d, "cobertura", "D 2.1.03 100", "H 2.1.02 100", "D 1.2.02 100", "H 2.1.03 100");
@@ -102,6 +102,31 @@ class CU24HechosEnCustodiaTest extends BaseDeCustodia {
                     .as("sin contar el camino, lo que pago falta para siempre: nadie lo pasa a la custodia")
                     .containsExactly(1, 0);
             sinAviso(d, "se castiga el resto", "D 2.1.03 40", "H 1.2.02 40");
+        });
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre: la deuda del moroso solo explica lo que le falta al fondo, no lo que les falta a las personas")
+    void laDeudaNoTapaOtroFaltante() {
+        desdeCero(d -> {
+            asiento(d, "D 1.1.01 1000", "H 2.1.01 1000");
+            asiento(d, "D 2.1.01 300", "H 2.1.02 300");
+            sinAviso(d, "recargo", "D 1.2.02 5", "H 2.1.03 5");
+            asiento(d, "D 2.1.03 100", "H 2.1.02 100", "D 1.2.02 100", "H 2.1.03 100");
+            asiento(d, "D 2.1.02 400", "H 1.1.01 400");
+            assertThat(alarma(d))
+                    .as("el fondo cubrio sin plata: se deben 700 y hay 600")
+                    .containsExactly(1, 0, 1, 0);
+            assertThat(enNegativo(d)).containsExactly(1, "2.1.03 BOB");
+            sinAviso(d, "paga el moroso", "D 1.1.02 105", "H 1.2.02 105");
+        });
+        desdeCero(d -> {
+            asiento(d, "D 1.1.01 1000", "H 2.1.01 1000");
+            asiento(d, "D 1.1.01 200", "H 2.1.03 200");
+            sinAviso(d, "cobertura", "D 2.1.03 100", "H 2.1.02 100", "D 1.2.02 100", "H 2.1.03 100");
+            asiento(d, "D 2.1.03 150", "H 1.1.01 150");
+            assertThat(alarma(d)).as("se deben 1.100 y hay 1.050").containsExactly(1, 0, 1, 0);
         });
     }
 
