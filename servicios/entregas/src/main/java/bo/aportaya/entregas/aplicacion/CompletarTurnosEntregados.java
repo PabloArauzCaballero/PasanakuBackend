@@ -1,6 +1,6 @@
 package bo.aportaya.entregas.aplicacion;
 
-import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
+import bo.aportaya.entregas.infraestructura.TurnosEntregadosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -23,11 +23,11 @@ public class CompletarTurnosEntregados {
     static final UUID PROCESO = UUID.fromString("00000000-0000-0000-0000-0000000000e7");
 
     private final Datos datos;
-    private final EntregaRepositorio entregas;
+    private final TurnosEntregadosRepositorio entregas;
     private final Outbox outbox;
     private final Reloj reloj;
 
-    public CompletarTurnosEntregados(Datos datos, EntregaRepositorio entregas, Outbox outbox, Reloj reloj) {
+    public CompletarTurnosEntregados(Datos datos, TurnosEntregadosRepositorio entregas, Outbox outbox, Reloj reloj) {
         this.datos = datos;
         this.entregas = entregas;
         this.outbox = outbox;
@@ -40,7 +40,7 @@ public class CompletarTurnosEntregados {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         UUID correlacion = UUID.fromString(traza.id());
         return datos.conContexto(ContextoSesion.deSistema(PROCESO, traza), dsl -> {
-            var pendientes = entregas.entregadasSinAviso(dsl, TurnoEntregado.TIPO, tanda);
+            var pendientes = entregas.sinAviso(dsl, TurnoEntregado.TIPO, tanda);
             pendientes.forEach(e -> TurnoEntregado.emitir(dsl, outbox, e, ahora, correlacion));
             return pendientes.size();
         });

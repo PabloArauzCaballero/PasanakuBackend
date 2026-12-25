@@ -33,7 +33,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** Un grupo de tres desde el inicio real (CU-69) hasta que termina, sobre PostgreSQL y con el rol {@code svc_grupos}. */
-class CUCicloCompletoDelGrupoTest extends BaseDeInicio {
+class CU65CicloCompletoTest extends BaseDeInicio {
 
     private record Turno(UUID id, UUID periodoId, UUID participanteId) {}
 
@@ -176,7 +176,8 @@ class CUCicloCompletoDelGrupoTest extends BaseDeInicio {
     }
 
     @Test
-    @DisplayName("Una cuota atrasada se puede pagar aunque el turno de ese período ya se haya entregado")
+    @DisplayName(
+            "Dado un período ya entregado al que le falta una cuota atrasada · Cuando se pregunta si admite el pago · Entonces lo admite, y uno cancelado no")
     void laCuotaAtrasadaSePuedePagar() {
         UUID grupo = iniciado();
         Turno primero = turnos(grupo).get(0);

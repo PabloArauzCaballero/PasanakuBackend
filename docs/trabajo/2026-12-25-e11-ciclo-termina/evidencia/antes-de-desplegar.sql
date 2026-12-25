@@ -24,10 +24,11 @@ SELECT s.id AS solicitud_id, s.estado, s.posicion, s.solicitado_en, max(e.fecha_
  WHERE e.estado = 'ENTREGADA' AND s.posicion = 'ACREEDORA'
  GROUP BY s.id ORDER BY s.solicitado_en;
 
--- 5. Devoluciones anunciadas que nadie pagó (el pago llega en otro PR). Cuántas y por cuánto, por moneda.
-SELECT payload->>'momento' AS momento, payload->>'posicion' AS posicion, payload->>'moneda' AS moneda, count(*),
-       sum((payload->>'monto')::numeric) AS total
-  FROM grupos.evento_dominio WHERE tipo = 'grupos.retiro_liquidado' GROUP BY 1, 2, 3 ORDER BY 1, 2, 3;
+-- 5. Devoluciones de retiro anunciadas que nadie pagó (el pago llega en otro PR). Una por fila.
+SELECT v.agregado_id AS solicitud_id, v.payload->>'grupoId' AS grupo_id, v.payload->>'momento' AS momento,
+       v.payload->>'posicion' AS posicion, v.ocurrido_en
+  FROM grupos.evento_dominio v
+ WHERE v.tipo = 'grupos.retiro_liquidado' AND (v.payload->>'monto')::numeric > 0 ORDER BY v.ocurrido_en;
 
 -- 6. De las anteriores, las que salieron «al instante» de un grupo que ya había arrancado: se calcularon mal.
 SELECT v.agregado_id AS solicitud_id, v.payload->>'grupoId' AS grupo_id, v.ocurrido_en
@@ -36,3 +37,16 @@ SELECT v.agregado_id AS solicitud_id, v.payload->>'grupoId' AS grupo_id, v.ocurr
    AND EXISTS (SELECT 1 FROM grupos.periodo p WHERE p.grupo_id = (v.payload->>'grupoId')::uuid
                 AND p.estado NOT IN ('PROGRAMADO', 'CANCELADO'))
  ORDER BY v.ocurrido_en;
+
+-- 7. Quien YA COBRÓ, sigue activo en un grupo sin terminar y hoy podría retirarse como si no hubiera cobrado.
+SELECT e.beneficiario_participante_id AS participante_id, e.grupo_id
+  FROM entregas.entrega_fondo e JOIN grupos.participante p ON p.id = e.beneficiario_participante_id
+  JOIN grupos.grupo g ON g.id = e.grupo_id JOIN grupos.turno t ON t.id = e.turno_id
+ WHERE e.estado = 'ENTREGADA' AND t.estado <> 'COBRADO' AND p.estado = 'ACTIVO'
+   AND g.estado IN ('CONFORMADO', 'ACTIVO', 'EN_CURSO') ORDER BY 2, 1;
+
+-- 8. Personas retiradas con cuotas vivas de períodos que vencieron DESPUÉS de irse (lo corrige el PR de aportes).
+SELECT o.participante_id, o.grupo_id, count(*) AS cuotas_vivas, count(*) FILTER (WHERE o.estado IN ('VENCIDO', 'EN_MORA')) AS en_mora
+  FROM aportes.obligacion_aporte o JOIN grupos.participante p ON p.id = o.participante_id
+ WHERE p.estado = 'RETIRADO' AND o.tipo = 'APORTE_PERIODICO' AND o.estado NOT IN ('PAGADO', 'ANULADO')
+   AND o.fecha_vencimiento > p.fecha_salida::date GROUP BY 1, 2 ORDER BY 2, 1;

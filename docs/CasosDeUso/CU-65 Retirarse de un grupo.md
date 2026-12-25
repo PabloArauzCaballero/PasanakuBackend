@@ -161,6 +161,10 @@ Dado un grupo de tres con sus tres entregas confirmadas
 Cuando corre el cierre
 Entonces los turnos quedan COBRADO, los períodos LIQUIDADO y el grupo termina una sola vez
 
+Dado un período ya entregado al que le falta una cuota atrasada
+Cuando se pregunta si admite el pago
+Entonces lo admite, y uno cancelado no
+
 Dado un grupo que todavía no arrancó
 Cuando un participante se retira
 Entonces el cupo queda LIBRE y se le devuelve lo aportado íntegro, al instante

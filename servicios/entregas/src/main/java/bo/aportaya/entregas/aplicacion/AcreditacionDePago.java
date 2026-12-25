@@ -6,6 +6,7 @@ import bo.aportaya.entregas.dominio.AsientoDeEntrega;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio.Orden;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
+import bo.aportaya.entregas.infraestructura.TurnosEntregadosRepositorio.Entregado;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
@@ -96,7 +97,11 @@ final class AcreditacionDePago {
                                                 .comoCarga()),
                         UUID.fromString(ctx.traza().id())));
         TurnoEntregado.emitir(
-                dsl, outbox, entrega, ahora, UUID.fromString(ctx.traza().id()));
+                dsl,
+                outbox,
+                new Entregado(entrega.id(), entrega.grupoId(), entrega.periodoId(), entrega.turnoId()),
+                ahora,
+                UUID.fromString(ctx.traza().id()));
 
         return new SalidaIntento(orden.id(), "ACREDITADA", numero, null, true);
     }

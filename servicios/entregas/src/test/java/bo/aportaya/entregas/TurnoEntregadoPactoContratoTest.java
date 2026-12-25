@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso.SalidaOrden;
 import bo.aportaya.entregas.aplicacion.CompletarTurnosEntregados;
-import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
+import bo.aportaya.entregas.infraestructura.TurnosEntregadosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -101,7 +101,7 @@ class TurnoEntregadoPactoContratoTest extends EscenarioDePagoTardio {
                 "DELETE FROM entregas.evento_dominio WHERE tipo = 'entregas.turno_entregado' AND agregado_id = ?",
                 hecha.entregaId());
         var completar = new CompletarTurnosEntregados(
-                new Datos(dsl), new EntregaRepositorio(), new Outbox("entregas"), Reloj.delSistema());
+                new Datos(dsl), new TurnosEntregadosRepositorio(), new Outbox("entregas"), Reloj.delSistema());
 
         while (vuelta(completar) > 0) {
             // de a una por vuelta: tambien se prueba que avanza

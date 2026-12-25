@@ -102,7 +102,7 @@ class CUCierreDelCicloDelGrupoTest extends BaseDeInicio {
         UUID sinCerrarElUltimo = enCursoConPeriodos("LIQUIDADO", "LIQUIDADO", "ABIERTO");
         UUID suspendido = enCursoConPeriodos("LIQUIDADO", "LIQUIDADO", "LIQUIDADO");
         dslFixtura.execute("UPDATE grupos.grupo SET estado = 'SUSPENDIDO' WHERE id = ?", suspendido);
-        // CONFORMADO si esta en curso (es donde lo deja el inicio): lo cubre CUCicloCompletoDelGrupoTest.
+        // CONFORMADO si esta en curso (es donde lo deja el inicio): lo cubre CU65CicloCompletoTest.
         UUID abierto = enCursoConPeriodos("LIQUIDADO", "LIQUIDADO", "LIQUIDADO");
         dslFixtura.execute("UPDATE grupos.grupo SET estado = 'ABIERTO_A_INSCRIPCION' WHERE id = ?", abierto);
 

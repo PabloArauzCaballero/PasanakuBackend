@@ -1,6 +1,6 @@
 package bo.aportaya.entregas.aplicacion;
 
-import bo.aportaya.entregas.infraestructura.EntregaRepositorio.Entrega;
+import bo.aportaya.entregas.infraestructura.TurnosEntregadosRepositorio.Entregado;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
@@ -21,15 +21,15 @@ final class TurnoEntregado {
 
     private TurnoEntregado() {}
 
-    static void emitir(DSLContext dsl, Outbox outbox, Entrega entrega, OffsetDateTime entregadoEn, UUID correlacion) {
+    static void emitir(DSLContext dsl, Outbox outbox, Entregado entrega, OffsetDateTime entregadoEn, UUID correlacion) {
         outbox.emitir(
                 dsl,
                 new EventoDominio(
                         TIPO,
                         "entrega_fondo",
-                        entrega.id(),
+                        entrega.entregaId(),
                         Map.of(
-                                "entregaId", entrega.id().toString(),
+                                "entregaId", entrega.entregaId().toString(),
                                 "grupoId", entrega.grupoId().toString(),
                                 "periodoId", entrega.periodoId().toString(),
                                 "turnoId", entrega.turnoId().toString(),
