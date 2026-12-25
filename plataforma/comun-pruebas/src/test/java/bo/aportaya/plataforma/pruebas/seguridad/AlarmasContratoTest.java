@@ -216,7 +216,7 @@ class AlarmasContratoTest {
     @Test
     @DisplayName(
             "reserva: la alarma del control de operaciones solo cuenta; no nombra personas, operaciones ni importes")
-    void elControlDeOperacionesNoIdentifica() {
+    void elControlDeOperacionesNoIdentifica() throws IOException {
         var regla = reglas().stream()
                 .filter(r -> "ALR-07".equals(r.get("id")))
                 .findFirst()
@@ -224,11 +224,14 @@ class AlarmasContratoTest {
         assertThat(List.of(regla.get("responsable_rol"), regla.get("escalamiento_rol")))
                 .as("no sale de Cumplimiento")
                 .containsExactly("OFICIAL_CUMPLIMIENTO", "COMPLIANCE_MANAGER");
-        String evidencia = String.valueOf(regla.get("evidencia"));
-        assertThat(evidencia).doesNotContain("usuario_id", "monto", "left(", "formulario AS", "r.formulario");
-        assertThat(evidencia.lines().filter(l -> l.startsWith("SELECT")))
-                .as("cada fila es un motivo y un conteo")
-                .allMatch(l -> l.matches("SELECT '[a-z_]+'( AS motivo)?, \\(SELECT count\\(\\*\\) FROM .*"));
+        assertThat(String.valueOf(regla.get("evidencia")).strip().split("\\s+FROM\\s+"))
+                .as("lee solo la función, y de ella solo conteos y desde cuándo rigen los umbrales")
+                .containsExactly(
+                        "SELECT sin_registro, sin_medir, sin_recibir, anteriores AS anteriores_informativo, umbrales_desde",
+                        "aportes.fn_ops_control_de_operaciones(:uif_dias, :uif_pendiente_horas, :uif_sin_recibir_minutos)");
+        assertThat(Files.readString(raiz.resolve("sql/40_reglas/restricciones.sql")))
+                .contains(
+                        "RETURNS TABLE (sin_registro BIGINT, sin_medir BIGINT, sin_recibir BIGINT, anteriores BIGINT, umbrales_desde DATE)");
         assertThat(String.valueOf(regla.get("evento_notificable")).toLowerCase(java.util.Locale.ROOT))
                 .doesNotContain("uif", "umbral", "sospech");
     }

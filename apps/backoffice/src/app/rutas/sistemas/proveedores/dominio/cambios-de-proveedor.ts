@@ -16,12 +16,12 @@ export const AUN_NO_HABILITADO = 'Pedir cambios todavía no está habilitado: fa
 /** E6 · Pedir, aprobar y rechazar un cambio de proveedor (CU-83). `Idempotency-Key` sale del contenido: reintentar no repite. */
 export function accionesDeCambio() {
   const http = inject(HttpClient)
-  const base = `${inject(GATEWAY)}/notificaciones/proveedores`
-  const mandar = (ruta: string, cuerpo: object) => http.post<CambioDeProveedor>(`${base}${ruta}`, cuerpo, { context: contextoIdempotente() })
+  // Las direcciones van enteras: `nucleo/tareas` las lee para saber qué cargo puede terminar cada tarea.
+  const proveedores = `${inject(GATEWAY)}/notificaciones/proveedores`
   return {
     proponer: (proveedorId: string, pedido: { accion: AccionDeProveedor; prioridad?: number; motivo: string; evidenciaMfa: string }) =>
-      mandar(`/${proveedorId}/cambios`, pedido satisfies Omit<EntradaCambioDeProveedor, 'accion'> & { accion: string }),
-    aprobar: (cambioId: string, evidenciaMfa: string) => mandar(`/cambios/${cambioId}/aprobacion`, { evidenciaMfa }),
-    rechazar: (cambioId: string, motivo: string) => mandar(`/cambios/${cambioId}/rechazo`, { motivo }),
+      http.post<CambioDeProveedor>(`${proveedores}/${proveedorId}/cambios`, pedido satisfies Omit<EntradaCambioDeProveedor, 'accion'> & { accion: string }, { context: contextoIdempotente() }),
+    aprobar: (cambioId: string, evidenciaMfa: string) => http.post<CambioDeProveedor>(`${proveedores}/cambios/${cambioId}/aprobacion`, { evidenciaMfa }, { context: contextoIdempotente() }),
+    rechazar: (cambioId: string, motivo: string) => http.post<CambioDeProveedor>(`${proveedores}/cambios/${cambioId}/rechazo`, { motivo }, { context: contextoIdempotente() }),
   }
 }

@@ -68,6 +68,41 @@ def correos_cerca_del_tope(dueno, config):
     return fallas
 
 
+# Una alarma que el rol puede leer y aun asi nunca suena no sirve: se le pone el caso que busca, y al lado uno que no lo es.
+ADMINISTRADOR = """
+INSERT INTO identidad.usuario (codigo_publico, nombres, apellidos, telefono_e164, estado, nivel_kyc, idioma, zona_horaria,
+       fecha_registro, correo_verificado_en)
+VALUES ('PRUEBA-ALR06', 'Prueba', 'Prueba', '+59100000006', 'ACTIVO', 'BASICO', 'es-BO', 'America/La_Paz', now(), {confirmado});
+INSERT INTO identidad.asignacion_rol (usuario_id, rol_id, ambito, otorgada_por, otorgada_en)
+SELECT u.id, r.id, 'GLOBAL', gen_random_uuid(), now() FROM identidad.usuario u, identidad.rol r
+ WHERE u.codigo_publico = 'PRUEBA-ALR06' AND r.codigo = 'SYSTEMS_ADMIN';"""
+OPERACION = """
+INSERT INTO nucleo_financiero.transaccion_billetera (tipo, estado, moneda, monto_total, origen_tipo, origen_id, canal,
+       clave_idempotencia, hash_registro, registrada_en)
+SELECT 'RECARGA', 'APLICADA', 'BOB', 1, 'AJUSTE', gen_random_uuid(), 'APP', 'prueba-alr07', repeat('0', 64),
+       now() - make_interval(mins => :uif_sin_recibir_minutos + ({minutos}));"""
+CASOS = [
+    ("ALR-06", "un administrador que no confirmo su correo", ADMINISTRADOR.format(confirmado="NULL"), 1),
+    ("ALR-06", "uno que si lo confirmo", ADMINISTRADOR.format(confirmado="now()"), 0),
+    ("ALR-07", "una operacion que Cumplimiento nunca recibio", OPERACION.format(minutos=1), 1),
+    ("ALR-07", "una que todavia esta a tiempo", OPERACION.format(minutos=-1), 0),
+]
+
+
+def suenan(dueno, config):
+    parametros = {k: str(v) for k, v in config["parametros"].items()}
+    fallas = []
+    for codigo, que, poner, suma in CASOS:
+        detector = next(r for r in config["reglas"] if r["id"] == codigo)["detector"]
+        def con(datos):
+            sql = f"BEGIN;\nSET LOCAL session_replication_role = replica;\n{datos}\nSET LOCAL ROLE {ROL};\n{detector};\nROLLBACK;"
+            return int(ev.consultar(dueno, sql, parametros)[-1][0])
+        antes, visto = con(""), con(poner)
+        if visto != antes + suma:
+            fallas.append(f"{codigo} con {que}: conto {visto} y se esperaba {antes + suma}")
+    return fallas
+
+
 def probar(dueno, del_rol, config):
     parametros = {k: str(v) for k, v in config["parametros"].items()}
     fallas = [f"{t}: el rol la lee directo y tiene politica de fila; usar una funcion fn_ops_*"
@@ -106,6 +141,7 @@ def main():
         del_rol = shlex.join(["env", f"PGPASSWORD={clave}", "PGOPTIONS=-c default_transaction_read_only=on", *partes, "-U", ROL])
         corridas, fallas = probar(dueno, del_rol, config)
         fallas += correos_cerca_del_tope(dueno, config)
+        fallas += suenan(dueno, config)
     finally:
         ev.consultar(dueno, "ALTER ROLE rol_alarmas NOLOGIN PASSWORD NULL", {})
     for falla in fallas:

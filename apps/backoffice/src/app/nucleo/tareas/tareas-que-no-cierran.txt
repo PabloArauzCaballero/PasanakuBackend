@@ -29,6 +29,7 @@ sin-pantalla POST /billetera/reversos/{solicitudId}/autorizacion
 sin-pantalla POST /cobranza/restricciones/{restriccionId}/levantamiento
 sin-pantalla POST /comisiones/devoluciones/{devolucionId}/autorizacion
 sin-pantalla POST /comisiones/{devengoId}/devoluciones
+sin-pantalla POST /conversaciones/soporte/atencion/tickets/{ticketId}/adjuntos
 sin-pantalla POST /cribados/{cribadoId}/resolucion
 sin-pantalla POST /cumplimiento/comites/sesiones
 sin-pantalla POST /cumplimiento/diligencias/{diligenciaId}/segunda-revision

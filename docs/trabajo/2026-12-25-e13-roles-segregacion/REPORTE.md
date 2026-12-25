@@ -36,6 +36,7 @@
 | `-h32` (sobre `-h31`, con el `-h16` nuevo de E5) | 6dba41eb8 | Revocar o quitar un permiso cierra las sesiones; rechazo de reembolsos y comisiones en la bandeja | Pedida |
 | `-h33` (sobre `-h32`, con E5 en b224b895e) | 7d98c8e87 | Vencimiento de los pedidos, antigüedad en la bandeja y siembra de TEST corregida | Pedida |
 | `claude/e13-roles-test-20261225` (`-h23` y `-h13`, sobre #1162) | 644fd0352 | **La unión para TEST.** Probada entera en el servidor y en el frente; falta Flutter. `evidencia/decima-tanda.txt` | Pedida |
+| `claude/e13-corrida-9-20261225` | la punta del PR | **La unión de las corridas 8 y 9 para TEST.** Qué trae y qué se corrigió: `evidencia/union-8-y-9.txt` | Pedida |
 | `claude/e13-aviso-superusuarios-20261225` (sobre `dev`, para TEST) | 3fec37e42 | Las alarmas críticas llegan por correo a los superusuarios (condición 173) | **Aprobada** por R4; falta la unión que dé F1 |
 | `-h19` (sobre `-h18`) | 18b1c09a4 | Preparada: no decide una identidad quien no ve el documento | No se integra hasta que decida el usuario |
 

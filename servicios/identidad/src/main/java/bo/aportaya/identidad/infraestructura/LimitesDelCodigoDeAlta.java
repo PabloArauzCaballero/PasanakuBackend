@@ -59,6 +59,24 @@ public class LimitesDelCodigoDeAlta {
                 detalle);
     }
 
+    /**
+     * El lugar para que alguien del personal confirme su correo. Sale de su parte: que las altas hayan llenado la suya no lo
+     * deja afuera. Va por la misma conexion que el codigo: si el codigo no se guarda, el lugar tampoco queda gastado.
+     */
+    UUID reservarDelPersonal(DSLContext dsl, UUID operador) {
+        if (!codigos.seEnviaPorCorreo()) {
+            return null;
+        }
+        var lugar = cupo.pedir(dsl, Parte.INTERNO, operador, null);
+        if (lugar.hay()) {
+            return lugar.reserva();
+        }
+        throw new ErrorDeNegocio(
+                CodigoError.de(1, 7),
+                "Por ahora no podemos mandar mas correos. Intenta mas tarde.",
+                Map.of("desde", lugar.desde().toString()));
+    }
+
     void verificar(DSLContext dsl, String huella, OffsetDateTime ahora, Record pol) {
         Integer dia = (Integer) dsl.fetchValue(
                 "SELECT count(*)::int FROM identidad.token_verificacion WHERE proposito = ? AND firma_hmac = ? AND emitido_en >= ?::timestamptz",
