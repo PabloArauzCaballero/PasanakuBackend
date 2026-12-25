@@ -70,6 +70,24 @@ public final class ErroresDeSoporte {
         return new Conflicto(CodigoError.de(161, 3), "El estado actual del ticket no admite ese cambio.");
     }
 
+    public static Conflicto clienteEnPlazo() {
+        return new Conflicto(
+                CodigoError.de(162, 1),
+                "El cliente todavia esta a tiempo de contestar. Espera su respuesta o su plazo.");
+    }
+
+    public static Conflicto reclamoTerminado() {
+        return new Conflicto(CodigoError.de(162, 2), "Este reclamo de entrega ya termino.");
+    }
+
+    public static Conflicto resuelveUnaParte() {
+        return new Conflicto(CodigoError.de(162, 3), "Sos parte de ese negocio: lo tiene que resolver otra persona.");
+    }
+
+    public static Conflicto reclamoSinResolver() {
+        return new Conflicto(CodigoError.de(162, 4), "Este ticket tiene un reclamo de entrega sin resolver.");
+    }
+
     public static ErrorDeNegocio operadorNoDisponible() {
         return new ErrorDeNegocio(CodigoError.de(161, 4), "Esa persona no esta disponible para atender este ticket.");
     }

@@ -9,13 +9,12 @@ import bo.aportaya.conversaciones.dominio.chat.Cursor;
 import bo.aportaya.conversaciones.dominio.puertos.OperacionesDeLaPersona;
 import bo.aportaya.conversaciones.dominio.soporte.ErroresDeSoporte;
 import bo.aportaya.conversaciones.generado.tables.records.TicketAtencionRecord;
+import bo.aportaya.conversaciones.infraestructura.soporte.CodigosDeTicket;
 import bo.aportaya.conversaciones.infraestructura.soporte.HiloDelTicketRepositorio;
 import bo.aportaya.conversaciones.infraestructura.soporte.TicketRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
-import java.security.SecureRandom;
 import java.util.Map;
 import java.util.UUID;
-import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 
 /**
@@ -26,12 +25,6 @@ import org.springframework.stereotype.Service;
 public class CU160PedirAyuda {
 
     static final String FILTRO = "mis-tickets";
-
-    /** Sin 0/O, 1/I/L ni U: el codigo se dicta por telefono. */
-    private static final String ALFABETO = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
-
-    private static final int LARGO = 8;
-    private final SecureRandom azar = new SecureRandom();
 
     /** Lo que la persona cuenta. {@code referencia}: la operacion desde la que pidio ayuda, si la hay. */
     public record Pedido(UUID idCliente, String categoria, String asunto, String descripcion, Referencia referencia) {}
@@ -45,6 +38,8 @@ public class CU160PedirAyuda {
     private final ArmadoDeTickets vistas;
     private final ParametrosDeSoporte parametros;
     private final OperacionesDeLaPersona operaciones;
+    private final CodigosDeTicket codigos;
+    private final ReclamoDelTicket reclamo;
 
     public CU160PedirAyuda(
             TransaccionDelChat tx,
@@ -55,7 +50,9 @@ public class CU160PedirAyuda {
             AvanceDelTicket avance,
             ArmadoDeTickets vistas,
             ParametrosDeSoporte parametros,
-            OperacionesDeLaPersona operaciones) {
+            OperacionesDeLaPersona operaciones,
+            CodigosDeTicket codigos,
+            ReclamoDelTicket reclamo) {
         this.tx = tx;
         this.tickets = tickets;
         this.hilo = hilo;
@@ -65,6 +62,8 @@ public class CU160PedirAyuda {
         this.vistas = vistas;
         this.parametros = parametros;
         this.operaciones = operaciones;
+        this.codigos = codigos;
+        this.reclamo = reclamo;
     }
 
     public VistaTicket abrir(Pedido pedido, ContextoSesion ctx) {
@@ -96,7 +95,7 @@ public class CU160PedirAyuda {
 
             TicketAtencionRecord t = tickets.nuevo(dsl);
             t.setId(UUID.randomUUID());
-            t.setCodigo(codigoLibre(dsl));
+            t.setCodigo(codigos.libre(dsl));
             t.setPersonaId(persona);
             t.setIdCliente(pedido.idCliente());
             t.setCategoria(pedido.categoria());
@@ -158,6 +157,7 @@ public class CU160PedirAyuda {
             var ahora = tx.ahora();
             var t = tickets.propio(dsl, ticketId, ctx.usuarioId(), true).orElseThrow(ErroresDeSoporte::noEncontrado);
             if (!"CERRADO".equals(t.getEstado())) {
+                reclamo.exigirTerminado(dsl, ticketId);
                 String antes = t.getEstado();
                 t.setEstado("CERRADO");
                 t.setPausadoDesde(null);
@@ -178,17 +178,5 @@ public class CU160PedirAyuda {
 
     public Atencion atencion() {
         return plazos.atencion(tx.ahora());
-    }
-
-    private String codigoLibre(DSLContext dsl) {
-        String codigo;
-        do {
-            var s = new StringBuilder("SOP-");
-            for (int i = 0; i < LARGO; i++) {
-                s.append(ALFABETO.charAt(azar.nextInt(ALFABETO.length())));
-            }
-            codigo = s.toString();
-        } while (tickets.existeCodigo(dsl, codigo));
-        return codigo;
     }
 }

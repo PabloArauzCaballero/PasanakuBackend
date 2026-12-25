@@ -66,6 +66,11 @@ public class TicketRepositorio {
         return uno(dsl, TICKET_ATENCION.ID.eq(id).and(TICKET_ATENCION.PERSONA_ID.ne(operador)), bloquear);
     }
 
+    /** Para lo que hace el sistema: el ticket, sea de quien sea. */
+    public Optional<TicketAtencionRecord> bloquear(DSLContext dsl, UUID id) {
+        return uno(dsl, TICKET_ATENCION.ID.eq(id), true);
+    }
+
     /** Vencidos cuyo vencimiento todavia no se aviso. SKIP LOCKED: el que alguien atiende ahora queda para la proxima. */
     public List<TicketAtencionRecord> vencidosSinAvisar(DSLContext dsl, OffsetDateTime ahora, int lote) {
         return dsl.selectFrom(TICKET_ATENCION)

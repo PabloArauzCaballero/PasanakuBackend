@@ -66,6 +66,11 @@ public class AvanceDelTicket {
                 dsl, t.getId(), t.getPersonaId(), t.getCodigo(), t.getUltimaSecuencia(), correlacion);
     }
 
+    /** Un negocio reclamo una entrega: el cliente tiene que enterarse de que su plazo ya corre (CU-162). */
+    public void reclamado(DSLContext dsl, TicketAtencionRecord t, UUID correlacion) {
+        historial.publicarReclamo(dsl, t.getId(), t.getPersonaId(), t.getCodigo(), t.getUltimaSecuencia(), correlacion);
+    }
+
     /** Una vez por vencimiento: si el plazo cambia y vuelve a vencer, se avisa de nuevo. No es un acto del historial. */
     public void vencido(DSLContext dsl, TicketAtencionRecord t, UUID correlacion) {
         t.setVencimientoAvisado(t.getProximoVencimientoEn());

@@ -158,12 +158,42 @@
 | H6.S1.M9 | La operación adjunta al ticket se confirma con su servicio dueño | si no contesta, se abre igual y el operador ve «sin verificar» | `*OperacionesDeLaPersona*`, `*CU160*`, `ng test` | HECHO |
 | H6.S1.M10 | Aviso de ticket por vencer (equipo) y «te respondieron» (persona) | un aviso por hecho, sin contenido | integración en `conversaciones` y `notificaciones` | HECHO |
 | H6.S1.M1 | Acordar el evento con E7 | esquema escrito | mensaje y contrato | HECHO |
-| H6.S1.M2 | Consumidor de miembros que alimenta `miembro_socio_chat` | lo trae E7 en su PR (`daf92d714`); acá se prueba con Kafka y el rol real | integración con Kafka, después de su PR | TODO |
-| H6.S1.M3 | Revocar corta el chat abierto | el socket se cierra | ídem | TODO |
+| H6.S1.M2 | Consumidor de miembros que alimenta `miembro_socio_chat` | lo trae E7 en su PR (`daf92d714`), con sus pruebas; el contrato es `publicidad.miembro_de_socio_actualizado` {socioId, usuarioId, rol, activo, version} | integración con Kafka y `svc_conversaciones`, cuando entre su PR | TODO |
+| H6.S1.M3 | Revocar corta el chat abierto | no le llega el mensaje siguiente y el socket cierra con 4403; el acceso devuelto recupera lo perdido | `*CU155RevocarMiembroEnVivoTest*` (acceso y réplica reales; la fila la escribe la fixtura en lugar de E7) | HECHO |
 | H6.S1.M6 | El CI de la app corre `test/conversaciones` | el job lo muestra | run de CI | HECHO |
 | H6.S1.M7 | «Mis reclamos»: lectura solo de los propios en `cumplimiento` y su pantalla | ajeno no se ve | webTest e integración | HECHO |
 | H6.S1.M11 | Lectura adelantada de R3 y T2: rol real en la prueba de avisos, bandeja además del push, tope total al confirmar la operación, rutas de tickets en el inventario de capturas | quien no tiene push se entera igual; cuatro lecturas lentas no se suman | integración de `notificaciones`, `*OperacionesDeLaPersona*`, `inventario_test.dart` | HECHO |
 | H6.S1.M12 | Los avisos de soporte cruzan por Kafka entre los dos servicios | el evento real llega a la bandeja | recorrido con los dos servicios | HECHO |
+
+## H7 — Reclamo del negocio antes de los 7 días (PR aparte, rama `-h3`)
+**CA:** Dado un negocio que entregó y un cliente que no muestra el código, cuando el negocio reclama, entonces el dinero sigue retenido, el cliente se entera y tiene 3 días hábiles para contestar, y una persona de soporte decide una sola vez a quién le corresponde. Nunca se resuelve solo.
+**DoD:** suite de `conversaciones` y `notificaciones`, `ng test`, `flutter test`, capturas en tres anchos y dos temas, gates.
+**Decidido por el usuario (lo transmite la orquestadora):** retenido hasta que resuelva soporte; 3 días hábiles, configurable; alarma de soporte a los 3; si no contesta, decide soporte.
+**Contra dobles (regla 65):** los eventos de `publicidad` (E3) y la congelación del núcleo (E11) no existen todavía.
+**Estado:** EN CURSO
+
+### H7.S1 — Servidor
+**CA:** el caso se abre, se contesta, se resuelve y se cierra una sola vez aunque los eventos se repitan. **DoD:** integración con `svc_conversaciones`. **Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | Contrato de los tres eventos con E3 y E11 | nombres y campos escritos | `contratos/eventos` y mensajes | HECHO |
+| H7.S1.M2 | Tabla `reclamo_entrega` y restricción R-TKT-05 | una resolución no se reescribe; el ticket no se cierra con el reclamo abierto | `aplicar.sql` ×2, humo, deriva | TODO |
+| H7.S1.M3 | Abrir desde el evento: ticket del cliente con el plazo que fija publicidad (3 días hábiles) | repetido no abre otro; el cliente recibe aviso | `*CU162*` | HECHO |
+| H7.S1.M4 | El cliente contesta en el hilo o desde su compra | pasa a revisión y corre el plazo de soporte | `*CU162*` | HECHO |
+| H7.S1.M5 | Soporte resuelve NEGOCIO o CLIENTE con motivo | una vez; no antes de que conteste o venza si es a favor del negocio; no alguien de ese negocio | `*CU162*`, `*WebTest*` | HECHO |
+| H7.S1.M6 | Cierre por entrega con código | cierra sin decisión; si ya se resolvió, no cambia nada | `*CU162*` | HECHO |
+
+### H7.S2 — Pantallas
+**CA:** el cliente entiende qué se le pide y hasta cuándo; el operador ve lo necesario para decidir. **DoD:** pruebas y capturas. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H7.S2.M1 | Backoffice: tarjeta del reclamo y diálogo para resolver | sin motivo no envía; el rechazo se explica | `ng test` | TODO |
+| H7.S2.M2 | App: el hilo explica el reclamo, el plazo y que no se puede cancelar | se ve y se puede contestar | `flutter test test/widget/soporte` | TODO |
+| H7.S2.M3 | Capturas miradas | tres anchos, dos temas | guiones de capturas | TODO |
+| H7.S2.M4 | Regresión y reporte | todo en verde | suites y gates | TODO |
+
 | H6.S1.M5 | Los adjuntos del chat también se sirven por el servicio | ídem H5.S1.M5 | webTest | HECHO |
 
 ## Riesgos y bloqueos previstos

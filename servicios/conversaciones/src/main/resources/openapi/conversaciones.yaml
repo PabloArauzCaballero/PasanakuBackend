@@ -1442,7 +1442,43 @@ paths:
         '404':
           description: El ticket no existe o no es de quien pide (BOLA)
         '409':
-          description: AP-CU161-02 TICKET_DE_OTRO_OPERADOR · AP-CU161-03 TRANSICION_NO_ADMITIDA
+          description: AP-CU161-02 TICKET_DE_OTRO_OPERADOR · AP-CU161-03 TRANSICION_NO_ADMITIDA · AP-CU162-04 RECLAMO_SIN_RESOLVER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin permiso TICKET_ATENDER
+        '401':
+          description: Sin sesion
+
+  /conversaciones/soporte/atencion/tickets/{ticketId}/reclamo-de-entrega/resolucion:
+    post:
+      operationId: resolverReclamoDeEntrega  # CU-162
+      summary: Decide a quien le corresponde el dinero retenido de una compra
+      description: >-
+        Solo si el ticket tiene un reclamo de entrega. Una vez: repetir la misma decision devuelve la que quedo. El motivo
+        va al hilo y lo lee el cliente. No mueve dinero: publica la decision.
+      parameters:
+        - $ref: '#/components/parameters/TicketId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionDeEntrega' }
+      responses:
+        '200':
+          description: Resuelto
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TicketEnAtencion' }
+        '404':
+          description: El ticket no existe, es de quien pide o no tiene un reclamo de entrega
+        '409':
+          description: >-
+            AP-CU161-02 TICKET_DE_OTRO_OPERADOR · AP-CU162-01 CLIENTE_EN_PLAZO · AP-CU162-02 RECLAMO_YA_TERMINADO ·
+            AP-CU162-03 RESUELVE_UNA_PARTE
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1686,6 +1722,7 @@ components:
         ultimoMovimientoEn: { type: string, format: date-time }
         resueltoEn: { type: string, format: date-time }
         cerradoEn: { type: string, format: date-time }
+        reclamoDeEntrega: { $ref: '#/components/schemas/ReclamoDeEntrega' }
     PaginaDeTickets:
       type: object
       additionalProperties: false
@@ -1778,6 +1815,7 @@ components:
             «es de otra persona».
         resueltoEn: { type: string, format: date-time }
         cerradoEn: { type: string, format: date-time }
+        reclamoDeEntrega: { $ref: '#/components/schemas/ReclamoDeEntrega' }
     PaginaDeBandeja:
       type: object
       additionalProperties: false
@@ -1806,6 +1844,34 @@ components:
       properties:
         estado: { type: string, enum: [EN_ATENCION, ESPERANDO_PERSONA, RESUELTO, CERRADO] }
         mensaje: { type: string, minLength: 1, maxLength: 4000, description: Obligatorio al resolver y al esperar sin haber respondido; lo recibe la persona }
+    ReclamoDeEntrega:
+      type: object
+      additionalProperties: false
+      required: [reclamoId, socioId, motivo, monto, moneda, estado, venceRespuestaEn]
+      description: >-
+        Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se
+        puede cancelar mientras no termine.
+      properties:
+        reclamoId: { type: string, format: uuid }
+        socioId: { type: string, format: uuid }
+        motivo: { type: string, maxLength: 1000, description: Lo que escribio el negocio }
+        monto: { type: string, pattern: '^[0-9]{1,12}\.[0-9]{2}$', description: Cadena decimal en la moneda de `moneda` }
+        moneda: { type: string, pattern: '^[A-Z]{3}$' }
+        estado: { type: string, enum: [ESPERANDO_CLIENTE, EN_REVISION, RESUELTO, CERRADO] }
+        venceRespuestaEn: { type: string, format: date-time, description: Hasta cuando el cliente puede contestar con garantia de ser escuchado }
+        respondidoEn: { type: string, format: date-time }
+        resolucion: { $ref: '#/components/schemas/ResolucionDeEntrega' }
+        terminadoEn: { type: string, format: date-time }
+    ResolucionDeEntrega:
+      type: string
+      enum: [NEGOCIO, CLIENTE]
+    EntradaResolucionDeEntrega:
+      type: object
+      additionalProperties: false
+      required: [resolucion, motivo]
+      properties:
+        resolucion: { $ref: '#/components/schemas/ResolucionDeEntrega' }
+        motivo: { type: string, minLength: 10, maxLength: 1000, description: Lo lee el cliente en el hilo }
     EntradaNota:
       type: object
       additionalProperties: false

@@ -197,5 +197,20 @@ CREATE INDEX IF NOT EXISTS ix_adjunto_ticket_subido_por
 CREATE INDEX IF NOT EXISTS ix_adjunto_ticket_estado
   ON conversaciones.adjunto_ticket (estado);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reclamo_entrega_ticket_atencion_id
+  ON conversaciones.reclamo_entrega (ticket_atencion_id);
+
+CREATE INDEX IF NOT EXISTS ix_reclamo_entrega_compra_id
+  ON conversaciones.reclamo_entrega (compra_id);
+
+CREATE INDEX IF NOT EXISTS ix_reclamo_entrega_socio_comercial_id
+  ON conversaciones.reclamo_entrega (socio_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_reclamo_entrega_cliente_id
+  ON conversaciones.reclamo_entrega (cliente_id);
+
+CREATE INDEX IF NOT EXISTS ix_reclamo_entrega_estado
+  ON conversaciones.reclamo_entrega (estado);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_operador_soporte_operador_id
   ON conversaciones.operador_soporte (operador_id);

@@ -12714,6 +12714,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
         }
       ]
     },
@@ -12742,7 +12749,19 @@
       "abiertoEn": "2026-10-20T14:30:00Z",
       "ultimoMovimientoEn": "2026-10-20T14:30:00Z",
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "cerradoEn": "2026-10-20T14:30:00Z"
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      }
     },
     "decisiones": [
       {
@@ -13031,6 +13050,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
         }
       ]
     },
@@ -13052,7 +13078,19 @@
       "abiertoEn": "2026-10-20T14:30:00Z",
       "ultimoMovimientoEn": "2026-10-20T14:30:00Z",
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "cerradoEn": "2026-10-20T14:30:00Z"
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      }
     },
     "decisiones": [
       {
@@ -13881,6 +13919,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
         }
       ]
     },
@@ -13902,7 +13947,19 @@
       "abiertoEn": "2026-10-20T14:30:00Z",
       "ultimoMovimientoEn": "2026-10-20T14:30:00Z",
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "cerradoEn": "2026-10-20T14:30:00Z"
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      }
     },
     "decisiones": [
       {
@@ -14425,6 +14482,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
         }
       ]
     },
@@ -14461,7 +14525,19 @@
       "vencido": true,
       "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "cerradoEn": "2026-10-20T14:30:00Z"
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      }
     },
     "decisiones": [
       {
@@ -15415,6 +15491,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
         }
       ]
     },
@@ -15451,7 +15534,19 @@
       "vencido": true,
       "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "cerradoEn": "2026-10-20T14:30:00Z"
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      }
     },
     "decisiones": [
       {
@@ -15719,6 +15814,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
         }
       ]
     },
@@ -15756,7 +15858,19 @@
       "vencido": true,
       "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "cerradoEn": "2026-10-20T14:30:00Z"
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      }
     },
     "decisiones": [
       {
@@ -16030,6 +16144,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
         }
       ]
     },
@@ -16067,7 +16188,19 @@
       "vencido": true,
       "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "cerradoEn": "2026-10-20T14:30:00Z"
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      }
     },
     "decisiones": [
       {
@@ -16335,6 +16468,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
         }
       ]
     },
@@ -16372,7 +16512,19 @@
       "vencido": true,
       "referenciaVerificada": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
-      "cerradoEn": "2026-10-20T14:30:00Z"
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      }
     },
     "decisiones": [
       {
@@ -16402,7 +16554,337 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU161-02 TICKET_DE_OTRO_OPERADOR · AP-CU161-03 TRANSICION_NO_ADMITIDA",
+        "condicion": "AP-CU161-02 TICKET_DE_OTRO_OPERADOR · AP-CU161-03 TRANSICION_NO_ADMITIDA · AP-CU162-04 RECLAMO_SIN_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-resolverReclamoDeEntrega",
+    "servicio": "conversaciones",
+    "metodo": "POST",
+    "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/reclamo-de-entrega/resolucion",
+    "operationId": "resolverReclamoDeEntrega",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Decide a quien le corresponde el dinero retenido de una compra",
+    "explicacionNegocio": "Solo si el ticket tiene un reclamo de entrega. Una vez: repetir la misma decision devuelve la que quedo. El motivo va al hilo y lo lee el cliente. No mueve dinero: publica la decision.",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `resolverReclamoDeEntrega`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `resolverReclamoDeEntrega`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `ticket_atencion` al invocar `resolverReclamoDeEntrega`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "reclamo_entrega",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `reclamo_entrega` al invocar `resolverReclamoDeEntrega`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaResolucionDeEntrega",
+      "campos": [
+        {
+          "nombre": "resolucion",
+          "tipo": "ResolucionDeEntrega",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: NEGOCIO, CLIENTE",
+          "descripcion": "Campo resolucion de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 1000",
+          "descripcion": "Lo lee el cliente en el hilo"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "TicketEnAtencion",
+      "campos": [
+        {
+          "nombre": "ticketId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ticketId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 12",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "personaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Para abrir su ficha en Participantes; aca no viaja ningun otro dato suyo"
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "CategoriaDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACCESO, SEGURIDAD, PAGOS, GRUPO",
+          "descripcion": "Campo categoria de la operación"
+        },
+        {
+          "nombre": "asunto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo asunto de la operación"
+        },
+        {
+          "nombre": "prioridad",
+          "tipo": "PrioridadDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BAJA, MEDIA, ALTA, URGENTE",
+          "descripcion": "Campo prioridad de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "EstadoDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ABIERTO, EN_ATENCION, ESPERANDO_PERSONA, RESUELTO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "asignadoAMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo asignadoAMi de la operación"
+        },
+        {
+          "nombre": "operador",
+          "tipo": "OperadorDeSoporte",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo operador de la operación"
+        },
+        {
+          "nombre": "referencia",
+          "tipo": "ReferenciaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La operacion desde la que se pidio ayuda. Al abrir se le pregunta a su servicio dueno si es de esa persona; si no se puede confirmar, el ticket se abre igual y quien atiende lo ve en `referenciaVerificada`."
+        },
+        {
+          "nombre": "ultimaSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaSecuencia de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "noLeidos",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo noLeidos de la operación"
+        },
+        {
+          "nombre": "abiertoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo abiertoEn de la operación"
+        },
+        {
+          "nombre": "ultimoMovimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ultimoMovimientoEn de la operación"
+        },
+        {
+          "nombre": "vencePrimeraRespuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vencePrimeraRespuestaEn de la operación"
+        },
+        {
+          "nombre": "primeraRespuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo primeraRespuestaEn de la operación"
+        },
+        {
+          "nombre": "venceResolucionEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceResolucionEn de la operación"
+        },
+        {
+          "nombre": "proximoVencimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente en pausa"
+        },
+        {
+          "nombre": "vencido",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vencido de la operación"
+        },
+        {
+          "nombre": "referenciaVerificada",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si hay `referencia`. false es «no se pudo confirmar» (el dueno no contesto, o es una operacion vieja), no «es de otra persona»."
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "cerradoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo cerradoEn de la operación"
+        },
+        {
+          "nombre": "reclamoDeEntrega",
+          "tipo": "ReclamoDeEntrega",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un negocio dice que entrego una compra y no recibio el codigo (CU-162). El dinero sigue retenido y la compra no se puede cancelar mientras no termine."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "resolucion": "NEGOCIO",
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "ticketId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "personaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "categoria": "ACCESO",
+      "asunto": "Ejemplo de texto",
+      "prioridad": "BAJA",
+      "estado": "ABIERTO",
+      "asignadoAMi": true,
+      "operador": {
+        "operadorId": {},
+        "alias": {},
+        "soyYo": {}
+      },
+      "referencia": {
+        "tipo": {},
+        "id": {}
+      },
+      "ultimaSecuencia": 0,
+      "version": 0,
+      "noLeidos": 0,
+      "abiertoEn": "2026-10-20T14:30:00Z",
+      "ultimoMovimientoEn": "2026-10-20T14:30:00Z",
+      "vencePrimeraRespuestaEn": "2026-10-20T14:30:00Z",
+      "primeraRespuestaEn": "2026-10-20T14:30:00Z",
+      "venceResolucionEn": "2026-10-20T14:30:00Z",
+      "proximoVencimientoEn": "2026-10-20T14:30:00Z",
+      "vencido": true,
+      "referenciaVerificada": true,
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "cerradoEn": "2026-10-20T14:30:00Z",
+      "reclamoDeEntrega": {
+        "reclamoId": {},
+        "socioId": {},
+        "motivo": {},
+        "monto": {},
+        "moneda": {},
+        "estado": {},
+        "venceRespuestaEn": {},
+        "respondidoEn": {},
+        "resolucion": {},
+        "terminadoEn": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Resuelto",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe, es de quien pide o no tiene un reclamo de entrega",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU161-02 TICKET_DE_OTRO_OPERADOR · AP-CU162-01 CLIENTE_EN_PLAZO · AP-CU162-02 RECLAMO_YA_TERMINADO · AP-CU162-03 RESUELVE_UNA_PARTE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

@@ -80,6 +80,16 @@ public class HistorialDelTicketRepositorio {
 
     /** {@code aportaya.conversaciones.ticket_respondido}: el push a la persona. Sin texto ni quien respondio. */
     public void publicarRespuesta(DSLContext dsl, UUID ticket, UUID persona, String codigo, long secuencia, UUID corr) {
+        avisarALaPersona(dsl, ticket, persona, codigo, secuencia, "RESPUESTA", corr);
+    }
+
+    /** El mismo aviso, cuando lo nuevo no es un mensaje sino un reclamo que espera su respuesta. */
+    public void publicarReclamo(DSLContext dsl, UUID ticket, UUID persona, String codigo, long secuencia, UUID corr) {
+        avisarALaPersona(dsl, ticket, persona, codigo, secuencia, "RECLAMO_DE_ENTREGA", corr);
+    }
+
+    private void avisarALaPersona(
+            DSLContext dsl, UUID ticket, UUID persona, String codigo, long secuencia, String novedad, UUID corr) {
         outbox.emitir(
                 dsl,
                 new EventoDominio(
@@ -90,7 +100,8 @@ public class HistorialDelTicketRepositorio {
                                 "ticketId", ticket.toString(),
                                 "personaId", persona.toString(),
                                 "codigo", codigo,
-                                "secuencia", String.valueOf(secuencia)),
+                                "secuencia", String.valueOf(secuencia),
+                                "novedad", novedad),
                         corr));
     }
 

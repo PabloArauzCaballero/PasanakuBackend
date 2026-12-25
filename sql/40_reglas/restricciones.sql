@@ -5151,6 +5151,60 @@ ALTER TABLE conversaciones.ticket_atencion
   AND ((estado = 'CERRADO') = (cerrado_en IS NOT NULL))
   AND ((referencia_tipo IS NULL) = (referencia_id IS NULL)));
 
+-- R-TKT-05 · una sola resolucion, de alguien que no es parte, y el ticket espera al reclamo.
+ALTER TABLE conversaciones.reclamo_entrega DROP CONSTRAINT IF EXISTS ck_reclamo_entrega_coherente;
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT ck_reclamo_entrega_coherente CHECK (
+      ((estado = 'RESUELTO') = (resolucion IS NOT NULL))
+  AND ((resolucion IS NULL) = (motivo_resolucion IS NULL))
+  AND ((resolucion IS NULL) = (resuelto_por IS NULL))
+  AND ((resolucion IS NULL) = (resuelto_en IS NULL))
+  AND ((estado = 'CERRADO') = (causa_cierre IS NOT NULL))
+  AND ((causa_cierre IS NULL) = (cerrado_en IS NULL))
+  AND (estado <> 'EN_REVISION' OR respondido_en IS NOT NULL));
+ALTER TABLE conversaciones.reclamo_entrega DROP CONSTRAINT IF EXISTS ck_reclamo_entrega_no_es_parte;
+ALTER TABLE conversaciones.reclamo_entrega
+  ADD CONSTRAINT ck_reclamo_entrega_no_es_parte CHECK (
+      cliente_id <> abierto_por
+  AND (resuelto_por IS NULL OR (resuelto_por <> cliente_id AND resuelto_por <> abierto_por)));
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_reclamo_guardas() RETURNS trigger AS $$
+BEGIN
+  IF OLD.estado IN ('RESUELTO', 'CERRADO') THEN
+    RAISE EXCEPTION 'R-TKT-05: el reclamo de entrega % ya termino y no se reescribe', OLD.id;
+  END IF;
+  IF NEW.ticket_atencion_id IS DISTINCT FROM OLD.ticket_atencion_id
+     OR NEW.compra_id IS DISTINCT FROM OLD.compra_id OR NEW.cliente_id IS DISTINCT FROM OLD.cliente_id
+     OR NEW.socio_comercial_id IS DISTINCT FROM OLD.socio_comercial_id
+     OR NEW.abierto_por IS DISTINCT FROM OLD.abierto_por OR NEW.motivo IS DISTINCT FROM OLD.motivo
+     OR NEW.monto IS DISTINCT FROM OLD.monto OR NEW.moneda IS DISTINCT FROM OLD.moneda
+     OR NEW.vence_respuesta_en IS DISTINCT FROM OLD.vence_respuesta_en
+     OR NEW.abierto_en IS DISTINCT FROM OLD.abierto_en THEN
+    RAISE EXCEPTION 'R-TKT-05: el reclamo de entrega % no cambia de partes, importe ni plazo', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_reclamo_entrega_guardas ON conversaciones.reclamo_entrega;
+CREATE TRIGGER tg_reclamo_entrega_guardas
+  BEFORE UPDATE ON conversaciones.reclamo_entrega
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_reclamo_guardas();
+
+CREATE OR REPLACE FUNCTION conversaciones.fn_tkt_espera_al_reclamo() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado IN ('RESUELTO', 'CERRADO') AND NEW.estado IS DISTINCT FROM OLD.estado
+     AND EXISTS (SELECT 1 FROM conversaciones.reclamo_entrega r
+                  WHERE r.ticket_atencion_id = NEW.id AND r.estado IN ('ESPERANDO_CLIENTE', 'EN_REVISION')) THEN
+    RAISE EXCEPTION 'R-TKT-05: el ticket % tiene un reclamo de entrega sin resolver', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_ticket_atencion_espera_al_reclamo ON conversaciones.ticket_atencion;
+CREATE TRIGGER tg_ticket_atencion_espera_al_reclamo
+  BEFORE UPDATE OF estado ON conversaciones.ticket_atencion
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_tkt_espera_al_reclamo();
+
 
 -- ---------------------------------------------------------------------
 -- R-INV — Inversiones voluntarias

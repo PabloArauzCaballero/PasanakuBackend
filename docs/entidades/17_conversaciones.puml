@@ -396,6 +396,43 @@ package "Soporte (ADR-075)" {
     - creadoEn: Instant
   }
 
+  enum EstadoReclamoEntrega {
+    ESPERANDO_CLIENTE
+    EN_REVISION
+    RESUELTO
+    CERRADO
+  }
+
+  enum ResolucionDeEntrega {
+    NEGOCIO
+    CLIENTE
+  }
+
+  class ReclamoEntrega <<AR>> {
+    - id: UUID
+    - ticketAtencionId: UUID
+    - compraId: UUID
+    - socioComercialId: UUID
+    - clienteId: UUID
+    - abiertoPor: UUID
+    - motivo: String
+    - monto: Dinero
+    - moneda: Moneda
+    - estado: EstadoReclamoEntrega
+    - venceRespuestaEn: Instant
+    - respondidoEn: Instant
+    - resolucion: ResolucionDeEntrega
+    - motivoResolucion: String
+    - resueltoPor: UUID
+    - resueltoEn: Instant
+    - causaCierre: String
+    - cerradoEn: Instant
+    - abiertoEn: Instant
+    + responder()
+    + resolver(operador, resolucion, motivo)
+    + cerrar(causa)
+  }
+
   class OperadorSoporte {
     - id: UUID
     - operadorId: UUID
@@ -408,6 +445,7 @@ TicketAtencion "1" *-- "1..*" MensajeTicket
 TicketAtencion "1" *-- "0..*" NotaTicket
 TicketAtencion "1" *-- "1..*" EventoTicket
 MensajeTicket "1" *-- "0..1" AdjuntoTicket
+TicketAtencion "1" *-- "0..1" ReclamoEntrega
 Conversacion "1" *-- "1..*" ParticipanteConversacion
 Conversacion "1" *-- "0..*" MensajeChat
 Conversacion "1" *-- "0..*" EventoConversacion
@@ -660,6 +698,29 @@ entity "adjunto_ticket" as adjticket {
   creado_en : TIMESTAMPTZ
 }
 
+entity "reclamo_entrega" as recentrega {
+  * id : UUID <<PK>>
+  --
+  # ticket_atencion_id : UUID <<FK, UQ>>
+  compra_id : UUID <<IDX>>
+  socio_comercial_id : UUID <<IDX>>
+  # cliente_id : UUID <<FK, IDX>>
+  # abierto_por : UUID <<FK>>
+  motivo : VARCHAR(1000)
+  monto : DECIMAL(14,2) <<CK: >= 0>>
+  moneda : CHAR(3)
+  estado : VARCHAR(20) <<CK, IDX>>
+  vence_respuesta_en : TIMESTAMPTZ
+  respondido_en : TIMESTAMPTZ <<NULL>>
+  resolucion : VARCHAR(10) <<CK, NULL>>
+  motivo_resolucion : VARCHAR(1000) <<NULL>>
+  # resuelto_por : UUID <<FK, NULL>>
+  resuelto_en : TIMESTAMPTZ <<NULL>>
+  causa_cierre : VARCHAR(40) <<NULL>>
+  cerrado_en : TIMESTAMPTZ <<NULL>>
+  abierto_en : TIMESTAMPTZ
+}
+
 entity "operador_soporte" as opsoporte {
   * id : UUID <<PK>>
   --
@@ -673,6 +734,7 @@ ticket ||--o{ nota : "notas internas"
 ticket ||--|{ evticket : "historial"
 ticket ||--o{ adjticket : "adjuntos subidos"
 msjticket ||--o| adjticket : "adjunto"
+ticket ||--o| recentrega : "reclamo de entrega"
 
 note right of nota
   La persona NUNCA recibe una nota: tabla aparte, sin ruta de

@@ -139,3 +139,4 @@ Entonces se abre igual y el operador lo ve sin verificar
 ## Ver también
 
 [[ADR-075 Motor de soporte]] · [[CU-161 Atender los tickets de soporte]] · [[CU-52 Atender un reclamo en plazo]]
+- [[CU-162 Resolver el reclamo de entrega de un negocio]]

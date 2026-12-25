@@ -9,19 +9,24 @@ import bo.aportaya.conversaciones.aplicacion.soporte.CU160PedirAyuda;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU160PedirAyuda.Pedido;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU161Atender;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU161Bandeja;
+import bo.aportaya.conversaciones.aplicacion.soporte.CU162AbrirReclamoDeEntrega;
+import bo.aportaya.conversaciones.aplicacion.soporte.CU162ResolverReclamoDeEntrega;
 import bo.aportaya.conversaciones.aplicacion.soporte.LimitesDeSoporte;
 import bo.aportaya.conversaciones.aplicacion.soporte.MantenimientoDeSoporte;
 import bo.aportaya.conversaciones.aplicacion.soporte.ParametrosDeSoporte;
 import bo.aportaya.conversaciones.aplicacion.soporte.ParametrosDeSoporte.Plazos;
 import bo.aportaya.conversaciones.aplicacion.soporte.PlazosDelTicket;
+import bo.aportaya.conversaciones.aplicacion.soporte.ReclamoDelTicket;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaMensaje;
 import bo.aportaya.conversaciones.aplicacion.tiempo_real.DifusionDeSoporte;
 import bo.aportaya.conversaciones.dominio.soporte.FiltroDeBandeja;
 import bo.aportaya.conversaciones.dominio.soporte.HorarioDeAtencion;
 import bo.aportaya.conversaciones.infraestructura.chat.RastroDeLecturas;
+import bo.aportaya.conversaciones.infraestructura.soporte.CodigosDeTicket;
 import bo.aportaya.conversaciones.infraestructura.soporte.HiloDelTicketRepositorio;
 import bo.aportaya.conversaciones.infraestructura.soporte.HistorialDelTicketRepositorio;
 import bo.aportaya.conversaciones.infraestructura.soporte.OperadorRepositorio;
+import bo.aportaya.conversaciones.infraestructura.soporte.ReclamoDeEntregaRepositorio;
 import bo.aportaya.conversaciones.infraestructura.soporte.TicketRepositorio;
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -50,6 +55,8 @@ abstract class BaseDeSoporte extends BaseDelChat {
     CU161Atender atender;
     CU161Bandeja bandeja;
     AdjuntosDelTicket fotos;
+    CU162AbrirReclamoDeEntrega reclamar;
+    CU162ResolverReclamoDeEntrega resolver;
     MantenimientoDeSoporte mantenimiento;
     final List<DifusionDeSoporte.Novedad> avisos = new CopyOnWriteArrayList<>();
 
@@ -68,16 +75,32 @@ abstract class BaseDeSoporte extends BaseDelChat {
         var hilo = new HiloDelTicketRepositorio();
         var historial = new HistorialDelTicketRepositorio();
         var operadores = new OperadorRepositorio();
-        var vistas = new ArmadoDeTickets(tickets, hilo, operadores);
+        var reclamos = new ReclamoDeEntregaRepositorio();
+        var codigos = new CodigosDeTicket(tickets);
+        var vistas = new ArmadoDeTickets(tickets, hilo, operadores, reclamos);
         var plazos = new PlazosDelTicket(p, horario);
         var limites = new LimitesDeSoporte(hilo, p);
+        var reclamo = new ReclamoDelTicket(reclamos, plazos);
         var fabrica = new StaticListableBeanFactory();
         fabrica.addBean("difusion", (DifusionDeSoporte) avisos::add);
         var avance = new AvanceDelTicket(historial, fabrica.getBeanProvider(DifusionDeSoporte.class));
         pedir = new CU160PedirAyuda(
-                tx, tickets, hilo, limites, plazos, avance, vistas, p, (tipo, id, quien) -> suyas.contains(id));
-        conversar = new CU160Conversar(tx, tickets, hilo, limites, plazos, avance, vistas, new RastroDeLecturas());
-        atender = new CU161Atender(tx, tickets, historial, operadores, conversar, plazos, avance, vistas, p);
+                tx,
+                tickets,
+                hilo,
+                limites,
+                plazos,
+                avance,
+                vistas,
+                p,
+                (tipo, id, quien) -> suyas.contains(id),
+                codigos,
+                reclamo);
+        conversar =
+                new CU160Conversar(tx, tickets, hilo, limites, plazos, avance, vistas, new RastroDeLecturas(), reclamo);
+        atender = new CU161Atender(tx, tickets, historial, operadores, conversar, plazos, avance, vistas, p, reclamo);
+        reclamar = new CU162AbrirReclamoDeEntrega(tx, tickets, hilo, reclamos, codigos, conversar, avance, p);
+        resolver = new CU162ResolverReclamoDeEntrega(tx, tickets, reclamos, miembros, conversar, avance, vistas);
         bandeja = new CU161Bandeja(tx, tickets, historial, operadores, vistas, p, new RastroDeLecturas());
         fotos = new AdjuntosDelTicket(
                 tx,

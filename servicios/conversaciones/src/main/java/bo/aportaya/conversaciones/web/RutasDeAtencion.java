@@ -5,6 +5,7 @@ import bo.aportaya.conversaciones.aplicacion.soporte.CU160Conversar;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU160Conversar.Lado;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU161Atender;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU161Bandeja;
+import bo.aportaya.conversaciones.aplicacion.soporte.CU162ResolverReclamoDeEntrega;
 import bo.aportaya.conversaciones.aplicacion.tiempo_real.CU153EmitirBoleto;
 import bo.aportaya.conversaciones.dominio.soporte.FiltroDeBandeja;
 import bo.aportaya.conversaciones.dominio.tiempo_real.AmbitoDeBoleto;
@@ -19,6 +20,7 @@ import bo.aportaya.conversaciones.web.generado.modelo.EntradaNota;
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaOperador;
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaPrioridad;
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaReasignacion;
+import bo.aportaya.conversaciones.web.generado.modelo.EntradaResolucionDeEntrega;
 import bo.aportaya.conversaciones.web.generado.modelo.EstadoDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.ListaDeOperadores;
 import bo.aportaya.conversaciones.web.generado.modelo.MensajeDeTicket;
@@ -51,17 +53,20 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
 
     private ObjectProvider<CU161Bandeja> bandeja;
     private ObjectProvider<CU161Atender> atender;
+    private ObjectProvider<CU162ResolverReclamoDeEntrega> resolver;
     private RespuestasDelTicket hilo;
 
     @Autowired
     void conAtencion(
             ObjectProvider<CU161Bandeja> bandeja,
             ObjectProvider<CU161Atender> atender,
+            ObjectProvider<CU162ResolverReclamoDeEntrega> resolver,
             ObjectProvider<CU160Conversar> conversar,
             ObjectProvider<AdjuntosDelTicket> adjuntos,
             ObjectProvider<CU153EmitirBoleto> boletos) {
         this.bandeja = bandeja;
         this.atender = atender;
+        this.resolver = resolver;
         this.hilo =
                 new RespuestasDelTicket(conversar, adjuntos, boletos, this::sesion, RutasDeMensajes::ipDeLaPeticion);
     }
@@ -165,6 +170,16 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
         Traza.marcarCasoDeUso("CU-161", ticketId.toString());
         return ResponseEntity.ok(MapeoDeSoporte.enAtencion(atender.getObject()
                 .cambiarEstado(ticketId, e.getEstado().getValue(), e.getMensaje(), sesion().actual())));
+    }
+
+    @Override
+    @Permiso("TICKET_ATENDER")
+    public ResponseEntity<TicketEnAtencion> resolverReclamoDeEntrega(UUID ticketId, EntradaResolucionDeEntrega e) {
+        Traza.marcarCasoDeUso("CU-162", ticketId.toString());
+        var salida = CU162ResolverReclamoDeEntrega.Resolucion.valueOf(
+                e.getResolucion().getValue());
+        return ResponseEntity.ok(MapeoDeSoporte.enAtencion(
+                resolver.getObject().resolver(ticketId, salida, e.getMotivo(), sesion().actual())));
     }
 
     @Override

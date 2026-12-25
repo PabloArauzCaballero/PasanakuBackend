@@ -245,6 +245,16 @@ precondición `consumido_en IS NULL AND vence_en > now()` en la escritura. La ba
 
 **A nivel de sistema.** Nace `PENDIENTE`; un mensaje lo ata una vez (R-TKT-03). La clave del objeto no sale del servicio.
 
+### `ReclamoEntrega` / `reclamo_entrega`
+
+**Qué es.** El reclamo de un negocio que entregó una compra y no recibió el código del cliente.
+
+**Para qué sirve (negocio).** Que una persona de soporte escuche a los dos y decida a quién le corresponde el dinero retenido.
+
+**Por qué debe existir.** Sin caso ni plazo, el dinero vuelve solo al cliente al vencer la retención aunque el negocio haya entregado.
+
+**A nivel de sistema.** Su `id` es el `reclamoId` de publicidad: el mismo evento dos veces no abre otro. Cuelga de un ticket del cliente. La resolución se escribe una vez (R-TKT-05) y sale por `conversaciones.reclamo_de_entrega_resuelto`; este servicio no mueve dinero.
+
 ### `OperadorSoporte` / `operador_soporte`
 
 **Qué es.** Quién usa la bandeja de soporte, con el alias que ven sus compañeros.

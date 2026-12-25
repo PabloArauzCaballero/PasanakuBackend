@@ -154,3 +154,4 @@ Entonces solo lo de soporte le avisa a la persona, sin el texto
 ## Ver también
 
 [[ADR-075 Motor de soporte]] · [[CU-160 Pedir ayuda y conversar con soporte]] · [[CU-158 Denunciar un mensaje y moderarlo]]
+- [[CU-162 Resolver el reclamo de entrega de un negocio]]

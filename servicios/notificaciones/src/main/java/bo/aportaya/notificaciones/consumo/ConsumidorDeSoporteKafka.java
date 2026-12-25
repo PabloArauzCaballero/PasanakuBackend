@@ -84,7 +84,7 @@ public class ConsumidorDeSoporteKafka {
         JsonNode carga = leer(mensaje, RESPONDIDO);
         UUID persona = UUID.fromString(texto(carga, "personaId"));
         String clave = "soporte:" + texto(carga, "ticketId") + ":" + texto(carga, "secuencia") + ":" + persona + ":";
-        String codigo = texto(carga, "codigo");
+        var variables = variables(texto(carga, "codigo"), carga.path("novedad").asText());
         unaVez(mensaje, contexto -> {
             UUID evento = notificaciones
                     .eventoPorTipo(contexto.dsl(), EVENTO)
@@ -98,7 +98,7 @@ public class ConsumidorDeSoporteKafka {
                                 persona,
                                 canal.name(),
                                 EVENTO + "_" + canal.name(),
-                                Map.of("codigo", codigo, "estado", "respondido", "detalle", "Abrí la app para leerlo."),
+                                variables,
                                 false,
                                 clave + canal.name()),
                         contexto.sesion());
@@ -124,6 +124,19 @@ public class ConsumidorDeSoporteKafka {
                 avisar(contexto.dsl(), clave + ":" + rol, null, rol, ticket, codigo);
             }
         });
+    }
+
+    /** Un reclamo de entrega (CU-162) no es una respuesta: lo que hace falta es que la persona conteste a tiempo. */
+    private static Map<String, String> variables(String codigo, String novedad) {
+        return "RECLAMO_DE_ENTREGA".equals(novedad)
+                ? Map.of(
+                        "codigo",
+                        codigo,
+                        "estado",
+                        "esperar tu respuesta",
+                        "detalle",
+                        "Un negocio dice que ya te entregó una compra. Abrí la app para contestar.")
+                : Map.of("codigo", codigo, "estado", "respondido", "detalle", "Abrí la app para leerlo.");
     }
 
     private void avisar(DSLContext dsl, String clave, UUID usuario, String rol, UUID ticket, String codigo) {
