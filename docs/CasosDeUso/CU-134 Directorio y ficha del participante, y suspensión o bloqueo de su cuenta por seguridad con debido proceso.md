@@ -494,6 +494,39 @@ Entonces no se escribe nada en la bitácora de escritura
 Dado un operador con una justificación insuficiente
 Cuando abre la ficha de un participante
 Entonces no se devuelve la ficha ni queda rastro
+
+# Accesos y segregación de funciones (ADR-095)
+Dada una busqueda sin resultados
+Cuando termina
+Entonces deja su rastro, sin el telefono que se busco
+
+Dado el tope por telefono alcanzado
+Cuando se busca otro telefono
+Entonces se rechaza, y buscar sin telefono sigue andando
+
+Dada una busqueda frenada por el tope
+Cuando se la registra
+Entonces queda su rastro, sin el telefono
+
+Dado que no hay ningun superusuario activo
+Cuando se revela un dato
+Entonces el hecho ocurre y la alarma lo cuenta
+
+Dado que no hay ningun superusuario activo y la metrica falla
+Cuando se revela un dato
+Entonces el hecho ocurre igual
+
+Dado el tope general alcanzado
+Cuando se busca de cualquier forma
+Entonces se rechaza
+
+Dado un dato revelado
+Cuando se confirma
+Entonces se avisa a Sistemas y Seguridad, sin el dato ni la persona
+
+Dado un operador
+Cuando otro lo lista, abre su ficha o lo busca por el correo
+Entonces el correo y el telefono nunca salen completos y el correo no lo encuentra
 ```
 
 ## Decisiones aprobadas

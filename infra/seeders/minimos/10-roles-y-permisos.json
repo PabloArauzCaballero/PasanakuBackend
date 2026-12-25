@@ -1457,7 +1457,7 @@
         },
         {
           "codigo": "REQUERIMIENTO_AUTORIDAD_GESTIONAR",
-          "descripcion": "Registrar y responder un requerimiento de una autoridad (CU-45)",
+          "descripcion": "Registrar un requerimiento de una autoridad y preparar su respuesta; otra persona la aprueba (CU-45, R-UIF-15)",
           "recurso": "requerimiento_autoridad",
           "accion": "GESTIONAR",
           "requiere_mfa": true,
@@ -1481,6 +1481,13 @@
           "requiere_mfa": false,
           "nivel_riesgo": "MEDIO",
           "exige_motivo": false
+          "codigo": "REQUERIMIENTO_AUTORIDAD_APROBAR",
+          "descripcion": "Ver y aprobar la respuesta a una autoridad que preparó otra persona (CU-45, R-UIF-15)",
+          "recurso": "requerimiento_autoridad",
+          "accion": "APROBAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
         }
       ],
       "comentario": "`requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros."
@@ -4921,6 +4928,11 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "TICKET_ATENDER"
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REQUERIMIENTO_AUTORIDAD_APROBAR"
           }
         },
         {
@@ -4931,6 +4943,21 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "TICKET_ATENDER"
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REQUERIMIENTO_AUTORIDAD_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REQUERIMIENTO_AUTORIDAD_APROBAR"
           }
         }
       ]

@@ -155,6 +155,10 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · CU-189 (P2 de R3): las versiones que ya mandaron el error, para no marcarlo «reaparecido» de mas. NULL en
     # las filas de antes: ahi cuenta la ultima version conocida.
     ("grupo_error_cliente", "versiones_vistas"),
+    # 2026-12-25 · R-UIF-15 (E13): quien registro un oficio y quien preparo su respuesta. NULL en los de antes: nadie lo sabe.
+    ("requerimiento_autoridad", "registrado_por"),
+    ("requerimiento_autoridad", "preparada_por"),
+    ("requerimiento_autoridad", "preparada_en"),
     # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
     # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
     ("cotizacion_comision", "cotizada_por"),

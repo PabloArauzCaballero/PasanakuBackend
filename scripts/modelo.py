@@ -681,6 +681,9 @@ CK_AMPLIADOS = {
     "instruccion_libro": ["tipo"],
     # 2026-12-25: E7 — A_MEDIDA, el usuario del socio con permisos elegidos uno por uno (CU-145).
     "representante_socio_comercial": ["rol"],
+    # 2026-12-25: ADR-095 (E13) — ASIGNAR: dar un rol de riesgo ALTO o CRITICO espera a una segunda persona.
+    # VENCIDA: nadie la resolvio a tiempo y un pedido nuevo la reemplazo.
+    "solicitud_cambio_rol": ["tipo", "estado"],
     # 2026-12-25: el usuario confirma con segundo factor cada pago por QR, transferencia y compra: propositos PAGO_QR,
     # TRANSFERENCIA y COMPRA. Los tres valores anteriores siguen valiendo. Sin estas entradas la base ya aplicada los rechaza.
     "desafio_step_up": ["proposito"],

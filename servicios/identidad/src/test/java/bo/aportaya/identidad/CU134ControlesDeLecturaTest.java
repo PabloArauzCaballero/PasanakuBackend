@@ -45,7 +45,7 @@ class CU134ControlesDeLecturaTest extends EscenarioDeCU134 {
             "Dada una busqueda sin resultados · Cuando termina · Entonces deja su rastro, sin el telefono que se busco")
     void laBusquedaVaciaDejaRastro() {
         UUID operador = persona();
-        String inexistente = "+59169999991";
+        String inexistente = TelefonosDePrueba.unico();
 
         assertThat(buscar(consultaCon(120, 30), operador, Optional.of(inexistente)))
                 .isEmpty();
@@ -54,7 +54,7 @@ class CU134ControlesDeLecturaTest extends EscenarioDeCU134 {
         assertThat(String.valueOf(dsl.fetchValue(
                         "SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r WHERE usuario_consultor_id = ?",
                         operador)))
-                .doesNotContain("69999991");
+                .doesNotContain(inexistente.substring(4));
     }
 
     @Test
@@ -65,7 +65,7 @@ class CU134ControlesDeLecturaTest extends EscenarioDeCU134 {
         String telefono = telefonoDe(persona());
         var consulta = consultaCon(10, 2);
         buscar(consulta, operador, Optional.of(telefono));
-        buscar(consulta, operador, Optional.of("+59169999992"));
+        buscar(consulta, operador, Optional.of(TelefonosDePrueba.unico()));
 
         assertThatThrownBy(() -> buscar(consulta, operador, Optional.of(telefono)))
                 .isInstanceOfSatisfying(LimiteDeUsoExcedido.class, e -> assertThat(e.reintentarEn())
@@ -83,7 +83,7 @@ class CU134ControlesDeLecturaTest extends EscenarioDeCU134 {
         UUID operador = persona();
         var pedida = new Busqueda(
                 Optional.empty(),
-                Optional.of("+59169999993"),
+                Optional.of(TelefonosDePrueba.unico()),
                 Optional.empty(),
                 MOTIVO,
                 null,

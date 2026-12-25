@@ -17,7 +17,7 @@ export const ENTRADAS_DE_CUMPLIMIENTO: readonly { ruta: string; texto: string; c
   { ruta: '/cumplimiento/bloqueos', texto: 'Bloqueos de autoridad', codigos: ['BLOQUEO_AUTORIDAD_REGISTRAR', 'BLOQUEO_AUTORIDAD_LEVANTAR'] },
   { ruta: '/cumplimiento/participantes', texto: 'Participantes', codigos: ['PARTICIPANTES_LEER'] },
   { ruta: '/cumplimiento/uif/reportes', texto: 'Reportes UIF', codigos: ['CUMPLIMIENTO_REPORTAR', 'AUDITORIA_LEER'] },
-  { ruta: '/cumplimiento/uif/requerimientos', texto: 'Requerimientos', codigos: ['OFICIAL_CUMPLIMIENTO', 'AUDITORIA_LEER'] },
+  { ruta: '/cumplimiento/uif/requerimientos', texto: 'Requerimientos', codigos: ['REQUERIMIENTO_AUTORIDAD_VER', 'OFICIAL_CUMPLIMIENTO', 'AUDITORIA_LEER'] },
   { ruta: '/cumplimiento/continuidad', texto: 'Continuidad', codigos: ['RESPONSABLE_RIESGOS', 'AUDITORIA_LEER'] },
   { ruta: '/cumplimiento/actas', texto: 'Actas de comité', codigos: ['OFICIAL_CUMPLIMIENTO', 'AUDITORIA_LEER'] },
   { ruta: '/cumplimiento/riesgos/eventos', texto: 'Eventos de riesgo', codigos: ['RESPONSABLE_RIESGOS', 'AUDITORIA_LEER'] },

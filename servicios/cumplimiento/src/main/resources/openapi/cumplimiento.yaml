@@ -48,6 +48,9 @@
 #   AP-CU45-03  ALCANCE_AMBIGUO  · se pide aclaracion antes de entregar informacion
 #   AP-CU45-04  PLAZO_VENCIDO    · se responde igual y se abre hallazgo
 #   AP-CU45-05  FILTRO_DE_LISTADO_INVALIDO · estado desconocido o cursor a medias (carril A · H9)
+#   AP-CU45-06  APROBADOR_ES_QUIEN_PREPARO · la respuesta la aprueba otra persona (R-UIF-15)
+#   AP-CU45-07  SIN_RESPUESTA_PREPARADA · no hay nada que aprobar
+#   AP-CU45-08  RESPUESTA_CAMBIO · cambio despues de que quien aprueba la vio
 #
 # CU-47 · Evaluar el riesgo del producto antes de lanzarlo
 #   AP-CU47-01  FUERA_DE_ALCANCE        · el producto excede la licencia vigente (R-LIC-01)
@@ -933,7 +936,7 @@ paths:
       operationId: listarRequerimientosDeAutoridad   # CU-45 (backoffice carril A · H9)
       summary: Requerimientos de autoridad, del recibido mas reciente al mas antiguo
       description: >-
-        Autoridad, oficio, plazo y estado; sin alcance ni enlace al documento (respuesta minima). Cursor descendente con desempate por id. Exige OFICIAL_CUMPLIMIENTO o AUDITORIA_LEER.
+        Autoridad, oficio, plazo y estado; sin alcance ni enlace al documento (respuesta minima). Cursor descendente con desempate por id. Exige REQUERIMIENTO_AUTORIDAD_VER o AUDITORIA_LEER.
       parameters:
         - name: estados
           in: query
@@ -956,7 +959,7 @@ paths:
           # AP-CU45-05 FILTRO_DE_LISTADO_INVALIDO
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
-          description: Sin OFICIAL_CUMPLIMIENTO ni AUDITORIA_LEER
+          description: Sin REQUERIMIENTO_AUTORIDAD_VER ni AUDITORIA_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -965,7 +968,7 @@ paths:
       summary: Registrar un requerimiento de autoridad
       description: >-
         Sin documento y su hash no se actua; un alcance ambiguo pide aclaracion. El mismo oficio con el mismo hash es un reintento. El actor sale de la sesion. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201.
-        Exige el rol OFICIAL_CUMPLIMIENTO.
+        Exige REQUERIMIENTO_AUTORIDAD_GESTIONAR.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -988,7 +991,7 @@ paths:
           # AP-CU45-01 · AP-CU45-02 · AP-CU45-03
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
-          description: Sin el rol OFICIAL_CUMPLIMIENTO
+          description: Sin REQUERIMIENTO_AUTORIDAD_GESTIONAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
   /cumplimiento/continuidad/pruebas:
@@ -1139,12 +1142,36 @@ paths:
           $ref: '#/components/responses/NoAutenticado'
 
   /uif/requerimientos/{requerimientoId}/respuesta:
-    post:
-      operationId: responderRequerimientoDeAutoridad   # CU-45 (backoffice carril A · H9)
-      summary: Responder un requerimiento de autoridad
+    get:
+      operationId: consultarRespuestaDeRequerimiento   # CU-45
+      summary: La respuesta preparada, para aprobarla
       description: >-
-        Se responde siempre, dentro o fuera de plazo; el plazo y el numero de oficio son los registrados, nunca los del cliente. Fuera de plazo abre hallazgo. El actor sale de la sesion. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201.
-        Exige el rol OFICIAL_CUMPLIMIENTO.
+        El alcance pedido, el oficio y la respuesta que preparo otra persona. Es informacion reservada: cada consulta queda en la bitacora. Exige REQUERIMIENTO_AUTORIDAD_APROBAR; AUDITORIA_LEER no alcanza.
+      parameters:
+        - name: requerimientoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La respuesta preparada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RespuestaPreparada' }
+        '422':
+          # AP-CU45-01 · AP-CU45-07
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin REQUERIMIENTO_AUTORIDAD_APROBAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+    post:
+      operationId: prepararRespuestaDeRequerimiento   # CU-45
+      summary: Preparar la respuesta a un requerimiento de autoridad
+      description: >-
+        Deja la respuesta lista y no la entrega: la aprueba otra persona (R-UIF-15). Prepararla de nuevo reemplaza la anterior. El plazo y el numero de oficio son los registrados. El actor sale de la sesion. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201.
+        Exige REQUERIMIENTO_AUTORIDAD_GESTIONAR.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
         - name: requerimientoId
@@ -1171,7 +1198,44 @@ paths:
           # AP-CU45-01
           $ref: '#/components/responses/ReglaDeNegocio'
         '403':
-          description: Sin el rol OFICIAL_CUMPLIMIENTO
+          description: Sin REQUERIMIENTO_AUTORIDAD_GESTIONAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /uif/requerimientos/{requerimientoId}/respuesta/aprobacion:
+    post:
+      operationId: aprobarRespuestaDeRequerimiento   # CU-45
+      summary: Aprobar la respuesta que preparo otra persona
+      description: >-
+        La respuesta sale recien aca (R-UIF-15). El cuerpo lleva la que vio quien aprueba: si la cambiaron, se rechaza. Se responde siempre, dentro o fuera de plazo; fuera de plazo abre hallazgo. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201.
+        Exige REQUERIMIENTO_AUTORIDAD_APROBAR y no ser quien la preparo.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: requerimientoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRespuestaRequerimiento' }
+      responses:
+        '201':
+          description: Registrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRequerimientoDeAutoridad' }
+        '200':
+          description: Ya estaba registrado (reintento)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRequerimientoDeAutoridad' }
+        '422':
+          # AP-CU45-01 · AP-CU45-06 · AP-CU45-07 · AP-CU45-08
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin REQUERIMIENTO_AUTORIDAD_APROBAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2016,8 +2080,26 @@ components:
         estado: { type: string, enum: [RECIBIDO, EN_PROCESO, RESPONDIDO, VENCIDO, ARCHIVADO] }
         usuarioAfectadoId: { type: string, format: uuid }
         conBloqueoDeSaldo: { type: boolean }
-        respondidoPor: { type: string, format: uuid }
+        registradoPor: { type: string, format: uuid }
+        preparadaPor: { type: string, format: uuid, description: Con valor y sin responder, espera a que otra persona la apruebe }
+        preparadaEn: { type: string, format: date-time }
+        respondidoPor: { type: string, format: uuid, description: Quien aprobo la respuesta }
         respondidoEn: { type: string, format: date-time }
+    RespuestaPreparada:
+      type: object
+      additionalProperties: false
+      required: [requerimientoId, autoridad, numeroOficio, plazoRespuesta, alcance, documentoUrl, respuestaUrl, preparadaPor, preparadaEn, laPreparoQuienConsulta]
+      properties:
+        requerimientoId: { type: string, format: uuid }
+        autoridad: { type: string, enum: [ASFI, FISCALIA, JUZGADO, POLICIA, SIN, UIF] }
+        numeroOficio: { type: string }
+        plazoRespuesta: { type: string, format: date-time }
+        alcance: { type: string }
+        documentoUrl: { type: string }
+        respuestaUrl: { type: string }
+        preparadaPor: { type: string, format: uuid }
+        preparadaEn: { type: string, format: date-time }
+        laPreparoQuienConsulta: { type: boolean, description: Si es true, no la puede aprobar }
     PaginaDeEventosDeRiesgo:
       type: object
       additionalProperties: false

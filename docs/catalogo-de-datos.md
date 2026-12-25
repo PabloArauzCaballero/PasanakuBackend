@@ -3646,6 +3646,8 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
 | `usuario_afectado_id` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `bloqueo_saldo_id` | UUID | Referencia por clave foránea a la entidad `bloqueo_saldo`. | UUID, opcional, referencia a `bloqueo_saldo`, sensibilidad financiero. | FINANCIERO |
+| `registrado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
+| `preparada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `respondido_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `autoridad` | VARCHAR(15) | Atributo que representa autoridad en el modelo de `requerimiento_autoridad`. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
 | `numero_oficio` | VARCHAR(60) | Numeración secuencial o identificador numérico de oficio. | VARCHAR(60), obligatoria, restricción única. | NINGUNA |
@@ -3656,6 +3658,7 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 | `hash_documento` | VARCHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de documento. | VARCHAR(64), obligatoria, sensibilidad derivado. | DERIVADO |
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
 | `respuesta_url` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a respuesta. | VARCHAR(255), opcional. | NINGUNA |
+| `preparada_en` | TIMESTAMPTZ | Marca temporal o fecha de preparada en `requerimiento_autoridad`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `respondido_en` | TIMESTAMPTZ | Marca temporal o fecha de respondido en `requerimiento_autoridad`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `revision_periodica_kyc`

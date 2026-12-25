@@ -54,6 +54,12 @@ ALTER TABLE cumplimiento.reclamo_cliente ADD COLUMN IF NOT EXISTS moneda CHAR(3)
 COMMENT ON COLUMN cumplimiento.reclamo_cliente.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE cumplimiento.reporte_regulatorio ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+ALTER TABLE cumplimiento.requerimiento_autoridad ADD COLUMN IF NOT EXISTS preparada_en TIMESTAMPTZ;
+COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.preparada_en IS 'NULL';
+ALTER TABLE cumplimiento.requerimiento_autoridad ADD COLUMN IF NOT EXISTS preparada_por UUID;
+COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.preparada_por IS 'FK, NULL';
+ALTER TABLE cumplimiento.requerimiento_autoridad ADD COLUMN IF NOT EXISTS registrado_por UUID;
+COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.registrado_por IS 'FK, NULL';
 ALTER TABLE entregas.cuenta_bancaria_beneficiario ADD COLUMN IF NOT EXISTS verificacion_ref VARCHAR(120);
 COMMENT ON COLUMN entregas.cuenta_bancaria_beneficiario.verificacion_ref IS 'NULL';
 ALTER TABLE entregas.deduccion_entrega ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);

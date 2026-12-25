@@ -16,6 +16,7 @@ parametros:
   atraso_dias: 3            # dias despues del fin de gracia para alertar        (sintetico)
   cola_minutos: 15          # minutos que un evento puede estar sin publicar     (sintetico)
   conciliacion_horas: 36    # horas sin conciliar una cuenta de custodia activa  (sintetico)
+  requerimiento_horas: 48   # horas antes de vencer el plazo de una autoridad     (sintetico)
   # E6 (2026-12-25) · reglas por metricas. PROVISORIOS como los de arriba: se fijan con trafico real.
   errores_porcentaje: 5     # % de respuestas 5xx de un servicio en 10 min       (provisorio)
   errores_minimo: 20        # pedidos en 10 min para que el % signifique algo    (provisorio)
@@ -421,6 +422,30 @@ reglas:
       SELECT cuantos FROM aportes.fn_ops_restituciones_pendientes(:pendiente_horas)
     evidencia: |
       SELECT cuantos, desde FROM aportes.fn_ops_restituciones_pendientes(:pendiente_horas)
+
+  - id: ALR-20
+    nombre: requerimiento_por_vencer
+    aviso: "Hay un requerimiento de autoridad sin responder que vence pronto."
+    enlace: /cumplimiento/requerimientos
+    descripcion: >-
+      Un requerimiento de autoridad sin responder vence en menos de :requerimiento_horas horas, o ya vencio. La respuesta la
+      prepara una persona y la aprueba otra: si falta una firma, el plazo legal se pierde.
+    severidad: CRITICA
+    responsable_rol: OFICIAL_CUMPLIMIENTO
+    escalamiento_rol: COMPLIANCE_MANAGER
+    evento_notificable: OPERACION_REQUERIMIENTO_POR_VENCER
+    runbook: docs/operacion/alarmas/ALR-20-requerimiento-por-vencer.md
+    detector: |
+      SELECT count(*) FROM cumplimiento.requerimiento_autoridad
+       WHERE estado NOT IN ('RESPONDIDO', 'ARCHIVADO')
+         AND plazo_respuesta < now() + make_interval(hours => :requerimiento_horas)
+    evidencia: |
+      SELECT left(id::text, 8) AS requerimiento, autoridad, plazo_respuesta,
+             CASE WHEN preparada_por IS NULL THEN 'falta preparar' ELSE 'falta aprobar' END AS falta
+        FROM cumplimiento.requerimiento_autoridad
+       WHERE estado NOT IN ('RESPONDIDO', 'ARCHIVADO')
+         AND plazo_respuesta < now() + make_interval(hours => :requerimiento_horas)
+       ORDER BY plazo_respuesta LIMIT 5
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

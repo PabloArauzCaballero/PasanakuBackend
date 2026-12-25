@@ -23110,7 +23110,7 @@
     "modulo": "cumplimiento",
     "cu": null,
     "proposito": "Requerimientos de autoridad, del recibido mas reciente al mas antiguo",
-    "explicacionNegocio": "Autoridad, oficio, plazo y estado; sin alcance ni enlace al documento (respuesta minima). Cursor descendente con desempate por id. Exige OFICIAL_CUMPLIMIENTO o AUDITORIA_LEER.",
+    "explicacionNegocio": "Autoridad, oficio, plazo y estado; sin alcance ni enlace al documento (respuesta minima). Cursor descendente con desempate por id. Exige REQUERIMIENTO_AUTORIDAD_VER o AUDITORIA_LEER.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `listarRequerimientosDeAutoridad`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -23215,7 +23215,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin OFICIAL_CUMPLIMIENTO ni AUDITORIA_LEER",
+        "condicion": "Sin REQUERIMIENTO_AUTORIDAD_VER ni AUDITORIA_LEER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -23243,7 +23243,7 @@
     "modulo": "cumplimiento",
     "cu": null,
     "proposito": "Registrar un requerimiento de autoridad",
-    "explicacionNegocio": "Sin documento y su hash no se actua; un alcance ambiguo pide aclaracion. El mismo oficio con el mismo hash es un reintento. El actor sale de la sesion. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige el rol OFICIAL_CUMPLIMIENTO.",
+    "explicacionNegocio": "Sin documento y su hash no se actua; un alcance ambiguo pide aclaracion. El mismo oficio con el mismo hash es un reintento. El actor sale de la sesion. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige REQUERIMIENTO_AUTORIDAD_GESTIONAR.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `registrarRequerimientoDeAutoridad`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -23376,7 +23376,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el rol OFICIAL_CUMPLIMIENTO",
+        "condicion": "Sin REQUERIMIENTO_AUTORIDAD_GESTIONAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -24313,16 +24313,179 @@
     }
   },
   {
-    "id": "cumplimiento-responderRequerimientoDeAutoridad",
+    "id": "cumplimiento-consultarRespuestaDeRequerimiento",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/uif/requerimientos/{requerimientoId}/respuesta",
+    "operationId": "consultarRespuestaDeRequerimiento",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "La respuesta preparada, para aprobarla",
+    "explicacionNegocio": "El alcance pedido, el oficio y la respuesta que preparo otra persona. Es informacion reservada: cada consulta queda en la bitacora. Exige REQUERIMIENTO_AUTORIDAD_APROBAR; AUDITORIA_LEER no alcanza.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `consultarRespuestaDeRequerimiento`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "umbral_reporte_uif",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `umbral_reporte_uif` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarRespuestaDeRequerimiento",
+      "campos": [
+        {
+          "nombre": "requerimientoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro requerimientoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "RespuestaPreparada",
+      "campos": [
+        {
+          "nombre": "requerimientoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo requerimientoId de la operación"
+        },
+        {
+          "nombre": "autoridad",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ASFI, FISCALIA, JUZGADO, POLICIA",
+          "descripcion": "Campo autoridad de la operación"
+        },
+        {
+          "nombre": "numeroOficio",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo numeroOficio de la operación"
+        },
+        {
+          "nombre": "plazoRespuesta",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo plazoRespuesta de la operación"
+        },
+        {
+          "nombre": "alcance",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo alcance de la operación"
+        },
+        {
+          "nombre": "documentoUrl",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo documentoUrl de la operación"
+        },
+        {
+          "nombre": "respuestaUrl",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo respuestaUrl de la operación"
+        },
+        {
+          "nombre": "preparadaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo preparadaPor de la operación"
+        },
+        {
+          "nombre": "preparadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo preparadaEn de la operación"
+        },
+        {
+          "nombre": "laPreparoQuienConsulta",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Si es true"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "requerimientoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "requerimientoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "autoridad": "ASFI",
+      "numeroOficio": "Ejemplo de texto",
+      "plazoRespuesta": "2026-10-20T14:30:00Z",
+      "alcance": "Ejemplo de texto",
+      "documentoUrl": "Ejemplo de texto",
+      "respuestaUrl": "Ejemplo de texto",
+      "preparadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "preparadaEn": "2026-10-20T14:30:00Z",
+      "laPreparoQuienConsulta": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La respuesta preparada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin REQUERIMIENTO_AUTORIDAD_APROBAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-prepararRespuestaDeRequerimiento",
     "servicio": "cumplimiento",
     "metodo": "POST",
     "ruta": "/uif/requerimientos/{requerimientoId}/respuesta",
-    "operationId": "responderRequerimientoDeAutoridad",
+    "operationId": "prepararRespuestaDeRequerimiento",
     "modulo": "cumplimiento",
     "cu": null,
-    "proposito": "Responder un requerimiento de autoridad",
-    "explicacionNegocio": "Se responde siempre, dentro o fuera de plazo; el plazo y el numero de oficio son los registrados, nunca los del cliente. Fuera de plazo abre hallazgo. El actor sale de la sesion. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige el rol OFICIAL_CUMPLIMIENTO.",
-    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `responderRequerimientoDeAutoridad`.",
+    "proposito": "Preparar la respuesta a un requerimiento de autoridad",
+    "explicacionNegocio": "Deja la respuesta lista y no la entrega: la aprueba otra persona (R-UIF-15). Prepararla de nuevo reemplaza la anterior. El plazo y el numero de oficio son los registrados. El actor sale de la sesion. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige REQUERIMIENTO_AUTORIDAD_GESTIONAR.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `prepararRespuestaDeRequerimiento`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
     "sensible": false,
@@ -24333,7 +24496,7 @@
         "esquema": "cumplimiento",
         "tabla": "umbral_reporte_uif",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `umbral_reporte_uif` al invocar `responderRequerimientoDeAutoridad`.",
+        "impacto": "Afecta el estado de negocio de `umbral_reporte_uif` al invocar `prepararRespuestaDeRequerimiento`.",
         "principal": true,
         "auditoria": false
       },
@@ -24398,7 +24561,112 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin el rol OFICIAL_CUMPLIMIENTO",
+        "condicion": "Sin REQUERIMIENTO_AUTORIDAD_GESTIONAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-aprobarRespuestaDeRequerimiento",
+    "servicio": "cumplimiento",
+    "metodo": "POST",
+    "ruta": "/uif/requerimientos/{requerimientoId}/respuesta/aprobacion",
+    "operationId": "aprobarRespuestaDeRequerimiento",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Aprobar la respuesta que preparo otra persona",
+    "explicacionNegocio": "La respuesta sale recien aca (R-UIF-15). El cuerpo lleva la que vio quien aprueba: si la cambiaron, se rechaza. Se responde siempre, dentro o fuera de plazo; fuera de plazo abre hallazgo. Repetir lo mismo devuelve lo que ya hay (200); lo nuevo, 201. Exige REQUERIMIENTO_AUTORIDAD_APROBAR y no ser quien la preparo.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `aprobarRespuestaDeRequerimiento`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "umbral_reporte_uif",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `umbral_reporte_uif` al invocar `aprobarRespuestaDeRequerimiento`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRespuestaRequerimiento",
+      "campos": [
+        {
+          "nombre": "respuestaUrl",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 255",
+          "descripcion": "Campo respuestaUrl de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaRequerimientoDeAutoridad",
+      "campos": [
+        {
+          "nombre": "requerimientoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo requerimientoId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "respuestaUrl": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "requerimientoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Ya estaba registrado (reintento)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Registrado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin REQUERIMIENTO_AUTORIDAD_APROBAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

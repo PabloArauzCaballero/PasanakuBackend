@@ -7,6 +7,7 @@ import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRequerimientoDeAutori
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRespuestaRequerimiento;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeReportesRegulatorios;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeRequerimientos;
+import bo.aportaya.cumplimiento.web.generado.modelo.RespuestaPreparada;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaReporteRegulatorio;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaRequerimientoDeAutoridad;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -57,9 +58,22 @@ public class UifController implements UifApi {
 
     @Override
     @Permiso("REQUERIMIENTO_AUTORIDAD_GESTIONAR")
-    public ResponseEntity<SalidaRequerimientoDeAutoridad> responderRequerimientoDeAutoridad(
+    public ResponseEntity<SalidaRequerimientoDeAutoridad> prepararRespuestaDeRequerimiento(
             UUID idempotencyKey, UUID requerimientoId, EntradaRespuestaRequerimiento cuerpo) {
-        return acciones.responder(requerimientoId, cuerpo);
+        return acciones.preparar(requerimientoId, cuerpo);
+    }
+
+    @Override
+    @Permiso("REQUERIMIENTO_AUTORIDAD_APROBAR")
+    public ResponseEntity<RespuestaPreparada> consultarRespuestaDeRequerimiento(UUID requerimientoId) {
+        return acciones.respuestaPreparada(requerimientoId);
+    }
+
+    @Override
+    @Permiso("REQUERIMIENTO_AUTORIDAD_APROBAR")
+    public ResponseEntity<SalidaRequerimientoDeAutoridad> aprobarRespuestaDeRequerimiento(
+            UUID idempotencyKey, UUID requerimientoId, EntradaRespuestaRequerimiento cuerpo) {
+        return acciones.aprobar(requerimientoId, cuerpo);
     }
 
     @Override

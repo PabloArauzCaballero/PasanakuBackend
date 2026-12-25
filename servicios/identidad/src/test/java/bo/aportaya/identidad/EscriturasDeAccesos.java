@@ -2,9 +2,8 @@ package bo.aportaya.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -13,7 +12,6 @@ import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
@@ -33,7 +31,7 @@ abstract class EscriturasDeAccesos extends BaseDeCU08 {
 
     @BeforeEach
     void dosRolesIncompatibles() {
-        persona = fixtura.usuario("+59176" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000));
+        persona = fixtura.usuario(TelefonosDePrueba.unico());
         ejecuta = rolCon("ENTREGA_EJECUTAR");
         autoriza = rolCon("ENTREGA_AUTORIZAR");
     }
@@ -114,11 +112,9 @@ abstract class EscriturasDeAccesos extends BaseDeCU08 {
     }
 
     protected static void ejecutar(String rolDeContexto, Escritura escritura) throws SQLException {
-        var c = BaseDePrueba.contenedor();
-        try (Connection conexion = DriverManager.getConnection(c.getJdbcUrl(), c.getUsername(), c.getPassword())) {
+        try (Connection conexion = ComoElServicio.conRol("svc_identidad").getConnection()) {
             conexion.setAutoCommit(false);
             DSLContext propia = DSL.using(conexion, SQLDialect.POSTGRES);
-            propia.execute("SET LOCAL ROLE svc_identidad");
             propia.execute("SELECT set_config('app.rol', ?, true)", rolDeContexto);
             escritura.en(propia);
             conexion.commit();

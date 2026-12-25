@@ -4317,6 +4317,8 @@ COMMENT ON TABLE cumplimiento.requerimiento_autoridad IS '[NEGOCIO] Cada oficio 
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.usuario_afectado_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.bloqueo_saldo_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `bloqueo_saldo`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `bloqueo_saldo`, sensibilidad FINANCIERO.';
+COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.registrado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.preparada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.respondido_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.autoridad IS '[NEGOCIO] Atributo que representa autoridad en el modelo de `requerimiento_autoridad`. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.numero_oficio IS '[NEGOCIO] Numeración secuencial o identificador numérico de oficio. [SISTEMA] varchar(60), obligatoria (NOT NULL), restricción UNIQUE.';
@@ -4327,6 +4329,7 @@ COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.documento_url IS '[NEGOCI
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.hash_documento IS '[NEGOCIO] Resumen criptográfico SHA-256 para verificación inmutable de documento. [SISTEMA] varchar(64), obligatoria (NOT NULL), sensibilidad DERIVADO.';
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.respuesta_url IS '[NEGOCIO] Localizador uniforme de recursos (URL/URI) correspondiente a respuesta. [SISTEMA] varchar(255), opcional.';
+COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.preparada_en IS '[NEGOCIO] Marca temporal o fecha de preparada en `requerimiento_autoridad`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN cumplimiento.requerimiento_autoridad.respondido_en IS '[NEGOCIO] Marca temporal o fecha de respondido en `requerimiento_autoridad`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE cumplimiento.contrato_adhesion IS '[NEGOCIO] El contrato modelo y la prueba de que cada usuario lo aceptó.. Los contratos de adhesión de servicios financieros tienen forma reglada y suelen requerir registro previo ante el supervisor. El modelo guarda versión, hash, número de registro y vigencia.
 
