@@ -2,6 +2,8 @@
 
 Para las tres sesiones probadoras. 39 flujos, 117 celdas. Se ejecuta contra servicios y base reales, con el rol `svc_*`, sobre `dev` completo.
 
+**Método (orquestadora):** los barridos (`testBarrido`) y las pruebas de contrato (`contractTest`) se corren **forzados con `--rerun`** (o `--rerun-tasks`), porque Gradle puede darlos por hechos desde su caché sin ejecutarlos y entonces un verde no prueba nada.
+
 **Cómo leerla**
 - `-F` camino feliz · `-P` peor escenario · `-L` escenario límite.
 - Daño: **1** plata · **2** datos personales · **3** bloqueo · **4** molestia. Dentro de cada sesión, los flujos van de mayor a menor daño.
