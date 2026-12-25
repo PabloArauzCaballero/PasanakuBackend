@@ -70,6 +70,7 @@ paso "2) Compilando el archivo de iOS (sin firmar: la firma va en el paso 3)"
 cd "$RAIZ/apps/movil"
 flutter build ipa --release --no-codesign \
   --build-number="$BUILD_NUMBER" \
+  --dart-define="VERSION_APP=0.1.0+$BUILD_NUMBER" \
   --dart-define="API=$API" \
   --dart-define="HOSTS_PERMITIDOS=$HOSTS_PERMITIDOS"
 ARCHIVO="$RAIZ/apps/movil/build/ios/archive/Runner.xcarchive"

@@ -11,6 +11,7 @@ export 'localizacion.dart'
 import 'localizacion.dart';
 
 import 'dominio/cierre_de_sesion.dart';
+import 'dominio/envio_de_errores.dart';
 import 'dominio/vigilante_de_sesion.dart';
 import 'dominio/tope_de_sesion.dart';
 import 'navegacion/rutas.dart';
@@ -109,6 +110,7 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa>
         sesion: _sesion,
       );
     });
+    ref.read(registroDeErroresProvider)?.seguir(() => _enrutador); // CU-189
   }
 
   /// Un enlace `aportaya://` (o cualquier ruta) que el SO entrega con la app abierta, por
