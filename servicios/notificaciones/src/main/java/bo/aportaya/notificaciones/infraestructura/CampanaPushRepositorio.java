@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.Record;
+import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
 /** {@code campana_push} y {@code politica_marketing}. Toda transicion lleva su precondicion en la escritura. */
@@ -192,5 +193,14 @@ public class CampanaPushRepositorio {
                 Optional.ofNullable(f.get("motivo_rechazo", String.class)),
                 Optional.ofNullable(f.get("preparada_en", OffsetDateTime.class)),
                 Optional.ofNullable(f.get("finalizada_en", OffsetDateTime.class)));
+    }
+
+    /** De quien es el hecho de esas claves de deduplicacion; vacio si no se preparo ningun aviso. */
+    public Optional<UUID> usuarioDelHecho(DSLContext dsl, String prefijo) {
+        return Optional.ofNullable(dsl.select(DSL.field("usuario_id", UUID.class))
+                .from(DSL.table(DSL.name("notificaciones", "notificacion")))
+                .where(DSL.field("clave_deduplicacion", String.class).startsWith(prefijo))
+                .limit(1)
+                .fetchOne(0, UUID.class));
     }
 }

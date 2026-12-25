@@ -81,6 +81,8 @@ OPCIONALES = {}
 # SALVO que su DEFAULT sea una constante (COLUMNAS_AGREGADAS_CON_DEFECTO): desde
 # PostgreSQL 11 eso solo toca el catalogo, no reescribe la tabla ni falla por filas viejas.
 COLUMNAS_AGREGADAS_CON_DEFECTO = {
+    # 2026-12-25 · R-GAR-21: como se entero la persona. Las constancias de antes nacieron todas de un aviso guardado.
+    ("constancia_aviso_expediente", "origen"),
     # 2026-12-04 · CORR-C H5: la marca que impide que el vencimiento libere una retencion
     # cuya entrega ya se confirmo (FALSE en las de antes: ninguna tenia entrega pendiente).
     ("retencion_saldo", "ejecucion_pendiente"),
@@ -615,6 +617,10 @@ def valores_enum(tabla, col, mods, modulo=None):
     return None
 
 
+# (tabla, columna) -> texto constante. Solo para una obligatoria que se agrega sobre filas que ya existen.
+DEF_TEXTO = {("constancia_aviso_expediente", "origen"): "'AVISO'"}
+
+
 def defecto(col, tipo):
     if col["generated"] or col["pk"]:
         return None
@@ -686,7 +692,7 @@ def generar():
                 if col["generated"] and (tabla, n) in GENERADAS:
                     partes.append(f"GENERATED ALWAYS AS ({GENERADAS[(tabla, n)]}) STORED")
                 else:
-                    dflt = defecto(col, tipo)
+                    dflt = DEF_TEXTO.get((tabla, n)) or defecto(col, tipo)
                     if dflt:
                         partes.append(f"DEFAULT {dflt}")
                     elif col["pk"] and tipo.upper() == "UUID":
@@ -700,8 +706,8 @@ def generar():
                         raise SystemExit(f"{tabla}.{n}: solo se agregan columnas opcionales")
                     agregadas.append((f'{TABLA_ESQUEMA[tabla]}.{tabla}', n, tipo))
                 if (tabla, n) in COLUMNAS_AGREGADAS_CON_DEFECTO:
-                    dflt_cte = defecto(col, tipo)
-                    if col["nulo"] or col["generated"] or col["pk"] or dflt_cte not in ("FALSE", "0"):
+                    dflt_cte = DEF_TEXTO.get((tabla, n)) or defecto(col, tipo)
+                    if col["nulo"] or col["generated"] or col["pk"] or dflt_cte not in ("FALSE", "0", *DEF_TEXTO.values()):
                         raise SystemExit(f"{tabla}.{n}: solo columnas obligatorias con DEFAULT constante")
                     agregadas.append((f'{TABLA_ESQUEMA[tabla]}.{tabla}', n, f"{tipo} DEFAULT {dflt_cte} NOT NULL"))
 

@@ -3,8 +3,8 @@ tags:
   - moc
   - indice
 titulo: "AportaYa — modelo de datos"
-entidades: 373
-relaciones_fk: 736
+entidades: 375
+relaciones_fk: 738
 modulos: 14
 ---
 
@@ -21,11 +21,11 @@ modulos: 14
 docs/
 ├── Index.md                 ← estás acá
 ├── Modelos/
-│   ├── Entidades/           ← una nota por tabla (373), en 14 carpetas
+│   ├── Entidades/           ← una nota por tabla (375), en 14 carpetas
 │   │   ├── 01 - Identidad, Usuarios y Seguridad/
 │   │   ├── 02 - Grupos, Cupos, Turnos y Gobernanza/
 │   │   └── ...
-│   └── Relaciones/          ← una nota por clave foránea (736), en 14 carpetas
+│   └── Relaciones/          ← una nota por clave foránea (738), en 14 carpetas
 │       ├── 01 - Identidad, Usuarios y Seguridad/
 │       └── ...
 ├── CasosDeUso/              ← un caso de uso por flujo (146), con criterios de aceptación
@@ -64,7 +64,7 @@ Casi todo el modelo se explica con cinco ideas. Si vas a leer solo cinco notas, 
 | 05 | Notificaciones y Comunicaciones | WhatsApp como canal real de cobro, sin spam ni doble aviso | 21 | 32 | [[05_notificaciones\|negocio]] |
 | 06 | Transparencia y Reputación | Que nadie tenga que "creerle" al organizador | 19 | 25 | [[06_transparencia_reputacion\|negocio]] |
 | 07 | Organizador y Automatización | Administrar es un rol, no un negocio: el organizador no cobra ni custodia | 8 | 11 | [[07_organizador_automatizacion\|negocio]] |
-| 08 | Garantía, Incumplimiento, Cobranza y Sanciones | El grupo no se detiene, pero la deuda no se perdona sola | 30 | 87 | [[08_garantia_incumplimiento\|negocio]] |
+| 08 | Garantía, Incumplimiento, Cobranza y Sanciones | El grupo no se detiene, pero la deuda no se perdona sola | 32 | 89 | [[08_garantia_incumplimiento\|negocio]] |
 | 09 | Auditoría, Reportes y Cumplimiento | Poder demostrar todo lo anterior ante un reclamo o un regulador | 21 | 20 | [[09_auditoria_reportes\|negocio]] |
 | 10 | Billetera, Custodia y Dinero Electrónico | El saldo no se guarda: se deriva, y todos los días cuadra contra el banco | 28 | 69 | [[10_billetera_custodia\|negocio]] |
 | 11 | Tarifas, Comisiones, Impuestos y Facturación | La política de cobro es dato, no código: se cambia con un seeder | 29 | 64 | [[11_tarifas_comisiones\|negocio]] |
@@ -78,12 +78,12 @@ El grado (FK entrantes + salientes) es un buen proxy de importancia estructural:
 
 | Entidad | Módulo | FK salientes | FK entrantes | Grado |
 | --- | :-: | --: | --: | --: |
-| [[usuario]] | 01 | 0 | 269 | **269** |
+| [[usuario]] | 01 | 0 | 270 | **270** |
 | [[grupo]] | 02 | 1 | 44 | **45** |
 | [[participante]] | 02 | 3 | 24 | **27** |
 | [[transaccion_billetera]] | 10 | 5 | 16 | **21** |
+| [[registro_incumplimiento]] | 08 | 9 | 11 | **20** |
 | [[entrega_fondo]] | 04 | 8 | 11 | **19** |
-| [[registro_incumplimiento]] | 08 | 9 | 10 | **19** |
 | [[cuenta_billetera]] | 10 | 4 | 15 | **19** |
 | [[asiento_contable]] | 03 | 4 | 12 | **16** |
 | [[cuenta_contable]] | 03 | 3 | 12 | **15** |
@@ -93,7 +93,7 @@ El grado (FK entrantes + salientes) es un buen proxy de importancia estructural:
 
 ## Acoplamiento entre módulos
 
-De las 736 claves foráneas, **358 cruzan módulos**. La matriz muestra
+De las 738 claves foráneas, **359 cruzan módulos**. La matriz muestra
 cuántas FK van de un módulo (fila) a otro (columna):
 
 | desde \ hacia | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12 | 13 | 14 |
@@ -105,7 +105,7 @@ cuántas FK van de un módulo (fila) a otro (columna):
 | **05** | 13 | 2 | 1 | · | · | · | · | · | · | · | 1 | · | · | · |
 | **06** | 7 | 8 | · | · | · | · | · | · | · | · | · | · | · | · |
 | **07** | 3 | 1 | · | · | · | · | · | · | · | · | · | · | · | · |
-| **08** | 25 | 24 | 7 | 2 | 1 | · | · | · | · | · | · | · | · | · |
+| **08** | 26 | 24 | 7 | 2 | 1 | · | · | · | · | · | · | · | · | · |
 | **09** | 11 | 2 | · | · | · | · | · | · | · | · | · | · | · | · |
 | **10** | 22 | 3 | 8 | · | · | · | · | · | 1 | · | · | · | · | · |
 | **11** | 14 | 5 | 6 | 1 | · | · | · | 1 | · | 3 | · | 1 | · | · |

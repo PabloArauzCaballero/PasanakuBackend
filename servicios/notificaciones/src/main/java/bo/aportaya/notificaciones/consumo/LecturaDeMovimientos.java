@@ -257,7 +257,7 @@ final class LecturaDeMovimientos {
     }
 
     /** Cuando ocurrio, segun el outbox del productor; sin esa cabecera, cuando se publico. */
-    private static Instant ocurridoEn(ConsumerRecord<String, String> registro) {
+    static Instant ocurridoEn(ConsumerRecord<String, String> registro) {
         var cabecera = registro.headers().lastHeader("occurred_at");
         if (cabecera == null || cabecera.value() == null) {
             return Instant.ofEpochMilli(registro.timestamp());
@@ -269,7 +269,7 @@ final class LecturaDeMovimientos {
         }
     }
 
-    private static JsonNode cuerpo(ConsumerRecord<String, String> registro) {
+    static JsonNode cuerpo(ConsumerRecord<String, String> registro) {
         try {
             JsonNode cuerpo = registro.value() == null ? null : JSON.readTree(registro.value());
             if (cuerpo == null || !cuerpo.isObject()) {
@@ -281,7 +281,7 @@ final class LecturaDeMovimientos {
         }
     }
 
-    private static String texto(JsonNode cuerpo, String campo) {
+    static String texto(JsonNode cuerpo, String campo) {
         String valor = cuerpo.path(campo).asText("");
         if (valor.isBlank()) {
             throw new IllegalArgumentException("El evento no trae " + campo);
@@ -289,7 +289,7 @@ final class LecturaDeMovimientos {
         return valor;
     }
 
-    private static UUID uuid(JsonNode cuerpo, String campo) {
+    static UUID uuid(JsonNode cuerpo, String campo) {
         return UUID.fromString(texto(cuerpo, campo));
     }
 }

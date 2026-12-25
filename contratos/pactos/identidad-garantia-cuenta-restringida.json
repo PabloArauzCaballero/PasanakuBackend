@@ -1,0 +1,33 @@
+{
+ "productor": "identidad",
+ "consumidor": "garantia",
+ "version": 1,
+ "estado": "ACORDADO el 2026-12-25 con el productor, que todavia no lo publica: garantia lo prueba contra este ejemplo (regla 65).",
+ "descripcion": "Desde cuando puede entrar una persona a su cuenta. Con acceso NINGUNO o RESTRINGIDO garantia frena los plazos de sus expedientes: no quedan firmes ni la restringen (R-GAR-22, regla 91.4). Al volver a COMPLETO sale un aviso nuevo. RESTRINGIDO es la cuenta suspendida: entra a defenderse, pero no puede pagar; lo suyo es provisorio.",
+ "topico": "aportaya.identidad.cuenta_restringida",
+ "tipo": "identidad.cuenta_restringida",
+ "agregado": "usuario",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "campos": {
+  "usuarioId": "uuid (clave del mensaje)",
+  "acceso": "COMPLETO | RESTRINGIDO | NINGUNO, el estado real tambien en la repeticion diaria",
+  "desde": "ISO-8601 UTC: desde cuando rige; la repeticion lleva su propia hora y no corta el periodo"
+ },
+ "consumidorExige": [
+  "usuarioId",
+  "acceso",
+  "desde"
+ ],
+ "ejemplo": {
+  "usuarioId": "e4000000-0000-4000-8000-0000000000a1",
+  "acceso": "NINGUNO",
+  "desde": "2026-12-28T14:00:00.123456Z"
+ },
+ "garantias": [
+  "identidad lo publica en la misma transaccion que cambia la cuenta (outbox) y lo repite al arrancar y cada dia, tambien COMPLETO en las cuentas que volvieron en los ultimos 7 dias",
+  "puede llegar repetido o desordenado: vale el de desde mas nuevo"
+ ]
+}

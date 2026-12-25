@@ -1,0 +1,98 @@
+diff --git a/apps/movil/lib/navegacion/ruta_del_aviso.dart b/apps/movil/lib/navegacion/ruta_del_aviso.dart
+index cc6bfe5bc9..9c0a6df8e2 100644
+--- a/apps/movil/lib/navegacion/ruta_del_aviso.dart
++++ b/apps/movil/lib/navegacion/ruta_del_aviso.dart
+@@ -12,6 +12,7 @@ const Set<String> destinosDeAvisos = {
+   '/conversaciones',
+   '/billetera/extracto',
+   '/pasanaku',
++  '/pasanaku/expedientes',
+   '/pasanaku/mi-puntaje',
+   '/identidad/perfil',
+   '/identidad/dispositivos',
+diff --git a/apps/movil/test/unidad/ruta_del_aviso_test.dart b/apps/movil/test/unidad/ruta_del_aviso_test.dart
+index b26b348ed8..6367788d54 100644
+--- a/apps/movil/test/unidad/ruta_del_aviso_test.dart
++++ b/apps/movil/test/unidad/ruta_del_aviso_test.dart
+@@ -33,7 +33,7 @@ void main() {
+       final delServidor = RegExp(
+         r'static final String \w+ = "(/[^"]+)"',
+       ).allMatches(fuente).map((m) => m.group(1)!).toSet();
+-      expect(delServidor, hasLength(10));
++      expect(delServidor, hasLength(11));
+       for (final ruta in delServidor) {
+         expect(rutaDelAviso(ruta), ruta, reason: ruta);
+       }
+@@ -49,6 +49,8 @@ void main() {
+       ('host relativo', '//evil.com/conversaciones'),
+       ('solo empieza parecido', '/conversacionesx'),
+       ('cuelga de uno permitido', '/pasanaku/grupos/nuevo'),
++      ('el caso de alguien', '/pasanaku/expedientes/3f2a9c1e'),
++      ('responder sin mirar', '/pasanaku/expedientes/3f2a9c1e/descargo'),
+       ('pagar', '/billetera/pagar'),
+       ('retirar', '/billetera/retirar'),
+       ('transferir', '/billetera/transferir'),
+diff --git a/servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/dominio/AvisoEnPantallaBloqueada.java b/servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/dominio/AvisoEnPantallaBloqueada.java
+index 26417532cf..9921ed663f 100644
+--- a/servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/dominio/AvisoEnPantallaBloqueada.java
++++ b/servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/dominio/AvisoEnPantallaBloqueada.java
+@@ -24,6 +24,9 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
+     public static final String BANDEJA = "/notificaciones/bandeja";
+     private static final String EXTRACTO = "/billetera/extracto";
+     private static final String MI_ESTADO = "/pasanaku/mi-estado";
++    /** «Tus casos»: ver el expediente por mora, responder y apelar. */
++    private static final String EXPEDIENTES = "/pasanaku/expedientes";
++
+     private static final String GRUPOS = "/pasanaku";
+     private static final String PUNTAJE = "/pasanaku/mi-puntaje";
+     private static final String CONVERSACIONES = "/conversaciones";
+@@ -33,8 +36,18 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
+     private static final String AYUDA = "/soporte/ayuda";
+ 
+     /** Todo lo que un push puede abrir. Lo que no esta aca, no sale. */
+-    public static final Set<String> DESTINOS =
+-            Set.of(BANDEJA, EXTRACTO, MI_ESTADO, GRUPOS, PUNTAJE, CONVERSACIONES, PERFIL, DISPOSITIVOS, ACCESO, AYUDA);
++    public static final Set<String> DESTINOS = Set.of(
++            BANDEJA,
++            EXTRACTO,
++            MI_ESTADO,
++            GRUPOS,
++            PUNTAJE,
++            CONVERSACIONES,
++            PERFIL,
++            DISPOSITIVOS,
++            ACCESO,
++            AYUDA,
++            EXPEDIENTES);
+ 
+     private static final Map<String, AvisoEnPantallaBloqueada> POR_HECHO = Map.ofEntries(
+             // Seguridad
+@@ -148,17 +161,21 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
+                     "Hay una novedad sobre tu cuenta",
+                     "Entrá a la app para leerla y ver qué podés hacer.",
+                     BANDEJA),
+-            hecho("DESCARGO_HABILITADO", "Podés responder un pedido", "Tiene fecha límite. Miralo en la app.", BANDEJA),
+-            hecho("DESCARGO_POR_VENCER", "Te queda poco para responder", "Mirá hasta cuándo en la app.", BANDEJA),
+-            hecho("DESCARGO_ACEPTADO", "Respondimos lo que nos contaste", "Leé la respuesta en la app.", BANDEJA),
++            hecho(
++                    "DESCARGO_HABILITADO",
++                    "Podés responder un pedido",
++                    "Tiene fecha límite. Miralo en la app.",
++                    EXPEDIENTES),
++            hecho("DESCARGO_POR_VENCER", "Te queda poco para responder", "Mirá hasta cuándo en la app.", EXPEDIENTES),
++            hecho("DESCARGO_ACEPTADO", "Respondimos lo que nos contaste", "Leé la respuesta en la app.", EXPEDIENTES),
+             hecho(
+                     "DESCARGO_RECHAZADO",
+                     "Hay una respuesta a tu descargo",
+                     "Tenés opciones y una fecha. Miralas en la app.",
+-                    BANDEJA),
+-            hecho("EXPEDIENTE_FIRME", "Terminó un plazo", "Mirá cómo seguir en la app.", BANDEJA),
+-            hecho("APELACION_ACEPTADA", "Respondimos tu apelación", "Leé la respuesta en la app.", BANDEJA),
+-            hecho("APELACION_RECHAZADA", "Hay una respuesta a tu apelación", "Leela en la app.", BANDEJA),
++                    EXPEDIENTES),
++            hecho("EXPEDIENTE_FIRME", "Terminó un plazo", "Mirá cómo seguir en la app.", EXPEDIENTES),
++            hecho("APELACION_ACEPTADA", "Respondimos tu apelación", "Leé la respuesta en la app.", EXPEDIENTES),
++            hecho("APELACION_RECHAZADA", "Hay una respuesta a tu apelación", "Leela en la app.", EXPEDIENTES),
+             hecho("SANCION_NOTIFICADA", "Tenés una notificación importante", "Leela en la app.", BANDEJA),
+             // Grupos
+             hecho("INVITACION_A_GRUPO", "Te invitaron a un pasanaku", "Mirá las condiciones en la app.", BANDEJA),

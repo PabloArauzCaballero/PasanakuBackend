@@ -13,6 +13,11 @@ CREATE TRIGGER tg_abono_recuperacion_append_only
   BEFORE UPDATE OR DELETE ON garantia.abono_recuperacion
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_acceso_de_persona_append_only ON garantia.acceso_de_persona;
+CREATE TRIGGER tg_acceso_de_persona_append_only
+  BEFORE UPDATE OR DELETE ON garantia.acceso_de_persona
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_aceptacion_contrato_append_only ON cumplimiento.aceptacion_contrato;
 CREATE TRIGGER tg_aceptacion_contrato_append_only
   BEFORE UPDATE OR DELETE ON cumplimiento.aceptacion_contrato
@@ -86,6 +91,11 @@ CREATE TRIGGER tg_conciliacion_interes_append_only
 DROP TRIGGER IF EXISTS tg_consentimiento_inversion_append_only ON inversiones.consentimiento_inversion;
 CREATE TRIGGER tg_consentimiento_inversion_append_only
   BEFORE UPDATE OR DELETE ON inversiones.consentimiento_inversion
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_constancia_aviso_expediente_append_only ON garantia.constancia_aviso_expediente;
+CREATE TRIGGER tg_constancia_aviso_expediente_append_only
+  BEFORE UPDATE OR DELETE ON garantia.constancia_aviso_expediente
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_conversion_anuncio_append_only ON publicidad.conversion_anuncio;

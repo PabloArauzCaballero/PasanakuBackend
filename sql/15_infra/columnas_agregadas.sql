@@ -63,6 +63,10 @@ ALTER TABLE entregas.verificacion_cuenta_destino ADD COLUMN IF NOT EXISTS revisa
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.revisa_a_id IS 'FK, UQ, NULL, P-25b la decision RECHAZADA que esta revision vuelve a decidir';
 ALTER TABLE garantia.abono_recuperacion ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN garantia.abono_recuperacion.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
+ALTER TABLE garantia.constancia_aviso_expediente ADD COLUMN IF NOT EXISTS origen VARCHAR(10) DEFAULT 'AVISO' NOT NULL;
+ALTER TABLE garantia.constancia_aviso_expediente DROP CONSTRAINT IF EXISTS ck_constancia_aviso_expediente_origen;
+ALTER TABLE garantia.constancia_aviso_expediente ADD CONSTRAINT ck_constancia_aviso_expediente_origen CHECK (origen IN ('APP', 'AVISO'));
+COMMENT ON COLUMN garantia.constancia_aviso_expediente.origen IS 'CK';
 ALTER TABLE garantia.movimiento_fondo ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN garantia.movimiento_fondo.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE grupos.acuerdo ADD COLUMN IF NOT EXISTS entrante_participante_id UUID;

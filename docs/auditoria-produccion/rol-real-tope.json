@@ -182,7 +182,6 @@
    "pagarQr",
    "pagarRecargaDePrueba",
    "registrarCuentaBancariaDeSocio",
-   "solicitarCierreBilletera",
    "solicitarRecarga",
    "solicitarRetiroDeSocio",
    "verRecarga",
