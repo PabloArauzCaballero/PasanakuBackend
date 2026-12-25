@@ -137,6 +137,19 @@ Causa: tarifas reservaba la clave por 24 horas; si moría cotizando, cada reinte
 | H7.S1.M6 | Una prueba falla si el catálogo acepta una ubicación más precisa que 1 km (condición 191) | más de dos decimales da 400 y no repite la ubicación | `webTest --tests '*CatalogoDeAliadosWebTest*'` → verde | HECHO |
 | H7.S1.M7 | En teléfono, el texto de «Pago revertido» va alineado con su etiqueta (P3 de R2) | se leen juntos en tres anchos y dos temas | captura «ventas» → mirada | HECHO |
 
+## H8 — Un retiro en duda no se convierte en dos (P1 de R7 y E1)
+**CA:** Dado un pedido del portal cuya respuesta no se conoce, cuando la persona repite, entonces viaja con la misma clave hasta que el servidor diga que lo hizo o que no; en un retiro, ni salir y volver ni un código mal escrito empiezan otro. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+### H8.S1 — La clave de cada operación en el portal
+**CA:** ver H8. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H8.S1.M1 | Solo una lista cerrada de rechazos suelta la clave | sin red, 5xx, `AP-CU00-01` a `04`, un código desconocido, sesión, permiso y límite la conservan | `yarn test nucleo` → verde | HECHO |
+| H8.S1.M2 | El retiro en duda conserva clave, evidencia y monto | sin respuesta, 409, 503 y hecho: siempre la misma clave; también con otro código o al salir y volver | `yarn test retiro-en-duda` → verde | HECHO |
+| H8.S1.M3 | La duda sobre una venta, un usuario o un producto no toca a otra | cada cosa tiene su clave | `yarn test nucleo` → verde | HECHO |
+| H8.S1.M4 | Publicidad trata `AP-CU00-03` y `04` de núcleo como duda | apartar, pagar y devolver dan NO_DISPONIBLE | `test --tests '*BilleteraPorHttp*'` → verde | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

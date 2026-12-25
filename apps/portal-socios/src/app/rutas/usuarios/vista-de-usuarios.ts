@@ -156,19 +156,19 @@ export class VistaDeUsuarios {
     this.intento.set(true)
     if (!u || this.ocupado() || this.sinCambios() || faltaDe(this.acceso())) return
     this.errorDeAcceso.set(null)
-    this.ocupar('acceso', this.api.cambiarAcceso(u.representanteId, u.version ?? 0, this.acceso(), this.clave.valor()), `Guardamos el acceso de ${u.nombre}. Vale desde su próximo clic.`)
+    this.ocupar('acceso', this.api.cambiarAcceso(u.representanteId, u.version ?? 0, this.acceso(), this.clave.valor(`acceso ${u.representanteId}`)), `Guardamos el acceso de ${u.nombre}. Vale desde su próximo clic.`)
   }
 
   protected reenviar(u: Usuario): void {
     if (this.ocupado()) return
     this.elegir(u)
-    this.ocupar('reenvio', this.api.reenviar(u.representanteId, this.clave.valor()), `Le mandamos otra invitación a ${u.nombre}. El enlace anterior ya no sirve.`)
+    this.ocupar('reenvio', this.api.reenviar(u.representanteId, this.clave.valor(`reenvio ${u.representanteId}`)), `Le mandamos otra invitación a ${u.nombre}. El enlace anterior ya no sirve.`)
   }
 
   protected revocar(): void {
     const u = this.elegido()
     if (!u || this.ocupado()) return
-    this.ocupar('revocacion', this.api.revocar(u.representanteId, this.clave.valor()), `${u.nombre} ya no tiene acceso al portal.`)
+    this.ocupar('revocacion', this.api.revocar(u.representanteId, this.clave.valor(`baja ${u.representanteId}`)), `${u.nombre} ya no tiene acceso al portal.`)
   }
 
   private ocupar(que: 'acceso' | 'revocacion' | 'reenvio', op: ReturnType<ReturnType<typeof crearApiDeUsuarios>['revocar']>, exito: string): void {

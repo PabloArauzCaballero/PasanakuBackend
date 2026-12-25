@@ -57,9 +57,14 @@ type Billetera = Plano<BilleteraDeSocio>
             @switch (f.paso()) {
               @case (1) {
                 <form class="tarjeta" novalidate aria-labelledby="titulo-monto" (submit)="$event.preventDefault(); f.continuar(b.disponible.monto)">
-                  <h2 id="titulo-monto">¿Cuánto querés retirar?</h2>
-                  <ap-campo-monto etiqueta="Monto a retirar" [(valor)]="f.montoEscrito" [error]="f.errorDe('monto')" (valorChange)="f.limpiar()" />
-                  <ap-boton variante="enlace" (pulsado)="f.retirarTodo(b.disponible.monto)">Retirar todo el disponible</ap-boton>
+                  <h2 id="titulo-monto">{{ f.enDuda() ? 'Confirmá tu retiro anterior' : '¿Cuánto querés retirar?' }}</h2>
+                  @if (f.enDuda(); as monto) {
+                    <ap-alerta tono="aviso">Todavía no sabemos si tu retiro anterior se hizo. Confirmalo de nuevo con tu código: si ya se hizo, no se retira otra vez.</ap-alerta>
+                    <p class="importe">Retiro sin confirmar: <ap-monto [monto]="monto" [moneda]="b.disponible.moneda" /></p>
+                  } @else {
+                    <ap-campo-monto etiqueta="Monto a retirar" [(valor)]="f.montoEscrito" [error]="f.errorDe('monto')" (valorChange)="f.limpiar()" />
+                    <ap-boton variante="enlace" (pulsado)="f.retirarTodo(b.disponible.monto)">Retirar todo el disponible</ap-boton>
+                  }
                   @if (f.errorGeneral(); as e) { <ap-alerta tono="error">{{ e }}</ap-alerta> }
                   <div class="acciones"><ap-boton tipo="submit" variante="primario" icono="flechaDerecha" [cargando]="f.enviando()">{{ f.enviando() ? 'Preparando…' : 'Continuar' }}</ap-boton></div>
                 </form>
@@ -72,7 +77,7 @@ type Billetera = Plano<BilleteraDeSocio>
                   @if (f.errorGeneral(); as e) { <ap-alerta tono="error">{{ e }}</ap-alerta> }
                   <div class="acciones">
                     <ap-boton tipo="submit" variante="primario" icono="retiro" [cargando]="f.enviando()">{{ f.enviando() ? 'Retirando…' : 'Confirmar retiro' }}</ap-boton>
-                    <ap-boton variante="fantasma" [deshabilitado]="f.enviando()" (pulsado)="f.volver()">Cambiar el monto</ap-boton>
+                    @if (!f.enDuda()) { <ap-boton variante="fantasma" [deshabilitado]="f.enviando()" (pulsado)="f.volver()">Cambiar el monto</ap-boton> }
                   </div>
                 </form>
               }
@@ -123,7 +128,7 @@ export class VistaDeRetiro {
     if (!c) return 'Todavía no hay una cuenta bancaria para recibir retiros. Pedile a Operaciones que la registre.'
     if (c.estadoVerificacion !== 'VERIFICADO') return 'Operaciones está verificando la cuenta del negocio. Vas a poder retirar cuando termine.'
     if (cuentaEnEspera(c)) return 'La cuenta del negocio cambió hace poco: por seguridad, los retiros se habilitan cuando termine ese período.'
-    if (!/[1-9]/.test(b.disponible.monto)) return 'No tenés saldo disponible para retirar. Cuando se liberen tus ventas, lo vas a ver acá.'
+    if (!this.f.enDuda() && !/[1-9]/.test(b.disponible.monto)) return 'No tenés saldo disponible para retirar. Cuando se liberen tus ventas, lo vas a ver acá.'
     return null
   })
 }

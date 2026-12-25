@@ -217,4 +217,18 @@ class BilleteraPorHttpTest extends BaseDeBilleteraPorHttp {
         contra(422, error("AP-CU13-05"), SERVICIO).liberar(RETENCION, "k");
         assertThat(alarma.counter().count() - antes).isEqualTo(2);
     }
+
+    @Test
+    @DisplayName(
+            "límite: núcleo cortó por tiempo (503 AP-CU00-03 y 04) es duda al apartar, pagar y devolver, nunca un rechazo")
+    void plazoVencidoEnNucleo() throws IOException {
+        for (String codigo : java.util.List.of("AP-CU00-03", "AP-CU00-04")) {
+            var nucleo = contra(503, error(codigo), SERVICIO);
+            assertThat(nucleo.pagar(RETENCION, "k").resultado()).as(codigo).isEqualTo(Resultado.NO_DISPONIBLE);
+            assertThat(nucleo.liberar(RETENCION, "k").resultado()).as(codigo).isEqualTo(Resultado.NO_DISPONIBLE);
+            assertThat(nucleo.retener(apartado(BigDecimal.TEN), "k").resultado())
+                    .as(codigo)
+                    .isEqualTo(Resultado.NO_DISPONIBLE);
+        }
+    }
 }

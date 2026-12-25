@@ -1,6 +1,6 @@
 # Reporte — E3 · Una compra cuyo pago se reversó se ve como revertida
 
-> **AVANCE: 44 / 44 — 100 %.**
+> **AVANCE: 48 / 48 — 100 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225`, sobre `dev` 09133123a (que ya tiene #977)
 - Peldaño de evidencia alcanzado: `TESTED`; el corte de tarifas y de núcleo, `VERIFIED` con servicios
@@ -53,6 +53,10 @@
 | H7.S1.M6 | El catálogo rechaza una ubicación con más de dos decimales, sin repetirla (condición 191) | `webTest --tests '*CatalogoDeAliadosWebTest*'` | PASS |
 | H6.S2.M1 | Con núcleo real y sin que nadie reintente: la compra sigue o se cierra sola a los 2 minutos, y el saldo apartado tarde se devuelve | cortes con los servicios reales | PASS, `evidencia/corte-con-nucleo-real.txt` |
 | H7.S1.M7 | Ventas en teléfono: texto y etiqueta alineados (P3 de R2) | `playwright test` y capturas | PASS, 62; capturas miradas |
+| H8.S1.M1 | El portal suelta la clave solo con una lista cerrada de rechazos (P1 de R7 y E1) | `yarn workspace @aportaya/portal-socios test` | PASS, 169 |
+| H8.S1.M2 | Un retiro sin respuesta, después «en proceso» y después hecho usa siempre la misma clave; también al salir y volver | `retiro-en-duda.spec.ts` y `playwright test` | PASS, 4 casos y 63 recorridos; capturas miradas en 3 anchos y 2 temas |
+| H8.S1.M3 | Cada venta, usuario y producto tiene su propia clave | `nucleo.spec.ts` | PASS |
+| H8.S1.M4 | `AP-CU00-03` y `04` de núcleo son duda para publicidad | `test --tests '*BilleteraPorHttp*'` | PASS |
 
 ## A medias
 ninguna
@@ -106,6 +110,8 @@ evento del mismo reverso conserva la primera fecha.
 - El portal todavía no tiene una pantalla de soporte a la que enlazar: se explica qué pasó, sin enlace.
 - `transaccion_reversada` con origen `COMPRA_A_ALIADO` y una retención desconocida va a la cola muerta: alguien tiene que mirarla.
 - El esquema de los eventos no se regeneró entero: el extractor cambia otros 35 archivos, de otros servicios. Se agregó solo el de este evento.
+- Si la persona recarga la página o cierra sesión con un retiro del negocio en duda, el portal pierde la clave. Lo frena el servidor con `AP-CU11-25` («retiro igual»), que escribe E1: **los retiros de negocios no se encienden sin eso**.
+- Cambió a propósito una prueba: antes un 422 sin código soltaba la clave; ahora la conserva, porque un rechazo sin nombre es una duda.
 
 ## Decisiones y ambigüedades
 | Pregunta para el usuario | Supuesto tomado |
