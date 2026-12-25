@@ -62,10 +62,10 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | Diseño y ADR-099 | Decidido qué se pide, quién decide y qué se avisa | ADR escrito | HECHO |
-| H1.S3.M2 | Expediente y pedido sin sesión | Misma respuesta exista o no la cuenta; exige correo nuevo confirmado | `integrationTest --tests '*RecuperacionAsistidaPedido*'` | TODO |
-| H1.S3.M3 | Verificación y aprobación de dos personas | La base rechaza que sea la misma persona | `integrationTest --tests '*RecuperacionAsistidaDosPersonas*'` | TODO |
-| H1.S3.M4 | Espera, aviso a los canales viejos y derecho a frenarla | El dueño la cancela desde el aviso o ingresando | `integrationTest --tests '*RecuperacionAsistidaFreno*'` | TODO |
-| H1.S3.M5 | Pantallas de la app y del backoffice | Tres anchos y dos temas, miradas | artifact de CI | TODO |
+| H1.S3.M2 | Expediente y pedido sin sesión | Misma respuesta exista o no la cuenta; exige correo nuevo confirmado | `integrationTest --tests '*CU09RecuperacionAsistida*'` y recorrido real | HECHO |
+| H1.S3.M3 | Verificación y aprobación de dos personas | La base rechaza que sea la misma persona | `integrationTest --tests '*FirmasDeRecuperacion*'` y recorrido real | HECHO |
+| H1.S3.M4 | Espera, aviso a los canales viejos y derecho a frenarla | El dueño la cancela desde el aviso o ingresando | `integrationTest --tests '*Asistida*'` y recorrido real | HECHO |
+| H1.S3.M5 | Pantallas de la app y del backoffice | Tres anchos y dos temas, miradas | artifact de CI | A MEDIAS |
 
 ## H2 — Altas con datos válidos (P1)
 

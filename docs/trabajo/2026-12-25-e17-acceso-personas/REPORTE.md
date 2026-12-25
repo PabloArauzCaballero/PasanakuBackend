@@ -1,9 +1,9 @@
-> **AVANCE: 14 / 30 — 46.7 %.**
+> **AVANCE: 17 / 30 — 56,7 %.**
 
 # Reporte — Acceso de personas
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e17-acceso-personas-20261225`
-- Peldaño de evidencia: `VERIFIED` en la recuperación de clave por correo (H1.S1 y H1.S2). Falta la regresión en CI. Lo demás, sin empezar.
+- Peldaño de evidencia: `VERIFIED` en la recuperación de clave por correo (H1.S1 y H1.S2). La vía asistida (H1.S3) está `VERIFIED` en la rama `-h2`, commit f30f0d8a1, en revisión de R4. Falta la regresión en CI de las dos.
 - Decisión registrada: [ADR-099](../../Arquitectura/ADR-099%20Recuperación%20de%20clave%20de%20la%20persona.md)
 
 ## Completado
@@ -17,6 +17,9 @@
 | H1.S2.M1 | Pantallas de pedido, código con clave nueva y cierre | `flutter test test/identidad/clave_olvidada_test.dart` | PASS, 9 pruebas |
 | H1.S2.M4 | Circuito entero con servicios reales | [recorrido](./evidencia/h1-recorrido-servidor.txt) y `test/e2e_local/clave_olvidada_backend_test.dart` | PASS, 16 de 16 y 1 de 1 |
 | H1.S3.M1 | Decidida la vía asistida | ADR-099, punto 7 | Escrito |
+| H1.S3.M2 | Pedido sin sesión, con correo nuevo confirmado y tres fotos (rama `-h2`) | `integrationTest` de identidad y recorrido por HTTP | PASS, 512 y 33 de 33 (`evidencia/via-asistida-recorrido-real.txt` en `-h2`) |
+| H1.S3.M3 | Dos personas distintas, cada una con su segundo factor (rama `-h2`) | el mismo recorrido, pasos 8 a 14 y 22 | PASS |
+| H1.S3.M4 | Espera, aviso a la dueña y freno (rama `-h2`) | el mismo recorrido, pasos 15 a 21 | PASS |
 | H2.S1.M5 | Consulta de solo lectura de cuentas con edad, fecha o nombre inválidos (rama `-h3`) | `psql -f despliegue/diagnosticos/altas_con_datos_invalidos.sql` | PASS: encuentra los siete casos sembrados y no cambia datos |
 | H4.S1.M1 y M2 | Una cuenta suspendida paga su cuota (rama `-h4`) | recorrido antes y después, en la rama `-h4` | PASS |
 
@@ -28,6 +31,12 @@
 - Qué falta exactamente: sumar el código a `fallaDelSegundoFactor` en billetera. Es de E2 y se le pidió; su rama `-h3` ya lee ese campo para otro caso.
 - Dónde quedó: `apps/movil/lib/dominio/cu11_estado_del_segundo_factor.dart`, sin tocar.
 
+### H1.S3.M5 — Pantallas de la vía asistida
+- Qué anda: app y backoffice con sus estados, en tres anchos y dos temas, con las capturas miradas (visual del backoffice 18 de 18, contra respuestas simuladas).
+- Qué no anda: nada conocido. No se ejercitaron las dos pantallas contra el servidor real; el servidor sí, por HTTP.
+- Qué falta exactamente: publicar las capturas como artifact de CI, que sale con el PR.
+- Dónde quedó: rama `-h2`, compila. Los dos permisos los siembra E13: hasta que entren, la bandeja responde 403 a todos.
+
 ### H1.S2.M3 — Capturas en tres anchos y dos temas
 - Qué anda: 42 capturas generadas y miradas, sin desbordes; se corrigieron dos textos a partir de ellas.
 - Qué no anda: nada observado.
@@ -38,7 +47,6 @@
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S3.M2 a M5 | TODO | Vía asistida: sigue en un PR aparte |
 | H1.S1.M9 y M10 | TODO | #1006, #993 y el propósito de la cuota (E1) |
 | H2.S1.M1 a M4 | TODO | Sigue después del punto 1 |
 | H3.S1.M1 a M4 | TODO | Se apoya en #993 (E12), que cambia el mismo caso de uso |
