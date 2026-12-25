@@ -107,6 +107,7 @@
 | H4.S1.M7 | Leyenda si el período incluye días sin cerrar | Falta un cierre, la dice; están todos, no | `integrationTest --tests '*CU15ComprobarExtracto*'` | HECHO |
 | H4.S1.M8 | Camino completo con los 17 servicios | Cargar, pagar cuota, transferir, retirar, bajar y comprobar en la página pública | recorrido real por el gateway | HECHO |
 | H4.S1.M9 | Los seis P3 de R2 y el de R1 | Cada uno con su prueba | pruebas de la app, la web y el servidor | TODO |
+| H4.S1.M11 | La constancia sin el nombre del titular; el código se lee con cualquier guion (`-h8-siguiente`) | La fila no trae el nombre; con guion largo se comprueba igual | `integrationTest --tests '*CU15*'` y `test` | HECHO |
 | H4.S1.M10 | `-h12` · Una cuenta suspendida baja su propio extracto, sin decir por qué hay plata retenida | Sesión restringida, 200; por orden de autoridad, sin motivo | `webTest --tests '*Extractos*'` y `*CU15DescargarExtracto*`  · DECISION_REQUIRED: responde el usuario | BLOQUEADO |
 
 ### H4.S2 — App y web

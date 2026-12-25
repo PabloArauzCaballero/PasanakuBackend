@@ -4,6 +4,7 @@ Condicion 68 · R-CTB-22 · rama -h13, apilada sobre #1075 · 2026-12-25
    erp test 9 · web 52 · integracion 138 · nucleo test 172 · web 182 · integracion 915 · contrato 16 -> 1.484, 0 fallas
    Sobre la union con #978 (7b002a781): erp 9 · 52 · 138; nucleo 172 · 189 · 934 · 16 -> 1.510, 0 fallas
    Despues (a0376a456) solo pruebas y documentos: CU24*, pruebas de erp y barridos, verdes
+   Despues (9344b57ba): solo el servicio del libro puede correr fn_ctb_saldos_distintos; CU24*, esquema dos veces y humo, verdes
 2) Esquema de la union (7b002a781), aplicado dos veces sobre test (e74ddb1b6) y sobre dev (971a29d0a): rc=0 las seis.
    Contra una base nueva cambia solo el lugar de una columna que viene de #978 (16 lineas del volcado).
 3) prueba_humo.sql, sobre base nueva:

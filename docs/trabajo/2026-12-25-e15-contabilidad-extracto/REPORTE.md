@@ -1,4 +1,4 @@
-> **AVANCE: 19 / 42 — 45,2 %.**
+> **AVANCE: 20 / 43 — 46,5 %.**
 
 # Reporte — Contabilidad automática completa y extracto bancario (E15)
 
@@ -24,6 +24,7 @@
 | H4.S1.M8 | Una persona carga, paga su cuota, transfiere, retira y baja su extracto; el saldo es el de la app y el del libro, y la página pública lo comprueba | recorrido real con los 17 servicios | PASS · `evidencia/recorrido-17-servicios.txt` |
 | H3.S1.M4 | El saldo contable avanza por línea; un control diario lo compara y una diferencia frena el cierre (`-h13`) | suites de erp y núcleo: 1.510 | PASS · `evidencia/condicion-68.txt` · en revisión |
 | H2b.S1.M4 | Facturas, pagos, ventas y cobros del ERP llegan al libro una vez, o esperan a la vista (`-h14`) | suites de erp y núcleo: 1.535 | PASS · `evidencia/condicion-121.txt` · en revisión |
+| H4.S1.M11 | La constancia no guarda el nombre; el código se lee con cualquier guion | `*CU15*` y unitarias | PASS · en revisión |
 | H4.S2.M3 | Descarga desde el backoffice, con motivo | `yarn test:front` 1.828 · `test:a11y` 107 | PASS |
 | H4.S2.M2 | Página web que comprueba un extracto | `yarn test:front` · `test:a11y` | PASS |
 
@@ -96,7 +97,7 @@ dev hoy: cuota 500, entrega 500, reembolso 200 -> la billetera del grupo quedo e
 
 ## Riesgos residuales
 - Un asiento con fecha de un mes sellado y sin ningún mes abierto después se sumaría en ese mes. Hoy no puede pasar; es condición para encender el consumidor de hechos del ERP.
-- El nombre impreso queda en una tabla que no se edita ni se borra. R4 pidió sacarlo; se hace en la próxima unión de `-h8`.
+- El nombre impreso queda en una tabla que no se edita ni se borra. R4 pidió sacarlo; está hecho en `-h8-siguiente` (1eb6af4d8), en revisión.
 - Antes de desplegar `-h13` hay que correr `saldos_contables_distintos_del_mayor.sql`: con una diferencia el esquema no se aplica.
 - Los pagos a proveedores y los cobros no se asientan hasta confirmar el banco propio de la empresa. Quedan en espera.
 - Un grupo que ya volvió a gastar plata entregada no se puede completar solo. La consulta lo lista; la alarma falta (H3).

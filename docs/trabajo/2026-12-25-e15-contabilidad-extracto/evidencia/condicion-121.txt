@@ -19,4 +19,6 @@ Condicion 121 · R-CTB-23 y R-CTB-24 · rama -h14 (9da7a8c25), sobre #1075 · 20
    regla (un detalle de impuesto), en otra moneda o con fecha futura. fn_ops_hechos_contables_en_espera() dice cuantos y desde cuando.
 6) Plata separada: un pago del ERP mapeado a la custodia, y el banco propio contra la custodia o contra saldos de usuarios,
    rechazados por la base (R-CTB-24).
-NO probado: Kafka real con el ERP emitiendo. Va con E14 (H2b.S1.M6).
+7) Punta 938392c84: el aviso de reverso dice de que documento es, y un repetido ya asentado vuelve a avisar con el mismo asiento.
+   Una cuenta nueva sin clasificar como de la gente o de la empresa da rojo. CU24*, consumidor y barridos: verdes.
+E14 dice haber corrido los dos servicios con Kafka real sobre 9da7a8c25, sin fallas. La salida no esta aca: H2b.S1.M6 sigue abierta.
