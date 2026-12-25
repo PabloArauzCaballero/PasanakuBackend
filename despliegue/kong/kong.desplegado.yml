@@ -1677,6 +1677,14 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+  - name: publicidad--publico--verimagendelatienda
+    methods:
+    - GET
+    paths:
+    - ~/api/v1(?<camino>/publicidad/imagenes/[^/]+)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
 - name: tarifas
   protocol: http
   host: tarifas.upstream

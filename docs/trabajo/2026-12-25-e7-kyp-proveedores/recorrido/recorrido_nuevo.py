@@ -1,0 +1,211 @@
+#!/usr/bin/env python3
+"""E7 · el alta completa y la matriz negativa por HTTP (gateway y servicios REALES, PostgreSQL y Kafka reales), con dos operadores.
+
+Uso: recorrido_nuevo.py <TMP del stack de despliegue/ensayos/ciclo_central_stack.sh>. Datos sinteticos.
+
+Unico doble: el buzon de correo. En perfil local el enlace no sale del servicio y la base guarda solo su HMAC, asi que el guion
+reemplaza ese HMAC por el de un token propio (con la clave LOCAL del compose, que no es un secreto). El resto del camino de la
+invitacion —consultar, enrolar TOTP, definir la clave, ingresar— es el real."""
+import hashlib
+import hmac
+import pathlib
+import secrets
+import sys
+import threading
+import time
+import uuid
+
+RAIZ = pathlib.Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(RAIZ / "scripts"))
+import ciclo_central_recorrido as c  # noqa: E402
+
+TMP = pathlib.Path(sys.argv[1])
+VERBOSO = "-v" in sys.argv
+c.PYLIB, c.SECRETOS = TMP / "pylib", TMP / "secretos-e7"
+c.OPERADORES = {"carga": ("SINT-E7-CAR", "+59170009701", "OPERADOR_PUBLICIDAD"),
+                "aprueba": ("SINT-E7-APR", "+59170009702", "OPERADOR_PUBLICIDAD")}
+CLAVE_LOCAL = "invitaciones-local-no-es-la-de-produccion-0001"
+fallas, total = [], 0
+
+
+class Bit:
+    def linea(self, t=""):
+        if VERBOSO:
+            print(t[:420])
+
+
+c.B = Bit()
+
+
+def ver(que, r, estado, codigo=None):
+    global total
+    total += 1
+    cod = r.get("codigo") if isinstance(r.cuerpo, dict) else None
+    ok = r.estado == estado and (codigo is None or cod == codigo)
+    print(f"{'PASS ' if ok else 'FALLA'} {que} -> {r.estado} {cod or ''}{'' if ok else f'  (se esperaba {estado} {codigo or str()}) {str(c.enmascarar(r.cuerpo))[:300]}'}")
+    if not ok:
+        fallas.append(que)
+    return r
+
+
+def cierto(que, ok, dato=""):
+    global total
+    total += 1
+    print(f"{'PASS ' if ok else 'FALLA'} {que} {dato}")
+    if not ok:
+        fallas.append(que)
+
+
+prep = c.preparar()
+tok = {a: c.ingresar(t, prep["clave"], prep["huella"], s, a)[0] for a, (t, s) in prep["ops"].items()}
+CARGA, APRUEBA = tok["carga"], tok["aprueba"]
+
+
+def persona_de(usuario_id):
+    """Abre la invitacion viva de esa persona como lo haria desde su correo y devuelve como ingresar."""
+    token = secrets.token_urlsafe(32)
+    firma = hmac.new(CLAVE_LOCAL.encode(), f"cuenta-token:{token}".encode(), hashlib.sha256).hexdigest()
+    c.sql(f"UPDATE identidad.token_verificacion SET hash_token='{firma}' WHERE usuario_id='{usuario_id}' AND proposito='INVITACION_SOCIO' AND estado IN ('EMITIDO','ENVIADO')")
+    q = ver("  consultar la invitacion", c.http("POST", "/cuenta/invitacion/consultar", cuerpo={"token": token}), 200)
+    cierto("  pide segundo factor", q.get("requiereFactor") is True)
+    f = ver("  iniciar el TOTP", c.http("POST", "/cuenta/invitacion/factor", cuerpo={"token": token}), 201)
+    clave = "Clave-Sintetica-" + secrets.token_hex(6)
+    codigo = c.totp(f["semilla"])
+    ver("  definir clave y TOTP", c.http("POST", "/cuenta/invitacion/completar", cuerpo={"token": token, "claveNueva": clave, "factorId": f["factorId"], "codigo": codigo}), 200)
+    r = c.http("POST", "/cuenta/invitacion/consultar", cuerpo={"token": token})
+    cierto("  el enlace no sirve dos veces", r.estado >= 400, f"-> {r.estado} {r.get('codigo')}")
+    return {"clave": clave, "semilla": f["semilla"], "usado": int(time.time()) // 30}
+
+
+def ingresar(correo, p):
+    paso = int(time.time()) // 30
+    while int(time.time()) // 30 == paso and p.get("usado") == paso:
+        time.sleep(0.5)   # un codigo TOTP sirve una sola vez: se espera el siguiente
+    p["usado"] = int(time.time()) // 30
+    r = c.http("POST", "/sesiones", cuerpo={"correo": correo, "credencial": p["clave"], "huellaDispositivo": f"web-{uuid.uuid4()}", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": c.totp(p["semilla"])}})
+    ver(f"  ingreso al portal con clave y TOTP", r, r.estado if r.estado in (200, 201) else 200)
+    return r["tokenAcceso"]
+
+
+def alta(nombre, n):
+    """El alta completa de un negocio, hasta el paquete."""
+    datos = {"razonSocial": f"{nombre} {n}", "nit": str(10**8 + n), "matriculaSeprec": f"SEP-{n}", "domicilioLegal": "Calle Ficticia 123", "emailContacto": f"n{n}@ejemplo.invalid"}
+    e = ver("1 abrir el expediente", c.http("POST", "/socios/expedientes", CARGA, datos, idem=True), 201)
+    sid, ruta = e["socioId"], f"/socios/expedientes/{e['socioId']}"
+    ver("1 NIT repetido", c.http("POST", "/socios/expedientes", CARGA, {**datos, "matriculaSeprec": f"X-{n}"}, idem=True), 409, "AP-CU143-01")
+    r = ver("1 corregir los datos con la version leida", c.http("PATCH", ruta, CARGA, {**datos, "rubro": "Hogar", "version": e["version"]}, idem=True), 200)
+    ver("1 guardar sobre la version vieja no pisa", c.http("PATCH", ruta, APRUEBA, {**datos, "rubro": "Otro", "version": e["version"]}, idem=True), 409, "AP-CU143-13")
+    clave_doc = str(uuid.uuid4())
+    for t in ("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE"):
+        ver(f"2 subir {t}", c.http("POST", f"{ruta}/documentos", CARGA, idem=clave_doc if t == "NIT" else True, multipart=({"tipo": t}, ("d.png", c.png_sintetico(1), "image/png"))), 201)
+    d1 = c.uno(f"SELECT count(*) FROM publicidad.documento_socio_comercial WHERE socio_comercial_id='{sid}'")
+    c.http("POST", f"{ruta}/documentos", CARGA, idem=clave_doc, multipart=({"tipo": "NIT"}, ("d.png", c.png_sintetico(1), "image/png")))
+    cierto("2 repetir la subida con la misma clave no guarda otro", d1 == c.uno(f"SELECT count(*) FROM publicidad.documento_socio_comercial WHERE socio_comercial_id='{sid}'") == "3")
+    ver("2 un ejecutable con nombre de PDF", c.http("POST", f"{ruta}/documentos", CARGA, idem=True, multipart=({"tipo": "OTRO"}, ("d.pdf", b"MZ\x90\x00 ejecutable", "application/pdf"))), 422, "AP-CU143-03")
+    ver("3 representante: nadie con ese correo", c.http("PUT", f"{ruta}/representante-legal", CARGA, {"version": c.http("GET", ruta, CARGA)["version"], "correo": f"nadie{n}@ejemplo.invalid"}, idem=True), 404)
+    correo_rep = c.uno("SELECT correo FROM identidad.usuario WHERE codigo_publico='SINT-SOC-ADM'")
+    ver("3 representante por su correo", c.http("PUT", f"{ruta}/representante-legal", CARGA, {"version": c.http("GET", ruta, CARGA)["version"], "correo": correo_rep}, idem=True), 200)
+    v = c.http("GET", ruta, CARGA)["version"]
+    bf = lambda pct, doc: {"nombre": f"Persona Sintetica {doc}", "documento": doc, "criterio": "PARTICIPACION", "porcentaje": pct, "expuestoPoliticamente": False}
+    ver("3 beneficiarios que suman mas de 100", c.http("PUT", f"{ruta}/beneficiarios", CARGA, {"version": v, "beneficiarios": [bf("60.00", f"A{n}"), bf("50.00", f"B{n}")]}, idem=True), 422, "AP-CU143-14")
+    ver("3 beneficiarios finales", c.http("PUT", f"{ruta}/beneficiarios", CARGA, {"version": v, "beneficiarios": [bf("60.00", f"A{n}"), bf("40.00", f"B{n}")]}, idem=True), 200)
+    v = c.http("GET", ruta, CARGA)["version"]
+    ver("4 enviar a revision", c.http("POST", f"{ruta}/revision", CARGA, {"version": v}, idem=True), 200)
+    ver("4 aprobar incompleto", c.http("POST", f"{ruta}/decision", APRUEBA, {"decision": "APROBAR", "version": c.http("GET", ruta, CARGA)["version"]}, idem=True), 409, "AP-CU143-05")
+    ver("5 cuenta del negocio", c.http("PUT", f"/billeteras-de-socio/{sid}/cuenta-bancaria", CARGA, {"entidadFinanciera": "Banco Sintetico", "numeroCuenta": str(10**9 + n), "titularNombre": datos["razonSocial"], "titularDocumento": datos["nit"]}, idem=True), 200)
+    ver("5 la verifica otra persona", c.http("POST", f"/billeteras-de-socio/{sid}/cuenta-bancaria/verificacion", APRUEBA, {"decision": "VERIFICAR"}, idem=True), 200)
+    r = ver("5 control en listas (empresa, representante y beneficiarios)", c.http("POST", f"{ruta}/cribado", CARGA, {}, idem=True), 200)
+    cierto("5 no falta nada", r["faltantes"] == [], r["faltantes"])
+    ver("6 quien cargo no aprueba", c.http("POST", f"{ruta}/decision", CARGA, {"decision": "APROBAR", "version": c.http("GET", ruta, CARGA)["version"]}, idem=True), 403, "AP-CU143-06")
+    ver("6 reemplazan un documento despues de que se miro", c.http("POST", f"{ruta}/documentos", CARGA, idem=True, multipart=({"tipo": "PODER_REPRESENTANTE"}, ("p.png", c.png_sintetico(2), "image/png"))), 201)
+    ver("6 no se aprueba lo que ya no es lo mirado", c.http("POST", f"{ruta}/decision", APRUEBA, {"decision": "APROBAR", "version": r["version"]}, idem=True), 409, "AP-CU143-13")
+    r = c.http("GET", ruta, APRUEBA)
+    ver("6 paquete antes de aprobar", c.http("PUT", f"/socios/{sid}/paquete", CARGA, {"paqueteId": GENERAL}, idem=True), 409, "AP-CU175-04")
+    ver("6 acceso antes de aprobar", c.http("POST", f"/socios/{sid}/usuarios", CARGA, {"correo": f"x{n}@ejemplo.invalid", "nombre": "Persona Nueva", "rol": "ADMIN"}, idem=True), 409, "AP-CU145-02")
+    r = ver("6 aprueba otra persona", c.http("POST", f"{ruta}/decision", APRUEBA, {"decision": "APROBAR", "version": r["version"]}, idem=True), 200)
+    cierto("6 el paso siguiente es el paquete", r["pasoActual"] == "PAQUETE")
+    return sid
+
+
+GENERAL = "e7000000-0000-4000-8000-000000000001"
+n = uuid.uuid4().int % 10**7
+print("\n### Alta completa de un negocio")
+A = alta("Negocio Sintetico A", n)
+print("\n### Paquete con topes")
+p = ver("7 crear un paquete", c.http("POST", "/socios/paquetes", CARGA, {"codigo": f"E7_{n}", "nombre": "Prueba", "descripcion": "Sintetico", "maxProductos": 1, "maxUsuarios": 3, "incluyeChat": True, "incluyePublicidad": False, "incluyeImportacion": False, "todasLasCategorias": True, "categorias": []}, idem=True), 201)
+ver("7 habilitarlo", c.http("PUT", f"/socios/{A}/paquete", CARGA, {"paqueteId": p["paqueteId"]}, idem=True), 200)
+print("\n### Accesos")
+correo = f"adm{n}@ejemplo.invalid"
+inv = {"correo": correo, "nombre": "Ana Maria Prueba", "rol": "ADMIN"}
+ver("8 correo sin cuenta pide telefono y nacimiento", c.http("POST", f"/socios/{A}/usuarios", CARGA, inv, idem=True), 422, "AP-CU145-09")
+inv |= {"telefono": f"+5917{n:07d}", "fechaNacimiento": "1990-01-01"}
+idem = str(uuid.uuid4())
+u = ver("8 invitar a la administradora", c.http("POST", f"/socios/{A}/usuarios", CARGA, inv, idem=idem), 201)
+ver("8 repetir la invitacion con la misma clave", c.http("POST", f"/socios/{A}/usuarios", CARGA, inv, idem=idem), 201)
+cierto("8 una sola invitacion emitida", c.uno(f"SELECT count(*) FROM identidad.token_verificacion WHERE usuario_id='{u['usuarioId']}' AND proposito='INVITACION_SOCIO'") == "1")
+ver("8 reenviar", c.http("POST", f"/socios/{A}/usuarios/{u['representanteId']}/reenvio", CARGA, {}, idem=True), 200)
+cierto("8 el enlace anterior quedo invalidado", c.uno(f"SELECT string_agg(estado, ',' ORDER BY emitido_en) FROM identidad.token_verificacion WHERE usuario_id='{u['usuarioId']}' AND proposito='INVITACION_SOCIO'") == "INVALIDADO,EMITIDO")
+adm = ingresar(correo, pa := persona_de(u["usuarioId"]))
+m = ver("8 la administradora ve su negocio", c.http("GET", "/socios/mios", adm), 200)
+cierto("8 con todos los permisos", len(m["items"][0]["permisos"]) == 20)
+cierto("8 el alta quedo completa", c.http("GET", f"/socios/expedientes/{A}", CARGA)["pasoActual"] == "LISTO")
+
+print("\n### Subusuarios y matriz negativa")
+sub = f"/socios/{A}/usuarios"
+def invitar(quien, correo_, cuerpo, k):
+    return c.http("POST", sub, quien, {"correo": correo_, "nombre": "Beto Prueba", "telefono": f"+5916{(n + k) % 10**7:07d}", "fechaNacimiento": "1992-02-02", **cuerpo}, idem=True)
+jefa = ver("9 la administradora crea a quien administra usuarios y productos", invitar(adm, f"jefa{n}@ejemplo.invalid", {"rol": "A_MEDIDA", "permisos": ["USUARIOS_ADMINISTRAR", "PRODUCTOS_EDITAR", "ANALITICA_VER"]}, 1), 201)
+cierto("9 editar trae ver", "PRODUCTOS_VER" in jefa["permisos"])
+tj = ingresar(f"jefa{n}@ejemplo.invalid", persona_de(jefa["usuarioId"]))
+ver("10 escalar: darse todo", c.http("PATCH", f"{sub}/{jefa['representanteId']}", tj, {"rol": "ADMIN", "version": 1}, idem=True), 403, "AP-CU145-11")
+ver("10 escalar: darse un permiso que no tiene", c.http("PATCH", f"{sub}/{jefa['representanteId']}", tj, {"rol": "A_MEDIDA", "permisos": ["USUARIOS_ADMINISTRAR", "BILLETERA_RETIRAR"], "version": 1}, idem=True), 403, "AP-CU145-11")
+ver("10 escalar: invitar a alguien con mas permisos", invitar(tj, f"mas{n}@ejemplo.invalid", {"rol": "ADMIN"}, 2), 403, "AP-CU145-11")
+ver("10 tocar a quien puede mas", c.http("POST", f"{sub}/{u['representanteId']}/revocacion", tj, {}, idem=True), 403, "AP-CU145-11")
+ver("10 sin permiso: ventas", c.http("GET", f"/socios/{A}/ventas", tj), 403)
+ver("10 sin permiso: billetera", c.http("GET", f"/billeteras-de-socio/{A}", tj), 403)
+ver("10 sin permiso: sugerencias", c.http("GET", f"/socios/{A}/sugerencias", tj), 403)
+ver("10 con permiso: productos", c.http("GET", f"/socios/{A}/productos", tj), 200)
+ver("10 el portal no aprueba ni define paquetes", c.http("PUT", f"/socios/{A}/paquete", adm, {"paqueteId": GENERAL}, idem=True), 403)
+ver("10 sucursal que no es del negocio", invitar(adm, f"suc{n}@ejemplo.invalid", {"rol": "VENTAS", "todasLasSucursales": False, "sucursales": [str(uuid.uuid4())]}, 3), 422, "AP-CU145-14")
+ver("10 sin sesion", c.http("GET", sub), 401)
+demo = "5a5d0000-0000-4000-8000-0000000000a1"
+for q, r in {"usuarios": c.http("GET", f"/socios/{demo}/usuarios", adm), "productos": c.http("GET", f"/socios/{demo}/productos", adm), "paquete": c.http("GET", f"/socios/{demo}/paquete", adm), "perfil": c.http("GET", f"/socios/{demo}/perfil", adm), "billetera": c.http("GET", f"/billeteras-de-socio/{demo}", adm)}.items():
+    cierto(f"10 otro negocio: {q}", r.estado in (403, 404), f"-> {r.estado} {r.get('codigo')}")
+ver("10 usuario ajeno por la ruta propia", c.http("POST", f"{sub}/5a5d0000-0000-4000-8000-0000000000c2/revocacion", adm, {}, idem=True), 404)
+print("\n### Que no se choquen")
+beto = ver("11 tercer usuario", invitar(adm, f"beto{n}@ejemplo.invalid", {"rol": "ATENCION"}, 4), 201)
+ver("11 el cuarto supera el paquete", invitar(adm, f"otro{n}@ejemplo.invalid", {"rol": "ATENCION"}, 5), 409, "AP-CU145-13")
+salidas, listo = [], threading.Barrier(2)
+def editar(permiso):
+    listo.wait()
+    salidas.append(c.http("PATCH", f"{sub}/{beto['representanteId']}", adm, {"rol": "A_MEDIDA", "permisos": [permiso], "version": 1}, idem=True))
+hilos = [threading.Thread(target=editar, args=(x,)) for x in ("RESENAS_VER", "ANALITICA_VER")]
+[h.start() for h in hilos]; [h.join() for h in hilos]
+cierto("11 dos ediciones a la vez: una entra y la otra se entera", sorted(r.estado for r in salidas) == [200, 409] and any(r.get("codigo") == "AP-CU145-12" for r in salidas), [f"{r.estado} {r.get('codigo') or ''}" for r in salidas])
+cierto("11 cada cambio a nombre de quien lo hizo", c.uno(f"SELECT count(DISTINCT actor_usuario_id) FROM comun.bitacora_evento WHERE entidad_id='{beto['representanteId']}'") == "1")
+local = {"direccion": "Calle de prueba 1", "ciudad": "La Paz", "latitud": "-16.495545", "longitud": "-68.133623", "horario": [{"dia": 1, "abre": "08:30", "cierra": "12:30"}]}
+centro, norte = (ver(f"12 sucursal {x}", c.http("POST", f"/socios/{A}/sucursales", adm, {"nombre": x, **local}, idem=True), 201)["sucursalId"] for x in ("Centro", "Norte"))
+ver("12 limitar a una sucursal real", c.http("PATCH", f"{sub}/{beto['representanteId']}", adm, {"rol": "VENTAS", "todasLasSucursales": False, "sucursales": [centro], "version": 2}, idem=True), 200)
+tb = ingresar(f"beto{n}@ejemplo.invalid", persona_de(beto["usuarioId"]))
+ss = ver("12 mira las sucursales", c.http("GET", f"/socios/{A}/sucursales", tb), 200)
+cierto("12 ve solo la suya", [x["sucursalId"] for x in (ss.get("items") or ss.get("sucursales") or [])] == [centro])
+ver("12 no toca la ajena", c.http("PUT", f"/socios/{A}/sucursales/{norte}", tb, {"nombre": "Ajena", "estado": "ACTIVA", **local}, idem=True), 403)
+ver("12 ventas de su sucursal", c.http("GET", f"/socios/{A}/ventas", tb), 200)
+ver("12 no ve los numeros de todo el negocio", c.http("GET", f"/socios/{A}/analitica", tb), 403, "AP-CU150-02")
+ver("11 la unica administradora no se puede quitar", c.http("POST", f"{sub}/{u['representanteId']}/revocacion", adm, {}, idem=True), 409, "AP-CU145-04")
+ver("12 revocar con la sesion abierta", c.http("POST", f"{sub}/{jefa['representanteId']}/revocacion", adm, {}, idem=True), 200)
+r = c.http("GET", f"/socios/{A}/productos", tj)
+cierto("12 el mismo token ya no entra", r.estado in (401, 404), f"-> {r.estado} {r.get('codigo')}")
+
+print("\n### Una persona en dos negocios")
+B = alta("Negocio Sintetico B", n + 1)
+ver("13 paquete general", c.http("PUT", f"/socios/{B}/paquete", CARGA, {"paqueteId": GENERAL}, idem=True), 200)
+r = ver("13 la misma persona administra el segundo: sin cuenta nueva ni otra credencial", c.http("POST", f"/socios/{B}/usuarios", CARGA, {"correo": correo, "nombre": "Ana Maria Prueba", "rol": "ATENCION"}, idem=True), 201)
+cierto("13 es la misma cuenta y no se le manda otro enlace", r["usuarioId"] == u["usuarioId"] and r["invitacionEnviada"] is False)
+m = c.http("GET", "/socios/mios", adm)
+cierto("13 ve los dos con permisos distintos", {i["socioId"]: i["plantilla"] for i in m["items"]} == {A: "ADMIN", B: "ATENCION"})
+ver("13 administradora en A, no en B", c.http("GET", f"/socios/{B}/usuarios", adm), 403, "AP-CU145-03")
+ver("13 revocarla de B", c.http("POST", f"/socios/{B}/usuarios/{r['representanteId']}/revocacion", CARGA, {}, idem=True), 200)
+ver("13 sigue en A con la misma sesion", c.http("GET", sub, adm), 200)
+print(f"\n{total - len(fallas)} de {total} PASS · fallas: {fallas or 'ninguna'}")
+sys.exit(1 if fallas else 0)
