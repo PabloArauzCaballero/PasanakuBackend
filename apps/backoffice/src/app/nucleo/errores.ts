@@ -89,6 +89,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU210-03': 'Tiene pagos o cobros registrados. Un pago se anula desde «Pagos», en su factura. Un cobro todavía no se puede anular: avisá a Contabilidad.',
   'AP-CU210-04': 'La tiene que confirmar otra persona: no quien la pidió, hizo el pago o cargó la factura.',
   'AP-CU210-05': 'Falta el motivo. En un pago, decí también si el dinero volvió, con su número, o si nunca salió.',
+  'AP-CU210-10': 'Ese número de devolución ya respalda la anulación de otro pago. Revisalo en el comprobante del banco.',
   'AP-CU210-06': 'Otra persona ya respondió esa anulación. La lista ya está al día.',
   'AP-CU210-07': 'El documento está anulado o tiene una anulación pedida.',
   'AP-CU210-08': 'Solo se vuelve a cargar una factura que esté anulada.',

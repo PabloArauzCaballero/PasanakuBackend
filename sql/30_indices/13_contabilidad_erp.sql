@@ -136,6 +136,15 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_de_anulacion_anulacion_de_docume
 CREATE INDEX IF NOT EXISTS ix_resolucion_de_anulacion_resuelta_por
   ON erp.resolucion_de_anulacion (resuelta_por);
 
+CREATE INDEX IF NOT EXISTS ix_ejecucion_presupuestaria_factura_proveedor_id
+  ON erp.ejecucion_presupuestaria (factura_proveedor_id);
+
+CREATE INDEX IF NOT EXISTS ix_ejecucion_presupuestaria_partida_presupuestaria_id
+  ON erp.ejecucion_presupuestaria (partida_presupuestaria_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_ejecucion_presupuestaria_factura_proveedor_id_parti_e83189
+  ON erp.ejecucion_presupuestaria (factura_proveedor_id, partida_presupuestaria_id, movimiento);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_enlace_asiento_documento_origen_id_hecho_origen_tipo
   ON erp.enlace_asiento_documento (origen_id, hecho, origen_tipo);
 

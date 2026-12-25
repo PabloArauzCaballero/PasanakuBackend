@@ -63,6 +63,7 @@
 #   AP-CU210-07  DOCUMENTO_ANULADO            · no se aprueba, no se paga ni se cobra
 #   AP-CU210-08  CORRECCION_NO_ADMITIDA       · solo se vuelve a cargar una factura anulada
 #   AP-CU210-09  FILTRO_DE_LISTADO_INVALIDO   · cursor a medias
+#   AP-CU210-10  DEVOLUCION_REPETIDA          · ese numero de devolucion ya respalda otro pago
 #
 # CU-104 · Cobrar una cuenta por cobrar
 #   AP-CU104-01  CUENTA_INEXISTENTE           · el identificador no corresponde a una cuenta

@@ -14,7 +14,8 @@ enum RechazoDeAnulacion {
     MISMA_PERSONA(4, "La confirma otra persona que quien la pidio, hizo el pago o cargo la factura."),
     FALTAN_DATOS(5, "Falta el motivo; en un pago, tambien el caso y, si el dinero volvio, el numero de la devolucion."),
     ANULADO(7, "El documento esta anulado o tiene una anulacion pedida."),
-    CORRECCION(8, "Solo se vuelve a cargar una factura anulada, del mismo proveedor y numero.");
+    CORRECCION(8, "Solo se vuelve a cargar una factura anulada, del mismo proveedor y numero."),
+    DEVOLUCION_REPETIDA(10, "Ese numero de devolucion ya respalda la anulacion de otro pago.");
 
     private final int numero;
     private final String texto;

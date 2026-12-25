@@ -21,7 +21,7 @@ final class InformarAlLibro {
                 dsl,
                 new EventoDominio(
                         "erp.hecho_contable",
-                        "documento_erp",
+                        "comprobante_erp",
                         hecho.origenId(),
                         Map.of(
                                 "hecho", hecho.tipo().name(),

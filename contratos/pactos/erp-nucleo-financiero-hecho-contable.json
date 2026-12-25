@@ -5,7 +5,7 @@
  "descripcion": "ADR-096. erp informa lo que le paso a un documento, sin cuentas; nucleo-financiero elige las cuentas y registra UN asiento por (origenTipo, origenId, hecho). Los importes viajan como texto con dos decimales, por concepto, y TOTAL va siempre. centroCostoId vacio: sin area. Reintentar el documento no repite el hecho. La clave del mensaje es origenId.",
  "topico": "aportaya.erp.hecho_contable",
  "tipo": "erp.hecho_contable",
- "agregado": "documento_erp",
+ "agregado": "comprobante_erp",
  "cabeceras": [
   "event_id",
   "correlation_id",
