@@ -103,6 +103,7 @@ está en [[Stack]]. El motivo por el que son catorce y no uno está en
 | [[ADR-072 Retiro del organizador profesional\|072]] | Qué hace el servicio `organizador` tras D25 | **Se queda reducido** (automatización, estado para `publicidad`, CU-93 a confirmar); el creador con KYC administra sin custodia. Propuesta, pendiente de Pablo |
 | [[ADR-076 Sin hilos virtuales y arranque sin broker\|076]] | Qué hilos usan HTTP, consumidores y tareas en Java 21, y qué pasa sin Kafka | **Hilos de plataforma**; los oyentes arrancan cuando el broker contesta; readiness no depende de Kafka (enmienda a ADR-015) | — |
 | [[ADR-094 El rescate de una inversión devuelve capital propio\|094]] | Con qué plata se paga un rescate | **Solo el capital de esa orden** (`R-BIL-39`, en la base) · el rendimiento queda pendiente hasta que conste recibido · invertir viene apagado · *cuenta y reconocimiento, a decidir por Contabilidad* | — |
+| [[ADR-091 Libro de asientos del backoffice\|091]] | Dónde se lee el libro y cómo se encuentra lo que falta | **En `nucleo-financiero`**, dueño del mayor · el control parte de los **movimientos** y distingue «falta» de «todavía no genera asiento» · la entrega se cruza en el backoffice · exportar exige más que leer · *pendiente de confirmación del usuario* | — |
 
 ## Decisiones superadas
 
