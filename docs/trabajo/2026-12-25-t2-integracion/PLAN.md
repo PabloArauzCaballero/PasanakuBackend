@@ -21,7 +21,7 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Unir E7, E1, E3, E5, E6, E2 y E4 | no quedan rutas sin resolver | `git diff --diff-filter=U --name-only` → vacío | HECHO |
 | H1.S1.M2 | Regenerar los derivados | segunda corrida sin cambios | generadores dos veces, `git status` igual | HECHO |
-| H1.S1.M3 | Unir E8 a E12 | no quedan rutas sin resolver | igual que M1 | HECHO |
+| H1.S1.M3 | Unir E8 a E17, T1 y D1 | no quedan rutas sin resolver | igual que M1 | HECHO |
 
 ### H1.S2 — Compilación y base
 **CA:** backend, webs y app compilan, y la base nace desde cero. **DoD:** salidas en verde. **Estado:** TODO
@@ -31,9 +31,9 @@
 | H1.S2.M1 | Base desde cero | aplica sin errores | `sql/aplicar.sql` y semillas dos veces → 0 | HECHO |
 | H1.S2.M2 | Deriva y humo | sin FALLA | `verificaciones.sql` y `prueba_humo.sql` | HECHO |
 | H1.S2.M3 | Backend compila | código 0 | `./gradlew testClasses` | HECHO |
-| H1.S2.M4 | Suites de módulos tocados | verde | `./gradlew test` por módulo | A MEDIAS: 29 fallas: 27 por choques entre ramas y 2 por una ruta pública sin declarar (E10) |
-| H1.S2.M5 | Webs compilan y prueban | verde | `yarn typecheck`, `yarn test:front` | HECHO |
-| H1.S2.M6 | App compila y prueba | verde | `flutter analyze`, `flutter test` | A MEDIAS: compila con todas las ramas sin destrabes; 2870 pruebas pasan y 1 falla (E8) |
+| H1.S2.M4 | Suites de módulos tocados | verde | `./gradlew test` por módulo | A MEDIAS: con las puntas de la vuelta 6 compilan todas las pruebas; falta correrlas |
+| H1.S2.M5 | Webs compilan y prueban | verde | `yarn typecheck`, `yarn test:front` | A MEDIAS: con las puntas de la vuelta 6 compilan backoffice y portal; falta repetir las pruebas |
+| H1.S2.M6 | App compila y prueba | verde | `flutter analyze`, `flutter test` | A MEDIAS: en la vuelta 5, 2870 pasan y 1 falla (E8); falta repetir con las puntas de la vuelta 6 |
 | H1.S2.M7 | Guardias del repositorio | verde | guardias de `ci.yml` | A MEDIAS: fallan bóveda y seguridad por índices y cifras citadas |
 
 ## H2 — Recorridos con servicios reales
@@ -52,7 +52,7 @@
 | H2.S1.M5 | d · alta de proveedor y subusuario | permiso ajeno → 403/404 | recorrido `d` | HECHO |
 | H2.S1.M6 | e · publicar, comprar, chatear, entregar, cobrar | el negocio cobra una vez | recorrido `e` | HECHO |
 | H2.S1.M7 | f · ticket con operador | queda cerrado | recorrido `f` | HECHO |
-| H2.S1.M8 | g · operador con autenticador | entra con código | recorrido `g` | A MEDIAS: falta el enrolamiento de E12 |
+| H2.S1.M8 | g · operador con autenticador | entra con código | recorrido `g` | HECHO |
 
 ## H3 — Roto a propósito y latencia
 **CA:** Dado un fallo provocado, cuando ocurre, entonces no se duplica ni se pierde dinero.
@@ -81,6 +81,21 @@
 | H3.S2.M3 | Alarma de compras trabadas | dispara y se resuelve sola | log de `alarmas` | HECHO |
 | H3.S2.M4 | Rescate de inversiones | nadie cobra capital ajeno | recorrido `inv` | HECHO |
 | H3.S2.M5 | Reversa, recargo y reverso | saldos y mayor cuadran | recorridos `r10`, `r11` | HECHO |
+
+### H3.S3 — Vuelta 6: escenarios de dinero, lo no probado y el ensayo igual a TEST
+**CA:** cada operación de dinero tiene su caso feliz, peor y límite, y el ensayo solo difiere de TEST en lo declarado. **DoD:** `evidencia/dinero-p1.txt`, `evidencia/recorridos-vuelta-6.txt` y `control.py` en OK.
+**Estado:** A MEDIAS
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S3.M1 | Cargar, transferir, QR, retirar y pagar a negocio | 15 de 15 celdas pasan y cuadran | `dinero_p1.py` y `r5` a `r8` | HECHO |
+| H3.S3.M2 | Adjuntos del chat | las dos partes los ven y nadie más | recorrido `adj` | HECHO |
+| H3.S3.M3 | Retiro del negocio con núcleo muerto a mitad | una sola orden | recorridos `rn`, `rn2` | HECHO |
+| H3.S3.M4 | Ensayo igual a TEST | falla ante una diferencia sin motivo o una entrega sin asiento | `control.py cuadre` y `control.py variables` | HECHO |
+| H3.S3.M5 | Ciclo completo con alguien que se retira (#1048) | el grupo termina y cuadra | `ciclo_central_recorrido.py --con-retiro` | A MEDIAS: pasa hasta el sorteo y las cuotas del periodo 1; está corriendo |
+| H3.S3.M6 | La persona cobra su turno y recibe el aviso | aviso guardado y visible | recorrido por escribir | TODO |
+| H3.S3.M7 | Sello de un grupo de más de un año (E10) | se sella y la cola muerta queda vacía | recorrido por escribir | TODO |
+| H3.S3.M8 | App contra el stack | ingresa y paga | `flutter build web --profile` y navegador | A MEDIAS: la compilación web se cortó al reiniciarse el contenedor |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
