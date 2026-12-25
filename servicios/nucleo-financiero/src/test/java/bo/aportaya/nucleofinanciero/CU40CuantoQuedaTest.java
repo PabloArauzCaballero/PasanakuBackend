@@ -77,4 +77,13 @@ class CU40CuantoQuedaTest extends BaseDeTransferenciaConfirmada {
                                 "SELECT count(*)::int FROM nucleo_financiero.evento_dominio WHERE tipo = 'nucleo_financiero.limite_rechazo' AND payload::text LIKE '%437%'"))
                 .isZero();
     }
+
+    @Test
+    @DisplayName("rechaza · sin saldo que alcance, lo que tiene la persona tampoco queda en la bitacora")
+    void sinRastroDelSaldo(CapturedOutput salida) {
+        var pasado = mandar("9431.27");
+
+        assertThat(pasado.codigo()).as(pasado.crudo()).isEqualTo("AP-CU12-01");
+        assertThat(salida.getAll()).contains("AP-CU12-01").doesNotContain("quedan", "9431.27");
+    }
 }

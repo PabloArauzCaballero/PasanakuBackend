@@ -56,7 +56,8 @@ public class ManejadorGlobalDeErrores {
     /** Regla del caso de uso: 422 con su AP-CU<NN>-<nn>, o el estado que ella declare (409 si el recurso cambio de estado). */
     @ExceptionHandler(ErrorDeNegocio.class)
     public ResponseEntity<ErrorApi> reglaDeNegocio(ErrorDeNegocio e) {
-        BITACORA.info("regla de negocio {}: {}", e.codigo(), e.getMessage());
+        // Sin el mensaje: es para quien pidio y puede llevar su saldo o un importe (regla 90.2.1). El codigo alcanza.
+        BITACORA.info("regla de negocio {}", e.codigo());
         return ResponseEntity.status(e.estadoHttp())
                 .body(new ErrorApi(e.codigo().valor(), e.getMessage(), e.detalle(), Traza.actual()));
     }

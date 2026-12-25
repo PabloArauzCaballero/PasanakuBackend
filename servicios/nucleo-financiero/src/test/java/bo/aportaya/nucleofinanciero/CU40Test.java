@@ -60,6 +60,13 @@ class CU40Test extends BaseDeBilletera {
                     assertThat(e.detalle()).isEqualTo(java.util.Map.of("disponible", "100.00", "moneda", "BOB"));
                     assertThat(e.getMessage()).doesNotContain("100.00");
                 });
+        // Quien opera por otro sabe que supera el limite, no cuanto le queda.
+        assertThatThrownBy(() -> transaccion.execute(e -> limitesCU.exigirDentroDe(
+                        dsl, new EntradaLimites(cuenta, RETIRO, bob("200.00")), contextoDe(fixtura.usuario()))))
+                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {
+                    assertThat(e.codigo().valor()).isEqualTo("AP-CU40-02");
+                    assertThat(e.detalle()).isEmpty();
+                });
         assertThat(limite).isNotNull();
     }
 
