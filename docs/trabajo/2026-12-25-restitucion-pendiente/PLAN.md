@@ -33,3 +33,4 @@ SIMULACION-65: no hay bloqueo. aceptado | limite | invalido se ejercitan sobre l
 | H1.S1.M2 | El contrato y lo que se genera de él | Las guardias no encuentran diferencias | guardias | HECHO |
 | H1.S1.M3 | La pantalla lo muestra con su antigüedad | Se distingue sin depender del color | `listado-de-reversos.spec.ts` y capturas | HECHO |
 | H1.S1.M4 | Alarma por antigüedad (ALR-19), en la rama `-h10`, sobre las alarmas de #1026 | Suena a las 25 horas y no a las 2 | base inyectada | A MEDIAS |
+| H1.S1.M5 | El tablero no le resta un reverso que no movió plata (hallazgo de R1) | El total queda igual | `CUIndicadoresFinancierosTest` | HECHO |
