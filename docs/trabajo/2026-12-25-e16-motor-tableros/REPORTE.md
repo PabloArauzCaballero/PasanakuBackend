@@ -1,9 +1,9 @@
 # Reporte — Motor de tableros del negocio (E16)
 
-> **AVANCE: 26 / 48 — 54,2 %.**
+> **AVANCE: 28 / 48 — 58,3 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md)
-- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `734fc2559`, aprobadas por R6; `-h6` `cbcdcc825` y `-h7` `0b0aa3ccd`, aprobadas por R5; `-h8` `cead1c3c6` (Tesorería), la revisa R2; `-h9` `fedc76467` (evolución), sobre `-h8`, sin revisar
+- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `734fc2559`, aprobadas por R6; `-h6` `cbcdcc825` y `-h7` `0b0aa3ccd`, aprobadas por R5; `-h8` `cead1c3c6` (Tesorería), la revisa R2; `-h9` `fedc76467` (evolución), sobre `-h8`, la revisa R5; `-h10` `438fd34a4` y `-h11` `8a7f7e07b`, sin revisar
 - Peldaño de evidencia: `TESTED` en H1.S1, en lo cerrado de H1.S2 y en las descargas; el resto, sin código
 
 ## Completado
@@ -33,6 +33,8 @@
 | H1.S3.M1 | Tesorería ve el dinero de clientes, la custodia, la cobertura y lo pendiente, por moneda (`-h8`) | `*CUIndicadoresDeTesoreria*` | cuadra con el mayor, `evidencia/h8-tesoreria.txt` |
 | H1.S3.M7 | Lo entregado a participantes, desde el asiento de cada entrega (`-h8`) | `*CUIndicadoresDeTesoreria*` | ídem |
 | H1.S3.M2, M3, M6 | Cada número muestra su evolución, el mismo mes del año pasado y desde cuándo hay datos (`-h9`) | `tableros-por-rol.e2e.ts`, `packages/ui`, `*CUOcultamiento*` | `evidencia/h9-evolucion.txt` |
+| H1.S3.M4 | Del número a su lista, solo si el cargo puede abrirla (`-h10`) | `tableros-por-rol.e2e.ts -g lista` | `evidencia/h10-h11.txt` |
+| H1.S3.M8 | Un importe que es casi todo de una persona no se publica a las áreas (`-h11`) | `*CUAtaque*`, `*CUOcultamiento*` | ídem |
 
 ## A medias
 ninguna
@@ -43,7 +45,6 @@ ninguna
 | H1.S1.M4, áreas por cargo | TODO | Los permisos de E13 en `dev`. Es obligatorio antes de producción |
 | H1.S2.M6 y M9 | TODO | Nada |
 | H1.S2.M13, usuario en el evento de período abierto | TODO | Que #1048 de E11 entre a `dev` |
-| H1.S3.M8, dominancia de una persona en un importe | TODO | Nada. Condición de producción, después de Finanzas |
 | Resto de H1.S3, H2 y H3 | TODO | Lo anterior |
 
 ## Evidencia
@@ -71,7 +72,9 @@ Artifact de capturas: ninguno. Se generan con el comando de arriba en `.playwrig
 - Si alguien agrega una reprogramación que mueva la gracia de un aporte ya vencido, esa deuda contaría como nueva en otro mes. Hoy ningún código lo hace.
 - Lo entregado se calcula con asientos de prueba iguales a los de `dev`; con la entrega real de `dev` no se probó, porque la rama es anterior.
 - Una foto del momento (dinero en mora, personas con cupo activo) no se puede recuperar: ese día queda como hueco.
-- Una persona puede ser casi todo el importe de un mes con cinco. El mínimo cuenta personas, no su peso.
+- **Antes de producción hay que cargar `TABLEROS_MARGEN_MINIMO` en Coolify con un valor propio.** El del repositorio (25) es público, y el manual pide que no lo sea.
+- La dominancia se mide mes por mes: un reverso grande puede dejar la suma de dos meses dominada por una persona. Se puede estimar, no despejar.
+- Las listas no filtran por fecha: la pantalla dice que muestran todo lo registrado. Los indicadores sin lista propia (mora, comisiones, retiros) no tienen enlace; el libro de asientos de E11 puede cubrir varios.
 - Una cobertura del fondo reversada no guarda la fecha: si pasa después de publicado el mes, ningún mes la resta. Hoy ningún código escribe ese estado.
 - Las áreas empiezan de cero: ven desde el primer mes que cierre después del despliegue. Rellenar meses viejos no los publica, y el primer año completo es 2027.
 - Un mes que no llega al mínimo en su semana no se publica nunca, y ese año queda sin total. Con pocos clientes, las áreas van a ver mucho «oculto».

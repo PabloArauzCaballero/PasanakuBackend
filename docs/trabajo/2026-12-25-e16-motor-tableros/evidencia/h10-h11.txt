@@ -1,0 +1,15 @@
+Datos sinteticos.
+-h10, commit 438fd34a4 · DEL NUMERO A SU LISTA (tableros-por-rol.e2e.ts, respuestas simuladas, guardias reales)
+con ver:operacion y RECARGA_VER -> el enlace abre /operacion/recargas con el teclado
+solo con TABLERO_FINANCIERO_VER -> ningun enlace; escribir /operacion/recargas vuelve a /tablero
+18 indicadores tienen lista; el permiso sale del menu, que una prueba compara con las guardias. Backoffice 1.945 pruebas
+
+-h11, commit 8a7f7e07b · DOMINANCIA. Fuente: Handbook on Statistical Disclosure Control, 2.a ed., agosto de 2025, 4.2.1
+50 personas: margen 24,99 -> UNA_PARTE_DOMINA; 25,00 -> se publica; importe sin medir -> no se publica; tasa -> no se mide
+ejemplo del manual (50, 49 y 1) -> margen 2 | uno solo o dos -> 0 | lo que no se sabe de quien es cuenta como de uno
+ATACANTE, tres anios con importes gigantes: ningun importe del mes deja estimar al mayor con menos de 25 % de error -> PASS
+mutacion, sin exigir el margen -> falla en las tres semillas (se estima con 4,82 %, 2,49 % y 2,60 % de error)
+mutacion, contar a quien solo tuvo un reverso -> falla en 2 de 3 semillas
+SUITES (test / webTest / integrationTest), 0 fallas: auditoria 95/107/153 · nucleo-financiero 161/166/756 · grupos 155/226/413
+aportes 123/153/351 · garantia 127/89/212 · inversiones 36/38/158 · comun-mensajeria check · backoffice 1.946
+ESQUEMA: columna auditoria.indicador_kpi.margen; aplicado dos veces sobre el esquema de dev, 0 errores. Humo en base nueva, 0 FALLA

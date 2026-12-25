@@ -85,6 +85,22 @@ el tablero reales, junta todo lo que ve un área y resuelve el sistema de ecuaci
 cuatro personas o menos. Encontró dos fugas que la primera versión de esta regla todavía tenía: el reverso que cancela y el
 mes publicado fuera de plazo.
 
+**Dominancia: cinco personas no alcanzan si una puso casi todo.** Un importe se publica a las áreas solo si lo que aportan todos
+menos los dos más grandes es al menos el *p* % de lo que aportó el más grande. Es la regla del *p* %, que recomienda el
+*Handbook on Statistical Disclosure Control* (Centro de Excelencia europeo en SDC, 2.ª edición, agosto de 2025, §4.2.1, tabla 4.3).
+
+- *Por qué no alcanza mirar si uno pasa del 75 %.* Quien puso la segunda parte más grande resta la suya y estima la primera casi
+  exacta. En el ejemplo del manual, con 50.000 y 49.000 de un total de 100.000, erra por 2 %. El manual llama inadecuada a la
+  regla (1, *k*) por eso.
+- *El valor.* 25, que equivale a la regla (2, 80) según el mismo manual. Es para desarrollo y TEST. El manual pide no publicar el
+  parámetro y este repositorio es público: en producción se carga otro en `TABLEROS_MARGEN_MINIMO` y no se escribe en ningún
+  documento. Se cambia en un solo lugar.
+- *Quién lo mide.* El servicio dueño manda el margen junto con las personas, y `auditoria` decide. El margen no sale en la
+  API. Lo que no se sabe de quién es cuenta como de una sola persona. Un importe sin medir no se publica.
+- *Un saldo* vale por el margen más chico entre quienes entraron en el mes y todos los que están.
+- *Una razón entre importes* lleva el margen más chico de los dos.
+- La tarjeta dice que casi todo es de una sola persona, sin decir cuántas hay.
+
 **Personas distintas las cuenta el servicio dueño.** `auditoria` recibe cuántas, nunca quiénes.
 
 | Cómo se podría deducir | Defensa |
@@ -94,6 +110,7 @@ mes publicado fuera de plazo.
 | Valor viejo contra corregido | Lo publicado no cambia ni avisa que cambió |
 | Un mes sumado a otro que lo reversa | El mínimo no cuenta a quien solo tuvo un reverso |
 | Un saldo menos el del mes anterior | El mínimo cuenta a quienes entraron y siguen |
+| El segundo que más puso resta lo suyo | Dominancia: tiene que quedarle un margen |
 | Un importe por una razón que lo contiene | Lo que combina saldos es solo del libro; un compuesto sale de lo publicado |
 | Total menos los desgloses visibles | Todavía no hay desgloses. Al sumarlos: si se oculta una parte, se oculta también la siguiente más chica |
 | Una foto en vivo menos la anterior | En vivo no hay importes ni temas sensibles |
@@ -103,8 +120,10 @@ mes publicado fuera de plazo.
 | La meta, el color o el orden | Con el valor oculto no salen cantidad de casos, variación, cumplimiento de meta ni color. Las tarjetas van en el orden del tablero |
 
 **Lo que esta regla no cubre.**
-- Una persona puede ser casi todo el importe de un mes en el que hay cinco. El mínimo cuenta personas, no su peso. Es
-  condición de producción cerrarlo con una regla de dominancia (H1.S3.M8).
+- La dominancia se mide mes por mes. Si un reverso grande cancela casi todo un mes, la suma de los dos meses puede quedar
+  dominada por una persona aunque cada mes no lo esté: se puede estimar, no despejar.
+- La dominancia mide importes. Un promedio (días hasta el desembolso) o un porcentaje de obligaciones solo tiene el mínimo de
+  personas.
 - Una cobertura del fondo reversada no guarda cuándo se reversó: si pasa después de publicar el mes, las áreas siguen viendo el
   importe de ese mes y ningún mes lo resta. Hoy ningún código escribe ese estado.
 - El atacante conoce solo los tableros. Quien además sabe por otro lado el importe de cuatro de las cinco deduce el quinto.
