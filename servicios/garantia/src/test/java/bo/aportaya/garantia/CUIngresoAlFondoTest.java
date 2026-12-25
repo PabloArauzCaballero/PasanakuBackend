@@ -6,11 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.garantia.aplicacion.IngresoAlFondo;
 import bo.aportaya.garantia.aplicacion.IngresoAlFondo.AporteAplicado;
 import bo.aportaya.garantia.aplicacion.IngresoAlFondo.Resultado;
-import bo.aportaya.garantia.infraestructura.FondoRepositorio;
-import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.plataforma.dominio.Reloj;
 import java.math.BigDecimal;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -20,53 +17,7 @@ import org.junit.jupiter.api.Test;
  * Tableros · H1.S2.M1c — el fondo de garantia anota el recargo por mora que {@code nucleo-financiero} ya movio a su
  * billetera: un {@code movimiento_fondo} RECARGO_MORA y el saldo disponible, una sola vez por evento.
  */
-class CUIngresoAlFondoTest extends BaseDeGarantia {
-
-    private final IngresoAlFondo ingreso =
-            new IngresoAlFondo(new Datos(dsl), new FondoRepositorio(), Reloj.delSistema());
-
-    private record Fondo(UUID grupoId, UUID fondoId) {}
-
-    private Fondo fondoCon(String saldo) {
-        var escenario = fixtura.escenario(fixtura.usuario());
-        return new Fondo(escenario.grupoId(), fixtura.fondo(escenario.grupoId(), saldo));
-    }
-
-    private AporteAplicado alFondo(UUID grupo, String monto, Moneda moneda) {
-        return new AporteAplicado(
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                grupo,
-                Dinero.de(monto, moneda),
-                "FONDO_GARANTIA");
-    }
-
-    private Resultado anotar(AporteAplicado e) {
-        return transaccion.execute(t -> ingreso.anotar(e));
-    }
-
-    private BigDecimal saldoDisponible(UUID fondo) {
-        return (BigDecimal) dslFixtura
-                .fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", fondo)
-                .get(0);
-    }
-
-    private BigDecimal totalAportado(UUID fondo) {
-        return (BigDecimal) dslFixtura
-                .fetchOne("SELECT total_aportado FROM garantia.fondo_garantia WHERE id = ?", fondo)
-                .get(0);
-    }
-
-    private int recargosDelFondo(UUID fondo) {
-        return contar(
-                "SELECT count(*)::int FROM garantia.movimiento_fondo WHERE fondo_id = ? AND tipo = 'RECARGO_MORA'",
-                fondo);
-    }
-
-    private int marcas(UUID evento) {
-        return contar("SELECT count(*)::int FROM garantia.evento_consumido WHERE id_evento = ?", evento);
-    }
+class CUIngresoAlFondoTest extends BaseDeIngresoAlFondo {
 
     @Test
     @DisplayName("cuadre: un recargo de Bs 25 suma 25 al saldo disponible del fondo del grupo, deja un movimiento"
@@ -205,16 +156,6 @@ class CUIngresoAlFondoTest extends BaseDeGarantia {
         assertThat(marcas(e.eventoId())).isZero();
     }
 
-    private int ajustesDelFondo(UUID fondo) {
-        return contar(
-                "SELECT count(*)::int FROM garantia.movimiento_fondo WHERE fondo_id = ? AND tipo = 'AJUSTE_CONTABLE'",
-                fondo);
-    }
-
-    private Resultado revertir(IngresoAlFondo.TransaccionReversada r) {
-        return transaccion.execute(t -> ingreso.revertir(r));
-    }
-
     @Test
     @DisplayName("compensa: el reverso de un recargo anotado le resta los Bs 25 al fondo con un AJUSTE_CONTABLE que"
             + " referencia el reverso, y el saldo vuelve a 200")
@@ -288,46 +229,5 @@ class CUIngresoAlFondoTest extends BaseDeGarantia {
 
         assertThat(revertir(r)).isEqualTo(Resultado.NO_ES_DEL_FONDO);
         assertThat(marcas(r.eventoId())).isZero();
-    }
-
-    private IngresoAlFondo.TransaccionReversada reversoDe(AporteAplicado e) {
-        return new IngresoAlFondo.TransaccionReversada(
-                UUID.randomUUID(), UUID.randomUUID(), e.transaccionId(), UUID.randomUUID());
-    }
-
-    @Test
-    @DisplayName("desorden: si el reverso llega ANTES que su recargo (dos topicos, sin orden), el fondo no se acredita")
-    void reversoAntesQueElRecargo() {
-        var f = fondoCon("200.00");
-        var e = alFondo(f.grupoId(), "25.00", Moneda.BOB);
-
-        assertThat(revertir(reversoDe(e))).isEqualTo(Resultado.NO_ES_DEL_FONDO);
-        assertThat(anotar(e)).isEqualTo(Resultado.REVERSADO_ANTES);
-
-        assertThat(saldoDisponible(f.fondoId())).isEqualByComparingTo("200.00");
-        assertThat(recargosDelFondo(f.fondoId())).isZero();
-        assertThat(ajustesDelFondo(f.fondoId())).isZero();
-    }
-
-    @Test
-    @DisplayName("desorden concurrente: recargo y reverso a la vez dejan el fondo como estaba, gane quien gane")
-    void recargoYReversoALaVez() throws Exception {
-        for (int vuelta = 0; vuelta < 10; vuelta++) {
-            var f = fondoCon("200.00");
-            var e = alFondo(f.grupoId(), "25.00", Moneda.BOB);
-            var r = reversoDe(e);
-            var hilos = java.util.concurrent.Executors.newFixedThreadPool(2);
-            try {
-                java.util.List<java.util.concurrent.Callable<Resultado>> tareas =
-                        java.util.List.of(() -> anotar(e), () -> revertir(r));
-                for (var res : hilos.invokeAll(tareas)) {
-                    res.get();
-                }
-            } finally {
-                hilos.shutdown();
-            }
-
-            assertThat(saldoDisponible(f.fondoId())).isEqualByComparingTo("200.00");
-        }
     }
 }
