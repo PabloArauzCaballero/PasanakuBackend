@@ -2,13 +2,13 @@ import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../dominio/operacion_a_confirmar.dart';
 import '../../../dominio/cliente.dart';
 import '../../../dominio/cu13_cuenta_propia.dart';
 import '../../../dominio/cu13_consultar_saldo.dart';
 import '../../../proveedores/idempotencia.dart';
 import '../../../proveedores/sesion.dart';
 import 'compra_en_duda.dart';
-import 'confirmacion_de_compra.dart';
 import 'errores_de_la_tienda.dart';
 import 'mis_compras.dart';
 
@@ -42,7 +42,7 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
     required String publicacionId,
     required String monto,
     required String socioId,
-    required Future<String?> Function(LigaduraDeCompra ligadura) confirmar,
+    required Future<String?> Function(OperacionAConfirmar operacion) confirmar,
     String? sucursalId,
     bool aunqueHayaOtra = false,
   }) async {
@@ -147,7 +147,7 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
     required String socioId,
     required String monto,
     required String clave,
-    required Future<String?> Function(LigaduraDeCompra ligadura) confirmar,
+    required Future<String?> Function(OperacionAConfirmar operacion) confirmar,
   }) async {
     final r = await ref
         .read(dioProvider)
@@ -155,13 +155,16 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
           '/billetera/compras/destino',
           data: {'publicacionId': publicacionId, 'socioComercialId': socioId},
         );
-    return confirmar((
-      cuentaBilleteraId: cuentaId,
-      destino: r.data!['destinoDeConfirmacion'] as String,
-      monto: monto,
-      moneda: PrecioDelCatalogoMonedaEnum.BOB.value,
-      claveIdempotencia: clave,
-    ));
+    return confirmar(
+      OperacionAConfirmar(
+        proposito: PropositoDeConfirmacion.compra,
+        cuentaBilleteraId: cuentaId,
+        instrumentoDestinoId: r.data!['destinoDeConfirmacion'] as String,
+        monto: monto,
+        moneda: PrecioDelCatalogoMonedaEnum.BOB.value,
+        claveIdempotencia: clave,
+      ),
+    );
   }
 }
 

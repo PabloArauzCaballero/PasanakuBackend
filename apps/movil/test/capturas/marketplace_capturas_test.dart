@@ -19,6 +19,7 @@ import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../alianzas/doble_de_la_tienda.dart';
 import '../comun.dart';
+import '../comun_retiro.dart';
 import '../conversaciones/apoyo/api_falsa.dart';
 import '../conversaciones/apoyo/grabadora_falsa.dart';
 import '../conversaciones/apoyo/sinteticos.dart';
@@ -192,6 +193,7 @@ Dio _doble({String escena = ''}) {
     ),
     data: Matchers.any,
   );
+  conSegundoFactor(adaptador);
   return dio;
 }
 
@@ -224,9 +226,10 @@ Future<void> _montar(
       overrides: [
         almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
         dioProvider.overrideWithValue(_doble(escena: escena)),
-        confirmacionDeCompraProvider.overrideWithValue(
-          (_, _) async => 'evidencia-sintetica',
-        ),
+        if (escena != 'confirmar')
+          confirmacionDeCompraProvider.overrideWithValue(
+            (_, _, _) async => 'evidencia-sintetica',
+          ),
         sesionProvider.overrideWithValue(sesion),
         apiDeConversacionesProvider.overrideWithValue(api),
         grabadoraDeAudioProvider.overrideWithValue(GrabadoraFalsa()),
@@ -315,6 +318,22 @@ void main() {
       '/alianzas/tienda/${idDe(1)}',
       '',
       (t) => tocar(t, 'tienda-comprar'),
+    ),
+    (
+      'compra-confirmar',
+      '/alianzas/tienda/${idDe(1)}',
+      'confirmar',
+      (t) async {
+        await tocar(t, 'tienda-comprar');
+        await t.ensureVisible(find.text('Sucursal Sur').last);
+        await _asentar(t);
+        await t.tap(find.text('Sucursal Sur').last);
+        await _asentar(t);
+        await t.ensureVisible(find.textContaining('Comprar por'));
+        await _asentar(t);
+        await t.tap(find.textContaining('Comprar por'));
+        await _asentar(t);
+      },
     ),
     for (final (nombre, escena) in [
       ('compra-procesando', 'compra-PENDIENTE_RETENCION'),

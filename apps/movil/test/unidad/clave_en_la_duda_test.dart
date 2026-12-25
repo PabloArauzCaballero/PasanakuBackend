@@ -81,7 +81,12 @@ final _operaciones = <_Operacion>[
     rechazo: 'AP-CU139-03',
     hacer: (c) => c
         .read(comprarAAliadoProvider.notifier)
-        .enviar(publicacionId: _otro, monto: '100.00'),
+        .enviar(
+          publicacionId: _otro,
+          socioId: _otro,
+          monto: '100.00',
+          confirmar: (_) async => 'evidencia-sintetica',
+        ),
   ),
 ];
 
@@ -106,6 +111,15 @@ void main() {
                     'moneda': 'BOB',
                     'estado': 'ACTIVA',
                   },
+                ),
+              );
+            }
+            if (p.path == '/billetera/compras/destino') {
+              return h.resolve(
+                Response(
+                  requestOptions: p,
+                  statusCode: 200,
+                  data: {'destinoDeConfirmacion': _otro},
                 ),
               );
             }

@@ -59,8 +59,11 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
           // Ya lo leyó y volvió a tocar: quiere otra.
           aunqueHayaOtra:
               ref.read(comprarAAliadoProvider).error is CompraSinConfirmar,
-          confirmar: (ligadura) =>
-              ref.read(confirmacionDeCompraProvider)(context, ligadura),
+          confirmar: (operacion) => ref.read(confirmacionDeCompraProvider)(
+            context,
+            operacion,
+            widget.oferta.socioNombre,
+          ),
         );
   }
 

@@ -590,4 +590,18 @@ void main() {
     await tester.tap(confirmar);
     expect(motivo, isNotNull);
   });
+
+  testWidgets(
+    'CampoOTP: en 272 px (pantalla de 320) las seis casillas entran',
+    (t) async {
+      await t.pumpWidget(
+        conTema(SizedBox(width: 272, child: CampoOTP(onCompleto: (_) {}))),
+      );
+      expect(t.takeException(), isNull);
+      expect(
+        t.getSize(find.byType(TextField).first).width,
+        lessThanOrEqualTo(272 / 6),
+      );
+    },
+  );
 }

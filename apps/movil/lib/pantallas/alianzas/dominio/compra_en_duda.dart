@@ -2,9 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../dominio/cliente.dart' show errorDeDominio;
-import '../../../dominio/errores.dart';
 import '../../../dominio/puertos/almacen_seguro.dart';
+import '../../../proveedores/idempotencia.dart' show respuestaDelRechazo;
 import '../../../proveedores/sesion.dart';
 
 /// Una compra mandada cuya respuesta no llegó: su clave y lo que se eligió.
@@ -95,10 +94,11 @@ const _noSeHizo = {
 };
 
 bool noSeHizoLaCompra(Object e) {
-  final error = errorDeDominio(e);
-  return error is ErrorDeApi &&
-      error.estado == 422 &&
-      _noSeHizo.contains(error.codigo);
+  final r = respuestaDelRechazo(e);
+  return r != null &&
+      r.estado >= 400 &&
+      r.estado < 500 &&
+      _noSeHizo.contains(r.codigo);
 }
 
 final comprasEnDudaProvider = Provider<ComprasEnDuda>(
