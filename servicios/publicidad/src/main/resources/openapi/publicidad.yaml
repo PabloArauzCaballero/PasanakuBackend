@@ -1346,6 +1346,7 @@ paths:
   #   AP-CU143-12  REPRESENTANTE_SIN_NOMBRE       · lo emite cumplimiento si le llega una persona sin nombre (publicidad siempre lo manda, E7)
   #   AP-CU143-13  VERSION_DESACTUALIZADA         · otra persona cambio el expediente mientras se editaba (E7)
   #   AP-CU143-14  BENEFICIARIOS_INVALIDOS        · la declaracion no cumple la cascada del D.S. 4904, art. 17 (E7)
+  #   AP-CU143-15  INTERVINO_EN_EL_EXPEDIENTE     · lo emite cumplimiento: quien cargo o envio no resuelve la coincidencia (E7)
   #   (AP-CU143-09 SOLO_SERVICIO · AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER los devuelve
   #    cumplimiento en `cribarContraparte` y `resolverCribado`; viven tambien aca porque CU-143 es de publicidad)
   #
@@ -1480,6 +1481,65 @@ paths:
         '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
         '401': { description: 'Sin sesion' }
 
+  /socios/coincidencias:
+    get:
+      operationId: listarCoincidenciasDeSocios     # CU-143 (E7): la bandeja del oficial de cumplimiento
+      summary: Las coincidencias en listas de negocios y beneficiarios que faltan resolver, de la mas vieja a la mas nueva
+      description: >-
+        Solo `OFICIAL_CUMPLIMIENTO`. Aca estan los nombres, que cumplimiento no guarda; la decision se toma en cumplimiento
+        (`resolverCribado`, `pedirDatosDeCribado`). `intervine` = esa persona cargo o envio el expediente y no puede decidir.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina con desempate estable por id
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeCoincidencias' }
+        '400':
+          description: AP-VAL-02 · cursor ilegible
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin OFICIAL_CUMPLIMIENTO }
+        '401': { description: 'Sin sesion' }
+
+  /socios/coincidencias/{cribadoId}:
+    get:
+      operationId: verCoincidenciaDeSocio         # CU-143 (E7)
+      summary: Una coincidencia sin resolver, para decidirla
+      description: Solo `OFICIAL_CUMPLIMIENTO`. Ya resuelta, o de un expediente resuelto → 404.
+      parameters:
+        - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La coincidencia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CoincidenciaDeSocio' }
+        '404': { description: No existe o ya no espera una decision }
+        '403': { description: Sin OFICIAL_CUMPLIMIENTO }
+        '401': { description: 'Sin sesion' }
+
+  /socios/interno/{socioId}/participacion/{usuarioId}:
+    get:
+      operationId: consultarParticipacionEnExpediente   # CU-143 (E7, interna): cuatro ojos de la coincidencia
+      summary: "[CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente del negocio"
+      description: Solo `SERVICIO_CUMPLIMIENTO`, antes de resolver una coincidencia. Sin expediente → 404.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Si intervino
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ParticipacionEnExpediente' }
+        '404': { description: No existe }
+        '403': { description: No es el servicio autorizado }
+        '401': { description: Sin token }
+
   /socios/expedientes/{socioId}:
     get:
       operationId: verExpedienteDeSocio            # CU-143 (1.4.0)
@@ -1493,7 +1553,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ExpedienteDeSocio' }
         '404': { description: No existe }
-        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
+        '403': { description: Sin PUBLICIDAD_ANUNCIANTES ni OFICIAL_CUMPLIMIENTO (solo lectura) }
         '401': { description: 'Sin sesion' }
 
     patch:
@@ -3969,6 +4029,36 @@ components:
         pasoActual: { type: string, enum: [DATOS, DOCUMENTOS, PERSONAS, CUENTA, DECISION, PAQUETE, ACCESOS, LISTO, RECHAZADO], description: El primer paso pendiente; es donde retoma el asistente }
         resueltoEn: { type: [string, 'null'], format: date-time }
         creadoEn: { type: string, format: date-time }
+    PaginaDeCoincidencias:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/CoincidenciaDeSocio' } }
+        proximoCursor: { type: [string, 'null'], maxLength: 200 }
+    CoincidenciaDeSocio:
+      type: object
+      additionalProperties: false
+      required: [cribadoId, socioId, razonSocial, sobre, nombre, documentoEnmascarado, estado, intervine, listasSimuladas, desde]
+      properties:
+        cribadoId: { type: string, format: uuid }
+        socioId: { type: string, format: uuid }
+        razonSocial: { type: string }
+        sobre: { type: string, enum: [NEGOCIO, BENEFICIARIO], description: NEGOCIO incluye a su representante legal }
+        nombre: { type: string }
+        documentoEnmascarado: { type: string }
+        estado: { type: string, enum: [POR_RESOLVER, ESPERA_DATOS] }
+        intervine: { type: boolean }
+        listasSimuladas: { type: boolean }
+        desde: { type: string, format: date-time, description: Cuando se abrio el expediente }
+    ParticipacionEnExpediente:
+      type: object
+      additionalProperties: false
+      required: [socioId, usuarioId, intervino]
+      properties:
+        socioId: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        intervino: { type: boolean }
     PaginaDeExpedientes:
       type: object
       additionalProperties: false
@@ -4261,10 +4351,12 @@ components:
     PermisosDeDinero:
       type: object
       additionalProperties: false
-      required: [socioId, usuarioId, permisos, estadoSocio]
+      required: [socioId, usuarioId, permisos, todasLasSucursales, sucursalesPermitidas, estadoSocio]
       properties:
         socioId: { type: string, format: uuid }
         usuarioId: { type: string, format: uuid }
+        todasLasSucursales: { type: boolean, description: 'false: `permisos` viene vacio, el dinero es de todo el negocio' }
+        sucursalesPermitidas: { type: array, items: { type: string, format: uuid }, description: 'Las ACTIVAS donde puede operar, siempre explicitas, tambien si son todas' }
         permisos:
           type: array
           description: 'De BILLETERA_VER, BILLETERA_RETIRAR y CUENTA_BANCARIA_GESTIONAR, los que tiene. Vacio: no ve dinero'

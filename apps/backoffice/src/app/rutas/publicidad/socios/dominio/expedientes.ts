@@ -141,6 +141,10 @@ export function accionesDeExpediente() {
           ),
       ).then((r) => r.body as DocumentoDeSocio)
     },
+    /** El archivo tal cual; el servidor deja rastro de quién lo abrió. */
+    descargarDocumento(socioId: string, documentoId: string): Promise<Blob> {
+      return firstValueFrom(http.get(`${base}/${socioId}/documentos/${documentoId}/contenido`, { responseType: 'blob' }))
+    },
     solicitarCribado(socioId: string): Promise<ExpedienteDeSocio> {
       return firstValueFrom(http.post<ExpedienteDeSocio>(`${base}/${socioId}/cribado`, {}, { context: contextoIdempotente() }))
     },

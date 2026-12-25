@@ -6,6 +6,7 @@ import { Fecha } from '@aportaya/ui/fecha/fecha'
 import { ListaDeOpciones } from '@aportaya/ui/lista-de-opciones/lista-de-opciones'
 import { Progreso } from '@aportaya/ui/progreso/progreso'
 import { claveDeIdempotencia } from '../../../nucleo/idempotencia.interceptor'
+import { guardarArchivo } from '../../contabilidad/estados/guardar-archivo'
 import { TOPE_DE_ARCHIVO, accionesDeExpediente } from './dominio/expedientes'
 import { errorDe, errorGeneral, traducirRechazo, type Rechazo } from './dominio/rechazos'
 import type { DocumentoDeSocio, TipoDeDocumento } from './dominio/tipos'
@@ -14,6 +15,7 @@ import { textosSocios } from './textos'
 const t = textosSocios.documentos
 let secuencia = 0
 const FORMATO: Record<DocumentoDeSocio['tipoContenido'], string> = { 'application/pdf': 'PDF', 'image/jpeg': 'JPG', 'image/png': 'PNG' }
+const EXTENSION: Record<DocumentoDeSocio['tipoContenido'], string> = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' }
 
 /**
  * CU-143 · Los documentos del expediente: la lista con el TIPO REAL que detectó el servidor (por los primeros bytes,
@@ -37,10 +39,12 @@ const FORMATO: Record<DocumentoDeSocio['tipoContenido'], string> = { 'applicatio
             <span>{{ formato[d.tipoContenido] }} · {{ kb(d.tamanoBytes) }} KB</span>
             <ap-fecha [iso]="d.creadoEn" />
             <ap-chip-estado [tono]="d.estado === 'VIGENTE' ? 'ok' : 'apagado'">{{ d.estado === 'VIGENTE' ? t.vigente : t.reemplazado }}</ap-chip-estado>
+            <ap-boton variante="fantasma" tamano="sm" icono="descargar" [cargando]="bajando() === d.documentoId" [deshabilitado]="bajando() !== null" (pulsado)="descargar(d)">{{ t.descargar(tipos[d.tipo]) }}</ap-boton>
           </li>
         }
       </ul>
     }
+    @if (noSeBajo()) { <p class="error" role="alert">{{ t.noSeBajo }}</p> }
     @if (editable()) {
       <div class="subida">
         <ap-lista-de-opciones [etiqueta]="t.tipo" [opciones]="opciones" [(valor)]="tipo" />
@@ -101,6 +105,23 @@ export class SeccionDeDocumentos {
   protected readonly kb = (bytes: number) => Math.max(1, Math.round(bytes / 1024))
   protected readonly errorDeArchivo = () => errorDe(this.rechazo(), 'archivo')
   protected readonly general = () => errorGeneral(this.rechazo())
+
+  protected readonly bajando = signal<string | null>(null)
+  protected readonly noSeBajo = signal(false)
+
+  protected async descargar(d: DocumentoDeSocio): Promise<void> {
+    if (this.bajando()) return
+    this.bajando.set(d.documentoId)
+    this.noSeBajo.set(false)
+    try {
+      const archivo = await this.acciones.descargarDocumento(this.socioId(), d.documentoId)
+      this.noSeBajo.set(!guardarArchivo(archivo, `${d.tipo.toLowerCase()}.${EXTENSION[d.tipoContenido]}`))
+    } catch {
+      this.noSeBajo.set(true)
+    } finally {
+      this.bajando.set(null)
+    }
+  }
 
   protected elegir(evento: Event): void {
     const archivo = (evento.target as HTMLInputElement).files?.[0] ?? null

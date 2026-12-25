@@ -5,7 +5,9 @@ import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.socios.aplicacion.CU175PaquetesDeSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CargarExpediente;
+import bo.aportaya.publicidad.socios.aplicacion.CoincidenciasDeSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CribarExpediente;
+import bo.aportaya.publicidad.web.generado.modelo.CoincidenciaDeSocio;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaBeneficiariosFinales;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaDeVersion;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaEdicionDeExpediente;
@@ -15,8 +17,10 @@ import bo.aportaya.publicidad.web.generado.modelo.EntradaPaqueteDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaRepresentanteLegal;
 import bo.aportaya.publicidad.web.generado.modelo.ExpedienteDeSocio;
 import bo.aportaya.publicidad.web.generado.modelo.ListaDePaquetes;
+import bo.aportaya.publicidad.web.generado.modelo.PaginaDeCoincidencias;
 import bo.aportaya.publicidad.web.generado.modelo.Paquete;
 import bo.aportaya.publicidad.web.generado.modelo.PaqueteDelSocio;
+import bo.aportaya.publicidad.web.generado.modelo.ParticipacionEnExpediente;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,15 +36,42 @@ public abstract class RutasDeKypDelSocio extends RutasDelPortalDelSocio {
     private ObjectProvider<CargarExpediente> cargar;
     private ObjectProvider<CribarExpediente> cribar;
     private ObjectProvider<CU175PaquetesDeSocio> paquetes;
+    private ObjectProvider<CoincidenciasDeSocio> coincidencias;
 
     @Autowired
     public void conKyp(
             ObjectProvider<CargarExpediente> cargar,
             ObjectProvider<CribarExpediente> cribar,
-            ObjectProvider<CU175PaquetesDeSocio> paquetes) {
+            ObjectProvider<CU175PaquetesDeSocio> paquetes,
+            ObjectProvider<CoincidenciasDeSocio> coincidencias) {
         this.cargar = cargar;
         this.cribar = cribar;
         this.paquetes = paquetes;
+        this.coincidencias = coincidencias;
+    }
+
+    @Override
+    @Permiso("OFICIAL_CUMPLIMIENTO")
+    public ResponseEntity<PaginaDeCoincidencias> listarCoincidenciasDeSocios(Integer limite, String cursor) {
+        Traza.marcarCasoDeUso("CU-143", "coincidencias");
+        return ResponseEntity.ok(
+                MapeoDeCoincidencias.pagina(coincidencias.getObject().pendientes(limite, cursor, sesion.actual())));
+    }
+
+    @Override
+    @Permiso("OFICIAL_CUMPLIMIENTO")
+    public ResponseEntity<CoincidenciaDeSocio> verCoincidenciaDeSocio(UUID cribadoId) {
+        Traza.marcarCasoDeUso("CU-143", "coincidencia");
+        return ResponseEntity.ok(
+                MapeoDeCoincidencias.coincidencia(coincidencias.getObject().ver(cribadoId, sesion.actual())));
+    }
+
+    @Override
+    @Permiso("SERVICIO_CUMPLIMIENTO")
+    public ResponseEntity<ParticipacionEnExpediente> consultarParticipacionEnExpediente(UUID socioId, UUID usuarioId) {
+        Traza.marcarCasoDeUso("CU-143", "participacion");
+        return ResponseEntity.ok(new ParticipacionEnExpediente(
+                socioId, usuarioId, coincidencias.getObject().intervino(socioId, usuarioId, sesion.actual())));
     }
 
     @Override

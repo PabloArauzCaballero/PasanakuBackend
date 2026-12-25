@@ -146,7 +146,7 @@ def alta(nombre, n):
 
 def listas_simuladas(n):
     """Coincidencia y fuente caida, con los nombres inventados que trae la configuracion."""
-    for i, (caso, nombre) in enumerate((("coincidencia", "Empresa Sintetica Restringida SRL"), ("fuente caida", "Empresa Sintetica Sin Fuente SRL"))):
+    for i, (caso, nombre) in enumerate((("propia", "Comercial Ficticia de Prueba SA"), ("coincidencia", "Empresa Sintetica Restringida SRL"), ("fuente caida", "Empresa Sintetica Sin Fuente SRL"))):
         e = c.http("POST", "/socios/expedientes", CARGA, {"razonSocial": nombre, "nit": str((5 + i) * 10**8 + n), "matriculaSeprec": f"LST-{i}-{n}", "domicilioLegal": "Calle Ficticia 1", "emailContacto": f"l{i}{n}@ejemplo.invalid"}, idem=True)
         ruta = f"/socios/expedientes/{e['socioId']}"
         c.http("PUT", f"{ruta}/representante-legal", CARGA, {"version": e["version"], "correo": REPRESENTANTE["correo"]}, idem=True)
@@ -155,15 +155,39 @@ def listas_simuladas(n):
             r = c.http("GET", ruta, CARGA)
             cierto("14 fuente caida: no queda ningun resultado y sigue faltando", r.get("cribado") is None and "CRIBADO" in r["faltantes"] and not r["listasSimuladas"])
             continue
+        if caso == "propia":
+            cid = c.http("POST", f"{ruta}/cribado", CARGA, {}, idem=True)["cribado"]["cribadoId"]
+            yo = c.uno("SELECT id FROM identidad.usuario WHERE codigo_publico='SINT-E7-CUM'")
+            c.sql(f"INSERT INTO publicidad.actuacion_expediente_kyb (socio_comercial_id, tipo, realizada_por, realizada_en) VALUES ('{e['socioId']}', 'DOCUMENTO', '{yo}', now())")
+            cierto("14 si el oficial cargo algo de ese alta, la bandeja lo dice", c.http("GET", f"/socios/coincidencias/{cid}", tok["cumplimiento"])["intervine"] is True)
+            ver("14 y no la resuelve", c.http("POST", f"/cribados/{cid}/resolucion", tok["cumplimiento"], {"decision": "DESCARTADA", "fundamento": "Homonimo sintetico de prueba", "evidencia": "Documento sintetico revisado"}, idem=True), 403, "AP-CU143-15")
+            ver("14 ni pide datos", c.http("POST", f"/cribados/{cid}/pedidos-de-datos", tok["cumplimiento"], {"datos": ["DOMICILIO"], "fundamento": "Falta comparar el domicilio"}, idem=True), 403, "AP-CU143-15")
+            continue
         r = ver("14 coincidencia: queda observado", c.http("POST", f"{ruta}/cribado", CARGA, {}, idem=True), 200)
         cierto("14 coincidencia: en revision, avisada como simulada, y no alcanza para aprobar", r["cribado"]["resultado"] == "COINCIDENCIA_POTENCIAL" and r["listasSimuladas"] and "CRIBADO" in r["faltantes"])
         cid = r["cribado"]["cribadoId"]
-        ver("14 quien carga no la resuelve", c.http("POST", f"/cribados/{cid}/resolucion", CARGA, {"decision": "DESCARTADA", "fundamento": "Homonimo sintetico de prueba"}, idem=True), 403)
-        ver("14 el oficial la descarta", c.http("POST", f"/cribados/{cid}/resolucion", tok["cumplimiento"], {"decision": "DESCARTADA", "fundamento": "Homonimo sintetico de prueba"}, idem=True), 200)
+        ver("14 quien carga no la resuelve", c.http("POST", f"/cribados/{cid}/resolucion", CARGA, {"decision": "DESCARTADA", "fundamento": "Homonimo sintetico de prueba", "evidencia": "Documento sintetico revisado"}, idem=True), 403)
+        of = tok["cumplimiento"]
+        en = ver("14 el oficial la ve en su bandeja, con nombre y sin el documento entero", c.http("GET", f"/socios/coincidencias/{cid}", of), 200)
+        cierto("14 no intervino en este alta", en["intervine"] is False and en["nombre"] == nombre and en["documentoEnmascarado"].startswith("***"))
+        ver("14 quien vende no ve esa bandeja", c.http("GET", "/socios/coincidencias", CARGA), 403)
+        ver("14 mira el alta sin poder cambiarla", c.http("GET", ruta, of), 200)
+        ver("14 no puede aprobar el alta", c.http("POST", f"{ruta}/decision", of, {"decision": "APROBAR", "version": r["version"]}, idem=True), 403)
+        ver("14 pedir un dato fuera de la lista", c.http("POST", f"/cribados/{cid}/pedidos-de-datos", of, {"datos": ["PORQUE_SI"], "fundamento": "Falta comparar el domicilio"}, idem=True), 400)
+        ver("14 pide mas datos", c.http("POST", f"/cribados/{cid}/pedidos-de-datos", of, {"datos": ["DOMICILIO"], "fundamento": "Falta comparar el domicilio"}, idem=True), 200)
+        fin = time.time() + 40
+        while not (r := c.http("GET", ruta, CARGA)).get("motivoDecision") and time.time() < fin:
+            time.sleep(1)
+        cierto("14 quien carga lee que falta, no por que", r["estado"] == "OBSERVADO" and "comprobante de domicilio" in r["motivoDecision"] and "lista" not in r["motivoDecision"].lower(), r.get("motivoDecision"))
+        resolver = lambda quien: c.http("POST", f"/cribados/{cid}/resolucion", quien, {"decision": "DESCARTADA", "fundamento": "Homonimo sintetico de prueba", "evidencia": "Documento sintetico revisado"}, idem=True)
+        ver("14 sin decir que reviso", c.http("POST", f"/cribados/{cid}/resolucion", of, {"decision": "DESCARTADA", "fundamento": "Homonimo sintetico de prueba"}, idem=True), 400)
+        ver("14 el oficial ajeno la descarta", resolver(of), 200)
+        ver("14 una sola vez", c.http("POST", f"/cribados/{cid}/resolucion", of, {"decision": "CONFIRMADA", "fundamento": "Homonimo sintetico de prueba", "evidencia": "Documento sintetico revisado"}, idem=True), 409, "AP-CU143-10")
         fin = time.time() + 40  # el aviso viaja por Kafka
         while (r := c.http("GET", ruta, CARGA))["cribado"]["resultado"] != "DESCARTADA" and time.time() < fin:
             time.sleep(1)
         cierto("14 el aviso llega por Kafka y la marca de simulada sigue", r["cribado"]["resultado"] == "DESCARTADA" and r["listasSimuladas"] and "CRIBADO" not in r["faltantes"])
+        ver("14 ya no esta en la bandeja", c.http("GET", f"/socios/coincidencias/{cid}", of), 404)
 
 
 GENERAL = "e7000000-0000-4000-8000-000000000001"

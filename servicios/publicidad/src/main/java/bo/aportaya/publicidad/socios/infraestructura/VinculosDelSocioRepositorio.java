@@ -67,18 +67,6 @@ public class VinculosDelSocioRepositorio {
                 .map(f -> f.get(0, UUID.class)));
     }
 
-    /** Un representante de CU-139, de antes de que el vinculo llevara rol. */
-    public boolean activoSinRol(DSLContext dsl, UUID socioId, UUID usuarioId) {
-        return Datos.comoSistema(
-                dsl,
-                () -> dsl.fetchExists(dsl.selectOne()
-                        .from("publicidad.representante_socio_comercial")
-                        .where(
-                                "socio_comercial_id = ?::uuid AND usuario_id = ?::uuid AND estado = 'ACTIVO' AND rol IS NULL",
-                                socioId,
-                                usuarioId)));
-    }
-
     public boolean existeSocio(DSLContext dsl, UUID socioId) {
         return dsl.fetchExists(
                 dsl.selectOne().from("publicidad.socio_comercial").where("id = ?::uuid", socioId));

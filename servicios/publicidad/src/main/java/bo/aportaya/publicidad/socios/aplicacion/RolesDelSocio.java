@@ -39,17 +39,6 @@ public class RolesDelSocio {
     }
 
     /**
-     * Lo mismo para las rutas anteriores al portal (CU-141 y CU-142): exige el permiso, y un vinculo previo a los roles
-     * (CU-139, {@code rol} nulo) conserva lo que ya podia por ahi.
-     */
-    public void exigirEnRutaPrevia(
-            DSLContext dsl, UUID socioId, ContextoSesion ctx, PermisoDelSocio permiso, String codigo) {
-        if (!vinculos.activoSinRol(dsl, socioId, ctx.usuarioId())) {
-            exigir(dsl, socioId, ctx, false, permiso, codigo);
-        }
-    }
-
-    /**
      * La forma corta para una operacion del portal (E7): resuelve y exige el permiso. Sin vinculo, 404; con vinculo y sin
      * el permiso, 403 con {@code codigo}. Se lee la base en cada pedido: revocar a alguien rige en su pedido siguiente,
      * aunque tenga la sesion abierta.

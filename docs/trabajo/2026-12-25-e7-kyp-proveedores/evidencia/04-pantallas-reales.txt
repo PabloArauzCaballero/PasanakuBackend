@@ -4,6 +4,9 @@ PASS  1 datos: el expediente se abre y sigue en documentos
 PASS  2 documentos: suben los tres 
 PASS  3 personas: representante verificado por kyc y beneficiaria 
 PASS  4 el control en listas responde y avisa que son simuladas 
+PASS  4 el oficial abre el documento del alta 
+PASS  4 el oficial descarta la coincidencia por la pantalla, con motivo y evidencia 
+PASS  4 quien carga ve que se descartó, sin el motivo 
 PASS  5 quien cargó no tiene «Aprobar» entre sus opciones 
 PASS  5 aprobado, el aviso de listas simuladas sigue a la vista 
 PASS  5 otra persona verifica la cuenta y aprueba 
@@ -20,6 +23,8 @@ respuestas 4xx/5xx vistas por el navegador:
   aprueba 401 POST /api/v1/sesion/refrescar
   aprueba 422 POST /api/v1/sesiones
   carga 404 GET /api/v1/billeteras-de-socio/{id}/cuenta-bancaria
+  cumplimiento 401 POST /api/v1/sesion/refrescar
+  cumplimiento 422 POST /api/v1/sesiones
   aprueba 422 POST /api/v1/socios/{id}/usuarios
   ana 401 POST /api/v1/sesion/refrescar
   ana 422 POST /api/v1/sesiones
@@ -29,4 +34,4 @@ respuestas 4xx/5xx vistas por el navegador:
   beto 401 GET /api/v1/socios/{id}/productos
   beto 401 GET /api/v1/publicidad/categorias
 
-14 de 14 PASS · fallas: ninguna · negocio 80137e76…
+17 de 17 PASS · fallas: ninguna · negocio 7a02b44a…

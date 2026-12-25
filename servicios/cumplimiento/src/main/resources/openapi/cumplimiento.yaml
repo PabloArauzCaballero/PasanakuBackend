@@ -116,7 +116,7 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 2.1.0   # 2.1.0 = E7 (CU-143, aditivo): `listasSimuladas` en `Cribado`
+  version: 3.0.0   # 3.0.0 = E7 (CU-143): `evidencia` obligatoria en `resolverCribado`, cuatro ojos, `pedirDatosDeCribado` y `listasSimuladas` en `Cribado`. Sin convivencia: ninguna pantalla consumia la resolucion
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -1195,6 +1195,7 @@ paths:
   #   AP-CU143-10  CRIBADO_YA_RESUELTO  · una coincidencia se resuelve una vez (R-UIF-14)
   #   AP-CU143-11  NADA_QUE_RESOLVER    · solo se resuelve una COINCIDENCIA_POTENCIAL
   #   AP-CU143-12  REPRESENTANTE_SIN_DATOS · con representante legal debe venir su nombre (422)
+  #   AP-CU143-15  INTERVINO_EN_EL_EXPEDIENTE · quien cargo o envio el expediente no resuelve su coincidencia (403, E7)
   # =====================================================================================================
 
   /cribados:
@@ -1263,7 +1264,8 @@ paths:
         Solo COINCIDENCIA_POTENCIAL (otra → 409 AP-CU143-11), una sola vez (409 AP-CU143-10). Guarda quien y cuando
         (R-UIF-14) y publica `cumplimiento.cribado_resuelto` por outbox con {cribadoId, referenciaId, resultado};
         publicidad lo consume idempotente para mover el expediente. Prohibido avisarle a la contraparte del motivo
-        (deber de reserva).
+        (deber de reserva). Cuatro ojos: quien abrio, cargo o envio el expediente no la resuelve (403 AP-CU143-15); si
+        publicidad no contesta quien intervino, 503 AP-CU143-08 y nada cambia.
       parameters:
         - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -1279,12 +1281,62 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Cribado' }
         '404': { description: No existe }
+        '503':
+          description: AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · publicidad no dijo quien intervino
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '409':
           description: AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
-        '403': { description: Sin permiso de oficial de cumplimiento }
+        '403':
+          description: No es el oficial · AP-CU143-15 INTERVINO_EN_EL_EXPEDIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /cribados/{cribadoId}/pedidos-de-datos:
+    post:
+      operationId: pedirDatosDeCribado             # CU-143 (1.2.0)
+      summary: El oficial pide mas datos antes de decidir una coincidencia potencial
+      description: >-
+        No resuelve: la coincidencia sigue pendiente. Publica `cumplimiento.cribado_datos_pedidos` por outbox con
+        {cribadoId, referenciaId, datos}; publicidad deja el expediente OBSERVADO con esa lista. Mismos cuatro ojos que
+        `resolverCribado`. Ya resuelta → 409 AP-CU143-10; sin coincidencia → 409 AP-CU143-11.
+      parameters:
+        - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPedidoDeDatos' }
+      responses:
+        '200':
+          description: Pedido; el cribado sigue en COINCIDENCIA_POTENCIAL
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Cribado' }
+        '404': { description: No existe }
+        '503':
+          description: AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · publicidad no dijo quien intervino
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: No es el oficial · AP-CU143-15 INTERVINO_EN_EL_EXPEDIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -2223,13 +2275,24 @@ components:
         listasSimuladas: { type: boolean, description: 'true = se cotejo contra registros inventados (TEST): no vale como control real' }
         resueltoEn: { type: [string, 'null'], format: date-time }
         creadoEn: { type: string, format: date-time }
+    EntradaPedidoDeDatos:
+      type: object
+      additionalProperties: false
+      required: [datos, fundamento]
+      properties:
+        datos: { type: array, minItems: 1, maxItems: 5, uniqueItems: true, items: { $ref: '#/components/schemas/DatoPedido' }, description: 'Lista cerrada: es lo unico que ve quien carga el expediente, y no dice por que se pide' }
+        fundamento: { type: string, minLength: 10, maxLength: 1000, description: Queda en la bitacora de cumplimiento; no viaja a publicidad }
+    DatoPedido:
+      type: string
+      enum: [DOCUMENTO_DE_IDENTIDAD, FECHA_DE_NACIMIENTO, DOMICILIO, CONSTITUCION, ACTIVIDAD]
     EntradaResolucionDeCribado:
       type: object
       additionalProperties: false
-      required: [decision, fundamento]
+      required: [decision, fundamento, evidencia]
       properties:
         decision: { type: string, enum: [CONFIRMADA, DESCARTADA] }
         fundamento: { type: string, minLength: 10, maxLength: 1000, description: Queda en la bitacora de cumplimiento; no viaja a publicidad }
+        evidencia: { type: string, minLength: 5, maxLength: 500, description: 'Que se reviso para decidir (documento, consulta, fecha). Queda en la bitacora; no viaja a publicidad' }
   responses:
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)

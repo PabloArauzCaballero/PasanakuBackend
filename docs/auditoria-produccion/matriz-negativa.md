@@ -4,14 +4,14 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**347 con prueba negativa · 0 huecos** sobre 347 endpoints con identificador de recurso.
+**349 con prueba negativa · 1 huecos** sobre 350 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
 | aportes | 24 | 0 |
 | auditoria | 14 | 0 |
 | conversaciones | 21 | 0 |
-| cumplimiento | 14 | 0 |
+| cumplimiento | 15 | 0 |
 | entregas | 13 | 0 |
 | erp | 11 | 0 |
 | garantia | 16 | 0 |
@@ -22,7 +22,7 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | notificaciones | 6 | 0 |
 | nucleo-financiero | 28 | 0 |
 | organizador | 18 | 0 |
-| publicidad | 73 | 0 |
+| publicidad | 74 | 1 |
 | tarifas | 11 | 0 |
 | transparencia | 12 | 0 |
 
@@ -30,6 +30,7 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 
 | Servicio | Verbo | Ruta | operationId |
 |---|---|---|---|
+| publicidad | GET | `/socios/coincidencias/{cribadoId}` | verCoincidenciaDeSocio |
 
 ## Cubiertos por prueba de caso de uso encadenada
 
@@ -74,6 +75,7 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | publicidad | calificarCompra | CU141RechazosTest.java#compraAjena (declarado) |
 | publicidad | responderResena | CU141RechazosTest.java#responderSinRepresentar (declarado) |
 | publicidad | denunciarResena | CU141RechazosTest.java#denunciarInvisible (declarado) |
+| publicidad | consultarParticipacionEnExpediente | CU143CoincidenciasTest.java#quienIntervino (coincidencias.intervino) |
 | publicidad | subirDocumentoDeSocio | CU143DocumentosDelExpedienteTest.java#expedienteAjeno (declarado) |
 | publicidad | descargarDocumentoDeSocio | DocumentoDeSocioWebTest.java#descargar (declarado) |
 | publicidad | cargarImportacionDeCatalogo | ImportacionDeCatalogoWebTest.java#cargarRechazos (declarado) |

@@ -191,8 +191,8 @@ class UsuariosDelSocioWebTest {
         UUID usuario = UUID.randomUUID();
         String ruta = "/socios/interno/" + SOCIO + "/representantes/" + usuario;
         when(cu145.representacion(eq(SOCIO), eq(usuario), any()))
-                .thenReturn(
-                        new CU145UsuariosDelSocio.Representacion(SOCIO, usuario, "ADMIN", java.util.Set.of(), "ACTIVO"))
+                .thenReturn(new CU145UsuariosDelSocio.Representacion(
+                        SOCIO, usuario, "ADMIN", java.util.Set.of(), true, java.util.List.of(), "ACTIVO"))
                 .thenThrow(ErrorDeSocio.noEncontrado());
         mvc.perform(get(ruta).with(Sesiones.como("SERVICIO_NUCLEO_FINANCIERO", "SERVICIO_NUCLEO_FINANCIERO")))
                 .andExpect(status().isOk())
@@ -222,13 +222,17 @@ class UsuariosDelSocioWebTest {
                         java.util.Set.of(
                                 bo.aportaya.publicidad.socios.dominio.PermisoDelSocio.BILLETERA_VER,
                                 bo.aportaya.publicidad.socios.dominio.PermisoDelSocio.BILLETERA_RETIRAR),
+                        true,
+                        java.util.List.of(SOCIO),
                         "ACTIVO"))
                 .thenThrow(ErrorDeSocio.noEncontrado());
         mvc.perform(get(ruta).with(Sesiones.como("SERVICIO_NUCLEO_FINANCIERO", "SERVICIO_NUCLEO_FINANCIERO")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.permisos[0]").value("BILLETERA_VER"))
                 .andExpect(jsonPath("$.permisos[1]").value("BILLETERA_RETIRAR"))
-                .andExpect(jsonPath("$.permisos.length()").value(2));
+                .andExpect(jsonPath("$.permisos.length()").value(2))
+                .andExpect(jsonPath("$.todasLasSucursales").value(true))
+                .andExpect(jsonPath("$.sucursalesPermitidas[0]").value(SOCIO.toString()));
         mvc.perform(get(ruta).with(Sesiones.como("SERVICIO_NUCLEO_FINANCIERO", "SERVICIO_NUCLEO_FINANCIERO")))
                 .andExpect(status().isNotFound());
         mvc.perform(get(ruta).with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO"))).andExpect(status().isForbidden());

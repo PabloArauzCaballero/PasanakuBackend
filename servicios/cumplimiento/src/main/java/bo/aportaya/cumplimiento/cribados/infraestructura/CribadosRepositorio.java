@@ -51,6 +51,19 @@ public class CribadosRepositorio {
                 .map(CribadosRepositorio::ficha);
     }
 
+    /** Con la fila bloqueada: nadie la resuelve mientras se le piden datos. */
+    public Optional<FichaDeCribado> porIdParaDecidir(DSLContext dsl, UUID id) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT id, referencia_id, resultado, coincidencias, versiones_listas, listas_simuladas,
+                               resuelto_en, creado_en
+                          FROM cumplimiento.cribado_contraparte
+                         WHERE id = ? FOR UPDATE
+                        """,
+                        id)
+                .map(CribadosRepositorio::ficha);
+    }
+
     /** {@code false} si la clave ya estaba (otro pedido gano la carrera). */
     public boolean insertar(DSLContext dsl, Nuevo nuevo) {
         return dsl.execute(

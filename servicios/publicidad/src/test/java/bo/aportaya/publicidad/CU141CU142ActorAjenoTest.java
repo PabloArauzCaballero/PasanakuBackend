@@ -107,20 +107,4 @@ class CU141CU142ActorAjenoTest extends FixturaDeResenas {
             });
         }
     }
-
-    @Test
-    @DisplayName(
-            "rechaza quitarle a un vínculo anterior a los roles (CU-139) lo que ya podía: responder reseñas y leer sugerencias")
-    void vinculoAnteriorALosRoles() {
-        ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 5, 5, null);
-        UUID previo = fixtura.usuario();
-        dslFixtura.execute(
-                "INSERT INTO publicidad.representante_socio_comercial (socio_comercial_id, usuario_id, estado, registrado_por) VALUES (?, ?, 'ACTIVO', ?)",
-                socio,
-                previo,
-                previo);
-        assertThat(cu142.delSocio(socio, null, null, contextoDe(previo))).isNotNull();
-        assertThat(cu141.responder(r.resenaId(), clave(), "Gracias", contextoDe(previo)))
-                .isNotNull();
-    }
 }

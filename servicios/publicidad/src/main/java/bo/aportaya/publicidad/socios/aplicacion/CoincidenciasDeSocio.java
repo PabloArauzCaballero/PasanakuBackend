@@ -1,0 +1,63 @@
+package bo.aportaya.publicidad.socios.aplicacion;
+
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.publicidad.socios.dominio.CoincidenciaDeSocio;
+import bo.aportaya.publicidad.socios.dominio.Cursor;
+import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.infraestructura.CoincidenciasRepositorio;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+
+/**
+ * CU-143 paso 6a (E7) · lo que publicidad pone para que cumplimiento resuelva una coincidencia: la bandeja con los nombres, que
+ * cumplimiento no guarda, y si alguien intervino en el alta. La decision no pasa por aca: es de cumplimiento.
+ */
+@Service
+public class CoincidenciasDeSocio {
+
+    private final TransaccionDeSocios tx;
+    private final CoincidenciasRepositorio coincidencias;
+
+    public CoincidenciasDeSocio(TransaccionDeSocios tx, CoincidenciasRepositorio coincidencias) {
+        this.tx = tx;
+        this.coincidencias = coincidencias;
+    }
+
+    public record Pagina(List<CoincidenciaDeSocio> items, Optional<String> proximoCursor) {}
+
+    /** Como sistema, ya autorizado por la ruta: un oficial no es del area comercial y la politica de fila no lo conoce. */
+    public Pagina pendientes(Integer limite, String cursor, ContextoSesion ctx) {
+        int n = Cursor.limite(limite, 20, 50);
+        Optional<Cursor> desde = Cursor.leer(cursor);
+        List<CoincidenciaDeSocio> filas = tx.comoSistema(
+                ctx,
+                dsl -> coincidencias.pendientes(
+                        dsl,
+                        ctx.usuarioId(),
+                        null,
+                        desde.map(Cursor::marca).orElse(null),
+                        desde.map(Cursor::id).orElse(null),
+                        n + 1));
+        Optional<String> proximo = filas.size() > n
+                ? Optional.of(
+                        new Cursor(filas.get(n - 1).desde(), filas.get(n - 1).cribadoId()).codificar())
+                : Optional.empty();
+        return new Pagina(filas.stream().limit(n).toList(), proximo);
+    }
+
+    /** Una sin resolver; ya resuelta es un 404: no queda nada que decidir. */
+    public CoincidenciaDeSocio ver(UUID cribadoId, ContextoSesion ctx) {
+        return tx
+                .comoSistema(ctx, dsl -> coincidencias.pendientes(dsl, ctx.usuarioId(), cribadoId, null, null, 1))
+                .stream()
+                .findFirst()
+                .orElseThrow(ErrorDeSocio::noEncontrado);
+    }
+
+    public boolean intervino(UUID socioId, UUID usuarioId, ContextoSesion ctx) {
+        return tx.comoSistema(ctx, dsl -> coincidencias.intervino(dsl, socioId, usuarioId))
+                .orElseThrow(ErrorDeSocio::noEncontrado);
+    }
+}

@@ -2,6 +2,7 @@ package bo.aportaya.cumplimiento.cribados;
 
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ConsultarCribado;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143CribarContraparte;
+import bo.aportaya.cumplimiento.cribados.aplicacion.CU143PedirDatos;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado;
 import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
 import bo.aportaya.cumplimiento.cribados.infraestructura.BitacoraDeCribados;
@@ -41,6 +42,7 @@ abstract class BaseDeCribados {
     static CU143CribarContraparte cribarSinListas;
     static CU143ConsultarCribado consultar;
     static CU143ResolverCribado resolver;
+    static CU143PedirDatos pedirDatos;
 
     @BeforeAll
     static void armar() {
@@ -63,6 +65,7 @@ abstract class BaseDeCribados {
                 Reloj.delSistema(),
                 0.9);
         BitacoraDeCribados bitacora = new BitacoraDeCribados();
+        pedirDatos = new CU143PedirDatos(datos, repositorio, bitacora, new Outbox("cumplimiento"), Reloj.delSistema());
         consultar = new CU143ConsultarCribado(datos, repositorio, bitacora, Reloj.delSistema());
         resolver =
                 new CU143ResolverCribado(datos, repositorio, bitacora, new Outbox("cumplimiento"), Reloj.delSistema());
@@ -114,7 +117,8 @@ abstract class BaseDeCribados {
     }
 
     static Optional<FichaDeCribado> resolverCon(UUID cribadoId, String decision, String fundamento, UUID oficial) {
-        return transaccion.execute(t -> resolver.ejecutar(cribadoId, decision, fundamento, oficial(oficial)));
+        return transaccion.execute(t -> resolver.ejecutar(
+                cribadoId, decision, fundamento, "Consulta sintetica del registro", oficial(oficial)));
     }
 
     /** Filas de {@code comun.bitacora_evento} del cribado con esa accion. */

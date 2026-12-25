@@ -36,7 +36,7 @@ PASS  6 aprueba otra persona -> 200
 PASS  6 el paso siguiente es el paquete 
 
 ### Paquete con topes
-PASS  7 crear un paquete -> 201 E7_7188802
+PASS  7 crear un paquete -> 201 E7_8711169
 PASS  7 habilitarlo -> 200 
 
 ### Accesos
@@ -152,11 +152,25 @@ PASS  13 revocarla de B -> 200
 PASS  13 sigue en A con la misma sesion -> 200 
 
 ### Listas simuladas: los otros dos casos
+PASS  14 si el oficial cargo algo de ese alta, la bandeja lo dice 
+PASS  14 y no la resuelve -> 403 AP-CU143-15
+PASS  14 ni pide datos -> 403 AP-CU143-15
 PASS  14 coincidencia: queda observado -> 200 
 PASS  14 coincidencia: en revision, avisada como simulada, y no alcanza para aprobar 
 PASS  14 quien carga no la resuelve -> 403 AP-SEG-01
-PASS  14 el oficial la descarta -> 200 
+PASS  14 el oficial la ve en su bandeja, con nombre y sin el documento entero -> 200 
+PASS  14 no intervino en este alta 
+PASS  14 quien vende no ve esa bandeja -> 403 AP-SEG-01
+PASS  14 mira el alta sin poder cambiarla -> 200 
+PASS  14 no puede aprobar el alta -> 403 AP-SEG-01
+PASS  14 pedir un dato fuera de la lista -> 400 AP-VAL-02
+PASS  14 pide mas datos -> 200 
+PASS  14 quien carga lee que falta, no por que Faltan datos para terminar la revision: comprobante de domicilio.
+PASS  14 sin decir que reviso -> 400 AP-VAL-01
+PASS  14 el oficial ajeno la descarta -> 200 
+PASS  14 una sola vez -> 409 AP-CU143-10
 PASS  14 el aviso llega por Kafka y la marca de simulada sigue 
+PASS  14 ya no esta en la bandeja -> 404 AP-VAL-05
 PASS  14 fuente caida: falla cerrado -> 503 AP-CU143-08
 PASS  14 fuente caida: no queda ningun resultado y sigue faltando 
 
@@ -179,4 +193,4 @@ PASS  15 vuelve a verla -> 200
 PASS  15 revocar a quien atiende -> 200 
 PASS  15 revocado: ya no la ve -> 401 
 
-162 de 162 PASS · fallas: ninguna
+176 de 176 PASS · fallas: ninguna

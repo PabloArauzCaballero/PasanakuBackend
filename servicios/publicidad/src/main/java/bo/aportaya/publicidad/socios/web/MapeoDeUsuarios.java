@@ -80,6 +80,8 @@ public final class MapeoDeUsuarios {
         return new PermisosDeDinero(
                 r.socioId(),
                 r.usuarioId(),
+                r.todasLasSucursales(),
+                r.sucursalesPermitidas(),
                 r.permisosDeDinero().stream()
                         .sorted()
                         .map(p -> PermisoDelSocio.fromValue(p.name()))

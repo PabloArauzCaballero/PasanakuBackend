@@ -17908,7 +17908,7 @@
     "modulo": "cumplimiento",
     "cu": null,
     "proposito": "El oficial de cumplimiento confirma o descarta una coincidencia potencial",
-    "explicacionNegocio": "Solo COINCIDENCIA_POTENCIAL (otra → 409 AP-CU143-11), una sola vez (409 AP-CU143-10). Guarda quien y cuando (R-UIF-14) y publica `cumplimiento.cribado_resuelto` por outbox con {cribadoId, referenciaId, resultado}; publicidad lo consume idempotente para mover el expediente. Prohibido avisarle a la contraparte del motivo (deber de reserva).",
+    "explicacionNegocio": "Solo COINCIDENCIA_POTENCIAL (otra → 409 AP-CU143-11), una sola vez (409 AP-CU143-10). Guarda quien y cuando (R-UIF-14) y publica `cumplimiento.cribado_resuelto` por outbox con {cribadoId, referenciaId, resultado}; publicidad lo consume idempotente para mover el expediente. Prohibido avisarle a la contraparte del motivo (deber de reserva). Cuatro ojos: quien abrio, cargo o envio el expediente no la resuelve (403 AP-CU143-15); si publicidad no contesta quien intervino, 503 AP-CU143-08 y nada cambia.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `resolverCribado`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -17942,6 +17942,189 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: CONFIRMADA, DESCARTADA",
           "descripcion": "Campo decision de la operación"
+        },
+        {
+          "nombre": "fundamento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 1000",
+          "descripcion": "Queda en la bitacora de cumplimiento; no viaja a publicidad"
+        },
+        {
+          "nombre": "evidencia",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Que se reviso para decidir (documento, consulta, fecha). Queda en la bitacora; no viaja a publicidad"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Cribado",
+      "campos": [
+        {
+          "nombre": "cribadoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cribadoId de la operación"
+        },
+        {
+          "nombre": "referenciaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo referenciaId de la operación"
+        },
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA",
+          "descripcion": "Campo resultado de la operación"
+        },
+        {
+          "nombre": "coincidencias",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo coincidencias de la operación"
+        },
+        {
+          "nombre": "versionesListas",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 200",
+          "descripcion": "Campo versionesListas de la operación"
+        },
+        {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "true = se cotejo contra registros inventados (TEST): no vale como control real"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "creadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "decision": "CONFIRMADA",
+      "fundamento": "Ejemplo de texto",
+      "evidencia": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "cribadoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resultado": "SIN_COINCIDENCIA",
+      "coincidencias": 0,
+      "versionesListas": "Ejemplo de texto",
+      "listasSimuladas": true,
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "creadoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Resuelto",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "No es el oficial · AP-CU143-15 INTERVINO_EN_EL_EXPEDIENTE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · publicidad no dijo quien intervino",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-pedirDatosDeCribado",
+    "servicio": "cumplimiento",
+    "metodo": "POST",
+    "ruta": "/cribados/{cribadoId}/pedidos-de-datos",
+    "operationId": "pedirDatosDeCribado",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "El oficial pide mas datos antes de decidir una coincidencia potencial",
+    "explicacionNegocio": "No resuelve: la coincidencia sigue pendiente. Publica `cumplimiento.cribado_datos_pedidos` por outbox con {cribadoId, referenciaId, datos}; publicidad deja el expediente OBSERVADO con esa lista. Mismos cuatro ojos que `resolverCribado`. Ya resuelta → 409 AP-CU143-10; sin coincidencia → 409 AP-CU143-11.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `pedirDatosDeCribado`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "matriz_riesgo_lft",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `matriz_riesgo_lft` al invocar `pedirDatosDeCribado`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPedidoDeDatos",
+      "campos": [
+        {
+          "nombre": "datos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Lista cerrada: es lo unico que ve quien carga el expediente, y no dice por que se pide"
         },
         {
           "nombre": "fundamento",
@@ -18014,7 +18197,9 @@
       ]
     },
     "payloadEjemplo": {
-      "decision": "CONFIRMADA",
+      "datos": [
+        {}
+      ],
       "fundamento": "Ejemplo de texto"
     },
     "payloadRespuesta": {
@@ -18031,7 +18216,7 @@
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "Resuelto",
+        "condicion": "Pedido; el cribado sigue en COINCIDENCIA_POTENCIAL",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -18043,7 +18228,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin permiso de oficial de cumplimiento",
+        "condicion": "No es el oficial · AP-CU143-15 INTERVINO_EN_EL_EXPEDIENTE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -18056,6 +18241,12 @@
         "codigo": "HTTP_409",
         "http": 409,
         "condicion": "AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · publicidad no dijo quien intervino",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -70188,6 +70379,396 @@
     }
   },
   {
+    "id": "publicidad-listarCoincidenciasDeSocios",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/socios/coincidencias",
+    "operationId": "listarCoincidenciasDeSocios",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Las coincidencias en listas de negocios y beneficiarios que faltan resolver, de la mas vieja a la mas nueva",
+    "explicacionNegocio": "Solo `OFICIAL_CUMPLIMIENTO`. Aca estan los nombres, que cumplimiento no guarda; la decision se toma en cumplimiento (`resolverCribado`, `pedirDatosDeCribado`). `intervine` = esa persona cargo o envio el expediente y no puede decidir.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarCoincidenciasDeSocios`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `socio_comercial` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarCoincidenciasDeSocios",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeCoincidencias",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo proximoCursor de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoCursor": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina con desempate estable por id",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-02 · cursor ilegible",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin OFICIAL_CUMPLIMIENTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-verCoincidenciaDeSocio",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/socios/coincidencias/{cribadoId}",
+    "operationId": "verCoincidenciaDeSocio",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "Una coincidencia sin resolver, para decidirla",
+    "explicacionNegocio": "Solo `OFICIAL_CUMPLIMIENTO`. Ya resuelta, o de un expediente resuelto → 404.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `verCoincidenciaDeSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `socio_comercial` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verCoincidenciaDeSocio",
+      "campos": [
+        {
+          "nombre": "cribadoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro cribadoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CoincidenciaDeSocio",
+      "campos": [
+        {
+          "nombre": "cribadoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cribadoId de la operación"
+        },
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "razonSocial",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo razonSocial de la operación"
+        },
+        {
+          "nombre": "sobre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: NEGOCIO, BENEFICIARIO",
+          "descripcion": "NEGOCIO incluye a su representante legal"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "documentoEnmascarado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo documentoEnmascarado de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: POR_RESOLVER, ESPERA_DATOS",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "intervine",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo intervine de la operación"
+        },
+        {
+          "nombre": "listasSimuladas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo listasSimuladas de la operación"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Cuando se abrio el expediente"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "cribadoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "cribadoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "razonSocial": "Ejemplo de texto",
+      "sobre": "NEGOCIO",
+      "nombre": "Ejemplo de texto",
+      "documentoEnmascarado": "Ejemplo de texto",
+      "estado": "POR_RESOLVER",
+      "intervine": true,
+      "listasSimuladas": true,
+      "desde": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La coincidencia",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin OFICIAL_CUMPLIMIENTO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe o ya no espera una decision",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "publicidad-consultarParticipacionEnExpediente",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/socios/interno/{socioId}/participacion/{usuarioId}",
+    "operationId": "consultarParticipacionEnExpediente",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "[CONTRATO · SOLO SERVICIO] Si esa persona abrio, cargo o envio el expediente del negocio",
+    "explicacionNegocio": "Solo `SERVICIO_CUMPLIMIENTO`, antes de resolver una coincidencia. Sin expediente → 404.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `consultarParticipacionEnExpediente`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `socio_comercial` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarParticipacionEnExpediente",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro usuarioId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ParticipacionEnExpediente",
+      "campos": [
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "intervino",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo intervino de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "usuarioId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "intervino": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Si intervino",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "No es el servicio autorizado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "publicidad-verExpedienteDeSocio",
     "servicio": "publicidad",
     "metodo": "GET",
@@ -70500,7 +71081,7 @@
       {
         "codigo": "HTTP_403",
         "http": 403,
-        "condicion": "Sin PUBLICIDAD_ANUNCIANTES",
+        "condicion": "Sin PUBLICIDAD_ANUNCIANTES ni OFICIAL_CUMPLIMIENTO (solo lectura)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -80076,6 +80657,20 @@
           "descripcion": "Campo usuarioId de la operación"
         },
         {
+          "nombre": "todasLasSucursales",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "false: `permisos` viene vacio, el dinero es de todo el negocio"
+        },
+        {
+          "nombre": "sucursalesPermitidas",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Las ACTIVAS donde puede operar, siempre explicitas, tambien si son todas"
+        },
+        {
           "nombre": "permisos",
           "tipo": "array",
           "requerido": true,
@@ -80098,6 +80693,10 @@
     "payloadRespuesta": {
       "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "todasLasSucursales": true,
+      "sucursalesPermitidas": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ],
       "permisos": [
         {}
       ],

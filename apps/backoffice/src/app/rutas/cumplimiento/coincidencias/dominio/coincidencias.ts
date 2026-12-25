@@ -1,0 +1,74 @@
+import { HttpClient } from '@angular/common/http'
+import { inject } from '@angular/core'
+import { firstValueFrom } from 'rxjs'
+import type { CoincidenciaDeSocio, PaginaDeCoincidencias } from 'clientes/angular/publicidad'
+import type { ErrorTraducido } from '../../../../nucleo/errores'
+import { GATEWAY } from '../../../../nucleo/gateway'
+import { contextoIdempotente } from '../../../../nucleo/idempotencia.interceptor'
+import { cargadorPorCursor } from '../../../../nucleo/tabla/cursor'
+import type { CargadorDePagina } from '../../../../nucleo/tabla/tipos'
+import { textosCoincidencias, type DatoPedido } from '../textos'
+
+/**
+ * CU-143 paso 6a · el oficial de cumplimiento resuelve una coincidencia en listas de un negocio. Los nombres los tiene
+ * publicidad (`/socios/coincidencias`); la decisión se toma en cumplimiento (`resolverCribado`, `pedirDatosDeCribado`), que
+ * vuelve a comprobar que quien decide no haya cargado ni enviado el expediente.
+ */
+export type { CoincidenciaDeSocio, DatoPedido }
+export type Decision = 'DESCARTADA' | 'CONFIRMADA' | 'PEDIR_DATOS'
+export type Borrador = { decision: Decision | null; fundamento: string; evidencia: string; datos: ReadonlySet<DatoPedido> }
+export type CampoDeDecision = 'decision' | 'fundamento' | 'evidencia' | 'datos'
+
+export const DATOS: readonly DatoPedido[] = ['DOCUMENTO_DE_IDENTIDAD', 'FECHA_DE_NACIMIENTO', 'DOMICILIO', 'CONSTITUCION', 'ACTIVIDAD']
+export const LARGO = { fundamento: { min: 10, max: 1000 }, evidencia: { min: 5, max: 500 } } as const
+export const BORRADOR: Borrador = { decision: null, fundamento: '', evidencia: '', datos: new Set() }
+
+/** Lo que el contrato rechazaría, campo por campo, dicho antes de enviar. */
+export function problemasDe(b: Borrador): CampoDeDecision[] {
+  const largo = (campo: 'fundamento' | 'evidencia') => {
+    const n = b[campo].trim().length
+    return n < LARGO[campo].min || n > LARGO[campo].max
+  }
+  return [
+    ...(b.decision ? [] : ['decision' as const]),
+    ...(b.decision === 'PEDIR_DATOS' && b.datos.size === 0 ? ['datos' as const] : []),
+    ...(largo('fundamento') ? ['fundamento' as const] : []),
+    ...(b.decision !== 'PEDIR_DATOS' && largo('evidencia') ? ['evidencia' as const] : []),
+  ]
+}
+
+export function cargadorDeCoincidencias(): CargadorDePagina<CoincidenciaDeSocio> {
+  const http = inject(HttpClient)
+  const url = `${inject(GATEWAY)}/socios/coincidencias`
+  return cargadorPorCursor<CoincidenciaDeSocio, string>(async ({ limite, cursor }) => {
+    const r = await firstValueFrom(http.get<PaginaDeCoincidencias>(url, { params: { limite, ...(cursor ? { cursor } : {}) } }))
+    return { items: [...r.items], siguiente: r.proximoCursor ?? null }
+  })
+}
+
+export function accionesDeCoincidencia() {
+  const http = inject(HttpClient)
+  const gateway = inject(GATEWAY)
+  const id = encodeURIComponent
+  return {
+    ver: (cribadoId: string) => firstValueFrom(http.get<CoincidenciaDeSocio>(`${gateway}/socios/coincidencias/${id(cribadoId)}`)),
+    decidir: (cribadoId: string, b: Borrador): Promise<unknown> => {
+      const fundamento = b.fundamento.trim()
+      const pedido =
+        b.decision === 'PEDIR_DATOS'
+          ? { ruta: 'pedidos-de-datos', cuerpo: { datos: DATOS.filter((d) => b.datos.has(d)), fundamento } }
+          : { ruta: 'resolucion', cuerpo: { decision: b.decision, fundamento, evidencia: b.evidencia.trim() } }
+      return firstValueFrom(http.post(`${gateway}/cribados/${id(cribadoId)}/${pedido.ruta}`, pedido.cuerpo, { context: contextoIdempotente() }))
+    },
+  }
+}
+
+const E = textosCoincidencias.errores
+/** El rechazo del servidor en palabras de la pantalla; sin respuesta no es «no pasó». */
+export function rechazoDe(e: ErrorTraducido): string {
+  if (e.codigo === 'AP-CU143-15') return E.intervine
+  if (e.codigo === 'AP-CU143-10' || e.codigo === 'AP-CU143-11' || e.estado === 404) return E.yaResuelta
+  if (e.estado === 503) return E.noSePudo
+  if (e.estado === 403) return E.sinPermiso
+  return e.sinConexion || e.tiempoAgotado ? E.sinConfirmar : e.mensaje
+}

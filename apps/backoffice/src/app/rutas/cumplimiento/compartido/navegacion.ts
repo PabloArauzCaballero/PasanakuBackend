@@ -8,6 +8,8 @@ export const ENTRADAS_DE_CUMPLIMIENTO: readonly { ruta: string; texto: string; c
   { ruta: '/cumplimiento/verificaciones', texto: 'Identidad', codigos: ['VERIFICACION_RESOLVER'] },
   // P-25 (B-59): la cuenta destino la decide un operador con el mismo permiso de la cola de identidad.
   { ruta: '/cumplimiento/cuentas-destino', texto: 'Cuentas destino', codigos: ['VERIFICACION_RESOLVER'] },
+  // CU-143: las coincidencias en listas de un negocio que se da de alta las resuelve el oficial.
+  { ruta: '/cumplimiento/coincidencias', texto: 'Coincidencias de negocios', codigos: ['OFICIAL_CUMPLIMIENTO'] },
   { ruta: '/cumplimiento/alertas', texto: 'Alertas', codigos: ['CUMPLIMIENTO_ALERTAS'] },
   { ruta: '/cumplimiento/casos', texto: 'Casos', codigos: ['CUMPLIMIENTO_CASOS'] },
   // P-12: resolver un descargo es `INCUMPLIMIENTO_RESOLVER` (garantia 1.6.0); lo exige el servidor en cada lectura y escritura.

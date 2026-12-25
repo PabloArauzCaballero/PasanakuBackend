@@ -29,6 +29,8 @@ aportaya:
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
     # Donde cumplimiento entra con su cuenta de servicio (ADR-024, unico emisor).
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
+    # Quien intervino en el expediente de un negocio, para los cuatro ojos de una coincidencia (E7, CU-143).
+    publicidad: ${URL_PUBLICIDAD:http://publicidad:8080}
   resiliencia:
     # Circuit breaker de los clientes hacia otros servicios (regla 98.2.3). Valores SINTETICOS del plan de
     # resiliencia (evidencia/carril-S2/DEUDA-circuit-breaker-clientes-http.md), los mismos de garantia.

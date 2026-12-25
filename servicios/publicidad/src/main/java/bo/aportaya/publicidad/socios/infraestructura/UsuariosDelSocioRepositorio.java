@@ -263,4 +263,12 @@ public class UsuariosDelSocioRepositorio {
                 VinculosDelSocioRepositorio.accesoDe(dsl, r).orElse(null),
                 r.get("version", Integer.class));
     }
+
+    /** Las sucursales abiertas del negocio, en orden estable. */
+    public List<UUID> sucursalesActivas(DSLContext dsl, UUID socioId) {
+        return dsl.fetch(
+                        "SELECT id FROM publicidad.sucursal_socio WHERE socio_comercial_id = ?::uuid AND estado = 'ACTIVA' ORDER BY id",
+                        socioId)
+                .map(f -> f.get(0, UUID.class));
+    }
 }

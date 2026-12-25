@@ -65,9 +65,20 @@ public class CU143ResolverCribado {
         }
     }
 
+    /** 409 si ya se resolvio o si nunca tuvo una coincidencia. */
+    static void exigirPendiente(FichaDeCribado f) {
+        if (RESUELTOS.contains(f.resultado())) {
+            throw new Conflicto(YA_RESUELTO, "Esa coincidencia ya fue resuelta: se resuelve una sola vez.");
+        }
+        if (!"COINCIDENCIA_POTENCIAL".equals(f.resultado())) {
+            throw new Conflicto(NADA_QUE_RESOLVER, "Ese cribado no tiene coincidencias que resolver.");
+        }
+    }
+
     /** @return vacio si el cribado no existe (404) */
     @Transactional
-    public Optional<FichaDeCribado> ejecutar(UUID cribadoId, String decision, String fundamento, ContextoSesion ctx) {
+    public Optional<FichaDeCribado> ejecutar(
+            UUID cribadoId, String decision, String fundamento, String evidencia, ContextoSesion ctx) {
         if (!DECISIONES.contains(decision)) {
             throw new IllegalArgumentException("decision fuera del contrato");
         }
@@ -87,12 +98,11 @@ public class CU143ResolverCribado {
                     if (mismoPedido) {
                         return Optional.of(ahoraEsta);
                     }
-                    throw new Conflicto(YA_RESUELTO, "Esa coincidencia ya fue resuelta: se resuelve una sola vez.");
                 }
-                throw new Conflicto(NADA_QUE_RESOLVER, "Ese cribado no tiene coincidencias que resolver.");
+                exigirPendiente(ahoraEsta);
             }
             FichaDeCribado resuelto = cribados.porId(dsl, cribadoId).orElseThrow();
-            bitacora.resolucion(dsl, cribadoId, decision, fundamento, ctx, ahora);
+            bitacora.resolucion(dsl, cribadoId, decision, fundamento, evidencia, ctx, ahora);
             outbox.emitir(
                     dsl,
                     new EventoDominio(

@@ -19,6 +19,24 @@ describe('SeccionDeDocumentos · CU-143', () => {
     expect(texto(vacio)).toContain('Todavía no se subió ningún documento.')
   })
 
+  it('aceptado · quien revisa abre el documento, también de solo lectura; si falla lo dice y deja reintentar', async () => {
+    const http = configurar(['OFICIAL_CUMPLIMIENTO'])
+    const f = await montarCon(SeccionDeDocumentos, { socioId: SOCIO, documentos: [doc], editable: false })
+    const url = vi.fn(() => 'blob:x')
+    vi.stubGlobal('URL', Object.assign(globalThis.URL, { createObjectURL: url, revokeObjectURL: vi.fn() }))
+    boton(f.nativeElement, 'Descargar NIT')!.click()
+    boton(f.nativeElement, 'Descargar NIT')!.click()
+    http.expectOne(`${URL}/d-1/contenido`).flush(new Blob(), { status: 500, statusText: 'x' })
+    await esperar(f)
+    expect(texto(f)).toContain('No pudimos descargar ese documento')
+    boton(f.nativeElement, 'Descargar NIT')!.click()
+    http.expectOne(`${URL}/d-1/contenido`).flush(new Blob(['%PDF']))
+    await esperar(f)
+    expect(url).toHaveBeenCalledTimes(1)
+    expect(texto(f)).not.toContain('No pudimos descargar')
+    vi.unstubAllGlobals()
+  })
+
   it('inválido · sin archivo o con más de 10 MB no sube y lo dice junto al campo', async () => {
     const http = configurar(['PUBLICIDAD_ANUNCIANTES'])
     const f = await montarCon(SeccionDeDocumentos, { socioId: SOCIO, documentos: [] })

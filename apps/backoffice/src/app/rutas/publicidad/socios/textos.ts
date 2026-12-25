@@ -54,6 +54,8 @@ export const textosSocios = {
     subido: 'Documento guardado.',
     reemplazado: 'Reemplazado',
     vigente: 'Vigente',
+    descargar: (tipo: string) => `Descargar ${tipo}`,
+    noSeBajo: 'No pudimos descargar ese documento. Probá de nuevo.',
   },
   tiposDeDocumento: {
     NIT: 'NIT',

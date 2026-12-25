@@ -215,7 +215,13 @@ public class CU145UsuariosDelSocio {
 
     /** {@code consultarRepresentacion}: el vinculo ACTIVO con rol y el estado del socio; si no, 404. */
     public record Representacion(
-            UUID socioId, UUID usuarioId, String rol, Set<PermisoDelSocio> permisosDeDinero, String estadoSocio) {}
+            UUID socioId,
+            UUID usuarioId,
+            String rol,
+            Set<PermisoDelSocio> permisosDeDinero,
+            boolean todasLasSucursales,
+            List<UUID> sucursalesPermitidas,
+            String estadoSocio) {}
 
     public Representacion representacion(UUID socioId, UUID usuarioId, ContextoSesion ctx) {
         return tx.comoSistema(ctx, dsl -> {
@@ -227,6 +233,10 @@ public class CU145UsuariosDelSocio {
                     usuarioId,
                     rolParaLaBilletera(v.acceso()),
                     PermisoDelSocio.DE_DINERO.stream().filter(v.acceso()::puede).collect(Collectors.toSet()),
+                    v.acceso().todasLasSucursales(),
+                    usuarios.sucursalesActivas(dsl, socioId).stream()
+                            .filter(v.acceso()::alcanza)
+                            .toList(),
                     usuarios.estadoDelSocio(dsl, socioId).orElseThrow());
         });
     }

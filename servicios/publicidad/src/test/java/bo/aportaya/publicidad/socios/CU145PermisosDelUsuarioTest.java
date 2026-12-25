@@ -242,4 +242,48 @@ class CU145PermisosDelUsuarioTest extends BaseDePermisos {
         rechaza(404, "AP-VAL-05", () -> cu150.ver(socio, null, null, sesionAbierta));
         rechaza(404, "AP-VAL-05", () -> cu145.representacion(socio, ana, sesionDe(usuario())));
     }
+
+    @Test
+    @DisplayName(
+            "Dado un vínculo anterior a los roles (CU-139), que no entra · Cuando lo vuelven a invitar con un rol · Entonces entra con el rol elegido")
+    void reinvitarSinRol() {
+        UUID socio = socioActivoConProducto();
+        UUID admin = vinculado(socio, "ADMIN");
+        UUID previo = usuario();
+        fixtura.execute(
+                "INSERT INTO publicidad.representante_socio_comercial (socio_comercial_id, usuario_id, estado, registrado_por) VALUES (?, ?, 'ACTIVO', ?)",
+                socio,
+                previo,
+                previo);
+        rechaza(404, "AP-VAL-05", () -> tx.en(portal(previo), d -> roles.resolver(d, socio, portal(previo), false)));
+        accesos.porCorreo.put("previo@ejemplo.bo", previo);
+        cu145.invitar(
+                socio,
+                new bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad.Invitado(
+                        "previo@ejemplo.bo", "Persona Previa", null, null),
+                rol("ATENCION"),
+                UUID.randomUUID().toString(),
+                portal(admin),
+                false);
+        var acceso = tx.en(portal(previo), d -> roles.resolver(d, socio, portal(previo), false));
+        assertThat(acceso.puede(PermisoDelSocio.RESENAS_RESPONDER)).isTrue();
+    }
+
+    @Test
+    @DisplayName(
+            "límite: las sucursales donde puede operar van siempre explícitas, solo las activas, también con todas")
+    void sucursalesPermitidas() {
+        UUID socio = socioActivoConProducto();
+        UUID admin = vinculado(socio, "ADMIN");
+        UUID centro = sucursalDe(socio);
+        UUID norte = sucursalDe(socio);
+        UUID cerrada = sucursalDe(socio);
+        fixtura.execute("UPDATE publicidad.sucursal_socio SET estado = 'INACTIVA' WHERE id = ?", cerrada);
+        var deTodas = cu145.representacion(socio, admin, sesionDe(usuario()));
+        assertThat(deTodas.todasLasSucursales()).isTrue();
+        assertThat(deTodas.sucursalesPermitidas()).contains(centro, norte).doesNotContain(cerrada);
+        var deUna = cu145.representacion(socio, invitar(socio, admin, en("VENTAS", centro)), sesionDe(usuario()));
+        assertThat(deUna.todasLasSucursales()).isFalse();
+        assertThat(deUna.sucursalesPermitidas()).containsExactly(centro);
+    }
 }

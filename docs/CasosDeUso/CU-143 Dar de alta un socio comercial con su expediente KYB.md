@@ -71,7 +71,9 @@ razón social o el NIT anula los cribados: cubrían a otra empresa.
 | 3a | El usuario no tiene el KYC aprobado | 409 `AP-CU143-04` |
 | 3b | identidad, cumplimiento o nucleo-financiero no responden en su timeout | 503 `AP-CU143-08`; nada cambia (falla cerrado) |
 | 4a | La declaración no respeta el orden, el umbral o suma más de 100 | 422 `AP-CU143-14` |
-| 6a | El cribado da `COINCIDENCIA_POTENCIAL` | El expediente queda `OBSERVADO`; el oficial resuelve con `resolverCribado` y el evento `cumplimiento.cribado_resuelto` lo actualiza |
+| 6a | El cribado da `COINCIDENCIA_POTENCIAL` | El expediente queda `OBSERVADO`; el oficial la ve en su bandeja, mira el alta y la descarta o la confirma con motivo y evidencia (`resolverCribado`); el evento `cumplimiento.cribado_resuelto` lo actualiza |
+| 6a.1 | Al oficial no le alcanza lo que hay | Pide datos de una lista cerrada (`pedirDatosDeCribado`): la coincidencia sigue pendiente y el expediente queda `OBSERVADO` diciendo qué falta, nunca por qué |
+| 6a.2 | El oficial abrió, cargó o envió ese expediente | 403 `AP-CU143-15`; la resuelve otra persona. Si no se puede saber quién intervino, 503 y nada cambia |
 | 6b | `cribarContraparte` pedido con un token de persona | 403 `AP-CU143-09` |
 | 6c | El oficial resuelve dos veces la misma coincidencia | 409 `AP-CU143-10` |
 | 6d | Se pide resolver un cribado sin coincidencia | 409 `AP-CU143-11` |
@@ -91,8 +93,8 @@ Publicidad 1.4.0, prefijo `/socios`: `abrirExpedienteDeSocio`, `listarExpediente
 `verExpedienteDeSocio`, `subirDocumentoDeSocio`, `descargarDocumentoDeSocio`,
 `designarRepresentanteLegal`, `solicitarCribadoDeSocio`, `resolverExpedienteDeSocio`
 (`PUBLICIDAD_ANUNCIANTES`). Publicidad 3.0.0 (E7) suma `editarExpedienteDeSocio`,
-`declararBeneficiariosFinales` y `enviarExpedienteARevision`, todos con la `version` leída. Cumplimiento 1.2.0, prefijo `/cribados`: `cribarContraparte`
-(`SERVICIO_PUBLICIDAD`), `consultarCribado`, `resolverCribado` (`OFICIAL_CUMPLIMIENTO`).
+`declararBeneficiariosFinales` y `enviarExpedienteARevision`, todos con la `version` leída. `listarCoincidenciasDeSocios` y `verCoincidenciaDeSocio` (`OFICIAL_CUMPLIMIENTO`). Cumplimiento 3.0.0, prefijo `/cribados`: `cribarContraparte`
+(`SERVICIO_PUBLICIDAD`), `consultarCribado`, `resolverCribado` y `pedirDatosDeCribado` (`OFICIAL_CUMPLIMIENTO`).
 
 ```ts
 export const EntradaCU143 = z.object({
@@ -121,6 +123,7 @@ export const ErroresCU143 = {
   REPRESENTANTE_SIN_NOMBRE: 'AP-CU143-12',
   VERSION_DESACTUALIZADA: 'AP-CU143-13',
   BENEFICIARIOS_INVALIDOS: 'AP-CU143-14',
+  INTERVINO_EN_EL_EXPEDIENTE: 'AP-CU143-15',
 } as const
 ```
 
@@ -140,6 +143,7 @@ export const ErroresCU143 = {
 | `REPRESENTANTE_SIN_NOMBRE` | cumplimiento recibió a una persona sin nombre: no se da por limpio a quien no se cotejó |
 | `VERSION_DESACTUALIZADA` | Otra persona cambió el expediente mientras se editaba |
 | `BENEFICIARIOS_INVALIDOS` | La declaración no cumple la cascada del D.S. 4904, art. 17 |
+| `INTERVINO_EN_EL_EXPEDIENTE` | Quien abrió, cargó o envió el expediente intenta resolver su coincidencia |
 
 ## Descomposición atómica
 
@@ -158,7 +162,7 @@ export const ErroresCU143 = {
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| `publicidad.socio_comercial_activado` (outbox) · `cumplimiento.cribado_resuelto` (outbox, lo consume publicidad idempotente) | Alerta de cumplimiento ante coincidencia (CU-44) | `PUBLICIDAD_ANUNCIANTES` · `SERVICIO_PUBLICIDAD` · `OFICIAL_CUMPLIMIENTO` |
+| `publicidad.socio_comercial_activado` (outbox) · `cumplimiento.cribado_resuelto` y `cumplimiento.cribado_datos_pedidos` (outbox, los consume publicidad idempotente) | Alerta de cumplimiento ante coincidencia (CU-44) | `PUBLICIDAD_ANUNCIANTES` · `SERVICIO_PUBLICIDAD` · `OFICIAL_CUMPLIMIENTO` |
 
 ## Interfaz
 
@@ -212,6 +216,18 @@ Entonces hay que cribar de nuevo a la empresa y a sus beneficiarios; corregir el
 Dado un representante con cuenta
 Cuando el operador lo designa por su correo
 Entonces queda designado con su KYC, y si nadie tiene ese correo recibe 404
+
+Dado un negocio y su beneficiaria con coincidencia
+Cuando el oficial abre la bandeja
+Entonces ve las dos, sin el documento entero
+
+Dado un oficial ajeno al expediente
+Cuando descarta
+Entonces queda quien, cuando, por que y con que evidencia
+
+Dado que faltan datos
+Cuando el oficial los pide
+Entonces la coincidencia sigue pendiente y viaja que falta, no por que
 ```
 
 ## Ver también
