@@ -48,3 +48,11 @@ Cuadre (*CU14PactoConAportes*): entre el asiento del aporte y su contra-asiento,
 haber 100.00, saldo 0.00; la persona pago dos cuotas de 100.00 sobre 1000.00 y con una reversada tiene 900.00.
 Consulta de cuotas pagadas con la plata devuelta: 0 sobre la base vacia; con un caso forzado, 1 y Bs 100.00, en el esquema de TEST
 (e74ddb1b6) y en el de esta rama. El caso se deshizo con ROLLBACK.
+
+# 2026-12-25 17:45 UTC · unida sobre 1cb2f064f (#1152)
+aportes 712 · grupos 857 · nucleo-financiero 1424 · entregas 514: 0 fallos, 0 salteadas. testClasses y testBarrido de todos los servicios: OK
+Esquema: desde test e74ddb1b6 y desde dev b5a47bbe8, 0 diferencias; aplica dos veces. Humo: 163 OK, 0 FALLA, 74 tablas selladas.
+Resuelto a mano: ReversaDePagoRepositorio (quedan los dos metodos nuevos, canalDe y conReembolsoAprobado; la eleccion del pago no cambia),
+el campo `pagos` de CU14RevertirAporte vuelve para saber quien pago, y su aviso pasa a AvisoDeAporteRevertido por el limite de 300 lineas.
+Sumado: motivo en palabras al cerrar un reembolso, y usuarioId en reembolso_atendido_por_reversa.
+Front (yarn test:front, 17 de 17 tareas): backoffice 1893, web 129, portal 156, chat 81, app y paquetes, 0 fallos. flutter analyze: sin observaciones.

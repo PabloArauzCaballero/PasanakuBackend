@@ -4,8 +4,12 @@ import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclara
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,7 +38,9 @@ public class AperturaAutomaticaDelExpediente {
     public enum Resultado {
         ABIERTO,
         YA_EXISTIA,
-        DUPLICADO
+        DUPLICADO,
+        /** El aviso llego cuando la cuota ya no se debia: no hay de que acusar a nadie. */
+        YA_NO_SE_DEBE
     }
 
     /** Lo que {@code aportes.cuota_en_mora} trae, ya con tipos: el borde con Kafka valida y convierte. */
@@ -47,7 +53,26 @@ public class AperturaAutomaticaDelExpediente {
             UUID cupoId,
             UUID participanteId,
             Dinero montoPendiente,
-            int diasMora) {}
+            int diasMora,
+            OffsetDateTime avisadaEn) {
+
+        /** Lo que se debe hoy y los dias de mora de hoy: los que decia el aviso mas los que pasaron desde entonces. */
+        CuotaEnMora alDia(Dinero loQueSeDebeHoy, LocalDate hoy) {
+            long pasaron = ChronoUnit.DAYS.between(
+                    avisadaEn.atZoneSameInstant(Reloj.ZONA).toLocalDate(), hoy);
+            return new CuotaEnMora(
+                    eventoId,
+                    correlationId,
+                    obligacionId,
+                    grupoId,
+                    periodoId,
+                    cupoId,
+                    participanteId,
+                    loQueSeDebeHoy,
+                    diasMora + (int) Math.max(0, pasaron),
+                    avisadaEn);
+        }
+    }
 
     private final Datos datos;
     private final CU25DeclararIncumplimiento cu25;
@@ -88,8 +113,10 @@ public class AperturaAutomaticaDelExpediente {
                         e.diasMora(),
                         false,
                         "LOG_SISTEMA",
-                        "Cuota de aporte vencida e impaga informada por aportes (P-16): " + e.diasMora()
-                                + " dia(s) despues del fin de la gracia, sin pago confirmado.",
+                        // Lo lee la persona en la app: sin siglas ni nombres de servicios.
+                        "La cuota figura sin pagar. "
+                                + (e.diasMora() == 1 ? "Pasó 1 día" : "Pasaron " + e.diasMora() + " días")
+                                + " desde que terminó el plazo de gracia",
                         null,
                         null),
                 ctx);

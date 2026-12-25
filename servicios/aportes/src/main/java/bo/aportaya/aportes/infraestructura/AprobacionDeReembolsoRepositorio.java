@@ -57,13 +57,6 @@ public class AprobacionDeReembolsoRepositorio {
                 .fetchOptional(r -> new Aprobacion(r.value1(), r.value2()));
     }
 
-    public String canalDelPago(DSLContext dsl, UUID pagoId) {
-        return dsl.select(DSL.field("canal", String.class))
-                .from(DSL.table(DSL.name("aportes", "pago")))
-                .where(DSL.field("id", UUID.class).eq(pagoId))
-                .fetchOne(DSL.field("canal", String.class));
-    }
-
     /** Los aprobados que nadie devolvio todavia, el mas viejo primero. */
     public List<PorDevolver> porDevolver(DSLContext dsl, Optional<Desde> desde, int limite) {
         return dsl.fetch(

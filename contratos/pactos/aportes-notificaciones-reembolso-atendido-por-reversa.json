@@ -33,10 +33,14 @@
     "grupoId": "e1000000-0000-4000-8000-000000000004",
     "participanteId": "e1000000-0000-4000-8000-000000000005",
     "solicitadoPor": "e1000000-0000-4000-8000-000000000006",
-    "motivo": "ATENDIDO_POR_LA_REVERSA"
+    "motivo": "ATENDIDO_POR_LA_REVERSA",
+    "usuarioId": "e1000000-0000-4000-8000-000000000007"
   },
   "garantias": [
     "sale en la misma transaccion que cierra el reembolso y devuelve la cuota",
     "un reembolso cerrado no se vuelve a abrir"
-  ]
+  ],
+  "camposOpcionales": {
+    "usuarioId": "uuid de quien pago: a esa persona se le avisa. Ausente en el pago automatico de antes o si no se sabe: no se adivina"
+  }
 }

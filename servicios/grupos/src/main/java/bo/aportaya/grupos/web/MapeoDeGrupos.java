@@ -42,6 +42,22 @@ final class MapeoDeGrupos {
                 .toList();
     }
 
+    /** El pedido de retiro de esa persona, con la clave que ampara el reintento. */
+    static bo.aportaya.grupos.aplicacion.CU65Retirarse.EntradaRetiro pedidoDeRetiro(
+            java.util.UUID participanteId,
+            bo.aportaya.grupos.web.generado.modelo.EntradaRetiro cuerpo,
+            java.util.UUID clave,
+            bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.EstadoDePagos pagos,
+            java.time.OffsetDateTime aportesLeidosEn) {
+        return entradaDeRetiro(
+                        participanteId,
+                        cuerpo.getMotivo(),
+                        java.util.Optional.ofNullable(cuerpo.getMontoQueVio()),
+                        pagos,
+                        aportesLeidosEn)
+                .conClave(clave);
+    }
+
     /**
      * El retiro, con la plata que ya puso y la que debe.
      *

@@ -1,0 +1,32 @@
+{
+ "productor": "entregas",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "Condicion 62: notificaciones avisa ENTREGA_EN_ESPERA a quien le tocaba cobrar ese periodo. Sin decir quien debe, cuanto falta, cuando llega ni si alguien lo cubre. No sale si el pago ya se pidio. Productor: AvisarEntregaEnEspera.",
+ "topico": "aportaya.entregas.entrega_en_espera",
+ "tipo": "entregas.entrega_en_espera",
+ "agregado": "periodo",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "periodoId": "uuid (clave del mensaje)",
+  "grupoId": "uuid",
+  "usuarioId": "uuid del usuario titular del turno",
+  "ocurridoEn": "ISO-8601 con zona, UTC"
+ },
+ "consumidorExige": [
+  "usuarioId"
+ ],
+ "ejemplo": {
+  "periodoId": "ea000000-0000-4000-8000-000000000111",
+  "grupoId": "ea000000-0000-4000-8000-000000000112",
+  "usuarioId": "ea000000-0000-4000-8000-000000000113",
+  "ocurridoEn": "2026-12-25T13:20:05Z"
+ },
+ "garantias": [
+  "un aviso por periodo"
+ ]
+}

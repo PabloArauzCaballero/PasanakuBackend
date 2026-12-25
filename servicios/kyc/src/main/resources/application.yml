@@ -55,6 +55,8 @@ aportaya:
     clave: ${ARCHIVOS_CLAVE}
     bucket: ${ARCHIVOS_BUCKET:aportaya-archivos}
   servicios:
+    # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
+    credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # A quien se le pregunta por el titular (AMB-F10). Un servicio no lee la base de otro (invariante 11).
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
   kyc:

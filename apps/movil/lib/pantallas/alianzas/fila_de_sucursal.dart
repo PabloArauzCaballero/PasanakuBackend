@@ -17,7 +17,7 @@ class FilaDeSucursal extends StatelessWidget {
     this.conHorario = true,
   });
 
-  final Sucursal sucursal;
+  final SucursalDeRetiro sucursal;
   final DateTime ahora;
 
   /// `null` si no hay nada que elegir (una sola).

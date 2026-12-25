@@ -1,10 +1,10 @@
 package bo.aportaya.aportes.aplicacion;
 
-import bo.aportaya.aportes.infraestructura.AprobacionDeReembolsoRepositorio;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio.Obligacion;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio.Pago;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio.Reembolso;
+import bo.aportaya.aportes.infraestructura.ReversaDePagoRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
@@ -29,24 +29,19 @@ final class EfectoDeAprobarUnReembolso {
 
     private static final String CON_SALDO = "BILLETERA_MOVIL";
 
-    private final AprobacionDeReembolsoRepositorio aprobaciones;
+    private final ReversaDePagoRepositorio reversas = new ReversaDePagoRepositorio();
     private final DevolucionDeUnPago devolucion;
     private final AuditoriaRepositorio auditoria;
     private final Outbox outbox;
 
-    EfectoDeAprobarUnReembolso(
-            AprobacionDeReembolsoRepositorio aprobaciones,
-            DevolucionDeUnPago devolucion,
-            AuditoriaRepositorio auditoria,
-            Outbox outbox) {
-        this.aprobaciones = aprobaciones;
+    EfectoDeAprobarUnReembolso(DevolucionDeUnPago devolucion, AuditoriaRepositorio auditoria, Outbox outbox) {
         this.devolucion = devolucion;
         this.auditoria = auditoria;
         this.outbox = outbox;
     }
 
     String estadoAlAprobar(DSLContext dsl, UUID pagoId) {
-        return CON_SALDO.equals(aprobaciones.canalDelPago(dsl, pagoId)) ? EJECUTADO : APROBADO;
+        return CON_SALDO.equals(reversas.canalDe(dsl, pagoId)) ? EJECUTADO : APROBADO;
     }
 
     /** @return el estado con que queda la cuota. */

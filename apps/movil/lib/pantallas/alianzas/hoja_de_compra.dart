@@ -41,8 +41,8 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
 
   /// Compra en la sucursal elegida. Con varias hay que elegir una: no se adivina dónde quiere
   /// ir. Sin ninguna, la entrega se acuerda por mensaje.
-  void _comprar(AsyncValue<List<Sucursal>> traidas, String? elegida) {
-    final sucursales = traidas.value ?? const <Sucursal>[];
+  void _comprar(AsyncValue<List<SucursalDeRetiro>> traidas, String? elegida) {
+    final sucursales = traidas.value ?? const <SucursalDeRetiro>[];
     // Sin saber qué sucursales hay no se compra: después no se puede cambiar dónde se retira.
     if (traidas.hasError || (sucursales.length > 1 && elegida == null)) {
       return setState(() => _faltaElegir = true);
@@ -81,7 +81,7 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
     final t = Tokens.of(context);
     final error = compra.hasError ? compra.error : null;
     final traidas = ref.watch(sucursalesDelSocioProvider(o.socioId));
-    final sucursales = traidas.value ?? const <Sucursal>[];
+    final sucursales = traidas.value ?? const <SucursalDeRetiro>[];
     final elegida = ref.watch(sucursalElegidaProvider(o.id));
     return HojaDeConfirmacion(
       key: const ValueKey('compra-confirmar'),

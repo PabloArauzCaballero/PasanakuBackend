@@ -49,6 +49,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
       negocio:
         'El cierre de caja diario. Como en cualquier institución financiera seria, al finalizar el día se cierran los libros contables, se asegura que cada débito tenga su crédito exacto y se congela el registro para que nadie pueda alterar el pasado.',
     },
+    '/operacion/retiros-pendientes': {
+      sistemas:
+        'Órdenes de retiro de personas y de negocios en AUTORIZADA (sin enviar) o EN_PROCESO (en el banco), de la más antigua a la más nueva (CU-11 y CU-149, `GET /contabilidad/retiros-pendientes`). Exige `AUDITORIA_LEER`. No trae nombres, cuentas ni destino, y la pantalla no escribe.',
+      negocio:
+        'Plata que alguien pidió sacar y que todavía no le llegó. El que más espera aparece primero, y los que pasaron un día quedan marcados para que Tesorería pregunte qué los frena.',
+    },
     '/operacion/reversos': {
       sistemas:
         'Historial de reversos y compensaciones de transferencias (CU-14). Muestra las transacciones que fueron canceladas por la pasarela de pagos, errores de digitación de cuenta destino o contracargos bancarios. Opera exclusivamente en modo solo lectura.',

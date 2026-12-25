@@ -2,17 +2,12 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../navegacion/acceso_a_rutas.dart';
 import 'textos.dart';
 
 /// «¿Olvidaste tu contraseña?», alineado a la derecha debajo del campo — donde la
 /// mano ya está cuando la contraseña no entra.
-///
-/// **Hueco declarado:** el contrato de identidad no expone ninguna operación de
-/// recuperación —el cliente generado tiene autenticar, registrar, buscar por
-/// teléfono, token de invitación y verificar titularidad, y nada más—, y el dominio
-/// `soporte` todavía no tiene pantallas. Así que esto **no navega**: dice qué hacer
-/// ahora mismo. Un enlace que lleva a «ruta no encontrada» justo cuando alguien no
-/// puede entrar a su plata es peor que no ofrecerlo.
+/// Lleva a recuperar la clave con un código al correo confirmado (CU-09 §4).
 class SesionOlvide extends StatelessWidget {
   const SesionOlvide({super.key});
 
@@ -20,9 +15,7 @@ class SesionOlvide extends StatelessWidget {
   Widget build(BuildContext context) => Align(
     alignment: Alignment.centerRight,
     child: TextButton(
-      onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(TextosIdentidad.sesionOlvideAyuda)),
-      ),
+      onPressed: () => context.push(rutaDeClaveOlvidada),
       child: const Text(TextosIdentidad.sesionOlvide),
     ),
   );

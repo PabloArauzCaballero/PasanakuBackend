@@ -1,0 +1,86 @@
+{
+  "servicio": "entregas",
+  "operacion": "prepararCuentaDestino",
+  "metodo": "post",
+  "ruta": "/cuentas-bancarias/confirmacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "numeroEnmascarado": "numeroEnmascarado",
+        "hayQueConfirmar": true,
+        "proposito": "proposito",
+        "ligadura": {
+          "cuentaBilleteraId": "d2b1451c-894b-47b0-8bfa-62ac5bfc6ccc",
+          "instrumentoDestinoId": "e4545a66-e967-4a08-8d33-a06ecdbc546e",
+          "monto": "monto",
+          "moneda": "moneda",
+          "claveIdempotencia": "claveIdempotencia"
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "numeroEnmascarado": "numeroEnmascarado",
+        "hayQueConfirmar": false,
+        "proposito": "proposito",
+        "ligadura": {
+          "cuentaBilleteraId": "d2b1451c-894b-47b0-8bfa-62ac5bfc6ccc",
+          "instrumentoDestinoId": "e4545a66-e967-4a08-8d33-a06ecdbc546e",
+          "monto": "monto",
+          "moneda": "moneda",
+          "claveIdempotencia": "claveIdempotencia"
+        }
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "numeroEnmascarado": "numeroEnmascarado",
+        "hayQueConfirmar": true,
+        "proposito": "proposito",
+        "ligadura": {
+          "cuentaBilleteraId": "d2b1451c-894b-47b0-8bfa-62ac5bfc6ccc",
+          "instrumentoDestinoId": "e4545a66-e967-4a08-8d33-a06ecdbc546e",
+          "monto": "monto",
+          "moneda": "moneda",
+          "claveIdempotencia": "claveIdempotencia"
+        }
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "numeroEnmascarado": "numeroEnmascarado",
+        "hayQueConfirmar": true,
+        "proposito": "proposito",
+        "ligadura": {
+          "cuentaBilleteraId": "d2b1451c-894b-47b0-8bfa-62ac5bfc6ccc",
+          "instrumentoDestinoId": "e4545a66-e967-4a08-8d33-a06ecdbc546e",
+          "monto": "monto",
+          "moneda": "moneda",
+          "claveIdempotencia": "claveIdempotencia"
+        }
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU18-01",
+        "mensaje": "Titular no coincide",
+        "detalle": {},
+        "trazaId": "traza-prepararCuentaDestino-rechazo"
+      }
+    }
+  }
+}

@@ -5,6 +5,8 @@ import 'aparicion_escalonada.dart';
 import '../atomos/texto_grande.dart';
 import '../tokens/tokens.dart';
 
+final _estiloDelRotulo = Tipo.cuerpoChico.copyWith(fontWeight: FontWeight.w500);
+
 /// Los accesos de la billetera como **círculos** con su nombre debajo, el lenguaje de
 /// las apps bancarias (ADR-053). Cada círculo es una superficie elevada con el ícono en
 /// verde de marca; [destacada] (si hay) va en verde sólido: es lo que la persona viene a
@@ -30,11 +32,35 @@ class AccionesRapidas extends StatelessWidget {
   /// `SelectorSegmentado` y `CuerpoConPie`).
   static const double escalaDeApilado = escalaDeTextoGrande;
 
+  /// ¿Cada rótulo entra en un renglón de su columna? «Transferir» a 320 dp con el texto al 130 %
+  /// se partía al medio de la palabra.
+  bool _entran(BuildContext context, double ancho) {
+    final escala = MediaQuery.textScalerOf(context);
+    final estilo = DefaultTextStyle.of(context).style.merge(_estiloDelRotulo);
+    return acciones.every((a) {
+      final pintor = TextPainter(
+        text: TextSpan(text: a.texto, style: estilo),
+        textDirection: Directionality.of(context),
+        textScaler: escala,
+      )..layout();
+      final entra = pintor.minIntrinsicWidth <= ancho / acciones.length;
+      pintor.dispose();
+      return entra;
+    });
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, espacio) => _disponer(
+      context,
+      apiladas: esTextoGrande(context) || !_entran(context, espacio.maxWidth),
+    ),
+  );
+
+  Widget _disponer(BuildContext context, {required bool apiladas}) {
     // UX-M-14: al 200 % tres rótulos en un tercio del ancho cada uno quedaban pegados
     // («Aportar Recargar Retirar»). Apiladas, cada una tiene el renglón entero.
-    if (esTextoGrande(context)) {
+    if (apiladas) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -98,10 +124,7 @@ class _AccionState extends State<_Accion> {
       a.texto,
       textAlign: widget.apilada ? TextAlign.start : TextAlign.center,
       maxLines: 2,
-      style: Tipo.cuerpoChico.copyWith(
-        color: t.text2,
-        fontWeight: FontWeight.w500,
-      ),
+      style: _estiloDelRotulo.copyWith(color: t.text2),
     );
     return Semantics(
       button: true,

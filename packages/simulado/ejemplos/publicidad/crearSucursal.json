@@ -1,0 +1,306 @@
+{
+  "servicio": "publicidad",
+  "operacion": "crearSucursal",
+  "metodo": "post",
+  "ruta": "/socios/{socioId}/sucursales",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "sucursalId": "5e7a0000-0000-4000-8000-000000000201",
+        "nombre": "Centro",
+        "direccion": "Calle de prueba 123, entre Uno y Dos",
+        "ciudad": "La Paz",
+        "referencia": "Puerta verde, frente a la plaza",
+        "latitud": "-16.495545",
+        "longitud": "-68.133623",
+        "horario": [
+          {
+            "dia": 1,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 1,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 2,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 2,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 3,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 3,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 4,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 4,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 5,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 5,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 6,
+            "abre": "09:00",
+            "cierra": "13:00"
+          }
+        ],
+        "estado": "ACTIVA"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "sucursalId": "5e7a0000-0000-4000-8000-000000000201",
+        "nombre": "Centro",
+        "direccion": "Calle de prueba 123, entre Uno y Dos",
+        "ciudad": "La Paz",
+        "referencia": "Puerta verde, frente a la plaza",
+        "latitud": "-16.495545",
+        "longitud": "-68.133623",
+        "horario": [
+          {
+            "dia": 1,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 1,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 2,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 2,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 3,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 3,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 4,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 4,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 5,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 5,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 6,
+            "abre": "09:00",
+            "cierra": "13:00"
+          }
+        ],
+        "estado": "ACTIVA"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "sucursalId": "5e7a0000-0000-4000-8000-000000000201",
+        "nombre": "Centro",
+        "direccion": "Calle de prueba 123, entre Uno y Dos",
+        "ciudad": "La Paz",
+        "referencia": "Puerta verde, frente a la plaza",
+        "latitud": "-16.495545",
+        "longitud": "-68.133623",
+        "horario": [
+          {
+            "dia": 1,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 1,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 2,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 2,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 3,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 3,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 4,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 4,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 5,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 5,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 6,
+            "abre": "09:00",
+            "cierra": "13:00"
+          }
+        ],
+        "estado": "ACTIVA"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "sucursalId": "5e7a0000-0000-4000-8000-000000000201",
+        "nombre": "Centro",
+        "direccion": "Calle de prueba 123, entre Uno y Dos",
+        "ciudad": "La Paz",
+        "referencia": "Puerta verde, frente a la plaza",
+        "latitud": "-16.495545",
+        "longitud": "-68.133623",
+        "horario": [
+          {
+            "dia": 1,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 1,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 2,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 2,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 3,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 3,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 4,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 4,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 5,
+            "abre": "08:30",
+            "cierra": "12:30"
+          },
+          {
+            "dia": 5,
+            "abre": "14:30",
+            "cierra": "18:30"
+          },
+          {
+            "dia": 6,
+            "abre": "09:00",
+            "cierra": "13:00"
+          }
+        ],
+        "estado": "ACTIVA"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU168-03",
+        "mensaje": "Nombre repetido",
+        "detalle": {},
+        "trazaId": "traza-crearSucursal-rechazo"
+      }
+    }
+  }
+}

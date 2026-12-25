@@ -437,7 +437,7 @@ paths:
           description: >-
             Evento recibido: PROCESADO (primera vez, pago conciliado), DUPLICADO
             (mismo resultado que la primera entrega) o DESCARTADO (firma valida pero
-            la regla de negocio lo rechaza: pago no encontrado o monto distinto)
+            no mueve dinero: pago no encontrado, monto distinto o el aviso no confirma un pago)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaWebhook' }
@@ -538,7 +538,7 @@ paths:
   /aportes/participantes/{participanteId}/pago-automatico:
     get:
       operationId: consultarMiPagoAutomatico       # CU-21 · H3.S1.M4
-      summary: Si el pago automatico de la cuota esta encendido en una participacion propia
+      summary: Si el pago automatico de la cuota esta encendido en una participacion propia (todavia no disponible)
       description: >-
         Devuelve la preferencia de la persona de la sesion para ese participante; sin fila, apagada (`activo: false`).
         La pertenencia participante -> usuario la afirma `grupos` (como en `listarMisObligacionesAbiertas`): la
@@ -560,9 +560,10 @@ paths:
         # AP-CU21-07 NO_VERIFICABLE
     put:
       operationId: fijarMiPagoAutomatico           # CU-21 · H3.S1.M4
-      summary: Encender o apagar el pago automatico de la cuota con el saldo de la billetera
+      summary: Pago automatico de la cuota (todavia no disponible; solo se puede apagar)
       description: >-
-        Idempotente: repetir el mismo valor deja la misma preferencia. Encendido, al VENCER la fecha limite de pago un trabajo
+        TODAVIA NO DISPONIBLE: encenderlo responde AP-CU21-16 y no se cobra ninguna cuota sola; apagarlo se puede siempre.
+        Idempotente: repetir el mismo valor deja la misma preferencia. Cuando este disponible: encendido, al VENCER la fecha limite de pago un trabajo
         cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la
         cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404
         sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400.

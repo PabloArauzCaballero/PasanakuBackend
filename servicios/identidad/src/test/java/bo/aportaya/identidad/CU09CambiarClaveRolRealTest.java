@@ -54,6 +54,8 @@ class CU09CambiarClaveRolRealTest extends BaseDeCuentaDeOperador {
                 Reloj.delSistema(),
                 10,
                 5);
+        org.springframework.test.util.ReflectionTestUtils.invokeMethod(
+                conRolReal, "conRastro", new bo.aportaya.identidad.aplicacion.RastroDeClaveOlvidada(outbox));
     }
 
     @Test
@@ -70,6 +72,17 @@ class CU09CambiarClaveRolRealTest extends BaseDeCuentaDeOperador {
         assertThat(salida.sesionesCerradas()).isPositive();
         assertThat(hasheador.coincide(NUEVA.toCharArray(), hash(yo))).isTrue();
         assertThat(hash(otra)).isEqualTo(hashAjeno);
+        assertThat(dsl.fetch(
+                                """
+                                SELECT payload::text AS p FROM identidad.evento_dominio
+                                 WHERE agregado_id = ? AND tipo = 'identidad.aviso_de_acceso_solicitado'
+                                """,
+                                yo)
+                        .getValues("p", String.class))
+                .as("se le avisa, una sola vez")
+                .singleElement()
+                .asString()
+                .contains("CLAVE_CAMBIADA");
     }
 
     @Test

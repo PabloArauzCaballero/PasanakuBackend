@@ -68,7 +68,7 @@ public class CU19ReembolsarPago {
         this.obligaciones = obligaciones;
         this.consumidos = consumidos;
         this.outbox = outbox;
-        this.efecto = new EfectoDeAprobarUnReembolso(aprobaciones, devolucion, auditoria, outbox);
+        this.efecto = new EfectoDeAprobarUnReembolso(devolucion, auditoria, outbox);
         this.reloj = reloj;
         this.plazoDeDisputa = plazoDeDisputa;
     }

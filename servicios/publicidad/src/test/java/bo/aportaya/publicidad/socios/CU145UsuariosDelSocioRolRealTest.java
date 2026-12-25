@@ -8,14 +8,14 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
-import bo.aportaya.publicidad.socios.aplicacion.CU145UsuariosDelSocio;
+import bo.aportaya.publicidad.socios.aplicacion.ApoyoDeUsuariosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CU150AnaliticaDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.TransaccionDeSocios;
 import bo.aportaya.publicidad.socios.aplicacion.VentasDelSocio;
+import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad.Invitado;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.infraestructura.OpinionesDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.RespuestaDeResenaTransitoria;
-import bo.aportaya.publicidad.socios.infraestructura.UsuariosDelSocioRepositorio;
 import java.util.UUID;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
@@ -36,8 +36,7 @@ class CU145UsuariosDelSocioRolRealTest extends BaseDeSocios {
         var servicio = new TransaccionDeSocios(
                 new Datos(DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES)),
                 new DataSourceTransactionManager(fuente));
-        cu145 = new CU145UsuariosDelSocio(
-                servicio, roles, new UsuariosDelSocioRepositorio(), accesos, Reloj.delSistema());
+        // cu145 y cambios ya entran con el rol real: los arma BaseDeSocios sobre ComoElServicio.conRol.
         cu150 = new CU150AnaliticaDelSocio(
                 servicio,
                 roles,
@@ -56,15 +55,19 @@ class CU145UsuariosDelSocioRolRealTest extends BaseDeSocios {
 
         var otra = invitar(socio, "segunda@ejemplo.bo", "VENTAS", admin, false).vinculo();
 
-        assertThat(cu145.misSocios(admin)).singleElement().satisfies(m -> assertThat(m.rol())
-                .isEqualTo("ADMIN"));
+        assertThat(cu145.misSocios(admin))
+                .singleElement()
+                .satisfies(m -> assertThat(m.acceso().rol().name()).isEqualTo("ADMIN"));
         assertThat(cu145.listar(socio, admin, false, "10.0.0.8")).hasSize(2);
-        assertThat(cu145.cambiarRol(socio, otra.id(), "ATENCION", admin, false).rol())
+        assertThat(cambios.editar(socio, otra.id(), rol("ATENCION"), otra.version(), admin, false)
+                        .vinculo()
+                        .rol())
                 .isEqualTo("ATENCION");
-        assertThat(cu145.revocar(socio, otra.id(), UUID.randomUUID().toString(), admin, false)
+        assertThat(cambios.revocar(socio, otra.id(), UUID.randomUUID().toString(), admin, false)
+                        .vinculo()
                         .estado())
                 .isEqualTo("REVOCADO");
-        assertThatThrownBy(() -> cu145.revocar(
+        assertThatThrownBy(() -> cambios.revocar(
                         socio, primero.vinculo().id(), UUID.randomUUID().toString(), admin, false))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.codigo()).isEqualTo("AP-CU145-04"));
@@ -104,7 +107,7 @@ class CU145UsuariosDelSocioRolRealTest extends BaseDeSocios {
             assertThatThrownBy(() -> cu145.listar(socio, sesion, false, "10.0.0.8"))
                     .isInstanceOfSatisfying(
                             ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
-            assertThatThrownBy(() -> cu145.cambiarRol(socio, vinculoDelAdmin, "VENTAS", sesion, false))
+            assertThatThrownBy(() -> cambios.editar(socio, vinculoDelAdmin, rol("VENTAS"), 0, sesion, false))
                     .isInstanceOfSatisfying(
                             ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(404));
             assertThatThrownBy(() -> ventas.listar(socio, null, 50, null, sesion))
@@ -120,10 +123,15 @@ class CU145UsuariosDelSocioRolRealTest extends BaseDeSocios {
                 .isEqualTo("ADMIN");
     }
 
-    private CU145UsuariosDelSocio.Usuario invitar(
+    private ApoyoDeUsuariosDelSocio.Usuario invitar(
             UUID socio, String correo, String rol, ContextoSesion quien, boolean operador) {
         return cu145.invitar(
-                socio, correo, "Persona Prueba", rol, UUID.randomUUID().toString(), quien, operador);
+                socio,
+                new Invitado(correo, "Persona Prueba", null, null),
+                rol(rol),
+                UUID.randomUUID().toString(),
+                quien,
+                operador);
     }
 
     private static ContextoSesion persona(UUID usuarioId) {

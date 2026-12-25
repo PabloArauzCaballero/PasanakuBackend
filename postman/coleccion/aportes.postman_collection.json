@@ -1127,7 +1127,7 @@
       ]
     },
     {
-      "name": "consultarMiPagoAutomatico · Si el pago automatico de la cuota esta encendido en una participacion propia",
+      "name": "consultarMiPagoAutomatico · Si el pago automatico de la cuota esta encendido en una participacion propia (todavia no disponible)",
       "request": {
         "method": "GET",
         "header": [
@@ -1155,7 +1155,7 @@
             }
           ]
         },
-        "description": "## Si el pago automatico de la cuota esta encendido en una participacion propia\n\nDevuelve la preferencia de la persona de la sesion para ese participante; sin fila, apagada (`activo: false`). La pertenencia participante -> usuario la afirma `grupos` (como en `listarMisObligacionesAbiertas`): la participacion ajena, inexistente o sin cuotas de las que `grupos` pueda dar fe es 404 sin cuerpo.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `consultarMiPagoAutomatico` |\n| **Ruta** | `GET /api/v1/aportes/participantes/{participanteId}/pago-automatico` |\n| **Permiso** | `BILLETERA_VER` |\n| **Respuestas** | `200`, `404`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU21-07` | No verificable |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Si el pago automatico de la cuota esta encendido en una participacion propia (todavia no disponible)\n\nDevuelve la preferencia de la persona de la sesion para ese participante; sin fila, apagada (`activo: false`). La pertenencia participante -> usuario la afirma `grupos` (como en `listarMisObligacionesAbiertas`): la participacion ajena, inexistente o sin cuotas de las que `grupos` pueda dar fe es 404 sin cuerpo.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `consultarMiPagoAutomatico` |\n| **Ruta** | `GET /api/v1/aportes/participantes/{participanteId}/pago-automatico` |\n| **Permiso** | `BILLETERA_VER` |\n| **Respuestas** | `200`, `404`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU21-07` | No verificable |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1201,7 +1201,7 @@
       ]
     },
     {
-      "name": "fijarMiPagoAutomatico · Encender o apagar el pago automatico de la cuota con el saldo de la billetera",
+      "name": "fijarMiPagoAutomatico · Pago automatico de la cuota (todavia no disponible; solo se puede apagar)",
       "request": {
         "method": "PUT",
         "header": [
@@ -1233,7 +1233,7 @@
             }
           ]
         },
-        "description": "## Encender o apagar el pago automatico de la cuota con el saldo de la billetera\n\nIdempotente: repetir el mismo valor deja la misma preferencia. Encendido, al VENCER la fecha limite de pago un trabajo cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404 sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `fijarMiPagoAutomatico` |\n| **Ruta** | `PUT /api/v1/aportes/participantes/{participanteId}/pago-automatico` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200`, `400`, `404`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU21-07` | No verificable |\n| `AP-CU21-16` | Pago automatico no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Pago automatico de la cuota (todavia no disponible; solo se puede apagar)\n\nTODAVIA NO DISPONIBLE: encenderlo responde AP-CU21-16 y no se cobra ninguna cuota sola; apagarlo se puede siempre. Idempotente: repetir el mismo valor deja la misma preferencia. Cuando este disponible: encendido, al VENCER la fecha limite de pago un trabajo cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404 sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `fijarMiPagoAutomatico` |\n| **Ruta** | `PUT /api/v1/aportes/participantes/{participanteId}/pago-automatico` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200`, `400`, `404`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU21-07` | No verificable |\n| `AP-CU21-16` | Pago automatico no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"activo\": true\n}",

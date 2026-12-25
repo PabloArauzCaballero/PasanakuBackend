@@ -91,6 +91,13 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('RECARGA_VER')],
   },
   {
+    // CU-11 / CU-149 · `listarRetirosPendientes` (solo lectura) exige AUDITORIA_LEER.
+    path: 'retiros-pendientes',
+    loadComponent: () => import('./retiros/retiros-pendientes').then((m) => m.RetirosPendientes),
+    title: 'Retiros pendientes · AportaYa',
+    canMatch: [requierePermiso('AUDITORIA_LEER')],
+  },
+  {
     // CU-50 · `listarConciliaciones` exige AUDITORIA_LEER; registrar (`conciliarCustodia`) exige el rol TESORERIA y la
     // pantalla lo vuelve a chequear antes de montar el formulario.
     path: 'custodia',
