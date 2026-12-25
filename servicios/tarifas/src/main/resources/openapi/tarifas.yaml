@@ -78,11 +78,16 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 6.6.0
+  version: 6.7.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    6.7.0 (2026-12-28) · ADITIVO: EL IVA LO CALCULA EL SERVIDOR, con el metodo que regia en la fecha en que nacio la comision.
+    `emitirFactura`: `montoIva` pasa a opcional; si viene y no coincide, 422 AP-CU32-05. Nueva `calcularImpuestos`
+    (GET /facturas/impuestos) para quien factura otra cosa: total, neto e impuestos con el metodo de esa fecha. En una nota de
+    credito va la fecha de la factura original.
 
     6.6.0 (2026-12-27) · aditivo: `consultarDevolucionParaElReclamo`, solo para la identidad de servicio de `cumplimiento` (R-CON-10).
     `listarDevolucionesPendientes` suma `reclamoId`, opcional.
