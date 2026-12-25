@@ -34,9 +34,10 @@ public class IndicadorVisibleRepositorio {
         Set<String> sinDatos = dsl.fetch(
                         """
                         SELECT periodo FROM auditoria.indicador_sin_valor
-                         WHERE codigo = ? AND motivo = 'SIN_DATOS' AND periodo LIKE ? || '-%'
+                         WHERE codigo = ? AND motivo = 'SIN_DATOS' AND (unidad IS NULL OR unidad = ?)
+                           AND periodo LIKE ? || '-%'
                         """,
-                        codigo, periodo)
+                        codigo, unidad, periodo)
                 .intoSet(0, String.class);
         Set<String> adentro = visibles.stream()
                 .filter(p -> p.length() > periodo.length())

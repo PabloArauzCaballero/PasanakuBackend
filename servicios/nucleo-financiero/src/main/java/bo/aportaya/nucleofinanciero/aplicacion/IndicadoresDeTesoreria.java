@@ -1,0 +1,116 @@
+package bo.aportaya.nucleofinanciero.aplicacion;
+
+import bo.aportaya.nucleofinanciero.infraestructura.SaldosDelMayorRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.SaldosDelMayorRepositorio.Saldo;
+import bo.aportaya.plataforma.dominio.Indicador;
+import bo.aportaya.plataforma.dominio.Indicador.Definicion;
+import bo.aportaya.plataforma.dominio.Indicador.Medicion;
+import bo.aportaya.plataforma.dominio.Indicador.Motivo;
+import bo.aportaya.plataforma.dominio.Indicador.Unidad;
+import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores;
+import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import org.jooq.DSLContext;
+import org.springframework.stereotype.Component;
+
+/**
+ * Tableros · Tesoreria: cuanto se debe a los clientes, cuanto hay en custodia para responder, y lo que espera atencion. Los
+ * saldos salen del mayor (regla 91.1.5), uno por moneda y sin sumarlas.
+ */
+@Component
+public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
+
+    /** Personas, grupos y fondo de garantia: lo que no es de la empresa. */
+    private static final String[] DE_CLIENTES = {"2.1.01", "2.1.02", "2.1.03"};
+
+    private static final String CUSTODIA = "1.1.01";
+
+    private final SaldosDelMayorRepositorio saldos;
+    private final MinimosDeIndicadores minimos;
+    private final Reloj reloj;
+
+    public IndicadoresDeTesoreria(SaldosDelMayorRepositorio saldos, MinimosDeIndicadores minimos, Reloj reloj) {
+        this.saldos = saldos;
+        this.minimos = minimos;
+        this.reloj = reloj;
+    }
+
+    @Override
+    public List<Calculado> calcular(DSLContext dsl, PeriodoDeTablero periodo) {
+        LocalDate cierre = periodo.rango().fin();
+        var calculados = new ArrayList<Calculado>();
+        for (Moneda moneda : Moneda.values()) {
+            calculados.add(saldo(
+                    dsl,
+                    periodo,
+                    "DINERO_DE_CLIENTES",
+                    "Dinero de clientes",
+                    saldos.al(dsl, cierre, moneda, DE_CLIENTES)));
+            calculados.add(saldo(
+                    dsl,
+                    periodo,
+                    "DINERO_EN_CUSTODIA",
+                    "Dinero en custodia",
+                    saldos.al(dsl, cierre, moneda, CUSTODIA)));
+        }
+        calculados.add(cobertura(dsl, periodo));
+        calculados.add(retirosPendientes(dsl, cierre));
+        calculados.add(new Calculado(
+                Indicador.publicar(
+                        new Definicion("DIFERENCIAS_CON_PROVEEDOR", Unidad.CONTEO, 0, true),
+                        Medicion.conteo(saldos.diferenciasConProveedor(dsl, periodo.rango())),
+                        null),
+                "Diferencias con el proveedor"));
+        return List.copyOf(calculados);
+    }
+
+    private Calculado saldo(DSLContext dsl, PeriodoDeTablero periodo, String codigo, String nombre, Saldo s) {
+        return Calculado.reconstruible(
+                        Indicador.publicar(
+                                new Definicion(codigo, Unidad.DINERO, 0, false),
+                                Medicion.de(s.monto(), s.asientos()),
+                                null),
+                        nombre)
+                .con(saldos.personas(dsl, periodo, s.monto().moneda(), minimos.de(codigo)));
+    }
+
+    /** En veces: 1 es que hay exactamente lo que se debe. Con deuda en mas de una moneda no hay un solo numero honesto. */
+    private Calculado cobertura(DSLContext dsl, PeriodoDeTablero periodo) {
+        String codigo = "COBERTURA_DE_CUSTODIA";
+        var definicion = new Definicion(codigo, Unidad.RAZON, 0, false);
+        LocalDate cierre = periodo.rango().fin();
+        List<Moneda> conDeuda = Arrays.stream(Moneda.values())
+                .filter(m -> !saldos.al(dsl, cierre, m, DE_CLIENTES).monto().esCero())
+                .toList();
+        if (conDeuda.size() != 1) {
+            Motivo motivo = conDeuda.isEmpty() ? Motivo.SIN_DATOS : Motivo.NO_IMPLEMENTADO;
+            return Calculado.reconstruible(Indicador.sinValor(definicion, motivo), "Cobertura de custodia");
+        }
+        Moneda moneda = conDeuda.getFirst();
+        Saldo deuda = saldos.al(dsl, cierre, moneda, DE_CLIENTES);
+        BigDecimal custodia = saldos.al(dsl, cierre, moneda, CUSTODIA).monto().monto();
+        return Calculado.reconstruible(
+                        Indicador.publicar(
+                                definicion,
+                                new Medicion(custodia, deuda.monto().monto(), null, deuda.asientos()),
+                                null),
+                        "Cobertura de custodia")
+                .con(saldos.personas(dsl, periodo, moneda, minimos.de(codigo)));
+    }
+
+    private Calculado retirosPendientes(DSLContext dsl, LocalDate cierre) {
+        var definicion = new Definicion("RETIROS_PENDIENTES", Unidad.CONTEO, 0, true);
+        return new Calculado(
+                cierre.isBefore(reloj.hoy().minusDays(1))
+                        ? Indicador.sinValor(definicion, Motivo.SIN_HISTORIA)
+                        : Indicador.publicar(definicion, Medicion.conteo(saldos.retirosPendientes(dsl)), null),
+                "Retiros pendientes");
+    }
+}

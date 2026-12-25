@@ -396,6 +396,72 @@
           "fuente": "identidad.sesion",
           "minimo_casos": 0,
           "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "DINERO_DE_CLIENTES",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "Saldo al cierre del período de las cuentas 2.1.01, 2.1.02 y 2.1.03: lo que se debe a personas, grupos y fondo de garantía",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "DINERO_EN_CUSTODIA",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "Saldo al cierre del período de la cuenta de custodia 1.1.01",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "COBERTURA_DE_CUSTODIA",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "Dinero en custodia sobre dinero de clientes al cierre, en veces: 1 es que hay exactamente lo que se debe",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "APORTES_COBRADOS",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "Suma del DEBE de los asientos cuya transacción es APORTE_A_GRUPO aplicada y no reversada, en el período",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable, por transaccion_billetera.tipo",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "RETIROS_PENDIENTES",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MENOR_ES_MEJOR",
+          "formula": "Retiros pedidos y todavía no pagados al cierre (foto del estado actual)",
+          "fuente": "nucleo-financiero · nucleo_financiero.orden_retiro",
+          "minimo_casos": 0,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "DIFERENCIAS_CON_PROVEEDOR",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MENOR_ES_MEJOR",
+          "formula": "Diferencias con el proveedor de pagos detectadas en el período",
+          "fuente": "nucleo-financiero · nucleo_financiero.discrepancia_proveedor",
+          "minimo_casos": 0,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
         }
       ]
     }

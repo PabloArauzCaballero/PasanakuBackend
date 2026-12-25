@@ -10,23 +10,22 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
 import bo.aportaya.plataforma.mensajeria.CalculadorDeIndicadores;
 import bo.aportaya.plataforma.mensajeria.MinimosDeIndicadores;
+import java.util.ArrayList;
 import java.util.List;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
 /**
  * Tableros · los indicadores de FINANZAS cuyo dueño es el mayor: saldo cargado, saldo retirado, intereses por mora
- * cobrados y comisiones cobradas. Las definiciones (formula, fuente, minimo de casos) viven en
+ * cobrados, aportes y comisiones cobradas. Las definiciones (formula, fuente, minimo de casos) viven en
  * {@code infra/seeders/minimos/23-indicadores-tableros.json}; la privacidad por minimo de casos la aplica CU-98 al publicar.
  *
- * <p>En bolivianos: el plan de cuentas minimo solo tiene cuentas en BOB (ver application.yml, cuentas logicas).
+ * <p>Un calculo por moneda, nunca sumadas (regla 91.1.2). La que no tuvo operaciones sale sin valor, con su motivo.
  */
 @Component
 public class IndicadoresFinancieros implements CalculadorDeIndicadores {
 
     private final MinimosDeIndicadores minimos;
-
-    private static final Moneda MONEDA = Moneda.BOB;
 
     private final IndicadoresDelMayorRepositorio mayor;
 
@@ -37,20 +36,26 @@ public class IndicadoresFinancieros implements CalculadorDeIndicadores {
 
     @Override
     public List<Calculado> calcular(DSLContext dsl, PeriodoDeTablero periodo) {
-        return List.of(
-                porTipo(dsl, periodo, "RECARGA", "SALDO_CARGADO", "Saldo cargado"),
-                porTipo(dsl, periodo, "RETIRO", "SALDO_RETIRADO", "Saldo retirado"),
-                porTipo(dsl, periodo, "RECARGO_MORA", "INTERESES_MORA_COBRADOS", "Intereses por mora cobrados"),
-                dinero(
-                                "COMISIONES_COBRADAS",
-                                "Comisiones cobradas",
-                                mayor.ingresosPorComision(dsl, periodo.rango(), MONEDA))
-                        .con(mayor.personasPorComision(dsl, periodo, MONEDA, minimos.de("COMISIONES_COBRADAS"))));
+        var calculados = new ArrayList<Calculado>();
+        for (Moneda moneda : Moneda.values()) {
+            calculados.add(porTipo(dsl, periodo, moneda, "RECARGA", "SALDO_CARGADO", "Saldo cargado"));
+            calculados.add(porTipo(dsl, periodo, moneda, "RETIRO", "SALDO_RETIRADO", "Saldo retirado"));
+            calculados.add(porTipo(dsl, periodo, moneda, "APORTE_A_GRUPO", "APORTES_COBRADOS", "Aportes cobrados"));
+            calculados.add(porTipo(
+                    dsl, periodo, moneda, "RECARGO_MORA", "INTERESES_MORA_COBRADOS", "Intereses por mora cobrados"));
+            calculados.add(dinero(
+                            "COMISIONES_COBRADAS",
+                            "Comisiones cobradas",
+                            mayor.ingresosPorComision(dsl, periodo.rango(), moneda))
+                    .con(mayor.personasPorComision(dsl, periodo, moneda, minimos.de("COMISIONES_COBRADAS"))));
+        }
+        return List.copyOf(calculados);
     }
 
-    private Calculado porTipo(DSLContext dsl, PeriodoDeTablero periodo, String tipo, String codigo, String nombre) {
-        return dinero(codigo, nombre, mayor.porTipoDeTransaccion(dsl, tipo, periodo.rango(), MONEDA))
-                .con(mayor.personasPorTipo(dsl, tipo, periodo, MONEDA, minimos.de(codigo)));
+    private Calculado porTipo(
+            DSLContext dsl, PeriodoDeTablero periodo, Moneda moneda, String tipo, String codigo, String nombre) {
+        return dinero(codigo, nombre, mayor.porTipoDeTransaccion(dsl, tipo, periodo.rango(), moneda))
+                .con(mayor.personasPorTipo(dsl, tipo, periodo, moneda, minimos.de(codigo)));
     }
 
     private static Calculado dinero(String codigo, String nombre, Total total) {

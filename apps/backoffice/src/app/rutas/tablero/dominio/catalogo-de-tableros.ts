@@ -6,6 +6,7 @@ import type { NombreDeIcono } from '@aportaya/ui/icono/icono'
 
 /** El ícono de cada grupo de indicadores: la tarjeta y su título lo comparten, así se reconoce el bloque de un vistazo. */
 export const ICONO_DE_GRUPO: Readonly<Record<string, NombreDeIcono>> = {
+  'Dinero de clientes': 'moneda',
   'Dinero entrante': 'aporte',
   'Dinero saliente': 'retiro',
   'Mora y fondo de garantía': 'mora',
@@ -21,10 +22,16 @@ export const ICONO_DE_GRUPO: Readonly<Record<string, NombreDeIcono>> = {
 export type Esperado = { codigo: string; nombre: string; grupo: string }
 
 export const ESPERADOS_FINANCIERO: readonly Esperado[] = [
+  { codigo: 'DINERO_DE_CLIENTES', nombre: 'Dinero de clientes', grupo: 'Dinero de clientes' },
+  { codigo: 'DINERO_EN_CUSTODIA', nombre: 'Dinero en custodia', grupo: 'Dinero de clientes' },
+  { codigo: 'COBERTURA_DE_CUSTODIA', nombre: 'Cobertura de custodia', grupo: 'Dinero de clientes' },
   { codigo: 'SALDO_CARGADO', nombre: 'Saldo cargado', grupo: 'Dinero entrante' },
+  { codigo: 'APORTES_COBRADOS', nombre: 'Aportes cobrados', grupo: 'Dinero entrante' },
   { codigo: 'PENDIENTES_COBRADOS_PROPIO', nombre: 'Pendientes cobrados (pagó tarde)', grupo: 'Dinero entrante' },
   { codigo: 'PENDIENTES_COBRADOS_RECUPERADO', nombre: 'Recuperado de lo cubierto', grupo: 'Dinero entrante' },
   { codigo: 'SALDO_RETIRADO', nombre: 'Saldo retirado', grupo: 'Dinero saliente' },
+  { codigo: 'RETIROS_PENDIENTES', nombre: 'Retiros pendientes', grupo: 'Dinero saliente' },
+  { codigo: 'DIFERENCIAS_CON_PROVEEDOR', nombre: 'Diferencias con el proveedor', grupo: 'Dinero saliente' },
   { codigo: 'SALDO_INVERTIDO', nombre: 'Saldo invertido en el fondo de inversión', grupo: 'Dinero saliente' },
   { codigo: 'DINERO_EN_MORA', nombre: 'Dinero en mora', grupo: 'Mora y fondo de garantía' },
   { codigo: 'TASA_MORA', nombre: 'Tasa de mora', grupo: 'Mora y fondo de garantía' },

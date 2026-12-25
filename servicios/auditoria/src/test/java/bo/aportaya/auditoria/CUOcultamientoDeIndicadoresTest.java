@@ -281,4 +281,18 @@ class CUOcultamientoDeIndicadoresTest extends BaseDeAuditoria {
                 }))
                 .hasStackTraceContaining("permission denied");
     }
+
+    @Test
+    @DisplayName("«sin datos» en una moneda no dice nada de la otra: el mes en bolivianos sigue retenido")
+    void elHuecoEsDeSuMoneda() {
+        dias(Set.of(9));
+        transaccion.executeWithoutResult(t -> registro.registrarSinValor(new RegistroDeIndicadores.IndicadorSinValor(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                new IndicadorSinValorRepositorio.Hueco(codigo, "2044-02-09", "USD", "SIN_DATOS", true, calculo))));
+
+        llega("2044-02", "10", "PORCENTAJE", 80, Set.of("2044-02-09"), 1);
+
+        assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.SE_DEDUCE);
+    }
 }

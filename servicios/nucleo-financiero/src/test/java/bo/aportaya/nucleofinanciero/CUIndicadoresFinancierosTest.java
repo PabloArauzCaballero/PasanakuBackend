@@ -30,7 +30,16 @@ import org.junit.jupiter.api.Test;
 class CUIndicadoresFinancierosTest extends BaseDeAportes {
 
     private static final MinimosDeIndicadores MINIMOS = new MinimosDeIndicadores(java.util.Map.of(
-            "SALDO_CARGADO", 5, "SALDO_RETIRADO", 5, "INTERESES_MORA_COBRADOS", 5, "COMISIONES_COBRADAS", 5));
+            "SALDO_CARGADO",
+            5,
+            "SALDO_RETIRADO",
+            5,
+            "INTERESES_MORA_COBRADOS",
+            5,
+            "COMISIONES_COBRADAS",
+            5,
+            "APORTES_COBRADOS",
+            5));
 
     private static final ZoneId LA_PAZ = ZoneId.of("America/La_Paz");
     private final IndicadoresDelMayorRepositorio mayor = new IndicadoresDelMayorRepositorio();
@@ -91,7 +100,17 @@ class CUIndicadoresFinancierosTest extends BaseDeAportes {
 
         assertThat(calculados)
                 .extracting(c -> c.indicador().codigo())
-                .containsExactly("SALDO_CARGADO", "SALDO_RETIRADO", "INTERESES_MORA_COBRADOS", "COMISIONES_COBRADAS");
+                .containsOnly(
+                        "SALDO_CARGADO",
+                        "SALDO_RETIRADO",
+                        "APORTES_COBRADOS",
+                        "INTERESES_MORA_COBRADOS",
+                        "COMISIONES_COBRADAS")
+                .hasSize(10);
+        assertThat(calculados)
+                .as("cada hueco dice de que moneda es")
+                .extracting(c -> c.indicador().moneda())
+                .containsOnly(Moneda.BOB, Moneda.USD);
         assertThat(calculados).allSatisfy(c -> assertThat(c.indicador().valor()).isNull());
     }
 
@@ -185,7 +204,7 @@ class CUIndicadoresFinancierosTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("privacidad: los cuatro indicadores dicen cuántas personas hay detrás, también en un mes")
+    @DisplayName("privacidad: todos los indicadores dicen cuántas personas hay detrás, también en un mes")
     void todosCuentanPersonas() {
         var mes = PeriodoDeTablero.de(hoy().codigo().substring(0, 7));
 
