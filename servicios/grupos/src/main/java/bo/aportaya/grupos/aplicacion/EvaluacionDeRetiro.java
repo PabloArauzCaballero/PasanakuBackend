@@ -36,6 +36,11 @@ final class EvaluacionDeRetiro {
                 .equals(ahora.atZoneSameInstant(Reloj.ZONA).toLocalDate())) {
             throw new ErrorDeNegocio(CodigoError.de(65, 5), "Tus cuotas se estan actualizando: proba de nuevo.");
         }
+        // Mando a pagar una cuota y falta el debito: todavia no figura en lo que aporto.
+        if (entrada.pagoEnProceso()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(65, 5), "Un pago tuyo se esta acreditando: proba de nuevo en unos minutos.");
+        }
         // Quien ya cobro tiene su propia respuesta mas abajo, con todo lo que le falta aportar.
         if (!ciclo.yaCobro()
                 && entrada.vencido().esMayorQue(Dinero.cero(entrada.vencido().moneda()))) {

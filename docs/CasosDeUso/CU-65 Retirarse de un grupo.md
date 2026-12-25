@@ -217,6 +217,14 @@ Entonces se rechaza con AP-CU65-08 y sigue en el grupo, y con la cuenta de ahora
 Dado quien tiene una cuota vencida, aunque esté en su plazo de gracia
 Cuando pide retirarse
 Entonces se rechaza con el importe que debe, sigue en el grupo con su cupo y, al pagarla, puede irse
+
+Dado quien mandó a pagar una cuota que todavía no se debitó
+Cuando pregunta cómo quedaría o pide su retiro
+Entonces espera con AP-CU65-05 y sigue en el grupo
+
+Dado alguien que se fue sin nada a favor
+Cuando el grupo termina
+Entonces el aviso también lo nombra, y el libro dice si se le debe algo
 ```
 
 ## Ver también

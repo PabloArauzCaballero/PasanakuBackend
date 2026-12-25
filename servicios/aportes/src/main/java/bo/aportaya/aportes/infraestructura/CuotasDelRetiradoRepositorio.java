@@ -40,6 +40,18 @@ public class CuotasDelRetiradoRepositorio {
                 .map(f -> f.get(0, UUID.class));
     }
 
+    public boolean seRetiro(DSLContext dsl, UUID obligacionId, String marca) {
+        return dsl.fetchOne(
+                        """
+                        SELECT EXISTS (SELECT 1 FROM aportes.obligacion_aporte o
+                                         JOIN aportes.evento_consumido e ON e.id_evento = o.participante_id AND e.consumidor = ?
+                                        WHERE o.id = ? AND o.tipo = 'APORTE_PERIODICO')
+                        """,
+                        marca,
+                        obligacionId)
+                .get(0, Boolean.class);
+    }
+
     /** Las de ese periodo que nacieron a nombre de quien ya se habia retirado: el aviso de la apertura llego despues. */
     public List<UUID> nacidasTarde(DSLContext dsl, UUID periodoId, Collection<UUID> participantes, String marca) {
         return dsl.select(DSL.field("o.id", UUID.class))

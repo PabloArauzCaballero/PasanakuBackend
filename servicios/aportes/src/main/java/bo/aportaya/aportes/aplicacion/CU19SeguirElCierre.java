@@ -94,9 +94,14 @@ public class CU19SeguirElCierre {
             if (!rechazar(dsl, reembolso.id(), "EJECUTADO", e.motivo(), e.correlationId())) {
                 return false;
             }
+            var pagado = cuota.saldo().pagado().mas(reembolso.monto());
+            // Si quien pago ya se habia ido, la cuota se achico al devolverle una parte: vuelve a su tamaño.
+            cierres.reponerLoEsperado(dsl, cuota.id(), pagado);
             var saldo = new SaldoDeLaObligacion.Estado(
-                    cuota.saldo().esperado(),
-                    cuota.saldo().pagado().mas(reembolso.monto()),
+                    pagado.esMayorQue(cuota.saldo().esperado())
+                            ? pagado
+                            : cuota.saldo().esperado(),
+                    pagado,
                     cuota.saldo().condonado(),
                     cuota.saldo().cubiertoPorGarantia());
             if (!obligaciones.acreditar(

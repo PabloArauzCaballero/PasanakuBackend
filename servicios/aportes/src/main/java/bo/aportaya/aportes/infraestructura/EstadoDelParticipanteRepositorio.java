@@ -41,6 +41,12 @@ public class EstadoDelParticipanteRepositorio {
               COUNT(*) FILTER (WHERE o.estado IN ('PENDIENTE', 'PROGRAMADO',
                                                   'EN_MORA', 'VENCIDO',
                                                   'PAGADO_PARCIAL'))::int             AS obligaciones_abiertas,
+              COALESCE(BOOL_OR(EXISTS (
+                        SELECT 1 FROM aportes.pago p
+                         WHERE p.obligacion_id = o.id
+                           AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h
+                                          WHERE h.pago_id = p.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
+                                        p.estado) = 'EN_PROCESO')), FALSE)            AS pago_en_proceso,
               MAX(o.moneda)                                                           AS moneda
               FROM aportes.obligacion_aporte o
              WHERE o.participante_id = ?
@@ -59,6 +65,7 @@ public class EstadoDelParticipanteRepositorio {
                 fila.get("vencido", BigDecimal.class),
                 fila.get("por_aportar", BigDecimal.class),
                 fila.get("obligaciones_abiertas", Integer.class),
+                fila.get("pago_en_proceso", Boolean.class),
                 moneda == null ? "BOB" : moneda);
     }
 

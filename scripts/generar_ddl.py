@@ -92,6 +92,10 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.
+    ("solicitud_retiro", "deuda_al_irse"),
+    # 2026-12-25 · CU-65: la clave con que se pidio, para devolver el mismo retiro al reintento. NULL en los de antes.
+    ("solicitud_retiro", "clave_idempotencia"),
     # 2026-12-25 · CU-215: con que entrega se cobro el turno y que participante la cobro. NULL en los que no se cobraron y en los
     # cobrados antes.
     ("turno", "entrega_id"),
@@ -394,7 +398,8 @@ VALORES = {
     ("punto_atencion", "estado"): ["HABILITADO", "SUSPENDIDO", "CERRADO"],
     ("instrumento_fondeo", "estado_verificacion"):
         ["PENDIENTE", "VERIFICADO", "RECHAZADO", "VENCIDO"],
-    ("devolucion_de_aporte", "via"): ["CIERRE", "REEMBOLSO"],
+    ("cierre_de_grupo", "estado"): ["ESPERA_ENTREGAS", "REPARTIDO"],
+    ("devolucion_de_movimiento", "via"): ["CIERRE", "REEMBOLSO", "REVERSO"],
     ("reparto_del_cierre", "tipo"): ["COMPLETA_BOLSA", "DEVOLUCION"],
     ("reparto_del_cierre", "estado"): ["PENDIENTE", "PAGADO"],
     ("orden_retiro", "estado"):

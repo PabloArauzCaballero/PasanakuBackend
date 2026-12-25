@@ -603,7 +603,7 @@ paths:
             schema: { $ref: '#/components/schemas/EntradaRetiro' }
       responses:
         '201':
-          description: Solicitud creada, con la posición y el momento de liquidación
+          description: Solicitud creada, con la posición. Repetida con la misma clave devuelve la misma, también después de irse
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaRetiro' }

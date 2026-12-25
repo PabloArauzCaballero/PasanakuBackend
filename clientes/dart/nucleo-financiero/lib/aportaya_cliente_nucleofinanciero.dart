@@ -17,6 +17,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/asiento_del_mayor.da
 export 'package:aportaya_cliente_nucleofinanciero/src/model/billetera_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/bloqueo_en_lista.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cierre_diario_en_lista.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/cierre_por_revisar.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/cobro_qr_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/conciliacion_en_lista.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/confirmacion_de_compra.dart';
@@ -74,6 +75,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/origen_de_asiento.da
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_asientos.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_bloqueos.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_cierres_diarios.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_cierres_por_revisar.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_conciliaciones.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_mis_retiros.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_movimientos_de_socio.dart';

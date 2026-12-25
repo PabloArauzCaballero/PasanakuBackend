@@ -16,7 +16,12 @@ public class RepartoDelGrupoRepositorio {
     public record TurnoCobrado(UUID turnoId, int numero, UUID entregaId, UUID participanteId, UUID usuarioId) {}
 
     /** {@code maximo}: lo que se calculo al irse, neto de lo que debia. */
-    public record Retirado(UUID solicitudId, UUID participanteId, UUID usuarioId, BigDecimal maximo) {}
+    public record Retirado(
+            UUID solicitudId,
+            UUID participanteId,
+            UUID usuarioId,
+            BigDecimal maximo,
+            java.util.Optional<BigDecimal> deuda) {}
 
     /** Un turno cobrado antes de que se guardara de que entrega fue: no hay con que comparar la bolsa. */
     private static final String SIN_DATO_DE_ENTREGA =
@@ -79,13 +84,16 @@ public class RepartoDelGrupoRepositorio {
                         f.get("usuario_id", UUID.class)));
     }
 
-    /** Quienes se fueron con plata a favor, en el orden en que se fueron. Quien termino cobrando su turno no. */
+    /**
+     * Quienes se fueron sin haber cobrado, en el orden en que se fueron. Tambien quien no tenia nada a favor en ese momento: una
+     * cuota suya pudo debitarse despues, y eso lo sabe el libro.
+     */
     public List<Retirado> retirados(DSLContext dsl, UUID grupoId) {
         return dsl.fetch(
                         """
-                        SELECT s.id, s.participante_id, p.usuario_id, s.liquidacion_calculada
+                        SELECT s.id, s.participante_id, p.usuario_id, s.liquidacion_calculada, s.deuda_al_irse
                           FROM grupos.solicitud_retiro s JOIN grupos.participante p ON p.id = s.participante_id
-                         WHERE p.grupo_id = ? AND s.posicion = 'ACREEDORA' AND s.liquidacion_calculada > 0
+                         WHERE p.grupo_id = ? AND s.posicion IN ('ACREEDORA', 'NEUTRA')
                            AND s.estado IN ('PENDIENTE', 'APROBADA') AND p.estado = 'RETIRADO'
                            AND NOT EXISTS (SELECT 1 FROM grupos.turno t WHERE t.cobrado_por = p.id AND t.estado = 'COBRADO')
                          ORDER BY s.solicitado_en, s.id
@@ -95,6 +103,7 @@ public class RepartoDelGrupoRepositorio {
                         f.get("id", UUID.class),
                         f.get("participante_id", UUID.class),
                         f.get("usuario_id", UUID.class),
-                        f.get("liquidacion_calculada", BigDecimal.class)));
+                        f.get("liquidacion_calculada", BigDecimal.class),
+                        java.util.Optional.ofNullable(f.get("deuda_al_irse", BigDecimal.class))));
     }
 }

@@ -62,18 +62,6 @@ public class RepartoRepositorio {
         return dsl.fetch(PENDIENTES + " FOR UPDATE", grupoId).map(RepartoRepositorio::pago);
     }
 
-    /** Los grupos con algo pendiente, desde el siguiente a ese: la vuelta los recorre todos sin cargarlos juntos. */
-    public List<UUID> gruposConPendientes(DSLContext dsl, UUID despuesDe, int limite) {
-        return dsl.fetch(
-                        """
-                        SELECT DISTINCT grupo_id FROM nucleo_financiero.reparto_del_cierre
-                         WHERE estado = 'PENDIENTE' AND grupo_id > ? ORDER BY grupo_id LIMIT ?
-                        """,
-                        despuesDe,
-                        limite)
-                .map(f -> f.get(0, UUID.class));
-    }
-
     public void pagado(DSLContext dsl, UUID id, UUID transaccionId, OffsetDateTime ahora) {
         dsl.execute(
                 """

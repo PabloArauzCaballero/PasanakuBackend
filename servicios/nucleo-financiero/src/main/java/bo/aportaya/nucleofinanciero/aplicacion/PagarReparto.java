@@ -14,14 +14,12 @@ import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
 import bo.aportaya.nucleofinanciero.infraestructura.RepartoRepositorio;
-import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
@@ -34,7 +32,6 @@ import java.util.UUID;
 import java.util.stream.Stream;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * CU-215 · paga lo anotado de un grupo que termino, en orden y mientras alcance su billetera. Cada pago es una transaccion con
@@ -50,7 +47,6 @@ public class PagarReparto {
     /** El identificador de proceso del actor Sistema; no es una persona ni una fila de usuario. */
     static final UUID PROCESO = UUID.fromString("00000000-0000-0000-0000-00000000a5ea");
 
-    private final Datos datos;
     private final RepartoRepositorio repartos;
     private final DestinoRepositorio destinos;
     private final CuentasDeSistemaRepositorio billeteras;
@@ -62,7 +58,6 @@ public class PagarReparto {
     private final Reloj reloj;
 
     public PagarReparto(
-            Datos datos,
             RepartoRepositorio repartos,
             DestinoRepositorio destinos,
             CuentasDeSistemaRepositorio billeteras,
@@ -72,7 +67,6 @@ public class PagarReparto {
             CuentasLogicas logicas,
             Outbox outbox,
             Reloj reloj) {
-        this.datos = datos;
         this.repartos = repartos;
         this.destinos = destinos;
         this.billeteras = billeteras;
@@ -82,19 +76,6 @@ public class PagarReparto {
         this.logicas = logicas;
         this.outbox = outbox;
         this.reloj = reloj;
-    }
-
-    @Transactional(readOnly = true)
-    public List<UUID> gruposConPendientes(UUID despuesDe, int limite, Traza traza) {
-        return datos.conContexto(
-                ContextoSesion.deSistema(PROCESO, traza), dsl -> repartos.gruposConPendientes(dsl, despuesDe, limite));
-    }
-
-    /** @return cuantos se pagaron en esta vuelta. */
-    @Transactional
-    public int delGrupo(UUID grupoId, Traza traza) {
-        var ctx = ContextoSesion.deSistema(PROCESO, traza);
-        return datos.conContexto(ctx, dsl -> pagar(dsl, grupoId, ctx));
     }
 
     /** Dentro de la transaccion de quien llama. */
@@ -200,6 +181,19 @@ public class PagarReparto {
                 .distinct()
                 .sorted()
                 .forEach(id -> cuentas.bloquear(dsl, id));
+    }
+
+    /** Lo que hay en la billetera del grupo que no es de nadie: ni recargo de quien espero ni un pago anotado (R-BIL-52). */
+    Dinero sinDueno(DSLContext dsl, UUID grupoId, Moneda moneda) {
+        UUID delGrupo = billeteraDelGrupo(dsl, grupoId, moneda);
+        Dinero queda = cuentas.ver(dsl, delGrupo)
+                .orElseThrow()
+                .disponible()
+                .menos(Dinero.de(repartos.deQuienEspero(dsl, grupoId, delGrupo), moneda));
+        for (PagoDeReparto p : repartos.pendientes(dsl, grupoId)) {
+            queda = queda.menos(p.monto());
+        }
+        return queda.esNegativo() ? Dinero.cero(moneda) : queda;
     }
 
     UUID billeteraDelGrupo(DSLContext dsl, UUID grupoId, Moneda moneda) {

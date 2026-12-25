@@ -3,6 +3,7 @@ package bo.aportaya.grupos.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -116,7 +117,9 @@ class GruposRetiroWebTest {
                         BigDecimal.ZERO,
                         new BigDecimal("1000.00"),
                         0,
+                        false,
                         "BOB")));
+        when(cu65.yaPedido(any(), any(), any())).thenReturn(Optional.empty());
         when(cu65.solicitar(any(), any()))
                 .thenReturn(new CU65Retirarse.SalidaRetiro(
                         UUID.randomUUID(),
@@ -124,6 +127,22 @@ class GruposRetiroWebTest {
                                 PosicionAlRetirarse.Tipo.ACREEDORA,
                                 Dinero.de(new BigDecimal("500.00"), Moneda.BOB),
                                 PosicionAlRetirarse.Momento.AL_CIERRE_DEL_CICLO)));
+    }
+
+    @Test
+    @DisplayName("el reintento con la misma clave, ya afuera del grupo, recibe el mismo 201 y no pide otro retiro")
+    void reintentoDespuesDeIrse() throws Exception {
+        UUID retiro = UUID.randomUUID();
+        when(consultas.participanteDe(any(), any(), any())).thenReturn(Optional.empty());
+        when(cu65.yaPedido(eq(GRUPO), eq(UUID.fromString(CLAVE)), any()))
+                .thenReturn(Optional.of(
+                        new bo.aportaya.grupos.dominio.RetiroPedido(retiro, "ACREEDORA")));
+
+        retirar(Sesiones.como("PARTICIPANTE"), "{" + MOTIVO + "}")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.solicitudId").value(retiro.toString()))
+                .andExpect(jsonPath("$.posicion").value("ACREEDORA"));
+        verify(cu65, never()).solicitar(any(), any());
     }
 
     @Test
@@ -161,7 +180,8 @@ class GruposRetiroWebTest {
         retirar(Sesiones.como("PARTICIPANTE"), "{\"participanteId\":\"" + AJENO + "\"," + MOTIVO + "}")
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codigo").value("AP-SEG-01"));
-        verifyNoInteractions(cu65, afuera);
+        verify(cu65, never()).solicitar(any(), any());
+        verifyNoInteractions(afuera);
     }
 
     @Test
@@ -170,7 +190,8 @@ class GruposRetiroWebTest {
         titularEnElGrupo();
 
         retirar(Sesiones.comoOtro("PARTICIPANTE"), "{" + MOTIVO + "}").andExpect(status().isForbidden());
-        verifyNoInteractions(cu65, afuera);
+        verify(cu65, never()).solicitar(any(), any());
+        verifyNoInteractions(afuera);
     }
 
     @Test
@@ -226,7 +247,7 @@ class GruposRetiroWebTest {
         retirar(Sesiones.como("PARTICIPANTE"), "{" + MOTIVO + "}")
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.codigo").value("AP-CU65-07"));
-        org.mockito.Mockito.verifyNoInteractions(cu65);
+        verify(cu65, never()).solicitar(any(), any());
     }
 
     @Test

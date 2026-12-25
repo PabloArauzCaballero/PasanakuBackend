@@ -41,7 +41,7 @@ abstract final class TextosDelReparto {
     EnQueEsta.esperaPlata =>
       'En el grupo todavía no hay plata suficiente para este pago. Se paga solo apenas entre.',
     EnQueEsta.enCamino =>
-      'Ya está calculado. Te avisamos cuando entre a tu saldo.',
+      'Ya está calculado. Puede tardar unos minutos; te avisamos cuando entre a tu saldo.',
     EnQueEsta.esperaAlCierre =>
       'Te lo devolvemos cuando el grupo termine'
           '${fecha == null ? '' : ', previsto para el $fecha; si alguien se atrasa, se corre'}. '

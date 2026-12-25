@@ -64,10 +64,21 @@ final class MapeoDeGrupos {
                 bo.aportaya.plataforma.dominio.Dinero.de(pagos.deudaVigente(), moneda),
                 bo.aportaya.plataforma.dominio.Dinero.de(pagos.vencido(), moneda),
                 bo.aportaya.plataforma.dominio.Dinero.de(pagos.porAportar(), moneda),
+                pagos.pagoEnProceso(),
                 loQueVio.map(d -> bo.aportaya.plataforma.dominio.Dinero.de(
                         d.getMonto(),
                         bo.aportaya.plataforma.dominio.Moneda.valueOf(
                                 d.getMoneda().getValue()))));
+    }
+
+    static org.springframework.http.ResponseEntity<bo.aportaya.grupos.web.generado.modelo.SalidaRetiro> retirado(
+            java.util.UUID solicitudId, String posicion) {
+        var respuesta = new bo.aportaya.grupos.web.generado.modelo.SalidaRetiro();
+        respuesta.setSolicitudId(solicitudId);
+        respuesta.setPosicion(
+                bo.aportaya.grupos.web.generado.modelo.SalidaRetiro.PosicionEnum.fromValue(posicion));
+        return org.springframework.http.ResponseEntity.status(org.springframework.http.HttpStatus.CREATED)
+                .body(respuesta);
     }
 
     /** Lee el campo deprecado solo para rechazarlo si nombra a otro; se borra con el campo (2027-02-28). */

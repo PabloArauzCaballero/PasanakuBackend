@@ -58,7 +58,8 @@ info:
 
     3.5.0 (2026-12-25) · LO QUE QUEDA AL TERMINAR UN GRUPO (CU-215), aditivo. Reversar un aporte ya devuelto en ese cierre, o ese pago,
     se rechaza con AP-CU14-01. `listarMisRepartos`: lo que la persona va a recibir
-    o recibio de un grupo que termino. `listarRepartosPorRevisar`: lo que no se pudo pagar, para Tesoreria, con su motivo y rastro
+    o recibio de un grupo que termino. `listarRepartosPorRevisar` y
+    `listarCierresPorRevisar`: lo que no se pudo pagar y los grupos que no quedaron en cero, para Tesoreria, con su motivo y rastro
     de lectura. Ninguna operacion existente cambia. De 3.2.0 a 3.4.0 son de otros trabajos en curso.
 
 
@@ -1551,6 +1552,27 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /contabilidad/cierres-de-grupos:
+    get:
+      operationId: listarCierresPorRevisar
+      summary: Los grupos terminados que no quedaron en cero o esperan un asiento, el mas viejo primero
+      description: >-
+        CU-215 · para Tesoreria. Solo lectura, con rastro. FALTA_EL_ASIENTO_DE_UNA_ENTREGA = todavia no se reparte nada; se retoma
+        solo. QUEDA_PLATA_SIN_DUENO = `queda` esta en la billetera del grupo y no le corresponde a nadie: lo tiene que mirar una persona.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: despuesDe, in: query, required: false, description: El cierreId de la ultima fila recibida, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeCierresPorRevisar' }
+        '403':
+          description: Sin TESORERIA_OPERAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /contabilidad/asientos/{asientoId}:
     get:
       operationId: verAsiento                   # CU-24 · libro de asientos (backoffice, 2.2.0)
@@ -2838,6 +2860,23 @@ components:
         motivoDeEspera: { type: string, enum: [SIN_PLATA_EN_EL_GRUPO, SIN_BILLETERA] }
         creadoEn: { type: string, format: date-time }
         pagadoEn: { type: string, format: date-time }
+    CierrePorRevisar:
+      type: object
+      additionalProperties: false
+      required: [cierreId, grupoId, motivo, recibidoEn]
+      properties:
+        cierreId:   { type: string, format: uuid }
+        grupoId:    { type: string, format: uuid }
+        motivo:     { type: string, enum: [FALTA_EL_ASIENTO_DE_UNA_ENTREGA, QUEDA_PLATA_SIN_DUENO] }
+        queda:      { $ref: '#/components/schemas/Dinero' }
+        recibidoEn: { type: string, format: date-time }
+    PaginaDeCierresPorRevisar:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/CierrePorRevisar' } }
+        proximo: { type: string, format: uuid }
     PaginaDeRepartos:
       type: object
       additionalProperties: false

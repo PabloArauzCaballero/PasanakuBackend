@@ -57,9 +57,9 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
     },
     '/operacion/repartos': {
       sistemas:
-        'Pagos pendientes de grupos que terminaron (CU-215). Lee `listarRepartosPorRevisar`; el pago lo hace un trabajo programado de `nucleo-financiero`, en orden y con su asiento. Solo lectura, con permiso `TESORERIA_OPERAR` y rastro de la consulta.',
+        'Pagos pendientes de grupos que terminaron y grupos que no cerraron en cero (CU-215). Lee `listarRepartosPorRevisar` y `listarCierresPorRevisar`; el pago lo hace un trabajo programado de `nucleo-financiero`, en orden y con su asiento. Solo lectura, con permiso `TESORERIA_OPERAR` y rastro de la consulta.',
       negocio:
-        'Cuando un grupo termina, primero se completan las bolsas que salieron incompletas y después se devuelve lo que aportó quien se retiró sin cobrar. Acá se ve lo que todavía no salió y por qué: falta plata en el grupo o la persona no tiene billetera activa. Al resolverse el motivo, el pago sale solo.',
+        'Cuando un grupo termina, primero se completan las bolsas que salieron incompletas y después se devuelve lo que aportó quien se retiró sin cobrar. Acá se ve lo que todavía no salió y por qué: falta plata en el grupo o la persona no tiene billetera activa. Al resolverse el motivo, el pago sale solo. Más abajo están los grupos que esperan el asiento de una entrega y los que terminaron con plata que no es de nadie: esos los revisa una persona.',
     },
     '/operacion/entregas': {
       sistemas:

@@ -4,6 +4,7 @@ import static bo.aportaya.grupos.generado.Tables.CUPO;
 import static bo.aportaya.grupos.generado.Tables.PARTICIPANTE;
 import static bo.aportaya.grupos.generado.Tables.SOLICITUD_RETIRO;
 
+import bo.aportaya.grupos.dominio.RetiroPedido;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -35,6 +36,8 @@ public class RetiroRepositorio {
             String posicion,
             boolean requiereReemplazo,
             java.math.BigDecimal liquidacionCalculada,
+            java.math.BigDecimal deudaAlIrse,
+            Optional<UUID> clave,
             OffsetDateTime ahora) {
         return dsl.insertInto(SOLICITUD_RETIRO)
                 .set(SOLICITUD_RETIRO.PARTICIPANTE_ID, participanteId)
@@ -45,8 +48,26 @@ public class RetiroRepositorio {
                 .set(SOLICITUD_RETIRO.REQUIERE_REEMPLAZO, requiereReemplazo)
                 // Es el MONTO liquidado, no una bandera: el nombre enganya y el tipo no.
                 .set(SOLICITUD_RETIRO.LIQUIDACION_CALCULADA, liquidacionCalculada)
+                .set(SOLICITUD_RETIRO.DEUDA_AL_IRSE, deudaAlIrse)
+                .set(
+                        SOLICITUD_RETIRO.CLAVE_IDEMPOTENCIA,
+                        clave.map(UUID::toString).orElse(null))
                 .returning(SOLICITUD_RETIRO.ID)
                 .fetchOne(SOLICITUD_RETIRO.ID);
+    }
+
+    /** El retiro que esa persona ya habia pedido en ese grupo con esa clave: el reintento recibe el mismo. */
+    public Optional<RetiroPedido> pedidoCon(DSLContext dsl, UUID grupoId, UUID usuarioId, UUID clave) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT s.id, s.posicion FROM grupos.solicitud_retiro s
+                          JOIN grupos.participante p ON p.id = s.participante_id
+                         WHERE p.grupo_id = ? AND p.usuario_id = ? AND s.clave_idempotencia = ?
+                        """,
+                        grupoId,
+                        usuarioId,
+                        clave.toString())
+                .map(f -> new RetiroPedido(f.get("id", UUID.class), f.get("posicion", String.class)));
     }
 
     /** Pasa la solicitud a APROBADA solo si sigue PENDIENTE: la precondicion va en la escritura. */

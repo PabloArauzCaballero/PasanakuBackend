@@ -23,3 +23,20 @@ export const textosRepartos = {
   },
   sinMotivo: 'Sale en la próxima corrida',
 } as const
+
+/** Los grupos terminados que esperan un asiento o a los que les quedó plata (CU-215). */
+export const textosCierres = {
+  titulo: 'Grupos por revisar',
+  proposito:
+    'Grupos que terminaron y no quedaron en cero, o cuya última entrega todavía no está en el libro. La plata sin dueño no se reparte sola: hay que averiguar de quién es.',
+  vacio: 'No hay grupos por revisar.',
+  explicacionVacio: 'Todos los grupos que terminaron quedaron en cero.',
+  denegado: 'Estos grupos los consulta Tesorería.',
+  ayudaBusqueda: 'Busca en la página cargada por grupo, motivo o importe.',
+  columnas: { recibidoEn: 'Terminó', motivo: 'Qué pasa', queda: 'Plata que quedó', grupoId: 'Grupo' },
+  motivos: {
+    FALTA_EL_ASIENTO_DE_UNA_ENTREGA: 'Falta el asiento de una entrega',
+    QUEDA_PLATA_SIN_DUENO: 'Quedó plata sin dueño',
+  },
+  sinSaber: 'Todavía no se sabe',
+} as const

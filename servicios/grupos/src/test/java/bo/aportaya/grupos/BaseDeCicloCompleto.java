@@ -137,6 +137,7 @@ abstract class BaseDeCicloCompleto extends BaseDeInicio {
                         Dinero.cero(BOB),
                         Dinero.de(vencido, BOB),
                         Dinero.cero(BOB),
+                        false,
                         vio.map(m -> Dinero.de(m, BOB))),
                 ContextoSesion.de(
                         titular, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()))));

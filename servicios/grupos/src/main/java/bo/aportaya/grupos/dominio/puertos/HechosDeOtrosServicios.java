@@ -155,6 +155,7 @@ public interface HechosDeOtrosServicios {
             BigDecimal vencido,
             BigDecimal porAportar,
             int obligacionesAbiertas,
+            boolean pagoEnProceso,
             String moneda) {}
 
     /** El puntaje, y si hay historial detras. Sin historial NO es puntaje cero. */

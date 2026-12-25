@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.slf4j.Logger;
@@ -70,7 +71,8 @@ public class ConsumidorDeRepartoKafka {
                         uuid(r, "solicitudId"),
                         uuid(r, "participanteId"),
                         uuid(r, "usuarioId"),
-                        Dinero.de(texto(r, "maximo"), moneda)));
+                        Dinero.de(texto(r, "maximo"), moneda),
+                        r.hasNonNull("deuda") ? Optional.of(Dinero.de(texto(r, "deuda"), moneda)) : Optional.empty()));
             }
             return new GrupoTerminado(
                     sobre.eventoId(),

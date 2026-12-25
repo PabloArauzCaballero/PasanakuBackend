@@ -1,4 +1,4 @@
-> **AVANCE: 11 / 12 — 91,7 %.**
+> **AVANCE: 20 / 21 — 95,2 %.**
 
 # Reporte — Con una cuota vencida nadie sale del grupo sin pagarla (E11)
 
@@ -18,6 +18,15 @@
 | H2.S1.M3 | Si el libro no hizo un reembolso aprobado, `aportes` lo pasa a RECHAZADO y la cuota recupera lo pagado | `*CU19CierreDelGrupo*` | PASS |
 | H2.S1.M4 | Los reembolsos de antes de la regla quedan atados a su aporte al aplicar el esquema | `*CU215UnaSolaDevolucion*` | PASS |
 | H2.S1.M5 | Si la cuenta cambió desde que la persona la vio, no se retira y la ve de nuevo (AP-CU65-08) | `*CU65RetiroConCuotaVencida*` | PASS |
+| H3.S1.M1 | Lo devuelto de un movimiento, por reembolso, reverso y cierre juntos, no supera su importe. Vale para cuotas, compras, cobros por QR y transferencias; lo impone la base | `*CU14UnaSolaDevolucion*`, `*CU215UnaSolaDevolucion*` | PASS |
+| H3.S1.M2 | Con un pago sin acreditar no se sale: AP-CU65-05 | `*CU65RetiroConCuotaVencida*` | PASS |
+| H3.S1.M3 | El aviso del cierre lleva lo que debía cada uno y nombra a todo retirado que no cobró | `*CU65RepartoDelCierre*` | PASS |
+| H3.S1.M4 | El cierre se guarda y se retoma solo; lo que se debita tarde se devuelve; la plata sin dueño la ve Tesorería | `*CU215RepartoDelCierre*` | PASS |
+| H3.S1.M5 | 50 historias al azar, la mitad con todo a la vez: nadie recibe de más y el grupo queda en cero | `*CU215InvarianteDelCierre*` | PASS |
+| H3.S1.M6 | Consulta de solo lectura que cuenta lo ya devuelto de más, por moneda | `evidencia/antes-de-desplegar.sql` | PASS sobre el esquema de TEST |
+| H3.S1.M7 | `fn_ops_devoluciones_de_mas()`: cuántos movimientos volvieron de más, sin decir cuáles ni cuánto; se calcula al consultarla | `*CU14UnaSolaDevolucion*` | PASS |
+| H3.S1.M8 | Repetir el retiro con la misma clave después de irse devuelve el mismo 201; antes daba 403 | `*GruposRetiroWeb*` | PASS |
+| H3.S1.M9 | La cuota reembolsada de quien ya se fue queda anulada; antes volvía a deberse y podía ir a mora | `*CU19CierreDelGrupo*` | PASS |
 
 ## A medias
 ### H1.S1.M6 — Regresión, controles y PR
@@ -45,6 +54,8 @@
 
 ## Desvíos del plan
 - H2 no estaba en el plan: R1 encontró que una cuota podía devolverse por el cierre y por un reembolso (300 de 200).
+- H3 tampoco: R2 encontró que una cuota debitada tarde podía quedar en el grupo sin dueño, y R1 que un reembolso y un reverso no se
+  descontaban entre sí. La regla pasó de «una vez por aporte» a un único registro por movimiento original.
 - Se sumó la consulta previa (H1.S1.M7) y R-BIL-41 pasó a R-BIL-50, a pedido de la orquestadora.
 - El plan pedía revisar expulsión, cierre de cuenta y bloqueo. Expulsión y reemplazo no existen en `grupos`. El cierre de la billetera y el
   de la cuenta ya se rechazan mientras la persona siga en un grupo. El bloqueo no la saca del grupo. Por eso el control es una lista cerrada.
@@ -53,13 +64,16 @@
 - **Reembolsos hechos antes:** el esquema los ata a su aporte por el pago que nombra su movimiento, así que el cierre los descuenta. Uno
   cuyo pago no se pudiera leer quedaría sin fila: `evidencia/antes-de-desplegar.sql` los cuenta y tiene que dar cero.
 - **Grupos ya terminados:** todavía no se les repartió nada, porque el reparto nace en este paquete. Se cierran cuando se reparten.
-- **Un aporte que llega después del cierre** no está cerrado: se devuelve con un reembolso común.
-- **Quien no se fue** queda fuera de R-BIL-51: reembolsarle una cuota le vuelve a generar la deuda, como hoy.
+- **Reversos hechos antes:** también se anotan. Si algo ya se devolvió de más, queda registrado como fue y la consulta lo cuenta: es
+  plata a revisar por una persona, no se corrige sola.
+- **Quien no se fue:** reembolsarle una cuota le vuelve a generar la deuda, como hoy.
 
 ## Riesgos residuales
-- Una cuota con el pago en proceso sigue contando como vencida hasta que se acredita: la persona espera unos segundos y vuelve a pedirlo.
+- Pedir un reembolso responde 201 y el contrato de `aportes` dice 200. Viene de antes y no se cambió acá.
+- Un reverso no se hace por lo que queda: si ya se reembolsó una parte, se rechaza entero. Lo que falte se devuelve con otro reembolso.
+- El rescate de una inversión no pasa por este registro: devuelve capital y ganancia, y lo cuida R-BIL-39.
 - `aportes` tiene que desplegarse antes que `grupos`. Con un `aportes` anterior, `grupos` toma la mora como vencido y no ve lo que está en
-  gracia.
+  gracia ni los pagos sin acreditar.
 
 ## Decisiones y ambigüedades
 - Quien ya cobró sigue recibiendo AP-CU65-02, con todo lo que le falta aportar: es más que la cuota vencida, y ningún código cambia de

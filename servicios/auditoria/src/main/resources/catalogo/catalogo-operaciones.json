@@ -1297,6 +1297,13 @@
           "descripcion": "3.1.0 · Lo que ya paso su fecha y falta pagar, este en mora o todavia en su plazo de gracia. Incluye `deudaVigente`. Con esto distinto de cero no se puede salir del grupo (AP-CU65-06)."
         },
         {
+          "nombre": "pagoEnProceso",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "3.1.0 · Mando a pagar una cuota y todavia no se debito. Hasta que se resuelva no puede salir del grupo (AP-CU65-05)."
+        },
+        {
           "nombre": "porAportar",
           "tipo": "string",
           "requerido": true,
@@ -1327,6 +1334,7 @@
       "totalAportado": "150.00",
       "deudaVigente": "150.00",
       "vencido": "150.00",
+      "pagoEnProceso": true,
       "porAportar": "150.00",
       "obligacionesAbiertas": 1,
       "moneda": "BOB"
@@ -34258,7 +34266,7 @@
       {
         "codigo": "EXITO",
         "http": 201,
-        "condicion": "Solicitud creada, con la posición y el momento de liquidación",
+        "condicion": "Solicitud creada, con la posición. Repetida con la misma clave devuelve la misma, también después de irse",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -58472,9 +58480,17 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "devolucion_de_aporte",
+        "tabla": "cierre_de_grupo",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `devolucion_de_aporte` al invocar `pagarRecargaDePrueba`.",
+        "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `pagarRecargaDePrueba`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `pagarRecargaDePrueba`.",
         "principal": true,
         "auditoria": false
       },
@@ -60690,9 +60706,17 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "devolucion_de_aporte",
+        "tabla": "cierre_de_grupo",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `devolucion_de_aporte` al invocar `simularDesembolso`.",
+        "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `simularDesembolso`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `simularDesembolso`.",
         "principal": true,
         "auditoria": false
       },
@@ -60857,9 +60881,17 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "devolucion_de_aporte",
+        "tabla": "cierre_de_grupo",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `devolucion_de_aporte` al invocar `emitirQrDeNegocioDePrueba`.",
+        "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `emitirQrDeNegocioDePrueba`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `emitirQrDeNegocioDePrueba`.",
         "principal": true,
         "auditoria": false
       },
@@ -64076,6 +64108,117 @@
     }
   },
   {
+    "id": "nucleo-financiero-listarCierresPorRevisar",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/contabilidad/cierres-de-grupos",
+    "operationId": "listarCierresPorRevisar",
+    "modulo": "nucleo-financiero",
+    "cu": "CU-215",
+    "proposito": "Los grupos terminados que no quedaron en cero o esperan un asiento, el mas viejo primero",
+    "explicacionNegocio": "CU-215 · para Tesoreria. Solo lectura, con rastro. FALTA_EL_ASIENTO_DE_UNA_ENTREGA = todavia no se reparte nada; se retoma solo. QUEDA_PLATA_SIN_DUENO = `queda` esta en la billetera del grupo y no le corresponde a nadie: lo tiene que mirar una persona.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarCierresPorRevisar`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cierre_de_grupo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cierre_de_grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `devolucion_de_movimiento` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarCierresPorRevisar",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "El cierreId de la ultima fila recibida"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeCierresPorRevisar",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximo",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDe": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximo": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay nada)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TESORERIA_OPERAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "nucleo-financiero-verAsiento",
     "servicio": "nucleo-financiero",
     "metodo": "GET",
@@ -65151,9 +65294,17 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "devolucion_de_aporte",
+        "tabla": "cierre_de_grupo",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `devolucion_de_aporte` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cierre_de_grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `devolucion_de_movimiento` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -65321,9 +65472,17 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "devolucion_de_aporte",
+        "tabla": "cierre_de_grupo",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `devolucion_de_aporte` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cierre_de_grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `devolucion_de_movimiento` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -65471,17 +65630,17 @@
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "devolucion_de_aporte",
+        "tabla": "cierre_de_grupo",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `devolucion_de_aporte` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cierre_de_grupo` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "cuenta_custodia",
+        "tabla": "devolucion_de_movimiento",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `cuenta_custodia` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `devolucion_de_movimiento` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -65640,17 +65799,17 @@
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "devolucion_de_aporte",
+        "tabla": "cierre_de_grupo",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `devolucion_de_aporte` al invocar `registrarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `registrarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "cuenta_custodia",
+        "tabla": "devolucion_de_movimiento",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuenta_custodia` al invocar `registrarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `registrarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -65864,17 +66023,17 @@
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "devolucion_de_aporte",
+        "tabla": "cierre_de_grupo",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `devolucion_de_aporte` al invocar `verificarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `verificarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "cuenta_custodia",
+        "tabla": "devolucion_de_movimiento",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuenta_custodia` al invocar `verificarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `verificarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -66038,9 +66197,17 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "devolucion_de_aporte",
+        "tabla": "cierre_de_grupo",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `devolucion_de_aporte` al invocar `solicitarRetiroDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `solicitarRetiroDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `solicitarRetiroDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -66300,9 +66467,17 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "devolucion_de_aporte",
+        "tabla": "cierre_de_grupo",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `devolucion_de_aporte` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cierre_de_grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `devolucion_de_movimiento` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -66426,9 +66601,17 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "devolucion_de_aporte",
+        "tabla": "cierre_de_grupo",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `devolucion_de_aporte` al invocar `emitirQrDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `emitirQrDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `emitirQrDeSocio`.",
         "principal": true,
         "auditoria": false
       },

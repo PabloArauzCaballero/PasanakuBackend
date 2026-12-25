@@ -58,7 +58,7 @@ class CU19CierreDelGrupoTest extends BaseDeAportes {
                         bob("500.00"),
                         bob("0.00"),
                         "BILLETERA_MOVIL",
-                        "ref",
+                        "ref-" + UUID.randomUUID(),
                         Optional.empty(),
                         true),
                 contextoDe(usuario)));
@@ -145,5 +145,35 @@ class CU19CierreDelGrupoTest extends BaseDeAportes {
 
         assertThat(estado(reembolso)).isEqualTo("RECHAZADO");
         assertThat(cuota(c)).isEqualTo("PAGADO/500.00");
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una cuota de quien ya se fue del grupo · Cuando se le reembolsa, entera o en parte · Entonces no se le vuelve a cobrar, y si el libro no hizo el reembolso queda como estaba")
+    void deQuienYaSeFue() {
+        for (var caso : new String[][] {{"500.00", "ANULADO/0.00"}, {"200.00", "PAGADO/300.00"}}) {
+            Caso c = pagada();
+            seFue(c);
+            UUID reembolso = pedir(c, caso[0]);
+            aprobar(reembolso);
+            assertThat(cuota(c)).isEqualTo(caso[1]);
+
+            assertThat(rechazar(new ReembolsoRechazado(
+                            UUID.randomUUID(), UUID.randomUUID(), reembolso, c.pago(), "APORTE_YA_DEVUELTO")))
+                    .isTrue();
+            assertThat(cuota(c)).isEqualTo("PAGADO/500.00");
+            assertThat(contar(
+                            "SELECT count(*)::int FROM aportes.obligacion_aporte WHERE id = ? AND monto_esperado = 500.00",
+                            c.obligacion()))
+                    .isEqualTo(1);
+        }
+    }
+
+    private void seFue(Caso c) {
+        UUID participante = (UUID) dslFixtura.fetchValue(
+                "SELECT participante_id FROM aportes.obligacion_aporte WHERE id = ?", c.obligacion());
+        transaccion.execute(t -> BaseDeCalendario.retirados(Reloj.delSistema())
+                .procesar(new bo.aportaya.aportes.aplicacion.AnularCuotasDelRetirado.ParticipanteRetirado(
+                        UUID.randomUUID(), UUID.randomUUID(), participante, java.time.Instant.now())));
     }
 }

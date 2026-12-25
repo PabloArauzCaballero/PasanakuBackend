@@ -851,10 +851,22 @@ entity "reparto_del_cierre" as repcierre {
   pagado_en : TIMESTAMPTZ <<NULL>>
 }
 
-entity "devolucion_de_aporte" as devaporte {
+entity "cierre_de_grupo" as cierregrupo {
   * id : UUID <<PK>>
   --
-  # aporte_id : UUID <<FK>>
+  grupo_id : UUID <<polimorfica>>
+  estado : VARCHAR(20) <<CK>>
+  aviso : JSONB
+  queda_sin_dueno : DECIMAL(14,2) <<CK: >= 0>>
+  moneda : CHAR(3)
+  recibido_en : TIMESTAMPTZ
+  revisado_en : TIMESTAMPTZ
+}
+
+entity "devolucion_de_movimiento" as devmov {
+  * id : UUID <<PK>>
+  --
+  # transaccion_original_id : UUID <<FK>>
   via : VARCHAR(15) <<CK>>
   monto : DECIMAL(14,2) <<CK: >= 0>>
   moneda : CHAR(3)

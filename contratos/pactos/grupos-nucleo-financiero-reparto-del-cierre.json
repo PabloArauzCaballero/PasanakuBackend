@@ -16,7 +16,7 @@
     "moneda": "ISO-4217 del grupo",
     "bolsa": "decimal exacto como cadena: lo que recibe un turno cuando aportan todos",
     "turnos": "los turnos cobrados: turnoId, numero (entero desde 1), entregaId, participanteId y usuarioId de quien lo cobro",
-    "retirados": "quien se fue con plata a favor, en el orden en que se fue: solicitudId, participanteId, usuarioId y maximo (lo calculado al irse, neto de su deuda; decimal como cadena)"
+    "retirados": "quien se fue sin haber cobrado, en el orden en que se fue: solicitudId, participanteId, usuarioId, maximo (lo calculado al irse, neto de su deuda) y deuda (lo que debia al irse; opcional, falta en los retiros de antes); decimales como cadena"
   },
   "consumidorExige": [
     "grupoId",
@@ -50,13 +50,14 @@
         "solicitudId": "e2150000-0000-4000-8000-000000000051",
         "participanteId": "e2150000-0000-4000-8000-000000000033",
         "usuarioId": "e2150000-0000-4000-8000-000000000043",
-        "maximo": "100.00"
+        "maximo": "100.00",
+        "deuda": "0.00"
       }
     ]
   },
   "garantias": [
     "puede llegar mas de una vez: hay un solo pago por entrega y uno por retiro",
     "puede llegar antes que el asiento de una entrega: se rechaza sin marcarlo y el reintento lo aplica; contarla como cero pagaria la bolsa dos veces",
-    "maximo es un tope: se paga lo menor entre el y lo que dice el libro"
+    "con deuda, se paga lo que dice el libro menos la deuda; maximo es tope solo si no viene deuda"
   ]
 }

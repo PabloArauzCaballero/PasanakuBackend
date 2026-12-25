@@ -316,19 +316,33 @@ no del aviso. No se borra.
 
 ---
 
-### `DevolucionDeAporte` / `devolucion_de_aporte`
+### `CierreDeGrupo` / `cierre_de_grupo`
 
-**Qué es.** La constancia de que la plata de un aporte volvió a quien lo puso, y por qué camino: un reembolso o la devolución al terminar
-el grupo.
+**Qué es.** El aviso de que un grupo terminó, guardado al recibirlo, y lo que queda en su billetera sin que le corresponda a nadie.
 
-**Para qué sirve (negocio).** Una cuota se devuelve una sola vez, venga por donde venga. Lo que se devolvió de más saldría de la plata de
-los otros integrantes.
+**Para qué sirve (negocio).** Un grupo terminado tiene que quedar en cero. Mientras espera el asiento de una entrega, o si le queda plata sin
+dueño, Tesorería lo ve.
 
-**Por qué debe existir.** El reembolso y el reparto del cierre los decide gente distinta en momentos distintos. Sin una fila por aporte,
-ninguno de los dos caminos se entera del otro.
+**Por qué debe existir.** El aviso llega una sola vez y puede llegar antes que los asientos, y una cuota puede debitarse después del cierre.
+Sin guardarlo, esa plata quedaría en el grupo sin que nadie lo supiera.
 
-**A nivel de sistema.** Una sola fila `CIERRE` por aporte; después de ella la base no admite otro reembolso ni un reverso de ese aporte
-(`R-BIL-51`). No se edita ni se borra.
+**A nivel de sistema.** Una fila por grupo (`R-BIL-52`). Un trabajo la vuelve a mirar cuando se mueve la billetera del grupo.
+
+---
+
+### `DevolucionDeMovimiento` / `devolucion_de_movimiento`
+
+**Qué es.** La constancia de que la plata de un movimiento volvió, cuánto y por qué camino: un reembolso, un reverso del operador o la
+devolución al terminar el grupo. Sirve para cualquier movimiento: un aporte, una compra, un cobro por QR o una transferencia.
+
+**Para qué sirve (negocio).** Lo devuelto por todos los caminos juntos nunca supera lo que se movió. Lo que se devolviera de más saldría
+de la plata de otra persona.
+
+**Por qué debe existir.** Cada devolución la decide gente distinta en momentos distintos. Con un solo lugar donde anotarlas, ningún camino
+puede ignorar a los otros, y uno nuevo tampoco: su transacción no se confirma sin su fila.
+
+**A nivel de sistema.** La base la controla al insertar, con un candado por movimiento (`R-BIL-51`). Deshacer una devolución la descuenta.
+Una sola fila `CIERRE` por movimiento; después de ella no entra ninguna otra. No se edita ni se borra.
 
 ---
 
