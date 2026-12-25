@@ -1,12 +1,12 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 11:33 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 11:35 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
-| 1. Ya fusionada en `dev` | 11 |
-| 2. Aprobada, esperando CI y fusión | 23 |
+| 1. Ya fusionada en `dev` | 12 |
+| 2. Aprobada, esperando CI y fusión | 22 |
 | 3. Todavía sin aprobar | 45: 31 en revisión, 7 en trabajo y 7 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 9 |
 | **Total** | **88** |
@@ -26,6 +26,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **67** · Dos operaciones cruzadas sobre las mismas cuentas del libro no se traban (#1053)
 - **90** · Repetir un retiro en proceso devuelve el mismo retiro, sin error y sin saldo apartado de más (#1063)
 - **91** · El portal muestra la cuenta para retirar (#1063)
+- **109** · El chat en vivo funciona con el rol real de la base (#1084)
 
 ## 2. Aprobada, esperando CI y fusión
 
@@ -51,7 +52,6 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **83** · No se puede transferir a un grupo sin decir qué cuota: se rechaza y lleva a pagarla (#1057)
 - **101** · Los hallazgos viejos del escaneo de secretos están revisados uno por uno (#1077)
 - **103** · El correo se reparte por prioridad y con tope diario antes de prender los avisos de seguridad (#1083)
-- **109** · El chat en vivo funciona con el rol real de la base (#1084)
 
 ## 3. Todavía sin aprobar
 

@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 127: 1 cerrada, 18 preparadas, 108 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 127: 1 cerrada, 19 preparadas, 107 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -119,7 +119,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 106 | El tope de la cuenta sube al aprobarse la diligencia | Abierta | #1081 (E1). La guía suma la puesta al día de lo aprobado antes; el arranque con ese interruptor no lo probó nadie todavía | E1, A1 | TEST |
 | 107 | Una diligencia vencida deja la cuenta `LIMITADA` | Abierta | Lo lleva E17; no lo reproduje | E17 | Producción |
 | 108 | El código del retiro queda atado al importe y al destino | Abierta | Lo lleva E1; no lo reproduje | E1 | Producción |
-| 109 | El chat en vivo funciona con el rol real de la base | Abierta | Lo lleva T1; no lo reproduje | T1, E5 | TEST |
+| 109 | El chat en vivo funciona con el rol real de la base | Preparada | #1084 está en `dev` (`6fdb1c5e1`), aprobado por R4. No lo reproduje | T1, E5 | TEST |
 | 110 | Un aviso de pago rechazado no acredita | Abierta | Lo lleva E6; #1090. No lo reproduje | E6 | TEST |
 | 111 | Las fotos se guardan sin metadatos | Abierta | Lo lleva E9; no lo reproduje | E9 | TEST |
 | 112 | El alta del segundo factor pide la clave y un código | Abierta | Lo lleva E17; no lo reproduje | E17 | Producción |
