@@ -118,10 +118,7 @@ public class FrenoDelNegocio {
         });
     }
 
-    /**
-     * Justo antes de mandarle al banco una orden que ya estaba en camino y el no conoce: el servicio se cayo entre marcarla y
-     * mandarla, y en el medio pudo llegar el freno. Lanza si no puede salir; la orden sigue en camino y se vuelve a mirar.
-     */
+    /** Justo antes de un reenvio: el freno se mira en cada envio, no solo en el primero. La orden sigue en camino. */
     public void exigirQueSigaPudiendo(UUID ordenId, ContextoSesion ctx) {
         exigirQuePuedaSalir(ordenId, ctx);
         transaccion.executeWithoutResult(t -> datos.conContexto(ctx, dsl -> {
