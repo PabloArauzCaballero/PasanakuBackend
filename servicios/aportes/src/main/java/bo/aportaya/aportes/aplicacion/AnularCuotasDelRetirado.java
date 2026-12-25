@@ -3,6 +3,7 @@ package bo.aportaya.aportes.aplicacion;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.CuotasDelRetiradoRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
+import bo.aportaya.aportes.infraestructura.PagoEnProcesoRepositorio;
 import bo.aportaya.aportes.infraestructura.RecaudoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -30,6 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
  *       ultima se hubiera pagado. Sin eso, el turno esperaba una plata que nadie iba a poner.
  *   <li><b>Desordenado</b>: queda anotado que la persona se retiro; si la apertura de un periodo se procesa despues, la cuota
  *       que nace a su nombre se anula en el momento ({@link #alAbrir}).
+ *   <li><b>Con un pago esperando el debito no se toca</b>: anularla ahora dejaria esa plata sin cuota. Queda anotada y la
+ *       retoma {@link #retomar} cuando el pago se confirma (sigue pagada) o se rechaza (se anula).
  * </ul>
  */
 @Service
@@ -39,6 +42,9 @@ public class AnularCuotasDelRetirado {
 
     /** Marca por participante, no por aviso: con ella se reconoce a quien ya se fue. */
     static final String MARCA_DE_RETIRO = "aportes.participante-retirado.baja";
+
+    /** Marca por cuota: habia que anularla y tenia un pago en proceso. */
+    static final String MARCA_POR_ANULAR = "aportes.participante-retirado.por-anular";
 
     private static final UUID PROCESO = UUID.fromString("00000000-0000-0000-0000-00000000a5e9");
     private static final String MOTIVO = "CU-65: su titular se retiro del grupo antes del vencimiento";
@@ -55,6 +61,7 @@ public class AnularCuotasDelRetirado {
     private final Consumidos consumidos;
     private final Reloj reloj;
     private final AvisoDePeriodoRecaudado recaudado;
+    private final PagoEnProcesoRepositorio enProceso = new PagoEnProcesoRepositorio();
 
     public AnularCuotasDelRetirado(
             Datos datos,
@@ -92,12 +99,24 @@ public class AnularCuotasDelRetirado {
         return anular(dsl, cuotas.nacidasTarde(dsl, periodoId, participantes, MARCA_DE_RETIRO), correlationId);
     }
 
+    /** Las que esperaban un pago que ya se resolvio. Repetirlo no cambia nada. */
+    @Transactional
+    public int retomar(int limite, Traza traza) {
+        return datos.conContexto(
+                ContextoSesion.deSistema(PROCESO, traza),
+                dsl -> anular(dsl, cuotas.porAnular(dsl, MARCA_POR_ANULAR, limite), UUID.fromString(traza.id())));
+    }
+
     private int anular(DSLContext dsl, List<UUID> ids, UUID correlationId) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         int anuladas = 0;
         for (UUID id : ids) {
             // El mismo orden de candados que un pago (CU-21): primero la cuota, despues el periodo.
             var cuota = obligaciones.bloquear(dsl, id).orElseThrow();
+            if (enProceso.hayEn(dsl, id)) {
+                consumidos.registrar(dsl, id, MARCA_POR_ANULAR);
+                continue;
+            }
             boolean estabaCompleto = recaudado.antes(dsl, cuota);
             if (!cuotas.anular(dsl, id)) {
                 continue; // se pago entre la lectura y el candado

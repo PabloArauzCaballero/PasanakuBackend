@@ -57,6 +57,18 @@
 | H1.S3.M2 | Recorrido real hasta FINALIZADO | Tres entregas, un cierre | recorrido | HECHO |
 | H1.S3.M3 | Regresión, controles y PR | 0 fallos | suites y URL | HECHO |
 
+### H1.S4 — Nadie cobra dos veces ni se va debiendo (hallazgos de R1 y R2)
+**CA:** quien se retira recibe solo la devolución, nunca además la bolsa, y nadie se retira debiendo por una lectura vieja. **DoD:** pruebas de las tres partes y el recorrido con los otros dos pagando el período 3. **Estado:** HECHO
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H1.S4.M1 | `entregas` le pregunta a `grupos` quién es hoy el dueño del turno, al fondear y al ordenar | Sin dueño, ni entrega ni orden: antes, en el medio y después | `*CU133TurnoSinDueno*`, `*TitularDelTurno*` | HECHO |
+| H1.S4.M2 | A quien se retiró y terminó cobrando no se le anuncia la devolución | 0 anuncios | `*CU65RetiroContraElCiclo*` | HECHO |
+| H1.S4.M3 | Si ya cobró se lee dentro del retiro, con sus turnos tomados | 422 `AP-CU65-02` con la entrega entrando en el medio | ídem | HECHO |
+| H1.S4.M4 | Con un período abierto sin sus cuotas confirmadas, el retiro espera | 422 `AP-CU65-05` | ídem | HECHO |
+| H1.S4.M5 | El saldo de una cuota pagada en parte cuenta como lo que falta | 500 con 200 pagados: 300 | `*CU21EstadoDelParticipante*` | HECHO |
+| H1.S4.M6 | El cierre toma solo los grupos que terminaron | Otro grupo se escribe sin esperar | `*CU65RetiroContraElCiclo*` | HECHO |
+| H1.S4.M7 | Cadena entera por Kafka: se va uno y los otros dos pagan el período 3 | Ni entrega ni orden; el grupo termina | `ciclo_central_recorrido.py --con-retiro` | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

@@ -59,7 +59,8 @@ public class ConsumidorDeTurnosEntregadosKafka {
                     UUID.fromString(cabecera(registro, "correlation_id")),
                     uuid(cuerpo, "grupoId"),
                     uuid(cuerpo, "periodoId"),
-                    uuid(cuerpo, "turnoId"));
+                    uuid(cuerpo, "turnoId"),
+                    uuid(cuerpo, "participanteId"));
         } catch (JsonProcessingException | IllegalArgumentException ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer: " + ilegible.getMessage(), ilegible);
         }

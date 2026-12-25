@@ -92,6 +92,36 @@ class CU21CuotasDelRetiradoTest extends BaseDeMoraAlAbrir {
         assertThat(cuotasDelDos(g)).extracting(this::estado).containsExactly("ANULADO", "PENDIENTE", "PENDIENTE");
     }
 
+    @Test
+    @DisplayName(
+            "Dado quien se retira con una cuota cuyo pago espera el débito · Cuando aportes recibe su retiro · Entonces la cuota no se toca, y se anula sola si el pago se rechaza o queda pagada si se confirma")
+    void conUnPagoEsperandoElDebito() {
+        Grupo g = conDosPeriodos();
+        List<UUID> delDos = cuotasDelDos(g);
+        UUID seRechaza = delDos.get(0);
+        UUID seConfirma = delDos.get(1);
+        UUID pagoRechazado = pagoEnProceso(seRechaza);
+        UUID pagoConfirmado = pagoEnProceso(seConfirma);
+
+        assertThat(retirar(g.p().cupos().get(0).participanteId(), LIMITE_1.plusDays(1))
+                        .anuladas())
+                .isZero();
+        assertThat(retirar(g.p().cupos().get(1).participanteId(), LIMITE_1.plusDays(1))
+                        .anuladas())
+                .isZero();
+        assertThat(retomar()).as("mientras esperan, no se tocan").isZero();
+        assertThat(estado(seRechaza)).isEqualTo("PENDIENTE");
+
+        resolver(pagoRechazado, "RECHAZADO");
+        resolver(pagoConfirmado, "ACREDITADO");
+        pagada(seConfirma);
+
+        assertThat(retomar()).isEqualTo(1);
+        assertThat(retomar()).isZero();
+        assertThat(estado(seRechaza)).isEqualTo("ANULADO");
+        assertThat(estado(seConfirma)).isEqualTo("PAGADO");
+    }
+
     // --- armado -------------------------------------------------------------------------------------------------
 
     private Grupo conDosPeriodos() {
@@ -130,6 +160,39 @@ class CU21CuotasDelRetiradoTest extends BaseDeMoraAlAbrir {
             dsl.execute("SET LOCAL ROLE svc_aportes");
             return retirados(Reloj.delSistema()).procesar(aviso);
         });
+    }
+
+    private int retomar() {
+        return transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_aportes");
+            return retirados(Reloj.delSistema())
+                    .retomar(
+                            100,
+                            new bo.aportaya.plataforma.dominio.Traza(
+                                    UUID.randomUUID().toString()));
+        });
+    }
+
+    private static UUID pagoEnProceso(UUID cuota) {
+        return (UUID) dslFixtura.fetchValue(
+                """
+                INSERT INTO aportes.pago (obligacion_id, monto, moneda, canal, estado, fecha_hora_pago, referencia_proveedor,
+                                          clave_idempotencia)
+                VALUES (?, 100.00, 'BOB', 'BILLETERA_MOVIL', 'EN_PROCESO', now(), 'ref-' || gen_random_uuid(),
+                        gen_random_uuid()::text)
+                RETURNING id
+                """,
+                cuota);
+    }
+
+    private static void resolver(UUID pago, String estado) {
+        dslFixtura.execute(
+                """
+                INSERT INTO aportes.historial_estado_pago (id, pago_id, estado_anterior, estado_nuevo, motivo, fecha_hora)
+                VALUES (gen_random_uuid(), ?, 'EN_PROCESO', ?, 'prueba', now())
+                """,
+                pago,
+                estado);
     }
 
     private int recaudados(UUID periodo) {

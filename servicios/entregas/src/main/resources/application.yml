@@ -57,8 +57,9 @@ aportaya:
     aportes: ${URL_APORTES:http://aportes:8080}        # afirma cuanto del pozo es caja confirmada
     # F3.S8.M2: el registro central de parametros financieros (GET /tarifas/parametros/{codigo}/vigente).
     tarifas: ${URL_TARIFAS:http://tarifas:8080}
-    # Sin uso desde el retiro de la cesion de turnos (D-L2-1); se quitan con la contraccion, junto al compose generado.
+    # Quien es hoy el dueño del turno, antes de pagarlo; y la participacion de quien consulta su cobro (B-34).
     grupos: ${URL_GRUPOS:http://grupos:8080}
+    # Sin uso desde el retiro de la cesion de turnos (D-L2-1); se quita con la contraccion, junto al compose generado.
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
   # Fuera de la base a proposito: filtrar la tabla de cuentas no alcanza si la
   # pimienta no esta ahi. Si falta la variable, el proceso NO levanta.

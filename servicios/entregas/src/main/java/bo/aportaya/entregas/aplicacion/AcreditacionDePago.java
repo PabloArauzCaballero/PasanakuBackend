@@ -99,7 +99,12 @@ final class AcreditacionDePago {
         TurnoEntregado.emitir(
                 dsl,
                 outbox,
-                new Entregado(entrega.id(), entrega.grupoId(), entrega.periodoId(), entrega.turnoId()),
+                new Entregado(
+                        entrega.id(),
+                        entrega.grupoId(),
+                        entrega.periodoId(),
+                        entrega.turnoId(),
+                        entrega.beneficiarioId()),
                 ahora,
                 UUID.fromString(ctx.traza().id()));
 

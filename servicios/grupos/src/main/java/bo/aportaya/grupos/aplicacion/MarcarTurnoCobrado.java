@@ -35,7 +35,8 @@ public class MarcarTurnoCobrado {
         YA_COBRADO
     }
 
-    public record TurnoEntregado(UUID eventoId, UUID correlationId, UUID grupoId, UUID periodoId, UUID turnoId) {}
+    public record TurnoEntregado(
+            UUID eventoId, UUID correlationId, UUID grupoId, UUID periodoId, UUID turnoId, UUID participanteId) {}
 
     private final Datos datos;
     private final TurnoRepositorio turnos;
@@ -57,6 +58,8 @@ public class MarcarTurnoCobrado {
             String estado = turnos.bloquear(dsl, aviso.turnoId(), aviso.periodoId(), aviso.grupoId())
                     .orElseThrow(() -> new IllegalStateException(
                             "El turno " + aviso.turnoId() + " no es de ese periodo y grupo: no se marca nada"));
+            // Queda anotado QUIEN cobro: si ya se habia retirado, no recibe ademas la devolucion de lo que aporto.
+            consumidos.registrar(dsl, aviso.participanteId(), TurnoRepositorio.MARCA_DE_COBRO);
             boolean nuevo = !"COBRADO".equals(estado);
             if (nuevo) {
                 turnos.cobrar(dsl, aviso.turnoId());

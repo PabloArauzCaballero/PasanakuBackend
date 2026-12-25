@@ -87,6 +87,7 @@ export const ErroresCU65 = {
   POSICION_DEUDORA_SIN_PLAN:'AP-CU65-02',
   RETIRO_RECHAZADO_POR_GRUPO:'AP-CU65-03',
   TURNO_EN_CURSO:          'AP-CU65-04',
+  CUOTAS_POR_CONFIRMAR:    'AP-CU65-05',
 } as const
 ```
 
@@ -96,11 +97,13 @@ export const ErroresCU65 = {
 | `POSICION_DEUDORA_SIN_PLAN` | Cobró su turno y quiere irse sin plan de pago ni garantía |
 | `RETIRO_RECHAZADO_POR_GRUPO` | El acuerdo requerido por el reglamento fue rechazado |
 | `TURNO_EN_CURSO` | El período de su turno está abierto y todavía no se entregó: hasta saber si cobró no se sabe si le deben o si debe |
+| `CUOTAS_POR_CONFIRMAR` | Hay un período abierto cuyas cuotas aportes todavía no confirmó: no figuran en lo que debe. La confirmación corre cada hora |
 
 **Cómo se sabe quién cobró y si el grupo arrancó (2026-12-25).** `entregas.turno_entregado` marca el turno `COBRADO` y el período
 `LIQUIDADO`. Un grupo arrancó cuando alguno de sus períodos abrió; el nombre de su estado no alcanza, porque iniciar lo deja
 `CONFORMADO`. A quien ya cobró se le cuentan también las cuotas de los períodos que todavía no abrieron. El período de un turno
-cuyo dueño se retiró cierra sin entrega al pasar su fecha (**supuesto, a confirmar con el usuario**), y el grupo puede terminar.
+cuyo dueño se retiró cierra sin entrega al pasar su fecha, y el grupo puede terminar. Lo que los demás pagan en ese período queda en la billetera
+del grupo: `entregas` le pregunta a `grupos` si el turno tiene dueño antes de fondear y otra vez antes de ordenar el pago.
 
 ## Descomposición atómica
 
@@ -168,6 +171,18 @@ Entonces lo admite, y uno cancelado no
 Dado un grupo que todavía no arrancó
 Cuando un participante se retira
 Entonces el cupo queda LIBRE y se le devuelve lo aportado íntegro, al instante
+
+Dado un período abierto cuyas cuotas aportes todavía no confirmó
+Cuando alguien pide su retiro
+Entonces espera con AP-CU65-05, y confirmadas las cuotas se resuelve
+
+Dado un turno cuyo dueño se retiró
+Cuando otro servicio pregunta de quién es
+Entonces grupos contesta que de nadie, y con dueño lo nombra
+
+Dado quien se retiró y terminó cobrando su turno
+Cuando el grupo termina
+Entonces no se le anuncia además la devolución
 ```
 
 ## Ver también
