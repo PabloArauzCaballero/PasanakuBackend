@@ -20,10 +20,8 @@ import 'ticket.dart';
 /// que falta y se lleva el foco ahí. Un fallo conserva todo lo escrito (95.3.3).
 class PantallaNuevoTicket extends ConsumerStatefulWidget {
   const PantallaNuevoTicket({super.key, this.referencia, this.tema});
-
-  /// Ya elegido por quien trajo a la persona (un aviso de seguridad); se puede cambiar.
-  final CategoriaDeTicket? tema;
   final ReferenciaDeTicket? referencia;
+  final CategoriaDeTicket? tema;
 
   @override
   ConsumerState<PantallaNuevoTicket> createState() => _Estado();

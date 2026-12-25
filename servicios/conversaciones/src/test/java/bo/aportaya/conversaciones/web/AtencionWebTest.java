@@ -203,55 +203,6 @@ class AtencionWebTest {
     }
 
     @Test
-    @DisplayName("reclamo de entrega: resuelve con sesion, valida la entrada y traduce el reclamo; sin sesion, 401")
-    void reclamoDeEntrega() throws Exception {
-        String ruta = "/conversaciones/soporte/atencion/tickets/" + T + "/reclamo-de-entrega/resolucion";
-        var c = ticket(false);
-        var reclamo = new bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaReclamo(
-                A, OP, "Ya entregue", "150.00", "BOB", "RESUELTO", EN, EN, "CLIENTE", EN);
-        var comun = new VistaTicket(
-                c.id(),
-                c.codigo(),
-                c.categoria(),
-                c.asunto(),
-                c.estado(),
-                null,
-                1,
-                0,
-                EN,
-                EN,
-                null,
-                null,
-                false,
-                reclamo);
-        when(resolver.resolver(any(), any(), any(), any()))
-                .thenReturn(new VistaEnAtencion(comun, OP, "ALTA", null, 3, EN, null, EN, EN, false, null));
-        mvc.perform(post(ruta)
-                        .with(operador())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"resolucion\":\"CLIENTE\",\"motivo\":\"Nunca se entrego\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.reclamoDeEntrega.monto").value("150.00"))
-                .andExpect(jsonPath("$.reclamoDeEntrega.resolucion").value("CLIENTE"));
-        for (String malo : List.of(
-                "{\"resolucion\":\"MITAD\",\"motivo\":\"Nunca se entrego\"}",
-                "{\"resolucion\":\"CLIENTE\",\"motivo\":\"corto\"}",
-                "{\"resolucion\":\"CLIENTE\"}",
-                "{\"resolucion\":\"CLIENTE\",\"motivo\":\"Nunca se entrego\",\"monto\":\"1.00\"}")) {
-            mvc.perform(post(ruta)
-                            .with(operador())
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(malo))
-                    .andExpect(status().isBadRequest());
-        }
-        mvc.perform(post(ruta)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"resolucion\":\"CLIENTE\",\"motivo\":\"Nunca se entrego\"}"))
-                .andExpect(status().isUnauthorized());
-        verify(resolver, org.mockito.Mockito.times(1)).resolver(eq(T), any(), eq("Nunca se entrego"), any());
-    }
-
-    @Test
     @DisplayName("bandeja: filtros por lista blanca; un estado o una asignacion inventados son 400")
     void filtros() throws Exception {
         when(bandeja.listar(any(), anyInt(), any(), any())).thenReturn(new Pagina<>(List.of(ficha()), "sigue"));

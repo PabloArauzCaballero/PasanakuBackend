@@ -1,8 +1,8 @@
-> **AVANCE: 53 / 55 — 96,4 %.** Faltan 2, de H6: esperan el PR de E7 (miembros del negocio en el chat). Verificado contra dobles y, lo de #983, contra el servicio real en el contenedor; **no** se probó en TEST ni en un teléfono.
+> **AVANCE: 65 / 67 — 97,0 %.** Faltan 2: el consumidor de miembros, que trae el PR de E7, y conectar el reclamo de entrega con `publicidad` y el núcleo reales, que todavía no existen. Verificado contra dobles y, lo de #983, contra el servicio real en el contenedor; **no** se probó en TEST ni en un teléfono.
 
 # Reporte — E5 · Motor de soporte y reclamo formal
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/e5-soporte-20261225` (#983) y `claude/e5-soporte-20261225-h2` (H6)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/e5-soporte-20261225` (#983) y `claude/e5-soporte-20261225-h2` (H6) y `claude/e5-soporte-20261225-h3` (H7)
 - Peldaño de H6: `TESTED` + prueba visual · de #983: servidor `REGRESSION_VERIFIED` · backoffice y app `TESTED` + prueba visual (contra dobles declarados)
 
 ## Completado
@@ -32,14 +32,18 @@
 | H6.S1.M7 | «Mis reclamos»: número, estado, plazo guardado, si se pasó y la respuesta; solo los propios | `:servicios:cumplimiento:{test,webTest,integrationTest}`; `test:front` como en el CI | 48 + 139 + 426 y 1954, 0 fallas · 18 capturas nuevas miradas |
 | H6.S1.M12 | Los avisos cruzan por Kafka entre los dos servicios reales; con `notificaciones` apagado soporte sigue respondiendo y el aviso llega al volver | guion | 8 de 8 · `evidencia/h6-avisos-kafka.txt` |
 
+| H6.S1.M3 | A quien le quitan el acceso no le llega el mensaje siguiente y el chat se le corta. Ya estaba en `dev`; faltaba probarlo con la réplica real | `*CU155RevocarMiembroEnVivoTest*` | 3 de 3 |
+| H7.S1 | **Reclamo de entrega de un negocio (CU-162).** Abre un ticket a nombre del cliente con el plazo que fija publicidad; el cliente contesta; una persona decide una sola vez, con motivo y sin ser parte; no se decide contra el cliente antes de escucharlo o de que venza su plazo; nunca se resuelve solo. **Contra dobles** de los eventos de `publicidad` | `:servicios:conversaciones:{test,webTest,integrationTest}`, `:servicios:notificaciones:…` | 26 + 138 + 185 y 116 + 63 + 212, 0 fallas; humo en base limpia 159 OK, 0 FALLA |
+| H7.S2 | Backoffice: tarjeta del reclamo y las dos salidas. App: el hilo explica qué se reclama, cuánto, hasta cuándo y que no se puede cancelar | `ng test` · `test:front` · Playwright | 1955 · 1961 en verde y 1 rojo ajeno · 10; 30 capturas nuevas miradas en parte: los dos temas y los tres anchos |
+
 ## A medias
 ninguna
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H6.S1.M2 y M3 | TODO | El PR de E7 trae el consumidor de miembros. Después: probarlo con Kafka y el rol real, y cortar el chat abierto al revocar. Hasta entonces la bandeja de chats del portal responde 404 a la dueña del negocio (lo vio T2) |
-| Reclamo del negocio antes de los 7 días | sin empezar | Eventos acordados con E3; falta que el núcleo pueda congelar la retención y admitir las dos salidas (E1/E11) |
+| H6.S1.M2 | TODO | El PR de E7 trae el consumidor de miembros, ya probado por E7 con Kafka real. Hasta que entre, la bandeja de chats del portal responde 404 a la dueña del negocio |
+| H7.S2.M5 | TODO | Los eventos de E3 (`publicidad`) y la congelación de E11 (núcleo). Sin eso, un reclamo no retiene ni mueve dinero |
 
 ## Evidencia
 ```text
@@ -80,6 +84,7 @@ OK    · con Kafka y almacen caidos se sigue conversando
 - Skills de móvil: leí enteras las 4 de D4 y `flutter-development`, `flutter-state-architecture`, `flutter-testing`, `flutter-theming`, `mobile-ux-design`, `frontend-forms-ux`, `frontend-ux-states`, `frontend-accessibility`, `ux-writing-microcopy`, `file-uploads-media`, `mobile-native`, `error-handling-contract`, `data-privacy-financial`, `smart-dumb-components`, `frontend-navigation-ia`, `visual-proof`, `ui-quality-review`, `accessibility-testing`, `qa-evidence-reporting` y `break-ui`. **No leí las demás de la lista de AGENTS.md**: cargué las que la fase necesitaba (regla 70.5.3).
 
 ## Riesgos residuales
+- Si el cierre o la respuesta de un reclamo llegan antes que su apertura y se agotan los reintentos, quedan en la cola muerta y hay que reprocesarlos.
 - Los E1–E4 tocan la app a la vez; el PR de E2 rehace Inicio y puede chocar en `lista_de_movimientos.dart`.
 - Dos oyentes de `notificaciones` siguen sin cola muerta en el listado de tópicos (`test_listar_topicos.py`: 2 FALLAS que ya venían de `dev`). Es de otro carril.
 - Un cliente que pida la foto con `Accept` solo binario recibe un error sin su código si es rechazada (el manejador común responde JSON). La app y el backoffice aceptan los dos. `kyc` tiene el mismo borde.
@@ -89,6 +94,8 @@ OK    · con Kafka y almacen caidos se sigue conversando
 ## Decisiones y ambigüedades
 | Tema | Qué supuse | Quién decide |
 |---|---|---|
+| A favor del cliente se puede decidir sin esperar su respuesta | Esperarla solo protege al cliente | Pablo |
+| Quién decide un reclamo de entrega | Cualquier operador con `TICKET_ATENDER` que tenga el ticket y no sea parte; no exige una segunda persona | Pablo |
 | Horario y SLA | Valores **de prueba** en `application.yml` (`aportaya.conversaciones.soporte`) | Pablo |
 | Quién puede reasignar | Cualquier operador con `TICKET_ATENDER`, con motivo | Pablo |
 | Retención de tickets | No se borra ninguno | Legal |

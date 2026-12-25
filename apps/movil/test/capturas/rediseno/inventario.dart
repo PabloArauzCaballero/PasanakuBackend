@@ -278,6 +278,11 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
   PantallaDeCaptura('sistema', 'ticket-nuevo', '/soporte/tickets/nuevo'),
   PantallaDeCaptura(
     'sistema',
+    'ticket-seguridad',
+    '/soporte/tickets/nuevo/seguridad',
+  ),
+  PantallaDeCaptura(
+    'sistema',
     'ticket',
     '/soporte/tickets/$_ticket',
     patron: '/soporte/tickets/:ticketId',

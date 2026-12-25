@@ -1,0 +1,107 @@
+package bo.aportaya.conversaciones.web;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import bo.aportaya.conversaciones.aplicacion.soporte.AdjuntosDelTicket;
+import bo.aportaya.conversaciones.aplicacion.soporte.CU160Conversar;
+import bo.aportaya.conversaciones.aplicacion.soporte.CU161Atender;
+import bo.aportaya.conversaciones.aplicacion.soporte.CU161Bandeja;
+import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaEnAtencion;
+import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaTicket;
+import bo.aportaya.conversaciones.aplicacion.tiempo_real.CU153EmitirBoleto;
+import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+/** CU-162 por HTTP: contrato y entrada. La matriz sin permiso esta en {@code AtencionPermisoWebTest}. */
+@PruebaWeb(ConversacionesController.class)
+class ReclamoDeEntregaWebTest {
+
+    private static final UUID T = AtencionWebTest.T;
+    private static final UUID A = AtencionWebTest.A;
+    private static final UUID OP = AtencionWebTest.OP;
+    private static final OffsetDateTime EN = AtencionWebTest.EN;
+
+    @Autowired
+    private MockMvc mvc;
+
+    @MockitoBean
+    private CU160Conversar conversar;
+
+    @MockitoBean
+    private AdjuntosDelTicket adjuntos;
+
+    @MockitoBean
+    private CU161Bandeja bandeja;
+
+    @MockitoBean
+    private CU161Atender atender;
+
+    @MockitoBean
+    private bo.aportaya.conversaciones.aplicacion.soporte.CU162ResolverReclamoDeEntrega resolver;
+
+    @MockitoBean
+    private CU153EmitirBoleto boletos;
+
+    @Test
+    @DisplayName("reclamo de entrega: resuelve con sesion, valida la entrada y traduce el reclamo; sin sesion, 401")
+    void reclamoDeEntrega() throws Exception {
+        String ruta = "/conversaciones/soporte/atencion/tickets/" + T + "/reclamo-de-entrega/resolucion";
+        var c = AtencionWebTest.ticket(false);
+        var reclamo = new bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaReclamo(
+                A, OP, "Ya entregue", "150.00", "BOB", "RESUELTO", EN, EN, "CLIENTE", EN);
+        var comun = new VistaTicket(
+                c.id(),
+                c.codigo(),
+                c.categoria(),
+                c.asunto(),
+                c.estado(),
+                null,
+                1,
+                0,
+                EN,
+                EN,
+                null,
+                null,
+                false,
+                reclamo);
+        when(resolver.resolver(any(), any(), any(), any()))
+                .thenReturn(new VistaEnAtencion(comun, OP, "ALTA", null, 3, EN, null, EN, EN, false, null));
+        mvc.perform(post(ruta)
+                        .with(AtencionWebTest.operador())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"resolucion\":\"CLIENTE\",\"motivo\":\"Nunca se entrego\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reclamoDeEntrega.monto").value("150.00"))
+                .andExpect(jsonPath("$.reclamoDeEntrega.resolucion").value("CLIENTE"));
+        for (String malo : List.of(
+                "{\"resolucion\":\"MITAD\",\"motivo\":\"Nunca se entrego\"}",
+                "{\"resolucion\":\"CLIENTE\",\"motivo\":\"corto\"}",
+                "{\"resolucion\":\"CLIENTE\"}",
+                "{\"resolucion\":\"CLIENTE\",\"motivo\":\"Nunca se entrego\",\"monto\":\"1.00\"}")) {
+            mvc.perform(post(ruta)
+                            .with(AtencionWebTest.operador())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(malo))
+                    .andExpect(status().isBadRequest());
+        }
+        mvc.perform(post(ruta)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"resolucion\":\"CLIENTE\",\"motivo\":\"Nunca se entrego\"}"))
+                .andExpect(status().isUnauthorized());
+        verify(resolver, org.mockito.Mockito.times(1)).resolver(eq(T), any(), eq("Nunca se entrego"), any());
+    }
+}

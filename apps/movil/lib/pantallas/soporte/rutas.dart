@@ -28,8 +28,14 @@ final List<RouteBase> rutasSoporte = [
     name: 'soporte.ticketNuevo',
     builder: (context, state) => PantallaNuevoTicket(
       referencia: ReferenciaDeTicket.deLaUrl(state.uri.queryParameters),
-      tema: CategoriaDeTicket.deLaUrl(state.uri.queryParameters['tema']),
     ),
+  ),
+  GoRoute(
+    path: '/soporte/tickets/nuevo/seguridad',
+    name: 'soporte.ticketDeSeguridad',
+    // «¿No fuiste vos?» en un aviso. Ruta fija: un aviso no puede traer parámetros.
+    builder: (context, state) =>
+        const PantallaNuevoTicket(tema: CategoriaDeTicket.seguridad),
   ),
   GoRoute(
     path: '/soporte/tickets/:ticketId',
