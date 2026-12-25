@@ -64,7 +64,7 @@
 | H5.S1.M1 | Regresión, barrido y verificadores | ver Evidencia | PASS |
 | H5.S1.M2 | Este reporte y el PR a `dev` | `gh api …/pulls` | PASS |
 | H6.S1.M12 | La compra contra el núcleo real, también si publicidad muere a mitad | recorrido con servicios reales de T2 y R2 sobre `d4613912c` | PASS: 3 de 3 cortes, una compra y una retención; AP-CU13-12 y AP-CU13-13; asiento 80 = 80 |
-| H6.S1.M16 | Unión con #978, #993, #1007, #1063 y #1048 | comparación de esquemas y suites | PASS, ver Evidencia |
+| H6.S1.M16 | Unión con #978, #993, #1007, #1063, #1048 y #1070 | comparación de esquemas y suites | PASS, ver Evidencia |
 
 ## A medias
 ninguna
@@ -76,11 +76,17 @@ ninguna
 | H4.S1.M6 · aviso de miembros del chat | DESCARTADO | Lo hacen E7 (evento) y E5 (consumidor), por decisión de la orquestadora |
 
 ## Evidencia
-Sobre la unión con `77d790a5e`:
+Sobre la unión con `77d790a5e` (#978) y `8730d28ad` (#1070), en `c4701b605`:
 ```text
 esquema: dev (971a29d0a) → unión ×2 y test (e74ddb1b6) → unión ×2, contra una base nueva: SIN DERIVA, 77296 objetos
 semillas: dos veces sobre cada una, salida 0; filas 1321 -> 1321
-SUITES_AQUI
+publicidad:        integración 361 · web 202 · unitarias 128 · contrato 17 · barrido 2
+identidad:         integración 505 · web 237 · unitarias 271 · contrato 22 · barrido 3
+núcleo-financiero: integración 922 · web 189 · unitarias 172 · contrato 16 · barrido 4
+contratos de todos los servicios, con --rerun: 127 · comun-web: check en verde
+ArranqueConEventosPreviosTest: 1 de 1 en auditoria, entregas, garantia, publicidad y transparencia
+portal: 157 (Vitest) · 60 de 60 (Playwright) · typecheck y lint en 0
+fallos 0, omitidos 0 · verificadores (bóveda, criterios, seguridad, matriz negativa, narrativas, rol real): 0
 ```
 
 ```text
