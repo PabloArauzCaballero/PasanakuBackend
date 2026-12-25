@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 52 / 58 — 89,7 %.**
+> **AVANCE: 53 / 58 — 91,4 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -54,6 +54,7 @@
 | H2.S2.M38 | Sin saber quién cargó, abrió o registró, nadie confirma la anulación de un pago o un cobro | `CU210AnularCobroTest`, rama `claude/e14-cierre-entrega1-20261225` 239510470 | PASS, en rojo antes |
 | H2.S2.M11 | El mismo número de factura o documento escrito con otros espacios, signos o mayúsculas se rechaza, también si llegan dos a la vez | `CU103NumerosParecidosTest`, misma rama, d2dd5a59e y el commit que sigue | PASS: ERP completo, 0 fallas. La serie cuenta: «1-12» y «11-2» son dos |
 | H2.S2.M37 | El aviso de estado financiero generado dice si es provisorio o definitivo | `CU106DefinitivoTest`, rama `claude/e14-ficha-y-aviso-20261225` | PASS |
+| H2.S2.M35 | El control diario cuenta los documentos vigentes cuyo asiento Contabilidad revirtió a mano (`revertido_en_libro`) | `CU210AnulacionEnElLibroTest`, misma rama | PASS: ERP completo, 0 fallas |
 
 ## A medias
 ninguna
@@ -61,7 +62,7 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Resto de H2.S2, H2.S3 y H2.S4 (6 microtareas) | TODO | Nada, se sigue programando. La nota de crédito espera de E8 qué mes, a quién y cuánto; el IVA de compras, la función de E1 |
+| Resto de H2.S2, H2.S3 y H2.S4 (5 microtareas) | TODO | Nada, se sigue programando. La nota de crédito espera de E8 qué mes, a quién y cuánto; el IVA de compras, la función de E1 |
 | Entregas 2 a 7 | Sin descomponer: no cuentan en el total | Terminar la entrega 1 y las respuestas del usuario |
 
 ## Evidencia
@@ -108,7 +109,7 @@ En comprobantes de pago y números de devolución, «1-12» y «11-2» todavía 
 
 Los números de factura o documentos parecidos que ya estén cargados no se detectan: la regla frena sólo los nuevos.
 
-Si Contabilidad revierte a mano el asiento de un documento vigente, el ERP no lo avisa todavía (H2.S2.M35).
+Si Contabilidad revierte a mano el asiento de un documento vigente, el control diario lo cuenta en métricas y registro, sin decir cuál es; la pantalla no lo muestra.
 
 Una cuenta vieja con dinero anotado y sin la fila de su cobro devuelve un «cobrado» menor al repetir un cobro (P3 de R5).
 
