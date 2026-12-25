@@ -11,14 +11,12 @@ import bo.aportaya.identidad.aplicacion.CU04StepUp;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
-import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Function;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,13 +29,10 @@ class CU04EnfriamientoDelFactorTest {
     private CU04StepUp stepUp;
 
     @BeforeEach
-    @SuppressWarnings("unchecked")
     void armar() {
         var factor = mock(DesafioDeFactor.class);
         when(factor.emitir(eq(usuario), any())).thenReturn(UUID.randomUUID());
-        var datos = mock(Datos.class);
-        when(datos.conContexto(any(), any()))
-                .thenAnswer(i -> ((Function<Object, Object>) i.getArgument(1)).apply(null));
+        var datos = ContextoSinBase.datos();
         accesos = mock(AccesoRepositorio.class);
         when(accesos.factorActivo(any(), eq(usuario))).thenReturn(Optional.of("TOTP"));
         stepUp = new CU04StepUp(
