@@ -2328,9 +2328,9 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 - `clave_idempotencia`: la clave del pedido; reintentar devuelve el mismo cribado.
 - `creado_en`: cuándo se cribó.
 
-**Casos de uso que la nombran.** CU-143 Dar de alta un socio comercial con su expediente KYB
+**Casos de uso que la nombran.** CU-06 Revisión periódica de conocimiento del cliente · CU-143 Dar de alta un socio comercial con su expediente KYB
 
-**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. Reglas nombradas: `ck_cribado_contraparte_resuelto`, `ck_cribado_contraparte_persona`, `ck_cribado_contraparte_coincidencias_resultado`, `ck_cribado_contraparte_fuerza_coincidencia`.
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. Reglas nombradas: `ck_cribado_contraparte_resuelto`, `ck_cribado_contraparte_persona`, `ck_cribado_contraparte_coincidencias_resultado`, `ck_cribado_contraparte_fuerza_coincidencia`, `ck_cribado_contraparte_documento`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -2341,6 +2341,7 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 | `resultado` | VARCHAR(25) | `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`. | VARCHAR(25), obligatoria, índice b-tree. | NINGUNA |
 | `coincidencias` | SMALLINT | cuántas coincidencias encontró; cero o más. | SMALLINT, obligatoria. | NINGUNA |
 | `fuerza` | VARCHAR(10) | Atributo que representa fuerza en el modelo de `cribado_contraparte`. | VARCHAR(10), opcional. | NINGUNA |
+| `documento_comparado` | BOOLEAN | Atributo que representa documento comparado en el modelo de `cribado_contraparte`. | BOOLEAN, opcional, sensibilidad personal. | PERSONAL |
 | `versiones_listas` | VARCHAR(200) | qué versiones de las listas se consultaron. | VARCHAR(200), obligatoria. | NINGUNA |
 | `solicitado_por` | VARCHAR(40) | el servicio que lo pidió. | VARCHAR(40), obligatoria. | NINGUNA |
 | `resuelto_por` | UUID | el oficial que resolvió la coincidencia. | UUID, opcional, referencia a `usuario`. | NINGUNA |
@@ -2985,6 +2986,26 @@ Tenerlos como tablas convierte "sí, capacitamos" en un reporte con nombres y fe
 | `vigente_desde` | TIMESTAMPTZ | Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `actualizado_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre este registro. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `persona_por_cribar`
+
+**Qué es.** Una fila por cada verificación de identidad aprobada, mientras la persona espera su cribado y después.
+
+**Para qué sirve.** Que ninguna alta quede sin comparar con las listas aunque un servicio esté caído en ese momento.
+
+**Por qué existe.** El aviso de la verificación llega una vez. Anotarlo separa «me enteré» de «ya la cribé», y permite contar cuántas esperan.
+
+**Casos de uso que la nombran.** CU-06 Revisión periódica de conocimiento del cliente
+
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `usuario_id` | UUID | por valor, sin clave foránea entre servicios. La verificación no se repite. | UUID, obligatoria, índice b-tree. | NINGUNA |
+| `verificacion_id` | UUID | por valor, sin clave foránea entre servicios. La verificación no se repite. | UUID, obligatoria, restricción única. | NINGUNA |
+| `pedido_en` | TIMESTAMPTZ | cuándo llegó el aviso y cuándo se cribó; vacío mientras espera. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `cribada_en` | TIMESTAMPTZ | cuándo llegó el aviso y cuándo se cribó; vacío mientras espera. | TIMESTAMPTZ, opcional, índice b-tree. | NINGUNA |
+
 ### `plan_accion_riesgo`
 
 **Qué es.** Lo que se encontró mal y lo que se va a hacer al respecto.
@@ -3174,6 +3195,27 @@ Tenerlos como tablas convierte "sí, capacitamos" en un reporte con nombres y fe
 | `incluido_en_reporte_mensual` | CHAR(7) | Atributo que representa incluido en reporte mensual en el modelo de `reclamo_cliente`. | CHAR(7), opcional, índice b-tree. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), opcional, restricción única. | NINGUNA |
 | `conservar_hasta` | DATE | Atributo que representa conservar hasta en el modelo de `reclamo_cliente`. | DATE, obligatoria, índice b-tree. | NINGUNA |
+
+### `recorrido_de_lista`
+
+**Qué es.** El avance de volver a cribar a todas las personas cuando cambia una versión de las listas.
+
+**Para qué sirve.** Demostrar que una lista nueva se aplicó a todos y no solo a las altas nuevas.
+
+**Por qué existe.** El recorrido va de a tandas y puede cortarse: tiene que retomar donde quedó y avisar si no terminó.
+
+**Casos de uso que la nombran.** CU-06 Revisión periódica de conocimiento del cliente
+
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `versiones_listas` | VARCHAR(200) | qué versiones se aplicaron; hay un recorrido por cada una. | VARCHAR(200), obligatoria, restricción única. | NINGUNA |
+| `ultimo_usuario_id` | UUID | hasta dónde llegó y a cuántas miró. | UUID, opcional. | NINGUNA |
+| `personas` | INTEGER | hasta dónde llegó y a cuántas miró. | INTEGER, obligatoria. | NINGUNA |
+| `empezado_en` | TIMESTAMPTZ | sin fin, está a medias. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `terminado_en` | TIMESTAMPTZ | sin fin, está a medias. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `registro_operacion_relevante`
 

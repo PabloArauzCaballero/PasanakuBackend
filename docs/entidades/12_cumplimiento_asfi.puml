@@ -1010,6 +1010,25 @@ package "Prevencion AML: reglas, alertas, ROS y listas" {
     + revisar(decision, nota)
   }
 
+  class PersonaPorCribar <<AR>> {
+    - id: UUID
+    - usuarioId: UUID <<por valor: la persona (M1)>>
+    - verificacionId: UUID <<por valor: la verificacion aprobada (M16)>>
+    - pedidoEn: DateTime
+    - cribadaEn: DateTime
+  }
+
+  class RecorridoDeLista <<AR>> {
+    - id: UUID
+    - versionesListas: String
+    - ultimoUsuarioId: UUID <<hasta donde llego>>
+    - personas: Integer
+    - empezadoEn: DateTime
+    - terminadoEn: DateTime
+    --
+    + estaTerminado(): Boolean
+  }
+
   class CribadoContraparte <<AR>> {
     - id: UUID
     - tipoContraparte: String <<BENEFICIARIO_FINAL | PERSONA_JURIDICA | PERSONA_NATURAL>>
@@ -1018,6 +1037,7 @@ package "Prevencion AML: reglas, alertas, ROS y listas" {
     - resultado: String <<SIN_COINCIDENCIA | COINCIDENCIA_POTENCIAL | CONFIRMADA | DESCARTADA>>
     - coincidencias: Integer
     - fuerza: String <<A_REVISAR | FUERTE>>
+    - documentoComparado: Boolean <<si es una persona: si se pudo comparar su documento>>
     - versionesListas: String <<que versiones de listas se consultaron>>
     - solicitadoPor: String <<servicio que lo pidio>>
     - resueltoPor: UUID
@@ -2069,6 +2089,7 @@ entity "cribado_contraparte" as cribcon {
   resultado : VARCHAR(25) <<CK, IDX>>
   coincidencias : SMALLINT <<CK: >= 0>>
   fuerza : VARCHAR(10) <<CK, NULL>>
+  documento_comparado : BOOLEAN <<NULL>>
   versiones_listas : VARCHAR(200)
   solicitado_por : VARCHAR(40)
   # resuelto_por : UUID <<FK, NULL>>
@@ -2084,6 +2105,37 @@ note bottom of cribcon
   No guarda nombres ni documentos: solo el resultado y
   que versiones se consultaron. Una COINCIDENCIA_POTENCIAL
   la resuelve un oficial de cumplimiento (R-UIF-14).
+end note
+
+entity "persona_por_cribar" as persporcrib {
+  * id : UUID <<PK>>
+  --
+  usuario_id : UUID <<IDX>>
+  verificacion_id : UUID <<UQ>>
+  pedido_en : TIMESTAMPTZ
+  cribada_en : TIMESTAMPTZ <<NULL, IDX>>
+}
+
+note bottom of persporcrib
+  Una fila por verificacion de identidad aprobada: la persona
+  espera su cribado. Se anota al llegar el aviso y se resuelve
+  aparte, asi una dependencia caida no pierde a nadie.
+end note
+
+entity "recorrido_de_lista" as recorlista {
+  * id : UUID <<PK>>
+  --
+  versiones_listas : VARCHAR(200) <<UQ>>
+  ultimo_usuario_id : UUID <<NULL>>
+  personas : INTEGER <<CK: >= 0>>
+  empezado_en : TIMESTAMPTZ
+  terminado_en : TIMESTAMPTZ <<NULL>>
+}
+
+note bottom of recorlista
+  El avance de volver a cribar a todas las personas con una
+  version de listas. Retoma desde ultimo_usuario_id. Sin
+  terminado_en, el recorrido esta a medias (ALR-08).
 end note
 
 note bottom of alertcump

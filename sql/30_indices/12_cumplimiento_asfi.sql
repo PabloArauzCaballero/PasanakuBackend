@@ -503,3 +503,15 @@ CREATE INDEX IF NOT EXISTS ix_cribado_contraparte_resultado
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cribado_contraparte_clave_idempotencia
   ON cumplimiento.cribado_contraparte (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_persona_por_cribar_usuario_id
+  ON cumplimiento.persona_por_cribar (usuario_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_persona_por_cribar_verificacion_id
+  ON cumplimiento.persona_por_cribar (verificacion_id);
+
+CREATE INDEX IF NOT EXISTS ix_persona_por_cribar_cribada_en
+  ON cumplimiento.persona_por_cribar (cribada_en);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_recorrido_de_lista_versiones_listas
+  ON cumplimiento.recorrido_de_lista (versiones_listas);

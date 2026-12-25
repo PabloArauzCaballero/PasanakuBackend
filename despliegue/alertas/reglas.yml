@@ -19,6 +19,8 @@ parametros:
   uif_dias: 35              # dias hacia atras que revisa el control de operaciones (sintetico)
   uif_pendiente_horas: 4    # horas que una operacion puede seguir sin medir: se mira el mismo dia (sintetico)
   uif_sin_recibir_minutos: 5 # minutos que una operacion confirmada puede tardar en llegar (orquestadora, 2026-12-25)
+  cribado_espera_minutos: 30 # minutos que una persona puede esperar su control de alta (sintetico)
+  cribado_recorrido_horas: 4 # horas que puede durar el recorrido de todas las personas (sintetico)
 
 reglas:
   - id: ALR-01
@@ -146,6 +148,29 @@ reglas:
       SELECT 'anteriores_informativo', (SELECT count(*) FROM cumplimiento.operacion_evaluada_uif
              WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL')
                AND fecha_operacion < (SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo)), (SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo)
+
+  - id: ALR-08
+    nombre: recorrido_a_medias
+    descripcion: >-
+      Un control de cumplimiento sobre personas quedo a medias: hay altas que lo esperan hace mas de :cribado_espera_minutos
+      minutos, o el recorrido de todas las personas lleva mas de :cribado_recorrido_horas horas sin terminar. La evidencia son
+      conteos y nunca nombra una persona.
+    severidad: CRITICA
+    responsable_rol: OFICIAL_CUMPLIMIENTO
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_RECORRIDO_INCOMPLETO
+    runbook: docs/operacion/alarmas/ALR-08-recorrido-a-medias.md
+    detector: |
+      SELECT (SELECT count(*) FROM cumplimiento.persona_por_cribar
+             WHERE cribada_en IS NULL AND pedido_en < now() - make_interval(mins => :cribado_espera_minutos))
+           + (SELECT count(*) FROM (SELECT terminado_en, empezado_en FROM cumplimiento.recorrido_de_lista ORDER BY empezado_en DESC LIMIT 1) r
+             WHERE r.terminado_en IS NULL AND r.empezado_en < now() - make_interval(hours => :cribado_recorrido_horas))
+    evidencia: |
+      SELECT 'altas_en_espera' AS motivo, (SELECT count(*) FROM cumplimiento.persona_por_cribar
+             WHERE cribada_en IS NULL AND pedido_en < now() - make_interval(mins => :cribado_espera_minutos)) AS cuantas
+      UNION ALL
+      SELECT 'recorrido_sin_terminar', (SELECT count(*) FROM (SELECT terminado_en, empezado_en FROM cumplimiento.recorrido_de_lista ORDER BY empezado_en DESC LIMIT 1) r
+             WHERE r.terminado_en IS NULL AND r.empezado_en < now() - make_interval(hours => :cribado_recorrido_horas))
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

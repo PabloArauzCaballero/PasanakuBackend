@@ -2092,7 +2092,10 @@ ALTER TABLE cumplimiento.cribado_contraparte
   ADD CONSTRAINT ck_cribado_contraparte_coincidencias_resultado CHECK (
         (resultado = 'SIN_COINCIDENCIA') = (coincidencias = 0)),
   -- la fuerza dice cuánto coincide: un cribado limpio no la tiene
-  ADD CONSTRAINT ck_cribado_contraparte_fuerza_coincidencia CHECK (fuerza IS NULL OR coincidencias > 0);
+  ADD CONSTRAINT ck_cribado_contraparte_fuerza_coincidencia CHECK (fuerza IS NULL OR coincidencias > 0),
+  -- de una persona siempre se dice si su documento se pudo comparar: «sin comparar» no es «limpia»
+  ADD CONSTRAINT ck_cribado_contraparte_documento CHECK (
+        tipo_contraparte <> 'PERSONA_NATURAL' OR documento_comparado IS NOT NULL);
 
 -- R-UIF-14 · la decision de cumplimiento no se reescribe (H6 de R0 #620; regla 90.2.7): la unica
 -- transicion es COINCIDENCIA_POTENCIAL -> CONFIRMADA | DESCARTADA, con quien y cuando (el CHECK de
@@ -2106,10 +2109,10 @@ BEGIN
   IF NEW.resultado NOT IN ('CONFIRMADA', 'DESCARTADA') THEN
     RAISE EXCEPTION 'R-UIF-14: una coincidencia potencial solo se resuelve como CONFIRMADA o DESCARTADA (cribado %)', OLD.id;
   END IF;
-  IF (NEW.id, NEW.tipo_contraparte, NEW.referencia_id, NEW.usuario_id, NEW.coincidencias, NEW.fuerza,
+  IF (NEW.id, NEW.tipo_contraparte, NEW.referencia_id, NEW.usuario_id, NEW.coincidencias, NEW.fuerza, NEW.documento_comparado,
       NEW.versiones_listas, NEW.solicitado_por, NEW.clave_idempotencia, NEW.creado_en)
      IS DISTINCT FROM
-     (OLD.id, OLD.tipo_contraparte, OLD.referencia_id, OLD.usuario_id, OLD.coincidencias, OLD.fuerza,
+     (OLD.id, OLD.tipo_contraparte, OLD.referencia_id, OLD.usuario_id, OLD.coincidencias, OLD.fuerza, OLD.documento_comparado,
       OLD.versiones_listas, OLD.solicitado_por, OLD.clave_idempotencia, OLD.creado_en) THEN
     RAISE EXCEPTION 'R-UIF-14: al resolver el cribado % solo cambian resultado, resuelto_por y resuelto_en', OLD.id;
   END IF;

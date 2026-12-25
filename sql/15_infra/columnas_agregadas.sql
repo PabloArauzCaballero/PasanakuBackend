@@ -33,6 +33,8 @@ ALTER TABLE catalogo.tipo_cambio ADD COLUMN IF NOT EXISTS fuente_url VARCHAR(500
 COMMENT ON COLUMN catalogo.tipo_cambio.fuente_url IS 'NULL';
 ALTER TABLE cumplimiento.beneficiario_final ADD COLUMN IF NOT EXISTS sustituido_en TIMESTAMPTZ;
 COMMENT ON COLUMN cumplimiento.beneficiario_final.sustituido_en IS 'NULL';
+ALTER TABLE cumplimiento.cribado_contraparte ADD COLUMN IF NOT EXISTS documento_comparado BOOLEAN;
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.documento_comparado IS 'NULL';
 ALTER TABLE cumplimiento.cribado_contraparte ADD COLUMN IF NOT EXISTS fuerza VARCHAR(10);
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_fuerza;
 ALTER TABLE cumplimiento.cribado_contraparte ADD CONSTRAINT ck_cribado_contraparte_fuerza CHECK (fuerza IN ('A_REVISAR', 'FUERTE'));

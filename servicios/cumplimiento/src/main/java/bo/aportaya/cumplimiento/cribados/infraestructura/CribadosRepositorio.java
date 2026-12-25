@@ -24,6 +24,7 @@ public class CribadosRepositorio {
             String resultado,
             int coincidencias,
             String fuerza,
+            Boolean documentoComparado,
             String versionesListas,
             String solicitadoPor,
             String clave,
@@ -56,9 +57,9 @@ public class CribadosRepositorio {
         return dsl.execute(
                         """
                         INSERT INTO cumplimiento.cribado_contraparte
-                            (id, tipo_contraparte, referencia_id, usuario_id, resultado, coincidencias, fuerza,
+                            (id, tipo_contraparte, referencia_id, usuario_id, resultado, coincidencias, fuerza, documento_comparado,
                              versiones_listas, solicitado_por, clave_idempotencia, creado_en)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::timestamptz)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?::boolean, ?, ?, ?, ?::timestamptz)
                         ON CONFLICT (clave_idempotencia) DO NOTHING
                         """,
                         UUID.randomUUID(),
@@ -68,6 +69,7 @@ public class CribadosRepositorio {
                         nuevo.resultado(),
                         (short) nuevo.coincidencias(),
                         nuevo.fuerza(),
+                        nuevo.documentoComparado(),
                         nuevo.versionesListas(),
                         nuevo.solicitadoPor(),
                         nuevo.clave(),

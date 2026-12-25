@@ -126,6 +126,7 @@ public class CU143CribarContraparte {
                             veredicto.resultado().name(),
                             veredicto.coincidencias(),
                             veredicto.fuerzaGuardada(),
+                            null,
                             vigentes.versiones(),
                             SOLICITANTE,
                             claveGuardada,

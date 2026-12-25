@@ -39,7 +39,12 @@ class AlarmasContratoTest {
             List.of("sintomas", "diagnostico", "acciones seguras", "recuperacion", "validacion", "escalamiento");
     private static final Set<String> SEVERIDADES = Set.of("CRITICA", "ALTA", "NORMAL");
     private static final Set<String> TIPOS_ESPERADOS = Set.of(
-            "brecha_de_caja", "atraso_de_aportes", "cola_detenida", "conciliacion_vencida", "control_de_operaciones");
+            "brecha_de_caja",
+            "atraso_de_aportes",
+            "cola_detenida",
+            "conciliacion_vencida",
+            "control_de_operaciones",
+            "recorrido_a_medias");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");
@@ -65,7 +70,7 @@ class AlarmasContratoTest {
 
     @Test
     @DisplayName(
-            "estan las cinco alarmas: brecha de caja, atraso, cola detenida, conciliacion vencida y control de operaciones")
+            "estan las seis alarmas: brecha de caja, atraso, cola detenida, conciliacion vencida, operaciones y recorrido")
     void estanTodas() {
         assertThat(reglas().stream().map(r -> (String) r.get("nombre")).collect(Collectors.toSet()))
                 .isEqualTo(TIPOS_ESPERADOS);
@@ -168,20 +173,24 @@ class AlarmasContratoTest {
     }
 
     @Test
-    @DisplayName(
-            "reserva: la alarma del control de operaciones solo cuenta; no nombra personas, operaciones ni importes")
-    void elControlDeOperacionesNoIdentifica() {
-        var regla = reglas().stream()
-                .filter(r -> "ALR-07".equals(r.get("id")))
-                .findFirst()
-                .orElseThrow();
+    @DisplayName("reserva: las alarmas de cumplimiento solo cuentan; no nombran personas, operaciones ni importes")
+    void lasDeCumplimientoNoIdentifican() {
+        for (String id : List.of("ALR-07", "ALR-08")) {
+            soloCuenta(reglas().stream()
+                    .filter(r -> id.equals(r.get("id")))
+                    .findFirst()
+                    .orElseThrow());
+        }
+    }
+
+    private static void soloCuenta(Map<String, Object> regla) {
         String evidencia = String.valueOf(regla.get("evidencia"));
         assertThat(evidencia).doesNotContain("usuario_id", "monto", "left(", "formulario AS", "r.formulario");
         assertThat(evidencia.lines().filter(l -> l.startsWith("SELECT")))
                 .as("cada fila es un motivo y un conteo")
                 .allMatch(l -> l.matches("SELECT '[a-z_]+'( AS motivo)?, \\(SELECT count\\(\\*\\) FROM .*"));
         assertThat(String.valueOf(regla.get("evento_notificable")).toLowerCase(java.util.Locale.ROOT))
-                .doesNotContain("uif", "umbral", "sospech");
+                .doesNotContain("uif", "umbral", "sospech", "lista", "cribado");
     }
 
     @Test

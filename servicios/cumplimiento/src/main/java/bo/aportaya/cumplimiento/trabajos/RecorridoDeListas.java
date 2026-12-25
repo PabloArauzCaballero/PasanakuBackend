@@ -1,14 +1,17 @@
 package bo.aportaya.cumplimiento.trabajos;
 
 import bo.aportaya.cumplimiento.cribados.aplicacion.CribarPendientes;
+import bo.aportaya.cumplimiento.cribados.aplicacion.CribarPersonas;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas.ListasNoDisponibles;
+import bo.aportaya.cumplimiento.cribados.dominio.FuentesDelCribado.NoDisponible;
+import java.util.function.IntSupplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** El disparador de {@link CribarPendientes}. No decide nada; correr en dos replicas a la vez no duplica cribados. */
+/** El disparador de {@link CribarPendientes} y {@link CribarPersonas}. No decide nada; correr en dos replicas a la vez no duplica cribados. */
 @Component
 @ConditionalOnProperty(name = "cumplimiento.cribado.recorrido.habilitado", havingValue = "true", matchIfMissing = true)
 public class RecorridoDeListas {
@@ -16,22 +19,31 @@ public class RecorridoDeListas {
     private static final Logger LOG = LoggerFactory.getLogger(RecorridoDeListas.class);
 
     private final CribarPendientes pendientes;
+    private final CribarPersonas personas;
 
-    public RecorridoDeListas(CribarPendientes pendientes) {
+    public RecorridoDeListas(CribarPendientes pendientes, CribarPersonas personas) {
         this.pendientes = pendientes;
+        this.personas = personas;
     }
 
     @Scheduled(
             initialDelayString = "${cumplimiento.cribado.recorrido.cada}",
             fixedDelayString = "${cumplimiento.cribado.recorrido.cada}")
     public void correr() {
+        // Cada parte por separado: que falle una no deja sin hacer las otras. Primero, quien esta esperando su alta.
+        intentar("personas en espera", personas::pedidas);
+        intentar("beneficiarios finales", pendientes::beneficiarios);
+        intentar("todas las personas", personas::todas);
+    }
+
+    private static void intentar(String que, IntSupplier parte) {
         try {
-            int hechos = pendientes.beneficiarios();
+            int hechos = parte.getAsInt();
             if (hechos > 0) {
-                LOG.info("recorrido de listas: {} cribados", hechos);
+                LOG.info("cribado de {}: {}", que, hechos);
             }
-        } catch (ListasNoDisponibles caidas) {
-            LOG.warn("recorrido de listas: las listas no estan disponibles; se reintenta");
+        } catch (ListasNoDisponibles | NoDisponible caida) {
+            LOG.warn("cribado de {}: una fuente no esta disponible; se reintenta", que);
         }
     }
 }

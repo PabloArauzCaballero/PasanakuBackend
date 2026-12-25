@@ -7,7 +7,7 @@ clase: CribadoContraparte
 modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 12
+columnas: 14
 fk_salientes: 2
 fk_entrantes: 0
 append_only: false
@@ -27,6 +27,8 @@ append_only: false
 | `usuario_id` | UUID | FK IDX | sí | FK, NULL, IDX |
 | `resultado` | VARCHAR(25) | IDX | no | CK, IDX |
 | `coincidencias` | SMALLINT | — | no | CK: >= 0 |
+| `fuerza` | VARCHAR(10) | — | sí | CK, NULL |
+| `documento_comparado` | BOOLEAN | — | sí | NULL |
 | `versiones_listas` | VARCHAR(200) | — | no | — |
 | `solicitado_por` | VARCHAR(40) | — | no | — |
 | `resuelto_por` | UUID | FK | sí | FK, NULL |
@@ -40,6 +42,8 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
+| `ck_cribado_contraparte_documento` | CHECK | `documento_comparado`, `tipo_contraparte` |
+| `ck_cribado_contraparte_fuerza_coincidencia` | CHECK | `coincidencias`, `fuerza` |
 | `ck_cribado_contraparte_persona` | CHECK | `tipo_contraparte`, `usuario_id` |
 | `ck_cribado_contraparte_resuelto` | CHECK | `resuelto_en`, `resuelto_por`, `resultado` |
 

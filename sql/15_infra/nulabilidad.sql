@@ -187,6 +187,7 @@ ALTER TABLE cumplimiento.contrato_tercero ALTER COLUMN nit DROP NOT NULL;
 ALTER TABLE cumplimiento.contrato_tercero ALTER COLUMN responsable_id DROP NOT NULL;
 ALTER TABLE cumplimiento.contrato_tercero ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE cumplimiento.control_interno ALTER COLUMN responsable_id DROP NOT NULL;
+ALTER TABLE cumplimiento.cribado_contraparte ALTER COLUMN documento_comparado DROP NOT NULL;
 ALTER TABLE cumplimiento.cribado_contraparte ALTER COLUMN fuerza DROP NOT NULL;
 ALTER TABLE cumplimiento.cribado_contraparte ALTER COLUMN resuelto_en DROP NOT NULL;
 ALTER TABLE cumplimiento.cribado_contraparte ALTER COLUMN resuelto_por DROP NOT NULL;
@@ -265,6 +266,7 @@ ALTER TABLE cumplimiento.operacion_evaluada_uif ALTER COLUMN monto_equivalente_u
 ALTER TABLE cumplimiento.operacion_evaluada_uif ALTER COLUMN tipo_cambio_aplicado DROP NOT NULL;
 ALTER TABLE cumplimiento.operacion_evaluada_uif ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE cumplimiento.perfil_transaccional ALTER COLUMN codigo_ciiu DROP NOT NULL;
+ALTER TABLE cumplimiento.persona_por_cribar ALTER COLUMN cribada_en DROP NOT NULL;
 ALTER TABLE cumplimiento.plan_accion_riesgo ALTER COLUMN evento_riesgo_id DROP NOT NULL;
 ALTER TABLE cumplimiento.plan_accion_riesgo ALTER COLUMN evidencia_url DROP NOT NULL;
 ALTER TABLE cumplimiento.plan_accion_riesgo ALTER COLUMN fecha_cierre DROP NOT NULL;
@@ -292,6 +294,8 @@ ALTER TABLE cumplimiento.reclamo_cliente ALTER COLUMN responsable_id DROP NOT NU
 ALTER TABLE cumplimiento.reclamo_cliente ALTER COLUMN respuesta DROP NOT NULL;
 ALTER TABLE cumplimiento.reclamo_cliente ALTER COLUMN resultado DROP NOT NULL;
 ALTER TABLE cumplimiento.reclamo_cliente ALTER COLUMN ticket_soporte_id DROP NOT NULL;
+ALTER TABLE cumplimiento.recorrido_de_lista ALTER COLUMN terminado_en DROP NOT NULL;
+ALTER TABLE cumplimiento.recorrido_de_lista ALTER COLUMN ultimo_usuario_id DROP NOT NULL;
 ALTER TABLE cumplimiento.registro_operacion_relevante ALTER COLUMN declaracion_origen_fondos_id DROP NOT NULL;
 ALTER TABLE cumplimiento.registro_operacion_relevante ALTER COLUMN destino_declarado DROP NOT NULL;
 ALTER TABLE cumplimiento.registro_operacion_relevante ALTER COLUMN motivo_exencion DROP NOT NULL;

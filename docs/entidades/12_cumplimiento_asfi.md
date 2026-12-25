@@ -543,6 +543,38 @@ La persona titular no puede leerla: cae en la política reservada, como todo lo 
 
 ---
 
+### `PersonaPorCribar` / `persona_por_cribar`
+
+**Qué es.** Una fila por cada verificación de identidad aprobada, mientras la persona espera su cribado y después.
+
+**Para qué sirve (negocio).** Que ninguna alta quede sin comparar con las listas aunque un servicio esté caído en ese momento.
+
+**Por qué debe existir.** El aviso de la verificación llega una vez. Anotarlo separa «me enteré» de «ya la cribé», y permite
+contar cuántas esperan.
+
+**A nivel de sistema.**
+
+- `usuario_id` y `verificacion_id`: por valor, sin clave foránea entre servicios. La verificación no se repite.
+- `pedido_en` y `cribada_en`: cuándo llegó el aviso y cuándo se cribó; vacío mientras espera.
+
+---
+
+### `RecorridoDeLista` / `recorrido_de_lista`
+
+**Qué es.** El avance de volver a cribar a todas las personas cuando cambia una versión de las listas.
+
+**Para qué sirve (negocio).** Demostrar que una lista nueva se aplicó a todos y no solo a las altas nuevas.
+
+**Por qué debe existir.** El recorrido va de a tandas y puede cortarse: tiene que retomar donde quedó y avisar si no terminó.
+
+**A nivel de sistema.**
+
+- `versiones_listas`: qué versiones se aplicaron; hay un recorrido por cada una.
+- `ultimo_usuario_id` y `personas`: hasta dónde llegó y a cuántas miró.
+- `empezado_en` y `terminado_en`: sin fin, está a medias.
+
+---
+
 ### `CribadoContraparte` / `cribado_contraparte`
 
 **Qué es.** El cribado de una contraparte (hoy: un socio comercial y su representante legal) contra las

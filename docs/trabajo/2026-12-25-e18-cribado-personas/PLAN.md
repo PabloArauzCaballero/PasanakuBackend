@@ -67,10 +67,10 @@
 | H2.S1.M1 | Lectura de nombre y nacimiento en `identidad` | Solo cumplimiento, por páginas y con rastro; otros roles 403 | `:servicios:identidad:webTest` e `integrationTest` del caso → verde | TODO |
 | H2.S1.M5 | Huellas del documento en `kyc` | Al capturar quedan las dos, con el id de la clave; sin clave no arranca fuera de local | `:servicios:kyc:integrationTest --tests '*HuellasDelDocumento*'` → verde | TODO |
 | H2.S1.M6 | Consulta de coincidencias en `kyc` | Tope por tanda, rastro, solo ids; otros roles 403 | `:servicios:kyc:webTest` y pacto de los dos lados → verde | TODO |
-| H2.S1.M7 | «Documento sin comparar» | Sin huella nueva la persona se cuenta aparte y no queda limpia | `:servicios:cumplimiento:integrationTest --tests '*DocumentoSinComparar*'` → verde | TODO |
-| H2.S1.M2 | Cribado al verificarse la identidad | Oyente idempotente; listas caídas: no se habilita y se reintenta | `integrationTest --tests '*CribadoEnElAlta*'` → verde | TODO |
-| H2.S1.M3 | Recorrido por versión nueva | En lotes, retoma donde quedó, no repite | `integrationTest --tests '*RecorridoDeLista*'` → verde | TODO |
-| H2.S1.M4 | Alarma si queda a medias | Suena, no se repite, se resuelve; solo cuenta | `ensayo_alarmas.sh` → PASS | TODO |
+| H2.S1.M7 | «Documento sin comparar» | Sin huella nueva la persona se cuenta aparte y no queda limpia | `:servicios:cumplimiento:integrationTest --tests '*CribadoDePersonas*'` → verde | HECHO |
+| H2.S1.M2 | Cribado al verificarse la identidad | Oyente idempotente; listas caídas: no se habilita y se reintenta | `integrationTest --tests '*CribadoDePersonas*'` → verde | HECHO |
+| H2.S1.M3 | Recorrido por versión nueva | En lotes, retoma donde quedó, no repite | `integrationTest --tests '*CribadoDePersonas*'` → verde | HECHO |
+| H2.S1.M4 | Alarma si queda a medias | Suena, no se repite, se resuelve; solo cuenta | `ensayo_alarmas.sh` → PASS | HECHO |
 
 ## H3 — Frenar las salidas sin decir el motivo
 **CA:** dada una coincidencia fuerte, cuando la persona retira, transfiere o cobra un turno, entonces el dinero no sale y la respuesta no lo delata.

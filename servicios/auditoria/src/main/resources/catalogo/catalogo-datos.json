@@ -77,12 +77,12 @@
   {
    "nombre": "cumplimiento",
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
-   "tablas": 55,
-   "tablasDeNegocio": 52,
-   "columnas": 643,
+   "tablas": 57,
+   "tablasDeNegocio": 54,
+   "columnas": 655,
    "relaciones": 112,
    "appendOnly": 5,
-   "conDatosPersonales": 12,
+   "conDatosPersonales": 13,
    "servicio": "cumplimiento"
   },
   {
@@ -18311,7 +18311,8 @@
     "ck_cribado_contraparte_resuelto",
     "ck_cribado_contraparte_persona",
     "ck_cribado_contraparte_coincidencias_resultado",
-    "ck_cribado_contraparte_fuerza_coincidencia"
+    "ck_cribado_contraparte_fuerza_coincidencia",
+    "ck_cribado_contraparte_documento"
    ],
    "columnas": [
     {
@@ -18385,6 +18386,16 @@
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(10), opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "documento_comparado",
+     "tipo": "BOOLEAN",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa documento comparado en el modelo de cribado_contraparte.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, opcional, sensibilidad personal.",
+     "sensibilidad": "PERSONAL"
     },
     {
      "nombre": "versiones_listas",
@@ -18475,14 +18486,19 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. Reglas nombradas: ck_cribado_contraparte_resuelto, ck_cribado_contraparte_persona, ck_cribado_contraparte_coincidencias_resultado, ck_cribado_contraparte_fuerza_coincidencia.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. Reglas nombradas: ck_cribado_contraparte_resuelto, ck_cribado_contraparte_persona, ck_cribado_contraparte_coincidencias_resultado, ck_cribado_contraparte_fuerza_coincidencia, ck_cribado_contraparte_documento.",
    "clasificacion": {
-    "personales": 0,
+    "personales": 1,
     "financieros": 0,
     "secretos": 0,
     "derivados": 0
    },
    "operaciones": [
+    {
+     "casoDeUso": "CU-06",
+     "titulo": "Revisión periódica de conocimiento del cliente",
+     "endpoints": []
+    },
     {
      "casoDeUso": "CU-143",
      "titulo": "Dar de alta un socio comercial con su expediente KYB",
@@ -24124,6 +24140,93 @@
    ]
   },
   {
+   "tabla": "persona_por_cribar",
+   "esquema": "cumplimiento",
+   "tipo": "NEGOCIO",
+   "modulo": "12",
+   "nombreModulo": "Cumplimiento Regulatorio y Consumidor Financiero",
+   "servicio": "cumplimiento",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Una fila por cada verificación de identidad aprobada, mientras la persona espera su cribado y después.",
+    "negocio": "Que ninguna alta quede sin comparar con las listas aunque un servicio esté caído en ese momento.",
+    "porQue": "El aviso de la verificación llega una vez. Anotarlo separa «me enteré» de «ya la cribé», y permite contar cuántas esperan."
+   },
+   "notaDeSistema": "- usuario_id y verificacion_id: por valor, sin clave foránea entre servicios. La verificación no se repite.\n- pedido_en y cribada_en: cuándo llegó el aviso y cuándo se cribó; vacío mientras espera.",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "por valor, sin clave foránea entre servicios. La verificación no se repite.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "verificacion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "por valor, sin clave foránea entre servicios. La verificación no se repite.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "pedido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo llegó el aviso y cuándo se cribó; vacío mientras espera.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cribada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cuándo llegó el aviso y cuándo se cribó; vacío mientras espera.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-06",
+     "titulo": "Revisión periódica de conocimiento del cliente",
+     "endpoints": []
+    }
+   ]
+  },
+  {
    "tabla": "plan_accion_riesgo",
    "esquema": "cumplimiento",
    "tipo": "NEGOCIO",
@@ -25711,6 +25814,103 @@
        "operationId": "procesarRespuestaEntrante"
       }
      ]
+    }
+   ]
+  },
+  {
+   "tabla": "recorrido_de_lista",
+   "esquema": "cumplimiento",
+   "tipo": "NEGOCIO",
+   "modulo": "12",
+   "nombreModulo": "Cumplimiento Regulatorio y Consumidor Financiero",
+   "servicio": "cumplimiento",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "El avance de volver a cribar a todas las personas cuando cambia una versión de las listas.",
+    "negocio": "Demostrar que una lista nueva se aplicó a todos y no solo a las altas nuevas.",
+    "porQue": "El recorrido va de a tandas y puede cortarse: tiene que retomar donde quedó y avisar si no terminó."
+   },
+   "notaDeSistema": "- versiones_listas: qué versiones se aplicaron; hay un recorrido por cada una.\n- ultimo_usuario_id y personas: hasta dónde llegó y a cuántas miró.\n- empezado_en y terminado_en: sin fin, está a medias.",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "versiones_listas",
+     "tipo": "VARCHAR(200)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "qué versiones se aplicaron; hay un recorrido por cada una.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(200), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "ultimo_usuario_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "hasta dónde llegó y a cuántas miró.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "personas",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "hasta dónde llegó y a cuántas miró.",
+     "origenNegocio": "ficha",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "empezado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "sin fin, está a medias.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "terminado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "sin fin, está a medias.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-06",
+     "titulo": "Revisión periódica de conocimiento del cliente",
+     "endpoints": []
     }
    ]
   },

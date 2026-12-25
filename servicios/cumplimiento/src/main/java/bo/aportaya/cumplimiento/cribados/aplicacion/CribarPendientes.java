@@ -93,6 +93,7 @@ public class CribarPendientes {
                 veredicto.resultado().name(),
                 veredicto.coincidencias(),
                 veredicto.fuerzaGuardada(),
+                null,
                 vigentes.versiones(),
                 SOLICITANTE,
                 clave(b.id(), vigentes.versiones()),

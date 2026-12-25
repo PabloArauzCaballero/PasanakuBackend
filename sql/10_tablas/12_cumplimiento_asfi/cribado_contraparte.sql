@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS cumplimiento.cribado_contraparte (
   resultado                          VARCHAR(25) NOT NULL,
   coincidencias                      SMALLINT NOT NULL,
   fuerza                             VARCHAR(10),
+  documento_comparado                BOOLEAN,
   versiones_listas                   VARCHAR(200) NOT NULL,
   solicitado_por                     VARCHAR(40) NOT NULL,
   resuelto_por                       UUID,

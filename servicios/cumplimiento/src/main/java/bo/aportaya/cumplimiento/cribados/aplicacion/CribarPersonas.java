@@ -1,0 +1,219 @@
+package bo.aportaya.cumplimiento.cribados.aplicacion;
+
+import bo.aportaya.cumplimiento.cribados.dominio.Cotejo;
+import bo.aportaya.cumplimiento.cribados.dominio.DocumentosEnKyc;
+import bo.aportaya.cumplimiento.cribados.dominio.DocumentosEnKyc.Coincidencia;
+import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
+import bo.aportaya.cumplimiento.cribados.dominio.NombreNormalizado;
+import bo.aportaya.cumplimiento.cribados.dominio.PersonasDeIdentidad;
+import bo.aportaya.cumplimiento.cribados.dominio.PersonasDeIdentidad.Persona;
+import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio;
+import bo.aportaya.cumplimiento.cribados.infraestructura.PersonasPorCribarRepositorio;
+import bo.aportaya.cumplimiento.cribados.infraestructura.PersonasPorCribarRepositorio.Pedida;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.DocumentoNormalizado.Comparacion;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
+import java.nio.charset.StandardCharsets;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import org.jooq.DSLContext;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * Condicion 125 · criba a las personas: a cada una al aprobarse su identidad y a todas cuando cambia una lista.
+ *
+ * <p>Las lecturas de otros servicios van fuera de la transaccion; el cribado y el avance se guardan juntos. Si las listas,
+ * identidad o kyc no contestan, la excepcion corta la corrida y lo que falta sigue pendiente: nadie queda por limpio. Quien no
+ * tiene un documento comparable queda con {@code documento_comparado = false}, que tampoco es limpio.
+ */
+@Service
+public class CribarPersonas {
+
+    private static final UUID PROCESO = UUID.fromString("00000000-0000-0000-0000-000000000125");
+
+    private final Datos datos;
+    private final TransactionTemplate transaccion;
+    private final CribadosRepositorio cribados;
+    private final PersonasPorCribarRepositorio esperas;
+    private final FuenteDeListas listas;
+    private final PersonasDeIdentidad identidad;
+    private final DocumentosEnKyc kyc;
+    private final Reloj reloj;
+    private final double umbralDeSimilitud;
+    private final int porTanda;
+    private final int tandasPorCorrida;
+
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    public CribarPersonas(
+            Datos datos,
+            TransactionTemplate transaccion,
+            CribadosRepositorio cribados,
+            PersonasPorCribarRepositorio esperas,
+            FuenteDeListas listas,
+            PersonasDeIdentidad identidad,
+            DocumentosEnKyc kyc,
+            Reloj reloj,
+            @Value("${cumplimiento.cribado.umbral-similitud}") double umbralDeSimilitud,
+            @Value("${cumplimiento.cribado.recorrido.por-tanda}") int porTanda,
+            @Value("${cumplimiento.cribado.recorrido.tandas-por-corrida}") int tandasPorCorrida) {
+        this.datos = datos;
+        this.transaccion = transaccion;
+        this.cribados = cribados;
+        this.esperas = esperas;
+        this.listas = listas;
+        this.identidad = identidad;
+        this.kyc = kyc;
+        this.reloj = reloj;
+        this.umbralDeSimilitud = umbralDeSimilitud;
+        this.porTanda = porTanda;
+        this.tandasPorCorrida = tandasPorCorrida;
+    }
+
+    /** Las que esperan por una verificacion aprobada. @return cuantas cribo */
+    public int pedidas() {
+        Optional<Comparador> comparador = Optional.empty();
+        Optional<UUID> tras = Optional.empty();
+        int hechas = 0;
+        for (int tanda = 0; tanda < tandasPorCorrida; tanda++) {
+            Optional<UUID> desde = tras;
+            List<Pedida> pendientes = enBase(dsl -> esperas.pendientes(dsl, desde, porTanda));
+            if (pendientes.isEmpty()) {
+                break;
+            }
+            Comparador c = comparador.orElseGet(this::comparador);
+            comparador = Optional.of(c);
+            Map<UUID, Persona> personas =
+                    identidad.de(pendientes.stream().map(Pedida::usuarioId).collect(Collectors.toSet())).stream()
+                            .collect(Collectors.toMap(Persona::usuarioId, p -> p));
+            Set<UUID> sinComparar = kyc.sinComparar(personas.keySet());
+            hechas += enBase(dsl -> {
+                int n = 0;
+                for (Pedida p : pendientes) {
+                    Persona persona = personas.get(p.usuarioId());
+                    if (persona != null) {
+                        cribados.insertar(
+                                dsl, c.cribado(persona, p.verificacionId().toString(), sinComparar));
+                        esperas.hecha(dsl, p.id(), ahora());
+                        n++;
+                    }
+                }
+                return n;
+            });
+            tras = Optional.of(pendientes.getLast().id());
+        }
+        return hechas;
+    }
+
+    /** Todas, una vez por version de listas, retomando donde quedo. @return cuantas miro en esta corrida */
+    public int todas() {
+        Cotejo.Instantanea vigentes = listas.vigentes();
+        var recorrido = enBase(dsl -> esperas.recorrido(dsl, vigentes.versiones(), ahora()));
+        if (recorrido.terminado()) {
+            return 0;
+        }
+        Comparador c = comparador();
+        Optional<UUID> ultimo = recorrido.ultimo();
+        int miradas = 0;
+        for (int tanda = 0; tanda < tandasPorCorrida; tanda++) {
+            List<Persona> pagina = identidad.despuesDe(ultimo, porTanda);
+            boolean esLaUltima = pagina.size() < porTanda;
+            Set<UUID> ids = pagina.stream().map(Persona::usuarioId).collect(Collectors.toSet());
+            Set<UUID> sinComparar = ids.isEmpty() ? Set.of() : kyc.sinComparar(ids);
+            Optional<UUID> desde = ultimo;
+            Optional<UUID> hasta = pagina.isEmpty()
+                    ? Optional.empty()
+                    : Optional.of(pagina.getLast().usuarioId());
+            boolean mia = enBase(dsl -> {
+                OffsetDateTime fin = esLaUltima ? ahora() : null;
+                if (!esperas.avanzar(dsl, c.versiones(), desde, hasta, pagina.size(), fin)) {
+                    return false; // otra replica hizo esta pagina
+                }
+                Set<UUID> ya = esperas.yaCribadas(dsl, ids, c.versiones());
+                pagina.stream()
+                        .filter(p -> !ya.contains(p.usuarioId()))
+                        .forEach(p -> cribados.insertar(dsl, c.cribado(p, "LISTA", sinComparar)));
+                return true;
+            });
+            if (!mia) {
+                break;
+            }
+            miradas += pagina.size();
+            if (esLaUltima) {
+                break;
+            }
+            ultimo = hasta;
+        }
+        return miradas;
+    }
+
+    private OffsetDateTime ahora() {
+        return reloj.ahora().atOffset(ZoneOffset.UTC);
+    }
+
+    private <T> T enBase(Function<DSLContext, T> trabajo) {
+        ContextoSesion ctx =
+                ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString()));
+        return transaccion.execute(t -> datos.conContexto(ctx, trabajo::apply));
+    }
+
+    private Comparador comparador() {
+        Cotejo.Instantanea vigentes = listas.vigentes();
+        Map<UUID, Map<Integer, Comparacion>> porPersona = new HashMap<>();
+        for (Coincidencia x : kyc.coincidencias(
+                vigentes.registros().stream().map(Cotejo.Registro::documento).toList())) {
+            porPersona.computeIfAbsent(x.usuarioId(), k -> new HashMap<>()).put(x.posicion(), x.comparacion());
+        }
+        return new Comparador(vigentes, porPersona);
+    }
+
+    /** Las listas vigentes y lo que kyc contesto sobre ellas, una vez por corrida. */
+    private final class Comparador {
+
+        private final Cotejo.Instantanea vigentes;
+        private final Map<UUID, Map<Integer, Comparacion>> porPersona;
+
+        Comparador(Cotejo.Instantanea vigentes, Map<UUID, Map<Integer, Comparacion>> porPersona) {
+            this.vigentes = vigentes;
+            this.porPersona = porPersona;
+        }
+
+        String versiones() {
+            return vigentes.versiones();
+        }
+
+        CribadosRepositorio.Nuevo cribado(Persona p, String motivo, Set<UUID> sinComparar) {
+            Map<Integer, Comparacion> documentos = porPersona.getOrDefault(p.usuarioId(), Map.of());
+            var veredicto = Cotejo.cotejar(
+                    NombreNormalizado.de(p.nombreCompleto()),
+                    i -> documentos.getOrDefault(i, Comparacion.DISTINTO),
+                    p.nacimiento().orElse(null),
+                    vigentes,
+                    umbralDeSimilitud);
+            String clave = p.usuarioId() + ":" + motivo + ":" + vigentes.versiones();
+            return new CribadosRepositorio.Nuevo(
+                    "PERSONA_NATURAL",
+                    p.usuarioId(),
+                    p.usuarioId(),
+                    veredicto.resultado().name(),
+                    veredicto.coincidencias(),
+                    veredicto.fuerzaGuardada(),
+                    !sinComparar.contains(p.usuarioId()),
+                    vigentes.versiones(),
+                    CribarPendientes.SOLICITANTE,
+                    "PERSONA:" + UUID.nameUUIDFromBytes(clave.getBytes(StandardCharsets.UTF_8)),
+                    ahora());
+        }
+    }
+}

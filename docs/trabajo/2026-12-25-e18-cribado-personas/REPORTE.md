@@ -1,9 +1,9 @@
-> **AVANCE: 3 / 18 — 16,7 %.**
+> **AVANCE: 7 / 18 — 38,9 %.**
 
 # Reporte — Cribado de personas contra listas (condición 125, E18)
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e18-cribado-personas-20261225`
-- Peldaño de evidencia: H1 en REGRESSION_VERIFIED en local. El resto, sin empezar.
+- Peldaño de evidencia: H1 y el lado de cumplimiento de H2 en TESTED, contra dobles de `identidad` y `kyc`. El resto, sin empezar.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -11,6 +11,10 @@
 | H1.S1.M1 | El documento se compara por número, extensión y complemento, con una sola función | `:plataforma:comun-dominio:test --tests '*DocumentoNormalizado*'` | PASS, `evidencia/H1.S1.txt` |
 | H1.S1.M2 | Cada coincidencia dice si es fuerte o a revisar | `:servicios:cumplimiento:test --tests '*CotejoDeCribados*'` | PASS, el mismo |
 | H1.S1.M3 | El beneficiario final declarado se criba solo, y otra vez con cada versión de lista | `:servicios:cumplimiento:integrationTest --tests '*cribados*'` | PASS, el mismo |
+| H2.S1.M2 | Una identidad aprobada deja a la persona en espera y se criba una vez, aunque el aviso se repita | `:servicios:cumplimiento:integrationTest --tests '*CribadoDePersonas*'` | PASS, `evidencia/H2.S1.txt` |
+| H2.S1.M3 | Una lista nueva criba a todas de a tandas, retoma donde quedó y no repite | el mismo | PASS, el mismo |
+| H2.S1.M4 | Alarma ALR-08: suena, no se repite y se resuelve | `ensayo_alarmas.sh` | PASS, el mismo |
+| H2.S1.M7 | Sin documento comparable queda dicho en el cribado y no cuenta como limpia | `integrationTest --tests '*CribadoDePersonas*'` | PASS, el mismo |
 
 Además, sobre el trabajo anterior: una prueba de que una operación confirmada tarde hace registrar la posterior ya medida.
 
@@ -21,15 +25,18 @@ ninguna
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H2.S1.M1, M5, M6 | TODO | La base que dé F1 después de #1080 y #1097 |
-| El resto de H2, H3, H4 | TODO | Nada: es lo siguiente, contra dobles declarados |
+| H3, H4 | TODO | Nada: es lo siguiente, contra dobles declarados |
 | Fuente de las listas | DECISION_REQUIRED | Cumplimiento, por la orquestadora |
 
 ## Evidencia
 - `evidencia/H1.S1.txt`
+- `evidencia/H2.S1.txt`
 - Artifact de capturas: ninguno, sin cambio visual.
 
 ## No cubierto
-- El cribado de la persona titular, el freno, la resolución por dos personas y las pantallas.
+- El cribado de personas contra los servicios reales de `identidad` y `kyc`: hoy sus dobles están declarados en las pruebas y,
+  sin adaptador, el servicio falla cerrado. Tampoco Kafka real en este aviso.
+- El freno, la resolución por dos personas y las pantallas.
 - Las listas son un doble declarado, con datos sintéticos.
 
 ## Desvíos del plan

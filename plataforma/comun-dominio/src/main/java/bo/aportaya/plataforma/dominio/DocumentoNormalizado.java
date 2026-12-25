@@ -98,6 +98,19 @@ public final class DocumentoNormalizado {
         return numero.isEmpty();
     }
 
+    public String numero() {
+        return numero;
+    }
+
+    /** El departamento que lo emitio; vacia si no se conoce. */
+    public String extension() {
+        return extension;
+    }
+
+    public String complemento() {
+        return complemento;
+    }
+
     public Comparacion comparar(DocumentoNormalizado otro) {
         if (estaVacio() || !numero.equals(otro.numero)) {
             return Comparacion.DISTINTO;

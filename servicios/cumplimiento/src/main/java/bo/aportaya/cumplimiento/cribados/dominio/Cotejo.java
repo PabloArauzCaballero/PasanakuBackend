@@ -4,6 +4,7 @@ import bo.aportaya.plataforma.dominio.DocumentoNormalizado;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.IntFunction;
 
 /**
  * El cotejo de una contraparte contra una instantanea de las listas (CU-143).
@@ -92,17 +93,36 @@ public final class Cotejo {
             LocalDate nacimiento,
             Instantanea listas,
             double umbralDeSimilitud) {
+        return cotejar(
+                nombre,
+                i -> documento.comparar(listas.registros().get(i).documento()),
+                nacimiento,
+                listas,
+                umbralDeSimilitud);
+    }
+
+    /**
+     * Para quien tiene el documento en otro servicio: {@code documento} dice como dio la comparacion contra el registro de
+     * esa posicion, sin que el numero pase por aca.
+     */
+    public static Veredicto cotejar(
+            NombreNormalizado nombre,
+            IntFunction<DocumentoNormalizado.Comparacion> documento,
+            LocalDate nacimiento,
+            Instantanea listas,
+            double umbralDeSimilitud) {
         if (umbralDeSimilitud <= 0.0 || umbralDeSimilitud > 1.0) {
             throw new IllegalArgumentException("El umbral de similitud va en (0, 1]");
         }
         int coincidencias = 0;
         Fuerza mayor = Fuerza.NINGUNA;
-        for (Registro registro : listas.registros()) {
+        for (int i = 0; i < listas.registros().size(); i++) {
+            Registro registro = listas.registros().get(i);
             boolean mismoNombre = !nombre.estaVacio()
                     && (nombre.equals(registro.nombre())
                             || nombre.similitudParaCotejo(registro.nombre()) >= umbralDeSimilitud);
             boolean mismaFecha = nacimiento != null && nacimiento.equals(registro.nacimiento());
-            Fuerza fuerza = fuerza(documento.comparar(registro.documento()), mismoNombre, mismaFecha);
+            Fuerza fuerza = fuerza(documento.apply(i), mismoNombre, mismaFecha);
             if (fuerza != Fuerza.NINGUNA) {
                 coincidencias++;
                 mayor = fuerza.compareTo(mayor) > 0 ? fuerza : mayor;
