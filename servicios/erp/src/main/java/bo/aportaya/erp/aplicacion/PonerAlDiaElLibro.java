@@ -66,8 +66,11 @@ public class PonerAlDiaElLibro {
 
     @Transactional(readOnly = true)
     public Control controlar(ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> new Control(hechos.cuantosSinInformar(dsl), hechos.sinAsiento(dsl)));
+        return datos.conContexto(
+                ctx,
+                dsl -> new Control(
+                        hechos.cuantosSinInformar(dsl), hechos.sinAsiento(dsl), hechos.revertidosEnElLibro(dsl)));
     }
 
-    public record Control(List<Falta> sinInformar, List<Falta> sinAsiento) {}
+    public record Control(List<Falta> sinInformar, List<Falta> sinAsiento, List<Falta> revertidosEnElLibro) {}
 }

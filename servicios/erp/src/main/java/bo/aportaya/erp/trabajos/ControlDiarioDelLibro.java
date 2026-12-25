@@ -24,6 +24,7 @@ import org.springframework.stereotype.Component;
  * documentos del ERP siguen sin asiento (ADR-096).
  *
  * <p>Metrica {@code aportaya.erp.libro.control}, etiquetas {@code hallazgo} ({@code sin_informar}, {@code sin_asiento},
+ * {@code revertido_en_libro} si Contabilidad revirtio el asiento de un documento que aca sigue vigente,
  * {@code no_informado} si un documento no se pudo informar y {@code fallos} si no pudo correr) y {@code hecho}.
  * {@code .ultimo_exito_epoch_segundos} dice cuando termino bien por ultima vez.
  */
@@ -65,12 +66,14 @@ public class ControlDiarioDelLibro {
             var control = libro.controlar(contexto());
             avisar("sin_informar", control.sinInformar());
             avisar("sin_asiento", control.sinAsiento());
+            avisar("revertido_en_libro", control.revertidosEnElLibro());
             LOG.info(
-                    "ERP contra el libro: informados={} reenviados={} sin_informar={} sin_asiento={}",
+                    "ERP contra el libro: informados={} reenviados={} sin_informar={} sin_asiento={} revertido_en_libro={}",
                     informados,
                     reenviados,
                     total(control.sinInformar()),
-                    total(control.sinAsiento()));
+                    total(control.sinAsiento()),
+                    total(control.revertidosEnElLibro()));
             ultimoExito.set(reloj.ahora().getEpochSecond());
         } catch (RuntimeException fallo) {
             contar("fallos", "", 1);

@@ -127,6 +127,25 @@ public class HechosPorInformarRepositorio {
                 .fetch(HechosPorInformarRepositorio::falta);
     }
 
+    /**
+     * Documentos que el ERP da por vigentes y cuyo asiento Contabilidad revirtio desde el libro, por tipo de origen: el
+     * listado dice una cosa y el balance otra hasta que se anulen tambien aca.
+     */
+    public List<Falta> revertidosEnElLibro(DSLContext dsl) {
+        return dsl.fetch(
+                        """
+                SELECT l.origen_tipo AS hecho, count(*)::int AS cuantos
+                  FROM erp.enlace_asiento_documento l
+                 WHERE l.hecho = 'ANULACION'
+                   AND NOT erp.fn_ctb_anulado(CASE l.origen_tipo WHEN 'FACTURA_PROVEEDOR' THEN 'FACTURA'
+                                                                 WHEN 'PAGO_PROVEEDOR' THEN 'PAGO'
+                                                                 WHEN 'COBRO_ERP' THEN 'COBRO'
+                                                                 ELSE l.origen_tipo END, l.origen_id)
+                 GROUP BY l.origen_tipo ORDER BY l.origen_tipo
+                """)
+                .map(HechosPorInformarRepositorio::falta);
+    }
+
     /** Cuantos documentos de cada hecho no se pudieron informar. */
     public List<Falta> cuantosSinInformar(DSLContext dsl) {
         return dsl.select(HECHO.as("hecho"), DSL.count().as("cuantos"))

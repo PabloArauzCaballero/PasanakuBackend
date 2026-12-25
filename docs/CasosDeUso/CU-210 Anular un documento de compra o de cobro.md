@@ -46,6 +46,7 @@ normas: [Código de Comercio, NIIF]
 | 3b | Dos personas confirman a la vez | Queda una; la otra recibe `NADA_QUE_RESOLVER` |
 | 3c | El documento es de antes y no dice quién intervino | No se confirma hasta que otra persona reconfirme la factura o la cuenta. Un cobro sin autor no tiene hoy cómo reconfirmarse: queda vigente |
 | 4a | El documento nunca se informó al libro | No se informa la anulación: no hay asiento que revertir |
+| — | Contabilidad revierte a mano el asiento de un documento que aquí sigue vigente | El control diario lo cuenta (`revertido_en_libro`) hasta que el documento también se anule |
 | — | Se vuelve a cargar una factura anulada con el mismo número | Entra como su corrección (`correccion_de`), una sola vez |
 | — | Se quiere reusar el comprobante de un pago anulado | Se rechaza: sigue ocupado |
 
