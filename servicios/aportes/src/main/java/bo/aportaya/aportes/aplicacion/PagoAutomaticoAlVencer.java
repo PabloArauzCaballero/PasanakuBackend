@@ -78,9 +78,10 @@ public class PagoAutomaticoAlVencer {
                         || !titular.get().usuarioId().equals(c.encendidoPor())) {
                     // El periodo cerro, o la participacion cambio de manos: la persona de hoy no confirmo nada.
                     noCorresponde++;
-                } else {
-                    pedir(c, titular.get(), hoy);
+                } else if (pedir(c, titular.get(), hoy, sistema)) {
                     pedidas++;
+                } else {
+                    noCorresponde++;
                 }
             } catch (RuntimeException e) {
                 fallidas++;
@@ -93,11 +94,24 @@ public class PagoAutomaticoAlVencer {
         return new Resultado(pedidas, noCorresponde, sinDatos, fallidas);
     }
 
-    /** El importe es el que se leyo al elegirla: si cambio en el medio, se rechaza y manana se vuelve a mirar. */
-    private void pedir(Candidata c, DatosAjenosDelPagoAutomatico.Titular titular, LocalDate hoy) {
+    /**
+     * El importe es el que se leyo al elegirla: si cambio en el medio, se rechaza y manana se vuelve a mirar.
+     *
+     * @return falso si la persona lo apago despues de que empezo la tanda. Se mira en la misma transaccion del cobro y con la
+     *     preferencia tomada: apagarlo espera a que este cobro termine, y despues de apagado no se pide nada mas.
+     */
+    private boolean pedir(
+            Candidata c, DatosAjenosDelPagoAutomatico.Titular titular, LocalDate hoy, ContextoSesion sistema) {
         var persona = ContextoSesion.de(
                 titular.usuarioId(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
-        transaccion.executeWithoutResult(t -> pagarConSaldo.pagarConSaldo(
-                claveDe(hoy), c.obligacionId(), Optional.of(c.pendiente()), true, titular.rotulo(), persona));
+        return Boolean.TRUE.equals(transaccion.execute(t -> {
+            boolean sigue = datos.conContexto(
+                    sistema, dsl -> repositorio.tomarSiSigueEncendidaPor(dsl, c.participanteId(), titular.usuarioId()));
+            if (sigue) {
+                pagarConSaldo.pagarConSaldo(
+                        claveDe(hoy), c.obligacionId(), Optional.of(c.pendiente()), true, titular.rotulo(), persona);
+            }
+            return sigue;
+        }));
     }
 }

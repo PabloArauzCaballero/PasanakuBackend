@@ -42,6 +42,8 @@ abstract class BaseDePagoAutomatico extends BaseDeAportes {
         boolean abierto = true;
         boolean mudo;
         boolean explota;
+        /** Lo que pasa entre que se eligio la cuota y se cobra. */
+        Runnable mientras = () -> {};
 
         @Override
         public boolean conectado() {
@@ -50,6 +52,7 @@ abstract class BaseDePagoAutomatico extends BaseDeAportes {
 
         @Override
         public Optional<Titular> titular(UUID participanteId, UUID periodoId) {
+            mientras.run();
             if (explota) {
                 throw new IllegalStateException("timeout");
             }

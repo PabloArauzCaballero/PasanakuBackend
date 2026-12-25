@@ -1,4 +1,4 @@
-> **AVANCE: 6 / 6 — 100,0 %.** Queda apagado hasta que `grupos` tenga su ruta.
+> **AVANCE: 8 / 8 — 100,0 %.** Queda apagado hasta que `grupos` tenga su ruta.
 
 # Reporte — El pago automático de la cuota, de verdad
 
@@ -13,7 +13,9 @@
 | H1.S1.M3 | Si no alcanza, no se cobra nada, sale el aviso y se intenta al día siguiente. Un intento por día, también con dos réplicas | `CU21PagoAutomaticoTest` | PASS |
 | H1.S1.M4 | Interruptor apagado por omisión. Encendido sin la cuenta de servicio, el servicio no arranca | `ArranquePagoAutomaticoTest`, `TitularParaCobroPorHttpTest` | PASS |
 | H1.S1.M5 | De cuatro intentos fallidos se avisan dos: el primero y el del último día de gracia. Después de la gracia no se intenta más; tampoco si la persona paga a mano o lo apaga | `CU21PagoAutomaticoTest` | PASS |
-| H1.S1.M6 | Regresión de `aportes`: 692 pruebas, 0 fallas | los cinco corredores | PASS |
+| H1.S1.M7 | Si la persona lo apaga con la tanda ya empezada, no se le cobra. La preferencia se vuelve a mirar, tomada, en la transacción del cobro | `CU21PagoAutomaticoTest` | PASS |
+| H1.S1.M8 | Un débito sobre un pago que figura rechazado se cuenta en `aportes.debitos{resultado="CONTRADICCION"}` | `ConsumidorDeAportesAplicadosKafkaTest` | PASS |
+| H1.S1.M6 | Regresión de `aportes`: 695 pruebas, 0 fallas | los cinco corredores | PASS |
 
 ## A medias
 ninguna.
@@ -42,9 +44,11 @@ ninguna microtarea de este plan. Para habilitarlo falta la ruta de `grupos` (ped
 - Los tres servicios juntos.
 
 ## Desvíos del plan
+- M7 y M8 salieron de la revisión de R6: la primera versión leía todas las cuotas al empezar y no volvía a mirar si seguía encendido.
 - Se sumó `encendido_por`. No estaba previsto: apareció al pensar qué pasa si la participación cambia de manos.
 
 ## Riesgos residuales
+- El débito contradictorio tiene métrica y log, pero no una regla en `despliegue/alertas/reglas.yml`: hace falta antes de encender el interruptor.
 - Con gracia de cero días hay un solo intento antes de la mora, el día que vence.
 - El evento dice si se avisa (`avisar`); respetarlo es de `notificaciones` (pedido a E12). Sin ese cambio saldría un aviso por día, así que va antes de encender el interruptor.
 

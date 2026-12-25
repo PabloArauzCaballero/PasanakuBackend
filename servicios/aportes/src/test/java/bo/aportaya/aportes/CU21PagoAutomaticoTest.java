@@ -33,6 +33,43 @@ class CU21PagoAutomaticoTest extends BaseDePagoAutomatico {
     }
 
     @Test
+    @DisplayName(
+            "rechaza · si la persona lo apaga con la tanda ya empezada, no se cobra; si lo toma otra persona, tampoco")
+    void loApaganEnElMedio() {
+        UUID persona = fixtura.usuario();
+        var apagada = encendida(persona, 0);
+        grupos.mientras = () -> fijar(apagada.participanteId(), false, persona);
+        var r = correr();
+        assertThat(r.pedidas()).isZero();
+        assertThat(r.noCorresponde()).isEqualTo(1);
+        assertThat(pagos(apagada.id())).isZero();
+        assertThat(pedidoDeDebito(apagada.id())).isNull();
+
+        grupos.mientras = () -> fijar(apagada.participanteId(), true, fixtura.usuario());
+        fijar(apagada.participanteId(), true, persona);
+        assertThat(correr().pedidas()).isZero();
+        assertThat(pagos(apagada.id())).isZero();
+    }
+
+    @Test
+    @DisplayName("concurrencia · apagarlo y cobrar a la vez: o se cobro antes de apagarlo, o no se cobra")
+    void apagarYCobrarALaVez() {
+        for (int vuelta = 0; vuelta < 10; vuelta++) {
+            UUID persona = fixtura.usuario();
+            var o = encendida(persona, 0);
+            var apagar =
+                    new java.util.concurrent.atomic.AtomicReference<java.util.concurrent.CompletableFuture<Integer>>();
+            grupos.mientras = () -> apagar.set(java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+                fijar(o.participanteId(), false, persona);
+                return pagos(o.id());
+            }));
+            int pedidas = correr().pedidas();
+            // Lo que habia cuando se termino de apagar es lo que queda: despues no aparece ningun cobro.
+            assertThat(apagar.get().join()).isEqualTo(pedidas).isEqualTo(pagos(o.id()));
+        }
+    }
+
+    @Test
     @DisplayName("reintento · no alcanza: no se cobra nada y se avisa; el mismo día no insiste, al día siguiente sí")
     void noAlcanza() {
         var o = encendida(fixtura.usuario(), 0);

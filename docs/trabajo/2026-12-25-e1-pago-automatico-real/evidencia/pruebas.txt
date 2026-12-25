@@ -17,3 +17,9 @@ aplicar 2 rc=0
 unitarias 139 · web 156 · barrido 4 · integracion 387 · contrato 6 -> 0 fallas, 0 omitidas
 BUILD SUCCESSFUL in 3m 16s
 CU21PagoAutomaticoTest: 7 pruebas, 0 fallas
+
+== Correcciones de la revision de R6: apagarlo con la tanda empezada, y contar el debito contradictorio ==
+./gradlew :servicios:aportes:{check,webTest,integrationTest,contractTest,sagaTest} :plataforma:comun-pruebas:testBarrido
+unitarias 140 · web 156 · barrido 4 · integracion 389 · contrato 6 -> 0 fallas, 0 omitidas
+BUILD SUCCESSFUL in 4m 3s
+CU21PagoAutomaticoTest: 9 pruebas, 0 fallas

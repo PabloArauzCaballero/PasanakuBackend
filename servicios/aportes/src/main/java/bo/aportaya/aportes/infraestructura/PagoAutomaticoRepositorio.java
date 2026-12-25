@@ -50,6 +50,22 @@ public class PagoAutomaticoRepositorio {
                 .isEmpty();
     }
 
+    /**
+     * Lo mismo, tomando la fila: hasta que termine esta transaccion nadie la apaga ni la cambia, y si alguien lo esta haciendo se
+     * espera y se lee lo que dejo.
+     */
+    public boolean tomarSiSigueEncendidaPor(DSLContext dsl, UUID participanteId, UUID persona) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT activo AND encendido_por = ? AS sigue FROM aportes.preferencia_pago_automatico
+                         WHERE participante_id = ? FOR UPDATE
+                        """,
+                        persona,
+                        participanteId)
+                .map(f -> Boolean.TRUE.equals(f.get("sigue", Boolean.class)))
+                .orElse(false);
+    }
+
     /** Cuando se toco la preferencia por ultima vez; vacio si nunca. */
     public java.util.Optional<java.time.Instant> cambiadaEn(DSLContext dsl, UUID participanteId) {
         return dsl.fetchOptional(
