@@ -138,7 +138,7 @@ git -C repo fetch -q origin refs/pull/NUMERO/head && piezas repo FETCH_HEAD
 ```
 
 Tiene que salir `SEGUIR`. Con los interruptores en `true` y una pieza de menos, nadie podría transferir, comprar o registrar su cuenta para retirar. **No se resuelve apagándolos**: se para
-y se avisa. La cuota arranca apagada solo hasta el paso 7-H.
+y se avisa.
 
 ## Paso 1 · Cargar las variables
 
@@ -147,13 +147,13 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 **Todavía no redesplegar desde Coolify.** La más importante es `URL_BACKOFFICE`: sin ella nadie puede entrar.
 
 - **`TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` van en `true`, cargadas a mano**: si no se cargan, la de transferir queda en `false` (la de comprar pasa a `true` sola recién con #1033). Rigen al reabrir, junto con la app web nueva. Quien tenga
-  una app instalada vieja **no va a poder transferir ni comprar** hasta actualizarla, y no se mueve plata. La app misma le muestra «Hay una versión
-  nueva de AportaYa. Actualizala». La app nueva y el servidor nuevo se necesitan
+  una app instalada vieja **no va a poder transferir ni comprar** hasta actualizarla, y no se mueve plata. La app le muestra «Hay una versión
+  nueva de AportaYa. Actualizala», pero solo al abrirla de nuevo. Al intentar la operación dice «Algo salió mal de nuestro lado. Probá de nuevo en un momento»: no es una falla, es la app vieja. La app nueva y el servidor nuevo se necesitan
   entre sí: la vieja no compra en el servidor nuevo, ni la nueva en el viejo. Por eso el APK está listo para bajar **antes** de desplegar, se despliega con la entrada cerrada y se
   reparte al terminar el paso 7, **antes de avisar que TEST volvió**.
 - **`CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` va en `true`** (si no se carga, también vale `true`). Con la app anterior nadie puede registrar su cuenta para cobrar: por eso el paso 5 espera la app nueva, con la `-h7` de E2, antes de instalar.
 - **`REEMPLAZO_Y_DISOLUCION_HABILITADO` no se carga.** Si falta, queda apagado, que es como tiene que estar. Si ya está cargado en `true`, borrarlo.
-- **`CUOTA_EXIGIR_SEGUNDO_FACTOR` se carga en `false` y pasa a `true` en el paso 7-H**, con la app nueva ya instalada. Ese rato es la única excepción: el pase no se da por cerrado mientras siga en `false`.
+- **`CUOTA_EXIGIR_SEGUNDO_FACTOR` va en `true`, cargada a mano**: si no se carga queda en `false`. Es seguro porque el paso 5 espera la app nueva antes de instalar. El pago automático y los trabajos programados no usan ese código.
 - **Avisos de seguridad por correo: `CONTACTO_LLAVES`, `CONTACTO_LLAVE_VIGENTE=1` y `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api`.** Se cargan recién cuando la orquestadora
   confirme que el pase trae el reparto de correos por prioridad con tope diario (condición 103). Mientras no esté, **no se cargan y el pase no empieza**. Una sola
   variable alimenta a `identidad` y a `notificaciones`: no cargar valores distintos por servicio.
@@ -325,13 +325,6 @@ apagados
 ```
 
 Con `PARAR`, **no empezar** y avisar a la orquestadora: hay que saber desde cuándo estuvo encendido y qué se movió. No apagarlo sin avisar.
-
-**El perfil de TEST.** La confirmación de la cuota solo puede empezar apagada con perfil `local` o `test`; con otro, `aportes` no arranca:
-
-```bash
-P=$(docker inspect "$(docker ps --format '{{.Names}}' | grep ^entregas- | head -1)" --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n 's/^SPRING_PROFILES_ACTIVE=//p')
-case "$P" in local|test) echo "perfil $P: SEGUIR";; *) echo "perfil ${P:-sin leer}: PARAR";; esac
-```
 
 ## Paso 2 · Frenar lo automático
 
@@ -1057,7 +1050,7 @@ for c in $(docker ps --format '{{.Names}}'); do docker logs "$c" 2>&1 | grep -oE
 grep -E 'segundo-factor|consumo-de-|modelo-a|dinero-real|retiros.habilitados|doble-local' respaldos/interruptores-despues-del-pase.txt
 ```
 
-Tiene que decir `true` en los `exigir-segundo-factor` (menos el de la cuota, hasta el paso 7-H) y en los `consumo-de-…`, y `false` en `modelo-a`, `dinero-real`, `retiros.habilitados` y
+Tiene que decir `true` en los `exigir-segundo-factor` y en los `consumo-de-…`, y `false` en `modelo-a`, `dinero-real`, `retiros.habilitados` y
 `doble-local`. Si un servicio no arranca y su registro dice `Interruptores con un valor que no es exactamente true o false`, corregir en Coolify la variable que
 nombra: sin espacios, mayúsculas ni comillas.
 
@@ -1066,7 +1059,7 @@ nombra: sin espacios, mayúsculas ni comillas.
 - [ ] Entrar, y ver el saldo.
 - [ ] Transferir entre las dos cuentas y comprar en la tienda: tiene que pedir el código las dos veces.
 - [ ] Intentar transferir y comprar **sin código**: tiene que rechazarlo y el saldo no cambia. Ya se ensayó en Docker con la rama de #1037; en TEST se comprueba con una app sin actualizar.
-- [ ] **Antes de avisar que TEST volvió**, pasarles a quienes prueban la app la dirección del APK nuevo: `https://github.com/PabloArauzCaballero/PasanakuBackend/releases`. La app vieja avisa que hay que actualizar, pero no tiene botón.
+- [ ] **Antes de avisar que TEST volvió**, avisar a quienes prueban: **«actualizá la app antes de entrar»**, con la dirección del APK nuevo: `https://github.com/PabloArauzCaballero/PasanakuBackend/releases`. La app vieja avisa que hay que actualizar, pero no tiene botón.
       Con ese aviso a la vista, el saldo se tiene que seguir viendo.
 - [ ] Iniciar un grupo.
 - [ ] Activar un autenticador, con el código que llega por correo.
@@ -1115,14 +1108,14 @@ La primera no tiene que mostrar nada. `identidad` tiene que decir `cpu=200000000
 
 **Avisos y expedientes viejos.** En el primer arranque, los oyentes nuevos (#1102) procesan también lo que quedó guardado en Kafka. Puede verse un pico de avisos o expedientes: no es una falla.
 
-**Confirmación para transferir, comprar y cambiar la cuenta donde se cobra** (freno, antes de avisar que TEST volvió). Lo que recibió cada contenedor; una variable vieja en `false` gana aunque el código nuevo pida confirmar:
+**Confirmación para transferir, comprar, pagar la cuota y cambiar la cuenta donde se cobra** (freno, antes de avisar que TEST volvió). Lo que recibió cada contenedor; una variable vieja en `false` gana aunque el código nuevo pida confirmar:
 
 ```bash
-seg() { grep -hE '^(TRANSFERENCIA|COMPRA|CUENTA_DESTINO)_EXIGIR_SEGUNDO_FACTOR=' | sort -u; }
-for c in $(docker ps --format '{{.Names}}'); do docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}'; done | seg | tee /dev/stderr | awk -F= '$2=="true"{b++} $2!="true"{m++} END{print (b==3 && !m) ? "SEGUIR" : "PARAR"}'
+seg() { grep -hE '^(TRANSFERENCIA|COMPRA|CUOTA|CUENTA_DESTINO)_EXIGIR_SEGUNDO_FACTOR=' | sort -u; }
+for c in $(docker ps --format '{{.Names}}'); do docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}'; done | seg | tee /dev/stderr | awk -F= '$2=="true"{b++} $2!="true"{m++} END{print (b==4 && !m) ? "SEGUIR" : "PARAR"}'
 ```
 
-Si dice `PARAR`, poner las tres en `true` en Coolify, redesplegar y repetir. La de la cuota se enciende aparte, en el paso 7-H.
+Si dice `PARAR`, poner las cuatro en `true` en Coolify, redesplegar y repetir.
 
 **Reemplazo y disolución, apagados** (condición 185; freno, antes de avisar que TEST volvió):
 
@@ -1285,13 +1278,11 @@ Va **después** de desplegar, cuando las fotos nuevas ya se guardan limpias. Imp
 
 Pasarle los totales a la orquestadora. **No borrar nada:** si se eliminan las versiones viejas lo decide el usuario con ese número. No frena el pase.
 
-## Paso 7-H · Encender la confirmación de la cuota (freno para cerrar el pase)
+## Paso 7-H · Comprobar la confirmación de la cuota (freno para cerrar el pase)
 
-Con la app nueva ya instalada en el teléfono de prueba:
-
-1. En Coolify, `CUOTA_EXIGIR_SEGUNDO_FACTOR=true`, y redesplegar `grupos`, `aportes` e `identidad`, en ese orden.
-2. Desde la app nueva, pagar una cuota con saldo: tiene que pedir el código, y pagarse con él.
-3. **Si no se puede encender, el pase no está cerrado.** Avisar a la orquestadora.
+1. Desde la app nueva, pagar una cuota con saldo: tiene que pedir el código, y pagarse con él.
+2. Con una app sin actualizar, intentar pagar otra: tiene que rechazarla, y el saldo no cambia.
+3. **Si algo de esto no da, el pase no está cerrado.** Avisar a la orquestadora.
 
 ## Paso 8 · Volver a prender lo automático
 

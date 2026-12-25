@@ -31,7 +31,7 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` | no | #1037 | **`true` las dos** (condiciones 1, 2 y 16) | Quedan en `false`: se transfiere y se compra sin segunda confirmación |
 | `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` | no | #1073 (E1, dentro de #1149), E2 `-h7` | **`true`**, con la app nueva publicada antes de instalar (paso 5) | Queda en `true`. Con la app anterior nadie puede registrar la cuenta donde cobra. En producción `false` impide arrancar |
 | `REEMPLAZO_Y_DISOLUCION_HABILITADO` | no | E12 `-h24` (condición 185) | **no cargarla**, ni en TEST ni en producción | Queda apagado, que es lo correcto. La leen `garantia` y `grupos` |
-| `CUOTA_EXIGIR_SEGUNDO_FACTOR` | no | E17 `-h7`, E2 `-h4` | `false` al desplegar y **`true` en el paso 7-H**, con la app nueva | Queda en `false`, y el pase no se da por cerrado |
+| `CUOTA_EXIGIR_SEGUNDO_FACTOR` | no | E17 `-h7` (#1149), E2 `-h4` | **`true`** desde la instalación, con la app nueva publicada antes (paso 5) | Queda en `false`: se paga la cuota sin confirmar, y el pase no se da por cerrado |
 | `SOCIOS_RETIRO_EXIGIR_LIGADO` | no | #1113 | `false` hasta el portal nuevo de E9; después `true` | Queda en `false` |
 | `PAGO_AUTOMATICO_HABILITADO` | no | #1061 | Nada: queda en `false` (guía, «Lo que queda apagado») | Queda en `false` |
 | `REVERSO_DE_PAGO_CON_QR_HABILITADO` | no | E5 `-h14` | Nada: lo decide el usuario | Queda en `false` |

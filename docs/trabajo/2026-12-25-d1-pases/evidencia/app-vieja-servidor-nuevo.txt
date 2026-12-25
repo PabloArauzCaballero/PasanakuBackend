@@ -1,0 +1,17 @@
+App vieja contra servidor nuevo: pagar la cuota y registrar la cuenta donde se cobra
+
+SERVIDOR, ejecutado. #1149 (73ea576aa), PostgreSQL real, los dos controles encendidos (la omision del servicio):
+  aportes  33 pruebas, 0 fallas: CU21CuotaConfirmada, CU21PagoAutomatico*, CU21Recargo*
+  entregas 46 pruebas, 0 fallas: CU18CuentaConfirmada, CU133*
+  - El pedido exacto de la app vieja (cuerpo {}) se rechaza con 422 AP-CU21-13, y quedan cero pagos.
+  - Registrar una cuenta o elegir la principal sin confirmar: AP-CU18-17, y no queda ninguna cuenta ni cambia la principal.
+  - El pago automatico, los recargos diarios, la entrega y el desembolso automaticos funcionan con los controles encendidos.
+
+APP VIEJA (e74ddb1b6, la publicada como apk-prueba-79), LEIDA, no ejecutada: en este entorno no hay Flutter ni espacio para instalarlo.
+  - No conoce AP-CU21-13 ni AP-CU18-17 (tampoco AP-CU12-15 ni AP-CU13-12) y no muestra el texto del servidor.
+  - Con 422 y un codigo desconocido dice: «Algo salio mal de nuestro lado. Proba de nuevo en un momento.» Invita a reintentar; cada
+    reintento se rechaza igual y no mueve plata.
+  - «Hay una version nueva de AportaYa. Actualizala...» sale de GET /version, que se consulta una vez al abrir. Quien tenga la app abierta
+    durante el corte no lo ve hasta cerrarla y abrirla.
+
+NO CUBIERTO: la app vieja en un telefono contra el servidor nuevo. Se hace en TEST, paso 7-H.
