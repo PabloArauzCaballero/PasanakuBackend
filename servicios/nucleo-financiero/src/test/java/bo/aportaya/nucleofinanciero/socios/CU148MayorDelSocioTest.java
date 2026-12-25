@@ -122,6 +122,7 @@ class CU148MayorDelSocioTest extends BaseDeMayorDelSocio {
                                 delReverso,
                                 "ERROR_OPERATIVO",
                                 "El reverso del retiro se hizo por error y se quiere deshacer"),
+                        cu.porComprobar(delReverso, ComoElServicio.operador(contextoDe(usuario()))),
                         ComoElServicio.operador(contextoDe(usuario())))))
                 .hasMessageContaining("Un reverso no se deshace: registra la operacion de nuevo");
         assertThat(movidoEnLaObligacion()).isEqualByComparingTo("114.65");
