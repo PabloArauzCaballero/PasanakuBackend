@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 35 / 42 — 83,3 %.**
+> **AVANCE: 36 / 47 — 76,6 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -37,6 +37,7 @@
 | H2.S2.M23 | Un presupuesto lo aprueba otra persona que quien lo creó o le agregó partidas; aprobado, ya no cambia (R-CTB-50) | `:servicios:erp:integrationTest` | PASS: [presupuesto-entre-dos.txt](./evidencia/presupuesto-entre-dos.txt) |
 | H2.S2.M24 | Una factura gasta sólo del presupuesto de su centro; sin centro, la pantalla dice «Gasto sin asignar» (R-CTB-51) | `CU103CentroDeCostoTest`, rama -h6 d907a8184 | PASS: [centro-y-cobro.txt](./evidencia/centro-y-cobro.txt) |
 | H2.S2.M25 | Quien abre una cuenta por cobrar no registra su cobro; una de antes, sin autor, se reconfirma primero (R-CTB-52) | `CU104SegregacionTest`, recorrido real | PASS: el mismo archivo |
+| H2.S2.M26 | Abrir y cobrar una cuenta informan al libro en la misma transacción, una vez por documento (R-CTB-53). El libro todavía no los asienta: el consumidor es de E15 | `CU104HechoContableTest`, rama -h8 d6dc2e668 | PASS: suites de erp en verde, humo 168/0 |
 
 ## A medias
 ninguna
