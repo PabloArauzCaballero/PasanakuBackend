@@ -10,7 +10,7 @@
 |---|---|---|---|
 | H1.S1.M1 | Con dos personas del mismo nombre visible no se elige a ninguna. Cuentan como el mismo nombre las mayúsculas, tildes, espacios y signos. Sin nombre cargado, o de un grupo ajeno, no se encuentra. Cuentan todas las que la lista muestra; quien todavía no está activa no puede recibir | `*HomonimoAlTransferir*`, `*AliasDeTransferencia*` | PASS |
 | H1.S1.M2 | Si entre ver a quién va y confirmar aparece otra con ese nombre, no se manda nada y el código no se gasta. Una app vieja recibe el mismo rechazo | `*CU12TransferenciaConfirmada*` | PASS |
-| H1.S1.M4 | Repetir con la misma clave una transferencia hecha devuelve su comprobante, con un solo débito: `grupos` caído, lento, o el nombre repetido, inexistente o de otra persona; también si la primera todavía no se confirmó. Sin transferencia previa y `grupos` caído, 503 y no se gasta el código. La clave de otra persona no muestra nada suyo | `*CU12TransferenciaRepetida*` | PASS |
+| H1.S1.M4 | Repetir con la misma clave una transferencia hecha devuelve su comprobante, con un solo débito: `grupos` caído, lento, o el nombre repetido, inexistente o de otra persona; también si la primera todavía no se confirmó. Sin transferencia previa y `grupos` caído o lento, 503 y no se gasta el código. La clave de otra persona no muestra nada suyo | `*CU12TransferenciaRepetida*` | PASS |
 | H1.S1.M3 | Regresión de `grupos` y `nucleo-financiero`, y barrido | [pruebas.txt](./evidencia/pruebas.txt) | 0 fallas |
 
 ## A medias
