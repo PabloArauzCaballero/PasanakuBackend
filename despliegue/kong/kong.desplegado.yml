@@ -286,6 +286,8 @@ services:
     - name: rate-limiting
       config:
         second: 10
+        minute: 40
+        hour: 120
         policy: redis
         limit_by: ip
         fault_tolerant: false

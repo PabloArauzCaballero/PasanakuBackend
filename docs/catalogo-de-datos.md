@@ -1008,6 +1008,7 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 | `primera_vez_en` | TIMESTAMPTZ | Marca temporal o fecha de primera vez en `grupo_error_cliente`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `ultima_vez_en` | TIMESTAMPTZ | Marca temporal o fecha de ultima vez en `grupo_error_cliente`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
 | `ultima_version` | VARCHAR(40) | Atributo que representa ultima version en el modelo de `grupo_error_cliente`. | VARCHAR(40), obligatoria. | NINGUNA |
+| `versiones_vistas` | JSONB | Atributo que representa versiones vistas en el modelo de `grupo_error_cliente`. | JSONB, opcional. | NINGUNA |
 | `resuelto_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelto en `grupo_error_cliente`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `version` | INTEGER | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | INTEGER, obligatoria. | NINGUNA |
 
@@ -1232,7 +1233,7 @@ Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadi
 
 ### `sesion_error_cliente`
 
-**Qué es.** Cuántas veces vio un error una sesión y desde qué versión. `sesionId` es un número al azar que el cliente inventa en cada arranque; no es la sesión de identidad ni se puede unir con una persona.
+**Qué es.** Cuántas veces vio un error una sesión y desde qué versión. `sesionId` es un número al azar que el cliente inventa en cada arranque; no es la sesión de identidad. La `correlacion` sí lleva al pedido en los registros del servidor, que puede decir de quién fue: por eso el detalle vence a los 90 días y solo lo ve quien puede ver esos registros.
 
 **Para qué sirve.** Permite decir «a 40 sesiones» y no solo «400 veces», que puede ser una sola persona reintentando. `correlacion` lleva al pedido del servidor que falló.
 

@@ -125,6 +125,53 @@ class CU189Test extends BaseDeAuditoria {
     }
 
     @Test
+    @DisplayName("limite · con el detalle por sesion lleno o ya olvidado, una version conocida no hace reaparecer")
+    void versionConocidaSinDetalle() {
+        var caso = caso(30, 200, 2);
+        UUID id = null;
+        for (int i = 0; i < 3; i++) {
+            id = comoServicio(caso, error("/pagos", UUID.randomUUID(), "1.0.0", 1))
+                    .orElseThrow();
+        }
+        // La 2.0.0 llega con el detalle lleno: antes no quedaba anotada en ningun lado.
+        comoServicio(caso, error("/pagos", UUID.randomUUID(), "2.0.0", 1));
+        dslFixtura.execute("update auditoria.grupo_error_cliente set estado = 'RESUELTO' where id = ?", id);
+        dslFixtura.execute("delete from auditoria.sesion_error_cliente where grupo_error_cliente_id = ?", id);
+        comoServicio(caso, error("/pagos", UUID.randomUUID(), "2.0.0", 1));
+        comoServicio(caso, error("/pagos", UUID.randomUUID(), "1.0.0", 1));
+        assertThat(grupo(id).get("estado", String.class)).isEqualTo("RESUELTO");
+        comoServicio(caso, error("/pagos", UUID.randomUUID(), "3.0.0", 1));
+        assertThat(grupo(id).get("estado", String.class)).isEqualTo("REAPARECIO");
+    }
+
+    @Test
+    @DisplayName("limite · de las versiones se recuerdan las ultimas 50, sin repetir")
+    void versionesConTope() {
+        var caso = caso(200, 200, 2);
+        UUID id = null;
+        for (int i = 0; i < 53; i++) {
+            id = comoServicio(caso, error("/pagos", UUID.randomUUID(), "1." + i, 1))
+                    .orElseThrow();
+            comoServicio(caso, error("/pagos", UUID.randomUUID(), "1." + i, 1));
+        }
+        assertThat(grupo(id).get("versiones_vistas", String.class))
+                .startsWith("[\"1.3\"")
+                .endsWith("\"1.52\"]");
+    }
+
+    @Test
+    @DisplayName("lo descartado se cuenta y se ve")
+    void descartados() {
+        var caso = caso(1, 200, 2);
+        UUID sesion = UUID.randomUUID();
+        comoServicio(caso, error("/pagos", sesion, "1.0.0", 1));
+        assertThat(caso.descartadosEnLaUltimaHora()).isZero();
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                () -> comoServicio(caso, error("/pagos", sesion, "1.0.0", 1)));
+        assertThat(caso.descartadosEnLaUltimaHora()).isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("concurrencia · 40 iguales a la vez: un solo grupo y ninguno se pierde")
     void aLaVez() throws Exception {
         var caso = caso(1_000, 200, 100);

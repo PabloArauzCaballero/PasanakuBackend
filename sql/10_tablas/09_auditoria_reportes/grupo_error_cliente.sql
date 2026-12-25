@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS auditoria.grupo_error_cliente (
   primera_vez_en                     TIMESTAMPTZ NOT NULL,
   ultima_vez_en                      TIMESTAMPTZ NOT NULL,
   ultima_version                     VARCHAR(40) NOT NULL,
+  versiones_vistas                   JSONB,
   resuelto_en                        TIMESTAMPTZ,
   version                            INTEGER DEFAULT 0 NOT NULL,
   CONSTRAINT pk_grupo_error_cliente PRIMARY KEY (id),

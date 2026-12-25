@@ -51,6 +51,17 @@ describe('PantallaErrores · CU-190', () => {
     expect((await axe(vista.nativeElement)).violations).toEqual([])
   })
 
+  it('si se descartaron envíos lo dice, y si no, no', async () => {
+    await listar({ items: [error(1)], total: 1, descartadosUltimaHora: 1200 })
+    expect(texto()).toContain('se descartaron 1.200 envíos por exceso')
+    vista.destroy()
+    vista = TestBed.createComponent(PantallaErrores)
+    vista.detectChanges()
+    await new Promise((r) => setTimeout(r))
+    await listar({ items: [error(1)], total: 1, descartadosUltimaHora: 0 })
+    expect(texto()).not.toContain('por exceso')
+  })
+
   it('vacío: orienta', async () => {
     await listar({ items: [], total: 0 })
     expect(texto()).toContain('No hay errores registrados.')

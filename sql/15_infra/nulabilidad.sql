@@ -72,6 +72,7 @@ ALTER TABLE auditoria.ficha_gobierno_tabla ALTER COLUMN responsable DROP NOT NUL
 ALTER TABLE auditoria.ficha_gobierno_tabla ALTER COLUMN revisado_por DROP NOT NULL;
 ALTER TABLE auditoria.grupo_error_cliente ALTER COLUMN codigo DROP NOT NULL;
 ALTER TABLE auditoria.grupo_error_cliente ALTER COLUMN resuelto_en DROP NOT NULL;
+ALTER TABLE auditoria.grupo_error_cliente ALTER COLUMN versiones_vistas DROP NOT NULL;
 ALTER TABLE auditoria.incidente_operativo ALTER COLUMN acciones_correctivas DROP NOT NULL;
 ALTER TABLE auditoria.incidente_operativo ALTER COLUMN causa_raiz DROP NOT NULL;
 ALTER TABLE auditoria.incidente_operativo ALTER COLUMN resuelto_en DROP NOT NULL;

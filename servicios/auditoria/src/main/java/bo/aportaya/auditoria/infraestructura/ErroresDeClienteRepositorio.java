@@ -14,9 +14,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class ErroresDeClienteRepositorio {
 
+    /** Cuantas versiones se recuerdan por grupo; pasado el tope sale la mas vieja. */
+    private static final int VERSIONES = 50;
+
     /**
      * Suma al grupo si ya existe. Un grupo resuelto pasa a REAPARECIO en la misma sentencia, pero solo si lo manda una
      * version que no lo habia mandado: quien todavia no actualizo sigue viendo el error viejo, y eso no es que volvio.
+     * Las versiones vistas van en el grupo y no salen del detalle por sesion, que deja de anotar al llenarse y se borra a
+     * los 90 dias: de ahi salian reapariciones falsas en los errores mas comunes.
      */
     public Optional<UUID> sumar(DSLContext dsl, String huella, ErrorDeCliente e, OffsetDateTime ahora) {
         return dsl.fetchOptional(
@@ -25,22 +30,32 @@ public class ErroresDeClienteRepositorio {
                            set veces = veces + ?,
                                ultima_vez_en = greatest(ultima_vez_en, ?::timestamptz),
                                ultima_version = ?,
+                               versiones_vistas = case
+                                   when vuelve.conocida then vuelve.vistas
+                                   when jsonb_array_length(vuelve.vistas) >= ? then vuelve.vistas - 0
+                                   else vuelve.vistas end
+                                   || case when vuelve.conocida then '[]'::jsonb else to_jsonb(?::text) end,
                                muestra = case when ? = '' then muestra else ? end,
                                version = version + case when vuelve.si then 1 else 0 end,
                                resuelto_en = case when vuelve.si then null else resuelto_en end,
                                estado = case when vuelve.si then 'REAPARECIO' else estado end
-                          from (select g.id as de, g.estado = 'RESUELTO' and not exists (
-                                         select 1 from auditoria.sesion_error_cliente s
-                                          where s.grupo_error_cliente_id = g.id and s.version_app = ?) as si
-                                  from auditoria.grupo_error_cliente g where g.huella = ? for update) vuelve
+                          from (select g.id as de, v.vistas, jsonb_exists(v.vistas, ?) as conocida,
+                                       g.estado = 'RESUELTO' and not jsonb_exists(v.vistas, ?) as si
+                                  from auditoria.grupo_error_cliente g
+                                 cross join lateral (select coalesce(g.versiones_vistas,
+                                                            jsonb_build_array(g.ultima_version)) as vistas) v
+                                 where g.huella = ? for update of g) vuelve
                          where id = vuelve.de
                         returning id
                         """,
                         e.veces(),
                         ahora,
                         e.version(),
+                        VERSIONES,
+                        e.version(),
                         e.muestra(),
                         e.muestra(),
+                        e.version(),
                         e.version(),
                         huella)
                 .map(r -> r.get("id", UUID.class));
@@ -52,8 +67,9 @@ public class ErroresDeClienteRepositorio {
                         """
                         insert into auditoria.grupo_error_cliente
                                (huella, superficie, tipo, codigo, pantalla, muestra, estado, veces, primera_vez_en,
-                                ultima_vez_en, ultima_version)
-                        values (?, ?, ?, ?, ?, ?, 'NUEVO', ?, ?::timestamptz, ?::timestamptz, ?)
+                                ultima_vez_en, ultima_version, versiones_vistas)
+                        values (?, ?, ?, ?, ?, ?, 'NUEVO', ?, ?::timestamptz, ?::timestamptz, ?,
+                                jsonb_build_array(?::text))
                         on conflict (huella) do nothing
                         returning id
                         """,
@@ -66,6 +82,7 @@ public class ErroresDeClienteRepositorio {
                         e.veces(),
                         ahora,
                         ahora,
+                        e.version(),
                         e.version())
                 .map(r -> r.get("id", UUID.class));
     }

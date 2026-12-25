@@ -33,7 +33,7 @@ const FICHA = {
 
 async function conDoble(page: Page) {
   const json = (cuerpo: unknown) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(cuerpo) })
-  await page.route((u) => u.pathname.endsWith('/plataforma/errores-de-cliente'), (r) => (r.request().method() === 'GET' ? r.fulfill(json({ items: ITEMS, total: 24 })) : r.fulfill({ status: 202 })))
+  await page.route((u) => u.pathname.endsWith('/plataforma/errores-de-cliente'), (r) => (r.request().method() === 'GET' ? r.fulfill(json({ items: ITEMS, total: 24, descartadosUltimaHora: 0 })) : r.fulfill({ status: 202 })))
   await page.route((u) => u.pathname.includes('/plataforma/errores-de-cliente/'), (r) => r.fulfill(json(r.request().method() === 'POST' ? { ...FICHA, error: { ...ITEMS[0], estado: 'EN_CURSO' } } : FICHA)))
 }
 

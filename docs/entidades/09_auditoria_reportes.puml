@@ -470,6 +470,7 @@ package "Datos Personales y Soporte" {
     - primeraVezEn: DateTime
     - ultimaVezEn: DateTime
     - ultimaVersion: String
+    - versionesVistas: JSON
     - resueltoEn: DateTime
     - version: Integer
     --
@@ -918,6 +919,7 @@ entity "grupo_error_cliente" as gruperr {
   primera_vez_en : TIMESTAMPTZ
   ultima_vez_en : TIMESTAMPTZ <<IDX>>
   ultima_version : VARCHAR(40)
+  versiones_vistas : JSONB <<NULL>>
   resuelto_en : TIMESTAMPTZ <<NULL>>
   version : INTEGER
 }

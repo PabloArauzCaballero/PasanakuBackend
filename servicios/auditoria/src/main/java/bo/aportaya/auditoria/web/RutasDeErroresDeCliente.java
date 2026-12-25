@@ -49,12 +49,14 @@ abstract class RutasDeErroresDeCliente extends RutasDeIncidentes {
     public ResponseEntity<PaginaDeErroresDeCliente> listarErroresDeCliente(
             EstadoDeErrorDeCliente estado, SuperficieDeCliente superficie, Integer pagina, Integer limite) {
         Traza.marcarCasoDeUso("CU-190", "listar");
-        return ResponseEntity.ok(MapeoDeErroresDeCliente.aContrato(cu190.listar(
-                Optional.ofNullable(estado).map(EstadoDeErrorDeCliente::getValue),
-                Optional.ofNullable(superficie).map(SuperficieDeCliente::getValue),
-                pagina == null ? 1 : pagina,
-                limite == null ? 50 : limite,
-                sesion.actual())));
+        return ResponseEntity.ok(MapeoDeErroresDeCliente.aContrato(
+                cu190.listar(
+                        Optional.ofNullable(estado).map(EstadoDeErrorDeCliente::getValue),
+                        Optional.ofNullable(superficie).map(SuperficieDeCliente::getValue),
+                        pagina == null ? 1 : pagina,
+                        limite == null ? 50 : limite,
+                        sesion.actual()),
+                cu189.descartadosEnLaUltimaHora()));
     }
 
     @Override

@@ -24,6 +24,7 @@ import { CajonErrorDeCliente } from './cajon-error-de-cliente'
         <ap-boton acciones variante="fantasma" icono="recarga" [deshabilitado]="errores.isLoading()" (pulsado)="errores.reload()">Actualizar</ap-boton>
       </ap-cabecera-de-pagina>
       @if (quedanAfuera(); as total) { <p class="nota" role="status">Se muestran los {{ tope }} más recientes de {{ total }}. Las cifras y los filtros cuentan sobre esos.</p> }
+      @if (descartados(); as n) { <p class="nota" role="status">En la última hora se {{ n === 1 ? 'descartó un envío' : 'descartaron ' + n.toLocaleString('es-BO') + ' envíos' }} por exceso. Puede faltar algún error.</p> }
       <ap-cifras-de-sistemas etiqueta="Resumen de errores" [cifras]="cifras()" [carga]="carga()" />
       <ap-listado [exportable]="true" [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por error, pantalla, versión o lugar." [exportables]="exportables" nombreDeRegistros="errores" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" (reintentar)="errores.reload()">
         <ng-template #celda let-f let-c="columna">
@@ -50,6 +51,7 @@ export class PantallaErrores {
   protected readonly carga = cargaDe(this.errores)
   protected readonly mirando = signal<string | null>(null)
   private readonly filas = computed(() => (this.errores.hasValue() ? this.errores.value().items.map(filaDeError) : []))
+  protected readonly descartados = computed(() => (this.errores.hasValue() ? this.errores.value().descartadosUltimaHora : 0))
   protected readonly quedanAfuera = computed(() => (this.errores.hasValue() && this.errores.value().total > TOPE_DE_ERRORES ? this.errores.value().total : null))
   protected readonly listado = crearListado<FilaDeError>({
     filas: this.filas,

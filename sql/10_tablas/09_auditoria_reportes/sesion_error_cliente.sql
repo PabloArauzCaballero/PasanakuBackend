@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS auditoria.sesion_error_cliente (
   CONSTRAINT ck_sesion_error_cliente_veces CHECK (veces >= 0)
 );
 
-COMMENT ON TABLE auditoria.sesion_error_cliente IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. Cuántas veces vio un error una sesión y desde qué versión. sesionId es un número al azar que el cliente inventa en cada arranque; no es la sesión de identidad ni se puede unir con una persona.';
+COMMENT ON TABLE auditoria.sesion_error_cliente IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. Cuántas veces vio un error una sesión y desde qué versión. sesionId es un número al azar que el cliente inventa en cada arranque; no es la sesión de identidad. La correlacion sí lleva al pedido en los registros del servidor, que puede decir de quién fue: por eso el detalle vence a los 90 días y solo lo ve quien puede ver esos registros.';
 COMMENT ON COLUMN auditoria.sesion_error_cliente.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN auditoria.sesion_error_cliente.grupo_error_cliente_id IS 'FK';
 COMMENT ON COLUMN auditoria.sesion_error_cliente.sesion_id IS 'UQ+grupo_error_cliente_id+version_app';

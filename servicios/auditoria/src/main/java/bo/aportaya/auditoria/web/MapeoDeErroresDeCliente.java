@@ -13,9 +13,9 @@ final class MapeoDeErroresDeCliente {
 
     private MapeoDeErroresDeCliente() {}
 
-    static PaginaDeErroresDeCliente aContrato(GrupoDeErrores.Pagina p) {
+    static PaginaDeErroresDeCliente aContrato(GrupoDeErrores.Pagina p, int descartados) {
         return new PaginaDeErroresDeCliente(
-                p.items().stream().map(MapeoDeErroresDeCliente::aContrato).toList(), p.total());
+                p.items().stream().map(MapeoDeErroresDeCliente::aContrato).toList(), p.total(), descartados);
     }
 
     static FichaDeErrorDeCliente aContrato(GrupoDeErrores.Ficha f) {

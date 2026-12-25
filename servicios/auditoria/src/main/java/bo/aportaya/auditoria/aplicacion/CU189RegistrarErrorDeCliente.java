@@ -32,6 +32,7 @@ public class CU189RegistrarErrorDeCliente {
     private final Reloj reloj;
     private final MeterRegistry metricas;
     private final TopeDeRecepcion tope;
+    private final DescartesRecientes descartes = new DescartesRecientes();
     private final int gruposPorHora;
     private final int sesionesPorGrupo;
 
@@ -88,7 +89,13 @@ public class CU189RegistrarErrorDeCliente {
         return datos.conContexto(ctx, dsl -> errores.olvidarSesiones(dsl, limite, lote));
     }
 
+    /** Para la pantalla: si es mayor que cero, en la ultima hora puede faltar algun error. */
+    public int descartadosEnLaUltimaHora() {
+        return descartes.total(reloj.ahora());
+    }
+
     private void descartado(String motivo) {
+        descartes.anotar(reloj.ahora());
         metricas.counter(DESCARTADOS, "motivo", motivo).increment();
     }
 }

@@ -612,7 +612,8 @@ reclamaba. No guarda texto libre a propósito, porque el mensaje de un error pue
 ### `SesionErrorCliente` / `sesion_error_cliente`
 
 **Qué es.** Cuántas veces vio un error una sesión y desde qué versión. `sesionId` es un número al azar que el
-cliente inventa en cada arranque; no es la sesión de identidad ni se puede unir con una persona.
+cliente inventa en cada arranque; no es la sesión de identidad. La `correlacion` sí lleva al pedido en los registros del
+servidor, que puede decir de quién fue: por eso el detalle vence a los 90 días y solo lo ve quien puede ver esos registros.
 
 **Para qué sirve (negocio).** Permite decir «a 40 sesiones» y no solo «400 veces», que puede ser una sola
 persona reintentando. `correlacion` lleva al pedido del servidor que falló.

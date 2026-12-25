@@ -37,7 +37,7 @@
    "descripcion": "Auditoría, Reportes y Cumplimiento. Poder demostrar todo lo anterior ante un reclamo o un regulador.",
    "tablas": 24,
    "tablasDeNegocio": 20,
-   "columnas": 252,
+   "columnas": 253,
    "relaciones": 16,
    "appendOnly": 3,
    "conDatosPersonales": 0,
@@ -7601,6 +7601,16 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "versiones_vistas",
+     "tipo": "JSONB",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa versiones vistas en el modelo de grupo_error_cliente.",
+     "origenNegocio": "convencion",
+     "sistema": "JSONB, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "resuelto_en",
      "tipo": "TIMESTAMPTZ",
      "nulable": true,
@@ -9080,7 +9090,7 @@
    "servicio": "auditoria",
    "appendOnly": false,
    "negocio": {
-    "queEs": "Cuántas veces vio un error una sesión y desde qué versión. sesionId es un número al azar que el cliente inventa en cada arranque; no es la sesión de identidad ni se puede unir con una persona.",
+    "queEs": "Cuántas veces vio un error una sesión y desde qué versión. sesionId es un número al azar que el cliente inventa en cada arranque; no es la sesión de identidad. La correlacion sí lleva al pedido en los registros del servidor, que puede decir de quién fue: por eso el detalle vence a los 90 días y solo lo ve quien puede ver esos registros.",
     "negocio": "Permite decir «a 40 sesiones» y no solo «400 veces», que puede ser una sola persona reintentando. correlacion lleva al pedido del servidor que falló.",
     "porQue": "Sin esto no se distingue un error que afecta a muchos de uno que se repite. Se borra pasado el plazo de conservación; el total del grupo queda."
    },

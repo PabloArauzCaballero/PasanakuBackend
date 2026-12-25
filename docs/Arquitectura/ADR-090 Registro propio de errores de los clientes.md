@@ -30,7 +30,9 @@ qué falla, a cuántas sesiones y desde qué versión, sin que el registro se vu
    reemplaza todo tramo que no sea una palabra.
 4. **La ruta es pública.** El error que más importa es el que no deja ingresar. La protegen el contrato cerrado, 8 KB de
    cuerpo, el límite por IP del gateway, topes por sesión y por minuto, y topes de grupos nuevos y de sesiones por grupo.
-5. **La sesión es un número al azar** que el cliente inventa en cada arranque. No es la de identidad ni se puede unir a una persona.
+5. **La sesión es un número al azar** que el cliente inventa en cada arranque. No es la de identidad.
+   Lo que sí puede llevar a una persona es la `correlacion` del pedido que falló, a través del registro del servidor. Se
+   guarda porque sin ella no se encuentra la causa; vence con el detalle.
 6. **El detalle por sesión dura 90 días**; el total del grupo queda. **A confirmar:** el plazo.
 
 ## Motivo
@@ -43,6 +45,12 @@ cuesta algo de diagnóstico y evita el problema más caro: tener que buscar dato
 - **Proveedor externo (Sentry, Crashlytics):** manda datos de uso a un tercero y exige una decisión del usuario.
 - **Escribirlos en los registros del servidor:** no agrupa, no tiene estado y no se ve desde el backoffice.
 - **Guardar el mensaje enmascarado:** ninguna máscara reconoce todos los nombres propios.
+
+## Quién puede dejarlo ciego
+
+Con el límite de 10 por segundo, una sola IP agotaba el total de la réplica y los grupos nuevos de la hora. Ahora Kong
+corta a 40 por minuto y 120 por hora por IP, y la pantalla avisa cuántos envíos se descartaron. Una oficina entera detrás
+de una misma IP comparte ese tope: se pierden repeticiones, no el error.
 
 ## Consecuencias
 
