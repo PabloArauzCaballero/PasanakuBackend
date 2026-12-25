@@ -41,6 +41,8 @@ ninguna
 - La primera visita al backoffice no mejora (1.477 contra 1.483 ms): sigue bajando 59 archivos.
 - La portada del sitio la arma el servidor en cada pedido, sin `Cache-Control`; no se cambió.
 
+- Después de integrar `dev` (2346ff724) se repitieron: auditoria 108, 115 y 128; backoffice 1.936; sitio 104; dominio-cliente 82; app 1.630, todas en verde. El control de rol real de T1 (#989) no marca ninguna de las cuatro operaciones nuevas.
+
 ## Desvíos del plan
 - La app web salió de este PR: E2 ya había cambiado ese nginx en el #980.
 

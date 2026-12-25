@@ -98,7 +98,7 @@ class ErroresDeClienteWebTest {
     @Test
     @DisplayName("limite · mas de 8 KB: 413 sin leer el cuerpo")
     void grande() throws Exception {
-        enviar(VALIDO + " ".repeat(TopeDeCuerpoDeErrores.MAXIMO_EN_BYTES)).andExpect(status().isPayloadTooLarge());
+        enviar(VALIDO + " ".repeat(8192)).andExpect(status().isPayloadTooLarge());
         verifyNoInteractions(cu189);
     }
 

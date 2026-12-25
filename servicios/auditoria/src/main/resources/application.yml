@@ -64,6 +64,7 @@ management:
 auditoria:
   # CU-189 · errores de la app, el sitio y el backoffice. La ruta es publica: todo lo que puede crecer tiene tope.
   errores-de-cliente:
+    bytes-por-envio: 8192
     por-sesion-y-minuto: 30
     por-minuto: 600                # por replica
     grupos-nuevos-por-hora: 200    # errores distintos; los ya conocidos siguen sumando

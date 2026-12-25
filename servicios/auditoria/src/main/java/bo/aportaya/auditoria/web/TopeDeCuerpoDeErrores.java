@@ -5,6 +5,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -15,8 +16,13 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Component
 class TopeDeCuerpoDeErrores extends OncePerRequestFilter {
 
-    static final int MAXIMO_EN_BYTES = 8 * 1024;
     private static final String RUTA = "/plataforma/errores-de-cliente";
+
+    private final long bytesPorEnvio;
+
+    TopeDeCuerpoDeErrores(@Value("${auditoria.errores-de-cliente.bytes-por-envio}") long bytesPorEnvio) {
+        this.bytesPorEnvio = bytesPorEnvio;
+    }
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest pedido) {
@@ -27,7 +33,7 @@ class TopeDeCuerpoDeErrores extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest pedido, HttpServletResponse respuesta, FilterChain cadena)
             throws ServletException, IOException {
         long largo = pedido.getContentLengthLong();
-        if (largo < 0 || largo > MAXIMO_EN_BYTES) {
+        if (largo < 0 || largo > bytesPorEnvio) {
             respuesta.setStatus(HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE);
             return;
         }
