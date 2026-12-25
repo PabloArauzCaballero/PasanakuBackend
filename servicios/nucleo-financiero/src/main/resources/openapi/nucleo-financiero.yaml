@@ -2702,7 +2702,6 @@ components:
       type: object
       additionalProperties: false
       required: [ordenId, de, estado, neto, solicitadoEn, horasEsperando, liberacion]
-      required: [ordenId, de, estado, neto, solicitadoEn, horasEsperando]
       properties:
         ordenId: { type: string, format: uuid }
         de: { type: string, enum: [PERSONA, NEGOCIO] }
