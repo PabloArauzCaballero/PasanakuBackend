@@ -3,6 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
+import { CabeceraDeSeccion } from '@aportaya/ui/cabecera-de-seccion/cabecera-de-seccion'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { Migas } from '@aportaya/ui/migas/migas'
@@ -25,7 +26,7 @@ import { ModalCompletarFecha } from './modal-completar-fecha'
 @Component({
   selector: 'ap-pantalla-usuario-interno-detalle',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, EstadoDePantalla, GestorDeUsuarioInterno, Migas, ModalAsignarRol, ModalCompletarFecha, RouterLink, SeccionClaveValor],
+  imports: [Alerta, Boton, CabeceraDePagina, CabeceraDeSeccion, ChipEstado, EstadoDePantalla, GestorDeUsuarioInterno, Migas, ModalAsignarRol, ModalCompletarFecha, RouterLink, SeccionClaveValor],
   template: `
     <section class="pantalla">
       <ap-migas [migas]="[{ texto: 'Usuarios internos', ruta: '/sistemas/usuarios-internos' }, { texto: titulo() }]" />
@@ -67,13 +68,12 @@ import { ModalCompletarFecha } from './modal-completar-fecha'
             </div>
             <ap-seccion-clave-valor titulo="Datos de organización" [items]="datos()" />
             <section aria-labelledby="titulo-roles">
-              <h2 id="titulo-roles">{{ t.rolesAsignados }}</h2>
+              <ap-cabecera-de-seccion idTitulo="titulo-roles" icono="escudo" [titulo]="t.rolesAsignados" />
               <p class="chips">@for (r of u.roles; track r) { <code>{{ r }}</code> } @empty { <span class="sub">Sin roles asignados.</span> }</p>
               <p class="sub">Para revocar un rol puntual, andá a <a routerLink="/sistemas/accesos">Revisión de accesos</a>.</p>
             </section>
             <section aria-labelledby="titulo-permisos">
-              <h2 id="titulo-permisos">{{ t.permisosEfectivos }}</h2>
-              <p class="sub">La suma de los permisos de los roles vigentes ({{ u.permisosEfectivos.length }}).</p>
+              <ap-cabecera-de-seccion idTitulo="titulo-permisos" icono="llave" [titulo]="t.permisosEfectivos" [descripcion]="'La suma de los permisos de los roles vigentes (' + u.permisosEfectivos.length + ').'" />
               <p class="chips">@for (p of u.permisosEfectivos; track p) { <code>{{ p }}</code> }</p>
             </section>
           </article>
@@ -94,7 +94,7 @@ import { ModalCompletarFecha } from './modal-completar-fecha'
     .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); min-width: 0; }
     .ficha { display: grid; gap: var(--s5); padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sombra-1); min-width: 0; }
     .estados { display: flex; flex-wrap: wrap; gap: var(--s2); }
-    h2 { margin: 0 0 var(--s2); font: var(--t-titulo-3); color: var(--text); }
+    ap-cabecera-de-seccion { margin-bottom: var(--s2); }
     .chips { display: flex; flex-wrap: wrap; gap: var(--s1); margin: 0; }
     code { padding: var(--s1) var(--s2); border-radius: var(--r-sm); background: var(--surface-2); font: var(--t-ayuda); font-family: var(--f-mono); color: var(--text-2); overflow-wrap: anywhere; }
     .sub { margin: 0 0 var(--s2); font: var(--t-ayuda); color: var(--text-3); }

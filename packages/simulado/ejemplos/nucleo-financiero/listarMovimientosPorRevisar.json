@@ -1,15 +1,15 @@
 {
   "servicio": "nucleo-financiero",
-  "operacion": "listarMovimientosSinAsiento",
+  "operacion": "listarMovimientosPorRevisar",
   "metodo": "get",
-  "ruta": "/contabilidad/control/movimientos-sin-asiento",
+  "ruta": "/contabilidad/control/movimientos-por-revisar",
   "escenarios": {
     "ok": {
       "estado": 200,
       "cuerpo": {
         "items": [
           {
-            "transaccionId": "91b699c5-c199-453b-802f-dcfe534fdf00",
+            "transaccionId": "f3d1e993-3d11-44a3-8ec0-cd3030e30e36",
             "secuencia": 1,
             "tipo": "RECARGA",
             "importe": {
@@ -19,9 +19,9 @@
             "ocurridoEn": "2026-01-15T10:30:00Z",
             "situacion": "ASENTADA",
             "clase": "RECARGA",
-            "operacionId": "d905a050-6e45-4062-8740-c032474b00b2",
+            "operacionId": "4ffc0e5e-24d1-470a-8b2d-b95474cdc568",
             "asiento": {
-              "asientoId": "c3a74df4-c63f-4d9a-8598-106e89e6ab8e",
+              "asientoId": "45bfd81a-7004-4c82-85bb-8498b5c4349c",
               "numero": 1
             }
           }
@@ -41,7 +41,7 @@
       "cuerpo": {
         "items": [
           {
-            "transaccionId": "91b699c5-c199-453b-802f-dcfe534fdf00",
+            "transaccionId": "f3d1e993-3d11-44a3-8ec0-cd3030e30e36",
             "secuencia": 1,
             "tipo": "RECARGA",
             "importe": {
@@ -51,9 +51,9 @@
             "ocurridoEn": "2026-01-15T10:30:00Z",
             "situacion": "ASENTADA",
             "clase": "RECARGA",
-            "operacionId": "d905a050-6e45-4062-8740-c032474b00b2",
+            "operacionId": "4ffc0e5e-24d1-470a-8b2d-b95474cdc568",
             "asiento": {
-              "asientoId": "c3a74df4-c63f-4d9a-8598-106e89e6ab8e",
+              "asientoId": "45bfd81a-7004-4c82-85bb-8498b5c4349c",
               "numero": 1
             }
           }
@@ -67,7 +67,7 @@
         "codigo": "AP-CU192-01",
         "mensaje": "Periodo no valido",
         "detalle": {},
-        "trazaId": "traza-listarMovimientosSinAsiento-rechazo"
+        "trazaId": "traza-listarMovimientosPorRevisar-rechazo"
       }
     }
   }
