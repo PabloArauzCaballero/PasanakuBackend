@@ -103,6 +103,20 @@ export const rutasCumplimiento: Routes = [
     title: 'Bloqueos de autoridad · AportaYa',
   },
   {
+    // CU-07 · la cola de pedidos sobre datos personales y su atención. `full` por el mismo motivo que `casos`.
+    path: 'derechos',
+    pathMatch: 'full',
+    canMatch: [guardiaDe('derechos')],
+    loadComponent: () => import('./derechos/bandeja-de-derechos').then((m) => m.BandejaDeDerechos),
+    title: 'Derechos sobre datos personales · AportaYa',
+  },
+  {
+    path: 'derechos/:solicitudId',
+    canMatch: [guardiaDe('derechos')],
+    loadComponent: () => import('./derechos/pantalla-de-derecho').then((m) => m.PantallaDeDerecho),
+    title: 'Pedido sobre datos personales · AportaYa',
+  },
+  {
     // CU-134: los códigos de `buscarParticipantes` y `abrirFichaDeParticipante` (identidad.yaml).
     path: 'participantes',
     canMatch: [guardiaDe('participantes')],

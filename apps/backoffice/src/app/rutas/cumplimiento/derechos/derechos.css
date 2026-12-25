@@ -1,0 +1,15 @@
+.pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; max-width: 56rem; }
+.pantalla > * { margin: 0; }
+.volver { display: inline-flex; align-items: center; gap: var(--s1); justify-self: start; min-height: var(--area-tactil); color: var(--brand-texto); font: var(--t-cuerpo-chico); font-weight: 600; text-decoration: none; }
+.volver:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
+.tarjeta { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sombra-1); }
+h2, h3 { margin: 0; font: var(--t-cuerpo-fuerte); }
+p { margin: 0; }
+.texto { color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.detalle { color: var(--text-2); font: var(--t-cuerpo-chico); overflow-wrap: anywhere; }
+.guardados { display: grid; gap: var(--s1); margin: 0; padding-left: var(--s5); color: var(--text); font: var(--t-cuerpo-chico); overflow-wrap: anywhere; }
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+.bloque { min-width: 0; margin: 0; padding: 0; border: 0; }
+.error-campo { color: var(--err-texto); font: var(--t-cuerpo-chico); }
+.fecha { max-width: 16rem; }
+.acciones { display: flex; flex-wrap: wrap; gap: var(--s2); }

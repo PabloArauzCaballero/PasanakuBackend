@@ -45,6 +45,8 @@ export const ENTRADA_DE_CUMPLIMIENTO: Entrada = {
         cum('continuidad', 'Pruebas de continuidad', 'actividad'),
         cum('seguridad/incidentes', 'Incidentes de seguridad', 'candado'),
         cum('participantes', 'Participantes', 'persona'),
+        // CU-07: acá, junto a las personas, para no pasar de ocho pestañas.
+        cum('derechos', 'Derechos sobre datos', 'escudo'),
       ],
     },
   ],

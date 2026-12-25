@@ -90,6 +90,18 @@ export const moduloCumplimientoExplicacion: ExplicacionDeModulo = {
       negocio:
         'La defensa contra ciberataques. Si se detecta un intento de hackeo, robo de contraseñas o actividad no autorizada, este módulo guía la respuesta del equipo para bloquear la amenaza, proteger las cuentas de los usuarios y avisar si fuera necesario.',
     },
+    '/cumplimiento/derechos': {
+      sistemas:
+        'Cola de pedidos sobre datos personales (CU-07), ordenada por vencimiento. No trae la identidad ni el texto del pedido: abrir uno deja rastro en el registro de acceso a datos. Exige permiso `DERECHOS_DATOS_ATENDER`.',
+      negocio:
+        'Acá llegan las personas que quieren ver, corregir, llevarse o borrar sus datos, o que no quieren que se usen para algo. Cada pedido tiene un plazo y la persona lee la respuesta en la app.',
+    },
+    '/cumplimiento/derechos/[solicitudId]': {
+      sistemas:
+        'Detalle y resolución de un pedido (CU-07). Un borrado exige dos firmas de personas distintas (R-SEG-23) y no se cierra sin constancia de ejecución. Lo que la ley obliga a conservar sale de la política de retención.',
+      negocio:
+        'Donde se responde un pedido. Para borrar datos hacen falta dos personas: una lo propone después de revisar que no haya saldo ni deudas, y otra lo confirma. Hay cosas que la ley obliga a guardar, y se le dice a la persona cuáles.',
+    },
     '/cumplimiento/reclamos/[reclamoId]': {
       sistemas:
         'Expediente completo de un reclamo escalado ante la defensoría del cliente financiero (CU-52). Incluye grabaciones, comprobantes de pago, historial de comunicaciones y plazo máximo legal para dictar resolución reparadora.',

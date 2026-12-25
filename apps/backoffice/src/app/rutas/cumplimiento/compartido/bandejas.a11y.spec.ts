@@ -5,6 +5,8 @@ import { BandejaDeCasos } from '../casos/bandeja-de-casos'
 import { PantallaDeContinuidad } from '../colas/pantalla-de-continuidad'
 import { PantallaDeEventos } from '../colas/pantalla-de-eventos'
 import { BandejaDeReportes } from '../uif/bandeja-de-reportes'
+import { BandejaDeDerechos } from '../derechos/bandeja-de-derechos'
+import { PantallaDeDerecho } from '../derechos/pantalla-de-derecho'
 import { ContenedorDeAlerta } from '../alertas/contenedor-de-alerta'
 import { RegistrarRequerimiento } from '../uif/registrar-requerimiento'
 import { asentar, GW, montar, rechazar } from './pruebas.apoyo'
@@ -57,6 +59,20 @@ describe('bandejas de cumplimiento · accesibilidad', () => {
   it('cola de eventos vacía (sin datos), sin violaciones', async () => {
     const { fixture, http } = montar(PantallaDeEventos, ['AUDITORIA_LEER'], 'RESPONSABLE_RIESGOS')
     http.expectOne((r) => r.url === `${GW}/cumplimiento/riesgos/eventos`).flush({ items: [] })
+    await asentar(fixture)
+    expect(await axe(fixture.nativeElement)).toHaveNoViolations()
+  })
+
+  it('derechos sobre datos: la cola, y un borrado que espera la segunda firma, sin violaciones', async () => {
+    const cola = montar(BandejaDeDerechos, ['DERECHOS_DATOS_ATENDER'])
+    cola.http.expectOne((r) => r.url === `${GW}/auditoria/derechos`).flush({ items: [{ solicitudId: 's-1', titularEnmascarado: '****beef', tipo: 'CANCELACION', estado: 'EN_PROCESO', recibidaEn: '2026-12-24T12:00:00Z', vence: '2999-01-15T23:59:59Z', esperaConfirmacion: true, borradoAprobado: false }] })
+    await asentar(cola.fixture)
+    expect(await axe(cola.fixture.nativeElement)).toHaveNoViolations()
+  })
+
+  it('un pedido sobre datos personales con su formulario, sin violaciones', async () => {
+    const { fixture, http } = montar(PantallaDeDerecho, ['DERECHOS_DATOS_ATENDER'], 'OPERADOR', { solicitudId: 's-1' })
+    http.expectOne(`${GW}/auditoria/derechos/s-1`).flush({ solicitudId: 's-1', titularId: 't-1', tipo: 'CANCELACION', descripcion: 'Quiero borrar mis datos', estado: 'RECIBIDA', recibidaEn: '2026-12-24T12:00:00Z', vence: '2999-01-15T23:59:59Z', esPropia: false, propuestoPorVos: false, borradoAprobado: false, retenidoPorLey: [] })
     await asentar(fixture)
     expect(await axe(fixture.nativeElement)).toHaveNoViolations()
   })
