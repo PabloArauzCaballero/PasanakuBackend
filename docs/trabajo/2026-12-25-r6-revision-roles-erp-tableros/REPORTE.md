@@ -1,4 +1,4 @@
-> **AVANCE: 7 / 10 — 70,0 %.**
+> **AVANCE: 9 / 12 — 75,0 %.**
 
 # Reporte — Revisión R6: roles, ERP comercial y tableros
 
@@ -10,6 +10,8 @@
 |---|---|---|---|
 | H1.S1.M1 a M4 | Cuatro ataques ejecutados sobre `dev` d3d7f9ca5 | Pruebas dirigidas de integración, PostgreSQL real | Ejecutados; hallazgos enviados a sus dueñas, salida reservada |
 | H2.S1.M1 a M3 | Propuestas de E13 (9fa8f1927), E14 (e7f4890135) y E16 (8e23e3894) respondidas | `send_message` | Entregado |
+| H3.S1.M4 | #1013 de E14 aprobado en fd02bcef6, solo su último commit | `:servicios:erp:integrationTest` | 135 pruebas, 0 fallas, más ataques dirigidos |
+| H3.S1.M5 | Primera parte de E13 revisada en 474868c3b | Ataques dirigidos con `svc_identidad` | No aprobada; detalle enviado a su dueña |
 
 ## A medias
 ninguna
@@ -17,16 +19,16 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S1.M1 a M3 | BLOQUEADO | El primer commit con código de E13, E14 y E16 |
+| H3.S1.M1 a M3 | BLOQUEADO | La corrección de E13, el PR siguiente de E14 y el primer commit de E16 |
 
 ## Evidencia
 La salida literal no se publica: el repositorio es público y hay correcciones en curso. Artifact de capturas: ninguno, sin cambio visual.
 
 ## No cubierto
-Servicios completos levantados, gateway, pantallas, correos y tableros.
+La rama base de T1 (#989), la suite completa de identidad, servicios completos levantados, gateway, pantallas, correos y tableros.
 
 ## Desvíos del plan
-Se agregó H1.S1.M4. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
+Se agregaron H1.S1.M4, H3.S1.M4 y H3.S1.M5. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
 
 ## Riesgos residuales
 Hay hallazgos sin corregir en `dev`, comunicados a la orquestadora. El detalle se agrega cuando estén corregidos.
