@@ -7,7 +7,7 @@ import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 
 /**
- * N1 (ADR-051) · lo que un servicio nuevo hereda sin escribirlo, con la precedencia mas baja: sin hilos virtuales,
+ * N1 (ADR-076) · lo que un servicio nuevo hereda sin escribirlo, con la precedencia mas baja: sin hilos virtuales,
  * el planificador con varios hilos y el HTTP acotado (cada hilo de plataforma cuesta memoria y el contenedor tiene
  * 512 MB).
  */

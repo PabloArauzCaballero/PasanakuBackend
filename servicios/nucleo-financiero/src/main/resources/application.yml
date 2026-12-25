@@ -5,7 +5,7 @@ spring:
     name: nucleo-financiero
   threads:
     virtual:
-      enabled: false              # ADR-051: en Java 21 un hilo virtual que bloquea dentro de synchronized no suelta su portador
+      enabled: false              # ADR-076: en Java 21 un hilo virtual que bloquea dentro de synchronized no suelta su portador
   datasource:
     url: ${BD_URL}                  # por PgBouncer, modo transaccion
     username: svc_nucleo_financiero

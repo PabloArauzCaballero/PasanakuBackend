@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * N1 (ADR-051) · en Java 21, con 0,5 CPU hay un solo portador de hilos virtuales y quien bloquea dentro de
+ * N1 (ADR-076) · en Java 21, con 0,5 CPU hay un solo portador de hilos virtuales y quien bloquea dentro de
  * {@code synchronized} no lo suelta. Ningun servicio los vuelve a encender, ni por configuracion ni por codigo.
  * Se revisa cuando el runtime sea Java 24 o posterior (JEP 491).
  */
@@ -48,7 +48,7 @@ class SinHilosVirtualesBarridoTest {
             culpables.add("scripts/nuevo_servicio.py");
         }
         assertThat(culpables)
-                .as("ADR-051: spring.threads.virtual.enabled debe ser false")
+                .as("ADR-076: spring.threads.virtual.enabled debe ser false")
                 .isEmpty();
     }
 

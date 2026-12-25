@@ -5,7 +5,7 @@ spring:
     name: notificaciones
   threads:
     virtual:
-      enabled: false              # ADR-051: en Java 21 un hilo virtual que bloquea dentro de synchronized no suelta su portador
+      enabled: false              # ADR-076: en Java 21 un hilo virtual que bloquea dentro de synchronized no suelta su portador
   jackson:
     deserialization:
       # H13.S1.M2 · el contrato dice `additionalProperties: false`: un campo que no declara se RECHAZA (400), no se

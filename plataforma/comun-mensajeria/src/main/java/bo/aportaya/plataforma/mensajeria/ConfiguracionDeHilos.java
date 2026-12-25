@@ -16,7 +16,7 @@ import org.springframework.kafka.core.KafkaAdmin;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 /**
- * N1 (ADR-051) · en Java 21 {@code Selector.select} esta dentro de {@code synchronized}: un consumidor de Kafka en un
+ * N1 (ADR-076) · en Java 21 {@code Selector.select} esta dentro de {@code synchronized}: un consumidor de Kafka en un
  * hilo virtual no suelta su portador, y con 0,5 CPU hay uno solo. Aca se fija, para todo servicio y aunque alguien
  * vuelva a encender {@code spring.threads.virtual.enabled}, que los oyentes y las tareas programadas corran en hilos
  * de plataforma.
