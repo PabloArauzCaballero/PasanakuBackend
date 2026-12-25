@@ -67870,6 +67870,148 @@
     }
   },
   {
+    "id": "nucleo-financiero-consultarRetirosEnviadosDesde",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/billeteras-de-socio/{socioId}/retiros/enviados",
+    "operationId": "consultarRetirosEnviadosDesde",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Los retiros de un negocio que pudieron salir al banco desde una hora",
+    "explicacionNegocio": "Para quien decide casos en Cumplimiento. Trae los mandados en `desde` o despues, los que siguen en curso y los pagados desde entonces, aunque se hayan mandado antes. `enviadoEn` nulo quiere decir que no se sabe cuando se mando, no que no se mando. Del pedido mas viejo al mas nuevo. Un negocio sin billetera es una lista vacia. Mirar deja rastro. Exige CUMPLIMIENTO_CASOS_DECIDIR.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `consultarRetirosEnviadosDesde`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cierre_de_grupo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cierre_de_grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `devolucion_de_movimiento` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarRetirosEnviadosDesde",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro desde"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "cursor",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro cursor"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeRetirosEnviados",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo proximoCursor de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "desde": "1",
+      "limite": "1",
+      "cursor": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoCursor": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no salio ninguno)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Falta `desde` o el limite no es valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin CUMPLIMIENTO_CASOS_DECIDIR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "nucleo-financiero-emitirQrDeSocio",
     "servicio": "nucleo-financiero",
     "metodo": "POST",

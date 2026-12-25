@@ -2,54 +2,83 @@ package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.plataforma.dominio.BancoPagador;
+import bo.aportaya.plataforma.pruebas.BancoDeEnsayo;
 import java.time.OffsetDateTime;
-import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** CU-11 · la orden guarda cuando se puso en camino al banco, con el rol real de la base. */
-class CU11HoraDeEnvioTest extends BaseConRolReal {
+/** CU-11 · la orden guarda cuando se le mando al banco, mirado desde el banco en el momento en que le llega. */
+class CU11HoraDeEnvioTest extends BaseDeBilletera {
 
-    private UUID orden;
+    private final List<OffsetDateTime> alLlegar = new ArrayList<>();
+    private boolean seLePierde;
+    private EscenarioDeRetiro e;
+
+    /** Anota la hora que ya estaba escrita al recibir el pedido; si se le pierde, no lo conoce. */
+    private final BancoPagador banco = new BancoPagador() {
+        private final BancoDeEnsayo adentro = new BancoDeEnsayo(clave -> true);
+
+        @Override
+        public void pedir(Salida salida) {
+            alLlegar.add(enviada(salida.clave()));
+            if (!seLePierde) {
+                adentro.pedir(salida);
+            }
+        }
+
+        @Override
+        public Optional<Respuesta> consultar(UUID operacionId) {
+            return adentro.consultar(operacionId);
+        }
+    };
 
     @BeforeEach
-    void pedido() throws Exception {
-        UUID destino = cuentaDeCobroLista();
-        UUID clave = UUID.randomUUID();
-        var r = retirar(destino, "100.00", clave, evidencia(destino, "100.00", clave));
-        assertThat(r.estado()).as(r.crudo()).isEqualTo(201);
-        orden = UUID.fromString(r.json().path("ordenRetiroId").asText());
+    void preparado() {
+        e = EscenarioDeRetiro.con("1000.00");
     }
 
-    private OffsetDateTime enviada() {
+    @AfterEach
+    void limpiar() {
+        fixtura.limpiarBilleteras();
+    }
+
+    private static OffsetDateTime enviada(UUID orden) {
         return dslFixtura
                 .fetchOne("SELECT enviada_en FROM nucleo_financiero.orden_retiro WHERE id = ?", orden)
                 .get(0, OffsetDateTime.class);
     }
 
-    private void mandar() {
-        dslFixtura.transaction(t -> assertThat(EnCaminoAlBanco.dejar(t.dsl(), orden)).isTrue());
+    private static OffsetDateTime relojDeLaBase() {
+        return dslFixtura.fetchOne("SELECT clock_timestamp()").get(0, OffsetDateTime.class);
     }
 
     @Test
-    @DisplayName("cuadre · sin mandar no tiene hora; al mandarla queda la de ese momento, y reenviarla no la cambia")
-    void unaVez() {
-        assertThat(enviada()).isNull();
-        mandar();
-        var primera = enviada();
-        assertThat(primera).isCloseTo(OffsetDateTime.now(), org.assertj.core.api.Assertions.within(1, ChronoUnit.MINUTES));
-        mandar();
-        assertThat(enviada()).isEqualTo(primera);
-    }
+    @DisplayName("cuadre · la hora ya esta guardada cuando el banco recibe el pedido, y si se vuelve a mandar queda la ultima")
+    void cadaEnvio() {
+        var flujo = FlujosDePrueba.retiros(new BancoContratado(banco));
+        UUID orden = e.solicitar("hora-" + UUID.randomUUID(), "400.00", "5.00").ordenRetiroId();
+        assertThat(enviada(orden)).as("sin mandar").isNull();
 
-    @Test
-    @DisplayName("limite · una que se mando antes de guardar la hora sigue sin ella al reenviarla: no se inventa")
-    void deAntes() {
-        dslFixtura.execute(
-                "UPDATE nucleo_financiero.orden_retiro SET estado = 'EN_PROCESO', enviada_en = NULL WHERE id = ?", orden);
-        mandar();
-        assertThat(enviada()).isNull();
+        var antes = relojDeLaBase();
+        seLePierde = true;
+        flujo.despachar(orden, e.ctx());
+        seLePierde = false;
+        flujo.despachar(orden, e.ctx());
+
+        assertThat(alLlegar).hasSize(2);
+        assertThat(alLlegar.get(0)).isAfterOrEqualTo(antes);
+        assertThat(alLlegar.get(1)).isAfter(alLlegar.get(0));
+        assertThat(enviada(orden)).isEqualTo(alLlegar.get(1));
+
+        flujo.despachar(orden, e.ctx());
+        assertThat(alLlegar).as("el banco ya la conoce: no se manda ni cambia la hora").hasSize(2);
+        assertThat(enviada(orden)).isEqualTo(alLlegar.get(1));
     }
 }

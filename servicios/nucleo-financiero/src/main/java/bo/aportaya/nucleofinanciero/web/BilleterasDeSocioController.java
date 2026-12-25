@@ -1,5 +1,8 @@
 package bo.aportaya.nucleofinanciero.web;
 
+import java.time.OffsetDateTime;
+import bo.aportaya.plataforma.web.traza.Traza;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.ConsultarRetirosEnviados;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU148ConsultarBilleteraDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU149CuentaDelNegocioDeSocio;
@@ -15,6 +18,7 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaRetiroDeSocio;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaVerificacionDeCuentaDeSocio;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeMovimientosDeSocio;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeRetirosDeSocio;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeRetirosEnviados;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.RetiroDeSocio;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
@@ -52,6 +56,7 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     private final ObjectProvider<CU149RetirarSaldoDelSocio> retiros;
     private final ObjectProvider<BanderaDeRetirosDeSocio> bandera;
     private final ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.EmitirQrDeNegocio> qr;
+    private final ObjectProvider<ConsultarRetirosEnviados> enviados;
 
     public BilleterasDeSocioController(
             SesionDeLaPeticion sesion,
@@ -59,7 +64,9 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
             ObjectProvider<CU149CuentaDelNegocioDeSocio> cuentaDelNegocio,
             ObjectProvider<CU149RetirarSaldoDelSocio> retiros,
             ObjectProvider<BanderaDeRetirosDeSocio> bandera,
-            ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.EmitirQrDeNegocio> qr) {
+            ObjectProvider<bo.aportaya.nucleofinanciero.aplicacion.EmitirQrDeNegocio> qr,
+            ObjectProvider<ConsultarRetirosEnviados> enviados) {
+        this.enviados = enviados;
         this.sesion = sesion;
         this.billetera = billetera;
         this.cuentaDelNegocio = cuentaDelNegocio;
@@ -142,6 +149,15 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
         var pagina = retiros.getObject()
                 .listar(socioId, limite == null ? 20 : limite, Optional.ofNullable(cursor), sesion.actual());
         return ResponseEntity.ok(RespuestasDeSocio.retiros(pagina));
+    }
+
+    @Override
+    @Permiso("CUMPLIMIENTO_CASOS_DECIDIR")
+    public ResponseEntity<PaginaDeRetirosEnviados> consultarRetirosEnviadosDesde(
+            UUID socioId, OffsetDateTime desde, Integer limite, String cursor) {
+        Traza.marcarCasoDeUso("CU-149", "enviados");
+        return ResponseEntity.ok(RespuestasDeSocio.enviados(enviados.getObject()
+                .desde(socioId, desde, limite == null ? 50 : limite, Optional.ofNullable(cursor), sesion.actual())));
     }
 
     @Override

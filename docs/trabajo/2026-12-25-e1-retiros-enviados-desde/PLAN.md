@@ -6,19 +6,22 @@
 
 ## Hallazgos (leídos en el código)
 - La orden guarda cuándo se pidió y cuándo se pagó, no cuándo se mandó.
-- Un solo lugar la pone en camino: `OrdenRetiroRepositorio.enviarAlProveedor`, en su transacción y antes de hablarle al banco. Reenviar vuelve a pasar por ahí.
+- Al banco se le habla en un solo lugar, `RetirosConProveedor.despachar`, y una orden puede quedar en camino sin haberse mandado, o mandarse otra vez más tarde.
+- `comun.registro_acceso_datos` pide nombrar a la persona afectada: acá sería alguien del negocio.
 
 ## Diseño
-1. Columna `orden_retiro.enviada_en`, opcional. La escribe el mismo `UPDATE` que pone la orden en camino, solo la primera vez: reenviar no la mueve.
-2. Las órdenes de antes quedan vacías. No se calcula ni se inventa: la lectura las muestra sin hora, para que una persona las mire.
+1. Columna `orden_retiro.enviada_en`, opcional. Se escribe en su propia transacción justo antes de **cada** pedido al banco (ajuste de E7): si se vuelve a mandar, queda la última. Si no se puede escribir, o la orden se cerró en el medio, no se manda.
+2. Las órdenes de antes quedan vacías. No se calcula ni se inventa: vacía es «no se sabe», nunca «no se mandó».
 3. La hora es la del reloj de la base al escribirla (`clock_timestamp()`), no la del comienzo de la transacción: esa puede ser anterior.
-4. Mandado antes de la hora no quiere decir terminado antes: también se muestra el que a esa hora seguía en curso, o se pagó después. Se muestra de más, con las tres horas, y decide una persona.
-5. La lectura es de solo lectura, con permiso de Cumplimiento y rastro de quién miró, qué negocio y cuántos vio. Ni el motivo ni la cuenta de destino aparecen.
+4. Mandado antes de la hora no quiere decir terminado antes: también se muestra el que seguía en curso, o se pagó después. Se muestra de más, con las tres horas, y decide una persona.
+5. La lectura exige `CUMPLIMIENTO_CASOS_DECIDIR`, la usa el backoffice con la sesión de la persona, y contesta exacto desde la hora pedida. El margen de 60 segundos entre relojes lo resta la pantalla.
+6. Un negocio sin billetera es una lista vacía, no un 404: «no salió ninguno» y «no se pudo saber» se ven distinto.
+7. El rastro va a `comun.bitacora_evento` (`ACCESO_DATOS`, como los cribados): quién, qué negocio, desde cuándo y cuántos vio. Ni el motivo ni la cuenta de destino aparecen en ningún lado.
 
 ## Alcance
-- IN: la columna y su escritura; la lectura cuando E7 confirme la forma.
-- OUT: la pantalla.
-- Ambigüedades: qué permiso y qué margen entre relojes. Se lo pregunté a E7. Número de base: a pedir a F1.
+- IN: la columna, su escritura y la lectura (contrato 3.36.0).
+- OUT: la pantalla, de E7.
+- Ambigüedades: ninguna. Permiso, margen y forma los confirmó E7; F1 dio el número.
 
 ## H1 — Cumplimiento sabe qué salió
 **CA:** Dado un negocio con retiros mandados antes y después de una hora, cuando Cumplimiento pregunta, entonces ve los de después y los que no tienen hora, y queda registrado que miró. **DoD:** los de abajo. **Estado:** EN CURSO
@@ -27,9 +30,9 @@
 **CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | La hora de envío | Se guarda al ponerla en camino; reenviar no la cambia; sin mandar, vacía | `*CU11HoraDeEnvio*` | TODO |
+| H1.S1.M1 | La hora de envío | Ya está escrita cuando el banco recibe el pedido; al reenviar queda la última; sin mandar, vacía | `*CU11HoraDeEnvio*` | TODO |
 | H1.S1.M2 | El esquema | Se aplica dos veces sobre base nueva y sobre la de la rama anterior, sin tocar filas | `base.sh` y verificación de deriva | TODO |
-| H1.S1.M3 | La lectura | Los de después, los sin hora y los que a esa hora seguían en curso; sin permiso, 403; deja rastro | `*RetirosEnviados*` | TODO |
+| H1.S1.M3 | La lectura | Los de después, los sin hora y los que a esa hora seguían en curso; sin permiso, 403; deja rastro | `*CU149RetirosEnviados*` | TODO |
 | H1.S1.M4 | Regresión | 0 fallas | `nucleo-financiero`, `auditoria`, `testBarrido` | TODO |
 
 ## Riesgos y bloqueos previstos

@@ -152,17 +152,11 @@ public class OrdenRetiroRepositorio {
 
     /**
      * La orden AUTORIZADA sale hacia el proveedor: pasa a EN_PROCESO y fija la referencia que el
-     * proveedor conocera (la de la orden) y la hora: la del reloj de la base en ese momento, no la del comienzo de la transaccion. Repetirlo sobre una orden ya en proceso no cambia nada:
-     * una que se mando antes de que se guardara la hora sigue sin ella, no se inventa.
+     * proveedor conocera (la de la orden). Repetirlo sobre una orden ya en proceso no cambia nada.
      */
     public boolean enviarAlProveedor(DSLContext dsl, UUID ordenId) {
         return dsl.update(DSL.table(DSL.name("nucleo_financiero", "orden_retiro")))
                         .set(DSL.field("estado", String.class), "EN_PROCESO")
-                        .set(
-                                DSL.field("enviada_en", OffsetDateTime.class),
-                                DSL.field(
-                                        "CASE WHEN estado = 'AUTORIZADA' THEN clock_timestamp() ELSE enviada_en END",
-                                        OffsetDateTime.class))
                         .set(
                                 DSL.field("referencia_proveedor", String.class),
                                 DSL.coalesce(
@@ -170,6 +164,20 @@ public class OrdenRetiroRepositorio {
                         .where(DSL.field("id", UUID.class).eq(ordenId))
                         .and(DSL.field("estado").in("AUTORIZADA", "EN_PROCESO"))
                         .execute()
+                > 0;
+    }
+
+    /**
+     * Justo antes de cada pedido al banco: la hora del reloj de la base, no la del comienzo de la transaccion. Si se vuelve a mandar
+     * queda la ultima. Falso si la orden ya no esta en camino, y entonces no se manda.
+     */
+    public boolean anotarEnvio(DSLContext dsl, UUID ordenId) {
+        return dsl.execute(
+                        """
+                        UPDATE nucleo_financiero.orden_retiro SET enviada_en = clock_timestamp()
+                         WHERE id = ? AND estado = 'EN_PROCESO'
+                        """,
+                        ordenId)
                 > 0;
     }
 
