@@ -415,6 +415,22 @@
           "es_sistema": true,
           "departamento": "SOPORTE",
           "descripcion": "Consulta información mínima para soporte a clientes y comercios"
+        },
+        {
+          "codigo": "MARKETING",
+          "nombre": "Marketing",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "COMERCIAL",
+          "descripcion": "Crea campañas y anuncios y sube sus imágenes; no aprueba ni modera (ADR-095)"
+        },
+        {
+          "codigo": "MARKETING_MANAGER",
+          "nombre": "Jefatura de marketing",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "COMERCIAL",
+          "descripcion": "Revisa y aprueba las campañas que creó otra persona; no las crea ni modera (ADR-095)"
         }
       ]
     },
@@ -4005,6 +4021,26 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "PARTICIPANTES_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "MARKETING"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PUBLICIDAD_ADMINISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "MARKETING_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PUBLICIDAD_APROBAR_CAMPANA"
           }
         }
       ]

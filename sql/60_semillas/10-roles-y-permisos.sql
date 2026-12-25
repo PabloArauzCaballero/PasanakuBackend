@@ -52,7 +52,9 @@ INSERT INTO rol (codigo, nombre, ambito, es_sistema, departamento, descripcion) 
   ('FINANCE_MANAGER', 'Jefatura financiera', 'GLOBAL', TRUE, 'FINANZAS', 'Consulta y administra conciliación, liquidaciones y reportes financieros internos'),
   ('MERCHANT_OPERATIONS', 'Operaciones de comercios', 'GLOBAL', TRUE, 'OPERACIONES', 'Gestiona onboarding, soporte y operación diaria de comercios'),
   ('AUDITOR_READONLY', 'Auditor solo lectura', 'GLOBAL', TRUE, 'AUDITORIA', 'Consulta auditoría, catálogos y reportes sin capacidad de mutación'),
-  ('SUPPORT_AGENT', 'Soporte interno', 'GLOBAL', TRUE, 'SOPORTE', 'Consulta información mínima para soporte a clientes y comercios')
+  ('SUPPORT_AGENT', 'Soporte interno', 'GLOBAL', TRUE, 'SOPORTE', 'Consulta información mínima para soporte a clientes y comercios'),
+  ('MARKETING', 'Marketing', 'GLOBAL', TRUE, 'COMERCIAL', 'Crea campañas y anuncios y sube sus imágenes; no aprueba ni modera (ADR-095)'),
+  ('MARKETING_MANAGER', 'Jefatura de marketing', 'GLOBAL', TRUE, 'COMERCIAL', 'Revisa y aprueba las campañas que creó otra persona; no las crea ni modera (ADR-095)')
 ON CONFLICT (codigo) DO NOTHING;
 
 -- `requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros.
@@ -426,7 +428,9 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'DISPUTA_GESTIONAR')),
   ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'MODERACION')),
   ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'PUNTO_OPERAR')),
-  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER'))
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'MARKETING'), (SELECT id FROM permiso WHERE codigo = 'PUBLICIDAD_ADMINISTRAR')),
+  ((SELECT id FROM rol WHERE codigo = 'MARKETING_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'PUBLICIDAD_APROBAR_CAMPANA'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).

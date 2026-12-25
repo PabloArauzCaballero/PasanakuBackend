@@ -32,6 +32,9 @@ const ESPERADO: Record<string, string[]> = {
   // campañas (PUBLICIDAD_APROBAR_CAMPANA, que abre la cola de campañas); el moderador modera piezas.
   APROBADOR_PUBLICIDAD: ['publicidad'],
   MODERADOR_CONTENIDO: ['publicidad'],
+  // 2026-12-25: MARKETING crea campañas y sube imágenes; MARKETING_MANAGER las aprueba. La base impide reunir las dos.
+  MARKETING: ['publicidad'],
+  MARKETING_MANAGER: ['publicidad'],
   // Tableros por rol (2026-10-16): COMERCIAL ve su tablero (`/tablero/comercial`, TABLERO_COMERCIAL_VER). Desde CU-132
   // (2026-11-23) TARIFARIO_ADMINISTRAR —que COMERCIAL ya tenía por CU-36— propone y aprueba parámetros financieros
   // (decisión de Pablo), así que abre Configuración, y en ella solo «Parámetros financieros». El servidor ya lo autorizaba.

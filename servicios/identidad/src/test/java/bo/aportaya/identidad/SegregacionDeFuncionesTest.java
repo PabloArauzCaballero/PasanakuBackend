@@ -136,6 +136,16 @@ class SegregacionDeFuncionesTest {
         }
     }
 
+    @Test
+    @DisplayName("MARKETING crea campañas, MARKETING_MANAGER las aprueba y ninguno hace las dos cosas ni modera")
+    void marketingSonDosPersonas() throws IOException {
+        Map<String, Set<String>> roles = permisosPorRol();
+
+        assertThat(roles.get("MARKETING")).containsExactly("PUBLICIDAD_ADMINISTRAR");
+        assertThat(roles.get("MARKETING_MANAGER")).containsExactly("PUBLICIDAD_APROBAR_CAMPANA");
+        assertThat(PARES).contains(new Par("PUBLICIDAD_ADMINISTRAR", "PUBLICIDAD_APROBAR_CAMPANA"));
+    }
+
     @ParameterizedTest(name = "D6 · {0} hereda los permisos de {1}")
     @CsvSource({
         "SUPER_ADMIN, ADMIN_PLATAFORMA",
