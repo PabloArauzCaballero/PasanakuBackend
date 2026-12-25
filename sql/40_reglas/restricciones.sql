@@ -4702,10 +4702,13 @@ GRANT EXECUTE ON FUNCTION fn_ops_control_de_saldos_contables() TO rol_alarmas;
 -- (R-CTB-22), no de recorrer el mayor. Dice en cuántas monedas falta o sobra sin explicación, nunca cuánto.
 -- Tiene que haber lo AJENO (personas, grupos, fondo de garantía, sin identificar y negocios) más lo RETENIDO: comisiones e
 -- impuestos ya cobrados, que siguen en custodia. Sin lo retenido, una comisión acumulada taparía un faltante del mismo tamaño.
--- Lo devengado sin cobrar (1.2.01) se resta: todavía no entró. Cualquier otra cuenta queda sin explicar, a propósito.
+-- Lo que todavía no entró se resta: comisiones devengadas sin cobrar (1.2.01) y lo que el moroso le debe al fondo de garantía
+-- (1.2.02), que garantía anota contra 2.1.03 en cada recargo y en cada cobertura. Cualquier otra cuenta queda sin explicar, a
+-- propósito.
 -- Provisorio hasta Contabilidad. Cuando exista el traspaso de lo retenido a la empresa, su cuenta de destino se resta acá: el
 -- ingreso no baja con el traspaso, y mientras no se la sume la alarma lo va a decir.
--- Las columnas `en_camino` suman 1.1.02, lo cobrado que todavía no llegó a la custodia; cuál se mira lo elige la regla de alerta.
+-- Las columnas `en_camino` suman 1.1.02, lo cobrado que todavía no llegó a la custodia. La alarma mira esas: ningún asiento pasa
+-- hoy 1.1.02 a 1.1.01, así que sin sumarlo faltaría siempre lo que pagó un moroso.
 CREATE OR REPLACE FUNCTION fn_ops_diferencia_de_custodia()
 RETURNS TABLE (faltan INTEGER, sobran INTEGER, faltan_con_en_camino INTEGER, sobran_con_en_camino INTEGER,
                calculada_en TIMESTAMPTZ) AS $$
@@ -4714,10 +4717,10 @@ RETURNS TABLE (faltan INTEGER, sobran INTEGER, faltan_con_en_camino INTEGER, sob
            COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo = '1.1.02'), 0) AS en_camino,
            COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo IN ('2.1.01', '2.1.02', '2.1.03', '2.1.04', '2.3.02')), 0)
              + COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo IN ('4.1.01', '4.1.02', '2.2.01', '2.2.02')), 0)
-             - COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo = '1.2.01'), 0) AS esperada
+             - COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo IN ('1.2.01', '1.2.02')), 0) AS esperada
       FROM nucleo_financiero.cuenta_contable c
      WHERE c.codigo IN ('1.1.01', '1.1.02', '2.1.01', '2.1.02', '2.1.03', '2.1.04', '2.3.02',
-                        '4.1.01', '4.1.02', '2.2.01', '2.2.02', '1.2.01')
+                        '4.1.01', '4.1.02', '2.2.01', '2.2.02', '1.2.01', '1.2.02')
      GROUP BY c.moneda
   )
   SELECT (count(*) FILTER (WHERE custodia < esperada))::integer,
