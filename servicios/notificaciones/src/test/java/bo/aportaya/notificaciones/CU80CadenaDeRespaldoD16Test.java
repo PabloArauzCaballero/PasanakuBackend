@@ -2,13 +2,14 @@ package bo.aportaya.notificaciones;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.notificaciones.aplicacion.AvisosConsultados.GrupoIniciado;
-import bo.aportaya.notificaciones.aplicacion.AvisosConsultados.Resultado;
+import bo.aportaya.notificaciones.aplicacion.AvisosDeMovimientos.Resultado;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.EntradaLote;
+import bo.aportaya.notificaciones.consumo.MovimientosDeEnsayo;
 import bo.aportaya.notificaciones.dominio.puertos.AportesParaAvisos.Obligacion;
 import bo.aportaya.notificaciones.dominio.puertos.GruposParaAvisos.Grupo;
 import bo.aportaya.notificaciones.dominio.puertos.GruposParaAvisos.Integrante;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -18,7 +19,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * H14 / R12-22 (REV-12 final): los avisos de D-16 ({@code AvisosConsultados}, {@code RecordatoriosDeAportes}) respetan
+ * H14 / R12-22 (REV-12 final): los avisos de {@code AvisosDeMovimientos} y {@code RecordatoriosDeAportes} respetan
  * la {@code cadena_respaldo} del catálogo ({@code PUSH>CORREO}, semilla real) como ya lo hace {@code AvisosDelCiclo}:
  * el hecho sale por IN_APP (bandeja, D-15) y por el PRIMER canal externo viable; el siguiente es respaldo y solo sale si
  * el anterior no está disponible o va a la cola muerta. Base de la prueba temporal de la revisora (m4). PostgreSQL real,
@@ -80,22 +81,13 @@ class CU80CadenaDeRespaldoD16Test extends BaseDeAvisosConsultados {
                 "SELECT estado FROM notificaciones.notificacion WHERE clave_deduplicacion = ?", clave));
     }
 
-    private UUID grupoDeUno(UUID usuario, UUID participante) {
-        UUID g = UUID.randomUUID();
-        grupos.grupos.put(
-                g,
-                new Grupo(
-                        g,
-                        "Pasanaku sintetico",
-                        1,
-                        LocalDate.parse("2026-12-10"),
-                        List.of(new Integrante(participante, usuario, null, null))));
-        return g;
-    }
-
-    private Resultado iniciar(UUID evento, UUID grupo, UUID participante) {
-        return comoRolReal(
-                () -> avisos.alIniciarGrupo(new GrupoIniciado(evento, grupo, 1, List.of(participante)), sistema()));
+    /** Llega {@code grupos.grupo_iniciado} con esa persona en un cupo. */
+    private Resultado iniciar(UUID evento, UUID grupo, UUID usuario) {
+        String cuerpo =
+                "{\"grupoId\":\"%s\",\"grupoNombre\":\"Pasanaku sintetico\",\"cuposTotales\":1,\"periodo\":{\"fechaInicio\":\"2026-12-10\"},\"cupos\":[{\"usuarioId\":\"%s\"}]}"
+                        .formatted(grupo, usuario);
+        var movimiento = MovimientosDeEnsayo.leer("grupos.grupo_iniciado", evento, grupo, Instant.now(), cuerpo);
+        return comoRolReal(() -> avisos.avisar(movimiento, sistema()));
     }
 
     @Test
@@ -103,16 +95,15 @@ class CU80CadenaDeRespaldoD16Test extends BaseDeAvisosConsultados {
             "Dado un integrante con PUSH y CORREO verificados y proveedores activos · Cuando llega GRUPO_COMPLETO, otra vez el mismo evento y una re-publicación del hecho · Entonces sale UN externo (PUSH, primero de la cadena), el CORREO queda de respaldo en CREADA y hay UNA fila de bandeja, la del IN_APP")
     void grupoCompletoSaleSoloPorElPrimeroDeLaCadena() {
         UUID u = fixtura.usuario();
-        UUID p = UUID.randomUUID();
         correoVerificado(u);
         pushVerificado(u);
         proveedoresActivos();
-        UUID g = grupoDeUno(u, p);
+        UUID g = UUID.randomUUID();
         UUID evento = UUID.randomUUID();
 
-        assertThat(iniciar(evento, g, p)).isEqualTo(Resultado.AVISADO);
-        assertThat(iniciar(evento, g, p)).isEqualTo(Resultado.YA_PROCESADO);
-        assertThat(iniciar(UUID.randomUUID(), g, p)).isEqualTo(Resultado.AVISADO);
+        assertThat(iniciar(evento, g, u)).isEqualTo(Resultado.AVISADO);
+        assertThat(iniciar(evento, g, u)).isEqualTo(Resultado.YA_PROCESADO);
+        assertThat(iniciar(UUID.randomUUID(), g, u)).isEqualTo(Resultado.AVISADO);
 
         assertThat(externos(u)).containsExactly("PUSH");
         String hecho = "GRUPO_COMPLETO:" + g + ":" + u + ":";
@@ -132,11 +123,10 @@ class CU80CadenaDeRespaldoD16Test extends BaseDeAvisosConsultados {
             "Dado un integrante sin push y con CORREO verificado · Cuando llega GRUPO_COMPLETO, que no es obligatorio · Entonces queda en la app y no gasta un correo")
     void loNoObligatorioNoVaPorCorreo() {
         UUID u = fixtura.usuario();
-        UUID p = UUID.randomUUID();
         correoVerificado(u);
         proveedoresActivos();
 
-        assertThat(iniciar(UUID.randomUUID(), grupoDeUno(u, p), p)).isEqualTo(Resultado.AVISADO);
+        assertThat(iniciar(UUID.randomUUID(), UUID.randomUUID(), u)).isEqualTo(Resultado.AVISADO);
 
         assertThat(externos(u)).isEmpty();
         assertThat(filasDeBandeja(u)).isEqualTo(1);
@@ -148,11 +138,10 @@ class CU80CadenaDeRespaldoD16Test extends BaseDeAvisosConsultados {
     void sinPushCaeAlCorreo() {
         obligatorio();
         UUID u = fixtura.usuario();
-        UUID p = UUID.randomUUID();
         correoVerificado(u);
         proveedoresActivos();
 
-        assertThat(iniciar(UUID.randomUUID(), grupoDeUno(u, p), p)).isEqualTo(Resultado.AVISADO);
+        assertThat(iniciar(UUID.randomUUID(), UUID.randomUUID(), u)).isEqualTo(Resultado.AVISADO);
 
         assertThat(externos(u)).containsExactly("CORREO");
         assertThat(filasDeBandeja(u)).isEqualTo(1);
@@ -165,12 +154,11 @@ class CU80CadenaDeRespaldoD16Test extends BaseDeAvisosConsultados {
     void elPushFallidoCaeAlCorreo() {
         obligatorio();
         UUID u = fixtura.usuario();
-        UUID p = UUID.randomUUID();
         correoVerificado(u);
         pushVerificado(u);
         proveedoresActivos();
-        UUID g = grupoDeUno(u, p);
-        iniciar(UUID.randomUUID(), g, p);
+        UUID g = UUID.randomUUID();
+        iniciar(UUID.randomUUID(), g, u);
         dslFixtura.execute("UPDATE notificaciones.envio_notificacion SET max_intentos = 1 WHERE canal = 'PUSH'");
         adaptador.proveedoresQueFallan = Set.of("D16_PUSH");
         // GRUPO_COMPLETO es categoria COMERCIAL: su particion de cola_envio (ParticionDeEnvio).
@@ -186,10 +174,9 @@ class CU80CadenaDeRespaldoD16Test extends BaseDeAvisosConsultados {
             "Dado un integrante sin ningún canal externo verificado · Cuando llega GRUPO_COMPLETO · Entonces sale solo por la bandeja (IN_APP) y ningún externo")
     void sinExternosSoloBandeja() {
         UUID u = fixtura.usuario();
-        UUID p = UUID.randomUUID();
         proveedoresActivos();
 
-        assertThat(iniciar(UUID.randomUUID(), grupoDeUno(u, p), p)).isEqualTo(Resultado.AVISADO);
+        assertThat(iniciar(UUID.randomUUID(), UUID.randomUUID(), u)).isEqualTo(Resultado.AVISADO);
 
         assertThat(externos(u)).isEmpty();
         assertThat(filasDeBandeja(u)).isEqualTo(1);

@@ -220,7 +220,8 @@ class CU16CierreConRolRealTest extends BaseConRolReal {
     private void noLaSuelta(UUID retencion, String saldosEsperados) {
         for (String desenlace : new String[] {"LIBERADA", "EJECUTADA"}) {
             var r = cerrarRetencion(persona, retencion, desenlace);
-            assertThat(r.estado()).as(r.crudo()).isEqualTo(422);
+            // La ruta es del servicio de inversiones: a la persona se le cierra antes de mirar de que es la retencion.
+            assertThat(r.estado()).as(r.crudo()).isEqualTo(403);
             // No se le cuenta por que esta retenido.
             assertThat(r.crudo()).doesNotContain("ANTIFRAUDE", "ORDEN_AUTORIDAD", "FISCALIA");
             assertThat(saldos(billetera)).as(desenlace).isEqualTo(saldosEsperados);
@@ -239,7 +240,7 @@ class CU16CierreConRolRealTest extends BaseConRolReal {
         for (String desenlace : new String[] {"LIBERADA", "EJECUTADA"}) {
             assertThat(cerrarRetencion(persona, retencion, desenlace).estado())
                     .as(desenlace)
-                    .isEqualTo(422);
+                    .isEqualTo(403);
         }
         assertThat(saldos(billetera)).isEqualTo(antes);
     }

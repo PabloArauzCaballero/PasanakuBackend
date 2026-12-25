@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.CorteDeCredencial;
 import bo.aportaya.identidad.dominio.PerfilDeAcceso;
 import bo.aportaya.identidad.dominio.PoliticaDeClave;
@@ -56,6 +57,7 @@ public class CU09CambiarCredencial {
         this.reloj = reloj;
     }
 
+    @ConTurno
     @Transactional
     public SalidaCambio ejecutar(EntradaCambio entrada, ContextoSesion ctx, PoliticaDeClave politica) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);

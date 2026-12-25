@@ -1,0 +1,21 @@
+H2 · avisos comerciales al telefono. Commits locales, sin subir.
+
+$ ./gradlew :servicios:notificaciones:test :webTest :testBarrido :integrationTest
+BUILD SUCCESSFUL in 2m 28s
+test 134/0 fallas · webTest 87/0 · testBarrido 2/0 · integrationTest 232/0
+Incluye CU181EnviarCampanaPushTest (12), CU180YCU182CampanaPushTest (8), CU181PermisoYConversionTest (2), con el rol
+svc_notificaciones sobre PostgreSQL real, y CampanasPushWebTest (24): 401, y 403 por operacion.
+
+$ python3 scripts/test_generar_gateway.py      Ran 39 tests · OK   (antes de sumar el prefijo: '/api/v1/campanas-push' sin route)
+$ python3 scripts/verificar_boveda.py          0 FALLAS
+$ python3 scripts/test_generar_compose.py      Ran 10 tests · OK
+
+$ yarn ng test nucleo + publicidad             63 archivos, 567 pruebas, 0 fallas
+$ yarn ng test publicidad/avisos               22 pruebas, 0 fallas (con axe en lista, editor y ficha)
+$ yarn playwright test visual-avisos           7 pruebas PASS. La del editor fallo primero por un localizador ambiguo
+                                               («Dia» coincidia con dos opciones); se corrigio el localizador.
+36 capturas (6 estados x 3 anchos x 2 temas), sin desborde ni contraste bajo, medidos por `capturar`. Se miraron
+escritorio claro, tableta oscuro y movil claro de lista, editor, ficha y aprobar. Las de vacio y error se tomaron y no
+se miraron una por una.
+
+Identidad: CU08ParesIncompatiblesTest 3/0, los pares comprobados por nombre.

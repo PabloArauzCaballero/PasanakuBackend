@@ -1,0 +1,38 @@
+{
+  "consumidor": "notificaciones",
+  "productor": "identidad",
+  "version": 1,
+  "estado": "VIGENTE",
+  "descripcion": "CU-181 (ADR-086): antes de mandar un lote de avisos comerciales, notificaciones pregunta quienes lo permiten HOY. La copia por evento (identidad-notificaciones-consentimiento-marketing) arma el publico; esta respuesta decide. Si identidad no contesta, no se manda nada.",
+  "identidades": {
+    "SERVICIO_NOTIFICACIONES": "Authorization: Bearer <token de la cuenta de servicio de notificaciones>"
+  },
+  "interacciones": [
+    {
+      "id": "algunas-lo-permiten",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/identidad/permiso-de-avisos/vigentes?usuarios=e0000000-0000-4000-8000-000000000031,e0000000-0000-4000-8000-000000000032",
+        "identidad": "SERVICIO_NOTIFICACIONES"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": ["vigentes (subconjunto de lo preguntado, hasta 100)"],
+        "ejemplo": {
+          "vigentes": ["e0000000-0000-4000-8000-000000000032"]
+        }
+      }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/identidad/permiso-de-avisos/vigentes?usuarios=e0000000-0000-4000-8000-000000000031",
+        "identidad": "PARTICIPANTE"
+      },
+      "respuesta": {
+        "estado": 403
+      }
+    }
+  ]
+}

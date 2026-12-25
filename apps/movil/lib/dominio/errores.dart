@@ -51,6 +51,8 @@ const Map<String, String> _catalogo = {
   'AP-CU04-08': 'No pudimos mantener tu sesión. Volvé a entrar.',
   'AP-CU04-09':
       'No pudimos enviar el código al correo verificado. Esperá un minuto y volvé a pedirlo.',
+  'AP-CU04-16':
+      'Hay mucha gente entrando a la vez. Esperá unos segundos y probá de nuevo.',
   // CU-20 · crear grupo: rechazos de negocio explicables, no «algo salió mal» (carril H3, TEST real).
   'AP-CU20-01':
       'Todavía no hay una tarifa vigente para crear grupos. Probá más adelante.',
