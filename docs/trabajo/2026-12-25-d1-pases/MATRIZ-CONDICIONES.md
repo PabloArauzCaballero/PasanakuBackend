@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 242: 1 cerrada, 25 preparadas, 216 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 243: 1 cerrada, 25 preparadas, 217 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -251,6 +251,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 237 | Requisito para encender reemplazo o disolución: el resto de la 64-A (expediente firme, personas distintas y lista de grupos trabados) | Abierta | No lo reproduje; se apaga en TEST con la 185 | E7, R4 | Producción |
 | 238 | El cierre diario se completa cada día y hay extractos | Abierta | No lo reproduje; arreglo de E15 en la última unión. Falta saber cómo se cierran los días atrasados | E15, R7, R1, E4 | TEST |
 | 239 | «Cambiar contraseña» funciona en la app, de punta a punta | Abierta | No lo reproduje | E4, R2, R6 | TEST |
+| 240 | No se abre un expediente por mora a quien ya pagó o tiene la cuota reprogramada | Abierta | #1188, que reemplaza a #1019. No lo reproduje | E6, R1 | TEST |
 
 ## Fuera de la lista, y también frena
 

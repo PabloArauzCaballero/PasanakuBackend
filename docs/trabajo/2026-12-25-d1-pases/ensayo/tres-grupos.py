@@ -131,7 +131,8 @@ ENVIADAS = {'38': 'E5; revisan R5 y R7',
             '202': 'V1 publicada; E2 a medias y E10 escrita, las dos sin subir',
             '227': '#1184, de Pablo, hacia `dev`',
             '228': 'E1; medida, falta la regresión',
-            '239': 'E4; revisan R2 y R6'}
+            '239': 'E4; revisan R2 y R6',
+            '240': '#1188 en 128a4e35b, E6; revisa R1'}
 SIN.update({k: v for k, v in ENVIADAS.items() if k in SIN})
 USUARIO = {'127': 'E9, `local/e9-subidas`',
             '63': 'E8 `-h5`',

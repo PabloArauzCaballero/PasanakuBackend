@@ -1,15 +1,15 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 22:40 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 22:41 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 65 |
 | 2. Aprobada, esperando CI y fusión | 29 |
-| 3. Todavía sin aprobar | 28: 20 en revisión, 2 en trabajo y 6 esperando al usuario |
+| 3. Todavía sin aprobar | 29: 21 en revisión, 2 en trabajo y 6 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 13 |
-| **Total** | **135** |
+| **Total** | **136** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -140,6 +140,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **228** · La pantalla de saldo no hace una llamada por grupo (E1; medida, falta la regresión)
 - **238** · El cierre diario se completa cada día y hay extractos (E15; revisan R7 y R1, y E4 repite)
 - **239** · «Cambiar contraseña» funciona en la app, de punta a punta (E4; revisan R2 y R6)
+- **240** · No se abre un expediente por mora a quien ya pagó o tiene la cuota reprogramada (#1188 en 128a4e35b, E6; revisa R1)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 
