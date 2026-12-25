@@ -1,0 +1,36 @@
+{
+ "productor": "garantia",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "Falta poco para que termine el plazo y la persona no respondio. Si llega con el plazo ya vencido no se avisa. Productor: AvisarPlazosDelExpediente.",
+ "topico": "aportaya.garantia.descargo_por_vencer",
+ "tipo": "garantia.descargo_por_vencer",
+ "agregado": "registro_incumplimiento",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "expedienteId": "uuid (aditivo donde el evento ya existia)",
+  "codigoExpediente": "lo que la persona ve",
+  "usuarioId": "uuid de la persona del expediente",
+  "fechaLimite": "ISO-8601, UTC: el limite que aplica garantia"
+ },
+ "consumidorExige": [
+  "expedienteId",
+  "codigoExpediente",
+  "usuarioId",
+  "fechaLimite"
+ ],
+ "ejemplo": {
+  "expedienteId": "ea000000-0000-4000-8000-000000000211",
+  "codigoExpediente": "EXP-0000A1B2",
+  "usuarioId": "ea000000-0000-4000-8000-000000000212",
+  "fechaLimite": "2027-01-05T03:59:59Z"
+ },
+ "garantias": [
+  "un aviso y una constancia por expediente y por hecho",
+  "sin persona o sin plazo el evento se rechaza: queda en la cola de fallos, no se pierde"
+ ]
+}

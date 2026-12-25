@@ -2,10 +2,7 @@ package bo.aportaya.garantia.dominio;
 
 import bo.aportaya.plataforma.dominio.CalendarioHabil;
 import bo.aportaya.plataforma.dominio.PlazoHabil;
-import bo.aportaya.plataforma.dominio.Reloj;
-import java.time.LocalTime;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 
 /**
  * Hasta cuando puede responder la persona: el final (23:59:59 de La Paz) del ultimo dia habil, sin contar el dia desde el
@@ -21,11 +18,6 @@ public final class PlazoDelExpediente {
         if (diasHabiles < 1) {
             throw new IllegalArgumentException("El plazo para defenderse es de al menos un dia habil");
         }
-        var dia = desde.atZoneSameInstant(Reloj.ZONA).toLocalDate();
-        return PlazoHabil.sumar(dia, diasHabiles, calendario)
-                .atTime(LocalTime.of(23, 59, 59))
-                .atZone(Reloj.ZONA)
-                .toOffsetDateTime()
-                .withOffsetSameInstant(ZoneOffset.UTC);
+        return PlazoHabil.limite(desde.toInstant(), diasHabiles, calendario);
     }
 }

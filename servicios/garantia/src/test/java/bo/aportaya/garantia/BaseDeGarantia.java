@@ -115,7 +115,7 @@ abstract class BaseDeGarantia {
         var apelaciones = new ApelacionRepositorio();
         avisosCU = new RegistrarAvisoGuardado(datos, expedientes, apelaciones, Reloj.delSistema(), SIN_FERIADOS, 5, 5);
         expedienteSinAvisoCU =
-                new CU25DeclararIncumplimiento(datos, expedientes, outbox, Reloj.delSistema(), SIN_FERIADOS, 5);
+                new CU25DeclararIncumplimiento(datos, expedientes, outbox, Reloj.delSistema(), SIN_FERIADOS, 5, 5);
         expedienteCU = new ConElAvisoGuardado(datos, expedientes, outbox, avisosCU);
         firmeza = new FirmezaDelExpediente(expedientes, apelaciones);
         apelacionCU =

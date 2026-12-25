@@ -26,7 +26,7 @@ final class ConElAvisoGuardado extends CU25DeclararIncumplimiento {
     private final RegistrarAvisoGuardado avisos;
 
     ConElAvisoGuardado(Datos datos, ExpedienteRepositorio expedientes, Outbox outbox, RegistrarAvisoGuardado avisos) {
-        super(datos, expedientes, outbox, Reloj.delSistema(), BaseDeGarantia.SIN_FERIADOS, 5);
+        super(datos, expedientes, outbox, Reloj.delSistema(), BaseDeGarantia.SIN_FERIADOS, 5, 5);
         this.datos = datos;
         this.expedientes = expedientes;
         this.avisos = avisos;

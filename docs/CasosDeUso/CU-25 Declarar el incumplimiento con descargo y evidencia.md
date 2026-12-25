@@ -237,9 +237,9 @@ Dado un expediente sin constancia de que el aviso a la persona se guardo
 Cuando pasa un año
 Entonces no queda firme, no se puede restringir a la persona y todavia puede responder
 
-Dado un aviso que se guardo tres dias despues de abrir el expediente
-Cuando garantia recibe la constancia
-Entonces los cinco dias habiles corren enteros desde que el aviso se guardo
+Dado un aviso guardado cuya constancia llega tres dias tarde
+Cuando garantia la registra
+Entonces los cinco dias habiles corren enteros desde el registro
 
 Dado un aviso guardado que le mostro una fecha a la persona
 Cuando esa fecha es distinta de la calculada
@@ -284,6 +284,42 @@ Entonces vienen del mas nuevo al mas viejo y el que no tiene constancia va sin f
 Dado un expediente ajeno
 Cuando otra persona, o un operador que ve todos, lo pide por la via de los propios
 Entonces recibe 404 como si no existiera
+
+Dado un aviso con fecha anterior a la apertura, anterior al rechazo del descargo o futura
+Cuando llega su constancia
+Entonces se rechaza, no abre ningun plazo y la constancia verdadera sigue pudiendo entrar
+
+Dado un aviso que muestra una fecha limite absurda
+Cuando llega su constancia
+Entonces se rechaza y el plazo no corre
+
+Dado un descargo presentado en plazo y todavia sin confirmar
+Cuando a la vez se intenta restringir a la persona
+Entonces la restriccion espera, ve el descargo y no se aplica
+
+Dada una persona restringida antes de que constara su aviso
+Cuando se acepta su descargo
+Entonces la restriccion se levanta en la misma operacion, con motivo y evento
+
+Dada una persona restringida con el descargo rechazado
+Cuando otra persona acepta su apelacion
+Entonces la restriccion se levanta en la misma operacion, con motivo y evento
+
+Dado un expediente ya cerrado
+Cuando la persona presenta un descargo o se le rechaza uno anterior
+Entonces el expediente sigue cerrado y no vuelve a cobranza
+
+Dado un expediente abierto sin constancia de su aviso
+Cuando corre dos veces la tarea que vuelve a avisar
+Entonces el hecho se publica una sola vez mas y el plazo corre entero desde la constancia nueva
+
+Dado un descargo rechazado sin constancia de su aviso
+Cuando corre la tarea que vuelve a avisar
+Entonces se publica de nuevo el rechazo y no la apertura
+
+Dado un expediente sin constancia que con la cuenta anterior ya habria vencido
+Cuando corre la tarea que vuelve a avisar
+Entonces no se avisa ni se restringe y aparece en la lista para que lo revise una persona
 ```
 
 ## Ver también

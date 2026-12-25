@@ -21,8 +21,8 @@ import bo.aportaya.garantia.web.generado.modelo.EntradaResolucionDescargo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaRestriccion;
 import bo.aportaya.garantia.web.generado.modelo.MiExpediente;
 import bo.aportaya.garantia.web.generado.modelo.PaginaDeDescargosPendientes;
+import bo.aportaya.garantia.web.generado.modelo.PaginaDeExpedientesSinAviso;
 import bo.aportaya.garantia.web.generado.modelo.PaginaDeMisExpedientes;
-import bo.aportaya.garantia.web.generado.modelo.ResumenDeDescargoPendiente;
 import bo.aportaya.garantia.web.generado.modelo.SalidaApelacion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDeclaracion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDescargo;
@@ -158,21 +158,16 @@ public class IncumplimientosController implements IncumplimientosApi {
     public ResponseEntity<PaginaDeDescargosPendientes> listarDescargosPendientes(Integer pagina, Integer limite) {
         Traza.marcarCasoDeUso("CU-25", "descargos-pendientes");
         var resultado = lectura.pendientes(pagina, limite, sesion.actual(), OrigenDeLaPeticion.ip());
-        var salida = new PaginaDeDescargosPendientes();
-        salida.setPagina(pagina);
-        salida.setLimite(limite);
-        salida.setTotal(resultado.total());
-        salida.setItems(resultado.items().stream()
-                .map(d -> new ResumenDeDescargoPendiente(
-                        d.expedienteId(),
-                        d.codigoExpediente(),
-                        d.tipo(),
-                        d.severidad(),
-                        ResumenDeDescargoPendiente.EstadoDelDescargoEnum.fromValue(d.estadoDelDescargo()),
-                        MapeoDeGarantia.dinero(d.montoInvolucrado()),
-                        d.presentadoEn()))
-                .toList());
-        return ResponseEntity.ok(salida);
+        return ResponseEntity.ok(MapeoDeExpediente.pendientes(resultado, pagina, limite));
+    }
+
+    /** R-GAR-21 · los vencidos sin constancia del aviso: los revisa una persona. */
+    @Override
+    @Permiso("INCUMPLIMIENTO_RESOLVER")
+    public ResponseEntity<PaginaDeExpedientesSinAviso> listarExpedientesSinAviso(Integer pagina, Integer limite) {
+        Traza.marcarCasoDeUso("CU-25", "sin-aviso");
+        var resultado = lectura.sinAviso(pagina, limite, sesion.actual(), OrigenDeLaPeticion.ip());
+        return ResponseEntity.ok(MapeoDeExpediente.sinAviso(resultado, pagina, limite));
     }
 
     /** P-12 · el expediente con su descargo y su evidencia por referencia: lo que se lee antes de resolver (91.4). */

@@ -3717,7 +3717,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_constancia_aviso_expediente_tipo
   ON constancia_aviso_expediente (registro_id, tipo);
 ALTER TABLE constancia_aviso_expediente DROP CONSTRAINT IF EXISTS ck_constancia_aviso_limite_posterior;
 ALTER TABLE constancia_aviso_expediente
-  ADD CONSTRAINT ck_constancia_aviso_limite_posterior CHECK (limite > guardado_en);
+  ADD CONSTRAINT ck_constancia_aviso_limite_posterior CHECK (limite > guardado_en AND limite > registrada_en);
 ALTER TABLE constancia_aviso_expediente ENABLE ROW LEVEL SECURITY;
 ALTER TABLE constancia_aviso_expediente FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS pol_constancia_aviso_expediente_lectura ON constancia_aviso_expediente;
@@ -3729,6 +3729,65 @@ CREATE POLICY pol_constancia_aviso_expediente_lectura ON constancia_aviso_expedi
 DROP POLICY IF EXISTS pol_constancia_aviso_expediente_alta ON constancia_aviso_expediente;
 CREATE POLICY pol_constancia_aviso_expediente_alta ON constancia_aviso_expediente
   FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
+-- Una fecha imposible no se podría corregir después (append-only) y dejaría firme en el acto: anterior a la apertura (o al
+-- rechazo del descargo), o futura. Un minuto es lo que pueden diferir los relojes de dos servicios.
+CREATE OR REPLACE FUNCTION fn_gar_constancia_con_fecha_posible() RETURNS trigger AS $$
+DECLARE
+  hecho TIMESTAMPTZ;
+BEGIN
+  IF NEW.tipo = 'DESCARGO_HABILITADO' THEN
+    SELECT r.detectado_en INTO hecho FROM garantia.registro_incumplimiento r WHERE r.id = NEW.registro_id;
+  ELSE
+    SELECT d.resuelto_en INTO hecho FROM garantia.descargo_participante d
+     WHERE d.registro_id = NEW.registro_id AND d.estado = 'RECHAZADO';
+  END IF;
+  IF hecho IS NULL OR NEW.guardado_en < hecho - interval '1 minute'
+     OR NEW.guardado_en > NEW.registrada_en + interval '1 minute' THEN
+    RAISE EXCEPTION 'R-GAR-21: la fecha del aviso guardado es imposible para el expediente %', NEW.registro_id;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_constancia_con_fecha_posible ON constancia_aviso_expediente;
+CREATE TRIGGER tg_constancia_con_fecha_posible
+  AFTER INSERT ON constancia_aviso_expediente
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_constancia_con_fecha_posible();
+
+-- La precondición de la restricción va en la escritura (reglas 91.4 y 96.3.2). Toma el MISMO candado que presentar el
+-- descargo y apelar (ExpedienteRepositorio.bloquear): el que entró en plazo y todavía no confirmó se espera y se ve.
+CREATE OR REPLACE FUNCTION fn_gar_restriccion_exige_firmeza() RETURNS trigger AS $$
+DECLARE
+  descargo TEXT;
+  apelacion TEXT;
+  limite_cumplido BOOLEAN;
+BEGIN
+  IF NEW.registro_origen_id IS NULL THEN
+    RETURN NULL;
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    'garantia.registro_incumplimiento|expediente|' || NEW.registro_origen_id, 0::bigint));
+  SELECT d.estado INTO descargo FROM garantia.descargo_participante d WHERE d.registro_id = NEW.registro_origen_id;
+  SELECT a.estado INTO apelacion FROM garantia.apelacion_sancion a
+    JOIN garantia.sancion s ON s.id = a.sancion_id
+   WHERE s.registro_id = NEW.registro_origen_id ORDER BY a.presentada_en DESC LIMIT 1;
+  SELECT EXISTS (
+    SELECT 1 FROM garantia.constancia_aviso_expediente c
+     WHERE c.registro_id = NEW.registro_origen_id AND c.limite < NEW.incluido_en
+       AND c.tipo = CASE WHEN descargo IS NULL THEN 'DESCARGO_HABILITADO' ELSE 'DESCARGO_RESUELTO' END)
+    INTO limite_cumplido;
+  IF COALESCE(descargo, 'RECHAZADO') <> 'RECHAZADO'
+     OR COALESCE(apelacion, 'DESISTIDA') NOT IN ('RECHAZADA', 'DESISTIDA')
+     OR (apelacion IS DISTINCT FROM 'RECHAZADA' AND NOT limite_cumplido) THEN
+    RAISE EXCEPTION 'R-GAR-21: el expediente % todavía no está firme', NEW.registro_origen_id;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_restriccion_exige_firmeza ON lista_restriccion_interna;
+CREATE TRIGGER tg_restriccion_exige_firmeza
+  AFTER INSERT ON lista_restriccion_interna
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_restriccion_exige_firmeza();
 
 -- R-GAR-16 · el descargo y su expediente (REV1-R3-03, regla 91.4). Las tres tablas hijas del expediente no tenían RLS:
 -- con svc_garantia y el contexto del imputado se podía `UPDATE descargo_participante SET estado = 'ACEPTADO'` (se

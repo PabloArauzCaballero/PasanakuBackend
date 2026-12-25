@@ -84,6 +84,13 @@ aportaya:
     dias-habiles-de-descargo: 5
     # Lo que tiene para apelar un descargo rechazado antes de que quede firme (supuesto A1, a confirmar con Pablo).
     dias-habiles-de-apelacion: 5
+    # Expedientes abiertos sin constancia de su aviso (anteriores a R-GAR-21, o con el mensaje perdido): se publica el hecho
+    # otra vez, una por expediente. Los que ya habrian vencido con la cuenta anterior los revisa una persona.
+    avisar-de-nuevo:
+      habilitado: ${EXPEDIENTE_AVISAR_DE_NUEVO_HABILITADO:true}
+      cron: "0 40 9-19 * * *"     # cada hora, de dia (America/La_Paz)
+      espera: PT6H                 # cuanto se espera la constancia antes de volver a avisar
+      tanda: 200                   # expedientes por pagina de lectura
 
   modelo-a:
     # Interruptor del modelo A (ADR-056): apagado hasta la opinion de Cumplimiento (F3.S3.M7). Sus parametros

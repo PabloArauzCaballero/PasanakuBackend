@@ -43,6 +43,8 @@ public class CU25DeclararIncumplimiento {
     private final Reloj reloj;
     private final CalendarioHabil calendario;
     private final int diasDeDescargo;
+    private final int diasDeApelacion;
+    private final RestriccionDelExpediente restriccion;
     private final ConstanciasDeAviso constancias = new ConstanciasDeAviso();
 
     public CU25DeclararIncumplimiento(
@@ -51,13 +53,16 @@ public class CU25DeclararIncumplimiento {
             Outbox outbox,
             Reloj reloj,
             CalendarioHabil calendario,
-            @Value("${aportaya.incumplimiento.dias-habiles-de-descargo}") int diasDeDescargo) {
+            @Value("${aportaya.incumplimiento.dias-habiles-de-descargo}") int diasDeDescargo,
+            @Value("${aportaya.incumplimiento.dias-habiles-de-apelacion}") int diasDeApelacion) {
         this.datos = datos;
         this.expedientes = expedientes;
         this.outbox = outbox;
         this.reloj = reloj;
         this.calendario = calendario;
         this.diasDeDescargo = diasDeDescargo;
+        this.diasDeApelacion = diasDeApelacion;
+        this.restriccion = new RestriccionDelExpediente(outbox);
     }
 
     @Transactional
@@ -139,19 +144,8 @@ public class CU25DeclararIncumplimiento {
 
             outbox.emitir(
                     dsl,
-                    new EventoDominio(
-                            "garantia.incumplimiento_declarado",
-                            "registro_incumplimiento",
-                            expedienteId,
-                            Map.of(
-                                    "usuarioId", entrada.usuarioId().toString(),
-                                    "grupoId", entrada.grupoId().toString(),
-                                    "tipo", entrada.tipo(),
-                                    "severidad", entrada.severidad(),
-                                    "monto", entrada.montoInvolucrado().toString(),
-                                    "puedeDescargarHasta", limiteProvisorio.toString(),
-                                    "reincidencia", Integer.toString(reincidencia)),
-                            UUID.fromString(ctx.traza().id())));
+                    EventosDelExpediente.declarado(
+                            expedienteId, entrada, limiteProvisorio, diasDeDescargo, reincidencia, ctx));
 
             return new SalidaDeclaracion(
                     expedienteId, entrada.codigoExpediente(), EstadoDelExpediente.NOTIFICADO, limiteProvisorio, true);
@@ -161,8 +155,6 @@ public class CU25DeclararIncumplimiento {
     /** El descargo del participante, dentro de su plazo. */
     @Transactional
     public SalidaDescargo presentarDescargo(EntradaDescargo entrada, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-
         return datos.conContexto(ctx, dsl -> {
             // REV1-R2-04: con candado del expediente. Sin el, dos presentaciones simultaneas pasaban las dos por
             // descargoDe vacio y dejaban dos descargos del mismo expediente (reproducido con 4 hilos: 2 descargos).
@@ -174,15 +166,20 @@ public class CU25DeclararIncumplimiento {
             if (!expediente.usuarioId().equals(ctx.usuarioId())) {
                 throw new ErrorDeNegocio(CodigoError.de(25, 3), "El descargo lo presenta quien recibio la imputacion.");
             }
-            // AP-CU25-02 · R-GAR-21: sin constancia del aviso el plazo todavia no corre: puede responder igual.
+            var previo = expedientes.descargoDe(dsl, expediente.id());
+            if (previo.isPresent()) {
+                return new SalidaDescargo(previo.get(), "PRESENTADO", false);
+            }
+            if (EstadoDelExpediente.esTerminal(expedientes.estadoCorriente(dsl, expediente.id()))) {
+                throw new ErrorDeNegocio(CodigoError.de(25, 6), "Ese expediente ya esta cerrado.");
+            }
+            // AP-CU25-02 · R-GAR-21: sin constancia del aviso el plazo todavia no corre: puede responder igual. La hora
+            // se lee con el candado tomado: CU-27 usa el mismo.
+            OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
             var limite = constancias.limite(dsl, expediente.id(), Tipo.DESCARGO_HABILITADO);
             if (limite.filter(ahora::isAfter).isPresent()) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(25, 2), "El plazo para presentar descargo vencio el " + limite.get() + ".");
-            }
-            var previo = expedientes.descargoDe(dsl, expediente.id());
-            if (previo.isPresent()) {
-                return new SalidaDescargo(previo.get(), "PRESENTADO", false);
             }
             UUID descargoId = expedientes.presentarDescargo(
                     dsl,
@@ -234,30 +231,31 @@ public class CU25DeclararIncumplimiento {
             }
 
             String actual = expedientes.estadoCorriente(dsl, expediente.id());
-            String siguiente =
-                    entrada.aceptado() ? EstadoDelExpediente.SUBSANADO : EstadoDelExpediente.EN_GESTION_COBRANZA;
-            expedientes.registrarTransicion(
-                    dsl,
-                    expediente.id(),
-                    actual,
-                    siguiente,
-                    entrada.resolucion(),
-                    expediente.montoInvolucrado(),
-                    ctx.usuarioId(),
-                    false,
-                    ahora);
+            // Uno que se cerro mientras tanto (pago, anulacion) no se reabre porque se rechace el descargo.
+            boolean cerrado = EstadoDelExpediente.esTerminal(actual);
+            String siguiente = cerrado
+                    ? actual
+                    : entrada.aceptado() ? EstadoDelExpediente.SUBSANADO : EstadoDelExpediente.EN_GESTION_COBRANZA;
+            if (!cerrado) {
+                expedientes.registrarTransicion(
+                        dsl,
+                        expediente.id(),
+                        actual,
+                        siguiente,
+                        entrada.resolucion(),
+                        expediente.montoInvolucrado(),
+                        ctx.usuarioId(),
+                        false,
+                        ahora);
+            }
+            if (entrada.aceptado()) {
+                restriccion.levantar(dsl, expediente, "Se acepto el descargo del expediente", ctx, ahora);
+            }
 
             outbox.emitir(
                     dsl,
-                    new EventoDominio(
-                            "garantia.descargo_resuelto",
-                            "descargo_participante",
-                            descargoId,
-                            Map.of(
-                                    "expedienteId", expediente.id().toString(),
-                                    "aceptado", Boolean.toString(entrada.aceptado()),
-                                    "estadoDelExpediente", siguiente),
-                            UUID.fromString(ctx.traza().id())));
+                    EventosDelExpediente.descargoResuelto(
+                            descargoId, expediente, entrada.aceptado(), siguiente, diasDeApelacion, ctx));
 
             return new SalidaResolucion(descargoId, entrada.aceptado() ? "ACEPTADO" : "RECHAZADO", siguiente);
         });
