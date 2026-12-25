@@ -93,9 +93,10 @@ MiExpediente:
 **CA:** tocar el aviso abre «Tus casos». **DoD:** pruebas de destinos en app y servidor
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S3.M1 | `/pasanaku/expedientes` en `AvisoEnPantallaBloqueada` y `destinosDeAvisos` | El aviso abre la pantalla | pruebas de destinos | BLOQUEADO: el código que se toca llega a `dev` con #978 (E8) |
+| H2.S3.M1 | El destino `/pasanaku/expedientes`, ejercitado contra el contrato de #978 en tres niveles (correcto, límite, inválido) | Las 11 rutas del servidor abren; el caso de alguien o una ruta ajena, no | `ruta_del_aviso_test.dart` y `:servicios:notificaciones:test`, `evidencia/destino-del-aviso.txt` | HECHO |
+| H2.S3.M2 | Aplicar `evidencia/destino-del-aviso.patch` al unir con `dev` | El mismo resultado sobre la unión real | ídem, sobre la rama unida | TODO |
 
-Por qué H2.S3.M1 no se simula: es agregar una línea en dos listas que hoy no existen en `dev`; escribirlas acá duplicaría las de #978 (acción sobre código compartido). La pantalla de destino ya está y se probó entrando por su ruta.
+M1 se cerró contra un doble: una copia de la rama de E12, que ya trae #978. M2 sigue pendiente porque los archivos que cambia no están en `dev`.
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
