@@ -161,7 +161,7 @@ class CU31RechazosTest extends BaseDeTarifas {
                 VALUES (gen_random_uuid(), '%s', '%s', '%s', 'PAGO', '%s', 100, 1, 0, 0, 1, 'BOB',
                         'DEVENGADO', now(), '2026-08', '%s')
                 """;
-        dsl.execute(insertar.formatted(c.conceptoId(), c.tarifarioId(), c.usuario(), referencia, "clave-a"));
+        dslFixtura.execute(insertar.formatted(c.conceptoId(), c.tarifarioId(), c.usuario(), referencia, "clave-a"));
 
         assertThat(rechazaLaBase(
                         insertar.formatted(c.conceptoId(), c.tarifarioId(), c.usuario(), referencia, "clave-b")))
@@ -183,7 +183,7 @@ class CU31RechazosTest extends BaseDeTarifas {
                 VALUES (gen_random_uuid(), '%s', '%s', '%s', 'PAGO', gen_random_uuid(), 100, 1, 0, 0, 1,
                         'BOB', 'DEVENGADO', now(), '2026-08', 'clave-repetida')
                 """;
-        dsl.execute(insertar.formatted(c.conceptoId(), c.tarifarioId(), c.usuario()));
+        dslFixtura.execute(insertar.formatted(c.conceptoId(), c.tarifarioId(), c.usuario()));
 
         assertThat(rechazaLaBase(insertar.formatted(c.conceptoId(), c.tarifarioId(), c.usuario())))
                 .contains("uq_devengo_idem");
@@ -205,7 +205,7 @@ class CU31RechazosTest extends BaseDeTarifas {
                 VALUES (gen_random_uuid(), '%s', '%s', 'DEDUCCION_DE_ENTREGA', 18.00, 'BOB',
                         'COBRADO', 1, now())
                 """;
-        dsl.execute(insertar.formatted(devengoId, deduccion));
+        dslFixtura.execute(insertar.formatted(devengoId, deduccion));
 
         assertThat(rechazaLaBase(insertar.formatted(devengoId, deduccion))).contains("uq_cargo_deduccion");
     }
@@ -223,8 +223,8 @@ class CU31RechazosTest extends BaseDeTarifas {
                     (id, devengo_id, forma_cobro, monto_cobrado, moneda, estado, intentos, cobrado_en)
                 VALUES (gen_random_uuid(), '%s', 'DEBITO_DE_BILLETERA', 18.00, 'BOB', '%s', 1, now())
                 """;
-        dsl.execute(insertar.formatted(devengoId, "COBRADO"));
-        dsl.execute(insertar.formatted(devengoId, "FALLIDO"));
+        dslFixtura.execute(insertar.formatted(devengoId, "COBRADO"));
+        dslFixtura.execute(insertar.formatted(devengoId, "FALLIDO"));
 
         assertThat(rechazaLaBase(insertar.formatted(devengoId, "COBRADO"))).contains("uq_cargo_comision_cobrado");
     }

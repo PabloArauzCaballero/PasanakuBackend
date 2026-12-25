@@ -25,7 +25,8 @@ class CUIndicadoresDeInversionTest extends BaseDeInversiones {
     }
 
     private LocalDate constitucion(UUID posicion) {
-        return dsl.fetchOne("select fecha_constitucion from inversiones.posicion_inversion where id = ?", posicion)
+        return dslFixtura
+                .fetchOne("select fecha_constitucion from inversiones.posicion_inversion where id = ?", posicion)
                 .get(0, LocalDate.class);
     }
 

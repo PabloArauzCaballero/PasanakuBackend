@@ -1,6 +1,7 @@
 /// Los textos de la página del socio (CU-140 paso 5).
 abstract final class TextosDelSocio {
   static const titulo = 'Comercio';
+  static const verificado = 'Negocio verificado';
   static const cargando = 'Cargando el comercio';
   static const noEstaTitulo = 'Este comercio no está en la tienda';
   static const noEstaDetalle =
@@ -15,7 +16,11 @@ abstract final class TextosDelSocio {
   static const calificacion = 'Calificación del comercio';
   static String barra(int estrellas, int n) =>
       '$estrellas estrellas: ${n == 1 ? '1 reseña' : '$n reseñas'}';
-  static const productos = 'Sus ofertas';
+  static const vistaOfertas = 'Ofertas';
+  static const vistaRetiro = 'Retiro';
+  static const vistaOpiniones = 'Opiniones';
+  static String ventasHechas(int n) =>
+      n == 1 ? '1 venta entregada' : '$n ventas entregadas';
   static const sinProductosTitulo = 'Este comercio no tiene ofertas ahora';
   static const sinProductosDetalle =
       'Cuando publique algo lo vas a ver acá. Mientras tanto mirá el resto de la tienda.';

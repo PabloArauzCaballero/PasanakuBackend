@@ -19,8 +19,7 @@ class CU69AuditoriaDeIntentosTest extends BaseDeEmisionDeInvitacion {
     @Test
     void cadaIntentoSobreUnTokenExistenteDejaRastroSinElSecreto() {
         var token = emitir(UUID.randomUUID(), grupo, telefono);
-        var ajeno = fixtura.usuario(
-                "+591" + String.format("%08d", Math.abs(UUID.randomUUID().hashCode() % 100000000)));
+        var ajeno = fixtura.usuario(TelefonosDePrueba.unico());
         canjearConSecreto(token, grupo, ajeno, token.token());
         canjearConSecreto(token, grupo, destinatario, "0".repeat(64));
         assertThat(canjear(token, grupo, destinatario)).isPresent();

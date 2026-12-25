@@ -1,0 +1,6 @@
+ok    A y B son versiones distintas
+ok    la primera visita corre A
+ok    la pestaña abierta en A abre la sección pedida, con B
+ok    con una sola recarga
+ok    la visita siguiente corre B, sin recarga forzada
+TODO OK

@@ -1,0 +1,4 @@
+maxPoolSize=1 virtual: /ping SIN RESPUESTA en 2 s
+maxPoolSize=256 virtual: /ping SIN RESPUESTA en 2 s
+maxPoolSize=1 plataforma: /ping 200
+maxPoolSize=256 plataforma: /ping 200

@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/atomos/texto_grande.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -109,6 +110,10 @@ class _Atribucion extends StatelessWidget {
               ),
               child: Text(
                 '© OpenStreetMap contributors',
+                // Con la letra al doble la atribución tapaba el mapa entero.
+                textScaler: MediaQuery.textScalerOf(
+                  context,
+                ).clamp(maxScaleFactor: escalaDeTextoGrande),
                 style: Theme.of(
                   context,
                 ).textTheme.labelSmall?.copyWith(color: t.text2),

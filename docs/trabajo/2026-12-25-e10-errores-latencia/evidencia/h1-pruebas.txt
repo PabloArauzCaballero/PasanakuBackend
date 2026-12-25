@@ -1,0 +1,6 @@
+yarn workspace @aportaya/backoffice test:front
+ Test Files  1 failed | 261 passed (262) · Tests 9 failed | 1810 passed (1819)
+Los 9: entrada-estricta.spec.ts, ENOENT packages/simulado/generado/erp.json (generado que faltaba en el contenedor; el CI lo genera antes).
+Tras 'yarn workspace @aportaya/simulado build', entrada-estricta + version-nueva: 2 passed (2) · 11 passed (11)
+yarn workspace @aportaya/web test:front: 18 passed (18) · 92 passed (92)
+yarn workspace @aportaya/dominio-cliente test:front: 5 passed (5) · 63 passed (63)

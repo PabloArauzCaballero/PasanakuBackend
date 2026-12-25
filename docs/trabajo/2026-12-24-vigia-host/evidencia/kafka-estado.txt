@@ -1,0 +1,31 @@
+--- primera revision
+GRUPO	activo-1798161807	Stable	miembros=1	atraso=0
+GRUPO	instancia-1798161807-nueva	Stable	miembros=1	atraso=0
+GRUPO	instancia-1798161807-vieja	Empty	miembros=0	atraso=0
+GRUPO	parado-1798161807	Empty	miembros=0	atraso=0
+ALERTA	sin_consumidor	parado-1798161807	estado Empty, atraso 0
+PASS grupo detenido se avisa
+PASS grupo con consumidor no se avisa
+PASS instancia vieja de una familia viva no se avisa
+--- contraste con kafka-consumer-groups (JVM)
+Consumer group 'parado-1798161807' has no active members.
+GROUP             TOPIC             PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+parado-1798161807 prueba.1798161807 0          0               0               0               -               -               -
+parado-1798161807 prueba.1798161807 1          10              10              0               -               -               -
+ALERTA	sin_consumidor	parado-1798161807	estado Empty, atraso 80
+ALERTA	sin_consumidor	parado-1798161807	estado Empty, atraso 160
+atraso segun JVM=160, segun kafka_estado=160
+PASS el atraso coincide con la herramienta oficial
+--- atraso creciente en un grupo CON consumidor (pausado con SIGSTOP)
+revision 1: ALERTA	sin_consumidor	parado-1798161807	estado Empty, atraso 280
+revision 2: ALERTA	atraso	activo-1798161807	atraso 240 creciendo 2 revisiones seguidas
+ALERTA	sin_consumidor	parado-1798161807	estado Empty, atraso 400
+revision 3: ALERTA	atraso	activo-1798161807	atraso 360 creciendo 3 revisiones seguidas
+ALERTA	sin_consumidor	parado-1798161807	estado Empty, atraso 520
+PASS atraso creciente se avisa
+--- costo de una revision completa
+kafka_estado.py: 45 ms de CPU y 52 ms de reloj por revision (n=20)
+--- broker inalcanzable
+kafka_estado: no se pudo revisar 172.18.0.2:9: [Errno 111] Connection refused
+PASS sin broker sale con 2
+fallos: 0

@@ -88,7 +88,7 @@ class CU21CalendarioTest extends BaseDeCalendario {
                         "SELECT count(*)::int FROM aportes.obligacion_aporte WHERE periodo_id = ? AND fecha_vencimiento = DATE '2026-05-04' AND fecha_fin_gracia = DATE '2026-05-07'",
                         p.periodoId()))
                 .isEqualTo(2);
-        var evento = dsl.fetchOne(
+        var evento = dslFixtura.fetchOne(
                 "SELECT payload::text FROM aportes.evento_dominio WHERE tipo = 'aportes.obligaciones_generadas' AND agregado_id = ?",
                 p.periodoId());
         assertThat(evento.get(0, String.class).replace(" ", ""))
