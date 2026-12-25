@@ -7,11 +7,13 @@ import base64
 import datetime
 import http.server
 import json
+import os
 import pathlib
 import sys
 import tempfile
 import threading
 import unittest
+import unittest.mock
 
 import yaml
 
@@ -81,7 +83,7 @@ class VueltaTest(unittest.TestCase):
     def test_correcto_una_critica_sale_tambien_por_correo_una_vez_y_cuando_se_resuelve(self):
         self.vuelta(2, 5, self.CRITICA, True)
         self.vuelta(0, 80, self.CRITICA, True)
-        self.assertEqual([c[:2] for c in self.campana.correos], [("ALR-99", "DISPARADA"), ("ALR-99", "RESUELTA")])
+        self.assertEqual([c[0] for c in self.campana.correos], [[("ALR-99", "DISPARADA")], [("ALR-99", "RESUELTA")]])
 
     def test_limite_por_correo_solo_las_criticas_y_solo_si_esta_encendido(self):
         self.vuelta(2, 5, CONFIG, True)
@@ -95,7 +97,7 @@ class VueltaTest(unittest.TestCase):
         claves, correo = [], self.campana.correo
 
         def falla(*aviso):
-            claves.append(aviso[2])
+            claves.append(aviso[1])
             raise avisos.NoEntregado("identidad respondio 503")
 
         self.campana.correo = falla
@@ -105,7 +107,14 @@ class VueltaTest(unittest.TestCase):
         self.campana.correo = correo
         self.assertEqual(self.vuelta(2, 3, self.CRITICA, True), [])
         self.assertEqual(len(self.campana.correos), 1)
-        self.assertEqual({self.campana.correos[0][2]}, set(claves))
+        self.assertEqual({self.campana.correos[0][1]}, set(claves))
+
+    def test_limite_muchas_criticas_a_la_vez_van_en_un_solo_correo_y_mas_de_veinte_en_dos(self):
+        for cuantas, tandas in ((8, [8]), (21, [20, 1])):
+            self.estado.clear(), self.campana.correos.clear()
+            reglas = [REGLA | {"id": f"ALR-{n}", "severidad": "CRITICA"} for n in range(100, 100 + cuantas)]
+            self.vuelta(1, 5, CONFIG | {"reglas": reglas}, True)
+            self.assertEqual([len(c[0]) for c in self.campana.correos], tandas)
 
     def test_limite_una_sola_lectura_no_avisa_y_la_segunda_si(self):
         self.vuelta(1), self.vuelta(0, 20)
@@ -357,6 +366,51 @@ class CampanaHttpTest(unittest.TestCase):
         self.aviso = 503
         with self.assertRaises(avisos.NoEntregado):
             self.avisar()
+
+
+    def test_correcto_la_senal_de_vida_va_con_la_sesion_y_sin_datos(self):
+        self.aviso = 204
+        self.campana.senal()
+        ruta, cabeceras, cuerpo = self.pedidos[-1]
+        self.assertEqual((ruta, cuerpo), ("/notificaciones/alarmas/senal", {}))
+        self.assertTrue(cabeceras["Authorization"].startswith("Bearer "))
+
+    def test_invalido_la_senal_rechazada_no_se_da_por_entregada(self):
+        for estado in (401, 403, 503):
+            self.aviso = estado
+            with self.assertRaises(avisos.NoEntregado):
+                self.campana.senal()
+
+    def test_el_correo_manda_la_lista_y_sin_superusuarios_no_cuenta_como_entregado(self):
+        self.aviso = 202
+        self.campana.correo([("ALR-33", "DISPARADA"), ("ALR-01", "RESUELTA")], "clave")
+        ruta, cabeceras, cuerpo = self.pedidos[-1]
+        self.assertEqual(ruta, "/identidad/avisos/superusuarios")
+        self.assertEqual(cabeceras["Idempotency-Key"], "clave")
+        self.assertEqual(cuerpo, {"alarmas": [{"codigo": "ALR-33", "situacion": "DISPARADA"}, {"codigo": "ALR-01", "situacion": "RESUELTA"}]})
+        self.aviso = 422
+        with self.assertRaisesRegex(avisos.NoEntregado, "ningun superusuario"):
+            self.campana.correo([("ALR-33", "DISPARADA")], "clave")
+
+
+class PruebaAPedidoTest(unittest.TestCase):
+    def test_correcto_suena_en_la_primera_vuelta_y_se_apaga_sola(self):
+        regla = next(r for r in yaml.safe_load(ev.REGLAS.read_text(encoding="utf-8"))["reglas"] if r["id"] == "ALR-41")
+        with tempfile.TemporaryDirectory() as d, unittest.mock.patch.dict(os.environ, {"ALARMAS_ESTADO": d}):
+            contar = lambda: ev.contar(None, None, regla, {}, {})  # noqa: E731
+            self.assertEqual(contar(), 0)
+            archivo = pathlib.Path(d) / "prueba"
+            archivo.touch()
+            self.assertEqual(contar(), 1)
+            campana, estado = CampanaFalsa(), {}
+            config = CONFIG | {"reglas": [regla]}
+            avisos.vuelta(config, estado, lambda r: contar(), campana, correo=True)
+            self.assertEqual([a[0] for a in campana.recibidos], ["SYSTEMS_ADMIN", "ADMIN_PLATAFORMA"])
+            self.assertIn("Esto es una prueba", campana.recibidos[0][2])
+            self.assertEqual(campana.correos[0][0], [("ALR-41", "DISPARADA")])
+            os.utime(archivo, (0, 0))
+            avisos.vuelta(config, estado, lambda r: contar(), campana, correo=True)
+            self.assertEqual(campana.recibidos[2][1:3], ("Dejó de sonar: prueba de alarmas", "Terminó la prueba de las alarmas."))
 
 
 class TotpTest(unittest.TestCase):

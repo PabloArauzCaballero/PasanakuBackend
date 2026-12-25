@@ -683,6 +683,7 @@ ALTER TABLE kyc.verificacion_kyc ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE notificaciones.aviso_interno ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE notificaciones.aviso_interno ALTER COLUMN enlace DROP NOT NULL;
 ALTER TABLE notificaciones.aviso_interno ALTER COLUMN leido_en DROP NOT NULL;
+ALTER TABLE notificaciones.aviso_interno ALTER COLUMN leido_por DROP NOT NULL;
 ALTER TABLE notificaciones.aviso_interno ALTER COLUMN rol_destinatario DROP NOT NULL;
 ALTER TABLE notificaciones.aviso_interno ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE notificaciones.bandeja_entrada ALTER COLUMN leida_en DROP NOT NULL;

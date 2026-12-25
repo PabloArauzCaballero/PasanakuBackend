@@ -97,6 +97,8 @@ COLUMNAS_AGREGADAS = {
     # que abre una persona.
     ("incidente_operativo", "origen_evento"),
     ("incidente_operativo", "origen_id"),
+    # 2026-12-25 · condicion 173: quien vio el aviso de la campana. NULL en los de antes y en los que nadie marco.
+    ("aviso_interno", "leido_por"),
     # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
     ("periodo_contable", "cierre_en_curso"),
     # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que

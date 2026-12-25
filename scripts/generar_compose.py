@@ -274,6 +274,8 @@ DE_DESARROLLO = {
     # notificaciones · L4: en desarrollo el correo es el simulado y el despachador queda como estaba (apagado).
     "NOTIFICACIONES_CORREO_PROVEEDOR": "simulado",
     "NOTIFICACIONES_DESPACHO_HABILITADO": "false",
+    # notificaciones · condicion 173: en desarrollo no corre el evaluador de alarmas, asi que nadie espera su senal.
+    "ALARMAS_VIGIA_HABILITADO": "false",
     # grupos · interruptores de decision pendiente: en desarrollo conservan el comportamiento de TEST.
     "ADMISION_HUMANA_OBLIGATORIA": "false",
     "SUSTITUCION_AUTOMATICA_ADMIN": "false",
@@ -362,6 +364,7 @@ VARIABLES_SIN_PLACEHOLDER = {
     "nucleo-financiero": ["NUCLEO_FINANCIERO_SERVICIO_CLAVE"],
     # notificaciones · push (ConfiguracionDePush, PR #642): interruptor + proveedor + credenciales de FCM HTTP v1.
     "notificaciones": [
+        "ALARMAS_VIGIA_HABILITADO",
         "APORTAYA_NOTIFICACIONES_PUSH_HABILITADO",
         "APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR",
         "APORTAYA_NOTIFICACIONES_PUSH_FCM_PROYECTO",
@@ -449,6 +452,8 @@ DE_ENTORNO = {
     # notificaciones · L4: el despachador de cola_envio (CU-83) nace ENCENDIDO en el desplegado; sin el no sale ningun
     # mensaje. Se apaga con NOTIFICACIONES_DESPACHO_HABILITADO=false.
     "NOTIFICACIONES_DESPACHO_HABILITADO": "${NOTIFICACIONES_DESPACHO_HABILITADO:-true}",
+    # notificaciones · condicion 173: avisa por la campana si el servicio `alarmas` pasa 10 minutos sin completar una vuelta.
+    "ALARMAS_VIGIA_HABILITADO": "${ALARMAS_VIGIA_HABILITADO:-true}",
     # Con una sola replica la clave generada en memoria alcanza, pero aca se deja
     # inyectable: el dia que haya dos, cada una firmaria distinto y los tokens de
     # una los rechazaria la otra (ADR-037).

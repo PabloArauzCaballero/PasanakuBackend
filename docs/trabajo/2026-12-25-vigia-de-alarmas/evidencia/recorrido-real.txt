@@ -1,0 +1,13 @@
+Procesos reales: PostgreSQL 16, identidad, notificaciones, Prometheus y el servicio alarmas del compose. Cuentas sinteticas.
+
+== 15:50:31 alarma de prueba a pedido
+Pedida. En un minuto suena ALR-41 en la campana de Sistemas. Procedimiento: ALR-41.
+== 15:51:37 entra una operadora con rol SYSTEMS_ADMIN
+campana de SYSTEMS_ADMIN: 200
+  Alarma: prueba de alarmas | leido: False
+  Alarma: cotizacion por vencer | leido: False
+  Alarma: servicio sin senal | leido: False
+ mensaje: Esto es una prueba: no pasó nada. Marcá este aviso como leído para dejar constancia de que te llegó. Severidad: critica. Procedimiento: ALR-41. El límite que la dispara es provisorio.
+marcar leido: 200 lo vio la operadora que entro: True
+== 15:51:38 se apaga el contenedor alarmas
+ultima senal 15:50:49

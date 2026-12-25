@@ -165,9 +165,9 @@
   {
    "nombre": "notificaciones",
    "descripcion": "Notificaciones y Comunicaciones. WhatsApp como canal real de cobro, sin spam ni doble aviso.",
-   "tablas": 22,
-   "tablasDeNegocio": 18,
-   "columnas": 221,
+   "tablas": 23,
+   "tablasDeNegocio": 19,
+   "columnas": 225,
    "relaciones": 24,
    "appendOnly": 1,
    "conDatosPersonales": 0,
@@ -66516,6 +66516,7 @@
     "negocio": "Alerta a operadores sobre hechos operativos críticos: una nueva alerta de monitoreo, un caso asignado, una ficha técnica pendiente de revisión o un fallo de despliegue. Puede dirigirse a un operador específico o a todo un rol (ej. ADMIN_PLATAFORMA, OFICIAL_CUMPLIMIENTO).",
     "porQue": "Sin este registro, los operadores no tendrían una campana de notificaciones real que les informe de eventos urgentes con enlace directo a la pantalla de resolución."
    },
+   "notaDeSistema": "leido_por es la primera persona que lo marcó como leído; no se pisa. En un aviso a un rol, es lo que dice que alguien lo vio.",
    "reglas": [
     "uq_aviso_interno_clave"
    ],
@@ -66600,6 +66601,16 @@
      "negocio": "Marca temporal o fecha de leido en aviso_interno.",
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "leido_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa leido por en el modelo de aviso_interno.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -70542,6 +70553,67 @@
     "financieros": 0,
     "secretos": 0,
     "derivados": 1
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "senal_de_vida",
+   "esquema": "notificaciones",
+   "tipo": "NEGOCIO",
+   "modulo": "05",
+   "nombreModulo": "Notificaciones y Comunicaciones",
+   "servicio": "notificaciones",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "La última vez que un proceso vigilado avisó que terminó bien su trabajo. Hoy hay uno: el evaluador de alarmas.",
+    "negocio": "Si las alarmas dejan de revisarse, nadie se entera de un problema de plata. Con esta marca, otro proceso nota el silencio y le avisa a una persona.",
+    "porQue": "Un proceso caído no puede avisar que se cayó."
+   },
+   "notaDeSistema": "Una fila por emisor, que solo avanza. La escribe notificaciones cuando el evaluador deja su señal, y la mira cada minuto.\n\n*Fuente: E6 (2026-12-25), condición 173.*",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "emisor",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa emisor en el modelo de senal_de_vida.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "ultima_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de ultima en senal_de_vida.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema notificaciones; la escribe y la lee solo el servicio notificaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
    },
    "operaciones": []
   },

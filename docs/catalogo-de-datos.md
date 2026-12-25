@@ -7928,6 +7928,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 | `tipo` | VARCHAR(20) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(20), obligatoria. | NINGUNA |
 | `enlace` | VARCHAR(300) | Atributo que representa enlace en el modelo de `aviso_interno`. | VARCHAR(300), opcional. | NINGUNA |
 | `leido_en` | TIMESTAMPTZ | Marca temporal o fecha de leido en `aviso_interno`. | TIMESTAMPTZ, opcional, índice b-tree. | NINGUNA |
+| `leido_por` | UUID | Atributo que representa leido por en el modelo de `aviso_interno`. | UUID, opcional. | NINGUNA |
 | `creado_en` | TIMESTAMPTZ | Marca temporal UTC en que el registro fue creado en la base de datos. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), opcional. | NINGUNA |
 
@@ -8440,6 +8441,22 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 | `cuerpo_respuesta` | JSONB | — | JSONB, obligatoria. | NINGUNA |
 | `registrada_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `expira_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `senal_de_vida`
+
+**Qué es.** La última vez que un proceso vigilado avisó que terminó bien su trabajo. Hoy hay uno: el evaluador de alarmas.
+
+**Para qué sirve.** Si las alarmas dejan de revisarse, nadie se entera de un problema de plata. Con esta marca, otro proceso nota el silencio y le avisa a una persona.
+
+**Por qué existe.** Un proceso caído no puede avisar que se cayó.
+
+**Sistema.** Vive en el esquema `notificaciones`; la escribe y la lee solo el servicio `notificaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `emisor` | VARCHAR(40) | Atributo que representa emisor en el modelo de `senal_de_vida`. | VARCHAR(40), obligatoria, restricción única. | NINGUNA |
+| `ultima_en` | TIMESTAMPTZ | Marca temporal o fecha de ultima en `senal_de_vida`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ### `shedlock`
 

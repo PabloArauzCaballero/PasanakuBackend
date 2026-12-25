@@ -157,3 +157,6 @@ CREATE INDEX IF NOT EXISTS ix_aviso_interno_leido_en
 
 CREATE INDEX IF NOT EXISTS ix_aviso_interno_creado_en
   ON notificaciones.aviso_interno (creado_en);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_senal_de_vida_emisor
+  ON notificaciones.senal_de_vida (emisor);

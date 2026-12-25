@@ -449,6 +449,22 @@ plataforma.
 
 **Por qué debe existir.** Sin este registro, los operadores no tendrían una campana de notificaciones real que les informe de eventos urgentes con enlace directo a la pantalla de resolución.
 
+**A nivel de sistema.** `leido_por` es la primera persona que lo marcó como leído; no se pisa. En un aviso a un rol, es lo que dice que alguien lo vio.
+
+---
+
+### `SenalDeVida` / `senal_de_vida`
+
+**Qué es.** La última vez que un proceso vigilado avisó que terminó bien su trabajo. Hoy hay uno: el evaluador de alarmas.
+
+**Para qué sirve (negocio).** Si las alarmas dejan de revisarse, nadie se entera de un problema de plata. Con esta marca, otro proceso nota el silencio y le avisa a una persona.
+
+**Por qué debe existir.** Un proceso caído no puede avisar que se cayó.
+
+**A nivel de sistema.** Una fila por emisor, que solo avanza. La escribe `notificaciones` cuando el evaluador deja su señal, y la mira cada minuto.
+
+*Fuente: E6 (2026-12-25), condición 173.*
+
 ---
 
 ### `ServicioNotificaciones` — Servicio de dominio

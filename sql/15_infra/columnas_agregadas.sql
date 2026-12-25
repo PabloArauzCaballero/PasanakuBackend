@@ -91,6 +91,8 @@ ALTER TABLE identidad.rol_permiso ADD COLUMN IF NOT EXISTS vigente_hasta TIMESTA
 COMMENT ON COLUMN identidad.rol_permiso.vigente_hasta IS 'Hasta cuándo rigió esta versión; vacía mientras sigue vigente.';
 ALTER TABLE notificaciones.aviso_interno ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN notificaciones.aviso_interno.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
+ALTER TABLE notificaciones.aviso_interno ADD COLUMN IF NOT EXISTS leido_por UUID;
+COMMENT ON COLUMN notificaciones.aviso_interno.leido_por IS 'NULL';
 ALTER TABLE notificaciones.version_plantilla ADD COLUMN IF NOT EXISTS clave_idempotencia UUID;
 COMMENT ON COLUMN notificaciones.version_plantilla.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE notificaciones.version_plantilla ADD COLUMN IF NOT EXISTS estado_revision VARCHAR(15);

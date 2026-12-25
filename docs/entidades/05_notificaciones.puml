@@ -789,8 +789,17 @@ entity "aviso_interno" as avint {
   tipo : VARCHAR(20) <<CK: INFO|ALERTA|CASO|REVISION|DESPLIEGUE|SISTEMA>>
   enlace : VARCHAR(300) <<NULL>>
   leido_en : TIMESTAMPTZ <<NULL, IDX>>
+  leido_por : UUID <<NULL>>
   creado_en : TIMESTAMPTZ <<IDX>>
   clave_idempotencia : VARCHAR(100) <<NULL>>
+}
+
+' E6 (2026-12-25): la ultima vez que un proceso vigilado dijo que termino bien su vuelta.
+entity "senal_de_vida" as senal {
+  * id : UUID <<PK>>
+  --
+  emisor : VARCHAR(40) <<UQ>>
+  ultima_en : TIMESTAMPTZ
 }
 
 evt ||--o{ plant : "se comunica con"

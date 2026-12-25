@@ -11,19 +11,16 @@ import bo.aportaya.notificaciones.aplicacion.GestionarCanalPush;
 import bo.aportaya.notificaciones.aplicacion.GobernarProveedores;
 import bo.aportaya.notificaciones.aplicacion.RevisarPlantillas;
 import bo.aportaya.notificaciones.aplicacion.SolicitarAviso;
-import bo.aportaya.notificaciones.web.generado.modelo.AvisoInterno;
-import bo.aportaya.notificaciones.web.generado.modelo.EntradaAvisoInterno;
+import bo.aportaya.notificaciones.aplicacion.VigilarAlarmas;
 import bo.aportaya.notificaciones.web.generado.modelo.EntradaCanalPush;
 import bo.aportaya.notificaciones.web.generado.modelo.EntradaConsultaSupresion;
 import bo.aportaya.notificaciones.web.generado.modelo.EntradaNotificacion;
 import bo.aportaya.notificaciones.web.generado.modelo.EntradaRespuesta;
 import bo.aportaya.notificaciones.web.generado.modelo.EventoDeEntregaRecibido;
-import bo.aportaya.notificaciones.web.generado.modelo.PaginaDeAvisosInternos;
 import bo.aportaya.notificaciones.web.generado.modelo.PaginaDeEnvios;
 import bo.aportaya.notificaciones.web.generado.modelo.PaginaDePlantillas;
 import bo.aportaya.notificaciones.web.generado.modelo.ProveedorDeMensajeriaResumen;
 import bo.aportaya.notificaciones.web.generado.modelo.SalidaCanalPush;
-import bo.aportaya.notificaciones.web.generado.modelo.SalidaMarcarTodosLeidos;
 import bo.aportaya.notificaciones.web.generado.modelo.SalidaNotificacion;
 import bo.aportaya.notificaciones.web.generado.modelo.SalidaRespuesta;
 import bo.aportaya.notificaciones.web.generado.modelo.Supresion;
@@ -36,10 +33,8 @@ import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.Duration;
 import java.time.OffsetDateTime;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -54,7 +49,7 @@ import org.springframework.web.bind.annotation.RestController;
  * tiene, y lo que lo protege es la firma, que CU-82 verifica antes de tocar la base.
  */
 @RestController
-public class NotificacionesController extends PlantillasYProveedoresController {
+public class NotificacionesController extends AvisosInternosController {
 
     /**
      * El identificador del proceso que atiende los webhooks.
@@ -68,7 +63,6 @@ public class NotificacionesController extends PlantillasYProveedoresController {
     private final ConsultarSupresion supresiones;
     private final CU82ProcesarRespuesta cu82;
     private final ConsultarMensajeria mensajeria;
-    private final GestionarAvisosInternos avisosInternos;
     private final GestionarCanalPush canalPush;
     private final SesionDeLaPeticion sesion;
     private final LimiteDeConsultas limiteDeConsultas;
@@ -79,6 +73,7 @@ public class NotificacionesController extends PlantillasYProveedoresController {
             CU82ProcesarRespuesta cu82,
             ConsultarMensajeria mensajeria,
             GestionarAvisosInternos avisosInternos,
+            VigilarAlarmas alarmas,
             GestionarCanalPush canalPush,
             RevisarPlantillas revision,
             ConsultarEstadoDeLaMensajeria estado,
@@ -88,12 +83,11 @@ public class NotificacionesController extends PlantillasYProveedoresController {
             SesionDeLaPeticion sesion,
             Reloj reloj,
             @Value("${aportaya.supresion.consultas-por-minuto:30}") int consultasPorMinuto) {
-        super(revision, estado, alta, operacion, gobierno, sesion);
+        super(avisosInternos, alarmas, revision, estado, alta, operacion, gobierno, sesion);
         this.avisos = avisos;
         this.supresiones = supresiones;
         this.cu82 = cu82;
         this.mensajeria = mensajeria;
-        this.avisosInternos = avisosInternos;
         this.canalPush = canalPush;
         this.sesion = sesion;
         this.limiteDeConsultas = new LimiteDeConsultas(reloj, consultasPorMinuto, Duration.ofMinutes(1));
@@ -225,58 +219,6 @@ public class NotificacionesController extends PlantillasYProveedoresController {
                     return salida;
                 })
                 .toList());
-    }
-
-    private Set<String> roles(ContextoSesion contexto) {
-        Set<String> roles = new HashSet<>(sesion.permisos());
-        if (contexto.rol() != null) {
-            roles.add(contexto.rol());
-        }
-        return roles;
-    }
-
-    @Override
-    @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"ADMIN_PLATAFORMA"})
-    public ResponseEntity<PaginaDeAvisosInternos> consultarAvisosInternos(Boolean soloNoLeidos, Integer limite) {
-        Traza.marcarCasoDeUso("CU-80", "avisos-internos");
-        var contexto = sesion.actual();
-        int lim = limite != null ? limite : 20;
-        var pagina = avisosInternos.consultar(
-                contexto.usuarioId(), roles(contexto), Boolean.TRUE.equals(soloNoLeidos), lim, contexto);
-        return ResponseEntity.ok(pagina);
-    }
-
-    @Override
-    @Permiso("ADMIN_PLATAFORMA")
-    @PermisoAlternativo({"ALARMA_EMITIR"})
-    public ResponseEntity<AvisoInterno> emitirAvisoInterno(EntradaAvisoInterno entrada, UUID idempotencyKey) {
-        Traza.marcarCasoDeUso("CU-80", "emitir-aviso-interno");
-        var ctx = sesion.actual();
-        AlertasDelEvaluador.exigir(entrada, roles(ctx));
-        var creado = avisosInternos.emitir(entrada, idempotencyKey, ctx);
-        return ResponseEntity.status(HttpStatus.CREATED).body(creado);
-    }
-
-    @Override
-    @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"ADMIN_PLATAFORMA"})
-    public ResponseEntity<AvisoInterno> marcarAvisoLeido(UUID id) {
-        Traza.marcarCasoDeUso("CU-80", "marcar-aviso-leido");
-        var contexto = sesion.actual();
-        return avisosInternos
-                .marcarLeido(id, roles(contexto), contexto)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
-    }
-
-    @Override
-    @Permiso("AUDITORIA_LEER")
-    @PermisoAlternativo({"ADMIN_PLATAFORMA"})
-    public ResponseEntity<SalidaMarcarTodosLeidos> marcarTodosAvisosLeidos() {
-        Traza.marcarCasoDeUso("CU-80", "marcar-todos-avisos-leidos");
-        var contexto = sesion.actual();
-        return ResponseEntity.ok(avisosInternos.marcarTodosLeidos(contexto.usuarioId(), roles(contexto), contexto));
     }
 
     @Override

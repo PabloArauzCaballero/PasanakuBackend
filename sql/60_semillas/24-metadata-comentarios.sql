@@ -1757,8 +1757,13 @@ COMMENT ON COLUMN notificaciones.aviso_interno.mensaje IS '[NEGOCIO] Atributo qu
 COMMENT ON COLUMN notificaciones.aviso_interno.tipo IS '[NEGOCIO] Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
 COMMENT ON COLUMN notificaciones.aviso_interno.enlace IS '[NEGOCIO] Atributo que representa enlace en el modelo de `aviso_interno`. [SISTEMA] varchar(300), opcional.';
 COMMENT ON COLUMN notificaciones.aviso_interno.leido_en IS '[NEGOCIO] Marca temporal o fecha de leido en `aviso_interno`. [SISTEMA] timestamptz, opcional, con índice B-tree.';
+COMMENT ON COLUMN notificaciones.aviso_interno.leido_por IS '[NEGOCIO] Atributo que representa leido por en el modelo de `aviso_interno`. [SISTEMA] uuid, opcional.';
 COMMENT ON COLUMN notificaciones.aviso_interno.creado_en IS '[NEGOCIO] Marca temporal UTC en que el registro fue creado en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN notificaciones.aviso_interno.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(100), opcional.';
+COMMENT ON TABLE notificaciones.senal_de_vida IS '[NEGOCIO] La última vez que un proceso vigilado avisó que terminó bien su trabajo. Hoy hay uno: el evaluador de alarmas.. Si las alarmas dejan de revisarse, nadie se entera de un problema de plata. Con esta marca, otro proceso nota el silencio y le avisa a una persona. [SISTEMA] Esquema `notificaciones`, servicio dueño `notificaciones`.';
+COMMENT ON COLUMN notificaciones.senal_de_vida.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN notificaciones.senal_de_vida.emisor IS '[NEGOCIO] Atributo que representa emisor en el modelo de `senal_de_vida`. [SISTEMA] varchar(40), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN notificaciones.senal_de_vida.ultima_en IS '[NEGOCIO] Marca temporal o fecha de ultima en `senal_de_vida`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 
 -- ===========================================================================
 -- MÓDULO 06 — TRANSPARENCIA Y REPUTACIÓN

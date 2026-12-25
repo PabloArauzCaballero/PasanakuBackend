@@ -4,17 +4,19 @@ Canal: POST /notificaciones/avisos-internos, el que ya usan los operadores. Entr
 (telefono + clave + TOTP en identidad, igual que los servicios), cuyo unico permiso es ALARMA_EMITIR.
 
 Las CRITICA salen ademas por correo a los superusuarios de Sistemas (ALARMAS_CORREO_HABILITADO=true), por la operacion de identidad
-que ya sabe quienes son: aca no hay una segunda lista. Solo viaja el codigo de la alarma y su situacion.
+que ya sabe quienes son: aca no hay una segunda lista. Solo viaja el codigo de la alarma y su situacion, y las de una misma vuelta
+van juntas en un solo correo.
 
 Garantias:
   * un aviso por alarma y por rol: la clave de idempotencia sale de la regla y de cuando empezo; reintentar no duplica;
   * lo que no se pudo entregar se reintenta en la vuelta siguiente, y mientras tanto el contenedor NO figura sano;
   * una regla que no se pudo evaluar no se da por resuelta;
   * si la regla cuenta casos (`cuenta_casos`), los que aparecen con la alarma ya encendida tambien se avisan;
+  * al terminar bien una vuelta le deja una senal a notificaciones, que avisa si deja de llegar (condicion 173);
   * ni el aviso ni el log llevan importes, nombres ni identificadores de personas.
 
-Limite declarado: si `identidad` o `notificaciones` estan caidos, la alarma no llega a la campana hasta que vuelvan. Lo unico
-que lo dice mientras tanto es el estado no sano de este contenedor y su log.
+Limite declarado: si `identidad` o `notificaciones` estan caidos, la alarma no llega a la campana hasta que vuelvan. Si solo cae este
+proceso o identidad, lo avisa notificaciones; si cae notificaciones, quedan el correo de las CRITICA y el estado no sano de este contenedor.
 """
 import base64
 import datetime
@@ -37,6 +39,7 @@ ESPACIO = uuid.UUID("6f1f3a52-0e6b-5d0c-9b8e-a1a7e0000006")
 VARIABLES = ("ALARMAS_SERVICIO_TELEFONO", "ALARMAS_SERVICIO_CLAVE", "ALARMAS_SERVICIO_TOTP_SEMILLA", "PGPASSWORD")
 # Un destinatario mas de las CRITICA, con las mismas garantias que un rol: se reintenta, no se duplica y se le avisa si se resolvio.
 SUPERUSUARIOS = "correo a los superusuarios"
+CORREO_MAXIMO = 20  # el tope de alarmas por pedido que acepta identidad
 # Tras un ingreso rechazado se espera: insistir cada vuelta con una clave mala bloquearia la cuenta en identidad.
 ESPERA_TRAS_RECHAZO = 300
 
@@ -59,7 +62,7 @@ def _post(url, cuerpo, cabeceras):
                                     headers={"Content-Type": "application/json", "Accept": "application/json", **cabeceras})
     try:
         with urllib.request.urlopen(pedido, timeout=10) as r:
-            return r.status, json.load(r)
+            return r.status, {} if r.status == 204 else json.load(r)
     except urllib.error.HTTPError as e:
         return e.code, {}
     except (urllib.error.URLError, OSError, ValueError) as e:
@@ -101,13 +104,25 @@ class Campana:
         if estado not in (200, 201):
             raise NoEntregado(f"notificaciones respondio {estado}")
 
-
-    def correo(self, codigo, situacion, clave):
+    def senal(self):
+        """Le dice a notificaciones que esta vuelta termino bien. Si falta 10 minutos, es ese servicio el que avisa."""
         self._ingresar()
-        estado, _ = _post(self.identidad + "/interno/avisos/superusuarios", {"codigo": codigo, "situacion": situacion},
+        estado, _ = _post(self.notificaciones + "/notificaciones/alarmas/senal", {}, {"Authorization": "Bearer " + self.token})
+        if estado == 401:
+            self.token = None
+        if estado != 204:
+            raise NoEntregado(f"notificaciones respondio {estado} a la senal de vida")
+
+    def correo(self, alarmas, clave):
+        """Un solo correo con todas las criticas de la vuelta. 422 es que no hay a quien mandarlo: no cuenta como entregado."""
+        self._ingresar()
+        estado, _ = _post(self.identidad + "/identidad/avisos/superusuarios",
+                          {"alarmas": [{"codigo": codigo, "situacion": situacion} for codigo, situacion in alarmas]},
                           {"Authorization": "Bearer " + self.token, "Idempotency-Key": str(clave)})
         if estado == 401:
             self.token = None
+        if estado == 422:
+            raise NoEntregado("no hay ningun superusuario de Sistemas a quien mandarle el correo")
         if estado not in (200, 202):
             raise NoEntregado(f"identidad respondio {estado}")
 
@@ -199,7 +214,7 @@ def transicion(actual, conteo, limites, t, cuenta_casos=False):
 
 def vuelta(config, estado, contar, campana, ahora=ev.ahora, correo=False):
     """Una pasada por todas las reglas. Cambia `estado` y devuelve lo que salio mal (vacio: todo en orden)."""
-    problemas = []
+    problemas, por_correo = [], []
     for regla in config["reglas"]:
         rid = regla["id"]
         if regla.get("apagada"):
@@ -229,14 +244,33 @@ def vuelta(config, estado, contar, campana, ahora=ev.ahora, correo=False):
             try:
                 if rol == SUPERUSUARIOS:
                     situacion = "RESUELTA" if actual["tipo"] == "resuelta" else "SIGUE" if actual["recordatorios"] or tanda else "DISPARADA"
-                    campana.correo(rid, situacion, clave)
-                else:
-                    campana.avisar(rol, titulo, mensaje, regla["enlace"], clave)
-                actual["avisados"].append(rol)
-                if rol not in actual["supieron"]:
-                    actual["supieron"].append(rol)
+                    por_correo.append((rid, situacion, clave, actual))
+                    continue
+                campana.avisar(rol, titulo, mensaje, regla["enlace"], clave)
+                entregado(actual, rol)
             except NoEntregado as e:
                 problemas.append(f"{rid}: aviso a {rol} sin entregar ({e})")
+    return problemas + mandar_por_correo(por_correo, campana)
+
+
+def entregado(actual, rol):
+    actual["avisados"].append(rol)
+    if rol not in actual["supieron"]:
+        actual["supieron"].append(rol)
+
+
+def mandar_por_correo(pendientes, campana):
+    """Las criticas de la vuelta van juntas, de a CORREO_MAXIMO. La clave sale de cuales son: reintentar las mismas no manda otro."""
+    problemas = []
+    for i in range(0, len(pendientes), CORREO_MAXIMO):
+        tanda = pendientes[i:i + CORREO_MAXIMO]
+        clave = uuid.uuid5(ESPACIO, "|".join(str(p[2]) for p in tanda))
+        try:
+            campana.correo([(rid, situacion) for rid, situacion, _, _ in tanda], clave)
+            for _, _, _, actual in tanda:
+                entregado(actual, SUPERUSUARIOS)
+        except NoEntregado as e:
+            problemas.append(f"{', '.join(p[0] for p in tanda)}: aviso a {SUPERUSUARIOS} sin entregar ({e})")
     return problemas
 
 
@@ -258,11 +292,17 @@ def correr(psql, prometheus, cada, carpeta):
     for regla in config["reglas"]:
         if regla.get("apagada"):
             print(f"[{regla['id']}] {regla['nombre']}: APAGADA: {regla['apagada']}", flush=True)
+    os.environ.setdefault("ALARMAS_ESTADO", str(carpeta))
     while True:
         inicio = time.monotonic()
         estado = leer(archivo)
         problemas = vuelta(config, estado, lambda r: ev.contar(psql, prometheus, r, config, parametros), campana, correo=correo)
         guardar(archivo, estado)
+        if not problemas:
+            try:
+                campana.senal()
+            except NoEntregado as e:
+                problemas.append(f"senal de vida sin entregar ({e})")
         for p in problemas:
             print("PROBLEMA " + p, file=sys.stderr, flush=True)
         if not problemas:

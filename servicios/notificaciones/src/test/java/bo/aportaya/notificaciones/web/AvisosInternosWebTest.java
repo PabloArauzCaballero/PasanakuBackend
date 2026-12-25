@@ -60,6 +60,9 @@ class AvisosInternosWebTest {
     private bo.aportaya.notificaciones.aplicacion.GobernarProveedores gobernarProveedores;
 
     @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.VigilarAlarmas vigilarAlarmas;
+
+    @MockitoBean
     private bo.aportaya.notificaciones.aplicacion.GestionarCanalPush gestionarCanalPush;
 
     @MockitoBean

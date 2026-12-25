@@ -122,8 +122,18 @@ def promql_de(regla, config):
     return regla["detector"].replace("@servicios_esperados", " or ".join(series))
 
 
+def prueba_vigente(archivo):
+    """1 mientras alguien haya pedido la alarma de prueba (`--prueba`) hace menos de 5 minutos: despues se apaga sola."""
+    try:
+        return 1 if ahora().timestamp() - archivo.stat().st_mtime < 300 else 0
+    except FileNotFoundError:
+        return 0
+
+
 def contar(psql, prometheus, regla, config, parametros):
     """El conteo del detector, contra la fuente de la regla. `None`: hoy no hay medida, asi que no se decide nada (`requiere`)."""
+    if regla.get("fuente") == "prueba":
+        return prueba_vigente(pathlib.Path(os.environ.get("ALARMAS_ESTADO", "/estado")) / "prueba")
     if regla.get("fuente") != "prometheus":
         return int(float(consultar(psql, sql_de(regla, "detector", config), parametros)[0][0]))
     try:
@@ -227,13 +237,20 @@ def evaluar(psql, ruta_registro, prometheus=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--psql", required=True, help="comando psql completo, p. ej. 'docker exec -i CT psql -U u -d d'")
+    ap.add_argument("--prueba", action="store_true", help="pide la alarma de prueba (ALR-41) al evaluador que esta corriendo")
+    ap.add_argument("--psql", help="comando psql completo, p. ej. 'docker exec -i CT psql -U u -d d'")
     ap.add_argument("--registro", help="archivo JSON-por-linea donde queda constancia de cada alarma")
     ap.add_argument("--json", action="store_true", help="ademas, imprime las alarmas disparadas como JSON")
     ap.add_argument("--prometheus", default=os.environ.get("PROMETHEUS_URL"), help="URL de Prometheus para las reglas por metricas")
     ap.add_argument("--continuo", type=int, metavar="SEGUNDOS", help="evalua y avisa cada tantos segundos, sin terminar")
     ap.add_argument("--estado", default="/estado", help="carpeta donde el modo continuo guarda que ya aviso")
     args = ap.parse_args()
+    if args.prueba:
+        (pathlib.Path(args.estado) / "prueba").touch()
+        print("Pedida. En un minuto suena ALR-41 en la campana de Sistemas. Procedimiento: ALR-41.")
+        return 0
+    if not args.psql:
+        ap.error("falta --psql")
     if args.continuo:
         import avisos
         try:

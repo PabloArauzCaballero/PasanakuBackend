@@ -52547,6 +52547,13 @@
           "descripcion": "Campo leidoEn de la operación"
         },
         {
+          "nombre": "leidoPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Quien lo marco primero"
+        },
+        {
           "nombre": "creadoEn",
           "tipo": "string (date-time)",
           "requerido": true,
@@ -52572,6 +52579,7 @@
       "tipo": "INFO",
       "enlace": "Ejemplo de texto",
       "leidoEn": "2026-10-20T14:30:00Z",
+      "leidoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "creadoEn": "2026-10-20T14:30:00Z"
     },
     "decisiones": [
@@ -52591,6 +52599,81 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-registrarSenalDeAlarmas",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/notificaciones/alarmas/senal",
+    "operationId": "registrarSenalDeAlarmas",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "El evaluador de alarmas avisa que termino bien una vuelta",
+    "explicacionNegocio": "Solo ALARMA_EMITIR. Si pasa el silencio maximo (10 minutos) sin esta senal, `notificaciones` avisa a Sistemas por la campana. Repetirla no tiene otro efecto que adelantar la hora: no lleva clave ni cuerpo.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `registrarSenalDeAlarmas`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "notificacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `notificacion` al invocar `registrarSenalDeAlarmas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "senal_de_vida",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `senal_de_vida` al invocar `registrarSenalDeAlarmas`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": null,
+    "payloadEjemplo": null,
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Senal guardada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ALARMA_EMITIR",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -52709,6 +52792,13 @@
           "descripcion": "Campo leidoEn de la operación"
         },
         {
+          "nombre": "leidoPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Quien lo marco primero"
+        },
+        {
           "nombre": "creadoEn",
           "tipo": "string (date-time)",
           "requerido": true,
@@ -52729,6 +52819,7 @@
       "tipo": "INFO",
       "enlace": "Ejemplo de texto",
       "leidoEn": "2026-10-20T14:30:00Z",
+      "leidoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "creadoEn": "2026-10-20T14:30:00Z"
     },
     "decisiones": [
