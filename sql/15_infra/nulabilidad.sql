@@ -684,6 +684,12 @@ ALTER TABLE notificaciones.aviso_interno ALTER COLUMN rol_destinatario DROP NOT 
 ALTER TABLE notificaciones.aviso_interno ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE notificaciones.bandeja_entrada ALTER COLUMN leida_en DROP NOT NULL;
 ALTER TABLE notificaciones.bandeja_entrada ALTER COLUMN url_accion DROP NOT NULL;
+ALTER TABLE notificaciones.campana_push ALTER COLUMN finalizada_en DROP NOT NULL;
+ALTER TABLE notificaciones.campana_push ALTER COLUMN motivo_rechazo DROP NOT NULL;
+ALTER TABLE notificaciones.campana_push ALTER COLUMN preparada_en DROP NOT NULL;
+ALTER TABLE notificaciones.campana_push ALTER COLUMN programada_para DROP NOT NULL;
+ALTER TABLE notificaciones.campana_push ALTER COLUMN revisada_en DROP NOT NULL;
+ALTER TABLE notificaciones.campana_push ALTER COLUMN revisada_por DROP NOT NULL;
 ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN motivo_opt_out DROP NOT NULL;
 ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN opt_in_en DROP NOT NULL;
 ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN opt_out_en DROP NOT NULL;
@@ -692,6 +698,11 @@ ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN ventana_conversacion_has
 ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN verificado_en DROP NOT NULL;
 ALTER TABLE notificaciones.cola_envio ALTER COLUMN bloqueada_hasta DROP NOT NULL;
 ALTER TABLE notificaciones.cola_muerta ALTER COLUMN reprocesado_en DROP NOT NULL;
+ALTER TABLE notificaciones.destinatario_campana ALTER COLUMN aceptado_en DROP NOT NULL;
+ALTER TABLE notificaciones.destinatario_campana ALTER COLUMN convertido_en DROP NOT NULL;
+ALTER TABLE notificaciones.destinatario_campana ALTER COLUMN motivo DROP NOT NULL;
+ALTER TABLE notificaciones.destinatario_campana ALTER COLUMN reservado_hasta DROP NOT NULL;
+ALTER TABLE notificaciones.destinatario_campana ALTER COLUMN tocado_en DROP NOT NULL;
 ALTER TABLE notificaciones.enlace_pago_notificado ALTER COLUMN primer_click_en DROP NOT NULL;
 ALTER TABLE notificaciones.envio_notificacion ALTER COLUMN canal_vinculado_id DROP NOT NULL;
 ALTER TABLE notificaciones.envio_notificacion ALTER COLUMN codigo_error DROP NOT NULL;
@@ -703,6 +714,7 @@ ALTER TABLE notificaciones.envio_notificacion ALTER COLUMN proximo_reintento_en 
 ALTER TABLE notificaciones.evento_entrega_mensaje ALTER COLUMN codigo_error DROP NOT NULL;
 ALTER TABLE notificaciones.notificacion ALTER COLUMN finalizada_en DROP NOT NULL;
 ALTER TABLE notificaciones.plantilla_mensaje ALTER COLUMN id_plantilla_proveedor DROP NOT NULL;
+ALTER TABLE notificaciones.politica_marketing ALTER COLUMN definida_por DROP NOT NULL;
 ALTER TABLE notificaciones.programacion_recordatorio ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE notificaciones.programacion_recordatorio ALTER COLUMN repetir_cada DROP NOT NULL;
 ALTER TABLE notificaciones.respuesta_entrante ALTER COLUMN accion_ejecutada DROP NOT NULL;

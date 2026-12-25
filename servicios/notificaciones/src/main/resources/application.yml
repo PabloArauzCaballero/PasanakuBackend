@@ -83,6 +83,14 @@ aportaya:
       # dominio/AvisoEnPantallaBloqueada (o no se pudo leer). Abre la bandeja.
       titulo: "AportaYa"
       cuerpo: "Tenés una novedad en la app."
+    # CU-181 (ADR-086): el envio de campanas push. APAGADO por omision; con el push simulado no sale nada a la red.
+    # El descanso y el tope por persona NO van aca: son la tabla politica_marketing, que se cambia desde el backoffice.
+    campanas:
+      habilitado: ${NOTIFICACIONES_CAMPANAS_HABILITADO:false}
+      intervalo: PT10S
+      lote: 50                      # 50 x 5 s (push.tiempo-maximo) = 250 s < candado PT5M
+      reserva: PT6M                 # mayor que el lote entero: lo reclamado no vence mientras se manda
+      max-intentos: 3
     # L4 (2026-12-12): el proveedor de CORREO. `simulado` (por omision): no sale nada y la fila CORREO_GMAIL_API del
     # catalogo queda fuera del enrutamiento. `gmail_api`: correo real por la API de Gmail (CorreoPorGmail) y la fila
     # habilitada; las cuatro credenciales son OBLIGATORIAS y llegan por entorno, SIN valor por omision (regla 90.3.4):
