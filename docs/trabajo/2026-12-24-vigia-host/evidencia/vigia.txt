@@ -1,0 +1,154 @@
+
+=== 1. inventario en seco
+    | fase 1    aportaya-postgres  running/healthy  restart=unless-stopped
+    | fase 1    aportaya-pgbouncer  running/healthy  restart=unless-stopped
+    | fase 1    aportaya-minio  running/healthy  restart=unless-stopped
+    | fase 1    aportaya-redis  running/healthy  restart=unless-stopped
+    | fase 1    aportaya-kafka  running/healthy  restart=unless-stopped
+    | fase 3    web  running/ninguna  restart=unless-stopped
+    | fase 2    identidad  running/healthy  restart=unless-stopped
+    | fase 3    aportes  running/healthy  restart=unless-stopped
+    | fase 4    gateway  running/healthy  restart=unless-stopped
+PASS ve los cinco de infraestructura, el front y los tres servicios
+PASS ningun contenedor de otro proyecto en el inventario
+
+=== 2. todo sano: no toca nada
+PASS nada se reinicio
+
+=== 3. apagados a mano (docker stop): arranca en orden
+    | arrancando aportaya-redis (estaba exited)
+    | ALERTA apagado aportaya-redis: estaba exited se arranco
+    | arrancando aportaya-kafka (estaba exited)
+    | ALERTA apagado aportaya-kafka: estaba exited se arranco
+    | arrancando identidad (estaba exited)
+    | ALERTA apagado identidad: estaba exited se arranco
+    | arrancando aportes (estaba exited)
+    | ALERTA apagado aportes: estaba exited se arranco
+    | arrancando gateway (estaba exited)
+    | ALERTA apagado gateway: estaba exited se arranco
+PASS aportaya-kafka volvio a correr
+PASS aportaya-redis volvio a correr
+PASS identidad volvio a correr
+PASS aportes volvio a correr
+PASS gateway volvio a correr
+PASS orden infraestructura -> identidad -> resto -> gateway (aportaya-redis identidad aportes gateway)
+PASS aviso en bitacora
+    | arrancando web (estaba exited)
+    | ALERTA apagado web: estaba exited se arranco
+PASS el front (otra aplicacion de Coolify) tambien vuelve
+
+=== 4. unhealthy de menos de VIGIA_UNHEALTHY_SEG: todavia no
+PASS no se reinicia antes de tiempo
+
+=== 5. dos enfermos: de a UNO, con volcado de hilos de la JVM
+    | volcado de hilos de identidad en /tmp/claude-0/-home-user-PasanakuBackend/d326b588-d05e-51e7-ae6b-b88ed9ce978b/scratchpad/vigia5/host/vigia-5/volcados/identidad-20261225T014823Z.txt
+    | reiniciando identidad (unhealthy sostenido)
+    | ALERTA unhealthy identidad: unhealthy mas de 0s se reinicio
+PASS identidad (fase 2) se reinicio primero
+PASS aportes espera su turno
+PASS hay volcado de hilos
+PASS el volcado es solo de pilas (empieza en 'Full thread dump')
+    | reiniciando aportes (unhealthy sostenido)
+    | ALERTA unhealthy aportes: unhealthy mas de 0s se reinicio
+PASS en la pasada siguiente le toca a aportes
+PASS a un proceso que no es JVM no se le manda SIGQUIT
+
+=== 6. servicio COLGADO (SIGSTOP al broker real)
+    broker colgado marcado unhealthy a los 79 s
+    | aportaya-kafka no contesto el volcado de hilos (proceso colgado)
+    | reiniciando aportaya-kafka (unhealthy sostenido)
+    | ALERTA unhealthy aportaya-kafka: unhealthy mas de 0s se reinicio
+PASS el broker colgado se reinicio
+PASS y vuelve healthy
+
+=== 7. politica de reinicio cambiada en caliente
+    | ALERTA politica aportaya-kafka: restart=no cambiado a mano repuesto unless-stopped
+PASS repone unless-stopped
+PASS y lo avisa
+
+=== 8. tope de reinicios por hora
+    | arrancando aportes (estaba exited)
+    | ALERTA apagado aportes: estaba exited se arranco
+    intento 1: running
+    | arrancando aportes (estaba exited)
+    intento 2: running
+    | ALERTA tope aportes: 2 reinicios en la ultima hora no se toca mas, mirar a mano
+    | la fase 3 no llego a estar sana a tiempo; sigo
+    intento 3: exited
+PASS el tercero ya no se arranca
+PASS y avisa el tope
+
+=== 9. espera creciente
+    | arrancando aportes (estaba exited)
+    | ALERTA apagado aportes: estaba exited se arranco
+PASS el primero es inmediato
+    | la fase 3 no llego a estar sana a tiempo; sigo
+PASS el segundo espera
+
+=== 10. mantenimiento
+    | mantenimiento: no se toca nada hasta quitar /tmp/claude-0/-home-user-PasanakuBackend/d326b588-d05e-51e7-ae6b-b88ed9ce978b/scratchpad/vigia5/host/vigia-10/mantenimiento
+    | ALERTA mantenimiento vigia: interruptor de mantenimiento activo
+PASS con el interruptor global no arranca
+
+=== 11. mantenimiento de un solo servicio
+    | arrancando aportes (estaba exited)
+    | ALERTA apagado aportes: estaba exited se arranco
+PASS gateway sigue apagado a proposito
+PASS los demas si se arrancan
+
+=== 12. despliegue en curso segun la cola de Coolify
+    | hay un despliegue en curso: no se actua sobre 1 apagado(s) ni 0 enfermo(s)
+PASS no actua
+PASS lo dice
+
+=== 13. lock del autodespliegue tomado
+    | hay un despliegue en curso: no se actua sobre 1 apagado(s) ni 0 enfermo(s)
+PASS no actua mientras construye
+    | arrancando aportes (estaba exited)
+    | ALERTA apagado aportes: estaba exited se arranco
+PASS y actua al liberarse
+
+=== 14. carga por encima del tope
+    | ALERTA carga vigia: carga 50.00 sobre 18 no se actua
+PASS no actua
+PASS lo avisa
+
+=== 15. no se puede leer la cola de Coolify: solo infraestructura
+    | ALERTA coolify vigia: no se pudo leer la cola de despliegues solo se actua sobre infraestructura
+    | arrancando aportaya-redis (estaba exited)
+    | ALERTA apagado aportaya-redis: estaba exited se arranco
+PASS la infraestructura vuelve
+PASS los servicios de Coolify no se tocan
+
+=== 16. falta el contenedor de un servicio
+    | ALERTA falta tarifas: no existe el contenedor hay que desplegarlo
+PASS avisa que no existe
+
+=== 17. outbox, grupos de Kafka y despliegue fallido
+    | ALERTA sin_consumidor grupo-abandonado: estado Empty, atraso 0
+    | ALERTA outbox aportes: 1 eventos sin publicar o fallidos el mas viejo 120 min
+    | ALERTA outbox grupos: 1 eventos sin publicar o fallidos el mas viejo 0 min
+    | ALERTA despliegue abc1234: despliegue fallido sin resolver
+    | ALERTA esquema abc1234: esquema nuevo con codigo viejo desde hace mas de 30 min
+PASS outbox PENDIENTE viejo
+PASS outbox FALLIDO
+PASS un PENDIENTE reciente no se avisa
+PASS grupo sin consumidor
+PASS despliegue fallido
+PASS esquema adelantado
+PASS el payload del outbox no sale en la bitacora
+PASS el mismo aviso no se repite en la hora
+
+=== 18. el canal de aviso: registrar-operacion.sh real
+
+    25 avisos recibidos; ejemplo: vigia: apagado estaba exited se arranco
+PASS cada aviso es JSON valido, firmado y dentro del contrato
+
+=== contenedores de OTRO proyecto, antes y despues
+    /otroproyecto-aportes-1 exited 2026-12-25T01:47:44.211357206Z no
+/otroproyecto-gateway-1 running 2026-12-25T01:47:44.328618741Z no
+/otroproyecto-kafka-1 running 2026-12-25T01:47:44.461052223Z no
+/otroproyecto-web-1 exited 2026-12-25T01:47:44.084765048Z no
+PASS apagado, enfermo y sano ajenos: estado, arranque y politica intactos
+
+fallos: 0

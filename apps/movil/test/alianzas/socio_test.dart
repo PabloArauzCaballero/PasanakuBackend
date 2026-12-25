@@ -17,6 +17,11 @@ void _misCompras(dynamic adaptador, List<Map<String, dynamic>> items) =>
       (s) => s.reply(200, {'items': items, 'proximoCursor': null}),
     );
 
+Future<void> _opiniones(WidgetTester t) async {
+  await t.tap(find.text('Opiniones'));
+  await asentar(t);
+}
+
 void main() {
   testWidgets('cargando: esqueleto mientras llega el perfil', (t) async {
     final (:dio, :adaptador, :pedidos) = dobleDeLaTienda();
@@ -57,7 +62,14 @@ void main() {
       await montarTienda(t, dio, inicial: _ruta);
       await asentar(t);
       expect(find.text('Comercio sintético Uno'), findsWidgets);
-      expect(find.text('Almacén y abarrotes'), findsOneWidget);
+      expect(
+        find.text('Negocio verificado · Almacén y abarrotes'),
+        findsOneWidget,
+      );
+      expect(find.text('7 ventas entregadas'), findsOneWidget);
+      expect(find.text('Yerba sintética'), findsOneWidget);
+      expect(find.text('Enviar mensaje'), findsOneWidget);
+      await _opiniones(t);
       expect(find.bySemanticsLabel('Ventas entregadas: 7'), findsOneWidget);
       expect(
         find.bySemanticsLabel('Entrega promedio: 2,5 días'),
@@ -66,10 +78,10 @@ void main() {
       expect(find.bySemanticsLabel('Ofertas a la venta: 2'), findsOneWidget);
       expect(
         find.bySemanticsLabel(RegExp('Calificación 4,0 de 5, 5 reseñas')),
-        findsOneWidget,
+        findsNWidgets(2),
+        reason: 'en la cabecera y en Opiniones',
       );
       expect(find.bySemanticsLabel('4 estrellas: 3 reseñas'), findsOneWidget);
-      expect(find.text('Yerba sintética'), findsOneWidget);
       expect(
         find.text('Sugerirle algo'),
         findsNothing,
@@ -97,13 +109,14 @@ void main() {
       _misCompras(adaptador, []);
       await montarTienda(t, dio, inicial: _ruta);
       await asentar(t);
-      expect(find.text('Sin reseñas todavía'), findsOneWidget);
+      expect(find.text('Este comercio no tiene ofertas ahora'), findsOneWidget);
+      await _opiniones(t);
+      expect(find.text('Sin reseñas todavía'), findsNWidgets(2));
       expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(
         find.bySemanticsLabel('Entrega promedio: Sin datos todavía'),
         findsOneWidget,
       );
-      expect(find.text('Este comercio no tiene ofertas ahora'), findsOneWidget);
     },
   );
 
@@ -194,7 +207,7 @@ void main() {
       );
       await t.tap(find.text('Volver a intentar'));
       await asentar(t);
-      expect(find.bySemanticsLabel('Ventas entregadas: 7'), findsOneWidget);
+      expect(find.text('7 ventas entregadas'), findsOneWidget);
     },
   );
 

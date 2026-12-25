@@ -1,0 +1,65 @@
+publicidad.yaml de E3, version 3.0.0
+OK    GET /publicidad/catalogo
+OK    GET /publicidad/catalogo/{publicacionId}
+OK    PUT /publicidad/catalogo/{publicacionId}/guardado
+OK    DELETE /publicidad/catalogo/{publicacionId}/guardado
+OK    GET /publicidad/guardados
+OK    GET /publicidad/socios/{socioId}
+OK    GET /publicidad/socios/{socioId}/catalogo
+OK    GET /publicidad/socios/{socioId}/sucursales
+OK    POST /publicidad/compras
+OK    GET /publicidad/compras/mias
+OK    POST /publicidad/compras/{compraId}/codigo-de-entrega
+OK    POST /publicidad/compras/{compraId}/cancelacion
+OK    parametro limite
+OK    parametro despuesDeFecha
+OK    parametro despuesDeId
+OK    parametro cursor
+OK    parametro q
+OK    parametro categoria
+OK    parametro precioMin
+OK    parametro precioMax
+OK    parametro entregaMaxDias
+OK    parametro calificacionMin
+OK    parametro orden
+OK    parametro lat
+OK    parametro lon
+OK    parametro radioKm
+OK    PublicacionDelCatalogo.imagenUrl
+OK    PublicacionDelCatalogo.fotos
+OK    PublicacionDelCatalogo.guardada
+OK    PublicacionDelCatalogo.cercania
+OK    FotoDeLaTienda.url
+OK    CercaniaDeLaOferta.sucursalId
+OK    CercaniaDeLaOferta.ciudad
+OK    CercaniaDeLaOferta.distanciaKm
+OK    Sucursal.sucursalId
+OK    Sucursal.nombre
+OK    Sucursal.direccion
+OK    Sucursal.ciudad
+OK    Sucursal.referencia
+OK    Sucursal.latitud
+OK    Sucursal.longitud
+OK    Sucursal.horario
+OK    TramoHorario.dia
+OK    TramoHorario.abre
+OK    TramoHorario.cierra
+OK    Guardado.publicacion
+OK    Guardado.disponible
+OK    PaginaDeGuardados.items
+OK    PaginaDeGuardados.proximoCursor
+OK    MiCompra.venceEn
+OK    MiCompra.entregadaEn
+OK    MiCompra.puedeRetirar
+OK    MiCompra.sucursal
+OK    MiCompra.imagenUrl
+OK    CodigoDeEntrega.codigo
+OK    CodigoDeEntrega.contenidoQr
+OK    CodigoDeEntrega.venceEn
+OK    EntradaCompra.publicacionId
+OK    EntradaCompra.cuentaBilleteraId
+OK    EntradaCompra.montoEsperado
+OK    EntradaCompra.sucursalId
+OK    ListaDeSucursales.items
+OK    codigo-de-entrega sin Idempotency-Key
+fallas: 0
