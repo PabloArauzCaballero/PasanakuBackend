@@ -1,15 +1,15 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 23:40 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 23:42 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
-| 1. Ya fusionada en `dev` | 66 |
-| 2. Aprobada, esperando CI y fusión | 34 |
-| 3. Todavía sin aprobar | 29: 22 en revisión, 1 en trabajo y 6 esperando al usuario |
+| 1. Ya fusionada en `dev` | 67 |
+| 2. Aprobada, esperando CI y fusión | 33 |
+| 3. Todavía sin aprobar | 32: 25 en revisión, 1 en trabajo y 6 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 13 |
-| **Total** | **142** |
+| **Total** | **145** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -84,6 +84,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **164** · Los eventos de una misma tanda se publican en el orden en que se escribieron (#1130)
 - **176** · En las listas del backoffice, abrir una ficha justo después de buscar siempre funciona (#1145, dentro de #1173; R6 cumplida en f1bf21630, con respuestas simuladas)
 - **198** · La persona titular consulta, responde y apela una medida sobre su propia cuenta, probado con su rol real de base (934cf308f, dentro de #1173)
+- **227** · Pagar la cuota con saldo funciona aunque la persona esté en muchos grupos (arreglo de Pablo en #1183) (#1184, y en `test` con #1183)
 
 ## 2. Aprobada, esperando CI y fusión
 
@@ -117,7 +118,6 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **210** · El detalle de un integrante del grupo responde en la app, respetando quién puede ver el contacto y con qué consentimiento; un control impide lecturas sin transacción en todos los servicios (#1179 en 67534df86: R4 el servidor, R2 la app; dentro de la 9 (1c25e8e20))
 - **214** · Cumplimiento resuelve una apelación desde el backoffice, con otra persona, y quien apeló ve el resultado en la app; probado con servicios reales (E16 en 17fee4237: R4 el servidor, R2 la pantalla; vistos por mensaje; última unión)
 - **219** · Los reembolsos de cuota cumplen la misma separación de personas que los reversos y las comisiones (6f9a3f239, R5, a falta de CI; visto por mensaje de la orquestadora. Va dentro de d430fcbb1 (la 38), aprobada por R5, R1 y R7; última unión)
-- **227** · Pagar la cuota con saldo funciona aunque la persona esté en muchos grupos (arreglo de Pablo en #1183) (#1184 en 2c4fbde7e: R1 y R7, visto por mensaje de F1; falta su CI; última unión)
 - **229** · Producción no arranca con el registro contable apagado (#1032) (#1032 en bdf2e2d70, R4; última unión)
 - **234** · Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) (#1014 en a0e97c1e3, R1, y #1023 en 7466e00e1, R3, que choca con `dev`: lo rehace E5 y vuelve a revisión; última unión)
 - **244** · «Tus dispositivos» en la app, en su forma mínima, con el camino a cambiar la contraseña (E4 en f69440212: R2; visto por mensaje de F1; última unión)
@@ -147,7 +147,10 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **250** · Los plazos de una compra se cumplen solos, probado con el reloj adelantado (E1 en 6e968e9c7; revisan R1 y R7)
 - **258** · El cambio de contraseña, del lado del servidor; entra junto con la 239 (E17; revisan R5 y R4; va con la 239)
 - **261** · Efectos de un descargo aceptado, comprobados en ejecución (E6; revisan R1 y R7, y T2)
-- **262** · Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación (E5 -h2 (c481a129b), revisa R3; T2 la prueba)
+- **262** · Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación (E5, desde la -h2; revisan R3 y R4; T2 la prueba)
+- **269** · Pantallas de salir del grupo y ver mi reparto, y la bandeja de Contabilidad (E11, desde la -h15 (dfd552f66); revisan R1 y R2)
+- **270** · El asiento de una transferencia entre personas, comprobado en ejecución (E15 y E11: ejecutar y decir qué asiento queda)
+- **275** · Comparación de todas las ramas contra lo que entra, repetida sobre la última unión (D1; falta sobre la última unión armada)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 

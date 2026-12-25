@@ -4,13 +4,13 @@ D = pathlib.Path(__file__).resolve().parent.parent
 G = {m[1]: (m[2], int(m[3])) for m in re.finditer(r'^## (\S+) \[(\w*)\] commits=\d+ lineas=(\d+)', (D / 'evidencia/ramas-con-algo-afuera.txt').read_text(), re.M)}
 # clase | rama | que hace | dependen ya la app o las webs | por que y que hacer
 T = '''
-O | e5-soporte-20261225-h2 | Fotos y audios del chat (c481a129b); aviso «te respondieron» y de ticket vencido; la operación adjunta se comprueba con su dueña; «Mis reclamos» en la app | **SÍ, la app:** pide `/conversaciones/{id}/adjuntos/{id}/contenido`, que ningún contrato declara. Del resto, no | Es la segunda parte de Soporte, terminada y probada (53 de 55). A `dev` entró solo la primera, #983. La foto es la 262, de TEST. **Recomiendo TEST también para los avisos:** hoy Soporte contesta y la persona no se entera
-O | e11-libro-asientos-20261225-h15 | App: por qué no se puede salir del grupo, cuánto se devolvería y cuánto toca al terminar. Backoffice: repartos y cierres de grupo por revisar | **Al revés:** el servidor ya está en `dev` (#1159) y nadie lo llama: `/grupos/mis-retiros`, `/grupos/{id}/retiros/previa`, `/billetera/repartos`, `/contabilidad/repartos` y `/contabilidad/cierres-de-grupos` | 14 de 15, contra dobles. En la lista de la última unión figuró «E11 -h15» con un commit que era de E15: puede haberse perdido ahí. **Recomiendo TEST:** sin esto, Contabilidad no ve los repartos que esperan
+O | e5-soporte-20261225-h2 | Fotos y audios del chat (c481a129b); aviso «te respondieron» y de ticket vencido; la operación adjunta se comprueba con su dueña; «Mis reclamos» en la app | **SÍ, la app:** pide `/conversaciones/{id}/adjuntos/{id}/contenido`, que ningún contrato declara. Del resto, no | Es la segunda parte de Soporte, terminada y probada (53 de 55). A `dev` entró solo la primera, #983. Decidido (orquestadora): es la 262. Para TEST, como mínimo, fotos y audios, «te respondieron» y comprobar la operación adjunta
+O | e11-libro-asientos-20261225-h15 | App: por qué no se puede salir del grupo, cuánto se devolvería y cuánto toca al terminar. Backoffice: repartos y cierres de grupo por revisar | **Al revés:** el servidor ya está en `dev` (#1159) y nadie lo llama: `/grupos/mis-retiros`, `/grupos/{id}/retiros/previa`, `/billetera/repartos`, `/contabilidad/repartos` y `/contabilidad/cierres-de-grupos` | 14 de 15, contra dobles. En la lista de la última unión figuró «E11 -h15» con un commit que era de E15: F1 confirmó que tenían que estar. Decidido: es la 269, de TEST
 O | e11-libro-asientos-20261225-h5 | La transferencia entre personas nace con su asiento | No | Lo pidió A1 a las 05:12. E11 se lo pasó a E15 (fila siguiente) y no llegó a un PR
-O | e15-contabilidad-extracto-20261225-h5 | Lo mismo, integrado por E15 (R-CTB-19) | No | Sin PR. Que E15 diga si el libro lo necesita o lo cubre otra cosa. Yo no encontré un reemplazo: `CU12TransferirSaldo` no menciona el asiento
-O | e5-soporte-20261225-h6 | Encuesta al cerrar un ticket y respuestas guardadas del equipo | No | Lo pidió A1 a las 05:12. Sin PR ni condición. No veo que TEST lo necesite: después, con número
-O | e15-contabilidad-extracto-20261225-h16 | El preaviso de una tarifa nueva corre desde que consta el aviso a la gente | No | Sin PR ni condición. Es de cumplimiento de plazos: ponerle número, de PRODUCCIÓN
-O | e17-acceso-personas-20261225-h2 | Recuperar la cuenta con ayuda, revisión de identidad y dos personas | No | Unas 3.000 líneas, app incluida, sin PR ni condición. Decidir: número de PRODUCCIÓN, o descartarla
+O | e15-contabilidad-extracto-20261225-h5 | Lo mismo, integrado por E15 (R-CTB-19) | No | Sin PR. Que E15 diga si el libro lo necesita o lo cubre otra cosa. Es la 270: E15 y E11 lo ejecutan
+O | e5-soporte-20261225-h6 | Encuesta al cerrar un ticket y respuestas guardadas del equipo | No | Lo pidió A1 a las 05:12. Es la 271, después de TEST
+O | e15-contabilidad-extracto-20261225-h16 | El preaviso de una tarifa nueva corre desde que consta el aviso a la gente | No | Es la 272, de PRODUCCIÓN
+O | e17-acceso-personas-20261225-h2 | Recuperar la cuenta con ayuda, revisión de identidad y dos personas | No | Unas 3.000 líneas, app incluida, sin PR. Es la 273, de PRODUCCIÓN
 C | e13-roles-segregacion-20261225-h32 | Quitar un acceso o un permiso cierra siempre las sesiones | No | Hecha a la vez que #1175, que no la trae entera. Que E13 diga si va con TEST
 C | e13-roles-segregacion-20261225-h14 | Marketing crea las campañas y su jefatura las aprueba | No | Sin PR. E13 y E8
 C | e13-roles-segregacion-20261225-h25 | El catálogo dice lo que ningún cargo debe tener, y una prueba lo vigila | No | Sin PR. E13; puede ser parte de la 259
@@ -152,7 +152,7 @@ o += '\n'.join(tabla('O')) + '\n\n## 2. Rutas que se llaman y no existen\n\n' + 
 | `notificaciones` | `GET /grupos/{id}/destinatarios-de-avisos` | El código dice «endpoint faltante». Es para los recordatorios de cuotas, y está apagado (`NOTIFICACIONES_CONSULTAS_HABILITADO` en `false`). **No encenderlo** hasta que `grupos` la tenga |
 | Backoffice, web y portal | Ninguna | 228 rutas; las 2 que marca el control son del ERP, se arman con una variable, y existen |
 
-La app no tenía este control: `ensayo/rutas-app.py` revisa 72 llamadas. **El CI corre el de las webs solo para el portal.** Conviene sumar los tres; no lo toqué.
+La app no tenía este control: `ensayo/rutas-app.py` revisa 72 llamadas. **El CI corre el de las webs solo para el portal.** Es la 274.
 
 **Al revés, servidor sin pantalla:** además de las cinco rutas de E11 `-h15`, `GET /publicidad/compras/trabadas` no la llama nadie. Que E3 diga quién la usa.
 

@@ -580,12 +580,11 @@ sin_pagar() { de_d1 entregas-sin-pagar "$@"; }
 vencidas | tee respaldos/compras-vencidas-antes.txt; sin_pagar | tee respaldos/entregas-sin-pagar-antes.txt
 n=$(vencidas -tA -F'|' | awk -F'|' '$1 == 1 {v=1} $2 == "t" {n += $6} END {print v ? n+0 : "sin leer"}'); m=$(sin_pagar -tA -F'|' | awk -F'|' '$1 == 1 {v=1; n += $4} END {print v ? n+0 : "sin leer"}')
 echo "se van a liberar: $n · entregadas sin pagar: $m"
-if [ "$n" = 'sin leer' ] || [ "$m" = 'sin leer' ]; then echo PARAR; elif [ "$n" -le 50 ] && [ "$m" = 0 ]; then echo SEGUIR; else echo "ARRANCAR APAGADO"; fi
+if [ "$n" = 'sin leer' ] || [ "$m" = 'sin leer' ]; then echo PARAR; else echo SEGUIR; fi
 ```
 
-- `se_suelta` en `t`: las libera el sistema, hasta 200 por minuto. En `f`: quedan para que las mire una persona; avisar cuántas a la orquestadora.
-- **`SEGUIR`:** no hay que hacer nada. Arranca encendido.
-- **`ARRANCAR APAGADO`:** hay entregas sin pagar, y esos negocios podrían no cobrar; o son más de 50, y los avisos pueden agotar el tope del día. Antes de desplegar, cargar en Coolify `APORTAYA_RETENCION_VENCIMIENTO_CRON` con el valor `-` y avisar a E1 y a E3. **Es solo por un rato:** el pase no se cierra hasta resolverlas, borrar la variable, redesplegar `nucleo-financiero` y pasar la comprobación del paso 7.
+- Las dos cantidades se anotan y se avisan a la orquestadora, a E1 y a E3. `se_suelta` en `t`: las libera el sistema, hasta 200 por minuto. En `f`: quedan para que las mire una persona.
+- **Siempre se despliega apagado** (condición de R7), aunque las dos den `0`. Antes de desplegar, cargar en Coolify `APORTAYA_RETENCION_VENCIMIENTO_CRON` con el valor `-`. Se enciende en el paso 7, y **el pase no se cierra con eso apagado**.
 - **Error de división por cero, o `PARAR`:** el usuario de la base no ve todas las filas. No sirve: volver al paso 2-B.
 - No copiar los archivos a un chat: tienen importes.
 
@@ -1401,7 +1400,18 @@ Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la cam
 4. **Si el evaluador se calla:** `notificaciones` avisa a los 10 minutos (ALR-44). Con `ALARMAS_VIGIA_HABILITADO` sin cargar, queda encendido. Si se caen los dos a la vez, el vigía del servidor los levanta y lo anota en su bitácora, pero **no le avisa a nadie**: el día del pase, una persona mira esa bitácora.
 5. Una cola detenida (ALR-03) suena entre 16 y 18 minutos después de trabarse. Por eso el freno 3 no se reemplaza con la alarma.
 
-**Compras con el plazo cumplido** (condición 250; freno para cerrar el pase). El trabajo tiene que quedar **encendido**: apagado, la condición no se cumple. Cinco minutos después de abrir, con `publicidad` sano:
+**Compras con el plazo cumplido** (condición 250; freno para cerrar el pase). Se desplegó apagado; se enciende acá, en este orden:
+
+1. Con el pase desplegado y `publicidad` sano, volver a contar las entregas sin pagar:
+
+```bash
+m=$(sin_pagar -tA -F'|' | awk -F'|' '$1 == 1 {v=1; n += $4} END {print v ? n+0 : "sin leer"}'); [ "$m" = 0 ] && echo SEGUIR || echo "PARAR: $m"
+```
+
+   Con `PARAR`, **no encender**: avisar a E1 y a E3, resolver cada una, y repetir hasta que diga `SEGUIR`.
+
+2. **Encender:** borrar `APORTAYA_RETENCION_VENCIMIENTO_CRON` de Coolify y redesplegar `nucleo-financiero`. Si en el paso 3 eran más de 50 compras, avisar antes a E1: cada una manda avisos y puede agotar el tope del día.
+3. Cinco minutos después, comprobar que quedó encendido y que corre:
 
 ```bash
 plazos_andan() {
@@ -1419,6 +1429,8 @@ vencidas | tee respaldos/compras-vencidas-despues.txt; n=$(vencidas -tA -F'|' | 
 ```
 
 Tienen que salir dos `SEGUIR`. Con `PARAR`, esperar un minuto y repetir una vez: puede haber vencido otra. Si se repite, avisar a E1.
+
+**Si más adelante TEST está caído cerca de un día o más**, antes de levantarlo se repiten los tres pasos: apagado, contar, encender.
 
 **Listas simuladas** (condición 216), si el pase la trae. **Solo en TEST, y solo con el cartel a la vista; en producción nunca.** `CRIBADO_LISTAS_SIMULADAS=true` en Coolify y redesplegar `cumplimiento`. Después, dar de alta un negocio de prueba: tiene que verse el cartel de listas simuladas y llegar hasta aprobado. **Sin el cartel, sacarla.** Trae dos nombres inventados que sí dan coincidencia, a propósito. Sin negocios reales. Si el pase no trae la 216, no se carga y ningún negocio se aprueba.
 
@@ -1891,6 +1903,7 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
   el campo `avisar` (E12); hay una alarma en `despliegue/alertas/reglas.yml` para `aportes.debitos{resultado="CONTRADICCION"}`; y se probó con los servicios reales la espera de 24 horas (E17 y T2). El interruptor va último. Se
   apaga con `false`, y dejan de pedirse débitos.
 - **Fondo de garantía:** `MODELO_A_HABILITADO` sigue en `false`, además, hasta que se corrija lo que R3 anotó en #1123.
+- **Las consultas de `notificaciones` a otros servicios:** `NOTIFICACIONES_CONSULTAS_HABILITADO` no se carga. Una de ellas pide a `grupos` una ruta que todavía no existe (condición 274).
 - **Pedir o aprobar un cambio de proveedor de mensajería** (#986, después de TEST): la pantalla de Proveedores es solo para mirar y lo dice. Está apagado en el código de la pantalla: no hay nada que cargar en Coolify.
 - **Devolver un pago o una cuota hechos con QR** (condiciones 132, 38 y 201): `REVERSO_DE_PAGO_CON_QR_HABILITADO`, `REVERSO_DE_CUOTA_CON_QR_HABILITADO` y `REEMBOLSO_DE_OTROS_CANALES_HABILITADO` no se cargan, y valen `false`. Es condición de R7 para #1174. Se comprueba en el paso 7.
 - **Medidas cautelares:** hasta que se cierre la condición 199, en TEST no se aplica ninguna sobre una cuenta que alguien necesite usar. Avisarle a quien trabaje en Cumplimiento antes de abrir.

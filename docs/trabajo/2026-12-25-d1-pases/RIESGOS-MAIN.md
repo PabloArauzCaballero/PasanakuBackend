@@ -247,6 +247,6 @@ Van juntas, en una sola rama, en la primera tanda después de TEST. Orden: `apor
 
 Con una copia por servicio, Kong va directo y un servicio recreado vuelve a contestar en menos de un segundo. **Antes de pasar un servicio a dos copias**, repetir `despliegue/kong/probar_caida.sh`: con balanceador, puede dar `503` cerca de un minuto después de recreado.
 
-## 24. `test` tiene un cambio que `dev` todavía no
+## 24. El arreglo del pago con saldo
 
-Desde el 25/12 a las 23:13 UTC, `test` = `3e2d52360`, con #1183. `dev` lo recibe con #1184, que sigue abierto (2c4fbde7e). **Si el pase a `main` sale de un `dev` sin #1184, se pierde el arreglo** del pago con saldo de quien está en muchos grupos. Lo frena `piezas`, en la guía, de los dos lados: `aportes` y `nucleo-financiero`.
+Resuelto el 25/12: #1184 entró a `dev` (`95a738a15`), así que `dev` y `test` tienen el mismo arreglo. `piezas`, en la guía, lo sigue exigiendo de los dos lados.

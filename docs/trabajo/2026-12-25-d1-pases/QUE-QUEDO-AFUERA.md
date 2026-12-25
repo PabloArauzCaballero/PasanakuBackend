@@ -17,13 +17,13 @@ Pedido de la orquestadora, 25/12 23:24 UTC. Compara las 416 ramas de esta tanda 
 
 | Rama y commit | Qué hace | ¿La app o las webs ya dependen? | Por qué quedó afuera, y qué hacer |
 |---|---|---|---|
-| `e5-soporte-h2` 3661b499f | Fotos y audios del chat (c481a129b); aviso «te respondieron» y de ticket vencido; la operación adjunta se comprueba con su dueña; «Mis reclamos» en la app | **SÍ, la app:** pide `/conversaciones/{id}/adjuntos/{id}/contenido`, que ningún contrato declara. Del resto, no | Es la segunda parte de Soporte, terminada y probada (53 de 55). A `dev` entró solo la primera, #983. La foto es la 262, de TEST. **Recomiendo TEST también para los avisos:** hoy Soporte contesta y la persona no se entera |
-| `e11-libro-asientos-h15` 23e5f186f | App: por qué no se puede salir del grupo, cuánto se devolvería y cuánto toca al terminar. Backoffice: repartos y cierres de grupo por revisar | **Al revés:** el servidor ya está en `dev` (#1159) y nadie lo llama: `/grupos/mis-retiros`, `/grupos/{id}/retiros/previa`, `/billetera/repartos`, `/contabilidad/repartos` y `/contabilidad/cierres-de-grupos` | 14 de 15, contra dobles. En la lista de la última unión figuró «E11 -h15» con un commit que era de E15: puede haberse perdido ahí. **Recomiendo TEST:** sin esto, Contabilidad no ve los repartos que esperan |
+| `e5-soporte-h2` 3661b499f | Fotos y audios del chat (c481a129b); aviso «te respondieron» y de ticket vencido; la operación adjunta se comprueba con su dueña; «Mis reclamos» en la app | **SÍ, la app:** pide `/conversaciones/{id}/adjuntos/{id}/contenido`, que ningún contrato declara. Del resto, no | Es la segunda parte de Soporte, terminada y probada (53 de 55). A `dev` entró solo la primera, #983. Decidido (orquestadora): es la 262. Para TEST, como mínimo, fotos y audios, «te respondieron» y comprobar la operación adjunta |
+| `e11-libro-asientos-h15` 23e5f186f | App: por qué no se puede salir del grupo, cuánto se devolvería y cuánto toca al terminar. Backoffice: repartos y cierres de grupo por revisar | **Al revés:** el servidor ya está en `dev` (#1159) y nadie lo llama: `/grupos/mis-retiros`, `/grupos/{id}/retiros/previa`, `/billetera/repartos`, `/contabilidad/repartos` y `/contabilidad/cierres-de-grupos` | 14 de 15, contra dobles. En la lista de la última unión figuró «E11 -h15» con un commit que era de E15: F1 confirmó que tenían que estar. Decidido: es la 269, de TEST |
 | `e11-libro-asientos-h5` 1d0483716 | La transferencia entre personas nace con su asiento | No | Lo pidió A1 a las 05:12. E11 se lo pasó a E15 (fila siguiente) y no llegó a un PR |
-| `e15-contabilidad-extracto-h5` 4175783d8 | Lo mismo, integrado por E15 (R-CTB-19) | No | Sin PR. Que E15 diga si el libro lo necesita o lo cubre otra cosa. Yo no encontré un reemplazo: `CU12TransferirSaldo` no menciona el asiento |
-| `e5-soporte-h6` a1ea20cb0 | Encuesta al cerrar un ticket y respuestas guardadas del equipo | No | Lo pidió A1 a las 05:12. Sin PR ni condición. No veo que TEST lo necesite: después, con número |
-| `e15-contabilidad-extracto-h16` 31273f079 | El preaviso de una tarifa nueva corre desde que consta el aviso a la gente | No | Sin PR ni condición. Es de cumplimiento de plazos: ponerle número, de PRODUCCIÓN |
-| `e17-acceso-personas-h2` 883fdeaa9 | Recuperar la cuenta con ayuda, revisión de identidad y dos personas | No | Unas 3.000 líneas, app incluida, sin PR ni condición. Decidir: número de PRODUCCIÓN, o descartarla |
+| `e15-contabilidad-extracto-h5` 4175783d8 | Lo mismo, integrado por E15 (R-CTB-19) | No | Sin PR. Que E15 diga si el libro lo necesita o lo cubre otra cosa. Es la 270: E15 y E11 lo ejecutan |
+| `e5-soporte-h6` a1ea20cb0 | Encuesta al cerrar un ticket y respuestas guardadas del equipo | No | Lo pidió A1 a las 05:12. Es la 271, después de TEST |
+| `e15-contabilidad-extracto-h16` 31273f079 | El preaviso de una tarifa nueva corre desde que consta el aviso a la gente | No | Es la 272, de PRODUCCIÓN |
+| `e17-acceso-personas-h2` 883fdeaa9 | Recuperar la cuenta con ayuda, revisión de identidad y dos personas | No | Unas 3.000 líneas, app incluida, sin PR. Es la 273, de PRODUCCIÓN |
 
 ## 2. Rutas que se llaman y no existen
 
@@ -35,7 +35,7 @@ Las rutas que piden la app, el backoffice, la web y el portal, contra los contra
 | `notificaciones` | `GET /grupos/{id}/destinatarios-de-avisos` | El código dice «endpoint faltante». Es para los recordatorios de cuotas, y está apagado (`NOTIFICACIONES_CONSULTAS_HABILITADO` en `false`). **No encenderlo** hasta que `grupos` la tenga |
 | Backoffice, web y portal | Ninguna | 228 rutas; las 2 que marca el control son del ERP, se arman con una variable, y existen |
 
-La app no tenía este control: `ensayo/rutas-app.py` revisa 72 llamadas. **El CI corre el de las webs solo para el portal.** Conviene sumar los tres; no lo toqué.
+La app no tenía este control: `ensayo/rutas-app.py` revisa 72 llamadas. **El CI corre el de las webs solo para el portal.** Es la 274.
 
 **Al revés, servidor sin pantalla:** además de las cinco rutas de E11 `-h15`, `GET /publicidad/compras/trabadas` no la llama nadie. Que E3 diga quién la usa.
 

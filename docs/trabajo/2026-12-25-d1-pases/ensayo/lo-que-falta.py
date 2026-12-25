@@ -17,7 +17,10 @@ FILAS = '''
 250 | E1, con E3 | R1 y R7 | última (6e968e9c7); **frena** | La regresión y los vistos. Las consultas y la comprobación ya están en la guía
 258 | E17, con E4 | R5 y R4 | última, junto con la 239; **frena** | El arreglo y los vistos
 261 | E6 | R1 y R7, y T2 | última, o una corrida chica propia; **obligatoria** | El arreglo, los vistos, y la consulta de E6 para la guía
-262 | E5 | R3; T2 la prueba | última | Sumar c481a129b, de E5 `-h2`: la app ya lo usa y no está en ninguna unión. Ver QUE-QUEDO-AFUERA.md
+262 | E5 | R3 y R4; T2 la prueba | última | Pasar desde la `-h2`, como mínimo: fotos y audios, «te respondieron» y comprobar la operación adjunta
+269 | E11 | R1 y R2 | última, o la corrida chica de la 261 | Pasar las pantallas desde la `-h15` (dfd552f66)
+270 | E15 y E11 | por definir | por confirmar | **Urgente:** ejecutar una transferencia entre personas y decir qué asiento deja. Sin asiento, frena TEST
+275 | D1 | orquestadora | última | Repetir la comparación cuando F1 pase la punta armada; es condición del pase
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63
 224 | E8, con V1 | R2 | última | En el mismo commit que la 63
 63 | E8 | R2 | última | Escrita, sin subir (045ff96ec, destino `-h5`)

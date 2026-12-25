@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 271: 1 cerrada, 25 preparadas, 245 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 278: 1 cerrada, 25 preparadas, 252 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -280,6 +280,13 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 266 | Los plazos de cumplimiento avisan antes de vencer y al vencer | Abierta | No lo reproduje | E18, R4 | Producción |
 | 267 | Las tareas programadas del organizador se ejecutan o no se ofrecen | Abierta | No lo reproduje | E6, R2 | Producción |
 | 268 | Quitar a un superusuario pide dos personas y siempre queda uno activo | Abierta | No lo reproduje | E12, R4, R6 | Producción |
+| 269 | Pantallas de salir del grupo y ver mi reparto, y la bandeja de Contabilidad | Abierta | No lo reproduje | E11, R1, R2 | TEST |
+| 270 | El asiento de una transferencia entre personas, comprobado en ejecución | Abierta | No lo reproduje | E15, E11, R1 | TEST |
+| 271 | Encuesta y respuestas guardadas de soporte | Abierta | Después de TEST (orquestadora) | E5, R3 | Producción |
+| 272 | El preaviso de tarifas corre desde que consta el aviso | Abierta | No lo reproduje | E15, R1 | Producción |
+| 273 | Recuperar la cuenta con ayuda de una persona | Abierta | No lo reproduje | E17, R4 | Producción |
+| 274 | Control en CI de rutas que la app y las webs piden y no existen | Abierta | No lo reproduje | E10, R3 | Producción |
+| 275 | Comparación de todas las ramas contra lo que entra, repetida sobre la última unión | Abierta | Hecha sobre #1189 y 23 puntas (QUE-QUEDO-AFUERA.md); falta sobre la última unión armada | D1 | TEST |
 
 ## Fuera de la lista, y también frena
 

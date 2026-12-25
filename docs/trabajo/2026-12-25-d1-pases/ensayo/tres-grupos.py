@@ -3,7 +3,8 @@ import re, pathlib, datetime
 D = pathlib.Path(__file__).resolve().parent.parent
 p = D / 'MATRIZ-CONDICIONES.md'; m = p.read_text()
 test = {l.split('|')[1].strip(): l.split('|')[2].strip() for l in m.split('\n') if re.match(r'^\| \d+(-[AB])? \|', l) and l.split('|')[-2].strip().startswith('TEST')}
-FUSIONADA = {'64-A': 'la cubre la 185; T2 comprobó en ejecución, sobre 4452dfc2a, que están apagados. El resto es la 237, de producción',
+FUSIONADA = {'227': '#1184, y en `test` con #1183',
+            '64-A': 'la cubre la 185; T2 comprobó en ejecución, sobre 4452dfc2a, que están apagados. El resto es la 237, de producción',
             '176': '#1145, dentro de #1173; R6 cumplida en f1bf21630, con respuestas simuladas',
             '34': '#1098, dentro de #1173',
             '35': '#1163, dentro de #1173',
@@ -100,7 +101,6 @@ APROBADA = {'1': '#1033, y la cuota: E17 `-h7` con la app `-h4` de E2 en un mism
             '203': '#1186 en 32b835128: R1 y R7, y T2 en ejecución; vistos por mensaje; última unión',
             '244': 'E4 en f69440212: R2; visto por mensaje de F1; última unión',
             '219': '6f9a3f239, R5, a falta de CI; visto por mensaje de la orquestadora. Va dentro de d430fcbb1 (la 38), aprobada por R5, R1 y R7; última unión',
-            '227': '#1184 en 2c4fbde7e: R1 y R7, visto por mensaje de F1; falta su CI; última unión',
             '229': '#1032 en bdf2e2d70, R4; última unión',
             '234': '#1014 en a0e97c1e3, R1, y #1023 en 7466e00e1, R3, que choca con `dev`: lo rehace E5 y vuelve a revisión; última unión'}
 SERVIDOR = {'70': 'E17 confirmó en el código que ninguna suspensión ocurre sola; la guía cuenta suspendidos y quién tiene el rol',
@@ -139,7 +139,10 @@ ENVIADAS = {'38': 'E5 en d430fcbb1: R5, R1 y R7 aprobaron; falta T2 en ejecució
             '250': 'E1 en 6e968e9c7; revisan R1 y R7',
             '258': 'E17; revisan R5 y R4; va con la 239',
             '261': 'E6; revisan R1 y R7, y T2',
-            '262': 'E5 -h2 (c481a129b), revisa R3; T2 la prueba'}
+            '262': 'E5, desde la -h2; revisan R3 y R4; T2 la prueba',
+            '269': 'E11, desde la -h15 (dfd552f66); revisan R1 y R2',
+            '270': 'E15 y E11: ejecutar y decir qué asiento queda',
+            '275': 'D1; falta sobre la última unión armada'}
 SIN.update({k: v for k, v in ENVIADAS.items() if k in SIN})
 USUARIO = {'127': 'E9, `local/e9-subidas`',
             '63': 'E8 `-h5`',

@@ -31,9 +31,11 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` | no | #1037 | **`true` las dos** (condiciones 1, 2 y 16) | Quedan en `false`: se transfiere y se compra sin segunda confirmación |
 | `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` | no | #1073 (E1, ya en `dev`), E2 `-h7` | **`true`**, con la app nueva publicada antes de instalar (paso 5) | Queda en `true`. Con la app anterior nadie puede registrar la cuenta donde cobra. En producción `false` impide arrancar |
 | `REEMPLAZO_Y_DISOLUCION_HABILITADO` | no | E12 `-h24` (condición 185) | **no cargarla**, ni en TEST ni en producción | Queda apagado, que es lo correcto. La leen `garantia` y `grupos` |
-| `APORTAYA_RETENCION_VENCIMIENTO_CRON` | no | E1, condición 250 (6e968e9c7) | **No cargarla.** Solo si la guía dice `ARRANCAR APAGADO` va `-`, y se borra antes de cerrar el pase | Corre cada minuto. Con `-` no corre y la condición no se cumple |
+| `APORTAYA_RETENCION_VENCIMIENTO_CRON` | no | E1, condición 250 (6e968e9c7) | **`-` antes de desplegar, siempre.** Se borra en el paso 7, después de contar | Sin cargarla corre cada minuto: así queda al cerrar el pase |
 | `APORTAYA_RETENCION_VENCIMIENTO_MARGEN` | no | E1, condición 250 | No cargarla | Vale `PT24H`. Con menos de `PT1H`, `nucleo-financiero` no arranca |
 | `RECARGA_VENCIDAS_CADA` y `RECARGA_VENCIDAS_PLAZO` | no | #1186 (E6), condición 203 | No cargarlas | Valen `PT15M` y `PT72H`, que es lo correcto |
+| `CUENTA_LOGICA_PAGOS_POR_APLICAR_BOB` y `_USD` | no | #1186 (E6), condición 203 | **Esperar los valores de E15.** La lee `nucleo-financiero` | Bolivianos usa `2.1.04` |
+| `TABLEROS_POR_PERSONA` | no | Tableros propios (E16) | **Esperar el valor de E15.** La lee `auditoria` | Sin confirmar |
 | `REEMBOLSO_DE_OTROS_CANALES_HABILITADO` | no | E5, condición 38 | **no cargarla**, ni en TEST ni en producción; encenderla lo decide el usuario | Queda en `false`, que es lo correcto. La lee `aportes` |
 | `TRASPASO_DE_CUPO_HABILITADO` | no | E12 (condición 185) | **no cargarla**, ni en TEST ni en producción | Queda apagado, que es lo correcto |
 | `CUOTA_EXIGIR_SEGUNDO_FACTOR` | no | E17 `-h7` y E2 `-h4`, en un mismo PR | **`true`** desde la instalación, con la app nueva publicada antes (paso 5) | Queda en `false`: se paga la cuota sin confirmar, y el pase no se da por cerrado |
