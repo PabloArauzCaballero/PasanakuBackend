@@ -16,11 +16,11 @@ APROBADA = {'34': '#1098; choca con `dev`', '1': '#1033, y la cuota: E17 `-h7` c
 SERVIDOR = {'144': 'crear y comparar los canales, paso 5-B', '2': 'cargar las dos variables', '3': 'recorrido de T2', '19': 'mirar la variable', '22': 'pasada final de A1 y T2', '23': 'crear el portal en Coolify',
             '27': 'asignar los roles', '41': 'mirar el permiso', '59': 'cargar las dos variables', '99': 'lanzar la corrida completa', '179': 'correr las comprobaciones de los pasos 1-D, 3, 7 y 8'}
 SIN = {k: '' for k in test if k not in FUSIONADA and k not in APROBADA and k not in SERVIDOR}
-ENVIADAS = {'172': 'E11 `-h14`, sin PR', '135': 'E11 `-h14`, sin PR', '7': '#977 ya en `dev`; falta confirmar el alta de proveedor completa', '16': '#977 ya en `dev`; la omisión pasa a `true` con #1033', '58': '#1018', '65': '#1073, falta la app',
-            '70': '#1065 ya en `dev`; falta confirmar la parte de E17', '104': '#998, falta E14', '28': 'E15 `-h2`, sin PR', '30': 'E15 `-h6`, sin PR', '78': '#1074 y E13 `-h13`; quedan 83 tareas que no cierran', '88': 'E18, sin PR',
-            '94': 'E14 `-h7`, sin PR', '116': 'E13 `-h16` y E7, sin PR', '64-A': 'E7, sin PR', '42': 'E11 `-h12`, sin PR', '52': 'E11 `-h9`, sin PR', '56': 'E13 `-h9`, sin PR',
-            '35': 'E17 `-h8`, sin PR', '158': 'E17 `-h12`, sin PR', '129': 'E13 `-h20`, sin PR', '183': 'E6 `-h26`, sin PR', '121-A': 'E14 `-h8`, sin PR', '178': 'E11 `-h17`, sin PR',
-            '185': 'E12 `-h24`, sin subir', '181': '#1151 es solo la parte de E6', '48': '#1068; choca con `dev`', '93': '#1082; choca con `dev`', '105': '#1088; choca con `dev`', '8': '#1076; choca con `dev`'}
+ENVIADAS = {'172': 'E11 `-h15`, sin PR', '135': 'E11 `-h15`, sin PR', '7': '#977 ya en `dev`; falta confirmar el alta de proveedor completa', '16': '#977 ya en `dev`; la omisión pasa a `true` con #1033', '58': '#1018, dentro de la unión de E14', '65': '#1073, falta la app',
+            '70': '#1065 ya en `dev`; falta confirmar la parte de E17', '104': '#998 y `e14-liquidacion-publicidad-20261225`', '28': 'E15 `-h2`, sin PR', '30': 'E15 `-h6`, sin PR', '78': '#1074 y E13 `-h13`; quedan 83 tareas que no cierran', '88': '`e18-uif-eventos-20261225`, sin PR',
+            '94': '`e14-firma-extra-20261225`, sin PR', '116': 'E13 `-h32` y E7, sin PR', '64-A': 'E7, sin PR', '42': 'E11 `-h15`, sin PR', '52': 'E11 `-h15`, sin PR', '56': 'E13 `-h32`, sin PR',
+            '35': 'E17 `-h8`, sin PR', '158': 'E17 `-h12`, sin PR', '129': 'E13 `-h32`, sin PR', '183': 'E6 `-h26`, sin PR', '121-A': '`e14-firma-extra-20261225`, sin PR', '178': 'E11 `-h15`, sin PR',
+            '185': 'E12 `-h24`, sin subir', '181': 'E1 #1146, `-h41` y `-h43`; E6 #1151; faltan E2 `-h4`, E3 y E4', '48': '#1068, y E13 `-h32`', '93': '#1082, y E13 `-h32`', '105': '#1088; choca con `dev`', '8': '#1076; choca con `dev`'}
 SIN.update({k: v for k, v in ENVIADAS.items() if k in SIN})
 USUARIO = {'127': 'E9, `local/e9-subidas`', '120': 'E7, rama nueva', '53': 'E3 `-h2`', '54': 'E3 `-h2`', '97': 'E3 `-h2`', '63': 'E8 `-h5`',
             '65': 'E2 `-h7`; el servidor es #1073, aprobado', '111': 'E9, rama de fotos sin subir; el commit va a cambiar', '38': 'E15 `-h7`: falta decidir si la plata vuelve al saldo o al banco'}

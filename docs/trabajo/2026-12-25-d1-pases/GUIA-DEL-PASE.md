@@ -1157,7 +1157,18 @@ sin_encender() { local mal=0 c l; for l in garantia grupos; do docker ps --forma
 sin_encender
 ```
 
+Y lo que cada servicio leyó al arrancar. Si uno solo está prendido, o no aparece, **no se abre**:
+
+```bash
+al_arrancar() { local mal=0 s c l; for s in garantia grupos; do c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1); l=$([ -n "$c" ] && docker logs "$c" 2>&1 | grep -oiE 'interruptor aportaya[^ ]*(reemplazo|disolucion|traspaso)[^ ]*' | sort -u)
+  if [ -z "$l" ]; then echo "$s: no figura"; mal=1; else sed "s/^/$s /" <<<"$l"; grep -qv '=false$' <<<"$l" && mal=1; fi; done; [ $mal = 0 ] && echo SEGUIR || echo PARAR; }
+al_arrancar
+```
+
 Con `PARAR`, borrar la variable en Coolify, redesplegar y repetir. Además se prueba con los tres intentos rechazados de la lista de arriba: esto solo mira la configuración.
+
+**Traspasos de cupo ya hechos** (condición 187). Falta la consulta, que escribe E12: cuántos se ejecutaron y cuántos tienen el turno todavía por cobrar. Esos los revisa una persona **antes** de pagar ese turno. Hasta que la
+consulta esté acá, no empezar.
 
 **Un token por cada cuenta de servicio** (freno, antes de reabrir). Con lo que recibió cada contenedor:
 

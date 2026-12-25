@@ -1,6 +1,6 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 17:35 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 17:41 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
@@ -88,28 +88,28 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **28** · La comisión devengada entra al mayor (E15 `-h2`, sin PR)
 - **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido (E15 `-h6`, sin PR)
 - **35** · El bloqueo por claves malas no deja afuera a la dueña (E17 `-h8`, sin PR)
-- **42** · La devolución a quien deja un grupo se paga de verdad (E11 `-h12`, sin PR)
-- **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1068; choca con `dev`)
-- **52** · A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas (E11 `-h9`, sin PR)
-- **56** · Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir (E13 `-h9`, sin PR)
-- **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (#1018)
+- **42** · La devolución a quien deja un grupo se paga de verdad (E11 `-h15`, sin PR)
+- **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1068, y E13 `-h32`)
+- **52** · A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas (E11 `-h15`, sin PR)
+- **56** · Quien aprueba sumar un permiso a un rol ve quiénes lo reciben, y si la lista cambió se vuelve a pedir (E13 `-h32`, sin PR)
+- **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (#1018, dentro de la unión de E14)
 - **64-A** · Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados (E7, sin PR)
 - **70** · Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado (#1065 ya en `dev`; falta confirmar la parte de E17)
 - **78** · Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar (#1074 y E13 `-h13`; quedan 83 tareas que no cierran)
-- **88** · Una operación que cruza un umbral acumulado se completa y queda registrada para evaluar (E18, sin PR)
-- **93** · Acreditar y conciliar piden permisos distintos (#1082; choca con `dev`)
-- **94** · Un presupuesto lo aprueba otra persona (E14 `-h7`, sin PR)
-- **104** · La liquidación de publicidad cubre solo meses terminados, y todo consumo queda facturado o pendiente (#998, falta E14)
+- **88** · Una operación que cruza un umbral acumulado se completa y queda registrada para evaluar (`e18-uif-eventos-20261225`, sin PR)
+- **93** · Acreditar y conciliar piden permisos distintos (#1082, y E13 `-h32`)
+- **94** · Un presupuesto lo aprueba otra persona (`e14-firma-extra-20261225`, sin PR)
+- **104** · La liquidación de publicidad cubre solo meses terminados, y todo consumo queda facturado o pendiente (#998 y `e14-liquidacion-publicidad-20261225`)
 - **105** · Un reverso no lo pide ni lo autoriza quien participa en la operación (#1088; choca con `dev`)
-- **116** · Los documentos de identidad los abre solo Cumplimiento (E13 `-h16` y E7, sin PR)
-- **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar» (E14 `-h8`, sin PR)
-- **129** · Dar de alta un proveedor de pagos responde bien por la entrada pública (E13 `-h20`, sin PR)
-- **135** · Un movimiento no se devuelve más de una vez ni por más de su importe, y lo ya excedido queda a la vista de una persona (E11 `-h14`, sin PR)
+- **116** · Los documentos de identidad los abre solo Cumplimiento (E13 `-h32` y E7, sin PR)
+- **121-A** · Los cobros y pagos del ERP emiten su aviso y se muestran «sin asentar» (`e14-firma-extra-20261225`, sin PR)
+- **129** · Dar de alta un proveedor de pagos responde bien por la entrada pública (E13 `-h32`, sin PR)
+- **135** · Un movimiento no se devuelve más de una vez ni por más de su importe, y lo ya excedido queda a la vista de una persona (E11 `-h15`, sin PR)
 - **158** · Identidad tiene topes de correo propios (E17 `-h12`, sin PR)
-- **172** · Una cuota no figura pagada si su plata ya volvió (E11 `-h14`, sin PR)
-- **178** · Deshacer el reverso de una cuota deja iguales el libro y la cuota (E11 `-h17`, sin PR)
+- **172** · Una cuota no figura pagada si su plata ya volvió (E11 `-h15`, sin PR)
+- **178** · Deshacer el reverso de una cuota deja iguales el libro y la cuota (E11 `-h15`, sin PR)
 - **185** · Disolver un grupo, reemplazar a un integrante y traspasar un cupo quedan apagados con sus propios interruptores, y un intento se rechaza después de instalar (E12 `-h24`, sin subir)
-- **181** · Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app (#1151 es solo la parte de E6)
+- **181** · Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app (E1 #1146, `-h41` y `-h43`; E6 #1151; faltan E2 `-h4`, E3 y E4)
 - **183** · Un servicio que falla da un mensaje propio y 503, también en los registros (E6 `-h26`, sin PR)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
