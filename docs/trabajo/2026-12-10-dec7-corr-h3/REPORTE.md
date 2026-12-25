@@ -1,4 +1,4 @@
-> **AVANCE: 5 / 9 — 55,6 %.** (tras el merge del tren 3: H3.S7.M3 vuelve a A MEDIAS al retirarse el consumidor propio; ver abajo)
+> **AVANCE: 6 / 9 — 66,7 %.** (2026-12-25, sesión s4: M2 pasa a HECHO contra doble; M1 sigue A MEDIAS por el contra-asiento de la devolución; M3 BLOQUEADO por DECISION_REQUIRED)
 
 # Reporte — dec7-corr-h3: filas abiertas de H3 del plan de correcciones
 
@@ -89,3 +89,60 @@ Deriva de esquema (regla 97.2): dos cambios, ambos desde la fuente de verdad (`d
 - Consecuencias declaradas: el pago tardío del tren (`AplicarPagoTardio`) sigue SIN cableado al cobro por orden (el reparto cableado de esta rama dependía de destinos que el `ConsumoDeAportes` del tren no soporta); H3.S7.M3 queda A MEDIAS (falta un consumidor que llame a `OtorgarGrupoPerfecto.alCerrarElCiclo` con el ciclo).
 - Gates (peldaño TESTED): `./gradlew compileJava compileTestJava` OK; `integrationTest` de aportes, nucleo-financiero, transparencia, cumplimiento, tarifas, grupos y entregas: BUILD SUCCESSFUL (7m23s); `testBarrido` OK; `verificar_boveda.py` TODO OK (cifra 383 tablas actualizada en README y planes); `verificar_criterios.py` sin divergencias; `verificar_matriz_negativa.py` exit 0 (listas EXCEPCIONES sin tocar); `generar_gateway.py --verificar` exit 0.
 - No cubierto: `yarn` del backoffice (solo cambió el JSON generado de operaciones); pruebas contra el adaptador HTTP real del saldo del pozo en runtime; ningún E2E.
+
+
+## Sesión s4 (2026-12-25) — filas M1, M2 y M3
+
+- Rama `claude/s4-comision-registro-20261225` desde `dev` (383b5cdb). **Sin cambios de código**: el código de las tres filas ya había llegado a `dev` desde `dec9-lote1` (M1) y `dec10-lote3` (M2 y la vista de M3). Esta sesión re-ejecutó las pruebas dirigidas en esta rama contra PostgreSQL 16 real (Testcontainers; base viva en 5433 con `sql/aplicar.sql` para jOOQ, exit 0) y actualizó el estado.
+- Peldaño (regla 30): **`TESTED`** en `aportes`, `tarifas`, `garantia` y `entregas`. No `VERIFIED`: ningún par de servicios se levantó junto; los consumidores corren contra dobles HTTP (regla 65).
+
+### Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M2 (H3.S8.M2) | `garantia` y `entregas` leen sus parámetros de `tarifas` (`GET /tarifas/parametros/{codigo}/vigente`, identidad de servicio, circuito); un parámetro sin cargar, el registro caído, un 5xx, cuerpo ilegible o sin credencial fallan cerrado con `ParametroSinCargar` que nombra el código; sin valor por defecto | `./gradlew :servicios:garantia:test --tests '*RegistroDeParametrosPorHttp*' --tests '*ParametrosDelModeloA*' :servicios:garantia:integrationTest --tests '*CURecargoPorMora*' --tests '*CUSolvenciaPeriodica*' :servicios:entregas:test --tests '*EnfriamientoDeCuentasPorRegistro*' :servicios:entregas:integrationTest --tests '*CU18*' --tests '*CU28Rechazos*' --tests '*CU28TitularDelDestino*'` | PASS exit=0 · 4/4, 4/4, 6/6, 4/4, 48/48, 14/14 · `evidencia/s4-m2-garantia-entregas.txt` · **contra doble del registro** |
+
+### A medias
+#### H1.S1.M1 (H3.S8.M3) — comisión en línea aparte del QR
+- **Qué anda:** la orden de cobro de `aportes` suma la comisión como línea aparte del mismo QR y al pozo va solo la cuota; `tarifas` la devenga y propone su asiento aparte; idempotente; `tarifas` caído = no hay orden (AP-CU21-12); descuentos y exenciones rechazados (`CU36*` 15/15). Salidas en `evidencia/s4-m1-aportes.txt`, `s4-tarifas.txt`, `s4-m1-asientos.txt`, `s4-m1-reversa-cu33.txt`, `s4-m1-cu36.txt`.
+- **Qué no anda:** la devolución de una comisión (CU-33) deja la devolución, la nota de crédito y el evento `tarifas.comision_devuelta`, pero **no hay contra-asiento en el mayor**: `nucleo-financiero` no consume ese evento (tampoco `tarifas.comision_cobrada` para el asiento de caja). La regla 91.6.4 exige el caso de reversa con su contra-asiento para cerrar.
+- **Qué falta exactamente:** consumidor idempotente de `tarifas.comision_devuelta` en `nucleo-financiero` que asiente la reversa (y el de `comision_cobrada`), con prueba de duplicado. Está en `nucleo-financiero`, fuera de los archivos de esta sesión.
+- **Dónde quedó:** rama `claude/s4-comision-registro-20261225`, sin cambios de código, compila (las suites corrieron con exit 0).
+
+### Pendiente
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H1.S1.M3 (H3.S8.M5) | BLOQUEADO · DECISION_REQUIRED | Respuesta de Pablo a las preguntas de abajo. No se simula: lo que falta es qué debe hacer el sistema, no un contrato ajeno (regla 65 §3) |
+
+### Evidencia (91.6)
+```text
+# 91.6.1 asientos generados (CU31ComisionDeOrdenCobradaTest, salida del test)
+EVIDENCIA orden de cobro · cuota=500.00 -> monto_exacto(QR)=512.50 monto_comision=12.50 cuota_al_pozo=500.00 moneda=BOB
+EVIDENCIA asiento comision · cuenta=COMISIONES_POR_COBRAR codigo=1.2.01 debe=14.12 haber=0.00
+EVIDENCIA asiento comision · cuenta=INGRESO_COMISIONES codigo=4.1 debe=0.00 haber=12.50
+EVIDENCIA asiento comision · cuenta=IMPUESTO_POR_PAGAR codigo=2.2.01 debe=0.00 haber=1.62
+EVIDENCIA asiento comision · SUMA debe=14.12 haber=14.12 cotizacion.total=14.12
+# 91.6.2 idempotencia
+PASS reintento · límite (idempotencia): el MISMO evento dos veces es DUPLICADO; OTRO evento sobre la misma orden es YA_DEVENGADA: un devengo, un cargo, un asiento
+PASS reintento · límite (idempotencia del cobro): el mismo aviso del proveedor dos veces y otro evento sobre la orden ya pagada = UN pago y UN aviso de comision
+PASS reintento · límite: dos emisiones simultaneas con la misma clave dejan UNA orden y la misma respuesta
+# 91.6.3 cuadre: SUMA debe = haber = total de la cotización (arriba); límites 0.10 y 9999999.99 cuadran (CU31ComisionDeOrdenCobradaBordesTest)
+# 91.6.4 reversa: CU33* 32/32 (devolución con tope y cuatro ojos, nota de crédito); SIN contra-asiento en el mayor (ver A medias)
+# 91.6.5 redondeo: PoliticaDeRedondeo de tarifas (ARRIBA=CEILING, ABAJO=FLOOR, MAS_CERCANO=HALF_UP, BANCARIO=HALF_EVEN, a 2 decimales con UNNECESSARY al final); el valor por concepto lo fija el tarifario
+```
+Artifact de capturas: ninguno (sin cambio visual).
+
+### No cubierto
+- Ningún par de servicios corriendo juntos (aportes↔tarifas, garantia/entregas↔tarifas), ni Kafka real; prueba de «apagar el dependido» solo con el doble HTTP (servidor que no escucha / lento / 5xx).
+- No se corrió la regresión completa de los cuatro módulos ni los gates (`testBarrido`, `verificar_*`): no hubo cambio de código, y las corridas dirigidas son las de arriba.
+- Valores de los parámetros: siguen sin cargar (97.5.4); la comisión de COM_APORTE sigue GRATUITA en el tarifario sembrado.
+
+### Desvíos del plan
+- La fila H1.S1.M5 (H3.S7.M3) figuraba HECHO en el PLAN aunque este REPORTE la había bajado a A MEDIAS en el merge del tren 3: se corrigió el PLAN (no se re-verificó; ya existe en `dev` el consumidor `OtorgarGrupoPerfectoAlCerrarseElCiclo`, a verificar por quien sea dueño de `transparencia`).
+- La tarea pedía construir la línea del QR (M1) y la lectura del registro (M2); al descubrir que ya estaban en `dev` no se reescribió nada: se re-verificó.
+
+### Decisiones y ambigüedades
+- **DECISION_REQUIRED (Pablo) — H3.S8.M5, «qué grupos afecta» un cambio de parámetro.** Preguntas concretas:
+  1. ¿«Afecta» significa los grupos que **tomarán** el valor nuevo (los que todavía no iniciaron: `BORRADOR` y `ABIERTO_A_INSCRIPCION`, porque los parámetros se congelan al iniciar), o también hay que mostrar los grupos **en curso** que conservan el valor viejo congelado? ¿Los terminados se excluyen?
+  2. ¿Se filtra por el parámetro cambiado y por su moneda/nivel (un cambio en un parámetro BOB no afecta a un grupo USD), o todo grupo por iniciar cuenta igual?
+  3. ¿Alcanza el contrato existente `GET /grupos/backoffice` leído desde el backoffice, o `grupos` debe publicar un contrato nuevo (filtro por estado y moneda, o lectura servicio a servicio para `tarifas`)?
+  - Contexto: este trabajo había supuesto «grupos no terminales con la moneda de la versión»; `dec10-lote3` implementó «solo los por iniciar, sin filtro por parámetro» (`apps/backoffice/.../grupos-que-afecta.ts`). Los dos supuestos se contradicen; no se toca código hasta la respuesta.

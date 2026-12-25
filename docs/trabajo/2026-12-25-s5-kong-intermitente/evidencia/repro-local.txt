@@ -1,0 +1,10 @@
+$ (4 bucles de CPU `while :; do :; done`) CAPTURAS_DIR=<scratch> yarn playwright test pruebas/e2e/invitacion.e2e.ts -g "sin código" --workers=4 --repeat-each=200 --retries=0 --trace on --reporter=line
+exit 0
+[199/200] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[200/200] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+  200 passed (2.5m)
+
+$ CAPTURAS_DIR=<scratch> yarn playwright test --workers=2 --retries=0 --reporter=line   (suite completa apps/web, build SSR de dev @383b5cdb)
+exit 0
+[44/44] [chromium] › pruebas/e2e/f2-saldos-y-estados.e2e.ts:98:7 › sitio público · saldos y posiciones, estados y teclado › sin código y código inválido: el aviso se anuncia como alerta y se puede volver al inicio con teclado
+  44 passed (43.9s)

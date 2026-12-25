@@ -1,0 +1,65 @@
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/pulls/960 --jq {state,merged,merged_at,merge_commit_sha,head,base}
+{"base":"dev","head":"c7b05dd010162185504cafdd047c1f20adf48f18","merge_commit_sha":"a8866b7aab4dfd291d533e6023369eb3f7e89d81","merged":true,"merged_at":"2026-12-25T00:05:13Z","state":"closed"}
+
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/commits/c7b05dd010162185504cafdd047c1f20adf48f18/check-runs?per_page=100  (conclusion, name, url)
+skipped	Punta a punta financiero — nucleo-financiero y outbox	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915618003/job/153849041445
+skipped	Punta a punta — solo en main	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915618003/job/153872623674
+success	App — goldens (Linux)	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915618003/job/153880024935
+success	App — navegación en simulador iOS (macOS)	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915618003/job/153880024549
+success	Base efimera, semillas y permisos	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915618003/job/153841831443
+success	Bóveda, seguridad, carriles y despliegue coherentes	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915617236/job/153840365202
+success	Contratos y clientes generados	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915618003/job/153841832117
+success	Dependencias vulnerables (OSV-Scanner) / osv-scan	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915618003/job/153841831929
+success	Dependencias, secretos e imagen	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915618003/job/153841831614
+success	Detectar impacto del cambio	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915618003/job/153841510465
+success	Esquema, semillas y prueba de humo sobre PostgreSQL real	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915617236/job/153840366281
+success	Formato, reglas propias y compilacion	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915618003/job/153841831662
+success	Frontend — Flutter y Angular (ADR-044)	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915618003/job/153843973441
+success	La boveda y el esquema no divergen	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915618003/job/153841831569
+success	Los cinco corredores	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915618003/job/153849037956
+success	Portal del socio — lint, test, build, E2E y capturas	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915618003/job/153841831628
+success	Release iOS (macOS)	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915618003/job/153880024602
+success	Trivy	https://github.com/PabloArauzCaballero/PasanakuBackend/runs/153854156798
+success	bootJar y docker build, multietapa y sin root	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49915618003/job/153849037879
+success	osv-scanner	https://github.com/PabloArauzCaballero/PasanakuBackend/runs/153842240618
+total=20
+
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/commits/a8866b7aab4dfd291d533e6023369eb3f7e89d81/check-runs?per_page=100  (conclusion, name, url)
+cancelled	App — goldens (Linux)	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691095814/job/159789693081
+cancelled	App — navegación en simulador iOS (macOS)	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691095814/job/159789693076
+cancelled	Base efimera, semillas y permisos	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691095814/job/159789692203
+cancelled	Contratos y clientes generados	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691095814/job/159789690589
+cancelled	Dependencias, secretos e imagen	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691095814/job/159789691135
+cancelled	Detectar impacto del cambio	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691095814/job/159789444017
+cancelled	Formato, reglas propias y compilacion	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691095814/job/159789691817
+cancelled	Frontend — Flutter y Angular (ADR-044)	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691095814/job/159789692213
+cancelled	La boveda y el esquema no divergen	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691095814/job/159789691746
+cancelled	Los cinco corredores	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691095814/job/159789692268
+cancelled	Portal del socio — lint, test, build, E2E y capturas	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691095814/job/159789691326
+cancelled	Punta a punta financiero — nucleo-financiero y outbox	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691095814/job/159789691201
+cancelled	Punta a punta — solo en main	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691095814/job/159789693293
+cancelled	Release iOS (macOS)	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691095814/job/159789692945
+cancelled	bootJar y docker build, multietapa y sin root	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691095814/job/159789691084
+skipped	Dependencias vulnerables (OSV-Scanner)	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691095814/job/159789690458
+success	Bóveda, seguridad, carriles y despliegue coherentes	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691095633/job/159789443539
+success	Esquema, semillas y prueba de humo sobre PostgreSQL real	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691095633/job/159789443123
+total=18
+
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/commits/383b5cdb/check-runs?per_page=100  (conclusion, name, url)
+skipped	App — goldens (Linux)	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691165776/job/159789922284
+skipped	App — navegación en simulador iOS (macOS)	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691165776/job/159789922076
+skipped	Base efimera, semillas y permisos	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691165776/job/159789920895
+skipped	Contratos y clientes generados	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691165776/job/159789920543
+skipped	Dependencias vulnerables (OSV-Scanner)	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691165776/job/159789920561
+skipped	Dependencias, secretos e imagen	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691165776/job/159789920782
+skipped	Formato, reglas propias y compilacion	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691165776/job/159789921555
+skipped	Frontend — Flutter y Angular (ADR-044)	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691165776/job/159789921227
+skipped	La boveda y el esquema no divergen	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691165776/job/159789920987
+skipped	Los cinco corredores	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691165776/job/159789922227
+skipped	Punta a punta financiero — nucleo-financiero y outbox	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691165776/job/159789921826
+skipped	Punta a punta — solo en main	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691165776/job/159789922846
+skipped	Release iOS (macOS)	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691165776/job/159789923330
+skipped	bootJar y docker build, multietapa y sin root	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691165776/job/159789921552
+success	Detectar impacto del cambio	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691165776/job/159789696148
+success	Portal del socio — lint, test, build, E2E y capturas	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51691165776/job/159789918401
+total=16

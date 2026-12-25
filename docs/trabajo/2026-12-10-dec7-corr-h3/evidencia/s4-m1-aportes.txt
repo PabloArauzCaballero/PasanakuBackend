@@ -1,0 +1,35 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=42259 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=42259 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=42259 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+exit=0
+bo.aportaya.aportes.CU21ComisionEnLaOrdenInvalidosTest: tests=7 fallos=0 errores=0 saltadas=0
+  PASS rechaza · inválido: cotizacion ya vencida al emitir, o en otra moneda que la cuota -> AP-CU21-12 sin orden
+  PASS rechaza · inválido: pagar solo la cuota (sin la comision) o de mas no acredita: el QR se paga EXACTO
+  PASS rechaza · inválido (la base, R-BIL-37): la comision no puede ser negativa, ni toda la orden, ni mayor que cero sin cotizacion
+  PASS reintento · límite: dos emisiones simultaneas con la misma clave dejan UNA orden y la misma respuesta
+  PASS reintento · límite (idempotencia del cobro): el mismo aviso del proveedor dos veces y otro evento sobre la orden ya pagada = UN pago y UN aviso de comision
+  PASS rechaza · inválido: la misma clave con OTRA cuota no es una segunda orden: se rechaza
+  PASS rechaza · inválido: tarifas caido -> AP-CU21-12 y NO hay orden (ni se inventa ni se omite la comision)
+bo.aportaya.aportes.CU21ComisionEnLaOrdenTest: tests=6 fallos=0 errores=0 saltadas=0
+  PASS cuadre · correcto: la orden suma UNA linea de comision a la cuota; la cuota que va al pozo no se toca
+  PASS cuadre · límite: tarifario gratuito -> comision cero: el QR es la cuota, no hay aviso de comision
+  PASS reintento · límite: la misma clave dos veces es la MISMA orden, no recotiza y no duplica fila
+  PASS cuadre · correcto: cobrada la orden, a la obligacion se le acredita SOLO la cuota y el aviso de comision sale aparte
+  PASS cuadre · límite: la orden no vive mas que la cotizacion (vence con ella); un instante antes se paga, en el exacto no
+  PASS cuadre · correcto: con impuesto sobre la comision, la linea es comision + impuesto y todo en decimal exacto
+bo.aportaya.aportes.infraestructura.clientes.ComisionDePasanakuPorHttpInvalidosTest: tests=4 fallos=0 errores=0 saltadas=0
+  PASS INVALIDO · tarifas apagado: nadie escucha y el resultado es vacio
+  PASS INVALIDO · un tarifas lento: el tiempo maximo corta y el resultado es vacio
+  PASS INVALIDO · un cuerpo que no es una cotizacion coherente es vacio: roto, incompleto, total que no cuadra, negativo, moneda ajena o decimal mal formado
+  PASS INVALIDO · tras una ventana de 5xx el circuito se abre y responde vacio SIN llamar
+bo.aportaya.aportes.infraestructura.clientes.ComisionDePasanakuPorHttpTest: tests=5 fallos=0 errores=0 saltadas=0
+  PASS LIMITE · un 4xx de tarifas (sin concepto 422, sin permiso 403, 404) es vacio y NO abre el circuito
+  PASS CORRECTO (pacto) · manda EXACTAMENTE la peticion del pacto y lee la respuesta del pacto
+  PASS INVALIDO · un 5xx de tarifas es vacio (no lanza): la orden no se emite
+  PASS CORRECTO (pacto) · un tarifario gratuito responde en cero y es una cotizacion valida (comision cero)
+  PASS LIMITE · campos que tarifas agregue despues (desglose, esNueva, otros) no rompen; un 200 de reintento tambien sirve

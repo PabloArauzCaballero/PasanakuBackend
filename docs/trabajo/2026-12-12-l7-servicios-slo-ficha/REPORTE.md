@@ -1,6 +1,8 @@
 # Reporte — L7 · Servicios y SLO: estado combinado, 17 servicios y ficha del servicio
 
-> **AVANCE: 14 / 15 — 93,3 %.** (sale de `python3 .claude/hooks/plan_status.py`; la que falta está BLOQUEADA por entorno)
+> **AVANCE: 14 / 15 — 93,3 %.** Actualizado por S1 el 2026-12-25: H4.S1.M5 sigue BLOQUEADA; el CI de #960 no la cierra (no corre E2E reales y no existe spec `.real.ts` de la ficha). Ver [../2026-12-25-s1-ci-filas/REPORTE.md](../2026-12-25-s1-ci-filas/REPORTE.md).
+>
+> (antes) **AVANCE: 14 / 15 — 93,3 %.** (sale de `python3 .claude/hooks/plan_status.py`; la que falta está BLOQUEADA por entorno)
 
 - Fecha: 2026-12-12 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/l7-servicios-slo-ficha-20261212` · PR #945 (base `dev`)
 - Peldaño de evidencia alcanzado, por área:

@@ -25,188 +25,188 @@
 "bloque": "1 · Seguridad",
 "tarea": "Segundo factor en dos pasos: PR + prueba en TEST",
 "estado": "PENDIENTE",
-"carril": "Esta sesión"
+"carril": "Esta sesión · código en dev (#955/#960); la prueba en TEST espera la promoción #961"
 },
 {
 "n": 5,
 "bloque": "1 · Seguridad",
 "tarea": "Segundo factor en dos pasos (actos de dinero)",
 "estado": "HECHO",
-"carril": "L1 · PR #942 en revisión"
+"carril": "L1 · PR #942 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 6,
 "bloque": "1 · Seguridad",
 "tarea": "Recuperaciones de acceso con segundo factor",
 "estado": "HECHO",
-"carril": "L1 · PR #942 en revisión"
+"carril": "L1 · PR #942 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 7,
 "bloque": "1 · Seguridad",
 "tarea": "QR del autenticador obligatorio al ingresar",
 "estado": "HECHO",
-"carril": "L2 · PR #946 en revisión"
+"carril": "L2 · PR #946 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 8,
 "bloque": "1 · Seguridad",
 "tarea": "Invitaciones con la URL real (URL_BACKOFFICE)",
 "estado": "HECHO",
-"carril": "L4 · PR #947 en revisión"
+"carril": "L4 · PR #947 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 9,
 "bloque": "1 · Seguridad",
 "tarea": "Cuentas de servicio: selector + semilla",
 "estado": "HECHO",
-"carril": "L3 · PR #944 en revisión"
+"carril": "L3 · PR #944 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 10,
 "bloque": "2 · Config del despliegue",
 "tarea": "Mensajería: despachador + correo Gmail",
 "estado": "HECHO",
-"carril": "L4 · PR #947 en revisión"
+"carril": "L4 · PR #947 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 11,
 "bloque": "2 · Config del despliegue",
 "tarea": "Prometheus + OTel en Coolify",
 "estado": "HECHO",
-"carril": "L4 · PR #947 en revisión"
+"carril": "L4 · PR #947 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 12,
 "bloque": "2 · Config del despliegue",
 "tarea": "SLO: sumar kyc, inversiones, conversaciones",
 "estado": "HECHO",
-"carril": "L7 · PR #945 en revisión"
+"carril": "L7 · PR #945 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 13,
 "bloque": "3 · Bugs",
 "tarea": "Generador de operaciones (servicio «src»)",
 "estado": "HECHO",
-"carril": "L8 · PR #943 en revisión"
+"carril": "L8 · PR #943 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 14,
 "bloque": "3 · Bugs",
 "tarea": "Frases sueltas del catálogo de datos",
 "estado": "HECHO",
-"carril": "L5 · PR #941 en revisión"
+"carril": "L5 · PR #941 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 15,
 "bloque": "3 · Bugs",
 "tarea": "Variables CSS inexistentes y alturas de tarjetas",
 "estado": "HECHO",
-"carril": "L5 · PR #941 en revisión"
+"carril": "L5 · PR #941 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 16,
 "bloque": "3 · Bugs",
 "tarea": "Botón primario verde en modo oscuro",
 "estado": "HECHO",
-"carril": "L5 · PR #941 en revisión"
+"carril": "L5 · PR #941 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 17,
 "bloque": "4 · Backend nuevo",
 "tarea": "Despliegues por webhook de Coolify",
 "estado": "HECHO",
-"carril": "L6 · PR #948 en revisión"
+"carril": "L6 · PR #948 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 18,
 "bloque": "4 · Backend nuevo",
 "tarea": "Respaldos registrados",
 "estado": "HECHO",
-"carril": "L6 · PR #948 en revisión"
+"carril": "L6 · PR #948 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 19,
 "bloque": "4 · Backend nuevo",
 "tarea": "Incidentes: declarar y etapas",
 "estado": "HECHO",
-"carril": "L6 · PR #948 en revisión"
+"carril": "L6 · PR #948 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 20,
 "bloque": "4 · Backend nuevo",
 "tarea": "Plantillas de mensajería con aprobación",
 "estado": "HECHO",
-"carril": "L11 · PR #954 en revisión"
+"carril": "L11 · PR #954 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 21,
 "bloque": "4 · Backend nuevo",
 "tarea": "Catálogos operativos persistentes",
 "estado": "HECHO",
-"carril": "L12 · PR #951 en revisión"
+"carril": "L12 · PR #951 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 22,
 "bloque": "4 · Backend nuevo",
 "tarea": "Reportes: permisos y error real",
 "estado": "HECHO",
-"carril": "L13 · PR #953 en revisión"
+"carril": "L13 · PR #953 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 23,
 "bloque": "5 · Front nuevo",
 "tarea": "Ficha de servicio cliqueable + estado combinado",
 "estado": "HECHO",
-"carril": "L7 · PR #945 en revisión"
+"carril": "L7 · PR #945 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 24,
 "bloque": "5 · Front nuevo",
 "tarea": "Mapa de flujos en grafo + 12 flujos",
 "estado": "HECHO",
-"carril": "L8 · PR #943 en revisión"
+"carril": "L8 · PR #943 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 25,
 "bloque": "5 · Front nuevo",
 "tarea": "Tarifario: nueva versión",
 "estado": "HECHO",
-"carril": "L9 · PR #950 en revisión"
+"carril": "L9 · PR #950 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 26,
 "bloque": "5 · Front nuevo",
 "tarea": "Parámetros: cuatro ojos claros",
 "estado": "HECHO",
-"carril": "L10 · PR #949 en revisión"
+"carril": "L10 · PR #949 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 27,
 "bloque": "5 · Front nuevo",
 "tarea": "Proveedores: botón de alta",
 "estado": "HECHO",
-"carril": "L11 · PR #954 en revisión"
+"carril": "L11 · PR #954 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 28,
 "bloque": "6 · Cierre",
 "tarea": "Triple factor del super admin",
 "estado": "HECHO",
-"carril": "Continuacion Codex · PR #956 · 8 unitarios y 4 integraciones PostgreSQL; despliegue pendiente"
+"carril": "Continuacion Codex · PR #956 mergeado en dev el 2026-12-25 (vía #960) · 8 unitarios y 4 integraciones PostgreSQL; despliegue a TEST pendiente (#961)"
 },
 {
 "n": 29,
 "bloque": "6 · Cierre",
 "tarea": "Guía de procedimientos única",
 "estado": "HECHO",
-"carril": "L14 · PR #952 en revisión"
+"carril": "L14 · PR #952 mergeado en dev el 2026-12-25 (vía #960)"
 },
 {
 "n": 30,
 "bloque": "6 · Cierre",
 "tarea": "Migración visual por módulo",
 "estado": "PENDIENTE",
-"carril": "—"
+"carril": "S3 · 2026-12-25 (cierre-backoffice H2.S1.M2, session_017i5ct6yWWjG1BLrDbnH486)"
 }
 ]

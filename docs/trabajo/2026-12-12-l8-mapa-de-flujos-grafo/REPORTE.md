@@ -1,6 +1,8 @@
 # Reporte — L8 · Mapa de flujos como grafo
 
-> **AVANCE: 25 / 26 — 96,2 %.** Una microtarea A MEDIAS: las capturas no están adjuntas al PR (H3.S1.M9).
+> **AVANCE: 25 / 26 — 96,2 %.** Actualizado por S1 el 2026-12-25: H3.S1.M9 sigue A MEDIAS — el CI de #960 publica 6 de las 8 capturas del grafo (artifact 17058429652); faltan las 2 de «móvil ajustado». Ver [../2026-12-25-s1-ci-filas/REPORTE.md](../2026-12-25-s1-ci-filas/REPORTE.md).
+>
+> (antes) **AVANCE: 25 / 26 — 96,2 %.** Una microtarea A MEDIAS: las capturas no están adjuntas al PR (H3.S1.M9).
 
 - Fecha: 2026-12-12 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/l8-mapa-de-flujos-grafo-20261212` · PR #943 (base `dev`)
 - Peldaño de evidencia:

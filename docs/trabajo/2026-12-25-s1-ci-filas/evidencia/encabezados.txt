@@ -1,0 +1,32 @@
+# Encabezados de dec4-backoffice y dec6-corr-h12 — 2026-12-25
+## Antes (sobre origin/dev 383b5cdb, sin cambios):
+$ python3 .claude/hooks/plan_status.py --json --path <2026-12-09-dec4-backoffice antes>  (activas)
+9 / 10 {'TODO': 1, 'HECHO': 9} activas= [{'id': 'H1.S4.M1', 'estado': 'TODO'}]
+$ python3 .claude/hooks/plan_status.py --json --path <2026-12-10-dec6-corr-h12 antes>  (activas)
+10 / 11 {'TODO': 1, 'HECHO': 10} activas= [{'id': 'H4.S1.M1', 'estado': 'TODO'}]
+Causa del TODO: plan_lib._estado_de busca TODO como palabra suelta en la celda y la encuentra en el texto libre:
+mientras todo fue 200
+Todo contra el plan MINIMO
+Ambas celdas empiezan por HECHO; se reescribió solo esa palabra («todas las respuestas fueron 200», «Todos los mapeos contra el plan MINIMO») sin cambiar el sentido.
+
+## Después:
+$ python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-09-dec4-backoffice/PLAN.md
+
+docs/trabajo/2026-12-09-dec4-backoffice/PLAN.md
+  Avance: 10/10 microtareas HECHO  (100.0%)
+  Estados: HECHO=10
+  REPORTE.md: completo
+
+TOTAL: 10/10 microtareas HECHO (100.0%)
+$ grep -c '\*\*Estado:\*\* TODO' docs/trabajo/2026-12-09-dec4-backoffice/PLAN.md
+0
+$ python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-10-dec6-corr-h12/PLAN.md
+
+docs/trabajo/2026-12-10-dec6-corr-h12/PLAN.md
+  Avance: 11/11 microtareas HECHO  (100.0%)
+  Estados: HECHO=11
+  REPORTE.md: completo
+
+TOTAL: 11/11 microtareas HECHO (100.0%)
+$ grep -c '\*\*Estado:\*\* TODO' docs/trabajo/2026-12-10-dec6-corr-h12/PLAN.md
+0
