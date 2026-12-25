@@ -409,6 +409,10 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 261 | TEST | Efectos de un descargo aceptado, comprobados en ejecución | E6, R1, R4 |
 | 262 | TEST | Las fotos y los audios del chat se ven, y solo los ve quien está en la conversación | E5, R3, T2 |
 | 263 | PRODUCCIÓN | Devolución automática de un recargo ya pagado cuando el descargo prospera, y expedientes anulados por error nuestro | E6, R1, R7 |
+| 264 | PRODUCCIÓN | Conciliación del recaudo contra el banco y contra el libro, y una diferencia abierta frena el cierre | E15, E11, R7, R1 |
+| 265 | PRODUCCIÓN | Alarma si un día queda sin cerrar | E6, R3 |
+| 266 | PRODUCCIÓN | Los plazos de cumplimiento avisan antes de vencer y al vencer | E18, R4 |
+| 267 | PRODUCCIÓN | Las tareas programadas del organizador se ejecutan o no se ofrecen | E6, R2 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
