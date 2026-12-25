@@ -1,4 +1,5 @@
 import 'dart:collection';
+import 'dart:typed_data';
 
 import 'package:aportaya_movil/pantallas/conversaciones/dominio/api_de_conversaciones.dart';
 import 'package:aportaya_movil/pantallas/conversaciones/dominio/lectura_json.dart';
@@ -144,6 +145,10 @@ class ApiFalsa implements ApiDeConversaciones {
   @override
   Future<Uri> verAdjunto(String c, String a) =>
       _r('verAdjunto', () => Uri.parse('https://adjuntos.invalid/temporal'));
+
+  @override
+  Future<Uint8List> verContenidoDeAdjunto(String c, String a) =>
+      _r('verContenidoDeAdjunto', () => Uint8List.fromList([0, 1, 2]));
 
   @override
   Future<Mensaje> reaccionar(String c, String m, Reaccion r) =>
