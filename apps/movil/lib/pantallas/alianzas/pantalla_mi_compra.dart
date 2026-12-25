@@ -1,0 +1,56 @@
+import 'package:aportaya_diseno/atomos/boton.dart';
+import 'package:aportaya_diseno/atomos/esqueleto.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
+import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
+import 'package:aportaya_diseno/moviles/lista_con_refresco_de_marca.dart';
+import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'dominio/compra.dart';
+import 'dominio/mis_compras.dart';
+import 'rutas_de_la_tienda.dart';
+import 'seguimiento_de_la_compra.dart';
+import 'textos_de_mis_compras.dart';
+
+/// El seguimiento de una compra propia: en qué está, dónde y con qué código retirarla, escribirle
+/// al comercio y cancelarla mientras la plata está apartada.
+class PantallaMiCompra extends ConsumerWidget {
+  const PantallaMiCompra({super.key, required this.compraId});
+  final String compraId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Scaffold(
+    body: PantallaConCabecera(
+      titulo: TextosDeMisCompras.pedido,
+      cuerpo: SafeArea(
+        top: false,
+        child: ListaConRefrescoDeMarca(
+          alRefrescar: () => ref.refresh(misComprasProvider.future),
+          padding: const EdgeInsets.all(Espacio.s4),
+          children: [
+            EstadoDePantalla<Compra?>(
+              valor: ref.watch(miCompraProvider(compraId)),
+              etiquetaDeCarga: TextosDeMisCompras.cargando,
+              esqueleto: const Esqueleto(filas: 5, alto: Espacio.s6),
+              reintentar: () => ref
+                ..invalidate(misComprasProvider)
+                ..invalidate(miCompraProvider(compraId)),
+              vacio: (c) => c == null,
+              tituloVacio: TextosDeMisCompras.noEstaTitulo,
+              mensajeVacio: TextosDeMisCompras.noEstaDetalle,
+              iconoVacio: IconosDeMarca.comprobante,
+              accionVacio: Boton(
+                texto: TextosDeMisCompras.volver,
+                onPressed: () => context.go(rutaDeMisCompras),
+              ),
+              exito: (c) => SeguimientoDeLaCompra(compra: c!),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}

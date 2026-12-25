@@ -1,18 +1,13 @@
-import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../dominio/cliente.dart';
 import '../../../proveedores/sesion.dart';
+import 'compra.dart';
 import 'errores_de_la_tienda.dart';
+import 'lectura_de_la_tienda.dart';
 
 /// Lo que «Mis compras» tiene cargado y el cursor de la siguiente página.
-typedef EstadoDeMisCompras = ({List<MiCompra> items, String? proximoCursor});
-
-/// Las entregadas: lo único que habilita calificar (CU-141) y sugerir (CU-142). El servidor
-/// lo vuelve a exigir (R-PUB-10/11); esto solo decide qué botón se dibuja.
-bool estaEntregada(MiCompra c) =>
-    c.estado == MiCompraEstadoEnum.ENTREGA_CONFIRMADA ||
-    c.estado == MiCompraEstadoEnum.PAGADA;
+typedef EstadoDeMisCompras = ({List<Compra> items, String? proximoCursor});
 
 /// «Mis compras» (`GET /publicidad/compras/mias`): solo las de quien tiene la sesión, de la
 /// más nueva a la más vieja. Un fallo de «ver más» no borra lo cargado.
@@ -44,13 +39,24 @@ class MisCompras extends AsyncNotifier<EstadoDeMisCompras> {
 
   Future<EstadoDeMisCompras> _pedir(EstadoDeMisCompras previo) async {
     try {
-      final r = await DefaultApi(
-        ref.read(dioProvider),
-      ).listarMisCompras(limite: tamanoDePagina, cursor: previo.proximoCursor);
+      final r = await ref
+          .read(dioProvider)
+          .get<Json>(
+            '/publicidad/compras/mias',
+            queryParameters: {
+              'limite': tamanoDePagina,
+              'cursor': ?previo.proximoCursor,
+            },
+          );
       final pagina = r.data!;
+      final vistas = {for (final c in previo.items) c.id};
       return (
-        items: [...previo.items, ...pagina.items],
-        proximoCursor: pagina.proximoCursor,
+        items: [
+          ...previo.items,
+          for (final j in pagina['items'] as List<Object?>)
+            if (Compra.desde(j! as Json) case final c when vistas.add(c.id)) c,
+        ],
+        proximoCursor: pagina['proximoCursor'] as String?,
       );
     } catch (e) {
       throw errorDeLaTienda(e);
@@ -71,5 +77,24 @@ final puedeSugerirAProvider = Provider.autoDispose.family<bool, String>((
   socioId,
 ) {
   final compras = ref.watch(misComprasProvider).value?.items ?? const [];
-  return compras.any((c) => c.socio.socioId == socioId && estaEntregada(c));
+  return compras.any((c) => c.base.socio.socioId == socioId && c.entregada);
+});
+
+/// Una compra propia por su id, para su seguimiento. El contrato no tiene «ver una compra»: se
+/// busca en «Mis compras», página por página, hasta encontrarla. `null` = no es de la persona o
+/// no existe.
+final miCompraProvider = FutureProvider.autoDispose.family<Compra?, String>((
+  ref,
+  compraId,
+) async {
+  while (true) {
+    final e = await ref.watch(misComprasProvider.future);
+    final compra = e.items.where((c) => c.id == compraId).firstOrNull;
+    if (compra != null || e.proximoCursor == null) return compra;
+    if (!await ref.read(misComprasProvider.notifier).cargarMas()) {
+      throw const ErrorDeLaTienda(
+        mensaje: 'No pudimos traer tu compra. Probá de nuevo en un momento.',
+      );
+    }
+  }
 });

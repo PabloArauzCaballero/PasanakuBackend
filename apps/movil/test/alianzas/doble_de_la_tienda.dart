@@ -13,7 +13,9 @@ import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../comun.dart';
 
-/// DOBLE DECLARADO del contrato publicidad 1.3.0 (regla 65): L1 y L2 implementan el backend
+/// DOBLE DECLARADO del contrato publicidad 1.3.0, más lo que suma 3.0.0 (E3, rama
+/// `claude/e3-marketplace-servidor-20261225`: sucursales, cercanía, fotos, guardados y código de
+/// entrega) (regla 65): L1 y L2 implementan el backend
 /// en paralelo y TEST todavía responde 501 a lo nuevo. Estas respuestas tienen la forma exacta
 /// de los esquemas de `publicidad.yaml` 1.3.0 (PaginaDeCatalogo, ListaDeCategorias,
 /// PerfilPublicoDeSocio, PaginaDeMisCompras, ResenaPublica, SalidaSugerencia). Comercios,
@@ -33,6 +35,10 @@ Map<String, dynamic> publicacion(
   String? promedio = '4.3',
   int resenas = 12,
   String? categoria = 'ALMACEN',
+  String? imagenUrl,
+  List<String>? fotos,
+  bool? guardada,
+  Map<String, dynamic>? cercania,
 }) => {
   'publicacionId': idDe(n),
   'aliado': {
@@ -44,7 +50,13 @@ Map<String, dynamic> publicacion(
   },
   'titulo': titulo,
   'descripcion': 'Producto sintético de demostración.',
-  'imagenUrl': null,
+  'imagenUrl': imagenUrl,
+  'guardada': ?guardada,
+  'cercania': ?cercania,
+  if (fotos != null)
+    'fotos': [
+      for (final f in fotos) {'url': f, 'textoAlternativo': null},
+    ],
   'precio': {'monto': monto, 'moneda': 'BOB'},
   'entregaEstimadaDias': 2,
   'publicadaDesde': '2026-12-03T12:00:00Z',
@@ -113,6 +125,11 @@ Map<String, dynamic> miCompra(
   bool puedeCalificar = true,
   String? resenaId,
   String socio = socioA,
+  String? imagenUrl,
+  bool? puedeRetirar,
+  String? venceEn,
+  String? entregadaEn,
+  Map<String, dynamic>? sucursal,
 }) => {
   'compraId': idDe(0x900 + n),
   'publicacionId': idDe(n),
@@ -122,12 +139,61 @@ Map<String, dynamic> miCompra(
     'logoUrl': null,
   },
   'titulo': 'Compra sintética $n',
-  'imagenUrl': null,
+  'imagenUrl': imagenUrl,
+  'puedeRetirar': ?puedeRetirar,
+  'venceEn': ?venceEn,
+  'entregadaEn': ?entregadaEn,
+  'sucursal': ?sucursal,
   'monto': {'monto': '120.50', 'moneda': 'BOB'},
   'estado': estado,
   'creadaEn': '2026-12-01T15:00:00Z',
   'puedeCalificar': puedeCalificar,
   'resenaId': resenaId,
+};
+
+/// `Sucursal` de publicidad 3.0.0 (E3). Direcciones y puntos SINTÉTICOS: ningún negocio está ahí.
+Map<String, dynamic> sucursal(
+  int n, {
+  String nombre = 'Sucursal Centro',
+  String latitud = '-16.495510',
+  String longitud = '-68.133620',
+  List<Map<String, dynamic>>? horario,
+}) => {
+  'sucursalId': idDe(0xa00 + n),
+  'nombre': nombre,
+  'direccion': 'Calle Sintética $n',
+  'ciudad': 'La Paz',
+  'referencia': 'Frente a la plaza de ejemplo',
+  'latitud': latitud,
+  'longitud': longitud,
+  'horario':
+      horario ??
+      [
+        for (var dia = 1; dia <= 5; dia++)
+          {'dia': dia, 'abre': '09:00', 'cierra': '18:30'},
+        {'dia': 6, 'abre': '09:00', 'cierra': '13:00'},
+      ],
+  'estado': 'ACTIVA',
+};
+
+/// `CercaniaDeLaOferta` de publicidad 3.0.0.
+Map<String, dynamic> cercania(int km, {int sucursalN = 1}) => {
+  'sucursalId': idDe(0xa00 + sucursalN),
+  'nombre': 'Sucursal Centro',
+  'ciudad': 'La Paz',
+  'distanciaKm': km,
+};
+
+/// `CodigoDeEntrega` de publicidad 3.0.0: ocho dígitos inventados.
+Map<String, dynamic> codigoDeEntrega({
+  required DateTime vence,
+  String codigo = '48201937',
+}) => {
+  'compraId': idDe(0x901),
+  'codigo': codigo,
+  'contenidoQr': 'APORTAYA:ENTREGA:1:${idDe(0x901)}:$codigo',
+  'venceEn': vence.toUtc().toIso8601String(),
+  'intentos': 5,
 };
 
 Map<String, dynamic> resenaPublica({bool filtrado = false}) => {

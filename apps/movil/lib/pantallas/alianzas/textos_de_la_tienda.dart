@@ -3,42 +3,82 @@
 /// saldo 7 días y se le paga al aliado solo cuando confirma la entrega.
 abstract final class TextosDeLaTienda {
   static const pestana = 'Tienda';
-  static const titulo = 'Tienda de aliados';
-  static const intro =
-      'Lo que ofrecen los comercios aliados de AportaYa, con su precio en bolivianos.';
+  static const titulo = 'Tienda';
   static const cargando = 'Cargando la tienda';
   static const vacioTitulo = 'Todavía no hay ofertas de aliados';
   static const vacioDetalle =
       'Cuando un comercio aliado publique algo, lo vas a ver acá. Mientras tanto, '
       'si querés ceder tu turno, entrá a tu grupo y tocá «Traspasar mi cupo».';
   static const irAMisGrupos = 'Ir a mis grupos';
-  static const cargarMas = 'Ver más ofertas';
-  static const cargarMasFallo =
-      'No pudimos traer más ofertas. Probá de nuevo en un momento.';
+  static const cargandoMas = 'Cargando más ofertas';
+  static const probarDeNuevo = 'Probar de nuevo';
+  static const cargarMasFallo = 'No pudimos traer más ofertas.';
   static String de(String aliado) => 'De $aliado';
+
+  /// «a 3 km · La Paz». Son los kilómetros del contrato: enteros hacia arriba, desde un punto
+  /// aproximado. No se afina: sería una precisión que nadie midió.
+  static String cerca(int km, String ciudad) =>
+      '${km == 1 ? 'a 1 km o menos' : 'a $km km'} · $ciudad';
+  static const noDisponible = 'Ya no está a la venta';
+
   static String entrega(int dias) =>
       dias == 1 ? 'Entrega estimada: 1 día' : 'Entrega estimada: $dias días';
   static String hasta(String fecha) => 'Disponible hasta el $fecha';
 
   // Detalle
   static const tituloDetalle = 'Oferta';
+  static const cargandoFicha = 'Cargando la oferta';
   static const imagenDe = 'Imagen de la oferta';
   static const precio = 'Precio';
-  static const comprar = 'Comprar con mi saldo';
+  static String fotoDe(int n, int total) => 'Foto $n de $total de la oferta';
+  static const fotoAnterior = 'Foto anterior';
+  static const fotoSiguiente = 'Foto siguiente';
+  static const comprar = 'Comprar con saldo';
+  static const descripcion = 'Descripción';
+  static const vendedor = 'Quién vende';
+  static const verificado = 'Negocio verificado';
+  static String verVendedor(String nombre) =>
+      'Ver el comercio $nombre, negocio verificado';
+
+  // Compra protegida (retención hasta confirmar la entrega)
+  static const protegidaTitulo = 'Tu plata queda protegida';
+  static const pasoAparta =
+      'Al comprar, apartamos el importe de tu saldo. Todavía no se le paga al comercio.';
+  static const pasoRetira =
+      'Retirás tu compra y, con ella en la mano, mostrás un código de la app.';
+  static const pasoCobra =
+      'Con ese código el comercio confirma la entrega y cobra.';
+  static String retencion(String importe, int dias) =>
+      'Apartamos $importe de tu saldo. El comercio cobra recién cuando retirás y le mostrás tu '
+      'código. Si en $dias días no hubo entrega, vuelve sola.';
+  static String siNoEntrega(int dias) =>
+      'Si en $dias días no hubo entrega, la plata vuelve sola a tu saldo. '
+      'Hasta la entrega, también podés cancelar.';
+
+  // Guardar
+  static const guardados = 'Guardados';
+  static String guardar(String titulo, {required bool guardada}) =>
+      guardada ? 'Quitar de guardados: $titulo' : 'Guardar: $titulo';
+  static const guardarFallo =
+      'No pudimos guardar el cambio. Revisá tu conexión y probá de nuevo.';
+  static const sinGuardados = 'Todavía no guardaste nada';
+  static const sinGuardadosDetalle =
+      'Tocá la cinta en la foto de una oferta y la vas a encontrar acá.';
+
+  // Mensaje al comercio
+  static String primerMensaje(String titulo) =>
+      'Hola, ¿sigue disponible «$titulo»?';
+  static String mensajePorCompra(String titulo) =>
+      'Hola, te escribo por mi compra de «$titulo».';
   static const sinBilletera =
       'Para comprar con saldo, tu billetera tiene que estar activa.';
 
   // Hoja de confirmación de la compra (CU-139)
   static const confirmarTitulo = 'Confirmá tu compra';
-  static const confirmar = 'Comprar';
-  static String retencion(int dias) =>
-      'Apartamos este monto de tu saldo hasta $dias días. Se le paga al comercio '
-      'solo cuando confirma que te entregó; si no entrega, vuelve solo a tu billetera.';
+  static String confirmar(String importe) => 'Comprar por $importe';
   static const comprando = 'Comprando…';
-  static const listoTitulo = 'Compra hecha';
   static String listo(String aliado) =>
-      'Tu saldo quedó apartado. Cuando $aliado te entregue, se le paga.';
-  static const entendido = 'Entendido';
+      'Compra hecha. $aliado cobra recién cuando te la entregue.';
   static const yaNoEsta = 'Esta oferta ya no está disponible';
   static const yaNoEstaDetalle =
       'El comercio la retiró o venció. Volvé a la tienda para ver las que siguen.';

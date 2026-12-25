@@ -6,12 +6,14 @@ import '../../../dominio/errores.dart';
 import '../../../proveedores/sesion.dart';
 import 'errores_de_la_tienda.dart';
 import 'filtros_de_la_tienda.dart';
+import 'lectura_de_la_tienda.dart';
+import 'oferta.dart';
 
 /// Lo que una lista de la tienda tiene cargado y desde dónde seguir. `proximoCursor` es el
 /// cursor opaco de 1.3.0 (todos los órdenes); `proximoFecha`/`proximoId`, el de 1.1.0, que
 /// el servidor todavía puede mandar solo para RECIENTES.
 typedef EstadoDelCatalogo = ({
-  List<PublicacionDelCatalogo> items,
+  List<Oferta> items,
   DateTime? proximoFecha,
   String? proximoId,
   String? proximoCursor,
@@ -27,17 +29,28 @@ const EstadoDelCatalogo catalogoVacio = (
 bool hayMas(EstadoDelCatalogo e) =>
     e.proximoCursor != null || e.proximoId != null;
 
-/// Suma una página a lo ya cargado, validando cada precio contra el contrato.
-EstadoDelCatalogo sumarPagina(
+/// Suma una página (`PaginaDeCatalogo`) a lo ya cargado, sin repetir: si algo se publicó
+/// mientras la persona miraba, una oferta puede volver en la página siguiente.
+EstadoDelCatalogo sumarPagina(EstadoDelCatalogo previo, Json pagina) =>
+    sumarOfertas(previo, pagina, Oferta.desde);
+
+/// Como [sumarPagina], para una lista cuyos renglones envuelven la publicación.
+EstadoDelCatalogo sumarOfertas(
   EstadoDelCatalogo previo,
-  PaginaDeCatalogo pagina,
+  Json pagina,
+  Oferta Function(Json renglon) leer,
 ) {
-  pagina.items.forEach(validarPrecio);
+  final vistas = {for (final o in previo.items) o.id};
+  final fecha = pagina['proximoFecha'];
   return (
-    items: [...previo.items, ...pagina.items],
-    proximoFecha: pagina.proximoFecha,
-    proximoId: pagina.proximoId,
-    proximoCursor: pagina.proximoCursor,
+    items: [
+      ...previo.items,
+      for (final j in pagina['items'] as List<Object?>)
+        if (leer(j! as Json) case final o when vistas.add(o.id)) o,
+    ],
+    proximoFecha: fecha is String ? DateTime.parse(fecha) : null,
+    proximoId: pagina['proximoId'] as String?,
+    proximoCursor: pagina['proximoCursor'] as String?,
   );
 }
 
@@ -82,36 +95,38 @@ class CatalogoDeAliados extends AsyncNotifier<EstadoDelCatalogo>
     final cursor = previo.proximoCursor;
     final viejo = cursor == null && previo.proximoId != null;
     try {
-      final r = await DefaultApi(ref.read(dioProvider)).listarCatalogoDeAliados(
-        limite: PaginasDeLaTienda.tamanoDePagina,
-        despuesDeFecha: viejo ? previo.proximoFecha : null,
-        despuesDeId: viejo ? previo.proximoId : null,
-        cursor: cursor,
-        q: f.qParaEnviar,
-        categoria: f.categoria,
-        precioMin: f.precioMin,
-        precioMax: f.precioMax,
-        entregaMaxDias: f.entregaMaxDias,
-        calificacionMin: f.calificacionMin,
-        // RECIENTES es el orden por omisión del servidor: no se manda (un servidor 1.1.0
-        // que todavía no conoce `orden` sigue respondiendo igual).
-        orden: f.orden == OrdenDeLaTienda.recientes ? null : f.orden.valor,
-      );
+      final r = await ref
+          .read(dioProvider)
+          .get<Json>(
+            '/publicidad/catalogo',
+            queryParameters: {
+              'limite': PaginasDeLaTienda.tamanoDePagina,
+              if (viejo) ...{
+                'despuesDeFecha': previo.proximoFecha!
+                    .toUtc()
+                    .toIso8601String(),
+                'despuesDeId': previo.proximoId,
+              },
+              'cursor': ?cursor,
+              'q': ?f.qParaEnviar,
+              'categoria': ?f.categoria,
+              'precioMin': ?f.precioMin,
+              'precioMax': ?f.precioMax,
+              'entregaMaxDias': ?f.entregaMaxDias,
+              'calificacionMin': ?f.calificacionMin,
+              // RECIENTES es el orden por omisión del servidor: no se manda.
+              if (f.orden != OrdenDeLaTienda.recientes) 'orden': f.orden.valor,
+              if (f.zona case final z?) ...{
+                'lat': z.latitud,
+                'lon': z.longitud,
+                'radioKm': z.radioKm,
+              },
+            },
+          );
       return sumarPagina(previo, r.data!);
     } catch (e) {
       throw errorDeLaTienda(e);
     }
-  }
-}
-
-/// Un precio fuera del contrato (`Dinero.monto` = `^\d+\.\d{2}$`, nunca negativo en el
-/// catálogo) no se dibuja: la pantalla muestra el error con reintento en vez de romperse o
-/// mostrar una cifra que el servidor no prometió (regla 91.1).
-final _formaDelPrecio = RegExp(r'^\d+\.\d{2}$');
-
-void validarPrecio(PublicacionDelCatalogo p) {
-  if (!_formaDelPrecio.hasMatch(p.precio.monto)) {
-    throw const FormatException('Precio del catálogo fuera del contrato');
   }
 }
 
@@ -134,18 +149,20 @@ final categoriasDeLaTiendaProvider =
       }
     });
 
-/// El detalle de una publicación. `null` = ya no está a la venta (el servidor responde 404
+/// La ficha de una publicación. `null` = ya no está a la venta (el servidor responde 404
 /// igual para lo que no existe, venció o se retiró, y la pantalla lo dice así).
 final publicacionDeAliadoProvider = FutureProvider.autoDispose
-    .family<PublicacionDelCatalogo?, String>((ref, publicacionId) async {
+    .family<Oferta?, String>((ref, publicacionId) async {
       ref.watch(generacionDeSesionProvider);
       try {
-        final r = await DefaultApi(
-          ref.read(dioProvider),
-        ).verPublicacionDeAliado(publicacionId: publicacionId);
-        final p = r.data;
-        if (p != null) validarPrecio(p);
-        return p;
+        final r = await ref
+            .read(dioProvider)
+            .get<Json>(
+              '/publicidad/catalogo/${Uri.encodeComponent(publicacionId)}',
+            );
+        return Oferta.desde(r.data!);
+      } on FormatException {
+        rethrow;
       } catch (e) {
         final error = errorDeDominio(e);
         if (error is ErrorDeApi && error.estado == 404) return null;

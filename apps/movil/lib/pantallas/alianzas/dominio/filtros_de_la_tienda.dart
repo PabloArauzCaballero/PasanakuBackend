@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../proveedores/sesion.dart';
+import 'zona_de_busqueda.dart';
+
+export 'zona_de_busqueda.dart';
 
 /// Lo que el buscador espera después de la última tecla antes de pedir (CU-140 §Interfaz).
 /// Es una regla del producto (no pedir en cada letra), no una animación: vive acá.
@@ -12,7 +15,10 @@ enum OrdenDeLaTienda {
   recientes('RECIENTES'),
   precioAsc('PRECIO_ASC'),
   precioDesc('PRECIO_DESC'),
-  mejorCalificados('MEJOR_CALIFICADOS');
+  mejorCalificados('MEJOR_CALIFICADOS'),
+
+  /// Exige una zona (AP-CU140-06): sin ella no se ofrece ni se manda.
+  cercania('CERCANIA');
 
   const OrdenDeLaTienda(this.valor);
   final String valor;
@@ -79,7 +85,8 @@ class FiltrosDeLaTienda {
     this.precioMax,
     this.entregaMaxDias,
     this.calificacionMin,
-    this.orden = OrdenDeLaTienda.recientes,
+    this.zona,
+    this._orden = OrdenDeLaTienda.recientes,
   });
 
   final String q;
@@ -88,7 +95,14 @@ class FiltrosDeLaTienda {
   final String? precioMax;
   final int? entregaMaxDias;
   final int? calificacionMin;
-  final OrdenDeLaTienda orden;
+  final ZonaDeBusqueda? zona;
+  final OrdenDeLaTienda _orden;
+
+  /// Sin zona no hay «más cerca»: vuelve al orden de siempre.
+  OrdenDeLaTienda get orden =>
+      zona == null && _orden == OrdenDeLaTienda.cercania
+      ? OrdenDeLaTienda.recientes
+      : _orden;
 
   /// El texto que viaja: sin espacios a los lados y solo si tiene 2 letras o más (con una
   /// sola el servidor respondería AP-CU140-04; la app ni lo manda).
@@ -107,7 +121,7 @@ class FiltrosDeLaTienda {
   ].where((f) => f != null).length;
 
   bool get hayAlguno =>
-      qParaEnviar != null || categoria != null || enLaHoja > 0;
+      qParaEnviar != null || categoria != null || zona != null || enLaHoja > 0;
 
   FiltrosDeLaTienda con({
     String? q,
@@ -116,6 +130,7 @@ class FiltrosDeLaTienda {
     String? Function()? precioMax,
     int? Function()? entregaMaxDias,
     int? Function()? calificacionMin,
+    ZonaDeBusqueda? Function()? zona,
     OrdenDeLaTienda? orden,
   }) => FiltrosDeLaTienda(
     q: q ?? this.q,
@@ -128,6 +143,7 @@ class FiltrosDeLaTienda {
     calificacionMin: calificacionMin == null
         ? this.calificacionMin
         : calificacionMin(),
+    zona: zona == null ? this.zona : zona(),
     orden: orden ?? this.orden,
   );
 
@@ -143,6 +159,7 @@ class FiltrosDeLaTienda {
       other.precioMax == precioMax &&
       other.entregaMaxDias == entregaMaxDias &&
       other.calificacionMin == calificacionMin &&
+      other.zona == zona &&
       other.orden == orden;
 
   @override
@@ -153,6 +170,7 @@ class FiltrosDeLaTienda {
     precioMax,
     entregaMaxDias,
     calificacionMin,
+    zona,
     orden,
   );
 }
