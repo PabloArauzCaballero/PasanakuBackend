@@ -40,8 +40,7 @@ class _Estado extends ConsumerState<PantallaNuevoTicket> {
     'COMPRA' => CategoriaDeTicket.tienda,
     _ => widget.tema,
   };
-  bool _intento = false;
-  bool _enviando = false;
+  bool _intento = false, _enviando = false;
   ErrorPresentable? _error;
 
   @override
@@ -67,10 +66,8 @@ class _Estado extends ConsumerState<PantallaNuevoTicket> {
       _enviando = true;
       _error = null;
     });
-    final (asunto, descripcion) = (
-      _asunto.text.trim(),
-      _descripcion.text.trim(),
-    );
+    final asunto = _asunto.text.trim();
+    final descripcion = _descripcion.text.trim();
     const formulario = 'cu160-ticket';
     final claves = ref.read(idempotenciaProvider.notifier);
     final clave = claves.claveDe(
