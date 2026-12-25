@@ -298,6 +298,11 @@ CREATE TRIGGER tg_indicador_kpi_append_only
   BEFORE UPDATE OR DELETE ON auditoria.indicador_kpi
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_indicador_publicado_append_only ON auditoria.indicador_publicado;
+CREATE TRIGGER tg_indicador_publicado_append_only
+  BEFORE UPDATE OR DELETE ON auditoria.indicador_publicado
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_intento_validacion_token_append_only ON identidad.intento_validacion_token;
 CREATE TRIGGER tg_intento_validacion_token_append_only
   BEFORE UPDATE OR DELETE ON identidad.intento_validacion_token

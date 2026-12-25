@@ -100,6 +100,13 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU51-09': 'Los días se cierran en orden, sin saltear ninguno. Cerrá el que sigue al último cerrado.',
   'AP-CU14-04': 'No pudimos seguir el listado de reversos con ese filtro. Volvé a la primera página.',
   'AP-CU28-07': 'Ese filtro de desembolsos no es válido. Quitá los filtros y volvé a la primera página.',
+  // CU-240 y CU-241 · tableros armados por la gente del backoffice.
+  'AP-CU240-01': 'Ese tablero ya no existe o dejó de compartirse con vos.',
+  'AP-CU240-02': 'Hay indicadores repetidos, que ya no existen o que no podés ver. Sacalos para guardar.',
+  'AP-CU240-03': 'El tablero cambió después de que lo abriste. Volvé a abrirlo; lo que armaste sigue acá.',
+  'AP-CU240-04': 'Ya llegaste al máximo de tableros. Borrá alguno para guardar otro.',
+  'AP-CU240-05': 'Solo quien armó el tablero puede cambiarlo. Podés hacer una copia.',
+  'AP-CU241-01': 'Esa área no puede ver todos los indicadores del tablero. Sacá los que no ve o elegí otra.',
   // GU-C · cuenta del operador (`/cuenta/*`). Cada pantalla de `rutas/acceso` los mapea además a su campo.
   'AP-CU09-01': 'La clave actual no coincide. Revisala y probá de nuevo.',
   'AP-CU09-02': 'Esa clave no sirve: usá una más larga y que no contenga tu teléfono ni tu documento.',

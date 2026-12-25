@@ -9,6 +9,11 @@
 -- saltear si ya está— es lo que hace que un ON DELETE cambiado en el
 -- modelo quede corregido al reaplicar.
 
+ALTER TABLE auditoria.area_de_tablero DROP CONSTRAINT IF EXISTS fk_area_de_tablero_tablero_id;
+ALTER TABLE auditoria.area_de_tablero
+  ADD CONSTRAINT fk_area_de_tablero_tablero_id
+  FOREIGN KEY (tablero_id) REFERENCES auditoria.tablero (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE comun.bitacora_evento DROP CONSTRAINT IF EXISTS fk_bitacora_evento_actor_usuario_id;
 ALTER TABLE comun.bitacora_evento
   ADD CONSTRAINT fk_bitacora_evento_actor_usuario_id
@@ -64,6 +69,11 @@ ALTER TABLE auditoria.indicador_kpi
   ADD CONSTRAINT fk_indicador_kpi_definicion_indicador_id
   FOREIGN KEY (definicion_indicador_id) REFERENCES auditoria.definicion_indicador (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE auditoria.indicador_publicado DROP CONSTRAINT IF EXISTS fk_indicador_publicado_definicion_indicador_id;
+ALTER TABLE auditoria.indicador_publicado
+  ADD CONSTRAINT fk_indicador_publicado_definicion_indicador_id
+  FOREIGN KEY (definicion_indicador_id) REFERENCES auditoria.definicion_indicador (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE auditoria.proceso_anonimizacion DROP CONSTRAINT IF EXISTS fk_proceso_anonimizacion_solicitud_id;
 ALTER TABLE auditoria.proceso_anonimizacion
   ADD CONSTRAINT fk_proceso_anonimizacion_solicitud_id
@@ -103,6 +113,11 @@ ALTER TABLE auditoria.solicitud_datos_personales DROP CONSTRAINT IF EXISTS fk_so
 ALTER TABLE auditoria.solicitud_datos_personales
   ADD CONSTRAINT fk_solicitud_datos_personales_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE auditoria.tarjeta_de_tablero DROP CONSTRAINT IF EXISTS fk_tarjeta_de_tablero_tablero_id;
+ALTER TABLE auditoria.tarjeta_de_tablero
+  ADD CONSTRAINT fk_tarjeta_de_tablero_tablero_id
+  FOREIGN KEY (tablero_id) REFERENCES auditoria.tablero (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE auditoria.ticket_soporte DROP CONSTRAINT IF EXISTS fk_ticket_soporte_asignado_a;
 ALTER TABLE auditoria.ticket_soporte

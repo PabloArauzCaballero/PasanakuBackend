@@ -318,8 +318,82 @@ viaja con la fila.
 el mínimo de privacidad y el valor se publicaría identificando a las personas que lo
 componen: un promedio de tres personas identifica a las tres.
 
+`margen` es solo de un importe: lo que aportaron todos menos los dos más grandes, en porcentaje del
+más grande. Si es chico, una sola persona puso casi todo y otra que participó podría calcular
+cuánto; las áreas no lo ven (ADR-098). Vacío si no se midió. No sale de `auditoria`.
+
+`unidad` es la moneda cuando el indicador es un importe, y forma parte de la unicidad:
+un mismo indicador tiene una fila por moneda en el mismo período. No se suman.
+
+`cantidad_correcciones` cuenta cuántas veces el servicio dueño recalculó ese período y dio otra
+cosa; 0 es el primer valor. Se muestra la corrección más alta y las anteriores quedan
+guardadas, porque alguien ya pudo tomar una decisión con ellas.
+
 **Por qué debe existir.** Sin KPIs persistidos no hay serie temporal, y sin serie
 temporal no hay tendencia — solo fotos sueltas.
+
+---
+
+### `IndicadorPublicado` / `indicador_publicado`
+
+**Qué es.** Lo que ven las áreas de cada indicador que tiene personas detrás: un valor por mes,
+publicado una semana después del cierre, y el del año, que es la suma de esos meses.
+
+**Para qué sirve (negocio).** Que ningún tablero, reporte o descarga delate lo que hizo una
+persona, tampoco restando. Tesorería, Contabilidad y Auditoría no pasan por acá: ya ven cada
+movimiento en el libro.
+
+**Por qué debe existir.** Lo publicado no cambia nunca. Si después se reversa una operación,
+cuenta en el mes en que se reversó.
+
+---
+
+### `Tablero` / `tablero` — Política configurable
+
+**Qué es.** Un tablero que armó una persona del backoffice: su nombre, quién lo hizo y si mira el día,
+el mes o el año.
+
+**Para qué sirve (negocio).** Que cada cargo junte en una pantalla los números que mira todos los días,
+sin pedírselo a sistemas.
+
+**Por qué debe existir.** Guarda solo el armado. No tiene valores ni permisos: los números salen cada vez
+de donde salen los demás, así que compartir un tablero no le muestra a nadie algo que no podía ver.
+
+---
+
+### `TarjetaDeTablero` / `tarjeta_de_tablero`
+
+**Qué es.** Un indicador dentro de un tablero: cuál, en qué lugar y con qué gráfico.
+
+**Para qué sirve (negocio).** Es lo que la persona elige al armarlo.
+
+**Por qué debe existir.** El indicador se guarda por su código del catálogo, nunca como fórmula o texto
+libre. Cada uno va una sola vez por tablero.
+
+---
+
+### `AreaDeTablero` / `area_de_tablero`
+
+**Qué es.** Con qué área se comparte un tablero.
+
+**Para qué sirve (negocio).** Que todas las personas de un área abran el mismo tablero.
+
+**Por qué debe existir.** Se comparte con quien tiene el permiso del área, no con una lista de nombres:
+quien cambia de cargo deja de verlo en el momento.
+
+---
+
+### `IndicadorSinValor` / `indicador_sin_valor`
+
+**Qué es.** Los períodos en que un indicador no tiene valor, con el motivo: no hubo
+datos, la muestra no alcanza, falta la fuente o esa foto ya no se puede reconstruir.
+
+**Para qué sirve (negocio).** Que un hueco en el tablero se explique. Mostrar cero
+diría que se midió y dio nada; no mostrar nada parece una falla de la pantalla.
+
+**Por qué debe existir.** `indicador_kpi` no admite un valor nulo. Manda lo calculado más
+tarde: si se reversaron todas las operaciones de un día ya publicado, el hueco retira el
+importe del tablero sin borrarlo. Por eso esta tabla se actualiza y la otra solo agrega.
 
 ---
 

@@ -1895,6 +1895,11 @@ components:
           description: >-
             Quien consulta organiza el grupo, el grupo esta en ABIERTO_A_INSCRIPCION, alcanza
             minimoParaIniciar y no hay cupos RESERVADO. Lo que decide es el servidor al iniciar.
+        iniciado:
+          type: boolean
+          description: >-
+            El grupo ya empezo: abrio su primer periodo. Un grupo iniciado sigue en `estado` CONFORMADO, asi que
+            CONFORMADO con `iniciado` verdadero es un grupo en curso. Sigue verdadero cuando termina.
         reglamento:
           $ref: '#/components/schemas/ReglamentoParaFirmar'
           description: La version vigente; viene cuando debeFirmar o reglamentoPendienteDeAceptar

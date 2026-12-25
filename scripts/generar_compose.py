@@ -41,6 +41,10 @@ COMUNES = {
     # Tableros: relleno de indicadores al arrancar (meses y dias cerrados hacia atras).
     "INDICADORES_RELLENO_MESES": "13",
     "INDICADORES_RELLENO_DIAS": "35",
+    # auditoria (ADR-098): los cargos que ven los importes de cada periodo porque ya ven el libro contable.
+    "TABLEROS_CARGOS_QUE_VEN_EL_LIBRO": "TESORERIA,CONTABILIDAD,AUDITOR_INTERNO,AUDITOR_READONLY",
+    # auditoria (ADR-098): el p de la regla del p %. En produccion se carga otro valor en Coolify y no se escribe en el repo.
+    "TABLEROS_MARGEN_MINIMO": "25",
     # SLO de disponibilidad de todos los servicios (decision del 2026-10-29); el mismo default que application.yml.
     "SALUD_OBJETIVO_SLO": "99.5",
     "PROMETHEUS_URL": "http://prometheus:9090",
@@ -463,6 +467,8 @@ VARIABLES_SIN_PLACEHOLDER = {
 COMUNES_DESPLEGADO = {
     "INDICADORES_RELLENO_MESES": "${INDICADORES_RELLENO_MESES:-13}",
     "INDICADORES_RELLENO_DIAS": "${INDICADORES_RELLENO_DIAS:-35}",
+    "TABLEROS_CARGOS_QUE_VEN_EL_LIBRO": "${TABLEROS_CARGOS_QUE_VEN_EL_LIBRO:-TESORERIA,CONTABILIDAD,AUDITOR_INTERNO,AUDITOR_READONLY}",
+    "TABLEROS_MARGEN_MINIMO": "${TABLEROS_MARGEN_MINIMO:-25}",
     "SALUD_OBJETIVO_SLO": "${SALUD_OBJETIVO_SLO:-99.5}",
     # L4 (2026-12-12): el Prometheus del mismo stack (servicio `prometheus` de este compose). Se puede pisar desde
     # Coolify; vaciarla deja el tablero de sistemas en «fuente no disponible».

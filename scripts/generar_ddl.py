@@ -82,6 +82,11 @@ OPCIONALES = {}
 # SALVO que su DEFAULT sea una constante (COLUMNAS_AGREGADAS_CON_DEFECTO): desde
 # PostgreSQL 11 eso solo toca el catalogo, no reescribe la tabla ni falla por filas viejas.
 COLUMNAS_AGREGADAS_CON_DEFECTO = {
+    # 2026-12-25 · ADR-098: las veces que se corrigio un indicador. 0 en las filas de antes: nunca se corrigieron.
+    ("indicador_kpi", "cantidad_correcciones"),
+    # 2026-12-25 · ADR-098: FALSE en las filas de antes; ninguna se publica a las areas, porque no contaban personas.
+    ("indicador_kpi", "es_saldo"),
+    ("indicador_kpi", "solo_libro"),
     # 2026-12-25 · R-GAR-21: como se entero la persona. Las constancias de antes nacieron todas de un aviso guardado.
     ("constancia_aviso_expediente", "origen"),
     # 2026-12-04 · CORR-C H5: la marca que impide que el vencimiento libere una retencion
@@ -97,6 +102,13 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · ADR-098: de quien es la cuota, para contar personas sin esperar una orden de cobro. NULL en las de antes.
+    # No se llama usuario_id a proposito: ese nombre enciende la seguridad por fila de R-SEG y aportes dejaria de ver las cuotas.
+    ("obligacion_aporte", "titular_usuario_id"),
+    # 2026-12-25 · ADR-098: personas distintas detras de un indicador. NULL en las filas de antes: no se contaban.
+    ("indicador_kpi", "personas"),
+    # 2026-12-25 · ADR-098, regla del p %. NULL en las filas de antes y en lo que no es un importe: no se midio.
+    ("indicador_kpi", "margen"),
     # 2026-12-25 · CU-189 (P2 de R3): las versiones que ya mandaron el error, para no marcarlo «reaparecido» de mas. NULL en
     # las filas de antes: ahi cuenta la ultima version conocida.
     ("grupo_error_cliente", "versiones_vistas"),
@@ -1283,6 +1295,12 @@ BORRABLES = {
                    "cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta"),
     "sesion_error_cliente": ("auditoria", "ErroresDeClienteRepositorio.olvidarSesiones (CU-189)",
                              "detalle técnico con plazo de conservación; el total queda en grupo_error_cliente"),
+    "tablero": ("auditoria", "TableroRepositorio.borrar (CU-240)",
+                "preferencia de pantalla: sin valores ni permisos; lo compartido queda en bitacora_evento"),
+    "tarjeta_de_tablero": ("auditoria", "TableroRepositorio.cambiar/borrar (CU-240)",
+                           "que indicadores muestra un tablero: se reemplazan enteros al guardarlo"),
+    "area_de_tablero": ("auditoria", "TableroRepositorio.compartir/borrar (CU-241)",
+                        "cada cambio de areas queda en bitacora_evento"),
     "reaccion_chat": ("conversaciones", "ReaccionRepositorio.quitar (CU-154)",
                       "quien reaccionó quita la suya; que la puso y la quitó queda en evento_conversacion"),
 }

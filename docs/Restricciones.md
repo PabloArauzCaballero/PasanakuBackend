@@ -423,6 +423,10 @@ CREATE TRIGGER tg_caso_investigacion_lft_sellado
 ALTER TABLE saldo_diario_billetera
   ADD CONSTRAINT uq_saldo_diario_cuenta_fecha UNIQUE (cuenta_billetera_id, fecha);
 
+-- ADR-098 · la unicidad de un indicador suma la unidad (una fila por moneda) y la correccion. La nueva la genera el modelo
+-- desde <<UQ+...>> en 30_indices; aca se retira la vieja, que descartaba en silencio la segunda moneda y la correccion.
+DROP INDEX IF EXISTS auditoria.uq_indicador_kpi_dimension_dimension_id_periodo_defini_d9c645;
+
 -- R-AUD-08 · no se depura antes de tiempo
 ALTER TABLE expediente_cliente
   ADD CONSTRAINT ck_expediente_retencion_futura

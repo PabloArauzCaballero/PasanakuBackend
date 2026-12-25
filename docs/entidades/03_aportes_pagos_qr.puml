@@ -82,6 +82,7 @@ package "Obligacion de Aporte" {
     - periodoId: UUID
     - cupoId: UUID
     - participanteId: UUID
+    - titularUsuarioId: UUID <<de quien es la cuota; lo dice grupos al abrir el periodo. Vacio en las que se generaron por otro camino>>
     - tipo: TipoObligacion
     - montoEsperado: Decimal
     - moneda: String
@@ -742,6 +743,7 @@ entity "obligacion_aporte" as oblig {
   fecha_fin_gracia : DATE
   fecha_pago_efectivo : TIMESTAMPTZ <<NULL>>
   dias_mora : SMALLINT
+  titular_usuario_id : UUID <<NULL>>
   version : INTEGER
 }
 

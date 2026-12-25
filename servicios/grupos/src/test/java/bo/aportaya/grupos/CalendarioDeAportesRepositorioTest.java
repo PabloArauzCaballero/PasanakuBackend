@@ -63,6 +63,26 @@ class CalendarioDeAportesRepositorioTest extends BaseDeCU59 {
     }
 
     @Test
+    @DisplayName(
+            "cada cupo trae a su persona; quien no la puede ver recibe el mismo cupo sin ella, nunca un cupo menos (limite)")
+    void laPersonaNoQuitaElCupo() {
+        UUID grupo = fixtura.grupoConformado(3);
+        fixtura.participantesConCupo(grupo, 3);
+        UUID periodo = fixtura.periodo(grupo, 2, new BigDecimal("1500.00"));
+
+        assertThat(calendario(periodo).orElseThrow().cupos()).hasSize(3).allSatisfy(c -> assertThat(c.usuarioId())
+                .isPresent());
+        // Una persona ajena al grupo, con el rol del servicio y la seguridad por fila puesta.
+        var ajena = transaccion.execute(t -> {
+            dsl.execute("SET LOCAL ROLE svc_grupos");
+            return new Datos(dsl)
+                    .conContexto(contexto(), d -> new CalendarioDeAportesRepositorio().deLosCupos(d, periodo));
+        });
+        assertThat(ajena.orElseThrow().cupos()).hasSize(3).allSatisfy(c -> assertThat(c.usuarioId())
+                .isEmpty());
+    }
+
+    @Test
     @DisplayName("un cupo LIBRE o RESERVADO no aporta: solo los OCUPADOS con titular entran al calendario (limite)")
     void soloLosCuposOcupadosAportan() {
         UUID grupo = fixtura.grupoConformado(4);

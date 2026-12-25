@@ -27,6 +27,7 @@ public class CalendarioDeObligacionesRepositorio {
             UUID periodoId,
             UUID cupoId,
             UUID participanteId,
+            Optional<UUID> usuarioId,
             Optional<UUID> politicaMoraId,
             Dinero monto,
             LocalDate vencimiento,
@@ -48,9 +49,10 @@ public class CalendarioDeObligacionesRepositorio {
                         INSERT INTO aportes.obligacion_aporte
                             (id, grupo_id, periodo_id, cupo_id, participante_id, politica_mora_id, tipo,
                              monto_esperado, moneda, monto_pagado, monto_recargo, monto_condonado,
-                             monto_cubierto_garantia, estado, fecha_vencimiento, fecha_fin_gracia, dias_mora, version)
+                             monto_cubierto_garantia, estado, fecha_vencimiento, fecha_fin_gracia, dias_mora, version,
+                             titular_usuario_id)
                         VALUES (?, ?, ?, ?, ?, ?, 'APORTE_PERIODICO',
-                                ?, ?, 0, 0, 0, 0, 'PENDIENTE', ?, ?, 0, 0)
+                                ?, ?, 0, 0, 0, 0, 'PENDIENTE', ?, ?, 0, 0, ?)
                         ON CONFLICT DO NOTHING
                         RETURNING id
                         """,
@@ -63,8 +65,23 @@ public class CalendarioDeObligacionesRepositorio {
                         DSL.val(n.monto().monto(), SQLDataType.NUMERIC(14, 2)),
                         DSL.val(n.monto().moneda().name(), SQLDataType.CHAR(3)),
                         DSL.val(n.vencimiento(), SQLDataType.LOCALDATE),
-                        DSL.val(n.finDeGracia(), SQLDataType.LOCALDATE))
+                        DSL.val(n.finDeGracia(), SQLDataType.LOCALDATE),
+                        DSL.val(n.usuarioId().orElse(null), SQLDataType.UUID))
                 .map(r -> r.get(0, UUID.class));
+    }
+
+    /** La cuota ya existia sin saber de quien es (la abrio {@code grupo_iniciado} u operaciones): se completa una vez. */
+    public void anotarDeQuienEs(DSLContext dsl, UUID periodoId, UUID cupoId, UUID participanteId, UUID usuarioId) {
+        dsl.execute(
+                """
+                UPDATE aportes.obligacion_aporte SET titular_usuario_id = ?
+                 WHERE periodo_id = ? AND cupo_id = ? AND participante_id = ? AND tipo = 'APORTE_PERIODICO'
+                   AND titular_usuario_id IS NULL
+                """,
+                usuarioId,
+                periodoId,
+                cupoId,
+                participanteId);
     }
 
     /** Todas las obligaciones periodicas vigentes del periodo, en un orden estable. */

@@ -1147,6 +1147,200 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /indicadores/disponibles:
+    get:
+      operationId: listarIndicadoresDisponibles  # CU-240
+      summary: Los indicadores que puede poner en un tablero quien pregunta
+      description: >-
+        Solo los de las areas que ya ve. Sin paginar porque es un catalogo cerrado y corto.
+      responses:
+        '200':
+          description: Los indicadores, por codigo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IndicadoresDisponibles' }
+        '403':
+          description: Sin permiso de tablero, o no es quien lo armo (AP-CU240-05 AJENO)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/tableros:
+    get:
+      operationId: listarTableros  # CU-240
+      summary: Los tableros propios y los compartidos con sus areas
+      description: >-
+        Los propios primero. Trae el armado, nunca valores.
+      parameters:
+        - { name: pagina, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+        - { name: limite, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: Una pagina
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeTableros' }
+        '403':
+          description: Sin permiso de tablero, o no es quien lo armo (AP-CU240-05 AJENO)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+    post:
+      operationId: crearTablero  # CU-240
+      summary: Guarda un tablero nuevo
+      description: >-
+        Guarda el armado. Los valores salen siempre de `GET /indicadores`. Repetir la clave devuelve el mismo tablero.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaTableroNuevo' }
+      responses:
+        '201':
+          description: El tablero
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tablero' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU240-02 INDICADOR_NO_DISPONIBLE · AP-CU240-04 DEMASIADOS_TABLEROS · AP-CU241-01 EL_AREA_NO_LO_VE
+        '403':
+          description: Sin permiso de tablero, o no es quien lo armo (AP-CU240-05 AJENO)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/tableros/{tableroId}:
+    get:
+      operationId: verTablero  # CU-240
+      summary: Un tablero propio o compartido
+      description: >-
+        404 AP-CU240-01 si no existe o no se comparte con quien pregunta. Las tarjetas que no puede ver vienen marcadas.
+      parameters:
+        - { name: tableroId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: El tablero
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tablero' }
+        '403':
+          description: Sin permiso de tablero, o no es quien lo armo (AP-CU240-05 AJENO)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+    put:
+      operationId: cambiarTablero  # CU-240
+      summary: Cambia un tablero propio
+      description: >-
+        Reemplaza nombre, periodo y tarjetas. 409 AP-CU240-03 si alguien lo cambio despues de leerlo.
+      parameters:
+        - { name: tableroId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaTableroCambiado' }
+      responses:
+        '200':
+          description: El tablero
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tablero' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU240-02 INDICADOR_NO_DISPONIBLE · AP-CU240-04 DEMASIADOS_TABLEROS · AP-CU241-01 EL_AREA_NO_LO_VE
+        '403':
+          description: Sin permiso de tablero, o no es quien lo armo (AP-CU240-05 AJENO)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+    delete:
+      operationId: borrarTablero  # CU-240
+      summary: Borra un tablero propio
+      description: >-
+        Deja de verlo tambien el area con que se compartia. 409 AP-CU240-03 si cambio despues de leerlo.
+      parameters:
+        - { name: tableroId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: version, in: query, required: true, description: La version leida, schema: { type: integer, minimum: 1, maximum: 2147483646 } }
+      responses:
+        '204':
+          description: Borrado
+        '403':
+          description: Sin permiso de tablero, o no es quien lo armo (AP-CU240-05 AJENO)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/tableros/{tableroId}/copias:
+    post:
+      operationId: copiarTablero  # CU-240
+      summary: Copia un tablero propio o compartido
+      description: >-
+        La copia es de quien la pide, sin compartir, y solo con los indicadores que puede ver.
+      parameters:
+        - { name: tableroId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '201':
+          description: La copia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tablero' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU240-02 INDICADOR_NO_DISPONIBLE (no puede ver ninguno) · AP-CU240-04 DEMASIADOS_TABLEROS
+        '403':
+          description: Sin permiso de tablero, o no es quien lo armo (AP-CU240-05 AJENO)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/tableros/{tableroId}/areas:
+    put:
+      operationId: compartirTablero  # CU-241
+      summary: Elige con que areas se comparte un tablero propio
+      description: >-
+        La lista completa: vacia deja de compartirlo. Solo con areas que ya ven todos sus indicadores.
+      parameters:
+        - { name: tableroId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCompartirTablero' }
+      responses:
+        '200':
+          description: El tablero
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tablero' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU241-01 EL_AREA_NO_LO_VE
+        '403':
+          description: Sin permiso de tablero, o no es quien lo armo (AP-CU240-05 AJENO)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/tableros/{tableroId}/dueno:
+    put:
+      operationId: tomarTablero  # CU-241
+      summary: La jefatura de un area se hace cargo de un tablero que se comparte con ella
+      description: >-
+        Para que no quede huerfano si quien lo armo se fue o cambio de area. Pasa a ser de quien lo pide y queda en la bitacora.
+      parameters:
+        - { name: tableroId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: version, in: query, required: true, description: La version leida, schema: { type: integer, minimum: 1, maximum: 2147483646 } }
+      responses:
+        '200':
+          description: El tablero, ya propio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tablero' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU240-04 DEMASIADOS_TABLEROS
+        '403':
+          description: Sin TABLERO_COMPARTIR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -1158,6 +1352,85 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    GranularidadDeTablero: { type: string, enum: [DIA, MES, ANIO] }
+    FormaDeTarjeta: { type: string, enum: [CIFRA, LINEA, BARRAS, TABLA] }
+    AreaDeTablero: { type: string, enum: [FINANCIERO, COMERCIAL, SISTEMAS] }
+    EntradaTarjeta:
+      type: object
+      additionalProperties: false
+      required: [codigo, forma]
+      properties:
+        codigo: { type: string, maxLength: 40, pattern: '^[A-Z][A-Z0-9_]*$' }
+        forma: { $ref: '#/components/schemas/FormaDeTarjeta' }
+    EntradaTableroNuevo:
+      type: object
+      additionalProperties: false
+      required: [nombre, granularidad, tarjetas]
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 60, pattern: '^[^\x00-\x1F\x7F]*[^\s\x00-\x1F\x7F][^\x00-\x1F\x7F]*$' }
+        granularidad: { $ref: '#/components/schemas/GranularidadDeTablero' }
+        tarjetas: { type: array, minItems: 1, maxItems: 24, items: { $ref: '#/components/schemas/EntradaTarjeta' } }
+    EntradaTableroCambiado:
+      type: object
+      additionalProperties: false
+      required: [nombre, granularidad, tarjetas, version]
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 60, pattern: '^[^\x00-\x1F\x7F]*[^\s\x00-\x1F\x7F][^\x00-\x1F\x7F]*$' }
+        granularidad: { $ref: '#/components/schemas/GranularidadDeTablero' }
+        tarjetas: { type: array, minItems: 1, maxItems: 24, items: { $ref: '#/components/schemas/EntradaTarjeta' } }
+        version: { type: integer, minimum: 1, maximum: 2147483646 }
+    EntradaCompartirTablero:
+      type: object
+      additionalProperties: false
+      required: [areas, version]
+      properties:
+        areas: { type: array, maxItems: 10, items: { $ref: '#/components/schemas/AreaDeTablero' } }
+        version: { type: integer, minimum: 1, maximum: 2147483646 }
+    TarjetaDeTablero:
+      type: object
+      additionalProperties: false
+      required: [codigo, forma, sinPermiso]
+      properties:
+        codigo: { type: string }
+        forma: { $ref: '#/components/schemas/FormaDeTarjeta' }
+        sinPermiso: { type: boolean, description: Quien pregunta no puede ver este indicador }
+    Tablero:
+      type: object
+      additionalProperties: false
+      required: [id, nombre, granularidad, propio, tarjetas, areas, version, actualizadoEn]
+      properties:
+        id: { type: string, format: uuid }
+        nombre: { type: string }
+        granularidad: { $ref: '#/components/schemas/GranularidadDeTablero' }
+        propio: { type: boolean, description: Lo armo quien pregunta y puede cambiarlo }
+        tarjetas: { type: array, items: { $ref: '#/components/schemas/TarjetaDeTablero' } }
+        areas: { type: array, items: { $ref: '#/components/schemas/AreaDeTablero' } }
+        version: { type: integer }
+        actualizadoEn: { type: string, format: date-time }
+    PaginaDeTableros:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, limite, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Tablero' } }
+        pagina: { type: integer }
+        limite: { type: integer }
+        total: { type: integer }
+    IndicadorDisponible:
+      type: object
+      additionalProperties: false
+      required: [codigo, familia, formula, areas]
+      properties:
+        codigo: { type: string }
+        familia: { type: string }
+        areas: { type: array, description: Que areas lo ven, items: { $ref: '#/components/schemas/AreaDeTablero' } }
+        formula: { type: string, description: Como se calcula, en palabras }
+    IndicadoresDisponibles:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/IndicadorDisponible' } }
     CatalogoDeDatos:
       type: object
       additionalProperties: false
@@ -1791,7 +2064,31 @@ components:
         dimensionId: { type: string, format: uuid }
         indicadores:
           type: array
+          description: >-
+            Un importe trae una entrada por moneda, con el mismo `codigo` y distinta
+            `unidad`. No se suman.
           items: { $ref: '#/components/schemas/Indicador' }
+        sinValor:
+          type: array
+          description: >-
+            Los indicadores que no tienen valor en el periodo y se sabe por que. Uno
+            que no esta aca ni en `indicadores` todavia no fue informado por su dueño.
+          items: { $ref: '#/components/schemas/IndicadorSinValor' }
+    IndicadorSinValor:
+      type: object
+      additionalProperties: false
+      required: [codigo, motivo, calculadoEn]
+      properties:
+        codigo: { type: string, maxLength: 40 }
+        motivo:
+          type: string
+          enum: [SIN_DATOS, MUESTRA_INSUFICIENTE, NO_IMPLEMENTADO, FUENTE_NO_CONFIGURADA, SIN_HISTORIA]
+        corregido:
+          type: boolean
+          description: >-
+            Verdadero si antes se habia publicado un valor de ese periodo: sus operaciones
+            se reversaron.
+        calculadoEn: { type: string, format: date-time }
     Indicador:
       type: object
       additionalProperties: false
@@ -1820,11 +2117,14 @@ components:
         variacionPeriodoAnterior:
           type: string
           description: >-
-            Ausente en un indicador sin historia. Sin periodo anterior no hay
-            comparacion, y un cero fingido afirmaria que se mantuvo igual.
+            Contra el periodo inmediatamente anterior. Ausente si ese periodo no tiene
+            valor, se calculo con otra version de la definicion o esta por debajo de su
+            minimo de casos: un cero fingido afirmaria que se mantuvo igual.
         serie:
           type: array
-          description: Los periodos anteriores, del mas viejo al mas nuevo.
+          description: >-
+            Los periodos anteriores de la MISMA granularidad, del mas viejo al mas
+            nuevo. Un periodo sin foto, o por debajo de su minimo de casos, no viene.
           items:
             type: object
             additionalProperties: false
@@ -1832,6 +2132,12 @@ components:
             properties:
               periodo: { type: string }
               valor: { type: string }
+              definicionVersion:
+                type: string
+                maxLength: 20
+                description: >-
+                  Con que version se calculo ese punto. Si cambia de un punto a otro,
+                  ahi hay un corte: los dos valores no se comparan.
         familia:
           type: string
           enum: [NEGOCIO, RIESGO, CUMPLIMIENTO, OPERACION, FINANZAS]
@@ -1851,14 +2157,39 @@ components:
         suprimidoPorPrivacidad:
           type: boolean
           description: >-
-            Verdadero cuando la muestra no alcanza el minimo de la definicion. Un
-            promedio de tres personas identifica a las tres (R-SEG-03).
+            Verdadero cuando mostrarlo identificaria a alguien (R-SEG-03, ADR-098).
+            `motivoOculto` dice por que.
+        motivoOculto:
+          type: string
+          enum: [SOLO_LIBRO, SOLO_POR_MES, FALTAN_MESES, POCAS_PERSONAS, SIN_MEDIR, UNA_PARTE_DOMINA, TODAVIA_NO, FUERA_DE_PLAZO]
+          description: >-
+            Solo si `suprimidoPorPrivacidad`. SOLO_LIBRO: es un saldo o combina saldos, y lo ven los cargos
+            que ya ven el libro contable. SOLO_POR_MES: el dia no se publica, el mes si.
+            FALTAN_MESES: el año sale con sus doce meses publicados. POCAS_PERSONAS: detras hay
+            menos personas distintas que `minimoCasos`. SIN_MEDIR: el servicio no dijo cuantas
+            personas hay detras, y no va a salir. UNA_PARTE_DOMINA: una sola persona puso
+            casi todo el importe. TODAVIA_NO: se publica una semana
+            despues del cierre. FUERA_DE_PLAZO: se calculo despues de esa semana, y lo que se
+            decidio al publicar no cambia.
         casos:
           type: integer
-          description: Tamano de la muestra, para poder explicar la supresion.
+          description: >-
+            Tamano de la muestra. AUSENTE si el valor se suprimio: en un conteo, los
+            casos son el valor.
         minimoCasos:
           type: integer
-          description: El piso que fija la definicion del indicador.
+          description: El piso de personas distintas que fija la definicion del indicador.
+        corregido:
+          type: boolean
+          description: >-
+            Verdadero si el dueño recalculo el periodo despues de publicarlo y dio otro
+            valor. `calculadoEn` es la fecha de la correccion.
+        datosDesde:
+          type: string
+          maxLength: 10
+          description: >-
+            El primer periodo de esta granularidad con un valor que quien pregunta puede ver.
+            Lo anterior no es cero: no se midio o no se publico. Ausente si el valor se suprimio.
         calculadoEn: { type: string, format: date-time }
 
     PaginaDeBitacora:

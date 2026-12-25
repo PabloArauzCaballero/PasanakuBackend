@@ -26,7 +26,7 @@
    "descripcion": "Aportes, Pagos QR y Conciliación. Que \"pagué\" signifique \"el banco lo confirmó\".",
    "tablas": 26,
    "tablasDeNegocio": 22,
-   "columnas": 252,
+   "columnas": 253,
    "relaciones": 40,
    "appendOnly": 6,
    "conDatosPersonales": 1,
@@ -35,11 +35,11 @@
   {
    "nombre": "auditoria",
    "descripcion": "Auditoría, Reportes y Cumplimiento. Poder demostrar todo lo anterior ante un reclamo o un regulador.",
-   "tablas": 24,
-   "tablasDeNegocio": 20,
-   "columnas": 255,
-   "relaciones": 16,
-   "appendOnly": 3,
+   "tablas": 29,
+   "tablasDeNegocio": 25,
+   "columnas": 291,
+   "relaciones": 19,
+   "appendOnly": 4,
    "conDatosPersonales": 0,
    "servicio": "auditoria"
   },
@@ -2766,6 +2766,16 @@
      "negocio": "Atributo que representa dias mora en el modelo de obligacion_aporte.",
      "origenNegocio": "convencion",
      "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "titular_usuario_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de titular usuario en obligacion_aporte.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -5708,6 +5718,78 @@
    ]
   },
   {
+   "tabla": "area_de_tablero",
+   "esquema": "auditoria",
+   "tipo": "NEGOCIO",
+   "modulo": "09",
+   "nombreModulo": "Auditoría, Reportes y Cumplimiento",
+   "servicio": "auditoria",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Con qué área se comparte un tablero.",
+    "negocio": "Que todas las personas de un área abran el mismo tablero.",
+    "porQue": "Se comparte con quien tiene el permiso del área, no con una lista de nombres: quien cambia de cargo deja de verlo en el momento."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tablero_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "tablero",
+     "negocio": "Referencia por clave foránea a la entidad tablero.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a tablero, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "auditoria"
+    },
+    {
+     "nombre": "area",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa area en el modelo de area_de_tablero.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "tablero_id",
+      "tabla": "tablero",
+      "esquema": "auditoria",
+      "columnaDestino": "id",
+      "restriccion": "fk_area_de_tablero_tablero_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de tablero.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "catalogo_operativo",
    "esquema": "auditoria",
    "tipo": "NEGOCIO",
@@ -6006,10 +6088,20 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
+     },
+     {
+      "columna": "definicion_indicador_id",
+      "tabla": "indicador_publicado",
+      "esquema": "auditoria",
+      "columnaDestino": "id",
+      "restriccion": "fk_indicador_publicado_definicion_indicador_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
      }
     ]
    },
-   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian indicador_kpi.",
+   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian indicador_kpi, indicador_publicado.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -6034,6 +6126,11 @@
        "operationId": "listarEndpointsDelDia"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-240",
+     "titulo": "Armar un tablero propio",
+     "endpoints": []
     }
    ]
   },
@@ -8033,7 +8130,7 @@
    "appendOnly": true,
    "negocio": {
     "queEs": "Los indicadores de negocio de la plataforma, por dimensión y período.",
-    "negocio": "Los cuatro códigos de ejemplo son exactamente los que definen la salud del negocio:\n- TASA_MOROSIDAD_GLOBAL: el indicador más importante. Si sube sostenidamente, el modelo no funciona.\n- GRUPOS_ACTIVOS y MONTO_ADMINISTRADO: escala.\n- TASA_CONCILIACION_AUTOMATICA: eficiencia operativa. Si baja, hay más trabajo manual y más riesgo.\n\nmeta y variacionPeriodoAnterior convierten el dato en gestión: no importa el valor absoluto, importa si va hacia donde tiene que ir. dimension (global / por grupo / por organizador) permite el mismo indicador a tres niveles, que es como se detecta que la morosidad global es aceptable pero está concentrada en los grupos de un organizador específico. provisorio acompaña al número y no se deduce al consultarlo. Un indicador calculado sobre un período cuyos cierres todavía no cuadraron es una opinión, y quien lo calculó es el único que sabe si cuadraron. Deducirlo al publicar obligaría a auditoría a mirar el esquema de nucleo-financiero, que no puede: por eso el dato viaja con la fila. casos es el tamaño de la muestra con la que se calculó. Sin él no se puede aplicar el mínimo de privacidad y el valor se publicaría identificando a las personas que lo componen: un promedio de tres personas identifica a las tres.",
+    "negocio": "Los cuatro códigos de ejemplo son exactamente los que definen la salud del negocio:\n- TASA_MOROSIDAD_GLOBAL: el indicador más importante. Si sube sostenidamente, el modelo no funciona.\n- GRUPOS_ACTIVOS y MONTO_ADMINISTRADO: escala.\n- TASA_CONCILIACION_AUTOMATICA: eficiencia operativa. Si baja, hay más trabajo manual y más riesgo.\n\nmeta y variacionPeriodoAnterior convierten el dato en gestión: no importa el valor absoluto, importa si va hacia donde tiene que ir. dimension (global / por grupo / por organizador) permite el mismo indicador a tres niveles, que es como se detecta que la morosidad global es aceptable pero está concentrada en los grupos de un organizador específico. provisorio acompaña al número y no se deduce al consultarlo. Un indicador calculado sobre un período cuyos cierres todavía no cuadraron es una opinión, y quien lo calculó es el único que sabe si cuadraron. Deducirlo al publicar obligaría a auditoría a mirar el esquema de nucleo-financiero, que no puede: por eso el dato viaja con la fila. casos es el tamaño de la muestra con la que se calculó. Sin él no se puede aplicar el mínimo de privacidad y el valor se publicaría identificando a las personas que lo componen: un promedio de tres personas identifica a las tres. margen es solo de un importe: lo que aportaron todos menos los dos más grandes, en porcentaje del más grande. Si es chico, una sola persona puso casi todo y otra que participó podría calcular cuánto; las áreas no lo ven (ADR-098). Vacío si no se midió. No sale de auditoria. unidad es la moneda cuando el indicador es un importe, y forma parte de la unicidad: un mismo indicador tiene una fila por moneda en el mismo período. No se suman. cantidad_correcciones cuenta cuántas veces el servicio dueño recalculó ese período y dio otra cosa; 0 es el primer valor. Se muestra la corrección más alta y las anteriores quedan guardadas, porque alguien ya pudo tomar una decisión con ellas.",
     "porQue": "Sin KPIs persistidos no hay serie temporal, y sin serie temporal no hay tendencia — solo fotos sueltas."
    },
    "reglas": [],
@@ -8171,6 +8268,56 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "personas",
+     "tipo": "INTEGER",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa personas en el modelo de indicador_kpi.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "margen",
+     "tipo": "DECIMAL(8,2)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa margen en el modelo de indicador_kpi.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(8,2), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "es_saldo",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Indicador booleano que señala si saldo en indicador_kpi.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, obligatoria, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "solo_libro",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa solo libro en el modelo de indicador_kpi.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cantidad_correcciones",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa cantidad correcciones en el modelo de indicador_kpi.",
+     "origenNegocio": "convencion",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "calculado_en",
      "tipo": "TIMESTAMPTZ",
      "nulable": false,
@@ -8199,7 +8346,7 @@
    "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de definicion_indicador.",
    "clasificacion": {
     "personales": 0,
-    "financieros": 0,
+    "financieros": 1,
     "secretos": 0,
     "derivados": 0
    },
@@ -8223,6 +8370,227 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "indicador_publicado",
+   "esquema": "auditoria",
+   "tipo": "NEGOCIO",
+   "modulo": "09",
+   "nombreModulo": "Auditoría, Reportes y Cumplimiento",
+   "servicio": "auditoria",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "Lo que ven las áreas de cada indicador que tiene personas detrás: un valor por mes, publicado una semana después del cierre, y el del año, que es la suma de esos meses.",
+    "negocio": "Que ningún tablero, reporte o descarga delate lo que hizo una persona, tampoco restando. Tesorería, Contabilidad y Auditoría no pasan por acá: ya ven cada movimiento en el libro.",
+    "porQue": "Lo publicado no cambia nunca. Si después se reversa una operación, cuenta en el mes en que se reversó."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "definicion_indicador_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "definicion_indicador",
+     "negocio": "Referencia por clave foránea a la entidad definicion_indicador.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a definicion_indicador, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "auditoria"
+    },
+    {
+     "nombre": "codigo",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Código mnemotécnico o identificador legible para operadores y personas usuarias.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "unidad",
+     "tipo": "VARCHAR(15)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa unidad en el modelo de indicador_publicado.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "periodo",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa periodo en el modelo de indicador_publicado.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "valor",
+     "tipo": "DECIMAL(16,4)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa valor en el modelo de indicador_publicado.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(16,4), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "casos",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa casos en el modelo de indicador_publicado.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "publicado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de publicado en indicador_publicado.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "definicion_indicador_id",
+      "tabla": "definicion_indicador",
+      "esquema": "auditoria",
+      "columnaDestino": "id",
+      "restriccion": "fk_indicador_publicado_definicion_indicador_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de definicion_indicador.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "indicador_sin_valor",
+   "esquema": "auditoria",
+   "tipo": "NEGOCIO",
+   "modulo": "09",
+   "nombreModulo": "Auditoría, Reportes y Cumplimiento",
+   "servicio": "auditoria",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Los períodos en que un indicador no tiene valor, con el motivo: no hubo datos, la muestra no alcanza, falta la fuente o esa foto ya no se puede reconstruir.",
+    "negocio": "Que un hueco en el tablero se explique. Mostrar cero diría que se midió y dio nada; no mostrar nada parece una falla de la pantalla.",
+    "porQue": "indicador_kpi no admite un valor nulo. Manda lo calculado más tarde: si se reversaron todas las operaciones de un día ya publicado, el hueco retira el importe del tablero sin borrarlo. Por eso esta tabla se actualiza y la otra solo agrega."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "codigo",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Código mnemotécnico o identificador legible para operadores y personas usuarias.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "periodo",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa periodo en el modelo de indicador_sin_valor.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "unidad",
+     "tipo": "VARCHAR(15)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa unidad en el modelo de indicador_sin_valor.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(25)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(25), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "reconstruible",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa reconstruible en el modelo de indicador_sin_valor.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "calculado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de calculado en indicador_sin_valor.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "politica_retencion",
@@ -9498,6 +9866,228 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "tablero",
+   "esquema": "auditoria",
+   "tipo": "NEGOCIO",
+   "modulo": "09",
+   "nombreModulo": "Auditoría, Reportes y Cumplimiento",
+   "servicio": "auditoria",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Un tablero que armó una persona del backoffice: su nombre, quién lo hizo y si mira el día, el mes o el año.",
+    "negocio": "Que cada cargo junte en una pantalla los números que mira todos los días, sin pedírselo a sistemas.",
+    "porQue": "Guarda solo el armado. No tiene valores ni permisos: los números salen cada vez de donde salen los demás, así que compartir un tablero no le muestra a nadie algo que no podía ver."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "dueno_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de dueno en tablero.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, restricción única, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "nombre",
+     "tipo": "VARCHAR(60)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Nombre descriptivo de la entidad para visualización y referencia en el sistema.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(60), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "granularidad",
+     "tipo": "VARCHAR(5)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa granularidad en el modelo de tablero.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(5), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "creado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal UTC en que el registro fue creado en la base de datos.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "actualizado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal UTC de la última modificación aplicada sobre este registro.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "version",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Número de versión para control de concurrencia optimista y auditoría de modificaciones.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": [
+     {
+      "columna": "tablero_id",
+      "tabla": "tarjeta_de_tablero",
+      "esquema": "auditoria",
+      "columnaDestino": "id",
+      "restriccion": "fk_tarjeta_de_tablero_tablero_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "tablero_id",
+      "tabla": "area_de_tablero",
+      "esquema": "auditoria",
+      "columnaDestino": "id",
+      "restriccion": "fk_area_de_tablero_tablero_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian area_de_tablero, tarjeta_de_tablero.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "tarjeta_de_tablero",
+   "esquema": "auditoria",
+   "tipo": "NEGOCIO",
+   "modulo": "09",
+   "nombreModulo": "Auditoría, Reportes y Cumplimiento",
+   "servicio": "auditoria",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Un indicador dentro de un tablero: cuál, en qué lugar y con qué gráfico.",
+    "negocio": "Es lo que la persona elige al armarlo.",
+    "porQue": "El indicador se guarda por su código del catálogo, nunca como fórmula o texto libre. Cada uno va una sola vez por tablero."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tablero_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "tablero",
+     "negocio": "Referencia por clave foránea a la entidad tablero.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a tablero, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "auditoria"
+    },
+    {
+     "nombre": "orden",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa orden en el modelo de tarjeta_de_tablero.",
+     "origenNegocio": "convencion",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "codigo",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Código mnemotécnico o identificador legible para operadores y personas usuarias.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "forma",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa forma en el modelo de tarjeta_de_tablero.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "tablero_id",
+      "tabla": "tablero",
+      "esquema": "auditoria",
+      "columnaDestino": "id",
+      "restriccion": "fk_tarjeta_de_tablero_tablero_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de tablero.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "ticket_soporte",
@@ -12504,6 +13094,11 @@
     {
      "casoDeUso": "CU-197",
      "titulo": "Invitar operadores por correo y sembrar uno por rol",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-241",
+     "titulo": "Compartir un tablero con un área",
      "endpoints": []
     }
    ]
