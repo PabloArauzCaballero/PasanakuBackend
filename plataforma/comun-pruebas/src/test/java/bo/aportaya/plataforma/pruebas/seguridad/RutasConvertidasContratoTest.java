@@ -27,11 +27,22 @@ class RutasConvertidasContratoTest {
 
     private static final Path RAIZ = MapaDeSeguridad.delRepositorio().raiz();
 
-    private record Convertida(String servicio, String clase, String metodo, String permiso, Set<String> entraban) {
+    private record Convertida(
+            String servicio, String clase, String metodo, String permiso, Set<String> entraban, Set<String> tambien) {
         static Convertida de(String linea) {
             String[] partes = linea.split(" ");
             String[] ruta = partes[1].split("\\.");
-            return new Convertida(partes[0], ruta[0], ruta[1], partes[2], new TreeSet<>(List.of(partes[3].split(","))));
+            return new Convertida(
+                    partes[0],
+                    ruta[0],
+                    ruta[1],
+                    partes[2],
+                    lista(partes[3]),
+                    partes.length > 4 ? lista(partes[4].substring(1)) : Set.of());
+        }
+
+        private static Set<String> lista(String texto) {
+            return new TreeSet<>(List.of(texto.split(",")));
         }
     }
 
@@ -44,7 +55,9 @@ class RutasConvertidasContratoTest {
                     assertThat(concesiones.getOrDefault(c.permiso(), Set.of()))
                             .as("roles que tienen %s en la siembra", c.permiso())
                             .isEqualTo(c.entraban());
-                    assertThat(accesoDe(c)).isEqualTo("@Permiso(\"" + c.permiso() + "\")");
+                    Set<String> abren = new TreeSet<>(c.tambien());
+                    abren.add(c.permiso());
+                    assertThat(codigosDe(c)).as("codigos que abren la ruta").isEqualTo(abren);
                 }));
     }
 
@@ -56,19 +69,15 @@ class RutasConvertidasContratoTest {
         assertThat(rutas).isNotEmpty().doesNotHaveDuplicates();
     }
 
-    /** Todas las anotaciones de acceso del metodo, tal como estan escritas: un alternativo de mas tambien se ve. */
-    private static String accesoDe(Convertida c) {
-        String fuente = texto(archivoDe(c));
+    /** Todos los codigos que abren la ruta, tambien los de {@code @PermisoAlternativo}: uno de mas se ve. */
+    private static Set<String> codigosDe(Convertida c) {
         var metodo = Pattern.compile(
                         "((?:@\\w+(?:\\([^()]*\\))?\\s+)*)public\\s+[^;{}=()]*\\b" + c.metodo() + "\\s*\\(")
-                .matcher(fuente);
+                .matcher(texto(archivoDe(c)).replaceAll("(?m)^\\s*//.*$", " "));
         assertThat(metodo.find()).as("%s.%s existe", c.clase(), c.metodo()).isTrue();
-        return Pattern.compile("@(?:Permiso|PermisoAlternativo|Publico)\\b(?:\\([^()]*\\))?")
-                .matcher(metodo.group(1))
-                .results()
-                .map(r -> r.group())
-                .reduce((una, otra) -> una + " " + otra)
-                .orElse("sin permiso");
+        Set<String> codigos = new TreeSet<>();
+        Pattern.compile("\"([A-Z_]+)\"").matcher(metodo.group(1)).results().forEach(r -> codigos.add(r.group(1)));
+        return codigos;
     }
 
     private static Path archivoDe(Convertida c) {
