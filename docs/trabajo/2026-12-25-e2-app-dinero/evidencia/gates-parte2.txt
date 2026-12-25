@@ -15,3 +15,4 @@ test/billetera/operacion_en_duda_test.dart — «cerrar la app» destruye árbol
   sigue sin red            → no deja pagar; a las 24 h ofrece seguir después de mirar los movimientos
   otra persona             → no ve la duda ajena
 No cubierto: cerrar la app en un teléfono de verdad; servidor real.
+Después de esa corrida: AP-CU139-11 en la lista cerrada y un caso más de operación en duda (403 al volver). Corridas solo las suites tocadas: 66 ok 0 fallas.

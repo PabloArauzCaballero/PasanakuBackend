@@ -38,6 +38,9 @@ enum _Corte {
 
   /// Nunca hay respuesta: la app se cierra esperando.
   colgado,
+
+  /// Contesta otra cosa, que no habla del pago (sesión vencida).
+  sinSesion,
 }
 
 void main() {
@@ -70,6 +73,20 @@ void main() {
     );
     if (corte == _Corte.antesDePagar) return h.reject(sinRed, true);
     if (corte == _Corte.colgado) return;
+    if (corte == _Corte.sinSesion) {
+      return h.reject(
+        DioException.badResponse(
+          statusCode: 403,
+          requestOptions: o,
+          response: Response(
+            requestOptions: o,
+            statusCode: 403,
+            data: {'codigo': 'AP-SEG-01', 'mensaje': 'x', 'trazaId': 't'},
+          ),
+        ),
+        true,
+      );
+    }
     if (!cobros.containsKey(clave)) {
       if (cuerpo['evidenciaMfa'] == null) {
         return h.reject(
@@ -320,6 +337,30 @@ void main() {
       expect(find.textContaining('operación anterior'), findsNothing);
       expect(pagar, findsOneWidget);
       expect(await guardado(), isNotNull);
+    },
+  );
+
+  testWidgets(
+    'inválido: sale con el pago en duda, vuelve y responden 403 → sigue en duda, no «no se hizo»',
+    (t) async {
+      corte = _Corte.despuesDePagar;
+      await abrirLaApp(t);
+      await pagarConCodigo(t);
+      await cerrarLaApp(t);
+
+      corte = _Corte.sinSesion;
+      ahora = ahora.add(const Duration(minutes: 5));
+      await abrirLaApp(t);
+      expect(find.textContaining('Todavía no sabemos'), findsOneWidget);
+      expect(find.textContaining('no se hizo'), findsNothing);
+      expect(pagar, findsNothing);
+      expect(await guardado(), isNotNull);
+
+      corte = _Corte.no;
+      await t.tap(find.text('Comprobar de nuevo'));
+      await asentar(t);
+      expect(find.text('Tu operación anterior sí se hizo'), findsOneWidget);
+      expect(cobros, hasLength(1));
     },
   );
 }
