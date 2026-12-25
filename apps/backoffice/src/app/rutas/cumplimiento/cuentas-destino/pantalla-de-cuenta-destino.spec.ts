@@ -7,7 +7,7 @@ import { erroresInterceptor } from '../../../nucleo/errores.interceptor'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { idempotenciaInterceptor, olvidarIntentos } from '../../../nucleo/idempotencia.interceptor'
 import { Sesion } from '../../../nucleo/sesion'
-import { boton, CODIGO, CUENTA, EVIDENCIA, firmarCuenta, GW, llenar, MOTIVO, URL } from './cuenta-destino.pruebas'
+import { boton, CODIGO, CUENTA, EVIDENCIA, FILA, firmarCuenta, GW, llenar, MOTIVO, URL } from './cuenta-destino.pruebas'
 import { PantallaDeCuentaDestino } from './pantalla-de-cuenta-destino'
 import { textosCuentaDestino as T } from './textos'
 
@@ -26,6 +26,7 @@ describe('PantallaDeCuentaDestino · P-25 con step-up v2', () => {
 
   async function abrir() {
     const f = TestBed.createComponent(PantallaDeCuentaDestino)
+    f.componentRef.setInput('cuenta', FILA)
     f.detectChanges()
     await f.whenStable()
     return { f, el: f.nativeElement as HTMLElement }
@@ -41,8 +42,9 @@ describe('PantallaDeCuentaDestino · P-25 con step-up v2', () => {
 
   it('correcto: verifica con la firma atada a la cuenta y la evidencia en el cuerpo; dice desde cuándo puede cobrar', async () => {
     const { f, el } = await abrir()
-    expect(el.textContent).toContain(T.sinListado)
-    llenar(f, { cuenta: CUENTA.toUpperCase(), decision: 'VERIFICADA', motivo: MOTIVO, codigo: CODIGO })
+    expect(el.textContent).toContain('******6677') // la cuenta elegida está a la vista: no hay identificador que escribir
+    expect(el.querySelector('ap-campo')).toBeNull()
+    llenar(f, { decision: 'VERIFICADA', motivo: MOTIVO, codigo: CODIGO })
     await confirmarYFirmar(f, el, T.confirmar.VERIFICADA)
     firmarCuenta(http)
     const req = http.expectOne(URL)
@@ -57,14 +59,14 @@ describe('PantallaDeCuentaDestino · P-25 con step-up v2', () => {
 
   it('límite: sin respuesta conserva todo y la evidencia; el reintento no pide otro código y el servidor devuelve lo ya registrado', async () => {
     const { f, el } = await abrir()
-    llenar(f, { cuenta: CUENTA, decision: 'RECHAZADA', motivo: 'x'.repeat(300), codigo: CODIGO })
+    llenar(f, { decision: 'RECHAZADA', motivo: 'x'.repeat(300), codigo: CODIGO })
     await confirmarYFirmar(f, el, T.confirmar.RECHAZADA)
     firmarCuenta(http)
     http.expectOne(URL).flush(null, { status: 503, statusText: 'x' })
     await f.whenStable()
     f.detectChanges()
     expect(el.textContent).toContain(T.errores.sinConfirmar)
-    expect((el.querySelector('ap-campo input') as HTMLInputElement).value).toBe(CUENTA)
+    expect(el.textContent).toContain('******6677')
     expect((el.querySelector('textarea') as HTMLTextAreaElement).value).toHaveLength(300)
     await confirmarYFirmar(f, el, 'Volver a intentar', T.confirmar.RECHAZADA)
     http.expectNone(`${GW}/sesiones/desafios`)
@@ -81,7 +83,6 @@ describe('PantallaDeCuentaDestino · P-25 con step-up v2', () => {
     const { f, el } = await abrir()
     boton(el, T.confirmar.VERIFICADA)!.click()
     f.detectChanges()
-    expect(el.textContent).toContain(T.errores.cuentaId)
     expect(el.textContent).toContain(T.errores.decision)
     expect(el.textContent).toContain(T.errores.motivo)
     expect(el.textContent).toContain(T.errores.codigoFalta)
@@ -92,11 +93,11 @@ describe('PantallaDeCuentaDestino · P-25 con step-up v2', () => {
   it.each([
     [422, 'AP-CU18-09', T.errores.codigoInvalido, 'codigo'],
     [422, 'AP-CU18-13', T.errores.motivo, 'motivo'],
-    [404, 'AP-CU18-04', T.errores.noExiste, 'cuentaId'],
+    [404, 'AP-CU18-04', T.errores.noExiste, 'aviso'],
     [403, 'AP-CU18-15', T.errores.quienRechazoNoRevisa, 'aviso'],
   ] as const)('inválido: %i %s se muestra traducido donde corresponde y conserva lo escrito', async (estado, codigo, mensaje, donde) => {
     const { f, el } = await abrir()
-    llenar(f, { cuenta: CUENTA, decision: 'RECHAZADA', motivo: MOTIVO, codigo: CODIGO })
+    llenar(f, { decision: 'RECHAZADA', motivo: MOTIVO, codigo: CODIGO })
     await confirmarYFirmar(f, el, T.confirmar.RECHAZADA)
     firmarCuenta(http)
     http.expectOne(URL).flush({ codigo, mensaje: 'texto crudo del servidor', trazaId: 't' }, { status: estado, statusText: 'x' })
@@ -111,11 +112,7 @@ describe('PantallaDeCuentaDestino · P-25 con step-up v2', () => {
 
   it('correcto con correo (D39): pide el código para esa cuenta, el campo dice que llega por correo y verifica con CORREO', async () => {
     const { f, el } = await abrir()
-    boton(el, 'Pedir el código')!.click()
-    f.detectChanges()
-    expect(el.textContent).toContain(T.errores.cuentaId) // sin cuenta válida no se pide nada
-    http.expectNone(`${GW}/sesiones/desafios`)
-    llenar(f, { cuenta: CUENTA, decision: 'VERIFICADA', motivo: MOTIVO })
+    llenar(f, { decision: 'VERIFICADA', motivo: MOTIVO })
     boton(el, 'Pedir el código')!.click()
     const desafio = http.expectOne(`${GW}/sesiones/desafios`)
     expect(desafio.request.body).toEqual({ proposito: 'ADMIN', audiencia: 'aportaya-entregas', acto: 'VERIFICAR_CUENTA_DESTINO', recurso: CUENTA })
