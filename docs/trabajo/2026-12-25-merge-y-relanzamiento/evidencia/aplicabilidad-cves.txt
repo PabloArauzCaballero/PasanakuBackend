@@ -33,3 +33,7 @@ con @ModelAttribute: "2 tests completed, 1 failed"  exit=1   (kill-test; archivo
 
 6) Tomcat
 grep -r 'tomcat[^=]*10.1.60' --include=*.lockfile --include=*.kts -> 0 archivos (16 lockfiles + aportaya.servicio.gradle.kts en 10.1.62)
+
+7) login/passwd — corregido en vez de exceptuado (2026-12-25)
+archive.ubuntu.com noble-security y noble-updates: login 1:4.13+dfsg1-4ubuntu3.4, passwd 1:4.13+dfsg1-4ubuntu3.4
+despliegue/Dockerfile: se agregan login passwd al apt-get install --no-install-recommends existente; se quita CVE-2026-150246 de .trivyignore.

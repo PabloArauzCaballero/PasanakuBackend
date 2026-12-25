@@ -51,9 +51,5 @@ CVE-2026-59313 exp:2027-01-24
 # mismo debe estar en una version corregida (revisar aparte, no es parte de esta imagen).
 CVE-2026-111108 exp:2027-01-24
 CVE-2026-111115 exp:2027-01-24
-# CVE-2026-150246 (login/passwd 1:4.13+dfsg1-4ubuntu3.2 de la base eclipse-temurin noble): escalada local via
-# usermod con un argumento controlado por un atacante y una carrera de symlinks. La ultima 21-jre-noble
-# (sha256:24993b03..., consultada el 2026-12-25) sigue trayendo 3.2, asi que no hay base con el arreglo. El
-# contenedor no corre usermod ni AccountsService: useradd corre una sola vez al construir, con argumentos fijos,
-# y el proceso corre como `app` sin root (despliegue/Dockerfile:124-137). Se quita al haber base noble con 3.4.
-CVE-2026-150246 exp:2027-01-24
+# CVE-2026-150246 (login/passwd de la base noble): no se exceptua, se corrige instalando 4ubuntu3.4 en el
+# Dockerfile (noble-security), igual que libc6 y apt.
