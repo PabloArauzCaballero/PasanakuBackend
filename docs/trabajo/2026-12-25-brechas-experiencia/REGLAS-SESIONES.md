@@ -125,3 +125,10 @@ Un archivo ajeno no se toca: se pide el cambio a su dueña con `send_message` y 
 14. (04:07 UTC, «Sí a las dos») Reemplazar por datos inventados los datos personales de USR000090 y USR000091 en los seeders. El historial no se reescribe.
 
 Sigue abierto: vencimiento y devengo de la factura de publicidad, asientos por definir con Contabilidad, y el pase a TEST, que se pide aparte.
+
+## Orden del usuario del 2026-12-25 (04:55 UTC): «Meregea todo lo que haga falta primero a dev, luego a test y finalmente a prod»
+
+- Autoriza los tres pasos, en ese orden: `dev`, después `test`, después `main`. Reemplaza la regla anterior de no tocar `test` ni `main`.
+- A `dev` sigue fusionando F1, con aprobación de la revisora y CI en verde. A `test` y a `main` fusiona solo la orquestadora. Ninguna otra sesión.
+- La orden no afloja la calidad: las condiciones de arriba se cumplen antes de fusionar a `test`; las marcadas «producción», antes de fusionar a `main`.
+- Fusionar a `test` puede desplegar solo y el cambio de esquema borra una columna: antes, respaldo probado en el servidor. Fusionar a `main` publica la landing si cambió `landing/**`: antes, sin datos de ejemplo.
