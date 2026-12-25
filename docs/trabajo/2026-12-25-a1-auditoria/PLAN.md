@@ -51,8 +51,8 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Servicios de `dev` levantados con rol real | salud 200 | `curl /actuator/health` → UP | EN CURSO |
-| H3.S1.M2 | Celdas de mayor daño ejecutadas | cada una con veredicto | `evidencia/celdas-dev.txt` | TODO |
+| H3.S1.M1 | Servicios de `dev` levantados con rol real | salud 200 | `curl /actuator/health` → UP | HECHO |
+| H3.S1.M2 | Celdas de mayor daño ejecutadas | cada una con veredicto | `evidencia/celdas-dev.txt` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
