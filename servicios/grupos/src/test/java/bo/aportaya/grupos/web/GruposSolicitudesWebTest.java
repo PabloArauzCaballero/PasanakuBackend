@@ -135,7 +135,7 @@ class GruposSolicitudesWebTest {
         }
 
         @Test
-        @DisplayName("CU-68 · 200: backoffice (ADMIN_PLATAFORMA) rechaza con motivo sin propuesta del organizador")
+        @DisplayName("CU-68 · 200: backoffice (SOLICITUD_INGRESO_RESOLVER) rechaza con motivo sin propuesta del organizador")
         void backofficeDecide() throws Exception {
             when(cu68Decision.solicitante(org.mockito.ArgumentMatchers.eq(solicitud), any()))
                     .thenReturn(java.util.UUID.randomUUID());
@@ -151,7 +151,7 @@ class GruposSolicitudesWebTest {
                             solicitud, "RECHAZADA", null, null));
 
             mvc.perform(post("/grupos/solicitudes/{id}/decision", solicitud)
-                            .with(Sesiones.como("ADMIN_PLATAFORMA", "ADMIN_PLATAFORMA"))
+                            .with(Sesiones.como("BACKOFFICE", "SOLICITUD_INGRESO_RESOLVER"))
                             .header(
                                     "Idempotency-Key",
                                     java.util.UUID.randomUUID().toString())

@@ -12,7 +12,7 @@ import java.util.UUID;
  * contractuales. Se pregunta por contrato; este servicio no lee el esquema de grupos (invariante 11).
  *
  * <p>El productor real es `grupos`: {@code GET /grupos/periodos/{periodoId}/calendario-de-aportes}
- * ({@code consultarCalendarioDeAportes}, permiso {@code ADMIN_PLATAFORMA}, esquema {@code CalendarioDeAportes}
+ * ({@code consultarCalendarioDeAportes}, permiso {@code OBLIGACIONES_GENERAR}, esquema {@code CalendarioDeAportes}
  * de {@code grupos.yaml}). La implementacion de produccion es {@code CalendarioDelPeriodoPorHttp}, con tiempo
  * maximo, circuit breaker y fallo cerrado. Las pruebas de este caso de uso corren contra un doble de tres
  * niveles; el adaptador se prueba contra un servidor HTTP que habla el cuerpo real del productor.

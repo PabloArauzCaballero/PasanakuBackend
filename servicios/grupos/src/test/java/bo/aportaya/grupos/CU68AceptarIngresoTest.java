@@ -222,6 +222,20 @@ class CU68AceptarIngresoTest extends BaseDeCU68 {
     }
 
     @Test
+    @DisplayName("rechaza: backoffice no decide sobre un grupo en el que participa u organiza, aunque tenga el permiso")
+    void backofficeQueEsParteDelGrupo() {
+        UUID[] a = armar(true);
+        assertThatThrownBy(() -> transaccion.execute(e -> decidirCU()
+                        .decidir(a[3], true, null, new java.math.BigDecimal("700"), backoffice(a[1]))))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .hasMessageContaining("Participás en este grupo");
+        assertThat(dslFixtura
+                        .fetchOne("SELECT estado FROM grupos.solicitud_ingreso WHERE id = ?", a[3])
+                        .get(0))
+                .isEqualTo("PENDIENTE");
+    }
+
+    @Test
     @DisplayName("rechaza: nadie decide su propia solicitud, ni siquiera con rol de backoffice")
     void backofficeNoDecideLaSuya() {
         UUID[] a = armar(true);

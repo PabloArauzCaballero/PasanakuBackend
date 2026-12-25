@@ -9,13 +9,13 @@ describe('ColaDeSolicitudesEscaladas · accesibilidad', () => {
   beforeEach(() => (http = configurar()))
 
   it('sin violaciones con el aviso de «sin contrato» y el formulario para abrir en Admisiones', async () => {
-    const f = await montar(ColaDeSolicitudesEscaladas, ['SOLICITUD_INGRESO_VER', 'ADMIN_PLATAFORMA'])
+    const f = await montar(ColaDeSolicitudesEscaladas, ['SOLICITUD_INGRESO_VER', 'SOLICITUD_INGRESO_RESOLVER'])
     expect(await axe(f.nativeElement)).toHaveNoViolations()
     http.verify()
   })
 
   it('sin violaciones con el identificador inválido marcado', async () => {
-    const f = await montar(ColaDeSolicitudesEscaladas, ['SOLICITUD_INGRESO_VER', 'ADMIN_PLATAFORMA'])
+    const f = await montar(ColaDeSolicitudesEscaladas, ['SOLICITUD_INGRESO_VER', 'SOLICITUD_INGRESO_RESOLVER'])
     f.componentInstance['abrir']()
     f.detectChanges()
     expect(await axe(f.nativeElement)).toHaveNoViolations()

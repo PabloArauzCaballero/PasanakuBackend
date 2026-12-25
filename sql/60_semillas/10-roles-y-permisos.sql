@@ -164,7 +164,15 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('REQUERIMIENTO_AUTORIDAD_VER', 'Ver los requerimientos de una autoridad (CU-45)', 'requerimiento_autoridad', 'LEER', FALSE, 'ALTO', FALSE),
   ('REQUERIMIENTO_AUTORIDAD_GESTIONAR', 'Registrar un requerimiento de una autoridad y preparar su respuesta; otra persona la aprueba (CU-45, R-UIF-15)', 'requerimiento_autoridad', 'GESTIONAR', TRUE, 'CRITICO', TRUE),
   ('INCIDENTE_TITULARES_NOTIFICAR', 'Avisar a las personas afectadas por un incidente de seguridad', 'incidente_seguridad', 'NOTIFICAR_TITULARES', TRUE, 'CRITICO', TRUE),
-  ('REQUERIMIENTO_AUTORIDAD_APROBAR', 'Ver y aprobar la respuesta a una autoridad que preparó otra persona (CU-45, R-UIF-15)', 'requerimiento_autoridad', 'APROBAR', TRUE, 'CRITICO', TRUE)
+  ('REQUERIMIENTO_AUTORIDAD_APROBAR', 'Ver y aprobar la respuesta a una autoridad que preparó otra persona (CU-45, R-UIF-15)', 'requerimiento_autoridad', 'APROBAR', TRUE, 'CRITICO', TRUE),
+  ('OBLIGACIONES_GENERAR', 'Generar las cuotas de un período para todos los titulares (CU-21)', 'obligacion_aporte', 'GENERAR', TRUE, 'CRITICO', TRUE),
+  ('PROVEEDOR_PAGO_REGISTRAR', 'Dar de alta un proveedor de pagos; quien lo da de alta no mueve la plata que pasa por él', 'proveedor_pago', 'REGISTRAR', TRUE, 'CRITICO', TRUE),
+  ('PAGO_SIMULAR', 'Emitir pagos simulados; las rutas solo existen fuera de producción', 'pago_simulado', 'SIMULAR', FALSE, 'ALTO', FALSE),
+  ('INVERSIONES_PROCESAR', 'Correr el devengo de las inversiones, reintentar sus instrucciones al libro y ver sus corridas', 'corrida_inversion', 'PROCESAR', TRUE, 'CRITICO', TRUE),
+  ('INVERSIONES_SINCRONIZAR', 'Traer del aliado el catálogo de inversión y los valores de cuota', 'producto_inversion', 'SINCRONIZAR', FALSE, 'ALTO', FALSE),
+  ('FACTURA_EMITIR', 'Emitir una factura (CU-38)', 'factura', 'EMITIR', TRUE, 'CRITICO', TRUE),
+  ('LIQUIDACION_COMISIONES_CERRAR', 'Cerrar la liquidación de comisiones de un período', 'liquidacion_comision', 'CERRAR', TRUE, 'CRITICO', TRUE),
+  ('GRUPO_ADMINISTRADOR_SUSTITUIR', 'Sustituir al administrador de un grupo', 'grupo', 'SUSTITUIR_ADMINISTRADOR', TRUE, 'CRITICO', TRUE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
 
@@ -495,7 +503,15 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'DILIGENCIA_CONFIRMAR')),
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'REQUERIMIENTO_AUTORIDAD_APROBAR')),
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'REQUERIMIENTO_AUTORIDAD_GESTIONAR')),
-  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'REQUERIMIENTO_AUTORIDAD_APROBAR'))
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'REQUERIMIENTO_AUTORIDAD_APROBAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'OBLIGACIONES_GENERAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'PROVEEDOR_PAGO_REGISTRAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'PAGO_SIMULAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'INVERSIONES_PROCESAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'INVERSIONES_SINCRONIZAR')),
+  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'FACTURA_EMITIR')),
+  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'LIQUIDACION_COMISIONES_CERRAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'GRUPO_ADMINISTRADOR_SUSTITUIR'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).

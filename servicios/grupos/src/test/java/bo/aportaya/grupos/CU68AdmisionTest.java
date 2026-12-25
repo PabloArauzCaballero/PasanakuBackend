@@ -134,6 +134,21 @@ class CU68AdmisionTest extends BaseDeCU68 {
     }
 
     @Test
+    @DisplayName("rls: con el rol del servicio, quien participa del grupo no resuelve la admision aunque sea de backoffice")
+    void quienParticipaDelGrupoNoResuelve() {
+        var propuesta = transaccion.execute(tx -> admision.proponer(propuesta("ACEPTAR", 0), administrador));
+        var entrada = new Entrada(solicitud, UUID.randomUUID(), "ACEPTAR", "Revisión", 1, propuesta.id());
+        UUID companiero = dslFixtura
+                .fetchOne("SELECT usuario_id FROM grupos.participante WHERE grupo_id=? AND NOT es_organizador LIMIT 1", grupo)
+                .get(0, UUID.class);
+        assertThatThrownBy(() -> transaccion.execute(tx -> {
+                    dsl.execute("SET LOCAL ROLE svc_grupos");
+                    return admision.resolver(entrada, sesion(companiero, "BACKOFFICE"));
+                }))
+                .hasMessageContaining("Participás en este grupo");
+    }
+
+    @Test
     void administradorAjenoNoProponeNiConsultaElExpediente() {
         var ajeno = sesion(fixtura.usuario(), "ORGANIZADOR");
         assertThatThrownBy(() -> transaccion.execute(tx -> admision.proponer(propuesta("ACEPTAR", 0), ajeno)))

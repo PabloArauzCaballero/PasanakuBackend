@@ -44,7 +44,7 @@ const ESPERADO: Record<string, string[]> = {
   // COMPLIANCE_MANAGER=OFICIAL_CUMPLIMIENTO, COMPLIANCE_ANALYST=ANALISTA_CUMPLIMIENTO, FINANCE_MANAGER=TESORERIA,
   // AUDITOR_READONLY=AUDITOR_INTERNO, SUPPORT_AGENT=SOPORTE. MERCHANT_OPERATIONS sigue sin permisos (comercios fuera de alcance):
   // deniega por omisión y no abre NINGUNA sección.
-  SUPER_ADMIN: ['operacion', 'cumplimiento', 'sistemas', 'configuracion'],
+  SUPER_ADMIN: ['operacion', 'cumplimiento', 'admisiones', 'sistemas', 'configuracion'],
   RISK_MANAGER: ['operacion', 'cumplimiento'],
   COMPLIANCE_MANAGER: ['operacion', 'cumplimiento'],
   COMPLIANCE_ANALYST: ['operacion', 'cumplimiento'],
@@ -70,7 +70,8 @@ const ESPERADO: Record<string, string[]> = {
   // Roles internos de Atlas adaptados a Pasanaku (H6):
   INTERNAL_IDENTITY_ADMIN: ['sistemas'],
   SYSTEMS_ADMIN: [],
-  OPERATIONS_MANAGER: ['operacion'],
+  // 2026-12-25: resuelve solicitudes de ingreso; el servidor ya acepta su permiso (antes, solo el cargo del administrador).
+  OPERATIONS_MANAGER: ['operacion', 'admisiones'],
   OPERATIONS_ANALYST: ['operacion'],
   RISK_ANALYST: [],
   FRAUD_ANALYST: ['cumplimiento'],
@@ -109,12 +110,12 @@ describe('matriz de roles · qué secciones abre cada rol del catálogo', () => 
     for (const rol of CATALOGO.roles) for (const s of [...SECCIONES, 'ver:tablero', 'ver:ayuda']) expect(alcanza(s, tokenDe(rol), false)).toBe(false)
   })
 
-  it('segregación de funciones: quien resuelve admisiones (ADMIN_PLATAFORMA) no atiende reclamos ni ve billeteras de terceros, y viceversa', () => {
+  it('segregación de funciones: el administrador de la plataforma resuelve admisiones y no atiende reclamos ni ve billeteras de terceros, y viceversa', () => {
     const admin = tokenDe('ADMIN_PLATAFORMA')
-    expect(alcanza('ADMIN_PLATAFORMA', admin, true)).toBe(true)
+    expect(alcanza('SOLICITUD_INGRESO_RESOLVER', admin, true)).toBe(true)
     expect(alcanza('RECLAMO_ATENDER', admin, true)).toBe(false)
     expect(alcanza('BILLETERA_VER_TERCEROS', admin, true)).toBe(false)
-    expect(alcanza('ADMIN_PLATAFORMA', tokenDe('SOPORTE'), true)).toBe(false)
+    expect(alcanza('SOLICITUD_INGRESO_RESOLVER', tokenDe('SOPORTE'), true)).toBe(false)
     expect(alcanza('ver:admisiones', tokenDe('SOPORTE'), true)).toBe(false)
     expect(alcanza('ver:grupos', admin, true)).toBe(true)
     expect(alcanza('ver:grupos', tokenDe('SOPORTE'), true)).toBe(false)

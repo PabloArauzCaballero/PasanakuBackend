@@ -12,7 +12,7 @@ import { crearSondaDelSimulador } from './pagos-simulados/dominio/pagos-simulado
  */
 const simuladorDisponible: CanMatchFn = () => {
   // El router suscribe todas las guardas a la vez: sin el permiso no se sondea (gana el redirect de `requierePermiso`).
-  if (!inject(Sesion).puede('ADMIN_PLATAFORMA')) return false
+  if (!inject(Sesion).puede('PAGO_SIMULAR')) return false
   const grupo = inject(Router).currentNavigation()?.extractedUrl.queryParamMap.get('grupo') ?? undefined
   return crearSondaDelSimulador()(grupo)
 }
@@ -56,7 +56,7 @@ export const rutasOperacion: Routes = [
     path: 'pagos-simulados',
     loadComponent: () => import('./pagos-simulados/pantalla-de-pagos-simulados').then((m) => m.PantallaDePagosSimulados),
     title: 'Pagos simulados · AportaYa',
-    canMatch: [requierePermiso('ADMIN_PLATAFORMA'), simuladorDisponible],
+    canMatch: [requierePermiso('PAGO_SIMULAR'), simuladorDisponible],
   },
   {
     path: 'pagos-simulados',

@@ -60,11 +60,11 @@ class RecaudoDiarioWebTest {
     }
 
     @Test
-    @DisplayName("200: CONTABILIDAD recibe los totales por moneda como cadena al centavo y la zona del corte")
+    @DisplayName("200: quien tiene AUDITORIA_LEER recibe los totales por moneda como cadena al centavo y la zona del corte")
     void contabilidadLee() throws Exception {
         when(recaudosDiarios.ejecutar(eq(DIA), any())).thenReturn(unDia());
 
-        mvc.perform(get("/aportes/recaudo-diario").param("fecha", "2026-03-10").with(Sesiones.como("CONTABILIDAD")))
+        mvc.perform(get("/aportes/recaudo-diario").param("fecha", "2026-03-10").with(Sesiones.como("AUDITORIA_LEER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.zonaHoraria").value("America/La_Paz"))
                 .andExpect(jsonPath("$.excepcionesAbiertas").value(1))
@@ -106,9 +106,9 @@ class RecaudoDiarioWebTest {
     @Test
     @DisplayName("400: sin fecha, o con una fecha mal formada, lo corta el contrato")
     void sinFecha() throws Exception {
-        mvc.perform(get("/aportes/recaudo-diario").with(Sesiones.como("CONTABILIDAD")))
+        mvc.perform(get("/aportes/recaudo-diario").with(Sesiones.como("AUDITORIA_LEER")))
                 .andExpect(status().isBadRequest());
-        mvc.perform(get("/aportes/recaudo-diario").param("fecha", "10/03/2026").with(Sesiones.como("CONTABILIDAD")))
+        mvc.perform(get("/aportes/recaudo-diario").param("fecha", "10/03/2026").with(Sesiones.como("AUDITORIA_LEER")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(recaudosDiarios);
     }

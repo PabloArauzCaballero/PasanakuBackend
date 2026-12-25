@@ -1402,6 +1402,78 @@
           "requiere_mfa": true,
           "nivel_riesgo": "CRITICO",
           "exige_motivo": true
+        },
+        {
+          "codigo": "OBLIGACIONES_GENERAR",
+          "descripcion": "Generar las cuotas de un período para todos los titulares (CU-21)",
+          "recurso": "obligacion_aporte",
+          "accion": "GENERAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "PROVEEDOR_PAGO_REGISTRAR",
+          "descripcion": "Dar de alta un proveedor de pagos; quien lo da de alta no mueve la plata que pasa por él",
+          "recurso": "proveedor_pago",
+          "accion": "REGISTRAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "PAGO_SIMULAR",
+          "descripcion": "Emitir pagos simulados; las rutas solo existen fuera de producción",
+          "recurso": "pago_simulado",
+          "accion": "SIMULAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "INVERSIONES_PROCESAR",
+          "descripcion": "Correr el devengo de las inversiones, reintentar sus instrucciones al libro y ver sus corridas",
+          "recurso": "corrida_inversion",
+          "accion": "PROCESAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "INVERSIONES_SINCRONIZAR",
+          "descripcion": "Traer del aliado el catálogo de inversión y los valores de cuota",
+          "recurso": "producto_inversion",
+          "accion": "SINCRONIZAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "FACTURA_EMITIR",
+          "descripcion": "Emitir una factura (CU-38)",
+          "recurso": "factura",
+          "accion": "EMITIR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "LIQUIDACION_COMISIONES_CERRAR",
+          "descripcion": "Cerrar la liquidación de comisiones de un período",
+          "recurso": "liquidacion_comision",
+          "accion": "CERRAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "GRUPO_ADMINISTRADOR_SUSTITUIR",
+          "descripcion": "Sustituir al administrador de un grupo",
+          "recurso": "grupo",
+          "accion": "SUSTITUIR_ADMINISTRADOR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
         }
       ],
       "comentario": "`requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros."
@@ -4672,6 +4744,86 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "REQUERIMIENTO_AUTORIDAD_APROBAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "OBLIGACIONES_GENERAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PROVEEDOR_PAGO_REGISTRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "PAGO_SIMULAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "INVERSIONES_PROCESAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "INVERSIONES_SINCRONIZAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "FACTURA_EMITIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "LIQUIDACION_COMISIONES_CERRAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "GRUPO_ADMINISTRADOR_SUSTITUIR"
           }
         }
       ]

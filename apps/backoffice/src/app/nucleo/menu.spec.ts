@@ -46,7 +46,7 @@ describe('menú del backoffice', () => {
   it('límite: la entrada lleva a la primera pestaña que la sesión puede abrir, no a una fija', () => {
     expect(destinoDe(entrada('publicidad'), sesion(['PUBLICIDAD_MODERAR']))).toBe('/publicidad/moderacion')
     expect(destinoDe(entrada('operacion'), sesion(['RECLAMO_VER']))).toBe('/operacion/reclamos')
-    expect(destinoDe(entrada('operacion'), sesion(['ADMIN_PLATAFORMA']))).toBe('/admisiones')
+    expect(destinoDe(entrada('operacion'), sesion(['SOLICITUD_INGRESO_RESOLVER']))).toBe('/admisiones')
     // Un grupo con una sola pantalla posible queda con esa sola.
     const riesgo = pantallasVisibles(entrada('cumplimiento'), sesion(['RESPONSABLE_SEGURIDAD'], 'RESPONSABLE_SEGURIDAD')).find((p) => p.grupo)
     expect(riesgo?.grupo?.map((h) => h.texto)).toEqual(['Incidentes de seguridad'])

@@ -130,7 +130,7 @@ class GruposCalendarioDeAportesWebTest {
                         new CalendarioDeAportes.Cupo(CUPO_1, TITULAR_1, Dinero.de("500.00", Moneda.BOB)),
                         new CalendarioDeAportes.Cupo(CUPO_2, TITULAR_2, Dinero.de("250.00", Moneda.BOB))))));
 
-        mvc.perform(get(RUTA, PERIODO).with(Sesiones.como("ADMIN_PLATAFORMA")))
+        mvc.perform(get(RUTA, PERIODO).with(Sesiones.como("OBLIGACIONES_GENERAR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.periodoId").value(PERIODO.toString()))
                 .andExpect(jsonPath("$.grupoId").value(GRUPO.toString()))
@@ -153,7 +153,7 @@ class GruposCalendarioDeAportesWebTest {
     void periodoSinCuposOcupados() throws Exception {
         when(consultas.calendarioDeAportes(eq(PERIODO), any())).thenReturn(Optional.of(calendario(List.of())));
 
-        mvc.perform(get(RUTA, PERIODO).with(Sesiones.como("ADMIN_PLATAFORMA")))
+        mvc.perform(get(RUTA, PERIODO).with(Sesiones.como("OBLIGACIONES_GENERAR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.cupos.length()").value(0));
     }
@@ -163,7 +163,7 @@ class GruposCalendarioDeAportesWebTest {
     void periodoDesconocido() throws Exception {
         when(consultas.calendarioDeAportes(eq(PERIODO), any())).thenReturn(Optional.empty());
 
-        mvc.perform(get(RUTA, PERIODO).with(Sesiones.como("ADMIN_PLATAFORMA")))
+        mvc.perform(get(RUTA, PERIODO).with(Sesiones.como("OBLIGACIONES_GENERAR")))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU21-08"));
     }
@@ -194,7 +194,7 @@ class GruposCalendarioDeAportesWebTest {
     @Test
     @DisplayName("400: un id que no es UUID se rechaza antes de llegar a la consulta")
     void idMalFormado() throws Exception {
-        mvc.perform(get(RUTA, "no-es-un-uuid").with(Sesiones.como("ADMIN_PLATAFORMA")))
+        mvc.perform(get(RUTA, "no-es-un-uuid").with(Sesiones.como("OBLIGACIONES_GENERAR")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(consultas);
     }
@@ -202,7 +202,7 @@ class GruposCalendarioDeAportesWebTest {
     @Test
     @DisplayName("el calendario solo se lee: no hay POST que lo escriba")
     void soloLectura() throws Exception {
-        mvc.perform(post(RUTA, PERIODO).with(Sesiones.como("ADMIN_PLATAFORMA"))).andExpect(status().is4xxClientError());
+        mvc.perform(post(RUTA, PERIODO).with(Sesiones.como("OBLIGACIONES_GENERAR"))).andExpect(status().is4xxClientError());
         verifyNoInteractions(consultas);
     }
 }

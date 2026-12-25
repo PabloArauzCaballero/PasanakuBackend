@@ -58,10 +58,10 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     'AUDITOR_INTERNO',
   ],
   // Accesos y factores de operadores, catálogos, despliegues e interruptores.
-  // Solicitudes de ingreso a grupos: resolver la admisión es de la plataforma (`@Permiso("ADMIN_PLATAFORMA")` en `grupos`).
-  'ver:admisiones': ['ADMIN_PLATAFORMA'],
-  // Consulta de grupos (solo lectura): `grupos` exige ADMIN_PLATAFORMA o AUDITORIA_LEER en `/grupos/backoffice`.
-  'ver:grupos': ['ADMIN_PLATAFORMA', 'AUDITORIA_LEER'],
+  // Solicitudes de ingreso a grupos: resolver la admisión exige `SOLICITUD_INGRESO_RESOLVER` en `grupos`.
+  'ver:admisiones': ['SOLICITUD_INGRESO_RESOLVER'],
+  // Consulta de grupos (solo lectura): `grupos` exige AUDITORIA_LEER en `/grupos/backoffice`.
+  'ver:grupos': ['AUDITORIA_LEER'],
   // Catálogo de datos con su ficha de gobierno (CU-130): el mismo permiso que exige su ruta.
   'ver:catalogo': ['TABLERO_SISTEMAS_VER'],
   // Las pantallas de «Personal y accesos» cuelgan de `/sistemas/...`: sus permisos propios abren la rama, y cada pantalla
