@@ -1,5 +1,6 @@
 package bo.aportaya.notificaciones.infraestructura;
 
+import bo.aportaya.notificaciones.dominio.AccesoDeLaCuenta;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -7,44 +8,44 @@ import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
 /**
- * Si la persona puede abrir su bandeja, y si un aviso le llego por fuera de ella. Con la cuenta restringida la app no la deja
- * entrar al centro de avisos: guardarlo ahi no prueba que se entero.
+ * Hasta donde puede entrar la persona, y si un aviso le llego por fuera de su bandeja.
  *
- * <p>Se guarda como el canal {@code IN_APP} de esa persona en {@code canal_vinculado}: {@code NO_ALCANZABLE} mientras dura la
- * restriccion. Sin fila, puede.
+ * <p>El acceso se guarda en el canal {@code IN_APP} de esa persona ({@code canal_vinculado}): {@code NO_ALCANZABLE} mientras dura
+ * la medida, y en {@code motivo_opt_out} cual es. Sin fila, entra a todo.
  */
 @Component
 public class BandejaAlAlcanceRepositorio {
 
-    /**
-     * LA condicion. Si algun dia la cuenta suspendida puede leer su bandeja (basta permitir la ruta en la sesion restringida),
-     * se cambia solo aca: devolver siempre {@code true}.
-     */
-    public boolean puedeAbrirla(DSLContext dsl, UUID usuarioId) {
+    public AccesoDeLaCuenta accesoDe(DSLContext dsl, UUID usuarioId) {
         return dsl.fetchOptional(
                         """
-                        SELECT 1 FROM notificaciones.canal_vinculado
+                        SELECT motivo_opt_out FROM notificaciones.canal_vinculado
                          WHERE usuario_id = ? AND tipo = 'IN_APP' AND estado = 'NO_ALCANZABLE'
                         """,
                         usuarioId)
-                .isEmpty();
+                .map(f -> AccesoDeLaCuenta.valueOf(f.get(0, String.class)))
+                .orElse(AccesoDeLaCuenta.COMPLETO);
     }
 
     /** Gana lo mas nuevo: un evento que llega tarde no pisa a uno posterior. */
-    public boolean anotar(DSLContext dsl, UUID usuarioId, boolean restringida, OffsetDateTime desde) {
+    public boolean anotar(DSLContext dsl, UUID usuarioId, AccesoDeLaCuenta acceso, OffsetDateTime desde) {
+        boolean completo = acceso == AccesoDeLaCuenta.COMPLETO;
         return dsl.execute(
                         """
                         INSERT INTO notificaciones.canal_vinculado AS c
-                            (id, usuario_id, tipo, identificador, verificado, verificado_en, rebotes_consecutivos, estado)
-                        VALUES (gen_random_uuid(), ?, 'IN_APP', ?, true, ?::timestamptz, 0, ?)
+                            (id, usuario_id, tipo, identificador, verificado, verificado_en, rebotes_consecutivos, estado,
+                             motivo_opt_out)
+                        VALUES (gen_random_uuid(), ?, 'IN_APP', ?, true, ?::timestamptz, 0, ?, ?)
                         ON CONFLICT (tipo, identificador) DO UPDATE
-                           SET estado = EXCLUDED.estado, verificado_en = EXCLUDED.verificado_en
+                           SET estado = EXCLUDED.estado, motivo_opt_out = EXCLUDED.motivo_opt_out,
+                               verificado_en = EXCLUDED.verificado_en
                          WHERE c.verificado_en IS NULL OR c.verificado_en < EXCLUDED.verificado_en
                         """,
                         usuarioId,
                         usuarioId.toString(),
                         desde,
-                        restringida ? "NO_ALCANZABLE" : "ACTIVO")
+                        completo ? "ACTIVO" : "NO_ALCANZABLE",
+                        completo ? null : acceso.name())
                 == 1;
     }
 

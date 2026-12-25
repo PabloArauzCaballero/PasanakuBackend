@@ -1,5 +1,6 @@
 package bo.aportaya.notificaciones.aplicacion;
 
+import bo.aportaya.notificaciones.dominio.AccesoDeLaCuenta;
 import bo.aportaya.notificaciones.infraestructura.BandejaAlAlcanceRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -9,7 +10,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Anota si una persona puede abrir su bandeja, segun lo que dice {@code identidad}. Repetirlo no cambia nada. */
+/** Anota hasta donde puede entrar una persona, segun lo que dice {@code identidad}. Repetirlo no cambia nada. */
 @Service
 public class AnotarCuentaRestringida {
 
@@ -22,8 +23,7 @@ public class AnotarCuentaRestringida {
     }
 
     @Transactional
-    public boolean anotar(UUID usuarioId, boolean restringida, Instant desde, ContextoSesion ctx) {
-        return datos.conContexto(
-                ctx, dsl -> bandeja.anotar(dsl, usuarioId, restringida, desde.atOffset(ZoneOffset.UTC)));
+    public boolean anotar(UUID usuarioId, AccesoDeLaCuenta acceso, Instant desde, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> bandeja.anotar(dsl, usuarioId, acceso, desde.atOffset(ZoneOffset.UTC)));
     }
 }

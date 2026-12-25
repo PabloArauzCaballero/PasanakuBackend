@@ -1,5 +1,6 @@
 package bo.aportaya.notificaciones.aplicacion;
 
+import bo.aportaya.notificaciones.dominio.AccesoDeLaCuenta;
 import bo.aportaya.notificaciones.dominio.Canal;
 import bo.aportaya.notificaciones.infraestructura.BandejaAlAlcanceRepositorio;
 import bo.aportaya.notificaciones.infraestructura.EnvioRepositorio.EnCola;
@@ -18,7 +19,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
 /**
- * La constancia de un aviso del expediente para quien NO puede abrir su bandeja (cuenta restringida): sale recien cuando el
+ * La constancia de un aviso del expediente para quien entra pero NO puede abrir su bandeja (cuenta suspendida): sale recien cuando el
  * proveedor de correo o de push acepto el aviso, y el plazo corre desde ahi. Si nada sale, no hay constancia, el plazo no
  * corre y el caso queda en «Expedientes sin aviso» de {@code garantia}.
  *
@@ -75,8 +76,10 @@ public class ConstanciaAlLlegarPorFuera implements CU83DespacharLote.RespaldoAlR
     private void constancia(DSLContext dsl, BandejaAlAlcanceRepositorio.AvisoEnviado aviso) {
         String[] clave = aviso.clave().split(":");
         String tipo = ConstanciaDeAviso.POR_AVISO.get(clave[0]);
-        if (tipo == null || bandeja.puedeAbrirla(dsl, aviso.usuarioId())) {
-            return; // no es de un expediente, o la constancia ya salio al guardarlo en la bandeja
+        if (tipo == null || bandeja.accesoDe(dsl, aviso.usuarioId()) != AccesoDeLaCuenta.RESTRINGIDO) {
+            // No es de un expediente; o la constancia ya salio al guardarlo en la bandeja; o no puede entrar a
+            // responder.
+            return;
         }
         Instant aceptado = reloj.ahora().truncatedTo(ChronoUnit.MICROS);
         Instant limite = aviso.diasHabiles() == null

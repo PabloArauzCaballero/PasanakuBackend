@@ -1,6 +1,7 @@
 package bo.aportaya.notificaciones.aplicacion;
 
 import bo.aportaya.notificaciones.aplicacion.AvisosDeMovimientos.Aviso;
+import bo.aportaya.notificaciones.dominio.AccesoDeLaCuenta;
 import bo.aportaya.notificaciones.dominio.VariablesDelAviso;
 import bo.aportaya.notificaciones.infraestructura.BandejaAlAlcanceRepositorio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
@@ -81,24 +82,28 @@ public class AvisosDelExpediente {
             if (n.limiteConocido() != null && n.limiteConocido().isBefore(guardadoEn)) {
                 return Resultado.PLAZO_VENCIDO; // recordarle hoy un plazo que ya termino seria falso
             }
+            AccesoDeLaCuenta acceso = bandeja.accesoDe(dsl, n.usuarioId());
+            if (acceso == AccesoDeLaCuenta.NINGUNO && n.traePlazo()) {
+                // No puede entrar a responder: no le corre ningun plazo y decirle una fecha seria falso. garantia lo
+                // vuelve a
+                // publicar cuando recupere el acceso.
+                return Resultado.SIN_ACCESO;
+            }
             String hecho = AvisoPorTodosSusCanales.claveDelHecho(n.aviso(), n.expedienteId(), n.usuarioId());
             var yaGuardado = notificaciones.guardadoEn(dsl, n.usuarioId(), hecho);
-            boolean puedeAbrirla = bandeja.puedeAbrirla(dsl, n.usuarioId());
             if (yaGuardado.isPresent()) {
-                // garantia lo vuelve a publicar cuando no le consta el aviso. Si a la persona le llego y la fecha que
-                // leyo sigue
-                // vigente, no se le repite: se le repite la constancia a garantia, con la fecha en que de verdad le
-                // llego.
-                var leLlego = puedeAbrirla ? yaGuardado : bandeja.recibidoPorFuera(dsl, n.usuarioId(), hecho);
+                // Si le llego y la fecha que leyo sigue vigente, no se le repite: se le repite la constancia a
+                // garantia, con la
+                // hora en que de verdad le llego.
+                var leLlego =
+                        acceso.puedeAbrirSuBandeja() ? yaGuardado : bandeja.recibidoPorFuera(dsl, n.usuarioId(), hecho);
                 Instant leida = limite(n, yaGuardado.get().toInstant());
-                if (leLlego.isPresent() && (leida == null || !leida.isBefore(guardadoEn))) {
+                if (!n.accesoRecuperado() && leLlego.isPresent() && (leida == null || !leida.isBefore(guardadoEn))) {
                     Instant original = leLlego.get().toInstant();
                     outbox.emitir(dsl, constancia(n, original, limite(n, original), ctx));
                     return Resultado.YA_AVISADO;
                 }
-                // No le llego, o la fecha ya paso y garantia va a contar un plazo nuevo: sin otro aviso correria sin
-                // que lo
-                // supiera.
+                // El plazo empieza de nuevo: sin otro aviso, con su fecha, correria sin que la persona lo supiera.
                 hecho += guardadoEn.getEpochSecond() + ":";
             }
             Instant limite = limite(n, guardadoEn);
@@ -111,7 +116,7 @@ public class AvisosDelExpediente {
             if (!notificaciones.hayBandejaDelHecho(dsl, n.usuarioId(), hecho)) {
                 throw new IllegalStateException("El aviso del expediente " + n.expedienteId() + " no quedo guardado");
             }
-            if (!puedeAbrirla) {
+            if (!acceso.puedeAbrirSuBandeja()) {
                 // Guardado, pero no lo puede leer: la constancia sale cuando el correo o el push se acepte.
                 return Resultado.AVISADO_SIN_CONSTANCIA;
             }
@@ -143,12 +148,15 @@ public class AvisosDelExpediente {
         AVISADO_SIN_CONSTANCIA,
         YA_AVISADO,
         PLAZO_VENCIDO,
+        /** Bloqueada por seguridad: no se avisa ningun plazo hasta que pueda entrar. */
+        SIN_ACCESO,
         YA_PROCESADO
     }
 
     /**
      * Una novedad del expediente, ya con tipos. {@code aviso} es el tipo del catalogo y {@code constancia} el nombre que
      * espera {@code garantia}. El plazo llega en dias habiles si empieza a correr con este aviso, o como fecha si ya corria.
+     * {@code accesoRecuperado}: la cuenta estuvo bloqueada y el plazo empieza entero, con un aviso nuevo si o si.
      */
     public record Novedad(
             UUID eventoId,
@@ -158,9 +166,14 @@ public class AvisosDelExpediente {
             String constancia,
             Map<String, String> variables,
             OptionalInt diasHabiles,
-            Instant limiteConocido) {
+            Instant limiteConocido,
+            boolean accesoRecuperado) {
         public Novedad {
             variables = Map.copyOf(variables);
+        }
+
+        boolean traePlazo() {
+            return diasHabiles.isPresent() || limiteConocido != null;
         }
     }
 }

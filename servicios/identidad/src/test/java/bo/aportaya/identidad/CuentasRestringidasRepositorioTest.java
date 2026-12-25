@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.identidad.aplicacion.CuentasRestringidas;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.ComoElServicio;
@@ -30,7 +29,7 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
 
     private static List<String> emitidos(UUID persona) {
         return dsl.fetch(
-                        "SELECT payload->>'restringida' FROM identidad.evento_dominio WHERE tipo = 'identidad.cuenta_restringida' AND agregado_id = ? ORDER BY (payload->>'desde')",
+                        "SELECT payload->>'acceso' FROM identidad.evento_dominio WHERE tipo = 'identidad.cuenta_restringida' AND agregado_id = ? ORDER BY (payload->>'desde')",
                         persona)
                 .getValues(0, String.class);
     }
@@ -41,14 +40,14 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
         UUID analista = persona();
         UUID participante = persona();
         var vista = proponer(analista, participante, "CUENTA_COMPROMETIDA", "BLOQUEO_CAUTELAR", true);
-        assertThat(emitidos(participante)).containsExactly("true");
+        assertThat(emitidos(participante)).containsExactly("NINGUNO");
 
         UUID expediente = vista.expediente().id();
         transaccion.execute(e -> medidas.notificar(expediente, OffsetDateTime.now(), como(analista)));
         transaccion.execute(
                 e -> medidas.descargo(expediente, "No fui yo: me robaron el telefono.", List.of(), como(participante)));
         decidir(persona(), expediente, "DESESTIMADA");
-        assertThat(emitidos(participante)).containsExactly("true", "false");
+        assertThat(emitidos(participante)).containsExactly("NINGUNO", "COMPLETO");
 
         var json = new ObjectMapper();
         JsonNode pacto = json.readTree(Files.readString(Path.of("")
@@ -61,6 +60,14 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
                 .toString());
         assertThat(carga.fieldNames()).toIterable().containsExactlyInAnyOrderElementsOf(() -> pacto.path("campos")
                 .fieldNames());
+    }
+
+    @Test
+    @DisplayName("suspendida entra a defenderse: no es lo mismo que no poder entrar")
+    void suspendida() {
+        UUID participante = persona();
+        proponer(persona(), participante, "FRAUDE_CON_EVIDENCIA", "SUSPENSION_TEMPORAL", true);
+        assertThat(emitidos(participante)).containsExactly("RESTRINGIDO");
     }
 
     @Test
@@ -84,8 +91,7 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
         var enElServicio = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         var cuentas = new CuentasRestringidas(
                 new Datos(DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES)),
-                new Outbox("identidad"),
-                Reloj.delSistema());
+                new Outbox("identidad"));
         var ctx = ContextoSesion.deSistema(
                 UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
         Optional<UUID> ultimo = Optional.of(new UUID(0, 0));
@@ -94,7 +100,7 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
             ultimo = enElServicio.execute(t -> cuentas.repetirTanda(desde, 1, ctx));
         }
 
-        assertThat(emitidos(restringida)).containsExactly("true");
+        assertThat(emitidos(restringida)).containsExactly("NINGUNO");
         assertThat(emitidos(libre)).isEmpty();
     }
 }

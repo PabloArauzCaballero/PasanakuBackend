@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.notificaciones.aplicacion.AnotarCuentaRestringida;
+import bo.aportaya.notificaciones.dominio.AccesoDeLaCuenta;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -28,8 +29,8 @@ class ConsumidorDeCuentasRestringidasTest {
     private final ConsumidorDeCuentasRestringidasKafka consumidor =
             new ConsumidorDeCuentasRestringidasKafka(new AnotarCuentaRestringida(null, null) {
                 @Override
-                public boolean anotar(UUID usuarioId, boolean restringida, Instant desde, ContextoSesion ctx) {
-                    return anotadas.add(usuarioId + " " + restringida + " " + desde);
+                public boolean anotar(UUID usuarioId, AccesoDeLaCuenta acceso, Instant desde, ContextoSesion ctx) {
+                    return anotadas.add(usuarioId + " " + acceso + " " + desde);
                 }
             });
 
@@ -55,12 +56,12 @@ class ConsumidorDeCuentasRestringidasTest {
         JsonNode ejemplo = pacto().path("ejemplo");
         llega(pacto().path("topico").asText(), ejemplo.toString());
         assertThat(anotadas)
-                .containsExactly(ejemplo.path("usuarioId").asText() + " true "
+                .containsExactly(ejemplo.path("usuarioId").asText() + " NINGUNO "
                         + ejemplo.path("desde").asText());
     }
 
     @ParameterizedTest(name = "{0} = {1}")
-    @CsvSource({"restringida, quizas", "desde, ayer", "usuarioId, nadie"})
+    @CsvSource({"acceso, quizas", "desde, ayer", "usuarioId, nadie"})
     @DisplayName("invalido: un campo ilegible no se adivina, va a la cola de fallos")
     void ilegible(String campo, String valor) throws Exception {
         ObjectNode cuerpo = pacto().path("ejemplo").deepCopy();

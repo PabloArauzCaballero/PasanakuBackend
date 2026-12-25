@@ -1,5 +1,8 @@
 package bo.aportaya.notificaciones;
 
+import static bo.aportaya.notificaciones.dominio.AccesoDeLaCuenta.COMPLETO;
+import static bo.aportaya.notificaciones.dominio.AccesoDeLaCuenta.NINGUNO;
+import static bo.aportaya.notificaciones.dominio.AccesoDeLaCuenta.RESTRINGIDO;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.notificaciones.aplicacion.AnotarCuentaRestringida;
@@ -10,6 +13,7 @@ import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.RespaldoAlResolve
 import bo.aportaya.notificaciones.aplicacion.ConstanciaAlLlegarPorFuera;
 import bo.aportaya.notificaciones.aplicacion.RespaldoDeCanales;
 import bo.aportaya.notificaciones.consumo.MovimientosDeEnsayo;
+import bo.aportaya.notificaciones.dominio.AccesoDeLaCuenta;
 import bo.aportaya.notificaciones.dominio.Canal;
 import bo.aportaya.notificaciones.dominio.VentanaDeEnvio;
 import bo.aportaya.notificaciones.infraestructura.BandejaAlAlcanceRepositorio;
@@ -66,18 +70,26 @@ class AvisosDeCuentaRestringidaRepositorioTest extends BaseDeMovimientos {
     }
 
     private Resultado declarado(UUID expediente, UUID persona) {
+        return declarado(expediente, persona, "");
+    }
+
+    private Resultado recuperado(UUID expediente, UUID persona) {
+        return declarado(expediente, persona, ",\"motivoDelAviso\":\"ACCESO_RECUPERADO\"");
+    }
+
+    private Resultado declarado(UUID expediente, UUID persona, String ademas) {
         var n = MovimientosDeEnsayo.leerExpediente(
                 "garantia.incumplimiento_declarado",
                 UUID.randomUUID(),
                 UUID.randomUUID(),
                 MIERCOLES,
-                "{\"expedienteId\":\"%s\",\"codigoExpediente\":\"EXP-1\",\"usuarioId\":\"%s\",\"tipo\":\"APORTE_IMPAGO\",\"monto\":\"500.00\",\"moneda\":\"BOB\",\"diasHabilesDeDescargo\":\"5\"}"
-                        .formatted(expediente, persona));
+                "{\"expedienteId\":\"%s\",\"codigoExpediente\":\"EXP-1\",\"usuarioId\":\"%s\",\"tipo\":\"APORTE_IMPAGO\",\"monto\":\"500.00\",\"moneda\":\"BOB\",\"diasHabilesDeDescargo\":\"5\"%s}"
+                        .formatted(expediente, persona, ademas));
         return comoServicio(() -> avisos.avisar(n, sistema()));
     }
 
-    private boolean restringir(UUID persona, boolean restringida, Instant desde) {
-        return comoServicio(() -> cuentas.anotar(persona, restringida, desde, sistema()));
+    private boolean restringir(UUID persona, AccesoDeLaCuenta acceso, Instant desde) {
+        return comoServicio(() -> cuentas.anotar(persona, acceso, desde, sistema()));
     }
 
     /** El proveedor acepta lo que esa persona tiene en la cola: lo mismo que hace CU-83 al marcar el envio. */
@@ -125,7 +137,7 @@ class AvisosDeCuentaRestringidaRepositorioTest extends BaseDeMovimientos {
     void saleAlAceptarse() {
         UUID persona = personaConTelefono();
         UUID expediente = UUID.randomUUID();
-        restringir(persona, true, MIERCOLES.minusSeconds(60));
+        restringir(persona, RESTRINGIDO, MIERCOLES.minusSeconds(60));
 
         assertThat(declarado(expediente, persona)).isEqualTo(Resultado.AVISADO_SIN_CONSTANCIA);
         assertThat(bandeja(persona)).hasSize(1);
@@ -149,13 +161,60 @@ class AvisosDeCuentaRestringidaRepositorioTest extends BaseDeMovimientos {
     void nadaLeLlega() {
         UUID persona = fixtura.usuario();
         UUID expediente = UUID.randomUUID();
-        restringir(persona, true, MIERCOLES.minusSeconds(60));
+        restringir(persona, RESTRINGIDO, MIERCOLES.minusSeconds(60));
 
         declarado(expediente, persona);
         hora = MIERCOLES.plus(Duration.ofDays(1));
         assertThat(declarado(expediente, persona)).isEqualTo(Resultado.AVISADO_SIN_CONSTANCIA);
 
         assertThat(constancias(expediente)).isEmpty();
+    }
+
+    @Test
+    @DisplayName(
+            "bloqueada por seguridad: ningun aviso con plazo ni constancia; al recuperar el acceso, aviso nuevo y plazo entero")
+    void bloqueada() {
+        UUID persona = personaConTelefono();
+        UUID expediente = UUID.randomUUID();
+        restringir(persona, NINGUNO, MIERCOLES.minusSeconds(60));
+
+        assertThat(declarado(expediente, persona)).isEqualTo(Resultado.SIN_ACCESO);
+        assertThat(bandeja(persona)).isEmpty();
+        assertThat(enviosPorPush(persona)).isZero();
+
+        hora = MIERCOLES.plus(Duration.ofDays(1));
+        restringir(persona, COMPLETO, hora);
+        assertThat(recuperado(expediente, persona)).isEqualTo(Resultado.AVISADO);
+        assertThat(constancias(expediente))
+                .containsExactly("DESCARGO_HABILITADO 2026-11-12T19:00:00Z 2026-11-20T03:59:59Z");
+    }
+
+    @Test
+    @DisplayName("se bloquea con el aviso en camino: aunque el proveedor lo acepte no hay constancia")
+    void bloqueadaConElAvisoEnCamino() {
+        UUID persona = personaConTelefono();
+        UUID expediente = UUID.randomUUID();
+        restringir(persona, RESTRINGIDO, MIERCOLES.minusSeconds(60));
+        declarado(expediente, persona);
+
+        restringir(persona, NINGUNO, MIERCOLES);
+        aceptaElPush(persona);
+
+        assertThat(constancias(expediente)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("se bloquea con el plazo corriendo: al volver hay aviso nuevo aunque la fecha anterior siga vigente")
+    void recuperaConLaFechaVigente() {
+        UUID persona = fixtura.usuario();
+        UUID expediente = UUID.randomUUID();
+        assertThat(declarado(expediente, persona)).isEqualTo(Resultado.AVISADO);
+
+        hora = MIERCOLES.plus(Duration.ofDays(1));
+        assertThat(recuperado(expediente, persona)).isEqualTo(Resultado.AVISADO);
+
+        assertThat(bandeja(persona)).hasSize(2);
+        assertThat(constancias(expediente)).hasSize(2).last().asString().endsWith("2026-11-20T03:59:59Z");
     }
 
     @Test
@@ -174,10 +233,10 @@ class AvisosDeCuentaRestringidaRepositorioTest extends BaseDeMovimientos {
     @DisplayName("limite: gana lo mas nuevo; un evento repetido o atrasado no cambia nada")
     void ganaLoMasNuevo() {
         UUID persona = fixtura.usuario();
-        assertThat(restringir(persona, true, MIERCOLES)).isTrue();
-        assertThat(restringir(persona, true, MIERCOLES)).isFalse();
-        assertThat(restringir(persona, false, MIERCOLES.plusSeconds(10))).isTrue();
-        assertThat(restringir(persona, true, MIERCOLES.plusSeconds(5))).isFalse();
+        assertThat(restringir(persona, RESTRINGIDO, MIERCOLES)).isTrue();
+        assertThat(restringir(persona, RESTRINGIDO, MIERCOLES)).isFalse();
+        assertThat(restringir(persona, COMPLETO, MIERCOLES.plusSeconds(10))).isTrue();
+        assertThat(restringir(persona, RESTRINGIDO, MIERCOLES.plusSeconds(5))).isFalse();
 
         UUID expediente = UUID.randomUUID();
         assertThat(declarado(expediente, persona)).isEqualTo(Resultado.AVISADO);

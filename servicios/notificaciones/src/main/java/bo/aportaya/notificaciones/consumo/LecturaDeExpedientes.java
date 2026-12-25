@@ -84,7 +84,8 @@ final class LecturaDeExpedientes {
                 constancia,
                 variables,
                 diasHabiles,
-                limite);
+                limite,
+                "ACCESO_RECUPERADO".equals(c.path("motivoDelAviso").asText()));
     }
 
     /** El motivo dicho sin culpar y con su monto. Lo que no se conoce se dice en general: nunca el codigo interno. */
@@ -121,7 +122,7 @@ final class LecturaDeExpedientes {
         }
     }
 
-    static boolean booleano(JsonNode c, String campo) {
+    private static boolean booleano(JsonNode c, String campo) {
         return switch (LecturaDeMovimientos.texto(c, campo)) {
             case "true" -> true;
             case "false" -> false;

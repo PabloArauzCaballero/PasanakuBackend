@@ -95,7 +95,7 @@ final class EfectosDeMedida {
             OffsetDateTime ahora) {
         String estado = "BLOQUEO_CAUTELAR".equals(medida) ? "BLOQUEADO_SEGURIDAD" : "SUSPENDIDO";
         medidas.estadoDeCuenta(dsl, usuarioId, estado);
-        CuentasRestringidas.emitir(outbox, dsl, usuarioId, estado, ctx, ahora);
+        CuentasRestringidas.emitir(outbox, dsl, usuarioId, estado, ctx);
         if ("BLOQUEO_CAUTELAR".equals(medida)) {
             medidas.bloquear(
                     dsl,
@@ -115,7 +115,7 @@ final class EfectosDeMedida {
         medidas.estadoDeCuenta(dsl, e.usuarioId()).ifPresent(actual -> {
             if (actual.equals("SUSPENDIDO") || actual.equals("BLOQUEADO_SEGURIDAD")) {
                 medidas.estadoDeCuenta(dsl, e.usuarioId(), e.estadoCuentaPrevio());
-                CuentasRestringidas.emitir(outbox, dsl, e.usuarioId(), e.estadoCuentaPrevio(), ctx, ahora);
+                CuentasRestringidas.emitir(outbox, dsl, e.usuarioId(), e.estadoCuentaPrevio(), ctx);
             }
         });
         if ("BLOQUEO_CAUTELAR".equals(e.medida())) {

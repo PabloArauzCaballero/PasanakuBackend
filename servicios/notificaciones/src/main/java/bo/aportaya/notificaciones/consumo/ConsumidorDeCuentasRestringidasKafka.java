@@ -1,6 +1,7 @@
 package bo.aportaya.notificaciones.consumo;
 
 import bo.aportaya.notificaciones.aplicacion.AnotarCuentaRestringida;
+import bo.aportaya.notificaciones.dominio.AccesoDeLaCuenta;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -9,7 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 
-/** {@code identidad} avisa que una cuenta quedo restringida o dejo de estarlo. */
+/** {@code identidad} avisa que una cuenta cambio de acceso por una medida. */
 @Component
 public class ConsumidorDeCuentasRestringidasKafka {
 
@@ -26,7 +27,8 @@ public class ConsumidorDeCuentasRestringidasKafka {
             groupId = "${spring.application.name}-cuentas-restringidas")
     public void alCambiar(ConsumerRecord<String, String> registro) {
         var c = LecturaDeMovimientos.cuerpo(registro);
-        boolean restringida = LecturaDeExpedientes.booleano(c, "restringida");
+        // valueOf falla con IllegalArgumentException si no es uno de los tres: a la cola de fallos.
+        var acceso = AccesoDeLaCuenta.valueOf(LecturaDeMovimientos.texto(c, "acceso"));
         Instant desde;
         try {
             desde = Instant.parse(LecturaDeMovimientos.texto(c, "desde"));
@@ -35,9 +37,9 @@ public class ConsumidorDeCuentasRestringidasKafka {
         }
         boolean cambio = anotar.anotar(
                 LecturaDeMovimientos.uuid(c, "usuarioId"),
-                restringida,
+                acceso,
                 desde,
                 ConsumidorDeAvisosDelCicloKafka.contexto(registro));
-        BITACORA.info("cuenta restringida {} -> {}", restringida, cambio ? "anotada" : "ya constaba");
+        BITACORA.info("acceso de una cuenta {} -> {}", acceso, cambio ? "anotada" : "ya constaba");
     }
 }

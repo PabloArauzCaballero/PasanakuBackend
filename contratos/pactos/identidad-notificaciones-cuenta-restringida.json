@@ -1,8 +1,8 @@
 {
  "productor": "identidad",
- "consumidor": "notificaciones",
+ "consumidor": "notificaciones, garantia",
  "version": 1,
- "descripcion": "CU-134: una cuenta quedo restringida por una medida o dejo de estarlo. notificaciones deja de contar la bandeja como prueba de que la persona se entero de un aviso con plazo (regla 91.4). Productor: EfectosDeMedida y CuentasRestringidas.",
+ "descripcion": "CU-134: hasta donde puede entrar una persona despues de una medida sobre su cuenta. notificaciones deja de contar la bandeja como prueba de un aviso con plazo, y garantia frena el plazo mientras no pueda entrar (regla 91.4). Productor: EfectosDeMedida y CuentasRestringidas.",
  "topico": "aportaya.identidad.cuenta_restringida",
  "tipo": "identidad.cuenta_restringida",
  "agregado": "usuario",
@@ -12,21 +12,21 @@
  ],
  "campos": {
   "usuarioId": "uuid de la persona (clave del mensaje)",
-  "restringida": "true | false: true si con ese estado la cuenta no abre una sesion completa",
-  "desde": "ISO-8601 UTC: cuando empezo a valer; gana el mas nuevo"
+  "acceso": "COMPLETO | RESTRINGIDO (suspendida: entra a sus casos, a defenderse y a pagar) | NINGUNO (bloqueada por seguridad: no entra)",
+  "desde": "ISO-8601 UTC, del reloj de la base con la cuenta tomada: cuando empezo a valer; gana el mas nuevo"
  },
  "consumidorExige": [
   "usuarioId",
-  "restringida",
+  "acceso",
   "desde"
  ],
  "ejemplo": {
   "usuarioId": "ea000000-0000-4000-8000-0000000000c1",
-  "restringida": "true",
+  "acceso": "NINGUNO",
   "desde": "2026-12-25T12:00:00Z"
  },
  "garantias": [
-  "no dice el motivo ni la medida: solo si puede entrar",
+  "no dice el motivo ni la medida: solo hasta donde puede entrar",
   "sale en la transaccion que cambia el estado",
   "se repite al arrancar y una vez por dia para las que siguen restringidas; repetirlo no cambia nada",
   "uno que llega tarde no pisa a uno posterior"
