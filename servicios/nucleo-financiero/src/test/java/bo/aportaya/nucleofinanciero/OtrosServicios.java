@@ -118,12 +118,20 @@ final class OtrosServicios implements AutoCloseable {
         respuestas.put(ruta, new Respuesta(r.estado(), r.cuerpo(), ms));
     }
 
-    /** El tarifario sin concepto para el hecho: la operacion es gratuita (AP-CU30-01), como hoy el retiro y la compra. */
+    /** El concepto GRATUITO del tarifario: cotiza cero, como hoy el retiro, la carga y la compra. */
     void tarifaGratuita() {
         contesta(
                 COTIZACIONES,
-                422,
-                "{\"codigo\":\"AP-CU30-01\",\"mensaje\":\"sin concepto\",\"detalle\":{\"gratuita\":true}}");
+                201,
+                """
+                {"cotizacionId":"d5100000-0000-4000-8000-0000000000a4","montoComision":{"monto":"0.00","moneda":"BOB"},
+                 "montoImpuesto":{"monto":"0.00","moneda":"BOB"},"montoTotal":{"monto":"0.00","moneda":"BOB"},
+                 "desglose":[],"validaHasta":"2099-01-01T00:00:00Z","esNueva":true}""");
+    }
+
+    /** A la operacion le falta su concepto. */
+    void sinTarifa() {
+        contesta(COTIZACIONES, 422, "{\"codigo\":\"AP-CU30-01\",\"mensaje\":\"no tiene su tarifa cargada\"}");
     }
 
     @Override

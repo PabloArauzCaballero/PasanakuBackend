@@ -35,12 +35,8 @@ import org.springframework.transaction.annotation.Transactional;
  * guardado con su desglose. El reclamo tipico no es «me cobraron de mas»: es «nadie me
  * aviso».
  *
- * <p><b>Hueco declarado.</b> El CU pide que, cuando no hay concepto para el hecho, se
- * registre una cotizacion en cero «y no se omita». No se puede:
- * {@code cotizacion_comision.concepto_tarifa_id} es NOT NULL y sin concepto no hay
- * fila que guardar. Manda la DDL. Se responde AP-CU30-01 diciendo que la operacion es
- * gratuita, y no se inventa un concepto solo para poder escribir la fila — un concepto
- * inventado despues cobra.
+ * <p>Una operacion sin concepto NO es gratuita: le falta su tarifa. Se rechaza (AP-CU30-01) en vez de regalarla; lo gratuito se
+ * escribe en el tarifario con metodo GRATUITO, y {@code scripts/verificar_tarifas.py} comprueba que no falte ninguna.
  */
 @Service
 public class CU30CotizarComision {
@@ -108,18 +104,12 @@ public class CU30CotizarComision {
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(30, 2), "No hay tarifario vigente para " + entrada.codigoTarifario() + "."));
 
-            // AP-CU30-01. El CU pide registrar una cotizacion en cero «y no omitirla»,
-            // pero `cotizacion_comision.concepto_tarifa_id` es NOT NULL: sin concepto
-            // la fila no se puede guardar. Manda la DDL; el hueco esta declarado en
-            // docs/planes/informes/carril-2B.md. Se responde que es gratuita, sin inventar
-            // un concepto para poder escribir la fila.
             var elegido = tarifarios
                     .concepto(dsl, tarifarioId, entrada.hechoGenerador())
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(30, 1),
-                            "No hay concepto para el hecho «" + entrada.hechoGenerador()
-                                    + "»: esa operacion no tiene comision.",
-                            Map.of("tarifarioId", tarifarioId.toString(), "gratuita", "true")));
+                            "La operacion «" + entrada.hechoGenerador()
+                                    + "» no tiene su tarifa cargada: no se puede cotizar."));
             MetodoDeCalculo.exigirCoherencia(elegido.metodoCalculo(), elegido.valorFijo(), elegido.valorPorcentual());
 
             // D14 (Pablo, 2026-12-08): si el importe viene en otra moneda que la del tarifario, se convierte con el
