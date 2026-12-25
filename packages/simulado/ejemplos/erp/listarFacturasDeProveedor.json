@@ -9,9 +9,10 @@
       "cuerpo": {
         "items": [
           {
-            "facturaProveedorId": "45589307-d0fb-4c0d-86a5-cc0f616543f1",
+            "pagoHabilitado": true,
+            "facturaProveedorId": "45589307-d0fb-4c0d-85a3-3f0a16543f14",
             "numeroFactura": "numeroFactura",
-            "terceroComercialId": "653051be-8740-4e24-81d8-fa066ec705fe",
+            "terceroComercialId": "653051be-8740-4e24-8270-5f9aec705fe2",
             "terceroRazonSocial": "terceroRazonSocial",
             "ordenCompraId": "639a2cb7-7461-40f7-87fb-3c40d7fb3dae",
             "fechaEmision": "2026-01-15",
@@ -30,11 +31,17 @@
               "moneda": "BOB"
             },
             "aprobadaPorLaSesion": true,
-            "asientoContableId": "4c69819c-e817-4c08-85b8-1526c3480ada"
+            "cargadaPorLaSesion": true,
+            "sinAutor": true,
+            "anulacionPendiente": true,
+            "pedidaPorLaSesion": true,
+            "asientoContableId": "4c69819c-e817-4c08-847e-ad943480ada4",
+            "sinAsignar": true,
+            "anulacionSinAsentar": true
           }
         ],
         "proximoAntesDe": "2026-01-15",
-        "proximoAntesDeId": "87868bdb-14a7-42d3-86cd-e66f89c2d9ea"
+        "proximoAntesDeId": "87868bdb-14a7-42d3-8321-99089c2d9eae"
       }
     },
     "vacio": {
@@ -42,7 +49,7 @@
       "cuerpo": {
         "items": [],
         "proximoAntesDe": "2026-01-15",
-        "proximoAntesDeId": "87868bdb-14a7-42d3-86cd-e66f89c2d9ea"
+        "proximoAntesDeId": "87868bdb-14a7-42d3-8321-99089c2d9eae"
       }
     },
     "adverso": {
@@ -50,9 +57,10 @@
       "cuerpo": {
         "items": [
           {
-            "facturaProveedorId": "45589307-d0fb-4c0d-86a5-cc0f616543f1",
+            "pagoHabilitado": true,
+            "facturaProveedorId": "45589307-d0fb-4c0d-85a3-3f0a16543f14",
             "numeroFactura": "numeroFactura",
-            "terceroComercialId": "653051be-8740-4e24-81d8-fa066ec705fe",
+            "terceroComercialId": "653051be-8740-4e24-8270-5f9aec705fe2",
             "terceroRazonSocial": "terceroRazonSocial",
             "ordenCompraId": "639a2cb7-7461-40f7-87fb-3c40d7fb3dae",
             "fechaEmision": "2026-01-15",
@@ -71,11 +79,17 @@
               "moneda": "BOB"
             },
             "aprobadaPorLaSesion": true,
-            "asientoContableId": "4c69819c-e817-4c08-85b8-1526c3480ada"
+            "cargadaPorLaSesion": true,
+            "sinAutor": true,
+            "anulacionPendiente": true,
+            "pedidaPorLaSesion": true,
+            "asientoContableId": "4c69819c-e817-4c08-847e-ad943480ada4",
+            "sinAsignar": true,
+            "anulacionSinAsentar": true
           }
         ],
         "proximoAntesDe": "2026-01-15",
-        "proximoAntesDeId": "87868bdb-14a7-42d3-86cd-e66f89c2d9ea"
+        "proximoAntesDeId": "87868bdb-14a7-42d3-8321-99089c2d9eae"
       }
     },
     "rechazo": {

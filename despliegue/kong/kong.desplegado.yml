@@ -2032,6 +2032,31 @@ routes:
       status_code: 404
       content_type: application/json
       body: '{"message":"no Route matched with those values"}'
+- name: gateway--erp-pagar-factura-fuera-de-produccion
+  paths:
+  - ~/(?i)api/v1(?<camino>(?:/|%2f)+erp(?:/|%2f)+facturas\-de\-proveedor(?:/|%2f)+[^/]*(?:/|%2f)+pagos(?:[^a-z0-9_-].*)?)$
+  - ~/(?i)api/v1(?<camino>(?:/|%2f)+erp(?:/|%2f)+(?:[^/]*(?:/|%2f)+){0,2}[^/]*%25.*)$
+  regex_priority: 400
+  plugins:
+  - name: request-transformer
+    config: {}
+  - name: request-termination
+    config:
+      status_code: 404
+      content_type: application/json
+      body: '{"message":"no Route matched with those values"}'
+- name: gateway--erp-registrar-cobro-fuera-de-produccion
+  paths:
+  - ~/(?i)api/v1(?<camino>(?:/|%2f)+erp(?:/|%2f)+cuentas\-por\-cobrar(?:/|%2f)+[^/]*(?:/|%2f)+cobros(?:[^a-z0-9_-].*)?)$
+  regex_priority: 400
+  plugins:
+  - name: request-transformer
+    config: {}
+  - name: request-termination
+    config:
+      status_code: 404
+      content_type: application/json
+      body: '{"message":"no Route matched with those values"}'
 - name: gateway--version
   paths:
   - ~/api/v1(?<camino>/version)$

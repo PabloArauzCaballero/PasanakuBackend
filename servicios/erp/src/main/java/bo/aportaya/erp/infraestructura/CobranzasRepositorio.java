@@ -1,10 +1,14 @@
 package bo.aportaya.erp.infraestructura;
 
+import bo.aportaya.erp.dominio.HechoContable;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.jooq.exception.DataAccessException;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +22,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class CobranzasRepositorio {
 
+    /** Un cobro anulado sigue en la tabla y deja de contar (R-CTB-18). */
+    private static final org.jooq.Condition VIGENTE = DSL.condition("NOT erp.fn_ctb_anulado('COBRO', id)");
+
     /** Vacio si esa factura ya tiene su cuenta: lo decide el indice unico (R-CTB-30), no una lectura previa. */
     public Optional<UUID> abrir(
             DSLContext dsl,
@@ -26,10 +33,11 @@ public class CobranzasRepositorio {
             UUID terceroId,
             BigDecimal monto,
             String moneda,
-            java.time.LocalDate vencimiento) {
+            java.time.LocalDate vencimiento,
+            UUID abiertaPor) {
 
         UUID id = UUID.randomUUID();
-        int filas = dsl.insertInto(DSL.table(DSL.name("erp", "cuenta_por_cobrar")))
+        var alta = dsl.insertInto(DSL.table(DSL.name("erp", "cuenta_por_cobrar")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("origen_tipo", String.class), origenTipo)
                 .set(DSL.field("origen_id", UUID.class), origenId)
@@ -39,9 +47,19 @@ public class CobranzasRepositorio {
                 .set(DSL.field("monto_cobrado", BigDecimal.class), BigDecimal.ZERO)
                 .set(DSL.field("fecha_vencimiento", java.time.LocalDate.class), vencimiento)
                 .set(DSL.field("estado", String.class), "PENDIENTE")
-                .onConflictDoNothing()
-                .execute();
-        return filas == 0 ? Optional.empty() : Optional.of(id);
+                .set(DSL.field("abierta_por", UUID.class), abiertaPor)
+                .onConflictDoNothing();
+        try {
+            return alta.execute() == 0 ? Optional.empty() : Optional.of(id);
+        } catch (DataAccessException rechazo) {
+            // Lo compara la base: la factura vive en publicidad, que este servicio no lee.
+            if (String.valueOf(rechazo.getMessage()).contains("R-PUB-52")) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(104, 8),
+                        "La cuenta no coincide con la factura de publicidad: revisa la factura, el importe y la moneda.");
+            }
+            throw rechazo;
+        }
     }
 
     /** Lo que se cobra por ese origen, si ya tiene cuenta. */
@@ -77,7 +95,15 @@ public class CobranzasRepositorio {
                         DSL.field("id", UUID.class),
                         DSL.field("monto", BigDecimal.class),
                         DSL.field("moneda", String.class),
-                        DSL.field("estado", String.class))
+                        DSL.field("estado", String.class),
+                        DSL.field("origen_tipo", String.class),
+                        DSL.field("origen_id", UUID.class),
+                        DSL.field(
+                                        "erp.fn_ctb_anulado('CUENTA_POR_COBRAR', id) OR erp.fn_ctb_anulacion_pendiente('CUENTA_POR_COBRAR', id)",
+                                        Boolean.class)
+                                .as("con_anulacion"),
+                        DSL.field("erp.fn_ctb_autor('CUENTA_POR_COBRAR', id)", UUID.class)
+                                .as("autor"))
                 .from(DSL.table(DSL.name("erp", "cuenta_por_cobrar")))
                 .where(DSL.field("id", UUID.class).eq(id))
                 .fetchOne();
@@ -87,7 +113,7 @@ public class CobranzasRepositorio {
         BigDecimal cobrado = dsl.select(DSL.coalesce(DSL.sum(DSL.field("monto", BigDecimal.class)), BigDecimal.ZERO)
                         .as("cobrado"))
                 .from(DSL.table(DSL.name("erp", "cobro_cuenta_por_cobrar")))
-                .where(DSL.field("cuenta_por_cobrar_id", UUID.class).eq(id))
+                .where(DSL.field("cuenta_por_cobrar_id", UUID.class).eq(id).and(VIGENTE))
                 .fetchOne(f -> f.get("cobrado", BigDecimal.class));
 
         return Optional.of(new Cuenta(
@@ -95,8 +121,42 @@ public class CobranzasRepositorio {
                 cuenta.get("monto", BigDecimal.class),
                 cobrado,
                 cuenta.get("moneda", String.class),
-                cuenta.get("estado", String.class)));
+                cuenta.get("estado", String.class),
+                cuenta.get("con_anulacion", Boolean.class),
+                cuenta.get("autor", UUID.class),
+                new HechoContable.Procedencia(
+                        cuenta.get("origen_tipo", String.class), cuenta.get("origen_id", UUID.class))));
     }
+
+    /** El cobro que ya se registro con esa clave en esa cuenta (R-CTB-54), con lo cobrado hasta el inclusive. */
+    public Optional<Cobro> cobroPorClave(DSLContext dsl, UUID cuentaId, UUID clave) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        """
+                SELECT k.id, k.monto, k.forma_cobro, k.registrado_por, erp.fn_ctb_anulado('COBRO', k.id) AS anulado,
+                       (SELECT sum(o.monto) FROM erp.cobro_cuenta_por_cobrar o
+                         WHERE o.cuenta_por_cobrar_id = k.cuenta_por_cobrar_id AND o.fecha_cobro <= k.fecha_cobro
+                           AND NOT erp.fn_ctb_anulado('COBRO', o.id)) AS hasta
+                  FROM erp.cobro_cuenta_por_cobrar k
+                 WHERE k.cuenta_por_cobrar_id = ? AND k.clave_idempotencia = ?
+                """,
+                        cuentaId,
+                        clave))
+                .map(f -> new Cobro(
+                        f.get("id", UUID.class),
+                        f.get("monto", BigDecimal.class),
+                        f.get("forma_cobro", String.class),
+                        f.get("registrado_por", UUID.class),
+                        f.get("hasta", BigDecimal.class),
+                        f.get("anulado", Boolean.class)));
+    }
+
+    public record Cobro(
+            UUID id,
+            BigDecimal monto,
+            String formaCobro,
+            UUID registradoPor,
+            BigDecimal cobradoHasta,
+            boolean anulado) {}
 
     public UUID cobrar(
             DSLContext dsl,
@@ -106,7 +166,9 @@ public class CobranzasRepositorio {
             String formaCobro,
             BigDecimal cobradoNuevo,
             BigDecimal montoTotal,
-            OffsetDateTime ahora) {
+            OffsetDateTime ahora,
+            UUID registradoPor,
+            UUID claveIdempotencia) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("erp", "cobro_cuenta_por_cobrar")))
@@ -116,6 +178,8 @@ public class CobranzasRepositorio {
                 .set(DSL.field("moneda", String.class), moneda)
                 .set(DSL.field("fecha_cobro", OffsetDateTime.class), ahora)
                 .set(DSL.field("forma_cobro", String.class), formaCobro)
+                .set(DSL.field("registrado_por", UUID.class), registradoPor)
+                .set(DSL.field("clave_idempotencia", UUID.class), claveIdempotencia)
                 .execute();
 
         // La cuenta NO se toca: es append-only. Su estado se deriva de la suma de sus
@@ -123,5 +187,13 @@ public class CobranzasRepositorio {
         return id;
     }
 
-    public record Cuenta(UUID id, BigDecimal monto, BigDecimal montoCobrado, String moneda, String estado) {}
+    public record Cuenta(
+            UUID id,
+            BigDecimal monto,
+            BigDecimal montoCobrado,
+            String moneda,
+            String estado,
+            boolean conAnulacion,
+            UUID autor,
+            HechoContable.Procedencia procedencia) {}
 }

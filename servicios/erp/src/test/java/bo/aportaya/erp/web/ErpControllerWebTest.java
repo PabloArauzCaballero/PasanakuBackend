@@ -71,6 +71,15 @@ class ErpControllerWebTest {
     private CU103FacturaDeProveedor cu103;
 
     @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU103AprobarFactura aprobarFactura;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor autores;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU210AnularDocumento cu210;
+
+    @MockitoBean
     private CU104CobrarCuenta cu104;
 
     @MockitoBean
@@ -81,6 +90,12 @@ class ErpControllerWebTest {
 
     @MockitoBean
     private bo.aportaya.erp.aplicacion.CU106DescargarEstadoFinanciero descarga;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU106ListarEstadosFinancieros generados;
+
+    @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU103OpcionesDeGasto opciones;
 
     @MockitoBean
     private bo.aportaya.erp.aplicacion.ConsultarListadosDeErp listados;
@@ -126,6 +141,7 @@ class ErpControllerWebTest {
                     .thenReturn(new CU106GenerarEstadoFinanciero.SalidaEstado(
                             ESTADO,
                             "BALANCE_GENERAL",
+                            true,
                             new CuadreContable.Estado(
                                     "BALANCE_GENERAL",
                                     List.of(new CuadreContable.Renglon("Activo", new BigDecimal("125000.00"))),
@@ -141,6 +157,7 @@ class ErpControllerWebTest {
                             .content("{\"tipo\":\"BALANCE_GENERAL\"}"))
                     .andExpect(status().isCreated())
                     .andExpect(jsonPath("$.tipo").value("BALANCE_GENERAL"))
+                    .andExpect(jsonPath("$.provisorio").value(true))
                     .andExpect(jsonPath("$.cuadra").value(true))
                     // Sin hash no hay forma de cotejar despues contra el que se presento.
                     .andExpect(jsonPath("$.hashContenido").value("ab".repeat(32)));
@@ -153,6 +170,7 @@ class ErpControllerWebTest {
                     .thenReturn(new CU106GenerarEstadoFinanciero.SalidaEstado(
                             ESTADO,
                             "BALANCE_GENERAL",
+                            true,
                             new CuadreContable.Estado("BALANCE_GENERAL", List.of(), false, new BigDecimal("0.03")),
                             "cd".repeat(32),
                             OffsetDateTime.of(2026, 2, 1, 6, 0, 0, 0, ZoneOffset.UTC)));

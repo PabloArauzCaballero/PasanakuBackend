@@ -25,6 +25,11 @@ aportaya:
   # F1.L5.M09: Idempotency-Key persistida en respuesta_idempotente (filtro de plataforma). Sin esto la clave se descarta.
   idempotencia:
     persistida: true
+    # El pago y el cobro ya son idempotentes por su clave (unica en la base, R-CTB-11 y R-CTB-54): si erp muere a mitad, el
+    # reintento retoma pasado este plazo en vez de esperar 24 horas. La segunda es POST /erp/facturas-de-proveedor/{id}/pagos,
+    # abreviada como la guarda el filtro (40 caracteres); si dejara de existir, el servicio no arranca.
+    operaciones-retomables: POST /erp/cuentas-por-cobrar/{id}/cobros,POST /erp/facturas-de-proveedor~4c7fd32b
+    en-proceso: PT1M
   esquema: erp
   servicios:
     # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
@@ -47,6 +52,11 @@ aportaya:
     facturas-de-publicidad:
       habilitado: ${ERP_FACTURAS_PUBLICIDAD_HABILITADO:false}
       dias-de-vencimiento: ${ERP_FACTURAS_PUBLICIDAD_DIAS_VENCIMIENTO:}
+    dinero:
+      # Si este ambiente registra pagos a proveedor y cobros. Apagado por omision: produccion lo corta en el borde
+      # (despliegue/kong/rutas-solo-test.yml) y la pantalla lo dice en vez de ofrecer un boton que responde 404.
+      # Se enciende junto con esa lista, con decision registrada.
+      habilitado: false
     nucleo-financiero:
       timeout: PT3S
       # Identidad de SERVICIO con que erp lee el libro (rol SERVICIO_ERP, regla 98.6). Vacia = sin credencial: el

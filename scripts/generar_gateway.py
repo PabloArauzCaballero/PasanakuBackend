@@ -463,6 +463,16 @@ def _bloqueo_de_separadores() -> dict:
     }
 
 
+def _bloqueos_solo_test() -> list[dict]:
+    """Una route de corte por ruta de la lista. Dos rutas del mismo servicio y largo (`/erp/x/{id}/y`) dan la MISMA regex
+    de doble codificacion: queda solo en la primera, asi cada camino tiene una unica route ganadora."""
+    vistos: set[str] = set()
+    bloqueos = [_bloqueo_solo_test(r) for r in RUTAS_SOLO_TEST]
+    for b in bloqueos:
+        b["paths"] = [p for p in b["paths"] if not (p in vistos or vistos.add(p))]
+    return bloqueos
+
+
 def _bloqueo_solo_test(ruta: dict) -> dict:
     """Produccion: una ruta solo-TEST (`/api/v1/qr/simulador/**`, `/api/v1/cuentas-bancarias/{id}/verificacion-de-
     prueba/**`, y sus variantes de mayusculas y codificacion) no llega a ningun servicio (H3.S2.M6, H3.S2.M7). Es la
@@ -571,7 +581,7 @@ def configuracion(entorno: str) -> dict:
         "services": services,
         "upstreams": upstreams,
         "routes": [*([] if entorno in ENTORNOS_CON_SIMULADOR
-                      else [_bloqueo_de_separadores(), *(_bloqueo_solo_test(r) for r in RUTAS_SOLO_TEST)]), {
+                      else [_bloqueo_de_separadores(), *_bloqueos_solo_test()]), {
             # ADR-060 §10: la sonda de conectividad de las apps. No toca ningun servicio.
             "name": "gateway--version",
             # Con `camino` como toda route: el request-transformer global corre antes que

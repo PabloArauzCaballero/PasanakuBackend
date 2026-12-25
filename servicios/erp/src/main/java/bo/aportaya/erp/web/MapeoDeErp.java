@@ -2,16 +2,12 @@ package bo.aportaya.erp.web;
 
 import bo.aportaya.erp.aplicacion.CU101Presupuestar;
 import bo.aportaya.erp.aplicacion.CU102AltaDeTercero;
-import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor;
 import bo.aportaya.erp.aplicacion.CU104CobrarCuenta;
 import bo.aportaya.erp.aplicacion.CU105DepreciarActivo;
 import bo.aportaya.erp.web.generado.modelo.EntradaCuentaPorCobrar;
-import bo.aportaya.erp.web.generado.modelo.EntradaFactura;
 import bo.aportaya.erp.web.generado.modelo.EntradaOrden;
-import bo.aportaya.erp.web.generado.modelo.EntradaPago;
 import bo.aportaya.erp.web.generado.modelo.EntradaPresupuesto;
 import bo.aportaya.erp.web.generado.modelo.SalidaDepreciacion;
-import bo.aportaya.erp.web.generado.modelo.SalidaFactura;
 import bo.aportaya.erp.web.generado.modelo.SalidaOrden;
 import bo.aportaya.erp.web.generado.modelo.SalidaPresupuesto;
 import java.math.BigDecimal;
@@ -71,30 +67,6 @@ final class MapeoDeErp {
                 cuerpo.getMoneda().getValue());
     }
 
-    static CU103FacturaDeProveedor.EntradaFactura factura(EntradaFactura cuerpo) {
-        return new CU103FacturaDeProveedor.EntradaFactura(
-                cuerpo.getTerceroComercialId(),
-                cuerpo.getOrdenCompraId(),
-                cuerpo.getCentroCostoId(),
-                cuerpo.getNumeroFactura(),
-                cuerpo.getFechaEmision(),
-                cuerpo.getFechaVencimiento(),
-                new BigDecimal(cuerpo.getMonto()),
-                cuerpo.getMoneda().getValue(),
-                cuerpo.getCuentaGastoId(),
-                Boolean.TRUE.equals(cuerpo.getAprobar()));
-    }
-
-    static CU103FacturaDeProveedor.EntradaPago pago(
-            java.util.UUID facturaId, java.util.UUID claveIdempotencia, EntradaPago cuerpo) {
-        return new CU103FacturaDeProveedor.EntradaPago(
-                facturaId,
-                new BigDecimal(cuerpo.getMonto()),
-                cuerpo.getMoneda().getValue(),
-                cuerpo.getFormaPago().getValue(),
-                claveIdempotencia);
-    }
-
     static CU104CobrarCuenta.EntradaCuenta cuentaPorCobrar(EntradaCuentaPorCobrar cuerpo) {
         return new CU104CobrarCuenta.EntradaCuenta(
                 cuerpo.getOrigenTipo(),
@@ -118,23 +90,6 @@ final class MapeoDeErp {
         respuesta.setOrdenCompraId(salida.ordenId());
         respuesta.setEstado(SalidaOrden.EstadoEnum.fromValue(salida.estado()));
         respuesta.setMonto(monto(salida.monto()));
-        return respuesta;
-    }
-
-    /**
-     * La factura, con {@code asientoContableId} nulo.
-     *
-     * <p>No es un olvido: el asiento lo escribe {@code nucleo-financiero} al consumir el
-     * evento (invariante 12), y {@code factura_proveedor} es append-only, asi que la
-     * fila no lo va a tener nunca. El contrato lo declara nulable por eso.
-     */
-    static SalidaFactura factura(CU103FacturaDeProveedor.SalidaFactura salida) {
-        var respuesta = new SalidaFactura();
-        respuesta.setFacturaProveedorId(salida.facturaId());
-        respuesta.setEstado(SalidaFactura.EstadoEnum.fromValue(salida.estado()));
-        respuesta.setMonto(monto(salida.monto()));
-        respuesta.setMontoPagado(monto(salida.montoPagado()));
-        respuesta.setSaldoPendiente(monto(salida.saldoPendiente()));
         return respuesta;
     }
 
@@ -230,6 +185,7 @@ final class MapeoDeErp {
         var respuesta = new bo.aportaya.erp.web.generado.modelo.SalidaEstadoFinanciero();
         respuesta.setEstadoFinancieroId(salida.estadoId());
         respuesta.setTipo(bo.aportaya.erp.web.generado.modelo.SalidaEstadoFinanciero.TipoEnum.fromValue(salida.tipo()));
+        respuesta.setProvisorio(salida.provisorio());
         respuesta.setCuadra(salida.estado().ecuacionCierra());
         respuesta.setHashContenido(salida.hashContenido());
         respuesta.setGeneradoEn(salida.generadoEn());
@@ -274,6 +230,7 @@ final class MapeoDeErp {
                     r.setCerradoEn(p.cerradoEn().orElse(null));
                     r.setTotalDebe(p.totalDebe().map(MapeoDeErp::monto).orElse(null));
                     r.setTotalHaber(p.totalHaber().map(MapeoDeErp::monto).orElse(null));
+                    r.setFacturasSinAprobar(p.facturasSinAprobar());
                     return r;
                 })
                 .toList());

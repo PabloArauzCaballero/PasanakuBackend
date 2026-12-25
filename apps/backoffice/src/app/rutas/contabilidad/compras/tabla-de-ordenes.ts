@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
 import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
+import { Boton } from '@aportaya/ui/boton/boton'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dialogo-de-confirmacion'
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
@@ -11,10 +12,12 @@ import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { Sesion } from '../../../nucleo/sesion'
 import { textoDeImporte } from '../dominio/contrato-erp'
-import { cargadorDeOrdenes, crearAprobacionDeOrden, motivoParaNoFacturar, puedeAprobarse, puedeFacturarse, type OrdenDeCompra } from '../dominio/cu102-compras'
+import { cargadorDeOrdenes, completa, crearAprobacionDeOrden, motivoParaNoFacturar, puedeAprobarse, puedeFacturarse, type OrdenDeCompra } from '../dominio/cu102-compras'
 import { crearListadoPorCursor, filtroInicialDeLaUrl, opcionesDe } from '../listado/listado-por-cursor'
 import { TablaPorCursor } from '../listado/tabla-por-cursor'
 import { textosContabilidad } from '../textos'
+import { NuevaFactura } from './nueva-factura'
+import { NuevaOrden } from './nueva-orden'
 
 const t = textosContabilidad.compras
 const centro = (o: OrdenDeCompra) => o.centroCostoNombre ?? t.sinCentroDeCosto
@@ -22,7 +25,6 @@ const centro = (o: OrdenDeCompra) => o.centroCostoNombre ?? t.sinCentroDeCosto
 const COLUMNAS: Columna<OrdenDeCompra>[] = [
   { clave: 'numero', titulo: 'Número', mono: true },
   { clave: 'terceroRazonSocial', titulo: 'Proveedor' },
-  { clave: 'centroCostoNombre', titulo: 'Centro de costo' },
   { clave: 'creadaEn', titulo: 'Creada' },
   { clave: 'monto', titulo: 'Monto', numerica: true },
   { clave: 'estado', titulo: 'Estado' },
@@ -49,14 +51,16 @@ const EXPORTABLES = [
 @Component({
   selector: 'ap-tabla-de-ordenes',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeFila, Alerta, ChipEstado, DialogoDeConfirmacion, ErrorDeEnvio, Fecha, Icono, Monto, TablaPorCursor],
+  imports: [AccionesDeFila, Alerta, Boton, NuevaFactura, NuevaOrden, ChipEstado, DialogoDeConfirmacion, ErrorDeEnvio, Fecha, Icono, Monto, TablaPorCursor],
   template: `
+    @if (puedeAprobar()) { <div class="alta"><ap-boton variante="primario" (pulsado)="nueva.set(true)">Nueva orden de compra</ap-boton></div> }
+    @if (cargado(); as texto) { <ap-alerta tono="ok" titulo="Listo">{{ texto }}</ap-alerta> }
     @if (aprobada(); as numero) { <ap-alerta tono="ok" titulo="Orden aprobada">La orden {{ numero }} quedó aprobada: ya se puede facturar contra ella.</ap-alerta> }
     <ap-error-de-envio [error]="errorDeEnvio()" />
     <ap-tabla-por-cursor [titulo]="t.ordenes" explicacionVacio="No hay órdenes de compra. Creá la primera con el botón de nueva orden y queda acá para su seguimiento." [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="órdenes" [textoVacio]="t.enCeroOrdenes" ayudaDeBusqueda="Busca por número, proveedor o centro de costo en la página cargada: el servidor no busca por texto.">
       <ng-template #celda let-o let-columna="columna">
         @switch (columna.clave) {
-          @case ('centroCostoNombre') { <span class="texto">{{ centro(o) }}</span> }
+          @case ('terceroRazonSocial') { <span class="texto">{{ o.terceroRazonSocial }}<small>{{ centro(o) }}</small></span> }
           @case ('creadaEn') { <ap-fecha [iso]="o.creadaEn" [conHora]="false" /> }
           @case ('monto') { <ap-monto [monto]="o.monto.monto" [moneda]="o.monto.moneda" etiqueta="Monto de la orden" /> }
           @case ('estado') { <ap-chip-estado [tono]="o.estado === 'CANCELADA' ? 'error' : o.estado === 'BORRADOR' ? 'neutro' : 'ok'">{{ etiqueta(o) }}</ap-chip-estado> }
@@ -70,20 +74,29 @@ const EXPORTABLES = [
               <button type="button" apAccionDeFila [disabled]="enviando() === o.ordenCompraId" [attr.aria-label]="'Aprobar la orden ' + o.numero" (click)="preguntar(o)"><ap-icono nombre="aprobar" tamano="s4" /><span>Aprobar</span></button>
             </ap-acciones-de-fila>
           }
-          @if (facturable(o)) { <span class="si"><ap-icono nombre="verificado" tamano="s4" />Facturable: Sí</span> } @else { <span class="motivo">{{ motivo(o) }}</span> }
+          @if (seLeCarga(o)) {
+            <ap-acciones-de-fila [fila]="'Orden ' + o.numero">
+              <button type="button" apAccionDeFila [attr.aria-label]="'Cargar una factura de la orden ' + o.numero" (click)="porFacturar.set(o)"><ap-icono nombre="recibo" tamano="s4" /><span>Cargar factura</span></button>
+            </ap-acciones-de-fila>
+          }
+          @if (o.estado === 'BORRADOR' && o.creadaPorLaSesion) { <span class="motivo">La creaste vos: la aprueba otra persona.</span> } @else if (completa(o)) { <span class="motivo">Ya se facturó todo lo aprobado.</span> } @else if (facturable(o)) { <span class="si"><ap-icono nombre="verificado" tamano="s4" />Facturable: Sí</span> } @else { <span class="motivo">{{ motivo(o) }}</span> }
         </div>
       </ng-template>
     </ap-tabla-por-cursor>
+    @if (nueva()) { <ap-nueva-orden (creada)="alCargar(altas.ordenCreada($event))" (cerrada)="nueva.set(false)" /> }
+    @if (porFacturar(); as o) { <ap-nueva-factura [orden]="o" (cargada)="alCargar(altas.facturaCargada($event))" (cerrada)="porFacturar.set(null)" /> }
     @if (elegida(); as o) {
       <ap-dialogo-de-confirmacion [titulo]="'Aprobar la orden ' + o.numero" descripcion="Aprobar habilita facturar contra esta orden. No se deshace desde acá: una orden aprobada solo se cancela por su propio trámite." textoDeConfirmar="Aprobar la orden" [cargando]="enviando() !== null" [(abierto)]="abierto" (confirmar)="aprobar(o)" (cancelar)="elegida.set(null)" />
     }
   `,
   styles: `
     /* Los textos largos se parten en la celda: así la tabla entra en su marco y la columna fija de acciones no tapa un importe. */
-    .texto { display: inline-block; min-width: 8rem; white-space: normal; overflow-wrap: anywhere; }
+    .texto { display: inline-block; min-width: 3.5rem; white-space: normal; overflow-wrap: anywhere; }
     :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
+    small { display: block; color: var(--text-2); font: var(--t-cuerpo-chico); }
+    .alta { display: flex; justify-content: flex-end; }
     .accion { display: grid; gap: var(--s1); justify-items: end; }
-    .motivo { display: block; max-width: 13rem; color: var(--text-2); white-space: normal; font: var(--t-cuerpo-chico); text-align: right; }
+    .motivo { display: block; max-width: 9rem; color: var(--text-2); white-space: normal; font: var(--t-cuerpo-chico); text-align: right; }
     .si { display: inline-flex; align-items: center; gap: var(--s1); color: var(--ok-texto); font: var(--t-cuerpo-chico); }
   `,
 })
@@ -99,7 +112,13 @@ export class TablaDeOrdenes {
   private readonly sesion = inject(Sesion)
   private readonly enviarAprobacion = crearAprobacionDeOrden()
   protected readonly puedeAprobar = computed(() => this.sesion.puede('CONTABILIDAD_ERP_COMPRAS'))
-  protected readonly aprobable = (o: OrdenDeCompra) => this.puedeAprobar() && puedeAprobarse(o)
+  protected readonly aprobable = (o: OrdenDeCompra) => this.puedeAprobar() && puedeAprobarse(o) && !o.creadaPorLaSesion
+  protected readonly altas = textosContabilidad.altas
+  protected readonly completa = completa
+  protected readonly seLeCarga = (o: OrdenDeCompra) => this.sesion.puede('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR') && puedeFacturarse(o) && !completa(o)
+  protected readonly nueva = signal(false)
+  protected readonly porFacturar = signal<OrdenDeCompra | null>(null)
+  protected readonly cargado = signal<string | null>(null)
   protected readonly elegida = signal<OrdenDeCompra | null>(null)
   protected readonly abierto = signal(false)
   protected readonly enviando = signal<string | null>(null)
@@ -113,6 +132,14 @@ export class TablaDeOrdenes {
     textosDeError: textosContabilidad.erroresDeListado,
   })
 
+  protected alCargar(texto: string): void {
+    this.nueva.set(false)
+    this.porFacturar.set(null)
+    this.aprobada.set(null)
+    this.cargado.set(texto)
+    this.listado.recargar()
+  }
+
   protected preguntar(o: OrdenDeCompra): void {
     this.elegida.set(o)
     this.abierto.set(true)
@@ -123,6 +150,7 @@ export class TablaDeOrdenes {
     this.enviando.set(o.ordenCompraId)
     this.errorDeEnvio.set(null)
     this.aprobada.set(null)
+    this.cargado.set(null)
     this.enviarAprobacion(o.ordenCompraId).subscribe({
       next: () => {
         this.enviando.set(null)

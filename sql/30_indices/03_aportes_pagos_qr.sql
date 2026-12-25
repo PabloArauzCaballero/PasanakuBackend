@@ -196,5 +196,11 @@ CREATE INDEX IF NOT EXISTS ix_movimiento_contable_asiento_id
 CREATE INDEX IF NOT EXISTS ix_movimiento_contable_cuenta_id
   ON nucleo_financiero.movimiento_contable (cuenta_id);
 
+CREATE INDEX IF NOT EXISTS ix_hecho_contable_recibido_origen_id
+  ON nucleo_financiero.hecho_contable_recibido (origen_id);
+
+CREATE INDEX IF NOT EXISTS ix_hecho_contable_recibido_recibido_en
+  ON nucleo_financiero.hecho_contable_recibido (recibido_en);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cierre_diario_fecha
   ON nucleo_financiero.cierre_diario (fecha);

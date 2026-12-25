@@ -213,9 +213,9 @@
       "contrato": {
         "ruta": "servicios/erp/src/main/resources/openapi/erp.yaml",
         "titulo": "erp",
-        "version": "1.0.0",
+        "version": "1.2.0",
         "descripcion": "Servicio erp. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 20
+        "rutas": 35
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -479,9 +479,9 @@
       "contrato": {
         "ruta": "servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml",
         "titulo": "nucleo-financiero",
-        "version": "3.30.0",
+        "version": "3.31.0",
         "descripcion": "Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 70
+        "rutas": 71
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -554,9 +554,9 @@
       "contrato": {
         "ruta": "servicios/publicidad/src/main/resources/openapi/publicidad.yaml",
         "titulo": "publicidad",
-        "version": "4.1.0",
+        "version": "4.2.0",
         "descripcion": "Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 79
+        "rutas": 80
       },
       "fuentes": {
         "contrato": "openapi info",

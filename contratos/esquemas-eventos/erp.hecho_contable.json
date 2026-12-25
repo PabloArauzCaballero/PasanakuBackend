@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "erp.hecho_contable",
+  "description": "Carga de aportaya.erp.hecho_contable. Extraido de: servicios/erp/src/main/java/bo/aportaya/erp/aplicacion/InformarAlLibro.java",
+  "type": "object",
+  "properties": {
+    "centroCostoId": {},
+    "conceptos": {},
+    "fecha": {
+      "type": "string"
+    },
+    "hecho": {
+      "type": "string"
+    },
+    "moneda": {
+      "type": "string"
+    },
+    "origenId": {
+      "type": "string"
+    },
+    "origenTipo": {}
+  },
+  "required": [
+    "centroCostoId",
+    "conceptos",
+    "fecha",
+    "hecho",
+    "moneda",
+    "origenId",
+    "origenTipo"
+  ],
+  "additionalProperties": false
+}

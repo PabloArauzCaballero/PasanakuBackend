@@ -44,7 +44,7 @@ describe('PantallaDeCompras · accesibilidad', () => {
 
   it('sin violaciones serias en la pestaña de órdenes, con el aviso de segregación a la vista', async () => {
     const fixture = await montar()
-    expect(fixture.nativeElement.textContent).toContain('Quien aprobó la factura no puede autorizar su pago')
+    expect(fixture.nativeElement.textContent).toContain('Una persona carga la factura, otra la aprueba y otra la paga')
     expect(await axe(fixture.nativeElement)).toHaveNoViolations()
   })
 

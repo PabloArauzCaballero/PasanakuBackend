@@ -27,6 +27,7 @@
 #   AP-CU24-09  ASIENTO_NO_ENCONTRADO · 404 de verAsiento (2.2.0)
 #   AP-CU192-01 PERIODO_NO_VALIDO    · control contable: rango al reves o de mas de 366 dias (3.1.0)
 #   AP-CU193-01 EXPORTACION_DEMASIADO_GRANDE · exportarAsientos: el filtro pasa el tope; no se recorta (3.1.0)
+#   AP-CU24-10  HECHO_EN_ESPERA      · interno: un hecho del ERP guardado que todavia no se puede asentar
 #
 # CU-11 · el despacho al proveedor y la confirmacion del pago NO tienen ruta HTTP (los
 # corre el flujo de retiros y la reconciliacion). Sus codigos viven aca por la misma razon:
@@ -61,10 +62,14 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.30.0
+  version: 3.31.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.31.0 (2026-12-25) · EL LIBRO ASIENTA LO QUE AVISA EL ERP (CU-24, R-CTB-23 y 24). COMPATIBLE: solo agrega. Compras, pagos,
+    cuentas por cobrar y cobros del ERP entran una vez cada uno, con su asiento, y anularlos hace el contra-asiento.
 
 
     3.30.0 (2026-12-25) · REVERSOS PENDIENTES (CU-14), aditivo: `listarReversosPendientes`, con el asiento que saldria y por que
@@ -2271,6 +2276,31 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /contabilidad/cuentas-de-gasto:
+    get:
+      operationId: listarCuentasDeGasto   # CU-103 de erp · lectura de servicio
+      summary: Las cuentas de gasto a las que se puede asentar una compra del ERP
+      description: >-
+        Lectura de SOLO servicio para `erp`: lo que ofrece elegir al cargar una factura. Son las de EGRESO, de movimiento y
+        en esa moneda: las mismas que el asiento de la factura acepta (R-CTB-23). Por codigo. Exige SERVICIO_ERP.
+      parameters:
+        - { name: moneda, in: query, required: true, schema: { type: string, pattern: '^(BOB|USD)$' } }
+      responses:
+        '200':
+          description: Las cuentas (vacia si no hay ninguna en esa moneda)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CuentasDeGasto' }
+        '400':
+          description: Moneda ausente o desconocida
+        '403':
+          description: Sin la identidad de servicio SERVICIO_ERP
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU100-08 SOLO_SERVICIO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /contabilidad/cuentas-contables:
     get:
       operationId: consultarCuentasContables   # CU-106 de erp · lectura de servicio (H4.S5.M1, lote I)
@@ -3413,7 +3443,7 @@ components:
         proximoCursor: { type: string, maxLength: 200 }
     OrigenDeAsiento:
       type: string
-      enum: [PAGO, ENTREGA, COBERTURA, COMISION, BILLETERA, AJUSTE, COBRO_CXC, DEPRECIACION_ACTIVO, FACTURA_PROVEEDOR]
+      enum: [PAGO, ENTREGA, COBERTURA, COMISION, BILLETERA, AJUSTE, COBRO_CXC, DEPRECIACION_ACTIVO, FACTURA_PROVEEDOR, PAGO_PROVEEDOR, CUENTA_POR_COBRAR, COBRO_ERP]
     AsientoDelMayor:
       type: object
       additionalProperties: false
@@ -3879,6 +3909,23 @@ components:
           description: >-
             numero, asientoId, estado, y por cada moneda `debe.<MONEDA>` y `haber.<MONEDA>` como cadena
             decimal con dos decimales. El importe va siempre pegado a su moneda (regla 91.1.2).
+    CuentasDeGasto:
+      type: object
+      additionalProperties: false
+      required: [cuentas]
+      properties:
+        cuentas:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/CuentaDeGasto' }
+    CuentaDeGasto:
+      type: object
+      additionalProperties: false
+      required: [id, codigo, nombre]
+      properties:
+        id: { type: string, format: uuid }
+        codigo: { type: string, maxLength: 20 }
+        nombre: { type: string, maxLength: 80 }
     CuentasContables:
       type: object
       additionalProperties: false

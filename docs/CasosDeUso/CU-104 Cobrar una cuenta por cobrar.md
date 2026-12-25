@@ -72,7 +72,10 @@ export const ErroresCU104 = {
   MONTO_MAYOR_AL_SALDO: 'AP-CU104-02',
   CUENTA_YA_INCOBRABLE: 'AP-CU104-03',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU104-04',
-  CUENTA_YA_ABIERTA: 'AP-CU104-05',
+  COBRA_QUIEN_ABRIO: 'AP-CU104-05',
+  CLAVE_DE_OTRO_COBRO: 'AP-CU104-06',
+  CUENTA_YA_ABIERTA: 'AP-CU104-07',
+  CUENTA_NO_COINCIDE_CON_LA_FACTURA: 'AP-CU104-08',
 } as const
 ```
 
@@ -82,8 +85,11 @@ export const ErroresCU104 = {
 | `MONTO_MAYOR_AL_SALDO` | El cobro excede `saldo_pendiente` |
 | `CUENTA_YA_INCOBRABLE` | Se intenta cobrar una cuenta ya marcada `INCOBRABLE` |
 | `CUENTA_YA_ABIERTA` | Esa factura de publicidad ya tiene su cuenta, la haya abierto el evento o una persona |
+| `CUENTA_NO_COINCIDE_CON_LA_FACTURA` | La factura de publicidad no existe, o es por otro importe u otra moneda |
 | — (evento, sin código HTTP) | La cuenta que ya tenía esa factura cobra otro importe u otra moneda: la factura **no** se da por atendida, va a la cola muerta y la resuelve Contabilidad (`docs/operacion/facturacion-de-publicidad.md`) |
 | `FILTRO_DE_LISTADO_INVALIDO` | En el listado del backoffice: cursor a medias (`antesDe` sin `antesDeId` o al revés) o un estado fuera del catálogo |
+| `COBRA_QUIEN_ABRIO` | Registra el cobro quien abrió la cuenta, o no consta quién la abrió y falta reconfirmarla (`R-CTB-52`) |
+| `CLAVE_DE_OTRO_COBRO` | La clave ya se usó para otro cobro de esa cuenta (R-CTB-54) |
 
 **Listado del backoffice (carril A).** `GET /erp/cuentas-por-cobrar` (`listarCuentasPorCobrar`) devuelve las cuentas con cursor `(fechaVencimiento, id)` descendente: origen, tercero por razón social si tiene, monto, cobrado y saldo con su moneda. Lo cobrado, el saldo y el estado se **derivan de `cobro_cuenta_por_cobrar`**, igual que al cobrar; `INCOBRABLE` se conserva tal como nació. Exige `CONTABILIDAD_ERP_COBRAR` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU104-04` y no una lista vacía.
 
@@ -103,6 +109,7 @@ export const ErroresCU104 = {
 | --- | --- | --- |
 | `cuenta_por_cobrar.creada` | Aparece en el panel de cuentas por cobrar | Interno |
 | `cuenta_por_cobrar.cobrada` | Genera el asiento del ingreso | `CONTABILIDAD_ERP_COBRAR` |
+| — (trabajo diario `erp-control-libro`) | Informa al libro lo aprobado, pagado, abierto y cobrado que no se informó, vuelve a mandar lo que quedó sin asiento y cuenta cuánto falta | — |
 | — (listado `listarCuentasPorCobrar`) | — | `CONTABILIDAD_ERP_COBRAR` o `CONTABILIDAD_ERP_REPORTES` |
 
 ## Interfaz
@@ -112,9 +119,12 @@ export const ErroresCU104 = {
 - **Backoffice:** Cuentas por cobrar con origen, antigüedad de saldo y acción de
   registrar cobro.
 
+  Si el ambiente todavía no registra cobros, el listado trae `cobroHabilitado: false`: la pantalla lo dice y no ofrece la acción.
+  Lo decide `aportaya.erp.dinero.habilitado`, que se enciende junto con las rutas del borde.
+
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-06` · `R-CTB-30`
+`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-06` · `R-CTB-30` · `R-CTB-52` · `R-CTB-53` · `R-CTB-54`
 
 ## Evidencia que deja
 
@@ -147,4 +157,4 @@ Entonces la cobrada figura COBRADA con saldo cero, la pendiente sigue PENDIENTE 
 
 ## Ver también
 
-[[CU-114 Liquidar y facturar el gasto publicitario]]
+[[CU-114 Liquidar y facturar el gasto publicitario]] · [[CU-210 Anular un documento de compra o de cobro]]

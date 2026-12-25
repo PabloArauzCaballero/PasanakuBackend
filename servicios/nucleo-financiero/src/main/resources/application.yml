@@ -180,6 +180,9 @@ aportaya:
       # respaldo ni cobertura empresarial desde F2.L1.M01). Se enciende por entorno;
       # sin mapeo de cuentas logicas cada evento se rechaza (no se inventa un plan de cuentas).
       habilitado: ${CONSUMO_DE_ASIENTOS_HABILITADO:false}
+    hechos-del-erp:
+      # Vuelve a intentar los hechos del ERP en espera (sin cuenta, sin mes abierto, anulacion adelantada).
+      cron: "0 */10 * * * *"
     completar-billeteras:
       # Entregas y coberturas asentadas antes del 2026-12-25 que no movieron la billetera del grupo. APAGADO: mueve saldos que
       # ya existen. Contabilidad revisa primero despliegue/diagnosticos/grupos_con_billetera_distinta_del_mayor.sql.
@@ -194,9 +197,8 @@ aportaya:
       # MKT Ola 2 · L2 (decision B): el pago al socio, su retiro y la reversa se asientan en el mayor por evento (outbox).
       # La billetera SOCIO_COMERCIAL hereda la cuenta 2.3.02 «Cuentas por pagar — socios comerciales» (decision de Pablo,
       # 2026-12-06), sembrada en el plan MINIMO y declarada por la billetera de sistema OBLIGACION_ALIADOS.
-      # Valor por omision (y de PRODUCCION/STAGING): false. Se enciende en local y test (application-local/test.yml) y en
-      # produccion solo con CONSUMO_DE_SOCIOS_HABILITADO=true, cuando el mapeo SALDO_USUARIOS (cuentas-logicas) sea real:
-      # sin el, cada evento se rechaza sin marcarse y se reprocesa (nada se asienta mal).
+      # Con el consumo de asientos encendido y este apagado el servicio no arranca (GuardiaDeAsientosDeSocios). El compose de
+      # Coolify lo enciende por omision; en produccion falta ademas el mapeo confirmado (CUENTAS_LOGICAS_APTO_PRODUCCION).
       habilitado: ${CONSUMO_DE_SOCIOS_HABILITADO:false}
     # Cuenta logica -> codigo del plan, por moneda (ambiguedad A5, decision de contabilidad). Vacio = sin mapeo.
     # H4.S1.M1: el arbol 9 SINTETICO se retiro. Todo mapea al plan MINIMO real (infra/seeders/minimos/01-plan-de-cuentas.json):
@@ -242,7 +244,7 @@ aportaya:
       SALDO_GRUPOS:
         BOB: ${CUENTA_LOGICA_SALDO_GRUPOS_BOB:2.1.02}
         USD: ${CUENTA_LOGICA_SALDO_GRUPOS_USD:}
-      # tarifas.comision_devengada (H1.S2.M1): D 1.2.01 cuentas por cobrar - comisiones / H 4.1 ingresos por comisiones /
+      # tarifas.comision_devengada (H1.S2.M1): D 1.2.01 cuentas por cobrar - comisiones / H 4.1.01 ingresos por comision /
       # H 2.2.01 IVA debito fiscal (el impuesto va ENTERO a una cuenta: el devengo no trae el desglose IVA/IT). Codigos del plan
       # MINIMO; solo BOB (el plan no tiene cuentas en USD: una comision en dolares se rechaza, AP-CU24-02). Contabilidad confirma.
       COMISIONES_POR_COBRAR:
@@ -254,6 +256,36 @@ aportaya:
       IMPUESTO_POR_PAGAR:
         BOB: ${CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB:2.2.01}
         USD: ${CUENTA_LOGICA_IMPUESTO_POR_PAGAR_USD:}
+      # erp.hecho_contable (R-CTB-23): compras, pagos, ventas y cobros de la EMPRESA. BANCO_PROPIO es el interruptor de los pagos y
+      # los cobros: vacio, esperan. El plan trae 1.1.04 como cuenta PROVISORIA; ponerla aca es confirmar cuenta y banco, y lo decide
+      # Contabilidad. Nunca una cuenta de la custodia: la base lo rechaza (R-CTB-24). VENTA_SERVICIO y OTRO, sin definir.
+      GASTO_DE_COMPRAS:
+        BOB: ${CUENTA_LOGICA_GASTO_DE_COMPRAS_BOB:5.3.02}
+        USD: ${CUENTA_LOGICA_GASTO_DE_COMPRAS_USD:}
+      PROVEEDORES_POR_PAGAR:
+        BOB: ${CUENTA_LOGICA_PROVEEDORES_POR_PAGAR_BOB:2.3.01}
+        USD: ${CUENTA_LOGICA_PROVEEDORES_POR_PAGAR_USD:}
+      BANCO_PROPIO:
+        BOB: ${CUENTA_LOGICA_BANCO_PROPIO_BOB:}
+        USD: ${CUENTA_LOGICA_BANCO_PROPIO_USD:}
+      POR_COBRAR_FACTURA_PUBLICIDAD:
+        BOB: ${CUENTA_LOGICA_POR_COBRAR_FACTURA_PUBLICIDAD_BOB:1.2.03}
+        USD: ${CUENTA_LOGICA_POR_COBRAR_FACTURA_PUBLICIDAD_USD:}
+      INGRESO_FACTURA_PUBLICIDAD:
+        BOB: ${CUENTA_LOGICA_INGRESO_FACTURA_PUBLICIDAD_BOB:4.2.01}
+        USD: ${CUENTA_LOGICA_INGRESO_FACTURA_PUBLICIDAD_USD:}
+      POR_COBRAR_VENTA_SERVICIO:
+        BOB: ${CUENTA_LOGICA_POR_COBRAR_VENTA_SERVICIO_BOB:}
+        USD: ${CUENTA_LOGICA_POR_COBRAR_VENTA_SERVICIO_USD:}
+      INGRESO_VENTA_SERVICIO:
+        BOB: ${CUENTA_LOGICA_INGRESO_VENTA_SERVICIO_BOB:}
+        USD: ${CUENTA_LOGICA_INGRESO_VENTA_SERVICIO_USD:}
+      POR_COBRAR_OTRO:
+        BOB: ${CUENTA_LOGICA_POR_COBRAR_OTRO_BOB:}
+        USD: ${CUENTA_LOGICA_POR_COBRAR_OTRO_USD:}
+      INGRESO_OTRO:
+        BOB: ${CUENTA_LOGICA_INGRESO_OTRO_BOB:}
+        USD: ${CUENTA_LOGICA_INGRESO_OTRO_USD:}
       # entregas.desembolso_acreditado con deducciones (H1.S2.M3): una cuenta logica por TIPO de deduccion (catalogo cerrado de
       # `entregas.deduccion_entrega`), una linea del asiento por deduccion. SIN valor por omision a proposito: a que cuenta va
       # cada descuento (ingreso, impuesto, reposicion, deuda) es una decision contable que no se infiere (regla 97.5.4). Hoy ningun

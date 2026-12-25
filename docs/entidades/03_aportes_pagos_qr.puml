@@ -517,7 +517,7 @@ package "Contabilidad de doble partida" {
     - numero: Long <<correlativo>>
     - fecha: DateTime
     - glosa: String
-    - origenTipo: String <<PAGO | ENTREGA | COBERTURA | COMISION | BILLETERA | AJUSTE | FACTURA_PROVEEDOR | COBRO_CXC | DEPRECIACION_ACTIVO>>
+    - origenTipo: String <<PAGO | ENTREGA | COBERTURA | COMISION | BILLETERA | AJUSTE | FACTURA_PROVEEDOR | PAGO_PROVEEDOR | CUENTA_POR_COBRAR | COBRO_ERP | COBRO_CXC | DEPRECIACION_ACTIVO>>
     - origenId: UUID
     - grupoId: UUID
     - estado: String <<BORRADOR | CONFIRMADO | REVERSADO>>
@@ -540,6 +540,24 @@ package "Contabilidad de doble partida" {
     - descripcion: String
     --
     + importe(): Decimal
+  }
+
+  class HechoContableRecibido {
+    - id: UUID
+    - hecho: String <<FACTURA_APROBADA | PAGO_REGISTRADO | CUENTA_ABIERTA | COBRO_REGISTRADO>>
+    - origenTipo: String <<FACTURA_PROVEEDOR | PAGO_PROVEEDOR | CUENTA_POR_COBRAR | COBRO_ERP>>
+    - origenId: UUID
+    - anulacionId: UUID <<solo si avisa que el hecho se anulo>>
+    - fecha: Date
+    - moneda: String
+    - conceptos: Map<String, Decimal>
+    - documentoTipo: String
+    - documentoId: UUID
+    - cuentaGastoId: UUID
+    - centroCostoId: UUID
+    - eventoId: UUID
+    - correlacionId: UUID
+    - recibidoEn: DateTime
   }
 
   class ServicioConciliacion <<Svc>> {
@@ -1039,6 +1057,25 @@ entity "movimiento_contable" as movcta {
   haber : DECIMAL(16,2)
   moneda : CHAR(3)
   descripcion : VARCHAR(160)
+}
+
+entity "hecho_contable_recibido" as hechorec {
+  * id : UUID <<PK>>
+  --
+  hecho : VARCHAR(20) <<CK>>
+  origen_tipo : VARCHAR(20) <<CK>>
+  origen_id : UUID <<IDX, polimorfica>>
+  anulacion_id : UUID <<NULL, polimorfica>>
+  fecha : DATE
+  moneda : CHAR(3) <<NULL>>
+  conceptos : JSONB <<NULL>>
+  documento_tipo : VARCHAR(25) <<NULL>>
+  documento_id : UUID <<NULL, polimorfica>>
+  cuenta_gasto_id : UUID <<NULL, polimorfica>>
+  centro_costo_id : UUID <<NULL, polimorfica>>
+  evento_id : UUID <<polimorfica>>
+  correlacion_id : UUID <<polimorfica>>
+  recibido_en : TIMESTAMPTZ <<IDX>>
 }
 
 entity "cierre_diario" as cierre {

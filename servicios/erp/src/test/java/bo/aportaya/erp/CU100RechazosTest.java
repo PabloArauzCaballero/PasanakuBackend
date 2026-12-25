@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 /** CU-100 · Lo que la base y el caso de uso rechazan. */
 class CU100RechazosTest extends BaseDeErp {
 
-    private static final AtomicInteger ANIO = new AtomicInteger(2600);
+    private static final AtomicInteger ANIO = new AtomicInteger(1720);
 
     private int anio;
     private UUID ejercicioId;

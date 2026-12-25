@@ -113,14 +113,34 @@ COLUMNAS_AGREGADAS = {
     # cobrados antes.
     ("turno", "entrega_id"),
     ("turno", "cobrado_por"),
-    # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
-    ("periodo_contable", "cierre_en_curso"),
     # ADR-086 · el permiso de avisos comerciales es por canal; lo ya guardado no tiene canal y queda NULL.
     ("consentimiento", "canal"),
+    # 2026-12-25 · E14 (condicion 104): de que mes es lo que cobra la linea. NULL en las de antes: el de su factura.
+    ("linea_factura_publicidad", "periodo_consumo"),
     # R-PUB-02 · de que mes es saldo_consumido_mes: con otro mes, lo consumido es cero. NULL en las cuentas de antes.
     ("cuenta_publicitaria", "mes_consumido"),
     # R-PUB-44 · la vista que ese toque cobro. NULL en los toques sin costo y en los de antes, que podian repetirse.
     ("clic_anuncio", "vista_cobrada"),
+    # 2026-12-25 · E14 (R-CTB-14): quien pide la compra, para que no sea quien la aprueba. NULL en las ordenes de antes: una
+    # vieja en BORRADOR no se puede aprobar (no se sabe quien la pidio), se carga de nuevo.
+    ("orden_compra", "creada_por"),
+    # 2026-12-25 · E14 (R-CTB-52): quien abre una cuenta por cobrar y quien registra su cobro.
+    ("cuenta_por_cobrar", "abierta_por"),
+    ("factura_proveedor", "cuenta_gasto_id"),
+    ("cobro_cuenta_por_cobrar", "registrado_por"),
+    # 2026-12-25 · E14 (R-CTB-54): la clave con que llego el cobro. NULL en los de antes.
+    ("cobro_cuenta_por_cobrar", "clave_idempotencia"),
+    ("presupuesto", "creado_por"),
+    ("partida_presupuestaria", "agregada_por"),
+    # 2026-12-25 · E14 (R-CTB-15 y 16): quien dio de alta al proveedor, quien cargo la factura y el comprobante del pago.
+    # NULL en las filas de antes: esas facturas, si no estaban aprobadas, no se aprueban; se cargan de nuevo.
+    ("tercero_comercial", "creado_por"),
+    ("factura_proveedor", "registrada_por"),
+    # 2026-12-25 · E14 (R-CTB-18): la factura anulada a la que esta corrige. NULL si no corrige ninguna.
+    ("factura_proveedor", "correccion_de"),
+    ("pago_a_proveedor", "numero_comprobante"),
+    # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
+    ("periodo_contable", "cierre_en_curso"),
     # 2026-12-25 · E3 (CU-139, CU-167): donde se retira la compra y quien confirmo la entrega. NULL en las de antes: no habia
     # sucursales, y ninguna se confirmo con codigo.
     ("compra_a_aliado", "sucursal_socio_id"),

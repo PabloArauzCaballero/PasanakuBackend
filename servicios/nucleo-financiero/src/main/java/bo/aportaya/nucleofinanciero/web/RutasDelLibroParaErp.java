@@ -5,7 +5,9 @@ import bo.aportaya.nucleofinanciero.aplicacion.ConsultarLibroDelPeriodo;
 import bo.aportaya.nucleofinanciero.web.generado.ContabilidadApi;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ConteoDeHechos;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.CuentaContableResumida;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.CuentaDeGasto;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.CuentasContables;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.CuentasDeGasto;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.Dinero;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.HechoDelMayor;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.HechosDelGrupo;
@@ -203,6 +205,29 @@ abstract class RutasDelLibroParaErp implements ContabilidadApi {
                             return cuenta;
                         })
                         .toList());
+        return ResponseEntity.ok(respuesta);
+    }
+
+    /** CU-103: que cuentas de gasto puede ofrecer erp al cargar una factura. */
+    @Override
+    @Permiso("SERVICIO_ERP")
+    public ResponseEntity<CuentasDeGasto> listarCuentasDeGasto(String moneda) {
+        Traza.marcarCasoDeUso("CU-103", "cuentas-de-gasto");
+        var respuesta = new CuentasDeGasto();
+        respuesta.setCuentas(libro
+                .getObject()
+                .cuentasDeGasto(
+                        bo.aportaya.plataforma.dominio.Moneda.valueOf(moneda),
+                        IdentidadDeServicio.como(sesionDelLibro, SERVICIO))
+                .stream()
+                .map(c -> {
+                    var cuenta = new CuentaDeGasto();
+                    cuenta.setId(c.id());
+                    cuenta.setCodigo(c.codigo());
+                    cuenta.setNombre(c.nombre());
+                    return cuenta;
+                })
+                .toList());
         return ResponseEntity.ok(respuesta);
     }
 

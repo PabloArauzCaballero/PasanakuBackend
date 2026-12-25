@@ -48,6 +48,8 @@
 #   AP-CU114-07  CUENTA_POR_COBRAR_NO_SE_MANDA · la abre erp al consumir el evento de la factura
 #   AP-CU114-08  COMPROBANTE_YA_USADO        · un comprobante respalda una sola factura (R-PUB-41)
 #   AP-CU114-09  COMPROBANTE_NO_CORRESPONDE  · otro importe u otra moneda, anulado o rechazado (R-PUB-42)
+#   AP-CU114-10  CURSOR_DE_PENDIENTES_INVALIDO · el cursor viene a medias
+#   AP-CU114-11  CUENTA_FACTURADA_DE_MAS     · un mes cobro de mas: no se liquida hasta corregirlo con una nota de credito
 #
 # CU-140 · Explorar la tienda por categorias, busqueda y filtros (1.3.0)
 #   AP-CU140-01  ORDEN_NO_ADMITIDO           · orden fuera de la lista blanca (nunca se interpola)
@@ -110,10 +112,15 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 4.1.0
+  version: 4.2.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    4.2.0 (2026-12-25) · E14 · NADA CONSUMIDO QUEDA SIN COBRAR (CU-114). COMPATIBLE: solo agrega. `listarLiquidacionesPendientes`
+    dice que meses terminados no cierran, y `consumoDelPeriodo` suma `aFacturar`, `liquidado` y `cuentaFrenada`. Lo consumido
+    despues de liquidar un mes entra en la factura siguiente. Una cuenta facturada de mas no se liquida (AP-CU114-11).
 
 
     4.1.0 (2026-12-25) · E8 · LIQUIDAR LA PUBLICIDAD (CU-114). COMPATIBLE EN FORMA: ningun campo cambia. `liquidarPeriodo` solo
@@ -1313,6 +1320,33 @@ paths:
             Sin permiso, o el recurso no es de este anunciante (D8-B): cerrado, no distingue «no existe» de «es de otro».
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /publicidad/liquidaciones-pendientes:
+    get:
+      operationId: listarLiquidacionesPendientes      # CU-114
+      summary: CU-114 · Meses terminados cuyo consumo y factura no coinciden
+      description: >-
+        Del mes mas viejo al mas nuevo. Con `liquidado` en falso, el mes todavia no se liquido. En verdadero, entro consumo
+        despues de liquidarlo: la factura no se toca y ese consumo va en la proxima que se emita para la cuenta, en su propia
+        linea. Con `facturadoDeMas`, el mes cobro de mas y la cuenta no se
+        liquida hasta corregirlo con una nota de credito. Cursor (periodo, cuenta).
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDePeriodo, in: query, required: false, schema: { type: string, pattern: '^\d{4}-\d{2}$' } }
+        - { name: despuesDeCuenta, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina del listado (vacia si todo esta facturado)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeLiquidacionesPendientes' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU114-10 CURSOR_DE_PENDIENTES_INVALIDO
+        '403':
+          description: Sin el permiso de la operacion
+        '401':
+          description: Sin sesion
+
   /publicidad/cuentas/{cuentaId}/liquidaciones:
     post:
       operationId: liquidarPeriodo
@@ -1320,7 +1354,8 @@ paths:
       description: >-
         Interno (worker mensual). Solo un mes terminado y en la moneda de la cuenta. El comprobante
         fiscal vive en otro esquema: llega como dato, ya emitido. La factura es append-only y nace
-        con el o no lo tiene nunca. La cuenta por cobrar la abre erp.
+        con el o no lo tiene nunca. La cuenta por cobrar la abre erp. Lo que se consumio en un mes ya
+        liquidado despues de facturarlo entra en esta factura, en su propia linea.
       parameters:
         - $ref: '#/components/parameters/CuentaId'
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -3130,11 +3165,44 @@ components:
     SalidaConsumo:
       type: object
       additionalProperties: false
-      required: [cuentaPublicitariaId, periodo, total]
+      required: [cuentaPublicitariaId, periodo, total, aFacturar, liquidado, cuentaFrenada]
       properties:
         cuentaPublicitariaId: { type: string, format: uuid }
         periodo: { type: string, pattern: '^\d{4}-\d{2}$' }
         total: { $ref: '#/components/schemas/Monto' }
+        aFacturar:
+          $ref: '#/components/schemas/Monto'
+          description: >-
+            Lo que cobraria la factura de este mes si se liquidara ahora: su consumo mas lo que entro en meses ya
+            liquidados despues de facturarlos. Cero si el mes ya esta liquidado.
+        liquidado: { type: boolean, description: Ya hay una factura de este mes }
+        cuentaFrenada: { type: boolean, description: Algun mes de la cuenta cobro de mas y no se liquida ninguno hasta corregirlo (AP-CU114-11) }
+    PaginaDeLiquidacionesPendientes:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/LiquidacionPendiente' }
+        proximoPeriodo: { type: [string, 'null'], pattern: '^\d{4}-\d{2}$' }
+        proximaCuenta: { type: [string, 'null'], format: uuid }
+    LiquidacionPendiente:
+      type: object
+      additionalProperties: false
+      required: [cuentaPublicitariaId, razonSocialFacturacion, periodo, consumo, facturado, pendiente, facturadoDeMas, moneda, liquidado]
+      properties:
+        cuentaPublicitariaId: { type: string, format: uuid }
+        razonSocialFacturacion: { type: string }
+        periodo: { type: string, pattern: '^\d{4}-\d{2}$' }
+        consumo: { $ref: '#/components/schemas/Monto' }
+        facturado: { $ref: '#/components/schemas/Monto' }
+        pendiente: { $ref: '#/components/schemas/Monto' }
+        facturadoDeMas:
+          $ref: '#/components/schemas/Monto'
+          description: Lo que ese mes cobro de mas. Con un importe aca, la cuenta no se liquida (AP-CU114-11).
+        moneda: { type: string, enum: [BOB, USD] }
+        liquidado: { type: boolean, description: Verdadero si el consumo entro despues de liquidar el mes }
     EntradaLiquidacion:
       type: object
       additionalProperties: false
