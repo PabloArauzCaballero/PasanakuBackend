@@ -9,7 +9,8 @@
 - Una versión copia los precios al publicarse: si la semilla agrega una tarifa después, la que ya está en preaviso no la tiene.
 
 ## Diseño
-Al poner en vigencia se compara con la versión que se reemplaza: no puede perder una operación. No hace falta otra lista de operaciones. Dejar de cobrar algo se carga como gratuito.
+Al poner en vigencia se compara con la versión que rige, que no siempre es la inmediata anterior, y es esa la que se cierra. Una más vieja que la que rige no entra (AP-CU34-07).
+La nueva: no puede perder una operación. No hace falta otra lista de operaciones. Dejar de cobrar algo se carga como gratuito.
 
 ## Alcance
 - IN: la comprobación, AP-CU34-08, contrato 6.2.0 (6.1.0 es la condición 155). OUT: el texto en el backoffice.
@@ -23,4 +24,5 @@ Al poner en vigencia se compara con la versión que se reemplaza: no puede perde
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | El rechazo | Incompleta: AP-CU34-08 y nada cambia; completa: entra | `*CU34Rechazos*` | HECHO |
+| H1.S1.M3 | Con otra versión en el medio (P2 de R5) | Compara y cierra contra la que rige; una más vieja no entra; el mensaje dice cómo salir | `*CU34Rechazos*` | HECHO |
 | H1.S1.M2 | Regresión | 0 fallas | `tarifas`, `testBarrido` | HECHO |

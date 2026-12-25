@@ -1,4 +1,4 @@
-> **AVANCE: 2 / 2 — 100 %.**
+> **AVANCE: 3 / 3 — 100,0 %.**
 
 # Reporte — Una versión incompleta del tarifario no entra en vigencia
 
@@ -9,7 +9,8 @@
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1 | A la versión le falta una operación que hoy se cobra: 422 AP-CU34-08, la nombra y sigue rigiendo la anterior. Con la tarifa puesta, entra | `*CU34Rechazos*` | PASS |
-| H1.S1.M2 | Regresión de `tarifas` y barrido | [pruebas.txt](./evidencia/pruebas.txt) | PASS |
+| H1.S1.M3 | Publicar otra encima de la incompleta no saltea el control: se compara con la que rige y se cierra esa. Una versión más vieja que la que rige no entra | `*CU34Rechazos*` | PASS ([salida](./evidencia/pruebas.txt)) |
+| H1.S1.M2 | Regresión de `tarifas` y barrido | [pruebas.txt](./evidencia/pruebas.txt) | PASS ([salida](./evidencia/pruebas.txt)) |
 
 ## A medias
 ninguna
@@ -27,7 +28,7 @@ El texto de AP-CU34-08 en el backoffice (`apps/backoffice/src/app/nucleo/errores
 ninguno
 
 ## Riesgos residuales y deuda
-- Compara con la versión anterior: si la que rige ya está incompleta, no lo nota. Eso lo ve el control previo de #1134.
+- Compara con la versión que rige: si ya está incompleta, no lo nota. Eso lo ve el control previo de #1134.
 
 ## Decisiones y ambigüedades
 ninguna

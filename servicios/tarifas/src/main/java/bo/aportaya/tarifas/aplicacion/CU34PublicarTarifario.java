@@ -35,12 +35,14 @@ public class CU34PublicarTarifario {
     private final CambioTarifarioRepositorio tarifarios;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final RelevoDeTarifario relevo;
 
     public CU34PublicarTarifario(Datos datos, CambioTarifarioRepositorio tarifarios, Outbox outbox, Reloj reloj) {
         this.datos = datos;
         this.tarifarios = tarifarios;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.relevo = new RelevoDeTarifario(tarifarios);
     }
 
     @Transactional
@@ -197,19 +199,9 @@ public class CU34PublicarTarifario {
                         "El preaviso de " + cambio.diasPreaviso() + " dias todavia no se cumple.");
             }
 
-            UUID anterior = tarifarios.anteriorDe(dsl, tarifarioNuevoId);
-            var pierde = tarifarios.operacionesQuePierde(dsl, anterior, tarifarioNuevoId);
-            if (!pierde.isEmpty()) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(34, 8),
-                        "A esta version le falta la tarifa de " + String.join(", ", pierde)
-                                + ", que hoy se cobra: esas operaciones se rechazarian. Publica otra que las tenga; si van a"
-                                + " ser gratuitas, tambien se cargan.");
-            }
-
-            // El anterior se cierra ANTES: si no, el EXCLUDE de R-TAR-01 rechaza el
-            // nuevo por solapamiento, que es exactamente lo que tiene que hacer.
-            tarifarios.sustituir(dsl, anterior, ahora);
+            // Contra la que rige y no contra la anterior: entre las dos puede haber otra que nunca entro.
+            dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "tarifario-codigo:" + nuevo.codigo());
+            tarifarios.vigenteDe(dsl, nuevo.codigo()).ifPresent(rige -> relevo.hacer(dsl, rige, nuevo, ahora));
             if (!tarifarios.cambiarEstado(dsl, tarifarioNuevoId, nuevo.estado(), "VIGENTE")) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(34, 2), "Ese tarifario ya no estaba en " + nuevo.estado() + ".");

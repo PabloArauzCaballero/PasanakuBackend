@@ -232,4 +232,38 @@ class CU34RechazosTest extends BaseDeTarifas {
         transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), b.ctx()));
         assertThat(contar(rige, salida.tarifarioNuevoId())).isEqualTo(1);
     }
+
+    @Test
+    @DisplayName(
+            "rechaza saltear el control publicando otra encima: se compara con la que rige, y no se vuelve a una vieja")
+    void conUnaEnElMedio() {
+        Base b = base();
+        String deLaNueva = "UPDATE tarifas.concepto_tarifa SET activo = ? WHERE tarifario_id = ?";
+        String rige = "SELECT count(*)::int FROM catalogo.tarifario WHERE id = ? AND estado = 'VIGENTE'";
+        UUID dos = publicada(b);
+        dslFixtura.execute(deLaNueva, false, dos);
+        UUID tres = publicada(new Base(b.codigo(), dos, b.conceptoId(), b.ctx()));
+
+        assertThat(alEntrar(tres, b)).isEqualTo("AP-CU34-08");
+        assertThat(contar(rige, b.tarifarioId())).isEqualTo(1);
+
+        dslFixtura.execute(deLaNueva, true, tres);
+        transaccion.execute(t -> tarifarioCU.ponerVigente(tres, b.ctx()));
+        assertThat(contar(rige, tres)).isEqualTo(1);
+        assertThat(contar(rige, b.tarifarioId())).isZero();
+        assertThat(alEntrar(dos, b)).isEqualTo("AP-CU34-07");
+        assertThat(contar(rige, tres)).isEqualTo(1);
+    }
+
+    private UUID publicada(Base b) {
+        return transaccion
+                .execute(t -> tarifarioCU.publicar(publicacion(b, "REDUCCION", 0, "ACTA-1"), b.ctx()))
+                .tarifarioNuevoId();
+    }
+
+    private String alEntrar(UUID version, Base b) {
+        var error = org.assertj.core.api.Assertions.catchThrowableOfType(
+                ErrorDeNegocio.class, () -> transaccion.execute(t -> tarifarioCU.ponerVigente(version, b.ctx())));
+        return error.codigo().valor();
+    }
 }

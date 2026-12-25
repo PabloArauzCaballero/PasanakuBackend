@@ -115,15 +115,20 @@ public class CambioTarifarioRepositorio {
                 == 1;
     }
 
-    public UUID anteriorDe(DSLContext dsl, UUID nuevoId) {
-        return dsl.select(DSL.field("tarifario_anterior_id", UUID.class))
+    /** La version de ese codigo que hoy rige; no siempre es la anterior de la que va a entrar. */
+    public Optional<Tarifario> vigenteDe(DSLContext dsl, String codigo) {
+        return dsl.select(DSL.field("id", UUID.class))
                 .from(DSL.table(DSL.name("catalogo", "tarifario")))
-                .where(DSL.field("id", UUID.class).eq(nuevoId))
-                .fetchOne(0, UUID.class);
+                .where(DSL.field("codigo", String.class).eq(codigo))
+                .and(DSL.field("estado", String.class).eq("VIGENTE"))
+                .orderBy(DSL.field("version").desc())
+                .limit(1)
+                .fetchOptional(f -> f.get("id", UUID.class))
+                .flatMap(id -> ver(dsl, id));
     }
 
-    /** Lo que la version anterior tiene con tarifa y la nueva no: desde la condicion 98 esas operaciones se rechazarian. */
-    public List<String> operacionesQuePierde(DSLContext dsl, UUID anteriorId, UUID nuevoId) {
+    /** Lo que la version que rige tiene con tarifa y la nueva no: desde la condicion 98 esas operaciones se rechazarian. */
+    public List<String> operacionesQuePierde(DSLContext dsl, UUID vigenteId, UUID nuevoId) {
         return dsl.fetch(
                         """
                         SELECT DISTINCT h.codigo
@@ -135,7 +140,7 @@ public class CambioTarifarioRepositorio {
                                               AND n.hecho_generador_id = c.hecho_generador_id)
                          ORDER BY h.codigo
                         """,
-                        anteriorId,
+                        vigenteId,
                         nuevoId)
                 .getValues(0, String.class);
     }
