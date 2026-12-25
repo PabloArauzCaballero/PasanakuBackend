@@ -9,6 +9,7 @@ import bo.aportaya.aportes.infraestructura.PagoAutomaticoRepositorio;
 import bo.aportaya.aportes.trabajos.PagoAutomaticoDiario;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.UUID;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.DisplayName;
@@ -29,7 +30,7 @@ class CU21PagoAutomaticoApagadoTest extends BaseDeObligacionesDelParticipante {
                 new Outbox("aportes"),
                 Reloj.delSistema());
         // El cobro no se arma: sin conexion no se lo llama, y si se lo llamara esto fallaria.
-        var diario = new PagoAutomaticoDiario(null, apagar, new DatosAjenosNoDisponibles());
+        var diario = new PagoAutomaticoDiario(null, apagar, new DatosAjenosNoDisponibles(), new SimpleMeterRegistry());
         new TransactionTemplate(transaccionesDelServicio).executeWithoutResult(t -> diario.correr());
     }
 

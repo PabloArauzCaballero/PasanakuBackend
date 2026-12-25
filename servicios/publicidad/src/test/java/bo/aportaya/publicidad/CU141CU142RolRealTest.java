@@ -13,6 +13,9 @@ import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.NoEncontrado;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio;
 import bo.aportaya.publicidad.infraestructura.ResenaDeCompraRepositorio;
 import bo.aportaya.publicidad.infraestructura.SugerenciaAlSocioRepositorio;
+import bo.aportaya.publicidad.socios.aplicacion.RolesDelSocio;
+import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.infraestructura.VinculosDelSocioRepositorio;
 import java.util.List;
 import java.util.UUID;
 import org.jooq.SQLDialect;
@@ -34,8 +37,9 @@ class CU141CU142RolRealTest extends FixturaDeResenas {
         var resenas = new ResenaDeCompraRepositorio();
         var sugerencias = new SugerenciaAlSocioRepositorio();
         var compras = new CompraAAliadoRepositorio();
-        cu141 = new CU141CalificarCompra(datos, resenas, sugerencias, compras, gestor, Reloj.delSistema());
-        cu142 = new CU142SugerirAlSocio(datos, sugerencias, resenas, compras, gestor, Reloj.delSistema());
+        var roles = new RolesDelSocio(new VinculosDelSocioRepositorio());
+        cu141 = new CU141CalificarCompra(datos, resenas, sugerencias, compras, roles, gestor, Reloj.delSistema());
+        cu142 = new CU142SugerirAlSocio(datos, sugerencias, resenas, roles, gestor, Reloj.delSistema());
     }
 
     @Test
@@ -73,7 +77,8 @@ class CU141CU142RolRealTest extends FixturaDeResenas {
         var resena = calificar(compra, comprador, 5, 5, null);
         for (UUID ajeno : new UUID[] {extrana, revocado, deOtroNegocio, comprador}) {
             assertThatThrownBy(() -> cu141.responder(resena.resenaId(), clave(), "Hola", contextoDe(ajeno)))
-                    .isInstanceOf(NoEncontrado.class);
+                    .isInstanceOfSatisfying(
+                            ErrorDeSocio.class, e -> assertThat(e.estado()).isEqualTo(404));
         }
     }
 
@@ -90,9 +95,11 @@ class CU141CU142RolRealTest extends FixturaDeResenas {
         assertThat(cu142.delSocio(socio, null, null, contextoDe(representante)).items())
                 .hasSize(1);
         assertThatThrownBy(() -> cu142.delSocio(socio, null, null, contextoDe(extrana)))
-                .isInstanceOf(NoEncontrado.class);
+                .isInstanceOfSatisfying(
+                        ErrorDeSocio.class, e -> assertThat(e.estado()).isEqualTo(404));
         assertThatThrownBy(() -> cu142.marcarLeidas(socio, List.of(mia.sugerenciaId()), contextoDe(extrana)))
-                .isInstanceOf(NoEncontrado.class);
+                .isInstanceOfSatisfying(
+                        ErrorDeSocio.class, e -> assertThat(e.estado()).isEqualTo(404));
         assertThat(cu142.marcarLeidas(socio, List.of(mia.sugerenciaId()), contextoDe(representante)))
                 .isEqualTo(1);
         assertThatThrownBy(() -> cu142.sugerir(socio, clave(), sugerencia("Sin comprar"), contextoDe(extrana)))

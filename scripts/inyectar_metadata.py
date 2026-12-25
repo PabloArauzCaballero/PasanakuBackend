@@ -131,6 +131,7 @@ ESQUEMAS_METADATA = {
 }
 
 MAPA_COLUMNAS_EXACTAS = {
+    "encendido_por": "Quién encendió el pago automático y lo confirmó con su segundo factor: si la participación pasa a otra persona, no se le cobra. Vacía en las filas de antes: no se cobran hasta que alguien lo encienda de nuevo.",
     "id": "Identificador estable y único de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
     "moneda": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
     "clave_idempotencia": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",

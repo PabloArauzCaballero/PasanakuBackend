@@ -17,6 +17,8 @@ import bo.aportaya.publicidad.web.generado.modelo.CalificacionDetalladaDistribuc
 import bo.aportaya.publicidad.web.generado.modelo.CalificacionResumida;
 import bo.aportaya.publicidad.web.generado.modelo.CategoriaDeLaTienda;
 import bo.aportaya.publicidad.web.generado.modelo.CategoriaResumida;
+import bo.aportaya.publicidad.web.generado.modelo.CercaniaDeLaOferta;
+import bo.aportaya.publicidad.web.generado.modelo.FotoDeLaTienda;
 import bo.aportaya.publicidad.web.generado.modelo.ListaDeCategorias;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDeCatalogo;
 import bo.aportaya.publicidad.web.generado.modelo.PerfilPublicoDeSocio;
@@ -120,7 +122,7 @@ final class CatalogoDeAliadosWeb {
         return salida;
     }
 
-    private static PublicacionDelCatalogo publicacion(FilaDelCatalogo p) {
+    static PublicacionDelCatalogo publicacion(FilaDelCatalogo p) {
         var aliado = new AliadoDelCatalogo();
         aliado.setSocioId(p.socioId());
         aliado.setNombre(p.nombreDelSocio());
@@ -143,7 +145,22 @@ final class CatalogoDeAliadosWeb {
         r.setVigenteHasta(p.vigenteHasta().orElse(null));
         r.setCategoria(p.categoria().map(CatalogoDeAliadosWeb::categoria).orElse(null));
         r.setCalificacion(calificacion);
+        r.setGuardada(p.guardada());
+        r.setCercania(p.cercana().map(CatalogoDeAliadosWeb::cercania).orElse(null));
+        r.setFotos(
+                p.fotos().isEmpty()
+                        ? null
+                        : p.fotos().stream()
+                                .map(f -> new FotoDeLaTienda(f.url())
+                                        .textoAlternativo(f.textoAlternativo().orElse(null)))
+                                .toList());
         return r;
+    }
+
+    /** Kilometros enteros hacia arriba: la posicion pedida es aproximada y mas detalle seria falso. */
+    private static CercaniaDeLaOferta cercania(CU138ConsultarCatalogoDeAliados.Cercana c) {
+        return new CercaniaDeLaOferta(
+                c.sucursalId(), c.nombre(), c.ciudad(), Math.max(1, Math.ceilDiv(c.metros(), 1000)));
     }
 
     private static CategoriaResumida categoria(CategoriaDeLaFila c) {

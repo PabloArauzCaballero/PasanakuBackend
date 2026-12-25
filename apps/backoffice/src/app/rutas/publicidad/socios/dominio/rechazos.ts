@@ -17,6 +17,10 @@ export type Campo =
   | 'entidadFinanciera'
   | 'correo'
   | 'planilla'
+  | 'nit'
+  | 'representante'
+  | 'telefono'
+  | 'codigo'
 
 export type Rechazo = ErrorTraducido & { campo?: Campo }
 
@@ -27,6 +31,10 @@ const DE_CAMPO: Readonly<Record<string, Campo>> = {
   'AP-CU11-04': 'numeroCuenta',
   'AP-CU145-01': 'correo',
   'AP-CU145-07': 'correo',
+  'AP-CU143-01': 'nit',
+  'AP-CU143-04': 'representante',
+  'AP-CU145-10': 'telefono',
+  'AP-CU175-03': 'codigo',
 }
 
 /**

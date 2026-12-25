@@ -38,6 +38,10 @@ aportaya:
         tanda: 200                  # SINTETICO: periodos por corrida; el resto va en la siguiente
     webhook:
       secreto: ${APORTES_WEBHOOK_SECRETO}
+    # El pago automatico de la cuota. APAGADO por omision: encenderlo exige que grupos tenga desplegada consultarTitularParaCobro y la
+    # cuenta de servicio de abajo; sin la cuenta, aportes no arranca. Apagado, nadie puede activarlo y a quien lo tenia se le avisa.
+    pago-automatico:
+      habilitado: ${PAGO_AUTOMATICO_HABILITADO:false}
     # H3.S1.M5: identidad de SERVICIO con que aportes lee el saldo del pozo del mayor (rol SERVICIO_APORTES, regla 98.6). Vacia =
     # sin credencial: el cuadre del recaudo con el mayor dice SIN_MAYOR (falla cerrado). A medias (telefono sin clave) no arranca.
     mayor:
@@ -77,6 +81,10 @@ aportaya:
     # H3.S8.M3: el tarifario con el que `tarifas` cotiza la comision de Pasanaku sobre la cuota. Es un identificador del
     # catalogo de `tarifas` (GENERAL, sembrado), NO el porcentaje: ese lo publica `tarifas` y es decision de negocio (97.5.4).
     codigo-tarifario: ${COMISION_CODIGO_TARIFARIO:GENERAL}
+  pago-con-saldo:
+    # Pagar la cuota con saldo pide siempre el segundo factor. En false solo se admite que FALTE, y solo en un perfil de prueba:
+    # fuera de ahi el servicio no arranca (GuardiaDeConfirmacionDePago). Transitorio.
+    exigir-segundo-factor: ${CUOTA_EXIGIR_SEGUNDO_FACTOR:true}
   esquema: aportes
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit

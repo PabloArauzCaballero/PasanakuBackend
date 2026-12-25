@@ -1,0 +1,32 @@
+# union con dev 9ca8cd5bf y con -h7 de E17 (9b2844bde)
+$ ./gradlew aportes:{check,webTest,integrationTest,contractTest} notificaciones:{check,integrationTest,contractTest}
+BUILD SUCCESSFUL in 6m 47s
+aportes/build/test-results/test -> 141 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/webTest -> 156 pruebas, 0 fallas, 0 omitidas
+  CU21PagoAutomaticoApagadoTest: 4 pruebas, 0 fallas
+  CU21PagoAutomaticoDeLaPersonaTest: 10 pruebas, 0 fallas
+  CU21PagoAutomaticoRechazosTest: 4 pruebas, 0 fallas
+  CU21PagoAutomaticoTest: 9 pruebas, 0 fallas
+aportes/build/test-results/integrationTest -> 402 pruebas, 0 fallas, 0 omitidas
+aportes/build/test-results/contractTest -> 6 pruebas, 0 fallas, 0 omitidas
+notificaciones/build/test-results/test -> 167 pruebas, 0 fallas, 0 omitidas
+notificaciones/build/test-results/webTest -> 63 pruebas, 0 fallas, 0 omitidas
+notificaciones/build/test-results/integrationTest -> 266 pruebas, 0 fallas, 0 omitidas
+notificaciones/build/test-results/contractTest -> 0 pruebas, 0 fallas, 0 omitidas
+$ ./gradlew identidad:{check,webTest,contractTest} nucleo-financiero:{check,webTest,contractTest,integrationTest CU12 y CU13} auditoria testBarrido
+> Task :servicios:identidad:jacocoTestCoverageVerification FAILED
+> Task :servicios:nucleo-financiero:jacocoTestCoverageVerification FAILED
+BUILD FAILED in 8m 21s
+(las dos fallas son del piso de cobertura, porque integrationTest corrio en parte; ninguna prueba fallo)
+identidad/build/test-results/test -> 272 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/webTest -> 243 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/integrationTest -> 0 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/contractTest -> 22 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/test -> 177 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 189 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/integrationTest -> 224 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/contractTest -> 16 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/test -> 93 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/webTest -> 101 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/integrationTest -> 122 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/contractTest -> 0 pruebas, 0 fallas, 0 omitidas

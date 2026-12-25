@@ -117,10 +117,10 @@
             }
           ]
         },
-        "description": "## Pagar el pendiente de una cuota con el saldo de la billetera\n\nF1.L1.M11. El cliente no dicta nada del cobro: el monto es el pendiente de la obligacion leido por el servidor, el canal es el saldo de la billetera (P-06) y la referencia la fija el servidor. El cuerpo es opcional y no admite campos: un `monto`, `canal` o `recargo` se rechaza como campo no declarado (400). El recargo por mora es su propia obligacion.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `pagarCuotaConSaldo` |\n| **Ruta** | `POST /api/v1/aportes/obligaciones/{obligacionId}/pago-con-saldo` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU21-01` | Obligacion no vigente |\n| `AP-CU21-04` | Periodo cerrado |\n| `AP-CU21-06` | Obligacion ajena |\n| `AP-CU21-07` | No verificable |\n| `AP-CU21-03` | Saldo insuficiente |\n| `AP-CU21-15` | Saldo no verificable |\n| `AP-CU21-18` | Pago en proceso |\n| `AP-CU21-19` | Saldo comprometido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Pagar el pendiente de una cuota con el saldo de la billetera\n\nF1.L1.M11. El cliente no dicta nada del cobro: el monto es el pendiente de la obligacion leido por el servidor, el canal es el saldo de la billetera (P-06) y la referencia la fija el servidor. El cuerpo trae solo la confirmacion de la persona (3.0.0): un `monto`, `canal` o `recargo` se rechaza como campo no declarado (400). El recargo por mora es su propia obligacion.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `pagarCuotaConSaldo` |\n| **Ruta** | `POST /api/v1/aportes/obligaciones/{obligacionId}/pago-con-saldo` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU21-01` | Obligacion no vigente |\n| `AP-CU21-04` | Periodo cerrado |\n| `AP-CU21-06` | Obligacion ajena |\n| `AP-CU21-07` | No verificable |\n| `AP-CU21-17` | Grupo posterior a la clave |\n| `AP-CU21-03` | Saldo insuficiente |\n| `AP-CU21-15` | Saldo no verificable |\n| `AP-CU21-18` | Pago en proceso |\n| `AP-CU21-19` | Saldo comprometido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{}",
+          "raw": "{\n  \"cuentaBilleteraId\": \"{{cuentaBilleteraId}}\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -1146,10 +1146,10 @@
             }
           ]
         },
-        "description": "## Encender o apagar el pago automatico de la cuota con el saldo de la billetera\n\nIdempotente: repetir el mismo valor deja la misma preferencia. Encendido, al VENCER la fecha limite de pago un trabajo cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404 sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `fijarMiPagoAutomatico` |\n| **Ruta** | `PUT /api/v1/aportes/participantes/{participanteId}/pago-automatico` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200`, `400`, `404`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU21-07` | No verificable |\n| `AP-CU21-16` | Pago automatico no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Encender o apagar el pago automatico de la cuota con el saldo de la billetera\n\nIdempotente: repetir el mismo valor deja la misma preferencia. Encendido, al VENCER la fecha limite de pago un trabajo cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404 sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400. Encenderlo pide segundo factor (3.0.0): sin el, AP-CU21-13; si no vale, o es anterior al ultimo cambio de la preferencia, AP-CU21-14.\n\n| | |\n| --- | --- |\n| **Servicio** | `aportes` |\n| **Operacion** | `fijarMiPagoAutomatico` |\n| **Ruta** | `PUT /api/v1/aportes/participantes/{participanteId}/pago-automatico` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200`, `400`, `404`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU21-07` | No verificable |\n| `AP-CU21-16` | Pago automatico no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"activo\": true\n}",
+          "raw": "{\n  \"activo\": true,\n  \"cuentaBilleteraId\": \"{{cuentaBilleteraId}}\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -2386,6 +2386,10 @@
   "variable": [
     {
       "key": "base_url",
+      "value": ""
+    },
+    {
+      "key": "cuentaBilleteraId",
       "value": ""
     },
     {

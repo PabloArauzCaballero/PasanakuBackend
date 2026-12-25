@@ -18,7 +18,9 @@
   "moneda": "ISO-4217 del importe (regla 91.1.2)",
   "motivo": "codigo interno; no se le muestra a la persona",
   "estadoDeLaObligacion": "PENDIENTE | PAGADO_PARCIAL | EN_MORA",
-  "usuarioId": "uuid de quien pago; vacio en el pago automatico (aditivo)"
+  "usuarioId": "uuid de quien pago; vacio en el pago automatico (aditivo)",
+  "automatico": "booleano: true si lo intento el pago automatico (aditivo)",
+  "avisar": "booleano: false si la persona ya fue avisada y no hay que repetirle el aviso (aditivo; si falta, se avisa)"
  },
  "consumidorExige": [
   "pagoId",
@@ -33,12 +35,14 @@
   "moneda": "BOB",
   "motivo": "SALDO_INSUFICIENTE",
   "estadoDeLaObligacion": "PENDIENTE",
-  "usuarioId": "ea000000-0000-4000-8000-000000000083"
+  "usuarioId": "ea000000-0000-4000-8000-000000000083",
+  "automatico": false,
+  "avisar": true
  },
  "garantias": [
   "un aviso por hecho: el mismo evento dos veces no avisa dos veces",
   "un hecho de mas de la antiguedad maxima queda en la app y no sale al telefono ni al correo",
   "sin quien pago no se avisa a nadie: no se adivina",
-  "avisar (booleano, lo suma aportes con el pago automatico): con false no se avisa; si falta, se avisa"
+  "avisar: con false no se avisa; si falta, se avisa"
  ]
 }

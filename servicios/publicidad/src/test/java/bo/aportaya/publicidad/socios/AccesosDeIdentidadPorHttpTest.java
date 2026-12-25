@@ -5,7 +5,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad.Desenlace;
+import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad.EstadoDeAcceso;
+import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad.Invitado;
 import bo.aportaya.publicidad.socios.infraestructura.AccesosDeIdentidadPorHttp;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -32,7 +35,8 @@ class AccesosDeIdentidadPorHttpTest {
     void invitar() throws Exception {
         try (var s = new ServidorHttpDePrueba(
                 201, "{\"usuarioId\":\"" + USUARIO + "\",\"yaExistia\":false,\"invitacionEnviada\":true}", 0)) {
-            var i = contra(s, SERVICIO).invitar("p@ejemplo.bo", "Persona Prueba", SOCIO, "k-1");
+            var i = contra(s, SERVICIO)
+                    .invitar(new Invitado("p@ejemplo.bo", "Persona Prueba", null, null), SOCIO, "k-1");
             assertThat(i.desenlace()).isEqualTo(Desenlace.HECHO);
             assertThat(i.usuarioId()).isEqualTo(USUARIO);
             assertThat(s.clave.get()).isEqualTo("k-1");
@@ -61,32 +65,69 @@ class AccesosDeIdentidadPorHttpTest {
             "inválido: 422 con su código es rechazo; 500, sin credencial, sin usuario o sin respuesta a tiempo → NO_DISPONIBLE")
     void invalidos() throws Exception {
         try (var s = new ServidorHttpDePrueba(422, "{\"codigo\":\"AP-CU145-07\",\"mensaje\":\"x\"}", 0)) {
-            var i = contra(s, SERVICIO).invitar("p@ejemplo.bo", "Persona", SOCIO, "k");
+            var i = contra(s, SERVICIO).invitar(new Invitado("p@ejemplo.bo", "Persona", null, null), SOCIO, "k");
             assertThat(i.desenlace()).isEqualTo(Desenlace.RECHAZADO);
             assertThat(i.codigo()).isEqualTo("AP-CU145-07");
         }
         try (var s = new ServidorHttpDePrueba(500, "{}", 0)) {
             assertThat(contra(s, SERVICIO)
-                            .invitar("p@ejemplo.bo", "Persona", SOCIO, "k")
+                            .invitar(new Invitado("p@ejemplo.bo", "Persona", null, null), SOCIO, "k")
                             .desenlace())
                     .isEqualTo(Desenlace.NO_DISPONIBLE);
             assertThat(contra(s, SERVICIO).revocar(USUARIO, "k")).isFalse();
         }
         try (var s = new ServidorHttpDePrueba(201, "{\"yaExistia\":true}", 0)) {
             assertThat(contra(s, SERVICIO)
-                            .invitar("p@ejemplo.bo", "Persona", SOCIO, "k")
+                            .invitar(new Invitado("p@ejemplo.bo", "Persona", null, null), SOCIO, "k")
                             .desenlace())
                     .isEqualTo(Desenlace.NO_DISPONIBLE);
             assertThat(contra(s, CredencialDeServicio.ninguna())
-                            .invitar("p@ejemplo.bo", "Persona", SOCIO, "k")
+                            .invitar(new Invitado("p@ejemplo.bo", "Persona", null, null), SOCIO, "k")
                             .desenlace())
                     .isEqualTo(Desenlace.NO_DISPONIBLE);
         }
         try (var s = new ServidorHttpDePrueba(201, "{\"usuarioId\":\"" + USUARIO + "\"}", 1500)) {
             assertThat(contra(s, SERVICIO)
-                            .invitar("p@ejemplo.bo", "Persona", SOCIO, "k")
+                            .invitar(new Invitado("p@ejemplo.bo", "Persona", null, null), SOCIO, "k")
                             .desenlace())
                     .isEqualTo(Desenlace.NO_DISPONIBLE);
+        }
+    }
+
+    @Test
+    @DisplayName(
+            "consultar y buscar: correcto con la persona; límite vacío o 404; inválido (500, estado desconocido) no es «no existe»")
+    void personas() throws Exception {
+        String persona = "{\"usuarioId\":\"" + USUARIO + "\",\"nombres\":\"Prueba\",\"apellidos\":\"Sintetica\","
+                + "\"correoEnmascarado\":\"p***@ejemplo.bo\",\"nivelKyc\":\"INTERMEDIO\","
+                + "\"estadoDeAcceso\":\"INVITACION_VENCIDA\",\"invitacionVenceEn\":\"2026-12-20T10:00:00Z\"}";
+        try (var s = new ServidorHttpDePrueba(200, "[" + persona + "]", 0)) {
+            var r = contra(s, SERVICIO).consultar(List.of(USUARIO, USUARIO)).orElseThrow();
+            assertThat(r).singleElement().satisfies(p -> {
+                assertThat(p.acceso()).isEqualTo(EstadoDeAcceso.INVITACION_VENCIDA);
+                assertThat(p.nombreCorto()).isEqualTo("Prueba S.");
+            });
+            assertThat(contra(s, CredencialDeServicio.ninguna()).consultar(List.of(USUARIO)))
+                    .isEmpty();
+        }
+        try (var s = new ServidorHttpDePrueba(200, "[]", 0)) {
+            assertThat(contra(s, SERVICIO).consultar(List.of(USUARIO))).contains(List.of());
+        }
+        try (var s = new ServidorHttpDePrueba(200, persona, 0)) {
+            assertThat(contra(s, SERVICIO).buscar("p@ejemplo.bo").persona().usuarioId())
+                    .isEqualTo(USUARIO);
+            assertThat(s.ruta.get()).isEqualTo("/usuarios-de-socio/busqueda");
+        }
+        try (var s = new ServidorHttpDePrueba(404, "", 0)) {
+            assertThat(contra(s, SERVICIO).buscar("p@ejemplo.bo").desenlace()).isEqualTo(Desenlace.RECHAZADO);
+            assertThat(contra(s, SERVICIO).reenviar(USUARIO, "k").desenlace()).isEqualTo(Desenlace.RECHAZADO);
+        }
+        try (var s = new ServidorHttpDePrueba(500, "{}", 0)) {
+            assertThat(contra(s, SERVICIO).buscar("p@ejemplo.bo").desenlace()).isEqualTo(Desenlace.NO_DISPONIBLE);
+            assertThat(contra(s, SERVICIO).consultar(List.of(USUARIO))).isEmpty();
+        }
+        try (var s = new ServidorHttpDePrueba(200, "[" + persona.replace("INVITACION_VENCIDA", "OTRA") + "]", 0)) {
+            assertThat(contra(s, SERVICIO).consultar(List.of(USUARIO))).isEmpty();
         }
     }
 }

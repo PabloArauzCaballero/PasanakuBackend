@@ -59,7 +59,10 @@ class HechosDeGruposPorHttpTest {
                         "{\"esDelUsuario\":true,\"periodoAbierto\":true,\"grupoNombre\":\"Pasanaku B58\",\"periodoNumero\":2}")) {
             assertThat(contra(grupos).admisibilidad(PARTICIPANTE, PERIODO))
                     .contains(new Admisibilidad(
-                            true, true, java.util.Optional.of(new HechosDeGrupos.Rotulo("Pasanaku B58", 2))));
+                            true,
+                            true,
+                            java.util.Optional.of(new HechosDeGrupos.Rotulo("Pasanaku B58", 2)),
+                            java.util.Optional.empty()));
         }
     }
 
@@ -72,6 +75,29 @@ class HechosDeGruposPorHttpTest {
                 "{\"esDelUsuario\":true,\"periodoAbierto\":true,\"grupoNombre\":\" \",\"periodoNumero\":2}")) {
             try (var grupos = new DependidoDeEnsayo().responder(200, cuerpo)) {
                 assertThat(contra(grupos).admisibilidad(PARTICIPANTE, PERIODO)).contains(new Admisibilidad(true, true));
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("CORRECTO · participaDesde se lee; LIMITE · una fecha que no se entiende es no tenerla")
+    void participaDesde() {
+        for (var caso : java.util.Map.of(
+                        "2026-11-02T08:30:00.5Z",
+                        java.util.Optional.of(java.time.Instant.parse("2026-11-02T08:30:00.5Z")),
+                        "2026-11-02",
+                        java.util.Optional.<java.time.Instant>empty(),
+                        "",
+                        java.util.Optional.<java.time.Instant>empty())
+                .entrySet()) {
+            try (var grupos = new DependidoDeEnsayo()
+                    .responder(
+                            200,
+                            "{\"esDelUsuario\":true,\"periodoAbierto\":true,\"participaDesde\":\"" + caso.getKey()
+                                    + "\"}")) {
+                assertThat(contra(grupos).admisibilidad(PARTICIPANTE, PERIODO))
+                        .as(caso.getKey())
+                        .contains(new Admisibilidad(true, true, java.util.Optional.empty(), caso.getValue()));
             }
         }
     }

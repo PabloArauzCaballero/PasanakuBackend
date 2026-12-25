@@ -16,29 +16,63 @@ import org.springframework.stereotype.Component;
 @Component
 public class PagoAutomaticoRepositorio {
 
-    /** Una cuota con el pago automatico encendido, vencida (fecha limite de pago cumplida) y con saldo pendiente. */
-    public record Candidata(UUID obligacionId, UUID participanteId, UUID periodoId, Dinero pendiente) {}
+    /** Con que empieza la clave de un pago automatico; sigue el dia. La de una persona es un UUID y nunca empieza asi. */
+    public static final String CLAVE = "auto:";
 
-    /** Enciende o apaga la preferencia; idempotente (la fila es unica por participante). */
-    public void fijar(DSLContext dsl, UUID participanteId, boolean activo) {
+    /** Una cuota con el pago automatico encendido, vencida (fecha limite de pago cumplida) y con saldo pendiente. */
+    public record Candidata(
+            UUID obligacionId, UUID participanteId, UUID periodoId, Dinero pendiente, UUID encendidoPor) {}
+
+    /** Enciende o apaga la preferencia; idempotente (la fila es unica por participante). Encendida, queda quien la confirmo. */
+    public void fijar(DSLContext dsl, UUID participanteId, boolean activo, UUID persona) {
         dsl.execute(
                 """
-                INSERT INTO aportes.preferencia_pago_automatico (id, participante_id, activo, actualizado_en)
-                VALUES (?, ?, ?, now())
+                INSERT INTO aportes.preferencia_pago_automatico (id, participante_id, activo, encendido_por, actualizado_en)
+                VALUES (?, ?, ?, ?, now())
                 ON CONFLICT (participante_id)
-                DO UPDATE SET activo = EXCLUDED.activo, actualizado_en = now()
+                DO UPDATE SET activo = EXCLUDED.activo, encendido_por = EXCLUDED.encendido_por, actualizado_en = now()
                 """,
                 UUID.randomUUID(),
                 participanteId,
-                activo);
+                activo,
+                activo ? persona : null);
     }
 
-    /** La preferencia guardada; vacio si la persona nunca la toco (equivale a apagada). */
-    public java.util.Optional<Boolean> activo(DSLContext dsl, UUID participanteId) {
+    /** Si ESA persona lo tiene encendido: lo que encendio quien tenia antes la participacion no vale para ella. */
+    public boolean encendidoPor(DSLContext dsl, UUID participanteId, UUID persona) {
+        return !dsl.fetch(
+                        """
+                        SELECT 1 FROM aportes.preferencia_pago_automatico
+                         WHERE participante_id = ? AND activo AND encendido_por = ?
+                        """,
+                        participanteId,
+                        persona)
+                .isEmpty();
+    }
+
+    /**
+     * Lo mismo, tomando la fila: hasta que termine esta transaccion nadie la apaga ni la cambia, y si alguien lo esta haciendo se
+     * espera y se lee lo que dejo.
+     */
+    public boolean tomarSiSigueEncendidaPor(DSLContext dsl, UUID participanteId, UUID persona) {
         return dsl.fetchOptional(
-                        "SELECT activo FROM aportes.preferencia_pago_automatico WHERE participante_id = ?",
+                        """
+                        SELECT activo AND encendido_por = ? AS sigue FROM aportes.preferencia_pago_automatico
+                         WHERE participante_id = ? FOR UPDATE
+                        """,
+                        persona,
                         participanteId)
-                .map(f -> f.get("activo", Boolean.class));
+                .map(f -> Boolean.TRUE.equals(f.get("sigue", Boolean.class)))
+                .orElse(false);
+    }
+
+    /** Cuando se toco la preferencia por ultima vez; vacio si nunca. */
+    public java.util.Optional<java.time.Instant> cambiadaEn(DSLContext dsl, UUID participanteId) {
+        return dsl.fetchOptional(
+                        "SELECT actualizado_en FROM aportes.preferencia_pago_automatico WHERE participante_id = ?",
+                        participanteId)
+                .map(f ->
+                        f.get("actualizado_en", java.time.OffsetDateTime.class).toInstant());
     }
 
     /**
@@ -58,11 +92,11 @@ public class PagoAutomaticoRepositorio {
                                   (SELECT o.grupo_id FROM aportes.obligacion_aporte o
                                     WHERE o.participante_id = p.participante_id
                                     ORDER BY o.fecha_vencimiento DESC, o.id LIMIT 1) AS grupo_id,
-                                  (SELECT pg.registrado_por FROM aportes.pago pg
+                                  COALESCE(p.encendido_por, (SELECT pg.registrado_por FROM aportes.pago pg
                                      JOIN aportes.obligacion_aporte o ON o.id = pg.obligacion_id
                                     WHERE o.participante_id = p.participante_id AND pg.canal = 'BILLETERA_MOVIL'
                                       AND pg.registrado_por IS NOT NULL
-                                    ORDER BY pg.fecha_hora_pago DESC, pg.id LIMIT 1) AS usuario_id
+                                    ORDER BY pg.fecha_hora_pago DESC, pg.id LIMIT 1)) AS usuario_id
                         """)
                 .map(f -> new Apagada(
                         f.get("participante_id", UUID.class),
@@ -70,19 +104,52 @@ public class PagoAutomaticoRepositorio {
                         f.get("usuario_id", UUID.class)));
     }
 
+    /** Si un pago rechazado lo pidio el proceso, y si ese rechazo se le avisa a la persona. */
+    public record Rechazo(boolean automatico, boolean avisar) {}
+
+    /**
+     * Uno que pidio la persona se avisa siempre. De los automaticos de una cuota, el primero que falla y el del ultimo dia antes
+     * de la mora: los del medio se repiten cada dia y no le dicen nada nuevo. Se llama con el rechazo YA escrito.
+     */
+    public Rechazo rechazo(DSLContext dsl, UUID pagoId) {
+        return dsl.fetchOne(
+                        """
+                        SELECT a.automatico,
+                               NOT a.automatico
+                               OR a.clave_idempotencia = ? || o.fecha_fin_gracia::text
+                               OR NOT EXISTS (SELECT 1 FROM aportes.pago otro
+                                                JOIN aportes.historial_estado_pago h ON h.pago_id = otro.id
+                                               WHERE otro.obligacion_id = a.obligacion_id AND otro.id <> a.id
+                                                 AND otro.clave_idempotencia LIKE ? || '%' AND h.estado_nuevo = 'RECHAZADO')
+                               AS avisar
+                          FROM (SELECT p.id, p.obligacion_id, p.clave_idempotencia,
+                                       COALESCE(p.clave_idempotencia LIKE ? || '%', false) AS automatico
+                                  FROM aportes.pago p WHERE p.id = ?) a
+                          JOIN aportes.obligacion_aporte o ON o.id = a.obligacion_id
+                        """,
+                        CLAVE, CLAVE, CLAVE, pagoId)
+                .map(f -> new Rechazo(f.get("automatico", Boolean.class), f.get("avisar", Boolean.class)));
+    }
+
     public List<Candidata> vencidas(DSLContext dsl, LocalDate hoy) {
         return dsl.fetch(
                         """
-                        SELECT o.id, o.participante_id, o.periodo_id, o.saldo_pendiente, o.moneda
+                        SELECT o.id, o.participante_id, o.periodo_id, o.saldo_pendiente, o.moneda, p.encendido_por
                           FROM aportes.obligacion_aporte o
                           JOIN aportes.preferencia_pago_automatico p ON p.participante_id = o.participante_id
                          WHERE p.activo
+                           AND p.encendido_por IS NOT NULL
                            AND o.tipo = 'APORTE_PERIODICO'
                            AND o.estado IN ('PENDIENTE', 'PAGADO_PARCIAL')
                            AND o.fecha_vencimiento <= ?
+                           AND o.fecha_fin_gracia >= ?
                            AND o.saldo_pendiente > 0
+                        """
+                                + PagoEnProcesoRepositorio.SIN_PAGO_EN_PROCESO
+                                + """
                          ORDER BY o.fecha_vencimiento, o.id
                         """,
+                        hoy,
                         hoy)
                 .map(f -> new Candidata(
                         f.get("id", UUID.class),
@@ -90,6 +157,7 @@ public class PagoAutomaticoRepositorio {
                         f.get("periodo_id", UUID.class),
                         Dinero.de(
                                 f.get("saldo_pendiente", BigDecimal.class),
-                                Moneda.valueOf(f.get("moneda", String.class).trim()))));
+                                Moneda.valueOf(f.get("moneda", String.class).trim())),
+                        f.get("encendido_por", UUID.class)));
     }
 }

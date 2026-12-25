@@ -7,13 +7,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
-import bo.aportaya.aportes.aplicacion.CU21PagarConSaldo;
 import bo.aportaya.aportes.aplicacion.ConsultarEstadoDelParticipante;
 import bo.aportaya.aportes.aplicacion.ConsultarPrimeraCuota;
 import bo.aportaya.aportes.aplicacion.ConsultarRecaudoDelPeriodo;
 import bo.aportaya.aportes.aplicacion.ConsultarRecaudoDiario;
 import bo.aportaya.aportes.aplicacion.GenerarObligacionesDelPeriodo;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
+import bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.util.UUID;
@@ -44,7 +44,7 @@ class IdentidadDeServicioWebTest {
     private CU21CobrarAporte cu21;
 
     @MockitoBean
-    private CU21PagarConSaldo pagoConSaldo;
+    private PagarCuotaConfirmada pagoConSaldo;
 
     @MockitoBean
     private HechosDeGrupos grupos;

@@ -51,8 +51,8 @@ class IdempotenciaRepositorioTest extends BaseIdempotenciaRepositorioTest {
         var clave = claveNueva("recarga");
         String h = hash("cuerpo-a");
 
-        idempotencia.exigirNueva(dsl, ctx, "CU10-recargar", clave, h);
-        idempotencia.guardarRespuesta(dsl, ctx, "CU10-recargar", clave, 201, "{\"ordenId\": \"abc\"}");
+        UUID testigo = idempotencia.exigirNueva(dsl, ctx, "CU10-recargar", clave, h);
+        idempotencia.guardarRespuesta(dsl, testigo, 201, "{\"ordenId\": \"abc\"}");
 
         assertThatThrownBy(() -> idempotencia.exigirNueva(dsl, ctx, "CU10-recargar", clave, h))
                 .isInstanceOf(OperacionRepetida.class)
@@ -98,9 +98,9 @@ class IdempotenciaRepositorioTest extends BaseIdempotenciaRepositorioTest {
         var ctx = ctxDe(usuario);
         var clave = claveNueva("cierre-periodo");
 
-        idempotencia.exigirNueva(dsl, ctx, "CU10-recargar", clave, hash("op-a"));
+        UUID testigo = idempotencia.exigirNueva(dsl, ctx, "CU10-recargar", clave, hash("op-a"));
         idempotencia.exigirNueva(dsl, ctx, "CU24-cerrar", clave, hash("op-b"));
-        idempotencia.guardarRespuesta(dsl, ctx, "CU10-recargar", clave, 201, "{\"marca\": \"recargar\"}");
+        idempotencia.guardarRespuesta(dsl, testigo, 201, "{\"marca\": \"recargar\"}");
 
         var cerrar = dsl.select(DSL.field("codigo_http"))
                 .from(DSL.table(DSL.name(ESQUEMA, TABLA)))

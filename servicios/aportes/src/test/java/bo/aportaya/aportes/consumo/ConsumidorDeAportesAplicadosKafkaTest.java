@@ -3,9 +3,11 @@ package bo.aportaya.aportes.consumo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.aportes.aplicacion.CU21ConfirmarAporte;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -74,5 +76,24 @@ class ConsumidorDeAportesAplicadosKafkaTest {
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> ConsumidorDeAportesAplicadosKafka.leer(registro("{", "x")))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName("cuadre · un debito sobre un pago que aca figura rechazado se cuenta aparte, para alertarlo")
+    void contradiccion() throws IOException {
+        var confirmar = org.mockito.Mockito.mock(CU21ConfirmarAporte.class);
+        org.mockito.Mockito.when(confirmar.procesar(org.mockito.ArgumentMatchers.any()))
+                .thenReturn(CU21ConfirmarAporte.Resultado.CONTRADICCION);
+        var metricas = new SimpleMeterRegistry();
+
+        new ConsumidorDeAportesAplicadosKafka(confirmar, metricas)
+                .alRecibir(registro(
+                        pacto().get("ejemplo").toString(), UUID.randomUUID().toString()));
+
+        assertThat(metricas.get(ConsumidorDeAportesAplicadosKafka.METRICA)
+                        .tag("resultado", "CONTRADICCION")
+                        .counter()
+                        .count())
+                .isEqualTo(1);
     }
 }

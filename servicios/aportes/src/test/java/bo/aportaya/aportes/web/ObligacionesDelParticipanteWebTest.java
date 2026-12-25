@@ -74,7 +74,7 @@ class ObligacionesDelParticipanteWebTest {
     private ConsultarRecaudoDiario recaudosDiarios;
 
     @MockitoBean
-    private bo.aportaya.aportes.aplicacion.CU21PagarConSaldo pagoConSaldo;
+    private bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada pagoConSaldo;
 
     private static ObligacionAPagar obligacion(UUID id, String pendiente, int dias) {
         return new ObligacionAPagar(

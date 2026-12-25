@@ -18,8 +18,8 @@ h1 { font: var(--t-titulo-pantalla); letter-spacing: var(--t-titulo-pantalla-tra
 :host(.d-telefono) .bandeja.con-conversacion .lista { display: none; }
 :host(.d-telefono) .bandeja:not(.con-conversacion) .conversacion { display: none; }
 
-.carpetas { padding: var(--s3) var(--s2); border-right: var(--borde-fino) solid var(--line); background: var(--bg); overflow-y: auto; }
-.lista { min-width: 0; display: flex; flex-direction: column; border-right: var(--borde-fino) solid var(--line); overflow-y: auto; }
+.carpetas { padding: var(--s3) var(--s2); border-right: var(--borde-fino) solid var(--border); background: var(--bg); overflow-y: auto; }
+.lista { min-width: 0; display: flex; flex-direction: column; border-right: var(--borde-fino) solid var(--border); overflow-y: auto; }
 :host(.d-telefono) .lista { border-right: 0; }
 .barra { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: var(--s3) var(--s3) var(--s2); }
 .barra h2:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
@@ -28,7 +28,7 @@ h1 { font: var(--t-titulo-pantalla); letter-spacing: var(--t-titulo-pantalla-tra
 .aviso-de-lista ap-boton { display: inline-block; margin-top: var(--s2); }
 .cargar-mas { align-self: center; margin: var(--s3); }
 
-.carpetas-plegables { border-bottom: var(--borde-fino) solid var(--line); background: var(--bg); }
+.carpetas-plegables { border-bottom: var(--borde-fino) solid var(--border); background: var(--bg); }
 .carpetas-plegables summary { display: flex; align-items: center; gap: var(--s1); min-height: var(--area-tactil); padding: 0 var(--s3); font: var(--t-cuerpo); color: var(--text-2); cursor: pointer; }
 .carpetas-plegables summary:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: calc(var(--borde-desfase) * -1); }
 .carpetas-plegables summary strong { color: var(--text); }
