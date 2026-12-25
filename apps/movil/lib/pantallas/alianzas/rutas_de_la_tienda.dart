@@ -10,3 +10,9 @@ String rutaDelSocio(String socioId) => '$rutaDeLaTienda/socios/$socioId';
 
 /// «Mis compras» (CU-141), dentro de la pestaña.
 const rutaDeMisCompras = '$rutaDeLaTienda/mis-compras';
+
+/// El seguimiento de una compra propia: estado, dónde retirar y cancelar.
+String rutaDeMiCompra(String compraId) => '$rutaDeMisCompras/$compraId';
+
+/// Las ofertas guardadas.
+const rutaDeGuardados = '$rutaDeLaTienda/guardados';
