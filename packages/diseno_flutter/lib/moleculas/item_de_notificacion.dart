@@ -16,6 +16,7 @@ class ItemDeNotificacion extends StatelessWidget {
     required this.cuando,
     this.tono = Tono.info,
     this.leida = false,
+    this.icono,
     this.onTap,
   });
   final String titulo;
@@ -23,6 +24,9 @@ class ItemDeNotificacion extends StatelessWidget {
   final String cuando;
   final Tono tono;
   final bool leida;
+
+  /// De qué trata el aviso (plata, grupo, compra). Sin él, la campana.
+  final IconData? icono;
   final VoidCallback? onTap;
 
   @override
@@ -48,7 +52,7 @@ class ItemDeNotificacion extends StatelessWidget {
                   radius: Espacio.s5,
                   backgroundColor: fondo,
                   child: Icon(
-                    IconosDeMarca.avisos,
+                    icono ?? IconosDeMarca.avisos,
                     color: frente,
                     size: Espacio.s5,
                   ),

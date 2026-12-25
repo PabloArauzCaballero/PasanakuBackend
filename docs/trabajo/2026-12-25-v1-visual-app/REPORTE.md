@@ -1,4 +1,4 @@
-> **AVANCE: 27 / 27 — 100 %.**
+> **AVANCE: 36 / 36 — 100 %.**
 
 # Reporte — V1: base visual común y pantallas de tienda, compras, chat y permiso de avisos
 
@@ -25,6 +25,10 @@
 | H2.S3.M1 | Suite de la app, final | `flutter test --update-goldens …`, descartando después las 334 imágenes | 2888 PASS, 2 omitidas: ningún rojo de funcionamiento. **Sin** `--update-goldens`, la rama da rojo en las pruebas de imagen, a la espera de la regeneración única de F1 |
 | H2.S3.M2 | Crítica: de 11/20 a 15/20, sin P0 ni P1 conocido abierto | [critica.md](./evidencia/critica.md) | Hecha por V1 sobre su propio trabajo |
 | H2.S3.M3 | Página privada con el antes y el después | https://claude.ai/artifact/S2GdzGf3czWmyHuoUmivvp | Creada |
+| H5.S1 | Marcador guardado en disco sólido, «Entregada y pagada» en un renglón a 360, color por negocio y fondo en no leídos | `flutter test test/alianzas test/conversaciones` | PASS, 484 |
+| H5.S2.M1 a M4 | Segundo lote: grupos, perfil, campana, Inicio y vacíos | `test/capturas/v1_segundo_lote_capturas_test.dart` | 48 capturas; miradas las de los seis formatos en una muestra por pantalla |
+| H5.S2.M5 | `CampoMontoGrande(accion:)` para E2 | `flutter test test/widget/campo_monto_grande_test.dart` | PASS, 9 |
+| H5.S2.M6 | Suite, puertas, lint y tipos | ver pruebas.txt, tercera vuelta | App 2891 PASS y 2 omitidas; paquete 503 PASS; lint y tipos 0 |
 | H3.S1.M1 | Skill impeccable, solo texto, con licencia y procedencia | `find .claude/skills/impeccable -type f ! -name '*.md' ! -name LICENSE` | Vacío |
 
 ## A medias
@@ -45,6 +49,9 @@ ninguna del plan. Abierto y fuera de él: los P2 y P3 de la crítica.
 - A 412 de ancho se miraron tienda, producto, mis compras, tu compra y negocio; el chat, a 360.
 - `dev` avanzó a 7dffa87c8 (#1075) y no está unido: la base la da F1.
 
+- De la etapa de frontend del CI no se corrió el navegador (`test:e2e` de la web). El resto sí, en local.
+- `resumen_de_pasanakus.dart` se partió en dos archivos con la suite ya andando; después se repitió `test/billetera` (148 PASS), no la suite entera.
+
 ## Desvíos del plan
 - El avatar iba con fondo de marca. Una prueba de la casa exige que sea neutro (la identidad no es un estado), así que se resolvió con contorno.
 - Aparecieron en el camino y se corrigieron: perilla del interruptor apagado, pie de burbuja en oscuro, alfiler del mapa en oscuro y nombres de categoría partidos al 200 %.
@@ -54,7 +61,12 @@ ninguna del plan. Abierto y fuera de él: los P2 y P3 de la crítica.
 - El dibujo grande de vacíos y errores empujaba «Volver a revisar» fuera de la pantalla en la billetera, a 360 con letra al 130 %. Lo detectaron tres pruebas; se corrigió el dibujo, no las pruebas.
 - El número de cuenta usa un espacio duro para no partirse; se ajustó lo que esperan cinco archivos de prueba.
 
+- La skill `impeccable` no va a `dev`, por decisión de la orquestadora: sale con un commit nuevo cuando F1 dé la base; sigue legible en `1e8b4b37d`.
+
 ## Riesgos residuales
+- La campana está vacía siempre: nada en `lib` llama a `BandejaNotificaciones.agregar`. El icono por tema se verá cuando alguien la conecte. No es visual; avisado a la orquestadora.
+- El comentario de `Notificacion.tono` promete `exito` y `alerta`; la pantalla entiende `ok` y `aviso`. Quien conecte la campana tiene que elegir uno.
+- Con letra al 200 %, «Notificaciones» y «Movimientos» se parten por el medio. Ya pasaba.
 - En las hojas de confirmación el botón ahora se ve sin desplazar. Si el detalle no entra, se puede tocar sin haber leído todo; ahora el texto se desvanece sobre el botón para avisarlo. Pasa, por ejemplo, con el aviso de compra en duda a 360 de ancho. Lo tiene que mirar R2.
 - `contornoDeControl` usa `text3` porque `fieldBorder` no llega a 3:1 y su valor lo fija la bóveda.
 - V2 va a tener que regenerar las imágenes de billetera cuando cambie esas pantallas.

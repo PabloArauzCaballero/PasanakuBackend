@@ -1,6 +1,8 @@
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/atomos/tinte.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
@@ -24,6 +26,7 @@ import 'tarjeta_mi_calificacion.dart';
 import 'textos_detalle_del_grupo.dart';
 import 'textos_enlace_del_grupo.dart';
 import 'textos_invitacion.dart';
+import 'titulo_con_icono.dart';
 
 /// El grupo por dentro (2026-10-20): resumen, lo que me toca hacer (firmar, invitar,
 /// iniciar), el orden de cobro con mi calificación una vez iniciado (CU-137) y una
@@ -74,6 +77,7 @@ class VistaDelGrupo extends StatelessWidget {
         Boton(
           key: const ValueKey('firmar-reglamento'),
           texto: TextosDetalleDelGrupo.firmarReglamento,
+          icono: IconosDeMarca.editar,
           variante: paso.variantePara(DetalleSiguientePaso.firmar),
           expandido: true,
           onPressed: () => context.push('/pasanaku/grupos/$id/reglamento'),
@@ -88,6 +92,7 @@ class VistaDelGrupo extends StatelessWidget {
         Boton(
           key: const ValueKey('ver-sorteo'),
           texto: TextosDetalleDelGrupo.verSorteo,
+          icono: IconosDeMarca.verificada,
           variante: BotonVariante.secundario,
           expandido: true,
           onPressed: () =>
@@ -100,6 +105,7 @@ class VistaDelGrupo extends StatelessWidget {
       if (d.soyOrganizador && !completo) ...[
         Boton(
           texto: TextosInvitacion.accionInvitar,
+          icono: IconosDeMarca.agregarPersona,
           variante: paso.variantePara(DetalleSiguientePaso.invitar),
           expandido: true,
           onPressed: () => context.push(
@@ -111,6 +117,7 @@ class VistaDelGrupo extends StatelessWidget {
         // (decisión del usuario 2026-10-28): esa pantalla queda solo con QR y enlace.
         Boton(
           texto: TextosEnlaceDelGrupo.verSolicitudes,
+          icono: IconosDeMarca.lista,
           variante: BotonVariante.secundario,
           expandido: true,
           onPressed: () => context.push('/pasanaku/grupos/$id/solicitudes'),
@@ -130,9 +137,10 @@ class VistaDelGrupo extends StatelessWidget {
         OrdenDeCobroDelGrupo(detalle: d),
         const SizedBox(height: Espacio.s3),
       ],
-      Text(
-        TextosDetalleDelGrupo.integrantes,
-        style: Tipo.titulo3.copyWith(color: t.text),
+      const TituloConIcono(
+        titulo: TextosDetalleDelGrupo.integrantes,
+        icono: IconosDeMarca.grupos,
+        tinte: Tinte.uva,
       ),
       const SizedBox(height: Espacio.s1),
       Text(

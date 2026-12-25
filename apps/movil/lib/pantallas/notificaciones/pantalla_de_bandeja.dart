@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'dominio.dart';
+import 'icono_de_aviso.dart';
 import 'proveedor_bandeja.dart';
 import 'textos.dart';
 import 'package:aportaya_diseno/moviles/anclas_de_tutorial.dart';
@@ -47,6 +48,7 @@ class PantallaDeBandeja extends ConsumerWidget {
                           cuando: _cuandoLegible(a.cuando),
                           tono: _tonoDesde(a.tono),
                           leida: a.leida,
+                          icono: iconoDeAviso(a.ruta),
                           onTap: () {
                             ref
                                 .read(bandejaProvider.notifier)

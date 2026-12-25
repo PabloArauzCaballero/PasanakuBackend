@@ -25,6 +25,7 @@ class SinPasanakus extends StatelessWidget {
         children: [
           Boton(
             texto: TextosBilletera.unirmeAUnGrupo,
+            icono: IconosDeMarca.escanearQr,
             variante: BotonVariante.primario,
             expandido: true,
             onPressed: () => context.push('/pasanaku/unirse-a-un-grupo'),
@@ -32,6 +33,7 @@ class SinPasanakus extends StatelessWidget {
           const SizedBox(height: Espacio.s2),
           Boton(
             texto: TextosBilletera.crearUnGrupo,
+            icono: IconosDeMarca.agregar,
             variante: BotonVariante.secundario,
             expandido: true,
             onPressed: () => context.push('/pasanaku/grupos/nuevo'),
