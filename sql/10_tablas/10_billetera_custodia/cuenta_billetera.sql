@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.cuenta_billetera (
   moneda                             CHAR(3) NOT NULL,
   estado                             VARCHAR(25) NOT NULL,
   nivel_debida_diligencia            VARCHAR(15) NOT NULL,
+  freno_version                      BIGINT,
+  frenada_en                         TIMESTAMPTZ,
   saldo_disponible                   NUMERIC(16,2) DEFAULT 0 NOT NULL,
   saldo_retenido                     NUMERIC(16,2) DEFAULT 0 NOT NULL,
   saldo_total                        NUMERIC(16,2) GENERATED ALWAYS AS (saldo_disponible + saldo_retenido) STORED,

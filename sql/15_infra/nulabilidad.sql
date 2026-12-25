@@ -734,6 +734,8 @@ ALTER TABLE nucleo_financiero.conciliacion_custodia ALTER COLUMN cierre_diario_i
 ALTER TABLE nucleo_financiero.conciliacion_custodia ALTER COLUMN ejecutada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.cuenta_billetera ALTER COLUMN cuenta_contable_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.cuenta_billetera ALTER COLUMN fecha_cierre DROP NOT NULL;
+ALTER TABLE nucleo_financiero.cuenta_billetera ALTER COLUMN frenada_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.cuenta_billetera ALTER COLUMN freno_version DROP NOT NULL;
 ALTER TABLE nucleo_financiero.cuenta_billetera ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.cuenta_billetera ALTER COLUMN politica_billetera_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.cuenta_billetera ALTER COLUMN socio_comercial_id DROP NOT NULL;

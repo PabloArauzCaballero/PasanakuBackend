@@ -1,7 +1,9 @@
 package bo.aportaya.nucleofinanciero.socios.aplicacion;
 
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.FrenoDeSocioRepositorio;
 import bo.aportaya.nucleofinanciero.socios.dominio.CuentaDelNegocio;
+import bo.aportaya.nucleofinanciero.socios.dominio.FrenoDeSocios.Freno;
 import bo.aportaya.nucleofinanciero.socios.dominio.MovimientoDeSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.MovimientoDeSocio.Cursor;
 import bo.aportaya.nucleofinanciero.socios.dominio.RolDelSocio;
@@ -11,6 +13,7 @@ import bo.aportaya.nucleofinanciero.socios.infraestructura.CuentaDelNegocioRepos
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.OffsetDateTime;
@@ -44,6 +47,7 @@ public class CU148ConsultarBilleteraDeSocio {
     private final BilleteraDeSocioRepositorio libro;
     private final CuentaDelNegocioRepositorio cuentaBancaria;
     private final BanderaDeRetirosDeSocio bandera;
+    private final FrenoDeSocioRepositorio frenos;
     private final Reloj reloj;
 
     public CU148ConsultarBilleteraDeSocio(
@@ -54,6 +58,7 @@ public class CU148ConsultarBilleteraDeSocio {
             BilleteraDeSocioRepositorio libro,
             CuentaDelNegocioRepositorio cuentaBancaria,
             BanderaDeRetirosDeSocio bandera,
+            FrenoDeSocioRepositorio frenos,
             Reloj reloj) {
         this.datos = datos;
         this.lectura = new TransactionTemplate(transacciones);
@@ -63,6 +68,7 @@ public class CU148ConsultarBilleteraDeSocio {
         this.libro = libro;
         this.cuentaBancaria = cuentaBancaria;
         this.bandera = bandera;
+        this.frenos = frenos;
         this.reloj = reloj;
     }
 
@@ -89,7 +95,19 @@ public class CU148ConsultarBilleteraDeSocio {
                             libro.enRetiro(dsl, id, MONEDA),
                             porLiberar))
                     .orElseGet(() -> SaldoDeSocio.sinCuenta(MONEDA, porLiberar));
-            return new Billetera(socioId, cuenta, MONEDA, saldo, bandera.habilitados(), ahora, Optional.empty());
+            // Lo cobrado sigue en el libro; en revision no se puede usar y se muestra aparte.
+            boolean enRevision = cuenta.flatMap(id -> frenos.deLaCuenta(dsl, id))
+                    .filter(Freno::frenado)
+                    .isPresent();
+            return new Billetera(
+                    socioId,
+                    cuenta,
+                    MONEDA,
+                    enRevision ? saldo.sinDisponible() : saldo,
+                    bandera.habilitados(),
+                    ahora,
+                    Optional.empty(),
+                    enRevision ? Optional.of(saldo.disponible()) : Optional.empty());
         });
     }
 
@@ -126,10 +144,12 @@ public class CU148ConsultarBilleteraDeSocio {
             SaldoDeSocio saldo,
             boolean retirosHabilitados,
             OffsetDateTime calculadoEn,
-            Optional<CuentaDelNegocio> cuentaBancaria) {
+            Optional<CuentaDelNegocio> cuentaBancaria,
+            Optional<Dinero> enRevision) {
 
         Billetera con(Optional<CuentaDelNegocio> cuenta) {
-            return new Billetera(socioId, cuentaBilleteraId, moneda, saldo, retirosHabilitados, calculadoEn, cuenta);
+            return new Billetera(
+                    socioId, cuentaBilleteraId, moneda, saldo, retirosHabilitados, calculadoEn, cuenta, enRevision);
         }
     }
 

@@ -60023,6 +60023,13 @@
           "descripcion": "Donde se paga el retiro. Nula si no hay ninguna, o si quien consulta no es ADMIN del socio."
         },
         {
+          "nombre": "enRevision",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que hay en la billetera mientras la cuenta esta en revision: no se puede retirar y `disponible` va en 0.00. Nula si no lo esta. No dice el motivo."
+        },
+        {
           "nombre": "calculadoEn",
           "tipo": "string (date-time)",
           "requerido": true,
@@ -60052,6 +60059,7 @@
       },
       "retirosHabilitados": true,
       "cuentaBancaria": "Ejemplo de texto",
+      "enRevision": "Ejemplo de texto",
       "calculadoEn": "2026-10-20T14:30:00Z"
     },
     "decisiones": [
@@ -60821,7 +60829,7 @@
     "modulo": "nucleo-financiero",
     "cu": "CU-11",
     "proposito": "El ADMIN retira saldo liberado a la cuenta verificada del negocio, con segundo factor y sin comision",
-    "explicacionNegocio": "Reusa `SolicitudDeRetiro` (CU-11): retencion primero, orden despues; el proveedor se instruye fuera de la transaccion. Con la bandera `aportaya.socios.retiros.habilitados` apagada → 409 AP-CU149-01 sin efecto (produccion hasta L-11; TEST la prende, D4). Solo ADMIN (otro rol → 403 AP-CU149-02). `evidenciaMfa`: el JWT de step-up de identidad, de un solo uso (sin el → 422 AP-CU11-02; ajeno o usado → AP-CU11-07). Solo saldo disponible (AP-CU11-01); cuenta VERIFICADO (AP-CU149-03) y fuera del enfriamiento (AP-CU11-03). Sin comision ni minimo (D15, configurables). La misma `Idempotency-Key` devuelve la misma orden; dos pedidos simultaneos por el total → uno pasa y el otro AP-CU11-01.",
+    "explicacionNegocio": "Reusa `SolicitudDeRetiro` (CU-11): retencion primero, orden despues; el proveedor se instruye fuera de la transaccion. Con la bandera `aportaya.socios.retiros.habilitados` apagada → 409 AP-CU149-01 sin efecto (produccion hasta L-11; TEST la prende, D4). Solo ADMIN (otro rol → 403 AP-CU149-02). `evidenciaMfa`: el JWT de step-up de identidad, de un solo uso (sin el → 422 AP-CU11-02; ajeno, usado o de otro retiro → AP-CU11-07). Confirma ESTE retiro: se pide a identidad con proposito RETIRO y `ligadura` = { cuentaId: `cuentaBilleteraId`, destinoId: `cuentaBancaria.instrumentoId` (los dos de `consultarBilleteraDeSocio`), monto, clave: la misma `Idempotency-Key` }. Si el retiro se rechaza por otro motivo, el codigo no se pierde. Solo saldo disponible (AP-CU11-01); cuenta VERIFICADO (AP-CU149-03) y fuera del enfriamiento (AP-CU11-03). Sin comision ni minimo (D15, configurables). La misma `Idempotency-Key` devuelve la misma orden; dos pedidos simultaneos por el total → uno pasa y el otro AP-CU11-01.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `solicitarRetiroDeSocio`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -60983,7 +60991,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU149-01 RETIROS_DESHABILITADOS · AP-CU149-03 CUENTA_DEL_NEGOCIO_NO_VERIFICADA",
+        "condicion": "AP-CU149-01 RETIROS_DESHABILITADOS · AP-CU149-03 CUENTA_DEL_NEGOCIO_NO_VERIFICADA · AP-CU149-06 CUENTA_EN_REVISION",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -60995,7 +61003,7 @@
       {
         "codigo": "HTTP_503",
         "http": 503,
-        "condicion": "AP-CU148-02 REPRESENTACION_NO_VERIFICABLE",
+        "condicion": "AP-CU148-02 REPRESENTACION_NO_VERIFICABLE · AP-CU149-07 RETIRO_SIN_CONFIRMAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

@@ -178,7 +178,7 @@
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
    "tablas": 34,
    "tablasDeNegocio": 31,
-   "columnas": 402,
+   "columnas": 404,
    "relaciones": 79,
    "appendOnly": 8,
    "conDatosPersonales": 5,
@@ -72446,6 +72446,26 @@
      "negocio": "Atributo que representa nivel debida diligencia en el modelo de cuenta_billetera.",
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(15), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "freno_version",
+     "tipo": "BIGINT",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa freno version en el modelo de cuenta_billetera.",
+     "origenNegocio": "convencion",
+     "sistema": "BIGINT, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "frenada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de frenada en cuenta_billetera.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
     },
     {

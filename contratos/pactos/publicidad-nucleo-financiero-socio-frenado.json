@@ -1,0 +1,33 @@
+{
+ "productor": "publicidad",
+ "consumidor": "nucleo-financiero",
+ "version": 1,
+ "descripcion": "E7 (2026-12-25), R-PUB-35. Cumplimiento confirmo una coincidencia y el negocio queda frenado: de el no sale plata y lo que cobra queda retenido. El consumidor lo escribe nucleo-financiero (E1) desde este archivo.",
+ "topico": "aportaya.publicidad.socio_frenado",
+ "tipo": "publicidad.socio_frenado",
+ "agregado": "socio_comercial",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "trace_id"
+ ],
+ "campos": {
+  "socioId": "uuid del negocio",
+  "version": "entero que sube con cada freno y cada liberacion de ese negocio"
+ },
+ "consumidorExige": [
+  "socioId",
+  "version"
+ ],
+ "ejemplo": {
+  "socioId": "d0000000-0000-4000-8000-0000000000a2",
+  "version": 1
+ },
+ "garantias": [
+  "la carga es exactamente {socioId, version}: sin el motivo ni a quien se controlo (deber de reserva)",
+  "sale una vez por cada vez que pasa de libre a frenado; una segunda coincidencia confirmada no lo repite",
+  "la version crece siempre y puede saltear numeros: el consumidor se queda con la mas alta y descarta la que llega tarde",
+  "de un negocio del que no llego nada se pregunta GET /socios/interno/{socioId}/freno (consultarFrenoDelSocio)"
+ ],
+ "consumidorUsaSiViene": []
+}

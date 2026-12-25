@@ -3,11 +3,14 @@ package bo.aportaya.nucleofinanciero.socios.aplicacion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU40EvaluarLimites;
+import bo.aportaya.nucleofinanciero.aplicacion.FrenoDelNegocio;
 import bo.aportaya.nucleofinanciero.aplicacion.SolicitudDeRetiro;
-import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
+import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
+import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor.Evidencia;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.nucleofinanciero.socios.dominio.CuentaDelNegocio;
+import bo.aportaya.nucleofinanciero.socios.dominio.FrenoDeSocios.Freno;
 import bo.aportaya.nucleofinanciero.socios.dominio.RetiroDelSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.RolDelSocio;
 import bo.aportaya.nucleofinanciero.socios.infraestructura.BilleteraDeSocioRepositorio;
@@ -56,7 +59,8 @@ public class CU149RetirarSaldoDelSocio {
     private final TransactionTemplate lectura;
     private final AccesoDeSocio acceso;
     private final BanderaDeRetirosDeSocio bandera;
-    private final SegundoFactor segundoFactor;
+    private final ConfirmacionDeRetiroDeSocio confirmacion;
+    private final FrenoDelNegocio frenos;
     private final CuentaBilleteraRepositorio cuentas;
     private final CuentaDelNegocioRepositorio cuentasDelNegocio;
     private final BilleteraDeSocioRepositorio libro;
@@ -69,7 +73,8 @@ public class CU149RetirarSaldoDelSocio {
             PlatformTransactionManager transacciones,
             AccesoDeSocio acceso,
             BanderaDeRetirosDeSocio bandera,
-            SegundoFactor segundoFactor,
+            ConfirmacionDeRetiroDeSocio confirmacion,
+            FrenoDelNegocio frenos,
             CuentaBilleteraRepositorio cuentas,
             CuentaDelNegocioRepositorio cuentasDelNegocio,
             BilleteraDeSocioRepositorio libro,
@@ -86,7 +91,8 @@ public class CU149RetirarSaldoDelSocio {
         this.lectura.setReadOnly(true);
         this.acceso = acceso;
         this.bandera = bandera;
-        this.segundoFactor = segundoFactor;
+        this.confirmacion = confirmacion;
+        this.frenos = frenos;
         this.cuentas = cuentas;
         this.cuentasDelNegocio = cuentasDelNegocio;
         this.libro = libro;
@@ -112,16 +118,16 @@ public class CU149RetirarSaldoDelSocio {
         exigirPositivo(monto);
         acceso.exigir(socioId, ctx, CU149CuentaDelNegocioDeSocio.SOLO_ADMIN, CodigoError.de(149, 2));
         boolean conEvidencia = evidenciaMfa != null && !evidenciaMfa.isBlank();
-        boolean mfa = conEvidencia && segundoFactor.verificado(ctx.usuarioId(), evidenciaMfa);
-        // La cuenta y el destino se leen en la MISMA transaccion que escribe la orden: entre una y otra no entra otro
-        // cambio de la cuenta del negocio.
-        return escritura.execute(t -> solicitarEnTransaccion(socioId, monto, clave, mfa, conEvidencia, ctx));
+        // Lo que se confirma lo arma el servidor con lo que va a ejecutar, no el portal.
+        var leido = lectura.execute(t -> preparar(socioId, monto, ctx));
+        var retiro = new LigaduraDeRetiro(leido.cuenta(), leido.destino().id(), monto, clave);
+        Optional<Evidencia> valida = confirmacion.validar(retiro, evidenciaMfa, ctx);
+        var freno = frenos.preguntar(socioId);
+        return escritura.execute(t -> solicitarEnTransaccion(socioId, retiro, valida, freno, conEvidencia, ctx));
     }
 
-    @SuppressWarnings("checkstyle:ParameterNumber")
-    private Solicitado solicitarEnTransaccion(
-            UUID socioId, Dinero monto, String clave, boolean mfa, boolean conEvidencia, ContextoSesion ctx) {
-        var preparado = datos.conContexto(ctx, dsl -> {
+    private Preparado preparar(UUID socioId, Dinero monto, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> {
             UUID cuenta = cuentas.deSocio(dsl, socioId, monto.moneda())
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(11, 1), "El socio todavia no tiene saldo liberado para retirar."));
@@ -129,6 +135,25 @@ public class CU149RetirarSaldoDelSocio {
                     cuentasDelNegocio.vigente(dsl, socioId).orElseThrow(CU149RetirarSaldoDelSocio::sinVerificar);
             return new Preparado(cuenta, destino);
         });
+    }
+
+    /**
+     * La cuenta y el destino se vuelven a leer en la transaccion que escribe la orden: si la cuenta del negocio cambio desde que
+     * se confirmo, el codigo era para otro destino y no vale.
+     */
+    private Solicitado solicitarEnTransaccion(
+            UUID socioId,
+            LigaduraDeRetiro retiro,
+            Optional<Evidencia> valida,
+            Optional<Freno> freno,
+            boolean conEvidencia,
+            ContextoSesion ctx) {
+        Dinero monto = retiro.monto();
+        String clave = retiro.clave();
+        var preparado = preparar(socioId, monto, ctx);
+        boolean mfa = valida.isPresent()
+                && preparado.destino().id().equals(retiro.destinoId())
+                && datos.conContexto(ctx, dsl -> confirmacion.gastar(dsl, retiro, valida.get(), ctx));
         CU11RetirarSaldo.SalidaRetiro salida;
         try {
             salida = solicitud.solicitarDeSocio(
@@ -147,6 +172,7 @@ public class CU149RetirarSaldoDelSocio {
                             preparado.destino().verificada(),
                             preparado.destino().titularCoincide(),
                             preparado.destino().bloqueadoHasta()),
+                    dsl -> frenos.exigirLibre(dsl, preparado.cuenta(), socioId, freno),
                     ctx);
         } catch (ErrorDeNegocio e) {
             if (e.codigo().equals(CodigoError.de(149, 3))) {
@@ -154,14 +180,26 @@ public class CU149RetirarSaldoDelSocio {
             }
             throw e;
         }
-        // El instante real de la orden (columna solicitada_en), no la hora de la respuesta: el reintento idempotente
-        // devuelve el mismo valor que la primera vez (B4 de R0 #636).
-        OffsetDateTime solicitadoEn =
-                datos.conContexto(ctx, dsl -> dsl.select(DSL.field("solicitada_en", OffsetDateTime.class))
+        return new Solicitado(
+                salida,
+                monto,
+                preparado.destino().enmascarado(),
+                instanteDe(preparado.cuenta(), salida.ordenRetiroId(), ctx));
+    }
+
+    /**
+     * El instante real de la orden (columna solicitada_en), no la hora de la respuesta: el reintento idempotente devuelve el mismo
+     * valor que la primera vez (B4 de R0 #636). La politica de fila solo le muestra a la persona las ordenes de SU billetera, y
+     * esta es del negocio: se lee como sistema, acotada a la cuenta sobre la que {@code acceso} ya la autorizo.
+     */
+    private OffsetDateTime instanteDe(UUID cuenta, UUID orden, ContextoSesion ctx) {
+        return datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> dsl.select(DSL.field("solicitada_en", OffsetDateTime.class))
                         .from(DSL.table(DSL.name("nucleo_financiero", "orden_retiro")))
-                        .where(DSL.field("id", UUID.class).eq(salida.ordenRetiroId()))
-                        .fetchOne(0, OffsetDateTime.class));
-        return new Solicitado(salida, monto, preparado.destino().enmascarado(), solicitadoEn);
+                        .where(DSL.field("id", UUID.class).eq(orden))
+                        .and(DSL.field("cuenta_billetera_id", UUID.class).eq(cuenta))
+                        .fetchSingle(0, OffsetDateTime.class)));
     }
 
     public Pagina listar(UUID socioId, int limite, Optional<String> cursor, ContextoSesion ctx) {
