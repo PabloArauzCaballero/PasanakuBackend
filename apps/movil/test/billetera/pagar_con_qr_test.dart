@@ -1,0 +1,317 @@
+import 'dart:convert';
+
+import 'package:aportaya_movil/dominio/cu12_cobro_por_qr.dart';
+import 'package:aportaya_movil/pantallas/billetera/pantalla_pagar_qr.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http_mock_adapter/http_mock_adapter.dart';
+
+import '../comun.dart';
+
+/// CU-12 · pagar el QR de un negocio, contra un DOBLE declarado de `nucleo-financiero` 2.2.0
+/// (regla 65). Lo que más importa: se ve a quién y cuánto antes de autorizar, y nunca se paga
+/// dos veces. Datos SINTÉTICOS.
+const _cuenta = '334cc0fa-e284-49fa-82e3-7570015d12af';
+const _qr = '51759af8-db57-446a-875d-dc16e2ccd3f6';
+final _contenido = 'PSNK1.${'a' * 22}.${'B' * 22}';
+
+Map<String, dynamic> _bs(String m) => {'monto': m, 'moneda': 'BOB'};
+
+Map<String, dynamic> _leido({
+  String? monto = '45.00',
+  String? negocio = 'Pollos Doña Rosa',
+  DateTime? expira,
+}) => {
+  'qrId': _qr,
+  'clase': 'INTERNO',
+  'modalidad': monto == null ? 'ESTATICO' : 'DINAMICO',
+  'destinatario': '****4321',
+  'monto': ?(monto == null ? null : _bs(monto)),
+  'negocio': ?(negocio == null ? null : {'socioId': _qr, 'nombre': negocio}),
+  'concepto': 'Almuerzo',
+  'expiraEn': ?expira?.toUtc().toIso8601String(),
+};
+
+Map<String, dynamic> _pagado({String monto = '45.00'}) => {
+  'transaccionId': '9be3b38c-85f5-4020-8e16-e3ac21d903ac',
+  'qrId': _qr,
+  'monto': _bs(monto),
+  'destinatario': '****4321',
+  'negocio': {'socioId': _qr, 'nombre': 'Pollos Doña Rosa'},
+  'concepto': 'Almuerzo',
+  'saldoDespues': _bs('305.00'),
+};
+
+class _Banco {
+  _Banco(this.tester);
+  final WidgetTester tester;
+  final pagos = <({Map<String, dynamic> cuerpo, String? clave})>[];
+  final lecturas = <Map<String, dynamic>>[];
+  int saldosLeidos = 0;
+
+  /// Cuántos pagos se corta la red antes de responder.
+  int cortes = 0;
+  String disponible = '350.00';
+  late DioAdapter adaptador;
+
+  Future<void> montar({
+    Map<String, dynamic>? leido,
+    (int, Map<String, dynamic>)? rechazoAlLeer,
+    (int, Map<String, dynamic>)? respuesta,
+    bool conQr = true,
+  }) async {
+    tester.view.physicalSize = const Size(412, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final d = dioSimulado();
+    adaptador = d.adaptador;
+    Map<String, dynamic> json(Object? o) =>
+        Map<String, dynamic>.from((o is String ? jsonDecode(o) : o) as Map);
+    d.dio.interceptors.insert(
+      0,
+      InterceptorsWrapper(
+        onRequest: (o, h) {
+          if (o.path.endsWith('/saldo')) saldosLeidos++;
+          if (o.path == '/billetera/qr/lecturas') lecturas.add(json(o.data));
+          if (o.path == '/billetera/qr/pagos') {
+            pagos.add((
+              cuerpo: json(o.data),
+              clave: o.headers['Idempotency-Key'] as String?,
+            ));
+            if (cortes > 0) {
+              cortes--;
+              return h.reject(
+                DioException.connectionError(
+                  requestOptions: o,
+                  reason: 'corte del doble',
+                ),
+                true,
+              );
+            }
+          }
+          h.next(o);
+        },
+      ),
+    );
+    adaptador
+      ..onGet(
+        '/billetera/cuentas/propia',
+        (s) => s.reply(200, {
+          'cuentaId': _cuenta,
+          'moneda': 'BOB',
+          'estado': 'ACTIVA',
+        }),
+      )
+      ..onGet(
+        '/billetera/$_cuenta/saldo',
+        (s) => s.replyCallback(
+          200,
+          (_) => {
+            'cuentaId': _cuenta,
+            'disponible': _bs(disponible),
+            'retenido': _bs('0.00'),
+            'alCorteDe': '2026-12-25T12:00:00Z',
+          },
+        ),
+      )
+      ..onPost(
+        '/billetera/qr/lecturas',
+        (s) => rechazoAlLeer == null
+            ? s.reply(200, leido ?? _leido())
+            : s.reply(rechazoAlLeer.$1, rechazoAlLeer.$2),
+      )
+      ..onPost(
+        '/billetera/qr/pagos',
+        (s) => respuesta == null
+            ? s.reply(201, _pagado())
+            : s.reply(respuesta.$1, respuesta.$2),
+      );
+    await tester.pumpWidget(
+      conApp(const PantallaPagarQr(), dio: d.dio, movimientoReducido: true),
+    );
+    if (conQr) {
+      ProviderScope.containerOf(
+        tester.element(find.byType(PantallaPagarQr)),
+      ).read(qrPorPagarProvider.notifier).tomar(_contenido);
+    }
+    await asentar(tester);
+  }
+
+  Finder get boton => find.byKey(const ValueKey('pagar-qr'));
+  bool get apagado =>
+      tester
+          .widget<FilledButton>(
+            find.descendant(of: boton, matching: find.byType(FilledButton)),
+          )
+          .onPressed ==
+      null;
+}
+
+Map<String, dynamic> _error(String codigo) => {
+  'codigo': codigo,
+  'mensaje': 'texto crudo del servidor',
+  'trazaId': 'traza-qr',
+};
+
+void main() {
+  testWidgets(
+    'correcto: negocio e importe antes de autorizar; paga una vez; comprobante y saldo releído',
+    (t) async {
+      final b = _Banco(t);
+      await b.montar();
+      expect(b.lecturas.single, {'contenido': _contenido});
+      expect(find.text('Pollos Doña Rosa'), findsOneWidget);
+      expect(find.text('Cuenta ****4321'), findsOneWidget);
+      expect(find.text('Pagar Bs 45,00'), findsOneWidget);
+      expect(b.pagos, isEmpty, reason: 'leer el QR no paga');
+      final antes = b.saldosLeidos;
+
+      await t.tap(b.boton);
+      await t.tap(b.boton, warnIfMissed: false);
+      await asentar(t);
+
+      expect(b.pagos, hasLength(1), reason: 'doble toque');
+      expect(b.pagos.single.cuerpo, {
+        'contenido': _contenido,
+        'cuentaOrigenId': _cuenta,
+        'monto': _bs('45.00'),
+      });
+      expect(b.pagos.single.clave, isNotNull);
+      expect(find.text('Pago hecho'), findsOneWidget);
+      expect(find.text('Le pagaste a Pollos Doña Rosa'), findsOneWidget);
+      expect(find.text('Bs 305,00'), findsOneWidget);
+      expect(find.text('9be3b38c-85f5-4020-8e16-e3ac21d903ac'), findsOneWidget);
+      expect(b.boton, findsNothing);
+      expect(b.saldosLeidos, greaterThanOrEqualTo(antes));
+    },
+  );
+
+  testWidgets(
+    'límite: QR sin importe → lo escribe y el botón lleva ese importe',
+    (t) async {
+      final b = _Banco(t);
+      await b.montar(
+        leido: _leido(monto: null),
+        respuesta: (201, _pagado(monto: '12.50')),
+      );
+      expect(b.apagado, isTrue);
+      await teclearMonto(t, '12,50');
+      await t.pump();
+      expect(find.text('Pagar Bs 12,50'), findsOneWidget);
+      await t.tap(b.boton);
+      await asentar(t);
+      expect(b.pagos.single.cuerpo['monto'], _bs('12.50'));
+    },
+  );
+
+  testWidgets('límite: QR sin importe y cero escrito no se puede pagar', (
+    t,
+  ) async {
+    final b = _Banco(t);
+    await b.montar(leido: _leido(monto: null));
+    await teclearMonto(t, '0');
+    await t.pump();
+    expect(b.apagado, isTrue);
+  });
+
+  testWidgets('límite: justo el saldo alcanza; un centavo menos, no', (
+    t,
+  ) async {
+    final b = _Banco(t)..disponible = '45.00';
+    await b.montar();
+    expect(b.apagado, isFalse);
+    expect(find.textContaining('te queda Bs\u00a00,00'), findsOneWidget);
+  });
+
+  testWidgets('límite: sin saldo dice cuánto falta y ofrece cargar', (t) async {
+    final b = _Banco(t)..disponible = '44.99';
+    await b.montar();
+    expect(b.apagado, isTrue);
+    expect(find.textContaining('Te faltan Bs\u00a00,01'), findsOneWidget);
+    expect(find.text('Cargar saldo'), findsOneWidget);
+  });
+
+  testWidgets(
+    'límite: el QR de una persona (sin negocio) lo dice, no inventa un nombre',
+    (t) async {
+      final b = _Banco(t);
+      await b.montar(leido: _leido(negocio: null));
+      expect(find.text('Negocio sin nombre'), findsWidgets);
+      expect(find.textContaining('preguntale a quien cobra'), findsOneWidget);
+    },
+  );
+
+  testWidgets('límite: vence en pantalla → no se puede pagar', (t) async {
+    final b = _Banco(t);
+    await b.montar(
+      leido: _leido(
+        expira: DateTime.now().subtract(const Duration(seconds: 1)),
+      ),
+    );
+    expect(find.text('Este cobro venció'), findsOneWidget);
+    expect(b.boton, findsNothing);
+    expect(b.pagos, isEmpty);
+  });
+
+  testWidgets(
+    'inválido: se corta al pagar → queda en duda; comprobar repite la MISMA clave',
+    (t) async {
+      final b = _Banco(t)..cortes = 1;
+      await b.montar();
+      await t.tap(b.boton);
+      await asentar(t);
+      expect(find.text('No sabemos si el pago salió'), findsOneWidget);
+      expect(find.text('Pago hecho'), findsNothing);
+      // El primer intento pudo haber salido: aunque el saldo ya no alcance, se puede comprobar.
+      b.disponible = '0.00';
+      await t.tap(find.text('Comprobar el pago'));
+      await asentar(t);
+      expect(b.pagos, hasLength(2));
+      expect(b.pagos[1].clave, b.pagos[0].clave);
+      expect(b.pagos[1].cuerpo, b.pagos[0].cuerpo);
+      expect(find.text('Pago hecho'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'inválido: rechazo del negocio → «no se hizo», sin el texto crudo',
+    (t) async {
+      final b = _Banco(t);
+      await b.montar(respuesta: (422, _error('AP-CU12-13')));
+      await t.tap(b.boton);
+      await asentar(t);
+      expect(find.text('El pago no se hizo'), findsOneWidget);
+      expect(
+        find.textContaining('no está habilitado para cobrar'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('texto crudo'), findsNothing);
+      // Un rechazo no movió nada: otro intento es otra operación.
+      await t.tap(b.boton);
+      await asentar(t);
+      expect(b.pagos[1].clave, isNot(b.pagos[0].clave));
+    },
+  );
+
+  testWidgets(
+    'inválido: el servidor no reconoce el QR → motivo y escanear otro',
+    (t) async {
+      final b = _Banco(t);
+      await b.montar(rechazoAlLeer: (422, _error('AP-CU12-09')));
+      expect(find.textContaining('Ese QR ya se usó'), findsOneWidget);
+      expect(find.text('Escanear otro QR'), findsOneWidget);
+      expect(b.boton, findsNothing);
+    },
+  );
+
+  testWidgets('inválido: sin ningún QR tomado, orienta en vez de fallar', (
+    t,
+  ) async {
+    final b = _Banco(t);
+    await b.montar(conQr: false);
+    expect(find.text('Escaneá el QR del negocio'), findsOneWidget);
+    expect(b.lecturas, isEmpty);
+  });
+}

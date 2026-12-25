@@ -36,7 +36,8 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
 
   identidad.DefaultApi get _api => identidad.DefaultApi(ref.read(dioProvider));
 
-  static String _contenido(String monto, String destino) => '$monto|$destino';
+  static String _contenido(String monto, String destino) =>
+      RetirarSaldo.contenidoDe(monto, destino);
 
   /// Abre el desafío ligado a este retiro. La misma clave que usará `RetirarSaldo` va en la ligadura.
   Future<void> abrir({

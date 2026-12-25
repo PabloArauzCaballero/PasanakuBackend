@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 
 import '../../dominio/cu11_cuenta_de_retiro.dart';
 import 'textos.dart';
+import 'textos_de_retiro.dart';
 
 /// H6.S1.M3 · adónde va el retiro: la cuenta enmascarada en una tarjeta, su estado dicho con
 /// palabras y, si la cuenta está en enfriamiento, el aviso con cuánto falta (regla 91.3.3).
@@ -21,9 +22,6 @@ class TarjetaDeCuentaDestino extends StatelessWidget {
   });
   final CuentaDeRetiro cuenta;
   final DateTime ahora;
-
-  bool get _enEnfriamiento =>
-      cuenta.bloqueadoHasta != null && cuenta.bloqueadoHasta!.isAfter(ahora);
 
   @override
   Widget build(BuildContext context) {
@@ -41,10 +39,7 @@ class TarjetaDeCuentaDestino extends StatelessWidget {
         TextosBilletera.cuentaRechazada,
         Tono.error,
       ),
-      EstadoDeInstrumento.vencido => (
-        TextosBilletera.cuentaVencida,
-        Tono.aviso,
-      ),
+      EstadoDeInstrumento.enRevision => (TextosDeRetiro.enRevision, Tono.aviso),
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -67,7 +62,7 @@ class TarjetaDeCuentaDestino extends StatelessWidget {
             ],
           ),
         ),
-        if (_enEnfriamiento) ...[
+        if (cuenta.enEnfriamiento(ahora)) ...[
           const SizedBox(height: Espacio.s3),
           Alerta(
             titulo: TextosBilletera.cuentaEnEnfriamiento,

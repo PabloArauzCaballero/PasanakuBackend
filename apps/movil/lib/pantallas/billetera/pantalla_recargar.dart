@@ -8,7 +8,6 @@ import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
-import 'package:aportaya_diseno/moleculas/desglose_de_cobro.dart';
 import 'package:aportaya_diseno/organismos/estado_de_tramite.dart';
 import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
@@ -18,7 +17,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../dominio/cu10_cotizar_recarga.dart';
 import '../../dominio/cu10_recargar_saldo.dart';
 import '../../dominio/proteccion_de_pantalla_dinero.dart';
+import '../../proveedores/pagos_de_prueba.dart';
 import 'cobro_de_recarga.dart';
+import 'desglose_de_cotizacion.dart';
+import 'simular_carga.dart';
 import 'textos.dart';
 import 'subir_de_nivel.dart';
 import 'textos_de_recarga.dart';
@@ -82,7 +84,22 @@ class _PantallaRecargarState extends ConsumerState<PantallaRecargar>
                           ),
                           const SizedBox(height: Espacio.s6),
                           if (cotizada != null) ...[
-                            _Desglose(cotizada: cotizada),
+                            DesgloseDeCotizacion(
+                              cotizacion: cotizada.cotizacion,
+                              base: TextosDeRecarga.aPagar,
+                              comision: TextosDeRecarga.comision,
+                              impuesto: TextosDeRecarga.impuesto,
+                              sinCosto: TextosDeRecarga.sinCosto,
+                            ),
+                            const SizedBox(height: Espacio.s4),
+                          ],
+                          if (pagosDePruebaCompilados &&
+                              ref.watch(pagosDePruebaProvider)) ...[
+                            SimularCarga(
+                              cuentaId: widget.cuentaId,
+                              monto: _monto,
+                              cotizada: cotizada,
+                            ),
                             const SizedBox(height: Espacio.s4),
                           ],
                           const Alerta(
@@ -108,7 +125,7 @@ class _PantallaRecargarState extends ConsumerState<PantallaRecargar>
                           child: Boton(
                             texto: cotizada == null
                                 ? TextosDeRecarga.verElCosto
-                                : TextosBilletera.recargar,
+                                : TextosBilletera.generarQr,
                             variante: BotonVariante.primario,
                             expandido: true,
                             cargando: estado.isLoading || cotizando.isLoading,
@@ -165,29 +182,6 @@ class _Confirmacion extends StatelessWidget {
         TextosBilletera.pasoAcreditada,
       ],
       pasoActual: 1,
-    );
-  }
-}
-
-/// El desglose que fija `tarifas` (CU-30): la app solo lo muestra, no lo calcula.
-class _Desglose extends StatelessWidget {
-  const _Desglose({required this.cotizada});
-  final CotizacionDeRecarga cotizada;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = cotizada.cotizacion;
-    return DesgloseDeCobro(
-      moneda: c.neto.moneda.value,
-      neto: c.neto.monto,
-      lineas: [
-        (concepto: TextosDeRecarga.aPagar, monto: c.base_.monto),
-        if (!c.gratuita) ...[
-          (concepto: TextosDeRecarga.comision, monto: '-${c.comision.monto}'),
-          (concepto: TextosDeRecarga.impuesto, monto: '-${c.impuesto.monto}'),
-        ],
-      ],
-      nota: c.gratuita ? TextosDeRecarga.sinCosto : null,
     );
   }
 }
