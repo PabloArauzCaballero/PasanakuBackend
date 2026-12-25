@@ -371,6 +371,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 223 | PRODUCCIÓN | Un solo aviso de mora por cuota | E11, R1 |
 | 224 | TEST | Tocar un aviso y «Ver mis grupos» llevan siempre a la pantalla que corresponde (va con la 215) | E8, R2, V1 |
 | 225 | TEST si llega a la última unión | El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan | E11, E2, E16 |
+| 226 | PRODUCCIÓN | Las webs siguen el tamaño de letra que la persona elige en su navegador | E10, R6 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
