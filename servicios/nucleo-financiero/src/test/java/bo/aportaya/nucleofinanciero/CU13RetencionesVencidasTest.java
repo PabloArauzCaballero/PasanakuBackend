@@ -3,18 +3,9 @@ package bo.aportaya.nucleofinanciero;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.nucleofinanciero.aplicacion.LiberarRetencionesVencidas;
 import bo.aportaya.nucleofinanciero.aplicacion.LiberarRetencionesVencidas.Corrida;
-import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.RetencionesVencidasRepositorio;
-import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.dominio.Traza;
 import java.math.BigDecimal;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -22,86 +13,11 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CyclicBarrier;
 import java.util.function.Supplier;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** CU-13 5a (condicion 250) · lo vencido vuelve a su dueno, y nada mas. Con el reloj ocho dias adelante. */
-class CU13RetencionesVencidasTest extends BaseDePagoAlAliado {
-
-    private static final Reloj EN_OCHO_DIAS = () -> Instant.now().plus(Duration.ofDays(8));
-
-    private LiberarRetencionesVencidas vencidas;
-
-    @BeforeEach
-    void elTrabajo() {
-        // El trabajo mira toda la base, y la comparten las demas pruebas: lo que dejaron vigente no es de estos casos.
-        dslFixtura.execute(
-                "UPDATE nucleo_financiero.retencion_saldo SET estado = 'LIBERADA' WHERE estado = 'VIGENTE' AND expira_en IS NOT NULL AND id <> ?",
-                retencion);
-        vencidas = trabajo(EN_OCHO_DIAS, Duration.ofHours(1));
-    }
-
-    private LiberarRetencionesVencidas trabajo(Reloj reloj, Duration margenDeCompra) {
-        return new LiberarRetencionesVencidas(
-                new Datos(dsl),
-                transaccion.getTransactionManager(),
-                new RetencionesVencidasRepositorio(),
-                new CuentaBilleteraRepositorio(),
-                retencionConReloj(reloj),
-                reloj,
-                margenDeCompra);
-    }
-
-    private static ContextoSesion sistema() {
-        return ContextoSesion.deSistema(
-                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
-    }
-
-    private UUID compraDe(String monto) {
-        return retenerCompraAAliado(monto, UUID.randomUUID(), Optional.empty());
-    }
-
-    /** Las que esta base no crea por un caso de uso desde aca: con su motivo y su referencia, vencidas dentro de ocho dias. */
-    private UUID otra(UUID billetera, String motivo, String referencia, boolean vence) {
-        UUID id = UUID.randomUUID();
-        dslFixtura.execute(
-                """
-                INSERT INTO nucleo_financiero.retencion_saldo (id, cuenta_billetera_id, motivo, referencia_tipo, referencia_id, monto, estado, expira_en)
-                VALUES (?, ?, ?, ?, ?, 1.00, 'VIGENTE', CASE WHEN ? THEN now() + interval '7 days' END)
-                """,
-                id,
-                billetera,
-                motivo,
-                referencia,
-                referencia == null ? null : UUID.randomUUID(),
-                vence);
-        return id;
-    }
-
-    private String saldos() {
-        var f = dslFixtura.fetchOne(
-                "SELECT saldo_disponible::text, saldo_retenido::text FROM nucleo_financiero.cuenta_billetera WHERE id = ?",
-                cuenta);
-        return f.get(0) + " / " + f.get(1);
-    }
-
-    /** Lo que dice el libro: disponible mas retenido. Soltar no mueve plata, asi que no cambia. */
-    private void cuadraConElLibro(String total) {
-        BigDecimal libro = (BigDecimal) dslFixtura.fetchValue(
-                "SELECT SUM(CASE sentido WHEN 'CREDITO' THEN monto ELSE -monto END) FROM nucleo_financiero.movimiento_billetera WHERE cuenta_billetera_id = ?",
-                cuenta);
-        BigDecimal cache = (BigDecimal) dslFixtura.fetchValue(
-                "SELECT saldo_disponible + saldo_retenido FROM nucleo_financiero.cuenta_billetera WHERE id = ?",
-                cuenta);
-        assertThat(libro).isEqualByComparingTo(total).isEqualByComparingTo(cache);
-    }
-
-    private int avisosDe(UUID id) {
-        return contar(
-                "SELECT count(*)::int FROM nucleo_financiero.evento_dominio WHERE tipo = 'nucleo_financiero.retencion_liberada' AND agregado_id = ?",
-                id);
-    }
+class CU13RetencionesVencidasTest extends BaseDeRetencionesVencidas {
 
     @Test
     @DisplayName(
@@ -228,40 +144,6 @@ class CU13RetencionesVencidasTest extends BaseDePagoAlAliado {
                         ErrorDeNegocio.class, e -> assertThat(codigo(e)).isEqualTo("AP-CU13-03"));
         assertThat(asientosDe(retencion)).isZero();
         assertThat(saldos()).isEqualTo("500.00 / 0.00");
-    }
-
-    @Test
-    @DisplayName(
-            "compensa · la entrega que se confirmo a tiempo y llega tarde por una caida se cobra: la de una compra espera el margen, las demas no")
-    void elMargenDeLaCompra() {
-        Duration unDia = Duration.ofHours(24);
-        UUID enTurno = otra(cuenta, "COMPRA_EN_MERCADO", "OFERTA_MERCADO", true);
-        Reloj unDiaDeCaida = () -> Instant.now().plus(Duration.ofDays(7)).plus(Duration.ofHours(23));
-        var trabajo = trabajo(unDiaDeCaida, unDia);
-
-        assertThat(trabajo.correr(sistema()))
-                .as("solo la que no es de una compra")
-                .isEqualTo(new Corrida(1, 0));
-        assertThat(estadoDe(enTurno)).isEqualTo("LIBERADA");
-        assertThat(trabajo.atrasadas(sistema()).sinLiberar())
-                .as("esperar el margen no es estar atrasada")
-                .isZero();
-        transaccion.executeWithoutResult(t -> pagoCU.marcarEjecucionPendiente(retencion, publicidad));
-        pagar("a-tiempo", retencion, publicidad);
-        assertThat(asientosDe(retencion)).isOne();
-
-        UUID nadieLaEntrego = compraDe("3.00");
-        Reloj pasadoElMargen = () -> Instant.now().plus(Duration.ofDays(8)).plus(Duration.ofMinutes(1));
-        assertThat(trabajo(pasadoElMargen, unDia).correr(sistema())).isEqualTo(new Corrida(1, 0));
-        assertThat(estadoDe(nadieLaEntrego)).isEqualTo("LIBERADA");
-    }
-
-    @Test
-    @DisplayName("rechaza un margen menor que lo que publicidad tarda en reintentar: el servicio no arranca")
-    void margenCorto() {
-        assertThatThrownBy(() -> trabajo(EN_OCHO_DIAS, Duration.ofMinutes(59)))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("margen");
     }
 
     @Test

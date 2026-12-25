@@ -38,18 +38,18 @@ Transferir y pagar por QR no retienen.
 - Las inversiones vencidas son la condición 260 (E11).
 
 ## H1 — La plata vuelve
-**CA:** Dada una compra sin entregar, cuando pasa su plazo, entonces el saldo vuelve a estar disponible una sola vez, sin que nadie haga nada. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** Dada una compra sin entregar, cuando pasa su plazo, entonces el saldo vuelve a estar disponible una sola vez, sin que nadie haga nada. **DoD:** los de abajo. **Estado:** HECHO
 
 ### H1.S1 — El trabajo
-**CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Corre solo | Con la aplicación levantada, la vencida se libera sin que la prueba llame a nada | `*CU13VencenSolas*` | TODO |
-| H1.S1.M2 | Suelta solo lo que corresponde | Retiro, inversión, autoridad, disputa, antifraude, entrega confirmada, billetera congelada y las no vencidas siguen igual | `*CU13RetencionesVencidas*` | TODO |
-| H1.S1.M3 | Las carreras | Contra el pago, contra la cancelación y con dos copias a la vez: una sola, y el saldo coincide con el libro | `*CU13RetencionesVencidas*` | TODO |
-| H1.S1.M4 | Una que falla | No frena a las demás, y se ve en la medida | `*CU13RetencionesVencidas*` | TODO |
-| H1.S1.M5 | El margen y el apagado | La entrega a tiempo que avisa 23 horas tarde se cobra; la que nadie entregó vuelve pasado el margen; con `-` no queda programado | `*CU13RetencionesVencidas*`, `*CU13VencimientoApagado*` | TODO |
-| H1.S1.M6 | Regresión | 0 fallas | `nucleo-financiero`, `testBarrido` | TODO |
+| H1.S1.M1 | Corre solo | Con la aplicación levantada, la vencida se libera sin que la prueba llame a nada | `*CU13VencenSolas*` | HECHO |
+| H1.S1.M2 | Suelta solo lo que corresponde | Retiro, inversión, autoridad, disputa, antifraude, entrega confirmada, billetera congelada y las no vencidas siguen igual | `*CU13RetencionesVencidas*` | HECHO |
+| H1.S1.M3 | Las carreras | Contra el pago, contra la cancelación y con dos copias a la vez: una sola, y el saldo coincide con el libro | `*CU13RetencionesVencidas*` | HECHO |
+| H1.S1.M4 | Una que falla | No frena a las demás, y se ve en la medida | `*CU13RetencionesVencidas*` | HECHO |
+| H1.S1.M5 | El margen y el apagado | La entrega a tiempo que avisa 23 horas tarde se cobra; la que nadie entregó vuelve pasado el margen; con `-` no queda programado | `*CU13MargenDeLaCompra*`, `*CU13VencimientoApagado*` | HECHO |
+| H1.S1.M6 | Regresión | 0 fallas | `nucleo-financiero`, `testBarrido` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

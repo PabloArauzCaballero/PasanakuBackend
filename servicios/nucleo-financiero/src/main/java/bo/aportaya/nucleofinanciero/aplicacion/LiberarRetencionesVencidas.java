@@ -33,7 +33,7 @@ public class LiberarRetencionesVencidas {
     private static final Logger BITACORA = LoggerFactory.getLogger(LiberarRetencionesVencidas.class);
 
     /** Lo acumulado sale de a tandas, no todo de golpe. */
-    static final int TOPE = 200;
+    private static final int POR_CORRIDA = 200;
 
     private static final int TANDA = 50;
     /** La que vencio recien no es un problema: la corrida siguiente la suelta. */
@@ -102,7 +102,7 @@ public class LiberarRetencionesVencidas {
                                     : fallo.getClass().getSimpleName());
                 }
             }
-        } while (tanda.size() == TANDA && liberadas < TOPE);
+        } while (tanda.size() == TANDA && liberadas < POR_CORRIDA);
         return new Corrida(liberadas, fallidas);
     }
 
