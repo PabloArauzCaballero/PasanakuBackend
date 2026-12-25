@@ -3563,7 +3563,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"caso\": \"DINERO_VOLVIO\",\n  \"numeroDevolucion\": \"numeroDevolucion-de-prueba\"\n}",
+              "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"caso\": \"DINERO_VOLVIO\",\n  \"numeroDevolucion\": \"numeroDevolucion-de-prueba\",\n  \"sinOtraPersona\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3668,7 +3668,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"motivo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"caso\": \"NUNCA_SALIO\",\n  \"numeroDevolucion\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"\n}",
+              "raw": "{\n  \"motivo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"caso\": \"DATO_EQUIVOCADO\",\n  \"numeroDevolucion\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"sinOtraPersona\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3739,7 +3739,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"caso\": \"DINERO_VOLVIO\",\n  \"numeroDevolucion\": \"numeroDevolucion-de-prueba\"\n}",
+              "raw": "{\n  \"motivo\": \"motivo-de-prueba\",\n  \"caso\": \"DINERO_VOLVIO\",\n  \"numeroDevolucion\": \"numeroDevolucion-de-prueba\",\n  \"sinOtraPersona\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3814,7 +3814,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"caso\": \"DINERO_VOLVIO\",\n  \"numeroDevolucion\": \"numeroDevolucion-de-prueba\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"caso\": \"DINERO_VOLVIO\",\n  \"numeroDevolucion\": \"numeroDevolucion-de-prueba\",\n  \"sinOtraPersona\": true,\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -9166,7 +9166,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"monto\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"formaPago\": \"TRANSFERENCIA\",\n  \"numeroComprobante\": \"numeroComprobante-de-prueba\"\n}",
+              "raw": "{\n  \"monto\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"formaPago\": \"TRANSFERENCIA\",\n  \"numeroComprobante\": \"numeroComprobante-de-prueba\",\n  \"corrigeAlAnulado\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -9271,7 +9271,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"monto\": \"5000.00\",\n  \"moneda\": \"USD\",\n  \"formaPago\": \"EFECTIVO\",\n  \"numeroComprobante\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"\n}",
+              "raw": "{\n  \"monto\": \"5000.00\",\n  \"moneda\": \"USD\",\n  \"formaPago\": \"EFECTIVO\",\n  \"numeroComprobante\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"corrigeAlAnulado\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -9342,7 +9342,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"monto\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"formaPago\": \"TRANSFERENCIA\",\n  \"numeroComprobante\": \"numeroComprobante-de-prueba\"\n}",
+              "raw": "{\n  \"monto\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"formaPago\": \"TRANSFERENCIA\",\n  \"numeroComprobante\": \"numeroComprobante-de-prueba\",\n  \"corrigeAlAnulado\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -9417,7 +9417,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"moneda\": \"BOB\",\n  \"formaPago\": \"TRANSFERENCIA\",\n  \"numeroComprobante\": \"numeroComprobante-de-prueba\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"moneda\": \"BOB\",\n  \"formaPago\": \"TRANSFERENCIA\",\n  \"numeroComprobante\": \"numeroComprobante-de-prueba\",\n  \"corrigeAlAnulado\": true,\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

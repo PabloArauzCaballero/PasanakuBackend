@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core'
+import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { aCadenaDelContrato, CampoMonto } from '@aportaya/ui/campo-monto/campo-monto'
 import { Dialogo } from '@aportaya/ui/dialogo/dialogo'
 import { GrupoRadio } from '@aportaya/ui/grupo-radio/grupo-radio'
@@ -22,7 +23,7 @@ import type { ErrorTraducido } from '../../../nucleo/errores'
 @Component({
   selector: 'ap-ficha-de-factura',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ErrorDeEnvio, Campo, CampoMonto, Dialogo, GrupoRadio, Monto],
+  imports: [Alerta, ErrorDeEnvio, Campo, CampoMonto, Dialogo, GrupoRadio, Monto],
   template: `
     <ap-dialogo
       [titulo]="t.pagar + ' · ' + factura().numeroFactura"
@@ -34,7 +35,11 @@ import type { ErrorTraducido } from '../../../nucleo/errores'
       (confirmar)="confirmar()"
       (cancelar)="cambiarApertura(false)"
     >
-      <p>{{ t.confirmarPago(factura().numeroFactura) }}</p>
+      @if (factura().pagoPorReemplazar) {
+        <ap-alerta tono="aviso" titulo="Este pago corrige al que se anuló">El dinero ya salió: no lo transfieras de nuevo. Cargalo con los datos correctos; puede llevar el mismo comprobante. Si querés registrar otro pago, primero corregí este.</ap-alerta>
+      } @else {
+        <p>{{ t.confirmarPago(factura().numeroFactura) }}</p>
+      }
       <p class="saldo">
         {{ t.saldoPendiente }}:
         <ap-monto [monto]="factura().saldoPendiente.monto" [moneda]="factura().saldoPendiente.moneda" [etiqueta]="t.saldoPendiente" />
@@ -122,6 +127,7 @@ export class FichaDeFactura {
       moneda: this.factura().saldoPendiente.moneda,
       formaPago: this.forma() as FormaDePago,
       numeroComprobante: this.comprobante().trim(),
+      ...(this.factura().pagoPorReemplazar ? { corrigeAlAnulado: true as const } : {}),
     }).subscribe({
       next: () => {
         this.enviando.set(false)

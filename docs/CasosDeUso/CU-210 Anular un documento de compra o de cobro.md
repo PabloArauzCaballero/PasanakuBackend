@@ -27,7 +27,8 @@ normas: [Código de Comercio, NIIF]
 ## Flujo principal
 
 1. Una persona pide la anulación con su motivo: queda una fila en [[anulacion_de_documento]]. En un pago dice
-   además cuál de dos casos es: `DINERO_VOLVIO`, con el número de la devolución, o `NUNCA_SALIO`. En un cobro, `DINERO_VOLVIO` a quien
+   además cuál de tres casos es: `DINERO_VOLVIO`, con el número de la devolución, `NUNCA_SALIO` o `DATO_EQUIVOCADO`, si salió
+   y se cargó mal. En un cobro, `DINERO_VOLVIO` a quien
    lo pagó, con su número, o `NUNCA_ENTRO`.
 2. Mientras espera, el documento no se aprueba, no se paga y no se cobra. **Un pago pendiente de anular sigue
    contando como pagado** y un cobro como cobrado, para que no se pague ni se cobre dos veces.
@@ -36,6 +37,13 @@ normas: [Código de Comercio, NIIF]
 4. **En la misma transacción**, la factura anulada devuelve a su partida lo que había gastado
    ([[ejecucion_presupuestaria]]), una sola vez y aunque ese mes ya haya cerrado. También se informa `erp.hecho_contable_anulado`, y el libro registra el contra-asiento
    en el mes abierto, citando al original (ADR-096).
+
+## Volver a cargar un pago con un dato equivocado
+
+El dinero salió: lo que está mal es el registro (`R-CTB-57`). Lo pide otra persona que quien lo registró; si no hay otra, quien
+lo registró lo deja dicho (`sinOtraPersona`) y lo ve quien confirma, que nunca es quien lo registró. Anulado, **el próximo pago de
+esa factura es su corrección**: lleva `reemplaza_a` y puede repetir el comprobante del anulado. Hasta entonces la factura no
+admite otro pago ni se anula. Se corrige una sola vez. El libro recibe la reversa del anulado y el hecho del nuevo.
 
 ## Flujos alternativos
 
@@ -48,7 +56,9 @@ normas: [Código de Comercio, NIIF]
 | 4a | El documento nunca se informó al libro | No se informa la anulación: no hay asiento que revertir |
 | — | Contabilidad revierte a mano el asiento de un documento que aquí sigue vigente | El control diario lo cuenta (`revertido_en_libro`) hasta que el documento también se anule |
 | — | Se vuelve a cargar una factura anulada con el mismo número | Entra como su corrección (`correccion_de`), una sola vez |
-| — | Se quiere reusar el comprobante de un pago anulado | Se rechaza: sigue ocupado |
+| — | Se quiere reusar el comprobante de un pago anulado | Se rechaza: sigue ocupado, salvo para volver a cargar ese mismo pago (`DATO_EQUIVOCADO`) |
+| — | Dos personas vuelven a cargar el mismo pago a la vez | Queda uno; al otro se le rechaza |
+| — | Lo equivocado era la factura a la que se cargó | No se corrige por acá: el comprobante solo se libera para la misma factura |
 
 ## Postcondiciones
 
@@ -60,8 +70,9 @@ normas: [Código de Comercio, NIIF]
 ```ts
 export const EntradaCU210 = z.object({
   motivo: z.string().min(1).max(300),
-  caso: z.enum(['DINERO_VOLVIO', 'NUNCA_SALIO', 'NUNCA_ENTRO']).optional(),
+  caso: z.enum(['DINERO_VOLVIO', 'NUNCA_SALIO', 'NUNCA_ENTRO', 'DATO_EQUIVOCADO']).optional(),
   numeroDevolucion: z.string().max(40).optional(),
+  sinOtraPersona: z.boolean().optional(),
 }).strict()
 
 export const SalidaCU210 = z.object({
@@ -80,6 +91,8 @@ export const ErroresCU210 = {
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU210-09',
   DEVOLUCION_REPETIDA: 'AP-CU210-10',
   SIN_AUTOR_CONOCIDO: 'AP-CU210-11',
+  YA_CORREGIDO: 'AP-CU210-12',
+  LO_PIDE_OTRA: 'AP-CU210-13',
 } as const
 ```
 
@@ -87,7 +100,7 @@ export const ErroresCU210 = {
 | --- | --- |
 | `DOCUMENTO_INEXISTENTE` | No existe, o ya nació anulado |
 | `ANULACION_YA_PEDIDA` | Ya tiene una anulación pedida o confirmada |
-| `DOCUMENTO_CON_MOVIMIENTOS` | La factura tiene pagos sin anular, o la cuenta tiene cobros sin anular |
+| `DOCUMENTO_CON_MOVIMIENTOS` | La factura tiene pagos sin anular o uno por volver a cargar, o la cuenta tiene cobros sin anular |
 | `MISMA_PERSONA` | Confirma quien la pidió, quien hizo el pago o cargó la factura, o quien registró el cobro o abrió la cuenta |
 | `FALTAN_DATOS` | Falta el motivo; en un pago o un cobro, el caso o el número de la devolución |
 | `NADA_QUE_RESOLVER` | No hay una anulación esperando, u otra persona ya respondió |
@@ -96,6 +109,8 @@ export const ErroresCU210 = {
 | `FILTRO_DE_LISTADO_INVALIDO` | El cursor del listado de pendientes llega a medias |
 | `DEVOLUCION_REPETIDA` | Ese número de devolución del banco ya respalda otra anulación |
 | `SIN_AUTOR_CONOCIDO` | No consta quién cargó la factura del pago, quién registró el cobro o quién abrió su cuenta |
+| `YA_CORREGIDO` | El pago ya es la corrección de otro |
+| `LO_PIDE_OTRA` | Pide corregir el pago quien lo registró, sin decir que no hay otra persona |
 
 Las rutas son una por documento, `POST …/anulacion` y `POST …/anulacion/resolucion`, para que cada una exija el permiso
 de quien lo opera. `GET /erp/anulaciones-pendientes` devuelve la cola, de la más vieja a la más nueva.
@@ -123,7 +138,7 @@ de quien lo opera. `GET /erp/anulaciones-pendientes` devuelve la cola, de la má
 
 ## Restricciones aplicables
 
-`R-CTB-18`
+`R-CTB-18` · `R-CTB-57`
 
 ## Evidencia que deja
 
@@ -171,6 +186,22 @@ Entonces la cuenta vuelve a deberlo, el cobro sigue registrado y el libro recibe
 Dada una anulación de cobro pedida por Ana
 Cuando la confirma Ana, quien registró el cobro o quien abrió la cuenta
 Entonces el sistema devuelve MISMA_PERSONA y el cobro sigue vigente
+
+Dado un pago que salió y se cargó con un dato equivocado
+Cuando se anula entre dos personas y se vuelve a cargar con su comprobante
+Entonces el nuevo dice a cuál reemplaza, el anulado se sigue viendo y el libro recibe la reversa de uno y el hecho del otro
+
+Dado un pago anulado por un dato equivocado
+Cuando se paga otra cosa antes de volver a cargarlo
+Entonces se rechaza, la factura no se anula y su comprobante no sirve para otra
+
+Dado un pago que ya es la corrección de otro
+Cuando se pide corregirlo de nuevo
+Entonces el sistema devuelve YA_CORREGIDO y su comprobante no se libera otra vez
+
+Dado un pago mal cargado
+Cuando pide corregirlo quien lo registró
+Entonces el sistema devuelve LO_PIDE_OTRA, salvo que deje dicho que no hay otra persona, y la confirma alguien que no fue
 ```
 
 ## Ver también

@@ -104,6 +104,16 @@ class AnulacionesWebTest {
                 .andExpect(status().isCreated());
         enviar(post("/erp/pagos-a-proveedores/{id}/anulacion/resolucion", DOCUMENTO), tesoreria, CONFIRMAR)
                 .andExpect(status().isNoContent());
+        enviar(
+                        post("/erp/pagos-a-proveedores/{id}/anulacion", DOCUMENTO),
+                        tesoreria,
+                        "{\"motivo\":\"Importe\",\"caso\":\"DATO_EQUIVOCADO\",\"sinOtraPersona\":true}")
+                .andExpect(status().isCreated());
+        var pedido = ArgumentCaptor.forClass(bo.aportaya.erp.aplicacion.CU210AnularDocumento.EntradaAnulacion.class);
+        verify(cu210, org.mockito.Mockito.times(2)).pedir(pedido.capture(), any());
+        assertThat(pedido.getAllValues())
+                .extracting(bo.aportaya.erp.aplicacion.CU210AnularDocumento.EntradaAnulacion::sinOtraPersona)
+                .containsExactly(false, true);
 
         var sesion = ArgumentCaptor.forClass(ContextoSesion.class);
         verify(cu210).resolver(eq(Tipo.PAGO), eq(DOCUMENTO), eq(Resultado.CONFIRMADA), sesion.capture());
@@ -130,7 +140,10 @@ class AnulacionesWebTest {
                         java.time.OffsetDateTime.parse("2026-12-20T14:00:00Z"),
                         "ANULADO",
                         java.util.Optional.empty(),
-                        true)));
+                        true,
+                        java.util.Optional.empty(),
+                        false,
+                        false)));
         var cobranza = Sesiones.como("TESORERIA", "CONTABILIDAD_ERP_COBRAR");
         var ruta = "/erp/cobros/{id}/anulacion";
         enviar(post(ruta, DOCUMENTO), cobranza, "{\"motivo\":\"No entro\",\"caso\":\"NUNCA_ENTRO\"}")

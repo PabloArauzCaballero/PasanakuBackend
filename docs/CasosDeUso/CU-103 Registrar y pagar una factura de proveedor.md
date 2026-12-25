@@ -108,6 +108,7 @@ export const EntradaPagoCU103 = z.object({
   moneda: z.enum(['BOB', 'USD']),
   formaPago: z.enum(['TRANSFERENCIA', 'CHEQUE']),
   numeroComprobante: z.string().max(40),
+  corrigeAlAnulado: z.boolean().optional(), // vuelve a cargar el que se anuló por un dato equivocado (CU-210)
 }).strict() // + cabecera Idempotency-Key (UUID) obligatoria; `autorizadoPor` es el token
 
 export const SalidaCU103 = z.object({
@@ -132,6 +133,7 @@ export const ErroresCU103 = {
   IVA_NO_ADMITIDO: 'AP-CU103-13',
   FALTA_SEGUNDA_APROBACION: 'AP-CU103-14',
   YA_INTERVINO: 'AP-CU103-15',
+  PAGO_POR_VOLVER_A_CARGAR: 'AP-CU103-16',
 } as const
 ```
 
@@ -152,6 +154,7 @@ export const ErroresCU103 = {
 | `IVA_NO_ADMITIDO` | El IVA declarado no es menor que el total de la factura, o lleva más de dos decimales |
 | `FALTA_SEGUNDA_APROBACION` | Se quiere pagar una factura que llega al tope y espera otra firma |
 | `YA_INTERVINO` | Da la segunda aprobación quien cargó, pidió o aprobó la compra, o dio de alta al proveedor |
+| `PAGO_POR_VOLVER_A_CARGAR` | La factura tiene un pago por volver a cargar y este no dice que lo corrige, o lo dice y no hay ninguno (`R-CTB-57`) |
 
 **Listado del backoffice (carril A).** `GET /erp/facturas-de-proveedor` (`listarFacturasDeProveedor`) es la cola de cuentas por pagar, de la emisión más reciente a la más antigua (cursor `(fechaEmision, id)`). Lo pagado, el saldo y el estado se **derivan de `pago_a_proveedor`**, igual que al pagar: la factura es append-only y sus columnas `monto_pagado` y `estado` se quedan como nacieron. `aprobadaPorLaSesion` la resuelve el servidor contra el sujeto del token (R-CTB-05): el cliente no compara identidades. Tesorería la lee con `CONTABILIDAD_ERP_PAGAR` porque paga desde ella. Exige `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR`, `CONTABILIDAD_ERP_PAGAR` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU103-06` y no una lista vacía.
 
@@ -186,7 +189,7 @@ export const ErroresCU103 = {
 ## Restricciones aplicables
 
 `R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-04` · `R-CTB-05` · `R-CTB-11` · `R-CTB-12` · `R-CTB-13` · `R-CTB-55` ·
-`R-CTB-15` · `R-CTB-16` · `R-CTB-51`
+`R-CTB-15` · `R-CTB-16` · `R-CTB-51` · `R-CTB-57`
 
 ## Evidencia que deja
 

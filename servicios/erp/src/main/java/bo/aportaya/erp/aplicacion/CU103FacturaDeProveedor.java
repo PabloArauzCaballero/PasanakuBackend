@@ -149,14 +149,8 @@ public class CU103FacturaDeProveedor {
      * cliente, quien aprobo la factura solo tendria que escribir otro identificador para
      * saltarse R-CTB-05. Por eso {@link EntradaPago} no lo trae y el contrato lo rechaza.
      *
-     * <p>**El mismo pago, repetido, es el mismo pago** (R-CTB-11, regla 91.1.4). La clave
-     * de idempotencia se ampara en la factura: el reintento con la misma clave y el mismo
-     * pago devuelve lo que devolvio el original (la factura tal como quedo al registrarse
-     * ese pago) sin escribir una fila ni un evento mas; con la misma clave y OTRO pago
-     * (otro monto, otra forma, otro autorizante) se rechaza, porque responder con el pago
-     * viejo le haria creer al cliente que el nuevo se hizo. La fila de la factura esta
-     * bloqueada (candado por factura), asi que dos reintentos simultaneos se serializan: el
-     * segundo ya ve el pago del primero. El {@code UNIQUE} de la base es la red de abajo.
+     * <p>**El mismo pago, repetido, es el mismo pago** (R-CTB-11, {@link ReintentoDePago}). El candado
+     * por factura serializa dos reintentos a la vez; el {@code UNIQUE} de la base es la red de abajo.
      */
     @Transactional
     public SalidaFactura pagar(EntradaPago entrada, ContextoSesion ctx) {
@@ -174,7 +168,7 @@ public class CU103FacturaDeProveedor {
             // mismo.
             OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
             UUID autorizadoPor = ctx.usuarioId();
-            ControlesDelPago.comprobar(compras, dsl, factura, entrada, autorizadoPor);
+            UUID reemplazaA = ControlesDelPago.comprobar(compras, dsl, factura, entrada, autorizadoPor);
             BigDecimal pagadoNuevo = factura.montoPagado().add(entrada.monto());
 
             UUID pagoId = compras.pagar(
@@ -186,6 +180,7 @@ public class CU103FacturaDeProveedor {
                     entrada.numeroComprobante(),
                     autorizadoPor,
                     entrada.claveIdempotencia(),
+                    reemplazaA,
                     ahora);
 
             outbox.emitir(
@@ -273,7 +268,13 @@ public class CU103FacturaDeProveedor {
             String moneda,
             String formaPago,
             String numeroComprobante,
-            UUID claveIdempotencia) {
+            UUID claveIdempotencia,
+            boolean corrigeAlAnulado) {
+
+        /** Un pago nuevo: no corrige a ninguno (R-CTB-57). */
+        public EntradaPago(UUID facturaId, BigDecimal monto, String moneda, String forma, String numero, UUID clave) {
+            this(facturaId, monto, moneda, forma, numero, clave, false);
+        }
 
         public EntradaPago {
             Objects.requireNonNull(claveIdempotencia, "el pago exige su clave de idempotencia");

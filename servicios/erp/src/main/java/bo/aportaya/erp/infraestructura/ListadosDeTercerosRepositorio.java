@@ -107,7 +107,9 @@ public class ListadosDeTercerosRepositorio {
                        erp.fn_ctb_anulacion_pendiente('FACTURA', f.id) AS anulacion_pendiente,
                        NOT EXISTS (SELECT 1 FROM erp.ejecucion_presupuestaria j WHERE j.factura_proveedor_id = f.id) AS sin_asignar, f.iva_declarado,
                        w.espera AS espera_segunda, CASE WHEN a.id IS NULL AND e.estado = 'REGISTRADA' THEN erp.fn_ctb_compra_partida(f.id) END AS compra_partida,
-                       erp.fn_ctb_anulacion_sin_asentar(f.id) AS anulacion_sin_asentar
+                       erp.fn_ctb_anulacion_sin_asentar(f.id) AS anulacion_sin_asentar,
+                       EXISTS (SELECT 1 FROM erp.pago_a_proveedor p WHERE p.factura_proveedor_id = f.id
+                                  AND erp.fn_ctb_pago_por_reemplazar(p.id)) AS pago_por_reemplazar
                   FROM erp.factura_proveedor f
                   JOIN erp.tercero_comercial t ON t.id = f.tercero_comercial_id
                  CROSS JOIN (SELECT ?::uuid AS id) s
@@ -157,6 +159,7 @@ public class ListadosDeTercerosRepositorio {
                         f.get("anulacion_pendiente", Boolean.class),
                         f.get("sin_asignar", Boolean.class),
                         f.get("anulacion_sin_asentar", Boolean.class),
+                        f.get("pago_por_reemplazar", Boolean.class),
                         f.get("iva_declarado", BigDecimal.class),
                         f.get("espera_segunda", Boolean.class),
                         f.get("compra_partida", BigDecimal.class)));
@@ -265,6 +268,7 @@ public class ListadosDeTercerosRepositorio {
             boolean anulacionPendiente,
             boolean sinAsignar,
             boolean anulacionSinAsentar,
+            boolean pagoPorReemplazar,
             BigDecimal ivaDeclarado,
             boolean esperaSegunda,
             BigDecimal compraPartida) {}

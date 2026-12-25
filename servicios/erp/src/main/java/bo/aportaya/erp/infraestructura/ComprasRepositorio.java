@@ -165,16 +165,34 @@ public class ComprasRepositorio {
     }
 
     /** Si ese comprobante ya respalda otro pago, comparado como lo compara la base (R-CTB-16). */
-    public boolean comprobanteUsado(DSLContext dsl, String formaPago, String numeroComprobante) {
+    public boolean comprobanteUsado(DSLContext dsl, String formaPago, String numeroComprobante, UUID salvoElPago) {
         return dsl.fetchOne(
                         """
                         SELECT EXISTS (SELECT 1 FROM erp.pago_a_proveedor
                                         WHERE forma_pago = ?
-                                          AND erp.fn_ctb_normalizar(numero_comprobante) = erp.fn_ctb_normalizar(?))
+                                          AND erp.fn_ctb_normalizar(numero_comprobante) = erp.fn_ctb_normalizar(?)
+                                          AND id IS DISTINCT FROM ?::uuid)
                         """,
                         formaPago,
-                        numeroComprobante)
+                        numeroComprobante,
+                        salvoElPago)
                 .get(0, Boolean.class);
+    }
+
+    /** El pago de esa factura que falta volver a cargar (R-CTB-57). Si hay dos, el del mismo comprobante; si no, el mas viejo. */
+    public Optional<UUID> pagoPorReemplazar(DSLContext dsl, UUID facturaId, String formaPago, String comprobante) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        """
+                SELECT p.id FROM erp.pago_a_proveedor p
+                 WHERE p.factura_proveedor_id = ? AND erp.fn_ctb_pago_por_reemplazar(p.id)
+                 ORDER BY (p.forma_pago = ? AND erp.fn_ctb_normalizar(p.numero_comprobante) = erp.fn_ctb_normalizar(?)) DESC NULLS LAST,
+                          p.fecha_pago, p.id
+                 LIMIT 1
+                """,
+                        facturaId,
+                        formaPago,
+                        comprobante))
+                .map(f -> f.get(0, UUID.class));
     }
 
     /**
@@ -231,6 +249,7 @@ public class ComprasRepositorio {
             String numeroComprobante,
             UUID autorizadoPor,
             UUID claveIdempotencia,
+            UUID reemplazaA,
             OffsetDateTime ahora) {
 
         UUID id = UUID.randomUUID();
@@ -244,6 +263,7 @@ public class ComprasRepositorio {
                 .set(DSL.field("numero_comprobante", String.class), numeroComprobante)
                 .set(DSL.field("autorizado_por", UUID.class), autorizadoPor)
                 .set(DSL.field("clave_idempotencia", UUID.class), claveIdempotencia)
+                .set(DSL.field("reemplaza_a", UUID.class), reemplazaA)
                 .execute();
 
         // La factura NO se toca: es append-only. Su estado se deriva de la suma de sus

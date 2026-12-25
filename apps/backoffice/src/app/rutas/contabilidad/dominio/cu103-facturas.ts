@@ -59,6 +59,8 @@ export type FacturaDeProveedor = {
   compraPartida?: Importe | null
   /** El IVA que dice la factura, si se cargó. No se calcula. */
   ivaDeclarado?: Importe | null
+  /** Un pago suyo se anuló por un dato equivocado y falta volver a cargarlo: el próximo es ese (R-CTB-57). */
+  pagoPorReemplazar?: boolean
   /** Falso si este ambiente todavía no registra pagos: lo dice el servidor, no se adivina por un 404. */
   pagoHabilitado?: boolean
   /** El asiento lo escribe `nucleo-financiero` (invariante 12): viaja nulo hasta que responde. */
@@ -71,7 +73,7 @@ export type FacturaDeProveedor = {
  * hecha a mano —quien aprobó la factura solo tendría que escribir otro identificador—. El servidor lo deriva del sujeto del token de la
  * sesión (`CU103FacturaDeProveedor.pagar`, `ctx.usuarioId()`) y es ese actor el que queda escrito en `pago_a_proveedor.autorizado_por`.
  */
-export type EntradaPago = { monto: string; moneda: Moneda; formaPago: FormaDePago; numeroComprobante: string }
+export type EntradaPago = { monto: string; moneda: Moneda; formaPago: FormaDePago; numeroComprobante: string; corrigeAlAnulado?: true }
 
 /** Una factura admite pago si está aprobada o pagada en parte, y no anulada (CU-103, 5). */
 export function admitePago(factura: FacturaDeProveedor): boolean {
@@ -130,7 +132,7 @@ export function facturaSinAsentar(factura: FacturaDeProveedor): string | null {
 
 /** Se pide anular una factura sin pagos vigentes y sin otra anulación en curso (AP-CU210-02 y 03). */
 export function admiteAnulacion(factura: FacturaDeProveedor): boolean {
-  return factura.estado !== 'ANULADA' && !factura.anulacionPendiente && aCentavos(factura.montoPagado.monto) === 0
+  return factura.estado !== 'ANULADA' && !factura.anulacionPendiente && !factura.pagoPorReemplazar && aCentavos(factura.montoPagado.monto) === 0
 }
 
 /** Un pago no puede exceder el saldo pendiente (`AP-CU103-04`). */

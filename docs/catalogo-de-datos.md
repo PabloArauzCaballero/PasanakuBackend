@@ -3970,6 +3970,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `motivo` | VARCHAR(300) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(300), obligatoria. | NINGUNA |
 | `caso` | VARCHAR(15) | Atributo que representa caso en el modelo de `anulacion_de_documento`. | VARCHAR(15), opcional. | NINGUNA |
 | `numero_devolucion` | VARCHAR(40) | Numeración secuencial o identificador numérico de devolucion. | VARCHAR(40), opcional. | NINGUNA |
+| `sin_otra_persona` | BOOLEAN | Atributo que representa sin otra persona en el modelo de `anulacion_de_documento`. | BOOLEAN, opcional. | NINGUNA |
 | `solicitada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
 | `solicitada_en` | TIMESTAMPTZ | Marca temporal o fecha de solicitada en `anulacion_de_documento`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
@@ -4352,7 +4353,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 **Casos de uso que la nombran.** CU-101 Presupuestar por centro de costo (`listarPartidasPresupuestarias`, `crearPresupuesto`, `aprobarPresupuesto`) · CU-103 Registrar y pagar una factura de proveedor (`listarFacturasDeProveedor`, `registrarFacturaDeProveedor`, `pagarFacturaDeProveedor`) · CU-210 Anular un documento de compra o de cobro
 
-**Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `factura_proveedor`, `identidad.usuario`, `nucleo_financiero.asiento_contable`. Reglas nombradas: `uq_pago_a_proveedor_clave`, `uq_pago_a_proveedor_comprobante`.
+**Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `factura_proveedor`, `identidad.usuario`, `nucleo_financiero.asiento_contable`. Reglas nombradas: `uq_pago_a_proveedor_clave`, `uq_pago_a_proveedor_comprobante_original`, `uq_pago_a_proveedor_reemplaza_a`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -4366,6 +4367,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `autorizado_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |
 | `clave_idempotencia` | UUID | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | UUID, opcional. | NINGUNA |
 | `asiento_contable_id` | UUID | Referencia al asiento de partida doble que respalda el movimiento financiero. | UUID, opcional, referencia a `asiento_contable`. | NINGUNA |
+| `reemplaza_a` | UUID | Atributo que representa reemplaza a en el modelo de `pago_a_proveedor`. | UUID, opcional. | NINGUNA |
 
 ### `partida_presupuestaria`
 

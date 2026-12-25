@@ -58,6 +58,7 @@
 #   AP-CU103-13  IVA_NO_ADMITIDO              · el IVA declarado no es menor que el total o lleva mas de dos decimales
 #   AP-CU103-14  FALTA_SEGUNDA_APROBACION     · la factura llega al tope y espera otra firma: no se paga
 #   AP-CU103-15  YA_INTERVINO                 · la segunda aprobacion la da quien no intervino antes
+#   AP-CU103-16  PAGO_POR_VOLVER_A_CARGAR     · falta volver a cargar un pago anulado, y este no lo dice (o no falta ninguno)
 #
 # CU-210 · Anular un documento de compra o de cobro (R-CTB-18)
 #   AP-CU210-01  DOCUMENTO_INEXISTENTE        · no existe, o ya nacio anulado
@@ -71,6 +72,8 @@
 #   AP-CU210-09  FILTRO_DE_LISTADO_INVALIDO   · cursor a medias
 #   AP-CU210-10  DEVOLUCION_REPETIDA          · ese numero de devolucion ya respalda otra anulacion
 #   AP-CU210-11  SIN_AUTOR_CONOCIDO           · no consta quien cargo la factura, abrio la cuenta o registro el cobro
+#   AP-CU210-12  YA_CORREGIDO                 · el pago ya es la correccion de otro
+#   AP-CU210-13  LO_PIDE_OTRA                 · quien registro el pago no pide corregirlo sin decir que no hay otra persona
 #   AP-CU211-01  TOPE_NO_ADMITIDO             · mayor que cero, dos decimales y desde hoy en adelante
 #   AP-CU211-02  CAMBIO_YA_PROPUESTO          · ya hay un tope esperando respuesta
 #   AP-CU211-03  MISMA_PERSONA                · lo confirma otra persona que quien lo propuso
@@ -1217,9 +1220,16 @@ components:
         motivo: { type: string, minLength: 1, maxLength: 300 }
         caso:
           type: string
-          enum: [DINERO_VOLVIO, NUNCA_SALIO]
-          description: DINERO_VOLVIO exige numeroDevolucion; NUNCA_SALIO no lo admite.
+          enum: [DINERO_VOLVIO, NUNCA_SALIO, DATO_EQUIVOCADO]
+          description: >-
+            DINERO_VOLVIO exige numeroDevolucion; los otros dos no lo admiten. DATO_EQUIVOCADO: el dinero salio y el pago se
+            cargo mal; una vez anulado se vuelve a cargar, una sola vez, y puede repetir su comprobante (R-CTB-57).
         numeroDevolucion: { type: string, maxLength: 40 }
+        sinOtraPersona:
+          type: boolean
+          description: >-
+            Solo con DATO_EQUIVOCADO y si lo pide quien registro el pago: deja dicho que no hay otra persona que lo pida. Sin
+            esto, 422 AP-CU210-13. Queda guardado y lo ve quien confirma.
     EntradaAnulacionDeCobro:
       type: object
       additionalProperties: false
@@ -1305,11 +1315,14 @@ components:
         motivo: { type: string }
         caso:
           type: [string, 'null']
-          description: DINERO_VOLVIO o NUNCA_SALIO en un pago; DINERO_VOLVIO o NUNCA_ENTRO en un cobro; null en lo demas.
+          description: DINERO_VOLVIO, NUNCA_SALIO o DATO_EQUIVOCADO en un pago; DINERO_VOLVIO o NUNCA_ENTRO en un cobro; null en lo demas.
         solicitadaEn: { type: string, format: date-time }
         pedidaPorLaSesion:
           type: boolean
           description: Cierto si la pidio el sujeto del token (no la puede confirmar).
+        sinOtraPersona:
+          type: boolean
+          description: Cierto si la pidio quien registro el pago y dejo dicho que no habia otra persona (R-CTB-57).
     PaginaDeAnulaciones:
       type: object
       additionalProperties: false
@@ -1337,6 +1350,16 @@ components:
         anulacionSinAsentar:
           type: boolean
           description: Cierto si se anulo y el libro todavia no hizo su contra-asiento.
+        reemplazaA:
+          type: [string, 'null']
+          format: uuid
+          description: El pago anulado al que este corrige (R-CTB-57); nulo si no corrige ninguno.
+        porReemplazar:
+          type: boolean
+          description: Cierto si se anulo por un dato equivocado y falta volver a cargarlo.
+        registradoPorLaSesion:
+          type: boolean
+          description: Cierto si lo registro el sujeto del token.
     PagosDeFactura:
       type: object
       additionalProperties: false
@@ -1613,6 +1636,9 @@ components:
         anulacionSinAsentar:
           type: boolean
           description: Cierto si se anulo y el libro todavia no hizo su contra-asiento.
+        pagoPorReemplazar:
+          type: boolean
+          description: Cierto si un pago suyo se anulo por un dato equivocado y falta volver a cargarlo; hasta entonces no admite otro.
     PaginaDeCuentasPorCobrar:
       type: object
       additionalProperties: false
@@ -1885,6 +1911,11 @@ components:
           description: >-
             El numero de la transferencia o del cheque. Obligatorio y sin repetir (R-CTB-16): si falta o ya
             respalda otro pago, 422 AP-CU103-09.
+        corrigeAlAnulado:
+          type: boolean
+          description: >-
+            Cierto si este pago vuelve a cargar el que se anulo por un dato equivocado (R-CTB-57). Obligatorio mientras la factura
+            tenga uno por volver a cargar, y no admitido si no lo tiene: 422 AP-CU103-16.
     EntradaCuentaPorCobrar:
       type: object
       additionalProperties: false

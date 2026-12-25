@@ -11,8 +11,8 @@ import { contextoConClave, type Importe } from './contrato-erp'
  * cada una lo dice el token. Cada documento tiene su ruta porque cada uno exige el permiso de quien lo opera.
  */
 export type DocumentoAnulable = 'FACTURA' | 'PAGO' | 'CUENTA_POR_COBRAR' | 'COBRO'
-export type CasoDelDinero = 'DINERO_VOLVIO' | 'NUNCA_SALIO' | 'NUNCA_ENTRO'
-export type PedidoDeAnulacion = { motivo: string; caso?: CasoDelDinero; numeroDevolucion?: string }
+export type CasoDelDinero = 'DINERO_VOLVIO' | 'NUNCA_SALIO' | 'NUNCA_ENTRO' | 'DATO_EQUIVOCADO'
+export type PedidoDeAnulacion = { motivo: string; caso?: CasoDelDinero; numeroDevolucion?: string; sinOtraPersona?: true }
 export type Resultado = 'CONFIRMADA' | 'DESCARTADA'
 
 /** `AnulacionPendiente` de `erp.yaml`. */
@@ -28,6 +28,8 @@ export type AnulacionPendiente = {
   solicitadaEn: string
   /** La pidió esta cuenta: la puede retirar, no confirmar. */
   pedidaPorLaSesion: boolean
+  /** La pidió quien registró el pago, y dejó dicho que no había otra persona (R-CTB-57). */
+  sinOtraPersona?: boolean
 }
 
 /** Un pago de una factura o un cobro de una cuenta. `asentado` falso: el libro todavía no lo registró. */
@@ -40,6 +42,11 @@ export type MovimientoDeDocumento = {
   estado: 'VIGENTE' | 'ANULACION_PENDIENTE' | 'ANULADO'
   asentado: boolean
   anulacionSinAsentar: boolean
+  /** El pago anulado al que este corrige. */
+  reemplazaA: string | null
+  /** Se anuló por un dato equivocado y falta volver a cargarlo. */
+  porReemplazar: boolean
+  registradoPorLaSesion: boolean
 }
 export type TipoDeMovimiento = 'PAGO' | 'COBRO'
 
@@ -92,7 +99,7 @@ export function cargadorDeAnulaciones(): CargadorDePagina<AnulacionPendiente> {
   })
 }
 
-type DelContrato = { items: { pagoId?: string; cobroId?: string; monto: Importe; formaPago?: string; formaCobro?: string; numeroComprobante?: string | null; fechaPago?: string; fechaCobro?: string; estado: MovimientoDeDocumento['estado']; asientoContableId?: string | null; anulacionSinAsentar?: boolean }[] }
+type DelContrato = { items: { pagoId?: string; cobroId?: string; monto: Importe; formaPago?: string; formaCobro?: string; numeroComprobante?: string | null; fechaPago?: string; fechaCobro?: string; estado: MovimientoDeDocumento['estado']; asientoContableId?: string | null; anulacionSinAsentar?: boolean; reemplazaA?: string | null; porReemplazar?: boolean; registradoPorLaSesion?: boolean }[] }
 
 /** `listarPagosDeFactura` y `listarCobrosDeCuenta`: dicen lo mismo con otros nombres. */
 export function movimientosDe(tipo: () => TipoDeMovimiento, documentoId: () => string) {
@@ -108,6 +115,9 @@ export function movimientosDe(tipo: () => TipoDeMovimiento, documentoId: () => s
         estado: m.estado,
         asentado: !!m.asientoContableId,
         anulacionSinAsentar: !!m.anulacionSinAsentar,
+        reemplazaA: m.reemplazaA ?? null,
+        porReemplazar: !!m.porReemplazar,
+        registradoPorLaSesion: !!m.registradoPorLaSesion,
       })),
   })
 }

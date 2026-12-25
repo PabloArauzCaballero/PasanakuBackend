@@ -223,6 +223,29 @@ class CU103AprobacionYComprobanteTest extends EscenarioDeFactura {
         }
     }
 
+    @Test
+    @DisplayName("rechaza por R-CTB-57: un pago vigente no se reemplaza, ni libera su comprobante")
+    void unVigenteNoSeReemplaza() {
+        UUID factura = aprobada(factura("100.00", enPeriodo(1))).facturaId();
+        String numero = comprobante();
+        pagar(factura, "TRANSFERENCIA", numero, tesoreria);
+
+        var correccion = new EntradaPago(
+                factura, new BigDecimal("10.00"), "BOB", "TRANSFERENCIA", numero, UUID.randomUUID(), true);
+        assertThatThrownBy(() -> transaccion.execute(t -> facturaCU.pagar(correccion, tesoreria)))
+                .hasMessageContaining("no tiene un pago que falte");
+        assertThat(rechazaLaBase(
+                        """
+                        INSERT INTO erp.pago_a_proveedor
+                            (factura_proveedor_id, monto, moneda, forma_pago, numero_comprobante, fecha_pago, autorizado_por,
+                             reemplaza_a)
+                        SELECT factura_proveedor_id, 10, 'BOB', forma_pago, numero_comprobante, now(), autorizado_por, id
+                          FROM erp.pago_a_proveedor WHERE factura_proveedor_id = ?
+                        """,
+                        factura))
+                .contains("R-CTB-57");
+    }
+
     @ParameterizedTest(name = "{0}")
     @DisplayName("rechaza: por ahora las compras van solo en bolivianos y con hasta dos decimales")
     @ValueSource(strings = {"100.00 USD", "99.996 BOB", "0.00 BOB"})

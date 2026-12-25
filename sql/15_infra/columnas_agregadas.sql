@@ -63,6 +63,8 @@ ALTER TABLE entregas.turno_del_grupo ADD COLUMN IF NOT EXISTS titular_usuario_id
 COMMENT ON COLUMN entregas.turno_del_grupo.titular_usuario_id IS 'NULL';
 ALTER TABLE entregas.verificacion_cuenta_destino ADD COLUMN IF NOT EXISTS revisa_a_id UUID;
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.revisa_a_id IS 'FK, UQ, NULL, P-25b la decision RECHAZADA que esta revision vuelve a decidir';
+ALTER TABLE erp.anulacion_de_documento ADD COLUMN IF NOT EXISTS sin_otra_persona BOOLEAN;
+COMMENT ON COLUMN erp.anulacion_de_documento.sin_otra_persona IS 'NULL';
 ALTER TABLE erp.aprobacion_factura_proveedor ADD COLUMN IF NOT EXISTS exige_segunda BOOLEAN;
 COMMENT ON COLUMN erp.aprobacion_factura_proveedor.exige_segunda IS 'NULL';
 ALTER TABLE erp.cobro_cuenta_por_cobrar ADD COLUMN IF NOT EXISTS clave_idempotencia UUID;
@@ -83,6 +85,8 @@ ALTER TABLE erp.orden_compra ADD COLUMN IF NOT EXISTS creada_por UUID;
 COMMENT ON COLUMN erp.orden_compra.creada_por IS 'FK, NULL';
 ALTER TABLE erp.pago_a_proveedor ADD COLUMN IF NOT EXISTS numero_comprobante VARCHAR(40);
 COMMENT ON COLUMN erp.pago_a_proveedor.numero_comprobante IS 'NULL';
+ALTER TABLE erp.pago_a_proveedor ADD COLUMN IF NOT EXISTS reemplaza_a UUID;
+COMMENT ON COLUMN erp.pago_a_proveedor.reemplaza_a IS 'NULL';
 ALTER TABLE erp.partida_presupuestaria ADD COLUMN IF NOT EXISTS agregada_por UUID;
 COMMENT ON COLUMN erp.partida_presupuestaria.agregada_por IS 'FK, NULL';
 ALTER TABLE erp.periodo_contable ADD COLUMN IF NOT EXISTS cierre_en_curso UUID;

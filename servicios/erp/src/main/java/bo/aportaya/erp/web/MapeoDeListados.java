@@ -88,6 +88,7 @@ final class MapeoDeListados {
                 .esperaSegundaAprobacion(f.esperaSegunda())
                 .compraPartida(f.compraPartida().map(MapeoDeListados::dinero).orElse(null))
                 .anulacionSinAsentar(f.anulacionSinAsentar())
+                .pagoPorReemplazar(f.pagoPorReemplazar())
                 .asientoContableId(f.asientoContableId().orElse(null));
     }
 

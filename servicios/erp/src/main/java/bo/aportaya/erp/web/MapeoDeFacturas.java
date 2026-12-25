@@ -41,7 +41,8 @@ final class MapeoDeFacturas {
                 cuerpo.getMoneda().getValue(),
                 cuerpo.getFormaPago().getValue(),
                 cuerpo.getNumeroComprobante(),
-                claveIdempotencia);
+                claveIdempotencia,
+                Boolean.TRUE.equals(cuerpo.getCorrigeAlAnulado()));
     }
 
     /**

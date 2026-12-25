@@ -33,9 +33,11 @@ const TEXTOS = {
               <p><ap-fecha [iso]="p.fecha" /></p>
               <p>{{ t.formas[p.forma] ?? p.forma }}@if (tipo() === 'PAGO') { · {{ p.numero ?? 'sin número' }} }</p>
               @if (!p.asentado && p.estado !== 'ANULADO') { <p>Sin asentar</p> }
+              @if (p.porReemplazar) { <p>Se cargó con un dato equivocado: falta volver a registrarlo con los datos correctos. El dinero ya salió.</p> }
+              @if (reemplazadoPor(p); as anulado) { <p>Corrige al pago anulado del <ap-fecha [iso]="anulado.fecha" /> por {{ importe(anulado) }}.</p> }
               @if (p.anulacionSinAsentar) { <p>{{ ANULACION_SIN_ASENTAR }}</p> }
               @if (p.estado === 'VIGENTE') {
-                <ap-anular-documento [tipo]="tipo()" [documentoId]="p.id" [nombre]="textos().nombre + ' de ' + importe(p)" (pedida)="alPedir()" />
+                <ap-anular-documento [tipo]="tipo()" [documentoId]="p.id" [nombre]="textos().nombre + ' de ' + importe(p)" [registradoPorLaSesion]="p.registradoPorLaSesion" (pedida)="alPedir()" />
               }
             </li>
           }
@@ -64,6 +66,7 @@ export class MovimientosDeDocumento {
   protected readonly movimientos = movimientosDe(this.tipo, this.documentoId)
   protected readonly vacio = (d: MovimientoDeDocumento[]) => d.length === 0
   protected readonly lista = () => (this.movimientos.hasValue() ? this.movimientos.value() : [])
+  protected readonly reemplazadoPor = (p: MovimientoDeDocumento) => this.lista().find((o) => o.id === p.reemplazaA)
   protected readonly importe = (p: MovimientoDeDocumento) => formatearMonto(p.monto)
 
   protected alPedir(): void {

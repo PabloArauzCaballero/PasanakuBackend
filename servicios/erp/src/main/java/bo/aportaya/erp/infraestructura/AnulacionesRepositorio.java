@@ -16,8 +16,9 @@ public class AnulacionesRepositorio {
         dsl.execute(
                 """
                 INSERT INTO erp.anulacion_de_documento
-                    (id, documento_tipo, documento_id, motivo, caso, numero_devolucion, solicitada_por, solicitada_en)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?::timestamptz)
+                    (id, documento_tipo, documento_id, motivo, caso, numero_devolucion, sin_otra_persona, solicitada_por,
+                     solicitada_en)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?::timestamptz)
                 """,
                 id,
                 pedido.tipo(),
@@ -25,6 +26,7 @@ public class AnulacionesRepositorio {
                 pedido.motivo(),
                 pedido.caso(),
                 pedido.numeroDevolucion(),
+                pedido.sinOtraPersona() ? true : null,
                 solicitadaPor,
                 ahora);
         return id;
@@ -74,6 +76,7 @@ public class AnulacionesRepositorio {
         return dsl.fetch(
                         """
                 SELECT a.id, a.documento_tipo, a.documento_id, a.motivo, a.caso, a.solicitada_en, d.numero,
+                       COALESCE(a.sin_otra_persona, false) AS sin_otra_persona,
                        d.monto, d.moneda, t.razon_social, a.solicitada_por = ? AS pedida_por_la_sesion
                   FROM erp.anulacion_de_documento a
                   JOIN LATERAL (
@@ -114,11 +117,12 @@ public class AnulacionesRepositorio {
                         f.get("motivo", String.class),
                         f.get("caso", String.class),
                         f.get("solicitada_en", OffsetDateTime.class),
-                        f.get("pedida_por_la_sesion", Boolean.class)));
+                        f.get("pedida_por_la_sesion", Boolean.class),
+                        f.get("sin_otra_persona", Boolean.class)));
     }
 
     /** Los pagos de una factura, con su anulacion si la tienen. */
-    public List<MovimientoDeDocumento> pagosDe(DSLContext dsl, UUID facturaId) {
+    public List<MovimientoDeDocumento> pagosDe(DSLContext dsl, UUID facturaId, UUID sesion) {
         return dsl.fetch(
                         """
                 SELECT p.id, p.monto, p.moneda, p.forma_pago AS forma, p.numero_comprobante, p.fecha_pago AS fecha,
@@ -126,13 +130,16 @@ public class AnulacionesRepositorio {
                             WHEN erp.fn_ctb_anulacion_pendiente('PAGO', p.id) THEN 'ANULACION_PENDIENTE'
                             ELSE 'VIGENTE' END AS estado,
                        COALESCE(l.asiento_contable_id, p.asiento_contable_id) AS asiento_contable_id,
-                       erp.fn_ctb_anulacion_sin_asentar(p.id) AS anulacion_sin_asentar
+                       erp.fn_ctb_anulacion_sin_asentar(p.id) AS anulacion_sin_asentar, p.reemplaza_a,
+                       erp.fn_ctb_pago_por_reemplazar(p.id) AS por_reemplazar,
+                       p.autorizado_por = ? AS registrado_por_la_sesion
                   FROM erp.pago_a_proveedor p
                   LEFT JOIN erp.enlace_asiento_documento l ON l.origen_tipo = 'PAGO_PROVEEDOR' AND l.origen_id = p.id
                        AND l.hecho = 'PAGO_REGISTRADO'
                  WHERE p.factura_proveedor_id = ?
                  ORDER BY p.fecha_pago DESC, p.id DESC LIMIT 200
                 """,
+                        sesion,
                         facturaId)
                 .map(AnulacionesRepositorio::movimiento);
     }
@@ -147,7 +154,8 @@ public class AnulacionesRepositorio {
                             WHEN erp.fn_ctb_anulacion_pendiente('COBRO', k.id) THEN 'ANULACION_PENDIENTE'
                             ELSE 'VIGENTE' END AS estado,
                        COALESCE(l.asiento_contable_id, k.asiento_contable_id) AS asiento_contable_id,
-                       erp.fn_ctb_anulacion_sin_asentar(k.id) AS anulacion_sin_asentar
+                       erp.fn_ctb_anulacion_sin_asentar(k.id) AS anulacion_sin_asentar, NULL::uuid AS reemplaza_a,
+                       false AS por_reemplazar, false AS registrado_por_la_sesion
                   FROM erp.cobro_cuenta_por_cobrar k
                   LEFT JOIN erp.enlace_asiento_documento l ON l.origen_tipo = 'COBRO_ERP' AND l.origen_id = k.id
                        AND l.hecho = 'COBRO_REGISTRADO'
@@ -168,10 +176,19 @@ public class AnulacionesRepositorio {
                 f.get("fecha", OffsetDateTime.class),
                 f.get("estado", String.class),
                 f.get("asiento_contable_id", UUID.class),
-                f.get("anulacion_sin_asentar", Boolean.class));
+                f.get("anulacion_sin_asentar", Boolean.class),
+                f.get("reemplaza_a", UUID.class),
+                f.get("por_reemplazar", Boolean.class),
+                f.get("registrado_por_la_sesion", Boolean.class));
     }
 
-    public record Pedido(String tipo, UUID documentoId, String motivo, String caso, String numeroDevolucion) {}
+    public record Pedido(
+            String tipo,
+            UUID documentoId,
+            String motivo,
+            String caso,
+            String numeroDevolucion,
+            boolean sinOtraPersona) {}
 
     public record Pendiente(
             UUID id,
@@ -184,7 +201,8 @@ public class AnulacionesRepositorio {
             String motivo,
             String caso,
             OffsetDateTime solicitadaEn,
-            boolean pedidaPorLaSesion) {}
+            boolean pedidaPorLaSesion,
+            boolean sinOtraPersona) {}
 
     public record MovimientoDeDocumento(
             UUID id,
@@ -195,5 +213,8 @@ public class AnulacionesRepositorio {
             OffsetDateTime fecha,
             String estado,
             UUID asientoContableId,
-            boolean anulacionSinAsentar) {}
+            boolean anulacionSinAsentar,
+            UUID reemplazaA,
+            boolean porReemplazar,
+            boolean registradoPorLaSesion) {}
 }

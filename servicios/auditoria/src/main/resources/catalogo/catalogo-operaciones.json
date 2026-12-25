@@ -23388,6 +23388,12 @@
         "http": null,
         "condicion": "YA_INTERVINO · la segunda aprobacion la da quien no intervino antes",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-16",
+        "http": null,
+        "condicion": "PAGO_POR_VOLVER_A_CARGAR · falta volver a cargar un pago anulado, y este no lo dice (o no falta ninguno)",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -23557,6 +23563,18 @@
         "http": null,
         "condicion": "SIN_AUTOR_CONOCIDO · no consta quien cargo la factura, abrio la cuenta o registro el cobro",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-12",
+        "http": null,
+        "condicion": "YA_CORREGIDO · el pago ya es la correccion de otro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-13",
+        "http": null,
+        "condicion": "LO_PIDE_OTRA · quien registro el pago no pide corregirlo sin decir que no hay otra persona",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -23713,6 +23731,18 @@
         "http": null,
         "condicion": "SIN_AUTOR_CONOCIDO · no consta quien cargo la factura, abrio la cuenta o registro el cobro",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-12",
+        "http": null,
+        "condicion": "YA_CORREGIDO · el pago ya es la correccion de otro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-13",
+        "http": null,
+        "condicion": "LO_PIDE_OTRA · quien registro el pago no pide corregirlo sin decir que no hay otra persona",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -23788,8 +23818,8 @@
           "nombre": "caso",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: DINERO_VOLVIO, NUNCA_SALIO",
-          "descripcion": "DINERO_VOLVIO exige numeroDevolucion; NUNCA_SALIO no lo admite."
+          "validacion": "@NotNull / Requerido; Valores: DINERO_VOLVIO, NUNCA_SALIO, DATO_EQUIVOCADO",
+          "descripcion": "DINERO_VOLVIO exige numeroDevolucion; los otros dos no lo admiten. DATO_EQUIVOCADO: el dinero salio y el pago se cargo mal; una vez anulado se vuelve a cargar, una sola vez, y puede repetir su comprobante (R-CTB-57)."
         },
         {
           "nombre": "numeroDevolucion",
@@ -23797,6 +23827,13 @@
           "requerido": false,
           "validacion": "Máx: 40",
           "descripcion": "Campo numeroDevolucion de la operación"
+        },
+        {
+          "nombre": "sinOtraPersona",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo con DATO_EQUIVOCADO y si lo pide quien registro el pago: deja dicho que no hay otra persona que lo pida. Sin esto, 422 AP-CU210-13. Queda guardado y lo ve quien confirma."
         }
       ]
     },
@@ -23815,7 +23852,8 @@
     "payloadEjemplo": {
       "motivo": "Ejemplo de texto",
       "caso": "DINERO_VOLVIO",
-      "numeroDevolucion": "Ejemplo de texto"
+      "numeroDevolucion": "Ejemplo de texto",
+      "sinOtraPersona": true
     },
     "payloadRespuesta": {
       "anulacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
@@ -23897,6 +23935,18 @@
         "codigo": "AP-CU210-11",
         "http": null,
         "condicion": "SIN_AUTOR_CONOCIDO · no consta quien cargo la factura, abrio la cuenta o registro el cobro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-12",
+        "http": null,
+        "condicion": "YA_CORREGIDO · el pago ya es la correccion de otro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-13",
+        "http": null,
+        "condicion": "LO_PIDE_OTRA · quien registro el pago no pide corregirlo sin decir que no hay otra persona",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -24053,6 +24103,18 @@
         "codigo": "AP-CU210-11",
         "http": null,
         "condicion": "SIN_AUTOR_CONOCIDO · no consta quien cargo la factura, abrio la cuenta o registro el cobro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-12",
+        "http": null,
+        "condicion": "YA_CORREGIDO · el pago ya es la correccion de otro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-13",
+        "http": null,
+        "condicion": "LO_PIDE_OTRA · quien registro el pago no pide corregirlo sin decir que no hay otra persona",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -24223,6 +24285,18 @@
         "http": null,
         "condicion": "SIN_AUTOR_CONOCIDO · no consta quien cargo la factura, abrio la cuenta o registro el cobro",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-12",
+        "http": null,
+        "condicion": "YA_CORREGIDO · el pago ya es la correccion de otro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-13",
+        "http": null,
+        "condicion": "LO_PIDE_OTRA · quien registro el pago no pide corregirlo sin decir que no hay otra persona",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -24378,6 +24452,18 @@
         "codigo": "AP-CU210-11",
         "http": null,
         "condicion": "SIN_AUTOR_CONOCIDO · no consta quien cargo la factura, abrio la cuenta o registro el cobro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-12",
+        "http": null,
+        "condicion": "YA_CORREGIDO · el pago ya es la correccion de otro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-13",
+        "http": null,
+        "condicion": "LO_PIDE_OTRA · quien registro el pago no pide corregirlo sin decir que no hay otra persona",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -24556,6 +24642,18 @@
         "http": null,
         "condicion": "SIN_AUTOR_CONOCIDO · no consta quien cargo la factura, abrio la cuenta o registro el cobro",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-12",
+        "http": null,
+        "condicion": "YA_CORREGIDO · el pago ya es la correccion de otro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-13",
+        "http": null,
+        "condicion": "LO_PIDE_OTRA · quien registro el pago no pide corregirlo sin decir que no hay otra persona",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -24711,6 +24809,18 @@
         "codigo": "AP-CU210-11",
         "http": null,
         "condicion": "SIN_AUTOR_CONOCIDO · no consta quien cargo la factura, abrio la cuenta o registro el cobro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-12",
+        "http": null,
+        "condicion": "YA_CORREGIDO · el pago ya es la correccion de otro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-13",
+        "http": null,
+        "condicion": "LO_PIDE_OTRA · quien registro el pago no pide corregirlo sin decir que no hay otra persona",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -24882,6 +24992,18 @@
         "codigo": "AP-CU210-11",
         "http": null,
         "condicion": "SIN_AUTOR_CONOCIDO · no consta quien cargo la factura, abrio la cuenta o registro el cobro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-12",
+        "http": null,
+        "condicion": "YA_CORREGIDO · el pago ya es la correccion de otro",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-13",
+        "http": null,
+        "condicion": "LO_PIDE_OTRA · quien registro el pago no pide corregirlo sin decir que no hay otra persona",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -26194,6 +26316,12 @@
         "http": null,
         "condicion": "YA_INTERVINO · la segunda aprobacion la da quien no intervino antes",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-16",
+        "http": null,
+        "condicion": "PAGO_POR_VOLVER_A_CARGAR · falta volver a cargar un pago anulado, y este no lo dice (o no falta ninguno)",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -26442,6 +26570,12 @@
         "http": null,
         "condicion": "YA_INTERVINO · la segunda aprobacion la da quien no intervino antes",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-16",
+        "http": null,
+        "condicion": "PAGO_POR_VOLVER_A_CARGAR · falta volver a cargar un pago anulado, y este no lo dice (o no falta ninguno)",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -26689,6 +26823,12 @@
         "codigo": "AP-CU103-15",
         "http": null,
         "condicion": "YA_INTERVINO · la segunda aprobacion la da quien no intervino antes",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-16",
+        "http": null,
+        "condicion": "PAGO_POR_VOLVER_A_CARGAR · falta volver a cargar un pago anulado, y este no lo dice (o no falta ninguno)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -27275,6 +27415,12 @@
         "http": null,
         "condicion": "YA_INTERVINO · la segunda aprobacion la da quien no intervino antes",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-16",
+        "http": null,
+        "condicion": "PAGO_POR_VOLVER_A_CARGAR · falta volver a cargar un pago anulado, y este no lo dice (o no falta ninguno)",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -27366,6 +27512,13 @@
           "requerido": false,
           "validacion": "Máx: 40",
           "descripcion": "El numero de la transferencia o del cheque. Obligatorio y sin repetir (R-CTB-16): si falta o ya respalda otro pago, 422 AP-CU103-09."
+        },
+        {
+          "nombre": "corrigeAlAnulado",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Cierto si este pago vuelve a cargar el que se anulo por un dato equivocado (R-CTB-57). Obligatorio mientras la factura tenga uno por volver a cargar, y no admitido si no lo tiene: 422 AP-CU103-16."
         }
       ]
     },
@@ -27427,7 +27580,8 @@
       "monto": "150.00",
       "moneda": "BOB",
       "formaPago": "TRANSFERENCIA",
-      "numeroComprobante": "Ejemplo de texto"
+      "numeroComprobante": "Ejemplo de texto",
+      "corrigeAlAnulado": true
     },
     "payloadRespuesta": {
       "facturaProveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -27539,6 +27693,12 @@
         "codigo": "AP-CU103-15",
         "http": null,
         "condicion": "YA_INTERVINO · la segunda aprobacion la da quien no intervino antes",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-16",
+        "http": null,
+        "condicion": "PAGO_POR_VOLVER_A_CARGAR · falta volver a cargar un pago anulado, y este no lo dice (o no falta ninguno)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

@@ -24,7 +24,8 @@ final class ControlesDelPago {
         }
     }
 
-    static void comprobar(
+    /** Responde a que pago anulado reemplaza este, o {@code null} si es uno nuevo (R-CTB-57). */
+    static UUID comprobar(
             ComprasRepositorio compras,
             DSLContext dsl,
             FacturaBloqueada factura,
@@ -91,8 +92,29 @@ final class ControlesDelPago {
         if (comprobante == null || comprobante.chars().noneMatch(Character::isLetterOrDigit)) {
             throw new ErrorDeNegocio(CodigoError.de(103, 9), "Falta el numero de la transferencia o del cheque.");
         }
-        if (compras.comprobanteUsado(dsl, entrada.formaPago(), comprobante)) {
+        UUID reemplazaA = aCualReemplaza(compras, dsl, entrada);
+        if (compras.comprobanteUsado(dsl, entrada.formaPago(), comprobante, reemplazaA)) {
             throw new ErrorDeNegocio(CodigoError.de(103, 9), "Ese comprobante ya respalda otro pago.");
         }
+        return reemplazaA;
+    }
+
+    /**
+     * AP-CU103-16 · R-CTB-57. El dinero de un pago cargado con un dato equivocado salio: mientras no se lo vuelva a cargar, la
+     * factura parece impaga. Quien paga lo dice expresamente: ligarlos en silencio tomaria un pago nuevo por la correccion.
+     */
+    private static UUID aCualReemplaza(ComprasRepositorio compras, DSLContext dsl, EntradaPago entrada) {
+        var esperado =
+                compras.pagoPorReemplazar(dsl, entrada.facturaId(), entrada.formaPago(), entrada.numeroComprobante());
+        if (esperado.isPresent() && !entrada.corrigeAlAnulado()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(103, 16),
+                    "Esta factura tiene un pago anulado por un dato equivocado: primero se vuelve a cargar ese.");
+        }
+        if (esperado.isEmpty() && entrada.corrigeAlAnulado()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(103, 16), "Esta factura no tiene un pago que falte volver a cargar.");
+        }
+        return esperado.orElse(null);
     }
 }

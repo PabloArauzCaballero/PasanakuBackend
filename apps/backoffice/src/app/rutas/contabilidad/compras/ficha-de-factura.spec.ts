@@ -94,6 +94,19 @@ describe('FichaDeFactura · el contenedor es el único dueño del borrador (H4)'
     http.expectNone(URL)
   })
 
+  it('corrección: avisa que el dinero ya salió y lo manda dicho (R-CTB-57)', () => {
+    const fixture = montar({ ...FACTURA, pagoPorReemplazar: true })
+    expect(fixture.nativeElement.textContent).toContain('no lo transfieras de nuevo')
+    expect(fixture.nativeElement.textContent).not.toContain('Hacé primero la transferencia')
+    escribirMonto(fixture, '100')
+    escribirComprobante(fixture, 'TRF-88')
+    ;(fixture.nativeElement.querySelectorAll('ap-boton')[1].querySelector('button') as HTMLButtonElement).click()
+    fixture.detectChanges()
+    const req = http.expectOne(URL)
+    expect(req.request.body.corrigeAlAnulado).toBe(true)
+    req.flush(FACTURA)
+  })
+
   it('envío: monto válido dispara el POST real y, al responder, cierra y emite `cerrada`', () => {
     const fixture = montar()
     let cerrada = false

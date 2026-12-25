@@ -7,7 +7,7 @@ tabla: anulacion_de_documento
 clase: AnulacionDeDocumento
 modulo: "13 — Contabilidad Financiera y ERP"
 clave_primaria: [id]
-columnas: 8
+columnas: 9
 fk_salientes: 1
 fk_entrantes: 1
 append_only: true
@@ -27,6 +27,7 @@ append_only: true
 | `motivo` | VARCHAR(300) | — | no | — |
 | `caso` | VARCHAR(15) | — | sí | CK, NULL |
 | `numero_devolucion` | VARCHAR(40) | — | sí | NULL |
+| `sin_otra_persona` | BOOLEAN | — | sí | NULL |
 | `solicitada_por` | UUID | FK IDX | no | FK, IDX |
 | `solicitada_en` | TIMESTAMPTZ | — | no | — |
 

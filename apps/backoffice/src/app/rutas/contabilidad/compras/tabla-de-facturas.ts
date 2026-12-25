@@ -70,7 +70,7 @@ const EXPORTABLES = [
           @case ('monto') { <ap-monto [monto]="f.monto.monto" [moneda]="f.monto.moneda" etiqueta="Monto de la factura" />@if (f.ivaDeclarado; as iva) { <small class="nota">IVA <ap-monto [monto]="iva.monto" [moneda]="iva.moneda" etiqueta="IVA que dice la factura" /></small> } }
           @case ('saldoPendiente') { <ap-monto [monto]="f.saldoPendiente.monto" [moneda]="f.saldoPendiente.moneda" [etiqueta]="t.saldoPendiente" /> }
           @case ('estado') { <ap-chip-estado [tono]="f.estado === 'PAGADA' ? 'ok' : f.estado === 'ANULADA' ? 'error' : 'aviso'">{{ etiqueta(f) }}</ap-chip-estado>@if (sinAsentar(f); as texto) { <small class="nota">{{ texto }}</small> } }
-          @default { <span class="texto">{{ f[columna.clave] }}@if (columna.clave === 'terceroRazonSocial' && f.sinAsignar && f.estado !== 'ANULADA') { <small class="nota">Gasto sin asignar</small> }</span> }
+          @default { <span class="texto">{{ f[columna.clave] }}@if (columna.clave === 'terceroRazonSocial' && f.sinAsignar && f.estado !== 'ANULADA') { <small class="nota">Gasto sin asignar</small> }@if (columna.clave === 'terceroRazonSocial' && f.pagoPorReemplazar) { <small class="nota">Falta volver a cargar un pago</small> }</span> }
         }
       </ng-template>
       <ng-template #acciones let-f>

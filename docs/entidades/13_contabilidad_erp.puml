@@ -231,6 +231,7 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - autorizadoPor: UUID
     - claveIdempotencia: UUID
     - asientoContableId: UUID
+    - reemplazaA: UUID
   }
 
   class AprobacionDeFactura {
@@ -254,8 +255,9 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - documentoTipo: String <<FACTURA | PAGO | CUENTA_POR_COBRAR | COBRO>>
     - documentoId: UUID
     - motivo: String
-    - caso: String <<DINERO_VOLVIO | NUNCA_SALIO | NUNCA_ENTRO>>
+    - caso: String <<DINERO_VOLVIO | NUNCA_SALIO | NUNCA_ENTRO | DATO_EQUIVOCADO>>
     - numeroDevolucion: String
+    - sinOtraPersona: Boolean
     - solicitadaPor: UUID
     - solicitadaEn: DateTime
   }
@@ -657,6 +659,7 @@ entity "pago_a_proveedor" as pagprov {
   # autorizado_por : UUID <<FK>>
   clave_idempotencia : UUID <<NULL>>
   # asiento_contable_id : UUID <<FK, NULL, M3>>
+  reemplaza_a : UUID <<NULL>>
 }
 
 entity "cuenta_por_cobrar" as cxc {
@@ -816,6 +819,7 @@ entity "anulacion_de_documento" as anudoc {
   motivo : VARCHAR(300)
   caso : VARCHAR(15) <<CK, NULL>>
   numero_devolucion : VARCHAR(40) <<NULL>>
+  sin_otra_persona : BOOLEAN <<NULL>>
   # solicitada_por : UUID <<FK, IDX>>
   solicitada_en : TIMESTAMPTZ
 }

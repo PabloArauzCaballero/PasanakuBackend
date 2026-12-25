@@ -101,7 +101,7 @@
    "descripcion": "Contabilidad Financiera y ERP. Que cerrar un mes no dependa de un Excel armado a mano.",
    "tablas": 31,
    "tablasDeNegocio": 27,
-   "columnas": 248,
+   "columnas": 250,
    "relaciones": 60,
    "appendOnly": 16,
    "conDatosPersonales": 4,
@@ -31409,6 +31409,16 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "sin_otra_persona",
+     "tipo": "BOOLEAN",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa sin otra persona en el modelo de anulacion_de_documento.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "solicitada_por",
      "tipo": "UUID",
      "nulable": false,
@@ -34652,7 +34662,8 @@
    "notaDeSistema": "factura_proveedor.aprobada_por (quien autoriza que la factura es legítima y se debe pagar) y pago_a_proveedor.autorizado_por (quien ejecuta el pago) no pueden ser la misma persona sobre la misma factura. Es el mismo principio que ya aplica \"autorizar entrega / ejecutar desembolso\" en roles-y-accesos: la verificación se hace al asignar el rol, no al momento de pagar. El par se agrega a la tabla de segregación de funciones en fase 4. orden_compra.creada_por guarda quién pidió la compra, porque quien la pide no la aprueba (R-CTB-14). Las facturas de una orden van en su misma moneda y todas juntas no superan lo aprobado (R-CTB-13). aprobacion_factura_proveedor es una fila aparte porque la factura no se edita: quien la carga no la aprueba (R-CTB-15). factura_proveedor.aprobada_por queda solo para las facturas anteriores a esa tabla.\n\nDesde el importe de tope_de_compra, la factura lleva además una segunda_aprobacion_factura (R-CTB-55). Si hace falta queda escrito al dar la primera (exige_segunda): cambiar el tope después no altera las que ya están en curso. Hasta la segunda no se paga ni se asienta. reconfirmacion_de_autor es la salida para lo que se cargó antes de guardar quién lo cargaba: una persona lo revisa, dice qué revisó y responde por él. Nada se da por bueno por antiguo. factura_proveedor es append-only (mueve dinero): se anula con un registro de anulación (anulacion_de_documento y su resolucion_de_anulacion), nunca se borra ni se edita el monto.",
    "reglas": [
     "uq_pago_a_proveedor_clave",
-    "uq_pago_a_proveedor_comprobante"
+    "uq_pago_a_proveedor_comprobante_original",
+    "uq_pago_a_proveedor_reemplaza_a"
    ],
    "columnas": [
     {
@@ -34760,6 +34771,16 @@
      "sistema": "UUID, opcional, referencia a asiento_contable.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "nucleo_financiero"
+    },
+    {
+     "nombre": "reemplaza_a",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa reemplaza a en el modelo de pago_a_proveedor.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -34797,7 +34818,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de factura_proveedor, identidad.usuario, nucleo_financiero.asiento_contable. Reglas nombradas: uq_pago_a_proveedor_clave, uq_pago_a_proveedor_comprobante.",
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de factura_proveedor, identidad.usuario, nucleo_financiero.asiento_contable. Reglas nombradas: uq_pago_a_proveedor_clave, uq_pago_a_proveedor_comprobante_original, uq_pago_a_proveedor_reemplaza_a.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

@@ -71,6 +71,35 @@ describe('AnularDocumento · pedir', () => {
     expect(pedidas()).toBe(1)
   })
 
+  it('límite · corregir un dato equivocado lo pide otra persona; quien registró el pago deja dicho que no hay otra', async () => {
+    const http = configurarListado(['CONTABILIDAD_ERP_PAGAR'])
+    const url = `${GW}/erp/facturas-de-proveedor/f-1/pagos`
+    const pago = { monto: { monto: '10.00', moneda: 'BOB' }, formaPago: 'TRANSFERENCIA', numeroComprobante: 'T-1', fechaPago: '2026-12-20T14:00:00Z', estado: 'VIGENTE' }
+    const f = await montarListado(http, MovimientosDeDocumento, url, { cuerpo: { items: [{ ...pago, pagoId: 'p-1', registradoPorLaSesion: true }] } }, { tipo: 'PAGO', documentoId: 'f-1', titulo: 'Pagos' })
+    boton('Pedir anulación')!.click()
+    await esperar(f)
+    ;(document.querySelector('input[value=DATO_EQUIVOCADO]') as HTMLInputElement).click()
+    const area = document.querySelector('ap-dialogo textarea') as HTMLTextAreaElement
+    area.value = 'Importe mal copiado'
+    area.dispatchEvent(new Event('input'))
+    await esperar(f)
+    const enviar = () => Array.from(document.querySelectorAll('button')).filter((b) => b.textContent?.trim() === 'Pedir anulación').at(-1)!.click()
+    enviar()
+    await esperar(f)
+    http.expectNone(PAGO)
+    expect(textoDe(f)).toContain('Lo pide otra persona')
+    ;(document.querySelector('ap-dialogo input[type=checkbox]') as HTMLInputElement).click()
+    await esperar(f)
+    enviar()
+    const pedido = http.expectOne(PAGO)
+    expect(pedido.request.body).toEqual({ motivo: 'Importe mal copiado', caso: 'DATO_EQUIVOCADO', sinOtraPersona: true })
+    pedido.flush({ anulacionId: 'a-1' }, { status: 201, statusText: 'x' })
+    await esperar(f)
+    http.expectOne(url).flush({ items: [{ ...pago, pagoId: 'p-2', reemplazaA: 'p-1' }, { ...pago, pagoId: 'p-1', estado: 'ANULADO' }] })
+    await esperar(f)
+    expect(textoDe(f)).toContain('Corrige al pago anulado')
+  })
+
   it('sin el permiso de ese documento no se ofrece', async () => {
     const { f } = await abrirPedido('PAGO', 'CONTABILIDAD_ERP_COBRAR')
     expect(boton('Pedir anulación', f.nativeElement)).toBeUndefined()

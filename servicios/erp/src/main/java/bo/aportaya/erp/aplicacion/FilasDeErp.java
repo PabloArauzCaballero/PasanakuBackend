@@ -72,6 +72,7 @@ public final class FilasDeErp {
             Optional<UUID> asientoContableId,
             boolean sinAsignar,
             boolean anulacionSinAsentar,
+            boolean pagoPorReemplazar,
             Optional<Dinero> ivaDeclarado,
             boolean esperaSegunda,
             Optional<Dinero> compraPartida) {}
