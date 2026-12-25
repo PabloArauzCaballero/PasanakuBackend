@@ -45,11 +45,12 @@ Ninguna del plan. Lo que hace falta para reabrir inversiones está en Decisiones
 ## Evidencia
 - [regresion.txt](./evidencia/regresion.txt) · [esquema-tres-bases.txt](./evidencia/esquema-tres-bases.txt): nuevo, desde test y desde dev,
   aplicado dos veces, 0 diferencias.
-- Capturas: 24, miradas (lista, pedir, autorizar y vacía; móvil, tablet y escritorio; claro y oscuro). No se versionan: las publica el CI.
+- Capturas: 24 tomadas en móvil, tablet y escritorio, claro y oscuro. Miradas: escritorio y móvil en los dos temas, y tablet en parte;
+  las demás solo pasaron el control automático de contraste y desborde. No se versionan ni están publicadas todavía.
 
 ## No cubierto
 - El aliado real: hoy solo existe un simulador. Qué contesta, cuánto tarda y si repite una referencia está supuesto en el contrato del puerto.
-- Todos los servicios levantados juntos, y Kafka: el aviso `posicion_constituida` no cambió de forma, pero ahora sale con el cobro.
+- Todos los servicios levantados juntos (tampoco el humo de esta punta), y Kafka: el aviso `posicion_constituida` no cambió de forma, pero ahora sale con el cobro.
 - La alarma en sí: la función está; el aviso a los responsables lo arma E6.
 - La app no tiene pantallas de inversión: el mensaje viaja en el contrato.
 - El archivo del comprobante no se adjunta: se guarda su número.

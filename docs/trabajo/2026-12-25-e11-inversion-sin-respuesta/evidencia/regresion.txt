@@ -1,0 +1,37 @@
+$ ./gradlew check webTest integrationTest contractTest sagaTest testBarrido (por servicio, de a uno) · servicio, corredor, pruebas, fallos
+inversiones 0
+inversiones contractTest 23 fallos 0 salteadas 0 2026-12-25T20:47:25.504Z
+inversiones integrationTest 184 fallos 0 salteadas 0 2026-12-25T20:50:10.419Z
+inversiones sagaTest 8 fallos 0 salteadas 0 2026-12-25T20:50:23.529Z
+inversiones test 36 fallos 0 salteadas 0 2026-12-25T20:50:30.193Z
+inversiones testBarrido 2 fallos 0 salteadas 0 2026-12-25T20:50:44.960Z
+inversiones webTest 47 fallos 0 salteadas 0 2026-12-25T20:50:41.691Z
+nucleo-financiero contractTest 19 fallos 0 salteadas 0 2026-12-25T20:34:03.925Z
+nucleo-financiero integrationTest 1076 fallos 0 salteadas 0 2026-12-25T20:44:56.664Z
+nucleo-financiero test 175 fallos 0 salteadas 0 2026-12-25T20:45:10.225Z
+nucleo-financiero testBarrido 4 fallos 0 salteadas 0 2026-12-25T20:28:18.447Z
+nucleo-financiero webTest 196 fallos 0 salteadas 0 2026-12-25T20:45:38.152Z
+auditoria integrationTest 122 fallos 0 salteadas 0 2026-12-25T20:46:21.470Z
+auditoria test 93 fallos 0 salteadas 0 2026-12-25T20:46:50.234Z
+auditoria testBarrido 2 fallos 0 salteadas 0 2026-12-25T20:27:31.853Z
+auditoria webTest 101 fallos 0 salteadas 0 2026-12-25T20:47:05.539Z
+
+$ yarn lint · yarn test:front · flutter analyze · accesibilidad del backoffice · recorrido de la pantalla
+diseno 0
+No issues found! (ran in 8.4s)
+lint 0
+front 0
+@aportaya/simulado:test:front:       Tests  685 passed (685)
+@aportaya/ui:test:front:       Tests  257 passed (257)
+@aportaya/dominio-cliente:test:front:       Tests  63 passed (63)
+@aportaya/tokens:test:front:       Tests  52 passed (52)
+@aportaya/diseno-flutter:test:front: 01:03 +466: All tests passed!
+@aportaya/chat-socios:test:front:       Tests  81 passed (81)
+@aportaya/tutoriales:test:front:       Tests  9 passed (9)
+@aportaya/movil:test:front: 08:29 +2331: All tests passed!
+@aportaya/portal-socios:test:front:       Tests  156 passed (156)
+@aportaya/web:test:front:       Tests  129 passed (129)
+@aportaya/backoffice:test:front:       Tests  1967 passed (1967)
+ Tasks:    17 successful, 17 total
+a11y backoffice: 114 pruebas, 0 fallos
+e2e/inversiones-sin-respuesta.e2e.ts: 7 passed
