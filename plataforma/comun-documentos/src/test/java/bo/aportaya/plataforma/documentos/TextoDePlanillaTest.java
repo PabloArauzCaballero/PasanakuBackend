@@ -40,7 +40,10 @@ class TextoDePlanillaTest {
                 Arguments.of("pago;\"=1+1\"", "pago;\"'=1+1\""),
                 Arguments.of("a|@x,+1", "a|'@x,'+1"),
                 Arguments.of("pago =1+1 fin", "pago '=1+1 fin"),
-                Arguments.of("a:=1+1:b", "a:'=1+1:b"));
+                Arguments.of("a:=1+1:b", "a:'=1+1:b"),
+                Arguments.of("pago =\u00A01+1 fin", "pago '=\u00A01+1 fin"),
+                Arguments.of("a:= 1+1", "a:'= 1+1"),
+                Arguments.of("pago +\u00A01", "pago '+\u00A01"));
     }
 
     @ParameterizedTest
@@ -93,7 +96,9 @@ class TextoDePlanillaTest {
             "a; ' ;=1+1",
             "pago =1+1 fin",
             "a:=1+1:b",
-            "a: \u200B=1+1");
+            "a: \u200B=1+1",
+            "pago =\u00A01+1 fin",
+            "a:= 1+1:b");
 
     @Test
     @DisplayName("rechaza · se abra con el separador que se abra, ninguna celda empieza como fórmula")

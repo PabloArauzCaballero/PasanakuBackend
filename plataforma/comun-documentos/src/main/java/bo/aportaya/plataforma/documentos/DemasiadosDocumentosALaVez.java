@@ -5,7 +5,7 @@ public class DemasiadosDocumentosALaVez extends RuntimeException {
 
     private static final long serialVersionUID = 1L;
 
-    public DemasiadosDocumentosALaVez() {
-        super("Se estan generando otros documentos: volve a pedirlo en un momento.");
+    public DemasiadosDocumentosALaVez(String motivo) {
+        super(motivo);
     }
 }

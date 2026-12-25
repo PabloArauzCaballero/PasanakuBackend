@@ -12,10 +12,12 @@ final class TextoDePlanilla {
     /** Los que vienen marcados o se marcan seguido al importar, y los saltos de linea. */
     private static final String SEPARADORES = ";,|\t\r\n";
     /**
-     * Tambien se pueden elegir, pero son parte de cualquier frase: solo cuentan si el signo va pegado a lo que sigue. Asi
-     * «pago =1+1» se marca y «Retiro - orden 1» queda como se escribio.
+     * Tambien se pueden elegir, pero son parte de cualquier frase: despues de ellos, «+» y «-» solo cuentan si van pegados a lo
+     * que sigue. Asi «pago =1+1» se marca y «Retiro - orden 1» queda como se escribio.
      */
     private static final String SEPARADORES_COMUNES = " :";
+
+    private static final String MAS_O_MENOS = "+-\uFF0B\uFF0D";
 
     /** Los cuatro ultimos son los signos de ancho completo, que hay planillas que leen como los comunes. */
     private static final String SIGNOS = "=+-@\uFF1D\uFF0B\uFF0D\uFF20";
@@ -43,7 +45,9 @@ final class TextoDePlanilla {
             } else if (SEPARADORES_COMUNES.indexOf(c) >= 0) {
                 comienzoComun = true;
             } else if (SIGNOS.indexOf(c) >= 0) {
-                if (comienzo || comienzoComun && pegadoALoQueSigue(valor, i + 1)) {
+                if (comienzo
+                        || comienzoComun
+                                && (!MAS_O_MENOS.contains(Character.toString(c)) || pegadoALoQueSigue(valor, i + 1))) {
                     // Pegada al signo y no antes de los invisibles: entre ellos puede haber otro separador.
                     salida.append(TEXTO);
                 }
@@ -60,7 +64,7 @@ final class TextoDePlanilla {
     }
 
     private static boolean pegadoALoQueSigue(String valor, int i) {
-        return i < valor.length() && !noSeVe(valor.codePointAt(i));
+        return i < valor.length() && SEPARADORES_COMUNES.indexOf(valor.charAt(i)) < 0;
     }
 
     /** Lo que una planilla puede saltear antes del signo. Las comillas dobles tambien: segun el separador, las quita. */

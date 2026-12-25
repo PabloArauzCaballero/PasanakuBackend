@@ -4,12 +4,16 @@ import bo.aportaya.plataforma.documentos.Documento.Columna;
 import bo.aportaya.plataforma.documentos.Documento.Dato;
 import bo.aportaya.plataforma.documentos.Documento.Tipo;
 import bo.aportaya.plataforma.documentos.Documento.Verificacion;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.Semaphore;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.function.LongSupplier;
 import org.apache.pdfbox.pdmodel.documentinterchange.logicalstructure.PDStructureElement;
 import org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf.PDTableAttributeObject;
 import org.apache.pdfbox.pdmodel.documentinterchange.taggedpdf.StandardStructureTypes;
@@ -29,10 +33,8 @@ public final class PdfDeDocumento implements EscritorDeDocumento {
      */
     public static final int MAXIMO_DE_PAGINAS = 100;
 
-    /** Cuantos se generan a la vez en el servicio, sin importar cuantas instancias de esta clase haya. */
-    public static final int MAXIMO_A_LA_VEZ = 2;
-
-    private static final Semaphore TURNOS = new Semaphore(MAXIMO_A_LA_VEZ);
+    /** Con media CPU, 98 paginas tardan 17 segundos, y 30 si hay dos a la vez. Se mira en cada fila: una consulta trabada la corta su propio tope. */
+    public static final Duration TIEMPO_MAXIMO = Duration.ofSeconds(60);
 
     private static final int COLUMNAS_A_LO_ANCHO = 6;
     private static final float TITULO = 14f;
@@ -43,30 +45,49 @@ public final class PdfDeDocumento implements EscritorDeDocumento {
     private static final float SEPARACION = 12f;
     private static final float LADO_DEL_QR = 72f;
 
+    private final TurnosDePdf turnos;
+    private final UUID solicitante;
     private final int maximoDePaginas;
+    private final LongSupplier reloj;
 
-    public PdfDeDocumento() {
-        this(MAXIMO_DE_PAGINAS);
+    private PdfDeDocumento(UUID solicitante) {
+        this(TurnosDePdf.DEL_SERVICIO, solicitante, MAXIMO_DE_PAGINAS, System::nanoTime);
     }
 
-    PdfDeDocumento(int maximoDePaginas) {
+    PdfDeDocumento(TurnosDePdf turnos, UUID solicitante, int maximoDePaginas, LongSupplier reloj) {
+        this.turnos = turnos;
+        this.solicitante = solicitante;
         this.maximoDePaginas = maximoDePaginas;
+        this.reloj = reloj;
+    }
+
+    /** @param solicitante quien lo pide: cada persona tiene uno a la vez, hasta que termina de bajarlo */
+    public static PdfDeDocumento para(UUID solicitante) {
+        return new PdfDeDocumento(Objects.requireNonNull(solicitante, "solicitante"));
     }
 
     /**
-     * @throws DocumentoDemasiadoLargo si no entra en el tope: no se escribe nada, tampoco un saldo final a medias
-     * @throws DemasiadosDocumentosALaVez si no hay turno; no espera, para no dejar pedidos colgados
+     * Genera primero, entero y en memoria (100 paginas son menos de 1 MB), y recien despues escribe en {@code salida}. El
+     * turno se ocupa solo mientras se genera: si no, una descarga con mala señal dejaria sin PDF a los demas. Y si algo
+     * falla, a la salida no llego ni un byte.
+     *
+     * @throws DocumentoDemasiadoLargo si no entra en el tope de paginas
+     * @throws GeneracionDemasiadoLenta si no termina en {@link #TIEMPO_MAXIMO}
+     * @throws DemasiadosDocumentosALaVez si no hay turno, o si quien lo pide tiene otro sin terminar de bajar; no espera
      */
     @Override
     public Resumen escribir(Documento documento, Filas filas, OutputStream salida) {
-        if (!TURNOS.tryAcquire()) {
-            throw new DemasiadosDocumentosALaVez();
-        }
-        try {
-            return generar(documento, filas, salida);
-        } finally {
-            TURNOS.release();
-        }
+        return turnos.unoPorPersona(solicitante, () -> {
+            var listo = new ByteArrayOutputStream();
+            Resumen resumen = turnos.generando(() -> generar(documento, filas, listo));
+            try {
+                listo.writeTo(salida);
+                salida.flush();
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            return resumen;
+        });
     }
 
     private Resumen generar(Documento documento, Filas filas, OutputStream salida) {
@@ -79,7 +100,14 @@ public final class PdfDeDocumento implements EscritorDeDocumento {
             lienzo.bajar(SEPARACION);
 
             var tabla = new Tabla(lienzo, documento.columnas());
-            filas.recorrer(tabla::fila);
+            long limite = reloj.getAsLong() + TIEMPO_MAXIMO.toNanos();
+            filas.recorrer(fila -> {
+                // Resta y no comparacion directa: nanoTime puede dar la vuelta.
+                if (reloj.getAsLong() - limite > 0) {
+                    throw new GeneracionDemasiadoLenta(TIEMPO_MAXIMO);
+                }
+                tabla.fila(fila);
+            });
 
             lienzo.bajar(SEPARACION);
             renglones(lienzo, documento.totales());
