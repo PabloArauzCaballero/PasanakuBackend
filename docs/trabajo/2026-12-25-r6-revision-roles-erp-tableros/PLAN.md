@@ -134,6 +134,7 @@ HECHO significa ataque ejecutado, no defensa correcta. El detalle se comparte so
 | H3.S1.M89 | E15 #1075, unión 66075949f | Veredicto enviado: Aprobada la unión; el contenido de #998, #999 y #1114 es de sus revisores | 3.546 pruebas de cinco servicios, 0 fallas; humo 171 OK; deriva 0 en 12.300; 50 facturas con avisos y altas a la vez: una cuenta cada una | HECHO |
 | H3.S1.M90 | E16 #1145, condición 176, e3ffe7218 | Veredicto enviado: Aprobada; reemplaza a 79510d0b5, rechazada en M86 | ui 266 y 9, backoffice 1.842, 28 E2E de la rama, 0 fallas; recorrido propio en navegador repetido | HECHO |
 | H3.S1.M91 | #1075, unión que se fusiona, f5308c0f2 | Veredicto enviado: Visto en permisos y pantalla; dinero R1. Las suites corrieron en 18581895b, que solo difiere en el formato de una prueba de la app | 3.743 pruebas de cinco servicios, 0 fallas; humo 173 OK; deriva 0 en 12.300; permisos por rol iguales a la suma de las partes (285); backoffice 1.928 y 38 E2E | HECHO |
+| H3.S1.M92 | #1163 de E17, 849acba84 | Veredicto enviado: Rechazada; el motivo se envió por mensaje a E17, F1 y la orquestadora | 3.132 pruebas de cinco servicios, 0 fallas; humo 173 OK; deriva 0 en 12.320; backoffice 1.931 y 20 E2E; ataque propio con base real | HECHO |
 | H3.S1.M1 | Ejecutar el resto de E13 | Veredicto enviado | Suite de ataques de roles, padrón y correos | BLOQUEADO |
 | H3.S1.M2 | Ejecutar el resto de E14 | Veredicto enviado | Suite de ataques del ERP | BLOQUEADO |
 | H3.S1.M3 | Ejecutar el resto de E16 | Veredicto enviado | Suite de ataques de tableros | BLOQUEADO |

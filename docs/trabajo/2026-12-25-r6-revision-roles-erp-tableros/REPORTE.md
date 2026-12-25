@@ -1,4 +1,4 @@
-> **AVANCE: 95 / 98 — 96,9 %.**
+> **AVANCE: 96 / 99 — 97,0 %.**
 
 # Reporte — Revisión R6: roles, ERP comercial y tableros
 
@@ -98,6 +98,7 @@
 | H3.S1.M89 | E15 #1075, unión 66075949f | 3.546 pruebas de cinco servicios, 0 fallas; humo 171 OK; deriva 0 en 12.300; 50 facturas con avisos y altas a la vez: una cuenta cada una | Aprobada la unión; el contenido de #998, #999 y #1114 es de sus revisores |
 | H3.S1.M90 | E16 #1145, condición 176, e3ffe7218 | ui 266 y 9, backoffice 1.842, 28 E2E de la rama, 0 fallas; recorrido propio en navegador repetido | Aprobada; reemplaza a 79510d0b5, rechazada en M86 |
 | H3.S1.M91 | #1075, unión que se fusiona, f5308c0f2 | 3.743 pruebas de cinco servicios, 0 fallas; humo 173 OK; deriva 0 en 12.300; permisos por rol iguales a la suma de las partes (285); backoffice 1.928 y 38 E2E | Visto en permisos y pantalla; dinero R1. Las suites corrieron en 18581895b, que solo difiere en el formato de una prueba de la app |
+| H3.S1.M92 | #1163 de E17, 849acba84 | 3.132 pruebas de cinco servicios, 0 fallas; humo 173 OK; deriva 0 en 12.320; backoffice 1.931 y 20 E2E; ataque propio con base real | Rechazada; el motivo se envió por mensaje a E17, F1 y la orquestadora |
 
 ## A medias
 ninguna
@@ -114,7 +115,7 @@ La salida literal no se publica: el repositorio es público y hay correcciones e
 La rama base de T1 (#989), la suite completa de identidad, servicios completos levantados, gateway, pantallas, correos y tableros.
 
 ## Desvíos del plan
-Se agregaron H1.S1.M4, y H3.S1.M4 a M91 (M36 y M64, de E7, M41, M44, M45, M58, M59, M62 y M66 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
+Se agregaron H1.S1.M4, y H3.S1.M4 a M92 (M36 y M64, de E7, M41, M44, M45, M58, M59, M62 y M66 a pedido de la orquestadora). La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
 
 ## Riesgos residuales
 Hay hallazgos sin corregir en `dev`, comunicados a la orquestadora. El detalle se agrega cuando estén corregidos.
