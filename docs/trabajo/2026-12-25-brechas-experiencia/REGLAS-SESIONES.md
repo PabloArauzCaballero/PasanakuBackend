@@ -349,6 +349,8 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 201 | TEST si llega con la corrida 10; obligatoria en PRODUCCIÓN | Toda reversa de una cuota pagada por QR registra lo que corresponde devolver, con antigüedad y causa, en la lista de Tesorería; las excepciones llevan motivo, evidencia y dos personas. Mientras no esté, en TEST no se reversan cuotas pagadas por QR | E15 (R1, R7) |
 | 202 | TEST | Decisión del usuario del 2026-12-25 («Visuales antes de TEST»): la tanda visual está en dev, con pantallas miradas en 360/412/768, claro y oscuro, sin P0 ni P1 de aspecto o ergonomía | V1, E2, E10 (R1, R2, R6) |
 | 203 | TEST | Toda recarga cobrada por el proveedor termina acreditada una sola vez o visible para Tesorería con alarma y aviso, también si se confirma tarde (#1107), con un control que compara lo cobrado por el proveedor con lo acreditado o en revisión | E6 (R1, R7, T2) |
+| 204 | TEST y PRODUCCIÓN | Pasos previos del pase, con freno si fallan: topics de Kafka declarados creados antes de arrancar, cuentas de servicio resincronizadas y autenticando, eventos sin publicar bajando a cero, y el evaluador de alarmas programado y probado con una alarma real | D1, A1, E6, T1 |
+| 205 | TEST | #1160 no llega a TEST sin la app que maneja AP-CU11-25 (segundo retiro igual con el primero en camino) | E2, E11, F1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
