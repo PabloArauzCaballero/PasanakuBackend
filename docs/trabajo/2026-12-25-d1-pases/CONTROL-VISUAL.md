@@ -15,12 +15,12 @@ Control: iconos donde corresponden · nada cortado ni desbordado a 360 · estado
 | Tableros · Armar un tablero | E16 | no frena: falta el claro, cargando y error | 47c6754f7, que no está en `dev` |
 | Tableros · Ver y compartir un tablero propio | E16 | no frena: falta el oscuro, y cargando, vacío y error | 47c6754f7, que no está en `dev` |
 | Tableros · Catálogo de datos | E16 | **SÍ**. No miró la pestaña «Esquemas» | `dev` 9c52b00de |
-| Tableros · Ficha de una tabla | E16 | **NO**: una tabla que no existe no ofrece cómo volver; la primera tarjeta de «Columnas» no tiene icono; etiquetas, pestañas y tarjeta pegadas. No miró la pantalla de edición | `dev` 9c52b00de |
+| Tableros · Ficha de una tabla | E16 | **NO**: una tabla que no existe no ofrece cómo volver; la primera tarjeta de «Columnas» no tiene icono; etiquetas, pestañas y tarjeta pegadas. No miró la pantalla de edición. Lo arregla E16 | `dev` 9c52b00de |
 | Tableros · Inicio (`/tablero`) | E16 | **SÍ** | `dev` 9c52b00de |
 | Soporte (backoffice) | E5, después de la 219 | sin respuesta | |
 | Alta de negocios (backoffice) | E7 | **NO**: se corta el selector «Por qué es beneficiaria». Con su arreglo local (cab7df5be, sin subir), sí | 3d06cb021, ya en `dev` |
 | Usuarios (portal del negocio) | E7 | **SÍ** | 3d06cb021, ya en `dev` |
-| Ingreso (portal del negocio) | E7 | **NO**: icono pegado al texto en el botón ancho. Es del botón común (`packages/ui`): afecta a todas las webs | 3d06cb021, ya en `dev` |
+| Ingreso (portal del negocio) | E7 | **NO**: icono pegado al texto en el botón ancho. Es del botón común (`packages/ui`), en todas las webs. Lo arregla E10 | 3d06cb021, ya en `dev` |
 
 Cada fila se abre en una por pantalla cuando la dueña mande su lista.
 
