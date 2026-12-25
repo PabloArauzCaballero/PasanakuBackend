@@ -55,7 +55,7 @@ const motivoDe = (r: EntregaDetenida) => (r.motivo ? (T.motivos[r.motivo] ?? T.o
           } @else { <span class="espera">{{ esperaDe(r) }}</span> }
         </ng-template>
       </ap-listado-por-cursor>
-      <ap-dialogo-de-retoma [motivoPedido]="motivoPedido()" [cargando]="enviando()" [error]="error()" [errorDeCampo]="errorDeCampo()" [abierto]="abierto()" (abiertoChange)="$event || cerrar()" (confirmar)="enviar($event)" />
+      <ap-dialogo-de-retoma [periodoId]="elegida()?.periodoId ?? ''" [grupoId]="elegida()?.grupoId ?? ''" [motivoPedido]="motivoPedido()" [cargando]="enviando()" [error]="error()" [errorDeCampo]="errorDeCampo()" [abierto]="abierto()" (abiertoChange)="$event || cerrar()" (confirmar)="enviar($event)" />
     </section>
   `,
   styles: `

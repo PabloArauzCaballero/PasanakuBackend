@@ -1,4 +1,4 @@
-> **AVANCE: 2 / 6 — 33,3 %.**
+> **AVANCE: 2 / 7 — 28,6 %.**
 
 # Reporte — Corrida 5: cuatro cambios en un solo PR
 
@@ -17,6 +17,12 @@
 - Qué no anda: nada conocido; todavía no hay resultado.
 - Qué falta exactamente: que terminen los 17 servicios y la plataforma, y corregir lo que falle.
 - Dónde quedó: rama subida, sin PR.
+
+### H1.S1.M7 — El diálogo dice qué entrega es
+- Qué anda: muestra período y grupo; 14 pruebas de la pantalla en verde.
+- Qué no anda: nada conocido.
+- Qué falta exactamente: repetir el E2E y mirar la captura; el servidor de prueba no arrancó a tiempo con las suites de Java corriendo.
+- Dónde quedó: en la rama; compila.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |

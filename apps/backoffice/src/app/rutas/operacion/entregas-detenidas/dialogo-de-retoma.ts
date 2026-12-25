@@ -12,6 +12,10 @@ import { textosDetenidas } from './textos'
   template: `
     <ap-dialogo [titulo]="textos().titulo" [textoDeConfirmar]="cargando() ? textos().enviando : textos().accion" [textoDeCancelar]="t.cancelar" [cargando]="cargando()" [confirmarDeshabilitado]="cargando()" [(abierto)]="abierto" (confirmar)="enviar()" (cancelar)="cancelar.emit()">
       <div class="cuerpo">
+        <dl>
+          <dt>{{ t.columnas.periodoId }}</dt><dd>{{ periodoId() }}</dd>
+          <dt>{{ t.columnas.grupoId }}</dt><dd>{{ grupoId() }}</dd>
+        </dl>
         <p>{{ descripcion() }}</p>
         @if (error()) { <ap-alerta tono="error" role="alert">{{ error() }}</ap-alerta> }
         @if (pide()) {
@@ -23,12 +27,18 @@ import { textosDetenidas } from './textos'
   styles: `
     .cuerpo { display: grid; gap: var(--s3); }
     p { margin: 0; overflow-wrap: anywhere; }
+    dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s1) var(--s3); margin: 0; }
+    dt { color: var(--text-2); }
+    dd { margin: 0; overflow-wrap: anywhere; font-family: var(--mono); font-size: .92em; }
   `,
 })
 export class DialogoDeRetoma {
   protected readonly t = textosDetenidas
   /** El motivo de quien la pidió; `null` cuando se está pidiendo. */
   readonly motivoPedido = input<string | null>(null)
+  /** Cuál es: con varias filas parecidas es fácil confirmar otra. */
+  readonly periodoId = input('')
+  readonly grupoId = input('')
   readonly cargando = input(false)
   readonly error = input('')
   readonly errorDeCampo = input('')

@@ -20,6 +20,7 @@
 | H1.S1.M2 | Regenerar | catálogos, clientes y simulado sin deriva; verificadores sin fallas | generadores y verificadores | HECHO |
 | H1.S1.M3 | Backend entero | todos los servicios y la plataforma, 0 fallas (la 183 y #1130 tocan código común) | `check integrationTest contractTest` | A MEDIAS |
 | H1.S1.M4 | Frontend entero | etapa del CI, 0 fallas | etapa de frontend | TODO |
+| H1.S1.M7 | El diálogo de «Entregas detenidas» dice qué período y grupo es (R4, P3) | se ven los dos al pedir y al confirmar | `entregas-detenidas.spec.ts`, su E2E y captura mirada | A MEDIAS |
 | H1.S1.M5 | Sumar la corrida 4 | ídem sobre la unión | lo que toque | TODO |
 | H1.S1.M6 | CI del PR, con turno de F1 | verde | corrida del PR | TODO |
 

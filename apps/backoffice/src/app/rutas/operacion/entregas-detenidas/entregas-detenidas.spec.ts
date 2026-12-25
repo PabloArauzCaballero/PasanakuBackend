@@ -66,6 +66,7 @@ describe('EntregasDetenidas · listar, pedir y confirmar', () => {
     abrir(f, T.confirmar)
     expect(texto(f)).toContain('Motivo de quien lo pidió: «Aportes corrigió el grupo»')
     expect(raiz(f).querySelector('textarea')).toBeNull()
+    expect([...raiz(f).querySelectorAll('ap-dialogo dd')].map((d) => d.textContent)).toEqual([PERIODO, FALLIDA.grupoId])
     enDialogo(f, T.dialogoConfirmar.accion).click()
     await responder(f, http.expectOne(`${RETOMA}/confirmacion`), { periodoId: PERIODO, estado: 'REABIERTA' })
     await responder(f, http.expectOne((r) => r.url === URL), { items: [] })
