@@ -30,3 +30,13 @@
 ==> 4 el aviso repetido no paga dos veces: PASS — el mismo y una copia con otro id: [': nuevo=true anotados=1 pagados=1', ': nuevo=false anotados=0 pagados=0', ': nuevo=true anotados=0 pagados=0']; saldos y asientos iguales
 ==> 5 asiento y lo que ve: PASS — asiento [['45', '2.1.02', '100.00', '0.00'], ['45', '2.1.01', '0.00', '100.00']]; ve [{'monto': '100.00', 'moneda': 'BOB'}]; lista de Tesoreria 403; asientos descuadrados [['0']]
 3a dio FAIL solo porque el guion esperaba 200 y el servicio responde 201 al pedir (el contrato dice 200). El 2 es real: misma clave -> 403.
+
+# Arbol unido, vuelta 7: aviso del turno (#1114) y tope de retiros (#1095)
+aviso: «¡Te tocó la bolsa!», 300.00 BOB, a quien cobro; evento repetido -> YA_PROCESADO, un solo aviso
+[retirar-limite] PASA (228s) un centavo de mas (300.01): 422 AP-CU11-01 · 1000.01 (tope 1000): 422 AP-CU11-01 · el codigo de 10.00 usado para 11.00: 422 AP-CU11-12 · seis toques: ['201 AUTORIZADA'] ordenes +1 · dos a la vez por todo (290.00): ['201 AUTORIZADA', '422 AP-CU11-01'] queda ('0.00', '300.00') · tercero del dia: 201 AUTORIZADA · cuarto (tope 3 por dia): 422 AP-CU40-03 · CUADRA: billeteras = movimientos, 2 transacciones con un asiento cada una
+[a] ANDA (5s) saldo 0.00 -> 500.00; repetida no duplica; n.º 33 BILLETERA debe 500.00 = haber 500.00
+[b] ANDA (26s) sin confirmar -> 422 AP-CU12-15; saldo 500.00 -> 464.50; n.º 34 BILLETERA debe 35.50 = haber 35.50; destino True
+[c] ANDA (60s) sin confirmar -> 422 AP-CU11-10; PAGADA; saldo ('464.50', '0.00') -> ('364.50', '0.00'); n.º 35 BILLETERA debe 100.00 = haber 100.00
+[d] ANDA (60s) tercera sucursal 409 AP-CU175-05; quien cargo no aprueba (403 AP-CU143-06); negocio activo, 2 sucursales; subusuario {'crear producto': 403, 'ver billetera': 403, 'crear sucursal': 403, 'invitar': 403}
+[e] ANDA (3s) compra confirmada -> RETENIDA · cajero de la sucursal A sobre compra de la B: la ve=False, confirmar -> 404 AP-VAL-05 · compra PAGADA; ana ('364.50', '0.00') -> ('284.50', '0.00'); negocio disponible 78.40 · asiento: n.º 36 debe 80.00 = haber 80.00
+[conf] ANDA (26s) sin evidencia 422 AP-CU13-12; de otra compra 422 AP-CU13-13; buena 201 RETENIDA; repetida 201; saldo ('284.50', '0.00') -> ('284.50', '0.00') -> ('204.50', '80.00')

@@ -1,40 +1,37 @@
 # Reporte — T2 · Integración de todas las ramas
 
-> **AVANCE: 28 / 36 — 77,8 %.** No está listo para fusionar: hay fallas P1 abiertas (abajo) y falta repetir las suites con las puntas nuevas.
+> **AVANCE: 34 / 41 — 82.9 %.** No está listo para fusionar: hay fallas abiertas (abajo) y las suites con las puntas nuevas están corriendo.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/t2-integracion-20261225` (descartable: sin PR)
 - Peldaño de evidencia alcanzado: `WRITTEN` como trabajo completo, porque hay fallas abiertas; por recorrido, ver las tablas.
-- Foto de la vuelta 6: puntas de E1 a E17, T1 y D1 hasta las 09:15 UTC, sobre `dev` e8fe6912c. Aparte se probaron `dev` + #1007 y #977 unida (449bf7264).
+- Foto de la vuelta 7: `dev` 166d34669, #1052 e50dd4fce, #1095, #1102, #1104, #1113, #1114 y E15 `-h8-union`, sobre lo de la vuelta 6. Aparte, cada una sola: #977 (bca126579), `-h14` de E11 (a4fa91f49 y 91cee974b) y la cadena de la cuota (374fce9c8 + b71a7c8da + 00b76c3d7).
 
-## Resultados de la vuelta 6 (17 servicios reales detrás de Kong)
+## Resultados de la vuelta 7 (17 servicios reales detrás de Kong)
 | Recorrido | Resultado | Avisada |
 |---|---|---|
-| a a g, confirmación de compra, inversiones, foto de KYC | ANDAN | — |
-| Cargar, transferir, pagar QR, retirar y pagar a negocio: feliz, peor y límite | 15 de 15 celdas PASAN; el mayor coincide con las billeteras | A1, orquestadora |
-| Caídas r1 a r13 (compra, entrega, cancelación, reversa) | ANDAN; ninguna pérdida ni duplicado | — |
-| Retiro del negocio con núcleo muerto a mitad | ANDA: una sola orden | E1 |
-| Adjuntos del chat | ANDAN | — |
-| Enrolar el autenticador por pantalla, entrar con él y con un código de respaldo | ANDA; el código de respaldo sirve una vez | — |
-| Backoffice, seis roles, todo lo que ofrece el menú | ANDA, sin errores de servidor salvo un 422 esperado (sin periodo vigente) | — |
-| #977 unida | Alta de negocio FALLA; con un parche provisorio de una línea, compra, cortes y subida de archivos ANDAN | F1, E3, E7, R1 |
+| Ciclo completo con alguien que se retira (#1048) | PASA. El cierre corre una vez por hora: el guion esperaba menos | F1, E11 |
+| #977 sola: beneficiarios, compra deshecha, entregar y cancelar a la vez, sesión de otro negocio | PASA | F1, E3, orquestadora |
+| Retiro con cuota vencida, libro apagado al repartir, reembolso antes, a la vez y después | PASA por plata; la clave repetida daba 403 | E11, F1 |
+| Cadena del pago de una cuota, con el segundo factor encendido y apagado | PASA por plata; un mensaje equivocado | F1, E1, E2 |
+| Seis toques del QR (#1104), 6 vueltas | PASA | E1 |
+| Tope de tres retiros por día (#1095) | PASA: el cuarto da AP-CU40-03 | E1, A1 |
+| Aviso de «cobré mi turno» (#1114) | PASA: importe y persona correctos, uno solo | E12 |
+| Cuota pagada con cuenta de servicio exigida (#1099) | PASA | D1 |
 
 ## Hallazgos abiertos
 | Prioridad | Hallazgo | Avisada |
 |---|---|---|
-| P1 | #977 unida: ningún negocio nuevo se puede aprobar; el control del beneficiario final manda un id que no es de un usuario | E3 lo arregla; F1 la frenó |
-| P1 | Corregir un producto aprobado lo deja sin venta (código de `dev`): CORREGIDO en #1101 y confirmado con el recorrido `corr`; falta fusionarlo | E16 |
-| P1 | Con la cuenta de servicio exigida, aportes no arranca: nadie se la crea (ramas de D1, no en `dev`) | D1 |
-| P1 | Cobro del negocio trabado si muere tarifas al cotizar | E3, arreglo local |
-| P1 | Ningún grupo nuevo se sella en transparencia; el arreglo de E10 no se repitió todavía | E10 |
-| P2 | Seis toques a la vez de un pago QR: se cobra una vez, pero uno puede ver «QR ya usado» (con 5 conexiones) | E1 |
-| P2 | Pagos y cobros del ERP trabados hasta 24 h con la misma clave si muere a mitad | E14 |
-| P2 | Con el almacén de archivos colgado, ver una foto no responde en minutos | E10, arreglo local |
-| P2 | Tras matar un servicio, Kong da 503 sueltos hasta unos 50 s | E10, arreglo local |
-| P2 | La confirmación del retiro del negocio no queda atada al monto ni al destino | E1 |
+| P1 | Cobro del negocio trabado si muere `tarifas` durante la entrega: sigue en bca126579 | E3, arreglo en su `-h2`, espera permiso |
+| A decidir | En TEST, con los valores por omisión, ningún negocio se puede aprobar: sin listas el control da 503. Y el nivel del representante viene en INTERMEDIO, no BASICO | D1, F1 |
+| A decidir | En TEST el segundo factor de la cuota está apagado: la protección de 24 h tras recuperar la clave no actúa | F1, E1 |
+| P2 | Seis toques al pagar una cuota con saldo justo: se cobra una vez, pero uno ve «no te alcanza» | E1, arreglo en `-h29` |
+| P2 | Repetir el retiro del grupo con la misma clave da 403 | E11, en su punta final |
+| P2 | Pagos y cobros del ERP trabados hasta 24 h con la misma clave si muere a mitad | E14, arreglo en `-h9`, sin repetir |
+| P2 | Con el almacén de archivos colgado, ver una foto no responde en minutos; Kong da 503 hasta unos 50 s | E10, arreglos locales |
+| P2 | La confirmación del retiro del negocio no queda atada al monto ni al destino | E1, `-h25`, sin repetir |
+| Choque | «No abrir expediente a quien ya pagó» resuelto dos veces en `garantia` (#1102 y `-h7`) | E6, F1 |
+| Choque | #1114 borra una clase que usa #1064; #1096 cambia la firma del PDF que usa E15; ALR-05 repetida | F1, E6, E12, E15 |
 | A coordinar | La app no manda la confirmación nueva de la cuenta donde se cobra | E1, E2 |
-| A coordinar | `ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA` queda en `false` en TEST por omisión; las rutas manuales ya responden 410 | D1 |
-
-Corregidos y confirmados en esta vuelta: repetir un retiro en curso daba 500, y el portal no recibía la cuenta bancaria del negocio (#1063); transferir decía «ese destino no existe» cuando no se había podido averiguar.
 
 ## Destrabes de T2 vigentes
 Los del ensayo están en `recorrido/stack/override.yml`, y `control.py variables` da el motivo de cada uno. Además: comisión sintética del 2 %, dos personas con alias en el grupo de demostración, y la confirmación de cuota y de cuenta apagada solo para el ciclo completo.
@@ -46,6 +43,7 @@ Los del ensayo están en `recorrido/stack/override.yml`, y `control.py variables
 | H1.S2.M1 a M3 | Base desde cero, humo, compilación | `levantar.sh jars`, `probar_humo.py`, `./gradlew testClasses` | PASS, 174 OK y 0 FALLA |
 | H2.S1.M1 a M8 | Stack y recorridos a a g | `recorridos_t2.py`, `autenticador.cjs` | PASS, `evidencia/recorridos-vuelta-6.txt` y `autenticador-por-pantalla.txt` |
 | H3.S1 y H3.S2 | Roturas y caídas | `recorridos_t2.py r1` a `r13` | PASS |
+| H3.S3.M5 y M6, H3.S4.M1, M2, M4 y M5 | Vuelta 7 | `retiro_vencida.py`, `cadena_cuota.py`, `recorridos_t2.py kyb desh otro r3` | PASS, `evidencia/recorridos-vuelta-7.txt` y `cadena-de-la-cuota.txt` |
 | H3.S3.M1 a M4 | Escenarios de dinero, adjuntos, retiro del negocio, control del ensayo | `dinero_p1.py`, `control.py` | PASS, `evidencia/dinero-p1.txt` y `variables-ensayo-contra-test.txt` |
 
 ## A medias
@@ -61,11 +59,11 @@ Los del ensayo están en `recorrido/stack/override.yml`, y `control.py variables
 - Qué falta exactamente: recalcularlas al fusionar.
 - Dónde quedó: sin tocar, son archivos ajenos.
 
-### H3.S3.M5 — Ciclo completo con alguien que se retira
-- Qué anda: alta, grupo, sorteo y cuotas del periodo 1.
-- Qué no anda: nada observado; la primera corrida la cortó un reinicio del contenedor.
-- Qué falta exactamente: que termine la corrida en curso y pasar `control.py cuadre`.
-- Dónde quedó: corriendo sobre el árbol con todas las ramas.
+### H3.S4.M3 — Retiro con cuota vencida y reparto al cierre
+- Qué anda: todos los casos de plata, en 91cee974b.
+- Qué no anda: repetir el retiro con la misma clave (403).
+- Qué falta exactamente: repetirlo entero en la punta final de E11, con el reembolso ganando la carrera y la cuota pagada y no debitada.
+- Dónde quedó: `recorrido/retiro_vencida.py`.
 
 ### H3.S3.M8 — App contra el stack
 - Qué anda: nada demostrado.
@@ -76,7 +74,6 @@ Los del ensayo están en `recorrido/stack/override.yml`, y `control.py variables
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S3.M6 | TODO | que termine el ciclo completo |
 | H3.S3.M7 | TODO | nada; es de T2 |
 
 ## Evidencia
@@ -87,7 +84,7 @@ Los del ensayo están en `recorrido/stack/override.yml`, y `control.py variables
 ## No cubierto
 - El portal en pantalla lo recorrió E9, sin Kong; T2 no lo abrió en esta vuelta.
 - La espera real de 24 h (personas) y de 72 h (negocio): se usan valores cortos.
-- `retirar` con seis toques y 5 conexiones por servicio; con 10 pasa.
+- La devolución del banco tras avisar el cobro, la app en estos recorridos y el pago automático de la cuota.
 - Lo que TEST carga en Coolify: nadie lo vio.
 - El recorrido de un teléfono, otros tamaños de pantalla y el tema oscuro.
 - MinIO (se usa un doble de S3) y la salida real a un banco.

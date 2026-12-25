@@ -31,7 +31,7 @@
 | H1.S2.M1 | Base desde cero | aplica sin errores | `sql/aplicar.sql` y semillas dos veces → 0 | HECHO |
 | H1.S2.M2 | Deriva y humo | sin FALLA | `verificaciones.sql` y `prueba_humo.sql` | HECHO |
 | H1.S2.M3 | Backend compila | código 0 | `./gradlew testClasses` | HECHO |
-| H1.S2.M4 | Suites de módulos tocados | verde | `./gradlew test` por módulo | A MEDIAS: con las puntas de la vuelta 6 compilan todas las pruebas; falta correrlas |
+| H1.S2.M4 | Suites de módulos tocados | verde | `./gradlew test` por módulo | A MEDIAS: compilan todas con las puntas de la vuelta 7; están corriendo |
 | H1.S2.M5 | Webs compilan y prueban | verde | `yarn typecheck`, `yarn test:front` | A MEDIAS: con las puntas de la vuelta 6 compilan backoffice y portal; falta repetir las pruebas |
 | H1.S2.M6 | App compila y prueba | verde | `flutter analyze`, `flutter test` | A MEDIAS: en la vuelta 5, 2870 pasan y 1 falla (E8); falta repetir con las puntas de la vuelta 6 |
 | H1.S2.M7 | Guardias del repositorio | verde | guardias de `ci.yml` | A MEDIAS: fallan bóveda y seguridad por índices y cifras citadas |
@@ -92,10 +92,22 @@
 | H3.S3.M2 | Adjuntos del chat | las dos partes los ven y nadie más | recorrido `adj` | HECHO |
 | H3.S3.M3 | Retiro del negocio con núcleo muerto a mitad | una sola orden | recorridos `rn`, `rn2` | HECHO |
 | H3.S3.M4 | Ensayo igual a TEST | falla ante una diferencia sin motivo o una entrega sin asiento | `control.py cuadre` y `control.py variables` | HECHO |
-| H3.S3.M5 | Ciclo completo con alguien que se retira (#1048) | el grupo termina y cuadra | `ciclo_central_recorrido.py --con-retiro` | A MEDIAS: pasa hasta el sorteo y las cuotas del periodo 1; está corriendo |
-| H3.S3.M6 | La persona cobra su turno y recibe el aviso | aviso guardado y visible | recorrido por escribir | TODO |
+| H3.S3.M5 | Ciclo completo con alguien que se retira (#1048) | el grupo termina y cuadra | `ciclo_central_recorrido.py --con-retiro` | HECHO |
+| H3.S3.M6 | La persona cobra su turno y recibe el aviso | aviso guardado, con el importe, y uno solo aunque el evento se repita | ciclo hasta la entrega con #1114 | HECHO |
 | H3.S3.M7 | Sello de un grupo de más de un año (E10) | se sella y la cola muerta queda vacía | recorrido por escribir | TODO |
 | H3.S3.M8 | App contra el stack | ingresa y paga | `flutter build web --profile` y navegador | A MEDIAS: la compilación web se cortó al reiniciarse el contenedor |
+
+### H3.S4 — Vuelta 7: lo que pidieron F1 y la orquestadora
+**CA:** cada pedido tiene su recorrido con servicios reales, sobre un commit nombrado, y sus fallas avisadas. **DoD:** `evidencia/recorridos-vuelta-7.txt` y `evidencia/cadena-de-la-cuota.txt`.
+**Estado:** A MEDIAS
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S4.M1 | #977: beneficiario distinto, en lista y con pasaporte | los limpios se activan y los de la lista no | `recorridos_t2.py kyb` | HECHO |
+| H3.S4.M2 | #977: compra deshecha y sesión de otro negocio | la plata vuelve una vez y lo ajeno da 403 o 404 | `recorridos_t2.py desh otro` | HECHO |
+| H3.S4.M3 | Retirarse con cuota vencida y reparto al cierre (E11) | cobra una sola vez, también con un reembolso a la vez | `retiro_vencida.py` con `REEMBOLSOS` | A MEDIAS: pasa en 91cee974b; falta la punta final de E11 |
+| H3.S4.M4 | Cadena del pago de una cuota (#1080, #1052, -h7 de E17) | nunca pagada sin el débito | `cadena_cuota.py` | HECHO |
+| H3.S4.M5 | Seis toques del QR (#1104) y tope de retiros (#1095) | un comprobante para todos; el cuarto retiro frena | `recorridos_t2.py r3` y `dinero_p1.py retirar-limite` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
