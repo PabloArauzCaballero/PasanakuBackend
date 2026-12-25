@@ -7,8 +7,9 @@
 
 En los doce servicios sin ejecutora, las pruebas de integración ya corren con el rol con que corre el servicio
 desplegado (`svc_*`), y no con el dueño de la base. Eso mostró operaciones que en TEST le fallan a una persona aunque la
-suite estaba en verde. Las de esos doce servicios están corregidas. Las de los otros cinco están reproducidas y enviadas
-a su dueña, sin corregir.
+suite estaba en verde. Las de esos doce servicios están corregidas. De los otros cinco se
+corrigieron solo la compra a un aliado y el acceso al negocio, en `publicidad`; el resto está reproducido y enviado a su
+dueña.
 
 ## Completado
 
