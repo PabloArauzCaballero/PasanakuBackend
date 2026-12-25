@@ -14,6 +14,7 @@ import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeRequerimientos;
 import bo.aportaya.cumplimiento.web.generado.modelo.PruebaDeContinuidadEnLista;
 import bo.aportaya.cumplimiento.web.generado.modelo.ReporteRegulatorioEnLista;
 import bo.aportaya.cumplimiento.web.generado.modelo.RequerimientoEnLista;
+import bo.aportaya.cumplimiento.web.generado.modelo.SituacionDelAviso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.math.BigDecimal;
@@ -148,6 +149,7 @@ class TableroDeCumplimientoWeb {
                     f.setPlazoReporte(i.plazoReporte());
                     f.setReportadoAlOrganismoEn(i.reportadoAlOrganismoEn().orElse(null));
                     f.setNotificadoATitularesEn(i.notificadoATitularesEn().orElse(null));
+                    f.setAviso(SituacionDelAviso.fromValue(i.aviso().name()));
                     f.setEstado(IncidenteEnLista.EstadoEnum.fromValue(i.estado()));
                     return f;
                 })

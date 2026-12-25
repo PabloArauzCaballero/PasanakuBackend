@@ -1,17 +1,21 @@
 package bo.aportaya.cumplimiento.aplicacion;
 
+import bo.aportaya.cumplimiento.dominio.ConteoDeAvisos;
 import bo.aportaya.cumplimiento.infraestructura.TableroDeCumplimientoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,10 +39,15 @@ public class ConsultarTableroDeCumplimiento {
 
     private final Datos datos;
     private final TableroDeCumplimientoRepositorio tablero;
+    private final Duration esperaDelAviso;
 
-    public ConsultarTableroDeCumplimiento(Datos datos, TableroDeCumplimientoRepositorio tablero) {
+    public ConsultarTableroDeCumplimiento(
+            Datos datos,
+            TableroDeCumplimientoRepositorio tablero,
+            @Value("${cumplimiento.incidentes.espera-del-aviso}") Duration esperaDelAviso) {
         this.datos = datos;
         this.tablero = tablero;
+        this.esperaDelAviso = esperaDelAviso;
     }
 
     public record Pagina<T, C>(List<T> items, Optional<C> proximoAntesDe, Optional<UUID> proximoAntesDeId) {}
@@ -97,6 +106,7 @@ public class ConsultarTableroDeCumplimiento {
             OffsetDateTime plazoReporte,
             Optional<OffsetDateTime> reportadoAlOrganismoEn,
             Optional<OffsetDateTime> notificadoATitularesEn,
+            ConteoDeAvisos.Situacion aviso,
             String estado) {}
 
     public record Prueba(
@@ -209,10 +219,12 @@ public class ConsultarTableroDeCumplimiento {
             int limite,
             ContextoSesion ctx) {
         var filtro = filtro(55, 4, estados, ESTADOS_INCIDENTE, antesDe, antesDeId);
+        var corte = OffsetDateTime.now(ZoneOffset.UTC).minus(esperaDelAviso);
         var items = datos
                 .conContexto(
                         ctx,
-                        dsl -> tablero.incidentes(dsl, filtro, antesDe.orElse(null), antesDeId.orElse(null), limite))
+                        dsl -> tablero.incidentes(
+                                dsl, filtro, antesDe.orElse(null), antesDeId.orElse(null), limite, corte))
                 .stream()
                 .map(i -> new Incidente(
                         i.id(),
@@ -226,6 +238,7 @@ public class ConsultarTableroDeCumplimiento {
                         i.plazoReporte(),
                         Optional.ofNullable(i.reportadoAlOrganismoEn()),
                         Optional.ofNullable(i.notificadoATitularesEn()),
+                        i.avisos().situacion(i.datosPersonalesAfectados(), i.notificadoATitularesEn() != null),
                         i.estado()))
                 .toList();
         return pagina(items, limite, Incidente::detectadoEn, Incidente::incidenteId);

@@ -53,6 +53,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Tu contraseña cambió",
                     "Si no la cambiaste vos, recuperá el acceso ahora.",
                     ACCESO),
+            hecho("INCIDENTE_CON_TUS_DATOS", "Un aviso de seguridad para vos", "Leelo en la app.", BANDEJA),
             hecho("TELEFONO_CAMBIADO", "Tu teléfono cambió", "Si no lo cambiaste vos, avisanos ahora.", PERFIL),
             hecho(
                     "DISPOSITIVO_AUTORIZADO",

@@ -1,13 +1,21 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "seguridad.titulares_notificados",
-  "description": "Carga de aportaya.seguridad.titulares_notificados. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU55GestionarIncidente.java",
+  "description": "Carga de aportaya.seguridad.titulares_notificados. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU55AvisarALosAfectados.java",
   "type": "object",
   "properties": {
-    "codigo": {}
+    "avisados": {
+      "type": "string"
+    },
+    "codigo": {},
+    "sinEntregar": {
+      "type": "string"
+    }
   },
   "required": [
-    "codigo"
+    "avisados",
+    "codigo",
+    "sinEntregar"
   ],
   "additionalProperties": false
 }

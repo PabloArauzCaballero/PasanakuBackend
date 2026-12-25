@@ -80,6 +80,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private AccionesDeCumplimientoWeb accionesDeCumplimiento;
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private AfectadosPorIncidenteWeb afectadosPorIncidente;
+
     // MKT Ola 2 · L3: los casos de uso de CribadosController (su matriz vive en CribadosControllerWebTest).
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private bo.aportaya.cumplimiento.cribados.aplicacion.CU143CribarContraparte cu143Cribar;

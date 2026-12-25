@@ -213,4 +213,7 @@ class AmbitoDeLaPersonaWebTest {
     // Las acciones del backoffice (carril A · H9) cuelgan de los controladores: sin este doble no cargan.
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private AccionesDeCumplimientoWeb accionesDeCumplimiento;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private AfectadosPorIncidenteWeb afectadosPorIncidente;
 }

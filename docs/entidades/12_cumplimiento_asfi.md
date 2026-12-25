@@ -488,6 +488,19 @@ notificación a los titulares— y hay que poder demostrar cuál regía ese día
 
 ---
 
+### `ListaAfectadosIncidente` / `lista_afectados_incidente` y `TitularAfectado` / `titular_afectado`
+
+**Qué son.** A quiénes afectó un incidente: la lista que cargó Seguridad y, por cada persona, cuándo se le guardó el aviso.
+
+**Para qué sirven (negocio).** «Notificamos a los titulares» tiene que poder demostrarse persona por persona. La lista guarda
+identificadores, nunca nombres ni contactos. La carga alguien y la confirma **otra** persona: un error asusta a gente que no tuvo
+nada que ver, o deja sin avisar a quien sí.
+
+**Por qué deben existir.** Sin ellas «notificado» era una marca que ponía una persona, sin decir a quién se avisó. Ahora sale de
+contar constancias: `avisado_en` se escribe cuando `notificaciones` confirma que el aviso quedó guardado, y no se mueve más.
+
+---
+
 ### `PlanContinuidad` / `plan_continuidad` y `PruebaContinuidad` / `prueba_continuidad`
 
 **Qué son.** Los planes de continuidad por proceso crítico y la evidencia de que se

@@ -65,8 +65,9 @@ public class CumplimientoController extends ColasDeCumplimientoWeb {
             SesionDeLaPeticion sesion,
             jakarta.servlet.http.HttpServletRequest peticion,
             TableroDeCumplimientoWeb tablero,
-            AccionesDeCumplimientoWeb acciones) {
-        super(tablero, acciones);
+            AccionesDeCumplimientoWeb acciones,
+            AfectadosPorIncidenteWeb afectados) {
+        super(tablero, acciones, afectados);
         this.cu54 = cu54;
         this.cu55 = cu55;
         this.sesion = sesion;
@@ -270,14 +271,6 @@ public class CumplimientoController extends ColasDeCumplimientoWeb {
     public ResponseEntity<Void> reportarIncidente(UUID incidenteId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-55", String.valueOf(incidenteId));
         cu55.reportarAlOrganismo(incidenteId, sesion.actual());
-        return ResponseEntity.noContent().build();
-    }
-
-    @Override
-    @Permiso("RESPONSABLE_SEGURIDAD")
-    public ResponseEntity<Void> notificarTitulares(UUID incidenteId, UUID idempotencyKey) {
-        Traza.marcarCasoDeUso("CU-55", String.valueOf(incidenteId));
-        cu55.notificarTitulares(incidenteId, sesion.actual());
         return ResponseEntity.noContent().build();
     }
 }

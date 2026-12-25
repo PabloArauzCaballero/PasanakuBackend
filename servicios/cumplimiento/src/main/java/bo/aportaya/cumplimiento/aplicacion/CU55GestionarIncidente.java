@@ -23,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>Contener rapido, <b>reportar en plazo</b> y notificar a los titulares cuando hay
  * datos personales afectados. Tres relojes distintos corriendo en paralelo, y los tres
- * guardados.
+ * guardados. El aviso a las personas esta en {@link CU55AvisarALosAfectados}.
  *
  * <p>Dos decisiones que este caso de uso toma y que deciden si el expediente sirve:
  *
@@ -161,43 +161,6 @@ public class CU55GestionarIncidente {
                             Map.of(
                                     "codigo", estado.codigo(),
                                     "enPlazo", String.valueOf(!ahora.isAfter(estado.plazoReporte()))),
-                            UUID.fromString(ctx.traza().id())));
-            return null;
-        });
-    }
-
-    /**
-     * Deja constancia de la notificacion a los titulares.
-     *
-     * <p>Se notifica con lo que se sabe, sin esperar al numero final (flujo alternativo
-     * 5a): un aviso tardio y exacto le sirve menos a la persona afectada que uno a
-     * tiempo y aproximado.
-     */
-    @Transactional
-    public void notificarTitulares(UUID incidenteId, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-
-        datos.conContexto(ctx, dsl -> {
-            var estado = incidentes
-                    .estado(dsl, incidenteId)
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(55, 3), "Ese incidente no existe."));
-
-            // AP-CU55-03. Notificar un incidente que no afecto datos personales
-            // asustaria a gente sin motivo y gastaria la credibilidad del canal para
-            // cuando de verdad haga falta.
-            if (!estado.datosPersonalesAfectados()) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(55, 3), "Ese incidente no afecto datos personales: no hay a quien notificar.");
-            }
-
-            incidentes.marcarNotificado(dsl, incidenteId, ahora);
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "seguridad.titulares_notificados",
-                            "incidente_seguridad",
-                            incidenteId,
-                            Map.of("codigo", estado.codigo()),
                             UUID.fromString(ctx.traza().id())));
             return null;
         });

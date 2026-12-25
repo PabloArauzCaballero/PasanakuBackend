@@ -2236,6 +2236,7 @@ ALTER TABLE estado_cuenta_billetera
 | R-SEG-15 | Una medida no queda firme sin decisión confirmada, ni se decide sin fundamento | Debido proceso (regla 91.4) | [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]] |
 | R-SEG-16 | Nadie aprueba su propia recuperación de acceso, y una recuperación aprobada tiene aprobador, fecha y enfriamiento | ISO 27001 A.5.17, A.8.2 · ADR-038 §4 | [[CU-09 Cambiar credenciales y solicitar la baja]] |
 | R-SEG-18 | Solo el personal interno puede no tener fecha de nacimiento («sin dato»); todo otro usuario la tiene | GU-17 (decisión de Pablo 2026-11-26) · ISO 27001 A.5.34 | [[CU-08 Asignar y revocar roles de operador]] |
+| R-SEG-21 | A quiénes afectó un incidente lo carga una persona y lo confirma otra; nadie figura dos veces; solo el sistema escribe que a alguien le llegó el aviso, y no se borra ni se mueve; un incidente con datos personales no se marca notificado si a nadie le llegó | ASFI Seguridad de la Información · decisión provisoria del 2026-12-25 | [[CU-55 Gestionar un incidente de seguridad]] |
 
 ```sql
 -- R-SEG-01 · solo hash, token y enmascarado
@@ -2551,6 +2552,48 @@ DROP TRIGGER IF EXISTS tg_usuario_columnas_del_titular ON usuario;
 CREATE TRIGGER tg_usuario_columnas_del_titular
   BEFORE UPDATE ON usuario
   FOR EACH ROW EXECUTE FUNCTION fn_seg_usuario_columnas_del_titular();
+
+-- R-SEG-21 · «notificado» es que les llegó. La lista la carga una persona y la confirma otra; descartar la propia sí se puede.
+ALTER TABLE lista_afectados_incidente
+  ADD CONSTRAINT ck_lista_afectados_cantidad CHECK (cantidad > 0),
+  ADD CONSTRAINT ck_lista_afectados_resolucion CHECK (
+      (estado = 'CARGADA') = (resuelta_por IS NULL) AND (resuelta_por IS NULL) = (resuelta_en IS NULL)),
+  ADD CONSTRAINT ck_lista_afectados_segunda_persona CHECK (estado <> 'CONFIRMADA' OR resuelta_por <> cargada_por);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_lista_afectados_por_confirmar
+  ON lista_afectados_incidente (incidente_seguridad_id) WHERE estado = 'CARGADA';
+CREATE UNIQUE INDEX IF NOT EXISTS uq_titular_afectado_persona
+  ON titular_afectado (incidente_seguridad_id, usuario_id) WHERE NOT descartado;
+
+CREATE OR REPLACE FUNCTION fn_seg_titular_avisado() RETURNS trigger AS $$
+BEGIN
+  IF NEW.avisado_en IS NOT DISTINCT FROM OLD.avisado_en THEN
+    RETURN NEW;
+  END IF;
+  IF OLD.avisado_en IS NOT NULL OR fn_seg_rol_privilegiado() OR NOT EXISTS (
+       SELECT 1 FROM cumplimiento.lista_afectados_incidente l WHERE l.id = NEW.lista_afectados_incidente_id AND l.estado = 'CONFIRMADA') THEN
+    RAISE EXCEPTION 'R-SEG-21: que a la persona le llegó el aviso lo escribe el sistema, una vez y con la lista confirmada';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_titular_avisado
+  BEFORE UPDATE OF avisado_en ON titular_afectado
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_titular_avisado();
+
+-- Solo mira el cambio: lo marcado antes de esta regla queda y la pantalla lo muestra «sin constancia de aviso».
+CREATE OR REPLACE FUNCTION fn_seg_notificado_con_entregas() RETURNS trigger AS $$
+BEGIN
+  IF OLD.notificado_a_titulares_en IS NULL AND NEW.notificado_a_titulares_en IS NOT NULL
+     AND NEW.datos_personales_afectados AND NOT EXISTS (
+       SELECT 1 FROM cumplimiento.titular_afectado t WHERE t.incidente_seguridad_id = NEW.id AND t.avisado_en IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-SEG-21: el incidente % no se marca notificado: a nadie le llegó el aviso', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_notificado_con_entregas
+  BEFORE UPDATE OF notificado_a_titulares_en ON incidente_seguridad
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_notificado_con_entregas();
 
 -- D1 (Pablo, 2026-12-08) · el alias de un compañero lo lee QUIEN COMPARTE GRUPO con él, y nadie más.
 -- Reemplaza el rol de sistema con que `grupos` resolvía el alias para transferir (campania H6.S4.M1 / H3.S6.M1): una

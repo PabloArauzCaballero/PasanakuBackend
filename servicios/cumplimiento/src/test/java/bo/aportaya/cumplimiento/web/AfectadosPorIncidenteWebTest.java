@@ -1,0 +1,195 @@
+package bo.aportaya.cumplimiento.web;
+
+import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados;
+import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados.EstadoDelAviso;
+import bo.aportaya.cumplimiento.aplicacion.CU55AvisarALosAfectados.ListaCargada;
+import bo.aportaya.cumplimiento.dominio.ConteoDeAvisos;
+import bo.aportaya.cumplimiento.dominio.PersonaAfectada;
+import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
+import bo.aportaya.plataforma.pruebas.web.Sesiones;
+import java.time.OffsetDateTime;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+/** CU-55 · el contrato HTTP del aviso a los afectados y quien puede usarlo. */
+@PruebaWeb(CumplimientoController.class)
+@Import(AfectadosPorIncidenteWeb.class)
+class AfectadosPorIncidenteWebTest {
+
+    private static final UUID INCIDENTE = UUID.fromString("c5500000-0000-4000-8000-000000000001");
+    private static final UUID LISTA = UUID.fromString("c5500000-0000-4000-8000-000000000002");
+    private static final UUID PERSONA = UUID.fromString("c5500000-0000-4000-8000-000000000003");
+    private static final String RUTA = "/cumplimiento/seguridad/incidentes/" + INCIDENTE;
+    private static final OffsetDateTime HORA = OffsetDateTime.parse("2026-12-25T14:00:00Z");
+
+    @Autowired
+    private MockMvc mvc;
+
+    @MockitoBean
+    private CU55AvisarALosAfectados avisar;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.CU02ElevarDiligencia cu02;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.CU02ConfirmarSegundaRevision cu02Segunda;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep cu03;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.CU05AceptarContrato cu05;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.CU05ConsultarContratosVigentes contratosVigentes;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.CU54RegistrarRiesgoOperativo cu54;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.CU55GestionarIncidente cu55;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.ConsultarBandejasLft bandejasLft;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.CU44InvestigarYReportar cu44;
+
+    @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.CU44DecidirComoRevisor decisionLft;
+
+    @MockitoBean
+    private TableroDeCumplimientoWeb tableroDeCumplimiento;
+
+    @MockitoBean
+    private AccionesDeCumplimientoWeb accionesDeCumplimiento;
+
+    @Test
+    @DisplayName("nadie mas que Seguridad y el oficial de Cumplimiento: 401 sin sesion y 403 con otro rol")
+    void acceso() throws Exception {
+        var pedidos = List.of(
+                get("/cumplimiento/seguridad/incidentes/{id}/afectados", INCIDENTE),
+                post("/cumplimiento/seguridad/incidentes/{id}/afectados", INCIDENTE)
+                        .content("{\"usuarioIds\":[\"" + PERSONA + "\"]}"),
+                post("/cumplimiento/seguridad/incidentes/{id}/afectados/{lista}/resolucion", INCIDENTE, LISTA)
+                        .content("{\"decision\":\"CONFIRMAR\"}"),
+                get("/cumplimiento/seguridad/incidentes/{id}/afectados/personas", INCIDENTE)
+                        .param("situacion", "SIN_ENTREGAR"),
+                post("/cumplimiento/seguridad/incidentes/{id}/notificaciones", INCIDENTE));
+        for (var pedido : pedidos) {
+            pedido.header("Idempotency-Key", LISTA.toString()).contentType(MediaType.APPLICATION_JSON);
+            mvc.perform(pedido).andExpect(status().isUnauthorized());
+            for (String rol : List.of(
+                    "PARTICIPANTE", "ANALISTA_CUMPLIMIENTO", "AUDITORIA_LEER", "RESPONSABLE_RIESGOS", "SOPORTE")) {
+                mvc.perform(pedido.with(Sesiones.como(rol))).andExpect(status().isForbidden());
+            }
+        }
+        verifyNoInteractions(avisar);
+    }
+
+    @Test
+    @DisplayName("el estado trae cantidades y la lista por confirmar; ningun identificador de afectado")
+    void consultar() throws Exception {
+        when(avisar.consultar(eq(INCIDENTE), any()))
+                .thenReturn(new EstadoDelAviso(
+                        INCIDENTE,
+                        "INC-1",
+                        ConteoDeAvisos.Situacion.CON_FALLIDOS,
+                        new ConteoDeAvisos(10, 8, 2, 1),
+                        Optional.empty(),
+                        true,
+                        Optional.of(new ListaCargada(LISTA, 1, PERSONA, HORA, true))));
+        mvc.perform(get(RUTA + "/afectados").with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.situacion").value("CON_FALLIDOS"))
+                .andExpect(jsonPath("$.afectados").value(10))
+                .andExpect(jsonPath("$.avisados").value(8))
+                .andExpect(jsonPath("$.enCamino").value(0))
+                .andExpect(jsonPath("$.sinEntregar").value(2))
+                .andExpect(jsonPath("$.sePuedeCerrar").value(true))
+                .andExpect(jsonPath("$.notificadoEn").doesNotExist())
+                .andExpect(jsonPath("$.listaPorConfirmar.laPuedeConfirmar").value(true));
+    }
+
+    @Test
+    @DisplayName("cargar responde 201; vacia, de mas de 2000, con datos o sin ser identificadores, 400")
+    void cargar() throws Exception {
+        when(avisar.cargar(eq(INCIDENTE), eq(List.of(PERSONA)), any()))
+                .thenReturn(new ListaCargada(LISTA, 1, PERSONA, HORA, false));
+        mvc.perform(conCuerpo("/afectados", "{\"usuarioIds\":[\"" + PERSONA + "\"]}")
+                        .with(Sesiones.como("RESPONSABLE_SEGURIDAD")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.listaId").value(LISTA.toString()));
+
+        String dosMilUno = String.join(",", Collections.nCopies(2001, "\"" + PERSONA + "\""));
+        for (String malo : List.of(
+                "{\"usuarioIds\":[]}",
+                "{\"usuarioIds\":[" + dosMilUno + "]}",
+                "{\"usuarioIds\":[\"Ana\"]}",
+                "{\"usuarioIds\":[\"" + PERSONA + "\"],\"nombre\":\"x\"}")) {
+            mvc.perform(conCuerpo("/afectados", malo).with(Sesiones.como("RESPONSABLE_SEGURIDAD")))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
+    @Test
+    @DisplayName("confirmar, descartar y cerrar responden 204; una decision desconocida, 400")
+    void resolver() throws Exception {
+        for (String decision : List.of("CONFIRMAR", "DESCARTAR")) {
+            mvc.perform(conCuerpo("/afectados/" + LISTA + "/resolucion", "{\"decision\":\"" + decision + "\"}")
+                            .with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+                    .andExpect(status().isNoContent());
+            verify(avisar).resolver(eq(INCIDENTE), eq(LISTA), eq("CONFIRMAR".equals(decision)), any());
+        }
+        mvc.perform(conCuerpo("/afectados/" + LISTA + "/resolucion", "{\"decision\":\"QUIZAS\"}")
+                        .with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(conCuerpo("/notificaciones", "").with(Sesiones.como("RESPONSABLE_SEGURIDAD")))
+                .andExpect(status().isNoContent());
+        verify(avisar).cerrar(eq(INCIDENTE), any());
+    }
+
+    @Test
+    @DisplayName("las personas van paginadas y con la hora de su aviso")
+    void personas() throws Exception {
+        when(avisar.personas(eq(INCIDENTE), eq("AVISADO"), any(), anyInt(), any(), any()))
+                .thenReturn(List.of(new PersonaAfectada(PERSONA, Optional.of(HORA))));
+        mvc.perform(get(RUTA + "/afectados/personas")
+                        .param("situacion", "AVISADO")
+                        .param("limite", "1")
+                        .with(Sesiones.como("RESPONSABLE_SEGURIDAD")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items", hasSize(1)))
+                .andExpect(jsonPath("$.items[0].avisadoEn").value("2026-12-25T14:00:00Z"))
+                .andExpect(jsonPath("$.proximoDespuesDe").value(PERSONA.toString()));
+    }
+
+    private static MockHttpServletRequestBuilder conCuerpo(String ruta, String cuerpo) {
+        return post(RUTA + ruta)
+                .header("Idempotency-Key", LISTA.toString())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(cuerpo);
+    }
+}

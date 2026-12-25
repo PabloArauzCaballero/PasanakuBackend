@@ -1,0 +1,31 @@
+{
+ "productor": "cumplimiento",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-55 (condicion 137): a esta persona la alcanzo un incidente de seguridad. Productor: CU55AvisarALosAfectados, al confirmar la lista una segunda persona.",
+ "topico": "aportaya.seguridad.titular_afectado",
+ "tipo": "seguridad.titular_afectado",
+ "agregado": "incidente_seguridad",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "usuarioId": "uuid de la persona",
+  "codigo": "el del incidente, como referencia; la clave del mensaje es el id del incidente"
+ },
+ "consumidorExige": [
+  "usuarioId",
+  "codigo"
+ ],
+ "ejemplo": {
+  "usuarioId": "ea000000-0000-4000-8000-000000000501",
+  "codigo": "INC-20261225-A1B2C3"
+ },
+ "garantias": [
+  "un evento por persona afectada, en la transaccion que confirma la lista",
+  "no lleva tipo, causa, severidad ni cantidad de afectados",
+  "notificaciones devuelve notificaciones.aviso_guardado con tipo INCIDENTE_CON_TUS_DATOS cuando el aviso queda donde la persona lo puede leer"
+ ]
+}

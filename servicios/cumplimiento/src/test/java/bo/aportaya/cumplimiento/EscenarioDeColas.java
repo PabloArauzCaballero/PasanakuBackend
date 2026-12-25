@@ -55,7 +55,8 @@ abstract class EscenarioDeColas extends BaseDeCumplimiento {
     }
 
     protected static ConsultarTableroDeCumplimiento colas() {
-        return new ConsultarTableroDeCumplimiento(new Datos(dsl), new TableroDeCumplimientoRepositorio());
+        return new ConsultarTableroDeCumplimiento(
+                new Datos(dsl), new TableroDeCumplimientoRepositorio(), java.time.Duration.ofHours(24));
     }
 
     /** Un operador del backoffice: rol BACKOFFICE en la sesion, como lo deja el filtro de seguridad. */

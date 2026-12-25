@@ -39,8 +39,11 @@ normas: [ASFI Gestión de Seguridad de la Información, ISO/IEC 27001 A.5.24-A.5
    [[bitacora_evento]].
 4. **Reporte al organismo**: dentro del plazo se remite y se guarda
    `reportado_al_organismo_en`.
-5. **Notificación a titulares**: si hay datos personales afectados, se notifica y
-   se guarda `notificado_a_titulares_en`.
+5. **Notificación a titulares**: si hay datos personales afectados, Seguridad carga
+   en [[lista_afectados_incidente]] los identificadores de las personas y **otra
+   persona** la confirma. Cada [[titular_afectado]] recibe su aviso y su constancia
+   vuelve a `avisado_en`. Con todos avisados se guarda `notificado_a_titulares_en`; si
+   a alguno no se le pudo avisar, lo cierra una persona con ese número a la vista.
 6. Se enlaza [[evento_riesgo_operativo]] con la pérdida asociada
    ([[CU-54 Registrar un evento de riesgo operativo]]).
 7. Cierre con `leccion_aprendida` y, si corresponde, [[control_interno]] nuevo o
@@ -53,6 +56,7 @@ normas: [ASFI Gestión de Seguridad de la Información, ISO/IEC 27001 A.5.24-A.5
 | 2a | El incidente ocurre en un tercero | Se registra igual: la responsabilidad frente al cliente no se terceriza. Se evalúa el contrato ([[evaluacion_tercero]]) |
 | 4a | Vence el plazo de reporte | Queda visible como vencido; escala a hallazgo y potencial observación regulatoria |
 | 5a | Se desconoce el alcance exacto | Se notifica igual con la información disponible y se actualiza; no se espera a tener el número final |
+| 5b | La lista estaba mal | Se descarta sin avisar a nadie y se carga otra |
 | 3a | Compromiso de credenciales | Se fuerza rotación masiva y se revocan [[sesion]] activas |
 
 ## Postcondiciones
@@ -98,6 +102,10 @@ export const ErroresCU55 = {
   PLAZO_REPORTE_VENCIDO: 'AP-CU55-02',
   CIERRE_SIN_NOTIFICAR: 'AP-CU55-03',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU55-04',
+  LISTA_DE_AFECTADOS_INVALIDA: 'AP-CU55-05',
+  LISTA_YA_RESUELTA: 'AP-CU55-06',
+  MISMA_PERSONA: 'AP-CU55-07',
+  SIN_ENTREGAS: 'AP-CU55-08',
 } as const
 ```
 
@@ -107,6 +115,10 @@ export const ErroresCU55 = {
 | `PLAZO_REPORTE_VENCIDO` | Se reporta igual y se abre hallazgo |
 | `CIERRE_SIN_NOTIFICAR` | Con datos personales afectados no se cierra sin notificar (R-SEG-05) |
 | `FILTRO_DE_LISTADO_INVALIDO` | La cola recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
+| `LISTA_DE_AFECTADOS_INVALIDA` | Está vacía, repite a alguien, nombra a quien no existe o a quien ya estaba, o hay otra sin confirmar |
+| `LISTA_YA_RESUELTA` | No hay una lista por confirmar con ese identificador |
+| `MISMA_PERSONA` | Quien la cargó no la puede confirmar (R-SEG-21) |
+| `SIN_ENTREGAS` | Todavía no le llegó a nadie, o hay avisos en camino: no se marca notificado |
 
 **Cola del backoffice (carril A · H9).** `GET /cumplimiento/seguridad/incidentes` (`listarIncidentesDeSeguridad`, el rol RESPONSABLE_SEGURIDAD, con `AUDITORIA_LEER` como
 alternativa) pagina por cursor de la más reciente a la más antigua y devuelve tipo, severidad, relojes de reporte y notificación y estado; sin vector ni lección aprendida.
@@ -126,7 +138,8 @@ alternativa) pagina por cursor de la más reciente a la más antigua y devuelve 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
 | `seguridad.incidente_detectado` | Contención y relojes de reporte | `RESPONSABLE_SEGURIDAD` |
-| `seguridad.titulares_notificados` | Constancia de la notificación | — |
+| `seguridad.titular_afectado` | El aviso a esa persona; uno por afectado, al confirmar la lista | `RESPONSABLE_SEGURIDAD` o `OFICIAL_CUMPLIMIENTO` |
+| `seguridad.titulares_notificados` | Constancia de la notificación, con a cuántos les llegó y a cuántos no | — |
 
 ## Interfaz
 
@@ -135,7 +148,7 @@ alternativa) pagina por cursor de la más reciente a la más antigua y devuelve 
 
 ## Restricciones aplicables
 
-`R-SEG-05` · `R-SEG-02` · `R-RIS-01` · `R-AUD-01`
+`R-SEG-05` · `R-SEG-21` · `R-SEG-02` · `R-RIS-01` · `R-AUD-01`
 
 ## Evidencia que deja
 
@@ -162,6 +175,19 @@ Entonces queda enlazado al contrato_tercero correspondiente
 Dados dos incidentes DETECTADO
 Cuando Seguridad recorre la cola de a uno
 Entonces ve cada uno una sola vez, del más reciente al más antiguo, con su plazo de reporte
+
+# Aviso a los afectados (condición 137)
+Dada una lista de afectados que cargó Seguridad
+Cuando la misma persona la quiere confirmar
+Entonces se rechaza y nadie recibe un aviso
+
+Dada una lista confirmada por otra persona
+Cuando a cada afectado le queda guardado su aviso
+Entonces el incidente queda notificado con ese conteo
+
+Dado un incidente sin avisos entregados
+Cuando alguien lo quiere marcar como notificado
+Entonces se rechaza
 ```
 
 ## Ver también

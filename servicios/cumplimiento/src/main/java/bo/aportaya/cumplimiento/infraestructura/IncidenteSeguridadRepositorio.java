@@ -128,15 +128,28 @@ public class IncidenteSeguridadRepositorio {
                 .execute();
     }
 
-    public void marcarNotificado(DSLContext dsl, UUID incidenteId, OffsetDateTime cuando) {
-        dsl.update(DSL.table(INCIDENTE))
-                .set(DSL.field("notificado_a_titulares_en", OffsetDateTime.class), cuando)
-                .where(DSL.field("id").eq(incidenteId))
-                .execute();
+    /** Una sola vez. {@code false} si ya lo estaba. */
+    public boolean marcarNotificado(DSLContext dsl, UUID incidenteId, OffsetDateTime cuando) {
+        return dsl.update(DSL.table(INCIDENTE))
+                        .set(DSL.field("notificado_a_titulares_en", OffsetDateTime.class), cuando)
+                        .where(DSL.field("id").eq(incidenteId))
+                        .and(DSL.field("notificado_a_titulares_en").isNull())
+                        .execute()
+                == 1;
     }
 
+    /** Con el candado de la fila: para quien va a escribir. */
     public Optional<Estado> estado(DSLContext dsl, UUID incidenteId) {
-        Record fila = dsl.select(
+        return Optional.ofNullable(porId(dsl, incidenteId).forUpdate().fetchOne())
+                .map(IncidenteSeguridadRepositorio::estadoDe);
+    }
+
+    public Optional<Estado> leer(DSLContext dsl, UUID incidenteId) {
+        return Optional.ofNullable(porId(dsl, incidenteId).fetchOne()).map(IncidenteSeguridadRepositorio::estadoDe);
+    }
+
+    private static org.jooq.SelectConditionStep<? extends Record> porId(DSLContext dsl, UUID incidenteId) {
+        return dsl.select(
                         DSL.field("id", UUID.class),
                         DSL.field("codigo", String.class),
                         DSL.field("datos_personales_afectados", Boolean.class),
@@ -145,19 +158,18 @@ public class IncidenteSeguridadRepositorio {
                         DSL.field("notificado_a_titulares_en", OffsetDateTime.class),
                         DSL.field("estado", String.class))
                 .from(DSL.table(INCIDENTE))
-                .where(DSL.field("id").eq(incidenteId))
-                .forUpdate()
-                .fetchOne();
-        return fila == null
-                ? Optional.empty()
-                : Optional.of(new Estado(
-                        fila.get("id", UUID.class),
-                        fila.get("codigo", String.class),
-                        Boolean.TRUE.equals(fila.get("datos_personales_afectados", Boolean.class)),
-                        fila.get("plazo_reporte", OffsetDateTime.class),
-                        Optional.ofNullable(fila.get("reportado_al_organismo_en", OffsetDateTime.class)),
-                        Optional.ofNullable(fila.get("notificado_a_titulares_en", OffsetDateTime.class)),
-                        fila.get("estado", String.class)));
+                .where(DSL.field("id").eq(incidenteId));
+    }
+
+    private static Estado estadoDe(Record fila) {
+        return new Estado(
+                fila.get("id", UUID.class),
+                fila.get("codigo", String.class),
+                Boolean.TRUE.equals(fila.get("datos_personales_afectados", Boolean.class)),
+                fila.get("plazo_reporte", OffsetDateTime.class),
+                Optional.ofNullable(fila.get("reportado_al_organismo_en", OffsetDateTime.class)),
+                Optional.ofNullable(fila.get("notificado_a_titulares_en", OffsetDateTime.class)),
+                fila.get("estado", String.class));
     }
 
     public record Estado(

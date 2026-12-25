@@ -1,0 +1,36 @@
+{
+ "productor": "notificaciones",
+ "consumidor": "cumplimiento",
+ "version": 1,
+ "descripcion": "CU-55 (condicion 137): la constancia de que a un afectado por un incidente le quedo guardado el aviso. Es el mismo evento que recibe garantia; cumplimiento lee solo el tipo INCIDENTE_CON_TUS_DATOS y deja pasar los demas.",
+ "topico": "aportaya.notificaciones.aviso_guardado",
+ "tipo": "notificaciones.aviso_guardado",
+ "agregado": "aviso",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "campos": {
+  "tipo": "INCIDENTE_CON_TUS_DATOS",
+  "referenciaId": "uuid del incidente (clave del mensaje)",
+  "usuarioId": "uuid",
+  "guardadoEn": "ISO-8601 UTC, microsegundos como mucho"
+ },
+ "consumidorExige": [
+  "tipo",
+  "referenciaId",
+  "usuarioId",
+  "guardadoEn"
+ ],
+ "ejemplo": {
+  "tipo": "INCIDENTE_CON_TUS_DATOS",
+  "referenciaId": "ea000000-0000-4000-8000-000000000500",
+  "usuarioId": "ea000000-0000-4000-8000-000000000501",
+  "guardadoEn": "2026-12-28T14:00:00.123456Z"
+ },
+ "garantias": [
+  "sale en la misma transaccion que guarda el aviso (outbox)",
+  "con la cuenta suspendida sale recien cuando el correo o el push fue aceptado; con la cuenta bloqueada no sale",
+  "puede llegar mas de una vez: la primera fija la fecha"
+ ]
+}

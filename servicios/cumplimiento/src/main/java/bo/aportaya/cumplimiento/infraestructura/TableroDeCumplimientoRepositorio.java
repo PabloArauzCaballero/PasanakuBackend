@@ -1,5 +1,6 @@
 package bo.aportaya.cumplimiento.infraestructura;
 
+import bo.aportaya.cumplimiento.dominio.ConteoDeAvisos;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -118,17 +119,24 @@ public class TableroDeCumplimientoRepositorio {
     }
 
     public List<Incidente> incidentes(
-            DSLContext dsl, List<String> estados, OffsetDateTime antesDe, UUID antesDeId, int limite) {
+            DSLContext dsl,
+            List<String> estados,
+            OffsetDateTime antesDe,
+            UUID antesDeId,
+            int limite,
+            OffsetDateTime esperaHasta) {
         return dsl.fetch(
                         """
-                SELECT id, codigo, tipo, severidad, datos_personales_afectados, usuarios_afectados, detectado_en,
-                       contenido_en, plazo_reporte, reportado_al_organismo_en, notificado_a_titulares_en, estado
-                  FROM cumplimiento.incidente_seguridad
+                SELECT i.id, codigo, tipo, severidad, datos_personales_afectados, usuarios_afectados, detectado_en,
+                       contenido_en, plazo_reporte, reportado_al_organismo_en, notificado_a_titulares_en, estado, c.*
+                  FROM cumplimiento.incidente_seguridad i, LATERAL (%s) c
                  WHERE estado = ANY(?::varchar[])
-                   AND (?::timestamptz IS NULL OR (detectado_en, id) < (?::timestamptz, ?::uuid))
-                 ORDER BY detectado_en DESC, id DESC
+                   AND (?::timestamptz IS NULL OR (detectado_en, i.id) < (?::timestamptz, ?::uuid))
+                 ORDER BY detectado_en DESC, i.id DESC
                  LIMIT ?
-                """,
+                """
+                                .formatted(AfectadosRepositorio.CONTEO),
+                        esperaHasta,
                         estados.toArray(String[]::new),
                         antesDe,
                         antesDe,
@@ -198,6 +206,7 @@ public class TableroDeCumplimientoRepositorio {
                 f.get("plazo_reporte", OffsetDateTime.class),
                 f.get("reportado_al_organismo_en", OffsetDateTime.class),
                 f.get("notificado_a_titulares_en", OffsetDateTime.class),
+                AfectadosRepositorio.conteo(f),
                 f.get("estado", String.class));
     }
 
@@ -254,6 +263,7 @@ public class TableroDeCumplimientoRepositorio {
             OffsetDateTime plazoReporte,
             OffsetDateTime reportadoAlOrganismoEn,
             OffsetDateTime notificadoATitularesEn,
+            ConteoDeAvisos avisos,
             String estado) {}
 
     public record Prueba(

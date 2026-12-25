@@ -64,6 +64,9 @@ class AccionesDeCumplimientoWebTest {
     @MockitoBean
     private TableroDeCumplimientoWeb tablero;
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private AfectadosPorIncidenteWeb afectadosPorIncidente;
+
     @MockitoBean
     private CU02ElevarDiligencia cu02;
 

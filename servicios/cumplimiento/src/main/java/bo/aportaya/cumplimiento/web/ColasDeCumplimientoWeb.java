@@ -1,12 +1,17 @@
 package bo.aportaya.cumplimiento.web;
 
 import bo.aportaya.cumplimiento.web.generado.CumplimientoApi;
+import bo.aportaya.cumplimiento.web.generado.modelo.AvisoALosAfectados;
+import bo.aportaya.cumplimiento.web.generado.modelo.EntradaDeAfectados;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaPruebaDeContinuidad;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaSesionDeComite;
+import bo.aportaya.cumplimiento.web.generado.modelo.ListaDeAfectados;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeActas;
+import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeAfectados;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeEventosDeRiesgo;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeIncidentes;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDePruebasDeContinuidad;
+import bo.aportaya.cumplimiento.web.generado.modelo.ResolucionDeAfectados;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaActaDeComite;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaPruebaDeContinuidad;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -31,10 +36,13 @@ abstract class ColasDeCumplimientoWeb implements CumplimientoApi {
 
     private final TableroDeCumplimientoWeb tablero;
     private final AccionesDeCumplimientoWeb acciones;
+    private final AfectadosPorIncidenteWeb afectados;
 
-    protected ColasDeCumplimientoWeb(TableroDeCumplimientoWeb tablero, AccionesDeCumplimientoWeb acciones) {
+    protected ColasDeCumplimientoWeb(
+            TableroDeCumplimientoWeb tablero, AccionesDeCumplimientoWeb acciones, AfectadosPorIncidenteWeb afectados) {
         this.tablero = tablero;
         this.acciones = acciones;
+        this.afectados = afectados;
     }
 
     // CU-56: Riesgos registra la prueba que ejecuto TI; quien la ejecuto es el dato que se registra.
@@ -62,10 +70,49 @@ abstract class ColasDeCumplimientoWeb implements CumplimientoApi {
 
     @Override
     @Permiso("RESPONSABLE_SEGURIDAD")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
+    @PermisoAlternativo({"OFICIAL_CUMPLIMIENTO", "AUDITORIA_LEER"})
     public ResponseEntity<PaginaDeIncidentes> listarIncidentesDeSeguridad(
             List<String> estados, Integer limite, OffsetDateTime antesDe, UUID antesDeId) {
         return tablero.incidentes(estados, limite, antesDe, antesDeId);
+    }
+
+    // CU-55: a quienes afecto lo ven Seguridad y Cumplimiento, y nadie mas (ni Auditoria, que lee la cola).
+    @Override
+    @Permiso("RESPONSABLE_SEGURIDAD")
+    @PermisoAlternativo({"OFICIAL_CUMPLIMIENTO"})
+    public ResponseEntity<AvisoALosAfectados> consultarAvisoALosAfectados(UUID incidenteId) {
+        return afectados.consultar(incidenteId);
+    }
+
+    @Override
+    @Permiso("RESPONSABLE_SEGURIDAD")
+    @PermisoAlternativo({"OFICIAL_CUMPLIMIENTO"})
+    public ResponseEntity<ListaDeAfectados> cargarAfectados(
+            UUID incidenteId, UUID idempotencyKey, EntradaDeAfectados cuerpo) {
+        return afectados.cargar(incidenteId, cuerpo);
+    }
+
+    @Override
+    @Permiso("RESPONSABLE_SEGURIDAD")
+    @PermisoAlternativo({"OFICIAL_CUMPLIMIENTO"})
+    public ResponseEntity<Void> resolverListaDeAfectados(
+            UUID incidenteId, UUID listaId, UUID idempotencyKey, ResolucionDeAfectados cuerpo) {
+        return afectados.resolver(incidenteId, listaId, cuerpo);
+    }
+
+    @Override
+    @Permiso("RESPONSABLE_SEGURIDAD")
+    @PermisoAlternativo({"OFICIAL_CUMPLIMIENTO"})
+    public ResponseEntity<PaginaDeAfectados> listarAfectados(
+            UUID incidenteId, String situacion, Integer limite, UUID despuesDe) {
+        return afectados.personas(incidenteId, situacion, limite, despuesDe);
+    }
+
+    @Override
+    @Permiso("RESPONSABLE_SEGURIDAD")
+    @PermisoAlternativo({"OFICIAL_CUMPLIMIENTO"})
+    public ResponseEntity<Void> notificarTitulares(UUID incidenteId, UUID idempotencyKey) {
+        return afectados.cerrar(incidenteId);
     }
 
     @Override

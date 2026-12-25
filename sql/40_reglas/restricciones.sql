@@ -2506,6 +2506,53 @@ CREATE TRIGGER tg_usuario_columnas_del_titular
   BEFORE UPDATE ON usuario
   FOR EACH ROW EXECUTE FUNCTION fn_seg_usuario_columnas_del_titular();
 
+-- R-SEG-21 · «notificado» es que les llegó. La lista la carga una persona y la confirma otra; descartar la propia sí se puede.
+ALTER TABLE lista_afectados_incidente DROP CONSTRAINT IF EXISTS ck_lista_afectados_cantidad;
+ALTER TABLE lista_afectados_incidente DROP CONSTRAINT IF EXISTS ck_lista_afectados_resolucion;
+ALTER TABLE lista_afectados_incidente DROP CONSTRAINT IF EXISTS ck_lista_afectados_segunda_persona;
+ALTER TABLE lista_afectados_incidente
+  ADD CONSTRAINT ck_lista_afectados_cantidad CHECK (cantidad > 0),
+  ADD CONSTRAINT ck_lista_afectados_resolucion CHECK (
+      (estado = 'CARGADA') = (resuelta_por IS NULL) AND (resuelta_por IS NULL) = (resuelta_en IS NULL)),
+  ADD CONSTRAINT ck_lista_afectados_segunda_persona CHECK (estado <> 'CONFIRMADA' OR resuelta_por <> cargada_por);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_lista_afectados_por_confirmar
+  ON lista_afectados_incidente (incidente_seguridad_id) WHERE estado = 'CARGADA';
+CREATE UNIQUE INDEX IF NOT EXISTS uq_titular_afectado_persona
+  ON titular_afectado (incidente_seguridad_id, usuario_id) WHERE NOT descartado;
+
+CREATE OR REPLACE FUNCTION fn_seg_titular_avisado() RETURNS trigger AS $$
+BEGIN
+  IF NEW.avisado_en IS NOT DISTINCT FROM OLD.avisado_en THEN
+    RETURN NEW;
+  END IF;
+  IF OLD.avisado_en IS NOT NULL OR fn_seg_rol_privilegiado() OR NOT EXISTS (
+       SELECT 1 FROM cumplimiento.lista_afectados_incidente l WHERE l.id = NEW.lista_afectados_incidente_id AND l.estado = 'CONFIRMADA') THEN
+    RAISE EXCEPTION 'R-SEG-21: que a la persona le llegó el aviso lo escribe el sistema, una vez y con la lista confirmada';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_titular_avisado ON titular_afectado;
+CREATE TRIGGER tg_titular_avisado
+  BEFORE UPDATE OF avisado_en ON titular_afectado
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_titular_avisado();
+
+-- Solo mira el cambio: lo marcado antes de esta regla queda y la pantalla lo muestra «sin constancia de aviso».
+CREATE OR REPLACE FUNCTION fn_seg_notificado_con_entregas() RETURNS trigger AS $$
+BEGIN
+  IF OLD.notificado_a_titulares_en IS NULL AND NEW.notificado_a_titulares_en IS NOT NULL
+     AND NEW.datos_personales_afectados AND NOT EXISTS (
+       SELECT 1 FROM cumplimiento.titular_afectado t WHERE t.incidente_seguridad_id = NEW.id AND t.avisado_en IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-SEG-21: el incidente % no se marca notificado: a nadie le llegó el aviso', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_notificado_con_entregas ON incidente_seguridad;
+CREATE TRIGGER tg_notificado_con_entregas
+  BEFORE UPDATE OF notificado_a_titulares_en ON incidente_seguridad
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_notificado_con_entregas();
+
 -- D1 (Pablo, 2026-12-08) · el alias de un compañero lo lee QUIEN COMPARTE GRUPO con él, y nadie más.
 -- Reemplaza el rol de sistema con que `grupos` resolvía el alias para transferir (campania H6.S4.M1 / H3.S6.M1): una
 -- política de FILA, no una elevación de privilegio. Va aparte de `pol_participante_titular` y solo para SELECT: las

@@ -467,6 +467,19 @@
           "activo": true
         },
         {
+          "tipo": "INCIDENTE_CON_TUS_DATOS",
+          "descripcion": "Un incidente de seguridad alcanzó datos de la persona",
+          "categoria": "SEGURIDAD",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
           "tipo": "ENTREGA_LIBERADA",
           "descripcion": "Se liberó una entrega retenida",
           "categoria": "REGULATORIA",
@@ -4666,6 +4679,45 @@
           },
           "canal": "CORREO",
           "descripcion": "La medida sobre tu cuenta quedó firme",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "INCIDENTE_CON_TUS_DATOS_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "INCIDENTE_CON_TUS_DATOS"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Un incidente de seguridad alcanzó datos tuyos",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "INCIDENTE_CON_TUS_DATOS_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "INCIDENTE_CON_TUS_DATOS"
+          },
+          "canal": "PUSH",
+          "descripcion": "Un incidente de seguridad alcanzó datos tuyos",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "INCIDENTE_CON_TUS_DATOS_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "INCIDENTE_CON_TUS_DATOS"
+          },
+          "canal": "CORREO",
+          "descripcion": "Un incidente de seguridad alcanzó datos tuyos",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -10900,6 +10952,60 @@
           "cuerpo": "{{fecha}} · La medida sobre tu cuenta quedó firme. Tu plata sigue siendo tuya. Si necesitás ayuda, escribinos por la app, en Ayuda.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "INCIDENTE_CON_TUS_DATOS_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Un incidente de seguridad alcanzó datos tuyos",
+          "cuerpo": "{{fecha}} · Un incidente de seguridad alcanzó datos tuyos. Por las dudas, cambiá tu contraseña y desconfiá de quien te pida códigos o claves: AportaYa nunca te los pide. Si tenés dudas, escribinos por la app, en Ayuda. Referencia {{codigo}}.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "INCIDENTE_CON_TUS_DATOS_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Un incidente de seguridad alcanzó datos tuyos",
+          "cuerpo": "{{fecha}} · Un incidente de seguridad alcanzó datos tuyos. Por las dudas, cambiá tu contraseña y desconfiá de quien te pida códigos o claves: AportaYa nunca te los pide. Si tenés dudas, escribinos por la app, en Ayuda. Referencia {{codigo}}.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "INCIDENTE_CON_TUS_DATOS_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Un incidente de seguridad alcanzó datos tuyos",
+          "cuerpo": "{{fecha}} · Un incidente de seguridad alcanzó datos tuyos. Por las dudas, cambiá tu contraseña y desconfiá de quien te pida códigos o claves: AportaYa nunca te los pide. Si tenés dudas, escribinos por la app, en Ayuda. Referencia {{codigo}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
