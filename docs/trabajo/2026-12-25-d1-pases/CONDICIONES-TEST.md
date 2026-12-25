@@ -1,15 +1,15 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 22:24 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 22:27 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 59 |
 | 2. Aprobada, esperando CI y fusión | 34 |
-| 3. Todavía sin aprobar | 26: 18 en revisión, 2 en trabajo y 6 esperando al usuario |
+| 3. Todavía sin aprobar | 27: 19 en revisión, 2 en trabajo y 6 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 13 |
-| **Total** | **132** |
+| **Total** | **133** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -120,6 +120,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 **En revisión** (con PR o rama lista, o aprobado solo en parte):
 
 - **7** · #977 con sucursal validada y alta de proveedor completa (#977 ya en `dev`; falta confirmar el alta de proveedor completa)
+- **38** · Una devolución de cuota pagada por QR no puede figurar hecha sin mover la plata (falta decidir quién la hace: E15 o E5)
 - **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (#995 (E10), R4 conforme con el cambio de Kong; falta decir que la cierra)
 - **70** · Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado (#1065 ya en `dev`; falta confirmar la parte de E17)
 - **116** · Los documentos de identidad los abre solo Cumplimiento (#1175 en 6fff11535, R4 y R6; falta confirmar la parte de E7)

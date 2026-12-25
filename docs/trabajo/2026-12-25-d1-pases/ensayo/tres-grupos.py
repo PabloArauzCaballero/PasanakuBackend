@@ -110,7 +110,8 @@ SERVIDOR = {'64-A': 'la cubre la 185, dentro de la 6; T2 comprueba en ejecución
             '179': 'correr las comprobaciones de los pasos 1-D, 3, 7 y 8',
             '206': 'comprobar que estén apagados, paso 7'}
 SIN = {k: '' for k in test if k not in FUSIONADA and k not in APROBADA and k not in SERVIDOR}
-ENVIADAS = {'7': '#977 ya en `dev`; falta confirmar el alta de proveedor completa',
+ENVIADAS = {'38': 'falta decidir quién la hace: E15 o E5',
+            '7': '#977 ya en `dev`; falta confirmar el alta de proveedor completa',
             '58': '#995 (E10), R4 conforme con el cambio de Kong; falta decir que la cierra',
             '65': '#1073, falta la app',
             '70': '#1065 ya en `dev`; falta confirmar la parte de E17',

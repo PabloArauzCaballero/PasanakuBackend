@@ -20,7 +20,7 @@ salir», no seguir**: ir a «Si algo sale mal».
 
 ## Desde hoy y hasta el pase
 
-Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron**, hasta que entre el arreglo de E15.
+Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron**, hasta que entre el arreglo de E15, **ni de cuotas pagadas por QR**, hasta que la condición 38 esté cerrada.
 
 **No encender las inversiones con el aliado (`INVERSIONES_ALIADO_MODO`) ni los retiros de negocios (`SOCIOS_RETIROS_HABILITADOS`)** en TEST. Se comprueba en el paso 1-D, y otra vez en el paso 7.
 
@@ -1271,6 +1271,14 @@ Y las devoluciones por QR, también apagadas (#1174, condición de R7):
 
 ```bash
 for c in $(docker ps --format '{{.Names}}'); do docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -E '^REVERSO_DE_(PAGO|CUOTA)_CON_QR_HABILITADO=' | grep -vE '=(false)?$'; done | grep . && echo PARAR || echo SEGUIR
+```
+
+Los reembolsos de cuotas son otra operación y esos dos interruptores no los alcanzan (condición 38). Repetir la consulta de solo lectura del paso 3: tiene que dar las mismas filas que antes del pase, ninguna más.
+
+```bash
+git -C repo fetch -q origin claude/e15-contabilidad-extracto-20261225-h7
+( umask 077; git -C repo show FETCH_HEAD:despliegue/diagnosticos/reembolsos_ejecutados_sin_devolver.sql | sql -X > respaldos/reembolsos-despues-del-pase.txt )
+[ -s respaldos/reembolsos-antes-del-pase.txt ] && grep -q ROLLBACK respaldos/reembolsos-despues-del-pase.txt && cmp -s respaldos/reembolsos-antes-del-pase.txt respaldos/reembolsos-despues-del-pase.txt && echo SEGUIR || echo PARAR
 ```
 
 **5 · El teléfono de un integrante no se comparte** (condiciones 210 y 211). `CONTACTO_EN_GRUPO_HABILITADO` no se carga:
