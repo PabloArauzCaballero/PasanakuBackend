@@ -83,6 +83,8 @@ test('compartir dice antes qué no ve cada área; uno ajeno se copia pero no se 
   await navegarSinRecargar(page, `/tablero/mios/${COMPARTIDO.id}`)
   await expect(page.getByRole('heading', { level: 1, name: COMPARTIDO.nombre })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Cambiar', exact: true })).toHaveCount(0)
+  await capturar(page, P, 'de-otra', 'movil', 'dark')
+  await capturar(page, P, 'de-otra', 'escritorio', 'light')
   await page.getByRole('button', { name: 'Hacer una copia' }).click()
   await expect(page.getByLabel('Nombre del tablero')).toHaveValue(`Copia de ${COMPARTIDO.nombre}`)
 })

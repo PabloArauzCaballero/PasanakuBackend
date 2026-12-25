@@ -22,6 +22,7 @@ export const textosPropios = {
     compartir: 'Compartir',
     borrar: 'Borrar',
     tomar: 'Hacerme cargo',
+    deOtra: 'Lo administra otra persona: podés verlo y hacer una copia. Si lo armaste vos, la jefatura del área se hizo cargo.',
     volver: 'Mis tableros',
     grupo: 'Indicadores',
     confirmarBorrar: { titulo: 'Borrar el tablero', descripcion: 'Deja de verlo también el área con que lo compartís. Los números no se pierden: siguen en los otros tableros.' },

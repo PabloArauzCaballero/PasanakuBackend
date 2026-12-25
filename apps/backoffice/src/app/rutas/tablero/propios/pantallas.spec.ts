@@ -114,11 +114,11 @@ describe('tableros propios · pantallas', () => {
   it('inválido: sin nombre ni indicadores no pide nada y dice qué falta en cada lugar', async () => {
     const { pintar } = await abrir('/tablero/mios/nuevo')
     pedido('GET', `${API}/disponibles`).flush(DISPONIBLES)
-    let el = await pintar()
-    boton(el, 'Guardar el tablero').click()
-    el = await pintar()
+    boton(await pintar(), 'Guardar el tablero').click()
+    const el = await pintar()
     http.expectNone((r) => r.method === 'POST')
     expect(el.textContent).toContain('Ponele un nombre al tablero.')
+    expect(document.activeElement).toBe(el.querySelector('ap-campo input'))
     expect(el.textContent).toContain('Agregá al menos un indicador.')
   })
 
@@ -194,7 +194,7 @@ describe('tableros propios · pantallas', () => {
     const { pintar } = await abrir(`/tablero/mios/${ID}`)
     pedido('GET', `${API}/tableros/${ID}`).flush({ ...TABLERO, propio: false, areas: ['FINANCIERO'] })
     const el = await pintar()
-    expect(boton(el, 'Hacer una copia')).toBeTruthy()
+    expect([el.textContent!.includes('Lo administra otra persona'), !!boton(el, 'Hacer una copia')]).toEqual([true, true])
     for (const no of ['Cambiar', 'Compartir', 'Hacerme cargo']) expect(boton(el, no), no).toBeUndefined()
   })
 })

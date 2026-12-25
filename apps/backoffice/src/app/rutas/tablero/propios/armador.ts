@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common'
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core'
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, input, linkedSignal, signal } from '@angular/core'
 import { Router } from '@angular/router'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
@@ -73,6 +73,8 @@ export class Armador {
   private readonly router = inject(Router)
   private readonly remoto = inject(TablerosPropios)
   private readonly intento = crypto.randomUUID()
+  private readonly el = inject<ElementRef<HTMLElement>>(ElementRef)
+  private readonly inyector = inject(Injector)
 
   protected readonly disponibles = recursoDisponibles()
   protected readonly guardado = recursoTableroPropio(this.id)
@@ -119,7 +121,8 @@ export class Armador {
 
   protected async guardar(): Promise<void> {
     this.intentado.set(true)
-    if (this.guardando() || Object.keys(this.falta()).length) return
+    if (this.falta().nombre) return this.irAlNombre()
+    if (this.guardando() || this.falta().tarjetas) return
     this.guardando.set(true)
     this.error.set(null)
     try {
@@ -131,6 +134,11 @@ export class Armador {
     } finally {
       this.guardando.set(false)
     }
+  }
+
+  /** En el celular el campo queda arriba, fuera de la vista: el foco lleva hasta él y el lector dice qué falta. */
+  private irAlNombre(): void {
+    afterNextRender(() => this.el.nativeElement.querySelector<HTMLInputElement>('ap-campo input')?.focus(), { injector: this.inyector })
   }
 
   protected salir(): void {

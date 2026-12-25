@@ -45,6 +45,7 @@ import { textosPropios } from './textos'
                 @if (b.propio) { <ap-boton variante="fantasma" icono="eliminar" (pulsado)="borrando.set(true)">{{ t.borrar }}</ap-boton> }
               </div>
             </div>
+            @if (!b.propio) { <p class="de-otra">{{ t.deOtra }}</p> }
             <ap-error-de-envio [error]="error()" />
             <ap-estado-de-pantalla [recurso]="valores" [vacio]="sinValores" [mensajeVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" [etiquetaDeCarga]="t.cargandoValores" (reintentar)="valores.reload()">
               <ap-grupo-de-indicadores [nombre]="t.grupo" [tarjetas]="enOrden()" />
@@ -66,6 +67,7 @@ import { textosPropios } from './textos'
     .pantalla, .contenido { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
     .volver { justify-self: start; display: inline-flex; align-items: center; min-height: var(--area-tactil); color: var(--text-2); }
     .volver:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
+    .de-otra { margin: 0; color: var(--text-2); }
     .barra { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s4); }
     .acciones { display: flex; flex-wrap: wrap; gap: var(--s2); }
   `,
