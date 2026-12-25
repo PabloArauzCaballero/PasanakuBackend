@@ -347,4 +347,8 @@ const rutasExcluidas = <String, String>{
   // SEG-005 (dec10 lote6): sin esta entrada el inventario quedaba en rojo en la rama; dec11 lote8 la declara.
   '/pasanaku/unirse/pendiente':
       'Trampolín (SEG-005): lee el código del almacén seguro y muestra PantallaUnirse, que se captura en /pasanaku/unirse/:codigo; sin código redirige al inicio',
+  // ADR-075: soporte tiene su propia matriz (anchos × temas × estados) en test/capturas/soporte_capturas_test.dart.
+  '/soporte/tickets': 'Capturada en soporte_capturas_test (mis tickets)',
+  '/soporte/tickets/nuevo': 'Capturada en soporte_capturas_test (pedir ayuda)',
+  '/soporte/tickets/:ticketId': 'Capturada en soporte_capturas_test (el hilo)',
 };
