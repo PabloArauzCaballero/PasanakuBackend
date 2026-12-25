@@ -174,7 +174,7 @@ public class CU14ReversarTransaccion {
         if (!original.esReversable()) {
             throw noSeReversa("Esa transaccion esta " + original.estado() + ": no se reversa.");
         }
-        // Deshacer un reembolso lo resuelve aportes (CU-19). El de un recargo salio del fondo, y garantia no sabe volver a sumarlo.
+        // Aportes sabe deshacer un reembolso (CU-19); garantia no sabe volver a sumar al fondo el de un recargo.
         if (original.esReembolsoDeUnAporte() && reversos.salioDelFondo(dsl, original.id())) {
             throw noSeReversa("Un recargo devuelto no se reversa: la plata ya salio del fondo de garantia.");
         }
