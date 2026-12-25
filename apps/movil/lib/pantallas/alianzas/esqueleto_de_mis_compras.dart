@@ -18,8 +18,8 @@ class EsqueletoDeMisCompras extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  width: Espacio.s7 * 2,
-                  height: Espacio.s7 * 2,
+                  width: Espacio.s7 + Espacio.s6,
+                  height: Espacio.s7 + Espacio.s6,
                   decoration: BoxDecoration(
                     color: colorDeEsqueleto(context),
                     borderRadius: BorderRadius.circular(Radios.md),

@@ -113,16 +113,20 @@ class _Lista extends StatelessWidget {
                 );
               }
               final c = chats[i];
-              return FilaDeChat(
-                nombre: c.nombreSocio,
-                tinte: tinteDe(c.socioId),
-                ultimoMensaje: resumenDe(c.ultimoMensaje),
-                hora: horaDeLista(c.ultimoMensajeEn ?? c.creadaEn, ahora),
-                noLeidos: c.noLeidos,
-                silenciada: c.preferencias.silencio != Silencio.ninguno,
-                bloqueada: c.bloqueada,
-                onTap: () => context.push(
-                  '/conversaciones/${Uri.encodeComponent(c.conversacionId)}',
+              // Lo no leído se ve antes de leer: fondo propio, además del nombre y el conteo.
+              return Material(
+                color: c.noLeidos > 0 ? t.surface : t.bg,
+                child: FilaDeChat(
+                  nombre: c.nombreSocio,
+                  tinte: tinteDe(c.socioId),
+                  ultimoMensaje: resumenDe(c.ultimoMensaje),
+                  hora: horaDeLista(c.ultimoMensajeEn ?? c.creadaEn, ahora),
+                  noLeidos: c.noLeidos,
+                  silenciada: c.preferencias.silencio != Silencio.ninguno,
+                  bloqueada: c.bloqueada,
+                  onTap: () => context.push(
+                    '/conversaciones/${Uri.encodeComponent(c.conversacionId)}',
+                  ),
                 ),
               );
             },

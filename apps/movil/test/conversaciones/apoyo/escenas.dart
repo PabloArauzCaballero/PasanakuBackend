@@ -36,8 +36,13 @@ ApiFalsa apiDeEscena() => ApiFalsa()
   ..conversacion = conversacionCon()
   ..lista = PaginaDeConversaciones([
     conversacionCon(noLeidos: 3),
-    conversacionCon(id: 'c2', nombre: 'Panadería Ejemplo'),
-    conversacionCon(id: 'c3', nombre: 'Librería de Prueba', bloqueada: true),
+    conversacionCon(id: 'c2', socioId: 'socio-2', nombre: 'Panadería Ejemplo'),
+    conversacionCon(
+      id: 'c3',
+      socioId: 'socio-3',
+      nombre: 'Librería de Prueba',
+      bloqueada: true,
+    ),
   ])
   ..mensajes = PaginaDeMensajes(
     [
