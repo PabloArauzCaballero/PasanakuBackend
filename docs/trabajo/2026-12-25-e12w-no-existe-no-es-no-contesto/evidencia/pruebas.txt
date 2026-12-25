@@ -1,0 +1,15 @@
+$ # el adaptador vuelto a la conducta anterior (cualquier 404 = «no existe»)
+$ ./gradlew :servicios:garantia:test --tests '*ObligacionesEnMoraPorHttpTest'
+ObligacionesEnMoraPorHttpTest > INVALIDO · un 404 que no es el del pacto (ruta que falta, vacio, otro codigo, ilegible) no dice «no existe» FAILED
+9 tests completed, 1 failed
+
+$ # con el arreglo
+$ ./gradlew spotlessCheck contractTest testBarrido :servicios:aportes:build :servicios:aportes:integrationTest :servicios:garantia:build :servicios:garantia:integrationTest --continue
+> Task :servicios:garantia:testBarrido FAILED
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED        <- unico rojo; se acorto la prueba y se repitio garantia
+$ ./gradlew spotlessCheck :servicios:garantia:testBarrido :servicios:garantia:webTest :servicios:garantia:build :servicios:garantia:integrationTest --continue
+BUILD SUCCESSFUL in 4m 23s
+
+servicio   pruebas  fallos  errores  salteadas
+garantia   574      0       0        0
+aportes    715      0       0        0
