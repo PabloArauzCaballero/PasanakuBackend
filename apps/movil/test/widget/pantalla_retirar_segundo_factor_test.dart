@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
+import 'package:aportaya_diseno/atomos/fecha.dart';
 import 'package:aportaya_movil/pantallas/billetera/pantalla_retirar.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
@@ -33,6 +34,7 @@ void main() {
     String? tipoDeFactor = 'TOTP',
     int minutosDeVida = 5,
     (int, String)? desafioRechazado,
+    Map<String, String>? detalleDelRechazo,
     Map<String, int> sinRed = const {},
     void Function(DioAdapter)? verificacion,
     void Function(DioAdapter)? retiro,
@@ -93,6 +95,7 @@ void main() {
           'codigo': desafioRechazado.$2,
           'mensaje': 'rechazo del doble',
           'trazaId': 'traza-d',
+          'detalle': ?detalleDelRechazo,
         });
       }
       return s.reply(201, {
@@ -457,6 +460,30 @@ void main() {
           find.widgetWithText(FilledButton, 'Pedir otro código'),
           findsNothing,
         );
+      },
+    );
+
+    testWidgets(
+      'sin código por ahora (AP-CU04-17): dice que no se hizo nada, desde cuándo pedir otro y ofrece el autenticador',
+      (tester) async {
+        await montar(
+          tester,
+          desafioRechazado: (422, 'AP-CU04-17'),
+          detalleDelRechazo: {'desde': '2026-12-11T13:05:00Z'},
+        );
+        await pedirElCodigo(tester);
+        expect(find.text('Todavía no se hizo nada'), findsOneWidget);
+        expect(
+          find.textContaining(
+            Fecha.formatear(
+              DateTime.parse('2026-12-11T13:05:00Z').toIso8601String(),
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Activar mi autenticador'), findsOneWidget);
+        expect(find.byType(CampoOTP), findsNothing);
+        expect(pedidos.where((p) => p.ruta == '/billetera/retiros'), isEmpty);
       },
     );
 

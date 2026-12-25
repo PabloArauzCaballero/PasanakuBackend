@@ -27,7 +27,7 @@ class PanelDelSegundoFactor extends StatefulWidget {
     required this.alCambiarElRetiro,
     required this.alActivarElFactor,
     this.textos = TextosDeLoQueSeConfirma.retiro,
-    this.esperaParaReenviar = const Duration(seconds: 30),
+    this.esperaParaReenviar = const Duration(seconds: 60),
   });
 
   final EstadoDelSegundoFactor estado;
@@ -147,14 +147,21 @@ class _PanelDelSegundoFactorState extends State<PanelDelSegundoFactor> {
             titulo: aviso.titulo,
             detalle: aviso.detalle,
             tono: Tono.error,
-            accion: falla == FallaDelSegundoFactor.sinFactorInscripto
-                ? TextButton(
-                    onPressed: widget.alActivarElFactor,
-                    child: const Text(
-                      TextosSegundoFactorDeRetiro.activarSegundoFactor,
-                    ),
-                  )
-                : null,
+            accion: switch (falla) {
+              FallaDelSegundoFactor.sinFactorInscripto => TextButton(
+                onPressed: widget.alActivarElFactor,
+                child: const Text(
+                  TextosSegundoFactorDeRetiro.activarSegundoFactor,
+                ),
+              ),
+              FallaDelSegundoFactor.sinCodigoPorAhora => TextButton(
+                onPressed: widget.alActivarElFactor,
+                child: const Text(
+                  TextosSegundoFactorDeRetiro.activarAutenticador,
+                ),
+              ),
+              _ => null,
+            },
           ),
         ],
         const SizedBox(height: Espacio.s4),
