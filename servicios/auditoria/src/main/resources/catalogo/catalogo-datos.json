@@ -110,11 +110,11 @@
   {
    "nombre": "garantia",
    "descripcion": "Garantía, Incumplimiento, Cobranza y Sanciones. El grupo no se detiene, pero la deuda no se perdona sola.",
-   "tablas": 35,
-   "tablasDeNegocio": 30,
-   "columnas": 384,
-   "relaciones": 87,
-   "appendOnly": 5,
+   "tablas": 36,
+   "tablasDeNegocio": 31,
+   "columnas": 393,
+   "relaciones": 88,
+   "appendOnly": 6,
    "conDatosPersonales": 1,
    "servicio": "garantia"
   },
@@ -37678,6 +37678,142 @@
    ]
   },
   {
+   "tabla": "devolucion_sin_saldo",
+   "esquema": "garantia",
+   "tipo": "NEGOCIO",
+   "modulo": "08",
+   "nombreModulo": "Garantía, Incumplimiento, Cobranza y Sanciones",
+   "servicio": "garantia",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "Un recargo por mora que ya se le devolvió a la persona, pero que el fondo no pudo descontar porque ya lo había gastado.",
+    "negocio": "Es la lista de pendientes de Tesorería: a la persona se le devolvió todo, y falta decidir quién cubre la diferencia del fondo.",
+    "porQue": "Sin esto, el aviso de la devolución fallaba en cada intento hasta perderse en la cola muerta, y nadie sabía que el fondo contaba con plata que no tiene."
+   },
+   "notaDeSistema": "Una fila por devolución (R-GAR-20). Nunca se descuenta una parte ni se aplica sola cuando vuelve a haber saldo: lo resuelve una persona. Está resuelto cuando existe el movimiento_fondo con ese camino y esa transacción: no hay un estado aparte que se pueda desincronizar. Retención: la misma que movimiento_fondo.",
+   "reglas": [
+    "uq_devolucion_sin_saldo_hecho",
+    "ck_devolucion_sin_saldo_falta"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "fondo_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "fondo_garantia",
+     "negocio": "Referencia por clave foránea a la entidad fondo_garantia.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a fondo_garantia, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "garantia"
+    },
+    {
+     "nombre": "camino",
+     "tipo": "VARCHAR(30)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa camino en el modelo de devolucion_sin_saldo.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(30), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "transaccion_devolucion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de transaccion devolucion en devolucion_sin_saldo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "monto",
+     "tipo": "DECIMAL(14,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Importe monetario principal de la transacción o concepto financiero.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "saldo_del_fondo",
+     "tipo": "DECIMAL(16,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa saldo del fondo en el modelo de devolucion_sin_saldo.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(16,2), obligatoria, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "correlation_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de correlation en devolucion_sin_saldo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "detectado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de detectado en devolucion_sin_saldo.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "fondo_id",
+      "tabla": "fondo_garantia",
+      "esquema": "garantia",
+      "columnaDestino": "id",
+      "restriccion": "fk_devolucion_sin_saldo_fondo_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de fondo_garantia. Reglas nombradas: uq_devolucion_sin_saldo_hecho, ck_devolucion_sin_saldo_falta.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 2,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "disolucion_anticipada",
    "esquema": "garantia",
    "tipo": "NEGOCIO",
@@ -38755,6 +38891,16 @@
      },
      {
       "columna": "fondo_id",
+      "tabla": "devolucion_sin_saldo",
+      "esquema": "garantia",
+      "columnaDestino": "id",
+      "restriccion": "fk_devolucion_sin_saldo_fondo_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "fondo_id",
       "tabla": "devolucion_fondo",
       "esquema": "garantia",
       "columnaDestino": "id",
@@ -38775,7 +38921,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo, nucleo_financiero.cuenta_contable. La referencian cobertura_incumplimiento, devolucion_fondo, movimiento_fondo.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo, nucleo_financiero.cuenta_contable. La referencian cobertura_incumplimiento, devolucion_fondo, devolucion_sin_saldo, movimiento_fondo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,

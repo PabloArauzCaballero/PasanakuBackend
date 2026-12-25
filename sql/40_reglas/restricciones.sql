@@ -3684,6 +3684,22 @@ DROP POLICY IF EXISTS pol_reverso_sin_recargo_alta ON reverso_sin_recargo;
 CREATE POLICY pol_reverso_sin_recargo_alta ON reverso_sin_recargo
   FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
 
+-- R-GAR-20 · la devolución que el fondo no pudo descontar porque ya había gastado esa plata. La escribe el sistema; la leen
+-- el sistema y los roles privilegiados (Tesorería decide quién cubre la diferencia). Append-only: ver scripts/modelo.py.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_sin_saldo_hecho
+  ON devolucion_sin_saldo (camino, transaccion_devolucion_id);
+ALTER TABLE devolucion_sin_saldo DROP CONSTRAINT IF EXISTS ck_devolucion_sin_saldo_falta;
+ALTER TABLE devolucion_sin_saldo
+  ADD CONSTRAINT ck_devolucion_sin_saldo_falta CHECK (monto > 0 AND saldo_del_fondo < monto);
+ALTER TABLE devolucion_sin_saldo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE devolucion_sin_saldo FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_devolucion_sin_saldo_lectura ON devolucion_sin_saldo;
+CREATE POLICY pol_devolucion_sin_saldo_lectura ON devolucion_sin_saldo
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema() OR fn_seg_rol_privilegiado());
+DROP POLICY IF EXISTS pol_devolucion_sin_saldo_alta ON devolucion_sin_saldo;
+CREATE POLICY pol_devolucion_sin_saldo_alta ON devolucion_sin_saldo
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
 -- R-GAR-16 · el descargo y su expediente (REV1-R3-03, regla 91.4). Las tres tablas hijas del expediente no tenían RLS:
 -- con svc_garantia y el contexto del imputado se podía `UPDATE descargo_participante SET estado = 'ACEPTADO'` (se
 -- auto-absolvía) y leer los descargos de todos los expedientes. Que «no se resuelve a sí mismo» viviera en un `if` del

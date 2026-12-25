@@ -4736,6 +4736,28 @@ Esa es la diferencia entre el pasanaku digital y el de cuaderno. En el tradicion
 | `motivo_retencion` | VARCHAR(200) | Atributo que representa motivo retencion en el modelo de `devolucion_fondo`. | VARCHAR(200), opcional. | NINGUNA |
 | `fecha` | TIMESTAMPTZ | Fecha calendario correspondiente al devengo o ejecución de la operación. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `devolucion_sin_saldo`
+
+**Qué es.** Un recargo por mora que ya se le devolvió a la persona, pero que el fondo no pudo descontar porque ya lo había gastado.
+
+**Para qué sirve.** Es la lista de pendientes de Tesorería: a la persona se le devolvió todo, y falta decidir quién cubre la diferencia del fondo.
+
+**Por qué existe.** Sin esto, el aviso de la devolución fallaba en cada intento hasta perderse en la cola muerta, y nadie sabía que el fondo contaba con plata que no tiene.
+
+**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `fondo_garantia`. Reglas nombradas: `uq_devolucion_sin_saldo_hecho`, `ck_devolucion_sin_saldo_falta`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `fondo_id` | UUID | Referencia por clave foránea a la entidad `fondo_garantia`. | UUID, obligatoria, referencia a `fondo_garantia`, índice b-tree. | NINGUNA |
+| `camino` | VARCHAR(30) | Atributo que representa camino en el modelo de `devolucion_sin_saldo`. | VARCHAR(30), obligatoria. | NINGUNA |
+| `transaccion_devolucion_id` | UUID | Identificador de referencia para el concepto de transaccion devolucion en `devolucion_sin_saldo`. | UUID, obligatoria. | NINGUNA |
+| `monto` | DECIMAL(14,2) | Importe monetario principal de la transacción o concepto financiero. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
+| `saldo_del_fondo` | DECIMAL(16,2) | Atributo que representa saldo del fondo en el modelo de `devolucion_sin_saldo`. | DECIMAL(16,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `correlation_id` | UUID | Identificador de referencia para el concepto de correlation en `devolucion_sin_saldo`. | UUID, obligatoria. | NINGUNA |
+| `detectado_en` | TIMESTAMPTZ | Marca temporal o fecha de detectado en `devolucion_sin_saldo`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `disolucion_anticipada`
 
 **Qué es.** El cierre del grupo antes de completar el ciclo, con la liquidación de todos.
@@ -4908,7 +4930,7 @@ La separación `saldoDisponible` / `saldoComprometido` es contabilidad prudente:
 
 **Casos de uso que la nombran.** CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-23 Cubrir un incumplimiento con el fondo · CU-26 Ejecutar el aval y subrogar la deuda · CU-29 Devolver los aportes del fondo de garantía · CU-67 Disolver el grupo anticipadamente (`consultarRecibidoPorParticipante`, `cerrarDisolucion`, `iniciarDisolucion`, `consultarMasaDelGrupo`)
 
-**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.grupo`, `nucleo_financiero.cuenta_contable`. La referencian `cobertura_incumplimiento`, `devolucion_fondo`, `movimiento_fondo`.
+**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.grupo`, `nucleo_financiero.cuenta_contable`. La referencian `cobertura_incumplimiento`, `devolucion_fondo`, `devolucion_sin_saldo`, `movimiento_fondo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

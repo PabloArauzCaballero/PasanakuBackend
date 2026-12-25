@@ -182,6 +182,7 @@ REVOKE UPDATE, DELETE ON erp.depreciacion_activo FROM svc_erp;
 REVOKE UPDATE, DELETE ON auditoria.despliegue_registrado FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON tarifas.devengo_comision FROM svc_tarifas;
 REVOKE UPDATE, DELETE ON inversiones.devengo_dpf FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON garantia.devolucion_sin_saldo FROM svc_garantia;
 REVOKE UPDATE, DELETE ON nucleo_financiero.discrepancia_proveedor FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON inversiones.distribucion_interes FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON cumplimiento.envio_regulatorio FROM svc_cumplimiento;

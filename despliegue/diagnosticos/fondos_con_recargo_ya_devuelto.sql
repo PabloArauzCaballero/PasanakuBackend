@@ -5,6 +5,7 @@
 -- SOLO LECTURA. La corre operaciones a mano con un rol que lea los tres esquemas (ningun servicio lo tiene ni lo debe
 -- tener). No corrige nada: si aparece una fila, se corrige con un ajuste aprobado por una persona, nunca con UPDATE.
 -- Uso:  psql -X -v ON_ERROR_STOP=1 -f fondos_con_recargo_ya_devuelto.sql
+-- Incluye lo que ya esta en garantia.devolucion_sin_saldo (R-GAR-20): esos fondos tambien cuentan plata que no tienen.
 -- Cero filas = ningun fondo afectado. Una devolucion hecha hace instantes puede aparecer mientras su evento esta en
 -- camino: repetir a los minutos antes de actuar. Solo identificadores e importes; ningun dato de personas.
 BEGIN TRANSACTION READ ONLY;

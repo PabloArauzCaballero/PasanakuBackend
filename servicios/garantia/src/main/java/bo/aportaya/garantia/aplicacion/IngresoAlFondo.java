@@ -1,5 +1,7 @@
 package bo.aportaya.garantia.aplicacion;
 
+import bo.aportaya.garantia.aplicacion.DescuentoDelRecargo.Camino;
+import bo.aportaya.garantia.aplicacion.DescuentoDelRecargo.Devuelto;
 import bo.aportaya.garantia.infraestructura.FondoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -8,7 +10,6 @@ import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
-import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
@@ -56,6 +57,8 @@ public class IngresoAlFondo {
         REEMBOLSADO,
         /** El reverso llego antes que su recargo (o es de una cuota comun): quedo guardado. */
         EN_ESPERA,
+        /** Hay que descontarlo y el fondo ya gasto esa plata: queda para que lo resuelva una persona (R-GAR-20). */
+        PENDIENTE_DE_TESORERIA,
         /** El recargo llego despues que su reverso: se anotaron los dos y el saldo no cambio. */
         ANOTADO_Y_REVERTIDO
     }
@@ -96,11 +99,13 @@ public class IngresoAlFondo {
     private final FondoRepositorio fondos;
     private final Reloj reloj;
     private final Consumidos consumidos = new Consumidos("garantia");
+    private final DescuentoDelRecargo descuento;
 
     public IngresoAlFondo(Datos datos, FondoRepositorio fondos, Reloj reloj) {
         this.datos = datos;
         this.fondos = fondos;
         this.reloj = reloj;
+        this.descuento = new DescuentoDelRecargo(fondos);
     }
 
     /**
@@ -109,23 +114,6 @@ public class IngresoAlFondo {
      */
     static String claveDelRecargo(UUID transaccionId) {
         return "RECARGO_MORA|TRANSACCION_BILLETERA|" + transaccionId;
-    }
-
-    /** La de una devolucion: la transaccion que saco la plata. Un reverso es uno por original; reembolsos puede haber varios. */
-    static String claveDelAjuste(Devolucion tipo, UUID transaccionId) {
-        return "AJUSTE_CONTABLE|" + tipo.name() + "|" + transaccionId;
-    }
-
-    /** Por que camino volvio la plata de un recargo. El nombre es la {@code referencia_tipo} del movimiento. */
-    enum Devolucion {
-        REVERSO_TRANSACCION("Reverso de un recargo por mora"),
-        REEMBOLSO("Reembolso de un recargo por mora");
-
-        private final String descripcion;
-
-        Devolucion(String descripcion) {
-            this.descripcion = descripcion;
-        }
     }
 
     @Transactional
@@ -141,7 +129,7 @@ public class IngresoAlFondo {
             if (!consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR)) {
                 return Resultado.DUPLICADO;
             }
-            return sumar(dsl, e.transaccionId(), e.grupoId(), e.monto());
+            return sumar(dsl, e.transaccionId(), e.grupoId(), e.monto(), e.correlationId());
         });
     }
 
@@ -168,15 +156,16 @@ public class IngresoAlFondo {
             if (!consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR_REVERSOS)) {
                 return Resultado.DUPLICADO;
             }
-            var recargo = anotado.get();
-            return ajustar(
-                            dsl,
-                            recargo.fondoId(),
-                            recargo.monto(),
-                            Devolucion.REVERSO_TRANSACCION,
-                            e.transaccionReversoId())
-                    ? Resultado.REVERTIDO
-                    : Resultado.DUPLICADO;
+            var devuelto = new Devuelto(
+                    Camino.REVERSO_TRANSACCION,
+                    e.transaccionReversoId(),
+                    anotado.get().monto(),
+                    e.correlationId());
+            return switch (descuento.aplicar(dsl, anotado.get().fondoId(), devuelto, ahora())) {
+                case HECHO -> Resultado.REVERTIDO;
+                case REPETIDO -> Resultado.DUPLICADO;
+                case SIN_SALDO -> Resultado.PENDIENTE_DE_TESORERIA;
+            };
         });
     }
 
@@ -196,18 +185,22 @@ public class IngresoAlFondo {
             if (!consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR_REEMBOLSOS)) {
                 return Resultado.DUPLICADO;
             }
-            sumar(dsl, e.transaccionOriginalId(), e.grupoId(), e.montoOriginal());
+            sumar(dsl, e.transaccionOriginalId(), e.grupoId(), e.montoOriginal(), e.correlationId());
             UUID fondoId = fondos.recargoAnotado(dsl, e.transaccionOriginalId())
                     .orElseThrow()
                     .fondoId();
-            return ajustar(dsl, fondoId, e.monto().monto(), Devolucion.REEMBOLSO, e.transaccionDevolucionId())
-                    ? Resultado.REEMBOLSADO
-                    : Resultado.DUPLICADO;
+            var devuelto = new Devuelto(
+                    Camino.REEMBOLSO, e.transaccionDevolucionId(), e.monto().monto(), e.correlationId());
+            return switch (descuento.aplicar(dsl, fondoId, devuelto, ahora())) {
+                case HECHO -> Resultado.REEMBOLSADO;
+                case REPETIDO -> Resultado.DUPLICADO;
+                case SIN_SALDO -> Resultado.PENDIENTE_DE_TESORERIA;
+            };
         });
     }
 
     /** Suma un recargo cobrado al fondo de su grupo. {@code DUPLICADO} si esa transaccion ya estaba sumada: no toca nada. */
-    private Resultado sumar(DSLContext dsl, UUID transaccionId, UUID grupoId, Dinero monto) {
+    private Resultado sumar(DSLContext dsl, UUID transaccionId, UUID grupoId, Dinero monto, UUID correlacion) {
         UUID fondoId = fondos.delGrupo(dsl, grupoId)
                 .orElseThrow(() -> new IllegalStateException(
                         "El grupo " + grupoId + " no tiene fondo de garantia: el ingreso queda pendiente."))
@@ -242,37 +235,15 @@ public class IngresoAlFondo {
         }
         var reversoPrevio = fondos.reversoSinRecargo(dsl, transaccionId);
         if (reversoPrevio.isPresent()) {
-            ajustar(dsl, fondo.id(), monto.monto(), Devolucion.REVERSO_TRANSACCION, reversoPrevio.get());
+            // Aca siempre alcanza: el recargo se acaba de sumar.
+            descuento.aplicar(
+                    dsl,
+                    fondo.id(),
+                    new Devuelto(Camino.REVERSO_TRANSACCION, reversoPrevio.get(), monto.monto(), correlacion),
+                    ahora());
             return Resultado.ANOTADO_Y_REVERTIDO;
         }
         return Resultado.ANOTADO;
-    }
-
-    /** Descuenta del fondo lo devuelto de un recargo. {@code false} si esa devolucion ya estaba descontada: no toca nada. */
-    private boolean ajustar(DSLContext dsl, UUID fondoId, BigDecimal importe, Devolucion tipo, UUID transaccionId) {
-        var fondo = fondos.bloquear(dsl, fondoId).orElseThrow();
-        Dinero monto = Dinero.de(importe, fondo.moneda());
-        // B-02 · R-GAR-14: igual que al anotar, el movimiento primero y con la clave del reverso.
-        var movimiento = fondos.registrarMovimiento(
-                dsl,
-                fondo.id(),
-                "AJUSTE_CONTABLE",
-                monto,
-                fondo.saldoDisponible().menos(monto),
-                tipo.name(),
-                transaccionId,
-                tipo.descripcion,
-                null,
-                claveDelAjuste(tipo, transaccionId),
-                ahora());
-        if (movimiento.isEmpty()) {
-            return false;
-        }
-        Dinero cero = Dinero.cero(fondo.moneda());
-        if (!fondos.moverSaldo(dsl, fondo.id(), cero.menos(monto), cero, fondo.version())) {
-            throw new IllegalStateException("El fondo " + fondo.id() + " cambio de version bajo candado.");
-        }
-        return true;
     }
 
     private OffsetDateTime ahora() {
