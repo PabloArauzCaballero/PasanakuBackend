@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../dominio/cu10_seguimiento_de_recarga.dart' show ahoraProvider;
+import '../../dominio/duda_anterior.dart';
 import '../../dominio/operacion_en_duda.dart';
 import 'textos_de_duda.dart';
 
@@ -68,6 +69,11 @@ class _ComprobarDudaAnteriorState extends ConsumerState<ComprobarDudaAnterior> {
       ResultadoDeLaDuda.noSalio => (
         TextosDeDuda.noSalio,
         TextosDeDuda.noSalioDetalle(importe),
+        Tono.info,
+      ),
+      ResultadoDeLaDuda.sinConfirmar => (
+        TextosDeDuda.sinConfirmar,
+        TextosDeDuda.sinConfirmarDetalle(importe),
         Tono.info,
       ),
       ResultadoDeLaDuda.sinSaber => (

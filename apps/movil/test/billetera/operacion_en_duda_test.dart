@@ -4,6 +4,7 @@ import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
 import 'package:aportaya_movil/dominio/cu10_seguimiento_de_recarga.dart'
     show ahoraProvider;
 import 'package:aportaya_movil/dominio/cu12_cobro_por_qr.dart';
+import 'package:aportaya_movil/dominio/operacion_en_duda.dart';
 import 'package:aportaya_movil/pantallas/billetera/pantalla_pagar_qr.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
@@ -17,8 +18,9 @@ import '../rendimiento/red_simulada.dart' show sesionConUsuario;
 
 /// H7.S1.M4 · cerrar la app con un pago en duda y volver a abrirla no paga dos veces. «Cerrar»
 /// destruye TODO lo que vive en memoria (árbol, proveedores y claves): solo queda el almacén del
-/// teléfono. El servidor es un DOBLE declarado que cumple el contrato 3.0.0: una clave ya usada
-/// devuelve el original sin evidencia, y sin evidencia no paga. Datos SINTÉTICOS.
+/// teléfono. El servidor es un DOBLE declarado que anota cada pago en el libro y **ejecuta aunque
+/// falte la evidencia**, como con el segundo factor apagado: volver a entrar no puede mandar nada.
+/// Datos SINTÉTICOS.
 const _cuenta = '334cc0fa-e284-49fa-82e3-7570015d12af';
 const _qr = '51759af8-db57-446a-875d-dc16e2ccd3f6';
 const _ana = 'b8000000-0000-4000-8000-0000000000a1';
@@ -26,6 +28,16 @@ const _beto = 'b8000000-0000-4000-8000-0000000000b2';
 final _contenido = 'PSNK1.${'a' * 22}.${'B' * 22}';
 
 Map<String, dynamic> _bs(String m) => {'monto': m, 'moneda': 'BOB'};
+
+Map<String, dynamic> _salida(DateTime cuando, {String monto = '45.00'}) => {
+  'id': '00000000-0000-4000-8000-000000000001',
+  'saldoDisponiblePosterior': _bs('305.00'),
+  'saldoRetenidoPosterior': _bs('0.00'),
+  'sentido': 'DEBITO',
+  'monto': _bs(monto),
+  'glosa': 'Pago en un negocio',
+  'registradoEn': cuando.toUtc().toIso8601String(),
+};
 
 enum _Corte {
   no,
@@ -39,6 +51,9 @@ enum _Corte {
   /// Nunca hay respuesta: la app se cierra esperando.
   colgado,
 
+  /// No llega nada, ni las lecturas.
+  sinRed,
+
   /// Contesta otra cosa, que no habla del pago (sesión vencida).
   sinSesion,
 }
@@ -49,11 +64,13 @@ void main() {
   late List<Map<String, dynamic>> recibidos;
   late _Corte corte;
   late DateTime ahora;
+  late List<Map<String, dynamic>> libro;
 
   setUp(() {
     telefono = AlmacenEnMemoria();
     cobros = {};
     recibidos = [];
+    libro = [];
     corte = _Corte.no;
     ahora = DateTime.utc(2026, 12, 25, 15);
   });
@@ -71,7 +88,9 @@ void main() {
       requestOptions: o,
       reason: 'corte del doble',
     );
-    if (corte == _Corte.antesDePagar) return h.reject(sinRed, true);
+    if (corte == _Corte.antesDePagar || corte == _Corte.sinRed) {
+      return h.reject(sinRed, true);
+    }
     if (corte == _Corte.colgado) return;
     if (corte == _Corte.sinSesion) {
       return h.reject(
@@ -88,20 +107,6 @@ void main() {
       );
     }
     if (!cobros.containsKey(clave)) {
-      if (cuerpo['evidenciaMfa'] == null) {
-        return h.reject(
-          DioException.badResponse(
-            statusCode: 422,
-            requestOptions: o,
-            response: Response(
-              requestOptions: o,
-              statusCode: 422,
-              data: {'codigo': 'AP-CU12-15', 'mensaje': 'x', 'trazaId': 't'},
-            ),
-          ),
-          true,
-        );
-      }
       cobros[clave] = {
         'transaccionId': '9be3b38c-85f5-4020-8e16-e3ac21d903ac',
         'qrId': _qr,
@@ -110,10 +115,41 @@ void main() {
         'saldoDespues': _bs('305.00'),
         'pagadoEn': '2026-12-25T15:00:00Z',
       };
+      libro.insert(0, _salida(ahora));
     }
     if (corte == _Corte.despuesDePagar) return h.reject(sinRed, true);
     h.resolve(
       Response(requestOptions: o, statusCode: 201, data: cobros[clave]),
+    );
+  }
+
+  void movimientos(RequestOptions o, RequestInterceptorHandler h) {
+    if (corte == _Corte.sinRed) {
+      return h.reject(
+        DioException.connectionError(requestOptions: o, reason: 'corte'),
+        true,
+      );
+    }
+    if (corte == _Corte.sinSesion) {
+      return h.reject(
+        DioException.badResponse(
+          statusCode: 403,
+          requestOptions: o,
+          response: Response(
+            requestOptions: o,
+            statusCode: 403,
+            data: {'codigo': 'AP-SEG-01', 'mensaje': 'x', 'trazaId': 't'},
+          ),
+        ),
+        true,
+      );
+    }
+    h.resolve(
+      Response(
+        requestOptions: o,
+        statusCode: 200,
+        data: {'cuentaId': _cuenta, 'movimientos': libro},
+      ),
     );
   }
 
@@ -125,8 +161,11 @@ void main() {
     dio.interceptors.insert(
       0,
       InterceptorsWrapper(
-        onRequest: (o, h) =>
-            o.path == '/billetera/qr/pagos' ? pagos(o, h) : h.next(o),
+        onRequest: (o, h) => switch (o.path) {
+          '/billetera/qr/pagos' => pagos(o, h),
+          '/billetera/$_cuenta/movimientos' => movimientos(o, h),
+          _ => h.next(o),
+        },
       ),
     );
     conSegundoFactor(adaptador, ahora: ahora);
@@ -220,7 +259,7 @@ void main() {
       expect(find.textContaining('45,00'), findsOneWidget);
       expect(pagar, findsNothing, reason: 'primero se cuenta cómo terminó');
       expect(cobros, hasLength(1));
-      expect(recibidos.last.containsKey('evidenciaMfa'), isFalse);
+      expect(recibidos, hasLength(1), reason: 'comprobar solo lee');
       expect(await guardado(), isNull);
       await t.tap(find.text('Seguir'));
       await asentar(t);
@@ -304,7 +343,7 @@ void main() {
   );
 
   testWidgets(
-    'límite: la app muere escribiendo el código → al volver paga sin avisos de algo que no pasó',
+    'límite: la app muere escribiendo el código → al volver dice que quedó sin confirmar y deja empezar de nuevo',
     (t) async {
       await abrirLaApp(t);
       await t.tap(pagar);
@@ -315,8 +354,13 @@ void main() {
 
       ahora = ahora.add(const Duration(minutes: 2));
       await abrirLaApp(t);
-      expect(find.textContaining('operación anterior'), findsNothing);
+      expect(
+        find.text('Tu operación anterior quedó sin confirmar'),
+        findsOneWidget,
+      );
       expect(await guardado(), isNull);
+      await t.tap(find.text('Seguir'));
+      await asentar(t);
       await pagarConCodigo(t);
       expect(cobros, hasLength(1));
     },
@@ -372,7 +416,7 @@ void main() {
       await pagarConCodigo(t);
       await cerrarLaApp(t);
 
-      corte = _Corte.antesDePagar;
+      corte = _Corte.sinRed;
       ahora = ahora.add(const Duration(hours: 1));
       await abrirLaApp(t);
       expect(find.textContaining('Todavía no sabemos'), findsOneWidget);
@@ -425,6 +469,65 @@ void main() {
       await asentar(t);
       expect(find.text('Tu operación anterior sí se hizo'), findsOneWidget);
       expect(cobros, hasLength(1));
+    },
+  );
+
+  testWidgets(
+    'inválido: se cerró escribiendo el código → al volver NO se ejecuta lo que nadie confirmó',
+    (t) async {
+      await abrirLaApp(t);
+      await t.tap(pagar);
+      await asentar(t);
+      final antesDeMandar = await guardado();
+      expect(antesDeMandar, contains('"mandada":false'));
+      await cerrarLaApp(t);
+      await telefono.guardar('operacion_en_duda_$_ana', antesDeMandar!);
+
+      ahora = ahora.add(const Duration(minutes: 2));
+      await abrirLaApp(t);
+      expect(recibidos, isEmpty);
+      expect(cobros, isEmpty);
+      expect(libro, isEmpty);
+      expect(find.textContaining('quedó sin confirmar'), findsOneWidget);
+    },
+  );
+
+  Future<void> conDudaDeHace(Duration hace) => telefono.guardar(
+    'operacion_en_duda_$_ana',
+    OperacionEnDuda(
+      ruta: '/billetera/qr/pagos',
+      cuerpo: {'cuentaOrigenId': _cuenta, 'monto': _bs('45.00')},
+      clave: _cuenta,
+      desde: ahora.subtract(hace),
+    ).texto,
+  );
+
+  testWidgets(
+    'límite: un pago igual pero ANTERIOR, o de otro importe, no es esta operación',
+    (t) async {
+      libro = [
+        _salida(ahora.subtract(const Duration(minutes: 1)), monto: '45.01'),
+        _salida(ahora.subtract(const Duration(minutes: 9))),
+      ];
+      await conDudaDeHace(const Duration(minutes: 5));
+      await abrirLaApp(t);
+      expect(find.text('Tu operación anterior no se hizo'), findsOneWidget);
+      expect(recibidos, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'límite: la lista vino llena y no llega hasta ese momento → no se afirma que no se hizo',
+    (t) async {
+      libro = [
+        for (var i = 0; i < 100; i++)
+          _salida(ahora.subtract(Duration(seconds: i)), monto: '1.00'),
+      ];
+      await conDudaDeHace(const Duration(minutes: 5));
+      await abrirLaApp(t);
+      expect(find.textContaining('Todavía no sabemos'), findsOneWidget);
+      expect(pagar, findsNothing);
+      expect(await guardado(), isNotNull);
     },
   );
 }
