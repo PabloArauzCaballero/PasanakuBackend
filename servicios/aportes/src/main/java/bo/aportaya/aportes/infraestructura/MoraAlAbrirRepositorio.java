@@ -25,7 +25,7 @@ import org.springframework.stereotype.Component;
  * nada: la fila ya esta {@code EN_MORA}. Los candados se toman en orden de {@code id} y con {@code FOR NO KEY UPDATE}
  * (R19-03): solo cambian {@code estado} y {@code version}, y un candado mas fuerte chocaba con el {@code KEY SHARE} que
  * toma el {@code INSERT} del recargo por la FK {@code obligacion_origen_id} (deadlock reproducido por REV-19). No toca
- * importes.
+ * importes. Una cuota con un pago esperando el debito no entra: la persona ya la pago, falta que se confirme.
  */
 @Component
 public class MoraAlAbrirRepositorio {
@@ -36,6 +36,9 @@ public class MoraAlAbrirRepositorio {
                AND o.estado IN ('PENDIENTE', 'PAGADO_PARCIAL')
                AND o.fecha_fin_gracia < ?
                AND o.saldo_pendiente > 0
+            """
+                    + PagoEnProcesoRepositorio.SIN_PAGO_EN_PROCESO
+                    + """
              ORDER BY o.id
                FOR NO KEY UPDATE)
             UPDATE aportes.obligacion_aporte o

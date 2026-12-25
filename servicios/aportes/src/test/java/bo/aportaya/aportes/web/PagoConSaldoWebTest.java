@@ -88,8 +88,8 @@ class PagoConSaldoWebTest {
         when(grupos.admisibilidad(DUENO, PERIODO))
                 .thenReturn(Optional.of(new HechosDeGrupos.Admisibilidad(true, true)));
         when(conSaldo.pagarConSaldo(anyString(), any(), any(), anyBoolean(), any(), any()))
-                .thenReturn(
-                        new CU21CobrarAporte.SalidaCobro(PAGO, OBLIGACION, "PAGADO", Dinero.cero(Moneda.BOB), true));
+                .thenReturn(new CU21CobrarAporte.SalidaCobro(
+                        PAGO, OBLIGACION, "PAGADO", Dinero.cero(Moneda.BOB), true, "ACREDITADO"));
     }
 
     private static MockHttpServletRequestBuilder conSaldo() {

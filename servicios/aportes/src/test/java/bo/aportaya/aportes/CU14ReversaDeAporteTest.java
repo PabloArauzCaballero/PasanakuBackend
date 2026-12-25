@@ -32,7 +32,7 @@ class CU14ReversaDeAporteTest extends BaseDeReversaDeAporte {
         assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("0.00");
         assertThat(pagosVigentes(c.obligacion())).isEqualByComparingTo(pagadoDe(c.obligacion()));
         assertThat(contar(
-                        "SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad = 'pago' AND entidad_id = ?",
+                        "SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad = 'pago' AND entidad_id = ? AND valor_nuevo->>'estado' = 'REVERSADO'",
                         c.pago()))
                 .isEqualTo(1);
         System.out.println("P-22 REVERSA | pago=" + c.pago() + " ACREDITADO -> " + estadoDelPago(c.pago())

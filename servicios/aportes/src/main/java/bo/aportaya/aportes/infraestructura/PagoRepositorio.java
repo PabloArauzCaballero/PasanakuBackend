@@ -18,8 +18,7 @@ public class PagoRepositorio {
 
     /**
      * F1.L1.M08 · R-BIL-30: el estado vigente de un pago es la ultima fila de su historial; sin historial, el
-     * de alta. Se usa sobre {@code FROM aportes.pago} sin alias.
-     */
+     * de alta. Se usa sobre {@code FROM aportes.pago} sin alias. */
     static final Field<String> ESTADO_VIGENTE = DSL.field(
             """
             COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h WHERE h.pago_id = pago.id \
@@ -37,6 +36,7 @@ public class PagoRepositorio {
             String referenciaProveedor,
             String claveIdempotencia,
             Optional<UUID> registradoPor,
+            String estado,
             OffsetDateTime ahora) {
 
         UUID id = UUID.randomUUID();
@@ -49,9 +49,11 @@ public class PagoRepositorio {
                 .set(DSL.field("monto_comision_proveedor", BigDecimal.class), comision.monto())
                 .set(DSL.field("monto_neto_acreditado", BigDecimal.class), neto.monto())
                 .set(DSL.field("canal", String.class), canal)
-                .set(DSL.field("estado", String.class), "ACREDITADO")
+                .set(DSL.field("estado", String.class), estado)
                 .set(DSL.field("fecha_hora_pago", OffsetDateTime.class), ahora)
-                .set(DSL.field("fecha_hora_acreditacion", OffsetDateTime.class), ahora)
+                .set(
+                        DSL.field("fecha_hora_acreditacion", OffsetDateTime.class),
+                        "ACREDITADO".equals(estado) ? ahora : null)
                 .set(DSL.field("referencia_proveedor", String.class), referenciaProveedor)
                 .set(DSL.field("registrado_por", UUID.class), registradoPor.orElse(null))
                 .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)
@@ -62,10 +64,8 @@ public class PagoRepositorio {
     /**
      * Busca el pago por la MISMA identidad que ampara {@code uq_pago_idem (obligacion_id, clave_idempotencia)}.
      *
-     * <p>Filtrar solo por {@code clave_idempotencia} (como hacia antes) es mas ancho que el indice: dos obligaciones distintas
-     * que por coincidencia usan la misma clave (una app movil que reusa un UUID de plantilla, dos participantes que piden el
-     * mismo instante) colisionaban en Java aunque la base las tenia por separado, y el segundo pago devolvia el {@code
-     * pagoId} del primero — la persona equivocada (hallazgo H1.S1, PLAN.md hallazgo C).
+     * <p>Filtrar solo por la clave (como hacia antes) es mas ancho que el indice: dos obligaciones con la misma clave (una app que
+     * reusa un UUID de plantilla) colisionaban en Java, y el segundo pago devolvia el del primero, de otra persona (H1.S1).
      */
     public Optional<UUID> porClaveIdempotencia(DSLContext dsl, UUID obligacionId, String clave) {
         return Optional.ofNullable(dsl.select(DSL.field("id", UUID.class))
