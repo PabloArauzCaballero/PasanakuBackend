@@ -39,3 +39,7 @@ backoffice rutas/sistemas: 73 archivos, 339 pruebas; lint y tipos sin errores; e
 
 == -h7 y -h8: frenadas ==
 SegregacionDeFuncionesTest > D6 · SUPER_ADMIN | COMPLIANCE_MANAGER | COMPLIANCE_ANALYST hereda los permisos de su equivalente FAILED
+
+== -h7 d9c0e0bac y -h8 76f36c433: con la decision sobre D6 ==
+-h8, identidad completa con --rerun: integrationTest 533 0 | test 267 0 | webTest 236 0 | contractTest 22 0 | testBarrido 4 0
+semilla dos veces: 323 concesiones; la segunda corrida no agrega

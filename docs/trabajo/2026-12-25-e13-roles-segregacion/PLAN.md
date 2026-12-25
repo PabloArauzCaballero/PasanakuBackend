@@ -64,8 +64,8 @@ superadministradores sin el sí del usuario.
 | H1.S3.M1 | Barrido que detecta rutas que piden un rol | Falla con una ruta nueva de ese tipo | `RutasPorRolContratoTest` | HECHO |
 | H1.S3.M2 | Conciliar separado de acreditar | Tesorería recibe 403 al conciliar; Contabilidad, al acreditar | `webTest` de núcleo, acordado con su dueña | TODO |
 | H1.S3.M3 | Resto de las rutas, por servicio y con su dueña | La lista del barrido queda vacía | `testBarrido` | A MEDIAS |
-| H1.S3.M4 | Cuatro rutas de `organizador` piden permiso | Entran los mismos roles que antes | `RutasConvertidasContratoTest` y `webTest` | BLOQUEADO |
-| H1.S3.M5 | Ocho rutas de `cumplimiento` piden permiso | Entran los mismos roles que antes | `RutasConvertidasContratoTest` y `webTest` | BLOQUEADO |
+| H1.S3.M4 | Cuatro rutas de `organizador` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
+| H1.S3.M5 | Ocho rutas de `cumplimiento` piden permiso | Entran los mismos roles que antes, más los equivalentes que decidió la orquestadora | `RutasConvertidasContratoTest` y `webTest` | HECHO |
 
 ## H2 — Se ve todo, enmascarado
 **CA:** Dado el administrador general, cuando abre cualquier pantalla, entonces carga y ningún dato personal o financiero viaja completo.
