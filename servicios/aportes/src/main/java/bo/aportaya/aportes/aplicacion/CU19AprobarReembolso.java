@@ -83,7 +83,7 @@ public class CU19AprobarReembolso {
                         CodigoError.de(19, 4), "Quien aprueba un reembolso no puede ser quien lo solicito.");
             }
             interes.exigirQueNoTengaParte(dsl, reembolso.pagoId(), titular, ctx.usuarioId());
-            if (pagos.ejecutadoPor(dsl, reembolsoId).isEmpty()) { // el reintento de uno ya hecho contesta lo de siempre
+            if (!"EJECUTADO".equals(reembolso.estado())) { // el reintento de uno ya hecho contesta lo de siempre
                 canales.exigir(CanalDelPagoRepositorio.de(dsl, reembolso.pagoId()));
             }
             // R8-23 · candado de la obligacion ANTES de ejecutar; la ejecucion exige el pago vigente en su escritura.

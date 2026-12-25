@@ -119,7 +119,8 @@ public class CU14ReversarTransaccion {
                 return solicitudes
                         .porClave(dsl, entrada.claveIdempotencia())
                         .map(s -> repetida(s, entrada, ctx))
-                        .orElseThrow(() -> noSeReversa("Esa transaccion ya tiene un reverso pendiente de autorizar."));
+                        .orElseThrow(() -> new ErrorDeNegocio(
+                                CodigoError.de(14, 1), "Esa transaccion ya tiene un reverso pendiente de autorizar."));
             }
             return new SalidaSolicitud(creada.get(), "SOLICITADA");
         });
