@@ -18,7 +18,7 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Un merge por cada una | cuatro merges, conflictos resueltos sin perder ninguna parte | `git log --merges` | HECHO |
 | H1.S1.M2 | Regenerar | catálogos, clientes y simulado sin deriva; verificadores sin fallas | generadores y verificadores | HECHO |
-| H1.S1.M3 | Backend entero | todos los servicios y la plataforma, 0 fallas (la 183 y #1130 tocan código común) | `check integrationTest contractTest` | TODO |
+| H1.S1.M3 | Backend entero | todos los servicios y la plataforma, 0 fallas (la 183 y #1130 tocan código común) | `check integrationTest contractTest` | A MEDIAS |
 | H1.S1.M4 | Frontend entero | etapa del CI, 0 fallas | etapa de frontend | TODO |
 | H1.S1.M5 | Sumar la corrida 4 | ídem sobre la unión | lo que toque | TODO |
 | H1.S1.M6 | CI del PR, con turno de F1 | verde | corrida del PR | TODO |
