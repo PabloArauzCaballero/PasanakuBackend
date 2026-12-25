@@ -1,0 +1,8 @@
+packages/ui, barra-de-filtros-navegacion.spec.ts, SIN el arreglo: 4 failed | 6 passed
+  (una de las 4 fallaba por el armado de la prueba: el arnes no escuchaba el «atras»; se corrigio antes de escribir el arreglo)
+packages/ui completo, con el arreglo: 272 passed (272); lint y typecheck con salida 0
+  (despues de esa corrida se reescribio una funcion por el lint: se repitieron las pruebas de la barra, salida 0)
+apps/backoffice: 1842 passed (1842); lint y typecheck con salida 0
+npx playwright test e2e/tableros-por-rol.e2e.ts --workers=1 --retries 0
+  con el arreglo, tres corridas: 17 passed en cada una
+  sin el arreglo: 1 failed, 16 passed; falla «buscar y tocar una fila enseguida abre la ficha...»
