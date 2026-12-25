@@ -271,6 +271,14 @@ resilience4j:
         failure-rate-threshold: 50
         wait-duration-in-open-state: 30s
         permitted-number-of-calls-in-half-open-state: 3
+      # publicidad.consultarFrenoDelSocio: abierto o sin respuesta, no sale plata de un negocio.
+      freno:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
       # MKT Ola 2: publicidad verExpedienteDeSocio / verPerfilDelPortal (razon social y NIT del socio, CU-149).
       datosDelSocio:
         sliding-window-type: COUNT_BASED

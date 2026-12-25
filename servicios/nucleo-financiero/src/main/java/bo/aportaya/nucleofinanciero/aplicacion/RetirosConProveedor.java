@@ -50,20 +50,26 @@ public class RetirosConProveedor {
     private final CU11RetirarSaldo retiros;
     private final ProveedorDeRetiros proveedor;
     private final RegistrarDiscrepancia discrepancias;
+    private final FrenoDelNegocio frenos;
 
     public RetirosConProveedor(
             CU11InstruirRetiro instrucciones,
             CU11RetirarSaldo retiros,
             ProveedorDeRetiros proveedor,
-            RegistrarDiscrepancia discrepancias) {
+            RegistrarDiscrepancia discrepancias,
+            FrenoDelNegocio frenos) {
         this.instrucciones = instrucciones;
         this.retiros = retiros;
         this.proveedor = proveedor;
         this.discrepancias = discrepancias;
+        this.frenos = frenos;
     }
 
     /** Pone la orden en camino: consulta, envia solo si el proveedor no la conoce, y consulta de nuevo. */
     public ResultadoDeRetiro despachar(UUID ordenId, ContextoSesion ctx) {
+        if ("AUTORIZADA".equals(instrucciones.ver(ordenId, ctx).estado())) {
+            frenos.exigirQuePuedaSalir(ordenId, ctx);
+        }
         var envio = instrucciones.preparar(ordenId, ctx);
         if (esTerminal(envio)) {
             return resolver(ordenId, ctx);

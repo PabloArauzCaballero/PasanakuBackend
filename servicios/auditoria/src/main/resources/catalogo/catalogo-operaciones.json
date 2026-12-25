@@ -59912,6 +59912,13 @@
           "descripcion": "Donde se paga el retiro. Nula si no hay ninguna, o si quien consulta no es ADMIN del socio."
         },
         {
+          "nombre": "enRevision",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que hay en la billetera mientras la cuenta esta en revision: no se puede retirar y `disponible` va en 0.00. Nula si no lo esta. No dice el motivo."
+        },
+        {
           "nombre": "calculadoEn",
           "tipo": "string (date-time)",
           "requerido": true,
@@ -59941,6 +59948,7 @@
       },
       "retirosHabilitados": true,
       "cuentaBancaria": "Ejemplo de texto",
+      "enRevision": "Ejemplo de texto",
       "calculadoEn": "2026-10-20T14:30:00Z"
     },
     "decisiones": [
@@ -60872,7 +60880,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU149-01 RETIROS_DESHABILITADOS · AP-CU149-03 CUENTA_DEL_NEGOCIO_NO_VERIFICADA",
+        "condicion": "AP-CU149-01 RETIROS_DESHABILITADOS · AP-CU149-03 CUENTA_DEL_NEGOCIO_NO_VERIFICADA · AP-CU149-06 CUENTA_EN_REVISION",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -60884,7 +60892,7 @@
       {
         "codigo": "HTTP_503",
         "http": 503,
-        "condicion": "AP-CU148-02 REPRESENTACION_NO_VERIFICABLE",
+        "condicion": "AP-CU148-02 REPRESENTACION_NO_VERIFICABLE · AP-CU149-07 RETIRO_SIN_CONFIRMAR",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

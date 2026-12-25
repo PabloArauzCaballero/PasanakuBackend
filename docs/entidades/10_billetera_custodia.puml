@@ -646,6 +646,8 @@ entity "cuenta_billetera" as ctabill {
   moneda : CHAR(3)
   estado : VARCHAR(25) <<CK, IDX>>
   nivel_debida_diligencia : VARCHAR(15) <<CK>>
+  freno_version : BIGINT <<NULL>>
+  frenada_en : TIMESTAMPTZ <<NULL>>
   saldo_disponible : DECIMAL(16,2)
   saldo_retenido : DECIMAL(16,2)
   saldo_total : DECIMAL(16,2) <<GENERATED>>

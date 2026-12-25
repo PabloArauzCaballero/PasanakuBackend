@@ -101,6 +101,7 @@ class BilleterasDeSocioControllerWebTest {
                 SaldoDeSocio.de(Dinero.de(disponible, Moneda.BOB), cero, cero, Dinero.de("45.00", Moneda.BOB)),
                 true,
                 OffsetDateTime.parse("2026-12-05T12:00:00Z"),
+                Optional.empty(),
                 Optional.empty());
     }
 

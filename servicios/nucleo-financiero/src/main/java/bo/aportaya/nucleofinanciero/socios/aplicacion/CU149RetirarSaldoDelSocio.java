@@ -3,12 +3,14 @@ package bo.aportaya.nucleofinanciero.socios.aplicacion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU40EvaluarLimites;
+import bo.aportaya.nucleofinanciero.aplicacion.FrenoDelNegocio;
 import bo.aportaya.nucleofinanciero.aplicacion.SolicitudDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor.Evidencia;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.nucleofinanciero.socios.dominio.CuentaDelNegocio;
+import bo.aportaya.nucleofinanciero.socios.dominio.FrenoDeSocios.Freno;
 import bo.aportaya.nucleofinanciero.socios.dominio.RetiroDelSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.RolDelSocio;
 import bo.aportaya.nucleofinanciero.socios.infraestructura.BilleteraDeSocioRepositorio;
@@ -58,6 +60,7 @@ public class CU149RetirarSaldoDelSocio {
     private final AccesoDeSocio acceso;
     private final BanderaDeRetirosDeSocio bandera;
     private final ConfirmacionDeRetiroDeSocio confirmacion;
+    private final FrenoDelNegocio frenos;
     private final CuentaBilleteraRepositorio cuentas;
     private final CuentaDelNegocioRepositorio cuentasDelNegocio;
     private final BilleteraDeSocioRepositorio libro;
@@ -71,6 +74,7 @@ public class CU149RetirarSaldoDelSocio {
             AccesoDeSocio acceso,
             BanderaDeRetirosDeSocio bandera,
             ConfirmacionDeRetiroDeSocio confirmacion,
+            FrenoDelNegocio frenos,
             CuentaBilleteraRepositorio cuentas,
             CuentaDelNegocioRepositorio cuentasDelNegocio,
             BilleteraDeSocioRepositorio libro,
@@ -88,6 +92,7 @@ public class CU149RetirarSaldoDelSocio {
         this.acceso = acceso;
         this.bandera = bandera;
         this.confirmacion = confirmacion;
+        this.frenos = frenos;
         this.cuentas = cuentas;
         this.cuentasDelNegocio = cuentasDelNegocio;
         this.libro = libro;
@@ -117,7 +122,8 @@ public class CU149RetirarSaldoDelSocio {
         var leido = lectura.execute(t -> preparar(socioId, monto, ctx));
         var retiro = new LigaduraDeRetiro(leido.cuenta(), leido.destino().id(), monto, clave);
         Optional<Evidencia> valida = confirmacion.validar(retiro, evidenciaMfa, ctx);
-        return escritura.execute(t -> solicitarEnTransaccion(socioId, retiro, valida, conEvidencia, ctx));
+        var freno = frenos.preguntar(socioId);
+        return escritura.execute(t -> solicitarEnTransaccion(socioId, retiro, valida, freno, conEvidencia, ctx));
     }
 
     private Preparado preparar(UUID socioId, Dinero monto, ContextoSesion ctx) {
@@ -139,6 +145,7 @@ public class CU149RetirarSaldoDelSocio {
             UUID socioId,
             LigaduraDeRetiro retiro,
             Optional<Evidencia> valida,
+            Optional<Freno> freno,
             boolean conEvidencia,
             ContextoSesion ctx) {
         Dinero monto = retiro.monto();
@@ -165,6 +172,7 @@ public class CU149RetirarSaldoDelSocio {
                             preparado.destino().verificada(),
                             preparado.destino().titularCoincide(),
                             preparado.destino().bloqueadoHasta()),
+                    dsl -> frenos.exigirLibre(dsl, preparado.cuenta(), socioId, freno),
                     ctx);
         } catch (ErrorDeNegocio e) {
             if (e.codigo().equals(CodigoError.de(149, 3))) {

@@ -82,9 +82,15 @@ public final class SolicitudDeRetiro {
      * <p>Diferencias con el de la persona, y nada mas: el titular se compara por socio (la cuenta del negocio es del
      * mismo socio y su titular coincide con la razon social y el NIT), y una cuenta del negocio que no esta VERIFICADO se
      * rechaza con AP-CU149-03 antes de las condiciones duras (la persona recibe AP-CU11-03 en ese caso).
+     *
+     * @param puedeSacar se llama con la billetera bloqueada y solo si el retiro es nuevo; lanza si no puede salir plata.
      */
     public CU11RetirarSaldo.SalidaRetiro solicitarDeSocio(
-            CU11RetirarSaldo.EntradaRetiro entrada, UUID socioId, DestinoDelSocio destino, ContextoSesion ctx) {
+            CU11RetirarSaldo.EntradaRetiro entrada,
+            UUID socioId,
+            DestinoDelSocio destino,
+            java.util.function.Consumer<org.jooq.DSLContext> puedeSacar,
+            ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(
                 ctx,
@@ -103,6 +109,7 @@ public final class SolicitudDeRetiro {
                                 orden.neto(),
                                 orden.retencionId().orElse(null));
                     }
+                    puedeSacar.accept(dsl);
                     if (!destino.verificada()) {
                         throw new ErrorDeNegocio(
                                 CodigoError.de(149, 3),

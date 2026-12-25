@@ -25,11 +25,13 @@ public class CU11InstruirRetiro {
 
     private final Datos datos;
     private final OrdenRetiroRepositorio ordenes;
+    private final FrenoDelNegocio frenos;
     private final Reloj reloj;
 
-    public CU11InstruirRetiro(Datos datos, OrdenRetiroRepositorio ordenes, Reloj reloj) {
+    public CU11InstruirRetiro(Datos datos, OrdenRetiroRepositorio ordenes, FrenoDelNegocio frenos, Reloj reloj) {
         this.datos = datos;
         this.ordenes = ordenes;
+        this.frenos = frenos;
         this.reloj = reloj;
     }
 
@@ -55,6 +57,7 @@ public class CU11InstruirRetiro {
                             CodigoError.de(11, 3),
                             "El destino se agrego hace poco: este retiro todavia no puede salir.");
                 }
+                frenos.exigirLibre(dsl, ordenId);
                 if (!ordenes.encajeCumplido(dsl, orden.neto().moneda().name())) {
                     throw new ErrorDeNegocio(
                             CodigoError.de(11, 6), "Con el encaje incumplido no salen retiros nuevos.");

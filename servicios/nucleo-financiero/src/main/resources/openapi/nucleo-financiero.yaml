@@ -1793,6 +1793,8 @@ paths:
   #   AP-CU149-03  CUENTA_DEL_NEGOCIO_NO_VERIFICADA · la cuenta no esta VERIFICADO
   #   AP-CU149-04  VERIFICA_QUIEN_REGISTRO      · cuatro ojos: quien registro la cuenta no la verifica
   #   AP-CU149-05  TITULAR_NO_ES_EL_SOCIO       · el titular declarado no coincide con la razon social y el NIT del socio
+  #   AP-CU149-06  CUENTA_EN_REVISION           · no sale plata; el mensaje no dice el motivo
+  #   AP-CU149-07  RETIRO_SIN_CONFIRMAR         · no se pudo comprobar la cuenta: no se movio nada, reintentable (503)
   #   registrarCuentaBancariaDeSocio por un usuario del socio exige step-up: AP-CU11-02 / AP-CU11-07 (H7 de R0 #620)
   # =====================================================================================================
 
@@ -1993,7 +1995,7 @@ paths:
               schema: { $ref: '#/components/schemas/RetiroDeSocio' }
         '404': { description: No representa al socio (o no existe) }
         '409':
-          description: AP-CU149-01 RETIROS_DESHABILITADOS · AP-CU149-03 CUENTA_DEL_NEGOCIO_NO_VERIFICADA
+          description: AP-CU149-01 RETIROS_DESHABILITADOS · AP-CU149-03 CUENTA_DEL_NEGOCIO_NO_VERIFICADA · AP-CU149-06 CUENTA_EN_REVISION
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -2007,7 +2009,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '503':
-          description: AP-CU148-02 REPRESENTACION_NO_VERIFICABLE
+          description: AP-CU148-02 REPRESENTACION_NO_VERIFICABLE · AP-CU149-07 RETIRO_SIN_CONFIRMAR
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -3079,6 +3081,11 @@ components:
         cuentaBancaria:
           description: Donde se paga el retiro. Nula si no hay ninguna, o si quien consulta no es ADMIN del socio.
           oneOf: [ { $ref: '#/components/schemas/CuentaBancariaDeSocio' }, { type: 'null' } ]
+        enRevision:
+          description: >-
+            Lo que hay en la billetera mientras la cuenta esta en revision: no se puede retirar y `disponible` va en 0.00. Nula
+            si no lo esta. No dice el motivo.
+          oneOf: [ { $ref: '#/components/schemas/Dinero' }, { type: 'null' } ]
         calculadoEn: { type: string, format: date-time }
     MovimientoDeSocio:
       type: object
