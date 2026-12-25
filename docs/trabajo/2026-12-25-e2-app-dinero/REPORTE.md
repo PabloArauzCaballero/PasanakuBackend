@@ -1,6 +1,6 @@
 # Reporte — E2: cargar, pagar, retirar e inicio rápido en la app
 
-> **AVANCE: 29 / 29 — 100,0 %.** Probado contra **dobles** del contrato, no contra el servidor. **Este cambio va después del de E1:** pagar por QR y retirar necesitan su nucleo-financiero 3.0.0. No se probó en un teléfono, con la cámara ni en TEST.
+> **AVANCE: 31 / 31 — 100,0 %.** Probado contra **dobles** del contrato, no contra el servidor. **Este cambio va después del de E1:** pagar por QR y retirar necesitan su nucleo-financiero 3.0.0. No se probó en un teléfono, con la cámara ni en TEST.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e2-app-dinero-20261225` (desde dev a1839f59)
 - Peldaño de evidencia: `TESTED` en la app (pruebas dirigidas, regresión, goldens y capturas miradas; servidor simulado). `VERIFIED` en el nginx (servidor real, gateway simulado) y en la bandera de la web (dos builds abiertas en Chromium). El trabajo queda en el más bajo: `TESTED`.
@@ -23,6 +23,8 @@
 | H6.S1.M3 | 126 capturas en 3 anchos y 2 temas, miradas y corregidas | `evidencia/critica-visual.md` | sin P0 ni P1 propio abierto |
 | H6.S1.M5 | Goldens que cambiaban a propósito, regenerados en Linux | `flutter test test/goldens` | PASS |
 | H6.S1.M6 | Prueba intermitente ajena, corregida: el logo se lee en diferido y cambia el alto de la banda (178 o 227 px), así que la primera captura salía de dos formas. Se precarga con el ayudante que ya existía; ninguna aserción cambió | `flutter test test/identidad/nota_de_custodia_visible_test.dart` ×3 | PASS |
+| H6.S1.M7 | P1 de la revisión: con un pago en duda, un 401, 403 o 409 hacía decir «El pago no se hizo» y soltaba la clave. Ahora la suelta solo una lista cerrada de códigos, en las cinco operaciones con plata | `flutter test test/unidad/clave_en_la_duda_test.dart test/billetera/pagar_con_qr_test.dart` | PASS (antes: 35 fallas) · tabla más abajo |
+| H6.S1.M8 | gitleaks marcaba como secreto la clave de ejemplo del RFC 6455 en la prueba de nginx | `bash apps/movil/docker/probar-nginx.sh` | PASS |
 | H6.S1.M4 | PR a `dev` | enlace en «PR» | abierto |
 
 ## A medias
@@ -47,7 +49,7 @@ $ dart analyze --fatal-infos lib test                             → No issues 
 $ python3 scripts/verificar_frontend.py movil                     → TODO OK
 $ flutter test test/{unidad,widget,contrato,identidad,pasanaku,billetera,navegacion,alianzas,a11y,
     dominio,conversaciones,notificaciones,rendimiento} --dart-define=PAGOS_DE_PRUEBA=true
-2003 ok 0 fallas
+2062 ok 0 fallas
 $ flutter test test/goldens --dart-define=PAGOS_DE_PRUEBA=true     (Linux, sin --update-goldens)
 492 ok 0 fallas
 $ flutter test test/capturas/e2_dinero_capturas_test.dart --update-goldens
@@ -58,9 +60,29 @@ $ bash scripts/ci/sin_capturas.sh                                 → OK, ningun
 - Latencia, red simulada de 150 ms por llamada y 6 grupos: `/grupos/participaciones` 2 → 1; movimientos pedidos a los 310 → 160 ms; el saldo sigue a los 300 ms.
 - Capturas: galería privada del usuario, sin versionar: https://claude.ai/artifact/YQnQcntbQ4sdsyAmgxayL2 (la comparte su dueño). Crítica: `evidencia/critica-visual.md`. Se regeneran con `apps/movil/test/capturas/e2_dinero_capturas_test.dart`.
 
+### Qué responde cada servicio y qué hace la app con la clave
+Relevado en los contratos y en el código (`comun-web`, `aportes`, `publicidad`, `nucleo-financiero` de E1). La lista vive en `lib/dominio/rechazos_definitivos.dart`.
+
+| Respuesta | Quién la da | Qué significa | La clave |
+|---|---|---|---|
+| `409 AP-CU00-02` | `comun-web`, todos los servicios con idempotencia persistida | La misma operación sigue en proceso | Se conserva |
+| `409 AP-CU00-01`, `AP-CU11-13`, `AP-CU12-06`, `AP-CU139-08` | `comun-web`, retiro, QR, compra | La clave ya identifica otra operación: hay una | Se conserva |
+| `409 AP-BD-*` | `comun-web` | Choque en la base; un duplicado puede ser el primer intento | Se conserva |
+| `401 AP-SES-01`, `403 AP-SEG-01`, `429 AP-LIM-01` | todos | No hablan de la operación | Se conserva |
+| `AP-CU21-07/08/09/12` | `aportes` | «No pude verificarlo»; `21-07` se evalúa **antes** de mirar si ya se pagó | Se conserva |
+| `AP-CU11-15/18`, `AP-CU12-12/14` | `nucleo-financiero` | «No pude verificarlo»; nada se movió en ese intento | Se conserva |
+| `503 AP-CU139-09`, 5xx, corte | `publicidad`, todos | Sin resultado | Se conserva |
+| `AP-VAL-01..04` | `comun-web` | No pasó la validación: no se ejecutó | Se suelta |
+| `AP-CU10-01..08` | recarga | Rechazo de negocio | Se suelta |
+| `AP-CU11-01..07, 10..12`, `AP-CU24-02` | retiro | Rechazo de negocio; el retiro mira antes si ya existe | Se suelta |
+| `AP-CU12-01..05, 07..11, 13, 15, 16` | transferencia y QR | Rechazo de negocio; el QR mira antes si ya se pagó | Se suelta |
+| `AP-CU21-01..06, 10, 11` | cuota | Rechazo de negocio | Se suelta |
+| `AP-CU139-01..05, 10` | compra | Rechazo de negocio | Se suelta |
+| Cualquier otro código, o sin código | — | La app no lo conoce | Se conserva |
+
 ### Dinero (regla 91.6)
 1. **Asientos:** no los genera la app; son de E1. Acá no se probó ninguno.
-2. **Idempotencia:** ante un corte, «Comprobar el pago» repite la **misma** clave, y un rechazo la libera (`pagar_con_qr_test.dart`, casos «se corta al pagar» y «rechazo del negocio»). Que el servidor no duplique es de E1.
+2. **Idempotencia:** ante un corte, «Comprobar el pago» repite la **misma** clave, y solo un rechazo de una lista cerrada la libera (`pagar_con_qr_test.dart`, `clave_en_la_duda_test.dart`). Que el servidor no duplique es de E1.
 3. **Cuadre:** la app no suma saldos. Después de cargar, pagar o retirar lo vuelve a leer del servidor. «Después de pagar te queda» es una resta en centavos enteros, solo informativa.
 4. **Reversa:** un retiro rechazado muestra el monto entero que volvió, sin costo (`seguimiento_de_retiro_test.dart`).
 5. **Redondeo:** ninguno; los importes viajan como la cadena decimal del servidor.

@@ -21,7 +21,7 @@ abstract final class TextosDePago {
   static const seDebitaAlInstante =
       'Te pedimos un código y se paga al instante. No se puede deshacer desde la app.';
   static String pagasA(String? quien, String cuenta) => quien == null
-      ? 'Le pagás a la cuenta $cuenta'
+      ? 'Sin nombre: confirmá que la cuenta sea $cuenta'
       : 'Le pagás a $quien · $cuenta';
   static String pagarImporte(String importe) => 'Pagar $importe';
 

@@ -3,7 +3,7 @@ $ dart analyze --fatal-infos lib test                             → No issues 
 $ python3 scripts/verificar_frontend.py movil                     → TODO OK
 $ flutter test test/{unidad,widget,contrato,identidad,pasanaku,billetera,navegacion,alianzas,a11y,
     dominio,conversaciones,notificaciones,rendimiento} --dart-define=PAGOS_DE_PRUEBA=true
-2003 ok 0 fallas
+2062 ok 0 fallas
 $ flutter test test/goldens --dart-define=PAGOS_DE_PRUEBA=true     (Linux, sin --update-goldens)
 492 ok 0 fallas
 $ flutter test test/capturas/e2_dinero_capturas_test.dart --update-goldens

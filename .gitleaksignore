@@ -836,3 +836,7 @@ ca441edb496aed4616e3615709054df363bd7d12:servicios/notificaciones/src/test/java/
 18b6e400a55b91c7e5eb2104ba5d159b21302cc3:docs/trabajo/2026-12-09-dec3-campania-recarga/evidencia/h7s2m1-capturas-resumen.txt:generic-api-key:2
 18b6e400a55b91c7e5eb2104ba5d159b21302cc3:docs/trabajo/2026-12-09-dec3-campania-recarga/evidencia/h7s2m1-capturas-resumen.txt:generic-api-key:3
 18b6e400a55b91c7e5eb2104ba5d159b21302cc3:docs/trabajo/2026-12-09-dec3-campania-recarga/evidencia/h7s2m1-capturas-resumen.txt:generic-api-key:4
+
+# E2 dinero en la app (PR #980): clave de EJEMPLO publicada en el RFC 6455 §1.3 para el saludo de WebSocket, usada en una prueba
+# local de nginx. No es una credencial; el head ya la genera al azar, el valor solo vive en el commit intermedio.
+ba2b088f70d06bc1408a970f8adb0948dcc100c9:apps/movil/docker/probar-nginx.sh:generic-api-key:89

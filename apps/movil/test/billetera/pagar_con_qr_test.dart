@@ -58,6 +58,9 @@ class _Banco {
 
   /// Cuántos pagos se corta la red antes de responder.
   int cortes = 0;
+
+  /// Lo que responden los pagos siguientes, en orden, antes de la respuesta normal.
+  final antes = <(int, String)>[];
   String disponible = '350.00';
   late DioAdapter adaptador;
 
@@ -104,6 +107,21 @@ class _Banco {
                 true,
               );
             }
+          }
+          if (o.path == '/billetera/qr/pagos' && antes.isNotEmpty) {
+            final (estado, codigo) = antes.removeAt(0);
+            return h.reject(
+              DioException.badResponse(
+                statusCode: estado,
+                requestOptions: o,
+                response: Response(
+                  requestOptions: o,
+                  statusCode: estado,
+                  data: _error(codigo),
+                ),
+              ),
+              true,
+            );
           }
           h.next(o);
         },
@@ -419,4 +437,59 @@ void main() {
       expect(find.text('Pagar Bs 45,00'), findsOneWidget);
     },
   );
+
+  for (final (estado, codigo) in [
+    (401, 'AP-SES-01'),
+    (403, 'AP-SEG-01'),
+    (429, 'AP-LIM-01'),
+    (409, 'AP-CU00-02'),
+    (422, 'AP-CU12-12'),
+    (422, 'AP-XX99-99'),
+  ]) {
+    testWidgets(
+      'inválido: en duda, un $estado $codigo al comprobar no la resuelve: sigue en duda, misma clave',
+      (t) async {
+        final b = _Banco(t)..cortes = 1;
+        await b.montar(
+          leido: _leido(monto: null),
+          respuesta: (201, _pagado(monto: '12.50')),
+        );
+        await teclearMonto(t, '12,50');
+        await t.pump();
+        await b.pagar();
+        b.antes.add((estado, codigo));
+        await t.tap(find.text('Comprobar el pago'));
+        await asentar(t);
+        expect(find.text('El pago no se hizo'), findsNothing);
+        expect(find.text('No sabemos si el pago salió'), findsOneWidget);
+        await t.tap(find.text('Comprobar el pago'));
+        await asentar(t);
+        expect(b.pagos, hasLength(3));
+        expect({for (final p in b.pagos) p.clave}, hasLength(1));
+        expect(b.desafios, hasLength(1));
+        expect(find.text('Pago hecho'), findsOneWidget);
+      },
+    );
+  }
+
+  testWidgets(
+    'límite: una sesión vencida en el PRIMER intento no es una duda: no se pagó',
+    (t) async {
+      final b = _Banco(t)..antes.add((401, 'AP-SES-01'));
+      await b.montar();
+      await b.pagar();
+      expect(find.text('El pago no se hizo'), findsOneWidget);
+      expect(find.text('No sabemos si el pago salió'), findsNothing);
+    },
+  );
+
+  testWidgets('inválido: «sigue en proceso» en el primer intento es una duda', (
+    t,
+  ) async {
+    final b = _Banco(t)..antes.add((409, 'AP-CU00-02'));
+    await b.montar();
+    await b.pagar();
+    expect(find.text('No sabemos si el pago salió'), findsOneWidget);
+    expect(find.text('El pago no se hizo'), findsNothing);
+  });
 }
