@@ -36,7 +36,7 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | ADR-096: dónde vive cada parte y cómo se enlaza el asiento | Justifica no crear servicio con la regla 98.7 | `python3 scripts/verificar_boveda.py` → sin errores | HECHO |
-| H2.S1.M2 | Pacto del hecho contable con E15 | Esquema y pacto validan los tres niveles: correcto, límite e inválido | prueba de contrato de `erp` → verde | TODO |
+| H2.S1.M2 | Pacto del hecho contable con E15 | Esquema y pacto validan los tres niveles: correcto, límite e inválido | prueba de contrato de `erp` → verde | HECHO |
 
 ### H2.S2 — Servidor y base
 **CA:** ninguna de las fallas 3 a 6 del inventario se puede repetir. **DoD:** `./gradlew :servicios:erp:check` en verde. **Estado:** TODO
@@ -53,9 +53,10 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S2.M11 | Comparar normalizados el número de factura, el documento del proveedor y el comprobante | Mismo número escrito distinto → rechazo por la base | mismo comando → verde | TODO |
 | H2.S2.M12 | Pedir una firma extra por encima del tope configurable | Sin tope cargado → siempre se pide | mismo comando → verde | TODO |
 | H2.S2.M13 | Bloquear el período al registrar y al cerrar | Documento y cierre simultáneos → nunca queda un documento en un mes cerrado | `--tests '*CU100*'` → verde | TODO |
+| H2.S2.M14 | Aceptar compras solo en bolivianos y con dos decimales, hasta tener tipo de cambio | Orden o factura en USD, o con tres decimales → 422 | mismo comando → verde | TODO |
 | H2.S2.M9 | Anular un pago con un documento de anulación | Dos anulaciones simultáneas → entra una; la factura recupera su saldo | mismo comando → verde | TODO |
 | H2.S2.M10 | Volver a cargar una factura anulada con el mismo número | Con la anterior vigente → rechazo; anulada → corrección | mismo comando → verde | TODO |
-| H2.S2.M8 | Enlazar documento y asiento en los dos sentidos | El mismo aviso dos veces deja un enlace | prueba del consumidor → verde | TODO |
+| H2.S2.M8 | Enlazar documento y asiento en los dos sentidos | El mismo aviso dos veces deja un enlace | prueba del consumidor → verde | HECHO |
 
 ### H2.S3 — Pantallas
 **CA:** cada rol termina su paso sin pedir un identificador. **DoD:** recorrido con servicios reales y capturas en tres anchos y dos temas, miradas. **Estado:** TODO

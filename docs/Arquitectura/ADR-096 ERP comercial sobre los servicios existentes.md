@@ -48,8 +48,10 @@ aprobación ni el asiento. ADR-057 y ADR-065 ya ubicaron al negocio en `publicid
    La firma extra se pide por encima de un tope configurable. **Sin tope cargado, se pide siempre**: una compra necesita entonces
    cuatro personas. Un documento viejo sin autor conocido no se aprueba ni se paga; se anula entre dos personas, una lo pide y otra
    lo confirma, y se carga de nuevo.
-5. **Importe con su moneda.** Un pago va en la moneda de su factura, y una factura, en la de su orden. Nunca se suman monedas
-   distintas. En compras no hay reparto ni redondeo: los importes entran con dos decimales y se restan exactos.
+5. **Importe con su moneda, y por ahora solo en bolivianos.** El plan de cuentas no tiene cuentas en dólares y el libro las
+   rechaza. Una orden o una factura en otra moneda se rechaza al cargarla, hasta que Contabilidad defina el tipo de cambio, su
+   fecha, su fuente y la cuenta de la diferencia. El hecho lleva siempre su moneda. No hay reparto ni redondeo: un importe con más
+   de dos decimales se rechaza, y el detalle de un hecho suma exactamente su total.
 6. **Lo que depende de Contabilidad es configurable y se marca provisorio.** En producción no arranca sin su confirmación.
 
 ### Comprar y pagar: casos que la base tiene que sostener
@@ -69,6 +71,17 @@ aprobación ni el asiento. ADR-057 y ADR-065 ya ubicaron al negocio en `publicid
 | El asiento falla o demora | El documento vale y dice «Todavía sin asiento». Aparece en el control contable (ADR-091), y cerrar el mes lo exige resuelto |
 
 La aprobación, la firma extra y la anulación son **una sola por documento**, con índice único.
+
+### El asiento: lo que puede salir mal
+
+| Caso | Qué pasa |
+| --- | --- |
+| Un pago anulado como «Nunca salió» espera confirmación | **Sigue contando como pagado** hasta que la segunda persona confirme. Mientras tanto no se puede volver a pagar |
+| El libro rechaza el hecho porque falta una cuenta | Queda en la cola de fallidos. Se reprocesa el mismo hecho, con la misma clave: no duplica |
+| La anulación llega antes que su original | Espera en el libro. Pasado un plazo configurable, aparece en el control contable como pendiente |
+| Documentos anteriores al motor | Se ven como «Anterior a la contabilidad automática», no como un error. Contabilidad decide si se asientan o entran como saldo inicial |
+
+**Fuera de esta entrega:** notas de crédito y anulaciones parciales. Se anula por el total.
 
 ## Motivo
 
