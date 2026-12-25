@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests *CU14* --tests *CUPactosDelRecargo* :servicios:aportes:integrationTest --tests *CU14* :servicios:garantia:integrationTest --tests *ArranqueConEventos* --tests *Reverso*
+nucleo-financiero integrationTest 135 fallos 0 salteadas 0 2026-12-25T19:38:27.769Z
+nucleo-financiero test 5 fallos 0 salteadas 0 2026-12-25T19:36:16.363Z
+aportes integrationTest 27 fallos 0 salteadas 0 2026-12-25T19:38:49.164Z
+aportes test 12 fallos 0 salteadas 0 2026-12-25T19:36:02.723Z
+garantia integrationTest 14 fallos 0 salteadas 0 2026-12-25T19:39:28.673Z
+garantia test 10 fallos 0 salteadas 0 2026-12-25T19:35:59.776Z

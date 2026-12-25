@@ -57,6 +57,9 @@ final class EventosDelReverso {
         // Cual de los pagos de la cuota se devolvio: puede haber dos del mismo importe.
         original.pagoId().ifPresent(id -> carga.put("pagoId", id.toString()));
         contraAsiento.ifPresent(id -> carga.put("asientoContraId", id.toString()));
+        // Quien lo pidio y quien lo autorizo, solo identificadores: dos personas distintas (AP-CU14-02).
+        carga.put("solicitadaPor", solicitud.solicitadaPor().toString());
+        carga.put("autorizadaPor", ctx.usuarioId().toString());
         return new EventoDominio(
                 "nucleo_financiero.transaccion_reversada",
                 "reverso_transaccion",

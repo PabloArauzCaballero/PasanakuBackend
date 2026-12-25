@@ -59,6 +59,16 @@ class CU14PactoConAportesTest extends BaseDeReparto {
                 .as(campo)
                 .isTrue());
 
+        // Quien lo pidio y quien lo autorizo: identificadores de dos personas distintas, los mismos de la solicitud.
+        var solicitud = dslFixtura.fetchOne(
+                "SELECT solicitada_por, autorizada_por FROM nucleo_financiero.solicitud_reverso WHERE transaccion_original_id = ?",
+                transaccion("aporte-cobrado:" + pago.pagoId()));
+        assertThat(aviso.path("solicitadaPor").asText())
+                .isEqualTo(solicitud.get("solicitada_por", UUID.class).toString());
+        assertThat(aviso.path("autorizadaPor").asText())
+                .isEqualTo(solicitud.get("autorizada_por", UUID.class).toString())
+                .isNotEqualTo(aviso.path("solicitadaPor").asText());
+
         // La plata volvio y el mayor cuadra: el contra-asiento deja en cero cada cuenta que toco el aporte.
         assertThat(saldoDelLibro(quien.billetera())).isEqualByComparingTo("900.00");
         var cuentas = dslFixtura.fetch(
