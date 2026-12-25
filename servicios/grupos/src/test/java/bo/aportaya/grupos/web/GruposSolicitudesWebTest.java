@@ -135,7 +135,8 @@ class GruposSolicitudesWebTest {
         }
 
         @Test
-        @DisplayName("CU-68 · 200: backoffice (SOLICITUD_INGRESO_RESOLVER) rechaza con motivo sin propuesta del organizador")
+        @DisplayName(
+                "CU-68 · 200: backoffice (SOLICITUD_INGRESO_RESOLVER) rechaza con motivo sin propuesta del organizador")
         void backofficeDecide() throws Exception {
             when(cu68Decision.solicitante(org.mockito.ArgumentMatchers.eq(solicitud), any()))
                     .thenReturn(java.util.UUID.randomUUID());

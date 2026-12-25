@@ -67,7 +67,8 @@ describe('menú del backoffice', () => {
     // `ver:operacion` por CUSTODIA_CONCILIAR, sin AUDITORIA_LEER ni los permisos finos: ninguna pestaña de Operación abre.
     expect(textos(sesion(['CUSTODIA_CONCILIAR']))).toEqual([])
     // Con AUDITORIA_LEER abre custodia y cierres, que son de Operación: no aparece una «Contabilidad» que no tiene.
-    expect(textos(sesion(['CUSTODIA_CONCILIAR', 'AUDITORIA_LEER']))).toEqual(['Operación'])
+    // Y Configuración, por Reportes.
+    expect(textos(sesion(['CUSTODIA_CONCILIAR', 'AUDITORIA_LEER']))).toEqual(['Operación', 'Configuración'])
     expect(cumple([{ permisos: [], roles: [] }], sesion(['CUSTODIA_CONCILIAR']))).toBe(false)
     expect(cumple([{ roles: ['PLATAFORMA'] }], sesion([], ''))).toBe(false)
   })

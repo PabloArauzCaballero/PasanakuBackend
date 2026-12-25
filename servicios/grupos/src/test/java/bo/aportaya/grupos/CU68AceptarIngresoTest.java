@@ -225,8 +225,8 @@ class CU68AceptarIngresoTest extends BaseDeCU68 {
     @DisplayName("rechaza: backoffice no decide sobre un grupo en el que participa u organiza, aunque tenga el permiso")
     void backofficeQueEsParteDelGrupo() {
         UUID[] a = armar(true);
-        assertThatThrownBy(() -> transaccion.execute(e -> decidirCU()
-                        .decidir(a[3], true, null, new java.math.BigDecimal("700"), backoffice(a[1]))))
+        assertThatThrownBy(() -> transaccion.execute(
+                        e -> decidirCU().decidir(a[3], true, null, new java.math.BigDecimal("700"), backoffice(a[1]))))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("Participás en este grupo");
         assertThat(dslFixtura

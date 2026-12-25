@@ -60,7 +60,8 @@ class RecaudoDiarioWebTest {
     }
 
     @Test
-    @DisplayName("200: quien tiene AUDITORIA_LEER recibe los totales por moneda como cadena al centavo y la zona del corte")
+    @DisplayName(
+            "200: quien tiene AUDITORIA_LEER recibe los totales por moneda como cadena al centavo y la zona del corte")
     void contabilidadLee() throws Exception {
         when(recaudosDiarios.ejecutar(eq(DIA), any())).thenReturn(unDia());
 

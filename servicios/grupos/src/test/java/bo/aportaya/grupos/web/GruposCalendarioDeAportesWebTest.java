@@ -202,7 +202,8 @@ class GruposCalendarioDeAportesWebTest {
     @Test
     @DisplayName("el calendario solo se lee: no hay POST que lo escriba")
     void soloLectura() throws Exception {
-        mvc.perform(post(RUTA, PERIODO).with(Sesiones.como("OBLIGACIONES_GENERAR"))).andExpect(status().is4xxClientError());
+        mvc.perform(post(RUTA, PERIODO).with(Sesiones.como("OBLIGACIONES_GENERAR")))
+                .andExpect(status().is4xxClientError());
         verifyNoInteractions(consultas);
     }
 }

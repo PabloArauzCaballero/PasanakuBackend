@@ -49,7 +49,8 @@ class InversionesAnalisisWebTest extends BaseWebInversiones {
     private static final String SIMULACION = "{" + MONTO + ",\"horizonteDias\":365}";
 
     @Test
-    @DisplayName("CU-123 · el devengo exige INVERSIONES_PROCESAR y una fecha del contrato, y la clave llega a la corrida")
+    @DisplayName(
+            "CU-123 · el devengo exige INVERSIONES_PROCESAR y una fecha del contrato, y la clave llega a la corrida")
     void devengo() throws Exception {
         when(operaciones.devengar(any(), any(), any(), any()))
                 .thenReturn(Map.of("fecha", "2026-10-12", "devengadas", "3", "yaDevengadas", "1", "total", "12.34"));

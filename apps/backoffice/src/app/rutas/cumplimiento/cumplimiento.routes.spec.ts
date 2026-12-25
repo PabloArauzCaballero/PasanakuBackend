@@ -28,11 +28,15 @@ async function navegar(url: string, permisos: string[]): Promise<string> {
 
 describe('rutasCumplimiento · el listado no tapa la ruta de su detalle', () => {
   it.each([
-    ['/cumplimiento/casos/caso-1', ['VERIFICACION_RESOLVER']],
     ['/cumplimiento/alertas/alerta-1', ['VERIFICACION_RESOLVER']],
     ['/cumplimiento/actas/acta-1', ['VERIFICACION_RESOLVER']],
   ])('%s se abre sin el permiso del listado', async (url, permisos) => {
     expect(await navegar(url, permisos)).toBe(url)
+  })
+
+  it('la ficha de un caso pide el permiso que el servidor exige para leerlo', async () => {
+    expect(await navegar('/cumplimiento/casos/caso-1', ['CUMPLIMIENTO_CASOS'])).toBe('/cumplimiento/casos/caso-1')
+    expect(await navegar('/cumplimiento/casos/caso-1', ['VERIFICACION_RESOLVER'])).toBe('/tablero')
   })
 
   it('el listado sin su permiso sigue redirigiendo al tablero', async () => {

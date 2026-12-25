@@ -137,8 +137,7 @@ class PagosSimuladosWebTest {
     }
 
     @Test
-    @DisplayName(
-            "invalido · lote y listado: sin sesion 401; roles que no son PAGO_SIMULAR 403 (participante incluido)")
+    @DisplayName("invalido · lote y listado: sin sesion 401; roles que no son PAGO_SIMULAR 403 (participante incluido)")
     void loteAutorizacionNegativa() throws Exception {
         String cuerpo = "{\"periodoId\":\"" + PERIODO + "\",\"alcance\":\"TODOS\"}";
         mvc.perform(post(LOTE).contentType(MediaType.APPLICATION_JSON).content(cuerpo))
