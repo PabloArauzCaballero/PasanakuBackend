@@ -59,6 +59,8 @@ HECHO significa ataque ejecutado, no defensa correcta. El detalle se comparte so
 | H3.S1.M14 | E13, segunda persona para dar un rol en 6d7af26e2 | Veredicto enviado | Diez ataques al caso de uso → no aprobado, detalle reservado | HECHO |
 | H3.S1.M15 | E16, documentos en 3da62db0e | Veredicto enviado | Archivos abiertos y salidas lentas → no aprobado, detalle reservado | HECHO |
 | H3.S1.M16 | E16, días recuperados en 39c8d65c7 | Veredicto enviado | Pruebas dirigidas y arranque de kyc → aprobado | HECHO |
+| H3.S1.M17 | E14, tres personas y cierre del mes en de9df1ef2 | Veredicto enviado | Ataques con `svc_erp` y dos sesiones → no aprobado, detalle reservado | HECHO |
+| H3.S1.M18 | E13, unión de dos partes en 727121b83 | Veredicto enviado | Ataques repetidos y 57 pruebas → aprobado | HECHO |
 | H3.S1.M1 | Ejecutar el resto de E13 | Veredicto enviado | Suite de ataques de roles, padrón y correos | BLOQUEADO |
 | H3.S1.M2 | Ejecutar el resto de E14 | Veredicto enviado | Suite de ataques del ERP | BLOQUEADO |
 | H3.S1.M3 | Ejecutar el resto de E16 | Veredicto enviado | Suite de ataques de tableros | BLOQUEADO |
