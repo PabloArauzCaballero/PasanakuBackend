@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 61 / 65 — 93,8 %.** Hoy no se puede fusionar: 180 de las 206 condiciones siguen abiertas.
+> **AVANCE: 61 / 65 — 93,8 %.** Hoy no se puede fusionar: 183 de las 209 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h16` (#1054), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -60,6 +60,10 @@
 
 **Qué cambia en los datos con este `dev`:** los textos de `auditoria.definicion_reporte` se actualizan, y se agregan filas de catálogo
 en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van a cambiar más: por eso se repite.
+
+### Eventos sin publicar
+
+`consultas/eventos-sin-publicar.sql` y la función `bajando` de la guía, sobre el esquema de `dev` 7dffa87c8 con eventos sintéticos: recorre los 17 servicios; iguales, `PARAR`; todos bajan, `SEGUIR`; en cero, `SEGUIR`; uno baja y otro no, `PARAR`; sin salida, `PARAR`. Los pasos de las alarmas se escribieron leyendo #1164 (16df5db8e): **no se ejecutaron**.
 
 ### Medidas sobre cuentas sin aviso
 

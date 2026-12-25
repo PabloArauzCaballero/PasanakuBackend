@@ -1,15 +1,15 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 19:13 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 19:40 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
-| 1. Ya fusionada en `dev` | 37 |
-| 2. Aprobada, esperando CI y fusión | 30 |
-| 3. Todavía sin aprobar | 42: 35 en revisión, 2 en trabajo y 5 esperando al usuario |
+| 1. Ya fusionada en `dev` | 46 |
+| 2. Aprobada, esperando CI y fusión | 21 |
+| 3. Todavía sin aprobar | 45: 39 en revisión, 1 en trabajo y 5 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 11 |
-| **Total** | **120** |
+| **Total** | **123** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -27,12 +27,16 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **15** · `auto-offset-reset: earliest` en todo servicio con oyente (#1070)
 - **17** · Fondo de garantía: reverso antes que recargo (#1002)
 - **20** · Datos personales de la semilla (#994)
+- **29** · Un mes cerrado no acepta asientos (#1075)
 - **31** · Tras una entrega, la billetera del grupo coincide con el mayor (#1043)
 - **33** · Recuperar la clave sin haber ingresado (#1080)
+- **39** · El balance incluye los asientos automáticos, también los viejos sin período (#1075)
 - **40** · Pagar una cuota sin saldo suficiente no responde «pagado» (#1052; en TEST rige con la app de E2 `-h4`)
+- **43** · `crear-topicos.sh` crea la cola de error de todos los oyentes (#1069)
 - **44** · Una cuenta suspendida puede pagar sus cuotas (#1045)
 - **49** · El pago automático de cuotas funciona de punta a punta, o no se puede activar (#1040)
 - **51** · Un grupo llega a su fin de verdad, y quien ya cobró no puede retirarse como si no (#1048)
+- **55** · El cierre de mes nunca sella un total distinto al del libro, y el sistema rechaza cerrar un mes hasta que E15 `-h3` esté en la misma versión (#1029 y #1075)
 - **57** · Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta (#1099 y #1051)
 - **62** · Quien espera cobrar recibe un aviso cuando falta un aporte (#1097)
 - **66-A** · A quien se le abre un expediente le llega el aviso con la fecha límite; sin aviso guardado, el plazo no corre ni queda firme (#1065)
@@ -48,11 +52,16 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **103** · El correo se reparte por prioridad y con tope diario antes de prender los avisos de seguridad (#1083, dentro de #1097)
 - **109** · El chat en vivo funciona con el rol real de la base (#1084)
 - **110** · Un aviso de pago rechazado no acredita (#1090)
+- **113** · Los topes de gasto de los anuncios se cumplen (#998)
 - **115** · El extracto, la retención y el cierre de billetera funcionan con el rol real de la base y con sus frenos (#1091)
 - **118** · Un producto aprobado que se corrige puede volver a revisarse y no queda sin venta (#1101)
 - **119** · Los topes diario y mensual se aplican a todas las salidas de dinero (#1095)
 - **124** · Un oyente nuevo no se saltea lo publicado antes de su primer arranque (#1102)
+- **131** · Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema (#1116, dentro de #1152)
 - **145** · El simulador de costos de `/tarifas`, en la web pública, muestra el costo real (#1122)
+- **162** · `notificaciones` puede leer el aviso cuando se apagan los pagos automáticos (#1114)
+- **171** · `identidad` tiene margen de memoria y de conexiones para los ingresos simultáneos (#1143)
+- **133** · Un retiro de negocio autorizado y sin despachar se ve en Tesorería con su antigüedad (TEST); se despacha solo, con las mismas reglas que el de personas (PRODUCCIÓN) (#1129, dentro de #1152)
 - **136** · Garantía restringe por mora con los permisos reales: consulta de sí o no sobre reclamos abiertos, con permiso propio y rastro (#1120)
 - **152** · Varios envíos a la vez del mismo retiro de negocio no se traban entre sí (#1113) (#1113)
 
@@ -61,30 +70,21 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **1** · Segunda confirmación completa en `dev` (#1033, y la cuota: E17 `-h7` con la app `-h4` de E2 en un mismo PR)
 - **16** · Convivencia de #977 apagada (#1033, R5 y R2; va en #1162)
 - **18** · Sellado de grupos nuevos (#995; choca con `dev`)
-- **29** · Un mes cerrado no acepta asientos (#1075)
 - **32** · A `test` no llega #989 sin el PR chico de E14 (#1013) (#1074, que incluye #1013)
 - **34** · Datos del registro validados en el servidor (#1098; choca con `dev`)
 - **35** · El bloqueo por claves malas no deja afuera a la dueña (#1163, R4)
 - **36** · Alarma por operación sin asiento (#979 y #1026; choca con `dev`)
-- **39** · El balance incluye los asientos automáticos, también los viejos sin período (#1075)
-- **43** · `crear-topicos.sh` crea la cola de error de todos los oyentes (#1069)
 - **45** · Un reverso que dejaría a alguien en negativo queda pendiente y visible en Tesorería (#1041 y #1042; choca con `dev`)
 - **46** · Alarma si no queda ningún superusuario a quien avisar (#1026; choca con `dev`)
-- **55** · El cierre de mes nunca sella un total distinto al del libro, y el sistema rechaza cerrar un mes hasta que E15 `-h3` esté en la misma versión (#1029 y #1075)
 - **79** · Una transferencia no acepta decir que paga una cuota (#1057; choca con `dev`)
 - **83** · No se puede transferir a un grupo sin decir qué cuota: se rechaza y lleva a pagarla (#1057; choca con `dev`)
 - **100** · La cotización del Banco Central avisa antes de vencer (#1092; choca con `dev`)
 - **106** · El tope de la cuenta sube al aprobarse la diligencia (#1081; choca con `dev`)
-- **113** · Los topes de gasto de los anuncios se cumplen (#998; choca con `dev`)
 - **126** · Moderar aprueba la versión leída: si el contenido cambió, se rechaza y se vuelve a mostrar (#1109)
-- **131** · Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema (#1116, dentro de #1152)
 - **158** · Identidad tiene topes de correo propios (#1163, R4)
-- **162** · `notificaciones` puede leer el aviso cuando se apagan los pagos automáticos (#1114)
-- **171** · `identidad` tiene margen de memoria y de conexiones para los ingresos simultáneos (#1143)
 - **165** · Nadie queda con la identidad aprobada y la cuenta trabada (#1140)
 - **178** · Deshacer el reverso de una cuota deja iguales el libro y la cuota (#1161, R5)
 - **183** · Un servicio que falla da un mensaje propio y 503, también en los registros (#1157, R3)
-- **133** · Un retiro de negocio autorizado y sin despachar se ve en Tesorería con su antigüedad (TEST); se despacha solo, con las mismas reglas que el de personas (PRODUCCIÓN) (#1129, dentro de #1152)
 - **161** · Los esquemas de eventos coinciden con lo publicado y el CI lo controla (#1147)
 - **164** · Los eventos de una misma tanda se publican en el orden en que se escribieron (#1130)
 - **174** · Cada control que decide si algo pasa da rojo con una falla puesta a propósito (#1142)
@@ -125,9 +125,13 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **159** · Al transferir se distingue a dos compañeros con el mismo nombre antes de confirmar (#1153, conforme de R4; #1138, falta que R4 confirme; #1138 puede pasar después si entra #1153)
 - **173** · Las alarmas las recibe una persona por la campana y por correo, y se avisa si el evaluador deja de correr (#1141 y #1164, falta que R3 confirme)
 - **176** · En las listas del backoffice, abrir una ficha justo después de buscar siempre funciona (#1145, falta R6)
+- **194** · Tope único de duración en el servidor para cada salida de dinero (TEST); consultar y cerrar una operación por su clave, con respuesta exacta (PRODUCCIÓN) (#1170, la revisa R7)
 - **197** · Avisar a la persona cuando su reembolso se cierra porque la cuota ya fue revertida (E12 `-h23`, sin PR; puede pasar después)
 - **198** · La persona titular consulta, responde y apela una medida sobre su propia cuenta, probado con su rol real de base (E17 `-h17`, en curso)
 - **201** · Toda reversa de una cuota pagada por QR registra lo que corresponde devolver, con antigüedad y causa, en la lista de Tesorería; las excepciones llevan motivo, evidencia y dos personas. Mientras no esté, en TEST no se reversan cuotas pagadas por QR (E15, en curso; la revisan R1 y R7. Si no llega, la guía trae la restricción)
+- **203** · Toda recarga cobrada por el proveedor termina acreditada una sola vez o visible para Tesorería con alarma y aviso, también si se confirma tarde (#1107), con un control que compara lo cobrado por el proveedor con lo acreditado o en revisión (#1107, E6; la revisan R1, R7 y T2)
+- **204** · Pasos previos del pase, con freno si fallan: topics de Kafka declarados creados antes de arrancar, cuentas de servicio resincronizadas y autenticando, eventos sin publicar bajando a cero, y el evaluador de alarmas programado y probado con una alarma real (los frenos ya están en la guía; falta #1164 y repetirlo en el ensayo final)
+- **205** · #1160 no llega a TEST sin la app que maneja AP-CU11-25 (segundo retiro igual con el primero en camino) (falta la rama de E2)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 
@@ -139,7 +143,6 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 
 **En trabajo** (no encontré su PR; le pregunté a cada dueña):
 
-- **194** · Tope único de duración en el servidor para cada salida de dinero (TEST); consultar y cerrar una operación por su clave, con respuesta exacta (PRODUCCIÓN)
 - **202** · Decisión del usuario del 2026-12-25 («Visuales antes de TEST»): la tanda visual está en dev, con pantallas miradas en 360/412/768, claro y oscuro, sin P0 ni P1 de aspecto o ergonomía
 
 ## 4. Se cierran en el servidor o en la pasada final

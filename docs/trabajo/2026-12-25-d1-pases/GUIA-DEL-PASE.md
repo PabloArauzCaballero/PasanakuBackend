@@ -30,11 +30,13 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 - [ ] La comprobación «piezas del segundo factor», abajo, dice `SEGUIR`.
 - [ ] El paquete de E11 (`-h9`, `-h12` y `-h14`, en un solo PR) está en el pase. #1048 ya está en `dev`, y sin ese paquete cada retiro de un integrante deja plata en la billetera del grupo. Si falta, no empezar.
 - [ ] La rama `-h4` de E2 está en el pase (ver el aviso de arriba). #1056 sola no alcanza para #1052.
+- [ ] **Retiro repetido (condición 205):** #1160 solo va junto con la app de E2 que maneja `AP-CU11-25`, o después de ella. Lo comprueba «piezas del segundo factor».
+- [ ] **Condición 204:** los frenos de canales, cuentas de servicio, eventos y alarmas del paso 7 se ensayaron sobre el commit exacto del pase.
 - [ ] **Tanda visual (condición 202), decisión del usuario: «Visuales antes de TEST».** V1, V2 y V3 están en `dev`; sus pantallas se miraron en 360, 412 y 768, en claro y en oscuro; y no queda abierto ningún P0 ni P1 visual o de ergonomía. Lo confirman por escrito R1, R2 y R6. Si falta algo, **no empezar**.
 - [ ] El APK nuevo sale junto con el servidor (#1056). Tiene que traer la tanda visual: el paso 5 comprueba que se haya construido desde el mismo commit que se despliega.
 - [ ] **Bloque de la cuota, las tres juntas o ninguna:** #1052, la rama `-h7` de E17 (trae #1059 y #1060) y la app `-h4` de E2. Con solo una parte, nadie puede pagar su cuota desde la app.
 - [ ] `python3 -I scripts/test_listar_topicos.py`, sobre el commit exacto del pase, termina en `OK` (condición 144). Si no, **no empezar**.
-- [ ] **Memoria de `identidad` (condición 171):** #1136 y el cambio de E17 están **los dos** en el pase. Si falta uno, no empezar.
+- [ ] **Memoria de `identidad` (condición 171):** #1136 y el cambio de E17 están **los dos** en el pase (ya están en `dev`, con #1143). Si falta uno, no empezar. Van juntos también al volver atrás.
 - [ ] #1058 y #1128 están en el pase (ya están en `dev`, y en `test` por #1132). Son los topes de CPU y el plazo de la credencial de servicio; sin ellos se pierden al desplegar.
 - [ ] #1114 y la condición 162 de E12 están **las dos**, o ninguna: `notificaciones` tiene que poder leer el aviso cuando #1052 apague los pagos automáticos.
 - [ ] #1037 (código para transferir y comprar), #1033 (la app pide el código al comprar) y #1049 (aviso de versión nueva) están **los tres** en el pase, y el APK nuevo se puede descargar. Si falta uno, no empezar.
@@ -139,6 +141,9 @@ piezas() {
   mira "comision al mayor (E15, condicion 28)" servicios/tarifas/src/main/java/bo/aportaya/tarifas/dominio/AsientoDeComision.java 'INGRESO_COMISIONES\("4\.1\.[0-9]+"\)'
   mira "comisiones viejas al mayor (E15, condicion 28)" servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/ConsumoDeAsientos.java 'esMadreDe'
   mira "transferir por nombre a una sola persona (#1153)" servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml 'AP-CU12-19 +DESTINO_NO_VERIFICABLE'
+  if git -C "$r" show "$c:servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml" 2>/dev/null | grep -q AP-CU11-25; then
+    git -C "$r" grep -q AP-CU11-25 "$c" -- apps/movil/lib && echo "bien   retiro repetido, app (E2, condicion 205)" || { echo "FALTA  retiro repetido, app (E2, condicion 205)"; f=1; }; fi
+  mira "evaluador de alarmas (E6, #1164)" docker-compose.coolify.yml '^  alarmas:'
   mira "aviso de version nueva (#1049)" apps/movil/lib/dominio/verificacion_contrato.dart "versionDeContratoCompilada = '2'"
   [ $f = 0 ] && echo SEGUIR || echo "PARAR: no empezar el pase y avisar a la orquestadora"
 }
@@ -790,6 +795,24 @@ cuotas_sin_cobro | tee respaldos/cuotas-sin-cobro-antes.txt
 Con TEST andando, un pago recién hecho puede aparecer unos segundos: si no da `0`, repetir al minuto. Las tres primeras filas que sigan sin dar `0` **no frenan el despliegue, pero sí el cierre**:
 avisar ya a la orquestadora y a E11, que las resuelven por su camino normal. **Nunca a mano en la base.** La cuarta solo informa: esos canales entran por la conciliación.
 
+**Eventos que no salieron.** Cantidades por servicio, dos veces, con cinco minutos en el medio:
+
+```bash
+sin_publicar() { git -C repo fetch -q origin claude/d1-pases-20261225 && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/eventos-sin-publicar.sql | sql -XtA | grep '|'; }
+bajando() { awk -F'|' 'NR==FNR {a[$1]=$2; next} {n++; if ($2>0 && !($1 in a && $2<a[$1])) {print "no baja: " $1 ", " $2; m=1}} END {print (n>=15 && !m) ? "SEGUIR" : "PARAR"}' "$1" "$2"; }
+sin_publicar | tee respaldos/eventos-antes-1.txt; sleep 300; sin_publicar > respaldos/eventos-antes-2.txt; bajando respaldos/eventos-antes-1.txt respaldos/eventos-antes-2.txt
+```
+
+`SEGUIR` es que cada servicio está en `0` o bajó. Con `PARAR`, repetir una vez, porque con TEST andando entran eventos nuevos. Si sigue, **no empezar el pase** y avisar: esos eventos saldrían todos juntos con el código nuevo.
+
+**Porcentajes de tarifas e impuestos, si el pase trae #1158.** Con un valor fuera de rango, el esquema nuevo frena:
+
+```bash
+sql -c "SELECT 'concepto' AS que, id FROM tarifas.concepto_tarifa WHERE valor_porcentual NOT BETWEEN 0 AND 1 UNION ALL SELECT 'regla', id FROM tarifas.regla_tarifa WHERE valor_porcentual NOT BETWEEN 0 AND 1 UNION ALL SELECT 'impuesto', id FROM catalogo.impuesto WHERE alicuota NOT BETWEEN 0 AND 1"
+```
+
+Tiene que salir `(0 rows)`. Si hay filas, **parar** y avisar a E1: el valor lo corrige quien lleva las tarifas, no se toca a mano.
+
 **Medidas sobre cuentas sin aviso registrado** (condición 199). Solo lee; da identificadores internos, sin nombres ni motivos:
 
 ```bash
@@ -990,7 +1013,7 @@ Con `PARAR`, repetir a los 5 minutos. Si alguien fusionó otra cosa en `test` de
 
 ## Paso 5-B · Crear los canales de mensajes nuevos
 
-Van **antes** de los servicios. Si falta la cola de error de un canal, un solo mensaje ilegible lo deja detenido.
+**Los crea una persona, con este paso.** Ni Coolify ni el guion de construir los crean. Van **antes** de los servicios: si falta un canal, el servicio que lo usa deja de publicar también todo lo demás; si falta su cola de error, un solo mensaje ilegible lo deja detenido.
 
 ```bash
 rm -rf /opt/aportaya/pase-nuevo && mkdir /opt/aportaya/pase-nuevo
@@ -1138,6 +1161,47 @@ for s in conversaciones notificaciones; do docker logs "$(docker ps --format '{{
 ```
 
 Tiene que salir: `0` dos veces.
+
+### Tres frenos, antes de avisar que TEST volvió
+
+El paso 6 ya abrió la entrada. **Si uno de los tres dice `PARAR`, cerrarla en el momento** con `docker stop $(docker ps -q --filter name='^gateway-')`, resolver, volver a abrir y repetir los tres.
+
+**1 · Ningún canal sin crear.** La misma comparación del paso 5-B, ahora con todo arriba:
+
+```bash
+docker exec aportaya-kafka kafka-topics --bootstrap-server kafka:9092 --list | sort -u > respaldos/canales-existentes.txt
+[ "$(wc -l < respaldos/canales-esperados.txt)" -gt 100 ] && [ -z "$(comm -23 respaldos/canales-esperados.txt respaldos/canales-existentes.txt)" ] && echo SEGUIR || { comm -23 respaldos/canales-esperados.txt respaldos/canales-existentes.txt | head -20; echo PARAR; }
+```
+
+Con `PARAR`, repetir `crear-topicos.sh`.
+
+**2 · Las cuentas de servicio entran.** Es «Un token por cada cuenta de servicio», más abajo: hacerlo ahora. Si alguna falla, se resincroniza como dice el paso 1.
+
+**3 · Los eventos salen.** Con las funciones del paso 3:
+
+```bash
+sin_publicar | tee respaldos/eventos-despues-1.txt; sleep 300; sin_publicar > respaldos/eventos-despues-2.txt; bajando respaldos/eventos-despues-1.txt respaldos/eventos-despues-2.txt
+```
+
+Con `PARAR`, repetir una vez. Si el mismo servicio no baja, seguir `docs/operacion/alarmas/ALR-03-cola-detenida.md`. **Nunca marcar eventos como publicados a mano.** Antes de cerrar el pase tienen que estar todos en `0`.
+
+### Las alarmas andan
+
+El evaluador es el servicio `alarmas` del compose, y viene con #1164 (E6). Revisa las reglas cada 60 segundos. Sin ese PR nadie las revisa: **no se abre TEST**.
+
+1. Con el esquema nuevo ya aplicado, crear su cuenta: `bash /opt/aportaya/pase-nuevo/despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh alarmas`. Cargar en Coolify `ALARMAS_SERVICIO_TELEFONO`, `ALARMAS_SERVICIO_CLAVE` 🔒 y `ALARMAS_SERVICIO_TOTP_SEMILLA` 🔒 desde `/opt/aportaya/secretos/alarmas-cuenta-servicio-test.env`. `ALARMAS_BD_CLAVE` 🔒, de 24 caracteres o más, va desde el paso 1. Redesplegar.
+2. Comprobar que está sano, que tarda hasta tres minutos, y pedir la alarma de prueba:
+
+```bash
+A=$(docker ps --format '{{.Names}}' | grep '^alarmas-' | head -1); docker inspect -f '{{.State.Health.Status}}' "$A"
+docker exec "$A" python3 -B /alertas/evaluar_alarmas.py --prueba; sleep 120
+sql -c "SELECT rol_destinatario, creado_en, leido_en IS NOT NULL AS vista FROM notificaciones.aviso_interno WHERE titulo = 'Alarma: prueba de alarmas' AND creado_en > now() - interval '15 minutes' ORDER BY creado_en DESC"
+```
+
+Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la campana y marcarla como leída**: al menos una fila con `vista` en `t`. Si en cinco minutos no llegó, las demás tampoco llegan: cerrar la entrada y avisar a E6.
+
+3. **El correo**, si ya está `POST /identidad/avisos/superusuarios` (E13): `ALARMAS_CORREO_HABILITADO=true`, redesplegar, repetir la prueba y confirmar que llegó a la casilla. Sin esa operación queda en `false`, y se anota que las alarmas llegan solo a la campana.
+4. **Si el evaluador se calla:** `notificaciones` avisa a los 10 minutos (ALR-44). Con `ALARMAS_VIGIA_HABILITADO` sin cargar, queda encendido.
 
 **Avisar a todo el personal, apenas se reabre:** cerrar sesión en el backoffice y volver a entrar. Quien siga con la sesión de antes va a ver rechazos
 en algunas pantallas hasta que se renueve sola, hasta 14 minutos. No es una falla del pase.
