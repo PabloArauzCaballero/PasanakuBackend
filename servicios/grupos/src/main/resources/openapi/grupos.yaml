@@ -8,12 +8,12 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 3.9.0
+  version: 3.12.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
-    3.9.0 (2026-12-25): `cancelarAcuerdo` la usa solo quien propuso y solo sin votos (422 AP-CU63-10); antes también quien
+    3.12.0 (2026-12-25): `cancelarAcuerdo` la usa solo quien propuso y solo sin votos (422 AP-CU63-10); antes también quien
     administraba el grupo. Mismo cuerpo y mismas rutas; ninguna app la llama todavía.
 
     3.5.0 (2026-12-25, compatible): solicitarRetiro suma AP-CU65-06 CUOTA_VENCIDA, con `monto` y `moneda` en `detalle`, y 503

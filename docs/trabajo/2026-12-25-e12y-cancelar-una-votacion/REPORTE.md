@@ -11,7 +11,7 @@
 | H1.S1.M1 | Quien administra el grupo no puede cancelar una votación ajena: recibe lo mismo que un extraño | `CU63CancelarTest` | PASS |
 | H1.S1.M2 | Con un voto puesto no se cancela: 422 `AP-CU63-10` | `CU63CancelarTest` | PASS |
 | H1.S1.M3 | Un voto y una cancelación a la vez no se pisan | `CU63CancelarTest`, dos transacciones reales | PASS |
-| H1.S1.M4 | grupos 3.9.0 y CU-63 al día | `verificar_criterios.py`, `verificar_boveda.py` | 0 |
+| H1.S1.M4 | grupos 3.12.0 y CU-63 al día | `verificar_criterios.py`, `verificar_boveda.py` | 0 |
 
 ## A medias
 ninguna
