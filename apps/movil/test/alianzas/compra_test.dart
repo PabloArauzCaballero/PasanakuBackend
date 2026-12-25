@@ -77,6 +77,8 @@ Future<_Contador> _montar(
   List<Map<String, dynamic>> sucursales = const [],
   PedirConfirmacion? confirmar,
   int estadoDeSucursales = 200,
+  AlmacenEnMemoria? almacen,
+  String? token,
 }) async {
   final (:dio, :adaptador) = simulado;
   adaptador.onGet('/publicidad/catalogo/$_pub', (s) => s.reply(200, _oferta()));
@@ -108,6 +110,7 @@ Future<_Contador> _montar(
   final contador = _Contador();
   dio.interceptors.insert(0, contador);
   final sesion = await sesionActivaDePrueba();
+  if (token != null) await sesion.abrir(acceso: token);
   addTearDown(sesion.dispose);
   t.view.physicalSize = const Size(412, 1600);
   t.view.devicePixelRatio = 1;
@@ -129,7 +132,7 @@ Future<_Contador> _montar(
     ProviderScope(
       retry: (_, _) => null,
       overrides: [
-        almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
+        almacenSeguroProvider.overrideWithValue(almacen ?? AlmacenEnMemoria()),
         dioProvider.overrideWithValue(dio),
         sesionProvider.overrideWithValue(sesion),
         confirmacionDeCompraProvider.overrideWithValue(
@@ -546,6 +549,48 @@ void main() {
       await t.tap(find.text('Comprar por Bs 85,00'));
       await asentar(t);
       expect(contador.cuerpo?['sucursalId'], idDe(0xa01));
+    },
+  );
+
+  testWidgets(
+    'con otra compra del mismo producto en duda avisa; al insistir, compra',
+    (t) async {
+      final simulado = dioSimulado();
+      simulado.adaptador.onPost(
+        '/publicidad/compras',
+        (s) => s.reply(201, _salida()),
+        data: Matchers.any,
+      );
+      String parte(Object o) =>
+          base64Url.encode(utf8.encode(jsonEncode(o))).replaceAll('=', '');
+      final almacen = AlmacenEnMemoria();
+      await almacen.guardar(
+        'compra.en-duda.$_pub',
+        jsonEncode({
+          'clave': idDe(0xf01),
+          'contenido': '80.00|',
+          'persona': 'persona-1',
+          'desde': DateTime.now().toUtc().toIso8601String(),
+        }),
+      );
+      final contador = await _montar(
+        t,
+        simulado,
+        almacen: almacen,
+        token: '${parte({'alg': 'none'})}.${parte({'sub': 'persona-1'})}.x',
+      );
+      await _abrirHoja(t);
+      await t.tap(find.text('Comprar por Bs 85,00'));
+      await asentar(t);
+      expect(contador.compras, 0);
+      expect(
+        find.textContaining('no llegamos a saber si se hizo'),
+        findsOneWidget,
+      );
+      await t.tap(find.text('Comprar por Bs 85,00'));
+      await asentar(t);
+      expect(contador.compras, 1);
+      expect(contador.claves.single, isNot(idDe(0xf01)));
     },
   );
 }

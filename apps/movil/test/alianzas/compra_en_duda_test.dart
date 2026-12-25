@@ -1,8 +1,10 @@
 import 'dart:convert';
 
 import 'package:aportaya_movil/dominio/cliente.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/compra_en_duda.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/cu139_comprar_a_aliado.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -21,13 +23,18 @@ void main() {
   }
 
   /// Abre la app, compra una vez y la cierra. Devuelve la clave que viajó.
-  Future<String> comprar(
+  Future<String?> comprar(
     AlmacenEnMemoria almacen, {
     required int estado,
     String compra = 'RETENIDA',
     String persona = 'persona-1',
     String monto = '85.00',
     Duration despues = Duration.zero,
+    String? codigo,
+    (int, String)? fallaElDestino,
+    Object? fallaElDesafio,
+    bool aunqueHayaOtra = false,
+    List<Object?>? errores,
   }) async {
     final d = dioSimulado();
     d.adaptador.onGet(
@@ -43,7 +50,9 @@ void main() {
       d.dio,
       '/billetera/compras/destino',
       metodo: 'POST',
-      (_) => (200, {'destinoDeConfirmacion': idDe(0xd01)}),
+      (_) => fallaElDestino == null
+          ? (200, {'destinoDeConfirmacion': idDe(0xd01)})
+          : (fallaElDestino.$1, rechazo(fallaElDestino.$2)),
     );
     String? clave;
     responderSegun(d.dio, '/publicidad/compras', metodo: 'POST', (o) {
@@ -58,7 +67,7 @@ void main() {
                 'monto': {'monto': monto, 'moneda': 'BOB'},
               },
             )
-          : (estado, rechazo(estado == 422 ? 'AP-CU139-04' : 'AP-CU139-09'));
+          : (estado, rechazo(codigo ?? 'AP-CU139-09'));
     });
     final sesion = Sesion(AlmacenEnMemoria(), () => ahora);
     await sesion.abrir(acceso: tokenDe(persona));
@@ -79,11 +88,15 @@ void main() {
           publicacionId: idDe(1),
           socioId: socioA,
           monto: monto,
-          confirmar: (_) async => 'evidencia-secreta',
+          aunqueHayaOtra: aunqueHayaOtra,
+          confirmar: (_) async => fallaElDesafio == null
+              ? 'evidencia-secreta'
+              : throw fallaElDesafio,
         );
+    errores?.add(c.read(comprarAAliadoProvider).error);
     c.dispose();
     sesion.dispose();
-    return clave!;
+    return clave;
   }
 
   test(
@@ -129,23 +142,107 @@ void main() {
   });
 
   test(
-    'inválido: otro precio, otra persona o un rechazo llevan otra clave',
+    'límite: otro precio con una en duda avisa antes; si insiste, es otra',
     () async {
-      var almacen = AlmacenEnMemoria();
-      var primera = await comprar(almacen, estado: 503);
+      final almacen = AlmacenEnMemoria();
+      final errores = <Object?>[];
+      final primera = await comprar(almacen, estado: 503);
       expect(
-        await comprar(almacen, estado: 201, monto: '90.00'),
-        isNot(primera),
+        await comprar(almacen, estado: 201, monto: '90.00', errores: errores),
+        isNull,
+        reason: 'no sale ninguna compra',
       );
-      almacen = AlmacenEnMemoria();
-      primera = await comprar(almacen, estado: 503);
-      expect(
-        await comprar(almacen, estado: 201, persona: 'persona-2'),
-        isNot(primera),
+      expect(errores.single, isA<CompraSinConfirmar>());
+      final otra = await comprar(
+        almacen,
+        estado: 201,
+        monto: '90.00',
+        aunqueHayaOtra: true,
       );
-      almacen = AlmacenEnMemoria();
-      primera = await comprar(almacen, estado: 422);
+      expect(otra, allOf(isNotNull, isNot(primera)));
+    },
+  );
+
+  test('inválido: la duda de otra persona no se usa', () async {
+    final almacen = AlmacenEnMemoria();
+    final primera = await comprar(almacen, estado: 503);
+    expect(
+      await comprar(almacen, estado: 201, persona: 'persona-2'),
+      isNot(primera),
+    );
+  });
+
+  // Con esto el servidor dice que la compra NO se hizo: conservar la clave repetiría el mismo
+  // rechazo para siempre (R2, P1-b).
+  for (final codigo in [
+    for (final n in ['01', '02', '03', '04', '05', '10', '11']) 'AP-CU139-$n',
+    'AP-CU13-12',
+    'AP-CU13-13',
+  ]) {
+    test('422 $codigo: el próximo intento lleva otra clave', () async {
+      final almacen = AlmacenEnMemoria();
+      final primera = await comprar(almacen, estado: 422, codigo: codigo);
       expect(await comprar(almacen, estado: 201), isNot(primera));
+    });
+  }
+
+  // Esto no dice si la compra se hizo: soltar la clave compraría dos veces (R2, P1-a).
+  for (final (estado, codigo) in [
+    (401, 'AP-SES-01'),
+    (403, 'AP-SEG-01'),
+    (409, 'AP-CU00-02'),
+    (422, 'AP-CU139-08'),
+    (422, 'AP-CU139-99'),
+    (429, 'AP-LIM-01'),
+  ]) {
+    test('$estado $codigo en la compra: la conserva', () async {
+      final almacen = AlmacenEnMemoria();
+      final primera = await comprar(almacen, estado: estado, codigo: codigo);
+      expect(primera, isNotNull);
+      expect(await comprar(almacen, estado: 201), primera);
+    });
+  }
+
+  group(
+    'con una compra en duda, lo que falla antes de comprar no la borra',
+    () {
+      Future<void> probar({(int, String)? destino, Object? desafio}) async {
+        final almacen = AlmacenEnMemoria();
+        final primera = await comprar(almacen, estado: 503);
+        expect(
+          await comprar(
+            almacen,
+            estado: 201,
+            fallaElDestino: destino,
+            fallaElDesafio: desafio,
+          ),
+          isNull,
+          reason: 'no llega a comprar',
+        );
+        expect(await comprar(almacen, estado: 201), primera);
+      }
+
+      for (final f in [
+        (401, 'AP-SES-01'),
+        (403, 'AP-SEG-01'),
+        (422, 'AP-CU139-02'),
+      ]) {
+        test('el destino responde ${f.$1} ${f.$2}', () => probar(destino: f));
+      }
+      test(
+        'el desafío responde 422 AP-CU04-04',
+        () => probar(
+          desafio: DioException.badResponse(
+            statusCode: 422,
+            requestOptions: RequestOptions(),
+            response: Response(
+              requestOptions: RequestOptions(),
+              statusCode: 422,
+              data: rechazo('AP-CU04-04'),
+            ),
+          ),
+        ),
+      );
     },
   );
 

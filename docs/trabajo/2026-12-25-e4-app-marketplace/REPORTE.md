@@ -65,6 +65,9 @@ Rúbrica `ui-quality-review` (autoevaluación): 15/16, con 2 en jerarquía, cons
 La prueba en Chromium encontró que, con el servidor real, el primer mensaje sugerido no aparecía nunca y un aviso del servidor se veía
 como escrito por la persona. Pasa en el #975; se corrige acá (H6.S1.M10).
 
+En la lectura previa de la segunda parte, R2 encontró que un fallo ajeno a la compra (el destino o el código) borraba una compra en duda y
+podía duplicarla, y que tres rechazos no soltaban la clave al juntar con E2. Corregido, con una prueba por caso.
+
 R2 encontró además que una compra RECHAZADA, repetida con la misma clave, se mostraba como hecha (corregido, H6.S1.M4).
 
 ## Dinero (regla 91.6)
@@ -108,7 +111,8 @@ Están en «Cambios al plan» del PLAN: dos cambios chicos en `packages/diseno_f
 
 ## Riesgos residuales y deuda
 - Orden de despliegue: base, identidad 2.7.0, nucleo 3.0.0, publicidad 4.0.0 y recién entonces la app. Con un servidor anterior no se compra.
-- Si una compra quedó en duda y la persona elige otra sucursal, es otra compra: puede terminar con las dos.
+- Con una compra en duda, elegir otra sucursal u otro precio avisa y pide insistir: si insiste, puede terminar con las dos.
+- La lista de códigos que dicen «la compra no se hizo» es cerrada (`compra_en_duda.dart`): un código nuevo del servidor hay que sumarlo.
 - El relleno del `Boton` es compartido: cambió cuatro imágenes de referencia de Grupos y Perfil con letra grande; se miraron las cuatro.
 - Con un servidor sin 3.0.0 la app funciona: no ofrece guardar ni código, y la entrega se acuerda por mensaje. El
   filtro de ubicación detecta que el servidor lo ignoró y dice que todavía no está disponible (`guardados_test`); la
