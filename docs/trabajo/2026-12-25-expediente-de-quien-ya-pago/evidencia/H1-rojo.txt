@@ -1,0 +1,18 @@
+Sin mirar la deuda de hoy (como antes del arreglo):
+CU25ExpedienteDeQuienYaPagoTest > rechaza abrir con saldo pero sin dias de mora (cuota reprogramada): no se supone mora FAILED
+    java.util.NoSuchElementException
+CU25ExpedienteDeQuienYaPagoTest > reintento: si aportes se cae DESPUES de abrir, la revision queda pendiente y el reintento la termina FAILED
+    org.opentest4j.AssertionFailedError: 
+    expected: ANULADO
+     but was: ABIERTO
+CU25ExpedienteDeQuienYaPagoTest > rechaza abrir si la cuota ya se pago antes de procesar el aviso: ningun expediente y queda dicho por que FAILED
+    java.util.NoSuchElementException
+CU25ExpedienteDeQuienYaPagoTest > compensa: si el pago entra entre la pregunta y la apertura, el expediente se anula solo y no cuenta como reincidencia FAILED
+    org.opentest4j.AssertionFailedError: 
+    expected: ANULADO
+     but was: ABIERTO
+CU25ExpedienteDeQuienYaPagoTest > rechaza suponer mora si aportes no contesta: no abre ni marca el aviso, y el reintento decide con la respuesta FAILED
+    java.util.NoSuchElementException
+
+BUILD FAILED in 15s
+39 actionable tasks: 2 executed, 37 up-to-date

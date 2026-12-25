@@ -40,6 +40,7 @@
     "garantia procesa cada event_id UNA vez (evento_consumido) y abre UN expediente por obligacion (porObligacion): el mismo hecho republicado con otro event_id no abre otro",
     "garantia rechaza sin escribir ni marcar consumido un evento sin los campos exigidos, con monto no positivo o con diasMora < 1",
     "si garantia no puede resolver el titular (usuario) del participante, no escribe ni marca consumido: lanza para que el broker reintente",
+    "el aviso no alcanza para abrir: garantia le pregunta a aportes la deuda de hoy (garantia-aportes-obligacion-para-declaracion) antes y despues de abrir; sin deuda no abre o anula lo abierto, y sin respuesta no marca el aviso y reintenta",
     "ni aportes ni garantia sancionan por este evento: el expediente nace con su plazo de descargo (regla 91.4)"
   ]
 }

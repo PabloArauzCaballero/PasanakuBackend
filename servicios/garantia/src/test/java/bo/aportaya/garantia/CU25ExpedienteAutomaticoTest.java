@@ -3,7 +3,6 @@ package bo.aportaya.garantia;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente;
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.CuotaEnMora;
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.Resultado;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclaracion;
@@ -65,10 +64,10 @@ class CU25ExpedienteAutomaticoTest extends BaseDeGarantia {
 
     /** Como lo corre el consumidor, con el rol real y el titular que diga el doble. */
     private Resultado procesar(CuotaEnMora cuota, TitularDelParticipante titular) {
-        var apertura = new AperturaAutomaticaDelExpediente(new Datos(dsl), expedienteCU);
+        var apertura = aperturaDelExpediente(new Datos(dsl));
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_garantia");
-            return new ExpedientePorCuotaEnMora(titular, apertura).procesar(cuota);
+            return new ExpedientePorCuotaEnMora(titular, sigueDebiendo(cuota), apertura).procesar(cuota);
         });
     }
 
