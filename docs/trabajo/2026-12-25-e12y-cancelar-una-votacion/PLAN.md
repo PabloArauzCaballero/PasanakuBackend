@@ -12,19 +12,19 @@
 ## H1 — Cancelar no pisa votos
 **CA:** Dada una votación abierta, cuando la quiere cancelar otra persona o ya tiene un voto, entonces sigue abierta.
 **DoD:** `./gradlew :servicios:grupos:build :servicios:grupos:integrationTest` en verde y controles en 0.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Servidor
 **CA:** la regla vale también con un voto y una cancelación a la vez.
 **DoD:** la tabla.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Solo quien la propuso | Quien administra recibe lo mismo que un extraño, `AP-CU63-01` | `CU63CancelarTest` → PASS | TODO |
-| H1.S1.M2 | Solo sin votos | Con un voto, 422 `AP-CU63-10` y sigue `ABIERTO` | `CU63CancelarTest` → PASS | TODO |
-| H1.S1.M3 | Voto y cancelación a la vez | Gana uno: nunca queda cancelada con un voto | prueba con dos transacciones reales → PASS | TODO |
-| H1.S1.M4 | Contrato y caso de uso | grupos 3.9.0 y CU-63 dicen lo mismo que el código | `verificar_criterios.py`, `verificar_boveda.py` → 0 | TODO |
+| H1.S1.M1 | Solo quien la propuso | Quien administra recibe lo mismo que un extraño, `AP-CU63-01` | `CU63CancelarTest` → PASS | HECHO |
+| H1.S1.M2 | Solo sin votos | Con un voto, 422 `AP-CU63-10` y sigue `ABIERTO` | `CU63CancelarTest` → PASS | HECHO |
+| H1.S1.M3 | Voto y cancelación a la vez | Gana uno: nunca queda cancelada con un voto | prueba con dos transacciones reales → PASS | HECHO |
+| H1.S1.M4 | Contrato y caso de uso | grupos 3.9.0 y CU-63 dicen lo mismo que el código | `verificar_criterios.py`, `verificar_boveda.py` → 0 | HECHO |
 
 ## H2 — Frenar un abuso
 **CA:** Dada una votación abusiva, cuando Soporte o Riesgos la frena con un motivo, entonces se detiene aunque tenga votos, todo el grupo recibe un aviso y queda quién y por qué.

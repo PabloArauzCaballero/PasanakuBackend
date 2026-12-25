@@ -1,0 +1,13 @@
+$ # sin el candado de la fila (AcuerdoRepositorio.tomar sin forUpdate)
+$ ./gradlew :servicios:grupos:integrationTest --tests '*CU63CancelarTest'
+CU63CancelarTest > concurrencia: quien cancela espera al voto que se esta guardando, y entonces ya no puede FAILED
+CU63CancelarTest > concurrencia: quien vota espera a la cancelacion que se esta guardando, y su voto se rechaza FAILED
+4 tests completed, 2 failed
+
+$ # con el candado
+$ ./gradlew spotlessCheck testBarrido contractTest :servicios:grupos:build :servicios:grupos:integrationTest
+BUILD SUCCESSFUL in 5m 47s
+grupos: 882 pruebas, 0 fallos, 0 errores, 0 salteadas
+
+$ # los 21 pasos de «La boveda y el esquema no divergen»
+rojos 0
