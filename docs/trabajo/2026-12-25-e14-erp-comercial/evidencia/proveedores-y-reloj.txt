@@ -1,0 +1,9 @@
+Rama claude/e14-erp-comercial-20261225-h3, commit d28ad8ad3.
+$ ./gradlew :servicios:erp:testBarrido :servicios:erp:test :servicios:erp:webTest :servicios:erp:integrationTest
+BUILD SUCCESSFUL, 190 pruebas de integración, 0 fallas.
+Primera corrida: 1 en rojo en cada parte.
+- ArranqueTest contaba 35 rutas y ahora hay 36, por la nueva.
+- Una prueba cerraba el año 8900 por el servicio. Con el reloj de la base eso ya no se puede: el estado se arma en la fixtura.
+Las pruebas que cierran meses pasaron de años futuros a años pasados.
+SQL aplicado dos veces sobre la misma base: rc=0. Prueba de humo sobre base nueva: ver abajo.
+168 OK, 0 fallas (el único ERROR es el rechazo por R-BIL-01 que la prueba espera)
