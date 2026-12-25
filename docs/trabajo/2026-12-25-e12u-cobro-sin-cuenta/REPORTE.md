@@ -1,4 +1,4 @@
-> **AVANCE: 8 / 8 — 100 %.**
+> **AVANCE: 10 / 10 — 100 %.**
 
 # Reporte — Avisar a quien le toca cobrar y no tiene cuenta de cobro (E12 · condición 170)
 
@@ -12,6 +12,8 @@
 | H1.S1.M1 | `entregas` sigue cada período desde que se abre; también encuentra los pozos que ya esperaban | `CobroSinCuentaRepositorioTest` | PASS |
 | H1.S1.M2 | Avisa hasta cinco días antes, cuando el pozo ya espera y tres días después; una vez cada uno, y nada más | el mismo | PASS |
 | H1.S1.M3 | Si la cuenta está en la espera de seguridad dice desde cuándo se puede usar; si falta verificarla, lo dice | el mismo | PASS |
+| H1.S1.M4 | Si el turno pasa a otra persona después del primer aviso o del recordatorio, a la nueva se le avisa desde el principio | `CobroSinCuentaOtroTitularRepositorioTest` | PASS |
+| H1.S1.M5 | Los períodos vencidos sin pozo completo no le quitan el lugar al que espera | el mismo | PASS |
 | H1.S2.M1 | Cinco avisos obligatorios, sin importe: en la app, por teléfono y por correo si no hay teléfono | `AvisosDeCobroSinCuentaRepositorioTest` | PASS |
 | H1.S2.M2 | Si se pide el pago o se carga la cuenta con el aviso en cola, no suena | el mismo | PASS |
 | H1.S2.M3 | El aviso abre «Mi cuenta de cobro» | `ruta_del_aviso_test.dart` | PASS |
@@ -47,7 +49,7 @@ ninguna
 7. colas de fallos: 0 mensajes
 ```
 ```text
-entregas 521, notificaciones 555, 0 fallos · barrido de todos los módulos y formato 0 · nueve controles 0
+entregas 526 (después de la revisión de R2), notificaciones 555, 0 fallos · barrido de todos los módulos y formato 0 · nueve controles 0
 ```
 - **Entre servicios (regla 98.8).** `grupos` → `entregas` → `notificaciones`, por Kafka. Con `notificaciones` apagado los avisos llegan
   al encenderlo, uno cada uno. Si `grupos` no responde, no sale nada y se reintenta a la hora siguiente.
@@ -61,6 +63,7 @@ entregas 521, notificaciones 555, 0 fallos · barrido de todos los módulos y fo
 4. **Riesgo residual:** abajo.
 
 ## No cubierto
+- El recorrido con Kafka es anterior a la corrección del cambio de titular, que se probó contra PostgreSQL.
 - `grupos` real: en el recorrido lo reemplaza un doble de su consulta, y los pozos se escribieron en la base. En las pruebas, la entrega la arma el código real.
 - El paso de los tres días se simuló cambiando la fecha guardada.
 - Teléfonos y correos reales. En la app corrió la prueba del destino; las demás las corre CI.

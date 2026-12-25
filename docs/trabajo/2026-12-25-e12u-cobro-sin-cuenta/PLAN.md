@@ -25,6 +25,8 @@
 | H1.S1.M1 | Seguimiento por período | el evento repetido no lo duplica; un pozo que ya esperaba también entra | `CobroSinCuentaRepositorioTest` → verde | HECHO |
 | H1.S1.M2 | Antes, retenido y recordatorio | con cuenta apta no sale, aunque se haya cargado recién; con el pago pedido tampoco | el mismo → verde | HECHO |
 | H1.S1.M3 | Cuenta en espera de seguridad o sin verificar | dice desde cuándo, o que falta verificarla; no pide cargar otra | el mismo → verde | HECHO |
+| H1.S1.M4 | Lo avisado vale para esa persona (revisión de R2) | si el turno pasa a otra después de cualquier aviso, la nueva empieza de cero | `CobroSinCuentaOtroTitularRepositorioTest` → verde | HECHO |
+| H1.S1.M5 | Los períodos vencidos sin pozo completo no ocupan lugar (revisión de R2) | con tanda 1 y seis vencidos, sale el que espera | el mismo → verde | HECHO |
 ### H1.S2 — `notificaciones` avisa
 **CA:** obligatorio, sin importe, abre «Mi cuenta de cobro». **DoD:** la tabla. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
