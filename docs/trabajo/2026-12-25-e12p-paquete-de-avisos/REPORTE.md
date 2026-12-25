@@ -42,7 +42,9 @@ grupos                  831      0       0         0
 - Gmail real, teléfonos reales (no hay credenciales de Firebase ni de Apple) y el servidor de TEST.
 
 ## Desvíos del plan
-ninguno
+- La primera punta (`4859bad6b`) salió roja en el CI: `SalidasSensiblesBarridoTest` tomó «Correo: {}» de un registro de `CupoDeCorreo`
+  por un correo personal. Solo llevaba conteos. Se cambió el texto, no la regla. El barrido de `comun-pruebas` no estaba en la
+  corrida local; ahora `./gradlew testBarrido` de todos los módulos da 0 fallos.
 
 ## Riesgos residuales
 - Un grupo de Kafka sin posición guardada lee hasta 7 días de historia en el primer despliegue.

@@ -10,7 +10,7 @@ casilla hasta 24 horas y **tampoco salen los códigos de ingreso**.
 ## Síntomas
 
 - En las últimas 24 horas salieron más del `correo_aviso` por ciento de `correo_tope`.
-- El registro de `notificaciones` dice `Correo: N de TOPE en las ultimas 24 horas`. La métrica es
+- El registro de `notificaciones` dice `Tope diario de envios: van N de TOPE en 24 horas`. La métrica es
   `aportaya.notificaciones.correo.enviados_24h`.
 - Con el tope lleno, envíos con `codigo_error = 'TOPE_DIARIO_DEL_CORREO'`: están esperando, no se perdieron.
 
