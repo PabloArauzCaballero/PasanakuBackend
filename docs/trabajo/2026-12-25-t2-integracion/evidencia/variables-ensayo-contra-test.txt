@@ -1,64 +1,63 @@
-== DIFIEREN (60): variable | ensayo | TEST por omision | servicios
-COMPRA_EXIGIR_SEGUNDO_FACTOR | true | false | nucleo-financiero
-CONSUMO_DE_SOCIOS_HABILITADO | true | false | nucleo-financiero
-CONTACTO_LLAVES | <secreto> | (vacia) | identidad,notificaciones
-CONTACTO_LLAVE_VIGENTE | <secreto> | (vacia) | identidad,notificaciones
-CRIBADO_LISTAS_SIMULADAS | true | false | cumplimiento
-CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR | false | true | entregas
-CUMPLIMIENTO_SERVICIO_CLAVE | <secreto> | (vacia) | cumplimiento
-CUMPLIMIENTO_SERVICIO_TELEFONO | <secreto> | (vacia) | cumplimiento
-CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | cumplimiento
-ENTREGAS_ACH_SIMULADO_HABILITADO | true | false | entregas
-ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA | true | false | entregas
-ENTREGAS_METODO_DESEMBOLSO | ACH_INTERBANCARIA | (vacia) | entregas
-ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO | true | false | entregas
-ENTREGAS_PROVEEDOR_DESEMBOLSO_ID | a0c00000-0000-4000-8000-000000000001 | (vacia) | entregas
-ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO | <secreto> | (vacia) | entregas
-ENTREGAS_SERVICIO_CLAVE | <secreto> | (vacia) | entregas
-ENTREGAS_SERVICIO_TELEFONO | <secreto> | (vacia) | entregas
-ENTREGAS_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | entregas
-ERP_SERVICIO_CLAVE | <secreto> | (vacia) | erp
-ERP_SERVICIO_TELEFONO | <secreto> | (vacia) | erp
-ERP_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | erp
-EXIGIR_CUENTA_DE_SERVICIO | false | true | aportes,cumplimiento,entregas,erp,garantia,grupos,inversiones,kyc,nucleo-financiero,publicidad,transparencia
-GARANTIA_SERVICIO_CLAVE | <secreto> | (vacia) | garantia
-GARANTIA_SERVICIO_TELEFONO | <secreto> | (vacia) | garantia
-GARANTIA_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | garantia
-GRUPOS_SERVICIO_CLAVE | <secreto> | (vacia) | grupos
-GRUPOS_SERVICIO_TELEFONO | <secreto> | (vacia) | grupos
-GRUPOS_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | grupos
-INVERSIONES_ALIADO_API_KEY | <secreto> | (vacia) | inversiones
-INVERSIONES_ALIADO_FIRMA_SECRETO | <secreto> | (vacia) | inversiones
-INVERSIONES_ALIADO_MODO | simulado | deshabilitado | inversiones
-INVERSIONES_ORDENES_HABILITADAS | true | false | inversiones
-INVERSIONES_SERVICIO_CLAVE | <secreto> | (vacia) | inversiones
-INVERSIONES_SERVICIO_TELEFONO | <secreto> | (vacia) | inversiones
-INVERSIONES_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | inversiones
-KYC_SERVICIO_CLAVE | <secreto> | (vacia) | kyc
-KYC_SERVICIO_TELEFONO | <secreto> | (vacia) | kyc
-KYC_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | kyc
-NOTIFICACIONES_DESPACHO_HABILITADO | false | true | notificaciones
-NUCLEO_FINANCIERO_SERVICIO_CLAVE | <secreto> | (vacia) | nucleo-financiero
-NUCLEO_FINANCIERO_SERVICIO_TELEFONO | <secreto> | (vacia) | nucleo-financiero
-NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | nucleo-financiero
-PILOTO_MAX_GRUPOS | 100000 | 10 | grupos
-PILOTO_MAX_PERSONAS | 100000 | 100 | identidad
-PORTAL_SOCIOS_URL | http://localhost:4300 | (vacia) | identidad
-PUBLICIDAD_ENTREGA_PEPPER | <secreto> | (vacia) | publicidad
-PUBLICIDAD_SERVICIO_CLAVE | <secreto> | (vacia) | publicidad
-PUBLICIDAD_SERVICIO_TELEFONO | <secreto> | (vacia) | publicidad
-PUBLICIDAD_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | publicidad
-QR_NEGOCIO_DE_PRUEBA_SOCIO | 5a5d0000-0000-4000-8000-0000000000a1 | (vacia) | nucleo-financiero
-RETIRO_DESEMBOLSO_MODO | prueba | proveedor | nucleo-financiero
-SOCIOS_CUENTAS_PIMIENTA | <secreto> | (vacia) | nucleo-financiero
-SOCIOS_RETIROS_ENFRIAMIENTO | PT20S | PT72H | nucleo-financiero
-SOCIOS_RETIROS_HABILITADOS | true | false | nucleo-financiero
-TABLEROS_URL | http://localhost:3000 | (vacia) | notificaciones
-TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR | true | false | nucleo-financiero
-TRANSPARENCIA_SERVICIO_CLAVE | <secreto> | (vacia) | transparencia
-TRANSPARENCIA_SERVICIO_TELEFONO | <secreto> | (vacia) | transparencia
-TRANSPARENCIA_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | transparencia
-TRAZAS_HABILITADAS | true | false | todos
+DECLARADA · aportes corre sin exigir su cuenta de servicio: el guion que las crea no la conoce
+== DIFIEREN (58): variable | ensayo | TEST por omision | servicios
+COMPRA_EXIGIR_SEGUNDO_FACTOR | true | false | nucleo-financiero | la guia de TEST las carga en true
+CONSUMO_DE_SOCIOS_HABILITADO | true | false | nucleo-financiero | para poder probar el retiro del negocio; la espera real (PT72H) no se prueba
+CONTACTO_LLAVES | <secreto> | (vacia) | identidad,notificaciones | clave propia de cada ambiente
+CONTACTO_LLAVE_VIGENTE | <secreto> | (vacia) | identidad,notificaciones | clave propia de cada ambiente
+CRIBADO_LISTAS_SIMULADAS | true | false | cumplimiento | doble declarado; la guia de TEST carga el mismo modo de prueba
+CUMPLIMIENTO_SERVICIO_CLAVE | <secreto> | (vacia) | cumplimiento | clave propia de cada ambiente
+CUMPLIMIENTO_SERVICIO_TELEFONO | <secreto> | (vacia) | cumplimiento | clave propia de cada ambiente
+CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | cumplimiento | clave propia de cada ambiente
+CUOTA_EXIGIR_SEGUNDO_FACTOR | true | false | aportes | la guia de TEST las carga en true
+ENTREGAS_ACH_SIMULADO_HABILITADO | true | false | entregas | banco simulado: sin esto nadie cobra su turno en el ensayo
+ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA | true | false | entregas | banco simulado: sin esto nadie cobra su turno en el ensayo
+ENTREGAS_METODO_DESEMBOLSO | ACH_INTERBANCARIA | (vacia) | entregas | banco simulado: sin esto nadie cobra su turno en el ensayo
+ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO | true | false | entregas | banco simulado: sin esto nadie cobra su turno en el ensayo
+ENTREGAS_PROVEEDOR_DESEMBOLSO_ID | a0c00000-0000-4000-8000-000000000001 | (vacia) | entregas | banco simulado: sin esto nadie cobra su turno en el ensayo
+ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO | <secreto> | (vacia) | entregas | clave propia de cada ambiente
+ENTREGAS_SERVICIO_CLAVE | <secreto> | (vacia) | entregas | clave propia de cada ambiente
+ENTREGAS_SERVICIO_TELEFONO | <secreto> | (vacia) | entregas | clave propia de cada ambiente
+ENTREGAS_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | entregas | clave propia de cada ambiente
+ERP_SERVICIO_CLAVE | <secreto> | (vacia) | erp | clave propia de cada ambiente
+ERP_SERVICIO_TELEFONO | <secreto> | (vacia) | erp | clave propia de cada ambiente
+ERP_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | erp | clave propia de cada ambiente
+GARANTIA_SERVICIO_CLAVE | <secreto> | (vacia) | garantia | clave propia de cada ambiente
+GARANTIA_SERVICIO_TELEFONO | <secreto> | (vacia) | garantia | clave propia de cada ambiente
+GARANTIA_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | garantia | clave propia de cada ambiente
+GRUPOS_SERVICIO_CLAVE | <secreto> | (vacia) | grupos | clave propia de cada ambiente
+GRUPOS_SERVICIO_TELEFONO | <secreto> | (vacia) | grupos | clave propia de cada ambiente
+GRUPOS_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | grupos | clave propia de cada ambiente
+INVERSIONES_ALIADO_API_KEY | <secreto> | (vacia) | inversiones | aliado simulado: en TEST las ordenes estan apagadas
+INVERSIONES_ALIADO_FIRMA_SECRETO | <secreto> | (vacia) | inversiones | aliado simulado: en TEST las ordenes estan apagadas
+INVERSIONES_ALIADO_MODO | simulado | deshabilitado | inversiones | aliado simulado: en TEST las ordenes estan apagadas
+INVERSIONES_ORDENES_HABILITADAS | true | false | inversiones | aliado simulado: en TEST las ordenes estan apagadas
+INVERSIONES_SERVICIO_CLAVE | <secreto> | (vacia) | inversiones | clave propia de cada ambiente
+INVERSIONES_SERVICIO_TELEFONO | <secreto> | (vacia) | inversiones | clave propia de cada ambiente
+INVERSIONES_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | inversiones | clave propia de cada ambiente
+KYC_SERVICIO_CLAVE | <secreto> | (vacia) | kyc | clave propia de cada ambiente
+KYC_SERVICIO_TELEFONO | <secreto> | (vacia) | kyc | clave propia de cada ambiente
+KYC_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | kyc | clave propia de cada ambiente
+NUCLEO_FINANCIERO_SERVICIO_CLAVE | <secreto> | (vacia) | nucleo-financiero | clave propia de cada ambiente
+NUCLEO_FINANCIERO_SERVICIO_TELEFONO | <secreto> | (vacia) | nucleo-financiero | clave propia de cada ambiente
+NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | nucleo-financiero | clave propia de cada ambiente
+PILOTO_MAX_GRUPOS | 100000 | 10 | grupos | el ensayo crea mas personas que el piloto
+PILOTO_MAX_PERSONAS | 100000 | 100 | identidad | el ensayo crea mas personas que el piloto
+PORTAL_SOCIOS_URL | http://localhost:4300 | (vacia) | identidad | direcciones y trazas locales
+PUBLICIDAD_ENTREGA_PEPPER | <secreto> | (vacia) | publicidad | clave propia de cada ambiente
+PUBLICIDAD_SERVICIO_CLAVE | <secreto> | (vacia) | publicidad | clave propia de cada ambiente
+PUBLICIDAD_SERVICIO_TELEFONO | <secreto> | (vacia) | publicidad | clave propia de cada ambiente
+PUBLICIDAD_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | publicidad | clave propia de cada ambiente
+QR_NEGOCIO_DE_PRUEBA_SOCIO | 5a5d0000-0000-4000-8000-0000000000a1 | (vacia) | nucleo-financiero | doble declarado; la guia de TEST carga el mismo modo de prueba
+RETIRO_DESEMBOLSO_MODO | prueba | proveedor | nucleo-financiero | doble declarado; la guia de TEST carga el mismo modo de prueba
+SOCIOS_CUENTAS_PIMIENTA | <secreto> | (vacia) | nucleo-financiero | clave propia de cada ambiente
+SOCIOS_RETIROS_ENFRIAMIENTO | PT20S | PT72H | nucleo-financiero | para poder probar el retiro del negocio; la espera real (PT72H) no se prueba
+SOCIOS_RETIROS_HABILITADOS | true | false | nucleo-financiero | para poder probar el retiro del negocio; la espera real (PT72H) no se prueba
+TABLEROS_URL | http://localhost:3000 | (vacia) | notificaciones | direcciones y trazas locales
+TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR | true | false | nucleo-financiero | la guia de TEST las carga en true
+TRANSPARENCIA_SERVICIO_CLAVE | <secreto> | (vacia) | transparencia | clave propia de cada ambiente
+TRANSPARENCIA_SERVICIO_TELEFONO | <secreto> | (vacia) | transparencia | clave propia de cada ambiente
+TRANSPARENCIA_SERVICIO_TOTP_SEMILLA | <secreto> | (vacia) | transparencia | clave propia de cada ambiente
+TRAZAS_HABILITADAS | true | false | todos | direcciones y trazas locales
 
 == TEST LAS CARGA EN COOLIFY, sin omision (28): no se pueden comparar desde el repositorio
 APORTAYA_CORS_ORIGENES | ensayo http://localhost:4200 | conversaciones,inversiones,kyc,nucleo-financiero
@@ -90,16 +89,17 @@ SPRING_PROFILES_ACTIVE | ensayo local | todos
 URL_BACKOFFICE | ensayo http://localhost:4200 | identidad
 WEBHOOK_SECRETO | ensayo <secreto> | notificaciones
 
-== SOLO EN EL ENSAYO (8)
+== SOLO EN EL ENSAYO (9)
 APORTAYA_ENTORNO_DESCARTABLE | true | identidad
 APORTAYA_GRUPOS_TRABAJOS_APERTURA_PERIODOS_CRON | 0 * * * * * | grupos
 APORTAYA_GRUPOS_TRABAJOS_RECONCILIACION_CUOTAS_CRON | 45 * * * * * | grupos
 APORTAYA_GRUPOS_TRABAJOS_RECONCILIACION_CUOTAS_MARGEN | PT1M | grupos
 APORTAYA_PUBLICIDAD_ENTREGA_REINTENTO_AVISAR_DESDE | 2 | publicidad
+EXIGIR_CUENTA_DE_SERVICIO | true | auditoria,conversaciones,identidad,notificaciones,organizador,tarifas
 ORGANIZADOR_SERVICIO_CLAVE | <secreto> | organizador
 ORGANIZADOR_SERVICIO_TELEFONO | <secreto> | organizador
 ORGANIZADOR_SERVICIO_TOTP_SEMILLA | <secreto> | organizador
 
-== SOLO EN TEST (2)
-SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE | 5 | todos
-SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE | 0 | todos
+== SOLO EN TEST (0)
+
+VARIABLES: OK, solo difiere lo declarado

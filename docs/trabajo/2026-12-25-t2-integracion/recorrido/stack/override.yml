@@ -1,10 +1,17 @@
+# Como TEST (docker-compose.coolify.yml): 5 conexiones por servicio, no las 10 de la libreria.
+x-pozo: &pozo
+  SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: '5'
+  SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: '0'
+  EXIGIR_CUENTA_DE_SERVICIO: 'true'
 services:
   inversiones:
     environment:
+      <<: *pozo
       INVERSIONES_ALIADO_MODO: simulado
       INVERSIONES_ORDENES_HABILITADAS: 'true'
   nucleo-financiero:
     environment:
+      <<: *pozo
       CONSUMO_DE_ASIENTOS_HABILITADO: 'true'
       SALDO_MAXIMO_BILLETERA_BOB: '3000.00'
       SOCIOS_RETIROS_HABILITADOS: 'true'
@@ -51,7 +58,37 @@ services:
       CUENTA_LOGICA_SALDO_USUARIOS_USD: ''
   publicidad:
     environment:
+      <<: *pozo
       APORTAYA_PUBLICIDAD_ENTREGA_REINTENTO_AVISAR_DESDE: '2'
   notificaciones:
     environment:
+      <<: *pozo
       NOTIFICACIONES_DESPACHO_HABILITADO: 'true'  # como TEST: sin esto los avisos no salen nunca
+  aportes:
+    environment:
+      <<: *pozo
+      EXIGIR_CUENTA_DE_SERVICIO: 'false'  # el guion que crea las cuentas no conoce la de aportes: con true no arranca
+  auditoria:
+    environment: *pozo
+  conversaciones:
+    environment: *pozo
+  cumplimiento:
+    environment: *pozo
+  entregas:
+    environment: *pozo
+  erp:
+    environment: *pozo
+  garantia:
+    environment: *pozo
+  grupos:
+    environment: *pozo
+  identidad:
+    environment: *pozo
+  kyc:
+    environment: *pozo
+  organizador:
+    environment: *pozo
+  tarifas:
+    environment: *pozo
+  transparencia:
+    environment: *pozo

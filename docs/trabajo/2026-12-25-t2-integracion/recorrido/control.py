@@ -12,6 +12,16 @@ import yaml
 RAIZ = pathlib.Path(subprocess.run(["git", "-C", str(pathlib.Path(__file__).parent), "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip())
 SECRETA = re.compile(r"_SERVICIO_|SEMILLA|CLAVE|PEPPER|PIMIENTA|SECRET|LLAVE|CREDENCIAL|TOKEN|PASSWORD|API_KEY|PRIVATE")
 IGUALES_EN_TEST = ("CONSUMO_DE_ASIENTOS_HABILITADO", "CONSUMO_DE_APORTES_HABILITADO")
+# Lo que el ensayo lleva distinto de TEST a proposito. Cualquier otra diferencia hace FALLAR `variables`.
+ACEPTADAS = [(re.compile(r + r"\Z"), m) for r, m in (
+    (r"[A-Z_]+_SERVICIO_(CLAVE|TELEFONO|TOTP_SEMILLA)|CONTACTO_LLAVE(S|_VIGENTE)|PUBLICIDAD_ENTREGA_PEPPER|SOCIOS_CUENTAS_PIMIENTA|ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO", "clave propia de cada ambiente"),
+    (r"(COMPRA|TRANSFERENCIA|CUENTA_DESTINO|CUOTA)_EXIGIR_SEGUNDO_FACTOR", "la guia de TEST las carga en true"),
+    (r"RETIRO_DESEMBOLSO_MODO|CRIBADO_LISTAS_SIMULADAS|QR_NEGOCIO_DE_PRUEBA_SOCIO", "doble declarado; la guia de TEST carga el mismo modo de prueba"),
+    (r"INVERSIONES_(ALIADO_[A-Z_]+|ORDENES_HABILITADAS)", "aliado simulado: en TEST las ordenes estan apagadas"),
+    (r"ENTREGAS_(ACH_SIMULADO_HABILITADO|ENTREGA_AUTOMATICA_HABILITADA|METODO_DESEMBOLSO|PROVEEDOR_DESEMBOLSO_(HABILITADO|ID))", "banco simulado: sin esto nadie cobra su turno en el ensayo"),
+    (r"CONSUMO_DE_SOCIOS_HABILITADO|SOCIOS_RETIROS_(HABILITADOS|ENFRIAMIENTO)", "para poder probar el retiro del negocio; la espera real (PT72H) no se prueba"),
+    (r"PILOTO_MAX_(GRUPOS|PERSONAS)", "el ensayo crea mas personas que el piloto"),
+    (r"PORTAL_SOCIOS_URL|TABLEROS_URL|TRAZAS_HABILITADAS", "direcciones y trazas locales"))]
 def sql(q):
     p = subprocess.run(["docker", "exec", "-i", "aportaya-postgres", "psql", "-U", "pasanaku", "-d", "pasanaku", "-X", "-qtA", "-F", "|", "-v", "ON_ERROR_STOP=1"], input=q, capture_output=True, text=True)
     if p.returncode: sys.exit("no pude leer la base: " + p.stderr.strip()[:300])
@@ -60,9 +70,13 @@ def variables():
             elif t[s][k] is None: sin.setdefault((k, ver(k, n[k])), []).append(s)
             elif n[k] != t[s][k]: dif.setdefault((k, ver(k, n[k]), ver(k, t[s][k])), []).append(s)
     w = lambda l: "todos" if len(l) > 14 else ",".join(l)
-    print(f"== DIFIEREN ({len(dif)}): variable | ensayo | TEST por omision | servicios"); [print(" | ".join(k), "|", w(v)) for k, v in sorted(dif.items())]
+    for k in [k for k in dif if k[0] == "EXIGIR_CUENTA_DE_SERVICIO" and dif[k] == ["aportes"]]: print("DECLARADA · aportes corre sin exigir su cuenta de servicio: el guion que las crea no la conoce"); dif.pop(k)
+    print(f"== DIFIEREN ({len(dif)}): variable | ensayo | TEST por omision | servicios"); motivo = lambda k: next((m for r, m in ACEPTADAS if r.match(k)), None)
+    [print(" | ".join(k), "|", w(v), "|", motivo(k[0]) or "SIN MOTIVO") for k, v in sorted(dif.items())]
     print(f"\n== TEST LAS CARGA EN COOLIFY, sin omision ({len(sin)}): no se pueden comparar desde el repositorio"); [print(k[0], "| ensayo", k[1], "|", w(v)) for k, v in sorted(sin.items())]
     print(f"\n== SOLO EN EL ENSAYO ({len(solo_e)})"); [print(" | ".join(k), "|", w(v)) for k, v in sorted(solo_e.items())]
     print(f"\n== SOLO EN TEST ({len(solo_t)})"); [print(" | ".join(k), "|", w(v)) for k, v in sorted(solo_t.items())]
-    return 0
+    # Lo documentado por D1 desde la guia: si el ensayo lo lleva apagado, no prueba lo que TEST va a hacer.
+    raras = sorted({k[0] for k in dif if not motivo(k[0])} | {k[0] for k in dif if "EXIGIR_SEGUNDO_FACTOR" in k[0] and not k[0].startswith("CUOTA") and k[1] != "true"})
+    print("\nVARIABLES:", f"FALLA, difieren de TEST sin motivo: {raras}" if raras else "OK, solo difiere lo declarado"); return 1 if raras else 0
 sys.exit({"cuadre": cuadre, "variables": variables}[sys.argv[1]]())

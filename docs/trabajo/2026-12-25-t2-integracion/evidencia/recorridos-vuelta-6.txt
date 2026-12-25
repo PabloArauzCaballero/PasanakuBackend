@@ -55,3 +55,17 @@ asientos descuadrados: [['0']]
     registrar un cobro / erp: TRABADA · al morir 502 AP-BOR-01 (esperando el candado: 1, filas 0); reintento 409 AP-CU00-02; otra vez 409 AP-CU00-02; saldo ('320.00', '0.00') -> ('320.00', '0.00')
 [m2] ANDA (152s) 3 resultados
 [r12] ANDA (76s) publicidad muere: primero 502 AP-BOR-01 {'compras': 1, 'estado': 'PENDIENTE_RETENCION', 'retenciones': 1, 'vigentes': 1}; el primer reintento ya son los dos a la vez; dos a la vez, terminaron a los 72 s: 201 RETENIDA, 409 AP-CU00-02; reintento 201 RETENIDA (esperas 0); otra vez 201 RETENIDA; {'compras': 1, 'estado': 'RETENIDA', 'retenciones': 1, 'vigentes': 1}; disponible -80.0, retenido +80.0; stock 1/20 -> 2/20
+
+== Con los valores de TEST (5 conexiones por servicio, avisos y cuentas de servicio exigidas), todas las ramas juntas
+aportes no arranco: exige su cuenta de servicio y el guion que las crea no la conoce. Siguio con la exigencia apagada solo ahi.
+[a] ANDA (9s) saldo 0.00 -> 500.00; repetida no duplica; n.º 26 BILLETERA debe 500.00 = haber 500.00
+[c] ANDA (48s) sin confirmar -> 422 AP-CU11-10; PAGADA; saldo ('500.00', '0.00') -> ('400.00', '0.00'); n.º 27 BILLETERA debe 100.00 = haber 100.00
+[rp] ANDA (61s) costo {'monto': '0.40', 'moneda': 'BOB'}; orden EN_PROCESO: repetir 201 EN_PROCESO misma=True, saldo ('380.00', '20.00') -> ('380.00', '20.00'); desembolso 200; repetir despues 201 PAGADA
+[d] ANDA (59s) tercera sucursal 409 AP-CU175-05; quien cargo no aprueba (403 AP-CU143-06); negocio activo, 2 sucursales; subusuario {'crear producto': 403, 'ver billetera': 403, 'crear sucursal': 403, 'invitar': 403}
+[e] ANDA (4s) compra confirmada -> RETENIDA · cajero de la sucursal A sobre compra de la B: la ve=False, confirmar -> 404 AP-VAL-05 · compra PAGADA; ana ('380.00', '0.00') -> ('300.00', '0.00'); negocio disponible 78.40 · asiento: n.º 29 debe 80.00 = haber 80.00
+[conf] ANDA (26s) sin evidencia 422 AP-CU13-12; de otra compra 422 AP-CU13-13; buena 201 RETENIDA; repetida 201; saldo ('300.00', '0.00') -> ('300.00', '0.00') -> ('220.00', '80.00')
+[r3] ANDA (60s) compra x6 [201, 409, 409, 409, 409, 409] -> 1 cobro; QR x6 [201, 201, 201, 201, 201, 422] -> 1 cobro
+[adj] ANDA (160s) foto 8822 bytes: la ve quien la mando 200, el negocio 200, el cajero sin permiso de chat 404, otra persona 404, sin sesion 401 · la misma foto en otro mensaje 409 AP-CU152-06 · HTML disfrazado de PNG 422 AP-CU152-03 · almacen colgado: subir 0 TimeoutError, ver 0 TimeoutError · vuelve: subir 201 · servicio muerto entre la foto y el mensaje: ve 503, reintento 201, otra vez 200, mensajes guardados 1
+asientos descuadrados: [['0']]
+[r3] ANDA (85s) compra x6 [201, 409, 409, 409, 409, 409] -> 1 cobro; QR x6 [201, 201, 201, 201, 201, 201] -> 1 cobro
+asientos descuadrados: [['0']]
