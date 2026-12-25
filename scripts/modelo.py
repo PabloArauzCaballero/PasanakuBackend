@@ -514,6 +514,8 @@ def rol_de(esquema):
 # svc_* dueño para que el relevo del outbox pueda marcar publicado. El payload
 # es inmutable de facto (solo se otorga UPDATE sobre publicado_en/estado/intentos).
 APPEND_ONLY = {
+    # E7 · quien cargo que del expediente KYB: decide quien NO puede aprobarlo (R-PUB-30), asi que no se reescribe.
+    "actuacion_expediente_kyb",
     # F1.L4.M20 · la evidencia de un expediente (cada foto) se agrega, nunca se reemplaza: una recaptura es una fila nueva
     # de una verificacion nueva, y la decision anterior conserva la foto sobre la que se tomo.
     "foto_expediente",
@@ -627,6 +629,8 @@ PARTICIONADAS = {
 # idempotente, igual que la evolucion del outbox (ADR-027). Solo se AMPLIA: ninguna
 # fila existente queda invalida.
 CK_AMPLIADOS = {
+    # 2026-12-25: E7 — A_MEDIDA, el usuario del socio con permisos elegidos uno por uno (CU-145).
+    "representante_socio_comercial": ["rol"],
     # 2026-12-25: el usuario confirma con segundo factor cada pago por QR, transferencia y compra: propositos PAGO_QR,
     # TRANSFERENCIA y COMPRA. Los tres valores anteriores siguen valiendo. Sin estas entradas la base ya aplicada los rechaza.
     "desafio_step_up": ["proposito"],

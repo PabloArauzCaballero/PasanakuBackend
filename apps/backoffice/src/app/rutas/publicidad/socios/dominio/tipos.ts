@@ -1,8 +1,8 @@
 /**
  * MKT Ola 2 · CU-143/144/145 · Las formas del contrato que consume el alta del socio en el backoffice.
  *
- * Copiadas de `publicidad.yaml` 1.4.0 (`ExpedienteDeSocio`, `PaginaDeExpedientes`, `ImportacionDeCatalogo`,
- * `EntradaInvitacionAlPortal`) y `nucleo-financiero.yaml` 1.10.0 (`CuentaBancariaDeSocio`), CONGELADOS en la Ola 2.
+ * Copiadas de `publicidad.yaml` 3.0.0 (`ExpedienteDeSocio`, `PaginaDeExpedientes`, `ImportacionDeCatalogo`,
+ * `EntradaInvitacionAlPortal`) y `nucleo-financiero.yaml` 1.10.0 (`CuentaBancariaDeSocio`), escritas a mano.
  * `clientes/angular` todavía no los genera (no es de este lote): cuando los genere, estos tipos se reemplazan por los
  * generados sin cambiar las pantallas.
  */
@@ -33,7 +33,35 @@ export type Faltante =
   | 'REPRESENTANTE_LEGAL'
   | 'KYC_REPRESENTANTE'
   | 'CRIBADO'
+  | 'BENEFICIARIOS_FINALES'
+  | 'CRIBADO_BENEFICIARIOS'
   | 'CUENTA_BANCARIA_VERIFICADA'
+
+/** E7 · D.S. 4904, art. 17: en este orden; el siguiente solo si no hay nadie en el anterior. */
+export type CriterioDeBeneficiario = 'PARTICIPACION' | 'CONTROL' | 'ALTA_GERENCIA'
+export type BeneficiarioFinal = {
+  beneficiarioId: string
+  nombre: string
+  documentoEnmascarado: string
+  criterio: CriterioDeBeneficiario
+  porcentaje?: string | null
+  expuestoPoliticamente: boolean
+  resultadoCribado?: ResultadoDeCribado | null
+}
+export type EntradaBeneficiario = { nombre: string; documento: string; criterio: CriterioDeBeneficiario; porcentaje?: string | null; expuestoPoliticamente: boolean }
+
+/** El primer paso pendiente, según el servidor: ahí retoma el asistente quien vuelve otro día u otra persona. */
+export type PasoActual = 'DATOS' | 'DOCUMENTOS' | 'PERSONAS' | 'CUENTA' | 'DECISION' | 'PAQUETE' | 'ACCESOS' | 'LISTO' | 'RECHAZADO'
+
+export type DatosDelNegocio = {
+  razonSocial: string
+  nit: string
+  matriculaSeprec: string
+  domicilioLegal: string
+  rubro?: string | null
+  emailContacto: string
+  telefonoContacto?: string | null
+}
 
 export type ExpedienteDeSocio = {
   socioId: string
@@ -50,6 +78,17 @@ export type ExpedienteDeSocio = {
   faltantes: Faltante[]
   motivoDecision?: string | null
   abiertoPorMi?: boolean
+  /** Quien cargó algo del expediente no lo resuelve (R-PUB-30). */
+  cargadoPorMi?: boolean
+  version?: number
+  rubro?: string | null
+  emailContacto?: string
+  telefonoContacto?: string | null
+  beneficiarios?: BeneficiarioFinal[]
+  umbralDeParticipacion?: string
+  paquete?: { paqueteId: string; nombre: string } | null
+  usuariosActivos?: number
+  pasoActual?: PasoActual
   resueltoEn?: string | null
   creadoEn: string
 }
@@ -93,13 +132,38 @@ export type ImportacionDeCatalogo = {
   confirmadaEn?: string | null
 }
 
-export type EntradaInvitacionAlPortal = { correo: string; nombre: string; rol: 'ADMIN' | 'VENTAS' | 'ATENCION' }
+export type PlantillaDeAcceso = 'ADMIN' | 'VENTAS' | 'ATENCION' | 'A_MEDIDA'
+/** Teléfono y nacimiento: solo si el correo todavía no tiene cuenta (422 AP-CU145-09 los pide). */
+export type EntradaInvitacionAlPortal = { correo: string; nombre: string; rol: PlantillaDeAcceso; telefono?: string; fechaNacimiento?: string }
+export type EstadoDeAcceso = 'INVITACION_PENDIENTE' | 'INVITACION_VENCIDA' | 'ACTIVO' | 'SIN_ACCESO' | 'SIN_DATO'
 export type UsuarioDelSocio = {
   representanteId: string
   usuarioId: string
   nombre: string
   correoEnmascarado?: string | null
-  rol: 'ADMIN' | 'VENTAS' | 'ATENCION'
+  /** El rol de 1.4.0; para mostrar vale `plantilla`, que distingue «a medida». */
+  rol: PlantillaDeAcceso
+  plantilla?: PlantillaDeAcceso
   estado: 'ACTIVO' | 'REVOCADO'
   creadoEn: string
+  version?: number
+  acceso?: { estado: EstadoDeAcceso; invitacionVenceEn?: string | null }
+  invitacionEnviada?: boolean | null
 }
+
+/** CU-165 · Un tope vacío es «sin tope». Sin precio: es una decisión comercial pendiente. */
+export type ContenidoDePaquete = {
+  nombre: string
+  descripcion: string
+  maxProductos?: number | null
+  maxSucursales?: number | null
+  maxUsuarios?: number | null
+  incluyeChat: boolean
+  incluyePublicidad: boolean
+  incluyeImportacion: boolean
+  todasLasCategorias: boolean
+  categorias: string[]
+}
+export type Paquete = ContenidoDePaquete & { paqueteId: string; codigo: string; estado: 'ACTIVO' | 'RETIRADO'; version: number; negocios: number }
+export type ListaDePaquetes = { items: Paquete[]; categoriasDisponibles: { codigo: string; nombre: string }[] }
+export type PaqueteDelSocio = { paquete: Paquete; vigenteDesde: string; uso: { productos: number; usuarios: number } }

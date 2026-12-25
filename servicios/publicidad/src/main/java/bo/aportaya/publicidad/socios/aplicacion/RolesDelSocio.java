@@ -1,7 +1,9 @@
 package bo.aportaya.publicidad.socios.aplicacion;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.publicidad.socios.dominio.AccesoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.RolDelSocio;
 import bo.aportaya.publicidad.socios.infraestructura.VinculosDelSocioRepositorio;
 import java.util.UUID;
@@ -9,7 +11,7 @@ import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
 /**
- * El UNICO lugar que resuelve (socio, actor) → rol, o 404 (BOLA, regla 90.1.3). Lo usan todas las rutas del portal.
+ * El UNICO lugar que resuelve (socio, actor) → lo que puede, o 404 (BOLA, regla 90.1.3). Lo usan todas las rutas del portal.
  *
  * <p>Orden: si la persona tiene un vinculo ACTIVO con rol en ESE socio, ese rol manda (aunque ademas sea operador). Si
  * no, y la ruta admite al operador ({@code PUBLICIDAD_ANUNCIANTES} como permiso alternativo) y la sesion lo trae, actua
@@ -25,14 +27,29 @@ public class RolesDelSocio {
         this.vinculos = vinculos;
     }
 
-    public RolDelSocio resolver(DSLContext dsl, UUID socioId, ContextoSesion ctx, boolean operadorAdmitido) {
-        var rol = vinculos.rolActivo(dsl, socioId, ctx.usuarioId()).flatMap(RolDelSocio::delVinculo);
-        if (rol.isPresent()) {
-            return rol.get();
+    public AccesoDelSocio resolver(DSLContext dsl, UUID socioId, ContextoSesion ctx, boolean operadorAdmitido) {
+        var acceso = vinculos.acceso(dsl, socioId, ctx.usuarioId());
+        if (acceso.isPresent()) {
+            return acceso.get();
         }
         if (operadorAdmitido && vinculos.existeSocio(dsl, socioId)) {
-            return RolDelSocio.OPERADOR;
+            return AccesoDelSocio.de(RolDelSocio.OPERADOR);
         }
         throw ErrorDeSocio.noEncontrado();
+    }
+
+    /**
+     * La forma corta para una operacion del portal (E7): resuelve y exige el permiso. Sin vinculo, 404; con vinculo y sin
+     * el permiso, 403 con {@code codigo}. Se lee la base en cada pedido: revocar a alguien rige en su pedido siguiente,
+     * aunque tenga la sesion abierta.
+     */
+    public AccesoDelSocio exigir(
+            DSLContext dsl,
+            UUID socioId,
+            ContextoSesion ctx,
+            boolean operadorAdmitido,
+            PermisoDelSocio permiso,
+            String codigo) {
+        return resolver(dsl, socioId, ctx, operadorAdmitido).exigir(permiso, codigo);
     }
 }

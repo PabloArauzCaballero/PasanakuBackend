@@ -1,8 +1,6 @@
 package bo.aportaya.publicidad;
 
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras;
-import java.math.BigDecimal;
-import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +15,18 @@ final class DobleDeNucleo implements BilleteraDeCompras {
     volatile Resultado alRetener = Resultado.HECHO;
     volatile Resultado alMarcar = Resultado.HECHO;
     volatile Resultado alPagar = Resultado.HECHO;
+    volatile Resultado alLiberar = Resultado.HECHO;
+    volatile boolean exigeConfirmacion;
+    volatile boolean pagaYSePierdeLaRespuesta;
+    /** Lo que corre mientras nucleo aparta o libera: para meter otra operacion justo en el medio. */
+    volatile Runnable enElMedio = () -> {};
+
+    /** A que quedo ligada una evidencia (contrato de E1): publicacion, clave de la persona e importe. */
+    record Ligada(UUID publicacionId, String claveDeCompra, String monto) {}
+
+    final Map<String, Ligada> evidencias = new ConcurrentHashMap<>();
+    final java.util.Set<UUID> noSePaga = ConcurrentHashMap.newKeySet();
+    final List<Apartado> apartados = java.util.Collections.synchronizedList(new ArrayList<>());
     final Map<String, UUID> retenciones = new ConcurrentHashMap<>();
     final Map<UUID, UUID> pagos = new ConcurrentHashMap<>();
     final List<String> clavesDeRetencion = java.util.Collections.synchronizedList(new ArrayList<>());
@@ -25,14 +35,29 @@ final class DobleDeNucleo implements BilleteraDeCompras {
     final List<String> orden = java.util.Collections.synchronizedList(new ArrayList<>());
 
     @Override
-    public Respuesta retener(
-            UUID cuenta, BigDecimal monto, String moneda, UUID compraId, OffsetDateTime expira, String clave) {
+    public Respuesta retener(Apartado a, String clave) {
         clavesDeRetencion.add(clave);
+        apartados.add(a);
+        if (retenciones.containsKey(clave)) {
+            return Respuesta.hecho(
+                    retenciones.get(clave), a.expiraEn()); // la misma clave: la original, sin otra evidencia
+        }
+        if (exigeConfirmacion) {
+            var ligada = evidencias.get(a.evidenciaMfa().orElse(""));
+            if (a.evidenciaMfa().isEmpty()) {
+                return Respuesta.de(Resultado.SIN_CONFIRMACION);
+            }
+            if (!new Ligada(a.publicacionId(), a.claveDeCompra(), a.monto().toPlainString()).equals(ligada)) {
+                return Respuesta.de(Resultado.CONFIRMACION_INVALIDA);
+            }
+            evidencias.remove(a.evidenciaMfa().get()); // de un solo uso
+        }
         if (alRetener != Resultado.HECHO) {
             return Respuesta.de(alRetener);
         }
         orden.add("retener");
-        return Respuesta.hecho(retenciones.computeIfAbsent(clave, k -> UUID.randomUUID()), expira);
+        enElMedio.run();
+        return Respuesta.hecho(retenciones.computeIfAbsent(clave, k -> UUID.randomUUID()), a.expiraEn());
     }
 
     @Override
@@ -44,6 +69,13 @@ final class DobleDeNucleo implements BilleteraDeCompras {
     @Override
     public Respuesta pagar(UUID retencionId, String clave) {
         clavesDePago.add(clave);
+        if (noSePaga.contains(retencionId)) {
+            throw new IllegalStateException("falla inesperada de una sola retencion");
+        }
+        if (pagaYSePierdeLaRespuesta) {
+            pagos.computeIfAbsent(retencionId, k -> UUID.randomUUID());
+            return Respuesta.de(Resultado.NO_DISPONIBLE);
+        }
         if (alPagar != Resultado.HECHO) {
             return Respuesta.de(alPagar);
         }
@@ -54,6 +86,7 @@ final class DobleDeNucleo implements BilleteraDeCompras {
     @Override
     public Respuesta liberar(UUID retencionId, String clave) {
         liberaciones.add(retencionId);
-        return Respuesta.hecho(retencionId, null);
+        enElMedio.run();
+        return alLiberar == Resultado.HECHO ? Respuesta.hecho(retencionId, null) : Respuesta.de(alLiberar);
     }
 }

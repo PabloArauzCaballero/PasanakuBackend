@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.7.0   # 2.7.0 = PAGO_QR, TRANSFERENCIA y COMPRA (ver abajo). 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.8.0   # 2.7.0 = E7 (CU-145, aditivo): cuenta nueva en `invitarUsuarioDeSocio` (telefono y fechaNacimiento; el 501 pasa a 422 AP-CU145-09), `buscarPersonaParaSocio`, `consultarAccesosDeSocio` y `reenviarInvitacionDeSocio`. 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc (T2: 2.7.0 de E1 y de E7 juntas; suma PAGO_QR, TRANSFERENCIA y COMPRA)
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -2138,12 +2138,15 @@ paths:
   # socio-usuario y su rol son de publicidad; identidad pone la cuenta, el rol global ANUNCIANTE y el correo).
   # La aceptacion reusa `consultarInvitacion` / `iniciarFactorDeInvitacion` / `completarInvitacion` con el
   # proposito INVITACION_SOCIO (politica sembrada: 72 h, un uso, solo CORREO). El enlace apunta al portal:
-  # `${aportaya.portal-socios.url}/acceso/invitacion#token=...` (el token en el fragmento, nunca en la query).
+  # `${aportaya.acceso.url-portal-socios}/invitacion#token=...` (el token en el fragmento, nunca en la query).
   #
   # CU-145 · Invitar y administrar a los usuarios del socio (lado identidad)
   #   AP-CU145-06  SOLO_SERVICIO              · una sesion de persona no invita ni revoca por esta via (403)
   #   AP-CU145-07  CORREO_DE_PERSONAL_INTERNO · el correo es de un operador interno: no recibe el rol ANUNCIANTE
   #   AP-CU145-08  CLAVE_DE_OTRA_OPERACION    · la Idempotency-Key ya identifica otra invitacion
+  #   AP-CU145-09  FALTAN_DATOS_DE_LA_PERSONA · el correo no tiene cuenta y no llegaron telefono y fecha de nacimiento
+  #   AP-CU145-10  TELEFONO_DE_OTRA_CUENTA    · ese telefono ya es de otra cuenta
+  #   AP-CU145-15  DEMASIADOS_ENVIOS          · ya se le mandaron hoy las invitaciones que permite la politica (E7)
   # =====================================================================================================
 
   /usuarios-de-socio/invitaciones:
@@ -2155,9 +2158,9 @@ paths:
         ya es de un participante, se reusa su cuenta y se le agrega ANUNCIANTE (`yaExistia = true`); si es de personal
         interno → 422 AP-CU145-07 (RolesParaPersonalInterno). El token se emite con `EmisorDeInvitaciones` (hash con
         pepper, invalida los anteriores del mismo proposito) y el correo sale DESPUES del commit. Respuesta minima: ni
-        el token ni el correo vuelven. Un correo SIN cuenta responde 501 sin escribir nada (brecha L3-A7: el contrato
-        no transporta telefono ni fecha de nacimiento, que `identidad.usuario` exige): el llamador lo trata como
-        dependencia no disponible.
+        el token ni el correo vuelven. Un correo SIN cuenta la crea con el telefono y la fecha de nacimiento que declara
+        quien invita (la base los exige, R-SEG-18); si faltan, 422 AP-CU145-09 sin escribir nada. A quien ya entra con
+        segundo factor no se le manda credencial, sino un aviso de que lo sumaron al negocio.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -2173,13 +2176,74 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaInvitacionDeSocio' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU145-07 CORREO_DE_PERSONAL_INTERNO · AP-CU145-08 CLAVE_DE_OTRA_OPERACION
+          # AP-CU145-07 CORREO_DE_PERSONAL_INTERNO · AP-CU145-08 CLAVE_DE_OTRA_OPERACION · AP-CU145-09 · AP-CU145-10
         '403':
           description: AP-CU145-06 SOLO_SERVICIO
         '401':
           $ref: '#/components/responses/NoAutenticado'
-        '501':
-          description: El correo no tiene cuenta y el contrato no transporta los datos para crearla (L3-A7). No se escribio nada
+
+  /usuarios-de-socio/busqueda:
+    post:
+      operationId: buscarPersonaParaSocio          # CU-143 (2.7.0)
+      summary: "[CONTRATO · SOLO SERVICIO] La persona de ese correo, con su nivel de KYC, para designarla representante legal"
+      description: El correo viaja en el cuerpo. publicidad la pide a nombre de un operador y deja ella el rastro de lectura.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CorreoAComprobar' }
+      responses:
+        '200':
+          description: La persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonaParaSocio' }
+        '404': { description: Ningun participante tiene ese correo }
+        '403':
+          description: AP-CU145-06 SOLO_SERVICIO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /usuarios-de-socio/consulta:
+    post:
+      operationId: consultarAccesosDeSocio         # CU-143, CU-145 (2.7.0)
+      summary: "[CONTRATO · SOLO SERVICIO] Nombre, KYC y estado del acceso de unas personas; un id sin cuenta no aparece"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsultaDeTitulares' }
+      responses:
+        '200':
+          description: Las que existen, en cualquier orden
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PersonaParaSocio' }
+        '403':
+          description: AP-CU145-06 SOLO_SERVICIO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /usuarios-de-socio/{usuarioId}/reenvio:
+    post:
+      operationId: reenviarInvitacionDeSocio       # CU-145 (2.7.0)
+      summary: "[CONTRATO · SOLO SERVICIO] Emite un enlace nuevo e invalida el anterior"
+      parameters:
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Reenviada (o la misma si se repite la clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaInvitacionDeSocio' }
+        '404': { description: El usuario no existe o no tiene acceso de socio }
+        '403':
+          description: AP-CU145-06 SOLO_SERVICIO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
 
   /usuarios-de-socio/{usuarioId}/revocacion:
     post:
@@ -3533,6 +3597,20 @@ components:
         correo: { type: string, format: email, maxLength: 120 }
         nombre: { type: string, minLength: 2, maxLength: 120 }
         socioComercialId: { type: string, format: uuid, description: Solo para el texto del correo y la auditoria; el vinculo vive en publicidad }
+        telefono: { type: [string, 'null'], pattern: '^\+[1-9]\d{7,14}$', description: Solo si el correo no tiene cuenta }
+        fechaNacimiento: { type: [string, 'null'], format: date }
+    PersonaParaSocio:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, nombres, apellidos, nivelKyc, estadoDeAcceso]
+      properties:
+        usuarioId: { type: string, format: uuid }
+        nombres: { type: string }
+        apellidos: { type: string }
+        correoEnmascarado: { type: [string, 'null'] }
+        nivelKyc: { type: string, enum: [NINGUNO, BASICO, INTERMEDIO, COMPLETO] }
+        estadoDeAcceso: { type: string, enum: [INVITACION_PENDIENTE, INVITACION_VENCIDA, ACTIVO, SIN_ACCESO] }
+        invitacionVenceEn: { type: [string, 'null'], format: date-time }
     SalidaInvitacionDeSocio:
       type: object
       additionalProperties: false

@@ -9,7 +9,7 @@
     "licencia": "No aplica: contenido propio del proyecto, sin datos de terceros.",
     "autor": "CORR-C (H4); pedido de Pablo 2026-12-04: «las semillas de aliados son sintéticas y declaradas como demostración»"
   },
-  "advertencia": "SOLO DEV Y TEST. Los nombres dicen «de demostración» y los documentos llevan el prefijo DEMO-ALIADO- para que nadie los confunda con un aliado real. Los precios son de forma (dos decimales, BOB), no un parámetro comercial. Las imágenes apuntan a un dominio .invalid (RFC 2606): la app muestra su ícono de respaldo. No hay compra: ningún flujo mueve saldo con estos precios.",
+  "advertencia": "SOLO DEV Y TEST. Los nombres dicen «de demostración» y los documentos llevan el prefijo DEMO-ALIADO- para que nadie los confunda con un aliado real. Los precios son de forma (dos decimales, BOB), no un parámetro comercial. Las imágenes son ilustraciones 3D propias del proyecto (herramientas/iconos-3d/PROCEDENCIA.md, licencia propia). El contenedor `minio_bucket` del entorno de desarrollo las copia al almacén con la clave `demo/<categoría>`; publicidad las sirve en `/publicidad/imagenes/{piezaId}`. Las direcciones son inventadas y las coordenadas caen en zonas públicas: no hay ningún local ahí. No hay compra: ningún flujo mueve saldo con estos precios.",
   "nota": "Identificadores estables (prefijo c47a0000-) y ON CONFLICT (id) DO NOTHING: la segunda corrida no inserta nada.",
   "bloques": [
     {
@@ -111,7 +111,7 @@
           "anunciante_id": "c47a0000-0000-4000-8000-0000000000b1",
           "titulo": "Canasta familiar de demostración",
           "texto": "Producto SINTÉTICO de demostración: no existe ni se vende.",
-          "url_recurso": "https://imagenes.ejemplo.invalid/demo/c1.png",
+          "url_recurso": "demo/almacen",
           "tipo_recurso": "IMAGEN",
           "estado_moderacion": "APROBADA",
           "creada_en": {
@@ -123,7 +123,7 @@
           "anunciante_id": "c47a0000-0000-4000-8000-0000000000b1",
           "titulo": "Bolsa de verduras de demostración",
           "texto": "Producto SINTÉTICO de demostración: no existe ni se vende.",
-          "url_recurso": "https://imagenes.ejemplo.invalid/demo/c2.png",
+          "url_recurso": "demo/almacen",
           "tipo_recurso": "IMAGEN",
           "estado_moderacion": "APROBADA",
           "creada_en": {
@@ -135,7 +135,7 @@
           "anunciante_id": "c47a0000-0000-4000-8000-0000000000b2",
           "titulo": "Auriculares de demostración",
           "texto": "Producto SINTÉTICO de demostración: no existe ni se vende.",
-          "url_recurso": "https://imagenes.ejemplo.invalid/demo/c3.png",
+          "url_recurso": "demo/tecnologia",
           "tipo_recurso": "IMAGEN",
           "estado_moderacion": "APROBADA",
           "creada_en": {
@@ -147,7 +147,7 @@
           "anunciante_id": "c47a0000-0000-4000-8000-0000000000b2",
           "titulo": "Teléfono de demostración",
           "texto": "Producto SINTÉTICO de demostración: no existe ni se vende.",
-          "url_recurso": "https://imagenes.ejemplo.invalid/demo/c4.png",
+          "url_recurso": "demo/tecnologia",
           "tipo_recurso": "IMAGEN",
           "estado_moderacion": "APROBADA",
           "creada_en": {
@@ -159,13 +159,16 @@
           "anunciante_id": "c47a0000-0000-4000-8000-0000000000b3",
           "titulo": "Juego de ollas de demostración",
           "texto": "Producto SINTÉTICO de demostración: no existe ni se vende.",
-          "url_recurso": "https://imagenes.ejemplo.invalid/demo/c5.png",
+          "url_recurso": "demo/hogar",
           "tipo_recurso": "IMAGEN",
           "estado_moderacion": "APROBADA",
           "creada_en": {
             "$sql": "now()"
           }
         }
+      ],
+      "actualizar": [
+        "url_recurso"
       ]
     },
     {
@@ -278,6 +281,183 @@
       ],
       "actualizar": [
         "categoria_id"
+      ]
+    },
+    {
+      "tabla": "sucursal_socio",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · sucursales de demostración (CU-168): direcciones inventadas y coordenadas de zonas públicas de La Paz, El Alto y Santa Cruz, para probar «cerca de mí». El aliado 3 tiene una sin horario cargado.",
+      "filas": [
+        {
+          "id": "c47a0000-0000-4000-8000-000000000201",
+          "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a1",
+          "nombre": "Centro",
+          "direccion": "Calle de demostración 101",
+          "ciudad": "La Paz",
+          "referencia": "Local de demostración: no existe",
+          "latitud": "-16.495545",
+          "longitud": "-68.133623",
+          "horario": {
+            "$sql": "'[{\"dia\":1,\"abre\":\"08:30\",\"cierra\":\"12:30\"},{\"dia\":2,\"abre\":\"08:30\",\"cierra\":\"12:30\"},{\"dia\":3,\"abre\":\"08:30\",\"cierra\":\"12:30\"},{\"dia\":4,\"abre\":\"08:30\",\"cierra\":\"12:30\"},{\"dia\":5,\"abre\":\"08:30\",\"cierra\":\"12:30\"},{\"dia\":1,\"abre\":\"14:30\",\"cierra\":\"18:30\"},{\"dia\":2,\"abre\":\"14:30\",\"cierra\":\"18:30\"},{\"dia\":3,\"abre\":\"14:30\",\"cierra\":\"18:30\"},{\"dia\":4,\"abre\":\"14:30\",\"cierra\":\"18:30\"},{\"dia\":5,\"abre\":\"14:30\",\"cierra\":\"18:30\"},{\"dia\":6,\"abre\":\"09:00\",\"cierra\":\"13:00\"}]'::jsonb"
+          },
+          "estado": "ACTIVA",
+          "clave_idempotencia": "demo-sucursal-c47a0000-01",
+          "creada_en": {
+            "$sql": "now()"
+          },
+          "actualizada_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "c47a0000-0000-4000-8000-000000000202",
+          "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a1",
+          "nombre": "El Alto",
+          "direccion": "Avenida de demostración 202",
+          "ciudad": "El Alto",
+          "referencia": null,
+          "latitud": "-16.504720",
+          "longitud": "-68.163020",
+          "horario": {
+            "$sql": "'[{\"dia\":1,\"abre\":\"09:00\",\"cierra\":\"19:00\"},{\"dia\":2,\"abre\":\"09:00\",\"cierra\":\"19:00\"},{\"dia\":3,\"abre\":\"09:00\",\"cierra\":\"19:00\"},{\"dia\":4,\"abre\":\"09:00\",\"cierra\":\"19:00\"},{\"dia\":5,\"abre\":\"09:00\",\"cierra\":\"19:00\"},{\"dia\":6,\"abre\":\"09:00\",\"cierra\":\"19:00\"}]'::jsonb"
+          },
+          "estado": "ACTIVA",
+          "clave_idempotencia": "demo-sucursal-c47a0000-02",
+          "creada_en": {
+            "$sql": "now()"
+          },
+          "actualizada_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "c47a0000-0000-4000-8000-000000000203",
+          "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a2",
+          "nombre": "Zona Sur",
+          "direccion": "Calle de demostración 303",
+          "ciudad": "La Paz",
+          "referencia": null,
+          "latitud": "-16.541230",
+          "longitud": "-68.077910",
+          "horario": {
+            "$sql": "'[{\"dia\":1,\"abre\":\"09:00\",\"cierra\":\"19:00\"},{\"dia\":2,\"abre\":\"09:00\",\"cierra\":\"19:00\"},{\"dia\":3,\"abre\":\"09:00\",\"cierra\":\"19:00\"},{\"dia\":4,\"abre\":\"09:00\",\"cierra\":\"19:00\"},{\"dia\":5,\"abre\":\"09:00\",\"cierra\":\"19:00\"},{\"dia\":6,\"abre\":\"09:00\",\"cierra\":\"19:00\"}]'::jsonb"
+          },
+          "estado": "ACTIVA",
+          "clave_idempotencia": "demo-sucursal-c47a0000-03",
+          "creada_en": {
+            "$sql": "now()"
+          },
+          "actualizada_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "c47a0000-0000-4000-8000-000000000204",
+          "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a3",
+          "nombre": "Santa Cruz",
+          "direccion": "Avenida de demostración 404",
+          "ciudad": "Santa Cruz de la Sierra",
+          "referencia": null,
+          "latitud": "-17.783327",
+          "longitud": "-63.182140",
+          "horario": {
+            "$sql": "'[]'::jsonb"
+          },
+          "estado": "ACTIVA",
+          "clave_idempotencia": "demo-sucursal-c47a0000-04",
+          "creada_en": {
+            "$sql": "now()"
+          },
+          "actualizada_en": {
+            "$sql": "now()"
+          }
+        }
+      ]
+    },
+    {
+      "tabla": "pieza_creativa",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · las fotos adicionales, cada una con su pieza ya APROBADA (CU-147).",
+      "filas": [
+        {
+          "id": "c47a0000-0000-4000-8000-000000000101",
+          "anunciante_id": "c47a0000-0000-4000-8000-0000000000b1",
+          "titulo": "Canasta familiar de demostración",
+          "texto": "Con su bolsa",
+          "url_recurso": "demo/hogar",
+          "tipo_recurso": "IMAGEN",
+          "estado_moderacion": "APROBADA",
+          "creada_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "c47a0000-0000-4000-8000-000000000102",
+          "anunciante_id": "c47a0000-0000-4000-8000-0000000000b1",
+          "titulo": "Canasta familiar de demostración",
+          "texto": "De costado",
+          "url_recurso": "demo/almacen",
+          "tipo_recurso": "IMAGEN",
+          "estado_moderacion": "APROBADA",
+          "creada_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "c47a0000-0000-4000-8000-000000000103",
+          "anunciante_id": "c47a0000-0000-4000-8000-0000000000b3",
+          "titulo": "Juego de ollas de demostración",
+          "texto": "En la caja",
+          "url_recurso": "demo/almacen",
+          "tipo_recurso": "IMAGEN",
+          "estado_moderacion": "APROBADA",
+          "creada_en": {
+            "$sql": "now()"
+          }
+        }
+      ]
+    },
+    {
+      "tabla": "publicacion_imagen",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · dos fotos más para la canasta y una para las ollas (R-PUB-18).",
+      "filas": [
+        {
+          "id": "c47a0000-0000-4000-8000-000000000301",
+          "publicacion_comercial_id": "c47a0000-0000-4000-8000-0000000000d1",
+          "pieza_creativa_id": "c47a0000-0000-4000-8000-000000000101",
+          "orden": 1,
+          "texto_alternativo": "Con su bolsa",
+          "creada_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "c47a0000-0000-4000-8000-000000000302",
+          "publicacion_comercial_id": "c47a0000-0000-4000-8000-0000000000d1",
+          "pieza_creativa_id": "c47a0000-0000-4000-8000-000000000102",
+          "orden": 2,
+          "texto_alternativo": "De costado",
+          "creada_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "c47a0000-0000-4000-8000-000000000303",
+          "publicacion_comercial_id": "c47a0000-0000-4000-8000-0000000000d5",
+          "pieza_creativa_id": "c47a0000-0000-4000-8000-000000000103",
+          "orden": 1,
+          "texto_alternativo": "En la caja",
+          "creada_en": {
+            "$sql": "now()"
+          }
+        }
       ]
     }
   ]

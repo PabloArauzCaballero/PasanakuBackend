@@ -6,9 +6,11 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Actuacion;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Documento;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Ficha;
 import bo.aportaya.publicidad.socios.dominio.TipoRealDeArchivo;
+import bo.aportaya.publicidad.socios.infraestructura.CargaDelExpedienteRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.DocumentosDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
 import java.security.MessageDigest;
@@ -42,6 +44,7 @@ public class DocumentosDelExpediente {
     private final TransaccionDeSocios tx;
     private final ExpedienteKybRepositorio expedientes;
     private final DocumentosDelSocioRepositorio documentos;
+    private final CargaDelExpedienteRepositorio carga;
     private final AlmacenDelSocio almacen;
     private final Reloj reloj;
 
@@ -49,11 +52,13 @@ public class DocumentosDelExpediente {
             TransaccionDeSocios tx,
             ExpedienteKybRepositorio expedientes,
             DocumentosDelSocioRepositorio documentos,
+            CargaDelExpedienteRepositorio carga,
             AlmacenDelSocio almacen,
             Reloj reloj) {
         this.tx = tx;
         this.expedientes = expedientes;
         this.documentos = documentos;
+        this.carga = carga;
         this.almacen = almacen;
         this.reloj = reloj;
     }
@@ -109,6 +114,7 @@ public class DocumentosDelExpediente {
                         ctx.usuarioId(),
                         clave,
                         ahora());
+                carga.anotar(dsl, socioId, ctx.usuarioId(), Actuacion.DOCUMENTO, ahora());
                 return null;
             });
         } catch (RuntimeException falla) {
@@ -128,7 +134,7 @@ public class DocumentosDelExpediente {
     }
 
     public Contenido descargar(UUID socioId, UUID documentoId, String ip, ContextoSesion ctx) {
-        var guardado = tx.en(ctx, dsl -> {
+        var guardado = tx.comoSistema(ctx, dsl -> {
             Ficha f = expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
             var g = documentos.deSocio(dsl, socioId, documentoId).orElseThrow(ErrorDeSocio::noEncontrado);
             UUID afectado = f.representanteLegalId() != null ? f.representanteLegalId() : g.subidoPor();

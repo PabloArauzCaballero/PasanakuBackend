@@ -1,0 +1,102 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verPaqueteDelSocio",
+  "metodo": "get",
+  "ruta": "/socios/{socioId}/paquete",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "paquete": {
+          "paqueteId": "2fde11ec-585b-49d6-8785-083a88392bc2",
+          "codigo": "codigo",
+          "nombre": "nombre",
+          "descripcion": "descripcion",
+          "maxProductos": 1,
+          "maxSucursales": 1,
+          "maxUsuarios": 1,
+          "incluyeChat": true,
+          "incluyePublicidad": true,
+          "incluyeImportacion": true,
+          "todasLasCategorias": true,
+          "categorias": [
+            "categorias[0]"
+          ],
+          "estado": "ACTIVO",
+          "version": 1,
+          "negocios": 0
+        },
+        "vigenteDesde": "2026-01-15T10:30:00Z",
+        "uso": {
+          "productos": 0,
+          "usuarios": 0
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "paquete": {
+          "paqueteId": "2fde11ec-585b-49d6-8785-083a88392bc2",
+          "codigo": "codigo",
+          "nombre": "nombre",
+          "descripcion": "descripcion",
+          "maxProductos": 0,
+          "maxSucursales": 0,
+          "maxUsuarios": 0,
+          "incluyeChat": false,
+          "incluyePublicidad": false,
+          "incluyeImportacion": false,
+          "todasLasCategorias": false,
+          "categorias": [],
+          "estado": "ACTIVO",
+          "version": 0,
+          "negocios": 0
+        },
+        "vigenteDesde": "2026-01-15T10:30:00Z",
+        "uso": {
+          "productos": 0,
+          "usuarios": 0
+        }
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "paquete": {
+          "paqueteId": "2fde11ec-585b-49d6-8785-083a88392bc2",
+          "codigo": "codigo",
+          "nombre": "nombre",
+          "descripcion": "descripcion",
+          "maxProductos": 1,
+          "maxSucursales": 1,
+          "maxUsuarios": 1,
+          "incluyeChat": true,
+          "incluyePublicidad": true,
+          "incluyeImportacion": true,
+          "todasLasCategorias": true,
+          "categorias": [
+            "categorias[0]"
+          ],
+          "estado": "ACTIVO",
+          "version": 1,
+          "negocios": 0
+        },
+        "vigenteDesde": "2026-01-15T10:30:00Z",
+        "uso": {
+          "productos": 0,
+          "usuarios": 0
+        }
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU165-01",
+        "mensaje": "Paquete no disponible",
+        "detalle": {},
+        "trazaId": "traza-verPaqueteDelSocio-rechazo"
+      }
+    }
+  }
+}

@@ -10,9 +10,12 @@ import { ClaveDeOperacion } from './clave-de-operacion'
 import { mensajeDe, sinConfirmar, traducir, type ErrorTraducido } from './errores'
 import { GW } from './gateway'
 import { conClave } from './interceptores'
-import { MATRIZ, permite } from './roles'
+import { PERMISO_DE, permite, type Vista } from './roles'
+import { PERMISOS_DE } from '../../../pruebas/doble/permisos'
 import { Sesion } from './sesion'
 import { SocioActivo } from './socio-activo'
+
+const de = (rol: keyof typeof PERMISOS_DE) => new Set(PERMISOS_DE[rol])
 
 describe('errores · traducción sin texto del backend', () => {
   it('un 501 se dice «todavía no disponible», nunca el mensaje crudo', () => {
@@ -35,18 +38,18 @@ describe('errores · traducción sin texto del backend', () => {
 
 describe('roles · matriz de vistas (D14, CU-145 a CU-150)', () => {
   it('VENTAS no ve Usuarios ni Retirar', () => {
-    expect(permite('usuarios', 'VENTAS')).toBe(false)
-    expect(permite('retirar', 'VENTAS')).toBe(false)
-    expect(permite('productos', 'VENTAS')).toBe(true)
+    expect(permite('usuarios', de('VENTAS'))).toBe(false)
+    expect(permite('retirar', de('VENTAS'))).toBe(false)
+    expect(permite('productos', de('VENTAS'))).toBe(true)
   })
   it('ATENCIÓN no ve Billetera, Productos, Importar ni Ventas', () => {
-    for (const v of ['billetera', 'productos', 'importar', 'ventas'] as const) expect(permite(v, 'ATENCION')).toBe(false)
-    for (const v of ['analitica', 'resenas', 'sugerencias', 'perfil'] as const) expect(permite(v, 'ATENCION')).toBe(true)
+    for (const v of ['billetera', 'productos', 'importar', 'ventas'] as const) expect(permite(v, de('ATENCION'))).toBe(false)
+    for (const v of ['analitica', 'resenas', 'sugerencias', 'perfil'] as const) expect(permite(v, de('ATENCION'))).toBe(true)
   })
   it('ADMIN ve todo y nadie sin rol ve nada', () => {
-    for (const v of Object.keys(MATRIZ) as (keyof typeof MATRIZ)[]) {
-      expect(permite(v, 'ADMIN')).toBe(true)
-      expect(permite(v, null)).toBe(false)
+    for (const v of Object.keys(PERMISO_DE) as Vista[]) {
+      expect(permite(v, de('ADMIN'))).toBe(true)
+      expect(permite(v, new Set())).toBe(false)
     }
   })
 })
@@ -104,14 +107,14 @@ describe('cadena de red', () => {
 })
 
 describe('socio activo', () => {
-  it('con un solo negocio queda elegido y el rol sale de listarMisSocios', async () => {
+  it('con un solo negocio queda elegido y lo que puede sale de listarMisSocios', async () => {
     const ctrl = configurar()
     const socio = TestBed.inject(SocioActivo)
     await estabilizar()
     pedido(ctrl, 'GET', '/socios/mios').flush(conRol('VENTAS'))
     await estabilizar()
     expect(socio.elegidoId()).toBe(SOCIO_A)
-    expect(socio.rol()).toBe('VENTAS')
+    expect(socio.plantilla()).toBe('VENTAS')
     expect(socio.puede('usuarios')).toBe(false)
     ctrl.verify()
   })
@@ -125,7 +128,7 @@ describe('socio activo', () => {
     expect(socio.elegidoId()).toBeNull()
     socio.elegir(SOCIO_B)
     await estabilizar()
-    expect(socio.rol()).toBe('ATENCION')
+    expect(socio.plantilla()).toBe('ATENCION')
     expect(socio.puede('billetera')).toBe(false)
   })
 
