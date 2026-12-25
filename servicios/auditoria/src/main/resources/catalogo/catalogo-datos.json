@@ -101,8 +101,8 @@
    "descripcion": "Contabilidad Financiera y ERP. Que cerrar un mes no dependa de un Excel armado a mano.",
    "tablas": 28,
    "tablasDeNegocio": 24,
-   "columnas": 226,
-   "relaciones": 54,
+   "columnas": 227,
+   "relaciones": 55,
    "appendOnly": 13,
    "conDatosPersonales": 4,
    "servicio": "erp"
@@ -33877,6 +33877,18 @@
      "origenNegocio": "convencion",
      "sistema": "UUID, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cuenta_gasto_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "cuenta_contable",
+     "negocio": "Referencia por clave foránea a la entidad cuenta_contable.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a cuenta_contable.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "nucleo_financiero"
     }
    ],
    "relaciones": {
@@ -33940,6 +33952,16 @@
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
+     },
+     {
+      "columna": "cuenta_gasto_id",
+      "tabla": "cuenta_contable",
+      "esquema": "nucleo_financiero",
+      "columnaDestino": "id",
+      "restriccion": "fk_factura_proveedor_cuenta_gasto_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
      }
     ],
     "entrantes": [
@@ -33985,7 +34007,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de centro_costo, identidad.usuario, nucleo_financiero.asiento_contable, orden_compra, tercero_comercial. La referencian activo_fijo, aprobacion_factura_proveedor, ejecucion_presupuestaria, pago_a_proveedor. Reglas nombradas: ck_factura_proveedor_pagado, ck_factura_proveedor_vencimiento, ck_factura_proveedor_aprobacion, uq_factura_proveedor_numero.",
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de centro_costo, identidad.usuario, nucleo_financiero.asiento_contable, nucleo_financiero.cuenta_contable, orden_compra, tercero_comercial. La referencian activo_fijo, aprobacion_factura_proveedor, ejecucion_presupuestaria, pago_a_proveedor. Reglas nombradas: ck_factura_proveedor_pagado, ck_factura_proveedor_vencimiento, ck_factura_proveedor_aprobacion, uq_factura_proveedor_numero.",
    "clasificacion": {
     "personales": 0,
     "financieros": 3,
@@ -74244,6 +74266,16 @@
       "obligatoria": false
      },
      {
+      "columna": "cuenta_gasto_id",
+      "tabla": "factura_proveedor",
+      "esquema": "erp",
+      "columnaDestino": "id",
+      "restriccion": "fk_factura_proveedor_cuenta_gasto_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "cuenta_activo_id",
       "tabla": "categoria_activo_fijo",
       "esquema": "erp",
@@ -74285,7 +74317,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cuenta_contable, grupos.grupo, grupos.participante. La referencian catalogo.impuesto, cuenta_billetera, cuenta_contable, erp.categoria_activo_fijo, erp.linea_plantilla_asiento, erp.partida_presupuestaria, erp.tercero_comercial, garantia.fondo_garantia, movimiento_contable, tarifas.concepto_tarifa. Reglas nombradas: ck_cuenta_contable_padre_distinto, ck_cuenta_contable_nivel.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cuenta_contable, grupos.grupo, grupos.participante. La referencian catalogo.impuesto, cuenta_billetera, cuenta_contable, erp.categoria_activo_fijo, erp.factura_proveedor, erp.linea_plantilla_asiento, erp.partida_presupuestaria, erp.tercero_comercial, garantia.fondo_garantia, movimiento_contable, tarifas.concepto_tarifa. Reglas nombradas: ck_cuenta_contable_padre_distinto, ck_cuenta_contable_nivel.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,

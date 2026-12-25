@@ -35,8 +35,11 @@ final class InformarAlLibro {
                                         hecho.centroCostoId()
                                                 .map(UUID::toString)
                                                 .orElse(""),
-                                // La cuenta de gasto no queda en la factura todavia.
-                                "cuentaGastoId", "",
+                                // Vacio: la elige el libro segun el origen.
+                                "cuentaGastoId",
+                                        hecho.cuentaGastoId()
+                                                .map(UUID::toString)
+                                                .orElse(""),
                                 "documentoTipo",
                                         hecho.procedencia()
                                                 .map(HechoContable.Procedencia::tipo)

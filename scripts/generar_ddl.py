@@ -97,6 +97,7 @@ COLUMNAS_AGREGADAS = {
     ("orden_compra", "creada_por"),
     # 2026-12-25 · E14 (R-CTB-52): quien abre una cuenta por cobrar y quien registra su cobro.
     ("cuenta_por_cobrar", "abierta_por"),
+    ("factura_proveedor", "cuenta_gasto_id"),
     ("cobro_cuenta_por_cobrar", "registrado_por"),
     ("presupuesto", "creado_por"),
     ("partida_presupuestaria", "agregada_por"),

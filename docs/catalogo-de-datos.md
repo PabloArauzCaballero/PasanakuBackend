@@ -4275,7 +4275,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 
 **Casos de uso que la nombran.** CU-101 Presupuestar por centro de costo (`listarPartidasPresupuestarias`, `crearPresupuesto`, `aprobarPresupuesto`) · CU-102 Dar de alta un tercero comercial y su orden de compra (`listarOrdenesDeCompra`, `crearOrdenDeCompra`, `aprobarOrdenDeCompra`, `darDeAltaTercero`) · CU-103 Registrar y pagar una factura de proveedor (`listarFacturasDeProveedor`, `registrarFacturaDeProveedor`, `pagarFacturaDeProveedor`) · CU-105 Depreciar un activo fijo (`listarActivosFijos`, `depreciarActivo`, `correrDepreciacionDelPeriodo`) · CU-210 Anular un documento de compra o de cobro
 
-**Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `centro_costo`, `identidad.usuario`, `nucleo_financiero.asiento_contable`, `orden_compra`, `tercero_comercial`. La referencian `activo_fijo`, `aprobacion_factura_proveedor`, `ejecucion_presupuestaria`, `pago_a_proveedor`. Reglas nombradas: `ck_factura_proveedor_pagado`, `ck_factura_proveedor_vencimiento`, `ck_factura_proveedor_aprobacion`, `uq_factura_proveedor_numero`.
+**Sistema.** Vive en el esquema `erp`; la escribe y la lee solo el servicio `erp` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `centro_costo`, `identidad.usuario`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.cuenta_contable`, `orden_compra`, `tercero_comercial`. La referencian `activo_fijo`, `aprobacion_factura_proveedor`, `ejecucion_presupuestaria`, `pago_a_proveedor`. Reglas nombradas: `ck_factura_proveedor_pagado`, `ck_factura_proveedor_vencimiento`, `ck_factura_proveedor_aprobacion`, `uq_factura_proveedor_numero`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -4295,6 +4295,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `aprobada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `asiento_contable_id` | UUID | Referencia al asiento de partida doble que respalda el movimiento financiero. | UUID, opcional, referencia a `asiento_contable`. | NINGUNA |
 | `correccion_de` | UUID | Atributo que representa correccion de en el modelo de `factura_proveedor`. | UUID, opcional. | NINGUNA |
+| `cuenta_gasto_id` | UUID | Referencia por clave foránea a la entidad `cuenta_contable`. | UUID, opcional, referencia a `cuenta_contable`. | NINGUNA |
 
 ### `linea_plantilla_asiento`
 
@@ -8745,7 +8746,7 @@ La cuenta corriente por participante (`participanteId`) es la que sostiene el es
 
 **Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-20 Crear grupo y congelar tarifario (`crearGrupo`, `consultarNivelKyc`, `consultarTarifarioVigente`) · CU-24 Registrar el asiento contable de una operación · CU-101 Presupuestar por centro de costo (`listarPartidasPresupuestarias`, `crearPresupuesto`, `aprobarPresupuesto`) · CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`, `consultarCuentasContables`)
 
-**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_contable`, `grupos.grupo`, `grupos.participante`. La referencian `catalogo.impuesto`, `cuenta_billetera`, `cuenta_contable`, `erp.categoria_activo_fijo`, `erp.linea_plantilla_asiento`, `erp.partida_presupuestaria`, `erp.tercero_comercial`, `garantia.fondo_garantia`, `movimiento_contable`, `tarifas.concepto_tarifa`. Reglas nombradas: `ck_cuenta_contable_padre_distinto`, `ck_cuenta_contable_nivel`.
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `cuenta_contable`, `grupos.grupo`, `grupos.participante`. La referencian `catalogo.impuesto`, `cuenta_billetera`, `cuenta_contable`, `erp.categoria_activo_fijo`, `erp.factura_proveedor`, `erp.linea_plantilla_asiento`, `erp.partida_presupuestaria`, `erp.tercero_comercial`, `garantia.fondo_garantia`, `movimiento_contable`, `tarifas.concepto_tarifa`. Reglas nombradas: `ck_cuenta_contable_padre_distinto`, `ck_cuenta_contable_nivel`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

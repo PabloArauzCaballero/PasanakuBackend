@@ -92,7 +92,8 @@ public class ComprasRepositorio {
             BigDecimal monto,
             String moneda,
             UUID registradaPor,
-            UUID correccionDe) {
+            UUID correccionDe,
+            UUID cuentaGastoId) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("erp", "factura_proveedor")))
@@ -112,6 +113,7 @@ public class ComprasRepositorio {
                 .set(DSL.field("estado", String.class), "REGISTRADA")
                 .set(DSL.field("registrada_por", UUID.class), registradaPor)
                 .set(DSL.field("correccion_de", UUID.class), correccionDe)
+                .set(DSL.field("cuenta_gasto_id", UUID.class), cuentaGastoId)
                 .execute();
         return id;
     }
@@ -148,7 +150,7 @@ public class ComprasRepositorio {
         var factura = dsl.fetchOne(
                 """
                 SELECT f.id, f.tercero_comercial_id, f.numero_factura, f.fecha_emision, f.centro_costo_id, f.monto,
-                       f.moneda, CASE WHEN erp.fn_ctb_anulado('FACTURA', f.id) THEN 'ANULADA' ELSE f.estado END AS estado,
+                       f.cuenta_gasto_id, f.moneda, CASE WHEN erp.fn_ctb_anulado('FACTURA', f.id) THEN 'ANULADA' ELSE f.estado END AS estado,
                        erp.fn_ctb_anulacion_pendiente('FACTURA', f.id) AS anulacion_pendiente,
                        f.orden_compra_id IS NOT NULL AS con_orden,
                        coalesce(a.aprobada_por, f.aprobada_por) AS aprobada_por,
@@ -173,6 +175,7 @@ public class ComprasRepositorio {
                 factura.get("id", UUID.class),
                 factura.get("fecha_emision", LocalDate.class),
                 factura.get("centro_costo_id", UUID.class),
+                factura.get("cuenta_gasto_id", UUID.class),
                 factura.get("monto", BigDecimal.class),
                 factura.get("moneda", String.class),
                 pagado,

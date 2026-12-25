@@ -25,6 +25,7 @@ class HechoContableTest {
                 Moneda.BOB,
                 conceptos,
                 Optional.empty(),
+                Optional.empty(),
                 Optional.empty());
     }
 

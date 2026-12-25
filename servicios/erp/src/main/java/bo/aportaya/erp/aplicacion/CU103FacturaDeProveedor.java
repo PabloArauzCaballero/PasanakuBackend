@@ -110,9 +110,13 @@ public class CU103FacturaDeProveedor {
                         entrada.moneda(),
                         ctx.usuarioId(),
                         compras.anuladaConElNumero(dsl, entrada.terceroId(), entrada.numeroFactura())
-                                .orElse(null));
+                                .orElse(null),
+                        entrada.cuentaGastoId());
             } catch (org.jooq.exception.IntegrityConstraintViolationException
                     | org.springframework.dao.DataIntegrityViolationException e) {
+                if (String.valueOf(e.getMessage()).contains("fk_factura_proveedor_cuenta_gasto_id")) {
+                    throw new ErrorDeNegocio(CodigoError.de(103, 3), "Esa cuenta de gasto no existe.");
+                }
                 // uq_factura_proveedor_numero: la misma factura cargada dos veces se
                 // paga dos veces.
                 throw new ErrorDeNegocio(

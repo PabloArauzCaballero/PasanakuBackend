@@ -31,7 +31,7 @@ public class HechosPorInformarRepositorio {
             (SELECT t.* FROM (
                 SELECT 'FACTURA_APROBADA' AS hecho, f.id, 'factura_proveedor|' || f.id AS candado,
                        f.fecha_emision AS fecha, f.moneda, f.monto, f.centro_costo_id,
-                       NULL::varchar AS documento_tipo, NULL::uuid AS documento_id
+                       f.cuenta_gasto_id, NULL::varchar AS documento_tipo, NULL::uuid AS documento_id
                   FROM erp.factura_proveedor f
                   LEFT JOIN erp.aprobacion_factura_proveedor a ON a.factura_proveedor_id = f.id
                  WHERE f.asiento_contable_id IS NULL AND f.estado <> 'ANULADA'
@@ -39,11 +39,11 @@ public class HechosPorInformarRepositorio {
                    AND NOT erp.fn_ctb_anulado('FACTURA', f.id)
                 UNION ALL
                 SELECT 'PAGO_REGISTRADO', p.id, 'factura_proveedor|' || p.factura_proveedor_id,
-                       (p.fecha_pago AT TIME ZONE 'America/La_Paz')::date, p.moneda, p.monto, NULL, NULL, NULL
+                       (p.fecha_pago AT TIME ZONE 'America/La_Paz')::date, p.moneda, p.monto, NULL, NULL, NULL, NULL
                   FROM erp.pago_a_proveedor p
                  WHERE p.asiento_contable_id IS NULL AND NOT erp.fn_ctb_anulado('PAGO', p.id)
                 UNION ALL
-                SELECT 'CUENTA_ABIERTA', c.id, 'cuenta_por_cobrar|' || c.id, v.fecha, c.moneda, c.monto, NULL,
+                SELECT 'CUENTA_ABIERTA', c.id, 'cuenta_por_cobrar|' || c.id, v.fecha, c.moneda, c.monto, NULL, NULL,
                        c.origen_tipo, c.origen_id
                   FROM erp.cuenta_por_cobrar c
                   LEFT JOIN (SELECT agregado_id, (min(ocurrido_en) AT TIME ZONE 'America/La_Paz')::date AS fecha
@@ -52,7 +52,7 @@ public class HechosPorInformarRepositorio {
                  WHERE NOT erp.fn_ctb_anulado('CUENTA_POR_COBRAR', c.id)
                 UNION ALL
                 SELECT 'COBRO_REGISTRADO', k.id, 'cuenta_por_cobrar|' || c.id,
-                       (k.fecha_cobro AT TIME ZONE 'America/La_Paz')::date, k.moneda, k.monto, NULL,
+                       (k.fecha_cobro AT TIME ZONE 'America/La_Paz')::date, k.moneda, k.monto, NULL, NULL,
                        c.origen_tipo, c.origen_id
                   FROM erp.cobro_cuenta_por_cobrar k
                   JOIN erp.cuenta_por_cobrar c ON c.id = k.cuenta_por_cobrar_id
@@ -147,6 +147,7 @@ public class HechosPorInformarRepositorio {
                 ListadosDeErpRepositorio.moneda(f),
                 f.get("monto", BigDecimal.class),
                 Optional.ofNullable(f.get("centro_costo_id", UUID.class)),
+                Optional.ofNullable(f.get("cuenta_gasto_id", UUID.class)),
                 Optional.ofNullable(documentoTipo)
                         .map(tipo -> new HechoContable.Procedencia(tipo, f.get("documento_id", UUID.class))));
     }
@@ -161,5 +162,6 @@ public class HechosPorInformarRepositorio {
             String moneda,
             BigDecimal monto,
             Optional<UUID> centroCostoId,
+            Optional<UUID> cuentaGastoId,
             Optional<HechoContable.Procedencia> procedencia) {}
 }

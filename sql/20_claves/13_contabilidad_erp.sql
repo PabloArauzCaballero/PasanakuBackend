@@ -149,6 +149,11 @@ ALTER TABLE erp.factura_proveedor
   ADD CONSTRAINT fk_factura_proveedor_centro_costo_id
   FOREIGN KEY (centro_costo_id) REFERENCES erp.centro_costo (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE erp.factura_proveedor DROP CONSTRAINT IF EXISTS fk_factura_proveedor_cuenta_gasto_id;
+ALTER TABLE erp.factura_proveedor
+  ADD CONSTRAINT fk_factura_proveedor_cuenta_gasto_id
+  FOREIGN KEY (cuenta_gasto_id) REFERENCES nucleo_financiero.cuenta_contable (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE erp.factura_proveedor DROP CONSTRAINT IF EXISTS fk_factura_proveedor_orden_compra_id;
 ALTER TABLE erp.factura_proveedor
   ADD CONSTRAINT fk_factura_proveedor_orden_compra_id

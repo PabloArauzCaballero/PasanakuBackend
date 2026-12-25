@@ -23,6 +23,7 @@ public record HechoContable(
         Moneda moneda,
         Map<String, BigDecimal> conceptos,
         Optional<UUID> centroCostoId,
+        Optional<UUID> cuentaGastoId,
         Optional<Procedencia> procedencia) {
 
     /** De donde sale la cuenta por cobrar: dice que ingreso es. {@code tipo} es su {@code origen_tipo}. */
@@ -70,6 +71,7 @@ public record HechoContable(
         Objects.requireNonNull(fecha, "fecha");
         Objects.requireNonNull(moneda, "moneda");
         Objects.requireNonNull(centroCostoId, "centroCostoId");
+        Objects.requireNonNull(cuentaGastoId, "cuentaGastoId");
         Objects.requireNonNull(procedencia, "procedencia");
         conceptos = Map.copyOf(conceptos);
         if (!conceptos.containsKey(TOTAL)) {
@@ -91,7 +93,12 @@ public record HechoContable(
     }
 
     public static HechoContable facturaAprobada(
-            UUID facturaId, LocalDate emision, String moneda, BigDecimal monto, UUID centroCostoId) {
+            UUID facturaId,
+            LocalDate emision,
+            String moneda,
+            BigDecimal monto,
+            UUID centroCostoId,
+            UUID cuentaGastoId) {
         return new HechoContable(
                 Tipo.FACTURA_APROBADA,
                 facturaId,
@@ -99,6 +106,7 @@ public record HechoContable(
                 Moneda.valueOf(moneda),
                 Map.of(TOTAL, monto),
                 Optional.ofNullable(centroCostoId),
+                Optional.ofNullable(cuentaGastoId),
                 Optional.empty());
     }
 
@@ -109,6 +117,7 @@ public record HechoContable(
                 fecha,
                 Moneda.valueOf(moneda),
                 Map.of(TOTAL, monto),
+                Optional.empty(),
                 Optional.empty(),
                 Optional.empty());
     }
@@ -131,6 +140,7 @@ public record HechoContable(
                 fecha,
                 Moneda.valueOf(moneda),
                 Map.of(TOTAL, monto),
+                Optional.empty(),
                 Optional.empty(),
                 Optional.of(procedencia));
     }
