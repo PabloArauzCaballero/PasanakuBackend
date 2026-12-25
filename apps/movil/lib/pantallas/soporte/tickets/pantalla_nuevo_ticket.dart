@@ -67,8 +67,10 @@ class _Estado extends ConsumerState<PantallaNuevoTicket> {
       _enviando = true;
       _error = null;
     });
-    final asunto = _asunto.text.trim();
-    final descripcion = _descripcion.text.trim();
+    final (asunto, descripcion) = (
+      _asunto.text.trim(),
+      _descripcion.text.trim(),
+    );
     const formulario = 'cu160-ticket';
     final claves = ref.read(idempotenciaProvider.notifier);
     final clave = claves.claveDe(
