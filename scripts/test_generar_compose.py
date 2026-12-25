@@ -202,6 +202,23 @@ class CuentasDeServicioTest(unittest.TestCase):
                     self.assertIn(prefijo + variable, entorno)
 
 
+class GrafanaPublicoTest(unittest.TestCase):
+    """El Grafana que se puede publicar no comparte datos ni red con el stack: con el volumen del otro, entraria su cuenta."""
+
+    def test_no_comparte_volumen_ni_red_interna(self):
+        publico = yaml.safe_load((RAIZ / "despliegue/coolify/grafana.yml").read_text(encoding="utf-8"))
+        propios = {v["name"] for v in publico["volumes"].values()}
+        self.assertTrue(propios)
+        for ruta in ("docker-compose.coolify.yml", "despliegue/observabilidad/compose.yml", "despliegue/compose/base.yml"):
+            ajeno = yaml.safe_load((RAIZ / ruta).read_text(encoding="utf-8"))
+            nombres = {(v or {}).get("name") for v in (ajeno.get("volumes") or {}).values()}
+            self.assertFalse(propios & nombres, ruta)
+        self.assertNotIn("aportaya-interna", {(r or {}).get("name") for r in publico["networks"].values()})
+        self.assertNotIn("publica", publico["services"]["grafana"]["networks"])
+        for servicio in publico["services"].values():
+            self.assertNotIn("ports", servicio)
+
+
 class InfraDelHostTest(unittest.TestCase):
     """despliegue/host/infra-compose.yml: versionada, sin secretos, con reinicio y healthcheck en todo (N2)."""
 

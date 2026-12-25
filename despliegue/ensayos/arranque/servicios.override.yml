@@ -36,6 +36,8 @@ networks:
   publica:
     name: aportaya-d3-publica
     external: true
+  metricas:
+    name: aportaya-d3-metricas
 
 services:
   gateway:

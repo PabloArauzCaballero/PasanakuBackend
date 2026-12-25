@@ -826,6 +826,9 @@ networks:
   publica:
     external: true
     name: coolify
+  # Solo Prometheus y Grafana (despliegue/coolify/grafana.yml): asi Grafana, que se publica, no entra en `interna`.
+  metricas:
+    name: aportaya-metricas
 
 volumes:
   # L4: la serie temporal de Prometheus sobrevive a cada redespliegue de Coolify.
@@ -972,7 +975,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
-    networks: [interna]
+    networks: [interna, metricas]
 
   # E6 (2026-12-25) · Grafana: los tableros de despliegue/observabilidad/grafana, de solo lectura, sobre el Prometheus de
   # arriba. Entra solo quien tiene usuario: sin acceso anonimo y sin registro. El puerto se publica UNICAMENTE en la propia
