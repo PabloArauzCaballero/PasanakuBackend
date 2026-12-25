@@ -156,37 +156,41 @@ void main() {
     await expectLater(api.emitirBoleto(), throwsFormatException);
   });
 
-  test('la app usa todas las operaciones de la persona, y ninguna del operador', () {
-    final dePersona = <Object?>{};
-    final ejemplos = Directory(
-      '../../packages/simulado/ejemplos/conversaciones',
-    ).listSync().whereType<File>();
-    for (final archivo in ejemplos) {
-      final j = jsonDecode(archivo.readAsStringSync()) as Map<String, Object?>;
-      final ruta = j['ruta']! as String;
-      if (ruta.startsWith('/conversaciones/soporte/') &&
-          !ruta.contains('/atencion/')) {
-        dePersona.add(j['operacion']);
+  test(
+    'la app usa todas las operaciones de la persona, y ninguna del operador',
+    () {
+      final dePersona = <Object?>{};
+      final ejemplos = Directory(
+        '../../packages/simulado/ejemplos/conversaciones',
+      ).listSync().whereType<File>();
+      for (final archivo in ejemplos) {
+        final j =
+            jsonDecode(archivo.readAsStringSync()) as Map<String, Object?>;
+        final ruta = j['ruta']! as String;
+        if (ruta.startsWith('/conversaciones/soporte/') &&
+            !ruta.contains('/atencion/')) {
+          dePersona.add(j['operacion']);
+        }
       }
-    }
-    expect(dePersona, {
-      'consultarAtencion',
-      'abrirTicket',
-      'listarMisTickets',
-      'verMiTicket',
-      'escribirEnMiTicket',
-      'listarMensajesDeMiTicket',
-      'subirAdjuntoAMiTicket',
-      'verAdjuntoDeMiTicket',
-      'marcarLeidoMiTicket',
-      'cerrarMiTicket',
-      'emitirBoletoDeSoporte',
-    });
-    final adaptador = File(
-      'lib/pantallas/soporte/tickets/api_de_soporte.dart',
-    ).readAsStringSync();
-    expect(adaptador, isNot(contains('/atencion')));
-  });
+      expect(dePersona, {
+        'consultarAtencion',
+        'abrirTicket',
+        'listarMisTickets',
+        'verMiTicket',
+        'escribirEnMiTicket',
+        'listarMensajesDeMiTicket',
+        'subirAdjuntoAMiTicket',
+        'verAdjuntoDeMiTicket',
+        'marcarLeidoMiTicket',
+        'cerrarMiTicket',
+        'emitirBoletoDeSoporte',
+      });
+      final adaptador = File(
+        'lib/pantallas/soporte/tickets/api_de_soporte.dart',
+      ).readAsStringSync();
+      expect(adaptador, isNot(contains('/atencion')));
+    },
+  );
 
   test('correcto: escribir, foto (bytes, con su Accept) y lectura', () async {
     responde(a.onPost, '$_t/x/mensajes', 'escribirEnMiTicket');
@@ -196,7 +200,10 @@ void main() {
       (s) => s.reply(200, Uint8List.fromList([255, 216, 255])),
     );
     a.onPost('$_t/x/lectura', (s) => s.reply(204, null));
-    expect((await api.escribir('x', idCliente: _uuid, texto: 'a')).secuencia, 1);
+    expect(
+      (await api.escribir('x', idCliente: _uuid, texto: 'a')).secuencia,
+      1,
+    );
     expect(await api.subirFoto('x', [1]), isNotEmpty);
     expect(await api.verFoto('x', 'y'), [255, 216, 255]);
     await api.marcarLeido('x', 3);

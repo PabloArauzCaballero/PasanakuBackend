@@ -1,4 +1,4 @@
-> **AVANCE: 42 / 49 — 85,7 %.** Lo de este PR está cerrado; faltan las 7 de H6, que van en otro PR. Verificado contra dobles y contra el servicio real en el contenedor; **no** se probó en TEST ni en un teléfono.
+> **AVANCE: 42 / 50 — 84,0 %.** Lo de este PR está cerrado; faltan las 8 de H6, que van en otro PR. Verificado contra dobles y contra el servicio real en el contenedor; **no** se probó en TEST ni en un teléfono.
 
 # Reporte — E5 · Motor de soporte y reclamo formal
 
@@ -32,7 +32,7 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H6 | TODO | Va en otro PR: miembros del socio en el chat, chat cliente-negocio con el rol real, adjuntos del chat (siguen firmando contra MinIO), `test/conversaciones` en el CI y «mis reclamos» |
+| H6 | TODO | Va en otro PR: miembros del socio en el chat, chat cliente-negocio con el rol real, adjuntos del chat (siguen firmando contra MinIO), `test/conversaciones` en el CI, «mis reclamos» y quitar una reacción (hoy falla con el rol real, también en `dev`) |
 | Aviso de «ticket por vencer» y push «te respondieron» | sin empezar, fuera de este carril | Un consumidor en `notificaciones` (E8). Hoy un vencido solo se ve arriba de la bandeja: **no le avisa a nadie** |
 
 ## Evidencia
@@ -75,6 +75,7 @@ OK    · con Kafka y almacen caidos se sigue conversando
 - Los E1–E4 tocan la app a la vez; el PR de E2 rehace Inicio y puede chocar en `lista_de_movimientos.dart`.
 - Dos oyentes de `notificaciones` siguen sin cola muerta en el listado de tópicos (`test_listar_topicos.py`: 2 FALLAS que ya venían de `dev`). Es de otro carril.
 - Un cliente que pida la foto con `Accept` solo binario recibe un error sin su código si es rechazada (el manejador común responde JSON). La app y el backoffice aceptan los dos. `kyc` tiene el mismo borde.
+- `test:front` completo, como en el CI: 1671 en verde y 1 rojo ajeno, `identidad/nota_de_custodia_visible_test.dart` (comparación de imagen). Sola pasó 3 de 3 y con toda su carpeta 228 de 228. Es **intermitente**, no se tocó y puede volver a aparecer en el CI.
 - El CI de la app no corre `test/conversaciones` (`package.json`, `test:front`).
 
 ## Decisiones y ambigüedades

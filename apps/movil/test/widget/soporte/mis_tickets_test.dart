@@ -41,18 +41,24 @@ void main() {
       ..cursor = 'c1';
   });
 
-  test('correcto: un aviso sube lo que cambió y conserva las páginas', () async {
-    final lista = await abrir();
-    await lista.cargarMas();
-    expect(ids(), ['a', 'b', 'c', 'd']);
-    api.tickets = [ticketDePrueba(id: 'd', noLeidos: 1), ticketDePrueba(id: 'a')];
-    avisos.add((ticketId: 'd', secuencia: 2));
-    await pumpEventQueue();
-    expect(ids(), ['d', 'a', 'b', 'c']);
-    final s = c.read(misTicketsProvider).value!;
-    expect(s.elementos.first.noLeidos, 1);
-    expect(s.proximoCursor, isNull, reason: 'ya se había llegado al final');
-  });
+  test(
+    'correcto: un aviso sube lo que cambió y conserva las páginas',
+    () async {
+      final lista = await abrir();
+      await lista.cargarMas();
+      expect(ids(), ['a', 'b', 'c', 'd']);
+      api.tickets = [
+        ticketDePrueba(id: 'd', noLeidos: 1),
+        ticketDePrueba(id: 'a'),
+      ];
+      avisos.add((ticketId: 'd', secuencia: 2));
+      await pumpEventQueue();
+      expect(ids(), ['d', 'a', 'b', 'c']);
+      final s = c.read(misTicketsProvider).value!;
+      expect(s.elementos.first.noLeidos, 1);
+      expect(s.proximoCursor, isNull, reason: 'ya se había llegado al final');
+    },
+  );
 
   test('límite: lo que cambió durante la primera carga no se pierde', () async {
     api.alListarTickets = () {

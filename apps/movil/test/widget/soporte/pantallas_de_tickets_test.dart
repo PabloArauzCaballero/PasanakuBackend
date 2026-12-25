@@ -44,8 +44,8 @@ void main() {
         await t.pumpWidget(const SizedBox());
         await abrir(t, '/soporte/ayuda');
         await tocar(t, find.text(TextosDeTickets.escribinos));
-      expect(find.text(TextosDeTickets.reclamarDetalle), findsOneWidget);
-      await tocar(t, find.text(texto));
+        expect(find.text(TextosDeTickets.reclamarDetalle), findsOneWidget);
+        await tocar(t, find.text(texto));
         expect(find.text(llega), findsOneWidget, reason: texto);
       }
     },

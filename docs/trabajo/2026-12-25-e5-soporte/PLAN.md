@@ -153,6 +153,7 @@
 | H6.S1.M4 | Chat cliente-negocio con el rol real | abrir, listar y escribir | integración con `svc_conversaciones` | TODO |
 | H6.S1.M6 | El CI de la app corre `test/conversaciones` | el job lo muestra | run de CI | TODO |
 | H6.S1.M7 | «Mis reclamos»: lectura solo de los propios en `cumplimiento` y su pantalla | ajeno no se ve | webTest e integración | TODO |
+| H6.S1.M8 | Quitar una reacción del chat falla con el rol real: falta `DELETE` en `reaccion_chat` (ya venía de `dev`, lo encontró T1) | se quita con `svc_conversaciones` | integración con el rol | TODO |
 | H6.S1.M5 | Los adjuntos del chat también se sirven por el servicio | ídem H5.S1.M5 | webTest | TODO |
 
 ## Riesgos y bloqueos previstos
