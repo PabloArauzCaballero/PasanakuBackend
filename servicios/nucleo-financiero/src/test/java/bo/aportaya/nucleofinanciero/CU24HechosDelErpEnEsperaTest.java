@@ -186,7 +186,8 @@ class CU24HechosDelErpEnEsperaTest extends BaseDeHechosDelErp {
 
     /** Lo que ve la alarma: cuantos esperan en toda la base. */
     private static int enEspera() {
-        return dsl.fetchOne("SELECT cuantos FROM aportes.fn_ops_hechos_contables_en_espera()")
+        return dsl.fetchOne(
+                        "SELECT coalesce(sum(cuantos), 0)::int FROM aportes.fn_ops_hechos_sin_asentar(0) WHERE motivo = 'EN_ESPERA'")
                 .get(0, Integer.class);
     }
 

@@ -18,6 +18,7 @@ parametros:
   conciliacion_horas: 36    # horas sin conciliar una cuenta de custodia activa  (sintetico)
   correo_tope: 500          # correos en 24 h: el mismo valor que NOTIFICACIONES_CORREO_TOPE_DIARIO
   correo_aviso: 70          # por ciento del tope con que se avisa (orquestadora, 2026-12-25)
+  hecho_minutos: 30         # minutos que una compra, pago, venta o cobro de la empresa puede tardar en asentarse; el libro reintenta cada 10 (provisorio)
 
 reglas:
   - id: ALR-01
@@ -127,6 +128,26 @@ reglas:
         JOIN notificaciones.evento_notificable v ON v.id = n.evento_id
        WHERE e.canal = 'CORREO' AND e.enviado_en > now() - interval '24 hours'
        GROUP BY v.tipo ORDER BY count(*) DESC LIMIT 5
+
+  # Condicion 217 (E14): sin esta, una cuenta sin definir deja los pagos y los cobros esperando en silencio.
+  - id: ALR-59
+    nombre: hechos_de_la_empresa_sin_asentar
+    aviso: "Hay compras, pagos o cobros de la empresa que todavía no entraron al libro contable. Seguí el procedimiento."
+    enlace: /contabilidad/compras
+    descripcion: >-
+      El ERP ya registro una compra, un pago, una venta o un cobro de la empresa, o su anulacion, y paso mas de :hecho_minutos minutos
+      sin su asiento. O el aviso no llego al libro, o llego y espera una cuenta sin definir o un mes abierto.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: CONTABILIDAD
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_HECHOS_SIN_ASENTAR
+    runbook: docs/operacion/alarmas/ALR-59-hechos-de-la-empresa-sin-asentar.md
+    detector: |
+      SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_hechos_sin_asentar(:hecho_minutos)
+    evidencia: |
+      SELECT motivo, hecho, cuantos, desde FROM aportes.fn_ops_hechos_sin_asentar(:hecho_minutos) ORDER BY desde
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
