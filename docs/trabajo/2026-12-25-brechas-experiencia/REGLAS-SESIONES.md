@@ -29,6 +29,12 @@ Un archivo ajeno no se toca: se pide el cambio a su dueña con `send_message` y 
 - `publicidad.yaml`: E7 publica la 3.0.0 y E3 la 4.0.0, encima. E7 se fusiona primero.
 - E3 usa CU-167 a 170 y E7 CU-175 a 179; se renombran también sus códigos de error.
 
+## Condiciones antes de pedir el pase de `dev` a TEST
+
+1. La segunda confirmación en transferencia y compra está en `dev` completa: servidor (E1), marketplace (E3) y app (E2 y E4).
+2. Los dos interruptores de E1 vuelven a quedar encendidos en la configuración de TEST.
+3. T2 recorrió todo junto con servicios reales, sin P0 ni P1 abiertos.
+
 ## Trabajo
 
 1. `PLAN.md` antes de código y `REPORTE.md` al cerrar, en `docs/trabajo/2026-12-25-<slug>/`. Cada fila cerrada se sube en el momento, con su evidencia: de ahí sale el porcentaje que ve el usuario.
