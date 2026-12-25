@@ -35,7 +35,8 @@ class TodoLoQuePideTurnoTest {
             "ReglasDeClaveNueva.java");
 
     @Test
-    @DisplayName("barrido: todo caso de uso que calcula una clave o anida transacciones lleva @ConTurno, metodo por metodo")
+    @DisplayName(
+            "barrido: todo caso de uso que calcula una clave o anida transacciones lleva @ConTurno, metodo por metodo")
     void ningunoSinTurno() throws IOException {
         try (var archivos = Files.walk(Path.of("src/main/java/bo/aportaya/identidad/aplicacion"))) {
             List<String> sinTurno = archivos.filter(p -> p.toString().endsWith(".java"))
@@ -49,7 +50,8 @@ class TodoLoQuePideTurnoTest {
     @Test
     @DisplayName("barrido: se detecta la anotacion que falta en un solo metodo, aunque otro del mismo archivo la tenga")
     void miraCadaMetodo() {
-        String clase = """
+        String clase =
+                """
                 class Ejemplo {
                     @ConTurno
                     public void verificar() {
