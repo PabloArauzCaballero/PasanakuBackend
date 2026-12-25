@@ -114,8 +114,8 @@ class TurnosDeCalculoTest {
     @Test
     @DisplayName("limite: con la cola llena el siguiente no espera")
     void laColaTieneFin() throws Exception {
-        TurnosDeCalculo turnos = turnos(2, 1, 60_000);
-        ocupar(turnos, 1);
+        TurnosDeCalculo turnos = turnos(3, 1, 60_000);
+        ocupar(turnos, 2);
         Thread enCola = new Thread(() -> turnos.calcular(() -> null));
         enCola.start();
         while (enCola.getState() != Thread.State.TIMED_WAITING) {
@@ -132,8 +132,8 @@ class TurnosDeCalculoTest {
     @DisplayName(
             "limite: el turno dura todo el caso de uso, adentro no se vuelve a pedir, y un fallo tambien lo suelta")
     void seSuelta() throws Exception {
-        TurnosDeCalculo turnos = turnos(2, 5, 50);
-        turnos.con(Quien.PERSONA, 1, () -> {
+        TurnosDeCalculo turnos = turnos(3, 5, 50);
+        turnos.con(Quien.PERSONA, 2, () -> {
             assertThat(turnos.calcular(() -> true)).isTrue();
             assertThatThrownBy(() -> llamar(() ->
                             hilos.submit(() -> turnos.calcular(() -> true)).get()))
@@ -198,7 +198,7 @@ class TurnosDeCalculoTest {
     void noArranca() {
         assertThatThrownBy(() -> new TurnosDeCalculo(4, 0, 1, Duration.ofSeconds(1)))
                 .isInstanceOf(IllegalStateException.class);
-        assertThatThrownBy(() -> new TurnosDeCalculo(1, 1, 1, Duration.ofSeconds(1)))
+        assertThatThrownBy(() -> new TurnosDeCalculo(2, 1, 1, Duration.ofSeconds(1)))
                 .isInstanceOf(IllegalStateException.class);
         assertThatThrownBy(() -> new TurnosDeCalculo(4, 1, 1, Duration.ZERO)).isInstanceOf(IllegalStateException.class);
     }

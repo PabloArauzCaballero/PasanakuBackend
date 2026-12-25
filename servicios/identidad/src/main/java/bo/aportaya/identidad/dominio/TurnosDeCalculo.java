@@ -44,12 +44,12 @@ public final class TurnosDeCalculo {
     /** @param simultaneos el tope total, con los {@code reservados} incluidos */
     public TurnosDeCalculo(int simultaneos, int reservados, int colaMaxima, Duration espera) {
         if (reservados < 1
-                || simultaneos - reservados < 1
+                || simultaneos - reservados < 2
                 || colaMaxima < 1
                 || espera.isNegative()
                 || espera.isZero()) {
-            throw new IllegalStateException("aportaya.acceso.turnos: reservados mayor que cero, simultaneos mayor que"
-                    + " reservados, cola y espera mayores que cero");
+            throw new IllegalStateException("aportaya.acceso.turnos: reservados mayor que cero, simultaneos al menos"
+                    + " dos mas que reservados (hay operaciones que toman dos), cola y espera mayores que cero");
         }
         this.comunes = new Semaphore(simultaneos - reservados, true);
         this.reservados = new Semaphore(reservados, true);

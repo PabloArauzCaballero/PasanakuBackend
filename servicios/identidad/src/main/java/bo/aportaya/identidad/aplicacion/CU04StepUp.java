@@ -132,18 +132,21 @@ public class CU04StepUp {
     }
 
     /** v1: el desafio sin atadura (convivencia). */
+    @ConTurno
     @Transactional
     public Desafio abrir(String proposito, ContextoSesion ctx) {
         return abrir(proposito, Optional.empty(), Optional.empty(), ctx);
     }
 
     /** v2: con atadura, la evidencia que salga confirma ese acto, ese recurso y ese monto, y nada mas. */
+    @ConTurno
     @Transactional
     public Desafio abrir(String proposito, Optional<AtaduraDeEvidencia> atadura, ContextoSesion ctx) {
         return abrir(proposito, atadura, Optional.empty(), ctx);
     }
 
     /** F1.L4.M17: con ligadura, la evidencia de un retiro confirma ESE retiro (cuenta, destino, monto, moneda y clave). */
+    @ConTurno
     @Transactional
     public Desafio abrir(
             String proposito,

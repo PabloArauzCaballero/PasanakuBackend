@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 class TodoLoQuePideTurnoTest {
 
     private static final Pattern LO_PIDE = Pattern.compile(
-            "hasheador\\s*(\\.|::)\\s*(hashear|coincide)|desafio\\.validar\\(|intentos\\.exigir\\(|emitirYEnviar\\(|invitador\\.invitar\\(");
+            "hasheador\\s*(\\.|::)\\s*(hashear|coincide)|desafio\\.(emitir|validar)\\(|intentos\\.exigir\\(|emitirYEnviar\\(|invitador\\.invitar\\(");
 
     /** Piezas que corren dentro de un caso de uso que ya lo pidio, y la siembra, que corre sola al arrancar. */
     private static final Set<String> ADENTRO_DE_OTRO = Set.of(

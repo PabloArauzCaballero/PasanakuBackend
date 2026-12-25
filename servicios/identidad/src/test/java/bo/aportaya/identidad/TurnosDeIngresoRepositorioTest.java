@@ -4,15 +4,25 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.identidad.aplicacion.CU04Autenticar;
+import bo.aportaya.identidad.aplicacion.CU04StepUp;
+import bo.aportaya.identidad.aplicacion.EnrolarTotp;
 import bo.aportaya.identidad.aplicacion.EntradaAutenticacion;
 import bo.aportaya.identidad.dominio.PoliticaDeIntentos;
 import bo.aportaya.identidad.dominio.TurnosDeCalculo;
 import bo.aportaya.identidad.dominio.TurnosDeCalculo.Quien;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
+import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.web.clientes.CodigoTotp;
 import com.zaxxer.hikari.HikariDataSource;
+import java.net.ServerSocket;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -22,11 +32,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClient;
 
 /** Condicion 171 · el ingreso con todos los turnos de calculo ocupados, con la aplicacion y la base reales. */
 @TestPropertySource(
         properties = {
-            "aportaya.acceso.turnos.simultaneos=2",
+            "aportaya.acceso.turnos.simultaneos=4",
+            "spring.datasource.hikari.maximum-pool-size=5",
             "aportaya.acceso.turnos.reservados-para-servicios=1",
             "aportaya.acceso.turnos.espera=PT1S"
         })
@@ -40,6 +53,15 @@ class TurnosDeIngresoRepositorioTest extends BaseDeCorreoDelAlta {
 
     @Autowired
     private HikariDataSource fuente;
+
+    @Autowired
+    private EnrolarTotp enrolar;
+
+    @Autowired
+    private CU04StepUp stepUp;
+
+    @Autowired
+    private RestClient.Builder salidas;
 
     private final ExecutorService hilos = Executors.newCachedThreadPool();
     private final CountDownLatch soltar = new CountDownLatch(1);
@@ -60,7 +82,7 @@ class TurnosDeIngresoRepositorioTest extends BaseDeCorreoDelAlta {
 
     private void ocuparElComun() throws InterruptedException {
         CountDownLatch dentro = new CountDownLatch(1);
-        hilos.submit(() -> turnos.con(Quien.PERSONA, 1, () -> {
+        hilos.submit(() -> turnos.con(Quien.PERSONA, 3, () -> {
             dentro.countDown();
             try {
                 soltar.await();
@@ -125,6 +147,55 @@ class TurnosDeIngresoRepositorioTest extends BaseDeCorreoDelAlta {
                 .isZero();
         soltar.countDown();
         assertThat(entrar(telefono)).isEqualTo("AP-CU04-01");
+    }
+
+    @Test
+    @DisplayName(
+            "concurrencia · con cinco conexiones, doce confirmaciones con autenticador a la vez salen todas y ninguna se traba")
+    void nadieSeTraba() throws Exception {
+        record Alguien(ContextoSesion ctx, String semilla) {}
+        List<Alguien> gente = new ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            UUID id = new FixturaDeIdentidad(dsl).usuario(TelefonosDePrueba.unico());
+            var ctx = ContextoSesion.de(
+                    id, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+            var inicio = enrolar.iniciar(ctx);
+            enrolar.confirmar(inicio.factorId(), CodigoTotp.de(inicio.semillaBase32(), Instant.now()), ctx);
+            dsl.execute(
+                    "UPDATE identidad.factor_mfa SET ultimo_uso_en = now() - interval '5 minutes' WHERE usuario_id = ?",
+                    id);
+            gente.add(new Alguien(ctx, inicio.semillaBase32()));
+        }
+        List<Callable<Boolean>> confirmaciones = gente.stream()
+                .map(a -> (Callable<Boolean>) () -> {
+                    var desafio = stepUp.abrir("RETIRO", a.ctx());
+                    return stepUp.verificar(desafio.id(), CodigoTotp.de(a.semilla(), Instant.now()), a.ctx()) != null;
+                })
+                .toList();
+        long antes = System.nanoTime();
+        for (var hecha : hilos.invokeAll(confirmaciones)) {
+            assertThat(hecha.get()).isTrue();
+        }
+        assertThat(Duration.ofNanos(System.nanoTime() - antes)).isLessThan(Duration.ofSeconds(10));
+        gente.forEach(a -> dsl.execute(
+                "UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE id = ?",
+                a.ctx().usuarioId()));
+    }
+
+    @Test
+    @DisplayName("limite · un proveedor de correo que no contesta no retiene el turno: la llamada se corta sola")
+    void elProveedorLento() throws Exception {
+        try (var mudo = new ServerSocket(0)) {
+            long antes = System.nanoTime();
+            assertThatThrownBy(() -> salidas.clone()
+                            .build()
+                            .get()
+                            .uri("http://127.0.0.1:" + mudo.getLocalPort() + "/")
+                            .retrieve()
+                            .toBodilessEntity())
+                    .isInstanceOf(ResourceAccessException.class);
+            assertThat(Duration.ofNanos(System.nanoTime() - antes)).isLessThan(Duration.ofSeconds(8));
+        }
     }
 
     @Test
