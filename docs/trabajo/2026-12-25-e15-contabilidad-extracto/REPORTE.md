@@ -134,7 +134,7 @@ dev hoy: cuota 500, entrega 500, reembolso 200 -> la billetera del grupo quedo e
 ## Decisiones y ambigüedades
 | Tema | Supuesto tomado | Confirma |
 |---|---|---|
-| A dónde vuelve una cuota pagada por QR | Al saldo de la persona | El usuario, antes de TEST |
+| A dónde vuelve una cuota pagada por QR | Al saldo de la persona, apagado y para después de TEST. La orquestadora se lo recomendó al dueño y él contestó en general que daba permiso para lo recomendado; no nombró este punto | El dueño, antes de encenderlo |
 | Quién paga el costo del proveedor de pagos; operar en dólares | La empresa; no | El usuario |
 | Quién revisa la consulta y enciende `COMPLETAR_BILLETERAS_HABILITADO` | Una persona de Contabilidad | Contabilidad |
 | Cuentas de compras y publicidad, y 1.1.04 «Bancos — recursos propios» | Provisorias; el banco propio, apagado | Contabilidad |
