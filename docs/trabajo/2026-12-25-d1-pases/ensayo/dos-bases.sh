@@ -2,12 +2,12 @@
 # dos-bases.sh <esquema viejo> <esquema de test hoy> <esquema de dev>
 # TEST puede estar en cualquiera de las dos versiones: los dos caminos tienen que terminar en el mismo esquema y sin perder filas.
 set -eu; N=d1dos-$$
-docker network create $N >/dev/null
-docker run -d --name $N --network $N -e POSTGRES_USER=pasanaku -e POSTGRES_PASSWORD=sintetica -e POSTGRES_DB=directo postgres:16 >/dev/null
+RED=${RED:-d1-ensayos}; docker network inspect $RED >/dev/null 2>&1 || docker network create --subnet 10.213.7.0/24 $RED >/dev/null
+docker run -d --name $N --network $RED --tmpfs /var/lib/postgresql/data -e POSTGRES_USER=pasanaku -e POSTGRES_PASSWORD=sintetica -e POSTGRES_DB=directo postgres:16 >/dev/null
 trap 'docker stop -t 1 $N >/dev/null' EXIT
 until docker exec $N psql -h 127.0.0.1 -U pasanaku -d directo -tAc 'select 1' >/dev/null 2>&1; do sleep 1; done
 q() { docker exec -i $N psql -U pasanaku -d "$1" -X -tA -v ON_ERROR_STOP=1; }
-aplicar() { echo -n "$1 <- $2: "; docker run --network $N -e PGHOST=$N -e PGUSER=pasanaku -e PGPASSWORD=sintetica -e PGDATABASE=$1 -e ROLES_CLAVE=sintetica "$2" > /tmp/$N.log 2>&1 && tail -1 /tmp/$N.log || { grep ERROR /tmp/$N.log; exit 1; }; }
+aplicar() { echo -n "$1 <- $2: "; docker run --rm --network $RED -e PGHOST=$N -e PGUSER=pasanaku -e PGPASSWORD=sintetica -e PGDATABASE=$1 -e ROLES_CLAVE=sintetica "$2" > /tmp/$N.log 2>&1 && tail -1 /tmp/$N.log || { grep ERROR /tmp/$N.log; exit 1; }; }
 filas() { q "$1" <<'E' | sort
 select format('select %L||'' ''||count(*) from %I.%I;', schemaname||'.'||tablename, schemaname, tablename) from pg_tables where schemaname not in ('pg_catalog','information_schema') order by 1 \gexec
 E

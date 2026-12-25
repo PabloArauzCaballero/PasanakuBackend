@@ -9,6 +9,12 @@ salir», no seguir**: ir a «Si algo sale mal».
 - El respaldo contiene datos personales: no sacarlo del servidor.
 - **Avisar antes**: durante el pase nadie puede usar TEST.
 
+**El orden que no se cambia**, porque al revés los servicios sin cuenta quedan caídos:
+
+1. Las once cuentas de servicio cargadas en Coolify (paso 1). El paso 1-B lo comprueba.
+2. Los guiones nuevos instalados en el servidor (paso 4-C). Ese paso lo comprueba, y vuelve a mirar las cuentas.
+3. Recién ahí, la fusión en `test` (paso 5).
+
 ## Desde hoy y hasta el pase
 
 Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron**, hasta que entre el arreglo de E15.
@@ -574,6 +580,25 @@ Tiene que salir: `init=true` y `MISMA BASE`.
 cp -a "$F.antes-del-pase" "$F"; (cd "$(dirname "$F")" && docker compose -f "$F" up -d --no-deps "$SV"); sleep 10; ver | diff respaldos/pg-antes.txt - && echo MISMA BASE
 ```
 
+## Paso 4-C · Instalar los guiones del pase, antes de fusionar
+
+No se instalan solos, a propósito. Lo automático sigue frenado desde el paso 2, así que instalarlos no despliega nada. Cambiar `NUMERO`:
+
+```bash
+GUIONES="reconstruir-si-cambio.sh imagenes.sh volver-a.sh vigia.sh kafka_estado.py registrar-operacion.sh"
+systemctl is-active aportaya-autodespliegue.timer
+git -C repo fetch -q origin refs/pull/NUMERO/head && G=$(mktemp -d) && git -C repo archive FETCH_HEAD despliegue/host | tar -x -C "$G"
+cp -a bin bin-antes-$(date -u +%Y%m%dT%H%M%SZ)
+for g in $GUIONES; do install -m 755 "$G/despliegue/host/$g" bin/$g && cmp "$G/despliegue/host/$g" bin/$g && echo "igual $g"; done
+grep -c '^revisar_cuentas()' bin/reconstruir-si-cambio.sh
+mirar_cuentas repo FETCH_HEAD
+```
+
+Tiene que salir: `inactive`, seis líneas `igual`, un `1` y `SEGUIR`. **Con cualquier otra cosa no se fusiona.** Si `mirar_cuentas` no existe, es que se cerró la terminal: volver a pegar
+el bloque del paso 1-B.
+
+Si después de esto se decide no hacer el pase, volver los guiones de antes: `cp -a "$(ls -d bin-antes-* | tail -1)"/. bin/`.
+
 ## Paso 5 · Avisar que se puede fusionar
 
 La orquestadora fusiona el PR del pase en `test`. Nadie más. Esperar su confirmación.
@@ -600,16 +625,13 @@ Tiene que salir la misma cantidad dos veces: `existentes: N de N`. Tarda unos si
 
 ## Paso 6 · Construir y desplegar
 
-Primero, instalar los guiones de este pase, guardando los que hay. No se instalan solos, a propósito:
+Que los guiones instalados en el paso 4-C sean los del código que quedó en `test`:
 
 ```bash
-cp -a /opt/aportaya/bin /opt/aportaya/bin-antes-$(date -u +%Y%m%dT%H%M%SZ)
-for g in reconstruir-si-cambio.sh imagenes.sh volver-a.sh vigia.sh kafka_estado.py registrar-operacion.sh; do
-  install -m 755 /opt/aportaya/pase-nuevo/despliegue/host/$g /opt/aportaya/bin/$g && cmp /opt/aportaya/pase-nuevo/despliegue/host/$g /opt/aportaya/bin/$g && echo "igual $g"
-done
+for g in $GUIONES; do cmp pase-nuevo/despliegue/host/$g bin/$g && echo "igual $g"; done
 ```
 
-Tiene que salir: seis líneas `igual`. Después, construir:
+Tiene que salir: seis líneas `igual`. Si alguna difiere, repetir el paso 4-C con lo que hay en `test`. Después, construir:
 
 ```bash
 /opt/aportaya/bin/reconstruir-si-cambio.sh; tail -n 40 logs/autodespliegue.log
@@ -672,8 +694,8 @@ Sin el portal, el negocio no puede confirmar entregas ni contestar el chat.
 ## Paso 6-C · Sellado de los grupos que quedaron pendientes
 
 Los sellos que fallaron antes del pase quedaron apartados. Se reprocesan una sola vez, siguiendo
-`docs/operacion/reproceso-cola-muerta.md`, cuando `nucleo-financiero` y `transparencia` estén sanos. Si el pase no trae #995, el comando de reproceso solo
-arranca agregándole `-e SERVER_PORT=-1`.
+`docs/operacion/reproceso-cola-muerta.md`, cuando `nucleo-financiero` y `transparencia` estén sanos. Si el pase no trae #995, en ese
+comando hay que reemplazar `-e SPRING_MAIN_WEB_APPLICATION_TYPE=none` por `-e SERVER_PORT=-1`; como está escrito no arranca.
 
 ## Paso 7 · Comprobar
 
@@ -799,7 +821,17 @@ Los pasos están en `docs/operacion/ingreso-al-backoffice.md` (secciones 4 y 5).
 - [ ] **Un aviso real a cada superusuario:** cada uno entra una vez con un código de respaldo y confirma que le llegó el aviso a su correo (mirar también correo no deseado). Ese
       código queda gastado. Si a uno no le llega, no pasar al paso 8.
 
-## Paso 7-D · Límites aprobados antes del pase (una sola vez, si el pase trae #1081)
+## Paso 7-D · Facturas de publicidad viejas (no cambia nada, si el pase trae #998)
+
+Pasarle a Contabilidad cuántas facturas ya guardadas no se aceptarían hoy. Cuenta cantidades, sin importes ni nombres:
+
+```bash
+git -C repo show origin/test:docs/trabajo/2026-12-25-e14-liquidacion-publicidad/evidencia/contar-datos-viejos.sql | sql -X | tee respaldos/facturas-publicidad-viejas.txt
+```
+
+No frena el pase. Si el archivo no existe, esa parte no entró.
+
+## Paso 7-E · Límites aprobados antes del pase (una sola vez, si el pase trae #1081)
 
 Quien tenía aprobado un límite mayor todavía no lo tiene en su billetera. Con `nucleo-financiero` y `cumplimiento` sanos, seguir `docs/operacion/puesta-al-dia-diligencias.md`:
 

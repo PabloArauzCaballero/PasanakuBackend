@@ -85,7 +85,7 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 ## No cubierto
 - **El asiento contable de las entregas en el ensayo completo.** El guion del ensayo llevaba `CONSUMO_DE_ASIENTOS_HABILITADO=false` y TEST lo lleva en `true` (lo encontró E10). T2 corrige
   el guion; el ensayo final se repite con esa versión y con las variables comparadas contra las de TEST.
-- El paso 7-D (#1081): no se ejercitó.
+- El paso 7-E (#1081): no se ejercitó.
 - El ensayo sobre la copia no se corrió en un servidor, y la base de prueba pesa 37 MB.
 - La prueba de correo se ensayó contra un Gmail simulado, y su lectura de Coolify no se corrió contra uno real.
 - El orden de #1034, #1035 y #1036 se verificó por partes. El pase entero con ese `dev` se ensaya junto con el `dev` final.

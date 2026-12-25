@@ -1,0 +1,63 @@
+2026-12-25
+bien · limpia, viene de main · salida 0 · la base cambio
+      esquema:   + tipo ensanchado notificaciones.canal_vinculado.identificador: character varying(150) -> character varying(255)
+      esquema:   + tipo ensanchado notificaciones.envio_notificacion.destinatario: character varying(150) -> character varying(255)
+      esquema:   + tipo ensanchado notificaciones.lista_supresion.identificador: character varying(150) -> character varying(255)
+      esquema: AVISO identidad.permiso.nivel_riesgo deberia ser obligatoria y tiene filas vacias
+      esquema: listo
+bien · dos restricciones nuevas que no se cumplen · salida 3 · la base no cambio
+      esquema:   + tipo ensanchado notificaciones.canal_vinculado.identificador: character varying(150) -> character varying(255)
+      esquema:   + tipo ensanchado notificaciones.envio_notificacion.destinatario: character varying(150) -> character varying(255)
+      esquema:   + tipo ensanchado notificaciones.lista_supresion.identificador: character varying(150) -> character varying(255)
+      esquema: FRENADO, la base quedo como estaba
+      esquema: NO ENTRA: hay filas que no cumplen identidad.permiso.ck_d1_b
+      esquema: NO ENTRA: hay filas que no cumplen identidad.usuario.ck_d1_a
+      psql:(temporal)/aplicar.sql:534: ERROR:  esquema: FRENADO, no se cambio nada: 2 cosas no entran
+bien · se corta la conexion al agregar restricciones · salida 3 · la base no cambio
+      esquema:   + tipo ensanchado notificaciones.canal_vinculado.identificador: character varying(150) -> character varying(255)
+      esquema:   + tipo ensanchado notificaciones.envio_notificacion.destinatario: character varying(150) -> character varying(255)
+      esquema:   + tipo ensanchado notificaciones.lista_supresion.identificador: character varying(150) -> character varying(255)
+      esquema: FRENADO, la base quedo como estaba
+      psql:(temporal)/despues.sql:4352: FATAL:  terminating connection due to administrator command
+      psql:(temporal)/despues.sql:4352: error: connection to server was lost
+      psql:(temporal)/despues.sql:4352: server closed the connection unexpectedly
+bien · matan al que aplica · salida 137 · la base no cambio
+      esquema:   + tipo ensanchado notificaciones.canal_vinculado.identificador: character varying(150) -> character varying(255)
+      esquema:   + tipo ensanchado notificaciones.envio_notificacion.destinatario: character varying(150) -> character varying(255)
+      esquema:   + tipo ensanchado notificaciones.lista_supresion.identificador: character varying(150) -> character varying(255)
+bien · retiro EN_REVISION · salida 3 · la base no cambio
+      esquema: FRENADO, la base quedo como estaba
+      esquema: NO ENTRA: hay filas que no cumplen nucleo_financiero.orden_retiro.ck_orden_retiro_estado
+      psql:(temporal)/aplicar.sql:20: ERROR:  esquema: FRENADO, no se cambio nada: 1 cosas no entran
+bien · tipo incompatible · salida 3 · la base no cambio
+      esquema:   + tipo ensanchado notificaciones.canal_vinculado.identificador: character varying(150) -> character varying(255)
+      esquema:   + tipo ensanchado notificaciones.envio_notificacion.destinatario: character varying(150) -> character varying(255)
+      esquema: FRENADO, la base quedo como estaba
+      esquema: NO ENTRA: notificaciones.lista_supresion.identificador es bytea y el codigo espera character varying(255)
+      psql:(temporal)/aplicar.sql:534: ERROR:  esquema: FRENADO, no se cambio nada: 1 cosas no entran
+bien · numero con menos enteros · salida 0 · la base cambio
+      esquema:   + tipo ensanchado catalogo.tipo_cambio.tipo_cambio: numeric(9,6) -> numeric(12,6)
+      esquema:   + tipo ensanchado notificaciones.canal_vinculado.identificador: character varying(150) -> character varying(255)
+      esquema:   + tipo ensanchado notificaciones.envio_notificacion.destinatario: character varying(150) -> character varying(255)
+      esquema:   + tipo ensanchado notificaciones.lista_supresion.identificador: character varying(150) -> character varying(255)
+      esquema: AVISO identidad.permiso.nivel_riesgo deberia ser obligatoria y tiene filas vacias
+      esquema: listo
+bien · numero con menos decimales · salida 3 · la base no cambio
+      esquema:   + tipo ensanchado notificaciones.canal_vinculado.identificador: character varying(150) -> character varying(255)
+      esquema:   + tipo ensanchado notificaciones.envio_notificacion.destinatario: character varying(150) -> character varying(255)
+      esquema:   + tipo ensanchado notificaciones.lista_supresion.identificador: character varying(150) -> character varying(255)
+      esquema: FRENADO, la base quedo como estaba
+      esquema: NO ENTRA: catalogo.tipo_cambio.tipo_cambio es numeric(12,2) y el codigo espera numeric(12,6)
+      psql:(temporal)/aplicar.sql:534: ERROR:  esquema: FRENADO, no se cambio nada: 1 cosas no entran
+bien · columna mas ancha que el modelo · salida 0 · la base cambio
+      esquema:   + tipo ensanchado notificaciones.canal_vinculado.identificador: character varying(150) -> character varying(255)
+      esquema:   + tipo ensanchado notificaciones.envio_notificacion.destinatario: character varying(150) -> character varying(255)
+      esquema: AVISO identidad.permiso.nivel_riesgo deberia ser obligatoria y tiene filas vacias
+      esquema: AVISO notificaciones.lista_supresion.identificador es character varying(900) y alcanzaba con character varying(255)
+      esquema: listo
+bien · el esquema nuevo no aplica ni en una base vacia · salida 1 · la base no cambio
+      esquema: FRENADO, no se cambio nada: no pude comparar la base con el codigo
+      esquema: el esquema nuevo no se pudo aplicar ni en una base vacia
+bien · quien aplica no puede crear bases · salida 1 · la base no cambio
+      esquema: FRENADO, no se cambio nada: no pude comparar la base con el codigo
+      esquema: no pude crear la base de referencia. Si es por permiso, quien administra PostgreSQL corre: ALTER ROLE sinbase CREATEDB

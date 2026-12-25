@@ -1,16 +1,7 @@
-== guion de antes
 main con datos: 1544 filas
-vieja: salida 1 · psql:/tmp/expandir.sql:31754: ERROR:  check constraint "ck_cuenta_benef_verificada_ref" of relation "cuenta_bancaria_beneficiario" is violated by some row|esquema: la expansion fallo|
-== con el arreglo
-main con datos: 1544 filas
-vieja: salida 3 · esquema: restricciones CHECK actualizadas: 26|psql:/sql/15_infra/contract_h4s5m6_aml_auditoria.sql:81: ERROR:  cannot drop table reporte_operacion_sospechosa because other objects depend on it|
-== con el arreglo, sin resolver el retiro en revision
-main con datos: 1544 filas
-vieja: salida 1 · psql:/tmp/expandir.sql:38110: ERROR:  check constraint "ck_orden_retiro_estado" of relation "orden_retiro" is violated by some row|esquema: la expansion fallo|
-== sobre la punta con dev
-main con datos: 1544 filas
-vieja: salida 0 · esquema: restricciones CHECK actualizadas: 27|esquema: restricciones CHECK agregadas: 3|esquema: listo|
-vieja: salida 0 · esquema: restricciones CHECK actualizadas: 0|esquema: restricciones CHECK agregadas: 0|esquema: listo|
+vieja: salida 0 · esquema: restricciones CHECK actualizadas: 27 · agregadas: 3|esquema: listo|
+vieja: salida 0 · esquema: restricciones CHECK actualizadas: 0 · agregadas: 0|esquema: listo|
 tablas con menos filas: 
-nueva: salida 0 · psql:/sql/40_reglas/restricciones.sql:3902: NOTICE:  constraint "ck_intento_desembolso_fallo" of relation "intento_desembolso" does not exist, skipping|esquema: restricciones CHECK agregadas: 0|esquema: listo|
+nueva: salida 0 · psql:/sql/40_reglas/restricciones.sql:3902: NOTICE:  constraint "ck_intento_desembolso_fallo" of relation "intento_desembolso" does not exist, skipping|esquema: restricciones CHECK actualizadas: 0 · agregadas: 0|esquema: listo|
 piezas esperadas: 9185; faltan:
+columna identidad.permiso.nivel_riesgo character varying(10) obligatoria
