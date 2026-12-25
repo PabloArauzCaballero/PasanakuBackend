@@ -14,7 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** Condicion 194 · que paso con lo que no contesto, por HTTP y con el rol real de la base. */
-class CerrarClaveTest extends BaseDeTransferenciaConfirmada {
+class CU11CerrarClaveTest extends BaseDeTransferenciaConfirmada {
 
     private final UUID clave = UUID.randomUUID();
     private UUID cobro;
@@ -142,7 +142,13 @@ class CerrarClaveTest extends BaseDeTransferenciaConfirmada {
         var r = cerrar(otra, suya, clave, "RETIRO");
         assertThat(resultado(r)).isEqualTo("CERRADA");
         assertThat(r.crudo()).doesNotContain(orden);
-        assertThat(cerrar(otra, billetera, clave, "RETIRO").estado()).isEqualTo(404);
+        assertThat(enviar(
+                                otra,
+                                post("/billetera/{cuentaId}/claves/cierre", billetera),
+                                clave,
+                                "{\"operacion\":\"RETIRO\"}")
+                        .estado())
+                .isEqualTo(404);
         assertThat(resultado(cerrar("RETIRO"))).isEqualTo("HECHA");
     }
 
