@@ -83,7 +83,10 @@ class DiligenciaElevadaPactoContratoTest extends BaseDeCumplimiento {
         return salida;
     }
 
+    private int aMano;
+
     private int republicarTodo(int porTramo) {
+        aMano = 0;
         var ctx = ContextoSesion.deSistema(
                 UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
         int total = 0;
@@ -92,6 +95,7 @@ class DiligenciaElevadaPactoContratoTest extends BaseDeCumplimiento {
             Optional<UUID> despuesDe = desde;
             var tramo = transaccion.execute(e -> republicar.tramo(despuesDe, porTramo, ctx));
             total += tramo.publicadas();
+            aMano += tramo.aMano();
             desde = tramo.ultima();
         } while (desde.isPresent());
         return total;
@@ -133,7 +137,8 @@ class DiligenciaElevadaPactoContratoTest extends BaseDeCumplimiento {
         UUID una = personaConDiligencia("ESTANDAR", List.of("CEDULA", "DOMICILIO"));
         var original = avisos(dos.usuarioId()).getLast();
 
-        assertThat(republicarTodo(1)).isEqualTo(personasConCompletas());
+        int publicadas = republicarTodo(1);
+        assertThat(publicadas + aMano).isEqualTo(personasConCompletas());
 
         assertThat(avisos(una)).hasSize(2);
         assertThat(avisos(dos.usuarioId())).hasSize(3);
@@ -154,5 +159,61 @@ class DiligenciaElevadaPactoContratoTest extends BaseDeCumplimiento {
         republicarTodo(200);
 
         assertThat(avisos(observada)).isEmpty();
+    }
+
+    @Test
+    @DisplayName(
+            "invalido: con un caso abierto, otra diligencia sin aprobar o una declaracion PEP posterior no se eleva sola; resuelto, si")
+    void paraResolverAMano() throws IOException {
+        List<String> papeles = List.of("CEDULA", "DOMICILIO");
+        UUID conCaso = personaConDiligencia("ESTANDAR", papeles);
+        UUID conOtra = personaConDiligencia("ESTANDAR", papeles);
+        UUID pepDespues = personaConDiligencia("ESTANDAR", papeles);
+        UUID pepVencido = personaConDiligencia("ESTANDAR", papeles);
+        UUID limpia = personaConDiligencia("ESTANDAR", papeles);
+        var ahora = OffsetDateTime.now(ZoneOffset.UTC).plusSeconds(1);
+        UUID caso = casoAbierto(conCaso);
+        new DiligenciaRepositorio().abrir(dslFixtura, conOtra, "AMPLIADA", "OBSERVADA", "[]", "[]", ahora);
+        declararPep(pepDespues, ahora, null);
+        declararPep(pepVencido, ahora, java.time.LocalDate.now(ZoneOffset.UTC).minusDays(1));
+
+        republicarTodo(2);
+
+        assertThat(aMano).isGreaterThanOrEqualTo(3);
+        for (UUID frenada : List.of(conCaso, conOtra, pepDespues)) {
+            assertThat(avisos(frenada)).as("solo el original").hasSize(1);
+        }
+        assertThat(avisos(pepVencido)).hasSize(2);
+        assertThat(avisos(limpia)).hasSize(2);
+
+        dslFixtura.execute("UPDATE cumplimiento.caso_investigacion_lft SET cerrado_en = now() WHERE id = ?", caso);
+        republicarTodo(200);
+        assertThat(avisos(conCaso)).hasSize(2);
+    }
+
+    private static void declararPep(UUID usuario, OffsetDateTime cuando, java.time.LocalDate hasta) {
+        dslFixtura.execute(
+                """
+                INSERT INTO cumplimiento.declaracion_pep (id, usuario_id, es_pep, tipo_pep, cargo, institucion, hasta, declarada_en)
+                VALUES (gen_random_uuid(), ?, true, 'NACIONAL', 'Director', 'Ministerio', ?, ?::timestamptz)
+                """,
+                usuario,
+                hasta,
+                cuando);
+    }
+
+    private static UUID casoAbierto(UUID usuario) {
+        UUID id = UUID.randomUUID();
+        dslFixtura.execute(
+                """
+                INSERT INTO cumplimiento.caso_investigacion_lft
+                    (id, codigo, usuario_id, analista_id, origen, estado, prioridad, resumen, plazo_limite)
+                VALUES (?, ?, ?, ?, 'ALERTA', 'ABIERTO', 'MEDIA', 'Sintetico', now() + interval '10 days')
+                """,
+                id,
+                "C-" + id.toString().substring(0, 12),
+                usuario,
+                fixtura.usuario());
+        return id;
     }
 }

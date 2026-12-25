@@ -32,18 +32,27 @@ public class PuestaAlDiaDeDiligencias {
 
     @EventListener(ApplicationReadyEvent.class)
     public void alArrancar() {
-        LOG.info("CU-02 · puesta al dia: {} diligencia(s) completas publicadas de nuevo", correr());
+        var total = correr();
+        // Solo cuantas: quien tiene un caso abierto no se nombra en un log.
+        LOG.info(
+                "CU-02 · puesta al dia: {} diligencia(s) completas publicadas de nuevo; {} para resolver a mano",
+                total.publicadas(),
+                total.aMano());
     }
 
-    int correr() {
+    public record Total(int publicadas, int aMano) {}
+
+    public Total correr() {
         var ctx = ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString()));
         int publicadas = 0;
+        int aMano = 0;
         Optional<UUID> desde = Optional.empty();
         do {
             var tramo = republicar.tramo(desde, POR_TRAMO, ctx);
             publicadas += tramo.publicadas();
+            aMano += tramo.aMano();
             desde = tramo.ultima();
         } while (desde.isPresent());
-        return publicadas;
+        return new Total(publicadas, aMano);
     }
 }

@@ -22,10 +22,10 @@
 - Ambigüedades: ninguna. REFORZADA usa sus topes sembrados, sin suponer que es «más» o «menos» que otro nivel.
 
 ## H1 — El límite aprobado rige
-**CA:** Dada una persona en SIMPLIFICADA, cuando Cumplimiento aprueba ESTANDAR, entonces puede operar hasta el tope de ESTANDAR, contando lo que ya usó. **DoD:** Kafka real, rol real y regresión. **Estado:** A MEDIAS (falta H1.S1.M8)
+**CA:** Dada una persona en SIMPLIFICADA, cuando Cumplimiento aprueba ESTANDAR, entonces puede operar hasta el tope de ESTANDAR, contando lo que ya usó. **DoD:** Kafka real, rol real y regresión. **Estado:** HECHO
 
 ### H1.S1 — El cambio
-**CA:** una vez, en orden y con rastro. **DoD:** las de abajo. **Estado:** A MEDIAS (falta H1.S1.M8)
+**CA:** una vez, en orden y con rastro. **DoD:** las de abajo. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Reproducirlo | La recarga sobre el tope viejo se rechaza después de aprobar | A1 por HTTP en `ae0f18540`; `*NivelDeLaBilletera*`, antes de aplicar el aviso: 422 | HECHO |
@@ -34,5 +34,6 @@
 | H1.S1.M4 | Lo consumido sigue contando | Subir a mitad de mes no regala cupo; bajar no lo borra | `*NivelDeLaBilletera*` | HECHO |
 | H1.S1.M5 | Por Kafka real, con el proceso entero | Publicado dos veces, cambia una | `*CU02DiligenciasElevadasKafka*` | HECHO |
 | H1.S1.M6 | Puesta al día, contada | Republica las completas; la segunda vez no cambia nada | `*DiligenciaElevadaPactoContrato*` | HECHO |
+| H1.S1.M9 | La puesta al día no eleva a quien hoy se frenaría (R6 y orquestadora) | Caso abierto, otra diligencia sin aprobar o PEP posterior: se cuentan y se listan; resuelto el motivo, se publica | `*DiligenciaElevadaPactoContrato*` (cumplimiento) | HECHO |
 | H1.S1.M7 | Regresión de los dos servicios | 0 fallas | los cinco corredores | HECHO |
-| H1.S1.M8 | Recorrido por HTTP con los servicios reales | Pedir, aprobar y operar por encima del tope viejo | lo corre A1 | A MEDIAS |
+| H1.S1.M8 | Recorrido por HTTP con los servicios reales | Pedir, aprobar y operar por encima del tope viejo | lo corre A1 | HECHO |

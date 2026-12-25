@@ -109,12 +109,23 @@ public class DiligenciaRepositorio {
     /**
      * La ultima diligencia completa de cada persona, de a tramos por persona. Solo los niveles que tienen topes: CONTINUA es
      * seguimiento, no un nivel de billetera. El riesgo sale de la calificacion que abrio ese mismo cierre.
+     *
+     * <p>{@code aMano}: despues de aprobada cambio algo que hoy la frenaria —un caso abierto, otra diligencia sin aprobar o una
+     * declaracion PEP—. No se eleva sola: la resuelve Cumplimiento.
      */
     public List<Completa> ultimasCompletas(DSLContext dsl, Optional<UUID> despuesDe, int cuantas) {
         return dsl.fetch(
                         """
-                        SELECT d.id, d.usuario_id, d.tipo, d.completada_en, c.nivel AS nivel_riesgo
-                          FROM (SELECT DISTINCT ON (usuario_id) id, usuario_id, tipo, completada_en
+                        SELECT d.id, d.usuario_id, d.tipo, d.completada_en, c.nivel AS nivel_riesgo,
+                               EXISTS (SELECT 1 FROM cumplimiento.caso_investigacion_lft x
+                                        WHERE x.usuario_id = d.usuario_id AND x.cerrado_en IS NULL)
+                               OR EXISTS (SELECT 1 FROM cumplimiento.debida_diligencia x
+                                           WHERE x.usuario_id = d.usuario_id AND x.id <> d.id AND x.estado <> 'COMPLETA'
+                                             AND x.iniciada_en >= d.iniciada_en)
+                               OR EXISTS (SELECT 1 FROM cumplimiento.declaracion_pep x
+                                           WHERE x.usuario_id = d.usuario_id AND x.es_pep AND x.declarada_en > d.completada_en
+                                             AND (x.hasta IS NULL OR x.hasta >= current_date)) AS a_mano
+                          FROM (SELECT DISTINCT ON (usuario_id) id, usuario_id, tipo, iniciada_en, completada_en
                                   FROM cumplimiento.debida_diligencia
                                  WHERE estado = 'COMPLETA' AND completada_en IS NOT NULL
                                    AND tipo IN ('SIMPLIFICADA', 'ESTANDAR', 'AMPLIADA', 'REFORZADA')
@@ -135,10 +146,12 @@ public class DiligenciaRepositorio {
                         f.get("usuario_id", UUID.class),
                         f.get("tipo", String.class),
                         Optional.ofNullable(f.get("nivel_riesgo", String.class)).orElse("MEDIO"),
-                        f.get("completada_en", OffsetDateTime.class)));
+                        f.get("completada_en", OffsetDateTime.class),
+                        f.get("a_mano", Boolean.class)));
     }
 
-    public record Completa(UUID id, UUID usuarioId, String nivel, String riesgo, OffsetDateTime completadaEn) {}
+    public record Completa(
+            UUID id, UUID usuarioId, String nivel, String riesgo, OffsetDateTime completadaEn, boolean aMano) {}
 
     /** Lee una diligencia para cambiarla (FOR UPDATE): dos segundas revisiones simultaneas no se pisan. */
     public Optional<ParaRevisar> paraRevisar(DSLContext dsl, UUID diligenciaId) {
