@@ -5,10 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.notificaciones.aplicacion.AplicarPermisoDeMarketing;
 import bo.aportaya.notificaciones.aplicacion.AplicarPermisoDeMarketing.PermisoCambiado;
-import bo.aportaya.notificaciones.dominio.campanas.PoliticaDeMarketing;
+import bo.aportaya.notificaciones.infraestructura.PermisoDeMarketingRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
-import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
@@ -30,7 +29,7 @@ class CU181PermisoTest extends BaseDeCampanas {
     }
 
     private boolean aplicar(UUID evento, UUID persona, boolean otorgado, OffsetDateTime cuando) {
-        var permisos = new AplicarPermisoDeMarketing(datos, destinatarios, "notificaciones");
+        var permisos = new AplicarPermisoDeMarketing(datos, new PermisoDeMarketingRepositorio(), "notificaciones");
         return enTransaccion(() ->
                 permisos.aplicar(new PermisoCambiado(evento, persona, "PUSH", otorgado, "v1", cuando), sistema()));
     }
@@ -54,19 +53,6 @@ class CU181PermisoTest extends BaseDeCampanas {
         // Un «si» anterior que llega tarde no revive el permiso retirado.
         assertThat(aplicar(UUID.randomUUID(), p, true, ahora.minusSeconds(1))).isFalse();
         assertThat(gestion.alcance("TODOS", autora)).isZero();
-    }
-
-    @Test
-    @DisplayName(
-            "Dada la política sembrada como provisoria · Cuando alguien la cambia · Entonces queda decidida y la anterior no se borra")
-    void politica() {
-        assertThat(gestion.politica(autora).provisoria()).isTrue();
-        gestion.definirPolitica(new PoliticaDeMarketing(LocalTime.of(21, 0), LocalTime.of(8, 0), 1, 7, true), autora);
-        assertThat(gestion.politica(autora).provisoria()).isFalse();
-        assertThat(gestion.politica(autora).maximoEnvios()).isEqualTo(1);
-        assertThat(fixtura.fetchCount(
-                        org.jooq.impl.DSL.table(org.jooq.impl.DSL.name("notificaciones", "politica_marketing"))))
-                .isEqualTo(2);
     }
 
     @Test

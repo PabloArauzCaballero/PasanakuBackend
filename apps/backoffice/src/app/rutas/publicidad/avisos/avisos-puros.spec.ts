@@ -14,8 +14,8 @@ describe('avisos · horario de descanso', () => {
     expect(['12:59', '13:00', '15:00'].map((h) => enDescanso(h, { descansoDesde: '13:00', descansoHasta: '15:00' }))).toEqual([false, true, false])
   })
   it('se dice en palabras, en singular y en plural', () => {
-    expect(politicaEnPalabras({ ...NOCHE, maximoEnvios: 2, ventanaDias: 7, provisoria: true })).toContain('como máximo 2 avisos cada 7 días.')
-    expect(politicaEnPalabras({ ...NOCHE, maximoEnvios: 1, ventanaDias: 1, provisoria: true })).toContain('como máximo 1 aviso cada día.')
+    expect(politicaEnPalabras({ ...NOCHE, maximoEnvios: 2, ventanaDias: 7 })).toContain('como máximo 2 avisos cada 7 días.')
+    expect(politicaEnPalabras({ ...NOCHE, maximoEnvios: 1, ventanaDias: 1 })).toContain('como máximo 1 aviso cada día.')
   })
 })
 

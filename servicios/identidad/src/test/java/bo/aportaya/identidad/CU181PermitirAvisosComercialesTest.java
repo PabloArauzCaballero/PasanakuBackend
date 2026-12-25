@@ -12,7 +12,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,7 +30,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -45,10 +44,9 @@ class CU181PermitirAvisosComercialesTest {
 
     @BeforeAll
     static void armar() {
-        var c = BaseDePrueba.contenedor();
-        var fuente = new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword());
+        var fuente = ComoElServicio.conRol("svc_identidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        fixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        fixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
         avisos = new CU181PermitirAvisosComerciales(
                 new Datos(dsl), new PermisoDeAvisosRepositorio(), new Outbox("identidad"), Reloj.delSistema());
@@ -66,10 +64,7 @@ class CU181PermitirAvisosComercialesTest {
     }
 
     private static <T> T comoServicio(Supplier<T> paso) {
-        return transaccion.execute(e -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
-            return paso.get();
-        });
+        return transaccion.execute(e -> paso.get());
     }
 
     private boolean permitir() {
@@ -137,6 +132,39 @@ class CU181PermitirAvisosComercialesTest {
         assertThat(filas("revocado_en IS NOT NULL")).isEqualTo(1);
         assertThat(filas("revocado_en IS NULL")).isEqualTo(1);
         assertThat(hechos()).containsExactly("true", "false", "true");
+    }
+
+    @Test
+    @DisplayName("fuera de orden: con el reloj atrasado, el retiro nunca queda con una hora anterior al permiso")
+    void relojAtrasado() {
+        permitir();
+        var atrasado = new CU181PermitirAvisosComerciales(
+                new Datos(dsl),
+                new PermisoDeAvisosRepositorio(),
+                new Outbox("identidad"),
+                Reloj.fijo(java.time.Instant.now().minusSeconds(5)));
+        comoServicio(() -> atrasado.retirar(persona));
+        // `hechos` los ordena por su hora, que es lo que mira notificaciones para quedarse con el ultimo.
+        assertThat(hechos()).containsExactly("true", "false");
+        comoServicio(() -> atrasado.permitir(TextoDePermisoDeAvisos.VERSION, "203.0.113.7", null, persona));
+        assertThat(hechos()).containsExactly("true", "false", "true");
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una lista de personas · Cuando notificaciones pregunta quiénes lo permiten · Entonces responde solo quienes lo tienen vigente")
+    void consultaPorLote() {
+        permitir();
+        var retiro = alguienNuevo();
+        comoServicio(() -> avisos.permitir(TextoDePermisoDeAvisos.VERSION, "203.0.113.7", null, retiro));
+        comoServicio(() -> avisos.retirar(retiro));
+        var nunca = alguienNuevo();
+        var sistema = ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+        assertThat(comoServicio(() -> avisos.vigentes(
+                        List.of(persona.usuarioId(), retiro.usuarioId(), nunca.usuarioId(), UUID.randomUUID()),
+                        sistema)))
+                .containsExactly(persona.usuarioId());
     }
 
     @Test

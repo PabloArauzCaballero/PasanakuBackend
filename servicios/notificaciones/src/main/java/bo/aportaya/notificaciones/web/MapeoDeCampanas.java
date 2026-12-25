@@ -1,6 +1,7 @@
 package bo.aportaya.notificaciones.web;
 
 import bo.aportaya.notificaciones.aplicacion.CU182MedirCampanaPush.Medida;
+import bo.aportaya.notificaciones.aplicacion.CambiarPoliticaDeAvisos.Vigente;
 import bo.aportaya.notificaciones.dominio.campanas.Campana;
 import bo.aportaya.notificaciones.dominio.campanas.Contenido;
 import bo.aportaya.notificaciones.dominio.campanas.PoliticaDeMarketing;
@@ -11,6 +12,7 @@ import bo.aportaya.notificaciones.web.generado.modelo.EntradaEdicionDeCampana;
 import bo.aportaya.notificaciones.web.generado.modelo.EntradaPoliticaDeCampanas;
 import bo.aportaya.notificaciones.web.generado.modelo.MedidaDeCampana;
 import bo.aportaya.notificaciones.web.generado.modelo.PoliticaDeCampanas;
+import bo.aportaya.notificaciones.web.generado.modelo.PropuestaDePoliticaDeCampanas;
 import bo.aportaya.notificaciones.web.generado.modelo.PublicoDeCampana;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -97,12 +99,23 @@ final class MapeoDeCampanas {
         }
     }
 
-    static PoliticaDeCampanas politica(PoliticaDeMarketing p) {
-        return new PoliticaDeCampanas()
+    static PoliticaDeCampanas politica(Vigente vigente, UUID quien) {
+        PoliticaDeMarketing p = vigente.politica();
+        var salida = new PoliticaDeCampanas()
                 .descansoDesde(p.descansoDesde().toString())
                 .descansoHasta(p.descansoHasta().toString())
                 .maximoEnvios(p.maximoEnvios())
                 .ventanaDias(p.ventanaDias())
                 .provisoria(p.provisoria());
+        vigente.pendiente()
+                .ifPresent(c -> salida.setPropuesta(new PropuestaDePoliticaDeCampanas()
+                        .id(c.id())
+                        .descansoDesde(c.valores().descansoDesde().toString())
+                        .descansoHasta(c.valores().descansoHasta().toString())
+                        .maximoEnvios(c.valores().maximoEnvios())
+                        .ventanaDias(c.valores().ventanaDias())
+                        .esPropia(c.propuestaPor().equals(quien))
+                        .propuestaEn(c.propuestaEn())));
+        return salida;
     }
 }

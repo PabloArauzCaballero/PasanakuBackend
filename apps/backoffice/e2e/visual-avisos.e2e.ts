@@ -19,7 +19,10 @@ const MEDIDAS = [
   ['TOCADOS', 'Tocados', 'Personas que tocaron el aviso y entraron a la app. Cada una cuenta una vez.', 96],
 ].map(([codigo, nombre, definicion, valor]) => ({ codigo, nombre, definicion, valor }))
 
-type Doble = { lista?: object[]; uno?: object; cae?: boolean }
+const POLITICA = { descansoDesde: '20:00', descansoHasta: '09:00', maximoEnvios: 2, ventanaDias: 7, provisoria: false }
+const CAMBIO = { id: ID, descansoDesde: '21:00', descansoHasta: '08:00', maximoEnvios: 1, ventanaDias: 7, esPropia: false, propuestaEn: '2026-12-25T15:00:00Z' }
+
+type Doble = { lista?: object[]; uno?: object; cae?: boolean; politica?: object }
 
 async function abrir(page: Page, permisos: string[], ruta: string, doble: Doble = {}): Promise<string[]> {
   const errores: string[] = []
@@ -29,7 +32,7 @@ async function abrir(page: Page, permisos: string[], ruta: string, doble: Doble 
     const camino = new URL(r.request().url()).pathname.split('/campanas-push')[1]
     const cuerpo =
       camino === '' ? { items: doble.lista ?? [] }
-      : camino === '/politica' ? { descansoDesde: '20:00', descansoHasta: '09:00', maximoEnvios: 2, ventanaDias: 7, provisoria: true }
+      : camino === '/politica' ? (doble.politica ?? POLITICA)
       : camino === '/publicos' ? { items: [
           { codigo: 'TODOS', nombre: 'Todas las personas que aceptaron avisos', descripcion: 'Quienes dieron permiso para recibir novedades y ofertas en su teléfono.', personas: 1250 },
           { codigo: 'ANDROID', nombre: 'Quienes usan Android', descripcion: 'De esas personas, las que usan Android.', personas: 1100 },
@@ -48,10 +51,10 @@ async function recorrer(page: Page, nombre: string): Promise<void> {
   for (const viewport of Object.keys(VIEWPORTS) as Viewport[]) for (const tema of TEMAS) await capturar(page, 'avisos', nombre, viewport, tema)
 }
 
-test('lista con avisos y la política provisoria a la vista', async ({ page }) => {
+test('lista con avisos y la política a la vista', async ({ page }) => {
   const errores = await abrir(page, ['PUSH_CAMPANA_GESTIONAR'], '/publicidad/avisos', { lista: [aviso(), aviso({ campanaId: ID.replace(/1$/, '2'), nombre: 'Recordatorio de aportes', estado: 'EN_REVISION', programadaPara: '2026-12-30T14:00:00Z' })] })
   await expect(page.getByRole('link', { name: 'Novedades de enero' })).toBeVisible()
-  await expect(page.getByText('provisorios')).toBeVisible()
+  await expect(page.getByText('No sale nada entre las 20:00 y las 09:00')).toBeVisible()
   await recorrer(page, 'lista')
   expect(errores, 'consola sin errores').toEqual([])
 })
@@ -94,6 +97,20 @@ test('aprobar: antes de confirmar se ve a cuántas personas sale', async ({ page
   await page.getByRole('button', { name: 'Aprobar' }).click()
   await expect(page.getByRole('dialog').getByText('Va a salir a 1.250 personas.')).toBeVisible()
   await recorrer(page, 'aprobar')
+})
+
+test('cambiar el horario: lo pedido no rige hasta que otra persona lo aprueba, y se decide con teclado', async ({ page }) => {
+  const errores = await abrir(page, ['PUSH_CAMPANA_APROBAR'], '/publicidad/avisos', { politica: { ...POLITICA, propuesta: CAMBIO } })
+  await expect(page.getByText('Cambio pedido, todavía no rige')).toBeVisible()
+  await recorrer(page, 'politica-pedida')
+  const aprobar = page.getByRole('button', { name: 'Aprobar el cambio' })
+  await aprobar.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog').getByText(/Desde ahora: .*21:00/)).toBeVisible()
+  await recorrer(page, 'politica-aprobar')
+  await page.keyboard.press('Escape')
+  await expect(aprobar).toBeFocused()
+  expect(errores, 'consola sin errores').toEqual([])
 })
 
 test('quien solo aprueba no llega al editor', async ({ page }) => {

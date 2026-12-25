@@ -31,6 +31,13 @@ public record PoliticaDeMarketing(
                 : !hora.isBefore(descansoDesde) || hora.isBefore(descansoHasta);
     }
 
+    /** La hora en que empieza el proximo descanso: un aviso comercial que no se entrego hasta ahi ya no se entrega. */
+    public Instant proximoDescanso(Instant momento) {
+        var local = momento.atZone(Reloj.ZONA);
+        var hoy = local.with(descansoDesde);
+        return (hoy.isAfter(local) ? hoy : hoy.plusDays(1)).toInstant();
+    }
+
     /** Desde cuando cuentan los avisos ya enviados para el tope. */
     public OffsetDateTime inicioDeVentana(OffsetDateTime ahora) {
         return ahora.minusDays(ventanaDias);

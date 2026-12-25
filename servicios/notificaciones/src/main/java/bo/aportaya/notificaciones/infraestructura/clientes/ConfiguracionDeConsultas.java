@@ -3,6 +3,7 @@ package bo.aportaya.notificaciones.infraestructura.clientes;
 import bo.aportaya.notificaciones.dominio.puertos.AportesParaAvisos;
 import bo.aportaya.notificaciones.dominio.puertos.EntregasParaAvisos;
 import bo.aportaya.notificaciones.dominio.puertos.GruposParaAvisos;
+import bo.aportaya.notificaciones.dominio.puertos.PermisosDeAvisosComerciales;
 import bo.aportaya.notificaciones.dominio.puertos.SaldoDelMayor;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicioConfigurada;
@@ -88,6 +89,16 @@ public class ConfiguracionDeConsultas {
             ResilienciaDeConsultas resiliencia) {
         return new EntregasParaAvisosPorHttp(
                 new ClienteDelDueno(constructor, url, "entregas", credencial, resiliencia));
+    }
+
+    /** Sin credencial (consultas apagadas) contesta «no disponible»: las campanas esperan y no sale nada. */
+    @Bean
+    PermisosDeAvisosComerciales permisosDeAvisosComerciales(
+            RestClient.Builder constructor,
+            @Value("${aportaya.servicios.identidad}") String url,
+            CredencialDeServicio credencial,
+            ResilienciaDeConsultas resiliencia) {
+        return new PermisosDeAvisosPorHttp(new ClienteDelDueno(constructor, url, "identidad", credencial, resiliencia));
     }
 
     @Bean

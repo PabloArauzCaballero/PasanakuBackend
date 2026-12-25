@@ -267,6 +267,7 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
     '/identidad/verificacion-profunda',
   ),
   PantallaDeCaptura('perfil', 'contrasena', '/identidad/contrasena'),
+  PantallaDeCaptura('perfil', 'avisos', '/identidad/avisos'),
   PantallaDeCaptura('perfil', 'baja', '/identidad/baja'),
   PantallaDeCaptura('perfil', 'segundo-factor', '/identidad/segundo-factor'),
   // Notificaciones y ayuda

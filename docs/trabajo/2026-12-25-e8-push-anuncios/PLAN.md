@@ -71,6 +71,12 @@
 | H2.S1.M6 | Frecuencia y descanso configurables | límite, borde y exceso | `--tests '*PoliticaDeMarketing*'` | HECHO (`evidencia/h2-avisos.txt`, commit local) |
 | H2.S1.M7 | Medición con definiciones; lo no medible, nulo | aceptado ≠ entregado; apertura única por envío | `--tests '*CU182*'` | HECHO (`evidencia/h2-avisos.txt`, commit local) |
 | H2.S1.M8 | Matriz negativa por endpoint | 401 y 403 por operación | `./gradlew :servicios:notificaciones:webTest` | HECHO (`evidencia/h2-avisos.txt`, commit local) |
+| H2.S1.M9 | El aviso comercial vence al empezar el próximo descanso; el de dinero no (R5 P1-1) | `ttl` y `apns-expiration` solo en el comercial | `--tests '*ProveedoresDePush*' '*AnteLaDuda*' '*PoliticaDeMarketingTest*'` | HECHO (`evidencia/h2-revision-r5.txt`) |
+| H2.S1.M10 | El tope cuenta todo intento que pudo llegar (R5 P1-2) | sin respuesta del proveedor, nunca más de 2 | `--tests '*AnteLaDuda*'` | HECHO (`evidencia/h2-revision-r5.txt`) |
+| H2.S1.M11 | `identidad` confirma el permiso antes de mandar (R5 P1-3) | retiro demorado o `identidad` caída: no sale | `--tests '*AnteLaDuda*' '*PermisosDeAvisosPorHttp*'` y `identidad` `*CU181*` | HECHO (`evidencia/h2-revision-r5.txt`) |
+| H2.S1.M12 | Horario y tope se cambian entre dos, controlado en la base (R5, segunda persona) | una sola persona no puede, ni por SQL con el rol del servicio | `--tests '*PoliticaDeDos*' '*PoliticaDeAvisosWeb*'` | HECHO (`evidencia/h2-revision-r5.txt`) |
+| H2.S1.M13 | Reloj atrasado, medición aparte y fila huérfana (R5 P2) | el retiro vale siempre; medir no frena el aviso de dinero | `--tests '*CU181*' '*CU182*'` | HECHO (`evidencia/h2-revision-r5.txt`) |
+| H2.S1.M14 | Pantallas: cambio pedido y aprobación en el backoffice; permiso apagado y error en la app | sin identificadores; tres anchos y dos temas mirados | spec, `visual-avisos.e2e.ts` y goldens | HECHO (`evidencia/h2-revision-r5.txt`) |
 
 ### H2.S3 — Pedidos de E5 (#983)
 **CA:** la respuesta de soporte avisa y ningún oyente pierde mensajes en silencio. **DoD:** pruebas de `notificaciones` y `scripts/listar_topicos.py`. **Estado:** TODO
@@ -108,12 +114,10 @@
 | H3.S1.M7 | Corregir una factura NO cobrada con un documento inverso (patrón `nota_credito_debito`), con dos personas | la original no cambia; repetir no duplica; quien la pide no la aprueba; una ya cobrada se rechaza con motivo claro | `integrationTest --tests '*CorreccionDeFactura*'` | TODO |
 | H3.S1.M8 | `erp` crea la cuenta por cobrar al consumir `publicidad.factura_publicidad_generada`; CU-114 corregido a evento con outbox | el mismo mensaje, o la misma factura en otro mensaje, deja una sola cuenta por cobrar | `:servicios:erp:integrationTest --tests '*FacturaDePublicidad*'` + prueba de contrato | HECHO (`evidencia/h3-factura-publicidad.txt`, #998) |
 | H3.S1.M4 | Pantallas del backoffice con vista previa | sin identificadores técnicos | spec + capturas | HECHO (`evidencia/h3-anuncios-gestion.txt`, capturas miradas, commit local) |
-| H3.S1.M8 | `erp` crea la cuenta por cobrar al consumir `publicidad.factura_publicidad_generada`; CU-114 corregido a evento con outbox | el mismo mensaje, o la misma factura en otro mensaje, deja una sola cuenta por cobrar | `:servicios:erp:integrationTest --tests '*FacturaDePublicidad*'` + prueba de contrato | HECHO (`evidencia/h3-factura-publicidad.txt`) |
 | H3.S1.M9 | Una sola moneda por cuenta: ni campaña ni factura en otra (R5 P1-1) | se rechaza al crear, al aprobar y al liquidar; nunca se convierte | `integrationTest --tests '*CU114CierreYMoneda*' --tests '*CU111Rechazos*'` | HECHO (`evidencia/h3-revision-r5.txt`) |
 | H3.S1.M10 | Solo se liquida un mes terminado y existente (R5 P1-2) | el mes en curso se rechaza y nada queda sin cobrar | `integrationTest --tests '*CU114CierreYMoneda*'` | HECHO (`evidencia/h3-revision-r5.txt`) |
 | H3.S1.M11 | Una cuenta por cobrar por factura, decidida por la base (R5 P1-3 y P1-4) | a mano y por evento a la vez, 20 veces, queda una | `:servicios:erp:integrationTest --tests '*CU114CuentaPorFactura*'` | HECHO (`evidencia/h3-revision-r5.txt`) |
 | H3.S1.M12 | Las líneas suman el total y van en su moneda, controlado en la base (R5 P2) | una línea de más se rechaza al confirmar | `prueba_humo.sql` + `--tests '*CU114CierreYMoneda*'` | HECHO (`evidencia/h3-revision-r5.txt`) |
-| H3.S1.M4 | Pantallas del backoffice con vista previa | sin identificadores técnicos | spec + capturas | TODO |
 
 ## H4 — La app (PR 5)
 **CA:** Dada una persona con sesión, cuando abre Inicio, entonces ve a lo sumo un anuncio marcado «Publicidad», y nunca en pagar, retirar o confirmar; y puede prender o apagar los avisos comerciales.

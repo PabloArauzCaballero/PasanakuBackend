@@ -1759,6 +1759,7 @@ COMMENT ON COLUMN notificaciones.destinatario_campana.estado IS '[NEGOCIO] Estad
 COMMENT ON COLUMN notificaciones.destinatario_campana.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(40), opcional.';
 COMMENT ON COLUMN notificaciones.destinatario_campana.intentos IS '[NEGOCIO] Atributo que representa intentos en el modelo de `destinatario_campana`. [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN notificaciones.destinatario_campana.reservado_hasta IS '[NEGOCIO] Atributo que representa reservado hasta en el modelo de `destinatario_campana`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN notificaciones.destinatario_campana.contado_en IS '[NEGOCIO] Marca temporal o fecha de contado en `destinatario_campana`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN notificaciones.destinatario_campana.aceptado_en IS '[NEGOCIO] Marca temporal o fecha de aceptado en `destinatario_campana`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN notificaciones.destinatario_campana.tocado_en IS '[NEGOCIO] Marca temporal o fecha de tocado en `destinatario_campana`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON COLUMN notificaciones.destinatario_campana.convertido_en IS '[NEGOCIO] Marca temporal o fecha de convertido en `destinatario_campana`. [SISTEMA] timestamptz, opcional.';
@@ -1777,7 +1778,21 @@ COMMENT ON COLUMN notificaciones.politica_marketing.maximo_envios IS '[NEGOCIO] 
 COMMENT ON COLUMN notificaciones.politica_marketing.ventana_dias IS '[NEGOCIO] Atributo que representa ventana dias en el modelo de `politica_marketing`. [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN notificaciones.politica_marketing.provisoria IS '[NEGOCIO] Atributo que representa provisoria en el modelo de `politica_marketing`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN notificaciones.politica_marketing.definida_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN notificaciones.politica_marketing.aprobada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN notificaciones.politica_marketing.propuesta_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `propuesta_politica_marketing`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `propuesta_politica_marketing`, restricción UNIQUE.';
 COMMENT ON COLUMN notificaciones.politica_marketing.vigente_desde IS '[NEGOCIO] Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan. [SISTEMA] timestamptz, obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON TABLE notificaciones.propuesta_politica_marketing IS '[NEGOCIO] Un cambio de horario o de tope que una persona pidió y otra tiene que aprobar.. Que nadie pueda, solo, quitarle a la gente el descanso o llenarla de avisos. [SISTEMA] Esquema `notificaciones`, servicio dueño `notificaciones`.';
+COMMENT ON COLUMN notificaciones.propuesta_politica_marketing.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN notificaciones.propuesta_politica_marketing.descanso_desde IS '[NEGOCIO] Atributo que representa descanso desde en el modelo de `propuesta_politica_marketing`. [SISTEMA] time, obligatoria (NOT NULL).';
+COMMENT ON COLUMN notificaciones.propuesta_politica_marketing.descanso_hasta IS '[NEGOCIO] Atributo que representa descanso hasta en el modelo de `propuesta_politica_marketing`. [SISTEMA] time, obligatoria (NOT NULL).';
+COMMENT ON COLUMN notificaciones.propuesta_politica_marketing.maximo_envios IS '[NEGOCIO] Atributo que representa maximo envios en el modelo de `propuesta_politica_marketing`. [SISTEMA] smallint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN notificaciones.propuesta_politica_marketing.ventana_dias IS '[NEGOCIO] Atributo que representa ventana dias en el modelo de `propuesta_politica_marketing`. [SISTEMA] smallint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN notificaciones.propuesta_politica_marketing.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(12), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN notificaciones.propuesta_politica_marketing.propuesta_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN notificaciones.propuesta_politica_marketing.propuesta_en IS '[NEGOCIO] Marca temporal o fecha de propuesta en `propuesta_politica_marketing`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN notificaciones.propuesta_politica_marketing.revisada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN notificaciones.propuesta_politica_marketing.revisada_en IS '[NEGOCIO] Marca temporal o fecha de revisada en `propuesta_politica_marketing`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN notificaciones.propuesta_politica_marketing.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] uuid, obligatoria (NOT NULL), restricción UNIQUE.';
 
 -- ===========================================================================
 -- MÓDULO 06 — TRANSPARENCIA Y REPUTACIÓN

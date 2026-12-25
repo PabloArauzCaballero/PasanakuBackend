@@ -13,6 +13,8 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -32,6 +34,9 @@ public class CU181PermitirAvisosComerciales {
 
     /** El unico canal por el que hoy salen avisos comerciales. */
     public static final String CANAL = "PUSH";
+
+    /** El proceso del sistema que contesta por varias personas a la vez. */
+    private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000a1e");
 
     private static final int LARGO_DEL_AGENTE = 255;
 
@@ -53,6 +58,13 @@ public class CU181PermitirAvisosComerciales {
         return datos.conContexto(ctx, dsl -> leer(dsl, ctx));
     }
 
+    /** Las que hoy lo permiten, para {@code notificaciones}. La autorizacion (solo ese servicio) la resuelve la ruta. */
+    @Transactional(readOnly = true)
+    public List<UUID> vigentes(Collection<UUID> personas, ContextoSesion ctx) {
+        return datos.conContexto(
+                ContextoSesion.deSistema(PROCESO, ctx.traza()), dsl -> permisos.vigentes(dsl, personas, CANAL));
+    }
+
     @Transactional
     public Permiso permitir(String versionLeida, String ip, String agente, ContextoSesion ctx) {
         if (!TextoDePermisoDeAvisos.VERSION.equals(versionLeida)) {
@@ -61,7 +73,7 @@ public class CU181PermitirAvisosComerciales {
         return datos.conContexto(ctx, dsl -> {
             permisos.bloquear(dsl, ctx.usuarioId(), CANAL);
             if (permisos.vigente(dsl, ctx.usuarioId(), CANAL).isEmpty()) {
-                OffsetDateTime ahora = ahora();
+                OffsetDateTime ahora = despuesDeLaUltima(dsl, ctx.usuarioId());
                 permisos.otorgar(
                         dsl,
                         new Constancia(
@@ -83,7 +95,7 @@ public class CU181PermitirAvisosComerciales {
         return datos.conContexto(ctx, dsl -> {
             permisos.bloquear(dsl, ctx.usuarioId(), CANAL);
             permisos.vigente(dsl, ctx.usuarioId(), CANAL).ifPresent(vigente -> {
-                OffsetDateTime ahora = ahora();
+                OffsetDateTime ahora = despuesDeLaUltima(dsl, ctx.usuarioId());
                 permisos.retirar(dsl, ctx.usuarioId(), CANAL, ahora);
                 avisar(dsl, ctx, false, vigente.version(), ahora);
             });
@@ -110,6 +122,18 @@ public class CU181PermitirAvisosComerciales {
                                 "versionTexto", version,
                                 "ocurridoEn", ahora.toString()),
                         UUID.fromString(ctx.traza().id())));
+    }
+
+    /**
+     * Nunca una hora menor o igual a la decision anterior: {@code notificaciones} se queda con la mas nueva, y con el reloj
+     * atrasado un retiro pareceria viejo y no se aplicaria nunca.
+     */
+    private OffsetDateTime despuesDeLaUltima(DSLContext dsl, UUID usuarioId) {
+        OffsetDateTime ahora = ahora();
+        return permisos.ultimaDecision(dsl, usuarioId, CANAL)
+                .filter(ultima -> !ultima.isBefore(ahora))
+                .map(ultima -> ultima.plus(1, ChronoUnit.MICROS))
+                .orElse(ahora);
     }
 
     private OffsetDateTime ahora() {

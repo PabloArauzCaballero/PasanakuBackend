@@ -93,6 +93,7 @@ export 'package:aportaya_cliente_identidad/src/model/pagina_de_participantes.dar
 export 'package:aportaya_cliente_identidad/src/model/participante_resumen.dart';
 export 'package:aportaya_cliente_identidad/src/model/permiso_catalogo.dart';
 export 'package:aportaya_cliente_identidad/src/model/permiso_de_avisos.dart';
+export 'package:aportaya_cliente_identidad/src/model/permisos_de_avisos_vigentes.dart';
 export 'package:aportaya_cliente_identidad/src/model/progreso_de_tutorial.dart';
 export 'package:aportaya_cliente_identidad/src/model/rol_catalogo.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_asignacion_de_rol.dart';

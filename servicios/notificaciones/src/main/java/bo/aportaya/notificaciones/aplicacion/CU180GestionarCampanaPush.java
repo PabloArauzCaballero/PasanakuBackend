@@ -3,7 +3,6 @@ package bo.aportaya.notificaciones.aplicacion;
 import bo.aportaya.notificaciones.dominio.Canal;
 import bo.aportaya.notificaciones.dominio.campanas.Campana;
 import bo.aportaya.notificaciones.dominio.campanas.Contenido;
-import bo.aportaya.notificaciones.dominio.campanas.PoliticaDeMarketing;
 import bo.aportaya.notificaciones.dominio.puertos.ProveedorDePush;
 import bo.aportaya.notificaciones.infraestructura.CampanaPushRepositorio;
 import bo.aportaya.notificaciones.infraestructura.DestinatarioDeCampanaRepositorio;
@@ -156,20 +155,6 @@ public class CU180GestionarCampanaPush {
 
     public int alcance(String publico, ContextoSesion ctx) {
         return en(sistema(ctx), dsl -> destinatarios.alcance(dsl, publico));
-    }
-
-    public PoliticaDeMarketing politica(ContextoSesion ctx) {
-        return en(ctx, dsl -> campanas.politica(dsl, ahora()));
-    }
-
-    /** Al cambiarla una persona deja de ser provisoria: alguien del negocio la decidio. */
-    public PoliticaDeMarketing definirPolitica(PoliticaDeMarketing p, ContextoSesion ctx) {
-        return en(ctx, dsl -> {
-            var decidida = new PoliticaDeMarketing(
-                    p.descansoDesde(), p.descansoHasta(), p.maximoEnvios(), p.ventanaDias(), false);
-            campanas.definirPolitica(dsl, decidida, ctx.usuarioId(), ahora());
-            return decidida;
-        });
     }
 
     private Campana revisar(UUID id, int edicion, String hasta, String motivo, ContextoSesion ctx) {

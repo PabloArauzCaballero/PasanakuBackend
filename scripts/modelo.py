@@ -816,6 +816,7 @@ POR_MODULO = {
     ("12", "regla_id"): "regla_cumplimiento",
     ("05", "evento_id"): "evento_notificable",
     ("05", "campana_id"): "campana_push",
+    ("05", "propuesta_id"): "propuesta_politica_marketing",
     ("08", "politica_id"): "politica_sancion",
     # token_verificacion.politica_id apunta a la política de tokens del propio
     # módulo 01, no a la política de sanciones del módulo 08.

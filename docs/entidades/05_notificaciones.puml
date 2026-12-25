@@ -430,6 +430,7 @@ package "Interaccion y accion directa" {
     - motivo: String
     - intentos: Integer
     - reservadoHasta: DateTime
+    - contadoEn: DateTime
     - aceptadoEn: DateTime
     - tocadoEn: DateTime
     - convertidoEn: DateTime
@@ -452,9 +453,27 @@ package "Interaccion y accion directa" {
     - ventanaDias: Integer
     - provisoria: Boolean
     - definidaPor: UUID
+    - aprobadaPor: UUID
+    - propuestaId: UUID
     - vigenteDesde: DateTime
     --
     + permiteAhora(hora): Boolean
+  }
+
+  class PropuestaPoliticaMarketing {
+    - id: UUID
+    - descansoDesde: Time
+    - descansoHasta: Time
+    - maximoEnvios: Integer
+    - ventanaDias: Integer
+    - estado: String <<PENDIENTE | APROBADA | RECHAZADA>>
+    - propuestaPor: UUID
+    - propuestaEn: DateTime
+    - revisadaPor: UUID
+    - revisadaEn: DateTime
+    - claveIdempotencia: UUID
+    --
+    + aprobar(revisor)
   }
 
   class ServicioNotificaciones <<Svc>> {
@@ -824,6 +843,7 @@ entity "destinatario_campana" as destcamp {
   motivo : VARCHAR(40) <<NULL>>
   intentos : SMALLINT
   reservado_hasta : TIMESTAMPTZ <<NULL>>
+  contado_en : TIMESTAMPTZ <<NULL>>
   aceptado_en : TIMESTAMPTZ <<NULL>>
   tocado_en : TIMESTAMPTZ <<NULL>>
   convertido_en : TIMESTAMPTZ <<NULL>>
@@ -848,7 +868,24 @@ entity "politica_marketing" as polmkt {
   ventana_dias : SMALLINT <<CK: > 0>>
   provisoria : BOOLEAN
   # definida_por : UUID <<FK, NULL, M1>>
+  # aprobada_por : UUID <<FK, NULL, M1>>
+  # propuesta_id : UUID <<FK, NULL, UQ>>
   vigente_desde : TIMESTAMPTZ <<UQ>>
+}
+
+entity "propuesta_politica_marketing" as proppol {
+  * id : UUID <<PK>>
+  --
+  descanso_desde : TIME
+  descanso_hasta : TIME
+  maximo_envios : SMALLINT <<CK: > 0>>
+  ventana_dias : SMALLINT <<CK: > 0>>
+  estado : VARCHAR(12) <<CK, IDX>>
+  # propuesta_por : UUID <<FK, M1>>
+  propuesta_en : TIMESTAMPTZ
+  # revisada_por : UUID <<FK, NULL, M1>>
+  revisada_en : TIMESTAMPTZ <<NULL>>
+  clave_idempotencia : UUID <<UQ>>
 }
 
 evt ||--o{ plant : "se comunica con"
@@ -867,6 +904,7 @@ envio ||--o{ evtent : "reporta"
 envio ||--o| cola : "espera en"
 envio ||--o{ dlq : "cae en"
 camp ||--o{ destcamp : "se envia a"
+proppol ||--o| polmkt : "aprobada, rige como"
 
 note top of notif
   <b>Deduplicacion</b>

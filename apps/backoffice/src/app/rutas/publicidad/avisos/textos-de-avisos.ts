@@ -36,8 +36,12 @@ export const textosAvisos = {
     'AP-CU180-03': 'Quien escribió el aviso no lo puede aprobar. Lo tiene que revisar otra persona.',
     'AP-CU180-04': 'Para probarlo, entrá a la app con tu cuenta en tu teléfono y permití los avisos.',
     'AP-CU180-05': 'Contá por qué lo devolvés.',
-    'AP-CU181-01': 'El descanso tiene que empezar y terminar en horas distintas, y el tope va de 1 a 30 avisos en 1 a 90 días.',
     'AP-CU180-06': 'El aviso cambió mientras lo mirabas. Actualizá y volvé a probar.',
+    'AP-CU181-01': 'Revisá los valores: el descanso empieza y termina a horas distintas, y el tope va de 1 a 30 avisos en 1 a 90 días.',
+    'AP-CU181-03': 'Ya hay un cambio esperando aprobación. Primero hay que decidir ese: actualizá la página para verlo.',
+    'AP-CU181-04': 'Lo tiene que aprobar otra persona: este cambio lo pediste vos.',
+    'AP-CU181-05': 'Ese cambio ya se decidió. Actualizá la página para ver lo que rige.',
+    'AP-CU181-06': 'Ese cambio ya no está. Actualizá la página para ver lo que rige.',
   } as Readonly<Record<string, string>>,
 } as const
 
@@ -55,7 +59,7 @@ export const DESTINOS: readonly { valor: string; texto: string }[] = [
 export const textoDeDestino = (ruta: string) => DESTINOS.find((d) => d.valor === ruta)?.texto ?? 'Otra pantalla de la app'
 
 /** La política dicha en una frase. */
-export const politicaEnPalabras = (p: Politica) =>
+export const politicaEnPalabras = (p: Omit<Politica, 'provisoria' | 'propuesta'>) =>
   `No sale nada entre las ${p.descansoDesde} y las ${p.descansoHasta}. Cada persona recibe como máximo ${p.maximoEnvios} ${p.maximoEnvios === 1 ? 'aviso' : 'avisos'} cada ${p.ventanaDias === 1 ? 'día' : `${p.ventanaDias} días`}.`
 
 /** ¿Esa hora («HH:mm») cae en el descanso? Puede cruzar la medianoche; al terminar en punto ya se puede. */

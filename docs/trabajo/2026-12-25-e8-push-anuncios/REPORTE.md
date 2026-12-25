@@ -1,5 +1,4 @@
-> **AVANCE: 31 / 37 — 83,8 %.** Los anuncios (CU-183) están en commits locales; el resto, en #978, #998 y #999.
-> **AVANCE: 18 / 41 — 43,9 %.** Cuenta lo de esta rama (`-h3`); los avisos al teléfono van en `-h2`.
+> **AVANCE: 41 / 47 — 87.2 %.** Los anuncios (CU-183) están en commits locales; el resto, en #978, #998 y #999.
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
@@ -34,10 +33,8 @@
 | H3.S1.M3 | Vistas, personas, toques y porcentaje; sin vistas dice «sin medición» | `--tests '*CU183*' '*Desempeno*'` | PASS |
 | H3.S1.M4 | Lista, armado con vista previa y ficha en el backoffice | specs + `visual-anuncios.e2e.ts` | PASS, capturas miradas |
 | H3.S1.M5, M6 y M8 | Entrega y liquidación con el rol real, factura con líneas y cuenta por cobrar en `erp` | `publicidad` y `erp` completos | PASS · #998 |
-| H3.S1.M6 | La factura tiene una línea por campaña y suma el total al centavo | `--tests '*LineasDeFactura*' '*CU114*'` | PASS · `evidencia/h3-factura-publicidad.txt` |
-| H3.S1.M5 | P0: con `svc_publicidad`, entregar, medir y liquidar dan lo correcto; las 4 pruebas fallan sin el arreglo. En `dev` sigue roto hasta fusionar | `integrationTest --tests '*CU113CU114RolReal*'` | PASS · `evidencia/h3-anuncios-rol-real.txt` |
-| H3.S1.M8 | `erp` abre una sola cuenta por cobrar por factura | `:servicios:erp:integrationTest --tests '*CU114*'` | PASS |
 | H3.S1.M9 a M12 | Arreglos de la revisión de R5: una sola moneda por cuenta, solo meses terminados, una cuenta por cobrar por factura y líneas que suman el total. Los tres primeros cobraban mal; las pruebas se vieron en rojo antes | `integrationTest` de `publicidad` y `erp` + `prueba_humo.sql` | PASS · `evidencia/h3-revision-r5.txt` |
+| H2.S1.M9 a M14 | Arreglos de la revisión de R5: vencimiento, tope que cuenta la duda, `identidad` confirma el permiso, dos personas para el horario y el tope, y lo menor | `check` + `integrationTest` de `notificaciones` e `identidad` + `prueba_humo.sql` | PASS · `evidencia/h2-revision-r5.txt` |
 
 ## A medias
 ninguna
@@ -50,7 +47,7 @@ ninguna
 | H2.S3.M1 y M2 | DESCARTADO | pasaron a E5 y E12 |
 
 ## Evidencia
-- Con `dev` unido: `notificaciones` 455 pruebas e `identidad` 966, sin fallas ni salteadas.
+- Con `dev` unido: `notificaciones` 490 pruebas e `identidad` 973, sin fallas ni salteadas; `prueba_humo.sql` 161 OK, 0 FALLA.
 - `evidencia/h1.txt`, `evidencia/h2-avisos.txt`, `evidencia/h3-anuncios-rol-real.txt`. Artifact de capturas: `backoffice-capturas-<sha>` del CI de #978.
 - Con `dev` unido: `erp` 206 pruebas y `publicidad` 561, sin fallas ni salteadas; `prueba_humo.sql` 162 OK, 0 FALLA; esquema aplicado dos veces sobre la misma base.
 - `evidencia/h1.txt`. Artifact de capturas: `backoffice-capturas-<sha>` del CI de #978.
@@ -69,7 +66,9 @@ ninguna
 - Los clientes generados y `packages/simulado` se construyeron en el contenedor; no se versionan.
 
 ## Riesgos residuales
-- Si el proceso muere justo después de que el proveedor aceptó un aviso, no se reintenta: alguien puede quedarse sin recibirlo.
+- Si el proveedor no contesta o el proceso muere en el medio, el aviso no se repite: alguien puede quedarse sin recibirlo. Se informa como «sin confirmar».
+- Con `identidad` caída no sale ninguna campaña. Para encender el envío hace falta la cuenta `SERVICIO_NOTIFICACIONES`, que hoy no existe.
+- El interruptor apagado se distingue poco en modo oscuro. Es del sistema de diseño; el texto «No las recibís» lo aclara.
 - Un evento nuevo sin texto seguro sale con el general. La prueba contra el catálogo lo detecta en CI.
 - Con el horario corregido, los avisos no obligatorios entre las 17:00 y las 21:00 salen en el día y los de 4:00 a 8:00 esperan. Es lo que la configuración ya decía.
 
@@ -80,7 +79,7 @@ ninguna
 - Quien arma una campaña y tiene además el permiso de aprobar podría aprobar la suya: `campana_publicitaria` no guarda quién la creó.
 - **Falta que Legal confirme** el texto del permiso (versión 1). Cambiarlo es una versión nueva.
 - Del retiro queda la fecha, no el origen (IP y equipo): la base solo deja escribir la fecha.
-- **Falta confirmar expresamente** el descanso (20:00 a 09:00) y el tope (2 cada 7 días). Se informaron al usuario, que no los objetó. La pantalla los muestra como provisorios.
+- El descanso (20:00 a 09:00) y el tope (2 cada 7 días) figuran confirmados: la orquestadora informó que el usuario los confirmó. No lo recibí directamente.
 - `ADMIN_PLATAFORMA` y `SUPER_ADMIN` reciben `PUBLICIDAD_ADMINISTRAR`, que no abre nada de socios.
 - Deuda, sanción, restricción, entrega de la bolsa y transferencia recibida van en neutro en la pantalla bloqueada (acordado con la orquestadora y R3).
 - `menu.ts` es de E5: la orquestadora autorizó cambiar tres `requiere`.

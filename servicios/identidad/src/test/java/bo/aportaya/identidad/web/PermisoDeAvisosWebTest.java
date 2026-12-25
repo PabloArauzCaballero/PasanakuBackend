@@ -81,6 +81,27 @@ class PermisoDeAvisosWebTest {
     }
 
     @Test
+    @DisplayName(
+            "La consulta por lote es solo de notificaciones: 200 con su cuenta de servicio, 403 para cualquier otro")
+    void consultaDelServicio() throws Exception {
+        UUID si = UUID.randomUUID();
+        String consulta = RUTA + "/vigentes?usuarios=" + UUID.randomUUID() + "," + si;
+        when(avisos.vigentes(any(), any())).thenReturn(List.of(si));
+        mvc.perform(get(consulta).with(Sesiones.como("SERVICIO_NOTIFICACIONES", "SERVICIO_NOTIFICACIONES")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.vigentes[0]").value(si.toString()))
+                .andExpect(jsonPath("$.vigentes.length()").value(1));
+        mvc.perform(get(consulta)).andExpect(status().isUnauthorized());
+        for (String otro : List.of("PARTICIPANTE", "SERVICIO_PUBLICIDAD", "PUSH_CAMPANA_APROBAR")) {
+            mvc.perform(get(consulta).with(Sesiones.como(otro, otro))).andExpect(status().isForbidden());
+        }
+        String demasiadas = "x,".repeat(100).replaceAll("x", UUID.randomUUID().toString()) + si;
+        mvc.perform(get(RUTA + "/vigentes?usuarios=" + demasiadas)
+                        .with(Sesiones.como("SERVICIO_NOTIFICACIONES", "SERVICIO_NOTIFICACIONES")))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     @DisplayName("401 sin sesion y 403 sin ser participante, en las tres")
     void negativa() throws Exception {
         for (var pedido : List.of(get(RUTA), permitir("{\"versionTexto\":\"1\"}"), delete(RUTA))) {

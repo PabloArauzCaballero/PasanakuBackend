@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/05-notificaciones-y-comunicaciones
 modulo: "05 — Notificaciones y Comunicaciones"
-entidades: 20
+entidades: 21
 ---
 
 # 05 — Notificaciones y Comunicaciones · entidades
 
-Las **20 tablas** de este módulo. Justificación de negocio en [[05_notificaciones]].
+Las **21 tablas** de este módulo. Justificación de negocio en [[05_notificaciones]].
 
 [[_Entidades|← Todas las entidades]] · [[Index]]
 
@@ -31,6 +31,7 @@ Las **20 tablas** de este módulo. Justificación de negocio en [[05_notificacio
 | [[bandeja_entrada]] | 9 | 2 | 0 |
 | [[aviso_interno]] | 10 | 1 | 0 |
 | [[campana_push]] | 18 | 2 | 0 |
-| [[destinatario_campana]] | 10 | 2 | 0 |
+| [[destinatario_campana]] | 11 | 2 | 0 |
 | [[permiso_marketing]] | 6 | 1 | 0 |
-| [[politica_marketing]] | 8 | 1 | 0 |
+| [[politica_marketing]] | 10 | 3 | 0 |
+| [[propuesta_politica_marketing]] | 11 | 2 | 0 |

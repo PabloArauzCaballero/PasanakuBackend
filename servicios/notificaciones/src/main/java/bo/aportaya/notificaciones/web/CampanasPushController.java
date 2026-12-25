@@ -2,6 +2,7 @@ package bo.aportaya.notificaciones.web;
 
 import bo.aportaya.notificaciones.aplicacion.CU180GestionarCampanaPush;
 import bo.aportaya.notificaciones.aplicacion.CU182MedirCampanaPush;
+import bo.aportaya.notificaciones.aplicacion.CambiarPoliticaDeAvisos;
 import bo.aportaya.notificaciones.dominio.campanas.Campana;
 import bo.aportaya.notificaciones.web.generado.CampanasPushApi;
 import bo.aportaya.notificaciones.web.generado.modelo.CampanaPush;
@@ -25,6 +26,7 @@ import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.UUID;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -38,12 +40,17 @@ public class CampanasPushController implements CampanasPushApi {
 
     private final CU180GestionarCampanaPush gestion;
     private final CU182MedirCampanaPush medicion;
+    private final CambiarPoliticaDeAvisos politica;
     private final SesionDeLaPeticion sesion;
 
     public CampanasPushController(
-            CU180GestionarCampanaPush gestion, CU182MedirCampanaPush medicion, SesionDeLaPeticion sesion) {
+            CU180GestionarCampanaPush gestion,
+            CU182MedirCampanaPush medicion,
+            CambiarPoliticaDeAvisos politica,
+            SesionDeLaPeticion sesion) {
         this.gestion = gestion;
         this.medicion = medicion;
+        this.politica = politica;
         this.sesion = sesion;
     }
 
@@ -95,16 +102,31 @@ public class CampanasPushController implements CampanasPushApi {
     @PermisoAlternativo("PUSH_CAMPANA_APROBAR")
     public ResponseEntity<PoliticaDeCampanas> verPoliticaDeCampanas() {
         Traza.marcarCasoDeUso("CU-181", "politica");
-        return ResponseEntity.ok(MapeoDeCampanas.politica(gestion.politica(sesion.actual())));
+        return politica(ctx -> politica.ver(ctx));
+    }
+
+    @Override
+    @Permiso("PUSH_CAMPANA_GESTIONAR")
+    @PermisoAlternativo("PUSH_CAMPANA_APROBAR")
+    public ResponseEntity<PoliticaDeCampanas> proponerPoliticaDeCampanas(
+            UUID idempotencyKey, EntradaPoliticaDeCampanas e) {
+        Traza.marcarCasoDeUso("CU-181", "proponer-politica");
+        return politica(ctx -> politica.proponer(MapeoDeCampanas.politica(e), idempotencyKey, ctx));
     }
 
     @Override
     @Permiso("PUSH_CAMPANA_APROBAR")
-    public ResponseEntity<PoliticaDeCampanas> definirPoliticaDeCampanas(
-            UUID idempotencyKey, EntradaPoliticaDeCampanas e) {
-        Traza.marcarCasoDeUso("CU-181", "definir-politica");
-        var definida = gestion.definirPolitica(MapeoDeCampanas.politica(e), sesion.actual());
-        return ResponseEntity.ok(MapeoDeCampanas.politica(definida));
+    public ResponseEntity<PoliticaDeCampanas> aprobarPoliticaDeCampanas(UUID propuestaId, UUID idempotencyKey) {
+        Traza.marcarCasoDeUso("CU-181", "aprobar-politica");
+        return politica(ctx -> politica.aprobar(propuestaId, ctx));
+    }
+
+    @Override
+    @Permiso("PUSH_CAMPANA_GESTIONAR")
+    @PermisoAlternativo("PUSH_CAMPANA_APROBAR")
+    public ResponseEntity<PoliticaDeCampanas> rechazarPoliticaDeCampanas(UUID propuestaId, UUID idempotencyKey) {
+        Traza.marcarCasoDeUso("CU-181", "rechazar-politica");
+        return politica(ctx -> politica.rechazar(propuestaId, ctx));
     }
 
     @Override
@@ -191,6 +213,12 @@ public class CampanasPushController implements CampanasPushApi {
         Traza.marcarCasoDeUso("CU-182", envioId.toString());
         medicion.tocar(envioId, sesion.actual());
         return ResponseEntity.noContent().build();
+    }
+
+    private ResponseEntity<PoliticaDeCampanas> politica(
+            Function<ContextoSesion, CambiarPoliticaDeAvisos.Vigente> accion) {
+        var ctx = sesion.actual();
+        return ResponseEntity.ok(MapeoDeCampanas.politica(accion.apply(ctx), ctx.usuarioId()));
     }
 
     private ResponseEntity<CampanaPush> sobre(

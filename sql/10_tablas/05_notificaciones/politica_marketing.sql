@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS notificaciones.politica_marketing (
   ventana_dias                       SMALLINT NOT NULL,
   provisoria                         BOOLEAN DEFAULT FALSE NOT NULL,
   definida_por                       UUID,
+  aprobada_por                       UUID,
+  propuesta_id                       UUID,
   vigente_desde                      TIMESTAMPTZ NOT NULL,
   CONSTRAINT pk_politica_marketing PRIMARY KEY (id),
   CONSTRAINT ck_politica_marketing_maximo_envios CHECK (maximo_envios > 0),
@@ -22,4 +24,6 @@ COMMENT ON COLUMN notificaciones.politica_marketing.id IS 'Identificador estable
 COMMENT ON COLUMN notificaciones.politica_marketing.maximo_envios IS 'CK: > 0';
 COMMENT ON COLUMN notificaciones.politica_marketing.ventana_dias IS 'CK: > 0';
 COMMENT ON COLUMN notificaciones.politica_marketing.definida_por IS 'FK, NULL, M1';
+COMMENT ON COLUMN notificaciones.politica_marketing.aprobada_por IS 'FK, NULL, M1';
+COMMENT ON COLUMN notificaciones.politica_marketing.propuesta_id IS 'FK, NULL, UQ';
 COMMENT ON COLUMN notificaciones.politica_marketing.vigente_desde IS 'Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan.';

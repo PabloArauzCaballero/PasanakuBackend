@@ -19,23 +19,28 @@ normas: [Regla 90.2.8 — consentimiento; regla 96.3 — transiciones atómicas]
 
 ## Precondiciones
 
-1. El envío está encendido (`NOTIFICACIONES_CAMPANAS_HABILITADO`).
+1. El envío está encendido (`NOTIFICACIONES_CAMPANAS_HABILITADO`) y `notificaciones` puede preguntarle a `identidad`
+   (`NOTIFICACIONES_CONSULTAS_HABILITADO` y su cuenta de servicio).
 2. La persona tiene un [[permiso_marketing]] vigente para PUSH y un teléfono activo.
 
 ## Flujo principal
 
 1. Se arma una fila de [[destinatario_campana]] por persona del público con permiso vigente, y la campaña pasa a `ENVIANDO`.
 2. De a un lote, cada réplica reclama filas distintas y las reserva por un plazo.
-3. Antes de mandar se vuelve a mirar el permiso, el tope y el descanso de la [[politica_marketing]].
-4. Se llama al proveedor fuera de la transacción y se anota qué respondió.
-5. Sin filas pendientes, la campaña queda `ENVIADA`.
+3. Se le pregunta a `identidad`, una vez por lote, quiénes lo permiten hoy. La respuesta vale un minuto: es el atraso
+   máximo entre que alguien retira el permiso y deja de recibir.
+4. Persona por persona se vuelve a mirar el permiso, el tope y el descanso de la [[politica_marketing]].
+5. Se llama al proveedor fuera de la transacción, con vencimiento al empezar el próximo descanso, y se anota qué respondió.
+6. Sin filas pendientes, la campaña queda `ENVIADA`.
 
 ## Flujos alternativos
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 2a | El proceso se cae a la mitad | Lo reclamado vuelve a estar disponible al vencer la reserva; nadie con envío confirmado lo recibe de nuevo |
-| 2b | Se cae justo después de que el proveedor aceptó y antes de anotarlo | No se sabe si salió: se declara así y no se reintenta a ciegas |
+| 2b | Se cae después de pasarle el aviso al proveedor, o el proveedor no contesta | No se sabe si salió: queda «sin confirmar», cuenta para el tope y no se repite |
+| 2c | El proveedor contesta un error suyo (5xx) o pide esperar | Se reintenta hasta tres veces; solo un rechazo seguro libera el cupo de la persona |
+| 3 | `identidad` no contesta | No sale nada; se vuelve a probar al minuto |
 | 3a | La persona retiró su permiso después de armarse el envío | No sale; queda `OMITIDO` |
 | 3b | Ya recibió el máximo del período | No sale; queda `OMITIDO` |
 | 3c | Es horario de descanso | Espera; no se pierde |
@@ -47,7 +52,8 @@ normas: [Regla 90.2.8 — consentimiento; regla 96.3 — transiciones atómicas]
 
 ## Contrato · `openapi/notificaciones.yaml`
 
-`/campanas-push/politica` (ver y cambiar descanso y tope). El envío no tiene ruta: lo hace un trabajo. El permiso llega por `aportaya.identidad.consentimiento_marketing_cambiado`.
+`GET /campanas-push/politica` (lo que rige y el cambio pendiente), `POST …/politica/propuestas` y, sobre una propuesta,
+`…/aprobar` y `…/rechazar`: el descanso y el tope se cambian entre dos personas. El envío no tiene ruta: lo hace un trabajo. El permiso llega por `aportaya.identidad.consentimiento_marketing_cambiado`.
 
 La persona lo da y lo retira en `openapi/identidad.yaml`: `GET`, `PUT` y `DELETE /identidad/permiso-de-avisos`. Apagado
 por omisión; permitir exige la versión del texto que leyó y retirar no exige nada. Cada «sí» es una fila de
@@ -57,6 +63,10 @@ por omisión; permitir exige la versión del texto que leyó y retirar no exige 
 export const ErroresCU181 = {
   POLITICA_INVALIDA: 'AP-CU181-01',
   EL_TEXTO_CAMBIO: 'AP-CU181-02',
+  YA_HAY_UN_CAMBIO: 'AP-CU181-03',
+  MISMA_PERSONA: 'AP-CU181-04',
+  CAMBIO_YA_DECIDIDO: 'AP-CU181-05',
+  CAMBIO_INEXISTENTE: 'AP-CU181-06',
 } as const
 ```
 
@@ -64,10 +74,15 @@ export const ErroresCU181 = {
 | --- | --- |
 | `POLITICA_INVALIDA` | El descanso empieza y termina a la misma hora, o el tope está fuera de rango |
 | `EL_TEXTO_CAMBIO` | Se permite con una versión del texto que ya no es la vigente |
+| `YA_HAY_UN_CAMBIO` | Se propone otro horario o tope con uno esperando aprobación |
+| `MISMA_PERSONA` | Quiere aprobarlo quien lo propuso |
+| `CAMBIO_YA_DECIDIDO` | La propuesta ya se aprobó o se descartó |
+| `CAMBIO_INEXISTENTE` | La propuesta no existe (404) |
 
 ## Contrato · `openapi/identidad.yaml`
 
 `/identidad/permiso-de-avisos` (ver, permitir, retirar): la persona decide en `identidad` y `notificaciones` se entera por evento.
+`GET …/vigentes` (solo `SERVICIO_NOTIFICACIONES`): quiénes de un lote lo permiten hoy. El evento arma el público; esta respuesta decide.
 
 ## Descomposición atómica
 
@@ -83,7 +98,7 @@ export const ErroresCU181 = {
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| — | `EnvioDeCampanas` (cada 10 s, con candado) | `PUSH_CAMPANA_APROBAR` para la política |
+| — | `EnvioDeCampanas` (cada 10 s, con candado) | `PUSH_CAMPANA_APROBAR` para aprobar un cambio de política |
 
 ## Interfaz
 
@@ -92,11 +107,11 @@ export const ErroresCU181 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` (la política de avisos solo agrega filas)
+`R-AUD-01` (la política de avisos solo agrega filas) · `R-NOT-10`
 
 ## Evidencia que deja
 
-[[destinatario_campana]] · [[permiso_marketing]] · [[politica_marketing]]
+[[destinatario_campana]] · [[permiso_marketing]] · [[politica_marketing]] · [[propuesta_politica_marketing]]
 
 ## Criterios de aceptación
 
@@ -141,9 +156,49 @@ Dado un público elegido
 Cuando sale la campaña
 Entonces la reciben solo las personas de ese público
 
-Dada la política sembrada como provisoria
-Cuando alguien la cambia
-Entonces queda decidida y la anterior no se borra
+Dado un cambio de horario o de tope
+Cuando lo aprueba otra persona
+Entonces rige desde ese momento y la política anterior no se borra
+
+Dado un cambio de horario o de tope
+Cuando lo quiere aprobar quien lo pidió
+Entonces responde MISMA_PERSONA y sigue rigiendo lo de antes
+
+Dado un cambio que espera aprobación
+Cuando se pide otro
+Entonces responde YA_HAY_UN_CAMBIO
+
+Dado un cambio que espera aprobación
+Cuando se lo descarta
+Entonces no rige, no se puede aprobar después y se puede pedir otro
+
+Dado un aviso comercial que sale
+Cuando el teléfono está apagado
+Entonces el aviso vence al empezar el próximo descanso
+
+Dado un proveedor que entrega y no contesta
+Cuando salen más campañas
+Entonces la persona no recibe más que el máximo del período
+
+Dado un proceso que se cae después de pasarle el aviso al proveedor
+Cuando otro lo retoma
+Entonces no lo repite y queda sin confirmar
+
+Dado un retiro que todavía no llegó
+Cuando sale una campaña
+Entonces se le pregunta a identidad y esa persona no la recibe
+
+Dado un lote que tarda más de un minuto
+Cuando sigue
+Entonces vuelve a preguntar quiénes lo permiten
+
+Dado que identidad no contesta o contesta algo que no se entiende
+Cuando hay una campaña por salir
+Entonces no sale nada y sigue sola cuando vuelve
+
+Dada una lista de personas
+Cuando notificaciones pregunta quiénes lo permiten
+Entonces responde solo quienes lo tienen vigente
 
 Dado una persona que nunca decidió
 Cuando se consulta su permiso

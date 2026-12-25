@@ -445,6 +445,7 @@ autor, aprobación, público y medición propios.
 **Para qué sirve (negocio).** Que cada persona reciba la campaña una sola vez, aunque el envío se corte y se retome.
 
 **Por qué debe existir.** La unicidad por campaña y persona es lo que impide el duplicado, y de sus fechas salen los números.
+`contado_en` es la hora del último intento que pudo haber llegado: es lo que cuenta para el tope por persona.
 
 ---
 
@@ -465,6 +466,16 @@ autor, aprobación, público y medición propios.
 **Para qué sirve (negocio).** Que lo comercial no moleste. Se cambia sin tocar código, y cada cambio queda como fila nueva.
 
 **Por qué debe existir.** El negocio tiene que poder ajustar los valores sin tocar código.
+
+---
+
+### `PropuestaPoliticaMarketing` / `propuesta_politica_marketing`
+
+**Qué es.** Un cambio de horario o de tope que una persona pidió y otra tiene que aprobar.
+
+**Para qué sirve (negocio).** Que nadie pueda, solo, quitarle a la gente el descanso o llenarla de avisos.
+
+**Por qué debe existir.** La política vigente solo agrega filas y rige al instante: lo que todavía no aprobó nadie vive aparte.
 
 ---
 

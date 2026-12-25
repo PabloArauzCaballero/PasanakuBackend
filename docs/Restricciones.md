@@ -3510,6 +3510,7 @@ ALTER TABLE etapa
 | R-NOT-02 | Tope de mensajes por destinatario y día | Buenas prácticas · protección del canal | [[CU-81 Programar recordatorios de aporte]] |
 | R-NOT-03 | Una supresión vigente corta los envíos comerciales | Consumidor financiero | [[CU-82 Procesar una respuesta entrante]] |
 | R-NOT-04 | Un aviso interno por clave de idempotencia: reintentar la emisión no crea otro aviso | Idempotencia (regla 91.1.4, 91.2.4) · dec7 H1.S1.M4 | [[CU-80 Despachar una notificación]] |
+| R-NOT-10 | El horario de descanso y el tope de avisos comerciales se cambian entre dos personas: quien propone no aprueba, y rige exactamente lo aprobado | Control interno · cuatro ojos | [[CU-181 Enviar un aviso comercial a quienes lo aceptaron]] |
 
 ```sql
 -- R-NOT-01 · idempotencia del envío, amparada en la notificación (R-BIL-06)
@@ -3571,6 +3572,69 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_notificacion_supresion
   BEFORE INSERT ON notificacion
   FOR EACH ROW EXECUTE FUNCTION fn_not_validar_supresion();
+
+-- R-NOT-10 · cuatro ojos para el descanso y el tope de los avisos comerciales
+ALTER TABLE propuesta_politica_marketing
+  ADD CONSTRAINT ck_propuesta_politica_revision CHECK (
+        (estado = 'PENDIENTE') = (revisada_por IS NULL)
+        AND (revisada_por IS NULL) = (revisada_en IS NULL)),
+  ADD CONSTRAINT ck_propuesta_politica_cuatro_ojos CHECK (
+        estado <> 'APROBADA' OR revisada_por <> propuesta_por),
+  ADD CONSTRAINT ck_propuesta_politica_descanso CHECK (descanso_desde <> descanso_hasta);
+
+-- Una por vez: con dos abiertas, quien aprueba la segunda pisa la primera sin verla.
+CREATE UNIQUE INDEX uq_propuesta_politica_pendiente
+  ON propuesta_politica_marketing (estado)
+  WHERE estado = 'PENDIENTE';
+
+-- Lo propuesto no se edita y lo decidido no vuelve: se aprueba lo que se leyó.
+CREATE OR REPLACE FUNCTION fn_not_propuesta_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF OLD.estado <> 'PENDIENTE'
+     OR (NEW.id, NEW.descanso_desde, NEW.descanso_hasta, NEW.maximo_envios, NEW.ventana_dias, NEW.propuesta_por,
+         NEW.propuesta_en, NEW.clave_idempotencia)
+        IS DISTINCT FROM
+        (OLD.id, OLD.descanso_desde, OLD.descanso_hasta, OLD.maximo_envios, OLD.ventana_dias, OLD.propuesta_por,
+         OLD.propuesta_en, OLD.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-NOT-10: la propuesta % no se edita ni se vuelve a decidir', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_propuesta_politica_inmutable
+  BEFORE UPDATE ON propuesta_politica_marketing
+  FOR EACH ROW EXECUTE FUNCTION fn_not_propuesta_inmutable();
+
+-- La política que rige sale de una propuesta aprobada, con los mismos valores. La única sin propuesta es la
+-- primera (la semilla): con una ya vigente, nadie agrega otra sin pasar por dos personas.
+ALTER TABLE politica_marketing
+  ADD CONSTRAINT ck_politica_marketing_cuatro_ojos CHECK (
+        (definida_por IS NULL AND aprobada_por IS NULL AND propuesta_id IS NULL)
+     OR (definida_por IS NOT NULL AND aprobada_por IS NOT NULL AND propuesta_id IS NOT NULL
+         AND definida_por <> aprobada_por));
+
+CREATE OR REPLACE FUNCTION fn_not_politica_aprobada() RETURNS trigger AS $$
+BEGIN
+  IF NEW.propuesta_id IS NULL
+     AND (NOT EXISTS (SELECT 1 FROM notificaciones.politica_marketing)
+          -- Volver a sembrar: esa fila ya está y la unicidad de vigente_desde la descarta.
+          OR EXISTS (SELECT 1 FROM notificaciones.politica_marketing p WHERE p.vigente_desde = NEW.vigente_desde)) THEN
+    RETURN NEW;
+  END IF;
+  IF NOT EXISTS (
+       SELECT 1 FROM notificaciones.propuesta_politica_marketing p
+        WHERE p.id = NEW.propuesta_id AND p.estado = 'APROBADA'
+          AND p.propuesta_por = NEW.definida_por AND p.revisada_por = NEW.aprobada_por
+          AND (p.descanso_desde, p.descanso_hasta, p.maximo_envios, p.ventana_dias)
+            = (NEW.descanso_desde, NEW.descanso_hasta, NEW.maximo_envios, NEW.ventana_dias)) THEN
+    RAISE EXCEPTION 'R-NOT-10: la política de avisos comerciales sale de una propuesta aprobada por otra persona';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_politica_marketing_aprobada
+  BEFORE INSERT ON politica_marketing
+  FOR EACH ROW EXECUTE FUNCTION fn_not_politica_aprobada();
 ```
 
 ---

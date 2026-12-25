@@ -174,23 +174,6 @@ public class CampanaPushRepositorio {
                 .orElseThrow(() -> new IllegalStateException("No hay politica de avisos comerciales (semilla 36)"));
     }
 
-    /** Cada cambio es una fila nueva (append-only). */
-    public void definirPolitica(DSLContext dsl, PoliticaDeMarketing p, UUID quien, OffsetDateTime ahora) {
-        dsl.execute(
-                """
-                INSERT INTO notificaciones.politica_marketing
-                    (id, descanso_desde, descanso_hasta, maximo_envios, ventana_dias, provisoria, definida_por, vigente_desde)
-                VALUES (gen_random_uuid(), ?::time, ?::time, ?, ?, ?, ?, ?::timestamptz)
-                """,
-                p.descansoDesde(),
-                p.descansoHasta(),
-                (short) p.maximoEnvios(),
-                (short) p.ventanaDias(),
-                p.provisoria(),
-                quien,
-                ahora);
-    }
-
     private static Campana leer(Record f) {
         return new Campana(
                 f.get("id", UUID.class),

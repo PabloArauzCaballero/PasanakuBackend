@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS notificaciones.destinatario_campana (
   motivo                             VARCHAR(40),
   intentos                           SMALLINT DEFAULT 0 NOT NULL,
   reservado_hasta                    TIMESTAMPTZ,
+  contado_en                         TIMESTAMPTZ,
   aceptado_en                        TIMESTAMPTZ,
   tocado_en                          TIMESTAMPTZ,
   convertido_en                      TIMESTAMPTZ,
@@ -24,6 +25,7 @@ COMMENT ON COLUMN notificaciones.destinatario_campana.usuario_id IS 'FK, IDX, UQ
 COMMENT ON COLUMN notificaciones.destinatario_campana.estado IS 'CK, IDX';
 COMMENT ON COLUMN notificaciones.destinatario_campana.motivo IS 'NULL';
 COMMENT ON COLUMN notificaciones.destinatario_campana.reservado_hasta IS 'NULL';
+COMMENT ON COLUMN notificaciones.destinatario_campana.contado_en IS 'NULL';
 COMMENT ON COLUMN notificaciones.destinatario_campana.aceptado_en IS 'NULL';
 COMMENT ON COLUMN notificaciones.destinatario_campana.tocado_en IS 'NULL';
 COMMENT ON COLUMN notificaciones.destinatario_campana.convertido_en IS 'NULL';

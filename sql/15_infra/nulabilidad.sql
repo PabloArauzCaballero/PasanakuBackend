@@ -700,6 +700,7 @@ ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN verificado_en DROP NOT N
 ALTER TABLE notificaciones.cola_envio ALTER COLUMN bloqueada_hasta DROP NOT NULL;
 ALTER TABLE notificaciones.cola_muerta ALTER COLUMN reprocesado_en DROP NOT NULL;
 ALTER TABLE notificaciones.destinatario_campana ALTER COLUMN aceptado_en DROP NOT NULL;
+ALTER TABLE notificaciones.destinatario_campana ALTER COLUMN contado_en DROP NOT NULL;
 ALTER TABLE notificaciones.destinatario_campana ALTER COLUMN convertido_en DROP NOT NULL;
 ALTER TABLE notificaciones.destinatario_campana ALTER COLUMN motivo DROP NOT NULL;
 ALTER TABLE notificaciones.destinatario_campana ALTER COLUMN reservado_hasta DROP NOT NULL;
@@ -715,9 +716,13 @@ ALTER TABLE notificaciones.envio_notificacion ALTER COLUMN proximo_reintento_en 
 ALTER TABLE notificaciones.evento_entrega_mensaje ALTER COLUMN codigo_error DROP NOT NULL;
 ALTER TABLE notificaciones.notificacion ALTER COLUMN finalizada_en DROP NOT NULL;
 ALTER TABLE notificaciones.plantilla_mensaje ALTER COLUMN id_plantilla_proveedor DROP NOT NULL;
+ALTER TABLE notificaciones.politica_marketing ALTER COLUMN aprobada_por DROP NOT NULL;
 ALTER TABLE notificaciones.politica_marketing ALTER COLUMN definida_por DROP NOT NULL;
+ALTER TABLE notificaciones.politica_marketing ALTER COLUMN propuesta_id DROP NOT NULL;
 ALTER TABLE notificaciones.programacion_recordatorio ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE notificaciones.programacion_recordatorio ALTER COLUMN repetir_cada DROP NOT NULL;
+ALTER TABLE notificaciones.propuesta_politica_marketing ALTER COLUMN revisada_en DROP NOT NULL;
+ALTER TABLE notificaciones.propuesta_politica_marketing ALTER COLUMN revisada_por DROP NOT NULL;
 ALTER TABLE notificaciones.respuesta_entrante ALTER COLUMN accion_ejecutada DROP NOT NULL;
 ALTER TABLE notificaciones.respuesta_entrante ALTER COLUMN notificacion_relacionada_id DROP NOT NULL;
 ALTER TABLE notificaciones.respuesta_entrante ALTER COLUMN procesada_en DROP NOT NULL;

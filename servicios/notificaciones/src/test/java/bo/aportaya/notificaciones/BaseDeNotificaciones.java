@@ -1,7 +1,6 @@
 package bo.aportaya.notificaciones;
 
 import bo.aportaya.notificaciones.aplicacion.AvisosDelCiclo;
-import bo.aportaya.notificaciones.aplicacion.CU182MedirCampanaPush;
 import bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion;
 import bo.aportaya.notificaciones.aplicacion.CU81ProgramarRecordatorios;
 import bo.aportaya.notificaciones.aplicacion.CU82ProcesarRespuesta;
@@ -12,8 +11,6 @@ import bo.aportaya.notificaciones.aplicacion.EncoladoDeEnvio;
 import bo.aportaya.notificaciones.aplicacion.RespaldoDeCanales;
 import bo.aportaya.notificaciones.dominio.Canal;
 import bo.aportaya.notificaciones.dominio.VentanaDeEnvio;
-import bo.aportaya.notificaciones.infraestructura.CampanaPushRepositorio;
-import bo.aportaya.notificaciones.infraestructura.DestinatarioDeCampanaRepositorio;
 import bo.aportaya.notificaciones.infraestructura.EnvioRepositorio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.notificaciones.infraestructura.PlantillaRepositorio;
@@ -128,17 +125,7 @@ abstract class BaseDeNotificaciones {
                 despachoDeAviso,
                 Reloj.delSistema(),
                 new VentanaDeEnvio(LocalTime.of(0, 0), LocalTime.of(23, 59)));
-        avisosDelCiclo = new AvisosDelCiclo(
-                datos,
-                notificaciones,
-                despachoCU,
-                new CU182MedirCampanaPush(
-                        datos,
-                        transaccion.getTransactionManager(),
-                        new CampanaPushRepositorio(),
-                        new DestinatarioDeCampanaRepositorio(),
-                        Reloj.delSistema()),
-                "notificaciones");
+        avisosDelCiclo = new AvisosDelCiclo(datos, notificaciones, despachoCU, "notificaciones");
 
         recordatoriosCU =
                 new CU81ProgramarRecordatorios(datos, new ProgramacionRepositorio(), outbox, Reloj.delSistema());

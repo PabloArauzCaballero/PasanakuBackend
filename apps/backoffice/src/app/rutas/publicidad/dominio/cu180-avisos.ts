@@ -68,7 +68,9 @@ export function accionesDeAvisos() {
     resultados: async (id: string) => (await firstValueFrom(http.get<ResultadosDeCampana>(`${base}/${id}/resultados`))).medidas as Medida[],
     publicos: async () => (await firstValueFrom(http.get<ListaDePublicos>(`${base}/publicos`))).items as Publico[],
     politica: () => firstValueFrom(http.get<Politica>(`${base}/politica`)),
-    definirPolitica: (p: EntradaPoliticaDeCampanas) => firstValueFrom(http.put<Politica>(`${base}/politica`, p, context())),
+    proponerPolitica: (p: EntradaPoliticaDeCampanas) => firstValueFrom(http.post<Politica>(`${base}/politica/propuestas`, p, context())),
+    aprobarPolitica: (id: string) => firstValueFrom(http.post<Politica>(`${base}/politica/propuestas/${id}/aprobar`, {}, context())),
+    descartarPolitica: (id: string) => firstValueFrom(http.post<Politica>(`${base}/politica/propuestas/${id}/rechazar`, {}, context())),
   }
 }
 
