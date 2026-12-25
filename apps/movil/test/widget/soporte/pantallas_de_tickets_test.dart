@@ -222,6 +222,17 @@ void main() {
     expect(find.text(TextosDeTickets.fotoNoCargo), findsOneWidget);
   });
 
+  testWidgets('un aviso de seguridad trae el tema elegido; uno inventado se '
+      'ignora', (t) async {
+    final tema = CategoriaDeTicket.seguridad.texto;
+    await abrir(t, '/soporte/tickets/nuevo?tema=SEGURIDAD');
+    expect(find.text(tema), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await abrir(t, '/soporte/tickets/nuevo?tema=OTRACOSA');
+    expect(find.text(TextosDeTickets.enviarTicket), findsOneWidget);
+    expect(find.text(tema), findsNothing);
+  });
+
   testWidgets(
     'cerrar pide confirmación; cerrado, no se escribe y ofrece otro',
     (t) async {

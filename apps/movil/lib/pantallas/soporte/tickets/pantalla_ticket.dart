@@ -18,6 +18,7 @@ import 'fallo_de_soporte.dart';
 import 'hilo_del_ticket.dart';
 import 'pantalla_mis_tickets.dart' show tonoDe;
 import 'proveedores.dart';
+import 'reclamo_de_entrega.dart';
 import 'redactor_de_soporte.dart';
 import 'textos_de_tickets.dart';
 import 'ticket.dart';
@@ -123,6 +124,7 @@ class _Mensajes extends ConsumerWidget {
     final t = Tokens.of(context);
     final k = estado.ticket;
     final ms = estado.mensajes;
+    final reclamo = k.reclamo;
     final aviso = TextosDeTickets.aviso(
       k.estado,
       k.estado == EstadoDeTicket.abierto
@@ -153,6 +155,7 @@ class _Mensajes extends ConsumerWidget {
           ),
         ],
         const SizedBox(height: Espacio.s3),
+        if (reclamo != null) TarjetaDelReclamoDeEntrega(reclamo: reclamo),
         if (estado.hayAnteriores)
           Boton(
             texto: TextosDeTickets.anteriores,
@@ -164,10 +167,11 @@ class _Mensajes extends ConsumerWidget {
     final pie = Semantics(
       liveRegion: true,
       child: Alerta(
-        titulo: aviso.titulo,
-        detalle: aviso.detalle,
-        tono: tonoDe(k.estado),
-        accion: k.estado == EstadoDeTicket.cerrado
+        titulo: reclamo?.aviso.titulo ?? aviso.titulo,
+        detalle: reclamo?.aviso.detalle ?? aviso.detalle,
+        tono: reclamo?.aviso.tono ?? tonoDe(k.estado),
+        accion:
+            k.estado == EstadoDeTicket.cerrado || (reclamo?.abierto ?? false)
             ? null
             : Boton(
                 texto: TextosDeTickets.cerrar,
