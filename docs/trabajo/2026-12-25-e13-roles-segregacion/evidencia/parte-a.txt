@@ -8,3 +8,8 @@ Salidas recortadas del 2026-12-25. PostgreSQL 16 real; svc_identidad donde la pr
 -h5 6d7af26e2: integrationTest 503, test 267, webTest 235, contractTest 22, testBarrido 3 · 0 fallas.
 -h5: backoffice, rutas/sistemas: 73 archivos, 336 pruebas · 0 fallas. Playwright, roles internos: 6 de 6 (3 anchos, 2 temas).
 Dueno NOSUPERUSER BYPASSRLS: aplicar.sql rc=0, sembrar.sql rc=0 y el conflicto se rechaza.
+
+== -h5 corregida (576f65b6f, sobre -h6) ==
+BUILD SUCCESSFUL in 4m 37s   (comun-pruebas:contractTest + identidad completa)
+identidad (pruebas, fallas): integrationTest 522 0 | test 267 0 | webTest 235 0 | contractTest 22 0 | testBarrido 4 0
+backoffice rutas/sistemas: 73 archivos, 336 pruebas en verde
