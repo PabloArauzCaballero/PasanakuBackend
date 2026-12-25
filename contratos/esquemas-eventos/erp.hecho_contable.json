@@ -6,6 +6,9 @@
   "properties": {
     "centroCostoId": {},
     "conceptos": {},
+    "cuentaGastoId": {},
+    "documentoId": {},
+    "documentoTipo": {},
     "fecha": {
       "type": "string"
     },
@@ -23,6 +26,9 @@
   "required": [
     "centroCostoId",
     "conceptos",
+    "cuentaGastoId",
+    "documentoId",
+    "documentoTipo",
     "fecha",
     "hecho",
     "moneda",

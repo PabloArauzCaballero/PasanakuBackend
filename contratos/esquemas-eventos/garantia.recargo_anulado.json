@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "garantia.recargo_anulado",
+  "description": "Carga de aportaya.garantia.recargo_anulado. Extraido de: servicios/garantia/src/main/java/bo/aportaya/garantia/aplicacion/RecargoPorMoraAutomatico.java",
+  "type": "object",
+  "properties": {
+    "asiento": {},
+    "descargoId": {
+      "type": "string"
+    },
+    "grupoId": {
+      "type": "string"
+    },
+    "moneda": {
+      "type": "string"
+    },
+    "monto": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "asiento",
+    "descargoId",
+    "grupoId",
+    "moneda",
+    "monto"
+  ],
+  "additionalProperties": false
+}

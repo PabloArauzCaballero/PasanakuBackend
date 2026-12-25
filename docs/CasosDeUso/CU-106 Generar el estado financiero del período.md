@@ -115,7 +115,7 @@ dejan su fila en [[bitacora_evento]], en la misma transacción.
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| `estado_financiero.generado` | Disponible para consulta y exportación | `CONTABILIDAD_ERP_REPORTES` |
+| `estado_financiero.generado` | Disponible para consulta y exportación; `situacion` dice si es `PROVISORIO` o `DEFINITIVO` | `CONTABILIDAD_ERP_REPORTES` |
 | `asiento_plantilla.aplicada` | Genera el asiento recurrente del período | `CONTABILIDAD_ERP_CERRAR` |
 
 ## Interfaz

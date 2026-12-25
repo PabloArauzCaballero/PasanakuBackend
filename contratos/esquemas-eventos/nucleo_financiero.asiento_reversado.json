@@ -10,9 +10,7 @@
     "origenId": {
       "type": "string"
     },
-    "origenTipo": {
-      "type": "string"
-    }
+    "origenTipo": {}
   },
   "required": [
     "asientoOriginalId",

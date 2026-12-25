@@ -141,6 +141,8 @@ public class CU106GenerarEstadoFinanciero {
                             Map.of(
                                     "tipo",
                                     tipo,
+                                    "situacion",
+                                    situacion.name(),
                                     "mes",
                                     Integer.toString(periodo.mes()),
                                     "hashContenido",
