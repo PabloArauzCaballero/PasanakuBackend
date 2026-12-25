@@ -49,32 +49,35 @@ fixturas usan al dueño.
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | aportes | Suite con `svc_aportes`, roto corregido | `./gradlew :servicios:aportes:integrationTest` | TODO |
-| H2.S1.M2 | grupos | Suite con `svc_grupos`, roto corregido | `./gradlew :servicios:grupos:integrationTest` | TODO |
-| H2.S1.M3 | entregas | Suite con `svc_entregas`, roto corregido | `./gradlew :servicios:entregas:integrationTest` | TODO |
-| H2.S1.M4 | garantia | Suite con `svc_garantia`, roto corregido | `./gradlew :servicios:garantia:integrationTest` | TODO |
-| H2.S1.M5 | kyc | Suite con `svc_kyc`, roto corregido | `./gradlew :servicios:kyc:integrationTest` | TODO |
-| H2.S1.M6 | inversiones | Suite con `svc_inversiones`, roto corregido | `./gradlew :servicios:inversiones:integrationTest` | TODO |
-| H2.S1.M7 | transparencia | Suite con `svc_transparencia`, roto corregido | `./gradlew :servicios:transparencia:integrationTest` | TODO |
-| H2.S1.M8 | organizador | Suite con `svc_organizador`, roto corregido | `./gradlew :servicios:organizador:integrationTest` | TODO |
-| H2.S1.M9 | tarifas | Suite con `svc_tarifas`, roto corregido | `./gradlew :servicios:tarifas:integrationTest` | TODO |
-| H2.S1.M10 | cumplimiento | Suite con `svc_cumplimiento`, roto corregido | `./gradlew :servicios:cumplimiento:integrationTest` | TODO |
-| H2.S1.M11 | erp | Suite con `svc_erp`, roto corregido | `./gradlew :servicios:erp:integrationTest` | TODO |
-| H2.S1.M12 | auditoria | Suite con `svc_auditoria`, roto corregido | `./gradlew :servicios:auditoria:integrationTest` | TODO |
+| H2.S1.M1 | aportes | Suite con `svc_aportes`, roto corregido | `./gradlew :servicios:aportes:integrationTest` | HECHO |
+| H2.S1.M2 | grupos | Suite con `svc_grupos`, roto corregido | `./gradlew :servicios:grupos:integrationTest` | HECHO |
+| H2.S1.M3 | entregas | Suite con `svc_entregas`, roto corregido | `./gradlew :servicios:entregas:integrationTest` | HECHO |
+| H2.S1.M4 | garantia | Suite con `svc_garantia`, roto corregido | `./gradlew :servicios:garantia:integrationTest` | HECHO |
+| H2.S1.M5 | kyc | Suite con `svc_kyc`, roto corregido | `./gradlew :servicios:kyc:integrationTest` | HECHO |
+| H2.S1.M6 | inversiones | Suite con `svc_inversiones`, roto corregido | `./gradlew :servicios:inversiones:integrationTest` | HECHO |
+| H2.S1.M7 | transparencia | Suite con `svc_transparencia`, roto corregido | `./gradlew :servicios:transparencia:integrationTest` | HECHO |
+| H2.S1.M8 | organizador | Suite con `svc_organizador`, roto corregido | `./gradlew :servicios:organizador:integrationTest` | HECHO |
+| H2.S1.M9 | tarifas | Suite con `svc_tarifas`, roto corregido | `./gradlew :servicios:tarifas:integrationTest` | A MEDIAS: falta correrla con la prueba nueva, ya corregida |
+| H2.S1.M10 | cumplimiento | Suite con `svc_cumplimiento`, roto corregido | `./gradlew :servicios:cumplimiento:integrationTest` | HECHO |
+| H2.S1.M11 | erp | Suite con `svc_erp`, roto corregido | `./gradlew :servicios:erp:integrationTest` | HECHO |
+| H2.S1.M12 | auditoria | Suite con `svc_auditoria`, roto corregido | `./gradlew :servicios:auditoria:integrationTest` | A MEDIAS: paso; se repite por el cambio final del SQL |
 
 ### H2.S2 — Defectos del producto encontrados al relevar (agregados al plan durante el trabajo)
 **CA:** la persona (o el personal) puede completar la operación con el rol real, y lo ajeno se rechaza.
-**DoD:** la prueba que lo mostró en rojo, en verde. **Estado:** EN CURSO
+**DoD:** la prueba que lo mostró en rojo, en verde. **Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | inversiones: ordenar, ver, sincronizar y rescatar una inversión daba 42501 a toda persona | La persona invierte y rescata; otra persona no la ve | `./gradlew :servicios:inversiones:integrationTest` | EN CURSO |
-| H2.S2.M2 | grupos: al retirarse, la persona quedaba ACTIVA con su cupo libre y su liquidación emitida | Queda RETIRADA y un segundo pedido se rechaza | `./gradlew :servicios:grupos:integrationTest --tests '*CU65*'` | EN CURSO |
-| H2.S2.M3 | erp: pagar una factura y cobrar una cuenta daba 42501 por un `FOR UPDATE` sobre tabla append-only | Se registran, y dos pagos simultáneos no se pasan del saldo | `./gradlew :servicios:erp:integrationTest --tests '*CU10[34]*'` | EN CURSO |
-| H2.S2.M4 | auditoria: pedir la supresión de datos daba 42501 en el trigger de retención | La solicitud se registra y la retención legal se respeta | `./gradlew :servicios:auditoria:integrationTest --tests '*CU07*'` | EN CURSO |
-| H2.S2.M5 | kyc: corregir la fecha de vencimiento del documento propio respondía «no hay un expediente abierto» | La fecha propia se guarda; la ajena es 403 | `./gradlew :servicios:kyc:integrationTest --tests '*CU02Expediente*'` | EN CURSO |
-| H2.S2.M6 | garantia: quien administra el grupo no podía proponer un reemplazo (404 sobre su propio expediente) | Propone, aprueba y ejecuta; otro grupo recibe 404 | `./gradlew :servicios:garantia:integrationTest --tests '*CU66*'` | EN CURSO |
-| H2.S2.M7 | Pruebas de lecturas de la persona sin cobertura con rol real (grupos y aportes) | Lo propio se ve y lo ajeno no | `./gradlew :servicios:grupos:integrationTest --tests '*LecturasDeLaPersona*'` | EN CURSO |
+| H2.S2.M1 | inversiones: ordenar, ver, sincronizar y rescatar una inversión daba 42501 a toda persona | La persona invierte y rescata; otra persona no la ve | `./gradlew :servicios:inversiones:integrationTest` | HECHO |
+| H2.S2.M2 | grupos: al retirarse, la persona quedaba ACTIVA con su cupo libre y su liquidación emitida | Queda RETIRADA y un segundo pedido se rechaza | `./gradlew :servicios:grupos:integrationTest --tests '*CU65*'` | HECHO |
+| H2.S2.M3 | erp: pagar una factura y cobrar una cuenta daba 42501 por un `FOR UPDATE` sobre tabla append-only | Se registran, y dos pagos simultáneos no se pasan del saldo | `./gradlew :servicios:erp:integrationTest --tests '*CU10[34]*'` | HECHO |
+| H2.S2.M4 | auditoria: pedir la supresión de datos daba 42501 en el trigger de retención | La solicitud se registra y la retención legal se respeta | `./gradlew :servicios:auditoria:integrationTest --tests '*CU07*'` | A MEDIAS: paso; se repite por el cambio final del SQL |
+| H2.S2.M5 | kyc: corregir la fecha de vencimiento del documento propio respondía «no hay un expediente abierto» | La fecha propia se guarda; la ajena es 403 | `./gradlew :servicios:kyc:integrationTest --tests '*CU02Expediente*'` | HECHO |
+| H2.S2.M6 | garantia: quien administra el grupo no podía proponer un reemplazo (404 sobre su propio expediente) | Propone, aprueba y ejecuta; otro grupo recibe 404 | `./gradlew :servicios:garantia:integrationTest --tests '*CU66*'` | HECHO |
+| H2.S2.M7 | Pruebas de lecturas de la persona sin cobertura con rol real (grupos y aportes) | Lo propio se ve y lo ajeno no | `./gradlew :servicios:grupos:integrationTest --tests '*LecturasDeLaPersona*'` | HECHO |
+| H2.S2.M8 | garantia: apelar la propia sanción daba 42501, y a la persona restringida se le informaba que no lo estaba | Apela y ve su restricción; la ajena se rechaza | `./gradlew :servicios:garantia:integrationTest --tests '*CU2[5-7]*'` | HECHO |
+| H2.S2.M9 | cumplimiento: el detector de operaciones inusuales leía cero reglas como sistema | Con una regla vigente, alerta | `./gradlew :servicios:cumplimiento:integrationTest` | HECHO |
+| H2.S2.M10 | organizador y tarifas: operaciones de la persona sin prueba con rol real | Aprobar una tarea y leer el tarifario corren con `svc_*` | `./gradlew :servicios:organizador:integrationTest :servicios:tarifas:integrationTest --tests '*RolReal*'` | A MEDIAS: organizador paso; falta tarifas |
 
 ## H3 — Los servicios con ejecutora
 **CA:** su dueña tiene el caso reproducido. **DoD:** mensaje enviado y evidencia en disco. **Estado:** TODO
@@ -84,8 +87,8 @@ fixturas usan al dueño.
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Relevar los 5 servicios ajenos con el rol real sin editarlos en la rama | Lista de rechazos por operación | suites en árbol temporal → `evidencia/ajenos.txt` | TODO |
-| H3.S1.M2 | Avisar a cada dueña | Un mensaje por dueña con sus casos | `send_message` entregado | TODO |
+| H3.S1.M1 | Relevar los 5 servicios ajenos con el rol real sin editarlos en la rama | Lista de rechazos por operación | suites en árbol temporal → `evidencia/ajenos.txt` | HECHO |
+| H3.S1.M2 | Avisar a cada dueña | Un mensaje por dueña con sus casos | `send_message` entregado | HECHO |
 
 ## H4 — Que no vuelva a pasar
 **CA:** Dada una prueba nueva que conecta el código como dueño, cuando corre CI, entonces falla y dice qué usar.
@@ -96,9 +99,9 @@ fixturas usan al dueño.
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Control que exige el rol real por operación | Falla con una operación sin prueba con rol real | `python3 scripts/verificar_rol_real.py --self-test` | TODO |
-| H4.S1.M2 | Paso en CI | El paso corre en el job de bóveda | `grep verificar_rol_real .github/workflows/ci.yml` | TODO |
-| H4.S1.M3 | ADR-093 | La decisión está escrita e indexada | `python3 scripts/verificar_boveda.py` | TODO |
+| H4.S1.M1 | Control que exige el rol real por operación | Falla con una operación sin prueba con rol real | `python3 scripts/verificar_rol_real.py --self-test` | HECHO |
+| H4.S1.M2 | Paso en CI | El paso corre en el job de bóveda | `grep verificar_rol_real .github/workflows/ci.yml` | HECHO |
+| H4.S1.M3 | ADR-093 | La decisión está escrita e indexada | `python3 scripts/verificar_boveda.py` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

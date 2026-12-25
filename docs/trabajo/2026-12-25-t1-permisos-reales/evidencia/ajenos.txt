@@ -1,0 +1,48 @@
+Servicios con ejecutora: relevamiento con el rol real (svc_*), en un arbol temporal, sin tocar su codigo.
+Base: dev del 2026-12-25 antes de los PR de cada ejecutora. Comando:
+  ./gradlew --continue :servicios:<servicio>:integrationTest   (con la conexion de ComoElServicio.conRol)
+
+Totales de la suite (incluyen pruebas que fallan solo porque su fixtura o su sesion no estan separadas):
+  nucleo-financiero 736 pruebas, 173 fallos | conversaciones 140, 20 | notificaciones 207, 31 | identidad 452, 130
+  publicidad: sin total. Una prueba de concurrencia quedo esperando con la transaccion abierta y la corte; los casos
+  de abajo salieron antes del corte.
+
+DEFECTOS DEL PRODUCTO (una persona no puede hacer lo suyo)
+
+identidad (E7, E12)
+  I1 iniciar step-up: ERROR: new row violates row-level security policy for table "desafio_step_up"
+     CU04StepUp.abrir usa datos.conContexto(ctx) con la sesion PARTICIPANTE. La politica solo admite personal o sistema.
+     Prueba: CU04DesafiosEntreReplicasTest (7 fallos). Afecta a todo lo que pide segundo factor a una persona (RETIRO).
+  I2 verificar step-up: DesafiosDeStepUpRepositorio.consumir no ve la fila: responderia AP-CU04-08 aunque se abra I1.
+
+nucleo-financiero (E1)
+  N1 extracto propio (CU15): saldo_diario_billetera no se ve: "No hay cierre diario ... periodo incompleto".
+  N2 pedir el cierre de la billetera (CU16): 42501 en solicitud_cierre_billetera (6 fallos).
+     Riesgo: bloqueo_saldo y retencion_saldo tampoco se ven. Si se abre solo el INSERT, los controles de bloqueo por
+     autoridad y de retenciones pasan en silencio.
+  N3 cerrar una retencion (CU13): retencion_saldo no se ve: "Esa retencion no existe" (28 fallos); retener da 42501.
+  N4 QR entre personas (CU12): 42501 en qr_transferencia (9 fallos). Ya lo tiene E1.
+  N5 limites (CU40): consumo_limite no se ve con la sesion de la persona. Sin confirmar en el camino productivo.
+  Ruido de prueba: CU14, CU17, CU50 y CU51 son del personal y se prueban con sesion PARTICIPANTE; CU10ConsultaDeRecarga
+  guarda el QR sin sesion.
+
+publicidad (E3, E7)
+  P1 comprar a un aliado (CU139): 42501 en compra_a_aliado, y por eso mis compras, cancelar, confirmar, calificar (CU141)
+     y sugerir (CU142). Ya lo tiene E3.
+  P2 anuncios: 42501 en impresion_anuncio (31 fallos), EntregaRepositorio:168.
+  P3 portal del socio (CU144 a CU147): representante_socio_comercial no se ve: 404 o 403 a quien si es representante.
+  P4 CU143: quien tiene vinculo ACTIVO con el socio pudo resolver su expediente. El control de conflicto lee la misma
+     tabla oculta y pasa en silencio. (CU143ResolverExpedienteTest.unUsuarioDelSocioNoResuelve, sesion PARTICIPANTE;
+     falta confirmarlo con sesion de personal, que si ve la tabla.)
+  P5 leer un documento del expediente: 42501 en registro_acceso_datos si el lector no es personal.
+
+conversaciones (E5)
+  C1 boleto de tiempo real: 42501 en boleto_tiempo_real (8 fallos). Ya lo tiene E5.
+  C2 quitar una reaccion (CU154): permission denied for table reaccion_chat (el rol no tiene DELETE).
+     ReaccionRepositorio:47, CU154ReaccionarTest.
+  C3 marcar leido y listar eventos (CU153): "La conversacion no existe" (8 fallos): participante_conversacion no se ve.
+     Ojo: esa suite usa un doble de autorizacion; confirmar con la autorizacion productiva.
+
+notificaciones (E6, E8)
+  Sin defecto confirmado en operaciones de la persona. aviso_interno (10) y notificacion (13) fallan porque la prueba
+  llama al repositorio sin sesion o con PARTICIPANTE donde produccion usa sistema. Falta la prueba con rol real.
