@@ -1,0 +1,16 @@
+con PostgreSQL y el rol real, sobre #1048 (36d15ce6a)
+aportes contractTest 6 fallos 0 salteadas 0
+aportes test 126 fallos 0 salteadas 0
+entregas contractTest 8 fallos 0 salteadas 0
+entregas integrationTest 269 fallos 0 salteadas 0
+entregas test 89 fallos 0 salteadas 0
+entregas testBarrido 2 fallos 0 salteadas 0
+entregas webTest 117 fallos 0 salteadas 0
+grupos contractTest 10 fallos 0 salteadas 0
+grupos integrationTest 432 fallos 0 salteadas 0
+grupos test 153 fallos 0 salteadas 0
+grupos testBarrido 2 fallos 0 salteadas 0
+grupos webTest 234 fallos 0 salteadas 0
+nucleo-financiero test 172 fallos 0 salteadas 0
+tarifas test 83 fallos 0 salteadas 0
+transparencia test 61 fallos 0 salteadas 0

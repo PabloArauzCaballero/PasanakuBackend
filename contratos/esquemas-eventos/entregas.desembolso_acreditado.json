@@ -20,7 +20,10 @@
     "monto": {
       "type": "string"
     },
-    "referenciaProveedor": {}
+    "referenciaProveedor": {},
+    "usuarioId": {
+      "type": "string"
+    }
   },
   "required": [
     "acreditadoEn",
