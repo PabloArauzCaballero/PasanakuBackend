@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 232: 1 cerrada, 25 preparadas, 206 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 235: 1 cerrada, 25 preparadas, 209 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -29,7 +29,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 18 | Sellado de grupos nuevos | Abierta | `ConsultarHechosDelGrupo.java:28` en `dev` sigue en 366 días. El arreglo va dentro de #995. Orden: núcleo antes que transparencia, y después reprocesar la cola muerta | E10, R3 | TEST |
 | 19 | `CONSUMO_DE_ASIENTOS_HABILITADO` no apagado | Preparada | La omisión del compose de TEST es `true` (línea 859). Falta mirar si Coolify guardó `false`. A1 probó que al encenderlo se asienta una sola vez, también lo atrasado (informado por la orquestadora; no lo reproduje) | Operador | TEST |
 | 20 | Datos personales de la semilla | Preparada | #994 está en `dev` (`24a7b8e76`). Falta el conteo en el servidor (guía, paso 3) | F1; operador corre el conteo | TEST |
-| 21 | Mapeo de cuentas confirmado | Abierta | `CUENTAS_LOGICAS_APTO_PRODUCCION` está **fijo** en `"false"` (línea 861): aunque Contabilidad confirme, no se puede cambiar desde Coolify. Hace falta un cambio en el generador del compose | Contabilidad, E6 | Producción |
+| 21 | Mapeo de cuentas confirmado | Abierta | `CUENTAS_LOGICAS_APTO_PRODUCCION` está **fijo** en `"false"` (línea 861): aunque Contabilidad confirme, no se puede cambiar desde Coolify. Hace falta un cambio en el generador del compose Lo arregla #1032 (condición 229) | Contabilidad, E6 | Producción |
 | 22 | Pasada final de cada flujo en tres escenarios, sin P0 ni P1 | Abierta | Espera a que `dev` esté completo. El ensayo se levanta con un comando: `ensayo/LEER.md` | A1, T2 | TEST y producción |
 | 23 | Portal del proveedor creado en Coolify, con dominio | Abierta | Nunca se desplegó. Depende de #977. Pasos en la guía, paso 6-B | Operador | TEST |
 | 24 | El ERP no se usa con datos reales en el primer pase | Abierta | PR de D1 (rama `-h4`) que cierra pagos y cobros en el gateway de producción. Falta la revisión de R6 | R6, F1 | Producción |
@@ -241,6 +241,9 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 228 | La pantalla de saldo no hace una llamada por grupo | Abierta | No lo reproduje | E1, R1 | TEST y producción |
 | 220 | El saldo y los retiros de un negocio son solo para quien tiene todas sus sucursales; requisito para encender los retiros de negocios | Abierta | No lo reproduje | E7, R4 | Producción |
 | 221 | El portal reconoce el aviso de «retiro igual» y pide confirmación; requisito para encender los retiros de negocios | Abierta | No lo reproduje | E3, E1, R7 | Producción |
+| 229 | Entra el control de los mensajes entre servicios ya aprobado en #1032 | Abierta | No lo reproduje | F1, R4 | TEST |
+| 230 | Garantía comprueba por sí misma el vencimiento y la gracia antes de abrir un caso de mora | Abierta | No lo reproduje | E16, R1, R4 | Producción |
+| 232 | Una recarga sin respuesta del banco nunca se abandona sin caso, alarma y aviso | Abierta | No lo reproduje | E6, R7 | Producción |
 
 ## Fuera de la lista, y también frena
 

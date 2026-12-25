@@ -1,15 +1,15 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 22:02 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 22:14 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 59 |
 | 2. Aprobada, esperando CI y fusión | 26 |
-| 3. Todavía sin aprobar | 33: 25 en revisión, 2 en trabajo y 6 esperando al usuario |
+| 3. Todavía sin aprobar | 34: 26 en revisión, 2 en trabajo y 6 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 12 |
-| **Total** | **130** |
+| **Total** | **131** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -134,8 +134,9 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **217** · Un hecho contable que queda en espera o es rechazado avisa con una alarma a una persona, no solo en el registro (E6 y E14; revisan R3 y R7)
 - **218** · Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas (E7; revisa R4)
 - **219** · Los reembolsos de cuota cumplen la misma separación de personas que los reversos y las comisiones (E5; revisa R5)
-- **227** · Pagar la cuota con saldo funciona aunque la persona esté en muchos grupos (arreglo de Pablo en #1183) (el arreglo es #1183, de Pablo; E1 lo lleva a `dev`)
+- **227** · Pagar la cuota con saldo funciona aunque la persona esté en muchos grupos (arreglo de Pablo en #1183) (#1184, de Pablo, hacia `dev`)
 - **228** · La pantalla de saldo no hace una llamada por grupo (depende de lo que mida E1)
+- **229** · Entra el control de los mensajes entre servicios ya aprobado en #1032 (#1032)
 
 **Espera al usuario**: un permiso en el chat de esa sesión para subir la rama, o una decisión:
 

@@ -222,3 +222,8 @@ Solo leen, y las dos tienen que dar `0`. Si no:
 
 - `SELECT count(*) FROM garantia.fondo_garantia` (también antes de TEST): no empezar y avisar a F1 y a R7.
 - `SELECT count(*) FROM nucleo_financiero.orden_retiro WHERE estado = 'EN_PROCESO' AND referencia_proveedor IS DISTINCT FROM id::text`, para #1181: no encender el despacho de retiros y avisar a E1.
+
+## 20. El registro contable, encendido (condición 229, #1032)
+
+- [ ] `CONSUMO_DE_ASIENTOS_HABILITADO` y el consumo de aportes, encendidos: con cualquiera apagado, `nucleo-financiero` no arranca en producción. No se apagan para hacerlo arrancar.
+- [ ] `CUENTAS_LOGICAS_APTO_PRODUCCION=true` se carga recién cuando Contabilidad confirme las cuentas por escrito (condición 21). Sin cargarla vale `false` y no arranca, a propósito.

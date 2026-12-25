@@ -107,7 +107,7 @@ Además de todo lo anterior, con claves **propias**, nunca las de TEST:
 | `CODIGO_CORREO_FIJO`, `IDENTIDAD_FACTOR_CORREO_OPERADOR` | No cargarlas | Un perfil productivo las ignora |
 
 **Algo impide hoy arrancar el servicio de dinero en producción y no se arregla cargando variables.**
-`CUENTAS_LOGICAS_APTO_PRODUCCION` está escrita fija en `"false"` en el compose, y el consumo de asientos viene encendido.
+Con #1032, `CUENTAS_LOGICAS_APTO_PRODUCCION` se lee de Coolify y vale `false` si no se carga: producción no arranca hasta que Contabilidad confirme las cuentas. Hasta que entre, está escrita fija en `"false"` en el compose. En TEST no se carga.
 `GuardiaDeCuentasLogicas` corta el arranque. Falta la confirmación de Contabilidad **y** un cambio de código.
 
 **Sin proveedor de retiros contratado**, en producción el servicio arranca pero ningún retiro sale: la orden queda
