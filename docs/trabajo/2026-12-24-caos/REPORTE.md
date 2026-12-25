@@ -68,7 +68,7 @@ casi de a uno, con hilos de plataforma se solapan. Arreglo: `Argon2Hasheador` co
 | H2.S1.M1–M8 | Las ocho caídas | `caos.py <caso>` | tabla de arriba |
 | H3.S1.M1 | Contraste con N1 | `caos.py` sobre esa rama | tabla de arriba; `evidencia/n1/`, `evidencia/n3/` |
 | H5 D11 | Cupo de Argon2 en identidad | `Argon2HasheadorCupoTest`; `rafaga.py 4 4 4 8 8 8` | 2/2; 6 ráfagas sin reinicios |
-| Regresión | identidad y garantía completas | `./gradlew …:test …:integrationTest …:webTest …:spotlessCheck` | 952 y 427 pruebas, 0 fallos, 0 saltadas |
+| Regresión | identidad y garantía completas | `./gradlew …:test …:integrationTest …:webTest …:spotlessCheck` | 956 y 427 pruebas, 0 fallos, 0 saltadas (tras mezclar `dev` @ b95f22c96) |
 | H6.S1.M1 | Reporte, tabla y PR contra `dev` | — | PR de esta rama |
 | H2.S2.M1 | Carga sostenida 30 min | `caos.py carga 30` | `perdidos 0, duplicados 0, sanos_min 18/18` |
 | H4.S1.M1 | Auditoría de los 42 consumidores | [CONSUMIDORES.md](./CONSUMIDORES.md) | 3 corregidos, 1 decisión, resto descrito |
