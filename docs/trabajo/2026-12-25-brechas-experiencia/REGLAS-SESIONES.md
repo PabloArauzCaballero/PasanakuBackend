@@ -44,6 +44,8 @@ Un archivo ajeno no se toca: se pide el cambio a su dueña con `send_message` y 
 11. `CONTACTO_LLAVES` (secreta) y `CONTACTO_LLAVE_VIGENTE` cargadas por el usuario y `crear-topicos.sh` corrido, comprobando que no salen avisos viejos por correo.
 12. En producción, dos personas con permiso para aprobar el cambio de autenticador ANTES de operar.
 13. Cobro de facturas de publicidad: hoy no deja asiento (nadie consume `erp.cobro_registrado`). No cobrar publicidad con dinero real hasta que Contabilidad defina el reconocimiento del ingreso y la cuenta de saldos a favor, y E8 conecte el asiento.
+14. En producción, fuente real de listas de sancionados elegida por Cumplimiento antes de dar de alta proveedores.
+15. Todo servicio con oyente de Kafka lee desde el principio la primera vez (`auto-offset-reset: earliest`), comprobando antes que releer no repita efectos. Lo hace E12; erp, E8.
 
 ## Trabajo
 
@@ -113,5 +115,7 @@ Un archivo ajeno no se toca: se pide el cambio a su dueña con `send_message` y 
 10. Avisos comerciales: ninguno de 20:00 a 09:00 y hasta 2 cada 7 días.
 11. Las inversiones no se abren a la gente hasta resolver el rescate.
 12. Espera de 24 horas para retirar después de cambiar la cuenta de destino (`ENFRIAMIENTO_DE_CUENTA_DESTINO`). Falta la confirmación de Cumplimiento. En TEST se carga por la API con dos personas, después del pase.
+13. (04:07 UTC, «Sí a las dos») Listas de sancionados simuladas SOLO en TEST, con cartel visible. Producción falla cerrado hasta que Cumplimiento elija una fuente real.
+14. (04:07 UTC, «Sí a las dos») Reemplazar por datos inventados los datos personales de USR000090 y USR000091 en los seeders. El historial no se reescribe.
 
 Sigue abierto: vencimiento y devengo de la factura de publicidad, asientos por definir con Contabilidad, y el pase a TEST, que se pide aparte.
