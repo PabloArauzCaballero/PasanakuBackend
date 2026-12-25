@@ -175,6 +175,19 @@ public class AsentarHechosDelErp {
         }
     }
 
+    /** Un repetido cuyo asiento ya esta: se vuelve a avisar, por si el primer aviso se perdio. En espera, no hay que avisar. */
+    @Transactional
+    public void volverAAvisar(OrigenAsiento origen, UUID origenId, boolean anulacion, UUID correlacionId) {
+        var ctx = sistema(correlacionId);
+        datos.conContexto(ctx, dsl -> {
+            asientos.delOrigen(dsl, origen.name(), origenId).stream()
+                    .filter(a -> (a.asientoReversaId() != null) == anulacion)
+                    .findFirst()
+                    .ifPresent(a -> cu24.volverAAvisar(dsl, a, origen, origenId, ctx));
+            return null;
+        });
+    }
+
     @Transactional(readOnly = true)
     public List<EnEspera> enEspera(OffsetDateTime despuesDe, UUID despuesDelId, int tope) {
         return datos.conContexto(
