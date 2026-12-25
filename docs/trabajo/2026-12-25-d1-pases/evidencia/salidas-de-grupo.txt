@@ -1,6 +1,10 @@
-Esquema de test (e0e600dbc), datos sinteticos. Espero 2, 1, 2, 3 y 1.
-1|disoluciones iniciadas, sin cerrar|2
-2|reemplazos iniciados, sin terminar|1
-3|votaciones abiertas, o aprobadas sin ejecutar|2
-4|traspasos de cupo hechos|3
-5|traspasos hechos con el turno por cobrar|1
+Esquema de test (e0e600dbc), datos sinteticos. Espero 2, 1, 1, 1, 1, 1, 1, 3 y 1.
+1|disoluciones en curso|2
+2|disoluciones hechas (revision a mano)|1
+3|reemplazos en curso|1
+4|votaciones de disolucion abiertas|1
+5|votaciones de disolucion aprobadas, sin disolucion en el grupo|1
+6|votaciones de traspaso abiertas|1
+7|votaciones de traspaso aprobadas, sin ejecutar|1
+8|traspasos hechos|3
+9|traspasos hechos con el turno por cobrar (revision a mano)|1

@@ -794,7 +794,18 @@ git -C repo fetch -q origin claude/d1-pases-20261225
 git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/salidas-de-grupo-iniciadas.sql | sql -X | tee respaldos/salidas-de-grupo-antes.txt
 ```
 
-Si alguna no da `0`, avisar a la orquestadora y a E12: después del pase esos trámites quedan frenados. **Los de la fila 5 los revisa una persona antes de pagar ese turno.** Quien esté autorizado los busca con el mismo filtro.
+Si alguna no da `0`, avisar a la orquestadora y a E12. Después del pase esos trámites quedan quietos: ningún trabajo automático los sigue. **Los de la fila 9 los revisa una persona antes de pagar ese turno.** Lo que hay en curso se
+cierra **después de instalar**, con la sesión de quien administra el grupo:
+
+| Qué | Cómo se cierra |
+|---|---|
+| Disolución en curso | `POST /garantia/disoluciones/{id}/cancelacion`. No movió plata: no hay nada que devolver |
+| Reemplazo en curso | `POST /garantia/reemplazos/{id}/cancelacion` |
+| Votación abierta | `POST /acuerdos/{id}/cancelacion`, con `Idempotency-Key`. También puede quien la propuso |
+| Votación aprobada | No se cancela, y no hace nada mientras esté apagado |
+| Disolución hecha, o traspaso hecho | **No se toca.** Revisión a mano |
+
+Si una disolución se aprobó justo antes del corte, su aviso puede quedar apartado en la cola de error de `garantia`. **No reenviarlo.**
 
 **Personas aprobadas con la cuenta trabada** (condición 165, de T1). Son solo cantidades; pasárselas a T1:
 
@@ -1235,7 +1246,7 @@ al_arrancar
 
 Con `PARAR`, borrar la variable en Coolify, redesplegar y repetir. Además se prueban los intentos rechazados de la lista de arriba: esto solo mira la configuración.
 
-**Lo que se inició antes no cambió:** correr otra vez la consulta de salidas de grupo del paso 3, a `respaldos/salidas-de-grupo-despues.txt`. Tiene que dar lo mismo que antes, o menos.
+**Lo que se inició antes no cambió:** correr otra vez la consulta de salidas de grupo del paso 3, a `respaldos/salidas-de-grupo-despues.txt`. Recién instalado tiene que dar lo mismo que antes; con lo en curso ya cancelado, las filas 1, 3, 4 y 6 en `0`.
 
 **Un token por cada cuenta de servicio** (freno, antes de reabrir). Con lo que recibió cada contenedor:
 
