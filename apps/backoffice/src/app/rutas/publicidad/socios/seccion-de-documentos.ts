@@ -60,14 +60,14 @@ const FORMATO: Record<DocumentoDeSocio['tipoContenido'], string> = { 'applicatio
     }
   `,
   styles: `
-    :host { display: grid; gap: var(--s3); }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
     .titulo { font: var(--t-titulo-3); margin: 0; }
     .vacio { color: var(--text-2); margin: 0; }
-    .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+    .lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
     .lista li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s2) 0; border-bottom: var(--borde-fino) solid var(--border); }
     .reemplazado { color: var(--text-3); }
     .nombre { font-weight: 600; min-width: 12rem; }
-    .subida { display: grid; gap: var(--s3); max-width: 36rem; }
+    .subida { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); max-width: 36rem; }
     .archivo { display: grid; gap: var(--s1); }
     .archivo label { font: var(--t-etiqueta); }
     .selector { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }

@@ -21,7 +21,9 @@ String resumenDe(Mensaje? m) {
     ),
     TipoMensaje.ubicacion => m.ubicacion?.etiqueta ?? TextosDelChat.ubicacion,
   };
-  return m.esMio ? TextosDelChat.vos(cuerpo) : cuerpo;
+  // Un aviso del sistema no lo escribió nadie, aunque el servidor lo guarde del lado de quien abrió.
+  final loEscribi = m.esMio && m.tipo != TipoMensaje.sistema;
+  return loEscribi ? TextosDelChat.vos(cuerpo) : cuerpo;
 }
 
 /// Como [resumenDe] pero sin «Vos:», para dentro de la burbuja.

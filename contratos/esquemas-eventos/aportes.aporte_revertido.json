@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "aportes.aporte_revertido",
-  "description": "Carga de aportaya.aportes.aporte_revertido. Extraido de: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU14RevertirAporte.java",
+  "description": "Carga de aportaya.aportes.aporte_revertido. Extraido de: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/AvisoDeAporteRevertido.java",
   "type": "object",
   "properties": {
     "estadoDeLaObligacion": {},
@@ -19,7 +19,9 @@
     },
     "transaccionOriginalId": {
       "type": "string"
-    }
+    },
+    "usuarioId": {},
+    "canal": {}
   },
   "required": [
     "estadoDeLaObligacion",
@@ -27,7 +29,9 @@
     "monto",
     "obligacionId",
     "pagoId",
-    "transaccionOriginalId"
+    "transaccionOriginalId",
+    "usuarioId",
+    "canal"
   ],
   "additionalProperties": false
 }

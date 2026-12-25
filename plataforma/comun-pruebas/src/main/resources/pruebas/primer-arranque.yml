@@ -1,0 +1,3 @@
+# Lo lee SpringAlAbrirLaSesion, para cargar una vez las clases que leen configuracion.
+primer:
+  arranque: ${primer.valor:listo}

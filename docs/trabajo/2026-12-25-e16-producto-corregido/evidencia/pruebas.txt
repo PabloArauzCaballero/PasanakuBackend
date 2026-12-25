@@ -1,0 +1,8 @@
+PostgreSQL real, datos sinteticos. Base: dev 9046448f5
+CON EL CODIGO VIEJO: CU147ProductoCorregidoTest 6 de 6 en rojo
+  "Esa pieza ya esta PENDIENTE: se sube una corregida, no se revisa dos veces." (AP-CU112-01)
+  dos moderadores -> los dos reciben AP-CU112-01
+  CU139CompraDeProductoCorregidoTest 3 de 3 en verde: la compra ya se comportaba bien
+CON EL ARREGLO: 9 de 9 en verde
+publicidad test 106 · webTest 161 · integrationTest 263 -> 0 fallas, con cobertura y limites de tamano
+portal-socios 134 pruebas, tipos y lint

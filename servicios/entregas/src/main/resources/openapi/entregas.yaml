@@ -26,6 +26,8 @@
 #   AP-CU18-14  CLAVE_DE_OTRA_CUENTA  · la Idempotency-Key ya se uso para decidir otra cuenta: 409 (P-25, 2.8.0)
 #   AP-CU18-15  MISMO_OPERADOR_REVISA · quien tomo la decision revisada no la revisa: 403 (P-25b, R10-27, 2.9.0)
 #   AP-CU18-16  CLAVE_DE_OTRO_PEDIDO  · la Idempotency-Key ya se uso con otro operador u otra decision: 409 (R10-30, 2.9.0)
+#   AP-CU18-17  SEGUNDO_FACTOR_REQUERIDO · registrar la cuenta donde se cobra, o elegir la principal, sin evidenciaMfa (6.0.0)
+#   AP-CU18-18  SEGUNDO_FACTOR_INVALIDO  · evidenciaMfa vencida, ajena, de otra cuenta o de otro acto: no se cambio nada (6.0.0)
 #
 # CU-22 · Liquidar y entregar el fondo
 #   AP-CU22-01  BOLSA_INCOMPLETA      · se recaudo menos de lo prometido
@@ -41,6 +43,10 @@
 #   AP-CU22-18  PERTENENCIA_NO_CONFIRMADA · grupos no confirmo la participacion de quien consulta su cobro (503, 2.4.0)
 #   AP-CU22-19  NO_ES_INTEGRANTE      · quien consulta su cobro no integra ese grupo (403, 2.4.0)
 #   AP-CU22-20  TITULAR_NO_CONFIRMADO · la lectura del operador no puede registrar a quien afecta (R10-06): no se muestra
+#   AP-CU22-27  ENTREGA_NO_FALLIDA    · retomar un periodo cuya entrega automatica no esta FALLIDA (404, 6.2.0)
+#   AP-CU22-28  RETOMA_EN_CONFLICTO   · otra persona ya la pidio, o se confirma sin pedido (409, 6.2.0)
+#   AP-CU22-29  MISMA_PERSONA         · quien pidio retomar no lo confirma (403, 6.2.0)
+#   AP-CU22-30  MOTIVO_INVALIDO       · el motivo de la retoma esta vacio o fuera de largo (6.2.0)
 #   AP-CU22-22  SOLO_OPERADOR         · autorizar desde una sesion que no es de operador (403, H9 / REV-13)
 #   AP-CU22-21  CLAVE_DE_OTRO_REFONDEO · la Idempotency-Key ya se uso para refondear otra entrega (R10-05)
 #
@@ -64,6 +70,10 @@
 #               fondeo (reversa, reembolso o compensacion despues del fondeo); no se emite (R20-01, 2.12.0)
 #   AP-CU28-24  RECAUDO_NO_CONFIRMADO · 422: aportes no respondio o respondio otro periodo; denegar por omision,
 #               reintentar con la misma clave (R20-01, 2.12.0)
+#   AP-CU28-26  TURNO_SIN_TITULAR     · 422: el dueño del turno ya no esta en el grupo; no se ordena el pago aunque la
+#               entrega ya estuviera autorizada
+#   AP-CU28-27  DUENO_NO_CONFIRMADO   · 422: grupos no respondio, o nombra a otra persona que la copia todavia no conoce;
+#               no se ordena, reintentar con la misma clave
 #   AP-CU28-10  STEP_UP_REQUERIDO     · emitir sin evidenciaMfa (obligatoria desde el fin de la convivencia, 2.3.0)
 #   AP-CU28-11  STEP_UP_INVALIDO      · evidenciaMfa ajena, vencida, de otro proposito ya usada, o de otro acto, entrega o monto (2.3.0; atada en 2.5.0, R10-03)
 #   AP-CU28-12  CUENTA_NO_ES_DEL_BENEFICIARIO · la cuenta destino no es del beneficiario de la entrega (R10-01, 2.5.0)
@@ -72,9 +82,12 @@
 #   AP-CU22-04  SEGREGACION_INCUMPLIDA · tambien en CU-28 desde 2.3.0: quien autorizo la entrega no emite su orden
 #
 # CU-22 (pozo completo) · Fondear el pozo con la caja confirmada (el respaldo empresarial se retiro, F2.L2.M01)
-#   AP-CU22-06  RECAUDO_NO_DISPONIBLE  · aportes no responde: no se fondea nada (reintentar sirve)
+#   AP-CU22-06  RECAUDO_NO_DISPONIBLE  · aportes no responde, o grupos no confirma quien es el dueño del turno: no se
+#               fondea nada (reintentar sirve)
+#   AP-CU22-26  TURNO_SIN_TITULAR      · el dueño del turno ya no esta en el grupo: no se entrega a nadie; la plata del
+#               periodo queda en la billetera del grupo
 #   AP-CU22-12  PERIODO_SIN_OBLIGACIONES · aportes informa que el periodo no tiene obligaciones (AP-CU21-05):
-#               no hay pozo que fondear y reintentar NO sirve (2.3.0; antes salia como AP-CU22-06)
+#               no hay pozo que fondear hasta que se generen (2.3.0; antes salia como AP-CU22-06)
 #   AP-CU22-07  PEDIDO_NO_COINCIDE     · el periodo no es del grupo
 #   AP-CU22-08  RESPALDO_NO_DISPONIBLE · RETIRADO (F2.L2.M01): el fondeo ya no le pregunta a garantia
 #   AP-CU22-09  FONDEO_EN_CONFLICTO    · otro pedido movio el fondeo, o el turno ya se liquido por el camino anterior
@@ -86,11 +99,14 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 5.2.0
+  version: 6.2.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+    5.3.0 (2026-12-25, compatible): antes de fondear y otra vez antes de ordenar el pago, el sistema le pregunta a `grupos` si el
+    turno sigue teniendo dueño (AP-CU22-26, AP-CU28-26, AP-CU28-27). A quien se retiro no se le paga la bolsa. No cambia ningun
+    campo ni ruta.
 
     4.2.0 (2026-12-10) · H3.S2.M1 (supuesto a confirmar con Pablo), RETIRO por convivencia agotada (regla 98.1.3, mismo
     criterio que 2.1.0 y 2.2.0): `autorizarEntrega` y `emitirOrdenDesembolso` quedan `deprecated` y responden 410 sin
@@ -279,6 +295,21 @@ info:
     5.2.0 (2026-12-25) · COMPATIBLE (solo se agrega): `MiCuentaDeCobro.cuenta` suma `moneda`. La lee nucleo-financiero
     al retirar saldo (CU-11): el destino de un retiro es esta misma cuenta de cobro.
 
+    6.0.0 (2026-12-25) · DECIR DONDE COBRO PIDE MI SEGUNDO FACTOR. CAMBIO INCOMPATIBLE (regla 98.1.3), por eso major:
+    `registrarCuentaDestino` y `designarCuentaPrincipal` sin `evidenciaMfa` responden 422 AP-CU18-17 y no cambian nada.
+    COMO SE CONFIRMA: (a) `prepararCuentaDestino` o `prepararCuentaPrincipal` devuelven el `proposito` y la `ligadura`; (b)
+    se copian tal cual en el desafio de identidad 2.9.0 (`abrirDesafioDeStepUp`), que devuelve la evidencia; (c) la
+    evidencia viaja en `evidenciaMfa`. Repetir una cuenta ya registrada, o elegir la que ya es principal, no cambia nada y
+    no la pide (`hayQueConfirmar: false`); pedir la revision de una RECHAZADA, si. Una app anterior recibe el 422 con un
+    mensaje que le pide actualizarse. En un perfil de prueba, `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR=false` admite que falte
+    mientras se actualiza la app; en produccion ese valor impide arrancar. identidad 2.9.0 se despliega antes.
+
+    6.2.0 (2026-12-25) · COMPATIBLE (solo se agrega): la entrega automatica que termino en un rechazo definitivo se puede
+    retomar entre DOS personas. `listarEntregasDetenidas` muestra las FALLIDAS y las que siguen fallando despues de varios
+    intentos; `pedirRetomaDeEntrega` (ENTREGA_EJECUTAR) y `confirmarRetomaDeEntrega` (ENTREGA_AUTORIZAR, otra persona) la
+    vuelven a abrir. No ordena ningun pago por si mismo: el sistema vuelve a intentar con todas las barreras de dinero y
+    con la misma clave por periodo, asi que una orden ya emitida no se repite.
+
 servers:
   - url: /api/v1
 
@@ -291,7 +322,7 @@ paths:
         El numero NUNCA se guarda en claro (R-SEG-01): la fila lleva el cifrado, un
         hash con pimienta para buscar, y una version enmascarada. Y la cuenta esta a
         nombre de quien la registra (R-SEG-02): una cuenta de destino ajena es la forma
-        mas simple de sacar plata de un grupo hacia afuera.
+        mas simple de sacar plata de un grupo hacia afuera. Exige `evidenciaMfa` (6.0.0), salvo que la cuenta ya este.
       requestBody:
         required: true
         content:
@@ -311,7 +342,54 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaRegistroCuenta' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU18-01 · AP-CU18-03 · AP-CU18-06 · AP-CU18-17 SEGUNDO_FACTOR_REQUERIDO · AP-CU18-18 SEGUNDO_FACTOR_INVALIDO
+
+  /cuentas-bancarias/confirmacion:
+    post:
+      operationId: prepararCuentaDestino        # CU-18 (6.0.0)
+      summary: Que cuenta se va a confirmar, antes de registrarla
+      description: >-
+        No guarda nada. Con los mismos datos del registro devuelve la cuenta enmascarada, para mostrarla, y lo que se copia
+        en el desafio de segundo factor de identidad. `evidenciaMfa` se ignora aca.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRegistroCuenta' }
+      responses:
+        '200':
+          description: Lo que hay que confirmar
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CuentaPorConfirmar' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU18-01 la cuenta no es de quien la registra · AP-CU18-03 numero demasiado corto
+          # AP-CU18-06 ya tiene el maximo de cuentas: se dice antes de pedir el codigo
+
+  /cuentas-bancarias/{cuentaId}/principal/confirmacion:
+    post:
+      operationId: prepararCuentaPrincipal      # CU-18 (6.0.0)
+      summary: Que cuenta se va a confirmar, antes de elegirla como principal
+      description: >-
+        No cambia nada. Devuelve la cuenta enmascarada y lo que se copia en el desafio de segundo factor de identidad. La
+        ajena responde igual que la inexistente.
+      parameters:
+        - name: cuentaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Lo que hay que confirmar
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CuentaPorConfirmar' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU18-04 la cuenta no existe
 
   /cuentas-bancarias/mia:
     get:
@@ -511,12 +589,17 @@ paths:
       summary: Designar la cuenta principal
       description: >-
         Una sola principal por usuario (R-BIL-17). Dos harian que el destino de un
-        retiro dependiera del orden en que la base devuelve las filas.
+        retiro dependiera del orden en que la base devuelve las filas. Exige `evidenciaMfa` (6.0.0), salvo que ya lo sea.
       parameters:
         - name: cuentaId
           in: path
           required: true
           schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCuentaPrincipal' }
       responses:
         '200':
           description: Cuenta designada
@@ -528,7 +611,9 @@ paths:
                 required: [designada]
                 properties:
                   designada: { type: boolean }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU18-04 la cuenta no existe · AP-CU18-17 SEGUNDO_FACTOR_REQUERIDO · AP-CU18-18 SEGUNDO_FACTOR_INVALIDO
 
   /entregas:
     get:
@@ -603,6 +688,118 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '503':
           description: AP-CU22-18 PERTENENCIA_NO_CONFIRMADA · grupos no respondio; no se muestra nada (falla cerrado)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /entregas/automaticas/detenidas:
+    get:
+      operationId: listarEntregasDetenidas      # CU-22 (6.2.0)
+      summary: Las entregas automaticas que no avanzan solas
+      description: >-
+        Las FALLIDAS (rechazo definitivo: esperan a una persona) y las ATASCADAS (siguen fallando despues de varios
+        intentos; el sistema las vuelve a probar solo). Solo identificadores del periodo y del grupo, sin importes ni
+        datos de personas. Orden por periodo; el cursor es `despuesDe`. Exige ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR o
+        AUDITORIA_LEER, en una sesion de operador.
+      parameters:
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: uuid } }
+        - name: limite
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+      responses:
+        '200':
+          description: La pagina; sin ninguna detenida es 200 con la lista vacia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeEntregasDetenidas' }
+        '403':
+          description: Sin ninguno de los tres permisos, o AP-CU22-22 SOLO_OPERADOR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /entregas/automaticas/{periodoId}/retoma:
+    post:
+      operationId: pedirRetomaDeEntrega         # CU-22 (6.2.0)
+      summary: Pedir que se vuelva a intentar una entrega FALLIDA
+      description: >-
+        Primer acto de dos. No reabre nada: queda pedido hasta que OTRA persona lo confirme. Repetirlo la misma persona
+        devuelve el pedido que ya hizo. Exige ENTREGA_EJECUTAR en una sesion de operador.
+      parameters:
+        - { name: periodoId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRetomaDeEntrega' }
+      responses:
+        '200':
+          description: Pedida (o ya estaba pedida por la misma persona)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRetomaDeEntrega' }
+        '404':
+          description: AP-CU22-27 ENTREGA_NO_FALLIDA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU22-28 RETOMA_EN_CONFLICTO (ya la pidio otra persona)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          # AP-CU22-30
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin ENTREGA_EJECUTAR, o AP-CU22-22 SOLO_OPERADOR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /entregas/automaticas/{periodoId}/retoma/confirmacion:
+    post:
+      operationId: confirmarRetomaDeEntrega     # CU-22 (6.2.0)
+      summary: Confirmar, otra persona, que se vuelva a intentar
+      description: >-
+        Segundo acto: la entrega vuelve a INICIADA y el sistema la intenta de nuevo en unos minutos. Quien la pidio no la
+        confirma. Dos confirmaciones a la vez valen una sola. Exige ENTREGA_AUTORIZAR en una sesion de operador.
+      parameters:
+        - { name: periodoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Reabierta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRetomaDeEntrega' }
+        '404':
+          description: AP-CU22-27 ENTREGA_NO_FALLIDA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU22-28 RETOMA_EN_CONFLICTO (nadie la pidio, u otra confirmacion gano)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin ENTREGA_AUTORIZAR, AP-CU22-29 MISMA_PERSONA o AP-CU22-22 SOLO_OPERADOR
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1150,6 +1347,50 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    PaginaDeEntregasDetenidas:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/EntregaDetenida' }
+        proximo: { type: string, format: uuid, description: El cursor de la pagina que sigue; ausente si se termino. }
+    EntregaDetenida:
+      type: object
+      additionalProperties: false
+      required: [periodoId, grupoId, situacion, intentos, desde]
+      properties:
+        periodoId: { type: string, format: uuid }
+        grupoId: { type: string, format: uuid }
+        situacion: { type: string, enum: [FALLIDA, ATASCADA] }
+        motivo:
+          type: string
+          maxLength: 120
+          description: El codigo de error o la causa del ultimo intento. Ausente en las que fallaron antes de 6.2.0.
+        intentos: { type: integer, minimum: 0, maximum: 2147483647 }
+        desde: { type: string, format: date-time }
+        proximoIntentoEn: { type: string, format: date-time, description: Solo en las ATASCADAS. }
+        retomaPedidaPor: { type: string, format: uuid }
+        retomaPedidaEn: { type: string, format: date-time }
+        motivoDeLaRetoma: { type: string, maxLength: 300 }
+    EntradaRetomaDeEntrega:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo:
+          type: string
+          minLength: 10
+          maxLength: 300
+          description: Que se corrigio y por que se puede volver a intentar. Sin datos de personas.
+    SalidaRetomaDeEntrega:
+      type: object
+      additionalProperties: false
+      required: [periodoId, estado]
+      properties:
+        periodoId: { type: string, format: uuid }
+        estado: { type: string, enum: [PEDIDA, REABIERTA] }
     EntradaFondeoDelPozo:
       type: object
       additionalProperties: false
@@ -1201,6 +1442,46 @@ components:
         titularNombre:    { type: string, maxLength: 120 }
         titularDocumento: { type: string, maxLength: 30 }
         moneda:           { type: string, enum: [BOB, USD] }
+        evidenciaMfa:
+          type: string
+          maxLength: 4096
+          description: >-
+            El JWT de step-up de identidad (`proposito: CUENTA_DESTINO`) ligado a ESTA cuenta (6.0.0). Sin el, 422
+            AP-CU18-17, salvo que la cuenta ya este registrada.
+    EntradaCuentaPrincipal:
+      type: object
+      additionalProperties: false
+      properties:
+        evidenciaMfa:
+          type: string
+          maxLength: 4096
+          description: >-
+            El JWT de step-up de identidad (`proposito: CUENTA_DESTINO`) ligado a ESTA cuenta y a la que era principal
+            (6.0.0). Sin el, 422 AP-CU18-17, salvo que ya sea la principal.
+    CuentaPorConfirmar:
+      type: object
+      additionalProperties: false
+      required: [numeroEnmascarado, hayQueConfirmar, proposito, ligadura]
+      properties:
+        numeroEnmascarado: { type: string, description: Para mostrarla antes de confirmar. }
+        hayQueConfirmar:
+          type: boolean
+          description: "`false`: no hay nada que cambiar, se puede llamar a la operacion sin evidencia."
+        proposito: { type: string, description: Va tal cual en el desafio de identidad. }
+        ligadura: { $ref: '#/components/schemas/LigaduraDeCuentaDestino' }
+    LigaduraDeCuentaDestino:
+      type: object
+      additionalProperties: false
+      description: >-
+        Los cinco campos de la `ligadura` de `abrirDesafioDeStepUp` (identidad), con los mismos nombres. Se copian sin
+        interpretarlos. `instrumentoDestinoId` resume la cuenta sin decir su numero.
+      required: [cuentaBilleteraId, instrumentoDestinoId, monto, moneda, claveIdempotencia]
+      properties:
+        cuentaBilleteraId:    { type: string, format: uuid }
+        instrumentoDestinoId: { type: string, format: uuid }
+        monto:                { type: string, description: Siempre 0.00 - no se mueve plata. }
+        moneda:               { type: string }
+        claveIdempotencia:    { type: string }
     MiCuentaDeCobro:
       type: object
       additionalProperties: false

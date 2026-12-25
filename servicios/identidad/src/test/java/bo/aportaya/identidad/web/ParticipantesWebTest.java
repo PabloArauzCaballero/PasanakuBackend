@@ -36,7 +36,8 @@ import org.springframework.test.web.servlet.MockMvc;
 @MockitoBean(
         types = {
             bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class,
-            bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class
+            bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class,
+            bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class
         })
 class ParticipantesWebTest {
 

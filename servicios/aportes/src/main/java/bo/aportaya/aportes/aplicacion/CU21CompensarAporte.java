@@ -1,8 +1,11 @@
 package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
+import bo.aportaya.aportes.infraestructura.CierreDeAportesRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
+import bo.aportaya.aportes.infraestructura.PagoEnProcesoRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
+import bo.aportaya.aportes.infraestructura.ReversaDePagoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -15,13 +18,17 @@ import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * CU-21 · compensar el aporte que el libro no pudo aplicar (saga de aporte, regla 98.3).
  *
- * <p>{@code aportes} acredita el pago ({@code PAGADO}) y le PIDE el movimiento de dinero a {@code nucleo-financiero} por
+ * <p>Un pago con saldo espera {@code EN_PROCESO}: si no se pudo debitar pasa a {@code RECHAZADO} y la cuota sigue como
+ * estaba. Lo que sigue describe los pagos que nacieron {@code ACREDITADO}, anteriores a ese estado.
+ *
+ * <p>{@code aportes} acreditaba el pago ({@code PAGADO}) y le PEDIA el movimiento de dinero a {@code nucleo-financiero} por
  * {@code aportes.aporte_cobrado}. Si la billetera de la persona no tiene saldo (AP-CU12-01) nucleo no mueve nada y publica
  * {@code nucleo_financiero.aporte_no_aplicado}: esta clase lo CONSUME y deshace lo que {@code aportes} habia dado por hecho.
  * Sin esto la obligacion quedaba {@code PAGADA} sin que el dinero se hubiera movido, y el grupo cobraba un aporte inexistente.
@@ -71,6 +78,9 @@ public class CU21CompensarAporte {
     private final AuditoriaRepositorio auditoria;
     private final DevolucionDeUnPago devolucion;
     private final Reloj reloj;
+    private final PagoEnProcesoRepositorio enProceso = new PagoEnProcesoRepositorio();
+    private final ReversaDePagoRepositorio reversas = new ReversaDePagoRepositorio();
+    private final CierreDeReembolsos reembolsos;
 
     public CU21CompensarAporte(
             Datos datos,
@@ -88,6 +98,8 @@ public class CU21CompensarAporte {
         this.outbox = outbox;
         this.auditoria = auditoria;
         this.devolucion = devolucion;
+        this.reembolsos =
+                new CierreDeReembolsos(pagos, obligaciones, new CierreDeAportesRepositorio(), auditoria, reloj);
         this.reloj = reloj;
     }
 
@@ -118,48 +130,85 @@ public class CU21CompensarAporte {
             if ("REVERSADO".equals(pagos.ver(dsl, e.pagoId()).orElseThrow().estado())) {
                 return sinEfecto(Resultado.YA_COMPENSADO);
             }
-            boolean conReembolsos = !pagos.reembolsadoDe(
-                            dsl, pago.get().id(), pago.get().monto().moneda())
-                    .esCero();
-            if (conReembolsos || !pagos.reversar(dsl, pago.get().id())) {
+            if (PagoEnProcesoRepositorio.EN_PROCESO.equals(
+                    pagos.ver(dsl, e.pagoId()).orElseThrow().estado())) {
+                return rechazar(dsl, e, pago.get(), obligacion.estado(), ahora);
+            }
+            // Solo frena un reembolso aprobado. Uno pedido se cierra: ese pago nunca se debito y no hay nada que
+            // devolver.
+            if (reversas.conReembolsoAprobado(dsl, pago.get().id())
+                    || !pagos.reversar(dsl, pago.get().id())) {
                 return sinEfecto(Resultado.NO_COMPENSABLE);
             }
 
+            reembolsos.cerrarPedidos(dsl, pago.get().id(), e.motivo(), e.correlationId());
             var monto = pago.get().monto();
             // R19-07 · vencida la gracia, queda EN_MORA por el unico punto que avisa (una vez por cuota).
             String estadoNuevo =
                     devolucion.quitar(dsl, obligacion, monto, MoraDeCuotasVencidas.POR_COMPENSACION, e.correlationId());
 
-            // Rastro append-only de una correccion automatica sobre dinero (regla 90.2.7): sin actor persona.
-            auditoria.registrar(
-                    dsl,
-                    "pago",
-                    pago.get().id(),
-                    "CAMBIO_ESTADO",
-                    null,
-                    "SISTEMA",
-                    e.correlationId(),
-                    "{\"estado\":\"ACREDITADO\"}",
-                    "{\"estado\":\"REVERSADO\",\"obligacionId\":\"%s\"}".formatted(obligacion.id()),
-                    e.motivo(),
-                    ahora);
-
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "aportes.aporte_compensado",
-                            "obligacion_aporte",
-                            obligacion.id(),
-                            Map.of(
-                                    "pagoId", pago.get().id().toString(),
-                                    "obligacionId", obligacion.id().toString(),
-                                    "monto", monto.toString(),
-                                    "moneda", monto.moneda().name(),
-                                    "motivo", e.motivo(),
-                                    "estadoDeLaObligacion", estadoNuevo),
-                            e.correlationId()));
+            anotarYAvisar(dsl, e, pago.get(), "ACREDITADO", "REVERSADO", estadoNuevo, ahora);
             return new Salida(Resultado.COMPENSADO, Optional.of(estadoNuevo));
         });
+    }
+
+    /**
+     * El pago nunca llego a valer: pasa a {@code RECHAZADO} y la cuota no se toca, porque no habia cambiado. Tampoco pasa a
+     * mora aca: si ya vencio, lo hace el trabajo diario, y mientras tanto la persona la ve pendiente y la puede pagar.
+     */
+    private Salida rechazar(
+            DSLContext dsl,
+            AporteNoAplicado e,
+            PagoRepositorio.Pago pago,
+            String estadoDeLaCuota,
+            OffsetDateTime ahora) {
+        if (!enProceso.resolver(dsl, pago.id(), PagoEnProcesoRepositorio.RECHAZADO, e.motivo())) {
+            throw new IllegalStateException("El pago " + pago.id() + " cambio bajo el candado: se reintenta.");
+        }
+        anotarYAvisar(dsl, e, pago, PagoEnProcesoRepositorio.EN_PROCESO, "RECHAZADO", estadoDeLaCuota, ahora);
+        return new Salida(Resultado.COMPENSADO, Optional.of(estadoDeLaCuota));
+    }
+
+    /** Rastro append-only de una correccion automatica sobre dinero (regla 90.2.7), sin actor persona, y el aviso. */
+    private void anotarYAvisar(
+            DSLContext dsl,
+            AporteNoAplicado e,
+            PagoRepositorio.Pago pago,
+            String de,
+            String a,
+            String estadoDeLaCuota,
+            OffsetDateTime ahora) {
+        auditoria.registrar(
+                dsl,
+                "pago",
+                pago.id(),
+                "CAMBIO_ESTADO",
+                null,
+                "SISTEMA",
+                e.correlationId(),
+                "{\"estado\":\"%s\"}".formatted(de),
+                "{\"estado\":\"%s\",\"obligacionId\":\"%s\"}".formatted(a, pago.obligacionId()),
+                e.motivo(),
+                ahora);
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "aportes.aporte_compensado",
+                        "obligacion_aporte",
+                        pago.obligacionId(),
+                        Map.of(
+                                "pagoId", pago.id().toString(),
+                                "obligacionId", pago.obligacionId().toString(),
+                                "monto", pago.monto().toString(),
+                                "moneda", pago.monto().moneda().name(),
+                                "motivo", e.motivo(),
+                                // A quien avisarle que su aporte no quedo. Vacio: no se sabe, y no se adivina.
+                                "usuarioId",
+                                        pagos.quienPago(dsl, pago.id())
+                                                .map(UUID::toString)
+                                                .orElse(""),
+                                "estadoDeLaObligacion", estadoDeLaCuota),
+                        e.correlationId()));
     }
 
     private static Salida sinEfecto(Resultado r) {

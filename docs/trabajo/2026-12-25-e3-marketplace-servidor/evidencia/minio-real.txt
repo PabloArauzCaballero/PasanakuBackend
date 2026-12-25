@@ -1,0 +1,51 @@
+$ minio_bucket del compose, dos veces, contra MinIO real (mirror.gcr.io/bitnamilegacy/minio, RELEASE.2025-05-24)
+Added `aportaya` successfully.
+Bucket created successfully `aportaya/aportaya-archivos`.
+aportaya/aportaya-archivos versioning is enabled
+Access permission for `aportaya/aportaya-archivos` is set to `private`
+`/demo/almacen.png` -> `aportaya/aportaya-archivos/demo/almacen`
+┌────────────┬─────────────┬──────────┬─────────────┐
+│ Total      │ Transferred │ Duration │ Speed       │
+│ 963.42 KiB │ 963.42 KiB  │ 00m00s   │ 45.00 MiB/s │
+└────────────┴─────────────┴──────────┴─────────────┘
+`/demo/tecnologia.png` -> `aportaya/aportaya-archivos/demo/tecnologia`
+┌────────────┬─────────────┬──────────┬─────────────┐
+│ Total      │ Transferred │ Duration │ Speed       │
+│ 529.15 KiB │ 529.15 KiB  │ 00m00s   │ 35.34 MiB/s │
+└────────────┴─────────────┴──────────┴─────────────┘
+`/demo/hogar.png` -> `aportaya/aportaya-archivos/demo/hogar`
+┌────────────┬─────────────┬──────────┬─────────────┐
+│ Total      │ Transferred │ Duration │ Speed       │
+│ 709.75 KiB │ 709.75 KiB  │ 00m00s   │ 42.58 MiB/s │
+└────────────┴─────────────┴──────────┴─────────────┘
+bucket listo
+exit=0
+Added `aportaya` successfully.
+Bucket created successfully `aportaya/aportaya-archivos`.
+aportaya/aportaya-archivos versioning is enabled
+Access permission for `aportaya/aportaya-archivos` is set to `private`
+bucket listo
+exit=0
+$ mc ls + sin sesion
+[2026-12-25 02:21:42 UTC] 963KiB STANDARD 8e401ffd-28dd-4d8d-a5f2-a7650d68dd45 v1 PUT almacen
+[2026-12-25 02:21:42 UTC] 710KiB STANDARD 0dc9fc61-bd04-4332-8a2c-472cffefeee9 v1 PUT hogar
+[2026-12-25 02:21:42 UTC] 529KiB STANDARD 680d843c-e218-4816-86bc-54eca3990324 v1 PUT tecnologia
+Size      : 963 KiB 
+Type      : file 
+  Content-Type: image/png 
+anonimo: 403
+$ jar real + MinIO real: las imagenes de demostracion por la ruta publica
+5a5d0000-0000-4000-8000-000000000091 HTTP/1.1 200  Cache-Control: max-age=3600, public Content-Type: image/png 1abf98babae4
+5a5d0000-0000-4000-8000-000000000092 HTTP/1.1 404  Cache-Control: no-cache, no-store, max-age=0, must-revalidate e3b0c44298fc
+c47a0000-0000-4000-8000-0000000000c1 HTTP/1.1 200  Cache-Control: max-age=3600, public Content-Type: image/png 72cfc4296fab
+c47a0000-0000-4000-8000-0000000000c2 HTTP/1.1 200  Cache-Control: max-age=3600, public Content-Type: image/png 72cfc4296fab
+c47a0000-0000-4000-8000-0000000000c3 HTTP/1.1 200  Cache-Control: max-age=3600, public Content-Type: image/png a335e453d97f
+c47a0000-0000-4000-8000-0000000000c4 HTTP/1.1 200  Cache-Control: max-age=3600, public Content-Type: image/png a335e453d97f
+c47a0000-0000-4000-8000-0000000000c5 HTTP/1.1 200  Cache-Control: max-age=3600, public Content-Type: image/png 1abf98babae4
+c47a0000-0000-4000-8000-000000000101 HTTP/1.1 200  Cache-Control: max-age=3600, public Content-Type: image/png 1abf98babae4
+c47a0000-0000-4000-8000-000000000102 HTTP/1.1 200  Cache-Control: max-age=3600, public Content-Type: image/png 72cfc4296fab
+c47a0000-0000-4000-8000-000000000103 HTTP/1.1 200  Cache-Control: max-age=3600, public Content-Type: image/png 72cfc4296fab
+sha256 de los maestros:
+72cfc4296fab
+a335e453d97f
+1abf98babae4

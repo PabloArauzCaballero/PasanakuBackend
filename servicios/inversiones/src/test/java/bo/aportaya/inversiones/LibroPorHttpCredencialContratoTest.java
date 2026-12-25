@@ -35,7 +35,7 @@ class LibroPorHttpCredencialContratoTest extends BaseDelLibroHttp {
 
     @Test
     @DisplayName(
-            "correcto · debitar la inversion y acreditar el rescate van con la credencial de SERVICIO, aunque haya una sesion de persona, y liberar con la sesion")
+            "correcto · liberar lo apartado, debitar la inversion y acreditar el rescate van con la credencial de SERVICIO, aunque haya una sesion de persona")
     void debitarYAcreditarConIdentidadDeServicio() {
         UUID retencion = UUID.randomUUID();
         responder(200, "{\"transaccionId\":\"" + UUID.randomUUID() + "\"}");
@@ -43,14 +43,15 @@ class LibroPorHttpCredencialContratoTest extends BaseDelLibroHttp {
         var libroDeServicio = conCredencial(CREDENCIAL);
 
         libroDeServicio.debitarInversion(retencion, bob("1000.00"), "DEBITAR:y");
-        libroDeServicio.acreditarRescate(UUID.randomUUID(), bob("1.00"), "ACREDITAR:y", UUID.randomUUID());
+        libroDeServicio.acreditarRescate(
+                UUID.randomUUID(), bob("1.00"), "ACREDITAR:y", UUID.randomUUID(), UUID.randomUUID());
         libroDeServicio.liberar(retencion, "LIBERAR:y");
 
         assertThat(recibidas.get(0).autorizacion()).isEqualTo("Bearer " + CREDENCIAL);
         assertThat(recibidas.get(1).autorizacion()).isEqualTo("Bearer " + CREDENCIAL);
         assertThat(recibidas.get(2).autorizacion())
-                .as("liberar es del titular: viaja su token, no la credencial de servicio")
-                .isEqualTo("Bearer token-de-la-persona");
+                .as("la persona no suelta lo que el aliado puede estar por confirmar")
+                .isEqualTo("Bearer " + CREDENCIAL);
     }
 
     @Test
@@ -75,8 +76,8 @@ class LibroPorHttpCredencialContratoTest extends BaseDelLibroHttp {
         assertThatThrownBy(() -> libro.debitarInversion(UUID.randomUUID(), bob("1.00"), "DEBITAR:s"))
                 .isInstanceOf(LibroNoDisponible.class)
                 .hasMessageContaining("credencial de servicio");
-        assertThatThrownBy(
-                        () -> libro.acreditarRescate(UUID.randomUUID(), bob("1.00"), "ACREDITAR:s", UUID.randomUUID()))
+        assertThatThrownBy(() -> libro.acreditarRescate(
+                        UUID.randomUUID(), bob("1.00"), "ACREDITAR:s", UUID.randomUUID(), UUID.randomUUID()))
                 .isInstanceOf(LibroNoDisponible.class);
         assertThat(recibidas).as("ni una sola peticion salio").isEmpty();
     }

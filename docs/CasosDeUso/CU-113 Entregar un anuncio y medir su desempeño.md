@@ -77,6 +77,7 @@ export const ErroresCU113 = {
   SIN_ANUNCIO_ELEGIBLE: 'AP-CU113-01',
   ESPACIO_SIN_CUPO: 'AP-CU113-02',
   PRESUPUESTO_AGOTADO: 'AP-CU113-03',
+  LIMITE_MENSUAL_ALCANZADO: 'AP-CU113-04',
 } as const
 ```
 
@@ -84,7 +85,11 @@ export const ErroresCU113 = {
 | --- | --- |
 | `SIN_ANUNCIO_ELEGIBLE` | No hay ningún `anuncio` elegible con presupuesto disponible (no es un error de cliente: el espacio simplemente no muestra nada) |
 | `ESPACIO_SIN_CUPO` | El `espacio_publicitario` ya está en su `capacidad_maxima_simultanea` |
-| `PRESUPUESTO_AGOTADO` | El cargo de una impresión o de un clic supera el presupuesto restante de la `campana_publicitaria` (422; el tope se aplica en la escritura, no con el CHECK) |
+| `PRESUPUESTO_AGOTADO` | El cargo de una impresión supera el presupuesto restante de la `campana_publicitaria` (422; el tope se aplica en la escritura, no con el CHECK) |
+| `LIMITE_MENSUAL_ALCANZADO` | El cargo de una impresión pasa el límite mensual de la cuenta, que comparten todas sus campañas (R-PUB-02) |
+
+Un toque que no entra en lo que queda del `presupuesto_diario`, del total de la campaña o del límite mensual de la cuenta no es un
+error: se registra con costo cero y la persona llega igual al anuncio. El día y el mes son los del toque.
 
 ## Descomposición atómica
 
@@ -112,7 +117,7 @@ export const ErroresCU113 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` (impresión, clic y conversión son append-only) · `R-PUB-04` · `R-PUB-15` (una impresión por clave de idempotencia) · `R-PUB-16` (un clic por clave).
+`R-AUD-01` (impresión, clic y conversión son append-only) · `R-PUB-04` · `R-PUB-15` (una impresión por clave de idempotencia) · `R-PUB-16` (un clic por clave) · `R-PUB-44` (cada vista servida cobra a lo sumo un toque).
 
 ## Evidencia que deja
 

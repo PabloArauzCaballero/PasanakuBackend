@@ -6,6 +6,7 @@ import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/proveedores_de_obligaciones.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/estado_de_mora.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/expediente/dominio/mis_expedientes.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_mi_estado.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,6 +38,7 @@ Future<_Lecturas> _montar(
     ProviderScope(
       retry: (retryCount, error) => null,
       overrides: [
+        misExpedientesProvider.overrideWith((ref) => const []),
         estadoDelParticipanteProvider(_p).overrideWith((ref) {
           l.estado++;
           return l.estado == 1 && estadoCae

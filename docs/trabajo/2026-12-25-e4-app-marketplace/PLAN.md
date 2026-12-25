@@ -146,13 +146,21 @@ Mientras faltan las piezas de otros se trabaja contra dobles del contrato en tre
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H6.S1.M1 | Segunda confirmación al comprar, con el componente común de E2 | Cancelar, equivocarse o que venza no compra ni pierde lo elegido | `flutter test test/alianzas/compra_test.dart` | TODO |
-| H6.S1.M2 | Adaptar a publicidad 4.0.0 (CU-167/168/169 y sus errores) | Ningún `AP-CU160/161/162` en la app; campos comparados con el YAML 4.0.0 | `git grep AP-CU16` + `evidencia/contrato-e3.txt` | A MEDIAS: números cambiados; falta que E3 suba 4.0.0 |
-| H6.S1.M3 | Recorrido de compra, chat y entrega contra el servidor real | La compra llega a PAGADA con el código | recorrido con su salida en `evidencia/` | A MEDIAS: llega solo con dos arreglos del servidor en una copia descartable |
+| H6.S1.M1 | Segunda confirmación al comprar, con el componente común de E2 | Cancelar, equivocarse o que venza no compra ni pierde lo elegido | `flutter test test/alianzas/compra_test.dart` | HECHO |
+| H6.S1.M2 | Adaptar a publicidad 4.0.0 (CU-167/168/169 y sus errores) | Ningún `AP-CU160/161/162` en la app; campos comparados con el YAML 4.0.0 | `git grep AP-CU16` + `evidencia/contrato-e3.txt` | HECHO |
+| H6.S1.M3 | Recorrido de compra, chat y entrega contra el servidor real | La compra llega a PAGADA con el código | recorrido con su salida en `evidencia/` | HECHO |
 | H6.S1.M4 | Un 201 no es una compra hecha: se mira su estado (R2, P1) | Solo RETENIDA dice «Compra hecha»; una prueba por estado | `flutter test test/alianzas/compra_test.dart` | HECHO |
 | H6.S1.M5 | «Guardados» solo si el servidor lo ofrece; sin sucursales cargadas no se compra (R2, P2) | Sin botón contra 2.0.0; con 500 en sucursales no sale el pedido | `flutter test test/alianzas` | HECHO |
-| H6.S1.M6 | La clave de la compra sobrevive a cerrar la app (R2, P2) | Reabrir y comprar lo mismo retoma la compra | prueba con el almacén seguro | TODO |
-| H6.S1.M7 | Los botones de dos renglones no tocan el borde con letra al doble (R2, P3) | Mirado a 320 px, letra 2× | capturas | TODO |
+| H6.S1.M6 | La clave de la compra sobrevive a cerrar la app (R2, P2) | Reabrir y comprar lo mismo retoma la compra | prueba con el almacén seguro | HECHO |
+| H6.S1.M7 | Los botones de dos renglones no tocan el borde con letra al doble (R2, P3) | Mirado a 320 px, letra 2× | capturas | HECHO |
+| H6.S1.M8 | Las fotos y audios del chat se bajan por el servidor, no por un enlace al almacén (pedido de E5) | Se ven con el almacén inaccesible desde el teléfono | `flutter test test/conversaciones` | HECHO |
+| H6.S1.M9 | Las pantallas contra el servidor real, en Chromium, tres anchos y dos temas | Las siete pantallas miradas en las seis combinaciones | página privada con las capturas, enlazada en el REPORTE | HECHO |
+| H6.S1.M10 | El aviso que deja el servidor al abrir un chat no es un mensaje de la persona | El mensaje sugerido aparece; el aviso va al medio | `flutter test test/conversaciones/widget/contexto_test.dart` | HECHO |
+| H6.S1.M11 | Volver después de un corte recupera ESA compra, no hace otra ni queda trabada (recorrido real, R2, R5) | Misma clave siempre; otra solo tras ver «Mis compras» o con «Hacer otra compra» | `flutter test test/alianzas/retomar_compra_test.dart` y recorrido real contra #977 | HECHO |
+| H6.S1.M12 | Apagar la convivencia que deja comprar sin confirmación (pedido de la orquestadora; necesita #977 en `dev`) | Con la configuración por omisión, comprar sin evidencia se rechaza | prueba de nucleo sin evidencia, más `generar_compose.py` sin deriva | HECHO |
+| H6.S1.M13 | El audio avanza mientras suena y no deja archivos (R5) | La posición cambia sin cambiar de fase; irse mientras se guarda no deja nada | `flutter test test/conversaciones/unidad/reproductor_test.dart` | HECHO |
+| H6.S1.M14 | «Se está procesando» no es un error (E3): espera y reintenta sola con la misma clave | 409 `AP-CU00-02` se reintenta hasta algo más de un minuto; si no termina, lo dice | `flutter test test/alianzas/retomar_compra_test.dart` | HECHO |
+| H6.S1.M15 | El minuto de «puede estar viajando» cuenta desde el último intento, no desde el primero (R5, P2) | Con un reintento reciente no se ofrece otra compra, aunque la primera vez haya sido hace rato; los 7 días siguen contando desde la primera | `flutter test test/alianzas/compra_en_duda_test.dart`: rojo sin el arreglo, verde con él | HECHO |
 
 Dependen de: E2 (componente), E1 (contrato de la confirmación para la compra) y E3 (4.0.0 con la numeración nueva).
 

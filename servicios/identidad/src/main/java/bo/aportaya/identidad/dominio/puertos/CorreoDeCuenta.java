@@ -22,4 +22,9 @@ public interface CorreoDeCuenta {
     default void enviarInvitacionDeSocio(String destino, String enlace, Duration vigencia) {
         throw new UnsupportedOperationException("Este canal no manda invitaciones de socio");
     }
+
+    /** E7 (CU-145): avisa que lo sumaron a un negocio a quien ya tiene acceso. No lleva credencial: solo el portal. */
+    default void enviarAvisoDeSocio(String destino, String urlDelPortal) {
+        throw new UnsupportedOperationException("Este canal no manda avisos de socio");
+    }
 }

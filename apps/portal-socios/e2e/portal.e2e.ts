@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { billetera, desafio, evidencia, retiro } from '../pruebas/doble/nucleo'
-import { importacion, importacionConfirmada, productoCreado } from '../pruebas/doble/publicidad'
+import { importacion, importacionConfirmada, productoCreado, sucursales, ventas } from '../pruebas/doble/publicidad'
 import { esperarVista, json, prepararPortal } from './apoyo/doble'
 
 /**
@@ -153,6 +153,49 @@ test.describe('portal del socio · backend simulado', () => {
     expect(pedidos[0]!.cuerpo).toEqual({ monto: { monto: '500.00', moneda: 'BOB' }, evidenciaMfa: evidencia.evidencia })
     expect(pedidos[0]!.clave).toBeTruthy()
     expect(billetera.ok.retirosHabilitados).toBe(true)
+    vigia.verificar()
+  })
+
+  test('ventas: confirmar la entrega con el código del cliente, un solo pedido aunque se insista, y el pago en la billetera', async ({ page }) => {
+    const vigia = await prepararPortal(page, { rol: 'VENTAS' })
+    const cuerpos: unknown[] = []
+    await page.route(/\/ventas\/[^/]+\/entrega$/, async (r) => {
+      cuerpos.push(r.request().postDataJSON())
+      await new Promise((listo) => setTimeout(listo, 300))
+      return json(r, { ...ventas.ok.items[0], estado: 'PAGADA' })
+    })
+    await page.goto('/ventas')
+    await esperarVista(page, 'Ventas')
+    await page.getByRole('button', { name: /^Confirmar entrega de/ }).click()
+    const dialogo = page.getByRole('dialog', { name: 'Confirmar la entrega' })
+    await dialogo.getByLabel('Código de entrega').fill('0482 1937')
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Enter')
+    await expect(page.getByText('el pago ya está en tu billetera')).toBeVisible()
+    expect(cuerpos).toEqual([{ codigo: '04821937' }])
+    vigia.verificar()
+  })
+
+  test('sucursales: alta con horario, y los chats abren la conversación con el canal en vivo', async ({ page }) => {
+    const vigia = await prepararPortal(page)
+    let creada: unknown
+    await page.route(/\/socios\/[^/]+\/sucursales$/, (r) => (r.request().method() === 'POST' ? ((creada = r.request().postDataJSON()), json(r, { ...sucursales.ok.items[0], nombre: 'Miraflores' }, 201)) : r.fallback()))
+    await page.goto('/sucursales')
+    await esperarVista(page, 'Sucursales')
+    await page.getByRole('button', { name: 'Nueva sucursal' }).click()
+    await page.getByLabel('Nombre').fill('Miraflores')
+    await page.getByLabel('Dirección').fill('Calle de prueba 9')
+    await page.getByLabel('Ciudad').fill('La Paz')
+    await page.getByLabel('Latitud').fill('-16.5')
+    await page.getByLabel('Longitud').fill('-68.12')
+    await page.getByRole('switch', { name: 'Sábado' }).click()
+    await page.getByLabel('Sábado, cierra').fill('13:00')
+    await page.getByRole('button', { name: 'Crear sucursal' }).click()
+    await expect(page.getByText('Creamos «Miraflores»')).toBeVisible()
+    expect(creada).toMatchObject({ latitud: '-16.5', horario: [{ dia: 6, abre: '09:00', cierra: '13:00' }] })
+    await page.getByRole('link', { name: 'Chats con clientes' }).click()
+    await page.getByText('Ana R.').first().click()
+    await expect(page.getByText('Perfecto, paso mañana').last()).toBeVisible()
     vigia.verificar()
   })
 })

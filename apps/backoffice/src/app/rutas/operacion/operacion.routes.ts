@@ -92,6 +92,13 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('RECARGA_VER')],
   },
   {
+    // CU-11 / CU-149 · `listarRetirosPendientes` (solo lectura) exige AUDITORIA_LEER.
+    path: 'retiros-pendientes',
+    loadComponent: () => import('./retiros/retiros-pendientes').then((m) => m.RetirosPendientes),
+    title: 'Retiros pendientes · AportaYa',
+    canMatch: [requierePermiso('AUDITORIA_LEER')],
+  },
+  {
     // CU-50 · `listarConciliaciones` exige AUDITORIA_LEER; registrar (`conciliarCustodia`) exige el rol TESORERIA y la
     // pantalla lo vuelve a chequear antes de montar el formulario.
     path: 'custodia',
@@ -127,6 +134,13 @@ export const rutasOperacion: Routes = [
     loadComponent: () => import('./entregas/mesa-de-entrega').then((m) => m.MesaDeEntrega),
     title: 'Entregas · AportaYa',
     canMatch: [requiereAlguno('ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR')],
+  },
+  {
+    // CU-22 · condición 181 · `listarEntregasDetenidas`; pedir exige ENTREGA_EJECUTAR y confirmar ENTREGA_AUTORIZAR (otra persona).
+    path: 'entregas-detenidas',
+    loadComponent: () => import('./entregas-detenidas/entregas-detenidas').then((m) => m.EntregasDetenidas),
+    title: 'Entregas detenidas · AportaYa',
+    canMatch: [requiereAlguno('ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR', 'AUDITORIA_LEER')],
   },
   // `estado/` es de F6 (ficha F6, estructura congelada): la ficha se lo asigna al shell
   // aunque viva dentro del dominio `operacion` que B1 posee. Es la única entrada de esta

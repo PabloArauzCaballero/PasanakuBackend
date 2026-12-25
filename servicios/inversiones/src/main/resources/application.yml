@@ -43,9 +43,15 @@ aportaya:
     tolerancia: PT60S               # skew aceptado por JwtTimestampValidator
   zona-horaria: America/La_Paz      # plazos habiles
   servicios:
+    # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
+    credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     nucleo-financiero: ${NUCLEO_FINANCIERO_URL:http://nucleo-financiero:8080}   # el libro, SOLO por contrato
     identidad: ${URL_IDENTIDAD:http://identidad:8080}   # emisor de la credencial de servicio (ADR-024)
   inversiones:
+    # Ordenar inversiones NUEVAS (CU-121). Apagado por omision en todos los ambientes: decision del usuario (2026-12-25) hasta
+    # resolver con Contabilidad como entra el rendimiento (ADR-094). No frena rescates ni las ordenes que ya existen.
+    ordenes:
+      habilitadas: ${INVERSIONES_ORDENES_HABILITADAS:false}
     # SINTETICO: el aliado es un simulador. `deshabilitado` es el unico modo que arranca en un
     # entorno productivo (GuardiaDeProduccion); `simulado` exige loopback y claves de 32 bytes.
     aliado:

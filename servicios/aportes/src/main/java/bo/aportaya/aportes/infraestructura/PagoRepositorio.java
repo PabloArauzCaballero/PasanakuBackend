@@ -18,8 +18,7 @@ public class PagoRepositorio {
 
     /**
      * F1.L1.M08 · R-BIL-30: el estado vigente de un pago es la ultima fila de su historial; sin historial, el
-     * de alta. Se usa sobre {@code FROM aportes.pago} sin alias.
-     */
+     * de alta. Se usa sobre {@code FROM aportes.pago} sin alias. */
     static final Field<String> ESTADO_VIGENTE = DSL.field(
             """
             COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h WHERE h.pago_id = pago.id \
@@ -37,6 +36,7 @@ public class PagoRepositorio {
             String referenciaProveedor,
             String claveIdempotencia,
             Optional<UUID> registradoPor,
+            String estado,
             OffsetDateTime ahora) {
 
         UUID id = UUID.randomUUID();
@@ -49,9 +49,11 @@ public class PagoRepositorio {
                 .set(DSL.field("monto_comision_proveedor", BigDecimal.class), comision.monto())
                 .set(DSL.field("monto_neto_acreditado", BigDecimal.class), neto.monto())
                 .set(DSL.field("canal", String.class), canal)
-                .set(DSL.field("estado", String.class), "ACREDITADO")
+                .set(DSL.field("estado", String.class), estado)
                 .set(DSL.field("fecha_hora_pago", OffsetDateTime.class), ahora)
-                .set(DSL.field("fecha_hora_acreditacion", OffsetDateTime.class), ahora)
+                .set(
+                        DSL.field("fecha_hora_acreditacion", OffsetDateTime.class),
+                        "ACREDITADO".equals(estado) ? ahora : null)
                 .set(DSL.field("referencia_proveedor", String.class), referenciaProveedor)
                 .set(DSL.field("registrado_por", UUID.class), registradoPor.orElse(null))
                 .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)
@@ -60,15 +62,10 @@ public class PagoRepositorio {
     }
 
     /**
-     * Busca el pago por la MISMA identidad que ampara {@code uq_pago_idem
-     * (obligacion_id, clave_idempotencia)}.
+     * Busca el pago por la MISMA identidad que ampara {@code uq_pago_idem (obligacion_id, clave_idempotencia)}.
      *
-     * <p>Filtrar solo por {@code clave_idempotencia} (como hacia antes) es mas ancho
-     * que el indice: dos obligaciones distintas que por coincidencia usan la misma
-     * clave (una app movil que reusa un UUID de plantilla, dos participantes que piden
-     * el mismo instante) colisionaban en Java aunque la base las tenia por separado, y
-     * el segundo pago devolvia el {@code pagoId} del primero — la persona equivocada
-     * (hallazgo H1.S1, PLAN.md hallazgo C).
+     * <p>Filtrar solo por la clave (como hacia antes) es mas ancho que el indice: dos obligaciones con la misma clave (una app que
+     * reusa un UUID de plantilla) colisionaban en Java, y el segundo pago devolvia el del primero, de otra persona (H1.S1).
      */
     public Optional<UUID> porClaveIdempotencia(DSLContext dsl, UUID obligacionId, String clave) {
         return Optional.ofNullable(dsl.select(DSL.field("id", UUID.class))
@@ -79,18 +76,14 @@ public class PagoRepositorio {
     }
 
     /**
-     * El pago que la pasarela dice haber confirmado, por la referencia que ella misma
-     * asigno (`CU21CobrarAporte.registrar` la guarda en el mismo INSERT).
+     * El pago que la pasarela dice haber confirmado, por la referencia que ella asigno (la guarda {@code CU21CobrarAporte}).
      *
-     * <p><b>Simplificacion declarada</b> (ver {@code idempotencia-scope.md} y
-     * {@code carriles/PR4-seguridad.md} §H1.S2): el modelo completo de
-     * {@code orden_cobro → intento_pago → webhook_pasarela → pago} que describe la
-     * skill de pagos QR no esta implementado en Java todavia — {@code CU21CobrarAporte}
-     * acredita en la misma llamada, sin esperar confirmacion async. Esta lectura conecta
-     * el webhook con el pago YA registrado por su referencia de proveedor, que es el
-     * unico eslabon que existe hoy; no reemplaza construir la cadena completa, que
-     * queda fuera de este carril de seguridad transversal (hallazgo de alcance, no de
-     * seguridad).
+     * <p><b>Simplificacion declarada</b> (ver {@code idempotencia-scope.md} y {@code carriles/PR4-seguridad.md} §H1.S2): el
+     * modelo completo de {@code orden_cobro → intento_pago → webhook_pasarela → pago} que describe la skill de pagos QR no
+     * esta implementado en Java todavia — {@code CU21CobrarAporte} acredita en la misma llamada, sin esperar confirmacion
+     * async. Esta lectura conecta el webhook con el pago YA registrado por su referencia de proveedor, que es el unico
+     * eslabon que existe hoy; no reemplaza construir la cadena completa, que queda fuera de este carril de seguridad
+     * transversal (hallazgo de alcance, no de seguridad).
      */
     public Optional<PagoParaConciliar> porReferenciaProveedor(DSLContext dsl, String referenciaProveedor) {
         Record fila = dsl.select(
@@ -154,6 +147,14 @@ public class PagoRepositorio {
                         Optional.ofNullable(f.get("proveedor_id", UUID.class)),
                         Dinero.de(f.get("monto", BigDecimal.class), Moneda.valueOf(f.get("moneda", String.class))),
                         f.get("estado", String.class)));
+    }
+
+    /** La persona que hizo el pago; vacio en el pago automatico, que lo hace el sistema y no guarda de quien es. */
+    public Optional<UUID> quienPago(DSLContext dsl, UUID pagoId) {
+        return dsl.select(DSL.field("registrado_por", UUID.class))
+                .from(DSL.table(DSL.name("aportes", "pago")))
+                .where(DSL.field("id", UUID.class).eq(pagoId))
+                .fetchOptional(0, UUID.class);
     }
 
     /** Lo ya reembolsado de un pago: es contra lo que se compara el nuevo pedido. */
@@ -229,23 +230,15 @@ public class PagoRepositorio {
                            AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h
                                           WHERE h.pago_id = pago.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
                                         pago.estado) IN ('ACREDITADO', 'CONCILIADO')
-                           AND NOT EXISTS (SELECT 1 FROM aportes.evento_consumido m WHERE m.id_evento = pago.id AND m.consumidor = ?)
+                           AND NOT EXISTS (SELECT 1 FROM aportes.evento_consumido m WHERE m.id_evento = pago.id AND m.consumidor IN (?, ?))
                         ON CONFLICT (reembolso_id, estado_anterior) DO NOTHING
                         """,
                         aprobadoPor,
                         ahora,
                         reembolsoId,
-                        ReversaDePagoRepositorio.MARCA_PAGO_NO_APLICADO)
+                        ReversaDePagoRepositorio.MARCA_PAGO_NO_APLICADO,
+                        CierreDeAportesRepositorio.MARCA_PAGO_CERRADO)
                 == 1;
-    }
-
-    /** Quien ejecuto el reembolso, segun su historial (R-BIL-30); vacio si sigue solicitado. */
-    public Optional<UUID> ejecutadoPor(DSLContext dsl, UUID reembolsoId) {
-        return dsl.select(DSL.field("ejecutado_por", UUID.class))
-                .from(DSL.table(DSL.name("aportes", "historial_estado_reembolso")))
-                .where(DSL.field("reembolso_id", UUID.class).eq(reembolsoId))
-                .and(DSL.field("estado_nuevo", String.class).eq("EJECUTADO"))
-                .fetchOptional(r -> r.value1());
     }
 
     /** F1.L1.M09 · el candado de (pago, clave) hasta el fin de la transaccion: dos reintentos no corren a la vez. */

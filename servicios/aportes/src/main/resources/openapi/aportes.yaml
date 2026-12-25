@@ -16,6 +16,10 @@
 #   AP-CU21-15  SALDO_NO_VERIFICABLE  · nucleo-financiero no contesto: no se cobra, se puede reintentar
 #   AP-CU21-13  CONFIRMACION_REQUERIDA · RESERVADO para la confirmacion con segundo factor; hoy no se emite
 #   AP-CU21-14  CONFIRMACION_INVALIDA  · RESERVADO para la confirmacion con segundo factor; hoy no se emite
+#   AP-CU21-17  GRUPO_POSTERIOR_A_LA_CLAVE · RESERVADO para la espera tras recuperar la clave; hoy no se emite
+#   AP-CU21-18  PAGO_EN_PROCESO        · esa cuota ya tiene un pago esperando el debito (3.0.0)
+#   AP-CU21-19  SALDO_COMPROMETIDO     · el saldo no alcanza para esta y para otra que esta en proceso (3.0.0)
+#   AP-CU21-16  PAGO_AUTOMATICO_NO_DISPONIBLE · todavia no cobra ninguna cuota: no se deja encender (2.4.0)
 #   AP-CU21-04  PERIODO_CERRADO       · el periodo del grupo ya no admite cobros
 #
 # CU-19 · Reembolsar un pago y atender una disputa
@@ -25,6 +29,7 @@
 #   AP-CU19-04  MISMO_SOLICITANTE     · quien aprueba no es quien solicito (R-SEG-04)
 #   AP-CU19-05  PROVEEDOR_SIN_SOPORTE · aca: motivo de reembolso que la DDL no admite.
 #                                       Ver el hueco declarado en docs/planes/informes/carril-3A.md
+#   AP-CU19-07  CUOTA_DEVUELTA_AL_CIERRE · vuelve con el reparto al terminar el grupo (R-BIL-51)
 #   AP-CU19-06  DISPUTA_DUPLICADA     · el proveedor reenvia; una disputa por pago
 #
 # CU-99 · Dar de alta un proveedor de pago y enrutar el cobro
@@ -66,14 +71,34 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 2.4.0
+  version: 3.2.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
-    2.4.0 (2026-12-25) · EJEC-18, backoffice. ADITIVO: `verSimuladorDePagos` dice con un 200 si este entorno tiene la
+    3.2.0 (2026-12-25) · EJEC-18, backoffice. ADITIVO: `verSimuladorDePagos` dice con un 200 si este entorno tiene la
     pasarela simulada, para no averiguarlo con un 404.
 
+
+    3.1.0 (2026-12-25, compatible) · `consultarEstadoDelParticipante` suma `vencido`: lo que ya paso su fecha, tambien en gracia; y
+    `pagoEnProceso`.
+
+
+    3.0.0 (2026-12-25) · «PAGADA» SOLO CUANDO LA PLATA SE MOVIO. CAMBIO DE SEMANTICA (regla 98.1.3), por eso major; la forma es
+    aditiva. `pagarCuotaConSaldo` ya no responde `estadoObligacion: PAGADO`: registra el pago y devuelve `estadoPago:
+    EN_PROCESO`, con la cuota como estaba, hasta que nucleo-financiero debita (segundos). COMO SE SABE EL RESULTADO:
+    `consultarMiObligacion` y `listarMisObligacionesAbiertas` suman `pagoEnProceso`, que pasa a false en la misma transaccion que
+    deja la cuota PAGADO o que rechaza el pago; repetir el pago con la MISMA clave tambien devuelve su `estadoPago` actual.
+    ACREDITADO = pagada; RECHAZADO = no se cobro nada, la cuota sigue pendiente y se paga con una clave NUEVA.
+    Mientras hay un pago en proceso, otro sobre la misma cuota (con saldo o por QR) es 422 AP-CU21-18, y no corren la mora ni el
+    recargo. Si el saldo alcanza para una sola de dos cuotas, la segunda es AP-CU21-19. Una app vieja no va a mostrar «pagada»
+    al terminar: tiene que actualizarse. El pago por QR o transferencia no cambia.
+
+
+    2.4.0 (2026-12-25) · EL PAGO AUTOMATICO NO SE OFRECE MIENTRAS NO COBRE. No estaba conectado: se podia encender y ninguna
+    cuota se cobraba. `fijarMiPagoAutomatico` con `activo: true` responde 422 AP-CU21-16 y no guarda nada; apagarlo sigue
+    funcionando. `PagoAutomaticoDelParticipante` suma `disponible`: si es false, la app no ofrece encenderlo. A quien lo tenia
+    encendido se le apaga y se le avisa una vez (evento `aportes.pago_automatico_apagado`). Ninguna app llamaba a estas rutas.
 
     2.3.0 (2026-12-10) · H3.S1.M4 (pago automatico opcional de la cuota, supuesto a confirmar con Pablo). ADITIVO y COMPATIBLE:
     dos operaciones nuevas, ninguna ruta ni esquema existente cambia. `consultarMiPagoAutomatico` y `fijarMiPagoAutomatico`
@@ -159,6 +184,7 @@ paths:
         # AP-CU21-01 OBLIGACION_NO_VIGENTE · AP-CU21-04 PERIODO_CERRADO
         # AP-CU21-06 OBLIGACION_AJENA · AP-CU21-07 NO_VERIFICABLE
         # AP-CU21-03 SALDO_INSUFICIENTE · AP-CU21-15 SALDO_NO_VERIFICABLE: no se registro ningun pago
+        # AP-CU21-18 PAGO_EN_PROCESO · AP-CU21-19 SALDO_COMPROMETIDO: tampoco
 
   /pagos/{pagoId}/reembolsos:
     post:
@@ -382,7 +408,7 @@ paths:
           description: >-
             Evento recibido: PROCESADO (primera vez, pago conciliado), DUPLICADO
             (mismo resultado que la primera entrega) o DESCARTADO (firma valida pero
-            la regla de negocio lo rechaza: pago no encontrado o monto distinto)
+            no mueve dinero: pago no encontrado, monto distinto o el aviso no confirma un pago)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaWebhook' }
@@ -483,7 +509,7 @@ paths:
   /aportes/participantes/{participanteId}/pago-automatico:
     get:
       operationId: consultarMiPagoAutomatico       # CU-21 · H3.S1.M4
-      summary: Si el pago automatico de la cuota esta encendido en una participacion propia
+      summary: Si el pago automatico de la cuota esta encendido en una participacion propia (todavia no disponible)
       description: >-
         Devuelve la preferencia de la persona de la sesion para ese participante; sin fila, apagada (`activo: false`).
         La pertenencia participante -> usuario la afirma `grupos` (como en `listarMisObligacionesAbiertas`): la
@@ -505,9 +531,10 @@ paths:
         # AP-CU21-07 NO_VERIFICABLE
     put:
       operationId: fijarMiPagoAutomatico           # CU-21 · H3.S1.M4
-      summary: Encender o apagar el pago automatico de la cuota con el saldo de la billetera
+      summary: Pago automatico de la cuota (todavia no disponible; solo se puede apagar)
       description: >-
-        Idempotente: repetir el mismo valor deja la misma preferencia. Encendido, al VENCER la fecha limite de pago un trabajo
+        TODAVIA NO DISPONIBLE: encenderlo responde AP-CU21-16 y no se cobra ninguna cuota sola; apagarlo se puede siempre.
+        Idempotente: repetir el mismo valor deja la misma preferencia. Cuando este disponible: encendido, al VENCER la fecha limite de pago un trabajo
         cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la
         cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404
         sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400.
@@ -531,7 +558,7 @@ paths:
         '404':
           description: La participacion no es demostradamente de quien pregunta; sin cuerpo, para no confirmar que existe
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-        # AP-CU21-07 NO_VERIFICABLE
+        # AP-CU21-07 NO_VERIFICABLE · AP-CU21-16 PAGO_AUTOMATICO_NO_DISPONIBLE
 
   /aportes/grupos/{grupoId}/morosos:
     get:
@@ -1275,15 +1302,23 @@ components:
           type: string
           enum: [ANULADO, CONDONADO, CUBIERTO_POR_GARANTIA, EN_MORA, EXONERADO, PAGADO, PAGADO_PARCIAL, PENDIENTE, PROGRAMADO, REPROGRAMADO, VENCIDO]
         vence: { type: string, format: date }
+        pagoEnProceso:
+          type: boolean
+          description: >-
+            3.0.0 · Viene siempre (opcional por la misma razon que `estadoPago`). La persona ya mando a pagarla con su saldo y falta
+            el debito: no se puede pagar otra vez. Se lee junto con `estado`: si es false, `estado` ya es el definitivo.
     PagoAutomaticoDelParticipante:
       description: >-
         H3.S1.M4 · la preferencia de pago automatico de la cuota de UNA participacion propia. Respuesta minima.
       type: object
       additionalProperties: false
-      required: [participanteId, activo]
+      required: [participanteId, activo, disponible]
       properties:
         participanteId: { type: string, format: uuid }
         activo:         { type: boolean }
+        disponible:
+          type: boolean
+          description: 2.4.0 · si es false, encenderlo se rechaza con AP-CU21-16 y la app no lo ofrece.
     EntradaPagoAutomatico:
       type: object
       additionalProperties: false
@@ -1309,6 +1344,15 @@ components:
         alDia: { type: boolean }
         totalAportado: { type: string, pattern: '^-?\d+\.\d{2}$' }
         deudaVigente: { type: string, pattern: '^-?\d+\.\d{2}$' }
+        vencido:
+          type: string
+          pattern: '^-?\d+\.\d{2}$'
+          description: >-
+            3.1.0 · Lo que ya paso su fecha y falta pagar, este en mora o todavia en su plazo de gracia. Incluye `deudaVigente`.
+            Con esto distinto de cero no se puede salir del grupo (AP-CU65-06).
+        pagoEnProceso:
+          type: boolean
+          description: 3.1.0 · Mando a pagar una cuota y todavia no se debito. Hasta que se resuelva no puede salir del grupo (AP-CU65-05).
         porAportar: { type: string, pattern: '^-?\d+\.\d{2}$' }
         obligacionesAbiertas: { type: integer }
         moneda: { type: string, enum: [BOB, USD] }
@@ -1366,6 +1410,12 @@ components:
         esNuevo:
           type: boolean
           description: false cuando la respuesta viene de un reintento con la misma clave
+        estadoPago:
+          type: string
+          enum: [EN_PROCESO, ACREDITADO, RECHAZADO, REVERSADO, EN_DISPUTA, ANULADO, CONCILIADO]
+          description: >-
+            3.0.0 · Viene siempre; no figura como obligatorio para no romper a los clientes ya generados. EN_PROCESO: falta el debito, no digas que esta pagada. ACREDITADO: pagada. RECHAZADO: no se cobro nada.
+            Los demas son posteriores a un pago que ya valio.
     EntradaReembolso:
       type: object
       additionalProperties: false
