@@ -1,5 +1,6 @@
 package bo.aportaya.cumplimiento.aplicacion;
 
+import bo.aportaya.cumplimiento.dominio.CotizacionDelDolar.EnDolares;
 import bo.aportaya.cumplimiento.infraestructura.OperacionRelevanteRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -64,14 +65,15 @@ public class CU41RegistrarPcc01 {
         }
         // AP-CU41-01 · R-UIF-04. Sin cotizacion no se convierte, y un umbral que no se
         // puede reproducir no se puede defender.
-        if (!"USD".equals(entrada.moneda()) && entrada.tipoDeCambio() == null) {
+        if (!"USD".equals(entrada.moneda()) && entrada.enDolares() == null) {
             throw new ErrorDeNegocio(
                     CodigoError.de(41, 1),
                     "No hay tipo de cambio " + entrada.moneda() + " -> USD al " + entrada.fecha() + ".");
         }
 
-        BigDecimal tipoDeCambio = "USD".equals(entrada.moneda()) ? BigDecimal.ONE : entrada.tipoDeCambio();
-        BigDecimal montoUsd = entrada.monto().multiply(tipoDeCambio).setScale(2, java.math.RoundingMode.HALF_EVEN);
+        // Llega medido: aca no se convierte de nuevo, asi el registro dice lo mismo que la medicion.
+        EnDolares enDolares = entrada.medida();
+        BigDecimal montoUsd = enDolares.monto();
 
         return datos.conContexto(ctx, dsl -> {
             var umbrales = operaciones.umbralesVigentes(dsl, entrada.concepto(), entrada.fecha());
@@ -118,7 +120,7 @@ public class CU41RegistrarPcc01 {
                                 entrada.monto(),
                                 entrada.moneda(),
                                 medido,
-                                tipoDeCambio,
+                                enDolares.tasa(),
                                 montoUsd,
                                 umbral.umbralUsd(),
                                 entrada.exento(),
@@ -170,7 +172,7 @@ public class CU41RegistrarPcc01 {
                         u.concepto(),
                         u.monto(),
                         u.moneda(),
-                        u.tipoDeCambio(),
+                        u.enDolares(),
                         u.acumuladoEnVentana(),
                         u.inicioDeVentanaId(),
                         u.ventanaDesde(),
@@ -186,6 +188,7 @@ public class CU41RegistrarPcc01 {
     public record EntradaDeclaracion(EntradaUmbral umbral, String origen, String destino, String descripcion) {}
 
     /**
+     * @param enDolares lo medido, con su cotizacion; nulo solo si la operacion es en dolares
      * @param acumuladoEnVentana lo que ya suma la ventana SIN esta operacion. Lo calcula
      *     quien posee las transacciones (invariante 11) y llega resuelto
      * @param inicioDeVentanaId el registro que cerro la ventana anterior: la nueva empieza en la operacion que le sigue
@@ -196,7 +199,7 @@ public class CU41RegistrarPcc01 {
             String concepto,
             BigDecimal monto,
             String moneda,
-            BigDecimal tipoDeCambio,
+            EnDolares enDolares,
             BigDecimal acumuladoEnVentana,
             UUID inicioDeVentanaId,
             LocalDate ventanaDesde,
@@ -205,7 +208,13 @@ public class CU41RegistrarPcc01 {
             boolean exento,
             String motivoDeExencion,
             String origenDeclarado,
-            String destinoDeclarado) {}
+            String destinoDeclarado) {
+
+        /** Una operacion en dolares no necesita cotizacion. */
+        EnDolares medida() {
+            return enDolares == null ? EnDolares.sinConvertir(monto) : enDolares;
+        }
+    }
 
     public record Registro(
             UUID registroId, String formulario, boolean esAcumulada, BigDecimal montoAcumuladoUsd, boolean esNuevo) {}

@@ -106,7 +106,7 @@ class FormulariosDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
                 "CARGA_BILLETERA",
                 new java.math.BigDecimal("1500.00"),
                 "USD",
-                java.math.BigDecimal.ONE,
+                null,
                 java.math.BigDecimal.ZERO,
                 null,
                 null,
@@ -190,7 +190,7 @@ class FormulariosDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
             assertThat(o.transaccionId()).isEqualTo(carga);
             assertThat(o.estado()).isEqualTo("PENDIENTE_TIPO_CAMBIO");
         });
-        EvaluacionDeOperacionesRepositorioTest.cotizacion("2026-11-01", "0.143678");
+        cotizacion("2026-11-08", "6.96");
         puestaAlDia().ejecutar();
         assertThat(control("BACKOFFICE").totalSinMedir()).isZero();
         assertThat(control("BACKOFFICE").totalSinFormulario()).isZero();

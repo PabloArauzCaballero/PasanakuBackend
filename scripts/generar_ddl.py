@@ -155,6 +155,13 @@ COLUMNAS_AGREGADAS = {
     # las filas de antes: ahi cuenta la ultima version conocida.
     ("grupo_error_cliente", "versiones_vistas"),
     # 2026-12-25 · CU-19 y CU-33 (R-BIL-56, R-TAR-25): quien rechazo una devolucion pedida y por que. NULL en las demas.
+    # 2026-12-25 · R-UIF-22: con que cotizacion se midio una operacion en bolivianos. NULL en lo medido antes.
+    ("operacion_evaluada_uif", "cotizacion_fecha"),
+    ("operacion_evaluada_uif", "cotizacion_fuente"),
+    # 2026-12-25 · CU-41: a que se destinan los fondos (art. 52, origen y destino). NULL en las declaraciones de antes, que
+    # solo traian el origen.
+    ("declaracion_origen_fondos", "destino"),
+    # 2026-12-25 · CU-19: por que se cerro un reembolso sin devolver nada. NULL en las demas.
     ("historial_estado_reembolso", "motivo"),
     ("devolucion_comision", "rechazada_por"),
     ("devolucion_comision", "motivo_rechazo"),

@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS cumplimiento.operacion_evaluada_uif (
   monto                              NUMERIC(16,2) NOT NULL,
   moneda                             CHAR(3) NOT NULL,
   tipo_cambio_aplicado               NUMERIC(12,6),
+  cotizacion_fecha                   DATE,
+  cotizacion_fuente                  VARCHAR(15),
   monto_equivalente_usd              NUMERIC(16,2),
   fecha_operacion                    DATE NOT NULL,
   ocurrida_en                        TIMESTAMPTZ DEFAULT now() NOT NULL,

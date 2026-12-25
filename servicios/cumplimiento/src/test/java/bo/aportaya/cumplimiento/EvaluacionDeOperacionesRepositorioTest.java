@@ -153,39 +153,6 @@ class EvaluacionDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
     }
 
     @Test
-    @DisplayName("correcto: en bolivianos guarda la cotizacion de ese dia y con ella convierte (R-UIF-04)")
-    void enBolivianos() {
-        cotizacion("2026-11-01", "0.100000");
-        cotizacion("2026-11-11", "0.200000");
-        UUID antes = confirmar("RECARGA", "9999.00", "BOB", mediodia(0));
-        avisar(antes);
-        assertThat(registradas("PCC-01")).isEmpty();
-        UUID despues = confirmar("RECARGA", "100.00", "BOB", mediodia(1));
-        avisar(despues);
-        assertThat(registradas("PCC-01")).containsExactly(despues);
-        assertThat(contar(
-                        """
-                        SELECT count(*)::int FROM cumplimiento.registro_operacion_relevante
-                         WHERE transaccion_id = ? AND tipo_cambio_aplicado = 0.2 AND monto_equivalente_usd = 20
-                           AND monto_acumulado_ventana = 1019.90
-                        """,
-                        despues))
-                .isEqualTo(1);
-    }
-
-    @Test
-    @DisplayName("invalido: sin cotizacion queda pendiente, no se da por no alcanzada, y al cargarla se registra")
-    void sinCotizacion() {
-        UUID carga = confirmar("RECARGA", "9000.00", "BOB", mediodia(0));
-        assertThat(avisar(carga)).isEqualTo(Resultado.PENDIENTE);
-        assertThat(estado(carga)).isEqualTo("PENDIENTE_TIPO_CAMBIO");
-        cotizacion("2026-11-01", "0.143678");
-        puestaAlDia().ejecutar();
-        assertThat(estado(carga)).isEqualTo("EVALUADA");
-        assertThat(registradas("PCC-01")).containsExactly(carga);
-    }
-
-    @Test
     @DisplayName("invalido: sin un umbral que rija ese dia queda pendiente con su motivo")
     void sinUmbral() {
         dslFixtura.execute("UPDATE catalogo.umbral_reporte_uif SET vigente_desde = DATE '2026-12-01' WHERE activo");
@@ -219,16 +186,5 @@ class EvaluacionDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
         libro.caido = false;
         assertThat(recibir.recibir(aviso)).isEqualTo(Resultado.EVALUADA);
         assertThat(registradas("PCC-01")).containsExactly(carga);
-    }
-
-    static void cotizacion(String fecha, String valor) {
-        dslFixtura.execute(
-                """
-                INSERT INTO catalogo.tipo_cambio
-                    (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en)
-                VALUES (gen_random_uuid(), 'BOB', 'USD', ?::date, ?::numeric, 'MANUAL', now())
-                """,
-                fecha,
-                valor);
     }
 }

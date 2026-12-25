@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.cumplimiento.aplicacion.CU41RegistrarPcc01.EntradaUmbral;
+import bo.aportaya.cumplimiento.dominio.CotizacionDelDolar;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.math.BigDecimal;
@@ -35,7 +36,6 @@ class CU41CuadreTest extends BaseDeCumplimiento {
         usuario = fixtura.usuario();
         cuenta = uif.cuentaBilletera(usuario, "USD");
         cuentaBob = uif.cuentaBilletera(usuario, "BOB");
-        uif.tipoDeCambio("BOB", "0.143678");
         umbralId = uif.umbral("PCC-01", "CARGA_BILLETERA", true, "1000.00", 3);
         ctx = ContextoSesion.de(
                 usuario, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
@@ -55,7 +55,7 @@ class CU41CuadreTest extends BaseDeCumplimiento {
                 "CARGA_BILLETERA",
                 new BigDecimal(monto),
                 "USD",
-                BigDecimal.ONE,
+                null,
                 acumulado,
                 null,
                 LocalDate.now(ZoneOffset.UTC).minusDays(2),
@@ -78,7 +78,8 @@ class CU41CuadreTest extends BaseDeCumplimiento {
                 "CARGA_BILLETERA",
                 new BigDecimal("6960.00"),
                 "BOB",
-                new BigDecimal("0.143678"),
+                new CotizacionDelDolar(new BigDecimal("6.96"), LocalDate.now(ZoneOffset.UTC), "MANUAL")
+                        .convertir(new BigDecimal("6960.00")),
                 BigDecimal.ZERO,
                 null,
                 LocalDate.now(ZoneOffset.UTC).minusDays(2),
@@ -102,8 +103,7 @@ class CU41CuadreTest extends BaseDeCumplimiento {
         BigDecimal monto = fila.get("monto", BigDecimal.class);
         BigDecimal usd = fila.get("monto_equivalente_usd", BigDecimal.class);
         BigDecimal tc = fila.get("tipo_cambio_aplicado", BigDecimal.class);
-        assertThat(monto.multiply(tc).setScale(2, java.math.RoundingMode.HALF_EVEN))
-                .isEqualByComparingTo(usd);
+        assertThat(monto.divide(tc, 2, java.math.RoundingMode.HALF_EVEN)).isEqualByComparingTo(usd);
     }
 
     @Test
@@ -145,7 +145,7 @@ class CU41CuadreTest extends BaseDeCumplimiento {
                                 "CARGA_BILLETERA",
                                 new BigDecimal("2000.00"),
                                 "USD",
-                                BigDecimal.ONE,
+                                null,
                                 BigDecimal.ZERO,
                                 null,
                                 LocalDate.now(ZoneOffset.UTC),

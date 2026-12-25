@@ -25,7 +25,7 @@ normas: [UIF — Instructivo EIF, art. 52 (modificado por R.A. UIF/050/2026)]
 
 1. [[umbral_reporte_uif]] está sembrado con las filas vigentes (`formulario='PCC-01'`,
    por inciso), cada una con `base_normativa`.
-2. Existe tipo de cambio del día para convertir a dólares.
+2. Existe una cotización oficial del dólar del día, o de hasta 5 días antes (configurable, provisorio). Sin ella la operación se completa y queda pendiente de medir.
 
 ## Flujo principal
 
@@ -94,7 +94,7 @@ export const ErroresCU41 = {
 
 | Error | Cuándo se devuelve |
 | --- | --- |
-| `SIN_TIPO_DE_CAMBIO` | No hay cotización del día: el umbral no sería reproducible (R-UIF-04) |
+| `SIN_TIPO_DE_CAMBIO` | No hay cotización vigente: el umbral no sería reproducible (R-UIF-04) |
 | `TITULAR_NO_IDENTIFICADO` | La operación es de operativa propia y queda exenta |
 | `REGISTRO_DUPLICADO` | Esa transacción ya registró ese umbral (R-UIF-13) |
 | `SOLO_SERVICIO` | Alguien que no es `cumplimiento` pide a `nucleo-financiero` las operaciones confirmadas |
@@ -105,7 +105,7 @@ export const ErroresCU41 = {
 | Nivel | Pieza | Responsabilidad |
 | --- | --- | --- |
 | Átomo | `acumularEnVentana` | Suma desde el reinicio de la ventana; puro y reproducible |
-| Átomo | `convertirAUsd` | Aplica el tipo de cambio del día y lo devuelve para guardarlo |
+| Átomo | `convertirAUsd` | Divide por la cotización vigente, a 2 decimales y al par, y la devuelve con su fecha y su fuente para guardarlas |
 | Molécula | `UmbralUifRepositorio` | Umbrales vigentes por concepto |
 | Molécula | `OperacionRelevanteRepositorio` | Alta del registro con su ventana |
 | Molécula | `TipoCambioRepositorio` | Cotización vigente a la fecha |
@@ -131,7 +131,7 @@ Escucha `nucleo_financiero.transaccion_aplicada`. Trabajo: puesta al día cada p
 
 ## Restricciones aplicables
 
-`R-UIF-01` · `R-UIF-02` · `R-UIF-03` · `R-UIF-04` · `R-UIF-05` · `R-UIF-13` · `R-UIF-20` · `R-UIF-21` · `R-AUD-01`
+`R-UIF-01` · `R-UIF-02` · `R-UIF-03` · `R-UIF-04` · `R-UIF-05` · `R-UIF-13` · `R-UIF-20` · `R-UIF-21` · `R-UIF-22` · `R-AUD-01`
 
 ## Evidencia que deja
 

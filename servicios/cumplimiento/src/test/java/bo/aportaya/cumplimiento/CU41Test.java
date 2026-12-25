@@ -28,7 +28,6 @@ class CU41Test extends BaseDeCumplimiento {
         usuario = fixtura.usuario();
         cuenta = uif.cuentaBilletera(usuario, "USD");
         cuentaBob = uif.cuentaBilletera(usuario, "BOB");
-        uif.tipoDeCambio("BOB", "0.143678");
         // El umbral de la semilla: carga de billetera, USD 1.000 acumulados en 3 dias.
         umbralId = uif.umbral("PCC-01", "CARGA_BILLETERA", true, "1000.00", 3);
         ctx = ContextoSesion.de(
@@ -54,7 +53,7 @@ class CU41Test extends BaseDeCumplimiento {
                 "CARGA_BILLETERA",
                 new BigDecimal(monto),
                 "USD",
-                BigDecimal.ONE,
+                null,
                 acumulado,
                 null,
                 LocalDate.now(ZoneOffset.UTC).minusDays(2),
@@ -128,7 +127,7 @@ class CU41Test extends BaseDeCumplimiento {
                 "CARGA_BILLETERA",
                 new BigDecimal("1200.00"),
                 "USD",
-                BigDecimal.ONE,
+                null,
                 BigDecimal.ZERO,
                 null,
                 LocalDate.now(ZoneOffset.UTC).minusDays(2),

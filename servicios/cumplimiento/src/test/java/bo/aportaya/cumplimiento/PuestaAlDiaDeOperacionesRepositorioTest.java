@@ -78,7 +78,7 @@ class PuestaAlDiaDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
         UUID carga = confirmar("RECARGA", "9000.00", "BOB", mediodia(0));
         assertThat(puestaAlDia().ejecutar().resueltas()).isZero();
         assertThat(estado(carga)).isEqualTo("PENDIENTE_TIPO_CAMBIO");
-        EvaluacionDeOperacionesRepositorioTest.cotizacion("2026-11-01", "0.143678");
+        cotizacion("2026-11-08", "6.96");
         assertThat(puestaAlDia().ejecutar().resueltas()).isEqualTo(1);
         assertThat(registradas("PCC-01")).containsExactly(carga);
     }
