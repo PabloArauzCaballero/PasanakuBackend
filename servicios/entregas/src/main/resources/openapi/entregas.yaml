@@ -64,6 +64,10 @@
 #               fondeo (reversa, reembolso o compensacion despues del fondeo); no se emite (R20-01, 2.12.0)
 #   AP-CU28-24  RECAUDO_NO_CONFIRMADO · 422: aportes no respondio o respondio otro periodo; denegar por omision,
 #               reintentar con la misma clave (R20-01, 2.12.0)
+#   AP-CU28-26  TURNO_SIN_TITULAR     · 422: el dueño del turno ya no esta en el grupo; no se ordena el pago aunque la
+#               entrega ya estuviera autorizada
+#   AP-CU28-27  DUENO_NO_CONFIRMADO   · 422: grupos no respondio, o nombra a otra persona que la copia todavia no conoce;
+#               no se ordena, reintentar con la misma clave
 #   AP-CU28-10  STEP_UP_REQUERIDO     · emitir sin evidenciaMfa (obligatoria desde el fin de la convivencia, 2.3.0)
 #   AP-CU28-11  STEP_UP_INVALIDO      · evidenciaMfa ajena, vencida, de otro proposito ya usada, o de otro acto, entrega o monto (2.3.0; atada en 2.5.0, R10-03)
 #   AP-CU28-12  CUENTA_NO_ES_DEL_BENEFICIARIO · la cuenta destino no es del beneficiario de la entrega (R10-01, 2.5.0)
@@ -72,7 +76,10 @@
 #   AP-CU22-04  SEGREGACION_INCUMPLIDA · tambien en CU-28 desde 2.3.0: quien autorizo la entrega no emite su orden
 #
 # CU-22 (pozo completo) · Fondear el pozo con la caja confirmada (el respaldo empresarial se retiro, F2.L2.M01)
-#   AP-CU22-06  RECAUDO_NO_DISPONIBLE  · aportes no responde: no se fondea nada (reintentar sirve)
+#   AP-CU22-06  RECAUDO_NO_DISPONIBLE  · aportes no responde, o grupos no confirma quien es el dueño del turno: no se
+#               fondea nada (reintentar sirve)
+#   AP-CU22-26  TURNO_SIN_TITULAR      · el dueño del turno ya no esta en el grupo: no se entrega a nadie; la plata del
+#               periodo queda en la billetera del grupo
 #   AP-CU22-12  PERIODO_SIN_OBLIGACIONES · aportes informa que el periodo no tiene obligaciones (AP-CU21-05):
 #               no hay pozo que fondear y reintentar NO sirve (2.3.0; antes salia como AP-CU22-06)
 #   AP-CU22-07  PEDIDO_NO_COINCIDE     · el periodo no es del grupo
@@ -86,11 +93,14 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 5.2.0
+  version: 5.3.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+    5.3.0 (2026-12-25, compatible): antes de fondear y otra vez antes de ordenar el pago, el sistema le pregunta a `grupos` si el
+    turno sigue teniendo dueño (AP-CU22-26, AP-CU28-26, AP-CU28-27). A quien se retiro no se le paga la bolsa. No cambia ningun
+    campo ni ruta.
 
     4.2.0 (2026-12-10) · H3.S2.M1 (supuesto a confirmar con Pablo), RETIRO por convivencia agotada (regla 98.1.3, mismo
     criterio que 2.1.0 y 2.2.0): `autorizarEntrega` y `emitirOrdenDesembolso` quedan `deprecated` y responden 410 sin

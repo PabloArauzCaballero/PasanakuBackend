@@ -48,6 +48,7 @@ abstract class BaseDeSagaAutomatica extends BaseDePozoCompleto {
 
     @BeforeEach
     void armarLaSaga() {
+        titularesDoble.vuelve();
         Datos datos = new Datos(dsl);
         // Spring abre la transaccion en @Transactional; aca se abre a mano alrededor de cada paso LOCAL.
         var pasos =
@@ -71,6 +72,16 @@ abstract class BaseDeSagaAutomatica extends BaseDePozoCompleto {
                     @Override
                     public void postergar(UUID periodo, String correlacion) {
                         transaccion.executeWithoutResult(t -> super.postergar(periodo, correlacion));
+                    }
+
+                    @Override
+                    public void retener(UUID periodo, String correlacion) {
+                        transaccion.executeWithoutResult(t -> super.retener(periodo, correlacion));
+                    }
+
+                    @Override
+                    public int retenidas() {
+                        return transaccion.execute(t -> super.retenidas());
                     }
 
                     @Override

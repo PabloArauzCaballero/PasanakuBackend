@@ -2,6 +2,7 @@ package bo.aportaya.notificaciones.aplicacion;
 
 import bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion.EntradaDespacho;
 import bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion.SalidaDespacho;
+import bo.aportaya.notificaciones.dominio.AvisoEnPantallaBloqueada;
 import bo.aportaya.notificaciones.dominio.Canal;
 import bo.aportaya.notificaciones.dominio.PlantillaRenderizada;
 import bo.aportaya.notificaciones.dominio.VentanaDeEnvio;
@@ -128,7 +129,11 @@ public class DespachoDeAviso {
                             ? entrada.plantillaCodigo()
                             : paso.version().asunto(),
                     paso.cuerpo(),
-                    null);
+                    // La misma pantalla que abre el push del hecho; la bandeja no se enlaza a si misma.
+                    AvisoEnPantallaBloqueada.de(paso.evento().tipo())
+                            .map(AvisoEnPantallaBloqueada::ruta)
+                            .filter(ruta -> !AvisoEnPantallaBloqueada.BANDEJA.equals(ruta))
+                            .orElse(null));
         }
         UUID envioId = encolado.encolar(
                 dsl,
