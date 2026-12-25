@@ -1,8 +1,8 @@
 package bo.aportaya.aportes.aplicacion;
 
+import bo.aportaya.aportes.dominio.PendienteDeReembolso;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
 import bo.aportaya.aportes.infraestructura.ReembolsosPendientesRepositorio;
-import bo.aportaya.aportes.infraestructura.ReembolsosPendientesRepositorio.Pendiente;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -51,7 +51,7 @@ public class ReembolsosPendientes {
     }
 
     /** {@code otros}: los demas reembolsos del mismo pago, hechos o pedidos. {@code queda}: lo libre despues de todos. */
-    public record Fila(Pendiente pendiente, Dinero otros, Dinero queda, boolean loPidio) {}
+    public record Fila(PendienteDeReembolso pendiente, Dinero otros, Dinero queda, boolean loPidio) {}
 
     public record Pagina(List<Fila> items, boolean hayMas) {}
 }

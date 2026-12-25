@@ -1,5 +1,6 @@
 package bo.aportaya.aportes.infraestructura;
 
+import bo.aportaya.aportes.dominio.PendienteDeReembolso;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
@@ -29,10 +30,10 @@ public class ReembolsosPendientesRepositorio {
              ORDER BY r.fecha_solicitud, r.id
              LIMIT ?""";
 
-    public List<Pendiente> pagina(DSLContext dsl, OffsetDateTime despuesDe, UUID despuesDeId, int limite) {
+    public List<PendienteDeReembolso> pagina(DSLContext dsl, OffsetDateTime despuesDe, UUID despuesDeId, int limite) {
         return dsl.fetch(PAGINA, despuesDe, despuesDe, despuesDeId, limite).map(r -> {
             var moneda = Moneda.valueOf(r.get("moneda", String.class).trim());
-            return new Pendiente(
+            return new PendienteDeReembolso(
                     r.get("id", UUID.class),
                     r.get("pago_id", UUID.class),
                     r.get("motivo", String.class),
@@ -42,13 +43,4 @@ public class ReembolsosPendientesRepositorio {
                     r.get("fecha_solicitud", OffsetDateTime.class));
         });
     }
-
-    public record Pendiente(
-            UUID reembolsoId,
-            UUID pagoId,
-            String motivo,
-            Dinero monto,
-            Dinero montoDelPago,
-            UUID solicitadoPor,
-            OffsetDateTime solicitadoEn) {}
 }

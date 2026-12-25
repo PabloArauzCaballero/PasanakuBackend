@@ -138,7 +138,7 @@ class CU33PendientesTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("las paginas de a dos traen todo en orden y sin repetir")
+    @DisplayName("rls · las paginas de a dos traen todo en orden y sin repetir")
     void paginas() {
         UUID devengo = devengoFacturado();
         UUID pide = fixtura.usuario();

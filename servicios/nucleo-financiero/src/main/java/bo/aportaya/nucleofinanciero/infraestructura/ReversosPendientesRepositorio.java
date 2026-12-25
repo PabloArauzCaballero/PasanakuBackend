@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.nucleofinanciero.dominio.PendienteDeReverso;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
@@ -34,7 +35,7 @@ public class ReversosPendientesRepositorio {
              ORDER BY s.solicitada_en, s.id
              LIMIT ?""";
 
-    public List<Pendiente> pagina(
+    public List<PendienteDeReverso> pagina(
             DSLContext dsl,
             UUID quienMira,
             Optional<OffsetDateTime> despuesDe,
@@ -46,7 +47,7 @@ public class ReversosPendientesRepositorio {
     }
 
     /** Las lineas del asiento original con debe y haber cruzados: es lo que escribe {@code ContraAsientoDelReverso}. */
-    public List<Linea> contraAsiento(DSLContext dsl, UUID asientoId) {
+    public List<PendienteDeReverso.Linea> contraAsiento(DSLContext dsl, UUID asientoId) {
         return dsl.fetch(
                         """
                         SELECT c.codigo, c.nombre, m.haber AS debe, m.debe AS haber, m.moneda
@@ -55,7 +56,7 @@ public class ReversosPendientesRepositorio {
                          WHERE m.asiento_id = ?
                          ORDER BY (m.haber > 0) DESC, c.codigo, m.id""",
                         asientoId)
-                .map(r -> new Linea(
+                .map(r -> new PendienteDeReverso.Linea(
                         r.get("codigo", String.class),
                         r.get("nombre", String.class),
                         dinero(r, "debe"),
@@ -68,8 +69,8 @@ public class ReversosPendientesRepositorio {
                 Moneda.valueOf(r.get("moneda", String.class).trim()));
     }
 
-    private static Pendiente pendiente(Record r) {
-        return new Pendiente(
+    private static PendienteDeReverso pendiente(Record r) {
+        return new PendienteDeReverso(
                 r.get("id", UUID.class),
                 r.get("transaccion_original_id", UUID.class),
                 r.get("tipo_de_transaccion", String.class),
@@ -82,19 +83,4 @@ public class ReversosPendientesRepositorio {
                 Optional.ofNullable(r.get("asiento_contable_id", UUID.class)),
                 r.get("tiene_parte", Boolean.class));
     }
-
-    public record Linea(String cuentaCodigo, String cuentaNombre, Dinero debe, Dinero haber) {}
-
-    public record Pendiente(
-            UUID solicitudId,
-            UUID transaccionOriginalId,
-            String tipoDeTransaccion,
-            OffsetDateTime ocurridaEn,
-            String tipo,
-            String motivo,
-            UUID solicitadaPor,
-            OffsetDateTime solicitadaEn,
-            Dinero monto,
-            Optional<UUID> asientoId,
-            boolean tieneParte) {}
 }

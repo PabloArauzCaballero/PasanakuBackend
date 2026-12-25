@@ -4,10 +4,10 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.tarifas.dominio.MaximoDevolvible;
+import bo.aportaya.tarifas.dominio.PendienteDeDevolucion;
 import bo.aportaya.tarifas.infraestructura.DevengoRepositorio;
 import bo.aportaya.tarifas.infraestructura.DevolucionRepositorio;
 import bo.aportaya.tarifas.infraestructura.DevolucionesPendientesRepositorio;
-import bo.aportaya.tarifas.infraestructura.DevolucionesPendientesRepositorio.Pendiente;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -60,7 +60,7 @@ public class DevolucionesPendientes {
         });
     }
 
-    private Fila fila(DSLContext dsl, Pendiente p, UUID quienMira) {
+    private Fila fila(DSLContext dsl, PendienteDeDevolucion p, UUID quienMira) {
         var moneda = p.monto().moneda();
         var maximo = new MaximoDevolvible(
                 devengos.cobradoDe(dsl, p.devengoId(), moneda), devoluciones.devueltoDe(dsl, p.devengoId(), moneda));
@@ -68,7 +68,7 @@ public class DevolucionesPendientes {
                 p, maximo.cobrado(), maximo.yaDevuelto(), maximo.disponible(), impedimento(p, maximo, quienMira));
     }
 
-    private static Optional<Impedimento> impedimento(Pendiente p, MaximoDevolvible maximo, UUID quienMira) {
+    private static Optional<Impedimento> impedimento(PendienteDeDevolucion p, MaximoDevolvible maximo, UUID quienMira) {
         if (p.solicitadaPor() == null) {
             return Optional.of(Impedimento.SIN_SOLICITANTE);
         }
@@ -83,7 +83,11 @@ public class DevolucionesPendientes {
 
     /** {@code queda}: lo que se puede devolver todavia, sin contar esta. */
     public record Fila(
-            Pendiente pendiente, Dinero cobrado, Dinero yaDevuelto, Dinero queda, Optional<Impedimento> impedimento) {}
+            PendienteDeDevolucion pendiente,
+            Dinero cobrado,
+            Dinero yaDevuelto,
+            Dinero queda,
+            Optional<Impedimento> impedimento) {}
 
     public record Pagina(List<Fila> items, boolean hayMas) {}
 }

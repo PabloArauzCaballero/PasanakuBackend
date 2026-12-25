@@ -123,7 +123,7 @@ class CU19PendientesTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("las paginas de a dos traen todo en orden y sin repetir")
+    @DisplayName("rls · las paginas de a dos traen todo en orden y sin repetir")
     void paginas() {
         UUID duena = fixtura.usuario();
         UUID pago = pagoDe(duena);

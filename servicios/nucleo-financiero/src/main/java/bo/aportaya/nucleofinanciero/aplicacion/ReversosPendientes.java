@@ -1,10 +1,9 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.PendienteDeReverso;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ReversoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ReversosPendientesRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.ReversosPendientesRepositorio.Linea;
-import bo.aportaya.nucleofinanciero.infraestructura.ReversosPendientesRepositorio.Pendiente;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -77,7 +76,7 @@ public class ReversosPendientes {
         });
     }
 
-    private Optional<Impedimento> impedimento(DSLContext dsl, Pendiente p, UUID quienMira) {
+    private Optional<Impedimento> impedimento(DSLContext dsl, PendienteDeReverso p, UUID quienMira) {
         if (p.solicitadaPor().equals(quienMira)) {
             return Optional.of(Impedimento.LA_PEDISTE);
         }
@@ -88,10 +87,10 @@ public class ReversosPendientes {
     }
 
     public record Fila(
-            Pendiente pendiente,
+            PendienteDeReverso pendiente,
             Optional<Impedimento> impedimento,
             boolean dejaRestitucion,
-            List<Linea> contraAsiento) {}
+            List<PendienteDeReverso.Linea> contraAsiento) {}
 
     public record Pagina(List<Fila> items, boolean hayMas) {}
 }

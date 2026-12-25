@@ -2,6 +2,7 @@ package bo.aportaya.tarifas.infraestructura;
 
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.tarifas.dominio.PendienteDeDevolucion;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -25,9 +26,9 @@ public class DevolucionesPendientesRepositorio {
              ORDER BY d.solicitada_en, d.id
              LIMIT ?""";
 
-    public List<Pendiente> pagina(DSLContext dsl, OffsetDateTime despuesDe, UUID despuesDeId, int limite) {
+    public List<PendienteDeDevolucion> pagina(DSLContext dsl, OffsetDateTime despuesDe, UUID despuesDeId, int limite) {
         return dsl.fetch(PAGINA, despuesDe, despuesDe, despuesDeId, limite)
-                .map(r -> new Pendiente(
+                .map(r -> new PendienteDeDevolucion(
                         r.get("id", UUID.class),
                         r.get("devengo_id", UUID.class),
                         r.get("motivo", String.class),
@@ -40,16 +41,4 @@ public class DevolucionesPendientesRepositorio {
                         r.get("solicitada_en", OffsetDateTime.class),
                         r.get("usuario_obligado_id", UUID.class)));
     }
-
-    /** {@code solicitadaPor} nulo: es anterior a los cuatro ojos y no se autoriza (AP-CU33-04). */
-    public record Pendiente(
-            UUID devolucionId,
-            UUID devengoId,
-            String motivo,
-            String detalle,
-            String forma,
-            Dinero monto,
-            UUID solicitadaPor,
-            OffsetDateTime solicitadaEn,
-            UUID quienPago) {}
 }
