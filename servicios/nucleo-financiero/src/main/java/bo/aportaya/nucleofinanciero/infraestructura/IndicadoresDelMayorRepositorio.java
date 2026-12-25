@@ -41,14 +41,17 @@ public class IndicadoresDelMayorRepositorio {
         return new Total(Dinero.de(r.get(0, BigDecimal.class), moneda), r.get(1, Long.class));
     }
 
-    /** Ingresos por comisiones: el HABER neto de las cuentas 4.1 (Ingresos por comisiones) del plan, en el periodo. */
+    /**
+     * Ingresos por comisiones: el HABER neto de las cuentas 4.1 (Ingresos por comisiones) del plan, en el periodo. Suma tambien los
+     * contra-asientos, que nacen REVERSADO (R-AUD-11): sin ellos una comision devuelta entera seguia contando.
+     */
     public Total ingresosPorComision(DSLContext dsl, Periodo periodo, Moneda moneda) {
         org.jooq.Record r = dsl.fetchOne(
                 """
                         SELECT COALESCE(SUM(m.haber - m.debe), 0), count(DISTINCT a.id)
                           FROM nucleo_financiero.movimiento_contable m
                           JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id
-                          JOIN nucleo_financiero.asiento_contable a ON a.id = m.asiento_id AND a.estado = 'CONFIRMADO'
+                          JOIN nucleo_financiero.asiento_contable a ON a.id = m.asiento_id AND a.estado IN ('CONFIRMADO', 'REVERSADO')
                          WHERE (c.codigo = '4.1' OR c.codigo LIKE '4.1.%') AND m.moneda = ?
                            AND (a.fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
                         """,

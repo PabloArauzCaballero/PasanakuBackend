@@ -112,6 +112,13 @@ public class ConsumoDeAsientos {
             if (!consumidos.registrar(dsl, evento.eventoId(), CONSUMIDOR)) {
                 return new Salida(Resultado.DUPLICADO, Optional.empty());
             }
+            if (origen == OrigenAsiento.COMISION) {
+                // Un devengo se asienta una vez, aunque alguien lo republique con otro id de evento.
+                asientos.bloquearOrigen(dsl, origen.name(), origenId);
+                if (!asientos.delOrigen(dsl, origen.name(), origenId).isEmpty()) {
+                    return new Salida(Resultado.DUPLICADO, Optional.empty());
+                }
+            }
             if (evento.tipo().endsWith(SUFIJO_REVERSA) || evento.tipo().endsWith(SUFIJO_ANULACION)) {
                 UUID original = asientos.originalSinReversar(dsl, origen.name(), origenId)
                         .orElseThrow(() -> new ErrorDeNegocio(
@@ -168,9 +175,11 @@ public class ConsumoDeAsientos {
     private String codigoDelEvento(org.jooq.DSLContext dsl, String propuesto, String logica, Moneda moneda) {
         // Los devengos publicados antes del 2026-12-25 traen el titulo 4.1, que la base rechaza (R-CTB-02). Un titulo
         // se
-        // resuelve por el mapeo de su cuenta logica: asi esos mensajes se reprocesan sin tocarlos.
-        String codigo =
-                plan.esTitulo(dsl, propuesto) ? logicas.codigoDe(logica, moneda).orElse(propuesto) : propuesto;
+        // cambia por la cuenta mapeada solo si es su madre: asi esos mensajes se reprocesan, y un titulo ajeno se
+        // rechaza.
+        String codigo = logicas.codigoDe(logica, moneda)
+                .filter(mapeada -> plan.esMadreDe(dsl, propuesto, mapeada))
+                .orElse(propuesto);
         boolean valido = plan.porCodigo(dsl, codigo)
                         .filter(c -> moneda.name().equals(c.moneda()))
                         .isPresent()

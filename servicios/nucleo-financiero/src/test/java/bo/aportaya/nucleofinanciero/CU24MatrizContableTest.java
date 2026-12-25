@@ -10,9 +10,12 @@ import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeComisionDevuelta;
 import bo.aportaya.nucleofinanciero.dominio.puertos.CuentasLogicas;
 import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.IndicadoresDelMayorRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Periodo;
+import bo.aportaya.plataforma.dominio.Reloj;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -27,6 +30,9 @@ import java.util.UUID;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.env.YamlPropertySourceLoader;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.io.ClassPathResource;
@@ -204,14 +210,84 @@ class CU24MatrizContableTest extends BaseDeCU24 {
         });
     }
 
-    @Test
-    @DisplayName("un titulo sin mapeo se rechaza con AP-CU24-02, sin asiento ni marca de consumido")
-    void tituloSinMapeo() {
-        var consumo = consumoCon((logica, moneda) -> Optional.empty());
+    @ParameterizedTest(name = "devuelta en {0}: el tablero suma {1}")
+    @CsvSource({"11.30, 0.00", "5.65+5.65, 0.00", "5.65, 5.00"})
+    @DisplayName("la comision devuelta sale del tablero, se devuelva de una vez o en partes")
+    void elTableroRestaLoDevuelto(String partes, String esperado) throws IOException {
+        var consumo = consumoCon(configuracionReal());
+        var devolucion = new ConsumoDeComisionDevuelta(
+                new Datos(dsl), registrar, new AsientoRepositorio(), new CuentaContableRepositorio());
         transaccion.executeWithoutResult(t -> {
             t.setRollbackOnly();
             sembrarPlan();
-            var carga = carga(comision("tarifas.comision_devengada", "4.1"));
+            BigDecimal antes = comisionesDeHoy();
+            var carga = carga(comision("tarifas.comision_devengada", "4.1.01"));
+            UUID devengo =
+                    UUID.fromString(carga.path("asiento").path("origenId").asText());
+            consumo.procesar(
+                    new EventoRecibido(UUID.randomUUID(), "tarifas.comision_devengada", UUID.randomUUID(), carga));
+            for (String parte : partes.split("\\+")) {
+                devolucion.procesar(devuelta(devengo, parte));
+            }
+            assertThat(comisionesDeHoy().subtract(antes)).isEqualByComparingTo(esperado);
+        });
+    }
+
+    private static BigDecimal comisionesDeHoy() {
+        var hoy = Reloj.delSistema().hoy();
+        return new IndicadoresDelMayorRepositorio()
+                .ingresosPorComision(dsl, new Periodo(hoy, hoy), Moneda.BOB)
+                .total()
+                .monto();
+    }
+
+    private static ComisionDevueltaEvento devuelta(UUID devengo, String monto) {
+        return new ComisionDevueltaEvento(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                devengo,
+                new BigDecimal(monto),
+                Optional.of(Moneda.BOB),
+                monto.equals("11.30"));
+    }
+
+    @Test
+    @DisplayName("el mismo devengo republicado con otro id de evento no asienta dos veces, ni despues de devolverlo")
+    void republicado() throws IOException {
+        var consumo = consumoCon(configuracionReal());
+        transaccion.executeWithoutResult(t -> {
+            t.setRollbackOnly();
+            sembrarPlan();
+            var carga = carga(comision("tarifas.comision_devengada", "4.1.01"));
+            UUID devengo =
+                    UUID.fromString(carga.path("asiento").path("origenId").asText());
+            for (int i = 0; i < 2; i++) {
+                consumo.procesar(
+                        new EventoRecibido(UUID.randomUUID(), "tarifas.comision_devengada", UUID.randomUUID(), carga));
+            }
+            assertThat(asientosDe(devengo)).isEqualTo(1);
+        });
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"4", "1.2", "9.9.99"})
+    @DisplayName("un titulo que no es la madre de la cuenta mapeada se rechaza: no se corrige en silencio")
+    void tituloAjeno(String codigo) throws IOException {
+        rechaza(consumoCon(configuracionReal()), codigo);
+    }
+
+    @Test
+    @DisplayName("un titulo sin mapeo se rechaza con AP-CU24-02, sin asiento ni marca de consumido")
+    void tituloSinMapeo() {
+        rechaza(consumoCon((logica, moneda) -> Optional.empty()), "4.1");
+    }
+
+    private static void rechaza(ConsumoDeAsientos consumo, String cuentaDeIngreso) {
+        transaccion.executeWithoutResult(t -> {
+            t.setRollbackOnly();
+            sembrarPlan();
+            var carga = carga(comision("tarifas.comision_devengada", cuentaDeIngreso));
             var id = UUID.randomUUID();
             assertThatThrownBy(() -> consumo.procesar(
                             new EventoRecibido(id, "tarifas.comision_devengada", UUID.randomUUID(), carga)))
