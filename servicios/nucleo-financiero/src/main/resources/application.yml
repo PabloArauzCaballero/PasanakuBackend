@@ -64,7 +64,22 @@ aportaya:
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
   tarifas:
     codigo-tarifario: GENERAL
+  # 3.0.0: transferir y comprar piden siempre segundo factor. false solo en local/test, mientras se actualizan la app y
+  # publicidad; en cualquier otro perfil el proceso NO arranca (GuardiaDeSimulaciones).
+  transferencia:
+    exigir-segundo-factor: ${TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR:true}
+  compra:
+    exigir-segundo-factor: ${COMPRA_EXIGIR_SEGUNDO_FACTOR:true}
+  retiro:
+    desembolso:
+      # proveedor = el adaptador del proveedor de desembolso (hoy sin contratar, P-15: el retiro se rechaza sin retener).
+      # prueba = DesembolsosProveedorLocal: el pago lo simula /pagos-de-prueba. Solo con perfil local/test; en cualquier
+      # otro el proceso NO arranca (GuardiaDeSimulaciones).
+      modo: ${RETIRO_DESEMBOLSO_MODO:proveedor}
   qr:
+    negocio-de-prueba:
+      # El socio ACTIVO que hace de local en /pagos-de-prueba/qr-de-negocio. Vacio = la ruta no existe (404). Solo local/test.
+      socio: ${QR_NEGOCIO_DE_PRUEBA_SOCIO:}
     # Clave con que se firman los QR internos (>= 32 bytes). Es un secreto del entorno: sin ella
     # el proceso NO levanta, y no hay valor por omision que alguien pueda adivinar.
     clave: ${QR_INTERNO_CLAVE}

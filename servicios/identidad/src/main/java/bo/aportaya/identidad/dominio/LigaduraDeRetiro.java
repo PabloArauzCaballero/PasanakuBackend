@@ -7,6 +7,8 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
@@ -16,14 +18,33 @@ import java.util.regex.Pattern;
  * {@code nucleo-financiero} la recalcula con el retiro que va a ejecutar: un monto, un destino o una clave distintos la
  * rechazan (contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json).
  *
+ * <p>Desde 2.7.0 la misma forma sirve a los otros actos de una persona que mueven plata: PAGO_QR, TRANSFERENCIA y COMPRA. En
+ * ellos {@code destinoId} es el {@code destinoDeConfirmacion} que entrega nucleo-financiero. El nombre de la clase se conserva.
+ *
  * <p>El texto canonico y el algoritmo son un contrato entre los dos servicios, con el mismo vector de prueba fijo de los dos
  * lados: {@code retiro-v1|cuenta|destino|monto|moneda|clave}, SHA-256 en hexadecimal minuscula. El importe viaja como cadena
  * decimal exacta con dos decimales (regla 91.1.1): nunca float.
  */
-public record LigaduraDeRetiro(UUID cuentaId, UUID destinoId, BigDecimal monto, Moneda moneda, String clave) {
+public record LigaduraDeRetiro(
+        String proposito, UUID cuentaId, UUID destinoId, BigDecimal monto, Moneda moneda, String clave) {
 
-    /** Version del texto canonico: cambiarlo exige version nueva y convivencia (regla 98.1.3). */
-    static final String VERSION = "retiro-v1";
+    /**
+     * El primer campo del texto canonico, por proposito: lo firmado para uno nunca vale para otro. El de RETIRO no cambio.
+     * Cambiar cualquiera exige version nueva y convivencia (regla 98.1.3).
+     */
+    private static final Map<String, String> VERSION_POR_PROPOSITO = Map.of(
+            "RETIRO", "retiro-v1",
+            "PAGO_QR", "pago-qr-v1",
+            "TRANSFERENCIA", "transferencia-v1",
+            "COMPRA", "compra-v1");
+
+    /** Los propositos de una persona que mueven plata y se ligan a cuenta, destino, monto, moneda y clave. */
+    public static final Set<String> PROPOSITOS = VERSION_POR_PROPOSITO.keySet();
+
+    /** Nacieron ligados: sin ligadura no se abren. Solo RETIRO conserva la convivencia con la evidencia v1. */
+    public static boolean obligatoriaPara(String proposito) {
+        return PROPOSITOS.contains(proposito) && !"RETIRO".equals(proposito);
+    }
 
     private static final Pattern MONTO = Pattern.compile("^\\d{1,12}\\.\\d{2}$");
 
@@ -31,7 +52,9 @@ public record LigaduraDeRetiro(UUID cuentaId, UUID destinoId, BigDecimal monto, 
     private static final Pattern CLAVE = Pattern.compile("^[A-Za-z0-9._:-]{1,80}$");
 
     public LigaduraDeRetiro {
-        if (cuentaId == null
+        if (proposito == null
+                || !PROPOSITOS.contains(proposito)
+                || cuentaId == null
                 || destinoId == null
                 || monto == null
                 || moneda == null
@@ -52,8 +75,8 @@ public record LigaduraDeRetiro(UUID cuentaId, UUID destinoId, BigDecimal monto, 
         if (!alguno) {
             return java.util.Optional.empty();
         }
-        if (!"RETIRO".equals(proposito)) {
-            throw invalida("Solo el segundo factor de un retiro se liga a una cuenta, un destino y un monto.");
+        if (proposito == null || !PROPOSITOS.contains(proposito)) {
+            throw invalida("Ese proposito no se liga a una cuenta, un destino y un monto.");
         }
         if (cuenta == null || destino == null || monto == null || moneda == null || clave == null) {
             throw invalida("La ligadura de un retiro lleva cuenta, destino, monto, moneda y clave, los cinco.");
@@ -67,8 +90,8 @@ public record LigaduraDeRetiro(UUID cuentaId, UUID destinoId, BigDecimal monto, 
         if (!MONTO.matcher(monto).matches()) {
             throw invalida("El monto va como cadena decimal con dos decimales, sin signo.");
         }
-        return java.util.Optional.of(
-                new LigaduraDeRetiro(canonico(cuenta), canonico(destino), new BigDecimal(monto), laMoneda, clave));
+        return java.util.Optional.of(new LigaduraDeRetiro(
+                proposito, canonico(cuenta), canonico(destino), new BigDecimal(monto), laMoneda, clave));
     }
 
     private static UUID canonico(String id) {
@@ -85,7 +108,13 @@ public record LigaduraDeRetiro(UUID cuentaId, UUID destinoId, BigDecimal monto, 
 
     String canonico() {
         return String.join(
-                "|", VERSION, cuentaId.toString(), destinoId.toString(), monto.toPlainString(), moneda.name(), clave);
+                "|",
+                VERSION_POR_PROPOSITO.get(proposito),
+                cuentaId.toString(),
+                destinoId.toString(),
+                monto.toPlainString(),
+                moneda.name(),
+                clave);
     }
 
     /** SHA-256 en hexadecimal minuscula del texto canonico. */
