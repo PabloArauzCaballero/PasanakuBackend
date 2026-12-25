@@ -7,7 +7,7 @@
 
 ## Cambios de rumbo
 - 2026-12-25: la orquestadora ordenó dos pases y PR chicos, uno por hecho. R1 subió la entrega a primer lugar: es un P0, reproducido.
-- La transferencia entre personas la escribió E11; se toma su versión y se descarta la propia.
+- La transferencia entre personas: va una versión propia y chica, con la regla R-CTB-12 de E11. El auxiliar por línea de E11 queda para el segundo pase.
 - El PDF y el CSV los arma una pieza común de E16.
 
 ## Alcance
@@ -32,22 +32,22 @@
 ## H2 — Primer pase: plata de clientes sin registro
 **CA:** Dado un hecho con plata de clientes, cuando ocurre, entonces mayor y billetera dicen lo mismo, una sola vez.
 **DoD:** los cinco puntos de la regla 91.6 por hecho; revisión de R1; un PR por hecho.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS
 
 ### H2.S1 — Un PR chico por hecho
-**CA:** cada uno se aprueba y se fusiona solo. **DoD:** abajo. **Estado:** EN CURSO
+**CA:** cada uno se aprueba y se fusiona solo. **DoD:** abajo. **Estado:** A MEDIAS
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | `-h2` · Comisión devengada entra al mayor | El evento real de `tarifas` queda REGISTRADO con el plan sembrado, y devuelto deja cero | `integrationTest --tests '*Comision*' --tests '*Matriz*'` | EN CURSO |
-| H2.S1.M2 | `-h4` · La entrega baja la billetera del grupo | Cuota, entrega y reembolso: no se paga con plata entregada | `integrationTest --tests '*EntregaEnBilletera*'` | EN CURSO |
-| H2.S1.M3 | `-h4` · Entregas viejas completadas sin editar | Una entrega con asiento y sin movimiento se completa una vez | la misma | EN CURSO |
-| H2.S1.M4 | `-h3` · Período puesto por la base; un mes cerrado no recibe nada | Prueba con cierre simultáneo, en los dos órdenes | `integrationTest --tests '*CU24Periodo*'` | EN CURSO |
-| H2.S1.M5 | `-h3` · Cierre y balance suman los asientos viejos; no se cierra con huecos | Totales por fecha y R-CTB-13 | la misma, y `:servicios:erp:integrationTest` | EN CURSO |
-| H2.S1.M6 | `-h6` · Asientos de negocios encendidos, o el servicio no arranca | Guardia y compose | `test --tests '*GuardiaDeAsientosDeSocios*'` | EN CURSO |
-| H2.S1.M7 | `-h7` · La cuota por QR reembolsada vuelve al saldo de la persona | Asiento y movimiento, una vez | `integrationTest --tests '*Reembolso*'` | EN CURSO |
+| H2.S1.M1 | `-h2` · Comisión devengada entra al mayor | El evento real de `tarifas` queda REGISTRADO con el plan sembrado, y devuelto deja cero | `integrationTest --tests '*Comision*' --tests '*Matriz*'` | A MEDIAS |
+| H2.S1.M2 | `-h4` · La entrega baja la billetera del grupo | Cuota, entrega y reembolso: no se paga con plata entregada | `integrationTest --tests '*EntregaEnBilletera*'` | A MEDIAS |
+| H2.S1.M3 | `-h4` · Entregas viejas completadas sin editar | Una entrega con asiento y sin movimiento se completa una vez | la misma | A MEDIAS |
+| H2.S1.M4 | `-h3` · Período puesto por la base; un mes cerrado no recibe nada | Prueba con cierre simultáneo, en los dos órdenes | `integrationTest --tests '*CU24Periodo*'` | A MEDIAS |
+| H2.S1.M5 | `-h3` · Cierre y balance suman los asientos viejos; no se cierra con huecos | Totales por fecha y R-CTB-13 | la misma, y `:servicios:erp:integrationTest` | A MEDIAS |
+| H2.S1.M6 | `-h6` · Asientos de negocios encendidos, o el servicio no arranca | Guardia y compose | `test --tests '*GuardiaDeAsientosDeSocios*'` | A MEDIAS |
+| H2.S1.M7 | `-h7` · La cuota por QR reembolsada vuelve al saldo de la persona | Asiento y movimiento, una vez | `integrationTest --tests '*Reembolso*'` | A MEDIAS |
 | H2.S1.M8 | `aportes` dice EJECUTADO solo cuando la plata se movió | Aprobado sin devolver no figura ejecutado | pruebas de `aportes` y `nucleo-financiero` | TODO |
-| H2.S1.M9 | Transferencia entre personas, sobre la versión de E11 | Un asiento por transferencia, con auxiliar | `integrationTest --tests '*Transferencia*'` | TODO |
+| H2.S1.M9 | Transferencia entre personas, propia, con la regla de E11 (`-h5`) | Un asiento por transferencia, sostenido por la base | `integrationTest --tests '*Transferencia*'` | A MEDIAS |
 
 ## H2b — Segundo pase: motor de reglas en datos
 **CA:** Dado un hecho económico, cuando llega, entonces sus cuentas salen de datos versionados y no del código.
