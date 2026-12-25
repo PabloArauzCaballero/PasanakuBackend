@@ -6,11 +6,18 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** Condicion 133 · lo que Tesoreria ve de los retiros que esperan, con el rol real de la base. */
 class CU11RetirosPendientesTest extends BaseConRolReal {
+
+    /** La lista es de todos: los que dejaron otras pruebas cambiarian el orden y las paginas. */
+    @BeforeEach
+    void sinRetirosDeOtrasPruebas() {
+        dslFixtura.execute("DELETE FROM nucleo_financiero.orden_retiro");
+    }
 
     private Http pendientes(String filtro, String... permisos) {
         return pedirComo(fixtura.usuario(), "TESORERIA", get("/contabilidad/retiros-pendientes" + filtro), permisos);

@@ -12,12 +12,12 @@
 - Ambigüedades: ninguna.
 
 ## H1 — Lo que espera, a la vista
-**CA:** Dado un retiro sin terminar, cuando un operador con AUDITORIA_LEER abre la lista, entonces lo ve con sus horas de espera. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** Dado un retiro sin terminar, cuando un operador con AUDITORIA_LEER abre la lista, entonces lo ve con sus horas de espera. **DoD:** los de abajo. **Estado:** HECHO
 
 ### H1.S1 — La lectura
-**CA:** sin nombres, cuentas ni destino. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** sin nombres, cuentas ni destino. **DoD:** los de abajo. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | La ruta | Del que más espera al más nuevo, de a páginas; una persona recibe 403 | `*CU11RetirosPendientes*` | TODO |
-| H1.S1.M2 | El de un negocio | Aparece al pedirse y deja de verse al pagarse | `*CU149RetiroALaVista*` | TODO |
-| H1.S1.M3 | Regresión | 0 fallas | cinco corredores y `testBarrido` | TODO |
+| H1.S1.M1 | La ruta | Del que más espera al más nuevo, de a páginas; una persona recibe 403 | `*CU11RetirosPendientes*` | HECHO |
+| H1.S1.M2 | El de un negocio | Aparece al pedirse y deja de verse al pagarse | `*CU149RetiroALaVista*` | HECHO |
+| H1.S1.M3 | Regresión | 0 fallas | cinco corredores y `testBarrido` | HECHO |

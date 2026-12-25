@@ -15,12 +15,16 @@ import org.junit.jupiter.api.Test;
 /** Condicion 133 · el retiro de un negocio que quedo esperando se ve en la lista de Tesoreria, y deja de verse al pagarse. */
 class CU149RetiroALaVistaTest extends BaseDeRetiroDeSocio {
 
-    private List<ConsultarRetirosPendientes.Espera> esperan() {
+    /** La espera de esa orden: la base la comparten otras pruebas, que dejan sus propios retiros. */
+    private List<ConsultarRetirosPendientes.Espera> espera(UUID orden) {
         var consulta =
                 new ConsultarRetirosPendientes(new Datos(dsl), new RetirosPendientesRepositorio(), Reloj.delSistema());
         return transaccion
                 .execute(t -> consulta.listar(100, Optional.empty(), Optional.empty(), sistema))
-                .items();
+                .items()
+                .stream()
+                .filter(e -> e.retiro().ordenId().equals(orden))
+                .toList();
     }
 
     @Test
@@ -29,8 +33,7 @@ class CU149RetiroALaVistaTest extends BaseDeRetiroDeSocio {
         cuentaLista();
         UUID orden = retirar("300.00", UUID.randomUUID().toString()).salida().ordenRetiroId();
 
-        assertThat(esperan()).singleElement().satisfies(e -> {
-            assertThat(e.retiro().ordenId()).isEqualTo(orden);
+        assertThat(espera(orden)).singleElement().satisfies(e -> {
             assertThat(e.retiro().deNegocio()).isTrue();
             assertThat(e.retiro().estado()).isEqualTo("AUTORIZADA");
             assertThat(e.retiro().neto().monto()).isEqualByComparingTo("300.00");
@@ -38,10 +41,10 @@ class CU149RetiroALaVistaTest extends BaseDeRetiroDeSocio {
         });
 
         transaccion.execute(t -> retiroCU.instruirPago(orden, sistema));
-        assertThat(esperan())
+        assertThat(espera(orden))
                 .singleElement()
                 .satisfies(e -> assertThat(e.retiro().estado()).isEqualTo("EN_PROCESO"));
         transaccion.execute(t -> retiroCU.confirmarPago(orden, sistema));
-        assertThat(esperan()).isEmpty();
+        assertThat(espera(orden)).isEmpty();
     }
 }
