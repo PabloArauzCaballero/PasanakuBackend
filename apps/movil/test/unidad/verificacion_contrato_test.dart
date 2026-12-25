@@ -27,12 +27,21 @@ class _Gateway implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-Future<void> _montar(WidgetTester tester, Map<String, Object?> cuerpo) async {
+Future<void> _montar(
+  WidgetTester tester,
+  Map<String, Object?> cuerpo, {
+  Uri? descarga,
+  Future<bool> Function(Uri)? abrir,
+}) async {
   final dio = Dio(BaseOptions(baseUrl: 'http://gateway.test'))
     ..httpClientAdapter = _Gateway(cuerpo);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [dioProvider.overrideWithValue(dio)],
+      overrides: [
+        dioProvider.overrideWithValue(dio),
+        direccionDeDescargaProvider.overrideWithValue(descarga),
+        if (abrir != null) abrirDescargaProvider.overrideWithValue(abrir),
+      ],
       child: const MaterialApp(
         home: CapaDeAvisoDeContrato(child: Text('contenido')),
       ),
@@ -61,5 +70,72 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await _montar(tester, {'servicio': 'gateway', 'estado': 'en linea'});
     expect(aviso, findsNothing);
+  });
+
+  final apk = Uri.parse('https://descarga.test/app');
+  final boton = find.widgetWithText(TextButton, 'Actualizar');
+
+  testWidgets('con dirección de descarga, el botón la abre', (tester) async {
+    Uri? abierta;
+    await _montar(
+      tester,
+      {'contrato': 'otro'},
+      descarga: apk,
+      abrir: (uri) async {
+        abierta = uri;
+        return true;
+      },
+    );
+    await tester.tap(boton);
+    await tester.pumpAndSettle();
+    expect(abierta, apk);
+    expect(aviso, findsOneWidget);
+    expect(find.text('contenido'), findsOneWidget);
+  });
+
+  testWidgets('si la descarga no abre, muestra la dirección y no tapa la app', (
+    tester,
+  ) async {
+    for (final falla in <Future<bool> Function(Uri)>[
+      (_) async => false,
+      (_) async => throw StateError('sin navegador'),
+    ]) {
+      await _montar(tester, {'contrato': 'otro'}, descarga: apk, abrir: falla);
+      await tester.tap(boton);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('$apk'), findsOneWidget);
+      expect(find.text('contenido'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets(
+    'sin dirección de descarga no ofrece un botón que no lleva a nada',
+    (tester) async {
+      await _montar(tester, {'contrato': 'otro'});
+      expect(aviso, findsOneWidget);
+      expect(boton, findsNothing);
+    },
+  );
+
+  testWidgets('con letra al 200 % en un teléfono angosto deja ver la app', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 480);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _montar(
+      tester,
+      {'contrato': 'otro'},
+      descarga: apk,
+      abrir: (_) async => false,
+    );
+    await tester.ensureVisible(boton);
+    await tester.tap(boton);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('$apk'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('contenido')).dy, lessThan(480 / 2));
   });
 }
