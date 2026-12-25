@@ -25,7 +25,7 @@ Control: iconos donde corresponden · nada cortado ni desbordado a 360 · estado
 | Tableros · Armar un tablero | E16 | **SÍ**. No frena: entra si llega | 60294bd29 (`-h26`), que no está en `dev` |
 | Tableros · Ver y compartir un tablero propio | E16 | **SÍ**. No frena: entra si llega | 60294bd29 (`-h26`), que no está en `dev` |
 | Tableros · Catálogo de datos | E16 | **SÍ**. «Esquemas», mirada a 360 y 1280, claro y oscuro | `dev` 9c52b00de |
-| Tableros · Ficha de una tabla y «Configurar tabla» | E16 | **SÍ**, según E16, a 360 y 1280, claro y oscuro: ofrece volver si la tabla no está, y las partes ya no se tocan. Falta R6 | 16b8adbb6, que no está en `dev` |
+| Tableros · Ficha de una tabla y «Configurar tabla» | E16 | **SÍ**, según E16, a 360 y 1280, claro y oscuro: ofrece volver si la tabla no está, y las partes ya no se tocan. Falta R3 | 16b8adbb6, que no está en `dev` |
 | Tableros · Inicio (`/tablero`) | E16 | **SÍ** | `dev` 9c52b00de |
 | Soporte · Bandeja de tickets | E5 | **SÍ** | 46ba50976 (`-h24`), encima de #983; no está en `dev` |
 | Soporte · Ficha del ticket | E5 | **SÍ**. No miró los diálogos Resolver, Cerrar y Cambiar prioridad | 46ba50976 (`-h24`), encima de #983; no está en `dev` |
