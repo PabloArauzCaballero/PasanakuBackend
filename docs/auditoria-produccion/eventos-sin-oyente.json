@@ -1,5 +1,7 @@
 {
  "informativos": {
+  "garantia.disolucion_cancelada": "Rastro de quién canceló una disolución que solo estaba calculada (CU-67): no movió plata y nadie tiene que actuar.",
+  "garantia.reemplazo_cancelado": "Rastro de quién canceló un reemplazo sin ejecutar (CU-66): el cupo no cambió y nadie tiene que actuar.",
   "notificaciones.campana_push_actualizada": "Rastro de quién cambió el estado de una campaña (CU-180). El envío lo hace el trabajo del propio servicio leyendo su tabla (CU-181), no este evento.",
   "notificaciones.politica_de_avisos_cambiada": "Rastro de quién propuso, aprobó o rechazó la política de avisos (CU-181). La política se lee de la base en cada envío; nadie tiene que actuar.",
   "grupos.cupo_traspasado": "El efecto en otros servicios viaja por grupos.turnos_asignados, que entregas escucha (CU64TraspasarCupo).",
@@ -217,6 +219,10 @@
   }
  },
  "oyentes_sin_emisor": {
+  "notificaciones.alarmas_sin_revisar": {
+   "duena": "E6 · notificaciones",
+   "que_falta": "Lo emite una rama de E6 que todavía no entró. El oyente (identidad, condición 173) espera: avisa por correo a los superusuarios de sistemas."
+  },
   "aportes.pago_sin_aplicar": {
    "duena": "E1 · aportes",
    "que_falta": "Lo emite una rama de E1 que todavía no entró. El oyente espera: avisa que un pago entró y no se pudo aplicar."

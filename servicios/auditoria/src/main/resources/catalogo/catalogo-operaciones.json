@@ -27847,7 +27847,7 @@
     "modulo": "garantia",
     "cu": null,
     "proposito": "Proponer el reemplazo de un participante moroso",
-    "explicacionNegocio": "La deuda del saliente NO se le traslada al entrante salvo que este la asuma expresamente: nadie entra a un grupo a pagar lo que otro dejo sin decirselo. Lo que no asume queda como deuda del saliente — perdonarla se la cobraria a los demas.",
+    "explicacionNegocio": "Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU66-09.\nLa deuda del saliente NO se le traslada al entrante salvo que este la asuma expresamente: nadie entra a un grupo a pagar lo que otro dejo sin decirselo. Lo que no asume queda como deuda del saliente — perdonarla se la cobraria a los demas.",
     "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `proponerReemplazo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -28004,7 +28004,7 @@
     "modulo": "garantia",
     "cu": null,
     "proposito": "Aprobar el reemplazo — lo decide el grupo",
-    "explicacionNegocio": "Aprobar el reemplazo — lo decide el grupo",
+    "explicacionNegocio": "Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU66-09.",
     "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `aprobarReemplazo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -28103,7 +28103,7 @@
     "modulo": "garantia",
     "cu": null,
     "proposito": "Ejecutar el reemplazo aprobado",
-    "explicacionNegocio": "Ejecutar el reemplazo aprobado",
+    "explicacionNegocio": "Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU66-09.",
     "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `ejecutarReemplazo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -28232,6 +28232,230 @@
     }
   },
   {
+    "id": "garantia-cancelarReemplazo",
+    "servicio": "garantia",
+    "metodo": "POST",
+    "ruta": "/garantia/reemplazos/{reemplazoId}/cancelacion",
+    "operationId": "cancelarReemplazo",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Cancelar un reemplazo que no se ejecuto",
+    "explicacionNegocio": "Funciona aunque pedir, aprobar y ejecutar todavia no esten disponibles. Repetirla devuelve lo mismo. Si ya se ejecuto, AP-CU66-12.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `cancelarReemplazo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "fondo_garantia",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `fondo_garantia` al invocar `cancelarReemplazo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_cancelarReemplazo",
+      "campos": [
+        {
+          "nombre": "reemplazoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro reemplazoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaCancelacion",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CANCELADA, FALLIDO",
+          "descripcion": "FALLIDO en un reemplazo; CANCELADA en una disolucion"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "reemplazoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "CANCELADA"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Cancelado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El grupo no lo administra quien llama, o el recurso no existe. La misma respuesta.",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "No se pudo confirmar quien administra el grupo. Nada cambio; es reintentable.",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-consultarReemplazoYDisolucion",
+    "servicio": "garantia",
+    "metodo": "GET",
+    "ruta": "/garantia/grupos/{grupoId}/reemplazo-y-disolucion",
+    "operationId": "consultarReemplazoYDisolucion",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Los reemplazos y la disolucion que el grupo ya inicio",
+    "explicacionNegocio": "Para quien administra el grupo: que hay iniciado y si se puede cancelar. Sin personas ni importes.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `consultarReemplazoYDisolucion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "fondo_garantia",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `fondo_garantia` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "reemplazo_participante",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `reemplazo_participante` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "candidato_reemplazo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `candidato_reemplazo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarReemplazoYDisolucion",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ReemplazoYDisolucion",
+      "campos": [
+        {
+          "nombre": "habilitado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Si hoy se puede pedir y ejecutar"
+        },
+        {
+          "nombre": "iniciados",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo iniciados de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "habilitado": true,
+      "iniciados": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Lo iniciado; los reemplazos mas nuevos primero, hasta 50",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El grupo no lo administra quien llama, o el recurso no existe. La misma respuesta.",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "No se pudo confirmar quien administra el grupo. Nada cambio; es reintentable.",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "garantia-iniciarDisolucion",
     "servicio": "garantia",
     "metodo": "POST",
@@ -28240,7 +28464,7 @@
     "modulo": "garantia",
     "cu": null,
     "proposito": "Calcular la disolucion anticipada del grupo",
-    "explicacionNegocio": "Es el peor momento posible: unos ya cobraron y otros no, y todos pusieron. La posicion de cada uno es lo aportado menos lo recibido. Repartir sin mirar eso le devolveria a quien ya cobro lo mismo que a quien nunca cobro.",
+    "explicacionNegocio": "Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU67-07.\nEs el peor momento posible: unos ya cobraron y otros no, y todos pusieron. La posicion de cada uno es lo aportado menos lo recibido. Repartir sin mirar eso le devolveria a quien ya cobro lo mismo que a quien nunca cobro.",
     "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `iniciarDisolucion`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -28414,7 +28638,7 @@
     "modulo": "garantia",
     "cu": null,
     "proposito": "Cerrar la disolucion",
-    "explicacionNegocio": "La cuenta del grupo cierra EN CERO (R-GRP-13). Un grupo disuelto con saldo es plata de alguien que quedo sin dueno.",
+    "explicacionNegocio": "Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU67-07.\nLa cuenta del grupo cierra EN CERO (R-GRP-13). Un grupo disuelto con saldo es plata de alguien que quedo sin dueno.",
     "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `cerrarDisolucion`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -28508,6 +28732,113 @@
         "codigo": "HTTP_503",
         "http": 503,
         "condicion": "`grupos` no respondio y no se pudo confirmar quien administra el grupo (AP-CU67-06). Falla cerrado, nada cambio; es reintentable (cabecera Retry-After).",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-cancelarDisolucion",
+    "servicio": "garantia",
+    "metodo": "POST",
+    "ruta": "/garantia/disoluciones/{disolucionId}/cancelacion",
+    "operationId": "cancelarDisolucion",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Cancelar una disolucion que no se cerro",
+    "explicacionNegocio": "Funciona aunque pedir, aprobar y ejecutar todavia no esten disponibles. Repetirla devuelve lo mismo. Si ya se ejecuto, AP-CU67-09.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `cancelarDisolucion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "fondo_garantia",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `fondo_garantia` al invocar `cancelarDisolucion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_cancelarDisolucion",
+      "campos": [
+        {
+          "nombre": "disolucionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro disolucionId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaCancelacion",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CANCELADA, FALLIDO",
+          "descripcion": "FALLIDO en un reemplazo; CANCELADA en una disolucion"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "disolucionId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "CANCELADA"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Cancelado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El grupo no lo administra quien llama, o el recurso no existe. La misma respuesta.",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "No se pudo confirmar quien administra el grupo. Nada cambio; es reintentable.",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -30830,6 +31161,109 @@
     }
   },
   {
+    "id": "grupos-cancelarAcuerdo",
+    "servicio": "grupos",
+    "metodo": "POST",
+    "ruta": "/acuerdos/{acuerdoId}/cancelacion",
+    "operationId": "cancelarAcuerdo",
+    "modulo": "grupos",
+    "cu": null,
+    "proposito": "Cancelar una votación abierta",
+    "explicacionNegocio": "Solo quien la propuso o quien administra el grupo. Funciona aunque lo que se vota todavía no esté disponible. Repetirla devuelve lo mismo.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `cancelarAcuerdo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "acuerdo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `acuerdo` al invocar `cancelarAcuerdo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_cancelarAcuerdo",
+      "campos": [
+        {
+          "nombre": "acuerdoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro acuerdoId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaAcuerdo",
+      "campos": [
+        {
+          "nombre": "acuerdoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo acuerdoId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "acuerdoId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "acuerdoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Votación cancelada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "grupos-solicitarRetiro",
     "servicio": "grupos",
     "metodo": "POST",
@@ -31090,7 +31524,7 @@
     "modulo": "grupos",
     "cu": null,
     "proposito": "Traspasar un cupo a otro participante",
-    "explicacionNegocio": "Lo ejecuta quien tiene el cupo, con la votacion del grupo APROBADA sobre ese cupo (acuerdo TRASPASO_CUPO con referenciaAfectadaId = cupoId; siempre se exige, decision 2026-10-30). El acuerdo se usa una sola vez.\nEl TURNO no se toca: la posicion en el calendario es del cupo, no de la persona. Si se moviera, traspasar seria una forma de adelantar el propio turno y el orden por calificacion dejaria de significar nada.\nY la deuda no viaja con el cupo: las obligaciones vencidas se quedan con quien las genero. Sin eso, un cupo seria una forma de venderle a alguien la deuda de otro.",
+    "explicacionNegocio": "Todavia no esta disponible: apagado por omision (TRASPASO_DE_CUPO_HABILITADO), responde 422 AP-CU64-08.\nLo ejecuta quien tiene el cupo, con la votacion del grupo APROBADA sobre ese cupo (acuerdo TRASPASO_CUPO con referenciaAfectadaId = cupoId; siempre se exige, decision 2026-10-30). El acuerdo se usa una sola vez.\nEl TURNO no se toca: la posicion en el calendario es del cupo, no de la persona. Si se moviera, traspasar seria una forma de adelantar el propio turno y el orden por calificacion dejaria de significar nada.\nY la deuda no viaja con el cupo: las obligaciones vencidas se quedan con quien las genero. Sin eso, un cupo seria una forma de venderle a alguien la deuda de otro.",
     "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `traspasarCupo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -32891,6 +33325,13 @@
           "descripcion": "Quien consulta ya es integrante ACTIVO y no acepto la version vigente del reglamento (la nueva que publica `iniciarGrupo` al achicar). La acepta con `firmarReglamentoDelGrupo` enviando `reglamento.hash`. Distinto de `debeFirmar`, que es la primera firma de quien fue aceptado y todavia tiene el cupo RESERVADO."
         },
         {
+          "nombre": "traspasoDisponible",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si hoy se puede ceder el cupo (CU-64). Si no viene, es que no."
+        },
+        {
           "nombre": "etapaMinima",
           "tipo": [
             "string",
@@ -32959,6 +33400,7 @@
       "soyOrganizador": true,
       "debeFirmar": true,
       "reglamentoPendienteDeAceptar": true,
+      "traspasoDisponible": true,
       "etapaMinima": "valor",
       "minimoParaIniciar": 1,
       "puedoIniciar": true,
@@ -34193,6 +34635,100 @@
     }
   },
   {
+    "id": "identidad-avisarASuperusuarios",
+    "servicio": "identidad",
+    "metodo": "POST",
+    "ruta": "/identidad/avisos/superusuarios",
+    "operationId": "avisarASuperusuarios",
+    "modulo": "identidad",
+    "cu": null,
+    "proposito": "[CONTRATO · SOLO SERVICIO] Manda un correo a los superusuarios de sistemas por las alarmas criticas",
+    "explicacionNegocio": "La pide el evaluador de alarmas. Exige ALARMA_EMITIR. Un pedido es un solo correo por persona, con todas las alarmas juntas. Solo viajan el codigo y la situacion: el texto lo pone la plantilla, sin importes ni datos de personas. Destinatarios: quienes tienen hoy SUPER_ADMIN, ADMIN_PLATAFORMA o SYSTEMS_ADMIN con la cuenta activa. 202 quiere decir aceptado, no entregado. Repetir la clave no manda otro correo. La misma clave con otras alarmas se rechaza. Tiene su propio tope por dia, contado en correos, y no usa el cupo de los codigos ni el de los avisos a las personas.",
+    "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `avisarASuperusuarios`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "identidad",
+        "tabla": "usuario",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `usuario` al invocar `avisarASuperusuarios`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaAvisoDeAlarmas",
+      "campos": [
+        {
+          "nombre": "alarmas",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo alarmas de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "alarmas": [
+        {}
+      ]
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 202,
+        "condicion": "Aceptado, o ya lo estaba con esa clave",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ALARMA_EMITIR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_429",
+        "http": 429,
+        "condicion": "Se llego al tope de correos de alarmas del dia (AP-LIM-01), con Retry-After",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Alta de la persona, verificación de identidad y activación",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "identidad-solicitarVerificacionCorreo",
     "servicio": "identidad",
     "metodo": "POST",
@@ -34214,6 +34750,14 @@
         "tabla": "usuario",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `usuario` al invocar `solicitarVerificacionCorreo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `solicitarVerificacionCorreo`.",
         "principal": true,
         "auditoria": false
       },
@@ -34288,6 +34832,14 @@
         "tabla": "usuario",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `usuario` al invocar `confirmarVerificacionCorreo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `confirmarVerificacionCorreo`.",
         "principal": true,
         "auditoria": false
       },
@@ -37222,7 +37774,9 @@
         "nombres": "Ejemplo de texto",
         "apellidos": "Ejemplo de texto",
         "telefono": "Ejemplo de texto",
-        "correo": "Ejemplo de texto"
+        "correo": "Ejemplo de texto",
+        "fechaNacimiento": "2026-10-20",
+        "edad": 1
       }
     ],
     "decisiones": [
@@ -37288,6 +37842,14 @@
         "tabla": "usuario",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `usuario` al invocar `comprobarVerificacionDeCorreo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `comprobarVerificacionDeCorreo`.",
         "principal": true,
         "auditoria": false
       },
@@ -40035,6 +40597,12 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU08-19",
+        "http": null,
+        "condicion": "SIN_SUPERUSUARIOS · AP-CU08-20 CLAVE_DE_OTRAS_ALARMAS",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU08-10",
         "http": null,
         "condicion": "CUENTA_NO_ACTIVA · AP-CU08-17 INVITACION_YA_USADA · AP-CU08-18 ESPERAR_PARA_REENVIAR",
@@ -40524,6 +41092,12 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU08-19",
+        "http": null,
+        "condicion": "SIN_SUPERUSUARIOS · AP-CU08-20 CLAVE_DE_OTRAS_ALARMAS",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -46869,6 +47443,14 @@
       },
       {
         "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `invitarUsuarioDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -47022,6 +47604,14 @@
         "tabla": "tope_de_consulta",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `buscarPersonaParaSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `buscarPersonaParaSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -47185,6 +47775,14 @@
       },
       {
         "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `consultarAccesosDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -47283,6 +47881,14 @@
         "tabla": "tope_de_consulta",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `reenviarInvitacionDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `reenviarInvitacionDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -47414,6 +48020,14 @@
         "tabla": "tope_de_consulta",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `tope_de_consulta` al invocar `revocarAccesoDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "identidad",
+        "tabla": "envio_de_correo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `envio_de_correo` al invocar `revocarAccesoDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -50551,6 +51165,8 @@
         "nombreCompleto": "Ejemplo de texto",
         "telefono": "Ejemplo de texto",
         "correo": "Ejemplo de texto",
+        "fechaNacimiento": "2026-10-20",
+        "edad": 1,
         "documento": "Ejemplo de texto",
         "estado": "PENDIENTE",
         "iniciadaEn": "2026-10-20T14:30:00Z",
@@ -50844,6 +51460,20 @@
           "descripcion": "Correo declarado por la persona para contacto del operador de verificacion. Ausente en cuentas antiguas sin correo."
         },
         {
+          "nombre": "fechaNacimiento",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La que declaro la persona, para compararla con el documento. Ausente si no consta."
+        },
+        {
+          "nombre": "edad",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Anos cumplidos hoy en La Paz, calculados por el servidor. Negativa si la fecha es futura."
+        },
+        {
           "nombre": "documento",
           "tipo": "string",
           "requerido": false,
@@ -50911,6 +51541,8 @@
       "nombreCompleto": "Ejemplo de texto",
       "telefono": "Ejemplo de texto",
       "correo": "Ejemplo de texto",
+      "fechaNacimiento": "2026-10-20",
+      "edad": 1,
       "documento": "Ejemplo de texto",
       "estado": "PENDIENTE",
       "iniciadaEn": "2026-10-20T14:30:00Z",

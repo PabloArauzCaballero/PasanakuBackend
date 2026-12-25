@@ -71,7 +71,8 @@ abstract class BaseDeReplicasDeIdentidad {
 
     protected static Replica replica(Reloj reloj) {
         var correo = new CorreoEnMemoria();
-        var factor = new DesafioLocal(correo, new CodigosDeDesafioEnBase(dsl, new SecretoDeInvitacion(PEPPER)), reloj);
+        var factor = new DesafioLocal(
+                correo, new CodigosDeDesafioEnBase(dsl, new SecretoDeInvitacion(PEPPER)), new CupoLibre(), reloj);
         var stepUp = new CU04StepUp(
                 new Datos(dsl),
                 accesos,

@@ -37,6 +37,9 @@ def estados_sin_resolver(raiz: pathlib.Path) -> list[str]:
 
 def main() -> int:
     raiz = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else R / "apps/backoffice/src/app"
+    if not any(raiz.rglob("*.ts")):
+        print(f"  FALLA · no hay pantallas en {raiz}: este control no miró nada")
+        return 1
     h = estados_sin_resolver(raiz)
     print(f"  {'OK   ' if not h else 'FALLA'} · pantallas con datos de red resuelven los cuatro estados {h[:5] or ''}")
     return 1 if h else 0

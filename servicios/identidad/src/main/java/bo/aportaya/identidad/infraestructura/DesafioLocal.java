@@ -2,11 +2,16 @@ package bo.aportaya.identidad.infraestructura;
 
 import bo.aportaya.identidad.dominio.puertos.CodigosDeDesafio;
 import bo.aportaya.identidad.dominio.puertos.CorreoDeVerificacion;
+import bo.aportaya.identidad.dominio.puertos.CupoDeCorreos;
+import bo.aportaya.identidad.dominio.puertos.CupoDeCorreos.Lugar;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.security.SecureRandom;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -34,15 +39,19 @@ public class DesafioLocal implements DesafioDeFactor {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(DesafioLocal.class);
     private static final Duration VIGENCIA = Duration.ofMinutes(10);
+    private static final Duration ENTRE_ENVIOS = Duration.ofSeconds(60);
+
     private static final int DIGITOS = 6;
     private static final String CORREO = "CORREO";
 
     private final SecureRandom azar = new SecureRandom();
     private final CorreoDeVerificacion correo;
     private final CodigosDeDesafio codigos;
+    private final CupoDeCorreos cupo;
     private final Reloj reloj;
 
-    public DesafioLocal(CorreoDeVerificacion correo, CodigosDeDesafio codigos, Reloj reloj) {
+    public DesafioLocal(CorreoDeVerificacion correo, CodigosDeDesafio codigos, CupoDeCorreos cupo, Reloj reloj) {
+        this.cupo = cupo;
         this.correo = correo;
         this.codigos = codigos;
         this.reloj = reloj;
@@ -65,25 +74,59 @@ public class DesafioLocal implements DesafioDeFactor {
         if (!CORREO.equals(tipoDeFactor)) {
             return emitir(usuarioId, tipoDeFactor);
         }
+        // El ingreso no dice si el codigo salio: lo pregunta aparte (entregaPorCorreoConfirmada).
+        return Optional.ofNullable(mandar(usuarioId, destino, () -> cupo.paraIngresar(usuarioId))
+                        .id())
+                .orElseGet(UUID::randomUUID);
+    }
+
+    @Override
+    public Emision emitirPorCorreo(UUID usuarioId, String destino, boolean deDinero) {
+        return mandar(
+                usuarioId,
+                destino,
+                () -> deDinero ? cupo.paraConfirmarDinero(usuarioId) : cupo.paraIngresar(usuarioId));
+    }
+
+    private Emision mandar(UUID usuarioId, String destino, Supplier<Lugar> pedirLugar) {
+        Instant ahora = reloj.ahora();
+        if (destino == null || destino.isBlank()) {
+            BITACORA.warn("codigo por correo sin destino para el usuario {}: no se envio", usuarioId);
+            return Emision.noSalio(ahora);
+        }
+        // Un minuto entre un correo y el siguiente, salvo que el codigo se haya usado bien: errarlo no compra otro
+        // correo. El que esta vivo sigue sirviendo y no se cambia por uno que no va a llegar.
+        Optional<Instant> proximo = codigos.ultimoSinUsar(usuarioId)
+                .map(ultimo -> ultimo.plus(ENTRE_ENVIOS))
+                .filter(ahora::isBefore);
+        if (proximo.isPresent()) {
+            return elQueHaya(usuarioId, ahora, proximo.get());
+        }
+        Lugar lugar = pedirLugar.get();
+        if (!lugar.hay()) {
+            BITACORA.warn("codigo por correo sin lugar en el cupo ({}) para el usuario {}", lugar.motivo(), usuarioId);
+            return elQueHaya(usuarioId, ahora, lugar.desde().toInstant());
+        }
         String codigo = "%06d".formatted(azar.nextInt(1_000_000));
         UUID id = guardar(usuarioId, codigo);
-        if (destino == null || destino.isBlank()) {
-            codigos.descartar(usuarioId, reloj.ahora());
-            BITACORA.warn("desafio {} por correo sin destino: no se envio", id);
-            return id;
-        }
         try {
             correo.enviarCodigoDeAcceso(destino, codigo, VIGENCIA);
-            codigos.marcarEntregado(usuarioId, reloj.ahora());
         } catch (RuntimeException fallo) {
             // Solo el tipo de la falla: el mensaje del proveedor puede traer el destino.
+            cupo.devolver(lugar.reserva(), fallo);
             codigos.descartar(usuarioId, reloj.ahora());
             BITACORA.warn(
                     "desafio {} por correo no se pudo enviar ({})",
                     id,
                     fallo.getClass().getSimpleName());
+            return Emision.noSalio(ahora);
         }
-        return id;
+        codigos.marcarEntregado(usuarioId, reloj.ahora());
+        return Emision.salio(id);
+    }
+
+    private Emision elQueHaya(UUID usuarioId, Instant ahora, Instant desde) {
+        return codigos.entregado(usuarioId, ahora) ? Emision.salio(UUID.randomUUID()) : Emision.noSalio(desde);
     }
 
     @Override

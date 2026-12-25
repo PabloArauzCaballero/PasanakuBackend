@@ -19,8 +19,11 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Los correos que salieron en las ultimas 24 horas y si entra uno mas. Google cuenta una ventana que se corre, no el dia del
  * calendario, y corta el envio de TODA la casilla hasta 24 horas: por eso el tope se cuida aca, antes de llegar al suyo.
  *
- * <p>{@code reservado} es la parte que solo usa la seguridad de la cuenta. Ahi entran tambien los codigos de ingreso y las
- * invitaciones, que manda {@code identidad} por la misma casilla y este servicio no ve.
+ * <p>{@code reservado} es la parte que solo usa la seguridad de la cuenta. Los codigos de ingreso y las invitaciones los manda
+ * {@code identidad} por la misma casilla y los cuenta ella: los dos topes sumados quedan por debajo del de Google.
+ *
+ * <p>{@code paraAlarmas} es la parte de las alarmas del sistema: una alarma que va y viene no deja sin avisos a las personas, y
+ * un dia de muchos avisos no deja a nadie sin enterarse de una alarma.
  *
  * <p>El conteo se relee de la base cada {@link #VIGENCIA} y en el medio se suma lo propio: despacha una sola replica a la vez.
  */
@@ -39,8 +42,10 @@ public class CupoDeCorreo {
     private final Reloj reloj;
     private final int tope;
     private final int reservado;
+    private final int paraAlarmas;
     private final int avisoPorCiento;
     private int enviados;
+    private int alarmas;
     private Instant leidoEn = Instant.EPOCH;
 
     public CupoDeCorreo(
@@ -49,11 +54,16 @@ public class CupoDeCorreo {
             Reloj reloj,
             int tope,
             int reservado,
+            int paraAlarmas,
             int avisoPorCiento) {
-        if (tope < 1 || reservado < 0 || reservado >= tope || avisoPorCiento < 1 || avisoPorCiento > 100) {
-            throw new IllegalStateException(
-                    "aportaya.notificaciones.correo: tope-diario mayor que cero, reservado menor"
-                            + " que el tope y aviso-por-ciento entre 1 y 100");
+        if (tope < 1
+                || reservado < 0
+                || paraAlarmas < 1
+                || reservado + paraAlarmas >= tope
+                || avisoPorCiento < 1
+                || avisoPorCiento > 100) {
+            throw new IllegalStateException("aportaya.notificaciones.correo: tope-diario mayor que cero, reservado mas"
+                    + " alarmas (al menos una) menor que el tope y aviso-por-ciento entre 1 y 100");
         }
         this.datos = datos;
         this.transaccion = new TransactionTemplate(transacciones);
@@ -61,17 +71,25 @@ public class CupoDeCorreo {
         this.reloj = reloj;
         this.tope = tope;
         this.reservado = reservado;
+        this.paraAlarmas = paraAlarmas;
         this.avisoPorCiento = avisoPorCiento;
     }
 
     /** Lo de seguridad siempre se intenta: si de verdad no entra, lo dice Google. */
-    public synchronized boolean hayLugar(UUID envioId) {
+    public synchronized boolean hayLugar(PrioridadDelCorreo prioridad) {
         releer();
-        return prioridadDe(envioId) == PrioridadDelCorreo.SEGURIDAD || enviados < tope - reservado;
+        return switch (prioridad) {
+            case SEGURIDAD -> true;
+            case ALARMA -> alarmas < paraAlarmas;
+            default -> enviados - alarmas < tope - reservado - paraAlarmas;
+        };
     }
 
-    public synchronized void salioUno() {
+    public synchronized void salioUno(PrioridadDelCorreo prioridad) {
         enviados++;
+        if (prioridad == PrioridadDelCorreo.ALARMA) {
+            alarmas++;
+        }
     }
 
     /** Para la metrica: los de las ultimas 24 horas. */
@@ -85,20 +103,27 @@ public class CupoDeCorreo {
             return;
         }
         OffsetDateTime desde = ahora.minus(VENTANA).atOffset(ZoneOffset.UTC);
-        enviados = transaccion.execute(t -> datos.conContexto(sistema(), dsl -> dsl.fetchSingle(
+        var salieron = transaccion.execute(t -> datos.conContexto(
+                sistema(),
+                dsl -> dsl.fetchSingle(
                         """
-                        SELECT count(*)::int FROM notificaciones.envio_notificacion
-                         WHERE canal = 'CORREO' AND enviado_en > ?::timestamptz
+                        SELECT count(*)::int, count(*) FILTER (WHERE v.tipo = 'ALARMA_CRITICA_DEL_SISTEMA')::int
+                          FROM notificaciones.envio_notificacion e
+                          JOIN notificaciones.notificacion n ON n.id = e.notificacion_id
+                          JOIN notificaciones.evento_notificable v ON v.id = n.evento_id
+                         WHERE e.canal = 'CORREO' AND e.enviado_en > ?::timestamptz
                         """,
-                        desde)
-                .get(0, Integer.class)));
+                        desde)));
+        enviados = salieron.get(0, Integer.class);
+        alarmas = salieron.get(1, Integer.class);
         leidoEn = ahora;
         if (enviados * 100L >= (long) tope * avisoPorCiento) {
             LOG.warn("Tope diario de envios: van {} de {} en 24 horas (avisa al {} %)", enviados, tope, avisoPorCiento);
         }
     }
 
-    private PrioridadDelCorreo prioridadDe(UUID envioId) {
+    /** Se pregunta una vez, antes de mandar: despues de que el correo salio ya no puede fallar nada. */
+    public PrioridadDelCorreo prioridadDe(UUID envioId) {
         return transaccion.execute(t -> datos.conContexto(sistema(), dsl -> dsl.fetchOptional(
                         """
                         SELECT v.tipo, v.categoria, v.es_obligatorio

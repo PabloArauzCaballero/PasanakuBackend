@@ -61,6 +61,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/01_identidad_usuarios/evidencia_step_up_consumida.sql
 \ir 10_tablas/01_identidad_usuarios/desafio_step_up.sql
 \ir 10_tablas/01_identidad_usuarios/tope_de_consulta.sql
+\ir 10_tablas/01_identidad_usuarios/envio_de_correo.sql
 \ir 10_tablas/01_identidad_usuarios/solicitud_recuperacion_acceso.sql
 --    módulo 02 — Grupos, Cupos, Turnos y Gobernanza
 \ir 10_tablas/02_grupos_turnos/grupo.sql

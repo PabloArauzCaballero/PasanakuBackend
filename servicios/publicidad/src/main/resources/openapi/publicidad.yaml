@@ -3714,13 +3714,13 @@ components:
       additionalProperties: false
       required: [version]
       properties:
-        version: { type: integer, minimum: 0, description: La que trajo la ultima lectura }
+        version: { type: integer, minimum: 0, maximum: 2147483647, description: La que trajo la ultima lectura }
     EntradaEdicionDeExpediente:
       type: object
       additionalProperties: false
       required: [version, razonSocial, nit, matriculaSeprec, domicilioLegal, emailContacto]
       properties:
-        version: { type: integer, minimum: 0 }
+        version: { type: integer, minimum: 0, maximum: 2147483647 }
         razonSocial: { type: string, minLength: 2, maxLength: 150 }
         nit: { type: string, minLength: 5, maxLength: 15, pattern: '^\d{5,15}$' }
         matriculaSeprec: { type: string, minLength: 3, maxLength: 30 }
@@ -3746,7 +3746,7 @@ components:
       additionalProperties: false
       required: [version, beneficiarios]
       properties:
-        version: { type: integer, minimum: 0 }
+        version: { type: integer, minimum: 0, maximum: 2147483647 }
         beneficiarios: { type: array, minItems: 1, maxItems: 20, items: { $ref: '#/components/schemas/EntradaBeneficiarioFinal' } }
     BeneficiarioFinal:
       type: object
@@ -3781,7 +3781,7 @@ components:
       additionalProperties: false
       required: [version, nombre, descripcion, incluyeChat, incluyePublicidad, incluyeImportacion, todasLasCategorias, categorias, estado]
       properties:
-        version: { type: integer, minimum: 0 }
+        version: { type: integer, minimum: 0, maximum: 2147483647 }
         nombre: { type: string, minLength: 2, maxLength: 60 }
         descripcion: { type: string, minLength: 2, maxLength: 300 }
         maxProductos: { type: [integer, 'null'], minimum: 1, maximum: 1000000 }
@@ -3995,7 +3995,7 @@ components:
       required: [decision, version]
       properties:
         decision: { type: string, enum: [APROBAR, OBSERVAR, RECHAZAR] }
-        version: { type: integer, minimum: 0, description: 'La del expediente que se estaba mirando, documentos incluidos: si algo cambio desde entonces, 409 AP-CU143-13' }
+        version: { type: integer, minimum: 0, maximum: 2147483647, description: 'La del expediente que se estaba mirando, documentos incluidos: si algo cambio desde entonces, 409 AP-CU143-13' }
         motivo: { type: [string, 'null'], minLength: 5, maxLength: 500, description: Obligatorio en OBSERVAR y RECHAZAR; sin datos personales }
     ErrorDeCelda:
       type: object
@@ -4121,7 +4121,7 @@ components:
       additionalProperties: false
       required: [rol, version]
       properties:
-        version: { type: integer, minimum: 0 }
+        version: { type: integer, minimum: 0, maximum: 2147483647 }
         rol: { $ref: '#/components/schemas/PlantillaDeAcceso' }
         permisos: { type: array, maxItems: 40, uniqueItems: true, items: { $ref: '#/components/schemas/PermisoDelSocio' }, description: Solo con A_MEDIDA }
         todasLasSucursales: { type: boolean, default: true }

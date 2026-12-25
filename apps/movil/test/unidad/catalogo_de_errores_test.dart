@@ -48,6 +48,23 @@ void main() {
     });
   }
 
+  test('el tope de códigos del alta dice desde cuándo volver a intentar', () {
+    String texto(String codigo, DateTime? desde) => mensajeDe(
+      codigo,
+      estado: 422,
+      contexto: ContextoErrorApi.verificacionCorreo,
+      desde: desde,
+    );
+    final desde = DateTime(2026, 12, 26, 9, 5);
+    expect(texto('AP-CU01-15', desde), contains('desde el 26/12 a las 09:05'));
+    expect(texto('AP-CU01-15', desde), contains('compartida'));
+    expect(texto('AP-CU01-15', desde), contains('otra conexión'));
+    expect(texto('AP-CU01-16', desde), contains('desde el 26/12 a las 09:05'));
+    expect(texto('AP-CU01-16', null), contains('en unas horas'));
+    expect(desdeDelDetalle({'desde': 'no es una fecha'}), isNull);
+    expect(desdeDelDetalle(null), isNull);
+  });
+
   test(
     'los errores de infraestructura conservan un mensaje no culpabilizante',
     () {

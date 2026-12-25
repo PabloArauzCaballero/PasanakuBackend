@@ -21,6 +21,7 @@ INSERT INTO rol (codigo, nombre, ambito, es_sistema, departamento, descripcion) 
   ('SERVICIO_TRANSPARENCIA', 'Identidad de servicio: transparencia (hechos del mayor)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: transparencia pregunta a nucleo-financiero los asientos de un grupo en un periodo para sellar el bloque (CU-72, F4.L5.M52) y las excepciones de conciliacion abiertas a aportes, nunca con el token de una persona'),
   ('SERVICIO_PUBLICIDAD', 'Identidad de servicio: publicidad (estado del organizador)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: publicidad consulta el estado de un organizador en organizador (H4.S5.M3), nunca con el token de una persona'),
   ('SERVICIO_NOTIFICACIONES', 'Identidad de servicio: notificaciones (permiso de avisos)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: notificaciones pregunta a identidad quienes permiten hoy los avisos comerciales antes de mandar una campana (CU-181), nunca con el token de una persona'),
+  ('SERVICIO_ALARMAS', 'Identidad de servicio: evaluador de alarmas', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: el evaluador de alarmas deja avisos de alerta en la campana de los operadores (E6). No lee avisos, no toca dinero y ninguna cuenta de persona lo porta'),
   ('SERVICIO_KYC', 'Identidad de servicio: kyc (titular y correo del alta)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: kyc le pide a identidad el nombre y el contacto del titular de un expediente y comprueba una verificacion de correo del alta (H4.S3.M4), nunca con el token de una persona'),
   ('SERVICIO_IDENTIDAD', 'Identidad de servicio: identidad (rutas internas de kyc)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: identidad se emite a si misma un token de vida corta, a nombre del proceso de sistema, para llamar a las rutas internas /kyc del alta CU-01 (H4.S3.M4); ninguna cuenta de persona lo porta'),
   ('SERVICIO_ORGANIZADOR', 'Identidad de servicio: organizador (diligencia en kyc)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: organizador le pregunta a kyc si la verificacion que presenta quien postula (CU-90) existe, esta aprobada y es suya (R-UIF-09, H4.S3.M4), nunca con el token de una persona'),
@@ -145,6 +146,7 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('PARTICIPANTES_MEDIDA_DECIDIR', 'Decidir con fundamento una medida sobre la cuenta propuesta por otra persona (CU-134)', 'expediente_medida_cuenta', 'DECIDIR', TRUE, 'CRITICO', TRUE),
   ('PARTICIPANTES_APELACION_RESOLVER', 'Resolver en segunda instancia la apelación de una medida sobre la cuenta (CU-134)', 'apelacion_medida_cuenta', 'RESOLVER', TRUE, 'CRITICO', TRUE),
   ('PORTAL_SOCIO', 'Entrar al portal del socio comercial (apps/portal-socios); lo que ve y hace lo decide su rol en el socio (ADMIN, VENTAS, ATENCION)', 'socio_comercial', 'OPERAR', TRUE, 'MEDIO', FALSE),
+  ('ALARMA_EMITIR', 'Dejar un aviso de alerta operativa en la campana de los operadores (E6, CU-80); solo avisos de tipo ALERTA y dirigidos a un rol', 'aviso_interno', 'EMITIR', FALSE, 'MEDIO', FALSE),
   ('RECARGA_VER', 'Ver la bandeja y la ficha de las recargas de saldo para operarlas (H4.S2.M1, CU-10); cada lectura de una ficha queda en el registro de acceso a datos', 'orden_recarga', 'LEER', FALSE, 'MEDIO', FALSE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
@@ -422,6 +424,7 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'PROVEEDORES_ADMINISTRAR')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'TESORERIA_OPERAR')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RECARGA_VER')),
+  ((SELECT id FROM rol WHERE codigo = 'SERVICIO_ALARMAS'), (SELECT id FROM permiso WHERE codigo = 'ALARMA_EMITIR')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'AUDITORIA_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'BILLETERA_VER_TERCEROS')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_REPORTES')),

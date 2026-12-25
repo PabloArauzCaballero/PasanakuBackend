@@ -3,6 +3,7 @@ package bo.aportaya.grupos;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.grupos.aplicacion.ConsultarDetalleDelGrupo;
+import bo.aportaya.grupos.aplicacion.InterruptoresDeGrupos;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -22,7 +23,7 @@ class PertenenciaCompartidaRepositorioTest extends BaseDeCU60 {
 
     @BeforeEach
     void preparar() {
-        detalle = new ConsultarDetalleDelGrupo(new Datos(dsl));
+        detalle = new ConsultarDetalleDelGrupo(new Datos(dsl), new InterruptoresDeGrupos("true", "true"));
     }
 
     private static ContextoSesion de(UUID usuario) {

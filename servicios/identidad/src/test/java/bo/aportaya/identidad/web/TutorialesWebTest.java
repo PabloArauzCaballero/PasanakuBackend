@@ -56,6 +56,9 @@ class TutorialesWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.AvisarASuperusuarios avisosASuperusuarios;
+
+    @MockitoBean
     private ProgresoDeTutoriales progreso;
 
     /** El tutorial de la ruta, como metodo para que la matriz negativa lo lea como un parametro de ruta. */

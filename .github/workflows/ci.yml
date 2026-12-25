@@ -215,6 +215,12 @@ jobs:
           python3 scripts/verificar_porcentajes.py --self-test
           python3 scripts/verificar_porcentajes.py
 
+      # Un control que da verde sin mirar es peor que no tenerlo: a cada uno se le pone una falla y tiene que dar rojo.
+      - name: 6b9 · test_controles_en_rojo.py — cada control ve la falla que busca
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 scripts/test_controles_en_rojo.py
+
       - name: 6c · verificar_carriles.py
         run: python3 scripts/verificar_carriles.py
 
@@ -703,7 +709,9 @@ jobs:
           if [ -z "$BASE_SHA" ]; then
             echo "correr=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          if git diff --name-only "$BASE_SHA" "$GITHUB_SHA" | grep -qE '^(apps/portal-socios/|packages/(ui|tokens|simulado|dominio-cliente|chat-socios)/|servicios/(publicidad|nucleo-financiero|identidad)/src/main/resources/openapi/|yarn\.lock|\.github/workflows/ci\.yml)'; then
+          # Aparte del if: ahi adentro, un git que no puede comparar se lee como «no cambio nada» y el job da verde.
+          cambios=$(git diff --name-only "$BASE_SHA" "$GITHUB_SHA")
+          if grep -qE '^(apps/portal-socios/|packages/(ui|tokens|simulado|dominio-cliente|chat-socios)/|servicios/(publicidad|nucleo-financiero|identidad)/src/main/resources/openapi/|yarn\.lock|\.github/workflows/ci\.yml)' <<< "$cambios"; then
             echo "correr=true" >> "$GITHUB_OUTPUT"
           else
             echo "correr=false" >> "$GITHUB_OUTPUT"; echo "Nada que alimente al portal cambió."
@@ -826,6 +834,14 @@ jobs:
     env:
       DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
     steps:
+      # La Mac es propia y no se borra entre corridas. Avisa y no frena: todavia no se midio cuanto hace falta.
+      - name: integracion · espacio libre en la Mac
+        run: |
+          df -h "$GITHUB_WORKSPACE"
+          libre=$(df -Pk "$GITHUB_WORKSPACE" | awk 'NR==2 {print int($4 / 1048576)}')
+          if [ "$libre" -lt 15 ]; then
+            echo "::warning::Quedan ${libre} GiB libres en ${RUNNER_NAME}. Si esta corrida cae sin resultado, mira el disco."
+          fi
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
@@ -839,7 +855,9 @@ jobs:
         with:
           flutter-version: 3.44.8
           channel: stable
-          cache: true
+          # La Mac ya tiene Flutter y sus paquetes: con cache, cada corrida bajaba 2,1 GB y volvia a subir
+          # la carpeta de paquetes entera (4 minutos en el job 160244557298, mas de 9 en el 160265077458).
+          cache: false
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -859,7 +877,8 @@ jobs:
           xcodebuild -version
           UDID=$(xcrun simctl list -j devices available | python3 scripts/seleccionar_simulador_ios.py)
           echo "SIMULADOR_UDID=$UDID" >> "$GITHUB_ENV"
-          xcrun simctl boot "$UDID" || true
+          # Solo se apaga al final el que prendio esta corrida.
+          if xcrun simctl boot "$UDID"; then echo "SIMULADOR_PROPIO=si" >> "$GITHUB_ENV"; fi
           xcrun simctl bootstatus "$UDID" -b
 
       - name: integracion · patrol_cli 3.11.0 (compatible con patrol 3.20.0, ver LEEME.md)
@@ -915,6 +934,16 @@ jobs:
           path: apps/movil/build/diagnostico-ios/
           if-no-files-found: ignore
           retention-days: 7
+
+      # Borra solo lo que compilo esta corrida, dentro de su propia carpeta. Las caches y los
+      # simuladores de la Mac no se tocan.
+      - name: integracion · dejar la Mac como estaba
+        if: always()
+        run: |
+          du -sh apps/movil/build node_modules clientes 2>/dev/null || true
+          if [ "${SIMULADOR_PROPIO:-}" = si ]; then xcrun simctl shutdown "$SIMULADOR_UDID" || true; fi
+          rm -rf "$GITHUB_WORKSPACE/apps/movil/build"
+          df -h "$GITHUB_WORKSPACE"
 
   # -------------------------------------------------------------- release-ios --
   # H3 completo (madre H6.S3, decision D-A5). Gate de capabilities ANTES de

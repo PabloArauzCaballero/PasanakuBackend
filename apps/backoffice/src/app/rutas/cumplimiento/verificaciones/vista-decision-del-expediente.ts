@@ -4,7 +4,7 @@ import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
 import type { ExpedienteEnRevision } from 'clientes/angular/kyc'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { crearResolver, esPendiente, vencimientoDe } from '../dominio/cu02-expedientes'
-import { estadoEnPalabras, fotosCompletas, impedimentosParaAprobar } from '../dominio/cu02-presentacion'
+import { esMenor, estadoEnPalabras, fotosCompletas, impedimentosParaAprobar } from '../dominio/cu02-presentacion'
 import { textosCumplimiento } from '../textos'
 import { DecisionDeExpediente, type Decision } from './decision-de-expediente'
 import { textosVerificaciones } from './textos-verificaciones'
@@ -23,6 +23,7 @@ import { textosVerificaciones } from './textos-verificaciones'
     @let e = expediente();
     <h2>{{ t.titulo }}</h2>
     @if (hecha()) { <ap-alerta tono="ok">{{ t.hecha }}</ap-alerta> }
+    @if (menor()) { <ap-alerta tono="error" [titulo]="t.menor.titulo">{{ t.menor.texto }}</ap-alerta> }
     @if (pendiente()) {
       <p class="lead">{{ t.pendiente }}</p>
       @if (impedimentos().length) {
@@ -56,6 +57,7 @@ export class VistaDecisionDelExpediente {
   protected readonly t = textosVerificaciones.ficha.decision
   protected readonly motivo = textosCumplimiento.verificaciones.motivo
   protected readonly estado = estadoEnPalabras
+  protected readonly menor = computed(() => esMenor(this.expediente()))
   protected readonly pendiente = computed(() => esPendiente(this.expediente()))
   protected readonly completo = computed(() => fotosCompletas(this.expediente()))
   protected readonly vencimiento = computed(() => vencimientoDe(this.expediente()))

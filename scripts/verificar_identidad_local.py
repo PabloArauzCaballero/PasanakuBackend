@@ -140,14 +140,15 @@ def self_test() -> int:
 def main() -> int:
     if "--self-test" in sys.argv[1:]:
         return self_test()
-    vistos = fallas = 0
+    vistos = fallas = java = 0
     for a in archivos():
         vistos += 1
+        java += a.suffix == ".java"
         for linea, motivo in revisar(a.read_text(encoding="utf-8", errors="replace"), a.suffix.lstrip(".")):
             fallas += 1
             print(f"FALLA {a.relative_to(R).as_posix()}:{linea} · {motivo}")
-    if vistos < 500:
-        print(f"FALLA solo se vieron {vistos} archivos: el recorrido no encontro el codigo.")
+    if vistos < 500 or java < 500:
+        print(f"FALLA solo se vieron {vistos} archivos, {java} de Java: el recorrido no encontro el codigo.")
         return 1
     print(f"{'FALLA' if fallas else 'OK'} · {vistos} archivos, {fallas} lugar(es) que fijan la identidad fuera de la transaccion")
     return 1 if fallas else 0
