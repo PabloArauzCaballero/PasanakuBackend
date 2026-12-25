@@ -1353,6 +1353,14 @@ Tiene que decir `healthy`, y una persona de Sistemas tiene que **verla en la cam
 
 **Listas simuladas** (condición 216), si el pase la trae. **Solo en TEST, y solo con el cartel a la vista; en producción nunca.** `CRIBADO_LISTAS_SIMULADAS=true` en Coolify y redesplegar `cumplimiento`. Después, dar de alta un negocio de prueba: tiene que verse el cartel de listas simuladas y llegar hasta aprobado. **Sin el cartel, sacarla.** Trae dos nombres inventados que sí dan coincidencia, a propósito. Sin negocios reales. Si el pase no trae la 216, no se carga y ningún negocio se aprueba.
 
+**Alta de un negocio** (condición 116), si el pase la trae: hacen falta **tres personas distintas**. La tercera, con el rol `OFICIAL_CUMPLIMIENTO`, abre y revisa el poder del representante; sin esa revisión, el alta no se aprueba. Antes de probarla, contar quiénes lo tienen:
+
+```bash
+sql -tAc "SELECT count(DISTINCT a.usuario_id) FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id JOIN identidad.usuario u ON u.id = a.usuario_id WHERE r.codigo = 'OFICIAL_CUMPLIMIENTO' AND u.estado = 'ACTIVO' AND u.eliminado_en IS NULL AND a.revocada_en IS NULL AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now())"
+```
+
+Tiene que dar `1` o más; para probar también las apelaciones, `2` o más. Si falta, se invita como dice el paso 7-C.
+
 **Apelaciones** (condición 214), si el pase la trae: para probarla en TEST hacen falta **dos oficiales de Cumplimiento distintos**, porque quien rechazó el descargo no puede resolver la apelación.
 
 **Avisar a todo el personal, apenas se reabre:** cerrar sesión en el backoffice y volver a entrar. Quien siga con la sesión de antes va a ver rechazos
@@ -1727,9 +1735,9 @@ Recién con el pase desplegado y el paso 8 terminado. Lo hace alguien con el rol
 sql -x -c "SELECT (SELECT max(fecha) FROM nucleo_financiero.cierre_diario) AS ultimo_cerrado, (SELECT min((registrado_en AT TIME ZONE 'America/La_Paz')::date) FROM nucleo_financiero.movimiento_billetera) AS primer_dia_con_movimientos"
 ```
 
-   Si hay un último cerrado, sigue el día siguiente. Si no hay ninguno, **el primero lo elige Contabilidad**; conviene el primer día con movimientos, porque los anteriores al que se elija ya no se pueden cerrar.
+   Si hay un último cerrado, sigue el día siguiente. Si no hay ninguno, **empezar por el primer día con movimientos** (provisorio, orquestadora): los anteriores al primero que se cierre ya no se pueden cerrar.
 
-2. Cerrar **de a uno y en orden**, del más viejo hasta ayer. Hoy se cierra mañana, desde las 00:05. Todos quedan «con observaciones»: es lo esperado, no es una falla.
+2. Cerrar **de a uno y en orden**, del más viejo hasta ayer. Hoy se cierra mañana, desde las 00:05. Si se saltea uno, lo rechaza con `AP-CU51-09` y dice cuál sigue. Todos quedan «con observaciones»: es lo esperado, no es una falla, y lo resuelve la 246, de producción. El extracto de la persona no depende de este cierre.
 
 3. **Después de cada uno**, comprobar que lo guardado es el saldo de ese día:
 
