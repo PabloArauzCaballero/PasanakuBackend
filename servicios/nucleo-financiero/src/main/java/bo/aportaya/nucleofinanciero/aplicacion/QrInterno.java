@@ -1,10 +1,11 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
-import bo.aportaya.nucleofinanciero.aplicacion.CU12TransferirSaldo.EntradaTransferencia;
 import bo.aportaya.nucleofinanciero.dominio.ClasificadorDeQr;
 import bo.aportaya.nucleofinanciero.dominio.ContenidoDeQr;
+import bo.aportaya.nucleofinanciero.dominio.DestinoDeConfirmacion;
+import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
+import bo.aportaya.nucleofinanciero.dominio.Proposito;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.QrRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.QrRepositorio.Qr;
 import bo.aportaya.plataforma.datos.Datos;
@@ -12,6 +13,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
@@ -36,8 +38,8 @@ import org.springframework.transaction.annotation.Transactional;
  * muchas veces, cada una con su propia clave de idempotencia.
  *
  * <p>Quien paga ve primero a quien y cuanto ({@link #leer}) y confirma ese importe al pagar
- * ({@link #pagar}): pagar un QR dinamico por un importe distinto del que se le mostro se rechaza.
- * El pago es una transferencia comun (CU-12), en la misma transaccion en que se marca el QR como
+ * ({@link CobroPorQr}): pagar un QR dinamico por un importe distinto del que se le mostro se rechaza.
+ * El pago ({@link PagarAPersonaPorQr}) es una transferencia comun (CU-12), en la misma transaccion en que se marca el QR como
  * usado: o ocurren las dos cosas o ninguna.
  *
  * <p>Un QR interoperable (el de otro sistema de pagos) NO se procesa aca: no hay proveedor
@@ -46,13 +48,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class QrInterno {
 
-    private static final int CONCEPTO_MAXIMO = 140;
-
     private final Datos datos;
     private final CuentaBilleteraRepositorio cuentas;
     private final QrRepositorio qrs;
-    private final LibroDeBilletera libro;
-    private final CU12TransferirSaldo transferencias;
     private final Outbox outbox;
     private final Reloj reloj;
     private final ContenidoDeQr contenido;
@@ -63,8 +61,6 @@ public class QrInterno {
             Datos datos,
             CuentaBilleteraRepositorio cuentas,
             QrRepositorio qrs,
-            LibroDeBilletera libro,
-            CU12TransferirSaldo transferencias,
             Outbox outbox,
             Reloj reloj,
             @Value("${aportaya.qr.clave}") String clave,
@@ -72,8 +68,6 @@ public class QrInterno {
         this.datos = datos;
         this.cuentas = cuentas;
         this.qrs = qrs;
-        this.libro = libro;
-        this.transferencias = transferencias;
         this.outbox = outbox;
         this.reloj = reloj;
         this.contenido = new ContenidoDeQr(clave);
@@ -92,43 +86,29 @@ public class QrInterno {
             if (!cuenta.operativa()) {
                 throw new ErrorDeNegocio(CodigoError.de(12, 3), "La billetera esta " + cuenta.estado() + ": no cobra.");
             }
-            boolean dinamico = "DINAMICO".equals(entrada.modalidad());
-            if (!dinamico && !"ESTATICO".equals(entrada.modalidad())) {
-                throw new ErrorDeNegocio(CodigoError.de(12, 7), "La modalidad del QR es DINAMICO o ESTATICO.");
-            }
-            boolean importeValido = dinamico
-                    ? entrada.monto()
-                            .filter(m -> m.moneda() == cuenta.moneda() && m.esMayorQue(Dinero.cero(m.moneda())))
-                            .isPresent()
-                    : entrada.monto().isEmpty();
-            if (!importeValido) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(12, 7),
-                        "El QR dinamico lleva un importe positivo en la moneda de la billetera; el estatico no lleva importe.");
-            }
-            if (entrada.concepto().filter(c -> c.length() > CONCEPTO_MAXIMO).isPresent()) {
-                throw new ErrorDeNegocio(CodigoError.de(12, 7), "El concepto del QR admite hasta 140 caracteres.");
-            }
-            var expira = dinamico ? Optional.of(ahora.plus(vigenciaDelDinamico)) : Optional.<OffsetDateTime>empty();
-            UUID id = qrs.crear(
-                    dsl,
-                    cuenta.id(),
-                    entrada.modalidad(),
-                    entrada.monto(),
-                    cuenta.moneda(),
-                    entrada.concepto(),
-                    expira,
-                    ahora);
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "nucleo_financiero.qr_emitido",
-                            "qr_transferencia",
-                            id,
-                            Map.of("cuentaBilleteraId", cuenta.id().toString(), "modalidad", entrada.modalidad()),
-                            UUID.fromString(ctx.traza().id())));
-            return new QrEmitido(id, contenido.de(id), entrada.modalidad(), entrada.monto(), expira);
+            return emitirEn(dsl, cuenta.id(), cuenta.moneda(), entrada, ahora, ctx);
         });
+    }
+
+    /**
+     * Valida y escribe el cobro en la cuenta que quien llama ya autorizo: la propia, o la de su negocio ({@link
+     * EmitirQrDeNegocio}). Las reglas del QR son las mismas para los dos.
+     */
+    QrEmitido emitirEn(
+            DSLContext dsl, UUID cuentaId, Moneda moneda, EntradaQr entrada, OffsetDateTime ahora, ContextoSesion ctx) {
+        boolean dinamico = ReglasDeQr.exigirEmitible(entrada, moneda);
+        var expira = dinamico ? Optional.of(ahora.plus(vigenciaDelDinamico)) : Optional.<OffsetDateTime>empty();
+        UUID id = qrs.crear(
+                dsl, cuentaId, entrada.modalidad(), entrada.monto(), moneda, entrada.concepto(), expira, ahora);
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "nucleo_financiero.qr_emitido",
+                        "qr_transferencia",
+                        id,
+                        Map.of("cuentaBilleteraId", cuentaId.toString(), "modalidad", entrada.modalidad()),
+                        UUID.fromString(ctx.traza().id())));
+        return new QrEmitido(id, contenido.de(id), entrada.modalidad(), entrada.monto(), expira);
     }
 
     /** Lo que ve quien va a pagar, antes de pagar. No cambia nada. */
@@ -138,59 +118,52 @@ public class QrInterno {
         UUID id = identificar(texto);
         return datos.conContexto(ctx, dsl -> {
             var qr = qrs.ver(dsl, id).orElseThrow(QrInterno::noValido);
-            exigirVigente(qr, ahora);
+            ReglasDeQr.exigirVigente(qr, ahora);
             return new QrLeido(
-                    qr.id(), qr.modalidad(), qr.monto(), destinatario(dsl, qr), qr.concepto(), qr.expiraEn());
+                    qr.id(),
+                    qr.modalidad(),
+                    qr.monto(),
+                    destinatario(dsl, qr),
+                    qr.concepto(),
+                    qr.expiraEn(),
+                    qrs.negocioDe(dsl, qr.cuentaId()),
+                    DestinoDeConfirmacion.dePagoQr(qr.id(), qr.cuentaId()));
         });
     }
 
-    @Transactional
-    public ComprobanteQr pagar(EntradaPagoQr entrada, ContextoSesion ctx) {
+    /** El negocio que cobra con ese QR, o vacio si cobra una persona. Sin mirar si sigue vigente: eso lo decide el pago. */
+    @Transactional(readOnly = true)
+    public Optional<UUID> negocioQueCobra(String texto, ContextoSesion ctx) {
+        UUID id = identificar(texto);
+        return datos.conContexto(
+                ctx,
+                dsl -> qrs.negocioDe(
+                        dsl, qrs.ver(dsl, id).orElseThrow(QrInterno::noValido).cuentaId()));
+    }
+
+    /** Que confirma quien paga: el QR, a quien cobra y cuanto, ya validados contra el cobro guardado. */
+    @Transactional(readOnly = true)
+    public LigaduraDeRetiro acto(EntradaPagoQr entrada, ContextoSesion ctx) {
         var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         UUID id = identificar(entrada.contenido());
         return datos.conContexto(ctx, dsl -> {
-            var qr = qrs.bloquear(dsl, id).orElseThrow(QrInterno::noValido);
-            var repetido = pagoPrevio(dsl, qr, entrada, ctx);
-            if (repetido.isPresent()) {
-                return repetido.get();
-            }
-            exigirVigente(qr, ahora);
-            Dinero importe = importeConfirmado(qr, entrada);
-            if (qr.cuentaId().equals(entrada.cuentaOrigenId())) {
-                throw new ErrorDeNegocio(CodigoError.de(12, 2), "No podes pagarte un QR a vos mismo.");
-            }
-            boolean esReintento = libro.porClaveIdempotencia(
-                            dsl, ctx.usuarioId(), "TRANSFERENCIA_P2P", entrada.claveIdempotencia())
-                    .isPresent();
-            var salida = transferencias.ejecutar(
-                    new EntradaTransferencia(
-                            entrada.claveIdempotencia(),
-                            entrada.cuentaOrigenId(),
-                            qr.cuentaId(),
-                            importe,
-                            qr.concepto().orElse("Pago por QR"),
-                            Optional.empty(),
-                            Optional.empty()),
-                    ctx);
-            if (qr.esDinamico() && !qrs.usar(dsl, qr.id(), salida.transaccionId(), ahora)) {
-                throw new ErrorDeNegocio(CodigoError.de(12, 9), "Ese QR ya se uso.");
-            }
-            if (!esReintento) {
-                outbox.emitir(
-                        dsl,
-                        new EventoDominio(
-                                "nucleo_financiero.qr_pagado",
-                                "qr_transferencia",
-                                qr.id(),
-                                Map.of("transaccionId", salida.transaccionId().toString()),
-                                UUID.fromString(ctx.traza().id())));
-            }
-            return comprobante(dsl, qr, salida.transaccionId(), importe, salida.saldoDespues());
+            var qr = qrs.ver(dsl, id).orElseThrow(QrInterno::noValido);
+            ReglasDeQr.exigirVigente(qr, ahora);
+            return confirmado(qr, ReglasDeQr.importeConfirmado(qr, entrada), entrada);
         });
     }
 
+    static LigaduraDeRetiro confirmado(Qr qr, Dinero importe, EntradaPagoQr entrada) {
+        return new LigaduraDeRetiro(
+                Proposito.PAGO_QR,
+                entrada.cuentaOrigenId(),
+                DestinoDeConfirmacion.dePagoQr(qr.id(), qr.cuentaId()),
+                importe,
+                entrada.claveIdempotencia());
+    }
+
     /** El texto a su cobro: solo un QR interno con firma valida pasa; lo demas se dice por lo que es. */
-    private UUID identificar(String texto) {
+    UUID identificar(String texto) {
         return switch (ClasificadorDeQr.de(texto)) {
             case INTERNO -> contenido.verificar(texto).orElseThrow(QrInterno::noValido);
             case INTEROPERABLE_BANCARIO ->
@@ -201,55 +174,27 @@ public class QrInterno {
         };
     }
 
-    private static ErrorDeNegocio noValido() {
+    static ErrorDeNegocio noValido() {
         return new ErrorDeNegocio(CodigoError.de(12, 7), "Este QR no es valido.");
     }
 
-    private void exigirVigente(Qr qr, OffsetDateTime ahora) {
-        if (!"VIGENTE".equals(qr.estado())) {
-            throw new ErrorDeNegocio(CodigoError.de(12, 9), "Ese QR ya no esta disponible (" + qr.estado() + ").");
-        }
-        if (qr.expiraEn().filter(vence -> !ahora.isBefore(vence)).isPresent()) {
-            throw new ErrorDeNegocio(CodigoError.de(12, 8), "Ese QR vencio. Pedi uno nuevo.");
-        }
-    }
-
-    /** El QR dinamico se paga por SU importe, confirmado; el estatico, por el que la persona indica. */
-    private Dinero importeConfirmado(Qr qr, EntradaPagoQr entrada) {
-        if (qr.esDinamico()) {
-            var fijado = qr.monto().orElseThrow();
-            if (entrada.monto().filter(fijado::equals).isEmpty()) {
-                throw new ErrorDeNegocio(CodigoError.de(12, 11), "Confirma el importe del QR: es " + fijado + ".");
-            }
-            return fijado;
-        }
-        var indicado = entrada.monto()
-                .filter(m -> m.esMayorQue(Dinero.cero(m.moneda())) && m.moneda() == qr.moneda())
-                .orElseThrow(() ->
-                        new ErrorDeNegocio(CodigoError.de(12, 11), "Indica el importe a pagar, en la moneda del QR."));
-        return indicado;
-    }
-
-    /** Si este mismo pago ya se hizo (misma persona, misma clave) se devuelve su comprobante, no un error. */
-    private Optional<ComprobanteQr> pagoPrevio(DSLContext dsl, Qr qr, EntradaPagoQr entrada, ContextoSesion ctx) {
-        if (!qr.esDinamico() || qr.transaccionId().isEmpty()) {
-            return Optional.empty();
-        }
-        var mia = libro.porClaveIdempotencia(dsl, ctx.usuarioId(), "TRANSFERENCIA_P2P", entrada.claveIdempotencia());
-        if (mia.isPresent() && mia.get().equals(qr.transaccionId().get())) {
-            var saldo = cuentas.ver(dsl, entrada.cuentaOrigenId()).orElseThrow();
-            return Optional.of(comprobante(dsl, qr, mia.get(), qr.monto().orElseThrow(), saldo.disponible()));
-        }
-        return Optional.empty();
-    }
-
-    private ComprobanteQr comprobante(DSLContext dsl, Qr qr, UUID transaccionId, Dinero importe, Dinero saldoDespues) {
-        return new ComprobanteQr(transaccionId, qr.id(), importe, destinatario(dsl, qr), qr.concepto(), saldoDespues);
+    ComprobanteQr comprobante(DSLContext dsl, Qr qr, UUID transaccionId, Dinero importe, Dinero saldoDespues) {
+        return new ComprobanteQr(
+                transaccionId,
+                qr.id(),
+                importe,
+                destinatario(dsl, qr),
+                qr.concepto(),
+                saldoDespues,
+                qrs.pagadoEn(dsl, transaccionId));
     }
 
     /** Del destino solo se muestra el numero de cuenta enmascarado: quien paga confirma, no averigua. */
-    private String destinatario(DSLContext dsl, Qr qr) {
-        String numero = qrs.numeroDeCuenta(dsl, qr.cuentaId()).orElse("");
+    String destinatario(DSLContext dsl, Qr qr) {
+        return enmascarar(qrs.numeroDeCuenta(dsl, qr.cuentaId()).orElse(""));
+    }
+
+    static String enmascarar(String numero) {
         return numero.length() <= 4 ? "****" : "****" + numero.substring(numero.length() - 4);
     }
 
@@ -265,10 +210,23 @@ public class QrInterno {
             Optional<Dinero> monto,
             String destinatario,
             Optional<String> concepto,
-            Optional<OffsetDateTime> expiraEn) {}
+            Optional<OffsetDateTime> expiraEn,
+            Optional<UUID> negocioId,
+            UUID destinoDeConfirmacion) {}
 
     public record EntradaPagoQr(
-            String contenido, UUID cuentaOrigenId, Optional<Dinero> monto, String claveIdempotencia) {}
+            String contenido,
+            UUID cuentaOrigenId,
+            Optional<Dinero> monto,
+            String claveIdempotencia,
+            Optional<String> evidenciaMfa) {
+
+        /** Sin la evidencia: es un token firmado de la persona y no va a ningun log. */
+        @Override
+        public String toString() {
+            return "EntradaPagoQr[cuentaOrigenId=" + cuentaOrigenId + "]";
+        }
+    }
 
     public record ComprobanteQr(
             UUID transaccionId,
@@ -276,5 +234,6 @@ public class QrInterno {
             Dinero monto,
             String destinatario,
             Optional<String> concepto,
-            Dinero saldoDespues) {}
+            Dinero saldoDespues,
+            OffsetDateTime pagadoEn) {}
 }

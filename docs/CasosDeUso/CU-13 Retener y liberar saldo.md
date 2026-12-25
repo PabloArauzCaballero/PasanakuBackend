@@ -173,6 +173,12 @@ Entonces AP-CU13-09 y la retención sigue RETENIDA
 Dada una retención que no es de una compra en el mercado
 Cuando entregas la quiere liberar
 Entonces AP-CU13-08 y no se toca
+
+# Segundo factor de la compra (nucleo-financiero 3.0.0): publicidad lo transporta, este servicio lo verifica
+Dada una compra en la tienda
+Cuando quien compra la confirma con su segundo factor
+Entonces su saldo queda apartado una vez y la evidencia gastada
+Y repetir el pedido devuelve la misma retención sin pedir otra
 ```
 
 ## Ver también
