@@ -1,0 +1,63 @@
+notificaciones, imagen de producción, --cpus 0.5 -m 512m, JAVA_TOOL_OPTIONS del Dockerfile, 2000 peticiones de salud (100 a la vez).
+NOTA: la carga es sintética (salud), no tráfico de negocio. La 4.ª pasada de la primera tanda quedó cortada por un comando docker colgado.
+== antes
+readiness: {"status":"UP"}
+reposo: 381.8MiB / 512MiB 74.56% cpu=50.14%
+tras carga: 386.9MiB / 512MiB 75.58% cpu=28.21%
+20 s despues: 387.4MiB / 512MiB 75.67% cpu=2.03%
+readiness: {"status":"UP"}
+memory.peak: 
+hilos del proceso: Threads:	58
+oyentes asignados: 5  OOM: false  estado: running
+== despues
+readiness: {"status":"UP"}
+reposo: 351.1MiB / 512MiB 68.57% cpu=35.52%
+tras carga: 365.2MiB / 512MiB 71.33% cpu=6.56%
+20 s despues: 365.8MiB / 512MiB 71.44% cpu=19.80%
+readiness: {"status":"UP"}
+memory.peak: 
+hilos del proceso: Threads:	104
+oyentes asignados: 5  OOM: false  estado: running
+== antes
+readiness: {"status":"UP"}
+reposo: 329.6MiB / 512MiB 64.37% cpu=6.88%
+tras carga: 341.3MiB / 512MiB 66.66% cpu=8.92%
+20 s despues: 341.5MiB / 512MiB 66.69% cpu=2.65%
+readiness: {"status":"UP"}
+memory.peak: 
+hilos del proceso: Threads:	57
+oyentes asignados: 5  OOM: false  estado: running
+== despues
+readiness: {"status":"UP"}
+reposo: 339.4MiB / 512MiB 66.28% cpu=3.15%
+tras carga: 362.1MiB / 512MiB 70.73% cpu=10.19%
+== despues
+readiness: {"status":"UP"}
+reposo: 360.4MiB / 512MiB 70.38% cpu=49.11%
+tras carga: 370.2MiB / 512MiB 72.30% cpu=9.55%
+20 s despues: 370.4MiB / 512MiB 72.35% cpu=2.40%
+readiness: {"status":"UP"}
+memory.peak: 
+hilos del proceso: Threads:	104
+oyentes asignados: 5  OOM: false  estado: running
+salida=0
+== antes
+readiness: {"status":"UP"}
+reposo: 338.2MiB / 512MiB 66.05% cpu=48.75%
+tras carga: 344.8MiB / 512MiB 67.34% cpu=4.83%
+20 s despues: 345.6MiB / 512MiB 67.49% cpu=1.50%
+readiness: {"status":"UP"}
+memory.peak: 
+hilos del proceso: Threads:	58
+oyentes asignados: 5  OOM: false  estado: running
+salida=0
+== despues
+readiness: {"status":"UP"}
+reposo: 304.1MiB / 512MiB 59.39% cpu=11.10%
+tras carga: 333.9MiB / 512MiB 65.21% cpu=29.80%
+20 s despues: 334.1MiB / 512MiB 65.25% cpu=2.04%
+readiness: {"status":"UP"}
+memory.peak: 
+hilos del proceso: Threads:	104
+oyentes asignados: 5  OOM: false  estado: running
+salida=0
