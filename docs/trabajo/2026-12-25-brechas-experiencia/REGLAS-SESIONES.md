@@ -304,6 +304,9 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 156 | PRODUCCIÓN | El tope del recargo por mora guarda su moneda | E4 |
 | 157 | PRODUCCIÓN | La persona suspendida ve de su expediente solo lo que le corresponde para defenderse | E17 |
 | 158 | TEST | Los correos de identidad comparten un tope diario, con parte reservada para el ingreso del personal | E17, E6 |
+| 159 | PRODUCCIÓN | Al transferir se distingue a dos compañeros con el mismo nombre antes de confirmar | E1, E2 |
+| 160 | PRODUCCIÓN | Un reembolso o una devolución de comisión se puede rechazar con motivo | E5, E11 |
+| 161 | TEST | Los esquemas de eventos coinciden con lo publicado y el CI lo controla | T1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
