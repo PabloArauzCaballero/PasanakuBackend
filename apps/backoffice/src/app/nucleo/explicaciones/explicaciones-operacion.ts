@@ -33,9 +33,9 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
     },
     '/operacion/solicitudes-escaladas': {
       sistemas:
-        'Cola de solicitudes de ingreso que fueron observadas por el motor de scoring de riesgo o presentaron discrepancias en las referencias comunitarias. Permite al analista aprobar o rechazar con causal fundada que se guarda en la bitácora.',
+        'Solicitudes de ingreso PENDIENTES que el organizador no respondió en 48 horas (CU-68, `GET /grupos/solicitudes-escaladas`). Un trabajo programado les pone la fecha de escalamiento una sola vez; al resolverse salen de la lista. Verlas exige `SOLICITUD_INGRESO_VER`; decidirlas se hace en Admisiones.',
       negocio:
-        'Revisión manual de personas que desean unirse a un grupo pero el sistema automático detectó alguna duda (por ejemplo, datos no legibles en su documento). El operador analiza el caso con criterio humano para no dejar afuera a nadie honesto sin motivo.',
+        'Personas que pidieron entrar a un grupo y llevan dos días sin respuesta de quien lo organiza. Aparece primero la que más espera, para que nadie quede olvidado. La decisión la toma quien trabaja en Admisiones.',
     },
     '/operacion/retiros': {
       sistemas:
