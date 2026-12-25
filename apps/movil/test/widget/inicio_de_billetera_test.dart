@@ -172,6 +172,8 @@ void main() {
             200,
             scrollable: find.byType(Scrollable).first,
           );
+          // Al desplazar se pide el anuncio de Inicio: se espera su respuesta.
+          await asentar(tester);
           expect(
             find.textContaining('Todavía no tenés movimientos'),
             findsOneWidget,

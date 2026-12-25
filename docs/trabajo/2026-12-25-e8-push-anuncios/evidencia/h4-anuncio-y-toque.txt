@@ -1,0 +1,9 @@
+$ flutter test --dart-define=PAGOS_DE_PRUEBA=true   (suite completa de la app)
+05:37 +2584 ~1 -20: Some tests failed.
+Las 20 fallas: 12 goldens del anuncio (el doble cambió durante la corrida; regenerados y mirados)
+y 8 de Inicio que terminaban con el pedido del anuncio en vuelo; ahora esperan la respuesta.
+
+$ flutter test h10_billetera pantalla_de_saldo inicio_de_billetera test/anuncios e8_anuncio toques_de_campana
+00:08 +76: All tests passed!
+
+Doble del gateway y de Firebase: no se probó contra el servidor real ni en un teléfono.

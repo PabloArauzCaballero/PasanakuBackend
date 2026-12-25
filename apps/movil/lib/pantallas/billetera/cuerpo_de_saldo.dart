@@ -9,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../navegacion/escritorio/corte.dart';
+import '../anuncios/anuncio_del_lugar.dart';
+import '../anuncios/dominio/anuncio.dart';
 import '../escritorio/inicio_en_columnas.dart';
 import 'acciones_de_saldo.dart';
 import 'activacion_de_inicio.dart';
@@ -87,6 +89,7 @@ class CuerpoDeSaldo extends StatelessWidget {
       const SizedBox(height: Espacio.s5),
       const TituloDeSeccion(titulo: TextosBilletera.tusPasanakus),
       const ResumenDePasanakus(),
+      AnuncioDelLugar(LugarDeAnuncio.inicio, alFinal: !conMovimientos),
       if (conMovimientos) ...[
         const SizedBox(height: Espacio.s5),
         TituloDeSeccion(

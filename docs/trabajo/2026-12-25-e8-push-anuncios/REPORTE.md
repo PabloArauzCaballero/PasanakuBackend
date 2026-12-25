@@ -1,9 +1,9 @@
-> **AVANCE: 41 / 47 — 87.2 %.** Los anuncios (CU-183) están en commits locales; el resto, en #978, #998 y #999.
+> **AVANCE: 43 / 47 — 91.5 %.** Los anuncios (CU-183) están en commits locales; el resto, en #978, #998 y #999.
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e8-push-anuncios-20261225` y sus partes `-h2` y `-h3`; anuncios en local
-- Peldaño alcanzado: H1 en `TESTED`, con capturas miradas, contra un proveedor de push doble. Nada llegó a un teléfono. H2 en `TESTED`: backend con PostgreSQL real, pantallas contra un doble de la API. De H3 hay un arreglo local; H4 está sin empezar.
+- Peldaño alcanzado: H1 en `TESTED`, con capturas miradas, contra un proveedor de push doble. Nada llegó a un teléfono. H2 en `TESTED`: backend con PostgreSQL real, pantallas contra un doble de la API. De H3 hay un arreglo local; H4 en `TESTED` contra dobles, salvo la bandeja (M4).
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -29,6 +29,8 @@
 | H2.S2.M1 a M4 | Lista, editor con vista previa, prueba, aprobación, resultados, menú y capturas | specs + `visual-avisos.e2e.ts` | PASS |
 | H2.S1.M3 | La persona da y retira el permiso; queda versión, huella, fecha y origen, y `notificaciones` se entera por evento | `--tests '*CU181*'` | PASS · `evidencia/h2-permiso.txt` |
 | H4.S1.M2 | La app permite y retira el permiso con un interruptor, apagado por omisión | `flutter test test/identidad/permiso_de_avisos_test.dart` | PASS |
+| H4.S1.M1 | La app muestra el anuncio marcado «Publicidad» en Inicio y Grupos, lo pide recién a la vista, una vez por sesión, y cuenta el toque; si falla no se ve nada | `flutter test test/anuncios test/goldens/e8_anuncio_visual_test.dart` | PASS contra dobles, goldens miradas · `evidencia/h4-anuncio-y-toque.txt` |
+| H4.S1.M3 | La app informa el toque de un aviso comercial, una vez y con sesión | `flutter test test/unidad/toques_de_campana_test.dart` | PASS contra dobles |
 | H3.S1.M1 y M2 | Lugares y públicos en palabras; imagen validada por contenido | `--tests '*CU183*'` | PASS · `evidencia/h3-anuncios-gestion.txt` |
 | H3.S1.M3 | Vistas, personas, toques y porcentaje; sin vistas dice «sin medición» | `--tests '*CU183*' '*Desempeno*'` | PASS |
 | H3.S1.M4 | Lista, armado con vista previa y ficha en el backoffice | specs + `visual-anuncios.e2e.ts` | PASS, capturas miradas |
@@ -42,7 +44,7 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H4.S1.M1, M3 y M4 (la app) | TODO | nada externo |
+| H4.S1.M4 (la bandeja) | TODO | nada externo |
 | H3.S1.M7 (corregir una factura) | TODO | #989 y Contabilidad |
 | H2.S3.M1 y M2 | DESCARTADO | pasaron a E5 y E12 |
 
@@ -54,9 +56,8 @@ ninguna
 - Fuentes para H2 y H3: [entrega en FCM](https://firebase.google.com/docs/cloud-messaging/understand-delivery) («recibido» solo en Android), [App Review 4.5.4](https://developer.apple.com/app-store/review/guidelines/) (consentimiento y baja dentro de la app) y [norma MRC móvil](https://mediaratingcouncil.org/sites/default/files/Standards/062816%20Mobile%20Viewable%20Guidelines%20Final.pdf) (50 % visible durante 1 s).
 
 ## No cubierto
-- La app todavía no muestra anuncios (H4.S1.M1): el servidor está probado, la tarjeta no existe.
+- La app con anuncios no se probó contra el servidor real ni en un teléfono; tampoco el toque de un aviso con Firebase de verdad.
 - El recorrido completo de un aviso (pantalla, API, base y proveedor juntos): las pantallas se probaron contra un doble.
-- El toque desde la app: el servidor lo acepta, la app todavía no lo informa (H4.S1.M3).
 - FCM y APNs reales y un teléfono: no hay credenciales.
 - Las capturas usan un doble de `publicidad`; el permiso real lo prueban las pruebas web.
 - Tocar un aviso real en la app: se probó la validación de la ruta, no el toque.
