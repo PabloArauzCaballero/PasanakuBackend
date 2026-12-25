@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Test;
 class CU100CierreEnTresPasosTest extends BaseDeErp {
 
     // Rango propio: los ejercicios viven en el mismo contenedor que el resto de las pruebas de erp.
-    private static final AtomicInteger ANIO = new AtomicInteger(3600);
+    private static final AtomicInteger ANIO = new AtomicInteger(1940);
 
     private int anio;
     private ContextoSesion ctx;
@@ -177,7 +177,7 @@ class CU100CierreEnTresPasosTest extends BaseDeErp {
     @Test
     @DisplayName("rechaza por R-CTB-17")
     void rechazaRCTB17() {
-        // Saltear el cierre: sin pasar por EN_CIERRE, sin constancia, con la constancia de un mes sin terminar.
+        // Saltear el cierre: sin pasar por EN_CIERRE, sin constancia.
         assertThat(rechazaLaBase("UPDATE erp.periodo_contable SET estado = 'CERRADO' WHERE id = ?", enero))
                 .contains("R-CTB-17");
         assertThat(rechazaLaBase("UPDATE erp.periodo_contable SET estado = 'EN_CIERRE' WHERE id = ?", enero))
@@ -188,15 +188,25 @@ class CU100CierreEnTresPasosTest extends BaseDeErp {
                 enero);
         String cerrar = "UPDATE erp.periodo_contable SET estado = 'CERRADO', cierre_en_curso = NULL WHERE id = ?";
         assertThat(rechazaLaBase(cerrar, enero)).contains("R-CTB-17").contains("constancia");
-        dsl.execute(
-                """
-                INSERT INTO erp.cierre_periodo_contable
-                    (periodo_contable_id, cerrado_en, cerrado_por, total_debe, total_haber, diferencia)
-                VALUES (?, now(), ?, 0, 0, 0)
-                """,
-                enero,
-                ctx.usuarioId());
-        assertThat(rechazaLaBase(cerrar, enero)).contains("R-CTB-17").contains("no terminó");
+    }
+
+    @Test
+    @DisplayName("rechaza por R-CTB-17 sellar un mes sin terminar, aunque el servicio diga que ya pasó")
+    void rechazaElMesFuturo() {
+        UUID ejercicio =
+                transaccion.execute(t -> periodoCU.abrirEjercicio(3600, ctx)).ejercicioId();
+        UUID futuro = dslFixtura
+                .fetchOne("SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id = ? AND mes = 1", ejercicio)
+                .get(0, UUID.class);
+
+        // El reloj de ensayo del servicio marca el año 9000: solo el de la base sabe que ese mes no empezó.
+        assertThatThrownBy(() -> periodoCU.cerrarPeriodo(new EntradaCierre(futuro, "Adelantado"), ctx))
+                .rootCause()
+                .hasMessageContaining("R-CTB-17")
+                .hasMessageContaining("no terminó");
+        assertThat(contar(
+                        "SELECT count(*)::int FROM erp.cierre_periodo_contable WHERE periodo_contable_id = ?", futuro))
+                .isZero();
     }
 
     @Test

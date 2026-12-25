@@ -7,6 +7,7 @@ import bo.aportaya.erp.web.generado.modelo.Dinero;
 import bo.aportaya.erp.web.generado.modelo.FacturaEnLista;
 import bo.aportaya.erp.web.generado.modelo.OrdenEnLista;
 import bo.aportaya.erp.web.generado.modelo.PartidaEnLista;
+import bo.aportaya.erp.web.generado.modelo.ProveedorEnLista;
 
 /**
  * Filas de listado (carril A · A6) a los tipos del contrato. Los importes salen como CADENA de dos
@@ -31,6 +32,16 @@ final class MapeoDeListados {
                 .fechaInicioPeriodo(p.fechaInicioPeriodo())
                 .montoPresupuestado(dinero(p.presupuestado()))
                 .montoEjecutado(dinero(p.ejecutado()));
+    }
+
+    static ProveedorEnLista proveedor(FilasDeErp.Proveedor p) {
+        return new ProveedorEnLista()
+                .terceroId(p.terceroId())
+                .razonSocial(p.razonSocial())
+                .documentoFinal(p.documentoFinal().orElse(null))
+                .estado(ProveedorEnLista.EstadoEnum.fromValue(p.estado()))
+                .sinAutor(p.sinAutor())
+                .creadoEn(p.creadoEn());
     }
 
     static OrdenEnLista orden(FilasDeErp.Orden o) {
@@ -60,6 +71,10 @@ final class MapeoDeListados {
                 .montoPagado(dinero(f.pagado()))
                 .saldoPendiente(dinero(f.saldoPendiente()))
                 .aprobadaPorLaSesion(f.aprobadaPorLaSesion())
+                .cargadaPorLaSesion(f.cargadaPorLaSesion())
+                .pedidaPorLaSesion(f.pedidaPorLaSesion())
+                .sinAutor(f.sinAutor())
+                .anulacionPendiente(f.anulacionPendiente())
                 .asientoContableId(f.asientoContableId().orElse(null));
     }
 
@@ -74,6 +89,7 @@ final class MapeoDeListados {
                 .estado(CuentaPorCobrarEnLista.EstadoEnum.fromValue(c.estado()))
                 .monto(dinero(c.monto()))
                 .cobrado(dinero(c.cobrado()))
+                .anulacionPendiente(c.anulacionPendiente())
                 .saldoPendiente(dinero(c.saldoPendiente()));
     }
 
@@ -93,7 +109,7 @@ final class MapeoDeListados {
                 .depreciadoEnElPeriodoVigente(a.depreciadoEnElPeriodoVigente());
     }
 
-    private static Dinero dinero(bo.aportaya.plataforma.dominio.Dinero d) {
+    static Dinero dinero(bo.aportaya.plataforma.dominio.Dinero d) {
         return new Dinero()
                 .monto(d.toString())
                 .moneda(Dinero.MonedaEnum.fromValue(d.moneda().name()));

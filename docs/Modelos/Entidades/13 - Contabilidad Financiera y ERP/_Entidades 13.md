@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/13-contabilidad-financiera-y-erp
 modulo: "13 — Contabilidad Financiera y ERP"
-entidades: 18
+entidades: 23
 ---
 
 # 13 — Contabilidad Financiera y ERP · entidades
 
-Las **18 tablas** de este módulo. Justificación de negocio en [[13_contabilidad_erp]].
+Las **23 tablas** de este módulo. Justificación de negocio en [[13_contabilidad_erp]].
 
 [[_Entidades|← Todas las entidades]] · [[Index]]
 
@@ -20,10 +20,10 @@ Las **18 tablas** de este módulo. Justificación de negocio en [[13_contabilida
 | [[centro_costo]] | 5 | 0 | 4 |
 | [[presupuesto]] | 7 | 3 | 1 |
 | [[partida_presupuestaria]] | 7 | 3 | 0 |
-| [[tercero_comercial]] | 9 | 1 | 3 |
+| [[tercero_comercial]] | 10 | 2 | 3 |
 | [[orden_compra]] | 11 | 4 | 1 |
-| [[factura_proveedor]] | 14 | 5 | 2 |
-| [[pago_a_proveedor]] | 9 | 3 | 0 |
+| [[factura_proveedor]] | 16 | 6 | 3 |
+| [[pago_a_proveedor]] | 10 | 3 | 0 |
 | [[cuenta_por_cobrar]] | 10 | 1 | 2 |
 | [[cobro_cuenta_por_cobrar]] | 7 | 2 | 0 |
 | [[categoria_activo_fijo]] | 8 | 3 | 1 |
@@ -32,3 +32,8 @@ Las **18 tablas** de este módulo. Justificación de negocio en [[13_contabilida
 | [[asiento_plantilla]] | 7 | 1 | 1 |
 | [[linea_plantilla_asiento]] | 6 | 2 | 0 |
 | [[estado_financiero_generado]] | 7 | 2 | 0 |
+| [[aprobacion_factura_proveedor]] | 4 | 2 | 0 |
+| [[reconfirmacion_de_autor]] | 6 | 1 | 0 |
+| [[anulacion_de_documento]] | 8 | 1 | 1 |
+| [[resolucion_de_anulacion]] | 5 | 2 | 0 |
+| [[enlace_asiento_documento]] | 6 | 1 | 0 |

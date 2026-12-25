@@ -7,8 +7,8 @@ clase: TerceroComercial
 modulo: "13 — Contabilidad Financiera y ERP"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 9
-fk_salientes: 1
+columnas: 10
+fk_salientes: 2
 fk_entrantes: 3
 append_only: false
 ---
@@ -29,12 +29,14 @@ append_only: false
 | `telefono` | VARCHAR(20) | — | sí | NULL |
 | `cuenta_contable_id` | UUID | FK IDX | sí | FK, NULL, IDX, M3 |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
+| `creado_por` | UUID | FK | sí | FK, NULL |
 | `creado_en` | TIMESTAMPTZ | — | no | — |
 
 ## Claves foráneas salientes
 
 | Columna | Referencia a | Módulo | Opcional | Relación |
 | --- | --- | :-: | :-: | --- |
+| `creado_por` | [[usuario]] | ↗ 01 | sí | [[tercero_comercial.creado_por → usuario]] |
 | `cuenta_contable_id` | [[cuenta_contable]] | ↗ 03 | sí | [[tercero_comercial.cuenta_contable_id → cuenta_contable]] |
 
 ## Referenciada por
@@ -47,7 +49,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[cuenta_contable]] · [[cuenta_por_cobrar]] · [[factura_proveedor]] · [[orden_compra]]
+[[cuenta_contable]] · [[cuenta_por_cobrar]] · [[factura_proveedor]] · [[orden_compra]] · [[usuario]]
 
 ## Ver también
 

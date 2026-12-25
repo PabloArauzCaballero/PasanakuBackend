@@ -12,6 +12,7 @@ import bo.aportaya.erp.web.generado.modelo.PaginaDeCuentasPorCobrar;
 import bo.aportaya.erp.web.generado.modelo.PaginaDeFacturas;
 import bo.aportaya.erp.web.generado.modelo.PaginaDeOrdenes;
 import bo.aportaya.erp.web.generado.modelo.PaginaDePartidas;
+import bo.aportaya.erp.web.generado.modelo.PaginaDeProveedores;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -56,6 +57,20 @@ abstract class ListadosDeErpController implements ErpApi {
                 Optional.ofNullable(ejercicioId), filtro(estados, limite, antesDe, antesDeId), sesion.actual());
         return ResponseEntity.ok(new PaginaDePartidas()
                 .items(pagina.items().stream().map(MapeoDeListados::partida).toList())
+                .proximoAntesDe(pagina.proximoAntesDe().orElse(null))
+                .proximoAntesDeId(pagina.proximoAntesDeId().orElse(null)));
+    }
+
+    @Override
+    @Permiso("CONTABILIDAD_ERP_COMPRAS")
+    @PermisoAlternativo({CUENTAS_POR_PAGAR, REPORTES})
+    public ResponseEntity<PaginaDeProveedores> listarProveedores(
+            String buscar, List<String> estados, Integer limite, OffsetDateTime antesDe, UUID antesDeId) {
+        Traza.marcarCasoDeUso("CU-102", "proveedores");
+        var pagina = listados.proveedores(
+                Optional.ofNullable(buscar), filtro(estados, limite, antesDe, antesDeId), sesion.actual());
+        return ResponseEntity.ok(new PaginaDeProveedores()
+                .items(pagina.items().stream().map(MapeoDeListados::proveedor).toList())
                 .proximoAntesDe(pagina.proximoAntesDe().orElse(null))
                 .proximoAntesDeId(pagina.proximoAntesDeId().orElse(null)));
     }

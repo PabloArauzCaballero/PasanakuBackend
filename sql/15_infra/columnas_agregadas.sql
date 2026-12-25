@@ -65,8 +65,18 @@ ALTER TABLE entregas.turno_del_grupo ADD COLUMN IF NOT EXISTS titular_usuario_id
 COMMENT ON COLUMN entregas.turno_del_grupo.titular_usuario_id IS 'NULL';
 ALTER TABLE entregas.verificacion_cuenta_destino ADD COLUMN IF NOT EXISTS revisa_a_id UUID;
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.revisa_a_id IS 'FK, UQ, NULL, P-25b la decision RECHAZADA que esta revision vuelve a decidir';
+ALTER TABLE erp.factura_proveedor ADD COLUMN IF NOT EXISTS correccion_de UUID;
+COMMENT ON COLUMN erp.factura_proveedor.correccion_de IS 'NULL';
+ALTER TABLE erp.factura_proveedor ADD COLUMN IF NOT EXISTS registrada_por UUID;
+COMMENT ON COLUMN erp.factura_proveedor.registrada_por IS 'FK, NULL';
 ALTER TABLE erp.orden_compra ADD COLUMN IF NOT EXISTS creada_por UUID;
 COMMENT ON COLUMN erp.orden_compra.creada_por IS 'FK, NULL';
+ALTER TABLE erp.pago_a_proveedor ADD COLUMN IF NOT EXISTS numero_comprobante VARCHAR(40);
+COMMENT ON COLUMN erp.pago_a_proveedor.numero_comprobante IS 'NULL';
+ALTER TABLE erp.periodo_contable ADD COLUMN IF NOT EXISTS cierre_en_curso UUID;
+COMMENT ON COLUMN erp.periodo_contable.cierre_en_curso IS 'NULL';
+ALTER TABLE erp.tercero_comercial ADD COLUMN IF NOT EXISTS creado_por UUID;
+COMMENT ON COLUMN erp.tercero_comercial.creado_por IS 'FK, NULL';
 ALTER TABLE garantia.abono_recuperacion ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN garantia.abono_recuperacion.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE garantia.movimiento_fondo ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);

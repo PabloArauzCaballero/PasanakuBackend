@@ -25,7 +25,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class CU100AsientoEnCursoTest extends BaseDeErp {
 
     // Rango propio: los ejercicios viven en el mismo contenedor que el resto de las pruebas de erp.
-    private static final AtomicInteger ANIO = new AtomicInteger(4600);
+    private static final AtomicInteger ANIO = new AtomicInteger(1960);
     private static final AtomicInteger NUMERO = new AtomicInteger(70_460_000);
 
     private final int anio = ANIO.incrementAndGet();

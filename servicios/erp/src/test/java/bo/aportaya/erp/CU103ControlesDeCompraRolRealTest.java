@@ -62,11 +62,11 @@ class CU103ControlesDeCompraRolRealTest extends EscenarioDeFactura {
                 base.monto(),
                 moneda,
                 null,
-                true);
+                false);
     }
 
     private SalidaFactura registrar(EntradaFactura entrada) {
-        return comoServicio(() -> facturaCU.registrar(entrada, aprobador));
+        return aprobada(entrada);
     }
 
     private int facturasDe(UUID ordenId) {
@@ -76,24 +76,22 @@ class CU103ControlesDeCompraRolRealTest extends EscenarioDeFactura {
     @Test
     @DisplayName("rechaza por R-CTB-12: el pago va en la moneda de la factura")
     void rechazaPagoEnOtraMoneda() {
-        var enDolares = registrar(contraOrden(ordenAprobada("100.00", "USD"), "100.00", "USD"));
+        UUID enDolares = facturaVieja("USD", cargador.usuarioId(), aprobador.usuarioId());
         var enBolivianos = new EntradaPago(
-                enDolares.facturaId(), new BigDecimal("100.00"), "BOB", "TRANSFERENCIA", UUID.randomUUID());
+                enDolares, new BigDecimal("100.00"), "BOB", "TRANSFERENCIA", comprobante(), UUID.randomUUID());
 
         assertThatThrownBy(() -> comoServicio(() -> facturaCU.pagar(enBolivianos, tesoreria)))
                 .hasMessageContaining("USD");
         assertThat(rechazaLaBase(
                         """
                         INSERT INTO erp.pago_a_proveedor
-                            (factura_proveedor_id, monto, moneda, forma_pago, fecha_pago, autorizado_por)
-                        VALUES (?, 100, 'BOB', 'TRANSFERENCIA', now(), ?)
+                            (factura_proveedor_id, monto, moneda, forma_pago, numero_comprobante, fecha_pago, autorizado_por)
+                        VALUES (?, 100, 'BOB', 'TRANSFERENCIA', gen_random_uuid()::text, now(), ?)
                         """,
-                        enDolares.facturaId(),
+                        enDolares,
                         tesoreria.usuarioId()))
                 .contains("R-CTB-12");
-        assertThat(contar(
-                        "SELECT count(*)::int FROM erp.pago_a_proveedor WHERE factura_proveedor_id = ?",
-                        enDolares.facturaId()))
+        assertThat(contar("SELECT count(*)::int FROM erp.pago_a_proveedor WHERE factura_proveedor_id = ?", enDolares))
                 .isZero();
     }
 
@@ -103,6 +101,18 @@ class CU103ControlesDeCompraRolRealTest extends EscenarioDeFactura {
         UUID orden = ordenAprobada("100.00", "BOB");
 
         assertThatThrownBy(() -> registrar(contraOrden(orden, "100.00", "USD"))).hasMessageContaining("BOB");
+        assertThat(rechazaLaBase(
+                        """
+                        INSERT INTO erp.factura_proveedor
+                            (tercero_comercial_id, orden_compra_id, numero_factura, fecha_emision, fecha_vencimiento,
+                             monto, moneda, monto_pagado, estado, registrada_por)
+                        VALUES (?, ?, ?, current_date, current_date, 100, 'USD', 0, 'REGISTRADA', ?)
+                        """,
+                        proveedor,
+                        orden,
+                        "F-12-" + anio,
+                        cargador.usuarioId()))
+                .contains("R-CTB-12");
         assertThat(facturasDe(orden)).isZero();
     }
 
@@ -117,8 +127,8 @@ class CU103ControlesDeCompraRolRealTest extends EscenarioDeFactura {
                         """
                         INSERT INTO erp.factura_proveedor
                             (tercero_comercial_id, orden_compra_id, numero_factura, fecha_emision, fecha_vencimiento,
-                             monto, moneda, monto_pagado, estado, aprobada_por)
-                        VALUES (?, ?, ?, current_date, current_date, 400.01, 'BOB', 0, 'APROBADA', ?)
+                             monto, moneda, monto_pagado, estado, registrada_por)
+                        VALUES (?, ?, ?, current_date, current_date, 400.01, 'BOB', 0, 'REGISTRADA', ?)
                         """,
                         proveedor,
                         orden,
@@ -175,5 +185,40 @@ class CU103ControlesDeCompraRolRealTest extends EscenarioDeFactura {
         assertThat(comoServicio(() -> terceroCU.aprobarOrden(orden.ordenId(), aprobador))
                         .estado())
                 .isEqualTo("APROBADA");
+        // Aprobada, su importe es el tope de las facturas: no se mueve.
+        assertThat(rechazaLaBase("UPDATE erp.orden_compra SET monto_total = 900 WHERE id = ?", orden.ordenId()))
+                .contains("R-CTB-14");
+        assertThat(rechazaLaBase("UPDATE erp.orden_compra SET moneda = 'USD' WHERE id = ?", orden.ordenId()))
+                .contains("R-CTB-14");
+    }
+
+    @Test
+    @DisplayName("rechaza por R-CTB-12: la base no admite una compra nueva en otra moneda que bolivianos")
+    void compraNuevaEnOtraMoneda() {
+        String orden =
+                """
+                INSERT INTO erp.orden_compra
+                    (tercero_comercial_id, numero, descripcion, monto_total, moneda, estado, creada_por)
+                VALUES (?, ?, 'Compra sintetica', 100, 'USD', 'BORRADOR', ?)
+                """;
+        assertThat(rechazaLaBase(
+                        orden,
+                        proveedor,
+                        "OC-USD-" + UUID.randomUUID().toString().substring(0, 8),
+                        solicitante.usuarioId()))
+                .contains("R-CTB-12");
+        String factura =
+                """
+                INSERT INTO erp.factura_proveedor
+                    (tercero_comercial_id, numero_factura, fecha_emision, fecha_vencimiento, monto, moneda, monto_pagado,
+                     estado, registrada_por)
+                VALUES (?, ?, current_date, current_date, 100, 'USD', 0, 'REGISTRADA', ?)
+                """;
+        assertThat(rechazaLaBase(
+                        factura,
+                        proveedor,
+                        "F-USD-" + UUID.randomUUID().toString().substring(0, 8),
+                        cargador.usuarioId()))
+                .contains("R-CTB-12");
     }
 }

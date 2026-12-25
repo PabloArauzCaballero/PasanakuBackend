@@ -3,17 +3,20 @@ import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
-import { Fecha } from '@aportaya/ui/fecha/fecha'
+import { formatearDia } from '@aportaya/ui/fecha/fecha'
 import { Icono } from '@aportaya/ui/icono/icono'
 import { Monto } from '@aportaya/ui/monto/monto'
+import { Pestanas } from '@aportaya/ui/pestanas/pestanas'
 import { TarjetaKPI } from '@aportaya/ui/tarjeta-kpi/tarjeta-kpi'
 import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
 import { textoDeImporte } from '../dominio/contrato-erp'
-import { cargadorDeCuentas, motivoParaNoCobrar, type CuentaPorCobrar } from '../dominio/cu104-cobros'
+import { admiteAnulacion, cargadorDeCuentas, motivoParaNoCobrar, type CuentaPorCobrar } from '../dominio/cu104-cobros'
 import { crearListadoPorCursor, filtroInicialDeLaUrl, opcionesDe } from '../listado/listado-por-cursor'
 import { TablaPorCursor } from '../listado/tabla-por-cursor'
+import { AnularDocumento } from '../anulaciones/anular-documento'
+import { TablaDeAnulaciones } from '../anulaciones/tabla-de-anulaciones'
 import { FichaDeCobro } from './ficha-de-cobro'
 import { textosContabilidad } from '../textos'
 
@@ -51,7 +54,7 @@ const EXPORTABLES = [
 @Component({
   selector: 'ap-pantalla-de-cobros',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeFila, Alerta, CabeceraDePagina, ChipEstado, Fecha, Icono, Monto, TablaPorCursor, TarjetaKPI, FichaDeCobro],
+  imports: [AccionesDeFila, Alerta, AnularDocumento, Pestanas, TablaDeAnulaciones, CabeceraDePagina, ChipEstado, Icono, Monto, TablaPorCursor, TarjetaKPI, FichaDeCobro],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Contabilidad" [titulo]="t.titulo" [descripcion]="t.proposito" />
@@ -64,15 +67,19 @@ const EXPORTABLES = [
         </div>
       }
       @if (cobrada(); as nombre) { <ap-alerta tono="ok" titulo="Cobro registrado">El cobro de {{ nombre }} quedó registrado. La lista ya muestra el saldo nuevo.</ap-alerta> }
+      @if (porAnular(); as texto) { <ap-alerta tono="aviso" titulo="Anulación pedida">{{ texto }}</ap-alerta> }
+      <ap-pestanas etiqueta="Cuentas por cobrar" [pestanas]="PESTANAS" [(elegida)]="pestana" />
+      <div role="tabpanel" [id]="'panel-' + pestana()" [attr.aria-labelledby]="'pestana-' + pestana()">
+      @if (pestana() === 'anulaciones') { <ap-tabla-de-anulaciones /> } @else {
       <ap-tabla-por-cursor [titulo]="t.titulo" explicacionVacio="No hay cuentas por cobrar abiertas. Cuando se emita un cobro pendiente aparece acá hasta que se cancele." [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="cuentas" [textoVacio]="t.enCero" ayudaDeBusqueda="Busca por origen o tercero en la página cargada: el servidor no busca por texto.">
         <ng-template #celda let-c let-columna="columna">
           @switch (columna.clave) {
             @case ('origenTipo') { <span class="texto">{{ origen(c) }}</span> }
             @case ('terceroRazonSocial') { <span class="texto">{{ tercero(c) }}</span> }
-            @case ('fechaVencimiento') { <ap-fecha [iso]="c.fechaVencimiento" [conHora]="false" /> }
+            @case ('fechaVencimiento') { <time [attr.datetime]="c.fechaVencimiento">{{ dia(c.fechaVencimiento) }}</time> }
             @case ('monto') { <ap-monto [monto]="c.monto.monto" [moneda]="c.monto.moneda" etiqueta="Monto de la cuenta" /> }
             @case ('saldoPendiente') { <ap-monto [monto]="c.saldoPendiente.monto" [moneda]="c.saldoPendiente.moneda" [etiqueta]="t.saldoPendiente" /> }
-            @case ('estado') { <ap-chip-estado [tono]="c.estado === 'COBRADA' ? 'ok' : c.estado === 'INCOBRABLE' ? 'error' : 'aviso'">{{ etiqueta(c) }}</ap-chip-estado> }
+            @case ('estado') { <ap-chip-estado [tono]="c.estado === 'COBRADA' ? 'ok' : c.estado === 'INCOBRABLE' || c.estado === 'ANULADA' ? 'error' : 'aviso'">{{ etiqueta(c) }}</ap-chip-estado> }
             @default { {{ c[columna.clave] }} }
           }
         </ng-template>
@@ -84,8 +91,11 @@ const EXPORTABLES = [
               <button type="button" apAccionDeFila [attr.aria-label]="t.cobrar + ' de ' + tercero(c)" (click)="elegida.set(c)"><ap-icono nombre="moneda" tamano="s4" /><span>{{ t.cobrar }}</span></button>
             </ap-acciones-de-fila>
           }
+          @if (anulable(c)) { <ap-anular-documento tipo="CUENTA_POR_COBRAR" [documentoId]="c.cuentaPorCobrarId" [nombre]="'Cuenta de ' + tercero(c)" (pedida)="alPedirAnulacion(c)" /> }
         </ng-template>
       </ap-tabla-por-cursor>
+      }
+      </div>
     </section>
 
     @if (elegida(); as c) {
@@ -101,6 +111,8 @@ const EXPORTABLES = [
   `,
 })
 export class PantallaDeCobros {
+  /** Un vencimiento es un día, sin hora ni zona. */
+  protected readonly dia = formatearDia
   constructor() {
     inject(ExplicadorDeVista).fijar(t.proposito)
   }
@@ -112,6 +124,10 @@ export class PantallaDeCobros {
   protected readonly tercero = tercero
   protected readonly identidad = (c: CuentaPorCobrar) => c.cuentaPorCobrarId
   protected readonly etiqueta = (c: CuentaPorCobrar) => t.estados[c.estado]
+  protected readonly PESTANAS = [{ valor: 'cuentas', texto: 'Cuentas' }, { valor: 'anulaciones', texto: 'Anulaciones' }]
+  protected readonly pestana = signal('cuentas')
+  protected readonly anulable = admiteAnulacion
+  protected readonly porAnular = signal<string | null>(null)
   protected readonly elegida = signal<CuentaPorCobrar | null>(null)
   protected readonly cobrada = signal<string | null>(null)
   private readonly sesion = inject(Sesion)
@@ -129,6 +145,11 @@ export class PantallaDeCobros {
   })
   protected readonly porCobrar = computed(() => this.listado.filas().filter((c) => c.estado === 'PENDIENTE' || c.estado === 'COBRADA_PARCIAL').length)
   protected readonly incobrables = computed(() => this.listado.filas().filter((c) => c.estado === 'INCOBRABLE').length)
+
+  protected alPedirAnulacion(c: CuentaPorCobrar): void {
+    this.porAnular.set(textosContabilidad.anulaciones.pedida(`la cuenta de ${tercero(c)}`))
+    this.listado.recargar()
+  }
 
   protected alCobrar(c: CuentaPorCobrar): void {
     this.cobrada.set(tercero(c))

@@ -5,6 +5,7 @@ import { GrupoRadio } from '@aportaya/ui/grupo-radio/grupo-radio'
 import { Monto } from '@aportaya/ui/monto/monto'
 import { crearPagoDeFactura, pagoExcedeElSaldo, type FacturaDeProveedor, type FormaDePago } from '../dominio/cu103-facturas'
 import { textosContabilidad } from '../textos'
+import { Campo } from '@aportaya/ui/campo/campo'
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 
@@ -21,7 +22,7 @@ import type { ErrorTraducido } from '../../../nucleo/errores'
 @Component({
   selector: 'ap-ficha-de-factura',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ErrorDeEnvio, CampoMonto, Dialogo, GrupoRadio, Monto],
+  imports: [ErrorDeEnvio, Campo, CampoMonto, Dialogo, GrupoRadio, Monto],
   template: `
     <ap-dialogo
       [titulo]="t.pagar + ' · ' + factura().numeroFactura"
@@ -44,6 +45,7 @@ import type { ErrorTraducido } from '../../../nucleo/errores'
       <ap-error-de-envio [error]="errorDeEnvio()" />
       <ap-campo-monto [etiqueta]="'Monto a pagar'" [(valor)]="monto" [error]="errorDeMonto()" />
       <ap-grupo-radio nombre="forma-de-pago" etiqueta="Forma de pago" [opciones]="formas" [(elegido)]="forma" />
+      <ap-campo [etiqueta]="etiquetaDelComprobante()" [(valor)]="comprobante" [error]="errorDeComprobante()" ayuda="Está en el comprobante del banco. Cada número respalda un solo pago." />
     </ap-dialogo>
   `,
   styles: `
@@ -67,8 +69,15 @@ export class FichaDeFactura {
   protected readonly formas = [
     { valor: 'TRANSFERENCIA', texto: 'Transferencia' },
     { valor: 'CHEQUE', texto: 'Cheque' },
-    { valor: 'EFECTIVO', texto: 'Efectivo' },
   ]
+  protected readonly comprobante = signal('')
+  protected readonly etiquetaDelComprobante = computed(() => (this.forma() === 'CHEQUE' ? 'Número del cheque' : 'Número de la transferencia'))
+  private readonly intentado = signal(false)
+  private readonly faltaElComprobante = computed(() => !/[\p{L}\p{N}]/u.test(this.comprobante()))
+  protected readonly errorDeComprobante = computed(() => {
+    if (this.comprobante().trim().length > 40) return 'El número no puede tener más de 40 caracteres.'
+    return this.intentado() && this.faltaElComprobante() ? 'Escribí el número: sin él, el pago no se registra.' : undefined
+  })
   private readonly enviarPago = crearPagoDeFactura()
   private readonly valorInicialDeForma = 'TRANSFERENCIA'
 
@@ -77,7 +86,7 @@ export class FichaDeFactura {
   )
 
   /** Ver el mismo comentario en `ficha-de-cobro.ts`: candidato mínimo sin un `dirty` propio de campo. */
-  protected readonly hayCambiosSinGuardar = computed(() => this.monto() !== '' || this.forma() !== this.valorInicialDeForma)
+  protected readonly hayCambiosSinGuardar = computed(() => this.monto() !== '' || this.comprobante() !== '' || this.forma() !== this.valorInicialDeForma)
 
   // Q-L1 (rama conservadora, sin decisión de producto): ídem `ficha-de-cobro.ts`.
   private readonly facturaAlAbrir = signal<FacturaDeProveedor | undefined>(undefined)
@@ -103,13 +112,16 @@ export class FichaDeFactura {
   }
 
   protected confirmar(): void {
+    this.intentado.set(true)
     if (this.enviando() || this.entidadCambioConBorradorSucio() || this.errorDeMonto() || !this.montoDelContrato()) return
+    if (this.faltaElComprobante() || this.errorDeComprobante()) return
     this.enviando.set(true)
     this.errorDeEnvio.set(null)
     this.enviarPago(this.factura().facturaProveedorId, {
       monto: this.montoDelContrato()!,
       moneda: this.factura().saldoPendiente.moneda,
       formaPago: this.forma() as FormaDePago,
+      numeroComprobante: this.comprobante().trim(),
     }).subscribe({
       next: () => {
         this.enviando.set(false)

@@ -1,0 +1,50 @@
+{
+  "servicio": "erp",
+  "operacion": "listarPagosDeFactura",
+  "metodo": "get",
+  "ruta": "/erp/facturas-de-proveedor/{facturaId}/pagos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "pagoId": "cdf183db-cf10-49f3-82e1-2a289d022dce",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "formaPago": "formaPago",
+            "numeroComprobante": "numeroComprobante",
+            "fechaPago": "2026-01-15T10:30:00Z",
+            "estado": "VIGENTE"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "pagoId": "cdf183db-cf10-49f3-82e1-2a289d022dce",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "formaPago": "formaPago",
+            "numeroComprobante": "numeroComprobante",
+            "fechaPago": "2026-01-15T10:30:00Z",
+            "estado": "VIGENTE"
+          }
+        ]
+      }
+    }
+  }
+}

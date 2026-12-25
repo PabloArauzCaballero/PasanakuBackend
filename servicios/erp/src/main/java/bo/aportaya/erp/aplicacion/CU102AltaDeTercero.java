@@ -1,5 +1,6 @@
 package bo.aportaya.erp.aplicacion;
 
+import bo.aportaya.erp.dominio.ImporteDeCompra;
 import bo.aportaya.erp.infraestructura.ComprasRepositorio;
 import bo.aportaya.erp.infraestructura.OrdenesDeCompraRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -68,7 +69,8 @@ public class CU102AltaDeTercero {
                     entrada.razonSocial(),
                     entrada.numeroDocumento(),
                     entrada.email(),
-                    entrada.cuentaContableId());
+                    entrada.cuentaContableId(),
+                    ctx.usuarioId());
 
             outbox.emitir(
                     dsl,
@@ -86,6 +88,9 @@ public class CU102AltaDeTercero {
 
     @Transactional
     public SalidaOrden crearOrden(EntradaOrden entrada, ContextoSesion ctx) {
+        ImporteDeCompra.motivoDeRechazo(entrada.monto(), entrada.moneda()).ifPresent(motivo -> {
+            throw new ErrorDeNegocio(CodigoError.de(102, 6), motivo);
+        });
         return datos.conContexto(ctx, dsl -> {
             var tercero = compras.terceroPorId(dsl, entrada.terceroId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(102, 1), "Ese tercero no existe."));
@@ -129,12 +134,12 @@ public class CU102AltaDeTercero {
         return datos.conContexto(ctx, dsl -> {
             var orden = ordenes.ordenBloqueada(dsl, ordenId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(102, 3), "Esa orden no existe."));
-            // AP-CU102-05 · R-CTB-14. Se comprueba aca para explicarlo; la base lo frena igual. Una orden de antes no
-            // dice
-            // quien la creo: sin ese dato no se puede probar que sean dos personas, y no se aprueba.
+            // AP-CU102-05 · R-CTB-14. Se comprueba aca para explicarlo; la base lo frena igual. Si no
+            // consta quien la creo no se puede probar que sean dos personas, y no se aprueba.
             if (orden.creadaPor() == null) {
                 throw new ErrorDeNegocio(
-                        CodigoError.de(102, 5), "La orden no dice quien la creo: hay que cargarla de nuevo.");
+                        CodigoError.de(102, 5),
+                        "La orden no dice quien la creo: antes la tiene que reconfirmar otra persona.");
             }
             if (orden.creadaPor().equals(ctx.usuarioId())) {
                 throw new ErrorDeNegocio(

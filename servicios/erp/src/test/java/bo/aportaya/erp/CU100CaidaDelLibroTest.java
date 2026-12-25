@@ -32,7 +32,7 @@ class CU100CaidaDelLibroTest extends BaseDeErp {
 
     // Rango propio: los ejercicios viven en el mismo contenedor que el resto de las pruebas de erp (2100-3000
     // ocupados).
-    private static final AtomicInteger ANIO = new AtomicInteger(3300);
+    private static final AtomicInteger ANIO = new AtomicInteger(1740);
 
     private CU100AbrirCerrarPeriodo contra(DependidoDeEnsayo libro) {
         var fabrica = new SimpleClientHttpRequestFactory();

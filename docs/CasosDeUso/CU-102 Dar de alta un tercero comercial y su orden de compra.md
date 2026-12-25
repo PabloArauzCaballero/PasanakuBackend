@@ -42,6 +42,7 @@ normas: [Código de Comercio, control interno]
 | 1a | El `numero_documento` ya existe | Se reutiliza el tercero existente, no se duplica |
 | 3a | Se intenta aprobar una orden ya `CANCELADA` | Se rechaza |
 | — | El tercero se bloquea (`tercero_comercial.estado = 'BLOQUEADO'`) | Ninguna orden de compra nueva puede crearse contra él; las abiertas se resuelven caso por caso |
+| — | El proveedor, la orden o la factura es de antes y no dice quién lo cargó | Queda en «Por reconfirmar»: no se aprueba ni se paga hasta que otra persona lo revise y responda por él ([[reconfirmacion_de_autor]], `R-CTB-15`). Quien reconfirma ya no lo aprueba ni lo paga |
 | — | Se recibe menos de lo pedido | La orden queda `RECIBIDA_PARCIAL`; puede generar más de una `factura_proveedor` |
 
 ## Postcondiciones
@@ -76,6 +77,8 @@ export const ErroresCU102 = {
   ORDEN_SIN_APROBACION: 'AP-CU102-03',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU102-04',
   MISMO_CREADOR_Y_APROBADOR: 'AP-CU102-05',
+  IMPORTE_NO_ADMITIDO: 'AP-CU102-06',
+  RECONFIRMACION_NO_ADMITIDA: 'AP-CU102-07',
 } as const
 ```
 
@@ -85,9 +88,15 @@ export const ErroresCU102 = {
 | `DOCUMENTO_YA_REGISTRADO_A_OTRO_TERCERO` | El NIT coincide con un tercero de otra razón social |
 | `ORDEN_SIN_APROBACION` | Se intenta recibir o facturar una orden todavía en `BORRADOR` |
 | `FILTRO_DE_LISTADO_INVALIDO` | En el listado del backoffice: cursor a medias (`antesDe` sin `antesDeId` o al revés) o un estado fuera del catálogo |
-| `MISMO_CREADOR_Y_APROBADOR` | Aprueba la misma persona que creó la orden (`R-CTB-14`), o la orden es anterior a guardar su autor y hay que cargarla de nuevo |
+| `MISMO_CREADOR_Y_APROBADOR` | Aprueba la misma persona que creó la orden (`R-CTB-14`), o la orden es anterior a guardar su autor y nadie la reconfirmó |
+| `IMPORTE_NO_ADMITIDO` | La orden no es en bolivianos, o su importe no es positivo con hasta dos decimales |
+| `RECONFIRMACION_NO_ADMITIDA` | El documento ya tiene autor o no existe, falta el motivo, o esa persona ya aprobó o pagó con él |
 
 **Listado del backoffice (carril A).** `GET /erp/ordenes-de-compra` (`listarOrdenesDeCompra`) devuelve las órdenes de la más reciente a la más antigua (cursor `(creadaEn, id)`), con número, proveedor por razón social, centro de costo, estado y monto con moneda. No devuelve la descripción libre de la orden ni el documento o el contacto del tercero (respuesta mínima). Quien registra facturas la lee porque factura contra la orden. Exige `CONTABILIDAD_ERP_COMPRAS`, `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU102-04` y no una lista vacía.
+
+**Proveedores.** `GET /erp/proveedores` (`listarProveedores`) devuelve a quienes se les compra (`PROVEEDOR` y `AMBOS`), del más nuevo al más viejo, por cursor `(creadoEn, id)`. Se busca por razón social, sin acentos ni mayúsculas. El documento no viaja en la dirección ni sale entero: solo sus últimos tres caracteres. Exige los mismos permisos que las órdenes.
+
+**Documentos sin autor.** `GET /erp/documentos-sin-autor` (`listarDocumentosSinAutor`) devuelve los proveedores, órdenes y facturas con saldo que no dicen quién los cargó, por cursor `(documentoTipo, documentoId)`. `POST /erp/documentos-sin-autor/{documentoTipo}/{documentoId}/reconfirmacion` (`reconfirmarAutor`) la hace el sujeto del token, con un motivo. Exige `CONTABILIDAD_ERP_COMPRAS` o `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR`; la lectura, también `CONTABILIDAD_ERP_REPORTES`.
 
 ## Descomposición atómica
 
@@ -105,7 +114,7 @@ export const ErroresCU102 = {
 | --- | --- | --- |
 | `orden_compra.aprobada` | Habilita registrar la factura del proveedor | `CONTABILIDAD_ERP_COMPRAS` |
 | `tercero_comercial.bloqueado` | Impide nuevas órdenes contra ese tercero | `CONTABILIDAD_ERP_COMPRAS` |
-| — (listado `listarOrdenesDeCompra`) | — | `CONTABILIDAD_ERP_COMPRAS`, `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` o `CONTABILIDAD_ERP_REPORTES` |
+| — (listados `listarOrdenesDeCompra` y `listarProveedores`) | — | `CONTABILIDAD_ERP_COMPRAS`, `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` o `CONTABILIDAD_ERP_REPORTES` |
 
 ## Interfaz
 
@@ -115,14 +124,14 @@ export const ErroresCU102 = {
 
 ## Restricciones aplicables
 
-`R-CTB-04` · `R-CTB-14`
+`R-CTB-04` · `R-CTB-14` · `R-CTB-15`
 
 Es compra administrativa de la empresa a un tercero, fuera del circuito de
 custodia del pasanaku: no aplican las restricciones de billetera.
 
 ## Evidencia que deja
 
-[[tercero_comercial]] · [[orden_compra]]
+[[tercero_comercial]] · [[orden_compra]] · [[reconfirmacion_de_autor]]
 
 ## Criterios de aceptación
 
@@ -130,6 +139,18 @@ custodia del pasanaku: no aplican las restricciones de billetera.
 Dado un NIT que no existe en tercero_comercial
 Cuando se da de alta un proveedor nuevo con ese NIT
 Entonces se crea tercero_comercial en estado ACTIVO
+
+Dada una factura de antes que no dice quién la cargó
+Cuando se la quiere aprobar o pagar
+Entonces el sistema devuelve SIN_AUTOR_CONOCIDO hasta que otra persona la reconfirme
+
+Dado un proveedor de antes que no dice quién lo dio de alta
+Cuando otra persona lo reconfirma
+Entonces sus facturas se aprueban y se pagan, pero no por ella
+
+Dada una factura cargada en un mes que después cerró
+Cuando otra persona la aprueba
+Entonces queda aprobada, cita su fecha original y no toca lo sellado
 
 Dada una orden_compra en estado BORRADOR
 Cuando la aprueba otra persona que quien la creó
@@ -140,6 +161,10 @@ Cuando se intenta crear una orden_compra nueva contra él
 Entonces el sistema rechaza la operación
 
 # Listado del backoffice (backoffice carril A)
+Dados dos proveedores, un cliente y un nombre con acentos
+Cuando Compras busca sin acentos ni mayusculas
+Entonces encuentra solo al proveedor, con el final de su documento y nada mas de el
+
 Dadas tres ordenes de compra creadas una tras otra
 Cuando Contabilidad las recorre de a dos
 Entonces van de la mas reciente a la mas antigua, con proveedor y monto en cadena, sin repetir ninguna

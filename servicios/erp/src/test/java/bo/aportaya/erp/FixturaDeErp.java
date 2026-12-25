@@ -131,17 +131,19 @@ class FixturaDeErp {
         return id;
     }
 
+    /** Dado de alta por otra persona, que no participa de la prueba: sin autor no se le aprueba ni paga (R-CTB-15). */
     UUID tercero(String tipo, String numeroDocumento) {
         UUID id = UUID.randomUUID();
         dsl.execute(
                 """
-                INSERT INTO erp.tercero_comercial (id, tipo, razon_social, numero_documento, estado)
-                VALUES (?, ?, ?, ?, 'ACTIVO')
+                INSERT INTO erp.tercero_comercial (id, tipo, razon_social, numero_documento, estado, creado_por)
+                VALUES (?, ?, ?, ?, 'ACTIVO', ?)
                 """,
                 id,
                 tipo,
                 "Tercero " + numeroDocumento,
-                numeroDocumento);
+                numeroDocumento,
+                usuario());
         return id;
     }
 

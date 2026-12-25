@@ -59,7 +59,7 @@ public class OrdenesDeCompraRepositorio {
                         DSL.field("monto_total", BigDecimal.class),
                         DSL.field("moneda", String.class),
                         DSL.field("estado", String.class),
-                        DSL.field("creada_por", UUID.class),
+                        DSL.field("erp.fn_ctb_autor('ORDEN', id)", UUID.class).as("creada_por"),
                         DSL.field("aprobada_por", UUID.class))
                 .from(DSL.table(DSL.name("erp", "orden_compra")))
                 .where(DSL.field("id", UUID.class).eq(id))
@@ -81,7 +81,8 @@ public class OrdenesDeCompraRepositorio {
                 .from(DSL.table(DSL.name("erp", "factura_proveedor")))
                 .where(DSL.field("orden_compra_id", UUID.class)
                         .eq(ordenId)
-                        .and(DSL.field("estado", String.class).ne("ANULADA")))
+                        .and(DSL.field("estado", String.class).ne("ANULADA"))
+                        .and(DSL.condition("NOT erp.fn_ctb_anulado('FACTURA', id)")))
                 .fetchOne(f -> f.get("facturado", BigDecimal.class));
     }
 

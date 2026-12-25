@@ -24,13 +24,17 @@ import org.springframework.stereotype.Component;
 @Component
 public class ComprasRepositorio {
 
+    /** Un pago anulado no cuenta; uno con la anulacion pendiente, si (R-CTB-18). */
+    private static final org.jooq.Condition PAGO_VIGENTE = DSL.condition("NOT erp.fn_ctb_anulado('PAGO', id)");
+
     public UUID altaDeTercero(
             DSLContext dsl,
             String tipo,
             String razonSocial,
             String numeroDocumento,
             String email,
-            UUID cuentaContableId) {
+            UUID cuentaContableId,
+            UUID creadoPor) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("erp", "tercero_comercial")))
@@ -40,6 +44,7 @@ public class ComprasRepositorio {
                 .set(DSL.field("numero_documento", String.class), numeroDocumento)
                 .set(DSL.field("email", String.class), email)
                 .set(DSL.field("cuenta_contable_id", UUID.class), cuentaContableId)
+                .set(DSL.field("creado_por", UUID.class), creadoPor)
                 .set(DSL.field("estado", String.class), "ACTIVO")
                 .execute();
         return id;
@@ -63,15 +68,7 @@ public class ComprasRepositorio {
                         f.get("id", UUID.class), f.get("tipo", String.class), f.get("estado", String.class)));
     }
 
-    /**
-     * Alta de la factura, **ya con su aprobacion si la tiene**.
-     *
-     * <p>{@code factura_proveedor} es append-only (R-AUD-01): {@code aprobada_por} no se
-     * puede completar despues, asi que aprobar no es un UPDATE posterior sino un dato
-     * del alta. Y {@code ck_factura_proveedor_aprobacion} lo exige en el mismo sentido:
-     * una fila APROBADA sin aprobador no se puede guardar. Queda declarado como hueco
-     * del carril.
-     */
+    /** Alta de la factura. Nace sin aprobar y dice quien la cargo: aprobarla es otra fila, de otra persona (R-CTB-15). */
     public UUID registrarFactura(
             DSLContext dsl,
             UUID terceroId,
@@ -82,7 +79,8 @@ public class ComprasRepositorio {
             LocalDate vencimiento,
             BigDecimal monto,
             String moneda,
-            UUID aprobadaPor) {
+            UUID registradaPor,
+            UUID correccionDe) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("erp", "factura_proveedor")))
@@ -99,10 +97,24 @@ public class ComprasRepositorio {
                 // Lo pagado se deriva de `pago_a_proveedor`, que es donde realmente
                 // esta el hecho.
                 .set(DSL.field("monto_pagado", BigDecimal.class), BigDecimal.ZERO)
-                .set(DSL.field("estado", String.class), aprobadaPor == null ? "REGISTRADA" : "APROBADA")
-                .set(DSL.field("aprobada_por", UUID.class), aprobadaPor)
+                .set(DSL.field("estado", String.class), "REGISTRADA")
+                .set(DSL.field("registrada_por", UUID.class), registradaPor)
+                .set(DSL.field("correccion_de", UUID.class), correccionDe)
                 .execute();
         return id;
+    }
+
+    /** La ultima factura anulada de ese proveedor con ese numero: la nueva es su correccion (R-CTB-18). */
+    public Optional<UUID> anuladaConElNumero(DSLContext dsl, UUID terceroId, String numeroFactura) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        """
+                SELECT f.id FROM erp.factura_proveedor f
+                 WHERE f.tercero_comercial_id = ? AND f.numero_factura = ? AND erp.fn_ctb_anulado('FACTURA', f.id)
+                   AND NOT EXISTS (SELECT 1 FROM erp.factura_proveedor c WHERE c.correccion_de = f.id)
+                """,
+                        terceroId,
+                        numeroFactura))
+                .map(f -> f.get(0, UUID.class));
     }
 
     /**
@@ -118,35 +130,70 @@ public class ComprasRepositorio {
      * porque PostgreSQL exige UPDATE para bloquear la fila y {@code svc_erp} no lo tiene sobre
      * una tabla append-only: respondia 42501 (ADR-093). La lectura va DESPUES del candado.
      */
-    public Optional<Factura> facturaBloqueada(DSLContext dsl, UUID id) {
+    public Optional<FacturaBloqueada> facturaBloqueada(DSLContext dsl, UUID id) {
         dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0::bigint))", "factura_proveedor|" + id);
-        var factura = dsl.select(
-                        DSL.field("id", UUID.class),
-                        DSL.field("tercero_comercial_id", UUID.class),
-                        DSL.field("monto", BigDecimal.class),
-                        DSL.field("moneda", String.class),
-                        DSL.field("estado", String.class),
-                        DSL.field("aprobada_por", UUID.class))
-                .from(DSL.table(DSL.name("erp", "factura_proveedor")))
-                .where(DSL.field("id", UUID.class).eq(id))
-                .fetchOne();
+        // La aprobacion es otra fila; `aprobada_por` de la factura es la de las anteriores a esa tabla.
+        var factura = dsl.fetchOne(
+                """
+                SELECT f.id, f.tercero_comercial_id, f.numero_factura, f.fecha_emision, f.centro_costo_id, f.monto,
+                       f.moneda, CASE WHEN erp.fn_ctb_anulado('FACTURA', f.id) THEN 'ANULADA' ELSE f.estado END AS estado,
+                       erp.fn_ctb_anulacion_pendiente('FACTURA', f.id) AS anulacion_pendiente,
+                       f.orden_compra_id IS NOT NULL AS con_orden,
+                       coalesce(a.aprobada_por, f.aprobada_por) AS aprobada_por,
+                       erp.fn_ctb_autor('FACTURA', f.id) AS registrada_por,
+                       erp.fn_ctb_autor('ORDEN', f.orden_compra_id) AS solicitada_por,
+                       erp.fn_ctb_autor('PROVEEDOR', f.tercero_comercial_id) AS proveedor_creado_por
+                  FROM erp.factura_proveedor f
+                  LEFT JOIN erp.aprobacion_factura_proveedor a ON a.factura_proveedor_id = f.id
+                 WHERE f.id = ?
+                """,
+                id);
         if (factura == null) {
             return Optional.empty();
         }
         BigDecimal pagado = dsl.select(DSL.coalesce(DSL.sum(DSL.field("monto", BigDecimal.class)), BigDecimal.ZERO)
                         .as("pagado"))
                 .from(DSL.table(DSL.name("erp", "pago_a_proveedor")))
-                .where(DSL.field("factura_proveedor_id", UUID.class).eq(id))
+                .where(DSL.field("factura_proveedor_id", UUID.class).eq(id).and(PAGO_VIGENTE))
                 .fetchOne(f -> f.get("pagado", BigDecimal.class));
 
-        return Optional.of(new Factura(
+        return Optional.of(new FacturaBloqueada(
                 factura.get("id", UUID.class),
-                factura.get("tercero_comercial_id", UUID.class),
+                factura.get("fecha_emision", LocalDate.class),
+                factura.get("centro_costo_id", UUID.class),
                 factura.get("monto", BigDecimal.class),
                 factura.get("moneda", String.class),
                 pagado,
                 factura.get("estado", String.class),
-                factura.get("aprobada_por", UUID.class)));
+                factura.get("anulacion_pendiente", Boolean.class),
+                new FacturaBloqueada.Personas(
+                        factura.get("registrada_por", UUID.class),
+                        factura.get("solicitada_por", UUID.class),
+                        factura.get("proveedor_creado_por", UUID.class),
+                        factura.get("aprobada_por", UUID.class),
+                        factura.get("con_orden", Boolean.class))));
+    }
+
+    public void aprobar(DSLContext dsl, UUID facturaId, UUID aprobadaPor, OffsetDateTime ahora) {
+        dsl.insertInto(DSL.table(DSL.name("erp", "aprobacion_factura_proveedor")))
+                .set(DSL.field("id", UUID.class), UUID.randomUUID())
+                .set(DSL.field("factura_proveedor_id", UUID.class), facturaId)
+                .set(DSL.field("aprobada_por", UUID.class), aprobadaPor)
+                .set(DSL.field("aprobada_en", OffsetDateTime.class), ahora)
+                .execute();
+    }
+
+    /** Si ese comprobante ya respalda otro pago, comparado como lo compara la base (R-CTB-16). */
+    public boolean comprobanteUsado(DSLContext dsl, String formaPago, String numeroComprobante) {
+        return dsl.fetchOne(
+                        """
+                        SELECT EXISTS (SELECT 1 FROM erp.pago_a_proveedor
+                                        WHERE forma_pago = ?
+                                          AND erp.fn_ctb_normalizar(numero_comprobante) = erp.fn_ctb_normalizar(?))
+                        """,
+                        formaPago,
+                        numeroComprobante)
+                .get(0, Boolean.class);
     }
 
     /**
@@ -155,9 +202,12 @@ public class ComprasRepositorio {
      */
     public Optional<Pago> pagoPorClave(DSLContext dsl, UUID facturaId, UUID clave) {
         return dsl.select(
+                        DSL.field("erp.fn_ctb_anulado('PAGO', id)", Boolean.class)
+                                .as("anulado"),
                         DSL.field("monto", BigDecimal.class),
                         DSL.field("moneda", String.class),
                         DSL.field("forma_pago", String.class),
+                        DSL.field("numero_comprobante", String.class),
                         DSL.field("autorizado_por", UUID.class),
                         DSL.field("fecha_pago", OffsetDateTime.class))
                 .from(DSL.table(DSL.name("erp", "pago_a_proveedor")))
@@ -168,8 +218,10 @@ public class ComprasRepositorio {
                         f.get("monto", BigDecimal.class),
                         f.get("moneda", String.class),
                         f.get("forma_pago", String.class),
+                        f.get("numero_comprobante", String.class),
                         f.get("autorizado_por", UUID.class),
-                        f.get("fecha_pago", OffsetDateTime.class)));
+                        f.get("fecha_pago", OffsetDateTime.class),
+                        f.get("anulado", Boolean.class)));
     }
 
     /**
@@ -184,7 +236,8 @@ public class ComprasRepositorio {
                 .from(DSL.table(DSL.name("erp", "pago_a_proveedor")))
                 .where(DSL.field("factura_proveedor_id", UUID.class)
                         .eq(facturaId)
-                        .and(DSL.field("fecha_pago", OffsetDateTime.class).le(hasta)))
+                        .and(DSL.field("fecha_pago", OffsetDateTime.class).le(hasta))
+                        .and(PAGO_VIGENTE))
                 .fetchOne(f -> f.get("pagado", BigDecimal.class));
     }
 
@@ -194,6 +247,7 @@ public class ComprasRepositorio {
             BigDecimal monto,
             String moneda,
             String formaPago,
+            String numeroComprobante,
             UUID autorizadoPor,
             UUID claveIdempotencia,
             OffsetDateTime ahora) {
@@ -206,6 +260,7 @@ public class ComprasRepositorio {
                 .set(DSL.field("moneda", String.class), moneda)
                 .set(DSL.field("fecha_pago", OffsetDateTime.class), ahora)
                 .set(DSL.field("forma_pago", String.class), formaPago)
+                .set(DSL.field("numero_comprobante", String.class), numeroComprobante)
                 .set(DSL.field("autorizado_por", UUID.class), autorizadoPor)
                 .set(DSL.field("clave_idempotencia", UUID.class), claveIdempotencia)
                 .execute();
@@ -216,16 +271,13 @@ public class ComprasRepositorio {
     }
 
     public record Pago(
-            BigDecimal monto, String moneda, String formaPago, UUID autorizadoPor, OffsetDateTime fechaPago) {}
-
-    public record Tercero(UUID id, String tipo, String estado) {}
-
-    public record Factura(
-            UUID id,
-            UUID terceroId,
             BigDecimal monto,
             String moneda,
-            BigDecimal montoPagado,
-            String estado,
-            UUID aprobadaPor) {}
+            String formaPago,
+            String numeroComprobante,
+            UUID autorizadoPor,
+            OffsetDateTime fechaPago,
+            boolean anulado) {}
+
+    public record Tercero(UUID id, String tipo, String estado) {}
 }
