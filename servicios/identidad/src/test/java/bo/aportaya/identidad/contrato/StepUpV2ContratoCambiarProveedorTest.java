@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import bo.aportaya.identidad.ContextoSinBase;
 import bo.aportaya.identidad.aplicacion.CU04StepUp;
 import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
@@ -22,7 +23,6 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Function;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -63,14 +63,11 @@ class StepUpV2ContratoCambiarProveedorTest {
 
     @BeforeEach
     @Timeout(60)
-    @SuppressWarnings("unchecked")
     void armar() {
         factor = mock(DesafioDeFactor.class);
         when(factor.emitir(any(), any())).thenReturn(UUID.randomUUID());
         when(factor.validar(any(), any(), eq(CODIGO))).thenReturn(true);
-        datos = mock(Datos.class);
-        when(datos.conContexto(any(), any()))
-                .thenAnswer(i -> ((Function<Object, Object>) i.getArgument(1)).apply(null));
+        datos = ContextoSinBase.datos();
         accesos = mock(AccesoRepositorio.class);
         when(accesos.factorActivo(any(), eq(operador))).thenReturn(Optional.of("TOTP"));
         stepUp = new CU04StepUp(
