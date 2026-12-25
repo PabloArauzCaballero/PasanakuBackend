@@ -99,7 +99,7 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 6.2.0
+  version: 6.3.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -309,6 +309,10 @@ info:
     intentos; `pedirRetomaDeEntrega` (ENTREGA_EJECUTAR) y `confirmarRetomaDeEntrega` (ENTREGA_AUTORIZAR, otra persona) la
     vuelven a abrir. No ordena ningun pago por si mismo: el sistema vuelve a intentar con todas las barreras de dinero y
     con la misma clave por periodo, asi que una orden ya emitida no se repite.
+
+    6.3.0 (2026-12-25) · COMPATIBLE (solo se agrega): `consultarMiCobro` suma `enProceso`: el turno de quien consulta ya
+    llego y todavia no se pago. No dice por que, y es igual para cualquier causa, tambien una revision interna. Con
+    `enProceso` y sin entrega todavia, `turnoId` es el de ese turno (antes era nulo).
 
 servers:
   - url: /api/v1
@@ -1733,6 +1737,11 @@ components:
           type: [integer, 'null']
           minimum: 1
           description: siempre nulo en 2.4.0 (la copia de turnos de entregas no guarda el numero; lo publica grupos)
+        enProceso:
+          type: boolean
+          description: >-
+            6.3.0 · el turno ya llego y todavia no se pago. Nunca dice el motivo. Es `false` si alguien decidio no
+            pagarla, si falta recaudo o si el turno todavia no llego. Ausente en un servidor anterior.
         cuentaDestino:
           type: [object, 'null']
           additionalProperties: false

@@ -19675,6 +19675,13 @@
           "descripcion": "siempre nulo en 2.4.0 (la copia de turnos de entregas no guarda el numero; lo publica grupos)"
         },
         {
+          "nombre": "enProceso",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "6.3.0 · el turno ya llego y todavia no se pago. Nunca dice el motivo. Es `false` si alguien decidio no pagarla, si falta recaudo o si el turno todavia no llego. Ausente en un servidor anterior."
+        },
+        {
           "nombre": "cuentaDestino",
           "tipo": [
             "object",
@@ -19703,6 +19710,7 @@
       "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "turnoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "turnoNumero": "valor",
+      "enProceso": true,
       "cuentaDestino": "valor",
       "entrega": "valor"
     },

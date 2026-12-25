@@ -63,15 +63,16 @@
 
 ## H4 — Pedidos posteriores de la orquestadora (2026-12-25)
 **CA:** Dado un ambiente con entregas detenidas, cuando Operaciones lo revisa, entonces sabe cuántas hay; y quien cobra sabe que su turno está en proceso.
-**DoD:** los de cada microtarea. **Estado:** A MEDIAS
+**DoD:** los de cada microtarea. **Estado:** HECHO
 
 ### H4.S1 — Contarlas y decirlo
-**CA:** ídem hito. **DoD:** ídem. **Estado:** A MEDIAS
+**CA:** ídem hito. **DoD:** ídem. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | Consulta de solo lectura para contarlas en TEST antes de prender lo automático | una fila por situación; un rol sin permiso falla en vez de decir cero | `despliegue/diagnosticos/entregas_automaticas_detenidas.sql` sobre datos sintéticos | HECHO |
-| H4.S1.M2 | La app dice «Tu turno está en proceso» cuando se atrasa, sin motivo interno (PRODUCCIÓN) | con la fecha programada pasada y sin acreditar, no dice «Programada» | prueba de la tarjeta y capturas | TODO |
+| H4.S1.M2 | La app dice «Tu turno está en proceso» cuando se atrasa, sin motivo interno (PRODUCCIÓN) | con la fecha programada pasada y sin acreditar, no dice «Programada» | prueba de la tarjeta y capturas | HECHO |
+| H4.S1.M3 | Los textos de «Entregas detenidas» que marcó R3 (un P2 y dos P3) | la lista vacía dice qué no incluye; no culpa a aportes ni a grupos; «cerrada por una persona» cubre los tres casos | `entregas-detenidas.spec.ts` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

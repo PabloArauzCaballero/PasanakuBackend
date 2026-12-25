@@ -152,6 +152,8 @@ final class MapeoDeEntregas {
     static MiCobro miCobro(ConsultarMiCobro.MiCobro c) {
         var salida = new MiCobro();
         salida.setGrupoId(c.grupoId());
+        salida.setEnProceso(c.turnoEnProceso().isPresent());
+        c.turnoEnProceso().ifPresent(salida::setTurnoId);
         c.cuenta().ifPresent(x -> {
             var cuenta = new MiCobroCuentaDestino();
             cuenta.setCuentaId(x.id());

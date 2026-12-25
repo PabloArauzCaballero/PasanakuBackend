@@ -43,6 +43,40 @@ public class LecturaDelBeneficiarioRepositorio {
                         r.get("moneda", String.class).trim()));
     }
 
+    /**
+     * El turno de ese participante que ya llego y todavia no se pago: su entrega automatica sigue abierta o espera a una
+     * persona, o su fecha paso sin acreditarse. No dice por que. Vacio si alguien la cerro, si falta recaudo o si el
+     * turno se quedo sin dueño.
+     */
+    public Optional<UUID> turnoEnProceso(DSLContext dsl, UUID grupoId, UUID participanteId, LocalDate hoy) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT t.turno_id
+                          FROM entregas.turno_del_grupo t
+                          LEFT JOIN entregas.entrega_fondo e ON e.turno_id = t.turno_id
+                          LEFT JOIN entregas.estado_saga s
+                                 ON s.tipo_saga = ? AND s.clave_negocio = t.periodo_id::text
+                                AND s.datos ->> 'grupoId' = t.grupo_id::text
+                         WHERE t.grupo_id = ? AND t.titular_participante_id = ?
+                           AND (e.id IS NULL OR (e.beneficiario_participante_id = t.titular_participante_id
+                                AND e.estado IN ('PROGRAMADA', 'LISTA_PARA_ENTREGA', 'AUTORIZADA',
+                                                 'EN_PROCESO_DESEMBOLSO', 'BLOQUEADA_POR_VALIDACION')))
+                           AND (s.estado IN ('INICIADA', 'FALLIDA') OR e.fecha_programada < ?)
+                           AND s.estado IS DISTINCT FROM 'EN_CURSO'
+                           AND s.datos ->> 'retenida' IS NULL
+                           AND s.datos ->> 'espera' IS DISTINCT FROM 'ENTREGA_CERRADA_POR_UNA_PERSONA'
+                           AND NOT EXISTS (SELECT 1 FROM entregas.orden_desembolso o
+                                            WHERE o.entrega_id = e.id
+                                              AND o.estado IN ('CANCELADA', 'ANULACION_PENDIENTE'))
+                         ORDER BY t.turno_id
+                         LIMIT 1""",
+                        SagaDeEntregaAutomaticaRepositorio.TIPO,
+                        grupoId,
+                        participanteId,
+                        hoy)
+                .map(r -> r.get("turno_id", UUID.class));
+    }
+
     /** La cuenta destino del usuario: la principal, o la ultima verificada. Solo el enmascarado. */
     public Optional<MiCuenta> miCuenta(DSLContext dsl, UUID usuarioId) {
         return dsl.fetchOptional(

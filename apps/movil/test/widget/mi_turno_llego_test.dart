@@ -70,7 +70,11 @@ Future<void> _ver(
     conApp(
       Scaffold(
         body: SingleChildScrollView(
-          child: VistaDelCobro(cobro: c, nombre: 'Pasanaku de prueba'),
+          child: VistaDelCobro(
+            ahora: DateTime.utc(2026, 12, 1),
+            cobro: c,
+            nombre: 'Pasanaku de prueba',
+          ),
         ),
       ),
       dio: dioSimulado().dio,

@@ -28,8 +28,13 @@ public class ConsultarMiCobro {
         this.lectura = lectura;
     }
 
+    /** {@code turnoEnProceso}: el turno que ya llego y todavia no se pago, sin decir por que. */
     public record MiCobro(
-            UUID grupoId, Optional<MiCuenta> cuenta, Optional<MiEntrega> entrega, List<Deduccion> deducciones) {}
+            UUID grupoId,
+            Optional<MiCuenta> cuenta,
+            Optional<MiEntrega> entrega,
+            List<Deduccion> deducciones,
+            Optional<UUID> turnoEnProceso) {}
 
     public MiCobro ver(UUID grupoId, String ip, ContextoSesion ctx) {
         var participacion = participaciones.deQuienConsulta(grupoId).orElseThrow(() -> new PertenenciaNoConfirmada());

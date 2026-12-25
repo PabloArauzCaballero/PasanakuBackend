@@ -42,7 +42,8 @@ public class LecturaDeMiCobro {
             var cuenta = lecturas.miCuenta(dsl, ctx.usuarioId());
             lecturas.registrarLectura(
                     dsl, ctx.usuarioId(), grupoId, ip, reloj.ahora().atOffset(ZoneOffset.UTC));
-            return new ConsultarMiCobro.MiCobro(grupoId, cuenta, entrega, lineas);
+            var enProceso = lecturas.turnoEnProceso(dsl, grupoId, participanteId, reloj.hoy());
+            return new ConsultarMiCobro.MiCobro(grupoId, cuenta, entrega, lineas, enProceso);
         });
     }
 }

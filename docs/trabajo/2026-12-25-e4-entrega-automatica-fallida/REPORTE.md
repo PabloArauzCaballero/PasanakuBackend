@@ -1,4 +1,4 @@
-> **AVANCE: 16 / 17 — 94,1 %.**
+> **AVANCE: 18 / 18 — 100,0 %.** H4 (condición 192) espera turno para producción.
 
 # Reporte — Una entrega automática no se da por perdida ante un error pasajero (condición 181)
 
@@ -18,6 +18,8 @@
 | H3.S1.M1 y M2 | «Entregas detenidas» en el backoffice, con sus estados, su motivo y un botón solo para quien puede | `entregas-detenidas.spec.ts` | PASS, 14 |
 | H3.S1.M3 | Mirada en tres anchos y dos temas, con teclado y foco; la etapa entera de frontend del CI en verde | `entregas-detenidas.e2e.ts` y etapa de frontend | PASS, 7 y [`pantalla.txt`](./evidencia/pantalla.txt) |
 | H4.S1.M1 | Consulta de solo lectura que cuenta las entregas detenidas y dice cuáles | `psql -f despliegue/diagnosticos/entregas_automaticas_detenidas.sql` | PASS con 8 casos sintéticos; un rol sin permiso falla, no dice cero |
+| H4.S1.M2 | Quien cobra ve «Tu turno está en proceso», cuándo volver a mirar y cómo escribir. `mi-cobro` suma `enProceso` (entregas 6.3.0), sin motivo | suite de `entregas`; pruebas de la app | PASS, 563 y 384, [`en-proceso.txt`](./evidencia/en-proceso.txt) |
+| H4.S1.M3 | Corregidos los textos de «Entregas detenidas» que marcó R3 | `entregas-detenidas.spec.ts` | PASS, 14 |
 
 ## A medias
 Ninguna.
@@ -25,7 +27,7 @@ Ninguna.
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H4.S1.M2 | TODO | Que la app diga «Tu turno está en proceso» cuando se atrasa. Para producción, después de la corrida 5 |
+| ninguna | | |
 
 ## Evidencia
 - [`reintento.txt`](./evidencia/reintento.txt), [`retoma.txt`](./evidencia/retoma.txt) y [`pantalla.txt`](./evidencia/pantalla.txt).
@@ -52,6 +54,8 @@ Ninguna.
 - Un método de pago mal configurado antes cerraba la entrega como `FALLIDA`; ahora se reintenta, porque se arregla con configuración.
 
 ## Riesgos residuales
+- La lista de «Entregas detenidas» se ordena por identificador: tras una caída larga, una fallida puede quedar páginas atrás (R3, P3). No se corrigió: cambia la paginación del contrato.
+- Una orden que el banco devolvió sigue mostrándose «en proceso» si pasó la fecha: es la misma decisión abierta sobre qué hacer con esas órdenes.
 - Las entregas que ya quedaron `FALLIDA` por un error pasajero no se recuperan solas: hay que retomarlas entre dos personas.
 - La alarma depende de las reglas de E6 sobre `periodos_atascados` y `periodos_fallidos`.
 - Después de una caída larga, una entrega puede tardar hasta una hora más en salir.

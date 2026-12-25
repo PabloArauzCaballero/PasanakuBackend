@@ -23,6 +23,8 @@ class TarjetaDeEntrega extends StatelessWidget {
     required this.entrega,
     this.nombreDelGrupo,
     this.turno,
+    this.enProceso = false,
+    this.atrasada = false,
   });
   final MiEntrega entrega;
 
@@ -30,11 +32,18 @@ class TarjetaDeEntrega extends StatelessWidget {
   final String? nombreDelGrupo;
   final int? turno;
 
+  /// El aviso lo pinta la vista; acá se deja de decir «Programada» y no se muestra otro motivo.
+  final bool enProceso;
+  final bool atrasada;
+
   @override
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
     final e = entrega;
-    final desvio = e.desvio;
+    final desvio = enProceso && e.desvio == DesvioDeEntrega.enRevision
+        ? null
+        : e.desvio;
+    final sinPasos = enProceso && e.etapa == EtapaDeEntrega.programada;
     final paso = e.etapa.index;
     final fecha = e.fechaProgramada;
     return Column(
@@ -57,26 +66,34 @@ class TarjetaDeEntrega extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ChipEstado(
-                texto: desvio == null
-                    ? TextosDelCobro.pasos[paso]
-                    : TextosDelCobro.desvioTitulo(desvio),
+                texto: desvio != null
+                    ? TextosDelCobro.desvioTitulo(desvio)
+                    : (sinPasos
+                          ? TextosDelCobro.enProceso
+                          : TextosDelCobro.pasos[paso]),
                 tono: desvio != null
                     ? Tono.aviso
                     : (e.etapa == EtapaDeEntrega.entregada
                           ? Tono.ok
                           : Tono.info),
               ),
-              const SizedBox(height: Espacio.s3),
-              BarraDePasos(
-                total: TextosDelCobro.pasos.length,
-                actual: paso + 1,
-                nombre: TextosDelCobro.pasos[paso],
-              ),
+              if (!sinPasos) ...[
+                const SizedBox(height: Espacio.s3),
+                BarraDePasos(
+                  total: TextosDelCobro.pasos.length,
+                  actual: paso + 1,
+                  nombre: TextosDelCobro.pasos[paso],
+                ),
+              ],
               if (fecha != null) ...[
                 const SizedBox(height: Espacio.s2),
                 Text(
                   // Fecha de calendario sin hora: `formatear` la correría un día (zona).
-                  TextosDelCobro.programadaPara(Fecha.formatearDia(fecha)),
+                  atrasada
+                      ? TextosDelCobro.estabaPrevista(Fecha.formatearDia(fecha))
+                      : TextosDelCobro.programadaPara(
+                          Fecha.formatearDia(fecha),
+                        ),
                   style: Tipo.cuerpoChico.copyWith(color: t.text2),
                 ),
               ],

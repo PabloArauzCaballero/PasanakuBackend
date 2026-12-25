@@ -138,7 +138,7 @@ Un código retirado queda retirado: no se reusa.
 
 ## Interfaz
 
-- **App:** *Cobrar mi turno*: el pozo completo, la cuenta de destino y el estado del desembolso.
+- **App:** *Cobrar mi turno*: el pozo completo, la cuenta de destino y el estado del desembolso. Si el turno llegó y todavía no se pagó, dice «Tu turno está en proceso» y cuándo volver a mirar, nunca el motivo.
 
 ## Restricciones aplicables
 
@@ -193,6 +193,14 @@ Entonces no ve la entrega ni la cuenta del beneficiario
 Dada una persona que no integra el grupo
 Cuando consulta su cobro en ese grupo
 Entonces se rechaza con AP-CU22-19 y no se lee nada
+
+Dado un periodo recaudado que todavia no se pudo fondear
+Cuando el beneficiario mira su cobro
+Entonces su turno esta en proceso, aunque no haya entrega
+
+Dada una entrega frenada por una medida sobre la cuenta
+Cuando el beneficiario mira su cobro
+Entonces ve el mismo aviso que ante cualquier demora, sin el motivo
 
 Dado un turno fondeado con faltante
 Cuando se repite el pedido de fondeo

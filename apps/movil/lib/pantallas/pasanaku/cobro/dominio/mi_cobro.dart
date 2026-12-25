@@ -42,6 +42,10 @@ class CuentaDestino {
 
   /// Fin de la ventana de enfriamiento; lo GUARDA el servidor al verificar.
   final DateTime? disponibleDesde;
+
+  bool lista(DateTime ahora) =>
+      estado == EstadoDeCuenta.verificada &&
+      !(disponibleDesde?.isAfter(ahora) ?? false);
 }
 
 /// La línea de tiempo que ve la persona. Agrupa los once códigos de `entrega_fondo.estado`
@@ -109,6 +113,23 @@ class MiEntrega {
 
   EtapaDeEntrega get etapa => etapaDesde(estado);
   DesvioDeEntrega? get desvio => desvioDesde(estado);
+
+  /// Pasó el día previsto (el de Bolivia, UTC-4 todo el año) y sigue sin acreditarse. Las que se
+  /// cerraron o esperan que se complete el pozo ya tienen su propio aviso.
+  bool atrasada(DateTime ahora) {
+    final prevista = fechaProgramada;
+    if (prevista == null ||
+        etapa == EtapaDeEntrega.entregada ||
+        (desvio != null && desvio != DesvioDeEntrega.enRevision)) {
+      return false;
+    }
+    final aca = ahora.toUtc().subtract(const Duration(hours: 4));
+    return DateTime.utc(
+      prevista.year,
+      prevista.month,
+      prevista.day,
+    ).isBefore(DateTime.utc(aca.year, aca.month, aca.day));
+  }
 }
 
 /// Todo lo del cobro en un grupo: mi turno, mi cuenta destino y mi entrega (si ya existe).
@@ -119,6 +140,7 @@ class MiCobro {
     this.turnoNumero,
     this.cuenta,
     this.entrega,
+    this.enProceso,
   });
   final String grupoId;
 
@@ -130,6 +152,14 @@ class MiCobro {
   final int? turnoNumero;
   final CuentaDestino? cuenta;
   final MiEntrega? entrega;
+
+  /// 6.3.0: el turno ya llegó y todavía no se pagó. El servidor nunca dice por qué. Nulo si
+  /// contesta una versión anterior: ahí decide la fecha ([turnoEnProceso]).
+  final bool? enProceso;
+
+  /// Si hay que decir «tu turno está en proceso».
+  bool turnoEnProceso(DateTime ahora) =>
+      enProceso ?? (entrega?.atrasada(ahora) ?? false);
 
   bool get sinTurno => turnoId == null && turnoNumero == null;
 }

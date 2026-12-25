@@ -27,6 +27,7 @@ MiCobro miCobroDesdeContrato(e.MiCobro c, {String? trazaId}) {
     grupoId: c.grupoId,
     turnoId: c.turnoId,
     turnoNumero: c.turnoNumero,
+    enProceso: c.enProceso,
     cuenta: cuenta == null
         ? null
         : CuentaDestino(

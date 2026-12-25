@@ -114,6 +114,18 @@ abstract final class TextosDelCobro {
   static const descuentos = 'Descuentos';
   static const sinDescuentos = 'Sin descuentos: te llega el pozo entero.';
   static String programadaPara(String fecha) => 'Programada para el $fecha';
+  static String estabaPrevista(String fecha) =>
+      'Estaba prevista para el $fecha';
+
+  // Un solo texto para cualquier demora: no se dice ni se insinúa el motivo.
+  static const enProceso = 'En proceso';
+  static const enProcesoTitulo = 'Tu turno está en proceso';
+  static const enProcesoDetalle =
+      'Ya llegó tu turno y estamos preparando tu depósito. Volvé a mirar mañana; '
+      'si sigue igual, escribinos desde Ayuda.';
+  static const enProcesoFaltaCuenta =
+      'Ya llegó tu turno. Te depositamos cuando tu cuenta de cobro esté lista: '
+      'fijate más arriba qué le falta.';
 
   static const pasos = ['Programada', 'Autorizada', 'Depositando', 'Entregada'];
 
