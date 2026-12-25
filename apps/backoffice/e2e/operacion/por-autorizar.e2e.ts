@@ -12,7 +12,7 @@ const asiento = [
   { cuentaCodigo: '2.1.01.003', cuentaNombre: 'Saldo de grupos en custodia', debe: '1250.00', haber: '0.00' },
   { cuentaCodigo: '2.1.01.001', cuentaNombre: 'Saldo de personas en custodia', debe: '0.00', haber: '1250.00' },
 ]
-const reverso = (n: number, p: object) => ({ ...base, solicitudId: ID(n), transaccionOriginalId: ID(n + 40), tipoDeTransaccion: 'APORTE_A_GRUPO', ocurridaEn: base.solicitadaEn, tipo: 'ERROR_OPERATIVO', motivo: 'Se cobró dos veces la misma cuota de diciembre por un corte.', monto: '1250.00', dejaRestitucion: false, contraAsiento: asiento, ...p })
+const reverso = (n: number, p: object) => ({ ...base, solicitudId: ID(n), transaccionOriginalId: ID(n + 40), tipoDeTransaccion: 'APORTE_A_GRUPO', ocurridaEn: base.solicitadaEn, tipo: 'ERROR_OPERATIVO', motivo: 'Se cobró dos veces la misma cuota de diciembre por un corte.', monto: '1250.00', yaDevuelto: '0.00', queda: '1250.00', dejaRestitucion: false, contraAsiento: asiento, ...p })
 const DATOS: Record<string, object[]> = {
   '/billetera/reversos/pendientes': [reverso(1, {}), reverso(2, { impedimento: 'LA_PEDISTE', monto: '80.00' }), reverso(3, { dejaRestitucion: true, contraAsiento: [], monto: '35.50' })],
   '/comisiones/devoluciones/pendientes': [{ ...base, devolucionId: ID(11), devengoId: ID(51), motivo: 'RECLAMO_PROCEDENTE', detalle: 'El reclamo salió a favor de la persona.', forma: 'ABONO_BILLETERA', monto: '10.00', cobrado: '18.00', yaDevuelto: '10.00', queda: '8.00', impedimento: 'NO_QUEDA' }],
@@ -69,6 +69,24 @@ test('rechazar una comisión y un reembolso: pide el motivo y sale un pedido por
     await expect(page.locator(':focus')).toHaveText('Listo: quedó rechazado.')
   }
   expect(escritos).toEqual([`/pagos/reembolsos/${ID(21)}/rechazo con clave`, `/comisiones/devoluciones/${ID(11)}/rechazo con clave`])
+})
+
+test('al resolver lo último de la página trae la siguiente y el foco queda en el resultado', async ({ page }) => {
+  await page.route(/\/pendientes/, (route) => {
+    const url = new URL(route.request().url())
+    if (!url.pathname.includes('/reversos/')) return route.fulfill({ json: { items: [] } })
+    pedidas += 1
+    return route.fulfill({ json: pedidas === 1 ? { items: [reverso(1, {})], proximoDespuesDe: base.solicitadaEn, proximoDespuesDeId: ID(1) } : { items: [reverso(2, {})] } })
+  })
+  let pedidas = 0
+  await page.route(/\/autorizacion$/, (route) => route.fulfill({ status: 201, json: {} }))
+  await iniciarSesionDePrueba(page, ['REVERSO_AUTORIZAR'], 'RIESGOS')
+  await navegarSinRecargar(page, '/operacion/por-autorizar')
+  await page.locator('ap-tarjeta-de-pendiente').getByRole('button', { name: 'Autorizar' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Autorizar' }).click()
+  await expect.poll(() => pedidas).toBe(2)
+  await expect(page.locator('ap-tarjeta-de-pendiente')).toHaveCount(1)
+  await expect(page.locator(':focus')).toHaveText('Listo: quedó autorizado.')
 })
 
 test('sin REVERSO_AUTORIZAR no hay pantalla ni entrada en el menú, y no se pide nada', async ({ page }) => {

@@ -28,7 +28,7 @@
 **CA:** Dada una solicitud pendiente, cuando otra persona del cargo abre Reversos, entonces la ve con su importe, motivo,
 solicitante y asiento, y la autoriza o la rechaza.
 **DoD:** suites de los tres servicios y del backoffice, E2E completos, controles; capturas miradas.
-**Estado:** A MEDIAS — falta sumar lo ya devuelto por todas las vías (condición 135)
+**Estado:** HECHO
 
 ### H1.S1 — Lecturas
 **CA:** solo con el permiso, paginadas, las más viejas primero, con el motivo por el que esta sesión no puede decidir.
@@ -53,7 +53,7 @@ solicitante y asiento, y la autoriza o la rechaza.
 | H1.S2.M1 | Lista de pendientes con las tres clases | cada fila dice de qué clase es | unitaria → PASS | HECHO |
 | H1.S2.M2 | Autorizar y rechazar con confirmación y sin doble envío | un solo pedido por acto | unitaria + E2E → PASS | HECHO |
 | H1.S2.M3 | Pedir un reverso desde una transacción | sin escribir identificadores | unitaria + E2E → PASS | DESCARTADO: el backoffice no tiene ninguna lista de transacciones ni el libro de asientos; es una pantalla nueva y va en rama aparte. Lo decidió E5, a confirmar con la orquestadora |
-| H1.S2.M5 | Mostrar lo ya devuelto y lo que queda de una transacción | sale del cálculo único, sin recalcular | unitaria → PASS | TODO: espera la función única (condición 135), que no está en la rama publicada de E11. Tampoco se simuló |
+| H1.S2.M5 | Mostrar lo ya devuelto y lo que queda de una transacción | sale del cálculo único, sin recalcular | `CU14UnaSolaDevolucionTest` y unitaria → PASS | HECHO |
 | H1.S2.M4 | Prueba visual | sin recortes, consola limpia | 3 anchos × 2 temas, miradas | HECHO |
 
 ## Riesgos y bloqueos previstos

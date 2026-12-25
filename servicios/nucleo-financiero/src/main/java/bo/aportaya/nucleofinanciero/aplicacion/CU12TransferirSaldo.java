@@ -81,6 +81,7 @@ public class CU12TransferirSaldo {
 
             // Orden de bloqueo por identificador: evita el abrazo mortal entre dos
             // transferencias cruzadas.
+            rechazarSiDicePagarUnaCuota(entrada);
             UUID primera = entrada.cuentaOrigenId().compareTo(entrada.destinoId()) <= 0
                     ? entrada.cuentaOrigenId()
                     : entrada.destinoId();
@@ -101,6 +102,9 @@ public class CU12TransferirSaldo {
             }
             var destino = Datos.comoSistema(dsl, () -> cuentas.ver(dsl, entrada.destinoId()))
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(12, 2), "Ese destino no existe."));
+            if (destino.usuarioId() == null) {
+                throw aUnGrupoNo();
+            }
 
             // AP-CU12-03: se comprueba el DESTINO tambien. Acreditar en una cuenta
             // cerrada deja plata que nadie puede sacar.
@@ -155,21 +159,6 @@ public class CU12TransferirSaldo {
 
             limites.acumularDentroDe(dsl, origen.id(), aplicados, entrada.monto());
 
-            // La obligacion vive en el esquema de aportes: se pide saldarla por
-            // evento, no se escribe desde aca (invariante 11).
-            entrada.obligacionId()
-                    .ifPresent(obligacion -> outbox.emitir(
-                            dsl,
-                            new EventoDominio(
-                                    "nucleo_financiero.obligacion_pagada",
-                                    "transferencia_p2p",
-                                    obligacion,
-                                    Map.of(
-                                            "obligacionId", obligacion.toString(),
-                                            "monto", entrada.monto().toString(),
-                                            "transaccionId", transaccionId.toString()),
-                                    UUID.fromString(ctx.traza().id()))));
-
             outbox.emitir(
                     dsl,
                     new EventoDominio(
@@ -201,6 +190,25 @@ public class CU12TransferirSaldo {
                     destino.id(),
                     entrada.obligacionId().isPresent());
         });
+    }
+
+    /**
+     * Transferir no imputa cuotas: la plata llegaba al grupo y la cuota seguia impaga, porque nadie la descontaba. Pagarla es
+     * {@code pagarCuotaConSaldo}, de aportes. Una transferencia vieja que la nombraba se devuelve igual al repetir su clave.
+     */
+    static void rechazarSiDicePagarUnaCuota(EntradaTransferencia entrada) {
+        if (entrada.obligacionId().isPresent()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(12, 23),
+                    "Una transferencia no paga una cuota: pagala desde tu grupo. No se movio nada de tu saldo.");
+        }
+    }
+
+    /** La plata entraba al pozo sin imputarse a la cuota de nadie. Lo que se paga a un grupo es la cuota. */
+    static ErrorDeNegocio aUnGrupoNo() {
+        return new ErrorDeNegocio(
+                CodigoError.de(12, 24),
+                "A un grupo no se le transfiere: paga tu cuota desde el grupo. No se movio nada de tu saldo.");
     }
 
     /**

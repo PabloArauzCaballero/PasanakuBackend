@@ -2,6 +2,8 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.dominio.Ajenos;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.DevolucionRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.DevolucionRepositorio.Via;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
@@ -61,6 +63,8 @@ public class CU14ReversarTransaccion {
     private final Reloj reloj;
     private final CargoDelReverso cargo;
     private final ContraAsientoDelReverso contra;
+    private final DevolucionRepositorio devoluciones = new DevolucionRepositorio();
+    private final LoQueSePuedeReversar reversable;
 
     public CU14ReversarTransaccion(
             Datos datos,
@@ -81,6 +85,7 @@ public class CU14ReversarTransaccion {
         this.reloj = reloj;
         this.cargo = cargo;
         this.contra = contra;
+        this.reversable = new LoQueSePuedeReversar(reversos, devoluciones);
     }
 
     /** Primer acto: registra la solicitud. {@code comprobados}: los que {@link InteresEnLaBilletera} vio que no son de quien pide. */
@@ -98,7 +103,7 @@ public class CU14ReversarTransaccion {
             if (previa.isPresent()) {
                 return repetida(previa.get(), entrada, ctx);
             }
-            exigirReversable(dsl, entrada.transaccionOriginalId());
+            reversable.exigirSinDevolver(dsl, reversable.exigir(dsl, entrada.transaccionOriginalId()));
             SinInteres.EN_EL_REVERSO.exigir(
                     reversos.titulares(dsl, entrada.transaccionOriginalId()), comprobados, Set.of(ctx.usuarioId()));
             var creada = solicitudes.crear(
@@ -181,23 +186,9 @@ public class CU14ReversarTransaccion {
         return new SalidaSolicitud(previa.id(), previa.estado());
     }
 
-    private ReversoRepositorio.Original exigirReversable(DSLContext dsl, UUID transaccionId) {
-        var original = reversos.original(dsl, transaccionId)
-                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(14, 1), "Esa transaccion no existe."));
-        // AP-CU14-01 · R-BIL-15.
-        if (!original.esReversable()) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(14, 1), "Esa transaccion esta " + original.estado() + ": no se reversa.");
-        }
-        if (reversos.yaFueReversada(dsl, original.id())) {
-            throw new ErrorDeNegocio(CodigoError.de(14, 1), "Esa transaccion ya fue reversada.");
-        }
-        return original;
-    }
-
     private SalidaReverso ejecutar(
             DSLContext dsl, Solicitud solicitud, UUID autorizadaPor, ContextoSesion ctx, OffsetDateTime ahora) {
-        var original = exigirReversable(dsl, solicitud.transaccionOriginalId());
+        var original = reversable.exigir(dsl, solicitud.transaccionOriginalId());
 
         // Se bloquean las cuentas que el reverso va a tocar, en orden de
         // identificador: es el mismo cuidado que en la transferencia.
@@ -207,6 +198,8 @@ public class CU14ReversarTransaccion {
                 .sorted()
                 .forEach(cuenta -> cuentas.bloquear(dsl, cuenta));
 
+        // Otra vez: pudo devolverse por otra via entre el pedido y la autorizacion.
+        reversable.exigirSinDevolver(dsl, original);
         // AP-CU14-07 · R-BIL-39: esa inversion ya se rescato; devolverla otra vez saldria del capital de otra persona.
         if (reversos.pasariaElCapitalInvertido(dsl, original.id())) {
             throw new ErrorDeNegocio(
@@ -258,6 +251,7 @@ public class CU14ReversarTransaccion {
                 new Vinculos(Optional.empty(), contraAsiento),
                 ahora);
 
+        devoluciones.anotar(dsl, original.id(), Via.REVERSO, original.montoTotal(), transaccionReverso);
         UUID reversoId = reversos.registrar(
                 dsl,
                 original.id(),

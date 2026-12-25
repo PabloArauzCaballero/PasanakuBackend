@@ -102,6 +102,14 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-25 · CU-14 (R-BIL-27): quien rechazo una solicitud de reverso y por que. NULL en las que no se rechazaron.
     ("solicitud_reverso", "rechazada_por"),
     ("solicitud_reverso", "motivo_rechazo"),
+    # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.
+    ("solicitud_retiro", "deuda_al_irse"),
+    # 2026-12-25 · CU-65: la clave con que se pidio, para devolver el mismo retiro al reintento. NULL en los de antes.
+    ("solicitud_retiro", "clave_idempotencia"),
+    # 2026-12-25 · CU-215: con que entrega se cobro el turno y que participante la cobro. NULL en los que no se cobraron y en los
+    # cobrados antes.
+    ("turno", "entrega_id"),
+    ("turno", "cobrado_por"),
     # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
     ("periodo_contable", "cierre_en_curso"),
     # ADR-086 · el permiso de avisos comerciales es por canal; lo ya guardado no tiene canal y queda NULL.
@@ -120,9 +128,15 @@ COLUMNAS_AGREGADAS = {
     ("compra_a_aliado", "cancelacion_pedida_en"),
     ("compra_a_aliado", "intentos_de_cierre"),
     ("compra_a_aliado", "proximo_intento_en"),
+    # 2026-12-25 · condicion 106: cuando decidio cumplimiento el nivel vigente de la billetera. Ordena dos decisiones que llegan
+    # cruzadas. NULL en las de antes: siguen en el nivel con que se abrieron.
+    ("cuenta_billetera", "nivel_desde"),
     # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que
     # no es un rescate y en los rescates de antes.
     ("transaccion_billetera", "orden_inversion_id"),
+    # 2026-12-25 · CU-215: con que participacion se puso ese aporte. Quien se va y vuelve al mismo grupo tiene dos. NULL en todo lo
+    # que no es un aporte y en los de antes.
+    ("transaccion_billetera", "participante_id"),
     # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
     # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
     ("cotizacion_comision", "cotizada_por"),
@@ -421,6 +435,10 @@ VALORES = {
     ("punto_atencion", "estado"): ["HABILITADO", "SUSPENDIDO", "CERRADO"],
     ("instrumento_fondeo", "estado_verificacion"):
         ["PENDIENTE", "VERIFICADO", "RECHAZADO", "VENCIDO"],
+    ("cierre_de_grupo", "estado"): ["ESPERA_ENTREGAS", "REPARTIDO"],
+    ("devolucion_de_movimiento", "via"): ["CIERRE", "REEMBOLSO", "REVERSO"],
+    ("reparto_del_cierre", "tipo"): ["COMPLETA_BOLSA", "DEVOLUCION"],
+    ("reparto_del_cierre", "estado"): ["PENDIENTE", "PAGADO"],
     ("orden_retiro", "estado"):
         ["BORRADOR", "PENDIENTE", "AUTORIZADA", "EN_PROCESO",
          "PAGADA", "RECHAZADA", "REVERSADA"],

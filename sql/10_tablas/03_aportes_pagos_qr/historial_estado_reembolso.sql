@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS aportes.historial_estado_reembolso (
   reembolso_id                       UUID NOT NULL,
   estado_anterior                    VARCHAR(15) NOT NULL,
   estado_nuevo                       VARCHAR(15) NOT NULL,
-  ejecutado_por                      UUID NOT NULL,
+  ejecutado_por                      UUID,
   fecha_hora                         TIMESTAMPTZ NOT NULL,
   motivo                             VARCHAR(300),
   CONSTRAINT pk_historial_estado_reembolso PRIMARY KEY (id)
@@ -17,4 +17,4 @@ CREATE TABLE IF NOT EXISTS aportes.historial_estado_reembolso (
 COMMENT ON TABLE aportes.historial_estado_reembolso IS 'Módulo 03 — Aportes, Pagos QR y Conciliación. [append-only] Cada cambio de estado de un reembolso: de qué estado a cuál, quién lo ejecutó y cuándo.';
 COMMENT ON COLUMN aportes.historial_estado_reembolso.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN aportes.historial_estado_reembolso.reembolso_id IS 'FK, IDX';
-COMMENT ON COLUMN aportes.historial_estado_reembolso.ejecutado_por IS 'FK';
+COMMENT ON COLUMN aportes.historial_estado_reembolso.ejecutado_por IS 'FK, NULL';

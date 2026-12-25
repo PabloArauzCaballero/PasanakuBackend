@@ -82,7 +82,8 @@ public class RetiroConfirmado {
                             pedido.instrumentoDestinoId(),
                             vale,
                             provista,
-                            pedido.cotizacionId()),
+                            pedido.cotizacionId(),
+                            pedido.esOtro()),
                     ctx);
         }));
     }

@@ -95,6 +95,10 @@ aportaya:
     # que el sorteo exige pagada (R-GRP-20). ENCENDIDO por omision: es el camino normal de todo grupo que arranca;
     # apagado, ningun grupo nuevo puede llegar al sorteo.
     consumo-habilitado: ${GRUPO_INICIADO_CONSUMO_HABILITADO:true}
+  participante-retirado:
+    # grupos.participante_retirado: se anulan las cuotas que vencian desde el retiro. ENCENDIDO: apagado, quien se fue
+    # acumula mora.
+    consumo-habilitado: ${PARTICIPANTE_RETIRADO_CONSUMO_HABILITADO:true}
   reembolso:
     # Lo que el titular tiene para disputar un cargo. Es politica comercial, no un
     # numero del codigo (invariante 10).

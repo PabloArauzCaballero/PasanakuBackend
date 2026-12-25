@@ -185,14 +185,12 @@ public class CU02ElevarDiligencia {
 
             outbox.emitir(
                     dsl,
-                    new EventoDominio(
-                            "cumplimiento.diligencia_elevada",
-                            "debida_diligencia",
+                    AvisoDeDiligenciaElevada.evento(
                             diligenciaId,
-                            Map.of(
-                                    "usuarioId", usuarioId.toString(),
-                                    "nivel", destino.name(),
-                                    "nivelRiesgo", riesgo.name()),
+                            usuarioId,
+                            destino.name(),
+                            riesgo.name(),
+                            ahora,
                             UUID.fromString(ctx.traza().id())));
 
             return new SalidaDiligencia(diligenciaId, "COMPLETA", List.of(), nuevos);

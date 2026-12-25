@@ -1517,6 +1517,20 @@
           "descripcion": "Campo deudaVigente de la operación"
         },
         {
+          "nombre": "vencido",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^-?\\d+\\.\\d{2}$",
+          "descripcion": "3.1.0 · Lo que ya paso su fecha y falta pagar, este en mora o todavia en su plazo de gracia. Incluye `deudaVigente`. Con esto distinto de cero no se puede salir del grupo (AP-CU65-06)."
+        },
+        {
+          "nombre": "pagoEnProceso",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "3.1.0 · Mando a pagar una cuota y todavia no se debito. Hasta que se resuelva no puede salir del grupo (AP-CU65-05)."
+        },
+        {
           "nombre": "porAportar",
           "tipo": "string",
           "requerido": true,
@@ -1546,6 +1560,8 @@
       "alDia": true,
       "totalAportado": "150.00",
       "deudaVigente": "150.00",
+      "vencido": "150.00",
+      "pagoEnProceso": true,
       "porAportar": "150.00",
       "obligacionesAbiertas": 1,
       "moneda": "BOB"
@@ -30762,6 +30778,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo aceptaPlanDePago de la operación"
+        },
+        {
+          "nombre": "montoQueVio",
+          "tipo": "Dinero",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo montoQueVio de la operación"
         }
       ]
     },
@@ -30787,7 +30810,11 @@
     "payloadEjemplo": {
       "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "motivo": "Ejemplo de texto",
-      "aceptaPlanDePago": true
+      "aceptaPlanDePago": true,
+      "montoQueVio": {
+        "monto": {},
+        "moneda": {}
+      }
     },
     "payloadRespuesta": {
       "solicitudId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -30797,7 +30824,7 @@
       {
         "codigo": "EXITO",
         "http": 201,
-        "condicion": "Solicitud creada, con la posición y el momento de liquidación",
+        "condicion": "Solicitud creada, con la posición. Repetida con la misma clave devuelve la misma, también después de irse",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -30810,6 +30837,130 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Un servicio del que depende la decision no contesto (503, no 422: la persona no hizo nada mal). La operacion fallo cerrada y no dejo efecto; reintentar es seguro despues de `Retry-After` segundos.",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "grupos-consultarPreviaDeRetiro",
+    "servicio": "grupos",
+    "metodo": "GET",
+    "ruta": "/grupos/{grupoId}/retiros/previa",
+    "operationId": "consultarPreviaDeRetiro",
+    "modulo": "grupos",
+    "cu": null,
+    "proposito": "Que pasaria si me retiro ahora, sin pedirlo",
+    "explicacionNegocio": "Solo lo propio. No escribe nada y usa la misma cuenta que `solicitarRetiro`: si no puede irse, responde el mismo rechazo. `montoADevolver` es lo que aporto; el importe final sale del libro al cerrar el grupo y puede ser menor, nunca mayor. `desde` es la fecha prevista de la ultima entrega, no una promesa.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `consultarPreviaDeRetiro`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarPreviaDeRetiro",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PreviaDeRetiro",
+      "campos": [
+        {
+          "nombre": "posicion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACREEDORA, NEUTRA",
+          "descripcion": "Campo posicion de la operación"
+        },
+        {
+          "nombre": "momento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: AL_INSTANTE, AL_CIERRE",
+          "descripcion": "Campo momento de la operación"
+        },
+        {
+          "nombre": "montoADevolver",
+          "tipo": "Dinero",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo montoADevolver de la operación"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo con AL_CIERRE"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "posicion": "ACREEDORA",
+      "momento": "AL_INSTANTE",
+      "montoADevolver": {
+        "monto": {},
+        "moneda": {}
+      },
+      "desde": "2026-10-20"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Puede irse, y como quedaria",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Quien llama no es participante del grupo (AP-SEG-01)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Un servicio del que depende la decision no contesto (503, no 422: la persona no hizo nada mal). La operacion fallo cerrada y no dejo efecto; reintentar es seguro despues de `Retry-After` segundos.",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -32269,6 +32420,97 @@
         "codigo": "EXITO",
         "http": 200,
         "condicion": "Mis contadores",
+        "siguiente": "Respuesta de la operación"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "grupos-listarMisRetirosDeGrupos",
+    "servicio": "grupos",
+    "metodo": "GET",
+    "ruta": "/grupos/mis-retiros",
+    "operationId": "listarMisRetirosDeGrupos",
+    "modulo": "grupos",
+    "cu": null,
+    "proposito": "Los grupos de los que me fui y que pasa con lo que aporte",
+    "explicacionNegocio": "Solo lo propio, el mas reciente primero. ESPERA_AL_CIERRE = se devuelve cuando el grupo termine; `desde` es la fecha prevista de la ultima entrega, no una promesa: si alguien se atrasa, se corre. EN_REPARTO = el grupo termino y el pago se sigue en `listarMisRepartos` de nucleo-financiero. SIN_DEVOLUCION = no quedo nada a favor. `estimado` es lo calculado al irse; el importe final sale del libro y puede ser menor, nunca mayor.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `listarMisRetirosDeGrupos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarMisRetirosDeGrupos",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "La solicitudId de la ultima fila recibida"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeMisRetirosDeGrupos",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximo",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDe": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximo": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si nunca se fue de un grupo)",
         "siguiente": "Respuesta de la operación"
       }
     ],
@@ -59298,9 +59540,17 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "politica_billetera",
+        "tabla": "cierre_de_grupo",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `pagarRecargaDePrueba`.",
+        "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `pagarRecargaDePrueba`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `pagarRecargaDePrueba`.",
         "principal": true,
         "auditoria": false
       },
@@ -60322,6 +60572,118 @@
     }
   },
   {
+    "id": "nucleo-financiero-consultarRetencionDeCompra",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/billetera/retenciones-de-compra/{compraId}",
+    "operationId": "consultarRetencionDeCompra",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Si quedo saldo apartado para una compra",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pregunta `publicidad` (`SERVICIO_PUBLICIDAD`; cualquier otra identidad recibe 403) cuando se perdio la respuesta al apartar el saldo. Sin ninguna contesta 200 con `retencion: null`, nunca 404: dice que AHORA no hay, y un pedido en vuelo todavia puede apartarlo. Con mas de una, la ultima. No cambia nada.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `consultarRetencionDeCompra`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cuenta_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `saldo_diario_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarRetencionDeCompra",
+      "campos": [
+        {
+          "nombre": "compraId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro compraId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaRetencionDeCompra",
+      "campos": [
+        {
+          "nombre": "compraId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo compraId de la operación"
+        },
+        {
+          "nombre": "retencion",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La ultima; nula si nunca quedo saldo apartado para esa compra. Viene siempre."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "compraId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "compraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "retencion": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El saldo apartado, o nulo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "nucleo-financiero-liberarRetencionDelMercado",
     "servicio": "nucleo-financiero",
     "metodo": "POST",
@@ -60877,6 +61239,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "La cotizacion que la persona vio y acepto (POST /billetera/cotizaciones, con la MISMA Idempotency-Key). Obligatoria mientras `aportaya.cotizacion.exigir-previa` este activa."
+        },
+        {
+          "nombre": "esOtro",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La persona ya vio que hay un retiro igual y reciente (AP-CU11-25) y confirma que este es otro. Ausente, se avisa."
         }
       ]
     },
@@ -60929,7 +61298,8 @@
       "instrumentoDestinoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "evidenciaMfa": "Ejemplo de texto",
       "factorMfa": "Ejemplo de texto",
-      "cotizacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "cotizacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "esOtro": true
     },
     "payloadRespuesta": {
       "ordenRetiroId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -61516,9 +61886,17 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "politica_billetera",
+        "tabla": "cierre_de_grupo",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `simularDesembolso`.",
+        "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `simularDesembolso`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `simularDesembolso`.",
         "principal": true,
         "auditoria": false
       },
@@ -61683,6 +62061,22 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "cierre_de_grupo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `emitirQrDeNegocioDePrueba`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `emitirQrDeNegocioDePrueba`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "qr_transferencia",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `qr_transferencia` al invocar `emitirQrDeNegocioDePrueba`.",
@@ -61810,6 +62204,125 @@
     }
   },
   {
+    "id": "nucleo-financiero-listarMisRepartos",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/billetera/repartos",
+    "operationId": "listarMisRepartos",
+    "modulo": "nucleo-financiero",
+    "cu": "CU-215",
+    "proposito": "Lo que me corresponde de los grupos que terminaron, lo mas nuevo primero",
+    "explicacionNegocio": "CU-215 · solo lo propio. PENDIENTE = todavia no se pago, con su motivo; se vuelve a intentar solo. PAGADO = ya esta en la billetera. `proximo` ausente = no hay mas.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarMisRepartos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cuenta_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `saldo_diario_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarMisRepartos",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "El repartoId de la ultima fila recibida"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeRepartos",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximo",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDe": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximo": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay nada)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin BILLETERA_VER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "nucleo-financiero-transferirSaldo",
     "servicio": "nucleo-financiero",
     "metodo": "POST",
@@ -61887,7 +62400,7 @@
           "nombre": "concepto",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 140",
+          "validacion": "@NotNull / Requerido; Patrón: ^[^\\x00-\\x1F]*$; Máx: 140",
           "descripcion": "Campo concepto de la operación"
         },
         {
@@ -61895,7 +62408,7 @@
           "tipo": "string (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo obligacionId de la operación"
+          "descripcion": "OBSOLETO (3.23.0) · No se admite (422 AP-CU12-23). Una cuota se paga con `pagarCuotaConSaldo`, de aportes."
         },
         {
           "nombre": "evidenciaMfa",
@@ -61980,6 +62493,12 @@
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "`grupos` no respondio y no se sabe a quien va (AP-CU12-19). No es un rechazo ni se movio nada en este intento: repetir con la misma `Idempotency-Key` (cabecera Retry-After).",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -62000,7 +62519,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "A quien va una transferencia, antes de confirmarla",
-    "explicacionNegocio": "No mueve nada. Resuelve el alias o el grupo a su cuenta y devuelve el identificador que se confirma con el segundo factor. El destino viaja en el cuerpo, nunca en la URL.",
+    "explicacionNegocio": "No mueve nada. Resuelve el alias a su cuenta y devuelve el identificador que se confirma con el segundo factor. El destino viaja en el cuerpo, nunca en la URL.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `consultarDestinoDeTransferencia`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -62049,7 +62568,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: ALIAS, GRUPO",
-          "descripcion": "Campo tipo de la operación"
+          "descripcion": "`GRUPO` es OBSOLETO (3.23.0): responde 422 AP-CU12-24."
         },
         {
           "nombre": "valor",
@@ -62104,6 +62623,12 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "`grupos` no respondio y no se sabe a quien va (AP-CU12-19). No es un rechazo ni se movio nada en este intento: repetir con la misma `Idempotency-Key` (cabecera Retry-After).",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -64115,21 +64640,63 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU12-17",
+        "http": null,
+        "condicion": "INVERSION_NO_IDENTIFICADA · AP-CU12-18 EXCEDE_EL_CAPITAL (2.3.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-18",
+        "http": null,
+        "condicion": "EXCEDE_EL_CAPITAL · RESERVADO, idem",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-20",
+        "http": null,
+        "condicion": "ALIAS_AMBIGUO · lo responde grupos al resolver el alias; aca el destino queda sin resolver",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-21",
+        "http": null,
+        "condicion": "DESTINO_PROPIO · AP-CU12-22 IMPORTE_CERO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-22",
+        "http": null,
+        "condicion": "IMPORTE_CERO · el importe tiene que ser mayor que cero (3.23.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-23",
+        "http": null,
+        "condicion": "LA_CUOTA_SE_PAGA_EN_APORTES · AP-CU12-24 DESTINO_GRUPO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-24",
+        "http": null,
+        "condicion": "DESTINO_GRUPO · a un grupo no se le transfiere, se paga la cuota: no se mueve nada (3.23.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU12-14",
         "http": null,
         "condicion": "REPARTO_NO_VERIFICABLE · tarifas no informo la comision del pago al negocio y no hay un pago hecho con esa clave (2.2.0).",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
-        "codigo": "AP-CU12-07",
-        "http": null,
-        "condicion": "QR_NO_VALIDO · AP-CU12-13 NEGOCIO_NO_HABILITADO",
+        "codigo": "AP-CU12-19",
+        "http": 503,
+        "condicion": "DESTINO_NO_VERIFICABLE · 503: grupos no contesto a quien va; se repite con la misma clave (3.21.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
-        "codigo": "AP-CU12-17",
+        "codigo": "AP-CU12-07",
         "http": null,
-        "condicion": "INVERSION_NO_IDENTIFICADA · AP-CU12-18 EXCEDE_EL_CAPITAL (2.3.0)",
+        "condicion": "QR_NO_VALIDO · AP-CU12-13 NEGOCIO_NO_HABILITADO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -64142,6 +64709,12 @@
         "codigo": "AP-CU12-03",
         "http": null,
         "condicion": "CUENTA_NO_OPERATIVA · AP-CU12-07 QR_NO_VALIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-02",
+        "http": null,
+        "condicion": "DESTINO_INEXISTENTE · AP-CU12-21 DESTINO_PROPIO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -64930,6 +65503,220 @@
     }
   },
   {
+    "id": "nucleo-financiero-listarRepartosPorRevisar",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/contabilidad/repartos",
+    "operationId": "listarRepartosPorRevisar",
+    "modulo": "nucleo-financiero",
+    "cu": "CU-215",
+    "proposito": "Los pagos pendientes de grupos que terminaron, el mas viejo primero",
+    "explicacionNegocio": "CU-215 · para Tesoreria. Solo lectura: se pagan solos cuando se resuelve el motivo. La lectura queda en `comun.registro_acceso_datos` (regla 90.2.7). `proximo` ausente = no hay mas.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarRepartosPorRevisar`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarRepartosPorRevisar",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "El repartoId de la ultima fila recibida"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeRepartos",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximo",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDe": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximo": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay nada)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TESORERIA_OPERAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "nucleo-financiero-listarCierresPorRevisar",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/contabilidad/cierres-de-grupos",
+    "operationId": "listarCierresPorRevisar",
+    "modulo": "nucleo-financiero",
+    "cu": "CU-215",
+    "proposito": "Los grupos terminados que no quedaron en cero o esperan un asiento, el mas viejo primero",
+    "explicacionNegocio": "CU-215 · para Tesoreria. Solo lectura, con rastro. FALTA_EL_ASIENTO_DE_UNA_ENTREGA = todavia no se reparte nada; se retoma solo. QUEDA_PLATA_SIN_DUENO = `queda` esta en la billetera del grupo y no le corresponde a nadie: lo tiene que mirar una persona.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `listarCierresPorRevisar`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cierre_de_grupo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cierre_de_grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `devolucion_de_movimiento` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarCierresPorRevisar",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "El cierreId de la ultima fila recibida"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeCierresPorRevisar",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximo",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDe": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximo": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay nada)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TESORERIA_OPERAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "nucleo-financiero-verAsiento",
     "servicio": "nucleo-financiero",
     "metodo": "GET",
@@ -65554,9 +66341,9 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "politica_billetera",
+        "tabla": "reparto_del_cierre",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `reparto_del_cierre` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -65927,9 +66714,9 @@
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "bloqueo_saldo",
+        "tabla": "reparto_del_cierre",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `bloqueo_saldo` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `reparto_del_cierre` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -66130,9 +66917,17 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "politica_billetera",
+        "tabla": "cierre_de_grupo",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cierre_de_grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `devolucion_de_movimiento` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -66300,9 +67095,17 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "politica_billetera",
+        "tabla": "cierre_de_grupo",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cierre_de_grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `devolucion_de_movimiento` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -66450,17 +67253,17 @@
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "cuenta_custodia",
+        "tabla": "cierre_de_grupo",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `cuenta_custodia` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cierre_de_grupo` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "estado_cuenta_billetera",
+        "tabla": "devolucion_de_movimiento",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `estado_cuenta_billetera` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `devolucion_de_movimiento` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -66619,17 +67422,17 @@
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "cuenta_custodia",
+        "tabla": "cierre_de_grupo",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuenta_custodia` al invocar `registrarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `registrarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "estado_cuenta_billetera",
+        "tabla": "devolucion_de_movimiento",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `estado_cuenta_billetera` al invocar `registrarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `registrarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -66843,17 +67646,17 @@
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "cuenta_custodia",
+        "tabla": "cierre_de_grupo",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuenta_custodia` al invocar `verificarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `verificarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "estado_cuenta_billetera",
+        "tabla": "devolucion_de_movimiento",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `estado_cuenta_billetera` al invocar `verificarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `verificarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -67017,9 +67820,17 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "politica_billetera",
+        "tabla": "cierre_de_grupo",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `solicitarRetiroDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `solicitarRetiroDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `solicitarRetiroDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -67221,6 +68032,12 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU11-25",
+        "http": null,
+        "condicion": "RETIRO_IGUAL_RECIENTE · ya hay uno igual en camino o de hace minutos: si es otro, `esOtro: true` (3.22.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU11-16",
         "http": 404,
         "condicion": "RETIRO_NO_ENCONTRADO · 404 de consultarRetiro: la orden no existe (1.6.0, EJEC10)",
@@ -67279,9 +68096,17 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "politica_billetera",
+        "tabla": "cierre_de_grupo",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cierre_de_grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `devolucion_de_movimiento` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -67403,6 +68228,22 @@
     "pideSesion": true,
     "idempotencia": false,
     "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cierre_de_grupo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `emitirQrDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_movimiento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `emitirQrDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
       {
         "esquema": "nucleo_financiero",
         "tabla": "qr_transferencia",

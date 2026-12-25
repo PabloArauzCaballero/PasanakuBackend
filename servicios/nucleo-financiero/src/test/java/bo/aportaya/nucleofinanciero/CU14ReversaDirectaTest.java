@@ -34,7 +34,7 @@ class CU14ReversaDirectaTest extends BaseDeNegocioPorQr {
 
     private Http operador(MockHttpServletRequestBuilder operacion, String cuerpo) {
         UUID quien = fixtura.usuario();
-        otros.contesta("/socios/interno/" + negocio + "/representantes/" + quien, 404, "{}");
+        otros.contesta("/socios/interno/" + negocio + "/representantes/" + quien, 404, "{\"codigo\":\"AP-VAL-05\"}");
         return como(quien, operacion, cuerpo, "REVERSO_AUTORIZAR");
     }
 

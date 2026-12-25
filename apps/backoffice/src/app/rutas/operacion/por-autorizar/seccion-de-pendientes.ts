@@ -151,7 +151,7 @@ export class SeccionDePendientes implements OnInit {
       await acto(p.id)
       this.items.update((i) => (i ?? []).filter((x) => x.id !== p.id))
       this.aviso.set(listo)
-      this.rechazando.set(false)
+      this.cerrar()
       // El botón que tenía el foco se fue con la tarjeta: el foco pasa a lo que se acaba de decir.
       afterNextRender(() => this.resultado().nativeElement.focus(), { injector: this.inyector })
       if (this.items()?.length === 0 && this.siguiente()) await this.cargar()
@@ -161,5 +161,11 @@ export class SeccionDePendientes implements OnInit {
       this.enCurso.set(null)
       this.firmando.set(false)
     }
+  }
+
+  /** Antes de traer nada: un diálogo que se cierra después devuelve el foco a un botón que ya no está. */
+  private cerrar(): void {
+    this.firmando.set(false)
+    this.rechazando.set(false)
   }
 }

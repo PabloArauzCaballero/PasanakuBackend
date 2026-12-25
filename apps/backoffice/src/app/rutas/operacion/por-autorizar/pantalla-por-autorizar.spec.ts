@@ -74,6 +74,13 @@ describe('Devoluciones por autorizar · CU-14, CU-19 y CU-33', () => {
     expect(await axe(f.nativeElement)).toHaveNoViolations()
   })
 
+  it('límite · un reverso ya devuelto por otro lado muestra cuánto, no se autoriza y se puede rechazar', async () => {
+    const f = await abrir({ reversos: [reverso({ impedimento: 'YA_DEVUELTA', yaDevuelto: '120.00', queda: '180.00' })] })
+    for (const x of ['Ya se devolvió', 'Bs 120,00', 'Queda por devolver', 'Bs 180,00', 'Ya se devolvió por otro lado']) expect(texto(f)).toContain(x)
+    expect(enTarjeta(f, 'Autorizar')).toBeUndefined()
+    expect(enTarjeta(f, 'Rechazar')).toBeDefined()
+  })
+
   it('límite · con parte en la operación, ni autorizar ni rechazar', async () => {
     const f = await abrir({ reversos: [reverso({ impedimento: 'TENES_PARTE' })], comisiones: [comision({ impedimento: 'TENES_PARTE' })] })
     expect(texto(f)).toContain('Tenés parte en esta operación')

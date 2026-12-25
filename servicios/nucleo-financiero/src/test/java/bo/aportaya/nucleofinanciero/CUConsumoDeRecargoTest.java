@@ -201,7 +201,8 @@ class CUConsumoDeRecargoTest extends BaseDeRecargo {
                 base.monto(),
                 base.canal(),
                 base.tipo(),
-                java.util.Optional.of(true));
+                java.util.Optional.of(true),
+                java.util.Optional.empty());
     }
 
     @Test

@@ -8,6 +8,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.ReversosPendientes;
 import bo.aportaya.nucleofinanciero.aplicacion.ReversosPendientes.Fila;
 import bo.aportaya.nucleofinanciero.aplicacion.ReversosPendientes.Impedimento;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.DevolucionRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.PagosSinReversaDirectaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ReversoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ReversosPendientesRepositorio;
@@ -29,7 +30,8 @@ class CU14ReversosPendientesTest extends BaseDeContraAsiento {
             new ReversosPendientesRepositorio(),
             new ReversaDirecta(new Datos(dsl), new PagosSinReversaDirectaRepositorio(), false),
             new ReversoRepositorio(),
-            new CuentaBilleteraRepositorio());
+            new CuentaBilleteraRepositorio(),
+            new DevolucionRepositorio());
 
     private ReversosPendientes.Pagina pagina(
             UUID quien, Optional<OffsetDateTime> despuesDe, Optional<UUID> despuesDeId, int limite) {

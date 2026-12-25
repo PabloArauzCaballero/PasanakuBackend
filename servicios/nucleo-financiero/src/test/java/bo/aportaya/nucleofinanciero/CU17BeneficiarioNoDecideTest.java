@@ -122,7 +122,7 @@ class CU17BeneficiarioNoDecideTest extends BaseDeNegocioPorQr {
         assertThat(levanta(ajena, bloqueo).codigo()).isEqualTo("AP-CU17-08");
         assertThat(saldos(cuentaDelNegocio())).isEqualTo("100.00/100.00");
 
-        otros.contesta("/socios/interno/" + negocio + "/representantes/" + ajena, 404, "{}");
+        otros.contesta("/socios/interno/" + negocio + "/representantes/" + ajena, 404, "{\"codigo\":\"AP-VAL-05\"}");
         assertThat(levanta(ajena, bloqueo).estado()).isEqualTo(200);
         assertThat(saldos(cuentaDelNegocio())).isEqualTo("200.00/0.00");
     }

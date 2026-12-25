@@ -34,7 +34,9 @@ export type Pagina = { readonly items: readonly Pendiente[]; readonly siguiente:
 
 const deReverso = (r: ReversoPendiente): Pendiente => ({
   id: r.solicitudId, monto: r.monto, moneda: r.moneda, motivo: T.motivos[r.tipo] ?? r.tipo, detalle: r.motivo, solicitadoPor: r.solicitadaPor, solicitadoEn: r.solicitadaEn,
-  sobre: { nombre: T.sobre.transaccion, id: r.transaccionOriginalId }, cifras: [], impedimento: r.impedimento, asiento: r.contraAsiento, dejaRestitucion: r.dejaRestitucion,
+  sobre: { nombre: T.sobre.transaccion, id: r.transaccionOriginalId },
+  cifras: r.yaDevuelto === '0.00' ? [] : [{ nombre: T.cifras.yaDevuelto, monto: r.yaDevuelto }, { nombre: T.cifras.queda, monto: r.queda }],
+  impedimento: r.impedimento, asiento: r.contraAsiento, dejaRestitucion: r.dejaRestitucion,
 })
 const deComision = (r: DevolucionPendiente): Pendiente => ({
   id: r.devolucionId, monto: r.monto, moneda: r.moneda, motivo: T.motivos[r.motivo] ?? r.motivo, detalle: r.detalle, solicitadoPor: r.solicitadaPor, solicitadoEn: r.solicitadaEn,
