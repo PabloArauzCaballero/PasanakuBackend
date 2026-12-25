@@ -74,6 +74,12 @@ superadministradores sin el sí del usuario.
 | H1.S3.M10 | Tarifario y reglas automáticas piden otra persona para entrar en vigencia (condición 95) | Quien lo definió no lo pone en vigencia | `integrationTest` con rol real | HECHO |
 | H1.S3.M11 | Operaciones que ningún cargo debe tener: permiso propio marcado «sin asignar a propósito» con su motivo, y retiro de `RETIRO_APROBAR` | Falla si alguien lo asigna sin quitar la marca | `contractTest` sobre la siembra | TODO |
 | H1.S3.M12 | Segunda persona para dar de alta un proveedor de pagos, procesar inversiones y sustituir administradores (PRODUCCIÓN) | Con una sola persona no se completa, tampoco directo en la base | `integrationTest` con rol real | TODO |
+| H1.S3.M13 | El alta de un proveedor de pago funciona con un pedido correcto (condición 129) y ningún contrato pone un límite que el servidor no sabe validar | 201 con la fila en la base; lo que no entra, 400 con su campo | `AltaDeProveedorDePagoWebTest`, `verificar_contratos_limites.py --self-test` y pedido real por la entrada | HECHO |
+| H1.S3.M14 | Los cargos equivalentes llegan a las mismas operaciones | Siete rutas piden un permiso en vez del cargo | `webTest` de transparencia, cumplimiento y notificaciones | HECHO |
+| H1.S3.M15 | Auditar no escribe: generar un estado financiero es solo de Contabilidad | Los dos auditores reciben 403 al generar y pueden encontrar los generados | `ErpControllerWebTest` y el listado de E14 | A MEDIAS (hecho en `-h23`; falta el listado, que agrega E14; entran juntos) |
+| H1.S3.M16 | Errores de quien llama que salían como 500, y tutoriales para todo el personal | Sin archivo 400, formato no disponible 406; siete cargos guardan su avance | `FormatosDelPedidoWebTest`, `TutorialesWebTest` y pedido real | HECHO |
+| H1.S3.M17 | Asignar un rol sin permisos lo avisa (`MERCHANT_OPERATIONS` sigue sin ninguno, D6) | El aviso aparece solo con ese rol | `ng test` y capturas miradas | HECHO |
+| H1.S3.M18 | `SUPPORT_MANAGER` | Atiende y edita respuestas guardadas; no toca dinero | siembra y `contractTest` | BLOQUEADO (espera que #983 de E5 entre a `dev`: el permiso `TICKET_ATENDER` nace ahí) |
 
 ### H1.S4 — Respuesta a una autoridad, con dos personas
 **CA:** Dado un requerimiento, cuando una persona prepara la respuesta, entonces solo otra la aprueba, y el plazo avisa antes de vencer.
@@ -102,7 +108,7 @@ superadministradores sin el sí del usuario.
 | H2.S1.M7 | Las fotos de identidad las abre solo Cumplimiento, con motivo; la administración ve al titular ofuscado (condición 116) | Con los permisos sembrados, los demás cargos reciben 403 | `QuienVeElDocumentoWebTest` y `CU02MotivoDeLecturaTest` | HECHO |
 | H2.S1.M8 | La bitácora de eventos no muestra ni guarda documentos, cuentas, teléfonos ni correos | Se tapan al leer y al escribir; la fila guardada no cambia | `CUBitacoraDeAccesosTest` y corrida real de los que escriben | HECHO |
 | H2.S1.M9 | No decide una identidad quien no puede ver el documento | `ADMIN_PLATAFORMA` y `SUPER_ADMIN` reciben 403 al decidir | `QuienVeElDocumentoWebTest` en -h19 | BLOQUEADO (DECISION_REQUIRED: lo confirma el usuario; código listo en -h19, sin integrar) |
-| H2.S1.M10 | Al unir #1098 de E17: fecha de nacimiento y edad se omiten sin `DOCUMENTO_IDENTIDAD_VER`; la ficha dice «no tenés permiso», no «no consta», y la decisión avisa que no se puede ver si es menor | Con los permisos sembrados, los demás cargos no las reciben | `QuienVeElDocumentoWebTest` y prueba de pantalla | TODO |
+| H2.S1.M10 | Al unir #1098 de E17: fecha de nacimiento y edad se omiten sin `DOCUMENTO_IDENTIDAD_VER`; la ficha dice «no tenés permiso», no «no consta», y la decisión avisa que no se puede ver si es menor | Con los permisos sembrados, los demás cargos no las reciben | `QuienVeElDocumentoWebTest` y prueba de pantalla | HECHO |
 | H2.S1.M3 | Descarga enmascarada y con rastro | El archivo no trae el dato y hay una fila por persona | `integrationTest` | TODO |
 | H2.S1.M4 | `LECTURA_GENERAL` | Abre las lecturas y recibe 403 en toda escritura | matriz negativa por rol | TODO |
 | H2.S1.M5 | Pantalla del padrón | Los cuatro estados, tres anchos y dos temas | capturas miradas | TODO |

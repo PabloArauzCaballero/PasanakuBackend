@@ -1,9 +1,9 @@
-> **AVANCE: 32 / 53 — 60,4 %.**
+> **AVANCE: 37 / 59 — 62,7 %.**
 
 # Reporte — Roles raíz y segregación de funciones (E13)
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · PR abiertos sin correr controles: #1066, #1067 y #1068; F1 da el turno
-- Peldaño: `TESTED`. No se probó con todos los servicios levantados ni en TEST.
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · PR abiertos sin correr controles: #1066, #1067, #1068 y #1082, que los trae a los tres; F1 da el turno
+- Peldaño: `TESTED`. Con todos los servicios levantados se probaron el recorrido por cargo y lo de `-h20`; nada en TEST.
 
 | Rama | Commit | Qué trae | Revisión de R6 |
 |---|---|---|---|
@@ -15,12 +15,16 @@
 | `-h8` | 63108ab50 | Ocho rutas de `cumplimiento` piden permiso | **Aprobada** |
 | `-h10` | dd1be1ac8 | Dos personas para responder a una autoridad, y aviso de plazo | **Aprobada** |
 | `-h11` | 4c7130dae | Qué tarea no puede terminar cada rol | **Aprobada** |
-| `-h12` (sobre `-h5`) | f434c474c | Acreditar, conciliar y cerrar el día piden su permiso; Tesorería ya no concilia | **Aprobada** |
+| `-h12` (con `-h5`, unida a E14) | 282f9922f | Acreditar, conciliar y cerrar el día piden su permiso; Tesorería ya no concilia. Es #1082 | **Aprobada** la unión |
 | `-h13` (sobre `-h10`, `-h11` y `-h12`) | a539adb2c | El resto de las rutas de dinero, tarifas e ingreso a grupos; se abren las pantallas que faltaban | **Aprobada** |
 | `-h14` (sobre #978 de E8) | 6fa88d77b | `MARKETING` y `MARKETING_MANAGER` | **Aprobada** |
 | `-h15` (sobre `-h13`) | 1b10c18fd | Dos personas para poner en marcha un tarifario o una regla automática; mostrador sin el motivo de una medida; CU-49 por funciones | **Aprobada** |
 | `-h16` (sobre `-h12`, para TEST) | 41c120afc | Las fotos de identidad las abre solo Cumplimiento, con motivo | **Aprobada** por R4 y R6 |
-| `-h18` (sobre `-h16`, para TEST) | 4793d86eb | La bitácora tapa documentos, cuentas, teléfonos y correos | R6 no aprobó ca8a60863 (los números salían enteros) y R4 sumó casos; corregida, en espera |
+| `-h18` (sobre `-h16`, para TEST) | 4793d86eb | La bitácora tapa documentos, cuentas, teléfonos y correos | **Aprobada** por R4 y R6 |
+| `-h20` (sobre `-h12`, para TEST) | 01eb73241 | Alta de proveedores de pago, control de contratos y errores que salían como 500 | En espera |
+| `-h21` (`-h20`, `-h16`, `-h18` y #1098 de E17) | cc5a9f754 | La unión para TEST; la edad solo la ve quien puede ver el documento | En espera de R4 |
+| `-h22` (sobre `-h21`) | 3eec6ae3a | Cargos equivalentes, aviso de rol sin permisos y bitácora sin frenos | En espera |
+| `-h23` (sobre `-h22`) | af22dfea5 | Auditoría no genera estados financieros | No se integra hasta que E14 agregue el listado |
 | `-h19` (sobre `-h18`) | 18b1c09a4 | Preparada: no decide una identidad quien no ve el documento | No se integra hasta que decida el usuario |
 
 Cada rama va sobre la anterior, salvo `-h2`, que va sobre `dev`, y las que dicen otra cosa. Todas tienen `dev` en 48186822b; desde `-h6`, también #993 en 95a4a1553.
@@ -61,7 +65,23 @@ Quinta tanda, 2026-12-25 (salidas en `evidencia/quinta-tanda.txt`):
 | H2.S1.M7 | Las fotos de identidad quedan en cuatro cargos, con motivo en la bitácora de lectura | `QuienVeElDocumentoWebTest`, `CU02MotivoDeLecturaTest` | PASS |
 | H2.S1.M8 | La bitácora no muestra ni guarda datos de contacto, documentos ni cuentas | `CUBitacoraDeAccesosTest` y corrida real | PASS |
 
+Sexta tanda, 2026-12-25 (salidas en `evidencia/sexta-tanda.txt`):
+
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S3.M13 | Se puede dar de alta un proveedor de pago, y ningún contrato pone un límite sin validador | pedido real por la entrada; `verificar_contratos_limites.py --self-test` | PASS, 201 y 400 |
+| H1.S3.M14 | `RISK_MANAGER`, `COMPLIANCE_ANALYST` y `SUPPORT_AGENT` llegan a lo de su equivalente | `webTest` de transparencia, cumplimiento y notificaciones | PASS, 81 + 137 + 63 |
+| H1.S3.M16 | Errores 400 y 406 en vez de 500; siete cargos guardan su avance en los tutoriales | `FormatosDelPedidoWebTest`, `TutorialesWebTest` y pedido real | PASS |
+| H1.S3.M17 | La pantalla avisa que un rol no tiene permisos | `ng test` y seis capturas miradas | PASS |
+| H2.S1.M10 | La fecha de nacimiento y la edad no salen del servidor sin `DOCUMENTO_IDENTIDAD_VER` | `QuienVeElDocumentoWebTest` y punta a punta contra un doble | PASS |
+
 ## A medias
+### H1.S3.M15 — Auditar no escribe
+- Qué anda: generar un estado financiero pide un permiso que solo tiene Contabilidad; los dos auditores reciben 403.
+- Qué no anda: no hay un listado de los estados ya generados, así que Auditoría no los encontraría.
+- Qué falta exactamente: que E14 agregue ese listado, y entrar las dos cosas juntas.
+- Dónde quedó: `-h23`, compila y pasa.
+
 ### H1.S1.M2 — Permisos nuevos, pares y concesiones corregidas
 - Qué anda: 12 permisos y 5 pares nuevos; ningún rol junta un par.
 - Qué no anda: los pares de accesos, credenciales, técnicos y tarifas contra dinero no están sembrados. Los dos superadministradores los juntan.
@@ -69,10 +89,10 @@ Quinta tanda, 2026-12-25 (salidas en `evidencia/quinta-tanda.txt`):
 - Dónde quedó: `-h4`, compila y pasa.
 
 ### H1.S3.M3 — Las 77 rutas que piden un rol
-- Qué anda: 37 convertidas. Ninguna de los servicios de dinero pide ya un cargo, y una nueva hace fallar el build.
+- Qué anda: 44 convertidas, siete de ellas en `-h22`. Ninguna de los servicios de dinero pide ya un cargo, y una nueva hace fallar el build.
 - Qué no anda: quedan rutas de `cumplimiento`, `transparencia`, `notificaciones` y `grupos` que piden un cargo.
-- Qué falta exactamente: convertir esas, cada una con su permiso. Las 11 retiradas de `organizador` se borran con el contrato.
-- Dónde quedó: `-h13`, compila y pasa. La lista vigente es `rutas-por-rol.txt`.
+- Qué falta exactamente: convertir esas, cada una con su permiso; ninguna deja a dos cargos equivalentes con accesos distintos. Las 11 retiradas de `organizador` se borran con el contrato.
+- Dónde quedó: `-h13`, `-h15` y `-h22`, compilan y pasan. La lista vigente es `rutas-por-rol.txt`.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -82,7 +102,7 @@ Quinta tanda, 2026-12-25 (salidas en `evidencia/quinta-tanda.txt`):
 | H1.S3.M11 · Operaciones sin asignar a propósito y retiro de `RETIRO_APROBAR` | TODO | Nada; es lo próximo |
 | H1.S3.M12 · Segunda persona en proveedor de pagos, inversiones y sustitución de administradores | TODO | Nada; antes de producción |
 | H2.S1.M9 · Decidir una identidad exige ver el documento | BLOQUEADO (`DECISION_REQUIRED`) | Que el usuario confirme si los superadministradores dejan de aprobar identidades |
-| H2.S1.M10 · Fecha de nacimiento y edad ocultas para quien no ve el documento | TODO | Que entre #1098 de E17 |
+| H1.S3.M18 · `SUPPORT_MANAGER` | BLOQUEADO | Que #983 de E5 entre a `dev`: el permiso para atender tickets nace ahí |
 | H4.S1.M5 · Cada cargo termina sus tareas desde la pantalla | TODO | Nada; ver `RECORRIDO-POR-CARGO.md` para lo ya medido |
 | H1.S4.M5 · Hash de la respuesta a una autoridad | TODO | Lo sugirió R6; no frena |
 | Parte B: H1.S1.M3, H1.S2.M4, M5, H2.S1.M3, M4, M5, H2.S2, H4 | TODO | Va después de la parte A, con D-1 a D-8 provisorias |
@@ -95,6 +115,8 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
 
 ## No cubierto
 - `-h15`, `-h16` y `-h18`: no se corrió el backoffice completo ni los servicios juntos.
+- `-h21` y `-h22`: no se probaron con los servicios juntos. El backoffice completo pasó en `-h12`; en `-h22` se corrió con el cambio de `-h23` puesto.
+- La app móvil: no hay Flutter en este contenedor.
 - La bitácora de TEST no se miró: la corrida real fue sobre una base local con datos de prueba.
 - Un correo real, ni el recorrido identidad → Kafka → notificaciones.
 - El paso de CI que prueba el guion del dueño del esquema: vuelve cuando el guion de D1 esté en `dev`.
@@ -134,4 +156,5 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
 - Un backoffice viejo contra el servidor nuevo de `-h10` dice «Respuesta registrada» cuando solo quedó preparada: se despliegan juntos.
 
 ## Decisiones y ambigüedades
+- `MERCHANT_OPERATIONS` sigue sin permisos: lo confirmó Pablo el 2026-12-10 (D6). La orquestadora había pedido darle lecturas, lo retiró y lo consulta.
 D-1 a D-8 en `INVENTARIO-Y-MATRIZ.md`, a confirmar con el usuario; los plazos, también con Cumplimiento.
