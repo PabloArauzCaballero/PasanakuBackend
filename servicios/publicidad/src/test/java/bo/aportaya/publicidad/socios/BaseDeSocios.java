@@ -154,6 +154,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
                 new ProductosDelSocioRepositorio(),
                 new ImportacionesRepositorio(),
                 expedientesRepo,
+                new LimitesDelPaquete(paquetesRepo),
                 almacen,
                 Reloj.delSistema());
         cu150 = new CU150AnaliticaDelSocio(

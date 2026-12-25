@@ -2286,6 +2286,11 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ProductoDelSocio' }
         '404': { description: 'No existe o la persona no lo representa' }
+        '409':
+          description: 'AP-CU175-05 TOPE_ALCANZADO · AP-CU175-06 NO_INCLUIDO (la categoria)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU147-03 CATEGORIA_DESCONOCIDA · AP-CU144-04 SOCIO_NO_OPERABLE · AP-CU143-02 CLAVE_DE_OTRA_OPERACION
@@ -2320,7 +2325,7 @@ paths:
               schema: { $ref: '#/components/schemas/ProductoDelSocio' }
         '404': { description: 'No existe o es de otro socio' }
         '409':
-          description: 'AP-CU147-01 TRANSICION_NO_ADMITIDA (producto RETIRADO)'
+          description: 'AP-CU147-01 TRANSICION_NO_ADMITIDA (producto RETIRADO) · AP-CU175-06 NO_INCLUIDO (la categoria nueva)'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }

@@ -38,12 +38,13 @@ public class LimitesDelPaquete {
     void exigirCupo(DSLContext dsl, UUID socioId, Tope tope, IntSupplier actuales, String codigo) {
         paquetes.bloquearVigente(dsl, socioId);
         paquetes.vigente(dsl, socioId).map(PaqueteDeSocio.Vigente::paquete).ifPresent(p -> {
-            if (!p.admiteOtro(tope, actuales.getAsInt())) {
+            int usados = actuales.getAsInt();
+            if (!p.admiteOtro(tope, usados)) {
                 throw new ErrorDeSocio(
                         409,
                         codigo,
                         "El paquete del negocio no admite mas. Hay que cambiarlo o liberar un lugar.",
-                        Map.of("tope", tope.name(), "maximo", p.tope(tope)));
+                        Map.of("tope", tope.name(), "maximo", p.tope(tope), "usados", usados));
             }
         });
     }

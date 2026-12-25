@@ -10,10 +10,11 @@ import { CampoDeArchivo } from '../comun/campo-de-archivo'
 import { crearApiDelSocio } from '../../nucleo/api-del-socio'
 import { ClaveDeOperacion } from '../../nucleo/clave-de-operacion'
 import type { ErrorTraducido } from '../../nucleo/errores'
+import { llevarAlError } from '../../nucleo/foco-en-el-error'
 import { errorDeFormulario, type ErrorDeFormulario } from '../../nucleo/errores-de-campo'
-import { borradorDe, CAMPOS_DE_PRODUCTO, cambiosDe, entradaDeAlta, errorDeImagen, faltasDe, fueraDelContrato, vuelveAModeracion, type Borrador, type CampoDeProducto, type Producto } from './dominio/productos'
+import { borradorDe, CAMPOS_DE_PRODUCTO, cambiosDe, entradaDeAlta, errorDeImagen, faltasDe, fueraDelContrato, sinLugar, vuelveAModeracion, type Borrador, type CampoDeProducto, type Producto } from './dominio/productos'
 
-const POR_CODIGO: Partial<Record<string, CampoDeProducto>> = { 'AP-CU147-03': 'categoria', 'AP-CU147-05': 'imagen' }
+const POR_CODIGO: Partial<Record<string, CampoDeProducto>> = { 'AP-CU147-03': 'categoria', 'AP-CU147-05': 'imagen', 'AP-CU175-06': 'categoria' }
 
 /**
  * CU-147 · alta y edición de un producto en un cajón lateral, sin dejar la lista. El alta crea un BORRADOR que va a
@@ -41,7 +42,7 @@ const POR_CODIGO: Partial<Record<string, CampoDeProducto>> = { 'AP-CU147-03': 'c
         </div>
         <ap-campo-de-archivo etiqueta="Imagen" aceptar="image/jpeg,image/png,image/webp" icono="imagen" [opcional]="true" [error]="errorDe('imagen')" [ayuda]="actual()?.imagenUrl ? 'JPEG, PNG o WebP de hasta 5 MB. Elegir otra reemplaza la actual.' : 'JPEG, PNG o WebP de hasta 5 MB.'" (elegido)="elegirImagen($event)" />
         @if (aviso(); as a) { <ap-alerta tono="aviso">{{ a }}</ap-alerta> }
-        @if (error(); as e) { @if (!e.campo) { <ap-alerta tono="error">{{ e.mensaje }}</ap-alerta> } }
+        @if (error(); as e) { @if (!e.campo) { <ap-alerta tono="error" data-error-general tabindex="-1">{{ e.mensaje }}</ap-alerta> } }
       </form>
       <ap-boton acciones variante="fantasma" [deshabilitado]="enviando()" (pulsado)="abierto.set(false)">Cancelar</ap-boton>
       <ap-boton acciones variante="primario" icono="guardar" [cargando]="enviando()" (pulsado)="guardar()">{{ enviando() ? 'Guardando…' : actual() ? 'Guardar cambios' : 'Crear producto' }}</ap-boton>
@@ -75,6 +76,7 @@ export class FormularioDeProducto {
     titulo: this.b.titulo(), texto: this.b.texto(), precio: this.b.precio(), stock: this.b.stock(), entregaEstimadaDias: this.b.entregaEstimadaDias(), categoria: this.b.categoria(),
   }))
   private readonly faltas = computed(() => faltasDe(this.borrador()))
+  private readonly mostrarElError = llevarAlError()
 
   constructor() {
     // Al abrir, el formulario arranca del producto elegido (o vacío). Mientras está abierto no se pisa lo escrito.
@@ -110,7 +112,7 @@ export class FormularioDeProducto {
     if (this.enviando()) return
     this.intentado.set(true)
     const archivo = this.archivo()
-    if (Object.keys(this.faltas()).length > 0 || (archivo && errorDeImagen(archivo))) return
+    if (Object.keys(this.faltas()).length > 0 || (archivo && errorDeImagen(archivo))) return this.mostrarElError()
     const p = this.actual()
     const cambios = p ? cambiosDe(p, this.borrador()) : null
     if (p && cambios && Object.keys(cambios).length === 0 && !archivo) return this.abierto.set(false)
@@ -153,7 +155,8 @@ export class FormularioDeProducto {
   private fallar(clave: ClaveDeOperacion, e: ErrorTraducido, campo?: CampoDeProducto, delEsquema?: CampoDeProducto): void {
     clave.cerrar(e)
     this.enviando.set(false)
-    const traducido = errorDeFormulario(e, POR_CODIGO, CAMPOS_DE_PRODUCTO, delEsquema)
+    const traducido = errorDeFormulario(e.codigo === 'AP-CU175-05' ? { ...e, mensaje: sinLugar(e.detalle) } : e, POR_CODIGO, CAMPOS_DE_PRODUCTO, delEsquema)
     this.error.set(campo && !traducido.campo ? { ...traducido, campo } : traducido)
+    this.mostrarElError()
   }
 }
