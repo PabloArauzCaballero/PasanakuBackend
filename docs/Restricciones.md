@@ -4682,8 +4682,6 @@ CREATE TRIGGER tg_pago_proveedor_comprobante
 -- R-CTB-17 · el mes deja de recibir asientos antes de leer sus totales
 -- EN_CIERRE no es ABIERTO: tg_asiento_periodo_abierto ya rechaza el asiento, así que lo que se suma es lo que se sella.
 CREATE OR REPLACE FUNCTION fn_ctb_cierre_del_periodo() RETURNS trigger AS $$
-DECLARE
-  v_cerrado_en TIMESTAMPTZ;
 BEGIN
   IF OLD.estado = 'CERRADO' THEN
     RAISE EXCEPTION 'R-CTB-17: el período contable % está CERRADO; no cambia más', OLD.id;
@@ -4695,11 +4693,11 @@ BEGIN
     IF OLD.estado <> 'EN_CIERRE' THEN
       RAISE EXCEPTION 'R-CTB-17: el período contable % pasa por EN_CIERRE antes de cerrarse', OLD.id;
     END IF;
-    SELECT cerrado_en INTO v_cerrado_en FROM cierre_periodo_contable WHERE periodo_contable_id = OLD.id;
-    IF v_cerrado_en IS NULL THEN
+    IF NOT EXISTS (SELECT 1 FROM cierre_periodo_contable WHERE periodo_contable_id = OLD.id) THEN
       RAISE EXCEPTION 'R-CTB-17: el período contable % no tiene la constancia de su cierre', OLD.id;
     END IF;
-    IF (v_cerrado_en AT TIME ZONE 'America/La_Paz')::date <= OLD.fecha_fin THEN
+    -- El reloj es el de la base: la fecha de la constancia la escribe el servicio.
+    IF (now() AT TIME ZONE 'America/La_Paz')::date <= OLD.fecha_fin THEN
       RAISE EXCEPTION 'R-CTB-17: el período contable % todavía no terminó', OLD.id;
     END IF;
   END IF;
@@ -4709,6 +4707,15 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_periodo_contable_cierre
   BEFORE UPDATE ON periodo_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_cierre_del_periodo();
+
+-- La razon social se busca sin acentos ni mayusculas.
+CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA public;
+CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public;
+CREATE OR REPLACE FUNCTION erp.fn_ctb_buscable(p_texto TEXT) RETURNS TEXT AS $$
+  SELECT lower(public.unaccent('public.unaccent'::regdictionary, coalesce(p_texto, '')))
+$$ LANGUAGE sql IMMUTABLE PARALLEL SAFE;
+CREATE INDEX IF NOT EXISTS ix_tercero_comercial_busqueda
+  ON erp.tercero_comercial USING gin (erp.fn_ctb_buscable(razon_social) public.gin_trgm_ops);
 
 -- R-CTB-18 · anular es agregar: un pedido con motivo y la resolucion de otra persona
 -- El texto lleva un codigo (R-CTB-18/…) que el servicio traduce: la regla se escribe una sola vez, aca.

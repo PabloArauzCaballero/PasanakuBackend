@@ -49,6 +49,36 @@ public class ListadosDeTercerosRepositorio {
     }
 
     /**
+     * A quienes se les compra. {@code buscar} va contra la razon social, sin acentos ni mayusculas y con los comodines
+     * escapados. Del documento salen solo sus ultimos tres caracteres: alcanzan para distinguir dos nombres iguales.
+     */
+    public List<Proveedor> proveedores(
+            DSLContext dsl, String buscar, List<String> estados, OffsetDateTime antesDe, UUID antesDeId, int limite) {
+        return dsl.fetch(
+                        """
+                SELECT t.id, t.razon_social, t.estado, t.creado_en,
+                       CASE WHEN length(t.numero_documento) >= 6 THEN right(t.numero_documento, 3) END AS documento_final,
+                       erp.fn_ctb_autor('PROVEEDOR', t.id) IS NULL AS sin_autor
+                  FROM erp.tercero_comercial t
+                 WHERE t.tipo IN ('PROVEEDOR', 'AMBOS')
+                   AND t.estado = ANY (?::varchar[])
+                   AND (?::text IS NULL OR erp.fn_ctb_buscable(t.razon_social)
+                        LIKE '%' || regexp_replace(erp.fn_ctb_buscable(?::text), '([\\\\%_])', '\\\\\\1', 'g') || '%')
+                   AND (?::timestamptz IS NULL OR (t.creado_en, t.id) < (?::timestamptz, ?::uuid))
+                 ORDER BY t.creado_en DESC, t.id DESC
+                 LIMIT ?
+                """,
+                        ListadosDeErpRepositorio.arreglo(estados), buscar, buscar, antesDe, antesDe, antesDeId, limite)
+                .map(f -> new Proveedor(
+                        f.get("id", UUID.class),
+                        f.get("razon_social", String.class),
+                        f.get("documento_final", String.class),
+                        f.get("estado", String.class),
+                        f.get("sin_autor", Boolean.class),
+                        f.get("creado_en", OffsetDateTime.class)));
+    }
+
+    /**
      * {@code aprobada_por_la_sesion} se resuelve contra el sujeto del token, nunca en el cliente (R-CTB-05).
      *
      * <p>Lo pagado, el saldo y el estado se DERIVAN de {@code pago_a_proveedor}, igual que en CU-103: la
@@ -159,6 +189,14 @@ public class ListadosDeTercerosRepositorio {
                         ListadosDeErpRepositorio.moneda(f),
                         f.get("anulacion_pendiente", Boolean.class)));
     }
+
+    public record Proveedor(
+            UUID id,
+            String razonSocial,
+            String documentoFinal,
+            String estado,
+            boolean sinAutor,
+            OffsetDateTime creadoEn) {}
 
     public record Orden(
             UUID id,

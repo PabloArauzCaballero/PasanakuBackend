@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 /** CU-106 · Generar el estado financiero del periodo. */
 class CU106Test extends BaseDeErp {
 
-    private static final AtomicInteger ANIO = new AtomicInteger(2500);
+    private static final AtomicInteger ANIO = new AtomicInteger(1860);
 
     private int anio;
     private UUID ejercicioId;

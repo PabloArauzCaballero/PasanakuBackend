@@ -17,7 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
  */
 abstract class EscenarioDeFactura extends BaseDeErp {
 
-    private static final AtomicInteger ANIO = new AtomicInteger(2300);
+    private static final AtomicInteger ANIO = new AtomicInteger(1600);
 
     protected int anio;
     protected UUID ejercicioId;

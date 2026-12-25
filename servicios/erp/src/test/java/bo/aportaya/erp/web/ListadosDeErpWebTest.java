@@ -257,7 +257,8 @@ class ListadosDeErpWebTest {
                 "/erp/cuentas-por-cobrar",
                 "/erp/activos",
                 "/erp/anulaciones-pendientes",
-                "/erp/documentos-sin-autor")) {
+                "/erp/documentos-sin-autor",
+                "/erp/proveedores")) {
             mvc.perform(get(ruta).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                     .andExpect(status().isForbidden())
                     .andExpect(jsonPath("$.codigo").value("AP-SEG-01"));

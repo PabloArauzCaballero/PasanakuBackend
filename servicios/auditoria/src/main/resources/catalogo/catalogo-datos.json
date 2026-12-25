@@ -35660,7 +35660,9 @@
     "porQue": "tercero_comercial no es usuario ni proveedor_pago (módulo 03). usuario es alguien con billetera en la plataforma; proveedor_pago es la pasarela que procesa cobros. tercero_comercial es la imprenta que factura por las tarjetas de bienvenida, el proveedor de hosting, el estudio contable externo — gente a la que la empresa le compra, no que compra en la plataforma. Fusionarlo con usuario obligaría a darle una billetera a un proveedor de oficina, que no tiene sentido."
    },
    "notaDeSistema": "factura_proveedor.aprobada_por (quien autoriza que la factura es legítima y se debe pagar) y pago_a_proveedor.autorizado_por (quien ejecuta el pago) no pueden ser la misma persona sobre la misma factura. Es el mismo principio que ya aplica \"autorizar entrega / ejecutar desembolso\" en roles-y-accesos: la verificación se hace al asignar el rol, no al momento de pagar. El par se agrega a la tabla de segregación de funciones en fase 4. orden_compra.creada_por guarda quién pidió la compra, porque quien la pide no la aprueba (R-CTB-14). Las facturas de una orden van en su misma moneda y todas juntas no superan lo aprobado (R-CTB-13). aprobacion_factura_proveedor es una fila aparte porque la factura no se edita: quien la carga no la aprueba (R-CTB-15). factura_proveedor.aprobada_por queda solo para las facturas anteriores a esa tabla. reconfirmacion_de_autor es la salida para lo que se cargó antes de guardar quién lo cargaba: una persona lo revisa, dice qué revisó y responde por él. Nada se da por bueno por antiguo. factura_proveedor es append-only (mueve dinero): se anula con un registro de anulación (anulacion_de_documento y su resolucion_de_anulacion), nunca se borra ni se edita el monto.",
-   "reglas": [],
+   "reglas": [
+    "ix_tercero_comercial_busqueda"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -35824,7 +35826,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, nucleo_financiero.cuenta_contable. La referencian cuenta_por_cobrar, factura_proveedor, orden_compra.",
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, nucleo_financiero.cuenta_contable. La referencian cuenta_por_cobrar, factura_proveedor, orden_compra. Reglas nombradas: ix_tercero_comercial_busqueda.",
    "clasificacion": {
     "personales": 3,
     "financieros": 0,

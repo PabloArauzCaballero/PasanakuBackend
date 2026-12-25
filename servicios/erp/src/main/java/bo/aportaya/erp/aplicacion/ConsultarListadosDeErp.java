@@ -5,6 +5,7 @@ import bo.aportaya.erp.aplicacion.FilasDeErp.CuentaPorCobrar;
 import bo.aportaya.erp.aplicacion.FilasDeErp.Factura;
 import bo.aportaya.erp.aplicacion.FilasDeErp.Orden;
 import bo.aportaya.erp.aplicacion.FilasDeErp.Partida;
+import bo.aportaya.erp.aplicacion.FilasDeErp.Proveedor;
 import bo.aportaya.erp.dominio.Depreciacion;
 import bo.aportaya.erp.infraestructura.ListadosDeErpRepositorio;
 import bo.aportaya.erp.infraestructura.ListadosDeTercerosRepositorio;
@@ -36,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class ConsultarListadosDeErp {
 
     static final List<String> ESTADOS_PRESUPUESTO = List.of("BORRADOR", "APROBADO", "CERRADO");
+    static final List<String> ESTADOS_PROVEEDOR = List.of("ACTIVO", "BLOQUEADO", "INACTIVO");
     static final List<String> ESTADOS_ORDEN =
             List.of("BORRADOR", "APROBADA", "RECIBIDA_PARCIAL", "RECIBIDA_TOTAL", "CANCELADA");
     static final List<String> ESTADOS_FACTURA =
@@ -84,6 +86,28 @@ public class ConsultarListadosDeErp {
                         dinero(p.ejecutado(), p.moneda())))
                 .toList();
         return pagina(items, filtro.limite(), Partida::fechaInicioPeriodo, Partida::partidaId);
+    }
+
+    /** CU-102 · a quienes se les compra. AP-CU102-04 si el filtro no es valido. */
+    @Transactional(readOnly = true)
+    public Pagina<Proveedor, OffsetDateTime> proveedores(
+            Optional<String> buscar, Filtro<OffsetDateTime> filtro, ContextoSesion ctx) {
+        var estados = exigir(filtro, ESTADOS_PROVEEDOR, CodigoError.de(102, 4));
+        String texto = buscar.map(String::strip).filter(t -> !t.isEmpty()).orElse(null);
+        var items = datos
+                .conContexto(
+                        ctx,
+                        dsl -> terceros.proveedores(dsl, texto, estados, desde(filtro), hasta(filtro), filtro.limite()))
+                .stream()
+                .map(p -> new Proveedor(
+                        p.id(),
+                        p.razonSocial(),
+                        Optional.ofNullable(p.documentoFinal()),
+                        p.estado(),
+                        p.sinAutor(),
+                        p.creadoEn()))
+                .toList();
+        return pagina(items, filtro.limite(), Proveedor::creadoEn, Proveedor::terceroId);
     }
 
     /** CU-102 · AP-CU102-04 si el filtro no es valido. */

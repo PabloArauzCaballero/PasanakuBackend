@@ -94,6 +94,8 @@ export const ErroresCU102 = {
 
 **Listado del backoffice (carril A).** `GET /erp/ordenes-de-compra` (`listarOrdenesDeCompra`) devuelve las órdenes de la más reciente a la más antigua (cursor `(creadaEn, id)`), con número, proveedor por razón social, centro de costo, estado y monto con moneda. No devuelve la descripción libre de la orden ni el documento o el contacto del tercero (respuesta mínima). Quien registra facturas la lee porque factura contra la orden. Exige `CONTABILIDAD_ERP_COMPRAS`, `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU102-04` y no una lista vacía.
 
+**Proveedores.** `GET /erp/proveedores` (`listarProveedores`) devuelve a quienes se les compra (`PROVEEDOR` y `AMBOS`), del más nuevo al más viejo, por cursor `(creadoEn, id)`. Se busca por razón social, sin acentos ni mayúsculas. El documento no viaja en la dirección ni sale entero: solo sus últimos tres caracteres. Exige los mismos permisos que las órdenes.
+
 **Documentos sin autor.** `GET /erp/documentos-sin-autor` (`listarDocumentosSinAutor`) devuelve los proveedores, órdenes y facturas con saldo que no dicen quién los cargó, por cursor `(documentoTipo, documentoId)`. `POST /erp/documentos-sin-autor/{documentoTipo}/{documentoId}/reconfirmacion` (`reconfirmarAutor`) la hace el sujeto del token, con un motivo. Exige `CONTABILIDAD_ERP_COMPRAS` o `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR`; la lectura, también `CONTABILIDAD_ERP_REPORTES`.
 
 ## Descomposición atómica
@@ -112,7 +114,7 @@ export const ErroresCU102 = {
 | --- | --- | --- |
 | `orden_compra.aprobada` | Habilita registrar la factura del proveedor | `CONTABILIDAD_ERP_COMPRAS` |
 | `tercero_comercial.bloqueado` | Impide nuevas órdenes contra ese tercero | `CONTABILIDAD_ERP_COMPRAS` |
-| — (listado `listarOrdenesDeCompra`) | — | `CONTABILIDAD_ERP_COMPRAS`, `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` o `CONTABILIDAD_ERP_REPORTES` |
+| — (listados `listarOrdenesDeCompra` y `listarProveedores`) | — | `CONTABILIDAD_ERP_COMPRAS`, `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` o `CONTABILIDAD_ERP_REPORTES` |
 
 ## Interfaz
 
@@ -159,6 +161,10 @@ Cuando se intenta crear una orden_compra nueva contra él
 Entonces el sistema rechaza la operación
 
 # Listado del backoffice (backoffice carril A)
+Dados dos proveedores, un cliente y un nombre con acentos
+Cuando Compras busca sin acentos ni mayusculas
+Entonces encuentra solo al proveedor, con el final de su documento y nada mas de el
+
 Dadas tres ordenes de compra creadas una tras otra
 Cuando Contabilidad las recorre de a dos
 Entonces van de la mas reciente a la mas antigua, con proveedor y monto en cadena, sin repetir ninguna

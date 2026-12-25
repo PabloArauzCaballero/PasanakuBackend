@@ -239,9 +239,14 @@ class CU102ReconfirmarAutorTest extends EscenarioDeFactura {
                 ejercicio);
         var cargada = transaccion.execute(t -> facturaCU.registrar(
                 factura("100.00", diciembre.get("fecha_inicio", java.time.LocalDate.class)), cargador));
-        dslFixtura
-                .fetch("SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id = ? ORDER BY mes", ejercicio)
-                .forEach(p -> periodoCU.cerrarPeriodo(new EntradaCierre(p.get(0, UUID.class), "Cierre"), aprobador));
+        // Un anio que no empezo no se cierra por el servicio (R-CTB-17): se arma el estado desde el duenio de la base.
+        dslFixtura.execute("ALTER TABLE erp.periodo_contable DISABLE TRIGGER tg_periodo_contable_cierre");
+        try {
+            dslFixtura.execute(
+                    "UPDATE erp.periodo_contable SET estado = 'CERRADO' WHERE ejercicio_fiscal_id = ?", ejercicio);
+        } finally {
+            dslFixtura.execute("ALTER TABLE erp.periodo_contable ENABLE TRIGGER tg_periodo_contable_cierre");
+        }
 
         rechaza("AP-CU103-12", () -> aprobar(cargada.facturaId(), aprobador));
         var otra = factura("50.00", diciembre.get("fecha_inicio", java.time.LocalDate.class));

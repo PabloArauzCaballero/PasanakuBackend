@@ -7,6 +7,7 @@ import bo.aportaya.erp.web.generado.modelo.Dinero;
 import bo.aportaya.erp.web.generado.modelo.FacturaEnLista;
 import bo.aportaya.erp.web.generado.modelo.OrdenEnLista;
 import bo.aportaya.erp.web.generado.modelo.PartidaEnLista;
+import bo.aportaya.erp.web.generado.modelo.ProveedorEnLista;
 
 /**
  * Filas de listado (carril A · A6) a los tipos del contrato. Los importes salen como CADENA de dos
@@ -31,6 +32,16 @@ final class MapeoDeListados {
                 .fechaInicioPeriodo(p.fechaInicioPeriodo())
                 .montoPresupuestado(dinero(p.presupuestado()))
                 .montoEjecutado(dinero(p.ejecutado()));
+    }
+
+    static ProveedorEnLista proveedor(FilasDeErp.Proveedor p) {
+        return new ProveedorEnLista()
+                .terceroId(p.terceroId())
+                .razonSocial(p.razonSocial())
+                .documentoFinal(p.documentoFinal().orElse(null))
+                .estado(ProveedorEnLista.EstadoEnum.fromValue(p.estado()))
+                .sinAutor(p.sinAutor())
+                .creadoEn(p.creadoEn());
     }
 
     static OrdenEnLista orden(FilasDeErp.Orden o) {
