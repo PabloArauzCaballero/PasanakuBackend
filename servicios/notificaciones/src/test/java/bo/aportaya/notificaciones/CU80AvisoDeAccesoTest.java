@@ -97,7 +97,8 @@ class CU80AvisoDeAccesoTest extends BaseDeNotificaciones {
     }
 
     private static String resumenDe(UUID usuario) {
-        return (String) dsl.fetchValue("SELECT resumen FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", usuario);
+        return (String)
+                dsl.fetchValue("SELECT resumen FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", usuario);
     }
 
     @Test

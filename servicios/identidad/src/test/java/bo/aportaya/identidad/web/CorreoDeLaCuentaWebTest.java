@@ -26,13 +26,15 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /** CU-194 · el contrato HTTP de {@code /sesion/correo}: la cuenta sale del token y nadie puede nombrar otra. */
-@PruebaWeb(value = CorreoDeLaCuentaController.class)
+@PruebaWeb(value = SesionController.class)
+@Import(CookieDeRefresco.class)
 class CorreoDeLaCuentaWebTest {
 
     private static final UUID OPERADOR = UUID.fromString("33333333-3333-4333-8333-333333333333");
@@ -44,6 +46,24 @@ class CorreoDeLaCuentaWebTest {
 
     @MockitoBean
     private ConfirmarMiCorreo correo;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU195RegenerarRespaldos cU195RegenerarRespaldos;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.RenovarSesion renovarSesion;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.EmitirAcceso emitirAcceso;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CerrarSesion cerrarSesion;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.EnrolarTotp enrolarTotp;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.RotarTotp rotarTotp;
 
     private static RequestPostProcessor token(String rol) {
         return jwt().jwt(t -> t.subject(OPERADOR.toString())
@@ -80,8 +100,7 @@ class CorreoDeLaCuentaWebTest {
                 .andExpect(jsonPath("$.confirmado").value(true));
 
         verify(correo).estado(argThat((ContextoSesion c) -> OPERADOR.equals(c.usuarioId())));
-        verify(correo)
-                .enviarCodigo(any(), any(), any(), argThat((ContextoSesion c) -> OPERADOR.equals(c.usuarioId())));
+        verify(correo).enviarCodigo(any(), any(), any(), argThat((ContextoSesion c) -> OPERADOR.equals(c.usuarioId())));
     }
 
     @Test

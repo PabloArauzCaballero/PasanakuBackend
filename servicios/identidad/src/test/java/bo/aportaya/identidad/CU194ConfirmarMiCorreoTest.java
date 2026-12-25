@@ -167,8 +167,7 @@ class CU194ConfirmarMiCorreoTest extends BaseDeAccesoDeOperador {
     }
 
     private UUID pedir(UUID operador) {
-        return miCorreo
-                .enviarCodigo(UUID.randomUUID(), "127.0.0.1", AGENTE, comoOperador(operador))
+        return miCorreo.enviarCodigo(UUID.randomUUID(), "127.0.0.1", AGENTE, comoOperador(operador))
                 .verificacionId();
     }
 

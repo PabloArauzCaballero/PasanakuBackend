@@ -1,7 +1,7 @@
 package bo.aportaya.identidad.web;
 
 import bo.aportaya.identidad.aplicacion.ConfirmarMiCorreo;
-import bo.aportaya.identidad.web.generado.CorreoDeLaCuentaApi;
+import bo.aportaya.identidad.web.generado.SesionApi;
 import bo.aportaya.identidad.web.generado.modelo.EntradaConfirmacionDeMiCorreo;
 import bo.aportaya.identidad.web.generado.modelo.SalidaEstadoDeMiCorreo;
 import bo.aportaya.identidad.web.generado.modelo.VerificacionCorreoSolicitada;
@@ -12,23 +12,25 @@ import bo.aportaya.plataforma.web.traza.Traza;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RestController;
 
-/** {@code /sesion/correo}: el operador confirma el correo de SU cuenta. Ni la cuenta ni el correo vienen en el pedido. */
-@RestController
-public class CorreoDeLaCuentaController implements CorreoDeLaCuentaApi {
+/**
+ * {@code /sesion/correo}: el operador confirma el correo de SU cuenta (CU-194). Ni la cuenta ni el correo vienen en el pedido.
+ * {@link SesionController} la completa: todo {@code /sesion/*} es una sola interfaz generada.
+ */
+abstract class RutasDeMiCorreo implements SesionApi {
 
-    private final ConfirmarMiCorreo correo;
-    private final SesionDeLaPeticion sesion;
-    private final HttpServletRequest peticion;
+    private ConfirmarMiCorreo miCorreo;
+    private SesionDeLaPeticion sesionActual;
+    private HttpServletRequest peticionActual;
 
-    public CorreoDeLaCuentaController(
-            ConfirmarMiCorreo correo, SesionDeLaPeticion sesion, HttpServletRequest peticion) {
-        this.correo = correo;
-        this.sesion = sesion;
-        this.peticion = peticion;
+    @Autowired
+    void conMiCorreo(ConfirmarMiCorreo correo, SesionDeLaPeticion sesion, HttpServletRequest peticion) {
+        this.miCorreo = correo;
+        this.sesionActual = sesion;
+        this.peticionActual = peticion;
     }
 
     @Override
@@ -36,7 +38,9 @@ public class CorreoDeLaCuentaController implements CorreoDeLaCuentaApi {
     @PermisoAlternativo("OPERADOR")
     public ResponseEntity<SalidaEstadoDeMiCorreo> consultarMiCorreo() {
         Traza.marcarCasoDeUso("CU-194", "consultar-correo");
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(aModelo(correo.estado(sesion.actual())));
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(aModelo(miCorreo.estado(sesionActual.actual())));
     }
 
     @Override
@@ -44,7 +48,7 @@ public class CorreoDeLaCuentaController implements CorreoDeLaCuentaApi {
     @PermisoAlternativo("OPERADOR")
     public ResponseEntity<VerificacionCorreoSolicitada> enviarCodigoDeMiCorreo(UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-194", "enviar-codigo");
-        var salida = correo.enviarCodigo(idempotencyKey, ip(), agente(), sesion.actual());
+        var salida = miCorreo.enviarCodigo(idempotencyKey, ipDelPedido(), agenteDelPedido(), sesionActual.actual());
         return ResponseEntity.accepted()
                 .body(new VerificacionCorreoSolicitada(
                         salida.verificacionId(), salida.destinoEnmascarado(), salida.expiraEn()));
@@ -55,8 +59,12 @@ public class CorreoDeLaCuentaController implements CorreoDeLaCuentaApi {
     @PermisoAlternativo("OPERADOR")
     public ResponseEntity<SalidaEstadoDeMiCorreo> confirmarMiCorreo(EntradaConfirmacionDeMiCorreo cuerpo) {
         Traza.marcarCasoDeUso("CU-194", "confirmar-correo");
-        return ResponseEntity.ok(aModelo(correo.confirmar(
-                cuerpo.getVerificacionId(), cuerpo.getCodigo(), ip(), agente(), sesion.actual())));
+        return ResponseEntity.ok(aModelo(miCorreo.confirmar(
+                cuerpo.getVerificacionId(),
+                cuerpo.getCodigo(),
+                ipDelPedido(),
+                agenteDelPedido(),
+                sesionActual.actual())));
     }
 
     private static SalidaEstadoDeMiCorreo aModelo(ConfirmarMiCorreo.Estado estado) {
@@ -65,11 +73,11 @@ public class CorreoDeLaCuentaController implements CorreoDeLaCuentaApi {
         return salida;
     }
 
-    private String ip() {
-        return Optional.ofNullable(peticion.getRemoteAddr()).orElse("0.0.0.0");
+    private String ipDelPedido() {
+        return Optional.ofNullable(peticionActual.getRemoteAddr()).orElse("0.0.0.0");
     }
 
-    private String agente() {
-        return Optional.ofNullable(peticion.getHeader("User-Agent")).orElse("desconocido");
+    private String agenteDelPedido() {
+        return Optional.ofNullable(peticionActual.getHeader("User-Agent")).orElse("desconocido");
     }
 }

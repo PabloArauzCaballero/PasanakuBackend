@@ -42,7 +42,8 @@ public class IndicadoresDeIdentidad implements CalculadorDeIndicadores {
 
     private static Calculado conteo(String codigo, String nombre, long cuantos, boolean ceroEsReal) {
         return new Calculado(
-                Indicador.publicar(new Definicion(codigo, Unidad.CONTEO, 0, ceroEsReal), Medicion.conteo(cuantos), null),
+                Indicador.publicar(
+                        new Definicion(codigo, Unidad.CONTEO, 0, ceroEsReal), Medicion.conteo(cuantos), null),
                 nombre);
     }
 }
