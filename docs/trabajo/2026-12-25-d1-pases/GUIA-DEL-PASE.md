@@ -34,7 +34,7 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 - [ ] **Memoria de `identidad` (condición 171):** #1136 y el cambio de E17 están **los dos** en el pase. Si falta uno, no empezar.
 - [ ] #1058 y #1128 están en el pase (ya están en `dev`). Son los topes de CPU que Pablo aplicó en vivo; sin ellos se pierden al desplegar.
 - [ ] #1114 y la condición 162 de E12 están **las dos**, o ninguna: `notificaciones` tiene que poder leer el aviso cuando #1052 apague los pagos automáticos.
-- [ ] #1037 (código para transferir y comprar) y #1049 (aviso de versión nueva) están **los dos** en el pase, y el APK nuevo se puede descargar. Si falta uno, no empezar.
+- [ ] #1037 (código para transferir y comprar), #1033 (la app pide el código al comprar) y #1049 (aviso de versión nueva) están **los tres** en el pase, y el APK nuevo se puede descargar. Si falta uno, no empezar.
 - [ ] La orquestadora confirmó que las condiciones de TEST están cerradas y que el PR del pase tiene el CI en verde.
 - [ ] Se sabe quién decide si hay que volver atrás, y está disponible.
 
@@ -142,9 +142,11 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 
 **Todavía no redesplegar desde Coolify.** La más importante es `URL_BACKOFFICE`: sin ella nadie puede entrar.
 
-- **`TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` van en `true`, cargadas a mano**: si no se cargan quedan en `false`. Rigen al reabrir, junto con la app web nueva. Quien tenga
+- **`TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR` van en `true`, cargadas a mano**: si no se cargan, la de transferir queda en `false` (la de comprar pasa a `true` sola recién con #1033). Rigen al reabrir, junto con la app web nueva. Quien tenga
   una app instalada vieja **no va a poder transferir ni comprar** hasta actualizarla, y no se mueve plata. La app misma le muestra «Hay una versión
-  nueva de AportaYa. Actualizala». Repartir la app nueva recién después del pase.
+  nueva de AportaYa. Actualizala». La app nueva y el servidor nuevo se necesitan
+  entre sí: la vieja no compra en el servidor nuevo, ni la nueva en el viejo. Por eso el APK está listo para bajar **antes** de desplegar, se despliega con la entrada cerrada y se
+  reparte al terminar el paso 7, **antes de avisar que TEST volvió**.
 - **`CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` también va en `true`.** Ojo: al revés que las otras dos, **si no se carga ya vale `true`**.
 - **`CUOTA_EXIGIR_SEGUNDO_FACTOR` se carga en `false` y pasa a `true` en el paso 7-H**, con la app nueva ya instalada. Ese rato es la única excepción: el pase no se da por cerrado mientras siga en `false`.
 - **Avisos de seguridad por correo: `CONTACTO_LLAVES`, `CONTACTO_LLAVE_VIGENTE=1` y `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api`.** Se cargan recién cuando la orquestadora
@@ -993,7 +995,7 @@ nombra: sin espacios, mayúsculas ni comillas.
 - [ ] Entrar, y ver el saldo.
 - [ ] Transferir entre las dos cuentas y comprar en la tienda: tiene que pedir el código las dos veces.
 - [ ] Intentar transferir y comprar **sin código**: tiene que rechazarlo y el saldo no cambia. Ya se ensayó en Docker con la rama de #1037; en TEST se comprueba con una app sin actualizar.
-- [ ] Pasarles a quienes prueban la app la dirección del APK nuevo: `https://github.com/PabloArauzCaballero/PasanakuBackend/releases`. La app vieja avisa que hay que actualizar, pero no tiene botón.
+- [ ] **Antes de avisar que TEST volvió**, pasarles a quienes prueban la app la dirección del APK nuevo: `https://github.com/PabloArauzCaballero/PasanakuBackend/releases`. La app vieja avisa que hay que actualizar, pero no tiene botón.
       Con ese aviso a la vista, el saldo se tiene que seguir viendo.
 - [ ] Registrar o cambiar la cuenta para retirar **sin código** (con una app sin actualizar): tiene que rechazarla y no guardar nada. Con código, entra.
 - [ ] Iniciar un grupo.
