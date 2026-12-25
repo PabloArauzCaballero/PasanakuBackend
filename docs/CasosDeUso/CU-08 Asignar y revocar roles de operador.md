@@ -516,6 +516,58 @@ Entonces entra uno solo de los dos cambios
 Dados dos administradores a la vez
 Cuando asignan por el servicio dos roles incompatibles
 Entonces uno recibe AP-CU08-03 y no una falla interna
+
+Dado un rol de riesgo alto
+Cuando una persona lo asigna
+Entonces queda pedido y nadie lo recibe
+
+Dado un rol sin permisos altos
+Cuando una persona lo asigna
+Entonces se da en el acto
+
+Dado un rol pedido
+Cuando otra persona lo aprueba
+Entonces se asigna a nombre de quien aprobo, una sola vez
+
+Dado un rol pedido
+Cuando lo aprueba quien lo pidio o quien lo recibiria
+Entonces se rechaza y no se asigna
+
+Dado un rol pedido
+Cuando cambian sus permisos antes de aprobarlo
+Entonces la aprobacion se rechaza: no es lo que se vio
+
+Dado un rol pedido
+Cuando otra persona lo rechaza
+Entonces nadie lo recibe y no se puede aprobar
+
+Dado un rol pedido
+Cuando la persona recibe antes otro incompatible
+Entonces la aprobacion se rechaza
+
+Dado quien tiene un rol
+Cuando propone o aprueba sumarle un permiso
+Entonces se rechaza
+
+Dado un pedido sin vencimiento
+Cuando se pide lo mismo con otro plazo
+Entonces se rechaza avisando
+
+Dado un pedido
+Cuando quien lo hizo fue suspendido, o pasaron siete dias
+Entonces no se puede aprobar
+
+Dado un aprobador que debe su acceso solo a quien pide
+Cuando aprueba
+Entonces se rechaza, hasta que un tercero lo confirme
+
+Dada un alta con un rol de riesgo alto
+Cuando la hace una sola persona
+Entonces la cuenta nace sin rol y el rol queda pedido
+
+Dada un alta con un rol que no es de personal interno
+Cuando se pide
+Entonces se rechaza sin crear nada
 ```
 
 ## Ver también
