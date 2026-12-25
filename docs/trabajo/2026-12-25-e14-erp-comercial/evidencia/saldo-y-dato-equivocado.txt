@@ -1,0 +1,23 @@
+2026-12-25 · base PostgreSQL 16 real, rol svc_erp
+
+claude/e14-saldo-en-la-base-20261225 10aa38612 (M46, M18, M20)
+integrationTest de erp            tests 314, fallas 0 · CU103SaldoEnLaBaseTest 5
+prueba_humo.sql                   OK=187 FALLA=0 · esquema dos veces rc=0
+visual-presupuesto.e2e.ts         18 passed (sin la excepción de tablet)
+visual-anulaciones.e2e.ts         9 passed
+
+claude/e14-dato-equivocado-20261225 e2a4d11dd (M47, sobre compras grandes y el borrador)
+gradlew :servicios:erp:check :servicios:erp:integrationTest testBarrido   BUILD SUCCESSFUL
+prueba_humo.sql                   OK=191 FALLA=0 · esquema dos veces rc=0
+base de e969ba8fd + esquema nuevo encima   viejo rc=0, nuevo rc=0, humo FALLA=0
+controles de Python del CI        R=0
+ng test (backoffice)              334 archivos, 2166 pruebas, 0 fallas · lint TODO OK
+visual-dato-equivocado.e2e.ts     6 passed (red simulada), capturas miradas
+
+Asientos (regla 91.6): el ERP informa un hecho por documento. Del pago mal cargado sale erp.hecho_contable_anulado una vez, y del
+nuevo erp.hecho_contable una vez (CU210DatoEquivocadoTest). El débito y el crédito los escribe el libro.
+Idempotencia: dos cargas a la vez de la corrección, gana una (10 vueltas). Dos pagos a la vez que juntos pasan el saldo, entra uno (10 vueltas).
+Cuadre: erp.fn_ctb_saldado = 100.00 tras pagar 60 + 40 sobre 100; 0.01 más se rechaza.
+Redondeo: no hay división.
+
+No cubierto: el recorrido con el servicio del libro levantado, y desde el navegador contra el ERP real.

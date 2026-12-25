@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 65 / 72 — 90,3 %.**
+> **AVANCE: 69 / 72 — 95,8 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -67,6 +67,10 @@
 | H2.S3.M12 | Lo escrito de una factura sigue al cerrar el formulario; sólo en memoria, por persona y por orden | `borrador-de-factura.spec`, 2.084 pruebas del backoffice; `visual-altas`, 10, comprueba que nada queda en el navegador. Rama `claude/e14-borrador-factura-20261225` ed3d76333 | PASS |
 | H2.S2.M45 | El ERP, #1018, la 104 y #1156 unidos sobre los tramos 2A y 2B | rama `claude/e14-union-erp-20261225` a2e586a3c | PASS, [evidencia/union-erp.txt](./evidencia/union-erp.txt) |
 | H2.S3.M19 | Prueba visual de Presupuestos, con sus cuatro estados | `visual-presupuesto.e2e.ts`, 18. Rama `claude/e14-visual-presupuesto-20261225` f154a67e1 | PASS, capturas miradas |
+| H2.S2.M46 | La base impide pagar o cobrar más que el saldo, y cobrar en otra moneda que la de la cuenta | `CU103SaldoEnLaBaseTest`, rama `claude/e14-saldo-en-la-base-20261225` 254db99bf | PASS, [salida](./evidencia/saldo-y-dato-equivocado.txt) |
+| H2.S3.M20 | En tablet, la desviación del presupuesto se ve sin desplazar la tabla | `visual-presupuesto.e2e.ts`, misma rama 47891667d | PASS, capturas miradas |
+| H2.S3.M18 | Al anular un pago, la pantalla avisa que su comprobante todavía no se puede volver a usar | `visual-anulaciones.e2e.ts`, misma rama 10aa38612 | PASS, capturas miradas |
+| H2.S2.M47 | Un pago cargado con un dato equivocado se vuelve a cargar una vez, enlazado al anulado (R-CTB-57) | `CU210DatoEquivocadoTest`, `visual-dato-equivocado.e2e.ts`, rama `claude/e14-dato-equivocado-20261225` e2a4d11dd | PASS, [salida](./evidencia/saldo-y-dato-equivocado.txt). Falta la revisión de R7 |
 
 ## A medias
 ninguna
@@ -77,9 +81,6 @@ ninguna
 | H2.S2.M31 · nota de crédito | TODO | La parte de E15 en dev; la cuenta y el saldo a favor los decide Contabilidad |
 | H2.S3.M5 · ficha con su asiento | TODO | #1076, que trae la pantalla del asiento |
 | H2.S3.M17 · adjuntar el archivo de la factura | TODO | Nada: D1 ya creó la credencial de `factura/` (f6dcf8342). No va a TEST |
-| H2.S3.M20 · Presupuestos en tablet: la desviación queda cortada hasta desplazar la tabla | TODO | Nada |
-| H2.S2.M46 · saldo y moneda exigidos por la base | TODO | Nada. Antes de encender pagos en producción |
-| H2.S2.M47 y H2.S3.M18 · pago cargado con un dato equivocado (condición 193) | TODO | Nada |
 | Entregas 2 a 7 | Sin descomponer: no cuentan en el total | Terminar la entrega 1 y las respuestas del usuario |
 
 ## Evidencia
@@ -99,6 +100,8 @@ Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
 - `aportaya.erp.dinero.habilitado` solo informa: quien corta los pagos en producción es el borde. Los dos se encienden a mano, y el control del CI falla si no coinciden.
 
 - La segunda aprobación se probó con el rol real de la base y contra un doble del libro; no con el servicio del libro levantado. Sus pantallas se vieron con red simulada.
+
+- La corrección de un pago mal cargado se probó con el rol real de la base y con red simulada en pantalla; no con el libro levantado.
 
 ## Desvíos del plan
 El borrador se hizo primero en el almacenamiento del navegador; la orquestadora pidió que quedara sólo en memoria y se cambió.
@@ -146,6 +149,8 @@ El historial de topes muestra por qué se canceló uno y con qué importe, no el
 
 - Una factura gasta sólo en su centro desde -h6; Contabilidad todavía tiene que confirmar esa decisión de la orquestadora. Las ya cargadas conservan lo que sumaron.
 - Al unir -h6 con #998, `AP-CU104-05` pasa a `AP-CU104-07`: esos dos números ya los usa la rama de publicidad.
+- Si el error fue cargar el pago en otra factura, no se corrige con «dato equivocado»: el comprobante sólo se libera para la misma (condición 193).
+- El ERP no sabe si había otra persona disponible. Quien registró el pago puede pedir la corrección si deja dicho que no hay otra; lo ve quien confirma.
 
 ## Decisiones y ambigüedades
 - Firma extra en compras: desde Bs 5.000, provisorio. Lo fijó la orquestadora porque el usuario no contestó; a confirmar con el usuario.
