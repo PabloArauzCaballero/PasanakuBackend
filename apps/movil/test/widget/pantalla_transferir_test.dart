@@ -23,6 +23,7 @@ void main() {
     int cortes = 0,
     String? destinoRechazado,
     AlmacenEnMemoria? telefono,
+    bool yaSalioUnaIgual = false,
   }) async {
     var porCortar = cortes;
     enviados = [];
@@ -56,6 +57,29 @@ void main() {
       ),
     );
     conSegundoFactor(adaptador);
+    if (yaSalioUnaIgual) {
+      Map<String, dynamic> bs(String m) => {'monto': m, 'moneda': 'BOB'};
+      adaptador.onGet(
+        '/billetera/$cuenta/movimientos',
+        (s) => s.reply(200, {
+          'cuentaId': cuenta,
+          'movimientos': [
+            {
+              'id': _destino,
+              'sentido': 'DEBITO',
+              'monto': bs('25.50'),
+              'saldoDisponiblePosterior': bs('100.00'),
+              'saldoRetenidoPosterior': bs('0.00'),
+              'glosa': 'Almuerzo',
+              'registradoEn': DateTime.now()
+                  .subtract(const Duration(minutes: 2, seconds: 5))
+                  .toUtc()
+                  .toIso8601String(),
+            },
+          ],
+        }),
+      );
+    }
     adaptador.onPost(
       '$ruta/destino',
       (s) => destinoRechazado == null
@@ -176,6 +200,28 @@ void main() {
     expect(claves, isEmpty);
     expect(find.text('maria.lopez'), findsWidgets);
   });
+
+  testWidgets(
+    'límite: ya salió una igual hace 2 minutos → lo dice antes del resumen; cancelar no envía',
+    (tester) async {
+      final (_, claves) = await montar(tester, yaSalioUnaIgual: true);
+      await llenar(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Transferir'));
+      await asentar(tester);
+      expect(find.text('¿Es otro pago?'), findsOneWidget);
+      expect(find.textContaining('hace 2 minutos'), findsOneWidget);
+      await tester.tap(find.text('Cancelar'));
+      await asentar(tester);
+      expect(find.text('Revisá antes de transferir'), findsNothing);
+      expect(desafios, isEmpty);
+      expect(claves, isEmpty);
+      await tester.tap(find.widgetWithText(FilledButton, 'Transferir'));
+      await asentar(tester);
+      await tester.tap(find.text('Sí, es otro pago'));
+      await asentar(tester);
+      expect(find.text('Revisá antes de transferir'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'límite: al pedir el código ya queda anotada; volver la borra y un corte la deja mandada',

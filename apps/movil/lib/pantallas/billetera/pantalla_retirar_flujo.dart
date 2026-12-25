@@ -74,6 +74,20 @@ mixin _FlujoDelRetiro on ConsumerState<PantallaRetirar> {
     });
   }
 
+  /// Antes del código: ¿ya hay un retiro igual hace minutos? (la app pudo cerrarse de golpe).
+  Future<void> _confirmar() async {
+    final monto = _monto!;
+    final sigue = await esOtroPago(
+      context,
+      ref,
+      cuentaId: widget.cuentaId,
+      monto: monto,
+      moneda: 'BOB',
+      acto: ActoQueMuevePlata.retiro,
+    );
+    if (sigue && mounted && _monto == monto) await _pedirCodigo();
+  }
+
   /// Abre el desafío ligado a lo que está en pantalla.
   Future<void> _pedirCodigo() => ref
       .read(segundoFactorDeRetiroProvider.notifier)
@@ -147,13 +161,13 @@ mixin _FlujoDelRetiro on ConsumerState<PantallaRetirar> {
           : TextosBilletera.enviarConMfa,
       variante: BotonVariante.primario,
       expandido: true,
-      cargando: cotizando,
+      cargando: cotizando || ref.watch(buscadorDePagoIgualProvider),
       motivoDeBloqueo: motivo,
       onPressed: motivo != null
           ? null
           : _cotizada == null
           ? _cotizar
-          : _pedirCodigo,
+          : _confirmar,
     );
     if (_cotizada == null) return boton;
     return Column(

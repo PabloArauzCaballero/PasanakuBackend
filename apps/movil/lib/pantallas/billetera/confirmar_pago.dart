@@ -1,9 +1,6 @@
-import 'package:aportaya_diseno/atomos/boton.dart';
-import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/campo_monto_grande.dart';
 import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
-import 'package:aportaya_diseno/organismos/estado_vacio.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,12 +9,14 @@ import 'package:go_router/go_router.dart';
 import '../../dominio/cu12_cobro_por_qr.dart';
 import '../../dominio/cu12_pagar_qr.dart';
 import '../../dominio/cu12_segundo_factor_de_pago.dart';
-import '../../dominio/cu13_consultar_saldo.dart';
 import '../../dominio/cu13_cuenta_propia.dart';
+import '../../dominio/pago_igual_reciente.dart';
 import '../pasanaku/aporte/dominio/saldo_para_la_cuota.dart';
 import '../pasanaku/cobro/dominio/mi_cobro.dart' show Importe;
+import 'cobro_vencido.dart';
 import 'codigo_del_pago.dart';
 import 'fallo_del_pago.dart';
+import 'hoja_de_pago_igual.dart';
 import 'notas_del_pago.dart';
 import 'pie_del_pago.dart';
 import 'saldo_para_pagar.dart';
@@ -62,6 +61,17 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
         evidenciaMfa: evidencia,
       );
 
+  Future<void> _confirmar(String cuentaId) async {
+    final sigue = await esOtroPago(
+      context,
+      ref,
+      cuentaId: cuentaId,
+      monto: _monto!,
+      moneda: _cobro.moneda,
+    );
+    if (sigue && mounted) _pedirCodigo(cuentaId);
+  }
+
   void _pedirCodigo(String cuentaId) {
     ref.read(pagarQrProvider.notifier).anotar(_cobro, cuentaId, _monto!);
     final factor = ref.read(segundoFactorDePagoProvider(_pago).notifier);
@@ -77,31 +87,17 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
       'billetera.recargar',
       queryParameters: {'cuenta': cuentaId},
     );
-    if (mounted) _releerSaldo(cuentaId);
-  }
-
-  void _releerSaldo(String? cuentaId) {
-    ref.invalidate(
-      cuentaId == null ? cuentaPropiaProvider : saldoProvider(cuentaId),
-    );
-    ref.invalidate(billeteraParaPagarProvider);
+    if (mounted) releerSaldoParaPagar(ref, cuentaId);
   }
 
   @override
   Widget build(BuildContext context) {
     final pago = ref.watch(pagarQrProvider);
     final enDuda = pago.hasError && pagoEnDuda(pago.error!);
+    final buscando = ref.watch(buscadorDePagoIgualProvider);
     // En duda, el cobro puede figurar vencido porque SALIÓ: se comprueba, no se pide otro QR.
     if (_vencido && !enDuda && !pago.isLoading) {
-      return EstadoVacio(
-        titulo: TextosDePago.vencido,
-        mensaje: TextosDePago.vencidoDetalle,
-        accion: Boton(
-          texto: TextosDePago.escanearOtro,
-          variante: BotonVariante.primario,
-          onPressed: widget.alEscanearOtro,
-        ),
-      );
+      return CobroVencido(alEscanearOtro: widget.alEscanearOtro);
     }
     final factor = ref.watch(segundoFactorDePagoProvider(_pago));
     final monto = _monto;
@@ -144,7 +140,7 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
         if (_cobro.monto == null) ...[
           IgnorePointer(
             // Con un pago en curso o en duda el importe no se toca: sería OTRO pago.
-            ignoring: pago.isLoading || enDuda,
+            ignoring: pago.isLoading || enDuda || buscando,
             child: CampoMontoGrande(
               etiqueta: TextosDePago.cuantoVasAPagar,
               ayuda: TextosDePago.importeLibre,
@@ -160,7 +156,7 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
           SaldoParaPagar(
             estado: saldo,
             alCargar: () => _cargar(cuentaId!),
-            alReintentar: () => _releerSaldo(cuentaId),
+            alReintentar: () => releerSaldoParaPagar(ref, cuentaId),
           ),
         // Con el importe a mano va acá y no en el pie: un pie que crece al escribir el primer
         // dígito deja la tecla «0» tapada.
@@ -173,12 +169,13 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
         cobro: _cobro,
         monto: monto,
         pago: pago,
+        buscando: buscando,
         motivoDeBloqueo: motivo,
         alPagar: motivo != null || cuentaId == null
             ? null
             : () => enDuda && factor.evidencia != null
                   ? _pagar(cuentaId, factor.evidencia!)
-                  : _pedirCodigo(cuentaId),
+                  : _confirmar(cuentaId),
       ),
     );
     // La revisión sigue montada detrás del código: al volver, el importe escrito no se pierde.

@@ -20,6 +20,7 @@ class PieDelPago extends StatelessWidget {
     required this.cobro,
     required this.monto,
     required this.pago,
+    this.buscando = false,
     required this.motivoDeBloqueo,
     required this.alPagar,
   });
@@ -27,6 +28,9 @@ class PieDelPago extends StatelessWidget {
   final CobroLeido cobro;
   final String? monto;
   final AsyncValue<ComprobanteDePago?> pago;
+
+  /// Se está mirando si ya salió un pago igual.
+  final bool buscando;
   final String? motivoDeBloqueo;
   final VoidCallback? alPagar;
 
@@ -64,7 +68,7 @@ class PieDelPago extends StatelessWidget {
             icono: enDuda ? IconosDeMarca.reintentar : null,
             variante: BotonVariante.primario,
             expandido: true,
-            cargando: pago.isLoading,
+            cargando: pago.isLoading || buscando,
             motivoDeBloqueo: motivoDeBloqueo,
             onPressed: alPagar,
           ),

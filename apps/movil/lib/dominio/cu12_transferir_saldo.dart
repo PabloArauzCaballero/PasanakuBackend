@@ -41,6 +41,9 @@ typedef DestinoDeTransferencia = ({
   String destinatario,
 });
 
+/// Hoy las billeteras son en bolivianos.
+final monedaDeTransferencia = ImporteMonedaEnum.BOB.value;
+
 /// CU-12 · transferir saldo entre billeteras. El dinero no sale del sistema: cambia
 /// de bolsillo. Igual exige clave de idempotencia (invariante 7): una transferencia
 /// repetida por reintento de red no puede acreditar dos veces al destino.
@@ -96,7 +99,7 @@ class TransferirSaldo extends AsyncNotifier<SalidaTransferencia?> {
     cuentaBilleteraId: t.cuentaOrigenId,
     instrumentoDestinoId: destino.destinoDeConfirmacion,
     monto: t.monto,
-    moneda: ImporteMonedaEnum.BOB.value,
+    moneda: monedaDeTransferencia,
     claveIdempotencia: _claveDe(t),
   );
 

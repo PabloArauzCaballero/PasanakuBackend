@@ -5,7 +5,10 @@ import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../dominio/cu13_consultar_saldo.dart';
+import '../../dominio/cu13_cuenta_propia.dart';
 import '../pasanaku/aporte/dominio/saldo_para_la_cuota.dart';
 import '../pasanaku/cobro/dominio/mi_cobro.dart' show Importe;
 import 'textos.dart';
@@ -107,3 +110,11 @@ String? motivoDeSaldo(SaldoParaLaCuota saldo) => switch (saldo) {
   SaldoEnOtraMoneda() => TextosDePago.motivoOtraMoneda,
   SaldoNoAlcanza() => TextosDePago.motivoSinSaldo,
 };
+
+/// El saldo se vuelve a leer del servidor; nunca se suma en memoria.
+void releerSaldoParaPagar(WidgetRef ref, String? cuentaId) {
+  ref.invalidate(
+    cuentaId == null ? cuentaPropiaProvider : saldoProvider(cuentaId),
+  );
+  ref.invalidate(billeteraParaPagarProvider);
+}

@@ -45,6 +45,11 @@ const _tamanos = {
 
 Map<String, dynamic> _bs(String m) => {'monto': m, 'moneda': 'BOB'};
 
+String _hace2Minutos() => DateTime.now()
+    .subtract(const Duration(minutes: 2, seconds: 5))
+    .toUtc()
+    .toIso8601String();
+
 /// Lo que cambia de un estado a otro.
 class _Mundo {
   bool verificada = true;
@@ -56,6 +61,9 @@ class _Mundo {
   Map<String, dynamic>? negocio = {'nombre': 'Pollos Doña Rosa'};
   String? importeDelQr = '45.00';
   bool cortarElPago = false;
+
+  /// Hace dos minutos salió un pago (o se pidió un retiro) por el mismo importe.
+  bool yaSalioUnoIgual = false;
   final almacen = AlmacenEnMemoria();
   bool recargaPagada = false;
 }
@@ -92,7 +100,9 @@ RedSimulada _red(_Mundo m) {
               'sentido': sentido,
               'monto': _bs(monto),
               'glosa': glosa,
-              'registradoEn': '2026-12-2${4 - i}T14:05:00Z',
+              'registradoEn': i == 0 && m.yaSalioUnoIgual
+                  ? _hace2Minutos()
+                  : '2026-12-2${4 - i}T14:05:00Z',
             },
         ],
       },
@@ -194,7 +204,14 @@ RedSimulada _red(_Mundo m) {
     RegExp(r'^/billetera/[^/]+/retiros$'): (_) => (
       200,
       {
-        'items': [miRetiroJson(estado: 'EN_PROCESO')],
+        'items': [
+          {
+            ...miRetiroJson(estado: 'EN_PROCESO'),
+            'solicitadoEn': m.yaSalioUnoIgual
+                ? _hace2Minutos()
+                : '2026-12-24T14:05:00Z',
+          },
+        ],
       },
     ),
     RegExp(r'^/billetera/[^/]+/retiros/[^/]+$'): (_) => (
@@ -216,6 +233,10 @@ RedSimulada _red(_Mundo m) {
     ),
     RegExp(r'^/billetera/transferencias/destino$'): (_) =>
         (200, {'destinoDeConfirmacion': _cuenta, 'destinatario': '****4321'}),
+    RegExp(r'^/billetera/transferencias$'): (_) => (
+      201,
+      ejemplo('nucleo-financiero', 'transferirSaldo', 'ok')['cuerpo'] as Object,
+    ),
     RegExp(r'^/sesiones/desafios$'): (_) => (
       201,
       {
@@ -394,6 +415,36 @@ final _escenas = <_Escena>[
     ruta: '/billetera/pagar/confirmar',
     mundo: (_) {},
     pasos: (t) => _tocar(t, 'Pagar Bs 45,00'),
+  ),
+  (
+    nombre: '24-pago-igual',
+    ruta: '/billetera/pagar/confirmar',
+    mundo: (m) => m.yaSalioUnoIgual = true,
+    pasos: (t) => _tocar(t, 'Pagar Bs 45,00'),
+  ),
+  (
+    nombre: '25-retiro-igual',
+    ruta: '/billetera/retirar',
+    mundo: (m) => m.yaSalioUnoIgual = true,
+    pasos: (t) async {
+      await teclearMonto(t, '50');
+      await _tocar(t, 'Ver cuánto recibís');
+      await _tocar(t, 'Confirmar con tu segundo factor');
+    },
+  ),
+  (
+    nombre: '26-transferencia-hecha',
+    ruta: '/billetera/transferir',
+    mundo: (_) {},
+    pasos: (t) async {
+      await teclearMonto(t, '25,50');
+      await t.enterText(find.byType(TextField).at(1), 'maria.lopez');
+      await t.enterText(find.byType(TextField).at(2), 'Almuerzo');
+      await t.pump();
+      await _tocar(t, 'Transferir');
+      await _tocar(t, 'Confirmar transferencia');
+      await escribirCodigo(t);
+    },
   ),
   (
     nombre: '15-retirar-sin-cuenta',

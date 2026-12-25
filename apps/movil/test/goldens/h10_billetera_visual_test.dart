@@ -113,7 +113,7 @@ void main() {
                 'Cargar',
                 'Pagar',
                 'Retirar',
-                'Aportar',
+                'Transferir',
               ]) {
                 final texto = find.text(etiqueta);
                 expect(texto, findsOneWidget);

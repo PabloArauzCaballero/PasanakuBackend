@@ -135,7 +135,7 @@ void main() {
     await asentar(tester);
 
     comprobarEscala200(tester);
-    expect(find.text('Aportar'), findsOneWidget);
+    expect(find.text('Transferir'), findsOneWidget);
     expect(find.text('Cargar'), findsOneWidget);
     expect(find.text('Retirar'), findsOneWidget);
     await expectLater(

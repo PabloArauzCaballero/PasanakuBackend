@@ -148,7 +148,7 @@ final _flujos = <_Flujo>[
       'Cargar',
       'Pagar',
       'Retirar',
-      'Aportar',
+      'Transferir',
     ],
   ),
   _Flujo(
