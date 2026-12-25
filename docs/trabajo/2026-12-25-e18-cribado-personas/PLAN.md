@@ -135,7 +135,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M3 | Permisos propios del cribado | Ver y resolver piden su permiso; con solo el cargo, 403; nadie firma por otro | `:servicios:cumplimiento:webTest` e `integrationTest --tests '*CU06Freno*'` → verde | TODO |
+| H4.S1.M3 | Permisos propios del cribado | Ver y resolver piden su permiso; con solo el cargo, 403; nadie firma por otro | `:servicios:cumplimiento:webTest` e `integrationTest --tests '*CU06Freno*'` → verde | HECHO |
 | H4.S1.M1 | Resolver un cribado | Lista, detalle y decisión con fundamento | pruebas del módulo y visual → verde | TODO |
 | H4.S1.M2 | Registros posteriores al reporte de su mes (condición 148) | El control los cuenta, se listan con mes y antigüedad, suena una alarma sin importes ni nombres, y el reporte ya generado no cambia | `integrationTest --tests '*FueraDeReporte*'` y `ensayo_alarmas.sh` → verde | HECHO |
 

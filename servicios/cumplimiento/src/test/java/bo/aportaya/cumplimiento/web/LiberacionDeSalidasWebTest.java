@@ -66,11 +66,11 @@ class LiberacionDeSalidasWebTest {
                 .thenReturn(Optional.of(FichasDeCribado.deSocio(CRIBADO, PERSONA, "DESCARTADA", 1, CUANDO, CUANDO)))
                 .thenReturn(Optional.empty());
         String cuerpo = "{\"fundamento\":\"homonimo verificado\"}";
-        mvc.perform(liberarCon(cuerpo).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        mvc.perform(liberarCon(cuerpo).with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_RESOLVER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.resultado").value("DESCARTADA"))
                 .andExpect(jsonPath("$.fundamento").doesNotExist());
-        mvc.perform(liberarCon(cuerpo).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        mvc.perform(liberarCon(cuerpo).with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_RESOLVER")))
                 .andExpect(status().isNotFound());
     }
 
@@ -79,10 +79,14 @@ class LiberacionDeSalidasWebTest {
     void otrosNo() throws Exception {
         String cuerpo = "{\"fundamento\":\"homonimo verificado\"}";
         mvc.perform(liberarCon(cuerpo)).andExpect(status().isUnauthorized());
-        for (String rol : new String[] {"PARTICIPANTE", "SERVICIO_PUBLICIDAD", "SOPORTE", "TESORERIA"}) {
+        for (String rol :
+                new String[] {"PARTICIPANTE", "SERVICIO_PUBLICIDAD", "SOPORTE", "TESORERIA", "OFICIAL_CUMPLIMIENTO"}) {
             mvc.perform(liberarCon(cuerpo).with(Sesiones.como(rol))).andExpect(status().isForbidden());
         }
-        mvc.perform(liberarCon("{\"fundamento\":\"ok\"}").with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        mvc.perform(liberarCon(cuerpo).with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_VER")))
+                .andExpect(status().isForbidden());
+        mvc.perform(liberarCon("{\"fundamento\":\"ok\"}")
+                        .with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_RESOLVER")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(liberar);
     }

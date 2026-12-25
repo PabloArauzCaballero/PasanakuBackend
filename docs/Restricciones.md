@@ -1960,6 +1960,9 @@ BEGIN
   IF OLD.causa = 'COINCIDENCIA' THEN
     SELECT c.resultado, c.resuelto_por INTO v_resultado, v_resuelto_por
       FROM cumplimiento.cribado_contraparte c WHERE c.id = OLD.origen_id;
+    IF NEW.liberado_por IS DISTINCT FROM aportes.fn_seg_usuario_actual() THEN
+      RAISE EXCEPTION 'R-UIF-22: el freno % lo libera quien esta en sesion; nadie firma por otro', OLD.id;
+    END IF;
     IF v_resultado IS DISTINCT FROM 'DESCARTADA' OR NEW.liberado_por IS NULL OR NEW.liberado_por = v_resuelto_por
        OR OLD.usuario_id IN (SELECT cumplimiento.fn_uif_con_parte(NEW.liberado_por)) THEN
       RAISE EXCEPTION 'R-UIF-22: el freno % lo libera otra persona, despues de descartar la coincidencia', OLD.id;
@@ -1987,6 +1990,10 @@ BEGIN
   IF TG_OP = 'DELETE' OR OLD.modo = 'APLICA' AND (NEW.modo, NEW.propuesto_por, NEW.aprobado_por)
      IS DISTINCT FROM (OLD.modo, OLD.propuesto_por, OLD.aprobado_por) THEN
     RAISE EXCEPTION 'R-UIF-25: el control de personas ya se aplica; no vuelve a solo contar';
+  END IF;
+  IF NEW.propuesto_por IS DISTINCT FROM OLD.propuesto_por AND NEW.propuesto_por IS DISTINCT FROM aportes.fn_seg_usuario_actual()
+     OR NEW.aprobado_por IS DISTINCT FROM OLD.aprobado_por AND NEW.aprobado_por IS DISTINCT FROM aportes.fn_seg_usuario_actual() THEN
+    RAISE EXCEPTION 'R-UIF-25: lo propone y lo aprueba quien esta en sesion; nadie firma por otro';
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
@@ -2198,6 +2205,9 @@ CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_cribado_transicion() RETURNS trig
 BEGIN
   IF OLD.resultado <> 'COINCIDENCIA_POTENCIAL' THEN
     RAISE EXCEPTION 'R-UIF-14: el cribado % ya esta %; no cambia mas', OLD.id, OLD.resultado;
+  END IF;
+  IF NEW.resuelto_por IS DISTINCT FROM aportes.fn_seg_usuario_actual() THEN
+    RAISE EXCEPTION 'R-UIF-14: el cribado % lo resuelve quien esta en sesion; nadie firma por otro', OLD.id;
   END IF;
   IF OLD.usuario_id IN (SELECT cumplimiento.fn_uif_con_parte(NEW.resuelto_por)) THEN
     RAISE EXCEPTION 'R-UIF-26: nadie resuelve su propia coincidencia ni la de alguien con quien tiene parte (cribado %)', OLD.id;

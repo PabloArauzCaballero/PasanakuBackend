@@ -77,7 +77,7 @@ class ControlDePersonasWebTest {
                         Optional.of(new SituacionDelControl.Estado(
                                 true, false, Optional.of(CUANDO), Optional.of(proponente), Optional.of(CUANDO))),
                         new SituacionDelControl.Conteo(40, 2, 3, 5, 1, Optional.of(CUANDO), true)));
-        String cuerpo = mvc.perform(get(RUTA).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        String cuerpo = mvc.perform(get(RUTA).with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("SOLO_CUENTA"))
                 .andExpect(jsonPath("$.propuesto").value(true))
@@ -96,7 +96,7 @@ class ControlDePersonasWebTest {
         when(control.ver(any()))
                 .thenReturn(new SituacionDelControl(
                         Optional.empty(), new SituacionDelControl.Conteo(0, 0, 0, 0, 0, Optional.empty(), false)));
-        mvc.perform(get(RUTA).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        mvc.perform(get(RUTA).with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("APAGADO"));
     }
@@ -104,7 +104,7 @@ class ControlDePersonasWebTest {
     @Test
     @DisplayName("proponer y aprobar: 204; la misma persona en las dos: 409 AP-CU143-14")
     void decide() throws Exception {
-        var oficial = Sesiones.como("OFICIAL_CUMPLIMIENTO");
+        var oficial = Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_RESOLVER");
         mvc.perform(decidir("/propuesta", CUERPO).with(oficial)).andExpect(status().isNoContent());
         verify(control).proponer(eq("revisado con la direccion"), any());
         CU143ResolverCribado.Conflicto misma = mock(CU143ResolverCribado.Conflicto.class);
@@ -117,7 +117,15 @@ class ControlDePersonasWebTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @ValueSource(strings = {"PARTICIPANTE", "SERVICIO_PUBLICIDAD", "SOPORTE", "TESORERIA", "ADMIN_PLATAFORMA"})
+    @ValueSource(
+            strings = {
+                "PARTICIPANTE",
+                "SERVICIO_PUBLICIDAD",
+                "SOPORTE",
+                "TESORERIA",
+                "ADMIN_PLATAFORMA",
+                "OFICIAL_CUMPLIMIENTO"
+            })
     @DisplayName("otro rol no lo ve ni lo decide: 403")
     void otrosNo(String rol) throws Exception {
         var sesion = Sesiones.como(rol);
@@ -128,12 +136,23 @@ class ControlDePersonasWebTest {
     }
 
     @Test
+    @DisplayName("el permiso de ver no decide: 403")
+    void verNoDecide() throws Exception {
+        mvc.perform(decidir("/propuesta", CUERPO).with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_VER")))
+                .andExpect(status().isForbidden());
+        mvc.perform(decidir("/aprobacion", CUERPO).with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_VER")))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(control);
+    }
+
+    @Test
     @DisplayName("sin token 401; fundamento corto 400")
     void sinTokenNiMotivo() throws Exception {
         mvc.perform(get(RUTA)).andExpect(status().isUnauthorized());
         mvc.perform(decidir("/propuesta", CUERPO)).andExpect(status().isUnauthorized());
         mvc.perform(decidir("/aprobacion", CUERPO)).andExpect(status().isUnauthorized());
-        mvc.perform(decidir("/propuesta", "{\"fundamento\":\"ok\"}").with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        mvc.perform(decidir("/propuesta", "{\"fundamento\":\"ok\"}")
+                        .with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_RESOLVER")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(control);
     }

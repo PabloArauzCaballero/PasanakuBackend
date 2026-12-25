@@ -160,11 +160,15 @@ class CasoPropioRepositorioTest extends BaseDeCribados {
         noExistePara(delGrupo, cribado);
         assertThat(frenada(persona)).isTrue();
         // La base lo impide aunque el codigo no lo haga.
-        assertThatThrownBy(() -> dslFixtura.execute(
-                        "UPDATE cumplimiento.freno_de_salidas SET liberado_por = ?, liberado_en = now() WHERE origen_id = ?",
-                        delGrupo,
-                        cribado))
-                .hasMessageContaining("R-UIF-22");
+        assertThatThrownBy(() -> dslFixtura.transaction(t -> {
+                    t.dsl().execute("SELECT set_config('app.usuario_id', ?, true)", delGrupo.toString());
+                    t.dsl()
+                            .execute(
+                                    "UPDATE cumplimiento.freno_de_salidas SET liberado_por = ?, liberado_en = now() WHERE origen_id = ?",
+                                    delGrupo,
+                                    cribado);
+                }))
+                .hasMessageContaining("otra persona");
         assertThat(enTransaccion(() -> liberar.ejecutar(cribado, "homonimo verificado", oficial(usuario()))))
                 .isPresent();
         assertThat(frenada(persona)).isFalse();

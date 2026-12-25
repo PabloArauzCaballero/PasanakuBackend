@@ -43,8 +43,16 @@ class CU06FrenoRechazosTest extends BaseDeCribados {
                 cribado);
     }
 
+    /** Con {@code quien} en sesion, como lo deja {@code Datos.conContexto}. */
+    private static int enSesion(UUID quien, String sentencia, Object... parametros) {
+        return dslFixtura.transactionResult(t -> {
+            t.dsl().execute("SELECT set_config('app.usuario_id', ?, true)", String.valueOf(quien));
+            return t.dsl().execute(sentencia, parametros);
+        });
+    }
+
     private void rechaza(UUID quien) {
-        assertThatThrownBy(() -> dslFixtura.execute(LIBERAR, quien, cribado)).hasMessageContaining("R-UIF-22");
+        assertThatThrownBy(() -> enSesion(quien, LIBERAR, quien, cribado)).hasMessageContaining("otra persona");
     }
 
     @Test
@@ -61,15 +69,34 @@ class CU06FrenoRechazosTest extends BaseDeCribados {
         resolverCon(cribado, "DESCARTADA", primera);
         rechaza(primera);
         rechaza(persona);
-        rechaza(null);
-        assertThat(dslFixtura.execute(LIBERAR, usuario(), cribado)).isEqualTo(1);
-        rechaza(usuario());
+        assertThatThrownBy(() -> dslFixtura.execute(LIBERAR, null, cribado)).hasMessageContaining("R-UIF-22");
+        UUID otra = usuario();
+        assertThat(enSesion(otra, LIBERAR, otra, cribado)).isEqualTo(1);
+        assertThatThrownBy(() -> enSesion(otra, LIBERAR, otra, cribado)).hasMessageContaining("no cambia mas");
+    }
+
+    @Test
+    @DisplayName("rechaza que alguien firme por otra persona al resolver, liberar o decidir (R-UIF-22)")
+    void firmarPorOtro() {
+        UUID otra = usuario();
+        String resolver =
+                "UPDATE cumplimiento.cribado_contraparte SET resultado = 'DESCARTADA', resuelto_por = ?, resuelto_en = now() WHERE id = ?";
+        assertThatThrownBy(() -> enSesion(primera, resolver, otra, cribado))
+                .hasMessageContaining("nadie firma por otro");
+        resolverCon(cribado, "DESCARTADA", primera);
+        assertThatThrownBy(() -> enSesion(primera, LIBERAR, otra, cribado))
+                .hasMessageContaining("nadie firma por otro");
+        controlEncendido(false);
+        String proponer = "UPDATE cumplimiento.control_de_personas SET propuesto_por = ?, propuesto_en = now()";
+        assertThatThrownBy(() -> enSesion(primera, proponer, otra)).hasMessageContaining("nadie firma por otro");
+        controlEncendido(true);
     }
 
     @Test
     @DisplayName("rechaza que alguien resuelva su propia coincidencia (R-UIF-26)")
     void resolverLoPropio() {
-        assertThatThrownBy(() -> dslFixtura.execute(
+        assertThatThrownBy(() -> enSesion(
+                        persona,
                         "UPDATE cumplimiento.cribado_contraparte SET resultado = 'DESCARTADA', resuelto_por = ?, resuelto_en = now() WHERE id = ?",
                         persona,
                         cribado))
@@ -98,7 +125,8 @@ class CU06FrenoRechazosTest extends BaseDeCribados {
     void aplicarSola() {
         controlEncendido(false);
         UUID sola = usuario();
-        assertThatThrownBy(() -> dslFixtura.execute(
+        assertThatThrownBy(() -> enSesion(
+                        sola,
                         """
                         UPDATE cumplimiento.control_de_personas SET modo = 'APLICA', propuesto_por = ?, propuesto_en = now(),
                                aprobado_por = ?, aprobado_en = now()

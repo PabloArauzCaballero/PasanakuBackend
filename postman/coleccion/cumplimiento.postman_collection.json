@@ -2995,7 +2995,7 @@
       ]
     },
     {
-      "name": "consultarCribado · Un cribado con su resultado (SERVICIO_PUBLICIDAD o el oficial de cumplimiento)",
+      "name": "consultarCribado · Un cribado con su resultado (SERVICIO_PUBLICIDAD o quien tenga CRIBADO_VER)",
       "request": {
         "method": "GET",
         "header": [
@@ -3021,7 +3021,7 @@
             }
           ]
         },
-        "description": "## Un cribado con su resultado (SERVICIO_PUBLICIDAD o el oficial de cumplimiento)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `consultarCribado` |\n| **Ruta** | `GET /api/v1/cribados/{cribadoId}` |\n| **Permiso** | `SERVICIO_PUBLICIDAD` |\n| **Respuestas** | `200`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Un cribado con su resultado (SERVICIO_PUBLICIDAD o quien tenga CRIBADO_VER)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `consultarCribado` |\n| **Ruta** | `GET /api/v1/cribados/{cribadoId}` |\n| **Permiso** | `SERVICIO_PUBLICIDAD` |\n| **Respuestas** | `200`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -3103,7 +3103,7 @@
             }
           ]
         },
-        "description": "## El oficial de cumplimiento confirma o descarta una coincidencia potencial\n\nSolo COINCIDENCIA_POTENCIAL (otra → 409 AP-CU143-11), una sola vez (409 AP-CU143-10). Guarda quien y cuando (R-UIF-14) y publica `cumplimiento.cribado_resuelto` por outbox con {cribadoId, referenciaId, resultado}; publicidad lo consume idempotente para mover el expediente. Prohibido avisarle a la contraparte del motivo (deber de reserva).\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `resolverCribado` |\n| **Ruta** | `POST /api/v1/cribados/{cribadoId}/resolucion` |\n| **Permiso** | `OFICIAL_CUMPLIMIENTO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU143-10` | Cribado ya resuelto |\n| `AP-CU143-11` | Nada que resolver |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## El oficial de cumplimiento confirma o descarta una coincidencia potencial\n\nExige CRIBADO_RESOLVER. Solo COINCIDENCIA_POTENCIAL (otra → 409 AP-CU143-11), una sola vez (409 AP-CU143-10). Guarda quien y cuando (R-UIF-14) y publica `cumplimiento.cribado_resuelto` por outbox con {cribadoId, referenciaId, resultado}; publicidad lo consume idempotente para mover el expediente. Prohibido avisarle a la contraparte del motivo (deber de reserva).\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `resolverCribado` |\n| **Ruta** | `POST /api/v1/cribados/{cribadoId}/resolucion` |\n| **Permiso** | `CRIBADO_RESOLVER` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU143-10` | Cribado ya resuelto |\n| `AP-CU143-11` | Nada que resolver |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"decision\": \"CONFIRMADA\",\n  \"fundamento\": \"fundamento-de-prueba\"\n}",
@@ -3194,7 +3194,7 @@
             }
           ]
         },
-        "description": "## Otra persona de Cumplimiento devuelve las salidas de dinero, con la coincidencia ya descartada\n\nExige que la coincidencia este DESCARTADA (409 AP-CU143-13) y que libere alguien distinto de quien la descarto (409 AP-CU143-14, R-UIF-22). Repetirlo no cambia nada. Prohibido decirle a la persona que hubo un freno o por que.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `liberarSalidasDePersona` |\n| **Ruta** | `POST /api/v1/cribados/{cribadoId}/liberacion` |\n| **Permiso** | `OFICIAL_CUMPLIMIENTO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU143-13` | Coincidencia sin descartar |\n| `AP-CU143-14` | Misma persona |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Otra persona de Cumplimiento devuelve las salidas de dinero, con la coincidencia ya descartada\n\nExige CRIBADO_RESOLVER y que la coincidencia este DESCARTADA (409 AP-CU143-13) y que libere alguien distinto de quien la descarto (409 AP-CU143-14, R-UIF-22). Repetirlo no cambia nada. Prohibido decirle a la persona que hubo un freno o por que.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `liberarSalidasDePersona` |\n| **Ruta** | `POST /api/v1/cribados/{cribadoId}/liberacion` |\n| **Permiso** | `CRIBADO_RESOLVER` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU143-13` | Coincidencia sin descartar |\n| `AP-CU143-14` | Misma persona |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"fundamento\": \"fundamento-de-prueba\"\n}",
@@ -3270,7 +3270,7 @@
           ],
           "variable": []
         },
-        "description": "## Si se criba a las personas, con que efecto y cuantas coinciden\n\nSolo cantidades y fechas: no dice quienes ni con que coinciden (R-UIF-25).\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `consultarControlDePersonas` |\n| **Ruta** | `GET /api/v1/cribados/personas/control` |\n| **Permiso** | `OFICIAL_CUMPLIMIENTO` |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Si se criba a las personas, con que efecto y cuantas coinciden\n\nExige CRIBADO_VER. Solo cantidades y fechas: no dice quienes ni con que coinciden (R-UIF-25).\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `consultarControlDePersonas` |\n| **Ruta** | `GET /api/v1/cribados/personas/control` |\n| **Permiso** | `CRIBADO_VER` |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -3347,7 +3347,7 @@
           ],
           "variable": []
         },
-        "description": "## Proponer que el control empiece a frenar a quien ya operaba\n\nExige que el recorrido haya terminado de contar. Lo aprueba otra persona (R-UIF-25).\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `proponerControlDePersonas` |\n| **Ruta** | `POST /api/v1/cribados/personas/control/propuesta` |\n| **Permiso** | `OFICIAL_CUMPLIMIENTO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `204`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU143-14` | Misma persona |\n| `AP-CU143-15` | Nada que decidir |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Proponer que el control empiece a frenar a quien ya operaba\n\nExige CRIBADO_RESOLVER y que el recorrido haya terminado de contar. Lo aprueba otra persona (R-UIF-25).\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `proponerControlDePersonas` |\n| **Ruta** | `POST /api/v1/cribados/personas/control/propuesta` |\n| **Permiso** | `CRIBADO_RESOLVER` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `204`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU143-14` | Misma persona |\n| `AP-CU143-15` | Nada que decidir |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"fundamento\": \"fundamento-de-prueba\"\n}",
@@ -3433,7 +3433,7 @@
           ],
           "variable": []
         },
-        "description": "## Aprobar lo que propuso otra persona\n\nDesde ahi se frena, de a tandas, a quien tenga una coincidencia fuerte sin resolver. No vuelve atras (R-UIF-25).\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `aprobarControlDePersonas` |\n| **Ruta** | `POST /api/v1/cribados/personas/control/aprobacion` |\n| **Permiso** | `OFICIAL_CUMPLIMIENTO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `204`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU143-14` | Misma persona |\n| `AP-CU143-15` | Nada que decidir |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Aprobar lo que propuso otra persona\n\nDesde ahi se frena, de a tandas, a quien tenga una coincidencia fuerte sin resolver. No vuelve atras (R-UIF-25).\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `aprobarControlDePersonas` |\n| **Ruta** | `POST /api/v1/cribados/personas/control/aprobacion` |\n| **Permiso** | `CRIBADO_RESOLVER` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `204`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU143-14` | Misma persona |\n| `AP-CU143-15` | Nada que decidir |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"fundamento\": \"fundamento-de-prueba\"\n}",

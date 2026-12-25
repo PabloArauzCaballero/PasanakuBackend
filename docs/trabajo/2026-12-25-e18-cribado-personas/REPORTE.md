@@ -1,4 +1,4 @@
-> **AVANCE: 27 / 33 — 81,8 %.**
+> **AVANCE: 28 / 33 — 84,8 %.**
 
 # Reporte — Cribado de personas contra listas (condición 125, E18)
 
@@ -36,6 +36,7 @@
 | H3.S2.M6 | La espera por una fuente caída se ve con su antigüedad y suena `ALR-08`; la persona sabe antes de cargar que hoy no puede sacar, sin la causa | `*SalidasFrenadas*`, `test_front.sh` de la app, capturas miradas | PASS, `evidencia/H3.S2.M6-M7-M8.txt` |
 | H3.S2.M7 | Una inversión ya apartada se completa una vez, la nueva se rechaza y lo rescatado entra | `*InversionConSalidasFrenadas*` | PASS, el mismo |
 | H3.S2.M8 | La app trata `AP-CU11-22` y `AP-CU13-20` como definitivos y no pide reintentar | `test_front.sh` (2067 pruebas) | PASS, el mismo |
+| H4.S1.M3 | Ver y resolver piden su permiso, el cargo solo no alcanza, y la base exige que firme quien está en sesión | `*CU06Freno*`, `webTest` | PASS, `evidencia/H4.S1.M3.txt` |
 
 Además, sobre el trabajo anterior: una prueba de que una operación confirmada tarde hace registrar la posterior ya medida.
 
@@ -47,7 +48,7 @@ ninguna
 |---|---|---|
 | H2.S1.M1, M5, M6 | TODO | La base que dé F1 después de #1080 y #1097 |
 | H3.S2.M10 | TODO | Acordar con E17 la 107 y la medida de CU-134 |
-| H4 | TODO | Nada: va después de H3 |
+| H4.S1.M1 | TODO | Nada: es lo siguiente |
 | Fuente de las listas | DECISION_REQUIRED | Cumplimiento, por la orquestadora |
 
 ## Evidencia
@@ -62,6 +63,7 @@ ninguna
 - `evidencia/H3.S2.M4-M5-M9.txt`
 - `evidencia/H3.S2.M3-M11.txt`
 - `evidencia/H3.S2.M6-M7-M8.txt`
+- `evidencia/H4.S1.M3.txt`
 - Artifact de capturas: pendiente de publicar con el PR (30 capturas del control de operaciones, miradas por muestra).
 
 ## No cubierto

@@ -53,6 +53,9 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     'PARTICIPANTES_LEER',
     'CUMPLIMIENTO_REPORTAR',
     'OPERACIONES_RELEVANTES_VER',
+    // CU-06 y CU-143: el cribado contra listas.
+    'CRIBADO_VER',
+    'CRIBADO_RESOLVER',
     'OFICIAL_CUMPLIMIENTO',
     'RESPONSABLE_RIESGOS',
     'RESPONSABLE_SEGURIDAD',

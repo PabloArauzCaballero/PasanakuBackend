@@ -197,7 +197,7 @@ class CribadosControllerWebTest {
         mvc.perform(consultarCribado().with(Sesiones.como("SERVICIO_PUBLICIDAD")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.resultado").value("SIN_COINCIDENCIA"));
-        mvc.perform(consultarCribado().with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        mvc.perform(consultarCribado().with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_VER")))
                 .andExpect(status().isOk());
 
         Mockito.reset(consultar);
@@ -212,7 +212,7 @@ class CribadosControllerWebTest {
         when(resolver.ejecutar(eq(CRIBADO), eq("DESCARTADA"), any(), any()))
                 .thenReturn(Optional.of(ficha("DESCARTADA", 1, CREADO.plusHours(1))));
 
-        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_RESOLVER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.resultado").value("DESCARTADA"))
                 .andExpect(jsonPath("$.resueltoEn").exists())
@@ -226,7 +226,7 @@ class CribadosControllerWebTest {
         when(yaResuelto.codigo()).thenReturn(bo.aportaya.plataforma.dominio.CodigoError.de(143, 10));
         when(yaResuelto.getMessage()).thenReturn("Esa coincidencia ya fue resuelta.");
         when(resolver.ejecutar(any(), any(), any(), any())).thenThrow(yaResuelto);
-        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_RESOLVER")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("AP-CU143-10"));
 
@@ -235,13 +235,13 @@ class CribadosControllerWebTest {
         when(nada.getMessage()).thenReturn("Ese cribado no tiene coincidencias que resolver.");
         Mockito.reset(resolver);
         when(resolver.ejecutar(any(), any(), any(), any())).thenThrow(nada);
-        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_RESOLVER")))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("AP-CU143-11"));
 
         Mockito.reset(resolver);
         when(resolver.ejecutar(any(), any(), any(), any())).thenReturn(Optional.empty());
-        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO")))
+        mvc.perform(resolverCon(RESOLUCION).with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_RESOLVER")))
                 .andExpect(status().isNotFound());
     }
 
@@ -249,7 +249,7 @@ class CribadosControllerWebTest {
     @DisplayName(
             "resolucion fuera del contrato (decision SIN_COINCIDENCIA, fundamento corto, sin Idempotency-Key): 400 sin resolver")
     void resolverEntradaInvalida() throws Exception {
-        var oficial = Sesiones.como("OFICIAL_CUMPLIMIENTO");
+        var oficial = Sesiones.como("OFICIAL_CUMPLIMIENTO", "CRIBADO_RESOLVER");
         mvc.perform(resolverCon("{\"decision\":\"SIN_COINCIDENCIA\",\"fundamento\":\"homonimo sin relacion\"}")
                         .with(oficial))
                 .andExpect(status().isBadRequest());
@@ -268,6 +268,7 @@ class CribadosControllerWebTest {
 
     static Stream<Arguments> rolesInternos() {
         return Stream.of(
+                Arguments.of("OFICIAL_CUMPLIMIENTO", new String[] {"CUMPLIMIENTO_REPORTAR"}),
                 Arguments.of("ADMIN_PLATAFORMA", new String[] {"ACCESOS_ADMINISTRAR", "AUDITORIA_LEER", "BACKOFFICE"}),
                 Arguments.of("SUPERVISOR_CUMPLIMIENTO", new String[] {"BLOQUEO_AUTORIDAD_LEVANTAR", "AUDITORIA_LEER"}),
                 Arguments.of(
@@ -282,7 +283,7 @@ class CribadosControllerWebTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("rolesInternos")
-    @DisplayName("R0-H13 · un rol interno que no es el oficial no criba, no consulta y no resuelve: 403")
+    @DisplayName("R0-H13 · sin el permiso, ningun rol interno criba, consulta ni resuelve, tampoco el del cargo: 403")
     void rolInternoNo(String rol, String[] permisos) throws Exception {
         var sesion = Sesiones.como(rol, permisos);
         mvc.perform(cribarCon(CUERPO).with(sesion)).andExpect(status().isForbidden());

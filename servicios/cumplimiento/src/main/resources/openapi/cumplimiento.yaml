@@ -1312,7 +1312,7 @@ paths:
   /cribados/{cribadoId}:
     get:
       operationId: consultarCribado               # CU-143 (1.2.0)
-      summary: Un cribado con su resultado (SERVICIO_PUBLICIDAD o el oficial de cumplimiento)
+      summary: Un cribado con su resultado (SERVICIO_PUBLICIDAD o quien tenga CRIBADO_VER)
       parameters:
         - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
@@ -1331,7 +1331,7 @@ paths:
       operationId: resolverCribado                # CU-143 (1.2.0)
       summary: El oficial de cumplimiento confirma o descarta una coincidencia potencial
       description: >-
-        Solo COINCIDENCIA_POTENCIAL (otra → 409 AP-CU143-11), una sola vez (409 AP-CU143-10). Guarda quien y cuando
+        Exige CRIBADO_RESOLVER. Solo COINCIDENCIA_POTENCIAL (otra → 409 AP-CU143-11), una sola vez (409 AP-CU143-10). Guarda quien y cuando
         (R-UIF-14) y publica `cumplimiento.cribado_resuelto` por outbox con {cribadoId, referenciaId, resultado};
         publicidad lo consume idempotente para mover el expediente. Prohibido avisarle a la contraparte del motivo
         (deber de reserva).
@@ -1364,7 +1364,7 @@ paths:
       operationId: liberarSalidasDePersona        # CU-143 (2.3.0)
       summary: Otra persona de Cumplimiento devuelve las salidas de dinero, con la coincidencia ya descartada
       description: >-
-        Exige que la coincidencia este DESCARTADA (409 AP-CU143-13) y que libere alguien distinto de quien la descarto
+        Exige CRIBADO_RESOLVER y que la coincidencia este DESCARTADA (409 AP-CU143-13) y que libere alguien distinto de quien la descarto
         (409 AP-CU143-14, R-UIF-22). Repetirlo no cambia nada. Prohibido decirle a la persona que hubo un freno o por que.
       parameters:
         - { name: cribadoId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -1395,7 +1395,7 @@ paths:
       operationId: consultarControlDePersonas     # CU-06
       summary: Si se criba a las personas, con que efecto y cuantas coinciden
       description: >-
-        Solo cantidades y fechas: no dice quienes ni con que coinciden (R-UIF-25).
+        Exige CRIBADO_VER. Solo cantidades y fechas: no dice quienes ni con que coinciden (R-UIF-25).
       responses:
         '200':
           description: El control del momento
@@ -1411,7 +1411,7 @@ paths:
       operationId: proponerControlDePersonas
       summary: Proponer que el control empiece a frenar a quien ya operaba
       description: >-
-        Exige que el recorrido haya terminado de contar. Lo aprueba otra persona (R-UIF-25).
+        Exige CRIBADO_RESOLVER y que el recorrido haya terminado de contar. Lo aprueba otra persona (R-UIF-25).
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:

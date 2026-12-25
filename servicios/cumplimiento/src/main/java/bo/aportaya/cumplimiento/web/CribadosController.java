@@ -39,7 +39,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class CribadosController implements CribadosApi {
 
     private final CU143CribarContraparte cribar;
-    private static final String OFICIAL = "OFICIAL_CUMPLIMIENTO";
+    private static final String VER = "CRIBADO_VER";
 
     private final CU143ConsultarCribado consultar;
     private final CU143ResolverCribado resolver;
@@ -64,7 +64,7 @@ public class CribadosController implements CribadosApi {
 
     @Override
     @Permiso("SERVICIO_PUBLICIDAD")
-    @PermisoAlternativo("OFICIAL_CUMPLIMIENTO")
+    @PermisoAlternativo("CRIBADO_VER")
     public ResponseEntity<Cribado> consultarCribado(UUID cribadoId) {
         return consultar
                 .ejecutar(cribadoId, !esDeCumplimiento(), sesion.actual())
@@ -73,7 +73,7 @@ public class CribadosController implements CribadosApi {
     }
 
     private boolean esDeCumplimiento() {
-        return OFICIAL.equals(sesion.actual().rol()) || sesion.permisos().contains(OFICIAL);
+        return sesion.permisos().contains(VER);
     }
 
     @Override
@@ -93,7 +93,7 @@ public class CribadosController implements CribadosApi {
     }
 
     @Override
-    @Permiso("OFICIAL_CUMPLIMIENTO")
+    @Permiso("CRIBADO_RESOLVER")
     public ResponseEntity<Cribado> resolverCribado(
             UUID cribadoId, UUID idempotencyKey, EntradaResolucionDeCribado entrada) {
         return resolver.ejecutar(cribadoId, entrada.getDecision().getValue(), entrada.getFundamento(), sesion.actual())
@@ -102,7 +102,7 @@ public class CribadosController implements CribadosApi {
     }
 
     @Override
-    @Permiso("OFICIAL_CUMPLIMIENTO")
+    @Permiso("CRIBADO_RESOLVER")
     public ResponseEntity<Cribado> liberarSalidasDePersona(
             UUID cribadoId, UUID idempotencyKey, EntradaLiberacionDeSalidas entrada) {
         return liberar.ejecutar(cribadoId, entrada.getFundamento(), sesion.actual())
@@ -111,7 +111,7 @@ public class CribadosController implements CribadosApi {
     }
 
     @Override
-    @Permiso("OFICIAL_CUMPLIMIENTO")
+    @Permiso("CRIBADO_VER")
     public ResponseEntity<ControlDePersonasVista> consultarControlDePersonas() {
         var v = control.ver(sesion.actual());
         var c = v.conteo();
@@ -137,14 +137,14 @@ public class CribadosController implements CribadosApi {
     }
 
     @Override
-    @Permiso("OFICIAL_CUMPLIMIENTO")
+    @Permiso("CRIBADO_RESOLVER")
     public ResponseEntity<Void> proponerControlDePersonas(UUID idempotencyKey, EntradaLiberacionDeSalidas entrada) {
         control.proponer(entrada.getFundamento(), sesion.actual());
         return ResponseEntity.noContent().build();
     }
 
     @Override
-    @Permiso("OFICIAL_CUMPLIMIENTO")
+    @Permiso("CRIBADO_RESOLVER")
     public ResponseEntity<Void> aprobarControlDePersonas(UUID idempotencyKey, EntradaLiberacionDeSalidas entrada) {
         control.aprobar(entrada.getFundamento(), sesion.actual());
         return ResponseEntity.noContent().build();
