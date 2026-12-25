@@ -75,7 +75,7 @@ class CUOcultamientoDeTotalesTest extends BaseDeOcultamiento {
     }
 
     @Test
-    @DisplayName("tasa: el año pondera por los casos de cada mes; saldo: el año es el cierre de diciembre")
+    @DisplayName("tasa: el año pondera por los casos de cada mes; saldo: las áreas no ven ni los meses ni el año")
     void tasaYSaldo() {
         meses("PORCENTAJE", "10", 11);
         casos = 440;
@@ -89,6 +89,9 @@ class CUOcultamientoDeTotalesTest extends BaseDeOcultamiento {
             llega("2044-%02d".formatted(m), String.valueOf(m * 100), "BOB", new Detras(8L, true, HOLGADO), false);
         }
         llega("2044", "1234", "BOB", new Detras(90L, true, HOLGADO), false);
-        anioDeLasAreas("1200");
+        assertThat(ve(Publico.AREAS, "2044").oculto()).contains(MotivoOculto.SOLO_LIBRO);
+        assertThat(ve(Publico.AREAS, "2044-12").oculto()).contains(MotivoOculto.SOLO_LIBRO);
+        assertThat(ve(Publico.LIBRO, "2044").valor())
+                .hasValueSatisfying(v -> assertThat(v).isEqualByComparingTo("1234"));
     }
 }

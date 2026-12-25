@@ -1772,12 +1772,13 @@ components:
             `motivoOculto` dice por que.
         motivoOculto:
           type: string
-          enum: [SOLO_LIBRO, SOLO_POR_MES, FALTAN_MESES, POCAS_PERSONAS, UNA_PARTE_DOMINA, TODAVIA_NO, FUERA_DE_PLAZO]
+          enum: [SOLO_LIBRO, SOLO_POR_MES, FALTAN_MESES, POCAS_PERSONAS, SIN_MEDIR, UNA_PARTE_DOMINA, TODAVIA_NO, FUERA_DE_PLAZO]
           description: >-
-            Solo si `suprimidoPorPrivacidad`. SOLO_LIBRO: combina saldos y lo ven los cargos
+            Solo si `suprimidoPorPrivacidad`. SOLO_LIBRO: es un saldo o combina saldos, y lo ven los cargos
             que ya ven el libro contable. SOLO_POR_MES: el dia no se publica, el mes si.
             FALTAN_MESES: el año sale con sus doce meses publicados. POCAS_PERSONAS: detras hay
-            menos personas distintas que `minimoCasos`. UNA_PARTE_DOMINA: una sola persona puso
+            menos personas distintas que `minimoCasos`. SIN_MEDIR: el servicio no dijo cuantas
+            personas hay detras, y no va a salir. UNA_PARTE_DOMINA: una sola persona puso
             casi todo el importe. TODAVIA_NO: se publica una semana
             despues del cierre. FUERA_DE_PLAZO: se calculo despues de esa semana, y lo que se
             decidio al publicar no cambia.

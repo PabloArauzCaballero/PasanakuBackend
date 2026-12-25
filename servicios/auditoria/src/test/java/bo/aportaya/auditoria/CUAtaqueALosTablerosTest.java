@@ -68,7 +68,7 @@ class CUAtaqueALosTablerosTest extends BaseDeOcultamiento {
         // Que no se despeje nada porque no se ve nada no sirve.
         assertThat(visto.get("CARGADO")).as("doce meses y el año").hasSize(13);
         assertThat(visto.get("MORA")).isNotEmpty();
-        assertThat(visto.get("INVERTIDO")).isNotEmpty();
+        assertThat(visto.get("INVERTIDO")).as("un saldo es del libro").isEmpty();
         assertThat(visto.get("RAZON")).isNotEmpty();
         assertThat(visto.get("RECUPERADO")).as("hay meses con poca gente").hasSizeBetween(1, 11);
 

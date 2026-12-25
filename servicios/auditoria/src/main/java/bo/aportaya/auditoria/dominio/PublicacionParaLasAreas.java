@@ -22,6 +22,8 @@ public final class PublicacionParaLasAreas {
         /** Es un año al que le falta algun mes publicado. */
         FALTAN_MESES,
         POCAS_PERSONAS,
+        /** El servicio no dijo cuantas personas hay detras, o cuanto puso cada una: no va a salir. */
+        SIN_MEDIR,
         /** Una sola persona puso casi todo: otra que participo podria calcular cuanto (regla del p %). */
         UNA_PARTE_DOMINA,
         /** Se publica cuando paso una semana del cierre. */
@@ -47,6 +49,7 @@ public final class PublicacionParaLasAreas {
             Optional<Integer> personas,
             Optional<BigDecimal> margen,
             BigDecimal margenMinimo,
+            boolean importe,
             boolean soloLibro,
             boolean aTiempo) {
         if (soloLibro) {
@@ -57,6 +60,9 @@ public final class PublicacionParaLasAreas {
         }
         if (periodo.length() == 4) {
             return MotivoOculto.FALTAN_MESES;
+        }
+        if (personas.isEmpty() || (importe && margen.isEmpty())) {
+            return MotivoOculto.SIN_MEDIR;
         }
         if (personas.filter(p -> p >= minimo).isEmpty()) {
             return MotivoOculto.POCAS_PERSONAS;

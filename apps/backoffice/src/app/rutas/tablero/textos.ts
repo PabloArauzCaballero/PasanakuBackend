@@ -75,6 +75,7 @@ export const textosTablero = {
       POCAS_PERSONAS: (minimo?: number) =>
         minimo ? `Hay menos de ${minimo} personas detrás: mostrarlo las identificaría.` : 'Hay muy pocas personas detrás: mostrarlo las identificaría.',
       UNA_PARTE_DOMINA: () => 'Casi todo este importe es de una sola persona: mostrarlo diría cuánto movió.',
+      SIN_MEDIR: () => 'No sabemos cuántas personas hay detrás, así que no se va a publicar.',
       SOLO_LIBRO: () => 'Lo ven solo Tesorería, Contabilidad y Auditoría.',
       SOLO_POR_MES: () => 'Se publica por mes, no por día. Elegí un mes que haya cerrado hace más de una semana.',
       FALTAN_MESES: () => 'El año se muestra cuando están publicados sus doce meses.',

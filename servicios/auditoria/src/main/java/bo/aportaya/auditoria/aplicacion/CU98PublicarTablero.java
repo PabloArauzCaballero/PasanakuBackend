@@ -170,6 +170,7 @@ public class CU98PublicarTablero {
                                 fila.personas(),
                                 fila.margen(),
                                 margenMinimo.porcentaje(),
+                                IndicadorRepositorio.esImporte(fila.unidad()),
                                 fila.soloLibro(),
                                 RegistroDeIndicadores.aTiempo(entrada.periodo(), fila.calculadoEn())))
                         : Optional.empty(),

@@ -13,7 +13,7 @@ import org.jooq.ResultQuery;
  * sumando los dos meses su operacion se cancela, y quedarian a la vista los pocos que no se cancelan. Contando asi, en
  * cualquier cuenta con varios meses, el ultimo aporta cinco personas que ningun otro mes puede cancelar.
  *
- * @param esSaldo una foto al cierre: el valor del año es el de su ultimo mes, no la suma
+ * @param esSaldo una foto al cierre: el valor del año es el de su ultimo mes, no la suma. Las areas no lo ven (lo decide {@code auditoria})
  * @param margen solo de un importe: lo que aportan todos menos los dos mas grandes, en porcentaje del mas grande. Con poco margen,
  *     quien puso la segunda parte resta la suya y sabe casi exacto cuanto puso la primera (regla del p %, ADR-098)
  */
@@ -52,7 +52,8 @@ public record PersonasDetras(long total, boolean esSaldo, BigDecimal margen) {
 
     /**
      * De un saldo: restando dos cierres se ve a quienes entraron, y mirando uno solo, a quienes estan. Cuentan las personas que
-     * entraron, y vale el margen mas chico de los dos grupos.
+     * entraron, y vale el margen mas chico de los dos grupos. No alcanza para mostrarlo a las areas: quien SALIO tambien queda en la
+     * resta, y no se cuenta. Por eso todo saldo es solo para el libro.
      */
     public static PersonasDetras deUnSaldo(PersonasDetras entraron, PersonasDetras estan) {
         BigDecimal margen = entraron.margen == null || estan.margen == null ? null : entraron.margen.min(estan.margen);

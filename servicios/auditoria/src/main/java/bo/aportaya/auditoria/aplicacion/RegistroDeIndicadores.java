@@ -123,7 +123,10 @@ public class RegistroDeIndicadores {
                     e.detras().total(),
                     e.detras().esSaldo(),
                     e.detras().margen(),
-                    e.soloLibro(),
+                    // Un saldo tambien: restando dos cierres se ve a quien salio, y cinco que entran en uno y salen en
+                    // el
+                    // siguiente no tapan a nadie entre el primero y el tercero. No hay cuenta de personas que alcance.
+                    e.soloLibro() || e.detras().esSaldo(),
                     e.provisorio(),
                     e.calculadoEn());
             publicados.deAUno(dsl, e.codigo());

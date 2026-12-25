@@ -139,7 +139,11 @@ class CUOcultamientoDeIndicadoresTest extends BaseDeOcultamiento {
     void sinContar() {
         llega("2044-02", "10", "PORCENTAJE", Detras.SIN_CONTAR, false);
 
-        assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.POCAS_PERSONAS);
+        assertThat(ve(Publico.AREAS, "2044-02").oculto()).contains(MotivoOculto.SIN_MEDIR);
+
+        // Cuenta personas, pero no cuanto puso cada una: «todavía no» prometeria algo que no va a salir.
+        llega("2044-03", "10", "BOB", new Detras(40L, false, null), false);
+        assertThat(ve(Publico.AREAS, "2044-03").oculto()).contains(MotivoOculto.SIN_MEDIR);
     }
 
     @Test
