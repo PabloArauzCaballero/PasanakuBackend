@@ -65,7 +65,7 @@ class CUAtaqueDeUnoDentroDeOtroTest extends BaseDeOcultamiento {
                     periodo(mes),
                     BigDecimal.valueOf(OperacionesSinteticas.total(hechos), 2).toString(),
                     "BOB",
-                    new Detras(personas, false),
+                    new Detras(personas, false, HOLGADO),
                     soloLibro);
         });
         int visibles = 0;
