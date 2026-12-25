@@ -1,0 +1,5 @@
+Sin el arreglo:
+AssertionError: expected [ 'F-ALDIA', 'F-ANULADA' ] to deeply equal [ 'F-ALDIA' ]
+      Tests  1 failed | 14 passed (15)
+Con el arreglo, todas las pruebas de contabilidad:
+      Tests  297 passed (297)

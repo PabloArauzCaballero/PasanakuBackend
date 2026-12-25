@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 73 / 77 — 94,8 %.**
+> **AVANCE: 74 / 78 — 94,9 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -74,6 +74,7 @@
 | H2.S2.M48 | `ALR-59`: avisa a los 30 minutos si una compra, un pago o un cobro de la empresa no entró al libro, con su procedimiento | `AlarmaHechosSinAsentarRepositorioTest`, `AlarmasContratoTest`, rama `claude/e14-alarma-hechos-20261225` 56a63aaeb | PASS, [salida](./evidencia/alarma-hechos.txt). Falta la revisión de R7 y R6 |
 | H2.S3.M21 | Las once pantallas del ERP entran a 360 px en claro y oscuro, con sus estados; Períodos ofrece volver a intentar y una factura anulada ya no figura vencida | `visual-erp-360.e2e.ts`, 22. Rama `claude/e14-control-360-20261225` 3fba12321 | PASS con red simulada, capturas miradas, [salida](./evidencia/control-360.txt) |
 | H2.S2.M51 | Lo que falta del ERP para TEST, en una sola rama y probado junto | suites de `erp` y núcleo, rama `claude/e14-para-test-20261225` 578fd82f1 | PASS, [salida](./evidencia/para-test.txt) |
+| H2.S3.M22 | Una factura anulada no sale en «Al día» ni en «Vencida». Va después de TEST | `tablas-de-compras.spec.ts`, rama `claude/e14-despues-de-test-20261225` 485c168fe | PASS, [salida](./evidencia/filtro-de-vencimiento.txt) |
 | H2.S3.M17 | El archivo de la factura se sube, se guarda con su huella y se descarga, con la cuenta propia del ERP (CU-212, R-CTB-58) | `CU212ArchivoDeFacturaTest`, `ArchivoDeFacturaWebTest`, `visual-archivos-de-factura.e2e.ts` y un almacén real, rama `claude/e14-archivo-de-factura-20261225` 850a772c6 | PASS, [salida](./evidencia/archivo-de-factura.txt). Falta la revisión de R4 |
 
 ## A medias
