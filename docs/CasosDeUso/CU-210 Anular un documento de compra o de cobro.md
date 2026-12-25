@@ -109,7 +109,9 @@ de quien lo opera. `GET /erp/anulaciones-pendientes` devuelve la cola, de la má
 ## Interfaz
 
 - **App:** No tiene pantalla: es gestión interna.
-- **Backoffice:** Pendiente. La acción en cada documento y la cola de anulaciones por confirmar.
+- **Backoffice:** «Pedir anulación» en cada factura, en cada pago (cajón «Pagos» de la factura) y en cada cuenta por
+  cobrar. La pestaña «Anulaciones» de Compras y de Cobros muestra la cola: otra persona confirma o descarta, y quien
+  la pidió solo puede retirarla.
 
 ## Restricciones aplicables
 

@@ -104,6 +104,11 @@ export function motivoParaNoAprobar(factura: FacturaDeProveedor): string | null 
   return null
 }
 
+/** Se pide anular una factura sin pagos vigentes y sin otra anulación en curso (AP-CU210-02 y 03). */
+export function admiteAnulacion(factura: FacturaDeProveedor): boolean {
+  return factura.estado !== 'ANULADA' && !factura.anulacionPendiente && aCentavos(factura.montoPagado.monto) === 0
+}
+
 /** Un pago no puede exceder el saldo pendiente (`AP-CU103-04`). */
 export function pagoExcedeElSaldo(factura: FacturaDeProveedor, monto: string): boolean {
   return aCentavos(monto) > aCentavos(factura.saldoPendiente.monto)

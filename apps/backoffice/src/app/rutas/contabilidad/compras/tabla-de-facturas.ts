@@ -12,9 +12,11 @@ import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { Sesion } from '../../../nucleo/sesion'
 import { textoDeImporte } from '../dominio/contrato-erp'
-import { cargadorDeFacturas, crearAprobacionDeFactura, esperaAprobacion, motivoParaNoAprobar, motivoParaNoPagar, vencida, type FacturaDeProveedor } from '../dominio/cu103-facturas'
+import { admiteAnulacion, cargadorDeFacturas, crearAprobacionDeFactura, esperaAprobacion, motivoParaNoAprobar, motivoParaNoPagar, vencida, type FacturaDeProveedor } from '../dominio/cu103-facturas'
 import { crearListadoPorCursor, filtroInicialDeLaUrl, opcionesDe } from '../listado/listado-por-cursor'
 import { TablaPorCursor } from '../listado/tabla-por-cursor'
+import { AnularDocumento } from '../anulaciones/anular-documento'
+import { PagosDeFactura } from '../anulaciones/pagos-de-factura'
 import { FichaDeFactura } from './ficha-de-factura'
 import { textosContabilidad } from '../textos'
 
@@ -52,10 +54,11 @@ const EXPORTABLES = [
 @Component({
   selector: 'ap-tabla-de-facturas',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeFila, Alerta, ChipEstado, DialogoDeConfirmacion, ErrorDeEnvio, Icono, Monto, TablaPorCursor, FichaDeFactura],
+  imports: [AccionesDeFila, Alerta, AnularDocumento, PagosDeFactura, ChipEstado, DialogoDeConfirmacion, ErrorDeEnvio, Icono, Monto, TablaPorCursor, FichaDeFactura],
   template: `
     @if (pagada(); as numero) { <ap-alerta tono="ok" titulo="Pago registrado">El pago de la factura {{ numero }} quedó registrado. La lista ya muestra el saldo nuevo.</ap-alerta> }
     @if (aprobada(); as numero) { <ap-alerta tono="ok" titulo="Factura aprobada">La factura {{ numero }} ya se puede pagar. La tiene que pagar otra persona.</ap-alerta> }
+    @if (porAnular(); as texto) { <ap-alerta tono="aviso" titulo="Anulación pedida">{{ texto }}</ap-alerta> }
     <ap-error-de-envio [error]="errorDeEnvio()" />
     <ap-tabla-por-cursor [titulo]="t.facturas" explicacionVacio="No hay facturas de compra cargadas. Registrá la primera desde una orden recibida y aparece acá." [columnas]="COLUMNAS" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="facturas" [textoVacio]="t.enCeroFacturas" ayudaDeBusqueda="Busca por número o proveedor en la página cargada: el servidor no busca por texto.">
       <ng-template #celda let-f let-columna="columna">
@@ -85,12 +88,19 @@ const EXPORTABLES = [
             <button type="button" apAccionDeFila [attr.aria-label]="t.pagar + ' de la factura ' + f.numeroFactura" (click)="elegida.set(f)"><ap-icono nombre="billetera" tamano="s4" /><span>{{ t.pagar }}</span></button>
           </ap-acciones-de-fila>
         }
+        <div class="otras">
+          @if (f.estado !== 'REGISTRADA') {
+            <ap-acciones-de-fila [fila]="'Factura ' + f.numeroFactura" [ver]="true" textoVer="Pagos" (verPulsado)="conPagos.set(f)" />
+          }
+          @if (anulable(f)) { <ap-anular-documento tipo="FACTURA" [documentoId]="f.facturaProveedorId" [nombre]="'Factura ' + f.numeroFactura" (pedida)="alPedirAnulacion(f)" /> }
+        </div>
       </ng-template>
     </ap-tabla-por-cursor>
 
     @if (porAprobar(); as f) {
       <ap-dialogo-de-confirmacion [titulo]="'Aprobar la factura ' + f.numeroFactura" [descripcion]="t.confirmarAprobacion(f.terceroRazonSocial, importe(f))" textoDeConfirmar="Aprobar la factura" [cargando]="enviando()" [(abierto)]="abierto" (confirmar)="aprobar(f)" (cancelar)="porAprobar.set(null)" />
     }
+    @if (conPagos(); as f) { <ap-pagos-de-factura [facturaId]="f.facturaProveedorId" [numeroFactura]="f.numeroFactura" (pedida)="listado.recargar()" (cerrada)="conPagos.set(null)" /> }
     @if (elegida(); as f) {
       <ap-ficha-de-factura [factura]="f" (pagada)="alPagar(f)" (cerrada)="elegida.set(null)" />
     }
@@ -100,6 +110,7 @@ const EXPORTABLES = [
     .texto { display: inline-block; min-width: 4rem; white-space: normal; overflow-wrap: anywhere; }
     :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
     .vence { display: inline-flex; min-width: 3rem; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+    .otras { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s1); }
     .motivo { display: block; min-width: 8rem; max-width: 13rem; color: var(--text-2); white-space: normal; font: var(--t-cuerpo-chico); }
   `,
 })
@@ -120,6 +131,9 @@ export class TablaDeFacturas {
   protected readonly importe = (f: FacturaDeProveedor) => formatearMonto(f.monto)
   /** Un vencimiento es un día, sin hora ni zona: pasarlo por La Paz lo correría al anterior. */
   protected readonly dia = formatearDia
+  protected readonly anulable = admiteAnulacion
+  protected readonly conPagos = signal<FacturaDeProveedor | null>(null)
+  protected readonly porAnular = signal<string | null>(null)
   protected readonly porAprobar = signal<FacturaDeProveedor | null>(null)
   protected readonly abierto = signal(false)
   protected readonly enviando = signal(false)
@@ -137,6 +151,11 @@ export class TablaDeFacturas {
     ],
     textosDeError: textosContabilidad.erroresDeListado,
   })
+
+  protected alPedirAnulacion(f: FacturaDeProveedor): void {
+    this.porAnular.set(textosContabilidad.anulaciones.pedida(`la factura ${f.numeroFactura}`))
+    this.listado.recargar()
+  }
 
   protected preguntar(f: FacturaDeProveedor): void {
     this.porAprobar.set(f)

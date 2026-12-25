@@ -3,6 +3,7 @@ import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { Pestanas, type Pestana } from '@aportaya/ui/pestanas/pestanas'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
+import { TablaDeAnulaciones } from '../anulaciones/tabla-de-anulaciones'
 import { TablaDeOrdenes } from './tabla-de-ordenes'
 import { TablaDeFacturas } from './tabla-de-facturas'
 import { TablaDeDocumentosSinAutor } from './tabla-de-documentos-sin-autor'
@@ -11,6 +12,7 @@ import { textosContabilidad } from '../textos'
 const PESTANAS: Pestana[] = [
   { valor: 'ordenes', texto: 'Órdenes de compra' },
   { valor: 'facturas', texto: 'Facturas de proveedor' },
+  { valor: 'anulaciones', texto: 'Anulaciones' },
   { valor: 'sin-autor', texto: 'Por reconfirmar' },
 ]
 
@@ -26,7 +28,7 @@ const PESTANAS: Pestana[] = [
 @Component({
   selector: 'ap-pantalla-de-compras',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, CabeceraDePagina, Pestanas, TablaDeOrdenes, TablaDeFacturas, TablaDeDocumentosSinAutor],
+  imports: [Alerta, CabeceraDePagina, Pestanas, TablaDeOrdenes, TablaDeFacturas, TablaDeAnulaciones, TablaDeDocumentosSinAutor],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Contabilidad" [titulo]="t.titulo" [descripcion]="t.proposito" />
@@ -35,6 +37,8 @@ const PESTANAS: Pestana[] = [
       <div role="tabpanel" [id]="'panel-' + pestana()" [attr.aria-labelledby]="'pestana-' + pestana()">
         @if (pestana() === 'ordenes') {
           <ap-tabla-de-ordenes />
+        } @else if (pestana() === 'anulaciones') {
+          <ap-tabla-de-anulaciones />
         } @else if (pestana() === 'sin-autor') {
           <ap-tabla-de-documentos-sin-autor />
         } @else {
