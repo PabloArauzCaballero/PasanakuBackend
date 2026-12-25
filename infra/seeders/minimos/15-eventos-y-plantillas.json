@@ -335,6 +335,32 @@
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "PUSH>CORREO",
           "activo": true
+        },
+        {
+          "tipo": "REPARTO_COMPLETA_BOLSA",
+          "descripcion": "Al terminar el pasanaku se acreditó en el saldo plata que faltaba de una bolsa",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "REPARTO_DEVOLUCION",
+          "descripcion": "Se devolvió al saldo lo que aportó quien se retiró de un pasanaku",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
         }
       ]
     },
@@ -4185,6 +4211,84 @@
           },
           "canal": "CORREO",
           "descripcion": "Tu recarga no se confirmó",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "REPARTO_COMPLETA_BOLSA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "REPARTO_COMPLETA_BOLSA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Te llegó plata que faltaba de tu bolsa",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "REPARTO_COMPLETA_BOLSA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "REPARTO_COMPLETA_BOLSA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Te llegó plata que faltaba de tu bolsa",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "REPARTO_COMPLETA_BOLSA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "REPARTO_COMPLETA_BOLSA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Te llegó plata que faltaba de tu bolsa",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "REPARTO_DEVOLUCION_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "REPARTO_DEVOLUCION"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Te devolvimos plata que aportaste",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "REPARTO_DEVOLUCION_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "REPARTO_DEVOLUCION"
+          },
+          "canal": "PUSH",
+          "descripcion": "Te devolvimos plata que aportaste",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "REPARTO_DEVOLUCION_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "REPARTO_DEVOLUCION"
+          },
+          "canal": "CORREO",
+          "descripcion": "Te devolvimos plata que aportaste",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -8602,7 +8706,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Te queda poco para responder",
-          "cuerpo": "{{fecha}} · Todavía podés contarnos qué pasó en el expediente {{codigo}}. Tenés hasta el {{fecha_limite}}. Respondé en la app, en Mis expedientes.",
+          "cuerpo": "{{fecha}} · Todavía podés contarnos qué pasó en el expediente {{codigo}}. Tenés hasta el {{fecha_limite}}. Respondé en la app, en Tus casos.",
           "variables": {
             "fecha": "string",
             "codigo": "string",
@@ -8639,7 +8743,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Respondimos tu descargo",
-          "cuerpo": "{{fecha}} · Leímos tu respuesta en el expediente {{codigo}} y no la aceptamos. Podés ver los motivos y pedir que lo revise otra persona, al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles). Está en la app, en Mis expedientes, con la fecha exacta.",
+          "cuerpo": "{{fecha}} · Leímos tu respuesta en el expediente {{codigo}} y no la aceptamos. Podés ver los motivos y pedir que lo revise otra persona, al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles). Está en la app, en Tus casos, con la fecha exacta.",
           "variables": {
             "fecha": "string",
             "codigo": "string",
@@ -8659,7 +8763,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Terminó el plazo de tu expediente",
-          "cuerpo": "{{fecha}} · Terminó el plazo para responder el expediente {{codigo}} y quedó firme. Mirá qué significa y cómo ponerte al día en la app, en Mis expedientes.",
+          "cuerpo": "{{fecha}} · Terminó el plazo para responder el expediente {{codigo}} y quedó firme. Mirá qué significa y cómo ponerte al día en la app, en Tus casos.",
           "variables": {
             "fecha": "string",
             "codigo": "string"
@@ -8695,7 +8799,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Respondimos tu apelación",
-          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y no cambió la decisión. Quedó firme. Mirá los motivos y cómo ponerte al día en la app, en Mis expedientes.",
+          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y no cambió la decisión. Quedó firme. Mirá los motivos y cómo ponerte al día en la app, en Tus casos.",
           "variables": {
             "fecha": "string",
             "codigo": "string"
@@ -8713,7 +8817,7 @@
           "version": 2,
           "idioma": "es-BO",
           "asunto": "Tenés plazo para contarnos qué pasó",
-          "cuerpo": "{{fecha}} · Abrimos el expediente {{codigo}} por {{asunto}}. Tenés al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para contarnos qué pasó o mostrar tu comprobante. Hacelo en la app, en Mis expedientes: ahí está la fecha exacta. No decidimos nada antes.",
+          "cuerpo": "{{fecha}} · Abrimos el expediente {{codigo}} por {{asunto}}. Tenés al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para responder en la app, en Tus casos: ahí está la fecha exacta. No decidimos nada antes.",
           "variables": {
             "fecha": "string",
             "codigo": "string",
@@ -8753,7 +8857,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Te queda poco para responder",
-          "cuerpo": "{{fecha}} · Todavía podés contarnos qué pasó en el expediente {{codigo}}. Tenés hasta el {{fecha_limite}}. Respondé en la app, en Mis expedientes.",
+          "cuerpo": "{{fecha}} · Todavía podés contarnos qué pasó en el expediente {{codigo}}. Tenés hasta el {{fecha_limite}}. Respondé en la app, en Tus casos.",
           "variables": {
             "fecha": "string",
             "codigo": "string",
@@ -8790,7 +8894,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Respondimos tu descargo",
-          "cuerpo": "{{fecha}} · Leímos tu respuesta en el expediente {{codigo}} y no la aceptamos. Podés ver los motivos y pedir que lo revise otra persona, al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles). Está en la app, en Mis expedientes, con la fecha exacta.",
+          "cuerpo": "{{fecha}} · Leímos tu respuesta en el expediente {{codigo}} y no la aceptamos. Podés ver los motivos y pedir que lo revise otra persona, al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles). Está en la app, en Tus casos, con la fecha exacta.",
           "variables": {
             "fecha": "string",
             "codigo": "string",
@@ -8810,7 +8914,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Terminó el plazo de tu expediente",
-          "cuerpo": "{{fecha}} · Terminó el plazo para responder el expediente {{codigo}} y quedó firme. Mirá qué significa y cómo ponerte al día en la app, en Mis expedientes.",
+          "cuerpo": "{{fecha}} · Terminó el plazo para responder el expediente {{codigo}} y quedó firme. Mirá qué significa y cómo ponerte al día en la app, en Tus casos.",
           "variables": {
             "fecha": "string",
             "codigo": "string"
@@ -8846,7 +8950,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Respondimos tu apelación",
-          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y no cambió la decisión. Quedó firme. Mirá los motivos y cómo ponerte al día en la app, en Mis expedientes.",
+          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y no cambió la decisión. Quedó firme. Mirá los motivos y cómo ponerte al día en la app, en Tus casos.",
           "variables": {
             "fecha": "string",
             "codigo": "string"
@@ -8864,7 +8968,7 @@
           "version": 2,
           "idioma": "es-BO",
           "asunto": "Tenés plazo para contarnos qué pasó",
-          "cuerpo": "{{fecha}} · Abrimos el expediente {{codigo}} por {{asunto}}. Tenés al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para contarnos qué pasó o mostrar tu comprobante. Hacelo en la app, en Mis expedientes: ahí está la fecha exacta. No decidimos nada antes.",
+          "cuerpo": "{{fecha}} · Abrimos el expediente {{codigo}} por {{asunto}}. Tenés al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para responder en la app, en Tus casos: ahí está la fecha exacta. No decidimos nada antes.",
           "variables": {
             "fecha": "string",
             "codigo": "string",
@@ -8904,7 +9008,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Te queda poco para responder",
-          "cuerpo": "{{fecha}} · Todavía podés contarnos qué pasó en el expediente {{codigo}}. Tenés hasta el {{fecha_limite}}. Respondé en la app, en Mis expedientes.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Todavía podés contarnos qué pasó en el expediente {{codigo}}. Tenés hasta el {{fecha_limite}}. Respondé en la app, en Tus casos.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string",
             "codigo": "string",
@@ -8941,7 +9045,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Respondimos tu descargo",
-          "cuerpo": "{{fecha}} · Leímos tu respuesta en el expediente {{codigo}} y no la aceptamos. Podés ver los motivos y pedir que lo revise otra persona, al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles). Está en la app, en Mis expedientes, con la fecha exacta.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Leímos tu respuesta en el expediente {{codigo}} y no la aceptamos. Podés ver los motivos y pedir que lo revise otra persona, al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles). Está en la app, en Tus casos, con la fecha exacta.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string",
             "codigo": "string",
@@ -8961,7 +9065,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Terminó el plazo de tu expediente",
-          "cuerpo": "{{fecha}} · Terminó el plazo para responder el expediente {{codigo}} y quedó firme. Mirá qué significa y cómo ponerte al día en la app, en Mis expedientes.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Terminó el plazo para responder el expediente {{codigo}} y quedó firme. Mirá qué significa y cómo ponerte al día en la app, en Tus casos.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string",
             "codigo": "string"
@@ -8997,7 +9101,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Respondimos tu apelación",
-          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y no cambió la decisión. Quedó firme. Mirá los motivos y cómo ponerte al día en la app, en Mis expedientes.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y no cambió la decisión. Quedó firme. Mirá los motivos y cómo ponerte al día en la app, en Tus casos.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string",
             "codigo": "string"
@@ -9015,7 +9119,7 @@
           "version": 1,
           "idioma": "es-BO",
           "asunto": "Tenés plazo para contarnos qué pasó",
-          "cuerpo": "{{fecha}} · Abrimos el expediente {{codigo}} por {{asunto}}. Tenés al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para contarnos qué pasó o mostrar tu comprobante. Hacelo en la app, en Mis expedientes: ahí está la fecha exacta. No decidimos nada antes.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "cuerpo": "{{fecha}} · Abrimos el expediente {{codigo}} por {{asunto}}. Tenés al menos hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para responder en la app, en Tus casos: ahí está la fecha exacta. No decidimos nada antes.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "fecha": "string",
             "codigo": "string",
@@ -9749,6 +9853,261 @@
             "monto": "money",
             "comprobante": "string",
             "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_ACREDITADA_IN_APP"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "¡Te tocó la bolsa!",
+          "cuerpo": "{{fecha}} · Te acreditamos {{monto}} en tu cuenta de cobro: es la entrega de tu turno en el pasanaku. Si no lo esperabas, escribinos por la app. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/grupos/entregas"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_ACREDITADA_PUSH"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "¡Te tocó la bolsa!",
+          "cuerpo": "{{fecha}} · Te acreditamos {{monto}} en tu cuenta de cobro: es la entrega de tu turno en el pasanaku. Si no lo esperabas, escribinos por la app. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/grupos/entregas"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_ACREDITADA_CORREO"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "¡Te tocó la bolsa!",
+          "cuerpo": "{{fecha}} · Te acreditamos {{monto}} en tu cuenta de cobro: es la entrega de tu turno en el pasanaku. Si no lo esperabas, escribinos por la app. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "GRUPO_COMPLETO_IN_APP"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "El grupo se completó",
+          "cuerpo": "{{fecha}} · El grupo {{grupo}} llenó sus {{cupos}} cupos y arranca el {{fecha_inicio}}. Mirá el calendario en la app.",
+          "variables": {
+            "fecha": "string",
+            "grupo": "string",
+            "cupos": "number",
+            "fecha_inicio": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/grupos"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "GRUPO_COMPLETO_PUSH"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "El grupo se completó",
+          "cuerpo": "{{fecha}} · El grupo {{grupo}} llenó sus {{cupos}} cupos y arranca el {{fecha_inicio}}. Mirá el calendario en la app.",
+          "variables": {
+            "fecha": "string",
+            "grupo": "string",
+            "cupos": "number",
+            "fecha_inicio": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/grupos"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "GRUPO_COMPLETO_CORREO"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "El grupo se completó",
+          "cuerpo": "{{fecha}} · El grupo {{grupo}} llenó sus {{cupos}} cupos y arranca el {{fecha_inicio}}. Mirá el calendario en la app.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "grupo": "string",
+            "cupos": "number",
+            "fecha_inicio": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "REPARTO_COMPLETA_BOLSA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te llegó plata que faltaba de tu bolsa",
+          "cuerpo": "{{fecha}} · Tu pasanaku terminó y acreditamos {{monto}} en tu saldo de la app: es plata que faltaba de tu bolsa. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "REPARTO_COMPLETA_BOLSA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te llegó plata que faltaba de tu bolsa",
+          "cuerpo": "{{fecha}} · Tu pasanaku terminó y acreditamos {{monto}} en tu saldo de la app: es plata que faltaba de tu bolsa. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "REPARTO_COMPLETA_BOLSA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te llegó plata que faltaba de tu bolsa",
+          "cuerpo": "{{fecha}} · Tu pasanaku terminó y acreditamos {{monto}} en tu saldo de la app: es plata que faltaba de tu bolsa. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "REPARTO_DEVOLUCION_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te devolvimos plata que aportaste",
+          "cuerpo": "{{fecha}} · Acreditamos {{monto}} en tu saldo de la app: es una devolución de lo que aportaste al pasanaku del que te retiraste. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "REPARTO_DEVOLUCION_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te devolvimos plata que aportaste",
+          "cuerpo": "{{fecha}} · Acreditamos {{monto}} en tu saldo de la app: es una devolución de lo que aportaste al pasanaku del que te retiraste. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "REPARTO_DEVOLUCION_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te devolvimos plata que aportaste",
+          "cuerpo": "{{fecha}} · Acreditamos {{monto}} en tu saldo de la app: es una devolución de lo que aportaste al pasanaku del que te retiraste. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
           },
           "botones": null,
           "url_encabezado_media": null,

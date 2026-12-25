@@ -175,7 +175,7 @@ public class DespachoDeAviso {
 
     /**
      * El hecho de un aviso multicanal: los que despachan un hecho por varios canales arman la clave como
-     * {@code <hecho><CANAL>} (AvisosDelCiclo, AvisosConsultados, RecordatoriosDeAportes). Una clave que no termina en
+     * {@code <hecho><CANAL>} (AvisosDelCiclo, AvisoPorTodosSusCanales, RecordatoriosDeAportes). Una clave que no termina en
      * su canal es un aviso suelto: su unica fila de bandeja la sostiene la notificacion misma.
      */
     static Optional<String> hechoDe(String clave, Canal canal) {

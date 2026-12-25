@@ -7,6 +7,7 @@ import bo.aportaya.notificaciones.aplicacion.AvisosDelExpediente.Resultado;
 import bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion;
 import bo.aportaya.notificaciones.consumo.MovimientosDeEnsayo;
 import bo.aportaya.notificaciones.dominio.VentanaDeEnvio;
+import bo.aportaya.notificaciones.infraestructura.BandejaAlAlcanceRepositorio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.notificaciones.infraestructura.SupresionRepositorio;
 import bo.aportaya.plataforma.datos.CalendarioDelCatalogo;
@@ -61,6 +62,7 @@ class AvisosDelExpedienteRepositorioTest extends BaseDeMovimientos {
                         despachoDeAviso,
                         reloj,
                         new VentanaDeEnvio(LocalTime.of(8, 0), LocalTime.of(20, 0))),
+                new BandejaAlAlcanceRepositorio(),
                 new CalendarioDelCatalogo(dsl),
                 new Outbox("notificaciones"),
                 reloj,
@@ -130,7 +132,7 @@ class AvisosDelExpedienteRepositorioTest extends BaseDeMovimientos {
                 .contains(
                         "una cuota de 500.00 BOB que no figura pagada",
                         "al menos hasta el 31/12/2026 23:59 (5 días hábiles)",
-                        "Mis expedientes",
+                        "Tus casos",
                         "EXP-1")
                 .doesNotContain("APORTE_IMPAGO", "mora", "LEVE");
     }
@@ -154,6 +156,33 @@ class AvisosDelExpedienteRepositorioTest extends BaseDeMovimientos {
                         expediente))
                 .as("las dos constancias dicen lo mismo")
                 .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "si la fecha que leyo ya paso, la persona recibe otro aviso con la fecha nueva y la constancia es la de ese aviso")
+    void publicadoDeNuevoConLaFechaVencida() {
+        UUID persona = fixtura.usuario();
+        UUID expediente = UUID.randomUUID();
+        String cuerpo = declarado(expediente, persona);
+        assertThat(novedad(DECLARADO, UUID.randomUUID(), cuerpo)).isEqualTo(Resultado.AVISADO);
+
+        // Miercoles 13 de enero: el primer plazo termino el 31 de diciembre.
+        hora = MIERCOLES.plus(Duration.ofDays(21));
+        UUID pedido = UUID.randomUUID();
+        assertThat(novedad(DECLARADO, pedido, cuerpo)).isEqualTo(Resultado.AVISADO);
+        assertThat(novedad(DECLARADO, pedido, cuerpo)).isEqualTo(Resultado.YA_PROCESADO);
+        // Y otra vez al dia siguiente: el segundo aviso sigue vigente, no hay un tercero.
+        hora = hora.plus(Duration.ofDays(1));
+        assertThat(novedad(DECLARADO, UUID.randomUUID(), cuerpo)).isEqualTo(Resultado.YA_AVISADO);
+
+        assertThat(bandeja(persona)).hasSize(2).anySatisfy(a -> assertThat(a.toString())
+                .contains("20/01/2027 23:59"));
+        assertThat(contar(
+                        "SELECT count(*)::int FROM notificaciones.evento_dominio WHERE tipo = 'notificaciones.aviso_guardado' AND agregado_id = ? AND payload->>'guardadoEn' = '2027-01-13T19:00:00.123456Z' AND payload->>'fechaLimite' = '2027-01-21T03:59:59Z'",
+                        expediente))
+                .as("la constancia del aviso nuevo, y su repeticion")
+                .isEqualTo(2);
     }
 
     @Test
@@ -225,5 +254,36 @@ class AvisosDelExpedienteRepositorioTest extends BaseDeMovimientos {
 
         assertThat(bandeja(persona)).isEmpty();
         assertThat(constancias(expediente)).isZero();
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({"descargo_por_vencer", "expediente_firme"})
+    @DisplayName(
+            "sale una vez por cada plazo: con la misma fecha no se repite, y si el plazo empezo de nuevo avisa otra vez")
+    void unaVezPorPlazo(String tema) {
+        UUID persona = fixtura.usuario();
+        UUID expediente = UUID.randomUUID();
+        String primero = cuerpo(expediente, persona, ",\"fechaLimite\":\"2026-12-24T19:00:00Z\"");
+        String segundo = cuerpo(expediente, persona, ",\"fechaLimite\":\"2027-01-11T19:00:00Z\"");
+
+        assertThat(novedad("garantia." + tema, UUID.randomUUID(), primero)).isEqualTo(Resultado.AVISADO);
+        assertThat(novedad("garantia." + tema, UUID.randomUUID(), primero)).isEqualTo(Resultado.YA_AVISADO);
+        assertThat(novedad("garantia." + tema, UUID.randomUUID(), segundo)).isEqualTo(Resultado.AVISADO);
+        assertThat(novedad("garantia." + tema, UUID.randomUUID(), segundo)).isEqualTo(Resultado.YA_AVISADO);
+
+        assertThat(bandeja(persona)).hasSize(2);
+    }
+
+    @Test
+    @DisplayName("limite: un «quedó firme» sin fecha, de antes de este cambio, avisa una sola vez")
+    void firmeSinFecha() {
+        UUID persona = fixtura.usuario();
+        String cuerpo = cuerpo(UUID.randomUUID(), persona, "");
+
+        assertThat(novedad("garantia.expediente_firme", UUID.randomUUID(), cuerpo))
+                .isEqualTo(Resultado.AVISADO);
+        assertThat(novedad("garantia.expediente_firme", UUID.randomUUID(), cuerpo))
+                .isEqualTo(Resultado.YA_AVISADO);
+        assertThat(bandeja(persona)).hasSize(1);
     }
 }

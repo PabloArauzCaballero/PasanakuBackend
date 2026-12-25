@@ -200,7 +200,9 @@ class LecturaDeMovimientosTest {
 
     @ParameterizedTest
     @CsvSource({
-        "grupos-notificaciones-ciclo-cerrado, 3",
+        "nucleo-financiero-notificaciones-reparto-pagado, 1",
+        "grupos-notificaciones-grupo-iniciado, 2",
+        "entregas-notificaciones-desembolso-acreditado, 1",
         "aportes-notificaciones-pago-automatico-apagado, 1",
         "aportes-notificaciones-pago-sin-aplicar, 1",
         "aportes-notificaciones-pago-sin-aplicar-resuelto, 1",
@@ -215,6 +217,36 @@ class LecturaDeMovimientosTest {
 
         assertThat(movimiento.avisos()).hasSize(personas);
         sePuedenEscribir(movimiento);
+    }
+
+    @Test
+    @DisplayName("pacto del fin del pasanaku (el de grupos): avisa a cada persona que seguia en el")
+    void pactoDelCicloCerrado() throws IOException {
+        JsonNode pacto = pacto("grupos-notificaciones-ciclo-cerrado");
+
+        var movimiento = leer(pacto.path("topico").asText(), pacto.path("ejemplo"));
+
+        assertThat(movimiento.avisos())
+                .extracting(a -> a.tipo())
+                .containsExactly("PASANAKU_TERMINADO", "PASANAKU_TERMINADO");
+        sePuedenEscribir(movimiento);
+    }
+
+    @Test
+    @DisplayName(
+            "reparto: la devolucion a quien se retiro tiene su texto, y un tipo desconocido va a la cola de fallos")
+    void tiposDeReparto() throws IOException {
+        JsonNode doble = json(
+                Path.of("src/test/resources/pactos-en-camino/nucleo-financiero-notificaciones-reparto-pagado.json"));
+        ObjectNode cuerpo = doble.path("ejemplo").deepCopy();
+        cuerpo.put("tipo", "DEVOLUCION");
+        var movimiento = leer(doble.path("topico").asText(), cuerpo);
+        assertThat(movimiento.avisos()).extracting(a -> a.tipo()).containsExactly("REPARTO_DEVOLUCION");
+        sePuedenEscribir(movimiento);
+
+        cuerpo.put("tipo", "OTRO");
+        assertThatThrownBy(() -> leer(doble.path("topico").asText(), cuerpo))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

@@ -118,6 +118,16 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "El dinero volvió al saldo del negocio.",
                     BANDEJA),
             hecho("ENTREGA_ACREDITADA", "Novedades de tu pasanaku", "Mirá qué pasó en tus movimientos.", EXTRACTO),
+            hecho(
+                    "REPARTO_COMPLETA_BOLSA",
+                    "Terminó tu pasanaku y hay novedades",
+                    "Mirá qué pasó en tus movimientos.",
+                    EXTRACTO),
+            hecho(
+                    "REPARTO_DEVOLUCION",
+                    "Novedades de un pasanaku anterior",
+                    "Mirá qué pasó en tus movimientos.",
+                    EXTRACTO),
             hecho("REVERSO_APLICADO", "Reversamos una operación", "Mirá cuál y por qué en tus movimientos.", EXTRACTO),
             hecho("COMISION_COBRADA", "Se cobró una comisión", "El detalle está en tu extracto.", EXTRACTO),
             hecho("FACTURA_EMITIDA", "Tu factura está lista", "La encontrás en la app.", BANDEJA),
@@ -168,7 +178,7 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
             hecho("SANCION_NOTIFICADA", "Tenés una notificación importante", "Leela en la app.", BANDEJA),
             // Grupos
             hecho("INVITACION_A_GRUPO", "Te invitaron a un pasanaku", "Mirá las condiciones en la app.", BANDEJA),
-            hecho("GRUPO_COMPLETO", "Tu grupo se completó", "Mirá cuándo es el sorteo de turnos.", GRUPOS),
+            hecho("GRUPO_COMPLETO", "Tu grupo se completó", "Mirá cuándo arranca y tu turno.", GRUPOS),
             hecho("SORTEO_REALIZADO", "Ya salió el orden de turnos", "Mirá qué turno te tocó.", GRUPOS),
             hecho("TURNO_ASIGNADO", "Ya está el orden de tu pasanaku", "Mirá qué turno te tocó.", GRUPOS),
             hecho("ENTREGA_EN_ESPERA", "Novedades de tu turno", "Mirá cómo va en la app.", GRUPOS),
