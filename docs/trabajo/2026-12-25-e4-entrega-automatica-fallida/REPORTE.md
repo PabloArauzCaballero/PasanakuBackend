@@ -55,6 +55,8 @@ Ninguna.
 - Las entregas que ya quedaron `FALLIDA` por un error pasajero no se recuperan solas: hay que retomarlas entre dos personas.
 - La alarma depende de las reglas de E6 sobre `periodos_atascados` y `periodos_fallidos`.
 - Después de una caída larga, una entrega puede tardar hasta una hora más en salir.
+- Si el banco devuelve un pago (`DEVUELTA_POR_BANCO`), esa orden sigue frenando otra y retomar la saga la cierra sin pagar (R4). Hoy ningún
+  código escribe ese estado; qué hacer entonces es la decisión de negocio ya abierta sobre reemitir un pago.
 - Un pedido de retoma no se puede retirar ni rechazar (R4, P3): si el motivo está mal, queda sin confirmar, y así no paga nada.
 
 ## Decisiones y ambigüedades
