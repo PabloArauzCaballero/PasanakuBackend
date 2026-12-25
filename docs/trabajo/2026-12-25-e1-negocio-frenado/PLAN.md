@@ -21,16 +21,16 @@
 - Ambigüedades: devolverle al comprador una venta de un negocio frenado sigue permitido, porque no es plata que saque el negocio. A confirmar con Cumplimiento (orquestadora).
 
 ## H1 — El freno
-**CA:** Dado un negocio frenado, cuando pide un retiro o tenía uno pedido, entonces no sale nada y el libro no cambia. **DoD:** los de abajo, con PostgreSQL y rol reales. **Estado:** EN CURSO
+**CA:** Dado un negocio frenado, cuando pide un retiro o tenía uno pedido, entonces no sale nada y el libro no cambia. **DoD:** los de abajo, con PostgreSQL y rol reales. **Estado:** HECHO
 
 ### H1.S1 — Los cambios
-**CA:** sin saber si está frenado tampoco sale. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** sin saber si está frenado tampoco sale. **DoD:** los de abajo. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Columnas y su bóveda | Aplican dos veces sobre `dev` y `test` sin error | `base.sh`, verificadores | TODO |
-| H1.S1.M2 | Enterarse | Frenar, liberar, repetido, tardío y salteado; pactos | `*FrenoDeSocio*` | TODO |
-| H1.S1.M3 | Pedir un retiro | Frenado 409, sin saberlo 503, nada retenido; libre, sale | `*CU149NegocioFrenado*` | TODO |
-| H1.S1.M4 | Despachar uno ya pedido | Espera y sale al liberarse | `*CU149NegocioFrenado*` | TODO |
-| H1.S1.M5 | Carrera | El freno y el retiro a la vez: o la orden es anterior y no se despacha, o se rechaza | `*CU149NegocioFrenado*` | TODO |
-| H1.S1.M6 | Lo que se ve | Disponible 0,00, lo retenido aparte y sin motivo; lo cobrado después entra retenido | `*CU149NegocioFrenado*` | TODO |
-| H1.S1.M7 | Regresión | 0 fallas | cinco corredores y `testBarrido` | TODO |
+| H1.S1.M1 | Columnas y su bóveda | Aplican dos veces sobre `dev` y `test` sin error | `base.sh`, verificadores | HECHO |
+| H1.S1.M2 | Enterarse | Frenar, liberar, repetido, tardío y salteado; pactos | `*FrenoDeSocio*` | HECHO |
+| H1.S1.M3 | Pedir un retiro | Frenado 409, sin saberlo 503, nada retenido; libre, sale | `*CU149NegocioFrenado*` | HECHO |
+| H1.S1.M4 | Despachar uno ya pedido | Espera y sale al liberarse | `*CU149NegocioFrenado*` | HECHO |
+| H1.S1.M5 | Carrera | El freno y el retiro a la vez: o la orden es anterior y no se despacha, o se rechaza | `*CU149NegocioFrenado*` | HECHO |
+| H1.S1.M6 | Lo que se ve | Disponible 0,00, lo retenido aparte y sin motivo; lo cobrado después entra retenido | `*CU149NegocioFrenado*` | HECHO |
+| H1.S1.M7 | Regresión | 0 fallas | cinco corredores y `testBarrido` | HECHO |
