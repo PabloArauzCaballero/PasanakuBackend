@@ -1,6 +1,6 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 11:31 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 11:33 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
@@ -97,7 +97,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **63** · La persona puede leer sus avisos dentro de la app (E8 `-h5`)
 - **65** · Registrar o cambiar la cuenta destino de una persona pide código (E2 `-h7`; el servidor es #1073, aprobado)
 - **97** · Un pago al negocio que quedó a mitad se retoma solo cuando `tarifas` vuelve (E3 `-h2`)
-- **111** · Las fotos se guardan sin metadatos (E9)
+- **111** · Las fotos se guardan sin metadatos (E9, rama de fotos sin subir; el commit va a cambiar)
 
 **En trabajo** (no encontré su PR; le pregunté a cada dueña):
 
