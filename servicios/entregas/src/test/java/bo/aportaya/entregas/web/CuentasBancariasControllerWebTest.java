@@ -49,7 +49,7 @@ class CuentasBancariasControllerWebTest {
             """
             {"tipoCuenta":"AHORRO","entidadFinanciera":"Banco Nacional",
              "numeroCuenta":"1234567890123456",
-             "titularNombre":"Pablo Arauz","titularDocumento":"1234567","moneda":"BOB"}
+             "titularNombre":"Bruno Prueba","titularDocumento":"1234567","moneda":"BOB"}
             """;
 
     @Autowired
@@ -123,7 +123,7 @@ class CuentasBancariasControllerWebTest {
                     .as("el MDC termina en cada linea de log")
                     .doesNotContain("Banco Nacional")
                     .doesNotContain(EN_CLARO)
-                    .doesNotContain("Pablo Arauz")
+                    .doesNotContain("Bruno Prueba")
                     .doesNotContain("1234567");
         }
 
