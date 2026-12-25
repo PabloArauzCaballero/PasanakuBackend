@@ -3115,6 +3115,7 @@ ALTER TABLE evaluacion_riesgo_producto
 | R-GRP-20 | El sorteo se compromete solo con el grupo `CONFORMADO` —todos los cupos ocupados, o iniciado por el organizador con al menos el 75 % (`ceil(0,75 × cupos_totales)`) y achicado a los ocupados— y con el primer aporte **acreditado** en cada cupo ocupado. Plata prometida no habilita el sorteo. *Histórica desde ADR-059 (2026-12-02): ya no hay sorteo; el orden se fija al iniciar por la calificación (R-GRP-21) y la cuota 1 nace al iniciar* | Confianza · Decisión del dueño 2026-10-30 | [[CU-60 Sortear los turnos]] · [[CU-21 Cobrar el aporte del período]] |
 | R-GRP-21 | El orden de cobro de un grupo iniciado desde 2026-12-02 sale de la calificación interna congelada al iniciar: una foto por cupo, con el puntaje usado (o sin historial) y sus factores, que no se reescribe | Transparencia · Decisión del usuario 2026-12-01/02 (ADR-059) | [[CU-137 Asignar el orden de cobro por calificación]] |
 | R-GRP-22 | El recargo por mora respeta el tope legal (D34, Código Civil arts. 409, 410, 412, 413 y 534): la política porcentual no pasa de 3 % mensual, el recargo no se capitaliza (no hay `DIARIO_COMPUESTO`) y todos los recargos de una cuota suman a lo sumo la cuota | Usura · Decisión de Pablo 2026-12-10 (D34), provisional hasta el asesor jurídico | [[CU-21 Cobrar el aporte del período]] · [[CU-132 Registrar, aprobar y congelar parámetros financieros]] |
+| R-GRP-23 | La política de mora dice en qué moneda están su tope y su recargo fijo; con la cuota en otra moneda, o sin saberlo, no hay recargo | Exactitud (regla 91.1.2) | [[CU-21 Cobrar el aporte del período]] |
 
 ```sql
 -- R-GRP-01 · una entrega por turno y por período
@@ -3181,6 +3182,15 @@ DROP TRIGGER IF EXISTS tg_recargo_no_supera_la_cuota ON obligacion_aporte;
 CREATE TRIGGER tg_recargo_no_supera_la_cuota
   BEFORE INSERT OR UPDATE OF monto_esperado, estado ON obligacion_aporte
   FOR EACH ROW EXECUTE FUNCTION fn_grp_recargo_no_supera_la_cuota();
+
+-- R-GRP-23 · la moneda del tope y del recargo fijo. La global sembrada antes de la columna es la de Bs 100 (seeder 02); las de un
+-- grupo toman la de su grupo. NOT VALID: exige moneda en toda fila nueva o tocada, sin frenar por una que no se pudo completar.
+DO $$ BEGIN
+  UPDATE politica_mora SET moneda = 'BOB'
+   WHERE moneda IS NULL AND grupo_id IS NULL AND tipo_recargo = 'PORCENTUAL' AND valor_recargo = 2.00 AND tope_recargo = 100.00;
+  UPDATE politica_mora p SET moneda = g.moneda FROM grupo g WHERE p.moneda IS NULL AND g.id = p.grupo_id;
+END $$;
+ALTER TABLE politica_mora ADD CONSTRAINT ck_politica_mora_con_moneda CHECK (moneda IS NOT NULL) NOT VALID;
 
 -- R-GRP-05 · un solo sorteo por grupo; el compromiso es inmutable
 ALTER TABLE sorteo_turnos

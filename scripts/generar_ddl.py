@@ -92,6 +92,9 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · condicion 156 (regla 91.1.2): la moneda de `tope_recargo` y de `valor_recargo` cuando es FIJO. R-GRP-23 la
+    # completa en la politica global sembrada y la exige en las nuevas; sin moneda, `aportes` no genera recargo.
+    ("politica_mora", "moneda"),
     # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que
     # no es un rescate y en los rescates de antes.
     ("transaccion_billetera", "orden_inversion_id"),

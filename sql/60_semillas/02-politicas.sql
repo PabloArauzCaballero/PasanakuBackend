@@ -16,7 +16,7 @@ ON CONFLICT (codigo) DO NOTHING;
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM politica_mora) THEN
-  INSERT INTO politica_mora (dias_gracia, tipo_recargo, valor_recargo, tope_recargo, dias_para_mora_grave, dias_para_incumplimiento, aplica_automatico, vigente_desde) VALUES
-    (3, 'PORCENTUAL', 2.0, 100.0, 15, 30, TRUE, now());
+  INSERT INTO politica_mora (dias_gracia, tipo_recargo, valor_recargo, tope_recargo, moneda, dias_para_mora_grave, dias_para_incumplimiento, aplica_automatico, vigente_desde) VALUES
+    (3, 'PORCENTUAL', 2.0, 100.0, 'BOB', 15, 30, TRUE, now());
   END IF;
 END $$;

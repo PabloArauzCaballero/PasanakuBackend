@@ -26,7 +26,7 @@
    "descripcion": "Aportes, Pagos QR y Conciliación. Que \"pagué\" signifique \"el banco lo confirmó\".",
    "tablas": 26,
    "tablasDeNegocio": 22,
-   "columnas": 251,
+   "columnas": 252,
    "relaciones": 40,
    "appendOnly": 6,
    "conDatosPersonales": 1,
@@ -4196,7 +4196,8 @@
    },
    "notaDeSistema": "grupo_id nullable: NULL significa política global por defecto. vigente_desde versiona: un cambio de política no puede reescribir retroactivamente los recargos ya aplicados.",
    "reglas": [
-    "ck_politica_mora_tasa_legal"
+    "ck_politica_mora_tasa_legal",
+    "ck_politica_mora_con_moneda"
    ],
    "columnas": [
     {
@@ -4259,6 +4260,16 @@
      "negocio": "Atributo que representa tope recargo en el modelo de politica_mora.",
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(14,2), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -4338,7 +4349,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo. La referencian grupos.configuracion_grupo, obligacion_aporte. Reglas nombradas: ck_politica_mora_tasa_legal.",
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo. La referencian grupos.configuracion_grupo, obligacion_aporte. Reglas nombradas: ck_politica_mora_tasa_legal, ck_politica_mora_con_moneda.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

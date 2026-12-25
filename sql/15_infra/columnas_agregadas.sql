@@ -21,6 +21,8 @@ ALTER TABLE aportes.orden_cobro ADD CONSTRAINT ck_orden_cobro_monto_comision CHE
 COMMENT ON COLUMN aportes.orden_cobro.monto_comision IS 'CK: >= 0';
 ALTER TABLE aportes.orden_cobro ADD COLUMN IF NOT EXISTS usuario_pagador_id UUID;
 COMMENT ON COLUMN aportes.orden_cobro.usuario_pagador_id IS 'NULL';
+ALTER TABLE aportes.politica_mora ADD COLUMN IF NOT EXISTS moneda CHAR(3);
+COMMENT ON COLUMN aportes.politica_mora.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE aportes.proveedor_pago ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN aportes.proveedor_pago.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE aportes.reembolso ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);

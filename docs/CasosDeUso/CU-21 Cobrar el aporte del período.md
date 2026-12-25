@@ -71,6 +71,7 @@ normas: [ASFI conciliación y contabilidad, UIF]
 | 1c | El período no está `ABIERTO` | Rechazo `PERIODO_CERRADO` |
 | 3b | El pago salió de la billetera y `nucleo-financiero` no pudo aplicarlo por falta de saldo (`AP-CU12-01`) | `nucleo-financiero` no mueve nada, marca el evento consumido y publica `aporte_no_aplicado`; `aportes` lo consume, el pago pasa a `REVERSADO` y la obligación vuelve a `PENDIENTE` (o `EN_MORA` si ya venció) por ese importe. Una vez por pago, aunque el aviso se repita. Un pago con reembolsos o en disputa no se compensa solo: lo resuelve una persona |
 | 3a | El pago no concilia con el extracto bancario | [[excepcion_conciliacion]] abierta; **bloquea el cierre diario** (`R-BIL-12`) |
+| 6b | La política de mora está en otra moneda que la cuota, o no dice cuál | Esa cuota queda sin recargo y se registra; las demás siguen (`R-GRP-23`) |
 | 6a | Vence el plazo de gracia | Se genera recargo y, superado el umbral, [[registro_incumplimiento]] |
 | 2c | El cliente manda monto, canal, referencia, recargo o proveedor en `pagarCuotaConSaldo` | 400 por campo no declarado: el monto es el pendiente que lee el servidor, el canal es el saldo (P-06) y la referencia la fija el servidor (F1.L1.M11) |
 | — | El participante paga de más | El excedente queda como saldo a favor, no se "pierde" |
@@ -192,7 +193,7 @@ export const ErroresCU21 = {
 
 ## Restricciones aplicables
 
-`R-GRP-03` · `R-GRP-22` · `R-BIL-01` · `R-BIL-06` · `R-BIL-37` · `R-AUD-01` · `R-AUD-05` · `R-UIF-02`
+`R-GRP-03` · `R-GRP-22` · `R-GRP-23` · `R-BIL-01` · `R-BIL-06` · `R-BIL-37` · `R-AUD-01` · `R-AUD-05` · `R-UIF-02`
 
 ## Evidencia que deja
 

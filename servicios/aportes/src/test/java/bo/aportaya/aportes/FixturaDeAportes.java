@@ -129,20 +129,25 @@ final class FixturaDeAportes {
 
     /** La politica de mora del grupo. Sin ella no se genera recargo, y esta bien. */
     UUID politicaDeMora(UUID grupoId, int diasGracia, String tipo, String valor, String tope) {
+        return politicaDeMora(grupoId, diasGracia, tipo, valor, tope, "BOB");
+    }
+
+    UUID politicaDeMora(UUID grupoId, int diasGracia, String tipo, String valor, String tope, String moneda) {
         UUID id = UUID.randomUUID();
         dsl.execute(
                 """
                 INSERT INTO aportes.politica_mora
-                    (id, grupo_id, dias_gracia, tipo_recargo, valor_recargo, tope_recargo,
+                    (id, grupo_id, dias_gracia, tipo_recargo, valor_recargo, tope_recargo, moneda,
                      dias_para_mora_grave, dias_para_incumplimiento, aplica_automatico, vigente_desde)
-                VALUES (?, ?, ?, ?, ?, ?, 15, 30, true, now() - interval '1 day')
+                VALUES (?, ?, ?, ?, ?, ?, ?, 15, 30, true, now() - interval '1 day')
                 """,
                 id,
                 grupoId,
                 (short) diasGracia,
                 tipo,
                 new BigDecimal(valor),
-                new BigDecimal(tope));
+                new BigDecimal(tope),
+                moneda);
         return id;
     }
 

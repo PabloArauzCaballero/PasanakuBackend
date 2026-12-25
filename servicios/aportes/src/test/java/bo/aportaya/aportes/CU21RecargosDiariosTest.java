@@ -65,6 +65,36 @@ class CU21RecargosDiariosTest extends BaseDeAportes {
 
     @Test
     @DisplayName(
+            "rechaza: R-GRP-23 · con el tope en otra moneda la cuota en dolares no recibe recargo y la que sigue, en bolivianos, si")
+    void elTopeEsDeOtraMoneda() {
+        var enDolares = fixtura.obligacion(fixtura.usuario(), "5000.00", -10, "USD");
+        fixtura.politicaDeMora(enDolares.grupoId(), 0, "PORCENTUAL", "3.00", "100.00", "BOB");
+        var enBolivianos = fixtura.obligacion(fixtura.usuario(), "500.00", -10);
+        fixtura.politicaDeMora(enBolivianos.grupoId(), 0, "PORCENTUAL", "3.00", "100.00", "BOB");
+
+        transaccion.executeWithoutResult(t -> trabajo.correr());
+
+        assertThat(recargosDe(enDolares.id())).isZero();
+        assertThat(recargosDe(enBolivianos.id())).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza: R-GRP-23 · la base no acepta una politica sin moneda, y la que esta en dolares recarga la cuota en dolares")
+    void laPoliticaDiceSuMoneda() {
+        var enDolares = fixtura.obligacion(fixtura.usuario(), "500.00", -10, "USD");
+        fixtura.politicaDeMora(enDolares.grupoId(), 0, "PORCENTUAL", "3.00", "100.00", "USD");
+
+        transaccion.executeWithoutResult(t -> trabajo.correr());
+
+        assertThat(recargosDe(enDolares.id())).isEqualTo(1);
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> fixtura.politicaDeMora(enDolares.grupoId(), 0, "FIJO", "10.00", "100.00", null))
+                .hasMessageContaining("ck_politica_mora_con_moneda");
+    }
+
+    @Test
+    @DisplayName(
             "cuadre: D34 (c) · una cuota que el fondo YA cubrio no recibe el recargo de aportes: ese recargo lo carga garantia a la deuda con el fondo, asi que NUNCA son dos")
     void unaCuotaCubiertaPorElFondoNoRecibeElRecargoDeAportes() {
         var obligacion = fixtura.obligacion(fixtura.usuario(), "500.00", -10);

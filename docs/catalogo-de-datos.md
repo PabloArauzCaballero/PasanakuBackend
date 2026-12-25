@@ -501,7 +501,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 
 **Casos de uso que la nombran.** CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverApelacion`, `resolverDescargo`, `consultarTitularDelParticipante`)
 
-**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.grupo`. La referencian `grupos.configuracion_grupo`, `obligacion_aporte`. Reglas nombradas: `ck_politica_mora_tasa_legal`.
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.grupo`. La referencian `grupos.configuracion_grupo`, `obligacion_aporte`. Reglas nombradas: `ck_politica_mora_tasa_legal`, `ck_politica_mora_con_moneda`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -511,6 +511,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 | `tipo_recargo` | VARCHAR(20) | Atributo que representa tipo recargo en el modelo de `politica_mora`. | VARCHAR(20), obligatoria. | NINGUNA |
 | `valor_recargo` | DECIMAL(10,2) | Atributo que representa valor recargo en el modelo de `politica_mora`. | DECIMAL(10,2), obligatoria. | NINGUNA |
 | `tope_recargo` | DECIMAL(14,2) | Atributo que representa tope recargo en el modelo de `politica_mora`. | DECIMAL(14,2), obligatoria. | NINGUNA |
+| `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
 | `dias_para_mora_grave` | SMALLINT | Atributo que representa dias para mora grave en el modelo de `politica_mora`. | SMALLINT, obligatoria. | NINGUNA |
 | `dias_para_incumplimiento` | SMALLINT | Atributo que representa dias para incumplimiento en el modelo de `politica_mora`. | SMALLINT, obligatoria. | NINGUNA |
 | `aplica_automatico` | BOOLEAN | Atributo que representa aplica automatico en el modelo de `politica_mora`. | BOOLEAN, obligatoria. | NINGUNA |

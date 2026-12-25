@@ -3,6 +3,7 @@ package bo.aportaya.aportes.aplicacion;
 import bo.aportaya.aportes.dominio.RecargoDeMora;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.LocalDate;
@@ -13,6 +14,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * CU-21 · El recargo diario de las cuotas vencidas, dentro de la transaccion de {@link CU21CobrarAporte#generarRecargos}.
@@ -22,6 +25,8 @@ import org.jooq.DSLContext;
  */
 final class RecargoDeLasVencidas {
 
+    private static final Logger BITACORA = LoggerFactory.getLogger(RecargoDeLasVencidas.class);
+
     private final ObligacionRepositorio obligaciones;
     private final Outbox outbox;
 
@@ -30,7 +35,7 @@ final class RecargoDeLasVencidas {
         this.outbox = outbox;
     }
 
-    /** Los recargos creados hoy; ninguno para la obligacion sin politica o con recargo cero. */
+    /** Los recargos creados hoy; ninguno para la obligacion sin politica, con la politica en otra moneda o con recargo cero. */
     List<UUID> generar(DSLContext dsl, LocalDate hoy, UUID traza) {
         List<UUID> generados = new ArrayList<>();
         for (UUID obligacionId : obligaciones.vencidasSinRecargo(dsl, hoy)) {
@@ -42,6 +47,12 @@ final class RecargoDeLasVencidas {
                 continue;
             }
             var p = politica.get();
+            Moneda moneda = obligacion.saldo().esperado().moneda();
+            if (!moneda.name().equals(p.moneda())) {
+                // El tope es un importe de la politica: leerlo en la moneda de la cuota lo cambia de valor.
+                BITACORA.warn("obligacion {}: sin recargo, la politica {} no esta en {}", obligacionId, p.id(), moneda);
+                continue;
+            }
             int atraso = (int) ChronoUnit.DAYS.between(obligacion.finDeGracia(), hoy);
             var calculo = RecargoDeMora.calcular(
                     obligacion.saldo().pendiente(),
@@ -50,9 +61,7 @@ final class RecargoDeLasVencidas {
                             0,
                             RecargoDeMora.Tipo.valueOf(p.tipoRecargo()),
                             p.valorRecargo(),
-                            Dinero.de(
-                                    p.topeRecargo(),
-                                    obligacion.saldo().esperado().moneda()),
+                            Dinero.de(p.topeRecargo(), moneda),
                             p.diasParaMoraGrave(),
                             p.diasParaIncumplimiento()));
 
