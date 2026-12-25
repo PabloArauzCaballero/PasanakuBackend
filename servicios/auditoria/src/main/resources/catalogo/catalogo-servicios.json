@@ -177,9 +177,9 @@
       "contrato": {
         "ruta": "servicios/entregas/src/main/resources/openapi/entregas.yaml",
         "titulo": "entregas",
-        "version": "6.0.0",
+        "version": "6.2.0",
         "descripcion": "Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 22
+        "rutas": 25
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -407,7 +407,7 @@
         "titulo": "kyc",
         "version": "2.0.0",
         "descripcion": "Servicio kyc: el expediente de identidad (documento, fotos, verificacion y revision humana) y el borrador del alta. Un caso de uso = una operacion, con el codigo CU en el operationId.",
-        "rutas": 14
+        "rutas": 15
       },
       "fuentes": {
         "contrato": "openapi info",

@@ -22,6 +22,7 @@ parametros:
   correo_tope: 500          # correos en 24 h: el mismo valor que NOTIFICACIONES_CORREO_TOPE_DIARIO
   correo_aviso: 70          # por ciento del tope con que se avisa (orquestadora, 2026-12-25)
   requerimiento_horas: 48   # horas antes de vencer el plazo de una autoridad     (sintetico)
+  activacion_minutos: 15    # minutos entre la verificacion aprobada y la cuenta activa   (sintetico)
 
 reglas:
   - id: ALR-01
@@ -187,6 +188,28 @@ reglas:
       SELECT cuantos FROM aportes.fn_ops_requerimientos_por_vencer(:requerimiento_horas)
     evidencia: |
       SELECT cuantos, falta_preparar, falta_aprobar, vence FROM aportes.fn_ops_requerimientos_por_vencer(:requerimiento_horas)
+  - id: ALR-41
+    nombre: aprobada_sin_activar
+    descripcion: >-
+      Hay personas con la identidad aprobada hace mas de :activacion_minutos minutos y la cuenta todavia en
+      revision: no pueden operar y nadie les dice por que. El aviso de la aprobacion no se aplico.
+    severidad: ALTA
+    responsable_rol: ADMIN_PLATAFORMA
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_COLA_DETENIDA
+    runbook: docs/operacion/alarmas/ALR-41-aprobada-sin-activar.md
+    detector: |
+      SELECT count(*) FROM identidad.usuario u
+       WHERE u.estado IN ('INCOMPLETO_KYC', 'PENDIENTE_VERIFICACION')
+         AND EXISTS (SELECT 1 FROM kyc.verificacion_kyc v
+                      WHERE v.usuario_id = u.id AND v.estado = 'APROBADA'
+                        AND v.resuelta_en < now() - make_interval(mins => :activacion_minutos))
+    evidencia: |
+      SELECT left(v.id::text, 8) AS verificacion, u.estado, v.resuelta_en
+        FROM identidad.usuario u JOIN kyc.verificacion_kyc v ON v.usuario_id = u.id
+       WHERE u.estado IN ('INCOMPLETO_KYC', 'PENDIENTE_VERIFICACION') AND v.estado = 'APROBADA'
+         AND v.resuelta_en < now() - make_interval(mins => :activacion_minutos)
+       ORDER BY v.resuelta_en LIMIT 5
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

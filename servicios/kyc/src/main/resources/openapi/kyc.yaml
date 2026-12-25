@@ -522,6 +522,31 @@ paths:
         '403':
           description: No es la identidad de servicio de organizador
 
+  /kyc/verificaciones/aprobadas-vigentes:
+    post:
+      operationId: consultarAprobadasVigentes
+      summary: "[INTERNA · SOLO identidad] De esas personas, cuales tienen hoy la identidad aprobada y vigente"
+      description: >-
+        Para poner al dia las cuentas que quedaron en revision aunque kyc ya las aprobo: identidad pregunta por el estado de
+        HOY en vez de confiar en un aviso viejo. Vuelve solo quien tiene su ULTIMA verificacion APROBADA y un documento
+        aprobado con fecha de vencimiento sin pasar; quien no vuelve no se activa (denegar por omision). Ningun dato personal
+        ni el documento. Los identificadores viajan en el cuerpo. Exige la identidad de servicio SERVICIO_IDENTIDAD;
+        cualquier otra sesion recibe 403.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsultaDeAprobadasVigentes' }
+      responses:
+        '200':
+          description: Las personas aprobadas y vigentes hoy (vacio si no hay ninguna)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AprobadasVigentes' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: No es la identidad de servicio de identidad
+
 components:
   parameters:
     MotivoDeLectura:
@@ -774,6 +799,39 @@ components:
           type: string
           enum: [NINGUNO, BASICO, INTERMEDIO, AVANZADO]
           description: el nivel solicitado de la verificacion; ausente si no existe
+    ConsultaDeAprobadasVigentes:
+      type: object
+      additionalProperties: false
+      required: [usuarioIds]
+      properties:
+        usuarioIds:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: { type: string, format: uuid }
+    AprobadasVigentes:
+      type: object
+      additionalProperties: false
+      required: [aprobadas]
+      properties:
+        aprobadas:
+          type: array
+          items: { $ref: '#/components/schemas/AprobadaVigente' }
+    AprobadaVigente:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, verificacionId, nivelKyc, revisadaPor]
+      properties:
+        usuarioId: { type: string, format: uuid }
+        verificacionId: { type: string, format: uuid }
+        nivelKyc:
+          type: string
+          enum: [BASICO, INTERMEDIO, COMPLETO]
+          description: el nivel que otorga la aprobacion, con la misma regla que kyc.verificacion_resuelta
+        revisadaPor:
+          type: string
+          format: uuid
+          description: quien la aprobo; identidad lo deja como otorgante del rol
     ConsultaDeBorrador:
       type: object
       additionalProperties: false

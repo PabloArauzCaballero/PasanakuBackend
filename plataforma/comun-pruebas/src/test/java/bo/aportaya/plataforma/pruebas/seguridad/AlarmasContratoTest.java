@@ -45,7 +45,8 @@ class AlarmasContratoTest {
             "conciliacion_vencida",
             "correo_cerca_del_tope",
             "requerimiento_por_vencer",
-            "control_de_operaciones");
+            "control_de_operaciones",
+            "aprobada_sin_activar");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");
@@ -70,9 +71,8 @@ class AlarmasContratoTest {
     }
 
     @Test
-    @DisplayName(
-            "estan todas: brecha de caja, atraso, cola detenida, conciliacion vencida, correo cerca del tope y las de Cumplimiento")
-    void estanTodas() {
+    @DisplayName("estan las alarmas esperadas y ninguna de mas: agregar o quitar una es un cambio a la vista")
+    void estanLasEsperadas() {
         assertThat(reglas().stream().map(r -> (String) r.get("nombre")).collect(Collectors.toSet()))
                 .isEqualTo(TIPOS_ESPERADOS);
         assertThat(reglas().stream().map(r -> (String) r.get("id")).distinct().count())

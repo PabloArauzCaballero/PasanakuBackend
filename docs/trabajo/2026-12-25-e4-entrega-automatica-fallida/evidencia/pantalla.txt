@@ -1,0 +1,7 @@
+H3 — «Entregas detenidas» en el backoffice (2026-12-25, local; doble del contrato 6.2.0, datos sinteticos)
+
+ng test entregas-detenidas: 14 pruebas, 0 fallas.
+playwright entregas-detenidas.e2e.ts: 7 passed. 18 capturas (360, 768 y 1280; claro y oscuro; lista, confirmar y vacia), sin desborde y con contraste medido.
+  Miradas: lista en movil claro, tablet claro y escritorio claro; confirmar en tablet oscuro; vacia en movil oscuro.
+  El recorrido encontro un defecto real: al cerrar con Escape el foco se perdia. Corregido.
+Etapa de frontend del CI, en local: maqueta, tokens, simulado, lint, tipos, front, a11y, formato, app (front y a11y), builds de backoffice y web, y E2E web: rc=0 en todas.

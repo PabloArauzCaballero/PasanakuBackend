@@ -123,7 +123,10 @@ class AutorizacionNegativaTest extends BaseDeAutorizacionNegativa {
             post("/kyc/borradores/eliminacion")
                     .header("Idempotency-Key", UUID.randomUUID())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"correo\":\"ana@example.test\"}")
+                    .content("{\"correo\":\"ana@example.test\"}"),
+            post("/kyc/verificaciones/aprobadas-vigentes")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"usuarioIds\":[\"" + titular + "\"]}")
         };
     }
 

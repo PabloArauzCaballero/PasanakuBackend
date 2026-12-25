@@ -82,22 +82,30 @@ public final class TurnosDeCalculo {
             return comunes;
         }
         Semaphore cola = quien == Quien.SERVICIO ? reservados : comunes;
-        // La cola tiene fin: los hilos que esperan son los mismos que contestan todo lo demas.
-        boolean entra = quien == Quien.SERVICIO || esperando.incrementAndGet() <= colaMaxima;
         try {
-            if (entra && cola.tryAcquire(cuantos, espera.toMillis(), TimeUnit.MILLISECONDS)) {
+            // Con lugar libre y nadie antes, no se hace cola: contarlo rechazaba a quien tenia turno.
+            if (cola.tryAcquire(cuantos, 0, TimeUnit.MILLISECONDS) || esperarEnLaCola(quien, cola, cuantos)) {
                 return cola;
             }
         } catch (InterruptedException interrumpido) {
             Thread.currentThread().interrupt();
-        } finally {
-            if (quien == Quien.PERSONA) {
-                esperando.decrementAndGet();
-            }
         }
         throw new ServicioNoDisponible(
                 SIN_TURNO,
                 "Hay mucha gente entrando a la vez. Proba de nuevo en unos segundos.",
                 REINTENTAR_EN_SEGUNDOS);
+    }
+
+    /** La cola tiene fin: los hilos que esperan son los mismos que contestan todo lo demas. */
+    private boolean esperarEnLaCola(Quien quien, Semaphore cola, int cuantos) throws InterruptedException {
+        if (quien == Quien.SERVICIO) {
+            return cola.tryAcquire(cuantos, espera.toMillis(), TimeUnit.MILLISECONDS);
+        }
+        try {
+            return esperando.incrementAndGet() <= colaMaxima
+                    && cola.tryAcquire(cuantos, espera.toMillis(), TimeUnit.MILLISECONDS);
+        } finally {
+            esperando.decrementAndGet();
+        }
     }
 }

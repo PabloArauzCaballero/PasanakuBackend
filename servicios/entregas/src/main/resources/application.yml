@@ -85,6 +85,8 @@ aportaya:
     proveedor-desembolso-id: ${ENTREGAS_PROVEEDOR_DESEMBOLSO_ID:}
     intervalo-del-barrido: PT1M     # cada cuanto se retoman las sagas que esperan
     espera-entre-intentos: PT5M     # cuanto se deja pasar entre dos intentos de la misma saga
+    espera-maxima: PT1H             # ante un error pasajero la espera se duplica hasta aca
+    intentos-en-silencio: 6         # desde este intento (unas dos horas) queda en periodos_atascados, y sigue probando
     tanda: 50                       # sagas por barrido
   cuentas:
     # Diez destinos distintos para la misma persona son un patron, no una comodidad.
