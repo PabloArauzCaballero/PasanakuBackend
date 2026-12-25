@@ -1,4 +1,5 @@
 import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/estrellas.dart';
@@ -97,6 +98,7 @@ class _HojaDeCalificarState extends ConsumerState<HojaDeCalificar> {
               ElegirEstrellas(
                 key: const ValueKey('calificar-producto'),
                 etiqueta: TextosDeMisCompras.estrellasProducto,
+                icono: IconosDeMarca.inventario,
                 valor: _producto,
                 error: faltan(_producto),
                 onChanged: enviando
@@ -106,6 +108,7 @@ class _HojaDeCalificarState extends ConsumerState<HojaDeCalificar> {
               ElegirEstrellas(
                 key: const ValueKey('calificar-socio'),
                 etiqueta: TextosDeMisCompras.estrellasSocio,
+                icono: IconosDeMarca.tienda,
                 valor: _socio,
                 error: faltan(_socio),
                 onChanged: enviando ? null : (v) => setState(() => _socio = v),

@@ -39,7 +39,7 @@ class _EncabezadoDeInsignia extends StatelessWidget {
             child: Icon(
               conseguida
                   ? icono
-                  : (progreso != null ? icono : Icons.lock_outline),
+                  : (progreso != null ? icono : IconosDeMarca.candado),
               color: conseguida ? tier.colorPrimario : t.text3,
               size: 24,
             ),
@@ -75,7 +75,7 @@ class _EncabezadoDeInsignia extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            Icons.auto_awesome,
+                            IconosDeMarca.mejorar,
                             size: 13,
                             color: tier.colorPrimario,
                           ),

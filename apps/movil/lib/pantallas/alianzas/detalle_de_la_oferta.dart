@@ -1,5 +1,7 @@
 import 'package:aportaya_diseno/atomos/fecha.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/monto.dart';
+import 'package:aportaya_diseno/moleculas/dato_con_icono.dart';
 import 'package:aportaya_diseno/moleculas/estrellas.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
@@ -28,7 +30,6 @@ class DetalleDeLaOferta extends ConsumerWidget {
     final p = o.base;
     final calificacion = p.calificacion;
     final hasta = p.vigenteHasta;
-    final chico = Tipo.cuerpoChico.copyWith(color: t.text2);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -36,7 +37,7 @@ class DetalleDeLaOferta extends ConsumerWidget {
           monto: o.precio,
           moneda: o.moneda,
           etiqueta: TextosDeLaTienda.precio,
-          estilo: Tipo.cifra.copyWith(color: t.text),
+          estilo: Tipo.tituloPantalla.copyWith(color: t.text),
         ),
         const SizedBox(height: Espacio.s1),
         Semantics(
@@ -51,18 +52,25 @@ class DetalleDeLaOferta extends ConsumerWidget {
             compacta: true,
           ),
         if (o.cercania case final c?)
-          Text(TextosDeLaTienda.cerca(c.km, c.ciudad), style: chico),
-        Text(TextosDeLaTienda.entrega(p.entregaEstimadaDias), style: chico),
+          DatoConIcono(
+            icono: IconosDeMarca.ubicacion,
+            texto: TextosDeLaTienda.cerca(c.km, c.ciudad),
+          ),
+        DatoConIcono(
+          icono: IconosDeMarca.envio,
+          texto: TextosDeLaTienda.entrega(p.entregaEstimadaDias),
+        ),
         if (hasta != null)
-          Text(
-            TextosDeLaTienda.hasta(
+          DatoConIcono(
+            icono: IconosDeMarca.vencimiento,
+            texto: TextosDeLaTienda.hasta(
               Fecha.formatear(hasta.toUtc().toIso8601String(), conHora: false),
             ),
-            style: chico,
           ),
         const SizedBox(height: Espacio.s4),
         TarjetaDelVendedor(
           nombre: o.socioNombre,
+          socioId: o.socioId,
           logoUrl: p.aliado.logoUrl,
           alTocar: () => context.push(rutaDelSocio(o.socioId)),
         ),

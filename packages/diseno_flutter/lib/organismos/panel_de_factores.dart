@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../tokens/tokens.dart';
 
 /// El veredicto con los factores que lo produjeron y sus umbrales (D-20). Cuando
@@ -35,7 +37,9 @@ class PanelDeFactores extends StatelessWidget {
           Row(
             children: [
               Icon(
-                aprobado ? Icons.verified_outlined : Icons.gpp_maybe_outlined,
+                aprobado
+                    ? IconosDeMarca.verificada
+                    : IconosDeMarca.escudoEnRevision,
                 color: aprobado ? t.okTexto : t.errTexto,
               ),
               const SizedBox(width: Espacio.s2),
@@ -62,7 +66,7 @@ class PanelDeFactores extends StatelessWidget {
               child: Row(
                 children: [
                   Icon(
-                    f.pasa ? Icons.check : Icons.close,
+                    f.pasa ? IconosDeMarca.tilde : IconosDeMarca.cerrar,
                     size: Espacio.s4,
                     color: f.pasa ? t.okTexto : t.errTexto,
                   ),

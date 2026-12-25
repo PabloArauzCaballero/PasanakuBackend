@@ -1,6 +1,7 @@
 @Tags(['capturas'])
 library;
 
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moleculas/campo_de_fecha.dart';
 import 'package:aportaya_movil/pantallas/billetera/pantalla_de_saldo.dart';
 import 'package:aportaya_movil/pantallas/identidad/pantalla_mfa.dart';
@@ -133,7 +134,7 @@ void main() {
           tam,
           conIdioma: true,
         );
-        await t.tap(find.byIcon(Icons.calendar_month_outlined));
+        await t.tap(find.byIcon(IconosDeMarca.fecha));
         await t.pumpAndSettle();
         await fotoDeCaptura(
           t,

@@ -11,8 +11,11 @@ import 'textos_de_la_tienda.dart';
 /// forma), y un contador dice cuál es. Nunca se pasa sola (regla 95.5.2). Con una foto, solo la
 /// foto.
 class GaleriaDeFotos extends StatefulWidget {
-  const GaleriaDeFotos({super.key, required this.fotos});
+  const GaleriaDeFotos({super.key, required this.fotos, this.categoria});
   final List<String> fotos;
+
+  /// Para el respaldo de una foto que falta (`FotoDeLaOferta.categoria`).
+  final String? categoria;
 
   @override
   State<GaleriaDeFotos> createState() => _GaleriaDeFotosState();
@@ -41,7 +44,12 @@ class _GaleriaDeFotosState extends State<GaleriaDeFotos> {
   Widget build(BuildContext context) {
     final fotos = widget.fotos;
     final total = fotos.length;
-    if (total < 2) return FotoDeLaOferta(url: fotos.firstOrNull);
+    if (total < 2) {
+      return FotoDeLaOferta(
+        url: fotos.firstOrNull,
+        categoria: widget.categoria,
+      );
+    }
     return AspectRatio(
       aspectRatio: 1,
       child: Stack(
@@ -54,6 +62,7 @@ class _GaleriaDeFotosState extends State<GaleriaDeFotos> {
             onPageChanged: (i) => setState(() => _actual = i),
             itemBuilder: (_, i) => FotoDeLaOferta(
               url: fotos[i],
+              categoria: widget.categoria,
               etiqueta: TextosDeLaTienda.fotoDe(i + 1, total),
             ),
           ),

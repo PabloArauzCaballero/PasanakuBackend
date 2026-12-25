@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'iconos_de_marca.dart';
+
 import '../tokens/tokens.dart';
 import 'hundido_al_tocar.dart';
 import 'movimiento.dart';
@@ -91,7 +93,7 @@ class FilaDeSeleccion extends StatelessWidget {
                     scale: elegida ? 1.0 : 0.0,
                     duration: duracion(context, Movimiento.tildeDeValidez),
                     curve: Movimiento.llega,
-                    child: Icon(Icons.check_rounded, color: t.brandTexto),
+                    child: Icon(IconosDeMarca.tilde, color: t.brandTexto),
                   ),
                 ],
               ),

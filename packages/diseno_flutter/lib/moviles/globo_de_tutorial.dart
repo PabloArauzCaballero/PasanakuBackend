@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../atomos/progreso.dart';
 import '../tokens/tokens.dart';
 import 'acciones_del_globo.dart';
@@ -96,7 +98,7 @@ class GloboDeTutorial extends StatelessWidget {
                     IconButton(
                       onPressed: alSalir,
                       icon: const Icon(
-                        Icons.close,
+                        IconosDeMarca.cerrar,
                         semanticLabel: 'Cerrar el tutorial',
                       ),
                       color: t.text3,

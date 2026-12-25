@@ -1,9 +1,12 @@
 import 'package:aportaya_cliente_identidad/aportaya_cliente_identidad.dart';
+import 'package:aportaya_diseno/atomos/icono_en_disco.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/interruptor.dart';
+import 'package:aportaya_diseno/atomos/tinte.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/intro_de_pantalla.dart';
+import 'package:aportaya_diseno/moleculas/seccion.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
@@ -74,26 +77,77 @@ class _Estado extends ConsumerState<PantallaPermisoDeAvisos> {
             titulo: TextosDelPermisoDeAvisos.intro,
             explicacion: permiso.texto,
           ),
+          const TituloDeSeccion(titulo: TextosDelPermisoDeAvisos.seEligen),
           Tarjeta(
-            child: Interruptor(
-              etiqueta: TextosDelPermisoDeAvisos.interruptor,
-              detalle: _guardando
-                  ? TextosDelPermisoDeAvisos.guardando
-                  : permiso.otorgado
-                  ? TextosDelPermisoDeAvisos.permitido
-                  : TextosDelPermisoDeAvisos.apagado,
-              valor: permiso.otorgado,
-              onChanged: _guardando ? null : _cambiar,
+            nivel: NivelDeTarjeta.plana,
+            child: Row(
+              children: [
+                const IconoEnDisco(icono: IconosDeMarca.novedades),
+                const SizedBox(width: Espacio.s3),
+                Expanded(
+                  child: Interruptor(
+                    etiqueta: TextosDelPermisoDeAvisos.interruptor,
+                    detalle: _guardando
+                        ? TextosDelPermisoDeAvisos.guardando
+                        : permiso.otorgado
+                        ? TextosDelPermisoDeAvisos.permitido
+                        : TextosDelPermisoDeAvisos.apagado,
+                    valor: permiso.otorgado,
+                    onChanged: _guardando ? null : _cambiar,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: Espacio.s4),
           if (_resultado != null) ...[
+            const SizedBox(height: Espacio.s3),
             Semantics(liveRegion: true, child: _aviso(permiso)),
-            const SizedBox(height: Espacio.s4),
           ],
-          Text(
-            TextosDelPermisoDeAvisos.loOtro,
-            style: Tipo.cuerpo.copyWith(color: t.text2),
+          const SizedBox(height: Espacio.s5),
+          const TituloDeSeccion(titulo: TextosDelPermisoDeAvisos.llegan),
+          Tarjeta(
+            nivel: NivelDeTarjeta.plana,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (icono, tinte, texto) in const [
+                  (
+                    IconosDeMarca.billetera,
+                    Tinte.cielo,
+                    TextosDelPermisoDeAvisos.deLaCuenta,
+                  ),
+                  (
+                    IconosDeMarca.aportar,
+                    Tinte.miel,
+                    TextosDelPermisoDeAvisos.deLosAportes,
+                  ),
+                  (
+                    IconosDeMarca.custodia,
+                    Tinte.uva,
+                    TextosDelPermisoDeAvisos.deLaSeguridad,
+                  ),
+                ])
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Espacio.s3),
+                    child: Row(
+                      children: [
+                        IconoEnDisco(icono: icono, tinte: tinte),
+                        const SizedBox(width: Espacio.s3),
+                        Expanded(
+                          child: Text(
+                            texto,
+                            style: Tipo.cuerpoFuerte.copyWith(color: t.text),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                Text(
+                  TextosDelPermisoDeAvisos.loOtro,
+                  style: Tipo.cuerpoChico.copyWith(color: t.text2),
+                ),
+              ],
+            ),
           ),
         ],
       ),

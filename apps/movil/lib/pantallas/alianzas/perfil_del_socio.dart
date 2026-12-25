@@ -3,6 +3,7 @@ import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,7 +38,10 @@ class PerfilDelSocio extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        CabeceraDelSocio(perfil: perfil),
+        Tarjeta(
+          nivel: NivelDeTarjeta.plana,
+          child: CabeceraDelSocio(perfil: perfil),
+        ),
         const SizedBox(height: Espacio.s4),
         if (!puedeSugerir || esTextoGrande(context)) ...[
           escribir,

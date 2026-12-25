@@ -1,6 +1,7 @@
-import 'package:aportaya_diseno/atomos/esqueleto.dart';
 import 'package:aportaya_diseno/organismos/estado_error.dart';
+import 'package:aportaya_movil/pantallas/alianzas/esqueleto_de_mis_compras.dart';
 import 'package:aportaya_movil/pantallas/alianzas/pie_del_catalogo.dart';
+import 'package:aportaya_movil/pantallas/alianzas/tarjeta_de_mi_compra.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -23,7 +24,7 @@ void main() {
     );
     await montarTienda(t, dio, inicial: _ruta);
     await t.pump(const Duration(milliseconds: 100));
-    expect(find.byType(Esqueleto), findsOneWidget);
+    expect(find.byType(EsqueletoDeMisCompras), findsOneWidget);
     await t.pump(const Duration(seconds: 2));
     await asentar(t);
   });
@@ -74,6 +75,48 @@ void main() {
       expect(find.text('Bs 120,50'), findsNWidgets(4));
     },
   );
+
+  testWidgets('el paso siguiente vive dentro de la tarjeta de su compra', (
+    t,
+  ) async {
+    final (:dio, :adaptador, :pedidos) = dobleDeLaTienda();
+    adaptador.onGet(
+      '/publicidad/compras/mias',
+      (s) => s.reply(200, {
+        'items': [
+          miCompra(
+            1,
+            estado: 'RETENIDA',
+            puedeCalificar: false,
+            puedeRetirar: true,
+          ),
+          miCompra(2),
+          // Dice que se puede retirar, pero la plata ya no está apartada.
+          miCompra(
+            3,
+            estado: 'LIBERADA',
+            puedeCalificar: false,
+            puedeRetirar: true,
+          ),
+        ],
+        'proximoCursor': null,
+      }),
+    );
+    await montarTienda(t, dio, inicial: _ruta);
+    await asentar(t);
+    Finder tarjeta(int n) => find.ancestor(
+      of: find.byKey(ValueKey('compra-${idDe(0x900 + n)}')),
+      matching: find.byType(TarjetaDeMiCompra),
+    );
+    Finder dentro(int n, String que) => find.descendant(
+      of: tarjeta(n),
+      matching: find.byKey(ValueKey('compra-$que-${idDe(0x900 + n)}')),
+    );
+    expect(dentro(1, 'retirar'), findsOneWidget);
+    expect(dentro(1, 'calificar'), findsNothing);
+    expect(dentro(2, 'calificar'), findsOneWidget);
+    expect(dentro(3, 'retirar'), findsNothing);
+  });
 
   testWidgets('límite: vacío orienta y lleva a la tienda', (t) async {
     final (:dio, :adaptador, :pedidos) = dobleDeLaTienda();

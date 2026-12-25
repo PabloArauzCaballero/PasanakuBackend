@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moviles/celebracion_de_exito.dart';
 import 'package:aportaya_diseno/organismos/estado_de_tramite.dart';
@@ -41,7 +42,7 @@ void main() {
       await t.pumpWidget(
         conTema(
           const EstadoDeTramite(
-            icono: Icons.check,
+            icono: IconosDeMarca.tilde,
             tono: Tono.ok,
             titulo: 'Tu aporte quedó registrado',
             marca: CelebracionDeExito(),
@@ -49,7 +50,7 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      expect(find.byIcon(Icons.check), findsNothing);
+      expect(find.byIcon(IconosDeMarca.tilde), findsNothing);
       expect(find.byType(CelebracionDeExito), findsOneWidget);
       expect(find.text('Tu aporte quedó registrado'), findsOneWidget);
     },
@@ -61,14 +62,14 @@ void main() {
     await t.pumpWidget(
       conTema(
         const EstadoDeTramite(
-          icono: Icons.check,
+          icono: IconosDeMarca.tilde,
           tono: Tono.ok,
           titulo: 'Listo',
         ),
       ),
     );
     await t.pumpAndSettle();
-    expect(find.byIcon(Icons.check), findsOneWidget);
+    expect(find.byIcon(IconosDeMarca.tilde), findsOneWidget);
     expect(find.byType(CelebracionDeExito), findsNothing);
   });
 

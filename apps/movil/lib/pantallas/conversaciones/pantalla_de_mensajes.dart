@@ -6,6 +6,7 @@ import 'package:aportaya_diseno/organismos/chat/fila_de_chat.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_diseno/moviles/refresco_de_marca.dart';
+import 'package:aportaya_diseno/atomos/tinte.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -114,6 +115,7 @@ class _Lista extends StatelessWidget {
               final c = chats[i];
               return FilaDeChat(
                 nombre: c.nombreSocio,
+                tinte: tinteDe(c.socioId),
                 ultimoMensaje: resumenDe(c.ultimoMensaje),
                 hora: horaDeLista(c.ultimoMensajeEn ?? c.creadaEn, ahora),
                 noLeidos: c.noLeidos,

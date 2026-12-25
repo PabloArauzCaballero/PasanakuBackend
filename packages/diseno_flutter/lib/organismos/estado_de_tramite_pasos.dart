@@ -39,12 +39,16 @@ class _Pasos extends StatelessWidget {
           dimension: dimension,
           child: hecho
               ? Icon(
-                  Icons.check,
+                  IconosDeMarca.tilde,
                   size: Espacio.s4 - Espacio.s1,
                   color: t.sobreVerdeSolido,
                 )
               : fallido
-              ? Icon(Icons.close, size: Espacio.s4 - Espacio.s1, color: color)
+              ? Icon(
+                  IconosDeMarca.cerrar,
+                  size: Espacio.s4 - Espacio.s1,
+                  color: color,
+                )
               : null,
         ),
       );

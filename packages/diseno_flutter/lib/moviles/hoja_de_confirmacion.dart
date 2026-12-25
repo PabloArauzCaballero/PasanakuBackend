@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../atomos/boton.dart';
 import '../atomos/boton_tamano.dart';
 import '../atomos/boton_variante.dart';
+import '../atomos/desvanecido_inferior.dart';
+import '../atomos/texto_grande.dart';
 import '../tokens/tokens.dart';
 import 'mostrar_hoja_de_marca.dart';
 
@@ -39,6 +41,9 @@ class HojaDeConfirmacion extends StatelessWidget {
   /// Alto máximo de la hoja como fracción de la pantalla: el resto queda atenuado.
   static const double alturaMaxima = 0.9;
 
+  /// Desde este alto libre entran el título, un renglón de detalle y las acciones fijas.
+  static const double altoParaFijar = Tactil.minimo * 9;
+
   static Future<T?> mostrar<T>(
     BuildContext context, {
     required Widget hoja,
@@ -56,6 +61,32 @@ class HojaDeConfirmacion extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
     final texto = Theme.of(context).textTheme;
+    // Lo que queda a la vista: el teclado abierto no cuenta.
+    final alto =
+        MediaQuery.sizeOf(context).height -
+        MediaQuery.viewInsetsOf(context).bottom;
+    // La acción queda fija abajo aunque el detalle no entre, como en `CuerpoConPie`: con letra
+    // grande, o si el teclado deja una rendija, pasa al final del desplazamiento.
+    final accionesFijas = !esTextoGrande(context) && alto >= altoParaFijar;
+    final acciones = [
+      Boton(
+        texto: textoConfirmar,
+        variante: peligro ? BotonVariante.peligro : BotonVariante.primario,
+        onPressed: onConfirmar,
+        cargando: cargando,
+        expandido: true,
+        tamano: BotonTamano.lg,
+      ),
+      const SizedBox(height: Espacio.s2),
+      Boton(
+        texto: textoCancelar,
+        variante: BotonVariante.enlace,
+        onPressed: cargando
+            ? null
+            : (onCancelar ?? () => Navigator.of(context).maybePop()),
+        expandido: true,
+      ),
+    ];
     // Con la operación en curso, atrás y tocar fuera no cierran la hoja aunque quien la
     // abrió no haya pasado `cerrable: false` (el estado de carga cambia después de abrirla).
     return PopScope(
@@ -77,9 +108,7 @@ class HojaDeConfirmacion extends StatelessWidget {
         child: SafeArea(
           top: false,
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * alturaMaxima,
-            ),
+            constraints: BoxConstraints(maxHeight: alto * alturaMaxima),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -112,38 +141,31 @@ class HojaDeConfirmacion extends StatelessWidget {
                 // La agarradera y el título quedan fuera del desplazamiento: ahí se
                 // arrastra para cerrar. Lo de abajo rebota si no entra en pantalla.
                 Flexible(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        detalle,
-                        const SizedBox(height: Espacio.s5),
-                        Boton(
-                          texto: textoConfirmar,
-                          variante: peligro
-                              ? BotonVariante.peligro
-                              : BotonVariante.primario,
-                          onPressed: onConfirmar,
-                          cargando: cargando,
-                          expandido: true,
-                          tamano: BotonTamano.lg,
+                  child: accionesFijas
+                      // El borde desvanecido dice «hay más abajo» sobre el botón fijo; con
+                      // el detalle entero a la vista cae en su aire y no tapa nada.
+                      ? DesvanecidoInferior(
+                          alto: Espacio.s5,
+                          child: SingleChildScrollView(
+                            physics: const BouncingScrollPhysics(),
+                            padding: const EdgeInsets.only(bottom: Espacio.s5),
+                            child: detalle,
+                          ),
+                        )
+                      : SingleChildScrollView(
+                          physics: const BouncingScrollPhysics(),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              detalle,
+                              const SizedBox(height: Espacio.s5),
+                              ...acciones,
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: Espacio.s2),
-                        Boton(
-                          texto: textoCancelar,
-                          variante: BotonVariante.enlace,
-                          onPressed: cargando
-                              ? null
-                              : (onCancelar ??
-                                    () => Navigator.of(context).maybePop()),
-                          expandido: true,
-                        ),
-                      ],
-                    ),
-                  ),
                 ),
+                if (accionesFijas) ...acciones,
               ],
             ),
           ),

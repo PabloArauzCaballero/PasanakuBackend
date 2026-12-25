@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/disco_de_estado.dart';
 import '../atomos/entrada_de_estado.dart';
 import '../atomos/iconos_de_marca.dart';
 import '../atomos/movimiento.dart';
@@ -45,23 +46,12 @@ class EstadoError extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ExcludeSemantics(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: t.errBg,
-                  shape: BoxShape.circle,
-                ),
-                child: SizedBox.square(
-                  dimension: Tactil.minimo + Espacio.s5,
-                  child: Icon(
-                    sinConexion
-                        ? IconosDeMarca.sinConexion
-                        : IconosDeMarca.falloDeCarga,
-                    size: Espacio.s6,
-                    color: t.errTexto,
-                  ),
-                ),
-              ),
+            DiscoDeEstado(
+              icono: sinConexion
+                  ? IconosDeMarca.sinConexion
+                  : IconosDeMarca.falloDeCarga,
+              fondo: t.errBg,
+              tinta: t.errTexto,
             ),
             const SizedBox(height: Espacio.s4),
             Semantics(
@@ -135,7 +125,7 @@ class _BotonDeReintentoState extends State<_BotonDeReintento>
     ),
     icon: RotationTransition(
       turns: Tween<double>(begin: 0, end: 1).animate(_control),
-      child: const Icon(Icons.refresh_rounded),
+      child: const Icon(IconosDeMarca.reintentar),
     ),
     label: const Text('Volver a intentar'),
   );

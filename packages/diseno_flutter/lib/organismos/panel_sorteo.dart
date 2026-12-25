@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../atomos/boton.dart';
 import '../atomos/boton_variante.dart';
 import '../atomos/chip_estado.dart';
@@ -91,7 +93,9 @@ class PanelSorteo extends StatelessWidget {
                 ? 'El orden reproducido coincide con el guardado'
                 : 'El orden NO coincide',
             tono: coincide! ? Tono.ok : Tono.error,
-            icono: coincide! ? Icons.verified : Icons.error_outline,
+            icono: coincide!
+                ? IconosDeMarca.verificada
+                : IconosDeMarca.falloDeCarga,
           ),
         const SizedBox(height: Espacio.s3),
         Row(

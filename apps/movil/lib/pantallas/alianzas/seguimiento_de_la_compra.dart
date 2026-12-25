@@ -2,7 +2,6 @@ import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/fecha.dart';
-import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
@@ -12,9 +11,7 @@ import 'package:go_router/go_router.dart';
 import '../conversaciones/boton_escribir_al_socio.dart';
 import 'dominio/compra.dart';
 import 'fila_de_mi_compra.dart';
-import 'hoja_de_calificar.dart';
 import 'hoja_de_cancelar.dart';
-import 'hoja_del_codigo.dart';
 import 'pasos_de_la_compra.dart';
 import 'retomar_la_compra.dart';
 import 'rutas_de_la_tienda.dart';
@@ -24,7 +21,8 @@ import 'textos_de_mis_compras.dart';
 import 'textos_de_retiro.dart';
 
 /// El cuerpo del seguimiento: qué se compró, los pasos, lo que hace falta en el mostrador y las
-/// acciones que valen en este estado. Solo pinta y avisa.
+/// acciones secundarias que valen en este estado. La principal va fija abajo
+/// (`AccionDeMiCompra`). Solo pinta y avisa.
 class SeguimientoDeLaCompra extends StatelessWidget {
   const SeguimientoDeLaCompra({super.key, required this.compra});
   final Compra compra;
@@ -63,16 +61,6 @@ class SeguimientoDeLaCompra extends StatelessWidget {
         },
         if (c.estado == MiCompraEstadoEnum.PENDIENTE_RETENCION)
           RetomarLaCompra(publicacionId: b.publicacionId),
-        if (c.puedeRetirar && c.cancelable) ...[
-          Boton(
-            key: const ValueKey('compra-codigo'),
-            texto: TextosDeMisCompras.mostrarCodigo,
-            icono: IconosDeMarca.qr,
-            variante: BotonVariante.primario,
-            onPressed: () => HojaDelCodigo.mostrar(context, c),
-          ),
-          aire,
-        ],
         if (sucursal != null && c.cancelable) ...[
           Semantics(
             header: true,
@@ -88,16 +76,6 @@ class SeguimientoDeLaCompra extends StatelessWidget {
         if (vence != null && c.cancelable) ...[
           Text(TextosDeMisCompras.vuelve(_dia(vence)), style: chico),
           aire,
-        ],
-        if (c.calificable) ...[
-          Boton(
-            key: ValueKey('compra-calificar-${c.id}'),
-            texto: TextosDeMisCompras.calificar,
-            icono: IconosDeMarca.estrella,
-            variante: BotonVariante.primario,
-            onPressed: () => HojaDeCalificar.mostrar(context, b),
-          ),
-          const SizedBox(height: Espacio.s2),
         ],
         BotonEscribirAlSocio(
           key: const ValueKey('compra-mensaje'),

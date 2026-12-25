@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../atomos/iconos_de_marca.dart';
+
 import '../atomos/hundido_al_tocar.dart';
 import '../tokens/tokens.dart';
 import 'alcance_haptica.dart';
@@ -51,7 +53,11 @@ class TecladoNumerico extends StatelessWidget {
               decoration: BoxDecoration(
                 color: v == null && icono == null
                     ? Colors.transparent
-                    : t.surface2,
+                    : t.surface,
+                // La tecla se despega del fondo: con `surface2` valía 1,02:1.
+                border: v == null && icono == null
+                    ? null
+                    : Border.all(color: t.fieldBorder, width: Borde.fino),
                 shape: BoxShape.circle,
               ),
               child: icono != null
@@ -82,7 +88,7 @@ class TecladoNumerico extends StatelessWidget {
             tecla('0'),
             tecla(
               null,
-              icono: Icons.backspace_outlined,
+              icono: IconosDeMarca.borrarTecla,
               etiqueta: 'Borrar',
               onTap: onBorrar,
             ),
