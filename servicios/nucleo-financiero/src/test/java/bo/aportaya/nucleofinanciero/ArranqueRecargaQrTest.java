@@ -39,6 +39,10 @@ class ArranqueRecargaQrTest {
         // SINTETICO (decision C, 2026-12-10): el saldo maximo real lo da Pablo y todavia no lo dio (regla 97.5.4).
         registro.add("SALDO_MAXIMO_BILLETERA_BOB", () -> "1000000.00");
         registro.add("SALDO_MAXIMO_BILLETERA_USD", () -> "150000.00");
+        // Produccion no arranca con el libro apagado ni con el mapeo de cuentas sin confirmar
+        // (GuardiaDeCuentasLogicas).
+        registro.add("CONSUMO_DE_ASIENTOS_HABILITADO", () -> "true");
+        registro.add("CUENTAS_LOGICAS_APTO_PRODUCCION", () -> "true");
         registro.add("QR_INTERNO_CLAVE", () -> "clave-de-prueba-de-los-qr-internos-0001");
         registro.add("APORTAYA_CORS_ORIGENES", () -> "https://app.aportaya.bo");
         // SINTETICA: en production ningun servicio arranca sin su cuenta (CredencialDeServicioConfigurada).

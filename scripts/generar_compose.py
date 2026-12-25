@@ -605,8 +605,8 @@ DE_ENTORNO = {
     "APORTAYA_CORS_ORIGENES": "${APORTAYA_CORS_ORIGENES}",
     # Nucleo-financiero · consumo de asientos de garantia (D5), ENCENDIDO en TEST con un mapeo SINTETICO de
     # cuentas logicas (arbol 9 de infra/seeders/minimos/22-cuentas-de-sistema.json, apto_produccion=false). Cada valor
-    # se puede pisar desde Coolify sin tocar el repo; el perfil `production` se niega a arrancar con esto
-    # mientras CUENTAS_LOGICAS_APTO_PRODUCCION no sea true (GuardiaDeCuentasLogicas).
+    # se puede pisar desde Coolify sin tocar el repo; el perfil `production` se niega a arrancar mientras
+    # CUENTAS_LOGICAS_APTO_PRODUCCION no sea true, y tambien si este consumo se apaga (GuardiaDeCuentasLogicas).
     "CONSUMO_DE_ASIENTOS_HABILITADO": "${CONSUMO_DE_ASIENTOS_HABILITADO:-true}",
     # nucleo-financiero · completar en la billetera las entregas y coberturas viejas. Apagado hasta que Contabilidad revise la
     # consulta despliegue/diagnosticos/grupos_con_billetera_distinta_del_mayor.sql.
@@ -673,7 +673,7 @@ DE_ENTORNO = {
     "IDENTIDAD_SIEMBRA_ARCHIVO": "${IDENTIDAD_SIEMBRA_ARCHIVO:-}",
     "IDENTIDAD_PISO_RESPUESTA_MS": "${IDENTIDAD_PISO_RESPUESTA_MS:-800}",
     "IDENTIDAD_TOPE_AVISOS_ALTA_AJENA": "${IDENTIDAD_TOPE_AVISOS_ALTA_AJENA:-3}",
-    "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
+    "CUENTAS_LOGICAS_APTO_PRODUCCION": "${CUENTAS_LOGICAS_APTO_PRODUCCION:-false}",
     # H4.S1.M1: sin arbol 9; las tres cuentas logicas mapean al plan MINIMO real (supuesto a confirmar con Contabilidad, A5).
     "CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB": "${CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB:-2.1.03}",
     "CUENTA_LOGICA_POZO_GRUPO_BOB": "${CUENTA_LOGICA_POZO_GRUPO_BOB:-2.1.02}",

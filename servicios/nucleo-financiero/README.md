@@ -130,8 +130,9 @@ El consumidor (`consumo/ConsumidorDeAsientosKafka`) esta **apagado por omision**
 cuentas de cada una, por moneda, lo confirma contabilidad (`CUENTA_LOGICA_<LOGICA>_<BOB|USD>` → `aportaya.contabilidad.cuentas-logicas.<LOGICA>.<MONEDA>`).
 Sin mapeo cada evento se rechaza sin asentar nada. **Desde H4.S1.M1 no hay arbol 9 sintetico**: el mapeo va al plan MINIMO real
 (`FONDO_DE_GARANTIA` → 2.1.03, `POZO_GRUPO` → 2.1.02, `DESEMBOLSO_CONFIRMADO` → 1.1.01; solo BOB), SUPUESTO a confirmar
-con Contabilidad (A5, `apto_produccion=false`): con el perfil `production` y el consumo
-encendido el proceso NO arranca mientras `CUENTAS_LOGICAS_APTO_PRODUCCION` no sea `true` (`GuardiaDeCuentasLogicas`).
+con Contabilidad (A5, `apto_produccion=false`): con el perfil `production` el proceso NO arranca mientras
+`CUENTAS_LOGICAS_APTO_PRODUCCION` no sea `true`, ni con `CONSUMO_DE_ASIENTOS_HABILITADO` o `CONSUMO_DE_APORTES_HABILITADO` apagados:
+la plata se moveria sin asentarse. Fuera de produccion se puede apagar y se advierte al arrancar (`GuardiaDeCuentasLogicas`).
 Verificado con el nucleo y Postgres reales (`CU24EventosTest`, `CU24SemillasTest`); NO verificado contra un broker real.
 
 ## Operaciones de servicio a servicio
