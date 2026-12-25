@@ -1,4 +1,4 @@
-> **AVANCE: 7 / 8 — 87,5 %.**
+> **AVANCE: 8 / 9 — 88,9 %.**
 
 # Reporte — Reversar el reverso de una cuota se rechaza con texto claro (E11, condición 178)
 
@@ -14,6 +14,7 @@
 | H1.S1.M4 | Si llega un aviso así de un núcleo de antes, la cuota no cambia y queda una fila para operaciones | `*CU19ReversaDelPago*` | PASS |
 | H1.S1.M5 | Quien aprobó un reembolso que la reversa cerró, si reintenta, ya no ve «ejecutado»: ve que el pago se reversó | `*CU19ReversaDelPago*` | PASS |
 | H1.S1.M7 | Dos reversos que llegan al revés no dejan un caso falso para operaciones | `*CU19ReversaDelPago*` | PASS |
+| H1.S1.M9 | La base también lo frena (R-BIL-53). El esquema aplica dos veces con un caso viejo adentro, que queda como estaba | `*CU14ReversoDeUnReverso*`, `evidencia/regresion.txt` | PASS |
 | H1.S1.M6 | Regresión: `aportes` 699 y `nucleo-financiero` 1350 | suites completas | PASS, 0 fallos |
 
 ## A medias
@@ -33,10 +34,10 @@ ninguna
 ## Desvíos del plan
 - El plan decía AP-CU14-13. Quedó AP-CU14-01, que ya significa «no se reversa»: los números del 08 al 12 son de otra rama y la
   numeración tiene que ser correlativa.
-- Se sumó H1.S1.M7, una observación de R1.
+- Se sumó H1.S1.M7, una observación de R1, y H1.S1.M9, un pedido de R5.
 
 ## Riesgos residuales
-- Lo que ya se haya deshecho antes de esta regla no se corrige solo.
+- Lo que ya se haya deshecho antes de esta regla no se corrige solo: `evidencia/reversos-de-cuotas-deshechos.sql` lo cuenta.
 - No hay una pantalla de reembolsos: quien lo autorizó se entera si reintenta, o por la bitácora.
 
 ## Decisiones y ambigüedades

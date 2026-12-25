@@ -24,6 +24,7 @@ se mueve nada. **DoD:** pruebas con PostgreSQL y rol real, regresión de los dos
 | H1.S1.M5 | Quien aprobó un reembolso que la reversa cerró no vuelve a ver «ejecutado» | AP-CU19-01 | `*CU19ReversaDelPago*` | HECHO |
 | H1.S1.M7 | Reversos de un reembolso y de su pago que llegan al revés no dejan un caso falso (P3 de R1) | Sin fila para operaciones | `*CU19ReversaDelPago*` | HECHO |
 | H1.S1.M8 | Revisión de R1 y PR | Conforme sobre un commit exacto | URL | TODO: espera el turno de F1 |
+| H1.S1.M9 | La base también lo frena (R-BIL-53), y los que ya existan no impiden aplicar el esquema (R5) | Alta directa rechazada; el esquema aplica dos veces con uno viejo adentro | `*CU14ReversoDeUnReverso*` y `evidencia/regresion.txt` | HECHO |
 | H1.S1.M6 | Regresión de `aportes` y `nucleo-financiero` | 0 fallos | suites completas | HECHO |
 
 ## Riesgos y bloqueos previstos

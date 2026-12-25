@@ -6,7 +6,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import org.jooq.DSLContext;
 
 /**
- * AP-CU14-01 · el reverso de una cuota, o de su reembolso, no se deshace. {@code aportes} ya dejo la cuota pendiente (o pagada) y no
+ * AP-CU14-01 · R-BIL-53 · el reverso de una cuota, o de su reembolso, no se deshace. {@code aportes} ya dejo la cuota pendiente (o pagada) y no
  * sabe volver atras: la plata cambiaria de lado y la cuota no.
  */
 final class ReversoDeUnaCuota {
@@ -14,10 +14,7 @@ final class ReversoDeUnaCuota {
     private ReversoDeUnaCuota() {}
 
     static void exigirQueNoLoSea(DSLContext dsl, ReversoRepositorio reversos, ReversoRepositorio.Original original) {
-        if (!"REVERSO".equals(original.tipo())) {
-            return;
-        }
-        reversos.aporteDeLaCadena(dsl, original.id()).ifPresent(tipo -> {
+        reversos.cuotaDeUnReverso(dsl, original.id()).ifPresent(tipo -> {
             throw new ErrorDeNegocio(
                     CodigoError.de(14, 1),
                     "DEVOLUCION".equals(tipo)

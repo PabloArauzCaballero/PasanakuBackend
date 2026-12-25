@@ -64,6 +64,23 @@ class CU14ReversoDeUnReversoTest extends BaseDeReparto {
                         ErrorDeNegocio.class,
                         () -> conRolReal(() -> reversoCU.autorizar(vieja, operadorDe(fixtura.usuario())))))
                 .hasMessageContaining(queHacer);
+        // Dos autorizaciones a la vez: ninguna entra.
+        var hilos = java.util.stream.Stream.generate(() -> java.util.concurrent.CompletableFuture.supplyAsync(
+                        () -> org.assertj.core.api.Assertions.catchThrowable(
+                                () -> conRolReal(() -> reversoCU.autorizar(vieja, operadorDe(fixtura.usuario()))))))
+                .limit(2)
+                .toList();
+        assertThat(hilos).allSatisfy(h -> assertThat(h.join()).hasMessageContaining(queHacer));
+        // Y si alguien saltea el servicio, la base.
+        assertThat(org.assertj.core.api.Assertions.catchThrowable(() -> dslFixtura.execute(
+                        """
+                        INSERT INTO nucleo_financiero.reverso_transaccion
+                            (transaccion_original_id, autorizada_por, tipo, motivo, monto_reversado, estado)
+                        VALUES (?, ?, 'ERROR_OPERATIVO', 'directo en la base', 100, 'EJECUTADO')
+                        """,
+                        reverso,
+                        fixtura.usuario())))
+                .hasMessageContaining("R-BIL-53");
         assertThat(loMovido(quien)).isEqualTo(antes);
     }
 

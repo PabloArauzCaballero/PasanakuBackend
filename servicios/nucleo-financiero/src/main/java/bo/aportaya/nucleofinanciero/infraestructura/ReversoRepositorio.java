@@ -66,22 +66,10 @@ public class ReversoRepositorio {
                 Optional.ofNullable(cabecera.get("pago_id", UUID.class))));
     }
 
-    /** Si esa cadena de reversos empezo en una cuota (o en su reembolso), el tipo del movimiento con el que empezo. */
-    public Optional<String> aporteDeLaCadena(DSLContext dsl, UUID transaccionId) {
-        // SQL-SEGURO: literal de texto, `?` con bind real, sin entrada interpolada.
-        return dsl.fetchOptional(
-                        """
-                        WITH RECURSIVE cadena AS (
-                          SELECT id, tipo, origen_tipo, origen_id FROM nucleo_financiero.transaccion_billetera WHERE id = ?
-                          UNION ALL
-                          SELECT t.id, t.tipo, t.origen_tipo, t.origen_id
-                            FROM cadena c JOIN nucleo_financiero.transaccion_billetera t ON t.id = c.origen_id
-                           WHERE c.tipo = 'REVERSO'
-                        )
-                        SELECT tipo FROM cadena WHERE tipo <> 'REVERSO' AND origen_tipo = 'OBLIGACION_APORTE'
-                        """,
-                        transaccionId)
-                .map(f -> f.get(0, String.class));
+    /** R-BIL-53 · si ese movimiento es el reverso de una cuota o de su reembolso, el tipo de lo que reverso. */
+    public Optional<String> cuotaDeUnReverso(DSLContext dsl, UUID transaccionId) {
+        return Optional.ofNullable(dsl.fetchOne("SELECT nucleo_financiero.fn_bil_cuota_de_un_reverso(?)", transaccionId)
+                .get(0, String.class));
     }
 
     /**

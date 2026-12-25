@@ -64,7 +64,7 @@ normas: [Ley 393 (conservación e integridad), ASFI riesgo operativo]
 | 2f | Se reversa la cuota de alguien que se fue de un grupo que ya terminó, o el pago de ese reparto | `AP-CU14-01`; esa plata ya se repartió ([[CU-215 Repartir lo que queda al terminar el grupo]]) |
 | 2e | Se reversa una inversión que ya se rescató, entera o en parte | `AP-CU14-07`; no se paga dos veces el mismo capital (`R-BIL-39`). Primero se reversa el rescate. Reversar un rescate devuelve ese capital a su orden y se puede volver a rescatar |
 | 2g | El movimiento ya se devolvió por otra vía, entero o en parte | `AP-CU14-01`, al pedir y al autorizar; entre todas las vías no vuelve más de lo que se movió (`R-BIL-51`) |
-| 2h | Se quiere deshacer el reverso de una cuota, o el de su reembolso | `AP-CU14-01`, al pedir y al autorizar; nada se mueve. Se registra la cuota, o se pide el reembolso, de nuevo |
+| 2h | Se quiere deshacer el reverso de una cuota, o el de su reembolso | `AP-CU14-01`, al pedir y al autorizar, y lo frena la base (`R-BIL-53`); nada se mueve. Se registra la cuota, o se pide el reembolso, de nuevo |
 | 1a | Se intenta reversar dos veces | Rechazo por unicidad (`R-BIL-15`) |
 | — | Se reversa un débito de inversión, un rescate o el pago de una compra del mercado | Es el mismo espejo: cada pata vuelve en sentido contrario (la custodia de inversión o el vendedor devuelven lo recibido), la original queda íntegra y, si la contraparte ya gastó, se genera la obligación de restitución. Probado en `CU13InversionTest`, `CU13MercadoTest` y `CU12RescateTest` (casos `compensa`) |
 | — | Contracargo del proveedor | Además del reverso, se abre disputa y se evalúa cargo al usuario según contrato |
