@@ -3,31 +3,35 @@
 Condición de producción, no de TEST. **Sin fecha ni responsable: los define el usuario.** No se cambió ninguna versión.
 Son dos trabajos separados, y Kafka va primero: es más chico y no depende del otro. Ninguno se mezcla con el pase.
 
-## 1. Kafka del servidor: de 3.7 a 4.2.2
+## 1. Kafka del servidor: de 3.7 a 4.2
 
 | | Hoy | Destino |
 |---|---|---|
-| Servidor | `confluentinc/cp-kafka:7.7.1` | `apache/kafka:4.2.2`, imagen oficial con los dos arreglos |
+| Servidor | `confluentinc/cp-kafka:7.7.1` | `confluentinc/cp-kafka:8.2.5` |
 | Cliente de los servicios | `kafka-clients` 3.9.2 | Sin cambios en este paso. Kafka 4 admite clientes desde 2.1 |
 
-**Por qué se puede en un solo salto:** la guía oficial admite pasar a 4.2 desde cualquier versión 3.3 o superior sin ZooKeeper, y la
-nuestra ya funciona así.
+**Por qué esa imagen.** Conserva usuario, carpetas, variables y comandos, así que cambia una línea y los guiones siguen valiendo. Confluent
+numera distinto, por eso comprobé el arreglo en el código: de las 557 clases de protocolo que la versión corregida 4.2.2 cambió, las 557 son
+idénticas en 8.2.5. OSV no lista avisos para Kafka 4.2.2.
 
-**Ensayado en Docker** con un tópico, 10 mensajes y un lector por la mitad:
+**Por qué en un solo salto.** La guía oficial lo admite desde cualquier versión 3.3 o superior sin ZooKeeper, y la nuestra ya funciona así.
 
-- 4.2.2 arrancó con los datos de 7.7.1 y conservó los 10 mensajes y la posición del lector (4 leídos, 6 por leer).
-- Se pudo volver a 7.7.1 sobre los mismos datos, porque no se corrió el paso final.
+**Estado:** cambio preparado en la rama `claude/d1-pases-20261225-h6`, **sin PR**. Va entre TEST y producción.
 
-**Pasos**
+**Ensayado**
+
+- Con `apache/kafka:4.2.2` y pocos datos: conserva mensajes y posición de lectura, y se puede volver a 7.7.1.
+- Con `cp-kafka:8.2.5`: el control de salud da sano y `kafka_estado.py`, que habla el protocolo a mano, pasa su prueba sin fallos.
+- Con los 17 servicios y los 369 tópicos: EN CURSO (`ensayo/kafka.sh`).
+
+**Pasos en el servidor**
 
 1. Copia del volumen de Kafka, con el servicio detenido.
-2. Cambiar la imagen. Revisar carpeta de datos, usuario y variables: las dos imágenes no son iguales. Los guiones llaman
-   `kafka-topics`; en la imagen de Apache es `/opt/kafka/bin/kafka-topics.sh`. Afecta a `crear-topicos.sh` y a la guía.
-3. Arrancar, y comparar cantidad de tópicos, mensajes y atraso de cada lector.
-4. Una semana de uso normal en TEST. **Hasta acá se puede volver.**
-5. Recién entonces, el paso final (`kafka-features.sh upgrade --release-version 4.2`). **Después no se vuelve**, salvo con la copia.
+2. Cambiar la imagen en el archivo que ya está en el servidor. No reemplazarlo por el del repositorio.
+3. Levantar solo Kafka y comparar tópicos, mensajes y posición de cada lector.
+4. Una semana de uso normal en TEST. **Hasta acá se puede volver** a la imagen anterior.
+5. Recién entonces, el paso final (`kafka-features upgrade --release-version 4.2`). **Después no se vuelve**, salvo con la copia.
 
-**Falta ensayar:** los 369 tópicos con los 17 servicios, el tópico de revocaciones, `kafka_estado.py` y el vigía.
 **Además, sin esperar a la versión:** comprobar en el servidor que el puerto de Kafka no sea alcanzable desde internet.
 **Riesgo:** medio. Si se pierde el volumen se pierden avisos entre servicios que todavía no se leyeron, incluidos asientos.
 
