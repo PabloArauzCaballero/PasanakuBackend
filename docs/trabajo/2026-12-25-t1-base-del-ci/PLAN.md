@@ -19,8 +19,9 @@ no se sabe cuál es, corre todo.
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | El guion y su prueba | Los 13 casos dan lo esperado | `python3 -I scripts/ci/test_base_del_ci.py` → 0 | HECHO |
+| H1.S1.M1 | El guion y su prueba | Los 18 casos dan lo esperado | `python3 -I scripts/ci/test_base_del_ci.py` → 0 | HECHO |
 | H1.S1.M2 | Los pasos de CI que comparan lo usan | Clasificar, portal del socio y capturas | YAML válido; `grep event.before` | HECHO |
+| H1.S1.M4 | En un PR, la base es la punta de dev que ya trae la fusión de prueba | Lo de dev no cuenta como propio; un cambio propio en la app dispara iOS | la misma prueba, con el clasificador real | HECHO |
 | H1.S1.M3 | Capturas nuevas en un push a dev | Una captura agregada da rojo | `sin_capturas.sh` antes y después | HECHO |
 
 ### H1.S2 — La corrida a mano puede terminar en verde

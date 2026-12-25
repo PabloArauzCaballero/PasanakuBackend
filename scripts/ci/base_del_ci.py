@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """
-Contra que commit compara el CI un push: el ultimo que YA paso entero, no el anterior.
+Contra que commit compara el CI: en un push, el ultimo que YA paso entero; en un PR, la punta de su rama destino.
 
-    GH_TOKEN=... GITHUB_REPOSITORY=dueno/repo GITHUB_REF_NAME=dev GITHUB_SHA=<commit> python3 -I scripts/ci/base_del_ci.py
+    GITHUB_EVENT_NAME=push GH_TOKEN=... GITHUB_REPOSITORY=dueno/repo GITHUB_REF_NAME=dev GITHUB_SHA=<commit> \\
+      python3 -I scripts/ci/base_del_ci.py
+    GITHUB_EVENT_NAME=pull_request GITHUB_BASE_REF=dev GITHUB_SHA=<fusion de prueba> python3 -I scripts/ci/base_del_ci.py
 
 Imprime el commit, o nada si no lo puede averiguar: sin base, el CI corre todo. Nunca menos.
 
-Por que: con `cancel-in-progress` cada fusion corta la corrida anterior. Comparando contra `github.event.before`, la
+En un PR no es `pull_request.base.sha`: queda congelado cuando dev avanza, y la fusion de prueba si trae lo nuevo de dev.
+#1007 conto 507 archivos y los propios eran 82. La base es merge-base(fusion de prueba, origin/<destino>), en la corrida.
+
+En un push, por que: con `cancel-in-progress` cada fusion corta la corrida anterior. Comparando contra `github.event.before`, la
 nueva solo mira su propio cambio, y lo que la cancelada no llego a probar no lo prueba nadie.
 
 Una corrida verde sirve de base si se puede confiar en que cubrio todo hasta su commit:
@@ -50,6 +55,11 @@ def elegir(corridas: list[dict], rama: str, actual: str) -> str:
     return mejor
 
 
+def base_del_pr(actual: str, destino: str) -> str:
+    """La punta de la rama destino que ya esta adentro de la fusion de prueba, o '' si no se puede calcular."""
+    return git("merge-base", actual, f"refs/remotes/origin/{destino}").stdout.strip() if destino else ""
+
+
 def corridas_verdes(rama: str) -> list[dict]:
     base = f"{os.environ.get('GITHUB_API_URL', 'https://api.github.com')}/repos/{os.environ['GITHUB_REPOSITORY']}"
     todas = []
@@ -63,15 +73,21 @@ def corridas_verdes(rama: str) -> list[dict]:
 
 
 def main() -> int:
-    rama, actual = os.environ["GITHUB_REF_NAME"], os.environ["GITHUB_SHA"]
+    evento, actual = os.environ.get("GITHUB_EVENT_NAME", ""), os.environ["GITHUB_SHA"]
+    base, motivo = "", "lanzada a mano"
     try:
-        base = elegir(corridas_verdes(rama), rama, actual)
-        motivo = "ninguna corrida verde de confianza en su historia"
+        if evento == "pull_request":
+            destino = os.environ.get("GITHUB_BASE_REF", "")
+            base, motivo = base_del_pr(actual, destino), f"no hay base comun con origin/{destino}"
+        elif evento == "push":
+            rama = os.environ["GITHUB_REF_NAME"]
+            base = elegir(corridas_verdes(rama), rama, actual)
+            motivo = f"ninguna corrida verde de confianza en la historia de {rama}"
     except Exception as error:  # cualquier duda termina en correr todo, nunca en correr menos
         base, motivo = "", f"no se pudo averiguar ({type(error).__name__}: {error})"
     if base:
         cuantos = git("rev-list", "--count", f"{base}..{actual}").stdout.strip()
-        print(f"Base: {base}, la ultima corrida verde de {rama} ({cuantos} commit(s) atras).", file=sys.stderr)
+        print(f"Base: {base} ({cuantos} commit(s) atras).", file=sys.stderr)
     else:
         print(f"::notice title=El CI corre todo::{motivo}.", file=sys.stderr)
     print(base)

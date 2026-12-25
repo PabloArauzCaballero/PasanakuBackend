@@ -70,20 +70,16 @@ jobs:
           python-version: "3.12"
       - name: Dependencia del mapa de impacto
         run: python3 -m pip install --quiet pyyaml
-      # En un push no es `event.before`: cada fusion cancela la corrida anterior, y lo que esa no llego a probar no lo
-      # probaba nadie (971a29d0a omitio contratos, Frontend y goldens de 26 commits cancelados).
+      # En un PR no es `base.sha`, que queda viejo cuando dev avanza (#1007 conto 507 archivos; los propios eran 82). En un
+      # push no es `event.before`: cada fusion cancela la corrida anterior, y lo que esa no llego a probar no lo probaba
+      # nadie (971a29d0a omitio contratos, Frontend y goldens de 26 commits cancelados).
       - name: Contra que commit comparar
         id: comparar
         env:
           GH_TOKEN: ${{ github.token }}
-          BASE_DEL_PR: ${{ github.event.pull_request.base.sha }}
         run: |
           python3 -I scripts/ci/test_base_del_ci.py
-          case "$GITHUB_EVENT_NAME" in
-            pull_request) sha=$BASE_DEL_PR ;;
-            push) sha=$(python3 -I scripts/ci/base_del_ci.py) ;;
-            *) sha= ;;
-          esac
+          sha=$(python3 -I scripts/ci/base_del_ci.py)
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - name: Clasificar rutas
         id: impacto

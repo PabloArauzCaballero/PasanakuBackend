@@ -5,6 +5,7 @@
 """
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -13,6 +14,8 @@ AQUI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(AQUI))
 import base_del_ci  # noqa: E402
 
+RAIZ = AQUI.parent.parent
+CLASIFICADOR = ("scripts/auditoria/detectar_cambios.py", "docs/Arquitectura/dependency-impact.yaml")
 IDENTIDAD = ("-c", "user.name=prueba", "-c", "user.email=prueba@example.invalid", "-c", "commit.gpgsign=false")
 
 
@@ -33,8 +36,49 @@ def corrida(sha: str, conclusion: str = "success", event: str = "push", rama: st
     return {"head_sha": sha, "conclusion": conclusion, "event": event, "head_branch": rama}
 
 
+def dispara_ios(base: str, actual: str) -> bool:
+    """Lo que decide el clasificador de verdad, con el mapa de verdad."""
+    r = subprocess.run([sys.executable, CLASIFICADOR[0], "--base", base, "--head", actual], capture_output=True, text=True)
+    return "mobile=true" in r.stdout.split() if r.returncode == 0 else True
+
+
+def casos_de_un_pr() -> list[tuple[bool, str]]:
+    git("init", "-q", "-b", "dev")
+    for archivo in CLASIFICADOR:
+        pathlib.Path(archivo).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(RAIZ / archivo, archivo)
+    al_abrir = commit("README.md")
+
+    def fusion_de_prueba(rama: str, propio: str) -> tuple[str, str]:
+        git("checkout", "-q", "-b", rama, al_abrir)
+        commit(propio)
+        git("checkout", "-q", "--detach", "dev")
+        git("merge", "-q", "--no-ff", "-m", "fusion de prueba", rama)
+        fusion = git("rev-parse", "HEAD")
+        return fusion, base_del_ci.base_del_pr(fusion, "dev")
+
+    avance = commit("apps/movil/lib/ajeno.dart")  # dev avanzo despues de abrir el PR, y toco la app
+    git("update-ref", "refs/remotes/origin/dev", avance)
+    servidor, base_servidor = fusion_de_prueba("servidor", "servicios/propio.java")
+    app, base_app = fusion_de_prueba("app", "apps/movil/lib/propio.dart")
+    git("checkout", "-q", "dev")
+    git("update-ref", "refs/remotes/origin/dev", commit("apps/movil/lib/posterior.dart"))  # y volvio a avanzar
+    return [
+        (dispara_ios(al_abrir, servidor), "el defecto: con la base congelada, un PR de servidor dispara iOS por lo de dev"),
+        (base_servidor == avance and not dispara_ios(base_servidor, servidor), "PR: lo que ya esta en dev no cuenta como propio"),
+        (base_del_ci.base_del_pr(servidor, "dev") == avance, "PR: tampoco si dev avanzo despues de armar la fusion"),
+        (dispara_ios(base_app, app), "PR: un cambio propio en la app si dispara iOS"),
+        (base_del_ci.base_del_pr(servidor, "no-existe") == "" and base_del_ci.base_del_pr(servidor, "") == "",
+         "PR: sin base calculable, corre todo"),
+    ]
+
+
 def main() -> int:
     casos = []
+    with tempfile.TemporaryDirectory() as carpeta:
+        os.chdir(carpeta)
+        casos += casos_de_un_pr()
+        os.chdir("/")
     with tempfile.TemporaryDirectory() as carpeta:
         os.chdir(carpeta)
         git("init", "-q", "-b", "dev")
@@ -73,7 +117,7 @@ def main() -> int:
             (base() == "", "sin corridas, corre todo"),
         ]
         entorno = {**os.environ, "GITHUB_API_URL": "http://127.0.0.1:9", "GITHUB_REPOSITORY": "a/b", "GH_TOKEN": "x",
-                   "GITHUB_REF_NAME": "dev", "GITHUB_SHA": docs}
+                   "GITHUB_EVENT_NAME": "push", "GITHUB_REF_NAME": "dev", "GITHUB_SHA": docs}
         r = subprocess.run([sys.executable, "-I", str(AQUI / "base_del_ci.py")], env=entorno, capture_output=True, text=True)
         casos.append((r.returncode == 0 and r.stdout.strip() == "" and "corre todo" in r.stderr,
                       "con la API caida no falla ni inventa: corre todo"))
