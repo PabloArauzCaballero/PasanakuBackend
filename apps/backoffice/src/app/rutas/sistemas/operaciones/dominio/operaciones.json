@@ -23376,7 +23376,7 @@
     "modulo": "erp",
     "cu": "CU-103",
     "proposito": "CU-103 · Registra la factura del proveedor",
-    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. La factura nace REGISTRADA y la aprueba despues otra persona (aprobarFacturaDeProveedor, R-CTB-15). Por ahora, solo en BOB.",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. La factura nace REGISTRADA y la aprueba despues otra persona (aprobarFacturaDeProveedor, R-CTB-15). Por ahora, solo en BOB. Si el mes de la emision ya cerro, conserva su fecha y cuenta en el primer mes abierto; si no hay ninguno, 422 AP-CU103-12.",
     "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `registrarFacturaDeProveedor`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -23575,7 +23575,7 @@
       {
         "codigo": "AP-CU103-01",
         "http": null,
-        "condicion": "PERIODO_CERRADO · la emision cae en un mes ya cerrado",
+        "condicion": "PERIODO_CERRADO · retirado: la factura de un mes cerrado se carga en el mes abierto",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -23797,7 +23797,7 @@
       {
         "codigo": "AP-CU103-01",
         "http": null,
-        "condicion": "PERIODO_CERRADO · la emision cae en un mes ya cerrado",
+        "condicion": "PERIODO_CERRADO · retirado: la factura de un mes cerrado se carga en el mes abierto",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -24036,7 +24036,7 @@
       {
         "codigo": "AP-CU103-01",
         "http": null,
-        "condicion": "PERIODO_CERRADO · la emision cae en un mes ya cerrado",
+        "condicion": "PERIODO_CERRADO · retirado: la factura de un mes cerrado se carga en el mes abierto",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

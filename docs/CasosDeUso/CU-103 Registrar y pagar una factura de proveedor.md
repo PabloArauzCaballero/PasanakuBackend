@@ -25,7 +25,9 @@ normas: [Ley 393 (libros y conservación), Código de Comercio, SIN]
 1. Existe el [[tercero_comercial]] emisor.
 2. Si hay [[orden_compra]] asociada, está en estado `APROBADA` o
    `RECIBIDA_PARCIAL`/`RECIBIDA_TOTAL`.
-3. El [[periodo_contable]] correspondiente a la fecha de emisión está `ABIERTO`.
+3. El [[periodo_contable]] de la fecha de emisión está `ABIERTO` o, si ya cerró, hay otro
+   abierto después. La factura conserva su fecha original y cuenta en ese mes abierto; el
+   cerrado no se reabre ni cambia. **Criterio provisional**, a confirmar con Contabilidad.
 
 ## Flujo principal
 
@@ -119,7 +121,7 @@ export const ErroresCU103 = {
 
 | Error | Cuándo se devuelve |
 | --- | --- |
-| `PERIODO_CERRADO` | La fecha de emisión cae en un período ya cerrado |
+| `PERIODO_CERRADO` | Retirado: ya no se devuelve. La factura de un mes cerrado se carga en el mes abierto |
 | `MISMO_APROBADOR_Y_PAGADOR` | `pago_a_proveedor.autorizado_por` = `factura_proveedor.aprobada_por` |
 | `FACTURA_DUPLICADA` | Ya existe una factura con el mismo `numero_factura` para ese tercero (`UQ`) |
 | `MONTO_PAGO_MAYOR_AL_SALDO` | El pago excede `saldo_pendiente`, o la factura excede lo que queda por facturar de su orden (`R-CTB-13`) |
@@ -180,8 +182,8 @@ Cuando Ana intenta autorizar también el pago de esa misma factura
 Entonces el sistema devuelve MISMO_APROBADOR_Y_PAGADOR
 
 Dado un período contable cerrado
-Cuando se intenta registrar una factura con fecha de emisión dentro de ese período
-Entonces el sistema devuelve PERIODO_CERRADO
+Cuando se registra una factura con fecha de emisión dentro de ese período
+Entonces queda cargada con su fecha original, cuenta en el primer mes abierto y el período cerrado no cambia
 
 Dada una factura en BOB
 Cuando se aprueba

@@ -124,14 +124,21 @@ public class PeriodoRepositorio {
                         f.get("fecha_fin", LocalDate.class)));
     }
 
-    /** Si hay un mes abierto que termine despues de esa fecha: ahi se asienta lo que cae en uno cerrado. */
-    public boolean hayAbiertoDespuesDe(DSLContext dsl, LocalDate fecha) {
-        return dsl.fetchOne(
+    /** El primer mes abierto que termina en esa fecha o despues: ahi entra lo que cae en uno cerrado. */
+    public Optional<Periodo> primerAbiertoDesde(DSLContext dsl, LocalDate fecha) {
+        return Optional.ofNullable(dsl.fetchOne(
                         """
-                SELECT EXISTS (SELECT 1 FROM erp.periodo_contable WHERE estado = 'ABIERTO' AND fecha_fin >= ?::date)
+                SELECT id, ejercicio_fiscal_id, mes, estado, fecha_inicio, fecha_fin FROM erp.periodo_contable
+                 WHERE estado = 'ABIERTO' AND fecha_fin >= ?::date ORDER BY fecha_inicio, id LIMIT 1
                 """,
-                        fecha)
-                .get(0, Boolean.class);
+                        fecha))
+                .map(f -> new Periodo(
+                        f.get("id", UUID.class),
+                        f.get("ejercicio_fiscal_id", UUID.class),
+                        f.get("mes", Short.class).intValue(),
+                        f.get("estado", String.class),
+                        f.get("fecha_inicio", LocalDate.class),
+                        f.get("fecha_fin", LocalDate.class)));
     }
 
     /** El periodo que contiene una fecha: es lo que dice si esa fecha admite asientos. */

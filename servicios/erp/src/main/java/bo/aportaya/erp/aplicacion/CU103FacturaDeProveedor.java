@@ -93,15 +93,8 @@ public class CU103FacturaDeProveedor {
                 TopeDeLaOrden.comprobar(ordenes, dsl, entrada);
             }
 
-            // AP-CU103-01 · R-CTB-01. Una factura con fecha dentro de un periodo cerrado
-            // cambiaria un resultado ya publicado. Se rechaza antes de escribir nada.
-            var periodo = periodos.periodoDeLaFecha(dsl, entrada.emision());
-            if (periodo.isPresent() && !"ABIERTO".equals(periodo.get().estado())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(103, 1),
-                        "El periodo %d de la fecha de emision esta cerrado."
-                                .formatted(periodo.get().mes()));
-            }
+            // R-CTB-01: la de un mes cerrado se carga igual, con su fecha, y cuenta en el mes abierto que le sigue.
+            var periodo = MesDondeAsentar.de(periodos, dsl, entrada.emision());
 
             UUID id;
             try {

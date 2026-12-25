@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor.EntradaPago;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -97,16 +96,16 @@ class CU103RechazosTest extends EscenarioDeFactura {
     @Test
     @DisplayName("rechaza por R-CTB-01")
     void rechazaRCTB01() {
-        // Una factura fechada en un periodo cerrado no entra: el mes ya se cuadro y
-        // firmo, y meterle un gasto despues invalida esa firma.
-        LocalDate enero = enPeriodo(1);
-        UUID periodoEnero = idDelPeriodo(1);
-        transaccion.execute(t -> periodoCU.cerrarPeriodo(
-                new bo.aportaya.erp.aplicacion.CU100AbrirCerrarPeriodo.EntradaCierre(periodoEnero, "Cierre"),
-                aprobador));
+        // La factura de un mes cerrado se carga, pero su asiento no entra en ese mes: el mes ya se cuadro y firmo.
+        UUID caja = fixtura.cuenta("1101-R" + anio, "ACTIVO", "DEUDORA");
+        UUID gasto = fixtura.cuenta("5101-R" + anio, "EGRESO", "DEUDORA");
+        periodoCU.cerrarPeriodo(
+                new bo.aportaya.erp.aplicacion.CU100AbrirCerrarPeriodo.EntradaCierre(idDelPeriodo(1), "Cierre"),
+                aprobador);
+        aprobada(factura("F-C01-" + anio, "300.00", enPeriodo(1)));
 
-        assertThatThrownBy(() -> aprobada(factura("F-C01-" + anio, "300.00", enero)))
-                .satisfies(e -> assertThat(raizDe(e)).contains("periodo 1 de la fecha de emision esta cerrado"));
+        assertThatThrownBy(() -> fixtura.asiento(idDelPeriodo(1), gasto, caja, "300.00", aprobador.usuarioId()))
+                .satisfies(e -> assertThat(raizDe(e)).contains("R-CTB-01"));
     }
 
     @Test

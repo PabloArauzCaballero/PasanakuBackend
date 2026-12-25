@@ -3,7 +3,6 @@ package bo.aportaya.erp;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.erp.aplicacion.CU100AbrirCerrarPeriodo.EntradaCierre;
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor.EntradaFactura;
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor.EntradaPago;
 import java.math.BigDecimal;
@@ -77,22 +76,6 @@ class CU103Test extends EscenarioDeFactura {
         assertThat(contar(
                         "SELECT count(*)::int FROM erp.pago_a_proveedor WHERE factura_proveedor_id = ?",
                         registrada.facturaId()))
-                .isZero();
-    }
-
-    @Test
-    @DisplayName(
-            "Dado un período contable cerrado · Cuando se intenta registrar una factura con fecha de emisión dentro de ese período · Entonces el sistema devuelve PERIODO_CERRADO")
-    void criterio3() {
-        UUID enero = dslFixtura
-                .fetchOne("SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id = ? AND mes = 1", ejercicioId)
-                .get(0, UUID.class);
-        transaccion.execute(t -> periodoCU.cerrarPeriodo(new EntradaCierre(enero, "Cierre"), aprobador));
-
-        // Una factura con fecha dentro de un periodo cerrado cambiaria un resultado ya
-        // publicado.
-        assertThatThrownBy(() -> aprobada(factura("5000.00", enPeriodo(1)))).hasMessageContaining("esta cerrado");
-        assertThat(contar("SELECT count(*)::int FROM erp.factura_proveedor WHERE tercero_comercial_id = ?", proveedor))
                 .isZero();
     }
 

@@ -228,7 +228,7 @@ class CU102ReconfirmarAutorTest extends EscenarioDeFactura {
     }
 
     @Test
-    @DisplayName("rechaza aprobar una factura si su mes cerró y no hay otro abierto donde asentarla")
+    @DisplayName("rechaza cargar o aprobar una factura si su mes cerró y no hay otro abierto donde asentarla")
     void sinMesAbierto() {
         // El unico ejercicio posterior a este tiene que no existir: se usa un anio mas alla de todos los de ensayo.
         UUID ejercicio = transaccion
@@ -244,6 +244,8 @@ class CU102ReconfirmarAutorTest extends EscenarioDeFactura {
                 .forEach(p -> periodoCU.cerrarPeriodo(new EntradaCierre(p.get(0, UUID.class), "Cierre"), aprobador));
 
         rechaza("AP-CU103-12", () -> aprobar(cargada.facturaId(), aprobador));
+        var otra = factura("50.00", diciembre.get("fecha_inicio", java.time.LocalDate.class));
+        rechaza("AP-CU103-12", () -> transaccion.execute(t -> facturaCU.registrar(otra, cargador)));
     }
 
     private int facturasSinAprobar(int mes) {

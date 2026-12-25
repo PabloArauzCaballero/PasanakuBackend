@@ -20,7 +20,7 @@ import { aCentavos } from './cu101-presupuestos'
  * Las tres lecturas las ve cualquiera que abra Contabilidad (cualquiera de los permisos ERP): `ver:contabilidad` del shell.
  *
  * **La regla del gate de este carril vive acá, no en la pantalla**: un período cerrado NO admite asentar. El modelo lo
- * rechaza (`AP-CU103-01 PERIODO_CERRADO`), y la interfaz tiene que decirlo antes, con el motivo a la vista.
+ * rechaza (`R-CTB-01`), y la interfaz tiene que decirlo antes, con el motivo a la vista.
  *
  * Los tipos se declaran acá como uniones de literales con la forma EXACTA del YAML (el cliente generado los expone como
  * `enum` de TypeScript, que no se comparan contra el literal que viaja en el JSON sin un cast).
