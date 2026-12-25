@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.nucleofinanciero.aplicacion.CU12TransferirSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU12TransferirSaldo.EntradaTransferencia;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo.EntradaRetencion;
+import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.EntradaReverso;
 import bo.aportaya.nucleofinanciero.aplicacion.CU40EvaluarLimites;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
@@ -74,17 +75,19 @@ class CU40HoraDeLaPazTest extends BaseDeBilletera {
         ahora = dia.atTime(LocalTime.parse(hora)).atZone(Reloj.ZONA).toInstant();
     }
 
-    private void transferir(String monto) {
-        transaccion.execute(t -> transferencias.ejecutar(
-                new EntradaTransferencia(
-                        UUID.randomUUID().toString(),
-                        deAna,
-                        deBeto,
-                        EscenarioDeRetiro.bob(monto),
-                        "Sintetica",
-                        Optional.empty(),
-                        Optional.empty()),
-                contextoDe(ana)));
+    private UUID transferir(String monto) {
+        return transaccion
+                .execute(t -> transferencias.ejecutar(
+                        new EntradaTransferencia(
+                                UUID.randomUUID().toString(),
+                                deAna,
+                                deBeto,
+                                EscenarioDeRetiro.bob(monto),
+                                "Sintetica",
+                                Optional.empty(),
+                                Optional.empty()),
+                        contextoDe(ana)))
+                .transaccionId();
     }
 
     private void noEntra(String monto) {
@@ -123,6 +126,44 @@ class CU40HoraDeLaPazTest extends BaseDeBilletera {
         transferir("500.00");
         alas(PRIMERO, "00:00");
         transferir("1000.00");
+    }
+
+    @Test
+    @DisplayName("rechaza · cambiar de nivel y volver no regala cupo: el dia suma lo movido en los dos niveles")
+    void idaYVueltaDeNivel() {
+        fixtura.limite("TRANSFERENCIA", "REFORZADA", "DIA", new BigDecimal("1000.00"), null);
+        fixtura.limite("TRANSFERENCIA", "REFORZADA", "MES", new BigDecimal("2500.00"), null);
+        alas(ULTIMO, "10:00");
+        transferir("700.00");
+        nivel("REFORZADA");
+        noEntra("300.01");
+        transferir("200.00");
+        nivel("ESTANDAR");
+        noEntra("100.01");
+        transferir("100.00");
+        noEntra("0.01");
+    }
+
+    @Test
+    @DisplayName("compensa · una transferencia reversada deja de ocupar el cupo de su dia")
+    void loReversadoNoCuenta() {
+        alas(Reloj.delSistema().hoy(), "10:00");
+        UUID transferida = transferir("1000.00");
+        noEntra("0.01");
+
+        var solicitud = transaccion.execute(t -> reversoCU.solicitar(
+                new EntradaReverso(
+                        "rev-" + transferida, transferida, "ERROR_OPERATIVO", "Transferencia hecha a otra persona"),
+                contextoDe(fixtura.usuario())));
+        transaccion.execute(t -> reversoCU.autorizar(solicitud.solicitudId(), contextoDe(fixtura.usuario())));
+
+        transferir("1000.00");
+        noEntra("0.01");
+    }
+
+    private void nivel(String cual) {
+        dslFixtura.execute(
+                "UPDATE nucleo_financiero.cuenta_billetera SET nivel_debida_diligencia = ? WHERE id = ?", cual, deAna);
     }
 
     @Test

@@ -218,7 +218,7 @@ public class CU10RecargarSaldo {
                 throw new ErrorDeNegocio(CodigoError.de(10, 5), "Esa orden de recarga ya vencio.");
             }
 
-            // Antes de escribirla en el libro: CU-40 abre la ventana con lo que el libro ya tiene.
+            // Antes de escribirla en el libro: CU-40 cuenta lo que el libro ya tiene.
             var topes = limites.exigirDentroDe(dsl, new EntradaLimites(cuenta.id(), CONCEPTO, orden.acreditado()), ctx);
             // El asiento espejo PRIMERO (apunta a la transaccion que va a existir) y la transaccion nace ya
             // enlazada: el libro es append-only, enlazarlos despues exigiria un UPDATE (regla 91.1.3).

@@ -1,4 +1,4 @@
-> **AVANCE: 8 / 8 — 100 %.**
+> **AVANCE: 9 / 9 — 100 %.**
 
 # Reporte — El tope de retiro por día y por mes frena, y todos cambian de día a la medianoche de La Paz
 
@@ -15,6 +15,7 @@
 | H1.S1.M5 | El retiro del negocio tiene el mismo freno, sobre su propia cuenta | `*CU149TopeDelRetiro*` | PASS |
 | H1.S1.M6 | Puesta al día contada; dos veces da lo mismo | `*CU11CupoDelRetiroVuelve*` | PASS |
 | H1.S1.M8 | Transferir: 19:59, 20:01 y 23:59 son el mismo día, a las 00:01 empieza otro; el mes termina a las 24:00 del último día. El día del cambio, 700 de la noche anterior y 200 de hoy cuentan una vez cada uno, en su día y en el mes | `*CU40HoraDeLaPaz*` | PASS |
+| H1.S1.M9 | De la revisión de R5: el reverso de un retiro pagado se deja escrito; lo pedido justo a las 00:00:00 cuenta en un solo día; ir a otro nivel de diligencia y volver no regala cupo al transferir, recargar ni pagar por QR | `*CU11CupoDelRetiroVuelve*`, `*CU40HoraDeLaPaz*` | PASS |
 | H1.S1.M7 | Regresión de `nucleo-financiero` y `auditoria` | cinco corredores | 0 fallas |
 
 ## A medias
@@ -44,14 +45,15 @@ ninguna
 - Al acreditar una recarga, el tope se evalúa antes de escribir en el libro y no después. El resultado es el mismo: si no entra, no se escribe nada.
 - Corregido antes de la revisión: el primer commit buscaba el límite vigente con la fecha de La Paz, y uno cargado de noche no frenaba hasta la medianoche. Tiene su prueba.
 
+- De la revisión de R5: el reverso de un retiro pagado también se deja escrito en `consumo_limite`, y el fin de la ventana es el último microsegundo del día. Antes, lo pedido justo a las 00:00:00 contaba en los dos días.
+
 ## Riesgos residuales y deuda
 - **El día del despliegue, quien ya pasó su tope no podrá retirar hasta el día o el mes siguiente.** Se cuenta antes con la consulta de `docs/operacion/cupo-de-retiros.md`.
-- Al abrir una ventana se consulta el libro de esa billetera una vez por día y por mes. No se midió con volumen.
-- La reversa de esos otros movimientos no devuelve cupo, y CU-40 lo pide. Va en un PR aparte.
-- Después de reversar un retiro ya pagado, `consumo_limite` muestra el valor viejo hasta el próximo retiro. El freno ya usa el correcto.
+- Cada movimiento consulta el libro de esa billetera para su día y su mes. No se midió con volumen.
+- Al reversar una transferencia, una recarga o un pago por QR el cupo ya vuelve, pero `consumo_limite` lo muestra recién con el próximo movimiento. El freno usa el correcto.
 
 ## Decisiones y ambigüedades
-- Lo consumido se calcula de las órdenes, en vez de sumar y restar un contador: así la devolución no se puede duplicar y los retiros anteriores cuentan solos.
+- Lo consumido se calcula de las órdenes (retiros) o del libro (lo demás), en vez de sumar y restar un contador: así la devolución no se puede duplicar y los retiros anteriores cuentan solos.
 - El importe que cuenta es el pedido, con el costo incluido, que es el que CU-40 ya comparaba.
 - Cerrar la billetera no es otra salida: exige saldo cero, así que hay que retirar antes.
 - Ambigüedades: ninguna.

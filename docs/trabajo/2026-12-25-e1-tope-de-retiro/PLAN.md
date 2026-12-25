@@ -39,4 +39,5 @@ Lo retirado **se calcula de las órdenes**, no se lleva en un contador aparte qu
 | H1.S1.M5 | El negocio | El mismo freno | `*CU149TopeDelRetiro*` | HECHO |
 | H1.S1.M6 | Puesta al día contada | Deja escrito lo consumido; dos veces da lo mismo | `*CU11CupoDelRetiroVuelve*` | HECHO |
 | H1.S1.M8 | Medianoche y fin de mes de los otros movimientos, y el día del cambio | 19:59, 20:01, 23:59, 00:01 y fin de mes; lo ya movido cuenta una vez | `*CU40HoraDeLaPaz*` | HECHO |
+| H1.S1.M9 | Lo que encontró R5: reverso anotado, medianoche exacta y cambio de nivel | Las tres con su prueba | `*CU11CupoDelRetiroVuelve*`, `*CU40HoraDeLaPaz*` | HECHO |
 | H1.S1.M7 | Regresión | 0 fallas | cinco corredores | HECHO |

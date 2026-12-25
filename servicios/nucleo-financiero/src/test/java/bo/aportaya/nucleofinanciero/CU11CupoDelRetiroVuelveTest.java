@@ -218,7 +218,24 @@ class CU11CupoDelRetiroVuelveTest extends BaseDeBilletera {
                 contextoDe(fixtura.usuario())));
         transaccion.execute(t -> reversoCU.autorizar(solicitud.solicitudId(), contextoDe(fixtura.usuario())));
 
+        assertThat(anotado("DIA", ULTIMO)).isEqualTo("0.00 en 0");
+        assertThat(anotado("MES", ULTIMO)).isEqualTo("0.00 en 0");
         pedir("1000.00");
+    }
+
+    @Test
+    @DisplayName("cuadre · un retiro pedido justo a las 00:00:00 cuenta en el dia que empieza y no en el que termina")
+    void justoAMedianoche() {
+        ahora = alas(ULTIMO.minusDays(1), "10:00");
+        UUID deAyer = pedir("300.00");
+        ahora = alas(ULTIMO, "00:00:00");
+        pedir("200.00");
+
+        rechazar(deAyer);
+
+        assertThat(anotado("DIA", ULTIMO.minusDays(1))).isEqualTo("0.00 en 0");
+        assertThat(anotado("DIA", ULTIMO)).isEqualTo("200.00 en 1");
+        assertThat(anotado("MES", ULTIMO)).isEqualTo("200.00 en 1");
     }
 
     @Test

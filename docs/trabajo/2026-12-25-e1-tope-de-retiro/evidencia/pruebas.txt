@@ -14,3 +14,15 @@ auditoria/build/test-results/integrationTest -> 120 pruebas, 0 fallas, 0 omitida
 auditoria/build/test-results/contractTest -> 0 pruebas, 0 fallas, 0 omitidas
 
 Verificadores del repo: rc=0. Sin cambios de esquema.
+
+== Correcciones de la revision de R5 (ultima version) ==
+$ ./gradlew :servicios:nucleo-financiero:{check,webTest,integrationTest,contractTest} :plataforma:comun-pruebas:testBarrido --continue
+BUILD SUCCESSFUL in 11m 1s
+nucleo-financiero/build/test-results/test -> 172 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 182 pruebas, 0 fallas, 0 omitidas
+  CU11CupoDelRetiroVuelveTest: 9 pruebas, 0 fallas
+  CU11TopeDelRetiroTest: 2 pruebas, 0 fallas
+  CU40HoraDeLaPazTest: 6 pruebas, 0 fallas
+  CU149TopeDelRetiroTest: 1 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest -> 940 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/contractTest -> 16 pruebas, 0 fallas, 0 omitidas

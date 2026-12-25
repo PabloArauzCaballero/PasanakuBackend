@@ -144,8 +144,8 @@ public class CU40EvaluarLimites {
     }
 
     /**
-     * Lo consumido en la ventana. La primera vez que se la usa se parte de lo que dice el libro, no de cero: asi, el dia en que la
-     * ventana paso de UTC a la hora de La Paz no se perdio ni se conto dos veces lo que ya se habia movido.
+     * Lo consumido en la ventana, segun el libro y no segun un contador: no lo alteran un cambio de nivel, un reverso ni el dia en
+     * que la ventana paso de UTC a la hora de La Paz. Por eso se llama antes de escribir la operacion.
      */
     private LimiteRepositorio.Consumo consumido(
             DSLContext dsl,
@@ -157,7 +157,7 @@ public class CU40EvaluarLimites {
         if (rango.inicio().equals(rango.fin())) {
             return new LimiteRepositorio.Consumo(Dinero.cero(limite.moneda()), 0);
         }
-        limites.abrirDesdeElLibro(dsl, cuentaId, limite, concepto, rango, ahora);
+        limites.escribirDesdeElLibro(dsl, cuentaId, limite, concepto, rango, ahora);
         return limites.acumuladoBloqueado(dsl, cuentaId, limite.id(), rango.inicio(), limite.moneda());
     }
 
