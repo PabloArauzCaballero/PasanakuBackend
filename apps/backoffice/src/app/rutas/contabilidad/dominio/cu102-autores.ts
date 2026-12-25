@@ -10,7 +10,7 @@ import { contextoConClave } from './contrato-erp'
  * CU-102 · Lo que se cargó antes de guardar quién lo cargaba (R-CTB-15): `listarDocumentosSinAutor` y `reconfirmarAutor`.
  * Mientras esté en la lista, sus facturas no se aprueban ni se pagan. Quien reconfirma lo decide el token, no el cuerpo.
  */
-export type TipoDeDocumento = 'PROVEEDOR' | 'ORDEN' | 'FACTURA'
+export type TipoDeDocumento = 'PROVEEDOR' | 'ORDEN' | 'FACTURA' | 'PRESUPUESTO'
 
 export type DocumentoSinAutor = { documentoTipo: TipoDeDocumento; documentoId: string; referencia: string | null; terceroRazonSocial: string }
 

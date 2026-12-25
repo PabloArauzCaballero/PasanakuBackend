@@ -71,6 +71,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU100-11': 'El mes todavía no terminó. Se cierra a partir del primer día del mes siguiente.',
   'AP-CU100-09': 'Otra persona pidió este cierre al mismo tiempo. Actualizá la pantalla para ver cómo quedó el mes.',
   'AP-CU100-10': 'Hay asientos de este año que no caen en ningún período. Abrí el período que falta y volvé a cerrar.',
+  'AP-CU101-05': 'El presupuesto lo aprueba otra persona que quien lo creó o le agregó partidas. Si es viejo, antes alguien lo tiene que reconfirmar.',
   'AP-CU101-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU102-01': 'A ese proveedor no se le puede comprar: está bloqueado, inactivo o es solo cliente.',
   'AP-CU102-02': 'Ese documento ya está registrado como cliente. Pedile a Contabilidad que lo revise.',

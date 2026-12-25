@@ -32,7 +32,7 @@ public class PresupuestoRepositorio {
         return id;
     }
 
-    public UUID crearPresupuesto(DSLContext dsl, UUID centroId, UUID ejercicioId, String nombre) {
+    public UUID crearPresupuesto(DSLContext dsl, UUID centroId, UUID ejercicioId, String nombre, UUID creadoPor) {
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("erp", "presupuesto")))
                 .set(DSL.field("id", UUID.class), id)
@@ -40,12 +40,19 @@ public class PresupuestoRepositorio {
                 .set(DSL.field("ejercicio_fiscal_id", UUID.class), ejercicioId)
                 .set(DSL.field("nombre", String.class), nombre)
                 .set(DSL.field("estado", String.class), "BORRADOR")
+                .set(DSL.field("creado_por", UUID.class), creadoPor)
                 .execute();
         return id;
     }
 
     public UUID agregarPartida(
-            DSLContext dsl, UUID presupuestoId, UUID cuentaId, UUID periodoId, BigDecimal monto, String moneda) {
+            DSLContext dsl,
+            UUID presupuestoId,
+            UUID cuentaId,
+            UUID periodoId,
+            BigDecimal monto,
+            String moneda,
+            UUID agregadaPor) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("erp", "partida_presupuestaria")))
@@ -56,6 +63,7 @@ public class PresupuestoRepositorio {
                 .set(DSL.field("monto_presupuestado", BigDecimal.class), monto)
                 .set(DSL.field("moneda", String.class), moneda)
                 .set(DSL.field("monto_ejecutado", BigDecimal.class), BigDecimal.ZERO)
+                .set(DSL.field("agregada_por", UUID.class), agregadaPor)
                 .execute();
         return id;
     }
@@ -72,6 +80,28 @@ public class PresupuestoRepositorio {
                         .execute()
                 == 1;
     }
+
+    /**
+     * Si esa persona puede aprobarlo (R-CTB-50): ni lo creo, ni lo reconfirmo, ni le agrego partidas. Sin autor conocido no
+     * se puede probar que sean dos personas. La fila queda tomada, y las partidas nuevas esperan.
+     */
+    public Optional<Autoria> autoriaBloqueada(DSLContext dsl, UUID presupuestoId, UUID persona) {
+        return dsl
+                .fetch(
+                        """
+                SELECT erp.fn_ctb_autor('PRESUPUESTO', p.id) AS autor,
+                       EXISTS (SELECT 1 FROM erp.partida_presupuestaria a
+                                WHERE a.presupuesto_id = p.id AND a.agregada_por = ?) AS agrego
+                  FROM erp.presupuesto p WHERE p.id = ? FOR UPDATE OF p
+                """,
+                        persona,
+                        presupuestoId)
+                .map(f -> new Autoria(f.get("autor", UUID.class), f.get("agrego", Boolean.class)))
+                .stream()
+                .findFirst();
+    }
+
+    public record Autoria(UUID autor, boolean agregoPartidas) {}
 
     public Optional<String> estadoDelPresupuesto(DSLContext dsl, UUID presupuestoId) {
         return dsl.select(DSL.field("estado", String.class))

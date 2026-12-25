@@ -204,6 +204,11 @@ ALTER TABLE erp.pago_a_proveedor
   ADD CONSTRAINT fk_pago_a_proveedor_factura_proveedor_id
   FOREIGN KEY (factura_proveedor_id) REFERENCES erp.factura_proveedor (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE erp.partida_presupuestaria DROP CONSTRAINT IF EXISTS fk_partida_presupuestaria_agregada_por;
+ALTER TABLE erp.partida_presupuestaria
+  ADD CONSTRAINT fk_partida_presupuestaria_agregada_por
+  FOREIGN KEY (agregada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE erp.partida_presupuestaria DROP CONSTRAINT IF EXISTS fk_partida_presupuestaria_cuenta_contable_id;
 ALTER TABLE erp.partida_presupuestaria
   ADD CONSTRAINT fk_partida_presupuestaria_cuenta_contable_id
@@ -233,6 +238,11 @@ ALTER TABLE erp.presupuesto DROP CONSTRAINT IF EXISTS fk_presupuesto_centro_cost
 ALTER TABLE erp.presupuesto
   ADD CONSTRAINT fk_presupuesto_centro_costo_id
   FOREIGN KEY (centro_costo_id) REFERENCES erp.centro_costo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE erp.presupuesto DROP CONSTRAINT IF EXISTS fk_presupuesto_creado_por;
+ALTER TABLE erp.presupuesto
+  ADD CONSTRAINT fk_presupuesto_creado_por
+  FOREIGN KEY (creado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE erp.presupuesto DROP CONSTRAINT IF EXISTS fk_presupuesto_ejercicio_fiscal_id;
 ALTER TABLE erp.presupuesto

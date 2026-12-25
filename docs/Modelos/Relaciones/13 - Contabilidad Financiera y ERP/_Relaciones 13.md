@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/13-contabilidad-financiera-y-erp
 modulo: "13 — Contabilidad Financiera y ERP"
-relaciones_fk: 51
+relaciones_fk: 53
 ---
 
 # 13 — Contabilidad Financiera y ERP · relaciones
 
-Las **51 claves foráneas** que salen de las tablas de este módulo.
+Las **53 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -53,12 +53,14 @@ Las **51 claves foráneas** que salen de las tablas de este módulo.
 | [[pago_a_proveedor.asiento_contable_id → asiento_contable]] | [[asiento_contable]] | ↗ 03 | sí |
 | [[pago_a_proveedor.autorizado_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[pago_a_proveedor.factura_proveedor_id → factura_proveedor]] | [[factura_proveedor]] | — | no |
+| [[partida_presupuestaria.agregada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[partida_presupuestaria.cuenta_contable_id → cuenta_contable]] | [[cuenta_contable]] | ↗ 03 | no |
 | [[partida_presupuestaria.periodo_contable_id → periodo_contable]] | [[periodo_contable]] | — | no |
 | [[partida_presupuestaria.presupuesto_id → presupuesto]] | [[presupuesto]] | — | no |
 | [[periodo_contable.ejercicio_fiscal_id → ejercicio_fiscal]] | [[ejercicio_fiscal]] | — | no |
 | [[presupuesto.aprobado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[presupuesto.centro_costo_id → centro_costo]] | [[centro_costo]] | — | no |
+| [[presupuesto.creado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[presupuesto.ejercicio_fiscal_id → ejercicio_fiscal]] | [[ejercicio_fiscal]] | — | no |
 | [[reconfirmacion_de_autor.reconfirmada_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[resolucion_de_anulacion.anulacion_de_documento_id → anulacion_de_documento]] | [[anulacion_de_documento]] | — | no |

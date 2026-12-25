@@ -520,7 +520,7 @@
             }
           ]
         },
-        "description": "## CU-101 · Aprueba el presupuesto y lo deja vigente\n\nExige CONTABILIDAD_ERP_PRESUPUESTO.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `aprobarPresupuesto` |\n| **Ruta** | `POST /api/v1/erp/presupuestos/{presupuestoId}/aprobacion` |\n| **Permiso** | `CONTABILIDAD_ERP_PRESUPUESTO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## CU-101 · Aprueba el presupuesto y lo deja vigente\n\nExige CONTABILIDAD_ERP_PRESUPUESTO. Lo aprueba otra persona que quien lo creo o le agrego partidas; uno de antes, sin autor, primero se reconfirma (reconfirmarAutor). Si no, 422 AP-CU101-05.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `aprobarPresupuesto` |\n| **Ruta** | `POST /api/v1/erp/presupuestos/{presupuestoId}/aprobacion` |\n| **Permiso** | `CONTABILIDAD_ERP_PRESUPUESTO` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

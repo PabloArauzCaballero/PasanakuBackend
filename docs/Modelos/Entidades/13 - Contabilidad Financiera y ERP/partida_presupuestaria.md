@@ -6,8 +6,8 @@ tabla: partida_presupuestaria
 clase: PartidaPresupuestaria
 modulo: "13 — Contabilidad Financiera y ERP"
 clave_primaria: [id]
-columnas: 7
-fk_salientes: 3
+columnas: 8
+fk_salientes: 4
 fk_entrantes: 1
 append_only: false
 ---
@@ -27,6 +27,7 @@ append_only: false
 | `monto_presupuestado` | DECIMAL(14,2) | — | no | CK: > 0 |
 | `moneda` | CHAR(3) | — | no | — |
 | `monto_ejecutado` | DECIMAL(14,2) | — | no | — |
+| `agregada_por` | UUID | FK | sí | FK, NULL |
 
 ## Reglas del catálogo
 
@@ -40,6 +41,7 @@ append_only: false
 
 | Columna | Referencia a | Módulo | Opcional | Relación |
 | --- | --- | :-: | :-: | --- |
+| `agregada_por` | [[usuario]] | ↗ 01 | sí | [[partida_presupuestaria.agregada_por → usuario]] |
 | `cuenta_contable_id` | [[cuenta_contable]] | ↗ 03 | no | [[partida_presupuestaria.cuenta_contable_id → cuenta_contable]] |
 | `periodo_contable_id` | [[periodo_contable]] | 13 | no | [[partida_presupuestaria.periodo_contable_id → periodo_contable]] |
 | `presupuesto_id` | [[presupuesto]] | 13 | no | [[partida_presupuestaria.presupuesto_id → presupuesto]] |
@@ -52,7 +54,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[cuenta_contable]] · [[ejecucion_presupuestaria]] · [[periodo_contable]] · [[presupuesto]]
+[[cuenta_contable]] · [[ejecucion_presupuestaria]] · [[periodo_contable]] · [[presupuesto]] · [[usuario]]
 
 ## Ver también
 
