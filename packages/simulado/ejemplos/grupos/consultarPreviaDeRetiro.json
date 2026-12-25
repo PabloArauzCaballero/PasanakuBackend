@@ -9,7 +9,7 @@
       "cuerpo": {
         "posicion": "ACREEDORA",
         "momento": "AL_INSTANTE",
-        "aDevolver": {
+        "montoADevolver": {
           "monto": "4.44",
           "moneda": "BOB"
         },
@@ -21,7 +21,7 @@
       "cuerpo": {
         "posicion": "ACREEDORA",
         "momento": "AL_INSTANTE",
-        "aDevolver": {
+        "montoADevolver": {
           "monto": "0.00",
           "moneda": "BOB"
         },
@@ -33,7 +33,7 @@
       "cuerpo": {
         "posicion": "ACREEDORA",
         "momento": "AL_INSTANTE",
-        "aDevolver": {
+        "montoADevolver": {
           "monto": "4.44",
           "moneda": "BOB"
         },

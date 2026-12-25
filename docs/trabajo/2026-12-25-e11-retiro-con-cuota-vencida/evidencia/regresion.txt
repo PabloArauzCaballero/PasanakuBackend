@@ -1,15 +1,16 @@
 $ ./gradlew :servicios:{grupos,aportes}:{check,webTest,testBarrido,integrationTest,contractTest}
 grupos contractTest 10 fallos 0 salteadas 0 2026-12-25T10:50:04.857Z
-grupos integrationTest 439 fallos 0 salteadas 0 2026-12-25T10:51:27Z
+grupos integrationTest 441 fallos 0 salteadas 0 2026-12-25T11:33:08Z
 grupos test 154 fallos 0 salteadas 0 2026-12-25T10:48:12.457Z
 grupos testBarrido 2 fallos 0 salteadas 0 2026-12-25T10:48:31.884Z
-grupos webTest 237 fallos 0 salteadas 0 2026-12-25T10:48:30.005Z
+grupos webTest 239 fallos 0 salteadas 0 2026-12-25T11:33:47Z
 aportes contractTest 6 fallos 0 salteadas 0 2026-12-25T10:51:40.886Z
 aportes integrationTest 380 fallos 0 salteadas 0 2026-12-25T10:53:19Z
 aportes test 130 fallos 0 salteadas 0 2026-12-25T10:53:38.334Z
 aportes testBarrido 4 fallos 0 salteadas 0 2026-12-25T10:53:45.527Z
 aportes webTest 154 fallos 0 salteadas 0 2026-12-25T10:47:29.138Z
-BUILD SUCCESSFUL (los dos). La regresión completa corrió antes de cambiar solo el título de una prueba; después se repitieron las dirigidas.
+nucleo-financiero contractTest 16, integrationTest 927, test 172, testBarrido 4, webTest 186: 0 fallos, 0 salteadas (2026-12-25T11:41Z)
+BUILD SUCCESSFUL (los tres)
 
 Mutaciones, una por control, y qué prueba la detecta:
 CU21CuotasDelRetiradoTest > Dado quien tiene una cuota que venció ayer y otra que vence hoy · Cuando se pregunta qué tiene vencido · Entonces figura la de ayer, aunque esté en gracia, y no la de hoy FAILED
