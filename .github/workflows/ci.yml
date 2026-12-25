@@ -299,8 +299,9 @@ jobs:
         run: |
           cd sql && $PSQL -f aplicar.sql && cd ..
           $PSQL -f sql/50_verificacion/verificaciones.sql
-          $PSQL -f sql/50_verificacion/prueba_humo.sql | tee humo.txt
-          grep -q "FALLA" humo.txt && exit 1 || true
+          python3 scripts/ci/revisar_humo.py --self-test
+          $PSQL -f sql/50_verificacion/prueba_humo.sql > humo.txt 2> humo.err || { cat humo.err; exit 1; }
+          python3 scripts/ci/revisar_humo.py humo.txt humo.err
 
       - name: 8 · semillas minimas DOS veces — mismo estado, sin duplicados
         run: |

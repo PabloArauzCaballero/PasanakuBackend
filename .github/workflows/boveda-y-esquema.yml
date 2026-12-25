@@ -139,16 +139,10 @@ jobs:
           psql -q -c "ALTER DATABASE aportaya SET app.entorno = 'dev'"
           psql -v ON_ERROR_STOP=1 -q -f sql/61_dev/sembrar_dev.sql
 
-      - name: Prueba de humo — cero FALLA
+      - name: Prueba de humo — cada comprobación declarada da OK
         run: |
-          psql -q -f sql/50_verificacion/prueba_humo.sql > /tmp/humo.txt
-          fallas=$(grep -c 'FALLA' /tmp/humo.txt || true)
-          oks=$(grep -c 'OK' /tmp/humo.txt || true)
-          echo "prueba de humo: $oks OK, $fallas FALLA"
-          if [ "$fallas" -ne 0 ]; then
-            grep 'FALLA' /tmp/humo.txt
-            exit 1
-          fi
+          psql -q -f sql/50_verificacion/prueba_humo.sql > /tmp/humo.txt 2> /tmp/humo.err || { cat /tmp/humo.err; exit 1; }
+          python3 scripts/ci/revisar_humo.py /tmp/humo.txt /tmp/humo.err
 
       - name: Las cuentas de dev existen y tienen hash real
         run: |
