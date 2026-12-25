@@ -168,6 +168,19 @@ Simulación del contrato de E1 (regla 65), en tres niveles:
 | H7.S1.M8 | Anotar la operación al pedir el código, no al mandarla | Matar la app en el instante del pago no pierde la marca (código escrito a los 8 s) | `flutter test test/billetera/operacion_en_duda_test.dart` → PASS · `evidencia/stack-real.txt` | HECHO |
 | H7.S1.M9 | El logo reserva su alto (pedido de la orquestadora) | Lo de abajo no se mueve al cargar la imagen | `flutter test test/widget/logo_aporteo_reserva_alto_test.dart` en `packages/diseno_flutter` → PASS · capturas de portada e ingreso | HECHO |
 
+### H7.S2 — Pedido del 2026-12-25 03:33 (orquestadora)
+**CA:** Dado un pago que ya salió, cuando la persona intenta otro del mismo importe a los pocos minutos, entonces la app se lo muestra y le pide confirmar que es otro. **DoD:** ver filas · **Estado:** HECHO
+Supuestos: ventana de 10 minutos (el pedido dice «los últimos minutos»). Los movimientos no dicen a quién: se compara importe y moneda; el destino se pidió a E1.
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H7.S2.M1 | Aviso de pago igual reciente antes de pagar o transferir | Con un débito igual hace minutos se pide confirmar; si no se pudo mirar, se dice | `flutter test test/billetera/pago_igual_reciente_test.dart` → PASS | HECHO |
+| H7.S2.M2 | Transferir en las acciones de Inicio, cuatro iguales; Aportar queda en su tarjeta | Las cuatro a la vista en 320, 360, 768 y 1280 y al 200 % | `flutter test test/billetera/acciones_de_inicio_test.dart` → PASS | HECHO |
+| H7.S2.M3 | `CampoOTP` se anuncia habilitado, con su valor y su error | El lector de pantalla puede escribir | `flutter test test/widget/campo_otp_semantica_test.dart` en `packages/diseno_flutter` → PASS | HECHO |
+| H7.S2.M4 | Matar la app durante un retiro | Se sabe cómo quedó y no se retira dos veces sin aviso | corte real, `evidencia/stack-real.txt` | HECHO |
+| H7.S2.M5 | Repetir el recorrido con #976 y #991, sin parche, y el corte a los 3 s | Ningún segundo pago sin aviso | `evidencia/stack-real.txt` | HECHO |
+| H7.S2.M6 | `HundidoAlTocar`: soltar después de desmontarse (apareció en la regresión; ya existía) | No usa una animación liberada | `flutter test test/widget/hundido_al_tocar_desmontado_test.dart` en `packages/diseno_flutter` → PASS | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
