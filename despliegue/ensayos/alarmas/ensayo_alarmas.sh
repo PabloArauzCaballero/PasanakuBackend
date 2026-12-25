@@ -80,7 +80,15 @@ SELECT uuid_in(md5('s2:' || r.codigo)::cstring), r.id, 'GLOBAL', uuid_in(md5('s2
   FROM identidad.rol r WHERE r.codigo IN ('TESORERIA','OFICIAL_CUMPLIMIENTO','SOPORTE','RESPONSABLE_SEGURIDAD');
 SQL
 
-paso "F1 todo en orden: no debe sonar nada"
+paso "F1 todo en orden: no debe sonar nada (una operacion anterior a la vigencia de los umbrales es un dato, no una alarma)"
+sql <<'SQL'
+BEGIN;
+SET LOCAL session_replication_role = replica;
+INSERT INTO cumplimiento.operacion_evaluada_uif (transaccion_id, secuencia, usuario_id, tipo_transaccion, concepto_operacion, monto, moneda, fecha_operacion, ocurrida_en, estado, registrada_en)
+SELECT uuid_in(md5('s2:tx-anterior')::cstring), 900001, uuid_in(md5('s2:persona')::cstring), 'RECARGA', 'CARGA_BILLETERA', 100, 'BOB', min(vigente_desde) - 1, min(vigente_desde) - 1, 'PENDIENTE_UMBRAL', now() - interval '10 hours'
+  FROM catalogo.umbral_reporte_uif WHERE activo;
+COMMIT;
+SQL
 alarmas; RC=$?
 [ "$RC" = 0 ] && echo "   OK rc=0" || falla "F1: con todo en orden la salida debia ser 0 y fue $RC"
 

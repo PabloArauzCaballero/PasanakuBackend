@@ -102,8 +102,8 @@ reintenta. Servicio apagado: al encenderlo toma todo lo que esperó. Mientras ta
 - La lista de eventos retirados creció: también salieron los de PEP, límites, perfil, caso y alerta, que nadie escuchaba.
 
 ## Riesgos residuales
-- Los umbrales rigen desde el día en que se siembra la base. Una operación anterior queda pendiente de medir y la alarma la
-  cuenta hasta que Cumplimiento defina la fecha.
+- La alarma cuenta lo que falta medir desde que rigen los umbrales. Lo anterior se muestra aparte, con la fecha, como dato. Esa
+  fecha es provisoria en TEST (la de la siembra); en producción la fija Cumplimiento y sin umbral vigente el servicio no arranca.
 - La cotización a dólares todavía se carga a mano; sin ella la operación se completa y queda pendiente.
 - Una operación que llega tarde puede sumar un registro a los que ya había. Nunca quita uno.
 

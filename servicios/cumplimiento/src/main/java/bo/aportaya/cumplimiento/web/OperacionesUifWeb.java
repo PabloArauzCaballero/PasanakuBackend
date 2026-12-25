@@ -61,6 +61,8 @@ class OperacionesUifWeb {
         var salida = new ControlDeOperaciones();
         salida.setDesde(c.desde());
         salida.setHasta(c.hasta());
+        salida.setVigenciaDesde(c.vigenciaDesde().orElse(null));
+        salida.setTotalAnteriores(c.totalAnteriores());
         salida.setTotalSinFormulario(c.totalSinFormulario());
         salida.setTotalSinMedir(c.totalSinMedir());
         salida.setSinFormulario(c.sinFormulario().stream()

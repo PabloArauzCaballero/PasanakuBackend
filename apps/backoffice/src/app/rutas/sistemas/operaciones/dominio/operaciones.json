@@ -16304,7 +16304,7 @@
     "modulo": "cumplimiento",
     "cu": null,
     "proposito": "Formularios que faltan y operaciones que no se pudieron medir",
-    "explicacionNegocio": "Compara lo que debia generar formulario con lo generado (R-UIF-21) en los ultimos dias configurados, y lista lo que sigue sin medir (R-UIF-20). Los totales son de todo lo revisado; cada lista trae las 50 primeras. No nombra personas ni importes. Exige OPERACIONES_RELEVANTES_VER.",
+    "explicacionNegocio": "Compara lo que debia generar formulario con lo generado (R-UIF-21) en los ultimos dias configurados, y lista lo que sigue sin medir (R-UIF-20) desde que rigen los umbrales; lo anterior solo se cuenta. Los totales son de todo lo revisado; cada lista trae las 50 primeras. No nombra personas ni importes. Exige OPERACIONES_RELEVANTES_VER.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `consultarControlDeOperaciones`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -16356,6 +16356,20 @@
           "descripcion": "Campo hasta de la operación"
         },
         {
+          "nombre": "vigenciaDesde",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Desde que dia rige el primer umbral activo; null si no hay ninguno."
+        },
+        {
+          "nombre": "totalAnteriores",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Operaciones sin medir anteriores a `vigenciaDesde`. Es un dato; no cuentan como falla del control."
+        },
+        {
           "nombre": "totalSinFormulario",
           "tipo": "integer",
           "requerido": true,
@@ -16389,6 +16403,8 @@
     "payloadRespuesta": {
       "desde": "2026-10-20",
       "hasta": "2026-10-20",
+      "vigenciaDesde": "2026-10-20",
+      "totalAnteriores": 0,
       "totalSinFormulario": 0,
       "totalSinMedir": 0,
       "sinFormulario": [

@@ -15,7 +15,9 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -192,6 +194,19 @@ class FormulariosDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
         puestaAlDia().ejecutar();
         assertThat(control("BACKOFFICE").totalSinMedir()).isZero();
         assertThat(control("BACKOFFICE").totalSinFormulario()).isZero();
+    }
+
+    @Test
+    @DisplayName("lo anterior a la vigencia de los umbrales se cuenta aparte, con la fecha, y no como falla")
+    void anterioresALaVigencia() {
+        LocalDate vigencia = control("BACKOFFICE").vigenciaDesde().orElseThrow();
+        UUID vieja = confirmar(
+                "RECARGA", "9000.00", "USD", vigencia.minusDays(1).atTime(12, 0).atOffset(ZoneOffset.UTC));
+        avisar(vieja);
+        assertThat(estado(vieja)).isEqualTo("PENDIENTE_UMBRAL");
+        assertThat(control("BACKOFFICE").totalAnteriores()).isEqualTo(1);
+        assertThat(control("BACKOFFICE").totalSinMedir()).isZero();
+        assertThat(control("BACKOFFICE").sinMedir()).isEmpty();
     }
 
     @Test

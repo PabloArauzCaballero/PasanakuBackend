@@ -18,7 +18,7 @@ const fila = (n: number, cambios: object) => ({
   monto: { monto: '7000.00', moneda: 'BOB' }, montoUsd: usd('1005.75'), acumuladoUsd: usd('1005.75'), umbralUsd: usd('1000.00'), periodo: '2026-12', fechaOperacion: '2026-12-01T16:00:00Z', registradaEn: '2026-12-01T16:00:05Z', declaracion: 'PENDIENTE', ...cambios,
 })
 const PAGINA = { items: [fila(1, {}), fila(2, { formulario: 'ROG-03', inciso: 'c', concepto: 'ELECTRONICA', acumulada: false, monto: usd('2500.00'), acumuladoUsd: usd('2500.00'), declaracion: 'NO_CORRESPONDE' }), fila(3, { concepto: 'RETIRO_BILLETERA', declaracion: 'DECLARADA' })] }
-const AL_DIA = { desde: '2026-11-20', hasta: '2026-12-25', totalSinFormulario: 0, totalSinMedir: 0, sinFormulario: [], sinMedir: [] }
+const AL_DIA = { desde: '2026-11-20', hasta: '2026-12-25', vigenciaDesde: '2026-11-25', totalAnteriores: 3, totalSinFormulario: 0, totalSinMedir: 0, sinFormulario: [], sinMedir: [] }
 const INCOMPLETO = { ...AL_DIA, totalSinFormulario: 1, totalSinMedir: 1, sinFormulario: [{ transaccionId: id(201), formulario: 'ROG-03', fechaOperacion: '2026-12-02' }], sinMedir: [{ transaccionId: id(202), motivo: 'PENDIENTE_TIPO_CAMBIO', moneda: 'BOB', fechaOperacion: '2026-12-03', recibidaEn: '2026-12-03T12:00:00Z' }] }
 const ERROR = { codigo: 'AP-CU41-05', mensaje: 'x', trazaId: 'traza-visual' }
 const ESTADOS = [

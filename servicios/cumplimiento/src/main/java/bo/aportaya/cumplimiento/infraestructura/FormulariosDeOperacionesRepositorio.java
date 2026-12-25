@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
@@ -96,15 +97,34 @@ public class FormulariosDeOperacionesRepositorio {
                         r.get("total", Integer.class)));
     }
 
-    /** Las recibidas que no se pudieron medir (R-UIF-20), de la mas vieja a la mas nueva. */
-    public List<SinMedir> sinMedir(DSLContext dsl, int limite) {
+    /** Desde que dia rige el primer umbral activo: lo anterior no tenia con que medirse. */
+    public Optional<LocalDate> vigenciaDesde(DSLContext dsl) {
+        return Optional.ofNullable(
+                dsl.fetchOne("SELECT min(vigente_desde) AS desde FROM catalogo.umbral_reporte_uif WHERE activo")
+                        .get("desde", LocalDate.class));
+    }
+
+    /** Las sin medir anteriores a la vigencia: son un dato, no una falla del control. */
+    public int anterioresALaVigencia(DSLContext dsl, LocalDate vigencia) {
+        return dsl.fetchOne(
+                        """
+                        SELECT count(*)::int FROM cumplimiento.operacion_evaluada_uif
+                         WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL') AND fecha_operacion < ?::date
+                        """,
+                        vigencia)
+                .get(0, Integer.class);
+    }
+
+    /** Las recibidas desde {@code vigencia} que no se pudieron medir (R-UIF-20), de la mas vieja a la mas nueva. */
+    public List<SinMedir> sinMedir(DSLContext dsl, LocalDate vigencia, int limite) {
         return dsl.fetch(
                         """
                         SELECT transaccion_id, estado, moneda, fecha_operacion, registrada_en, count(*) OVER () AS total
                           FROM cumplimiento.operacion_evaluada_uif
-                         WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL')
+                         WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL') AND fecha_operacion >= ?::date
                          ORDER BY registrada_en, transaccion_id LIMIT ?
                         """,
+                        vigencia,
                         limite)
                 .map(r -> new SinMedir(
                         r.get("transaccion_id", UUID.class),

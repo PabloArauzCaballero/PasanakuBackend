@@ -8,13 +8,14 @@ permiso. No se copia a un chat, un ticket ni un correo, y no se habla del tema c
 
 ## Síntomas
 
-La evidencia trae tres conteos:
+La evidencia trae la fecha desde la que rigen los umbrales (`umbrales_desde`) y estos conteos:
 
 | Motivo | Qué significa |
 |---|---|
 | `sin_registro` | Una operación medida debía dejar registro (CU-41 o CU-42) y no lo tiene |
 | `sin_medir` | Una operación sigue pendiente: falta la cotización de esa moneda o no regía ningún umbral ese día |
 | `sin_recibir` | Una operación confirmada en el libro no llegó a cumplimiento |
+| `anteriores_informativo` | Sin medir y anteriores a esa fecha. Es un dato: no hace sonar la alarma |
 
 La operación de la persona ya se completó en los tres casos: esto no frena ni deshace dinero.
 
@@ -44,7 +45,7 @@ La operación de la persona ya se completó en los tres casos: esto no frena ni 
 
 ```bash
 python despliegue/alertas/evaluar_alarmas.py --psql "<comando psql>" --registro alarmas.jsonl
-# ALR-07 RESUELTA: los tres conteos en cero
+# ALR-07 RESUELTA: sin_registro, sin_medir y sin_recibir en cero
 ```
 
 ## Escalamiento

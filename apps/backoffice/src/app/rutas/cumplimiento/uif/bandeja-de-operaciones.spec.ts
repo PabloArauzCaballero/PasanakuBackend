@@ -26,7 +26,7 @@ const FORMULARIO = {
   registradaEn: '2026-12-01T16:00:05Z',
   declaracion: 'PENDIENTE',
 }
-const AL_DIA = { desde: '2026-11-20', hasta: '2026-12-25', totalSinFormulario: 0, totalSinMedir: 0, sinFormulario: [], sinMedir: [] }
+const AL_DIA = { desde: '2026-11-20', hasta: '2026-12-25', vigenciaDesde: '2026-11-25', totalAnteriores: 3, totalSinFormulario: 0, totalSinMedir: 0, sinFormulario: [], sinMedir: [] }
 const INCOMPLETO = {
   ...AL_DIA,
   totalSinFormulario: 1,
@@ -44,7 +44,7 @@ describe('BandejaDeOperaciones · CU-41 y CU-42', () => {
     await asentar(fixture)
     expect(filasDe<FormularioDeOperacion>(fixture)).toHaveLength(1)
     const texto = textoDe(fixture)
-    for (const esperado of ['****beef', 'Bs 7.000,00', 'Carga', 'Sumando la ventana', 'Pendiente', 'Información reservada', 'Al día.']) expect(texto).toContain(esperado)
+    for (const esperado of ['****beef', 'Bs 7.000,00', 'Carga', 'Sumando la ventana', 'Pendiente', 'Información reservada', 'Al día.', 'Los umbrales rigen desde el', '3 operaciones anteriores quedaron sin medir']) expect(texto).toContain(esperado)
     http.verify()
   })
 

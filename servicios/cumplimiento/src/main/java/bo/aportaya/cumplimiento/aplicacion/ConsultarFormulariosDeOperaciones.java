@@ -96,10 +96,15 @@ public class ConsultarFormulariosDeOperaciones {
         LocalDate desde = hasta.minusDays(diasRevisados);
         return datos.conContexto(ctx, dsl -> {
             var sinFormulario = operaciones.sinFormulario(dsl, desde, hasta, DETALLE_DEL_CONTROL);
-            var sinMedir = operaciones.sinMedir(dsl, DETALLE_DEL_CONTROL);
+            Optional<LocalDate> vigencia = operaciones.vigenciaDesde(dsl);
+            // Sin ningun umbral activo no hay «antes»: todo lo que no se midio cuenta como falla.
+            LocalDate corte = vigencia.orElse(LocalDate.EPOCH);
+            var sinMedir = operaciones.sinMedir(dsl, corte, DETALLE_DEL_CONTROL);
             return new Control(
                     desde,
                     hasta,
+                    vigencia,
+                    operaciones.anterioresALaVigencia(dsl, corte),
                     sinFormulario.isEmpty() ? 0 : sinFormulario.getFirst().total(),
                     sinMedir.isEmpty() ? 0 : sinMedir.getFirst().total(),
                     sinFormulario,
@@ -122,6 +127,8 @@ public class ConsultarFormulariosDeOperaciones {
     public record Control(
             LocalDate desde,
             LocalDate hasta,
+            Optional<LocalDate> vigenciaDesde,
+            int totalAnteriores,
             int totalSinFormulario,
             int totalSinMedir,
             List<SinFormulario> sinFormulario,

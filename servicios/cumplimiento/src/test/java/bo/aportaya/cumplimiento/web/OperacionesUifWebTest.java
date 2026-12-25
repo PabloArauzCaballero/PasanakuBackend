@@ -98,12 +98,16 @@ class OperacionesUifWebTest {
                 .thenReturn(new Control(
                         LocalDate.of(2026, 11, 1),
                         LocalDate.of(2026, 12, 1),
+                        Optional.of(LocalDate.of(2026, 11, 15)),
+                        4,
                         0,
                         1,
                         List.of(),
                         List.of(new SinMedir(ID, "PENDIENTE_TIPO_CAMBIO", "BOB", LocalDate.of(2026, 11, 30), EN, 1))));
         mvc.perform(get(CONTROL).with(oficial()))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.vigenciaDesde").value("2026-11-15"))
+                .andExpect(jsonPath("$.totalAnteriores").value(4))
                 .andExpect(jsonPath("$.totalSinMedir").value(1))
                 .andExpect(jsonPath("$.sinMedir[0].motivo").value("PENDIENTE_TIPO_CAMBIO"))
                 .andExpect(jsonPath("$.sinMedir[0].monto").doesNotExist());

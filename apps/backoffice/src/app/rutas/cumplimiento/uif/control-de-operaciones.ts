@@ -29,6 +29,9 @@ const T = textosOperaciones.control
         @case ('error') { <ap-estado-de-error [titulo]="t.error" [mensaje]="c.error.mensaje" [trazaId]="c.error.trazaId" (reintentar)="actualizar.emit()" /> }
         @case ('listo') {
           @if (alDia()) { <ap-alerta tono="ok">{{ t.alDia(dia(c.control.desde), dia(c.control.hasta)) }}</ap-alerta> }
+          @if (c.control.vigenciaDesde; as desde) {
+            <p>{{ t.vigencia(dia(desde)) }} @if (c.control.totalAnteriores > 0) { {{ t.anteriores(c.control.totalAnteriores) }} }</p>
+          }
           @if (c.control.totalSinFormulario > 0) {
             <ap-alerta tono="error" [titulo]="t.sinFormulario(c.control.totalSinFormulario)">{{ t.explicacionSinFormulario }}</ap-alerta>
             <ul [attr.aria-label]="t.sinFormulario(c.control.totalSinFormulario)">

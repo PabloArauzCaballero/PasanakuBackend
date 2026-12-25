@@ -954,7 +954,7 @@ paths:
       summary: Formularios que faltan y operaciones que no se pudieron medir
       description: >-
         Compara lo que debia generar formulario con lo generado (R-UIF-21) en los ultimos dias configurados, y lista lo que
-        sigue sin medir (R-UIF-20). Los totales son de todo lo revisado; cada lista trae las 50 primeras. No nombra personas
+        sigue sin medir (R-UIF-20) desde que rigen los umbrales; lo anterior solo se cuenta. Los totales son de todo lo revisado; cada lista trae las 50 primeras. No nombra personas
         ni importes. Exige OPERACIONES_RELEVANTES_VER.
       responses:
         '200':
@@ -1949,10 +1949,19 @@ components:
     ControlDeOperaciones:
       type: object
       additionalProperties: false
-      required: [desde, hasta, totalSinFormulario, totalSinMedir, sinFormulario, sinMedir]
+      required: [desde, hasta, vigenciaDesde, totalAnteriores, totalSinFormulario, totalSinMedir, sinFormulario, sinMedir]
       properties:
         desde: { type: string, format: date }
         hasta: { type: string, format: date }
+        vigenciaDesde:
+          type: string
+          format: date
+          nullable: true
+          description: Desde que dia rige el primer umbral activo; null si no hay ninguno.
+        totalAnteriores:
+          type: integer
+          minimum: 0
+          description: Operaciones sin medir anteriores a `vigenciaDesde`. Es un dato; no cuentan como falla del control.
         totalSinFormulario: { type: integer, minimum: 0 }
         totalSinMedir: { type: integer, minimum: 0 }
         sinFormulario:

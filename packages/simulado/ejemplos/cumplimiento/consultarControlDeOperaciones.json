@@ -9,6 +9,8 @@
       "cuerpo": {
         "desde": "2026-01-15",
         "hasta": "2026-01-15",
+        "vigenciaDesde": "2026-01-15",
+        "totalAnteriores": 0,
         "totalSinFormulario": 0,
         "totalSinMedir": 0,
         "sinFormulario": [
@@ -34,6 +36,8 @@
       "cuerpo": {
         "desde": "2026-01-15",
         "hasta": "2026-01-15",
+        "vigenciaDesde": "2026-01-15",
+        "totalAnteriores": 0,
         "totalSinFormulario": 0,
         "totalSinMedir": 0,
         "sinFormulario": [],
@@ -45,6 +49,8 @@
       "cuerpo": {
         "desde": "2026-01-15",
         "hasta": "2026-01-15",
+        "vigenciaDesde": "2026-01-15",
+        "totalAnteriores": 0,
         "totalSinFormulario": 0,
         "totalSinMedir": 0,
         "sinFormulario": [

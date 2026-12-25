@@ -111,7 +111,8 @@ reglas:
     descripcion: >-
       El control de operaciones de cumplimiento esta incompleto: falta un registro que correspondia, hay operaciones sin
       medir desde hace mas de :uif_pendiente_horas horas, u operaciones confirmadas que no llegaron en
-      :uif_sin_recibir_minutos minutos. La evidencia son conteos por motivo y nunca nombra una persona ni una operacion: el
+      :uif_sin_recibir_minutos minutos. Sin medir cuenta solo desde que rigen los umbrales (`umbrales_desde`); lo anterior va
+      aparte, como dato. La evidencia son conteos por motivo y nunca nombra una persona ni una operacion: el
       detalle solo se ve en cumplimiento, con su permiso.
     severidad: CRITICA
     responsable_rol: OFICIAL_CUMPLIMIENTO
@@ -122,22 +123,29 @@ reglas:
       SELECT (SELECT count(*) FROM cumplimiento.fn_uif_formularios_faltantes(current_date - :uif_dias, current_date))
            + (SELECT count(*) FROM cumplimiento.operacion_evaluada_uif
              WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL')
-               AND registrada_en < now() - make_interval(hours => :uif_pendiente_horas))
+               AND registrada_en < now() - make_interval(hours => :uif_pendiente_horas)
+               AND fecha_operacion >= (SELECT coalesce(min(vigente_desde), '-infinity') FROM catalogo.umbral_reporte_uif WHERE activo))
            + (SELECT count(*) FROM nucleo_financiero.transaccion_billetera t
              WHERE t.estado = 'APLICADA' AND t.registrada_en >= current_date - :uif_dias
                AND t.registrada_en < now() - make_interval(mins => :uif_sin_recibir_minutos)
                AND NOT EXISTS (SELECT 1 FROM cumplimiento.operacion_evaluada_uif o WHERE o.transaccion_id = t.id))
     evidencia: |
-      SELECT 'sin_registro' AS motivo, (SELECT count(*) FROM cumplimiento.fn_uif_formularios_faltantes(current_date - :uif_dias, current_date)) AS cuantas
+      SELECT 'sin_registro' AS motivo, (SELECT count(*) FROM cumplimiento.fn_uif_formularios_faltantes(current_date - :uif_dias, current_date)) AS cuantas,
+             (SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo) AS umbrales_desde
       UNION ALL
       SELECT 'sin_medir', (SELECT count(*) FROM cumplimiento.operacion_evaluada_uif
              WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL')
-               AND registrada_en < now() - make_interval(hours => :uif_pendiente_horas))
+               AND registrada_en < now() - make_interval(hours => :uif_pendiente_horas)
+               AND fecha_operacion >= (SELECT coalesce(min(vigente_desde), '-infinity') FROM catalogo.umbral_reporte_uif WHERE activo)), (SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo)
       UNION ALL
       SELECT 'sin_recibir', (SELECT count(*) FROM nucleo_financiero.transaccion_billetera t
              WHERE t.estado = 'APLICADA' AND t.registrada_en >= current_date - :uif_dias
                AND t.registrada_en < now() - make_interval(mins => :uif_sin_recibir_minutos)
-               AND NOT EXISTS (SELECT 1 FROM cumplimiento.operacion_evaluada_uif o WHERE o.transaccion_id = t.id))
+               AND NOT EXISTS (SELECT 1 FROM cumplimiento.operacion_evaluada_uif o WHERE o.transaccion_id = t.id)), (SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo)
+      UNION ALL
+      SELECT 'anteriores_informativo', (SELECT count(*) FROM cumplimiento.operacion_evaluada_uif
+             WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL')
+               AND fecha_operacion < (SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo)), (SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo)
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
