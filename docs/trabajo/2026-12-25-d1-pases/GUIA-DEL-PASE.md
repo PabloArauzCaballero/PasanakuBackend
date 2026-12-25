@@ -3,7 +3,7 @@
 Para la persona que tiene acceso al servidor y a Coolify. Se sigue de arriba abajo. **Si un paso no da lo que dice «Tiene que
 salir», no seguir**: ir a «Si algo sale mal».
 
-- `test` recibió #1001 y #1132 el 25/12, y a las 21:28 UTC también #1167, el tramo 1 (`fc3963287`). **Que esté fusionado no quiere decir que esté desplegado:** el paso «Qué versión corre hoy TEST» lo averigua, y la guía sirve para los dos casos. Hay buen indicio de que ya corre: #1183 describe, visto en TEST, un rechazo que solo existe en esa versión. **Esta guía es para el pase siguiente**, con lo que `dev` sumó después. Para desplegar #1001 vale su propia
+- `test` recibió #1001 y #1132 el 25/12; a las 21:28 UTC, #1167, el tramo 1 (`fc3963287`); y a las 23:13 UTC, #1183 (`3e2d52360`), el pago con saldo de quien está en muchos grupos. **Que esté fusionado no quiere decir que esté desplegado:** el paso «Qué versión corre hoy TEST» lo averigua, y la guía sirve para los dos casos. Hay buen indicio de que ya corre: #1183 describe, visto en TEST, un rechazo que solo existe en esa versión. **Esta guía es para el pase siguiente**, con lo que `dev` sumó después. Para desplegar #1001 vale su propia
   guía (`docs/trabajo/2026-12-24-pase-test/GUIA-PASE.md`); las diferencias entre las dos están al final.
 - Se ensayó en Docker, no en el servidor. Lo no ensayado está dicho al final.
 - El respaldo contiene datos personales: no sacarlo del servidor.
@@ -105,7 +105,7 @@ Si dice `PARAR`, bajar en este orden y volver a medir. **Nunca `identidad` ni la
 2. Detener la web pública (`aportaya-web`) hasta terminar.
 3. Si no alcanza, **no empezar** y avisar: hace falta más memoria en el servidor. No bajar el tope de ningún servicio que mueve dinero.
 
-**Qué versión corre hoy TEST.** Puede ser la de antes de #1001, la de #1001, la de #1132 o la del tramo 1 (#1167). Hay que anotarla, porque es a la que se vuelve si algo falla:
+**Qué versión corre hoy TEST.** Puede ser la de antes de #1001, la de #1001, la de #1132 la del tramo 1 (#1167) o la de #1183. Hay que anotarla, porque es a la que se vuelve si algo falla:
 
 ```bash
 { cut -c1-9 ultimo-construido; grep 'listo en' logs/autodespliegue.log | tail -1; cat ultimo-fallido esquema-adelantado 2>/dev/null; } | tee respaldos/version-antes-del-pase.txt
@@ -118,8 +118,33 @@ sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registra
 | `e74ddb1b6`, y `true` / `false` / `false` | #1001 desplegado, y #1132 todavía no | Seguir. #1132 no cambia la base |
 | `e0e600dbc`, y `true` / `false` / `false` | #1001 y #1132 desplegados | Seguir |
 | `fc3963287`, y `true` / `true` / `false` | El tramo 1 (#1167) desplegado | Seguir. A esa versión se vuelve si algo falla: el respaldo del paso 4 ya la incluye |
-| Otra más nueva que `fc3963287` | Entró otro PR a `test`, por ejemplo #1183 | **Parar** y avisar: hay que repetir la comparación con el pase y cambiar el commit del paso 4 |
+| `3e2d52360`, y `true` / `true` / `false` | #1183 desplegado, encima del tramo 1. No cambia la base ni las variables | Seguir, con la comprobación de abajo |
+| Otra más nueva que `3e2d52360` | Entró otro PR a `test` | **Parar** y avisar: hay que repetir la comparación con el pase y cambiar el commit del paso 4 |
 | Cualquier otra combinación | Un despliegue quedó a medias | **Parar** y avisar: la base y el código no son de la misma versión |
+
+**Que los dos servicios de #1183 hayan quedado arriba.** El cambio está en `aportes` y en `nucleo-financiero`. Solo lee:
+
+```bash
+dos_arriba() {
+  local mal=0 s c v
+  v=$(cut -c1-9 ultimo-construido); [ "$v" = 3e2d52360 ] || { echo "todavia no: lo desplegado es $v"; mal=1; }
+  for s in nucleo-financiero aportes; do
+    c=$(docker ps --format '{{.Names}}' | grep "^$s-" | head -1); [ -n "$c" ] || { echo "$s: no esta corriendo"; mal=1; continue; }
+    [ "$(docker inspect -f '{{.Image}}' "$c")" = "$(docker image inspect -f '{{.Id}}' "aportaya/$s:test")" ] && echo "$s: corre la imagen construida" || { echo "$s: corre OTRA imagen"; mal=1; }
+    [ "$(docker inspect -f '{{.State.Health.Status}}' "$c")" = healthy ] && echo "$s: sano" || { echo "$s: no esta sano"; mal=1; }
+  done
+  [ $mal = 0 ] && echo SEGUIR || echo ESPERAR
+}
+dos_arriba
+```
+
+El despliegue construye todo primero y recién después reemplaza, así que las dos versiones conviven unos minutos. Mientras tanto (leído en el código, no ejecutado):
+
+- **`aportes` nuevo con `nucleo-financiero` viejo:** el viejo no conoce la pregunta corta y contesta como siempre. Quien está en muchos grupos sigue viendo `AP-CU21-15` al pagar la cuota con saldo. El rechazo es antes de cobrar: no se mueve plata.
+- **`aportes` viejo con `nucleo-financiero` nuevo:** todo como antes.
+- Al reemplazarse cada uno, la entrada puede contestar `503` uno o dos minutos.
+
+Si a los 15 minutos de `listo en 3e2d523` sigue en `ESPERAR`, avisar con lo que muestra. Después, una persona de prueba con muchos grupos paga una cuota con saldo: tiene que salir.
 
 **Que #1001 esté desplegado de verdad.** Solo lee:
 
@@ -155,6 +180,7 @@ piezas() {
   mira "evaluador de alarmas (E6, #1164)" docker-compose.coolify.yml '^  alarmas:'
   mira "reembolsos solo de la billetera (E5, condicion 38)" servicios/aportes/src/main/resources/application.yml 'REEMBOLSO_DE_OTROS_CANALES_HABILITADO:false'
   mira "pago con saldo sin cadena (#1183, llevado a dev)" servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/clientes/SaldoDeQuienPagaPorHttp.java 'soloLibro=true'
+  mira "pago con saldo sin cadena, del otro lado (#1184)" servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/BilleteraController.java 'saldos\.soloLibro\('
   mira "aviso de version nueva (#1049)" apps/movil/lib/dominio/verificacion_contrato.dart "versionDeContratoCompilada = '2'"
   [ $f = 0 ] && echo SEGUIR || echo "PARAR: no empezar el pase y avisar a la orquestadora"
 }
@@ -973,7 +999,7 @@ alguien lo mata a la fuerza, la copia queda, con datos reales: al volver a corre
 Y que `test` sea todavía el que se comparó con el pase. Si se movió, hay cambios que esta guía no conoce:
 
 ```bash
-git -C repo fetch -q origin test && [ "$(git -C repo rev-parse FETCH_HEAD)" = fc396328709de88ac1f16b0eaf630baa60f8c0d8 ] && echo SEGUIR || echo "PARAR: test cambio, avisar para repetir la comparacion"
+git -C repo fetch -q origin test && [ "$(git -C repo rev-parse FETCH_HEAD)" = 3e2d5236074d70c747ea2ab940d099901398ee36 ] && echo SEGUIR || echo "PARAR: test cambio, avisar para repetir la comparacion"
 ```
 
 El despliegue también se corta solo, sin escribir nada, si falta ese permiso. Se mira antes para no descubrirlo con TEST ya cerrado.

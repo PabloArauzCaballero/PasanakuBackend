@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 61 / 65 — 93,8 %.** Hoy no se puede fusionar: 229 de las 255 condiciones siguen abiertas.
+> **AVANCE: 61 / 65 — 93,8 %.** Hoy no se puede fusionar: 233 de las 259 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h16` (#1054), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -84,6 +84,10 @@ La primera ida **falló** por dos errores de mis guiones, no del producto: `iden
 ### `test` cambió a las 21:28 UTC
 
 #1167 llevó a `test` el tramo 1 (`fc3963287`). No se sabe desde acá si se desplegó. La guía reconoce las dos situaciones. T1 ensayó los datos con `dev` 9c52b00de desde las dos versiones: ninguna fila perdida, sin deriva, el mayor cuadra, la vuelta atrás deja la base igual, y los dos caminos terminan en el mismo esquema y las mismas filas en 546 tablas (`evidencia/ensayo-datos-desde-fc3963287-t1.txt`). Son datos sintéticos: no dicen nada de filas raras que pueda haber en TEST. Con los servicios, T1 confirmó que `fc3963287` no levanta sin la cuenta de `aportes`: caen 14 de 17 (`evidencia/servicios-fc3963287-t1.txt`). Con las cuentas, levantan los 18. Sin `RETIRO_DESEMBOLSO_MODO`, todo retiro se rechaza sin apartar plata, y registrar la cuenta de cobro pide un código que esa app no manda: los dos hallazgos que había hecho leyendo, confirmados.
+
+### `test` cambió otra vez a las 23:13 UTC
+
+#1183 llevó `test` a `3e2d52360`. Son 14 archivos: ninguno de base, de compose ni de despliegue, así que el ensayo de datos desde `fc3963287` sigue valiendo. El código del cambio es igual al de #1184, salvo seis archivos generados o de contrato, que en `dev` tienen otra versión, y `BilleteraController.java`. Al armar el pase va lo de `dev`.
 
 ### Ensayo de datos con `dev` 7dffa87c8, corrido por T1
 

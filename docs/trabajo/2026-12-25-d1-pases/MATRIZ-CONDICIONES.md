@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 255: 1 cerrada, 25 preparadas, 229 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 259: 1 cerrada, 25 preparadas, 233 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -264,6 +264,10 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 250 | Los plazos de una compra se cumplen solos, probado con el reloj adelantado | Abierta | No lo reproduje | E1, E3, R1, R7 | TEST |
 | 251 | Un negocio con la billetera bloqueada no recibe compras nuevas | Abierta | No lo reproduje | E3, E1, R1 | Producción |
 | 252 | Suspender a un negocio, entre dos personas y con descargo | Abierta | No lo reproduje | por repartir, R4 | Producción |
+| 253 | Alcance de las consultas del organizador, con prueba negativa | Abierta | No lo reproduje | E12, R5, R4 | Producción |
+| 254 | El negocio puede reclamar antes de los 7 días y el dinero queda frenado hasta que se resuelve | Abierta | No lo reproduje | E3, E1, E4, E5, R1, R2 | Producción |
+| 255 | La declaración de cargo público no se duplica y se puede ver la ya hecha | Abierta | No lo reproduje | E4, R4 | Producción |
+| 256 | Los filtros por estado de reportes, alarmas y trabajos usan estados que existen, con prueba | Abierta | No lo reproduje | E6, R6 | Producción |
 
 ## Fuera de la lista, y también frena
 
