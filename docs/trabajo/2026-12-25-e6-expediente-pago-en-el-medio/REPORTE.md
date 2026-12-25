@@ -1,4 +1,4 @@
-> **AVANCE: 3 / 3 — 100 %.**
+> **AVANCE: 5 / 5 — 100 %.**
 
 # Reporte — No dejar acusado a quien pagó mientras se le abría el expediente
 
@@ -11,6 +11,8 @@
 | H1.S1.M1 | Si el pago entra mientras se abre, el expediente queda anulado; si `aportes` se cae en ese momento, el reintento termina la revisión | `CU25AvisoViejoTest` | PASS |
 | H1.S1.M2 | Con saldo pero sin días de mora (cuota reprogramada) no se abre | ídem | PASS |
 | H1.S1.M3 | Un expediente anulado por error nuestro no cuenta como reincidencia | ídem | PASS |
+| H1.S2.M1 | `aportes` contesta los días de mora reales: antes decía 0 de toda cuota vencida, y ningún expediente automático se habría abierto | `CU25DiasDeMoraQueLeeGarantiaTest` | PASS |
+| H1.S2.M2 | Una respuesta que se contradice (en mora, con saldo, 0 días) se reintenta | `ObligacionesEnMoraPorHttpTest` | PASS |
 
 ## A medias
 Ninguna.
@@ -23,7 +25,11 @@ Ninguna.
 Contra dev 9c52b00de, sin el arreglo:
   ✗ el pago entra entre la pregunta y la apertura   expected: 0 but was: 1
   ✗ la cuota se reprogramó                          expected: 0 but was: 1
-Con el arreglo, garantia: unidad 168/0 · web 98/0 · integración 282/0 · contratos y barrido 0
+P1 de la revisión, con la lectura vieja de `dias_mora`:
+  ✗ la cuota que la corrida diaria pasó a mora tiene un día de mora   expected: 1 but was: 0
+Con el arreglo:
+  aportes:  unidad 132/0 · web 154/0 · integración 421/0 · contratos 6/0 · barrido 4/0
+  garantia: unidad 168/0 · web 98/0 · integración 282/0 · contratos 8/0 · barrido 2/0
 ```
 Artifact de capturas: ninguno, sin cambio visual.
 
@@ -35,11 +41,13 @@ Artifact de capturas: ninguno, sin cambio visual.
 - El recorrido con `aportes` y Kafka reales.
 
 ## Desvíos del plan
-Ninguno.
+- La subtarea H1.S2 se agregó por la revisión: la columna `dias_mora` nace en 0 y nadie la actualiza. También corrige la declaración manual, que anotaba 0 días.
 
 ## Riesgos residuales
 - La persona pudo recibir el aviso de «expediente abierto» y no recibe uno de «anulado»; en la app lo ve cerrado. Para antes de PRODUCCIÓN.
 - Los avisos consumidos antes de este cambio no se revisan.
+- El reporte `CARTERA_EN_MORA` (semilla 19) también lee `dias_mora` y filtra por `VENCIDA`, un estado que no existe: sale siempre vacío, como si nadie estuviera en mora. Ya pasa en `dev` y `auditoria` lo ofrece. Fuera de alcance: no se tocó.
+- Los expedientes manuales declarados antes de este cambio quedaron con 0 días de mora. No se tocan.
 - Un expediente anulado ocupa el lugar de esa cuota: no se abre otro automático por ella.
 
 ## Decisiones y ambigüedades

@@ -20,3 +20,13 @@
 | H1.S1.M1 | Volver a preguntar después de abrir, con marca durable | Anulado si se pagó; el reintento termina la revisión si `aportes` se cae | `:servicios:garantia:integrationTest --tests '*CU25AvisoViejo*'` → verde | HECHO |
 | H1.S1.M2 | No abrir sin días de mora | Cuota reprogramada: ningún expediente | ídem | HECHO |
 | H1.S1.M3 | El anulado no es reincidencia | `expedientesPreviosDe` da 0 | ídem | HECHO |
+
+### H1.S2 — Que haya días de mora de verdad (P1 de la revisión)
+**CA:** Dada una cuota que la corrida diaria pasó a mora, cuando `garantia` pregunta, entonces `aportes` contesta los días reales y el expediente se abre.
+**DoD:** suites de `aportes` y `garantia` en verde.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | `aportes` cuenta los días al contestar | 1 el día siguiente a la gracia, 20 a los 20 días, 0 sin mora | `:servicios:aportes:integrationTest --tests '*CU25DiasDeMora*'` → verde | HECHO |
+| H1.S2.M2 | `garantia` no lee como «ya no se debe» una respuesta que se contradice | En mora, con saldo y 0 días: sin respuesta | `:servicios:garantia:test --tests '*ObligacionesEnMoraPorHttp*'` → verde | HECHO |
