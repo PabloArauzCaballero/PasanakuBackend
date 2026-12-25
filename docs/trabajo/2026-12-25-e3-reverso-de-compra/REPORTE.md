@@ -46,12 +46,12 @@ ninguna dentro de este plan
 
 ## Evidencia
 ```text
-sobre la unión con #977 (bca126579):
-publicidad: integrationTest 379 · webTest 206 · test 130 · contractTest 17 · testBarrido 2, fallos 0
-cumplimiento: integrationTest 428 · webTest 138 · test 49 · testBarrido 2, fallos 0
-contratos de todos los servicios, comun-web y barrido general: en verde
-esquema: SIN DERIVA desde dev, test y bca126579 (77314 objetos) · semillas dos veces: filas 1321 -> 1321
+sobre la unión con #977 (9f85a84bc):
+publicidad: integrationTest 388 · webTest 206 · test 130 · contractTest 17 · testBarrido 2, fallos 0
 tarifas: integrationTest 227 · webTest 114 · test 83 · testBarrido 2, fallos 0
+cumplimiento 428 · 138 · 49 · 2, identidad 534 · 243 · 272 · 3 y notificaciones 266 · 63 · 167 · 2, fallos 0
+contratos de todos los servicios, comun-web y barrido general: en verde · verificar_rol_real: salida 0
+esquema: SIN DERIVA desde dev (b5a47bbe8) y test (77315 objetos) · semillas dos veces: filas 1504 -> 1504
 portal, sobre la unión con #977 (9f85a84bc): 162 passed (Vitest) · 62 passed (Playwright)
 aplicar.sql dos veces: salida 0 y 0 · verificar_boveda, criterios, seguridad, matriz_negativa, narrativas: salida 0
 ```
