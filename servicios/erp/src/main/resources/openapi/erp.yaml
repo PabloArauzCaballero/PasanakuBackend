@@ -106,7 +106,7 @@
 openapi: 3.1.0
 info:
   title: erp
-  version: 1.1.0
+  version: 1.1.1
   description: >-
     Servicio erp. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -904,7 +904,7 @@ paths:
     post:
       operationId: generarEstadoFinanciero
       summary: CU-106 · Genera el balance o el estado de resultados del mes
-      description: Exige CONTABILIDAD_ERP_REPORTES.
+      description: Exige CONTABILIDAD_ERP_ESTADOS_GENERAR; descargar uno ya generado exige CONTABILIDAD_ERP_REPORTES.
       parameters:
         - $ref: '#/components/parameters/PeriodoId'
         - $ref: '#/components/parameters/ClaveIdempotencia'

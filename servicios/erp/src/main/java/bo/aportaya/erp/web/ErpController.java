@@ -251,7 +251,7 @@ public class ErpController extends FacturasDeProveedorController {
     // ------------------------------------------------------------------ CU-106 --
 
     @Override
-    @Permiso("CONTABILIDAD_ERP_REPORTES")
+    @Permiso("CONTABILIDAD_ERP_ESTADOS_GENERAR")
     public ResponseEntity<SalidaEstadoFinanciero> generarEstadoFinanciero(
             UUID periodoId, UUID idempotencyKey, EntradaEstadoFinanciero cuerpo) {
         Traza.marcarCasoDeUso("CU-106", cuerpo.getTipo().getValue());

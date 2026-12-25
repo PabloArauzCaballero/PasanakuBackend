@@ -88,6 +88,9 @@ export const ErroresCU106 = {
 canónico con la misma función que lo selló, recalcula el SHA-256 y solo entrega si coincide; la
 cabecera `X-Hash-Contenido` repite el hash. El cliente compara, no recalcula.
 
+**Quién.** Generar exige `CONTABILIDAD_ERP_ESTADOS_GENERAR` (Contabilidad). Auditoría conserva
+`CONTABILIDAD_ERP_REPORTES`: descarga lo ya generado y no genera. Falta un listado de los generados.
+
 ## Descomposición atómica
 
 | Nivel | Pieza | Responsabilidad |

@@ -568,7 +568,7 @@
         },
         {
           "codigo": "CONTABILIDAD_ERP_REPORTES",
-          "descripcion": "Generar y consultar estados financieros",
+          "descripcion": "Ver y descargar estados financieros",
           "recurso": "estado_financiero_generado",
           "accion": "LEER",
           "requiere_mfa": false,
@@ -1354,6 +1354,15 @@
           "descripcion": "Emitir una notificación a una persona (CU-80)",
           "recurso": "notificacion",
           "accion": "EMITIR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
+          "codigo": "CONTABILIDAD_ERP_ESTADOS_GENERAR",
+          "descripcion": "Generar un estado financiero sellado; leerlos es otro permiso (CU-106)",
+          "recurso": "estado_financiero_generado",
+          "accion": "GENERAR",
           "requiere_mfa": false,
           "nivel_riesgo": "MEDIO",
           "exige_motivo": false
@@ -4587,6 +4596,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "NOTIFICACION_EMITIR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "CONTABILIDAD"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONTABILIDAD_ERP_ESTADOS_GENERAR"
           }
         }
       ]

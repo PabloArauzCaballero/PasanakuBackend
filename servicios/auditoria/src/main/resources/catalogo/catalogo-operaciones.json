@@ -26583,7 +26583,7 @@
     "modulo": "erp",
     "cu": "CU-106",
     "proposito": "CU-106 · Genera el balance o el estado de resultados del mes",
-    "explicacionNegocio": "Exige CONTABILIDAD_ERP_REPORTES.",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_ESTADOS_GENERAR; descargar uno ya generado exige CONTABILIDAD_ERP_REPORTES.",
     "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `generarEstadoFinanciero`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",

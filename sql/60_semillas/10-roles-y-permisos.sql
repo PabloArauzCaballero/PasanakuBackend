@@ -72,7 +72,7 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR', 'Registrar y aprobar facturas de proveedor', 'factura_proveedor', 'APROBAR', TRUE, 'ALTO', TRUE),
   ('CONTABILIDAD_ERP_PAGAR', 'Autorizar el pago de una factura de proveedor', 'pago_a_proveedor', 'AUTORIZAR', TRUE, 'CRITICO', TRUE),
   ('CONTABILIDAD_ERP_PRESUPUESTO', 'Crear y aprobar presupuestos por centro de costo', 'presupuesto', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
-  ('CONTABILIDAD_ERP_REPORTES', 'Generar y consultar estados financieros', 'estado_financiero_generado', 'LEER', FALSE, 'BAJO', FALSE),
+  ('CONTABILIDAD_ERP_REPORTES', 'Ver y descargar estados financieros', 'estado_financiero_generado', 'LEER', FALSE, 'BAJO', FALSE),
   ('CUMPLIMIENTO_ALERTAS', 'Ver y tratar alertas de monitoreo', 'alerta_monitoreo_lft', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('CUMPLIMIENTO_CASOS', 'Abrir y consultar casos de investigación; el analista es el operador autenticado', 'caso_investigacion_lft', 'GESTIONAR', FALSE, 'ALTO', TRUE),
   ('CUMPLIMIENTO_CASOS_DECIDIR', 'Decidir un caso LFT como revisor distinto del analista', 'caso_investigacion_lft', 'DECIDIR', FALSE, 'ALTO', TRUE),
@@ -159,7 +159,8 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('RIESGO_OPERATIVO_REGISTRAR', 'Registrar un evento de riesgo operativo y una prueba de continuidad (CU-55, CU-56)', 'evento_riesgo_operativo', 'REGISTRAR', FALSE, 'MEDIO', TRUE),
   ('RIESGO_ALERTA_RESOLVER', 'Evaluar el riesgo y cerrar una alerta temprana con su resultado (CU-97)', 'alerta_riesgo', 'RESOLVER', FALSE, 'MEDIO', TRUE),
   ('REPUTACION_CORREGIR', 'Compensar un evento de reputación mal registrado y revocar una insignia', 'evento_reputacion', 'CORREGIR', FALSE, 'MEDIO', TRUE),
-  ('NOTIFICACION_EMITIR', 'Emitir una notificación a una persona (CU-80)', 'notificacion', 'EMITIR', FALSE, 'MEDIO', FALSE)
+  ('NOTIFICACION_EMITIR', 'Emitir una notificación a una persona (CU-80)', 'notificacion', 'EMITIR', FALSE, 'MEDIO', FALSE),
+  ('CONTABILIDAD_ERP_ESTADOS_GENERAR', 'Generar un estado financiero sellado; leerlos es otro permiso (CU-106)', 'estado_financiero_generado', 'GENERAR', FALSE, 'MEDIO', FALSE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
 
@@ -486,7 +487,8 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'SOPORTE'), (SELECT id FROM permiso WHERE codigo = 'REPUTACION_CORREGIR')),
   ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'REPUTACION_CORREGIR')),
   ((SELECT id FROM rol WHERE codigo = 'SOPORTE'), (SELECT id FROM permiso WHERE codigo = 'NOTIFICACION_EMITIR')),
-  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'NOTIFICACION_EMITIR'))
+  ((SELECT id FROM rol WHERE codigo = 'SUPPORT_AGENT'), (SELECT id FROM permiso WHERE codigo = 'NOTIFICACION_EMITIR')),
+  ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_ESTADOS_GENERAR'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).
