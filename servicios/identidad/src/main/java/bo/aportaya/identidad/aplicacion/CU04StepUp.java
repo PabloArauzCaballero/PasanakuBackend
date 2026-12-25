@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador;
 import bo.aportaya.identidad.dominio.LigaduraDeRetiro;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
@@ -21,6 +22,8 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -48,8 +51,9 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class CU04StepUp {
-    private static final Set<String> PROPOSITOS =
-            Set.of("RETIRO", "PAGO_QR", "TRANSFERENCIA", "COMPRA", "CAMBIO_CUENTA", "ADMIN");
+    private static final Set<String> PROPOSITOS = Stream.concat(
+                    LigaduraDeRetiro.PROPOSITOS.stream(), Stream.of("CAMBIO_CUENTA", "ADMIN"))
+            .collect(Collectors.toUnmodifiableSet());
     private static final Duration VIDA_DEL_DESAFIO = Duration.ofMinutes(5);
     /** Contrato: {@code exp - iat <= PT5M}. Una configuracion mas larga no arranca (regla 90.3.4). */
     static final Duration VIGENCIA_MAXIMA_DE_LA_EVIDENCIA = Duration.ofMinutes(5);
@@ -67,6 +71,7 @@ public class CU04StepUp {
     private final CorreoDeAccesoRepositorio correos;
     private final FactorPorCorreoDeOperador correoDeOperador;
     private final UsuarioRepositorio usuarios = new UsuarioRepositorio();
+    private final CodigoDeConfirmacion codigos;
 
     public CU04StepUp(
             Datos datos,
@@ -118,6 +123,7 @@ public class CU04StepUp {
         this.datos = datos;
         this.accesos = accesos;
         this.desafio = desafio;
+        this.codigos = new CodigoDeConfirmacion(datos, accesos, correos, desafio);
         this.emisor = emisor;
         if (vigenciaDeLaEvidencia == null
                 || vigenciaDeLaEvidencia.isZero()
@@ -131,18 +137,21 @@ public class CU04StepUp {
     }
 
     /** v1: el desafio sin atadura (convivencia). */
+    @ConTurno
     @Transactional
     public Desafio abrir(String proposito, ContextoSesion ctx) {
         return abrir(proposito, Optional.empty(), Optional.empty(), ctx);
     }
 
     /** v2: con atadura, la evidencia que salga confirma ese acto, ese recurso y ese monto, y nada mas. */
+    @ConTurno
     @Transactional
     public Desafio abrir(String proposito, Optional<AtaduraDeEvidencia> atadura, ContextoSesion ctx) {
         return abrir(proposito, atadura, Optional.empty(), ctx);
     }
 
     /** F1.L4.M17: con ligadura, la evidencia de un retiro confirma ESE retiro (cuenta, destino, monto, moneda y clave). */
+    @ConTurno
     @Transactional
     public Desafio abrir(
             String proposito,
@@ -152,6 +161,7 @@ public class CU04StepUp {
         if (!PROPOSITOS.contains(proposito)) {
             throw new ErrorDeNegocio(CodigoError.de(4, 8), "Ese proposito no admite segundo factor.");
         }
+        EsperaTrasRecuperarClave.exigirCumplida(datos, accesos, proposito, enfriamientoDelFactor, reloj.ahora(), ctx);
         if (atadura.isPresent() && !AtaduraDeEvidencia.PROPOSITO.equals(proposito)) {
             throw new ErrorDeNegocio(
                     AtaduraDeEvidencia.ATADURA_INVALIDA,
@@ -174,12 +184,8 @@ public class CU04StepUp {
         EsperaTrasReinscribir.exigirCumplida(datos, accesos, enfriamientoDelFactor, ahora, ctx);
         // F1.L4.M16: una sola resolucion de factor y de entrega para el login y el step-up. Antes el step-up llamaba la
         // sobrecarga SIN destino y el titular nunca recibia el codigo por correo.
-        String destino = "CORREO".equals(tipo)
-                ? datos.conContexto(ctx, dsl -> correos.correoVerificadoDe(dsl, ctx.usuarioId()))
-                        .orElse(null)
-                : null;
         UUID id = "CORREO".equals(tipo)
-                ? desafio.emitir(ctx.usuarioId(), tipo, destino)
+                ? codigos.mandar(ligadura.isPresent(), ctx)
                 : desafio.emitir(ctx.usuarioId(), tipo);
         Instant vence = ahora.plus(VIDA_DEL_DESAFIO);
         // La politica de fila de desafio_step_up solo admite al sistema: la persona no lee ni escribe sus desafios. Lo
@@ -224,6 +230,7 @@ public class CU04StepUp {
      * {@code noRollbackFor}: el desafio se consume en el PRIMER intento aunque el codigo sea malo. Si el rechazo deshiciera
      * esa escritura, un codigo equivocado dejaria el desafio vivo y la fuerza bruta podria reintentar sobre el mismo.
      */
+    @ConTurno
     @Transactional(noRollbackFor = ErrorDeNegocio.class)
     public Evidencia verificar(UUID desafioId, String valor, ContextoSesion ctx) {
         // Un solo uso, acierte o no: reintentar sobre el mismo desafio es lo que la fuerza bruta necesita. REV-13 B3:
@@ -235,6 +242,9 @@ public class CU04StepUp {
                                 dsl, () -> desafios.consumir(dsl, desafioId, ctx.usuarioId(), reloj.ahora())))
                 .orElseThrow(
                         () -> new ErrorDeNegocio(CodigoError.de(4, 8), "Ese desafio ya se uso, vencio o no es tuyo."));
+        // Tambien al cerrar: un desafio abierto antes de recuperar la clave no firma nada despues.
+        EsperaTrasRecuperarClave.exigirCumplida(
+                datos, accesos, a.proposito(), enfriamientoDelFactor, reloj.ahora(), ctx);
         if (!desafio.validar(ctx.usuarioId(), a.tipoDeFactor(), valor)) {
             throw new ErrorDeNegocio(CodigoError.de(4, 4), "Ese codigo ya no sirve. Pedi uno nuevo.");
         }
@@ -244,7 +254,7 @@ public class CU04StepUp {
                 desafioId,
                 amr(a.tipoDeFactor()),
                 vigenciaDeLaEvidencia,
-                audiencia,
+                LigaduraDeRetiro.audienciaDe(a.proposito(), audiencia),
                 a.atadura(),
                 a.huellaDeLigadura());
         UUID jti = jtiDe(emitida.token());

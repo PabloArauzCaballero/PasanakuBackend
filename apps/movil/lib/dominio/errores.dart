@@ -11,7 +11,7 @@ export 'contexto_de_error.dart';
 
 export 'error_de_red.dart';
 
-export 'errores_catalogados.dart' show campoDelDetalle;
+export 'errores_catalogados.dart' show campoDelDetalle, desdeDelDetalle;
 
 const Map<String, String> _catalogo = {
   'AP-CU01-01':
@@ -51,6 +51,8 @@ const Map<String, String> _catalogo = {
   'AP-CU04-08': 'No pudimos mantener tu sesión. Volvé a entrar.',
   'AP-CU04-09':
       'No pudimos enviar el código al correo verificado. Esperá un minuto y volvé a pedirlo.',
+  'AP-CU04-16':
+      'Hay mucha gente entrando a la vez. Esperá unos segundos y probá de nuevo.',
   // CU-20 · crear grupo: rechazos de negocio explicables, no «algo salió mal» (carril H3, TEST real).
   'AP-CU20-01':
       'Todavía no hay una tarifa vigente para crear grupos. Probá más adelante.',
@@ -101,12 +103,15 @@ String mensajeDe(
   int? estado,
   ContextoErrorApi contexto = ContextoErrorApi.general,
   String? campoDelServidor,
+  DateTime? desde,
 }) {
   if (codigo == 'AP-CU01-03' && campoDelServidor != null) {
     final porCampo = cuentaYaExistePorCampo[campoDelServidor];
     if (porCampo != null) return porCampo;
   }
   if (contexto == ContextoErrorApi.verificacionCorreo) {
+    final tope = topeDeCodigosDelAlta(codigo, desde);
+    if (tope != null) return tope;
     final mensajeCorreo = switch (codigo) {
       'AP-CU01-07' =>
         'No pudimos enviar un código al correo. Verificá la dirección e intentá de nuevo.',
@@ -154,11 +159,13 @@ class ErrorDeApi implements Exception, ErrorPresentable {
     required this.estado,
     this.contexto = ContextoErrorApi.general,
     this.campoDelServidor,
+    DateTime? desde,
   }) : mensaje = mensajeDe(
          codigo,
          estado: estado,
          contexto: contexto,
          campoDelServidor: campoDelServidor,
+         desde: desde,
        );
 
   final String codigo;

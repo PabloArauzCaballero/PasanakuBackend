@@ -127,8 +127,7 @@ public class LibroPorHttp implements LibroDelTitular {
 
     @Override
     public void liberar(UUID retencionId, String clave) {
-        enviar(post(
-                "/billetera/retenciones/" + retencionId + "/cierre", clave, Map.of("desenlace", "LIBERADA"), false));
+        enviar(post("/billetera/retenciones/" + retencionId + "/cierre", clave, Map.of("desenlace", "LIBERADA"), true));
     }
 
     @Override
@@ -176,9 +175,9 @@ public class LibroPorHttp implements LibroDelTitular {
     }
 
     /**
-     * Quien firma la llamada. Debitar la inversion y acreditar el rescate mueven plata hacia y
-     * desde la custodia: el libro las acepta SOLO con identidad de servicio, nunca con el token de
-     * una persona (que ademas no existe cuando las reintenta el reloj). Sin credencial de servicio
+     * Quien firma la llamada. Liberar lo apartado, debitar la inversion y acreditar el rescate los
+     * decide este servicio y no la persona: el libro los acepta SOLO con identidad de servicio, nunca
+     * con el token de una persona (que ademas no existe cuando las reintenta el reloj). Sin credencial de servicio
      * configurada no se intenta: falla cerrado. El resto de las operaciones lleva el token de quien
      * pregunta, como en los demas clientes, y si no hay sesion (un reintento del reloj) la
      * credencial de servicio, si esta configurada. El valor de la credencial no se registra jamas.
@@ -195,7 +194,8 @@ public class LibroPorHttp implements LibroDelTitular {
         var delServicio = credencial.vigente();
         if (delServicio.isEmpty()) {
             if (soloServicio) {
-                throw new LibroNoDisponible("No hay credencial de servicio para mover plata hacia o desde la custodia");
+                throw new LibroNoDisponible(
+                        "No hay credencial de servicio para liberar, debitar o acreditar una inversion");
             }
             return null;
         }

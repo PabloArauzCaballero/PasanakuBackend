@@ -66,7 +66,7 @@ class CU04StepUpPorPropositoTest extends BaseDeReplicasDeIdentidad {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"RETIRO", "PAGO_QR", "TRANSFERENCIA", "COMPRA"})
+    @ValueSource(strings = {"RETIRO", "PAGO_QR", "TRANSFERENCIA", "COMPRA", "CUENTA_DESTINO"})
     @DisplayName(
             "rls · con svc_identidad la evidencia sale con su proposito y con la huella del pacto, y sirve una vez")
     void cadaActoConSuProposito(String proposito) throws Exception {
@@ -89,6 +89,9 @@ class CU04StepUpPorPropositoTest extends BaseDeReplicasDeIdentidad {
         assertThat(claims.getStringClaim("proposito")).isEqualTo(proposito);
         assertThat(claims.getStringClaim("ligadura")).isEqualTo(ligadura.huella());
         assertThat(claims.getSubject()).isEqualTo(usuario.toString());
+        // Cada servicio verifica lo suyo: una evidencia para uno no entra en otro.
+        assertThat(claims.getAudience())
+                .containsExactly(vector.path("audiencia").asText("aportaya-nucleo-financiero"));
         assertThatThrownBy(() -> comoServicio(() -> identidad.stepUp().verificar(desafio.id(), codigo, como(usuario))))
                 .isInstanceOf(ErrorDeNegocio.class);
     }
@@ -99,7 +102,7 @@ class CU04StepUpPorPropositoTest extends BaseDeReplicasDeIdentidad {
         UUID usuario = persona();
         var stepUp = replica(Reloj.delSistema()).stepUp();
         var deUnRetiro = delVector("RETIRO", pacto().path("vector"));
-        for (String proposito : new String[] {"PAGO_QR", "TRANSFERENCIA", "COMPRA"}) {
+        for (String proposito : new String[] {"PAGO_QR", "TRANSFERENCIA", "COMPRA", "CUENTA_DESTINO"}) {
             assertThatThrownBy(() -> comoServicio(() -> stepUp.abrir(proposito, como(usuario))))
                     .isInstanceOfSatisfying(
                             ErrorDeNegocio.class,
@@ -163,6 +166,6 @@ class CU04StepUpPorPropositoTest extends BaseDeReplicasDeIdentidad {
         for (String p : LigaduraDeRetiro.PROPOSITOS) {
             huellas.add(delVector(p, pacto().path("vector")).huella());
         }
-        assertThat(huellas).hasSize(4);
+        assertThat(huellas).hasSize(5);
     }
 }

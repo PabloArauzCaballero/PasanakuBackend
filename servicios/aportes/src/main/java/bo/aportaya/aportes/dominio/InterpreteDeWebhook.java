@@ -16,9 +16,12 @@ public interface InterpreteDeWebhook {
 
     /**
      * {@code idEvento} y {@code referenciaProveedor} pueden venir {@code null} (el caso de uso decide que hacer);
-     * {@code monto} esta vacio si falta o no se puede leer como importe con moneda valida.
+     * {@code monto} esta vacio si falta o no se puede leer como importe con moneda valida. {@code confirmaPago} lo dice el
+     * adaptador, que conoce los nombres del proveedor: solo entonces entro plata. Un aviso de rechazo, de vencimiento o de
+     * tipo desconocido tambien viene firmado y con importe, y no acredita nada.
      */
-    record EventoDePago(String idEvento, String tipo, String referenciaProveedor, Optional<Dinero> monto) {}
+    record EventoDePago(
+            String idEvento, String tipo, boolean confirmaPago, String referenciaProveedor, Optional<Dinero> monto) {}
 
     final class PayloadIlegible extends Exception {
         public PayloadIlegible(String mensaje) {

@@ -146,11 +146,6 @@ class TextosIdentidad {
   static const sesionUsarCorreo = 'Entrar con mi correo';
   static const sesionUsarCelular = 'Entrar con mi celular';
   static const sesionOlvide = '¿Olvidaste tu contraseña?';
-  // Sin número ni canal inventado: cuál es el de AportaYa es dato de producto, y
-  // poner uno falso acá lo copiaría alguien.
-  static const sesionOlvideAyuda =
-      'Todavía no se puede recuperar desde la app. Comunicate con soporte de '
-      'AportaYa y te ayudamos a entrar.';
   static const sesionSinCuenta = '¿Todavía no tenés cuenta?';
   static const sesionCustodia =
       'Tu plata queda en una cuenta de custodia, separada del dinero de la empresa.';

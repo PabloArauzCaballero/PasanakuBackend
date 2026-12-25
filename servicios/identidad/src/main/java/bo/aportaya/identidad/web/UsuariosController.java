@@ -173,7 +173,8 @@ public class UsuariosController extends PerfilController {
     public ResponseEntity<VerificacionCorreoSolicitada> solicitarVerificacionCorreo(
             UUID idempotencyKey, SolicitudVerificacionCorreo cuerpo) {
         bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-01", "correo");
-        var salida = solicitarCorreo.ejecutar(cuerpo.getCorreo(), idempotencyKey, ip(), agente(), contextoDelAlta());
+        var salida = solicitarCorreo.ejecutar(
+                cuerpo.getCorreo(), idempotencyKey, OrigenDeLaPeticion.real(peticion), agente(), contextoDelAlta());
         return ResponseEntity.accepted()
                 .body(new VerificacionCorreoSolicitada(
                         salida.verificacionId(), salida.destinoEnmascarado(), salida.expiraEn()));

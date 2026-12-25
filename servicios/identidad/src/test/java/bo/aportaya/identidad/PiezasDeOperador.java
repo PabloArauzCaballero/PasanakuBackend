@@ -5,10 +5,14 @@ import bo.aportaya.identidad.aplicacion.CU194AccesoDeOperador;
 import bo.aportaya.identidad.aplicacion.CodigosDeRespaldo;
 import bo.aportaya.identidad.aplicacion.EmisorDeInvitaciones;
 import bo.aportaya.identidad.aplicacion.RegistroDeEnvios;
+import bo.aportaya.identidad.dominio.RepartoDeCorreos;
+import bo.aportaya.identidad.dominio.RepartoDeCorreos.Parte;
+import bo.aportaya.identidad.dominio.RepartoDeCorreos.Tope;
 import bo.aportaya.identidad.dominio.puertos.CorreoDeCuenta;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.CodigosDeRespaldoRepositorio;
 import bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio;
+import bo.aportaya.identidad.infraestructura.CupoDeCorreosEnBase;
 import bo.aportaya.identidad.infraestructura.FactorTotpRepositorio;
 import bo.aportaya.identidad.infraestructura.ProteccionDeVerificacionCorreo;
 import bo.aportaya.identidad.infraestructura.RecuperacionesRepositorio;
@@ -16,8 +20,11 @@ import bo.aportaya.identidad.infraestructura.SecretoDeInvitacion;
 import bo.aportaya.identidad.infraestructura.TokensDeCuentaRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.datos.TransaccionAparte;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import java.util.Map;
+import java.util.UUID;
 import org.springframework.transaction.PlatformTransactionManager;
 
 /** Las piezas REALES del acceso del operador, armadas a mano para las pruebas que no levantan Spring. */
@@ -28,6 +35,37 @@ public final class PiezasDeOperador {
             new ProteccionDeVerificacionCorreo("pimienta-de-prueba");
 
     private PiezasDeOperador() {}
+
+    /** Lugar de sobra, para una suite que comparte la base. */
+    public static final RepartoDeCorreos DE_SOBRA =
+            reparto(100_000, 100_000, 100_000, 100_000, 100_000, 1_000, 100_000);
+
+    /** Un reparto a medida: {@code porPersona} vale para todas las partes. */
+    public static RepartoDeCorreos reparto(
+            int alta, int recuperacion, int ingreso, int dinero, int interno, int porPersona, int porRed) {
+        return new RepartoDeCorreos(
+                Map.of(
+                        Parte.ALTA, new Tope(alta, alta),
+                        Parte.RECUPERACION, new Tope(recuperacion, porPersona),
+                        Parte.INGRESO, new Tope(ingreso, porPersona),
+                        Parte.DINERO, new Tope(dinero, porPersona),
+                        Parte.INTERNO, new Tope(interno, porPersona)),
+                porRed,
+                80);
+    }
+
+    /** El contador real; quien lo use con el rol del servicio le pasa un {@link GestorComoServicio}. */
+    public static CupoDeCorreosEnBase cupo(
+            Datos datos, PlatformTransactionManager gestor, Reloj reloj, RepartoDeCorreos reparto) {
+        return new CupoDeCorreosEnBase(
+                datos,
+                new TransaccionAparte(gestor),
+                PROTECCION,
+                reparto,
+                new UsuarioRepositorio(),
+                UUID::randomUUID,
+                reloj);
+    }
 
     public static TokensDeCuentaRepositorio tokens() {
         return new TokensDeCuentaRepositorio(new SecretoDeInvitacion(PEPPER));
@@ -67,6 +105,7 @@ public final class PiezasDeOperador {
                 tokens,
                 correo,
                 bitacora(),
+                new CupoLibre(),
                 Reloj.delSistema(),
                 envios(datos, gestor),
                 false,

@@ -3,7 +3,7 @@ import { inject } from '@angular/core'
 import type { Observable } from 'rxjs'
 import type { EntradaDesafioDeStepUp, SalidaDesafioDeStepUp, SalidaEvidenciaDeStepUp } from 'clientes/angular/identidad'
 import type { Importe, RetiroDeSocio } from 'clientes/angular/nucleo-financiero'
-import type { EntradaEdicionDeProducto, EntradaInvitacionAlPortal, EntradaPerfilDelSocio, EntradaProductoDelSocio, ImportacionDeCatalogo, PerfilDelPortal, ProductoDelSocio, ResenaPublica, RolDelSocio, UsuarioDelSocio } from 'clientes/angular/publicidad'
+import type { EntradaEdicionDeProducto, EntradaInvitacionAlPortal, EntradaPerfilDelSocio, EntradaEdicionDeSucursal, EntradaProductoDelSocio, EntradaSucursal, ImportacionDeCatalogo, ListaDeFotos, PerfilDelPortal, ProductoDelSocio, ResenaPublica, RolDelSocio, Sucursal, UsuarioDelSocio, VentaDelSocio } from 'clientes/angular/publicidad'
 import { GATEWAY } from './gateway'
 import { conClave } from './interceptores'
 import type { Plano } from './plano'
@@ -13,7 +13,7 @@ type P<T> = Plano<T>
 export type AccionDeProducto = 'PUBLICAR' | 'PAUSAR' | 'REANUDAR' | 'RETIRAR'
 
 /**
- * Todas las operaciones CON EFECTO del portal (publicidad 1.4.0, núcleo financiero 1.10.0 e identidad). Cada una recibe
+ * Todas las operaciones CON EFECTO del portal (publicidad 3.0.0, núcleo financiero 1.10.0 e identidad). Cada una recibe
  * la `Idempotency-Key` de su formulario (`ClaveDeOperacion`): un reintento del mismo envío no se duplica (regla 91.1.4).
  * Las lecturas no pasan por acá: cada vista las pide con `httpResource` sobre `crearUrlDelSocio`.
  */
@@ -35,6 +35,22 @@ export function crearApiDelSocio() {
       datos.append('archivo', archivo)
       return http.post<P<ProductoDelSocio>>(s(`/productos/${id(pub)}/imagen`), datos, conClave(clave))
     },
+
+    agregarFoto: (pub: string, archivo: File, textoAlternativo: string, clave: string): Observable<P<ListaDeFotos>> => {
+      const datos = new FormData()
+      datos.append('archivo', archivo)
+      if (textoAlternativo) datos.append('textoAlternativo', textoAlternativo)
+      return http.post<P<ListaDeFotos>>(s(`/productos/${id(pub)}/fotos`), datos, conClave(clave))
+    },
+    ordenarFotos: (pub: string, fotos: string[], clave: string): Observable<P<ListaDeFotos>> => http.put<P<ListaDeFotos>>(s(`/productos/${id(pub)}/fotos/orden`), { fotos }, conClave(clave)),
+    quitarFoto: (pub: string, foto: string): Observable<unknown> => http.delete(s(`/productos/${id(pub)}/fotos/${id(foto)}`)),
+    /** Los bytes de una foto propia, también la que moderación todavía no aprobó: van con la sesión, no por una URL pública. */
+    verFoto: (pub: string, foto: string): Observable<Blob> => http.get(s(`/productos/${id(pub)}/fotos/${id(foto)}/contenido`), { responseType: 'blob' }),
+
+    confirmarEntrega: (compra: string, codigo: string, clave: string): Observable<P<VentaDelSocio>> => http.post<P<VentaDelSocio>>(s(`/ventas/${id(compra)}/entrega`), { codigo }, conClave(clave)),
+
+    crearSucursal: (entrada: P<EntradaSucursal>, clave: string): Observable<P<Sucursal>> => http.post<P<Sucursal>>(s('/sucursales'), entrada, conClave(clave)),
+    editarSucursal: (suc: string, entrada: P<EntradaEdicionDeSucursal>, clave: string): Observable<P<Sucursal>> => http.put<P<Sucursal>>(s(`/sucursales/${id(suc)}`), entrada, conClave(clave)),
 
     cargarImportacion: (planilla: File, imagenes: File | null, clave: string): Observable<P<ImportacionDeCatalogo>> => {
       const datos = new FormData()

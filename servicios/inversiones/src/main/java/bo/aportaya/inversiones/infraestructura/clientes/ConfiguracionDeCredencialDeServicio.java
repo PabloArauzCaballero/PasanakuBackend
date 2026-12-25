@@ -23,8 +23,9 @@ class ConfiguracionDeCredencialDeServicio {
             @Value("${aportaya.inversiones.libro.credencial-servicio:}") String tokenEmitido,
             @Value("${aportaya.inversiones.libro.cuenta-servicio.telefono:}") String telefono,
             @Value("${aportaya.inversiones.libro.cuenta-servicio.clave:}") String clave,
-            @Value("${aportaya.inversiones.libro.cuenta-servicio.factor-totp-semilla:}") String semilla) {
+            @Value("${aportaya.inversiones.libro.cuenta-servicio.factor-totp-semilla:}") String semilla,
+            @Value("${aportaya.servicios.credencial-obligatoria:false}") boolean obligatoria) {
         return CredencialDeServicioConfigurada.de(
-                "inversiones", "INVERSIONES", identidad, timeout, tokenEmitido, telefono, clave, semilla);
+                "inversiones", "INVERSIONES", identidad, timeout, tokenEmitido, telefono, clave, semilla, obligatoria);
     }
 }

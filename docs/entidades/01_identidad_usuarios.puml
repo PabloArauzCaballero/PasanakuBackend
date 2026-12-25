@@ -1342,7 +1342,7 @@ entity "desafio_step_up" as desstep {
   * id : UUID <<PK>>
   --
   # usuario_id : UUID <<FK, IDX>>
-  proposito : VARCHAR(20) <<CK: RETIRO|PAGO_QR|TRANSFERENCIA|COMPRA|CAMBIO_CUENTA|ADMIN>>
+  proposito : VARCHAR(20) <<CK: RETIRO|PAGO_QR|TRANSFERENCIA|COMPRA|CUENTA_DESTINO|CAMBIO_CUENTA|ADMIN>>
   tipo_factor : VARCHAR(20)
   emitido_en : TIMESTAMPTZ
   expira_en : TIMESTAMPTZ <<IDX>>
@@ -1362,6 +1362,16 @@ entity "tope_de_consulta" as topecons {
   operacion : VARCHAR(30)
   ventana_desde : TIMESTAMPTZ
   cantidad : INTEGER <<CK: >= 0>>
+}
+
+entity "envio_de_correo" as envcor {
+  * id : UUID <<PK>>
+  --
+  parte : VARCHAR(20) <<CK: ALTA|RECUPERACION|INGRESO|DINERO|INTERNO>>
+  # usuario_id : UUID <<FK, NULL, IDX>>
+  huella_de_red : VARCHAR(64) <<NULL, IDX>>
+  reservado_en : TIMESTAMPTZ <<IDX>>
+  devuelto_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "solicitud_recuperacion_acceso" as solrec {
@@ -1390,6 +1400,7 @@ usuario ||--o{ histcred : "historico de"
 usuario ||--o{ token : "recibe"
 usuario ||--o{ evidsu : "consume step-up"
 usuario ||--o{ solrec : "pide recuperar su acceso"
+usuario |o--o{ envcor : "recibe correos"
 solrec }o--o| token : "emite"
 usuario ||--o{ mfa : "protege con"
 usuario ||--o{ disp : "usa"

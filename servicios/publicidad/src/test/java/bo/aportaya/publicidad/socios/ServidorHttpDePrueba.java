@@ -5,6 +5,8 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
@@ -20,6 +22,9 @@ final class ServidorHttpDePrueba implements AutoCloseable {
     final AtomicReference<String> clave = new AtomicReference<>();
     final AtomicReference<String> cuerpoRecibido = new AtomicReference<>();
     final AtomicReference<String> ruta = new AtomicReference<>();
+    /** Al cerrar suelta la demora: {@code stop} espera al que atiende, y esa espera no es de la prueba. */
+    private final CountDownLatch cerrado = new CountDownLatch(1);
+
     private final HttpServer servidor;
 
     ServidorHttpDePrueba(int estado, String cuerpo, long demoraMs) throws IOException {
@@ -30,7 +35,7 @@ final class ServidorHttpDePrueba implements AutoCloseable {
             ruta.set(intercambio.getRequestURI().getPath());
             cuerpoRecibido.set(new String(intercambio.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             try {
-                Thread.sleep(demoraMs);
+                cerrado.await(demoraMs, TimeUnit.MILLISECONDS);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
@@ -59,6 +64,7 @@ final class ServidorHttpDePrueba implements AutoCloseable {
 
     @Override
     public void close() {
+        cerrado.countDown();
         servidor.stop(0);
     }
 }

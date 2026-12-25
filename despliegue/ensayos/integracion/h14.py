@@ -461,12 +461,12 @@ def h13_m6() -> None:
     e, g = preparar(3, abiertos=1, periodos=1, saldo="0")
     deudor = e.participantes[0]
     ob = obligaciones(g, 1, e)
-    # Quien cobra (GRUPO_ADMINISTRAR: el organizador del grupo) y ademas ve reclamos (RECLAMO_VER). Con SOLO ORGANIZADOR cumplimiento
-    # contesta 403 al adaptador de garantia y garantia falla CERRADO: ninguna restriccion se puede aplicar nunca (hallazgo de seguridad
-    # abierto, ver informe): por eso el actor del ensayo lleva los dos permisos.
+    # Quien declara es del personal; quien restringe es el sistema, con SOLO los permisos que la semilla le da a SERVICIO_GARANTIA, y
+    # garantia le pregunta a cumplimiento con su propia cuenta. Un actor con permisos de mas escondio que no podia restringir a nadie.
     cobranza = persona("ICB", "ORGANIZADOR", "Cobranza")
     cobranza.extras = ["ADMIN_PLATAFORMA"]
-    sembrar_usuarios([cobranza])
+    sistema = persona("ICS", "SERVICIO_GARANTIA", "CuentaDeGarantia")
+    sembrar_usuarios([cobranza, sistema])
     solo_org = persona("ICC", "ORGANIZADOR", "SoloOrganizador")
     sembrar_usuarios([solo_org])
     punto = uno("SELECT id FROM cumplimiento.punto_reclamo WHERE activo ORDER BY codigo LIMIT 1") or uno("SELECT id FROM cumplimiento.punto_reclamo LIMIT 1")
@@ -480,7 +480,7 @@ def h13_m6() -> None:
                   ef.estado == 200 and ef.cuerpo.get("bloqueaSancionFirme") is True and ef.cuerpo.get("bloqueaDeudaEjecutable") is True, str(ef)[:240])
     sin = e.participantes[1].get(f"/reclamos/usuarios/{deudor.id}/efecto")
     soloorg = solo_org.get(f"/reclamos/usuarios/{deudor.id}/efecto")
-    INF.comprobar("H13.S1.M6-organizador-sin-permiso", "un ORGANIZADOR sin RECLAMO_VER recibe 403 de cumplimiento (garantia fallaria CERRADO)", soloorg.estado == 403, str(soloorg)[:100])
+    INF.comprobar("H13.S1.M6-organizador-sin-permiso", "un ORGANIZADOR sin RECLAMO_VER recibe 403 de cumplimiento", soloorg.estado == 403, str(soloorg)[:100])
     INF.comprobar("H13.S1.M6-permiso", "un participante NO ve el rastro de reclamos de otra persona (403)", sin.estado == 403, str(sin)[:100])
 
     d = cobranza.post("/incumplimientos", {
@@ -491,7 +491,7 @@ def h13_m6() -> None:
     INF.comprobar("H13.S1.M6-expediente", "se declara el incumplimiento (expediente con plazo de descargo)", d.estado in (200, 201), str(d)[:200])
     exp = d.cuerpo.get("expedienteId")
     if exp:
-        r1 = cobranza.post(f"/incumplimientos/{exp}/restriccion", {"nivel": "LIMITADO", "motivo": "Mora confirmada", "duracionDias": 30})
+        r1 = sistema.post(f"/incumplimientos/{exp}/restriccion", {"nivel": "LIMITADO", "motivo": "Mora confirmada", "duracionDias": 30})
         INF.comprobar("H13.S1.M6-garantia-frena", "garantia NO restringe mientras el reclamo esta en revision (422 AP-CU27-07)",
                       r1.estado == 422 and r1.codigo == "AP-CU27-07", str(r1)[:200])
         n_r = numero("SELECT count(*) FROM garantia.lista_restriccion_interna WHERE usuario_id = %s", deudor.id)
@@ -499,12 +499,12 @@ def h13_m6() -> None:
         # DESFAVORABLE seguiria frenando: el cliente conserva el plazo para elevarlo (PLAZO_DE_ELEVACION_ABIERTO). Solo el desistimiento libera.
         psql("UPDATE cumplimiento.reclamo_cliente SET estado = 'CERRADO', resultado = 'DESFAVORABLE', respuesta = 'Sin merito (ensayo)', "
              "fecha_respuesta = now() WHERE id = %s", reclamo)
-        r1b = cobranza.post(f"/incumplimientos/{exp}/restriccion", {"nivel": "LIMITADO", "motivo": "Mora confirmada", "duracionDias": 30})
+        r1b = sistema.post(f"/incumplimientos/{exp}/restriccion", {"nivel": "LIMITADO", "motivo": "Mora confirmada", "duracionDias": 30})
         INF.comprobar("H13.S1.M6-garantia-plazo-elevar", "cerrado DESFAVORABLE el cliente aun puede elevarlo: sigue frenando (422 AP-CU27-07)",
                       r1b.estado == 422 and r1b.codigo == "AP-CU27-07", str(r1b)[:160])
         psql("UPDATE cumplimiento.reclamo_cliente SET estado = 'CERRADO', resultado = 'DESISTIDO', respuesta = 'El cliente desistio (ensayo)', "
              "fecha_respuesta = now() WHERE id = %s", reclamo)
-        r2 = cobranza.post(f"/incumplimientos/{exp}/restriccion", {"nivel": "LIMITADO", "motivo": "Mora confirmada", "duracionDias": 30})
+        r2 = sistema.post(f"/incumplimientos/{exp}/restriccion", {"nivel": "LIMITADO", "motivo": "Mora confirmada", "duracionDias": 30})
         INF.comprobar("H13.S1.M6-garantia-pasa", "desistido el reclamo la restriccion procede (201)", r2.estado in (200, 201), str(r2)[:200])
     # organizador: la sancion firme de un ORGANIZADOR tambien espera al reclamo (CU-93). Se siembra el organizador (habilitar exige
     # capacitacion, contrato y licencia) y se reabre el reclamo para el segundo intento.

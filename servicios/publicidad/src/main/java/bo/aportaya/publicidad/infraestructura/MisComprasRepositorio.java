@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.infraestructura;
 
+import bo.aportaya.publicidad.dominio.ImagenDeLaTienda;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -21,8 +22,10 @@ public class MisComprasRepositorio {
     private static final String DE_LA_PERSONA =
             """
             SELECT c.id, c.publicacion_comercial_id, c.socio_comercial_id, s.razon_social, s.logo_url, pc.titulo,
-                   CASE WHEN pc.tipo_recurso = 'IMAGEN' THEN pc.url_recurso END AS imagen_url,
-                   c.monto, c.moneda, c.estado, c.creada_en, r.id AS resena_id
+                   pc.id AS pieza_id, CASE WHEN pc.tipo_recurso = 'IMAGEN' AND pc.estado_moderacion = 'APROBADA'
+                                           THEN pc.url_recurso END AS recurso,
+                   c.monto, c.moneda, c.estado, c.creada_en, r.id AS resena_id, c.expira_en, c.entregada_en,
+                   c.sucursal_socio_id
               FROM publicidad.compra_a_aliado c
               JOIN publicidad.socio_comercial s ON s.id = c.socio_comercial_id
               JOIN publicidad.publicacion_comercial p ON p.id = c.publicacion_comercial_id
@@ -49,12 +52,16 @@ public class MisComprasRepositorio {
                 f.get("razon_social", String.class),
                 Optional.ofNullable(f.get("logo_url", String.class)),
                 f.get("titulo", String.class),
-                Optional.ofNullable(f.get("imagen_url", String.class)),
+                Optional.ofNullable(
+                        ImagenDeLaTienda.url(f.get("pieza_id", UUID.class), f.get("recurso", String.class))),
                 f.get("monto", BigDecimal.class),
                 f.get("moneda", String.class).trim(),
                 f.get("estado", String.class),
                 f.get("creada_en", OffsetDateTime.class),
-                Optional.ofNullable(f.get("resena_id", UUID.class)));
+                Optional.ofNullable(f.get("resena_id", UUID.class)),
+                Optional.ofNullable(f.get("expira_en", OffsetDateTime.class)),
+                Optional.ofNullable(f.get("entregada_en", OffsetDateTime.class)),
+                Optional.ofNullable(f.get("sucursal_socio_id", UUID.class)));
     }
 
     public record MiCompra(
@@ -69,5 +76,8 @@ public class MisComprasRepositorio {
             String moneda,
             String estado,
             OffsetDateTime creadaEn,
-            Optional<UUID> resenaId) {}
+            Optional<UUID> resenaId,
+            Optional<OffsetDateTime> venceEn,
+            Optional<OffsetDateTime> entregadaEn,
+            Optional<UUID> sucursalId) {}
 }

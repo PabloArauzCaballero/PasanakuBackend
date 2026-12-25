@@ -37,6 +37,33 @@ String? campoDelDetalle(Object? detalle) => switch (detalle) {
   _ => null,
 };
 
+/// `detalle.desde`: cuándo se puede volver a intentar, si el servidor lo dice.
+DateTime? desdeDelDetalle(Object? detalle) => switch (detalle) {
+  {'desde': final String desde} => DateTime.tryParse(desde),
+  _ => null,
+};
+
+/// El tope de códigos del alta: el de la conexión (15) y el de todos (16). Una
+/// conexión de celular la comparten muchas personas: el texto no dice que fue ella.
+String? topeDeCodigosDelAlta(String codigo, DateTime? desde) {
+  final cuando = desde == null
+      ? 'en unas horas'
+      : 'desde el ${_diaYHora(desde.toLocal())}';
+  return switch (codigo) {
+    'AP-CU01-15' =>
+      'Ahora no podemos mandarte el código por esta conexión, que puede ser '
+          'compartida con otras personas. Volvé a intentar $cuando, o probá '
+          'con otra conexión.',
+    'AP-CU01-16' =>
+      'Por hoy no podemos mandar más códigos. Volvé a intentar $cuando.',
+    _ => null,
+  };
+}
+
+String _diaYHora(DateTime d) =>
+    '${d.day}/${d.month} a las '
+    '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
 /// CU-21 · pagar la cuota con saldo (F1.L1.M11). El monto y el canal los fija el
 /// servidor: ninguno de estos textos le pide a la persona que los corrija.
 const Map<String, String> pagoDeCuotaConSaldo = {
@@ -98,7 +125,20 @@ const Map<String, String> recargaPorQr = {
 };
 
 /// Los catálogos por caso de uso que `errores.dart` suma a su mapa principal.
+/// CU-09 · la clave de la cuenta. `-14` es la espera para sacar plata tras recuperarla.
+const Map<String, String> claveDeLaCuenta = {
+  'AP-CU09-02':
+      'Esa contraseña no sirve: es muy corta o usa tu celular. Elegí otra.',
+  'AP-CU09-03': 'Ya usaste esa contraseña antes. Elegí una nueva.',
+  'AP-CU09-04':
+      'Ese código no es correcto o ya no sirve. Revisalo o pedí otro.',
+  'AP-CU09-14':
+      'Cambiaste tu contraseña hace poco. Por seguridad, sacar plata y cambiar tu '
+      'autenticador quedan en pausa por un tiempo.',
+};
+
 const Map<String, String> catalogadosPorCaso = {
+  ...claveDeLaCuenta,
   ...recargaPorQr,
   ...pagoPorQr,
   ...retiroDeSaldo,

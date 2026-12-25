@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.dominio.EstadoDeRetiro;
+import bo.aportaya.nucleofinanciero.infraestructura.ConsumoDeRetirosRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
@@ -29,6 +30,8 @@ final class ResolucionDeRetiro {
     private final Outbox outbox;
     private final Reloj reloj;
     private final UUID cuentaPuenteDeCustodia;
+    private final CupoDeRetiro cupo = new CupoDeRetiro();
+    private final ConsumoDeRetirosRepositorio retiros = new ConsumoDeRetirosRepositorio();
     private final Counter retirosRechazados;
     private final AsientoEspejoDeSalida asientos;
     private final bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio sistema =
@@ -194,6 +197,12 @@ final class ResolucionDeRetiro {
                         CodigoError.de(11, 1), "Esa orden esta " + orden.estado() + ": no se puede rechazar.");
             }
             orden.retencionId().ifPresent(id -> retenciones.liberarDentroDe(dsl, id, ctx));
+            // El cupo vuelve porque la orden dejo de contar, en el dia y el mes en que se pidio. Aca solo se deja
+            // escrito.
+            Datos.comoSistema(dsl, () -> {
+                var cuenta = cuentas.bloquear(dsl, orden.cuentaId()).orElseThrow();
+                return cupo.anotar(dsl, cuenta, retiros.pedidaEn(dsl, ordenId), ahora);
+            });
 
             var despues = cuentas.ver(dsl, orden.cuentaId()).orElseThrow();
             outbox.emitir(
