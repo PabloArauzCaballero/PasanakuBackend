@@ -26,3 +26,12 @@ CONCURRENCIA | dos invitaciones, revocada=false -> [A_MEDIDA, AP-CU145-01] queda
 CONCURRENCIA | dos invitaciones, revocada=true -> [AP-CU145-01, ADMIN] queda ADMIN:
 $ backoffice: e2e/socios/alta-con-teclado 1 de 1 (sin mouse)
 $ recorrido real con una persona verificada por kyc (BASICO): 130 de 130
+
+--- listas simuladas, pantallas reales y chat por Kafka ---
+$ ./gradlew :servicios:cumplimiento:{test,webTest} y integrationTest --tests '*Cribad*'   -> BUILD SUCCESSFUL in 1m 13s
+$ ./gradlew :servicios:publicidad:{test,webTest,integrationTest} :servicios:identidad:webTest -> BUILD SUCCESSFUL in 4m 11s
+$ backoffice: test:front 1842 passed, test:a11y 107 passed, e2e/socios 16 passed (3 anchos x 2 temas, con el cartel)
+$ portal: 157 passed
+$ aplicar.sql sobre la base del stack, que tenia el esquema y los datos anteriores -> salida 0, sin errores
+$ recorrido_nuevo.py contra servicios, PostgreSQL y Kafka reales (conversaciones incluido) -> 155 de 155
+$ pantallas-reales.cjs -> 14 de 14 (evidencia/04)

@@ -23,6 +23,7 @@ import { SeccionDeCuenta } from './seccion-de-cuenta'
 import { SeccionDeDocumentos } from './seccion-de-documentos'
 import { SeccionDePaquete } from './seccion-de-paquete'
 import { SeccionDeRepresentante } from './seccion-de-representante'
+import type { ExpedienteDeSocio } from './dominio/tipos'
 import { textosSocios } from './textos'
 
 const t = textosSocios
@@ -60,20 +61,20 @@ const t = textosSocios
               @case ('datos') {
                 <h2 class="titulo">{{ t.pasos.datos }}</h2>
                 @if (resuelto()) { <p class="nota">{{ t.datos.soloLectura }}</p><dl>@for (d of datos(); track d.nombre) { <div><dt>{{ d.nombre }}</dt><dd>{{ d.valor }}</dd></div> }</dl> }
-                @else { <ap-formulario-de-datos [expediente]="e" (listo)="expediente.reload()" (recargar)="expediente.reload()" /> }
+                @else { <ap-formulario-de-datos [expediente]="e" (listo)="recibir($event)" (recargar)="expediente.reload()" /> }
               }
               @case ('documentos') { <ap-seccion-de-documentos [socioId]="e.socioId" [documentos]="e.documentos" [editable]="!resuelto()" (subido)="expediente.reload()" /> }
               @case ('personas') {
-                <ap-seccion-de-representante [expediente]="e" [editable]="!resuelto()" (cambio)="expediente.reload()" />
+                <ap-seccion-de-representante [expediente]="e" [editable]="!resuelto()" (cambio)="recibir($event)" />
                 <hr />
-                <ap-seccion-de-beneficiarios [expediente]="e" [editable]="!resuelto()" (cambio)="expediente.reload()" (recargar)="expediente.reload()" />
+                <ap-seccion-de-beneficiarios [expediente]="e" [editable]="!resuelto()" (cambio)="recibir($event)" (recargar)="expediente.reload()" />
               }
               @case ('cuenta') {
                 <ap-seccion-de-cuenta [socioId]="e.socioId" [cuenta]="cuenta.hasValue() ? cuenta.value() : null" (cambio)="cuenta.reload(); expediente.reload()" />
                 <hr />
-                <ap-seccion-de-cribado [expediente]="e" [editable]="!resuelto()" (cambio)="expediente.reload()" />
+                <ap-seccion-de-cribado [expediente]="e" [editable]="!resuelto()" (cambio)="recibir($event)" />
               }
-              @case ('decision') { <ap-paso-de-decision [expediente]="e" (cambio)="expediente.reload()" /> }
+              @case ('decision') { <ap-paso-de-decision [expediente]="e" (cambio)="recibir($event)" /> }
               @case ('paquete') { <ap-seccion-de-paquete [expediente]="e" (cambio)="expediente.reload()" /> }
               @case ('accesos') { <ap-seccion-de-accesos [expediente]="e" (cambio)="expediente.reload()" /> }
             }
@@ -147,6 +148,15 @@ export class FichaDeSocio {
           { nombre: d.correo, valor: e.emailContacto ?? '—' },
         ]
   })
+
+  /**
+   * Lo guardado ya trae el expediente con su versión nueva: se usa eso. Volver a pedirlo dejaba un momento con la versión
+   * vieja, y lo siguiente que se guardaba parecía pisar a otra persona.
+   */
+  protected recibir(e: ExpedienteDeSocio | undefined): void {
+    if (e) this.expediente.set(e)
+    else this.expediente.reload()
+  }
 
   protected ir(p: Paso): void {
     this.abierto.set(p)

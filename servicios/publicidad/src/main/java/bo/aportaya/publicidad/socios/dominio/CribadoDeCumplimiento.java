@@ -29,7 +29,8 @@ public interface CribadoDeCumplimiento {
         }
     }
 
-    record Cribado(UUID cribadoId, String resultado) {}
+    /** {@code listasSimuladas}: se cotejo contra registros inventados (TEST); no vale como control real. */
+    record Cribado(UUID cribadoId, String resultado, boolean listasSimuladas) {}
 
     Optional<Cribado> cribar(Pedido pedido, String claveDeIdempotencia);
 }

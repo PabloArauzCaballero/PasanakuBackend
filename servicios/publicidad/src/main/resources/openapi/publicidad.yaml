@@ -3963,6 +3963,7 @@ components:
             paqueteId: { type: string, format: uuid }
             nombre: { type: string }
         usuariosActivos: { type: integer, minimum: 0 }
+        listasSimuladas: { type: boolean, description: 'true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa' }
         pasoActual: { type: string, enum: [DATOS, DOCUMENTOS, PERSONAS, CUENTA, DECISION, PAQUETE, ACCESOS, LISTO, RECHAZADO], description: El primer paso pendiente; es donde retoma el asistente }
         resueltoEn: { type: [string, 'null'], format: date-time }
         creadoEn: { type: string, format: date-time }
@@ -3996,7 +3997,7 @@ components:
     EntradaDecisionDeExpediente:
       type: object
       additionalProperties: false
-      required: [decision]
+      required: [decision, version]
       properties:
         decision: { type: string, enum: [APROBAR, OBSERVAR, RECHAZAR] }
         version: { type: integer, minimum: 0, description: 'La del expediente que se estaba mirando: si otra persona lo cambio, 409 AP-CU143-13' }

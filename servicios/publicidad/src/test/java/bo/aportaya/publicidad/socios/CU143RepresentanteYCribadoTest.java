@@ -160,7 +160,13 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
             var guardado = hilo.submit(() -> tx.en(
                     sesionDe(operador),
                     d -> expedientesRepo.guardarCribado(
-                            d, socio, a, UUID.randomUUID(), "SIN_COINCIDENCIA", java.time.OffsetDateTime.now())));
+                            d,
+                            socio,
+                            a,
+                            UUID.randomUUID(),
+                            "SIN_COINCIDENCIA",
+                            false,
+                            java.time.OffsetDateTime.now())));
             // Se confirma la sesion 1 recien cuando la base muestra a la 2 esperando el bloqueo (condicion, no tiempo).
             while (contar(
                             """

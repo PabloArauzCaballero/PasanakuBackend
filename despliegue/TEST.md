@@ -130,6 +130,32 @@ Cómo activarlo: en Coolify, recurso del stack de TEST → variables → `CODIGO
 → redesplegar **solo** identidad. Cómo apagarlo: borrar la variable (o dejarla vacía) y redesplegar.
 El valor elegido se comparte por el canal del equipo, nunca en el repositorio ni en un PR.
 
+## Listas de sancionados SIMULADAS en TEST (2026-12-25)
+
+El control en listas del alta de un negocio (CU-143) todavía no tiene una fuente real: la elige Cumplimiento. Hasta entonces
+TEST puede usar listas **inventadas**, que se prenden solo cargando en Coolify:
+
+| Variable | Valor en TEST | Qué hace |
+|---|---|---|
+| `CRIBADO_LISTAS_SIMULADAS` | `true` | Prende las listas simuladas. Sin ella, el control responde 503 y ningún alta termina |
+| `CRIBADO_DOBLE_REGISTROS` | (tiene valor) | Los nombres «sancionados», inventados: `nombre\|nit` separados por `;` |
+| `CRIBADO_DOBLE_SIN_RESPUESTA` | (tiene valor) | El nombre inventado que simula la fuente caída |
+| `CRIBADO_DOBLE_DISPONIBLE` | (tiene valor) | En `false`, toda la fuente aparece caída |
+
+Las tres últimas ya traen un valor: no hace falta cargarlas. Para probar cada caso, abrí un negocio con esta razón social:
+
+| Caso | Razón social | NIT | Resultado |
+|---|---|---|---|
+| Sin coincidencia | cualquiera inventada | cualquiera salvo `9990001` | «Sin coincidencias» |
+| Con coincidencia | `Empresa Sintetica Restringida SRL` | `9990001` | «Coincidencia en revisión»: no se puede aprobar |
+| Fuente caída | `Empresa Sintetica Sin Fuente SRL` | cualquiera | «No respondió»: no se guarda ningún resultado |
+
+- El backoffice muestra «Listas simuladas: no sirve como control real» junto al resultado y en la decisión, también después de
+  aprobar. Cada resultado guarda que fue simulado, y la base no deja cambiarlo.
+- Con `PERFIL_SPRING=production` o `staging`, cumplimiento **no arranca** si la variable está en `true`; y publicidad no deja
+  aprobar un negocio cuyo control fue simulado.
+- **Producción queda bloqueada para altas** hasta que Cumplimiento elija la fuente real y se conecte.
+
 ## Operador de TEST con código por correo (D39, 2026-12-11)
 
 Pablo entra al backoffice de TEST con **correo y clave** y recibe el segundo factor **por correo**, porque en TEST no hay SMS

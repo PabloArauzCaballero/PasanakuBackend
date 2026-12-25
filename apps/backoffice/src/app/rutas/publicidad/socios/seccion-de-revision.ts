@@ -31,7 +31,8 @@ const t = textosSocios.revision
 })
 export class SeccionDeRevision {
   readonly expediente = input.required<ExpedienteDeSocio>()
-  readonly cambio = output<void>()
+  /** El expediente como quedó; vacío si hay que volver a pedirlo. */
+  readonly cambio = output<ExpedienteDeSocio | undefined>()
 
   private readonly acciones = accionesDeExpediente()
   protected readonly t = t
@@ -44,12 +45,11 @@ export class SeccionDeRevision {
     this.enviando.set(true)
     this.rechazo.set(null)
     try {
-      await this.acciones.enviarARevision(this.expediente().socioId, this.expediente().version ?? 0)
-      this.cambio.emit()
+      this.cambio.emit(await this.acciones.enviarARevision(this.expediente().socioId, this.expediente().version ?? 0))
     } catch (e) {
       const r = traducirRechazo(e)
       this.rechazo.set(r)
-      if (r.estado === 409) this.cambio.emit()
+      if (r.estado === 409) this.cambio.emit(undefined)
     } finally {
       this.enviando.set(false)
     }

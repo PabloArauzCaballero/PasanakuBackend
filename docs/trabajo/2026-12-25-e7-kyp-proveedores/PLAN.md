@@ -161,7 +161,20 @@ aceptan lo que los servicios reales rechazan (C3, C6).
 | H5.S3.M7 | Que el alta termine con una persona verificada de verdad | El representante cumple el nivel | recorrido 0 a 3 | HECHO |
 | H5.S3.M8 | Pruebas con rol real según `verificar_rol_real.py` de T1 | El verificador pasa | cuando se fusione su PR | TODO |
 
-M7 se destrabó con la decisión D10: BASICO, el nivel que kyc otorga.
+### H5.S4 — Listas simuladas en TEST y pantallas contra servicios reales (agregada)
+**CA:** un alta termina en TEST con datos inventados, avisando siempre que el control no fue real. **DoD:** suites, recorrido y pantallas reales.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H5.S4.M1 | Prenderlas solo por variable; en producción no arranca | Sin variable, 503 | `DobleDeListasSoloFueraDeProduccionTest` | HECHO |
+| H5.S4.M2 | Cada resultado guarda que fue simulado; en producción no alcanza para aprobar | La marca no se puede cambiar | `CU143CribadoDeContraparteTest`, `CU143ListasSimuladasTest` | HECHO |
+| H5.S4.M3 | Cartel en el control y en la decisión | Se ve también ya aprobado | `aviso-de-listas-simuladas.spec.ts`, capturas | HECHO |
+| H5.S4.M4 | Sin coincidencia, con coincidencia y fuente caída, con datos inventados | Los tres responden distinto | recorrido, pasos 5 y 14 | HECHO |
+| H5.S4.M5 | Las pantallas contra los servicios reales | Alta, aprobación, invitación y subusuario sin simulado | `recorrido/pantallas-reales.cjs` | HECHO |
+| H5.S4.M6 | El aviso al chat por Kafka real | Permiso, paquete y revocación llegan al chat | recorrido, paso 15 | HECHO |
+| H5.S4.M7 | Observaciones menores de R4 | Decidir sin versión → 400; mensaje de teléfono neutro; una sola espera de animaciones | `ExpedienteDeSocioWebTest`, specs | HECHO |
+| H5.S4.M8 | Propuesta de paquetes para que elija el usuario | Contenido y topes, sin precios | `PROPUESTA-PAQUETES.md` | HECHO |
+
+M7 de H5.S3 se destrabó con la decisión D10: BASICO, el nivel que kyc otorga.
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

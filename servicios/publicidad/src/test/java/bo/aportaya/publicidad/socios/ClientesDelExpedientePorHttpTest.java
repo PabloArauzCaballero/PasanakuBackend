@@ -93,11 +93,22 @@ class ClientesDelExpedientePorHttpTest {
     // ------------------------------------------------------------------ cumplimiento.cribarContraparte
 
     @Test
+    @DisplayName("cribado sin la marca de listas simuladas (límite): no se da por real, se toma como simulado")
+    void cribadoSinMarca() throws Exception {
+        String r = "{\"cribadoId\":\"" + CRIBADO + "\",\"referenciaId\":\"" + SOCIO
+                + "\",\"resultado\":\"SIN_COINCIDENCIA\"}";
+        try (var s = new ServidorHttpDePrueba(201, r, 0)) {
+            var c = cribado(s).cribar(new CribadoDeCumplimiento.Pedido(SOCIO, "Comercio", "1234567", null), "clave-2");
+            assertThat(c).contains(new CribadoDeCumplimiento.Cribado(CRIBADO, "SIN_COINCIDENCIA", true));
+        }
+    }
+
+    @Test
     @DisplayName(
             "cribado correcto: manda la misma clave, razón social y NIT en el cuerpo (no en la URL) y lee el resultado")
     void cribadoCorrecto() throws Exception {
         String r = "{\"cribadoId\":\"" + CRIBADO + "\",\"referenciaId\":\"" + SOCIO
-                + "\",\"resultado\":\"COINCIDENCIA_POTENCIAL\"}";
+                + "\",\"resultado\":\"COINCIDENCIA_POTENCIAL\",\"listasSimuladas\":false}";
         try (var s = new ServidorHttpDePrueba(201, r, 0)) {
             var c = cribado(s)
                     .cribar(
@@ -107,7 +118,7 @@ class ClientesDelExpedientePorHttpTest {
                                     "1234567",
                                     new CribadoDeCumplimiento.Representante(USUARIO, "Persona Sintetica")),
                             "clave-1");
-            assertThat(c).contains(new CribadoDeCumplimiento.Cribado(CRIBADO, "COINCIDENCIA_POTENCIAL"));
+            assertThat(c).contains(new CribadoDeCumplimiento.Cribado(CRIBADO, "COINCIDENCIA_POTENCIAL", false));
             assertThat(s.clave.get()).isEqualTo("clave-1");
             assertThat(s.ruta.get()).isEqualTo("/cribados");
             assertThat(s.cuerpoRecibido.get()).contains("\"nit\":\"1234567\"").contains("PERSONA_JURIDICA");

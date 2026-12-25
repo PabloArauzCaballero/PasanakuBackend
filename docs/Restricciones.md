@@ -2015,10 +2015,10 @@ BEGIN
     RAISE EXCEPTION 'R-UIF-14: una coincidencia potencial solo se resuelve como CONFIRMADA o DESCARTADA (cribado %)', OLD.id;
   END IF;
   IF (NEW.id, NEW.tipo_contraparte, NEW.referencia_id, NEW.usuario_id, NEW.coincidencias,
-      NEW.versiones_listas, NEW.solicitado_por, NEW.clave_idempotencia, NEW.creado_en)
+      NEW.versiones_listas, NEW.listas_simuladas, NEW.solicitado_por, NEW.clave_idempotencia, NEW.creado_en)
      IS DISTINCT FROM
      (OLD.id, OLD.tipo_contraparte, OLD.referencia_id, OLD.usuario_id, OLD.coincidencias,
-      OLD.versiones_listas, OLD.solicitado_por, OLD.clave_idempotencia, OLD.creado_en) THEN
+      OLD.versiones_listas, OLD.listas_simuladas, OLD.solicitado_por, OLD.clave_idempotencia, OLD.creado_en) THEN
     RAISE EXCEPTION 'R-UIF-14: al resolver el cribado % solo cambian resultado, resuelto_por y resuelto_en', OLD.id;
   END IF;
   RETURN NEW;
@@ -4733,11 +4733,11 @@ CREATE TRIGGER tg_socio_comercial_activo_con_expediente
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_expediente_kyb_coherente() RETURNS trigger AS $$
 BEGIN
   IF TG_OP = 'UPDATE' AND OLD.estado IN ('APROBADO', 'RECHAZADO')
-     AND (NEW.estado, NEW.socio_comercial_id, NEW.cribado_id, NEW.resultado_cribado,
+     AND (NEW.estado, NEW.socio_comercial_id, NEW.cribado_id, NEW.resultado_cribado, NEW.listas_simuladas,
           NEW.kyc_representante_aprobado, NEW.motivo_decision, NEW.abierto_por, NEW.resuelto_por,
           NEW.resuelto_en, NEW.clave_idempotencia)
          IS DISTINCT FROM
-         (OLD.estado, OLD.socio_comercial_id, OLD.cribado_id, OLD.resultado_cribado,
+         (OLD.estado, OLD.socio_comercial_id, OLD.cribado_id, OLD.resultado_cribado, OLD.listas_simuladas,
           OLD.kyc_representante_aprobado, OLD.motivo_decision, OLD.abierto_por, OLD.resuelto_por,
           OLD.resuelto_en, OLD.clave_idempotencia) THEN
     RAISE EXCEPTION 'R-PUB-12: el expediente % ya esta %; la decision no cambia', OLD.id, OLD.estado;

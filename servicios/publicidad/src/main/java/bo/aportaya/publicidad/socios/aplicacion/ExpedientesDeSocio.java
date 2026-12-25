@@ -75,7 +75,8 @@ public class ExpedientesDeSocio {
             List<BeneficiarioFinal> beneficiarios,
             String umbralDeParticipacion,
             Optional<PaqueteDeSocio.Vigente> paquete,
-            String pasoActual) {}
+            String pasoActual,
+            boolean listasSimuladas) {}
 
     public record Fila(Resumen resumen, int faltantes) {}
 
@@ -131,7 +132,8 @@ public class ExpedientesDeSocio {
                     carga.beneficiarios(dsl, socioId),
                     config.umbralDeParticipacion().toPlainString(),
                     paquete,
-                    PasoDelAlta.de(f.estado(), faltan, paquete));
+                    PasoDelAlta.de(f.estado(), faltan, paquete),
+                    carga.conListasSimuladas(dsl, socioId));
         });
         return conNombre(vista);
     }
@@ -156,7 +158,8 @@ public class ExpedientesDeSocio {
                 v.beneficiarios(),
                 v.umbralDeParticipacion(),
                 v.paquete(),
-                v.pasoActual());
+                v.pasoActual(),
+                v.listasSimuladas());
     }
 
     public Pagina listar(String estado, Integer limite, String cursor, ContextoSesion ctx) {
@@ -200,7 +203,10 @@ public class ExpedientesDeSocio {
                         vigentes,
                         f.representanteLegalId() != null,
                         f.kycAprobado(),
-                        f.resultadoCribado(),
+                        // Un resultado de listas inventadas no respalda nada fuera de TEST: es como no tener cribado.
+                        config.admiteListasSimuladas() || !carga.conListasSimuladas(dsl, f.socioId())
+                                ? f.resultadoCribado()
+                                : null,
                         verificacionDeCuenta,
                         beneficiarios.size(),
                         beneficiarios.stream().allMatch(BeneficiarioFinal::cribadoLimpio)),

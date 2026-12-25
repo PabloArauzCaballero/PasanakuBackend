@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """E7 · el alta completa y la matriz negativa por HTTP (gateway y servicios REALES, PostgreSQL y Kafka reales), con dos operadores.
 
-Uso: recorrido_nuevo.py <TMP del stack de despliegue/ensayos/ciclo_central_stack.sh>. Datos sinteticos.
+Uso: recorrido_nuevo.py <TMP del stack de despliegue/ensayos/ciclo_central_stack.sh>, con conversaciones tambien arriba. Datos sinteticos.
 
 Unico doble: el buzon de correo. En perfil local el enlace no sale del servicio y la base guarda solo su HMAC, asi que el guion
 reemplaza ese HMAC por el de un token propio (con la clave LOCAL del compose, que no es un secreto). El resto del camino de la
@@ -131,6 +131,8 @@ def alta(nombre, n):
     ver("5 la verifica otra persona", c.http("POST", f"/billeteras-de-socio/{sid}/cuenta-bancaria/verificacion", APRUEBA, {"decision": "VERIFICAR"}, idem=True), 200)
     r = ver("5 control en listas (empresa, representante y beneficiarios)", c.http("POST", f"{ruta}/cribado", CARGA, {}, idem=True), 200)
     cierto("5 no falta nada", r["faltantes"] == [], r["faltantes"])
+    cierto("5 el expediente dice que las listas son simuladas", r["listasSimuladas"] is True)
+    ver("6 decidir sin decir que version se miraba", c.http("POST", f"{ruta}/decision", APRUEBA, {"decision": "APROBAR"}, idem=True), 400)
     ver("6 quien cargo no aprueba", c.http("POST", f"{ruta}/decision", CARGA, {"decision": "APROBAR", "version": c.http("GET", ruta, CARGA)["version"]}, idem=True), 403, "AP-CU143-06")
     ver("6 reemplazan un documento despues de que se miro", c.http("POST", f"{ruta}/documentos", CARGA, idem=True, multipart=({"tipo": "PODER_REPRESENTANTE"}, ("p.png", c.png_sintetico(2), "image/png"))), 201)
     ver("6 no se aprueba lo que ya no es lo mirado", c.http("POST", f"{ruta}/decision", APRUEBA, {"decision": "APROBAR", "version": r["version"]}, idem=True), 409, "AP-CU143-13")
@@ -140,6 +142,28 @@ def alta(nombre, n):
     r = ver("6 aprueba otra persona", c.http("POST", f"{ruta}/decision", APRUEBA, {"decision": "APROBAR", "version": r["version"]}, idem=True), 200)
     cierto("6 el paso siguiente es el paquete", r["pasoActual"] == "PAQUETE")
     return sid
+
+
+def listas_simuladas(n):
+    """Coincidencia y fuente caida, con los nombres inventados que trae la configuracion."""
+    for i, (caso, nombre) in enumerate((("coincidencia", "Empresa Sintetica Restringida SRL"), ("fuente caida", "Empresa Sintetica Sin Fuente SRL"))):
+        e = c.http("POST", "/socios/expedientes", CARGA, {"razonSocial": nombre, "nit": str((5 + i) * 10**8 + n), "matriculaSeprec": f"LST-{i}-{n}", "domicilioLegal": "Calle Ficticia 1", "emailContacto": f"l{i}{n}@ejemplo.invalid"}, idem=True)
+        ruta = f"/socios/expedientes/{e['socioId']}"
+        c.http("PUT", f"{ruta}/representante-legal", CARGA, {"version": e["version"], "correo": REPRESENTANTE["correo"]}, idem=True)
+        if caso == "fuente caida":
+            ver("14 fuente caida: falla cerrado", c.http("POST", f"{ruta}/cribado", CARGA, {}, idem=True), 503, "AP-CU143-08")
+            r = c.http("GET", ruta, CARGA)
+            cierto("14 fuente caida: no queda ningun resultado y sigue faltando", r.get("cribado") is None and "CRIBADO" in r["faltantes"] and not r["listasSimuladas"])
+            continue
+        r = ver("14 coincidencia: queda observado", c.http("POST", f"{ruta}/cribado", CARGA, {}, idem=True), 200)
+        cierto("14 coincidencia: en revision, avisada como simulada, y no alcanza para aprobar", r["cribado"]["resultado"] == "COINCIDENCIA_POTENCIAL" and r["listasSimuladas"] and "CRIBADO" in r["faltantes"])
+        cid = r["cribado"]["cribadoId"]
+        ver("14 quien carga no la resuelve", c.http("POST", f"/cribados/{cid}/resolucion", CARGA, {"decision": "DESCARTADA", "fundamento": "Homonimo sintetico de prueba"}, idem=True), 403)
+        ver("14 el oficial la descarta", c.http("POST", f"/cribados/{cid}/resolucion", tok["cumplimiento"], {"decision": "DESCARTADA", "fundamento": "Homonimo sintetico de prueba"}, idem=True), 200)
+        fin = time.time() + 40  # el aviso viaja por Kafka
+        while (r := c.http("GET", ruta, CARGA))["cribado"]["resultado"] != "DESCARTADA" and time.time() < fin:
+            time.sleep(1)
+        cierto("14 el aviso llega por Kafka y la marca de simulada sigue", r["cribado"]["resultado"] == "DESCARTADA" and r["listasSimuladas"] and "CRIBADO" not in r["faltantes"])
 
 
 GENERAL = "e7000000-0000-4000-8000-000000000001"
@@ -237,5 +261,33 @@ cierto("13 ve los dos con permisos distintos", {i["socioId"]: i["plantilla"] for
 ver("13 administradora en A, no en B", c.http("GET", f"/socios/{B}/usuarios", adm), 403, "AP-CU145-03")
 ver("13 revocarla de B", c.http("POST", f"/socios/{B}/usuarios/{r['representanteId']}/revocacion", CARGA, {}, idem=True), 200)
 ver("13 sigue en A con la misma sesion", c.http("GET", sub, adm), 200)
+print("\n### Listas simuladas: los otros dos casos")
+listas_simuladas(n)
+print("\n### El chat se entera por Kafka (servicio conversaciones real)")
+bandeja = f"/conversaciones/socios/{A}/bandeja"
+def se_entera(que, token, estados):
+    """El aviso es asincrono: se espera el estado, con tope."""
+    fin = time.time() + 40
+    while (r := c.http("GET", bandeja, token)).estado not in estados and time.time() < fin:
+        time.sleep(1)
+    cierto(f"15 {que}", r.estado in estados, f"-> {r.estado} {r.get('codigo') or ''}")
+def acceso(rol, **mas):
+    v = c.uno(f"SELECT version FROM publicidad.representante_socio_comercial WHERE id='{beto['representanteId']}'")
+    ver(f"15 pasar a {rol}", c.http("PATCH", f"{sub}/{beto['representanteId']}", adm, {"rol": rol, "version": int(v), **mas}, idem=True), 200)
+se_entera("la administradora ve la bandeja", adm, (200,))
+acceso("ATENCION")
+se_entera("atencion ve la bandeja", tb, (200,))
+acceso("A_MEDIDA", permisos=["RESENAS_VER"])
+se_entera("sin el permiso de chat deja de verla", tb, (403, 404))
+acceso("A_MEDIDA", permisos=["CHAT_ATENDER"])
+se_entera("a medida con el permiso de chat la ve", tb, (200,))
+sin = c.http("POST", "/socios/paquetes", CARGA, {"codigo": f"SC_{n}", "nombre": "Sin chat", "descripcion": "Sintetico", "incluyeChat": False, "incluyePublicidad": False, "incluyeImportacion": False, "todasLasCategorias": True, "categorias": []}, idem=True)
+ver("15 paquete sin chat", c.http("PUT", f"/socios/{A}/paquete", CARGA, {"paqueteId": sin["paqueteId"], "motivo": "Prueba de paquete sin chat"}, idem=True), 200)
+se_entera("con un paquete sin chat, atencion deja de verla", tb, (403, 404))
+se_entera("con un paquete sin chat, la administradora tambien", adm, (403, 404))
+ver("15 volver a un paquete con chat", c.http("PUT", f"/socios/{A}/paquete", CARGA, {"paqueteId": GENERAL, "motivo": "Prueba de paquete con chat"}, idem=True), 200)
+se_entera("vuelve a verla", tb, (200,))
+ver("15 revocar a quien atiende", c.http("POST", f"{sub}/{beto['representanteId']}/revocacion", adm, {}, idem=True), 200)
+se_entera("revocado: ya no la ve", tb, (401, 403, 404))
 print(f"\n{total - len(fallas)} de {total} PASS · fallas: {fallas or 'ninguna'}")
 sys.exit(1 if fallas else 0)

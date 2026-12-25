@@ -33,6 +33,8 @@ ALTER TABLE catalogo.tipo_cambio ADD COLUMN IF NOT EXISTS fuente_url VARCHAR(500
 COMMENT ON COLUMN catalogo.tipo_cambio.fuente_url IS 'NULL';
 ALTER TABLE cumplimiento.beneficiario_final ADD COLUMN IF NOT EXISTS sustituido_en TIMESTAMPTZ;
 COMMENT ON COLUMN cumplimiento.beneficiario_final.sustituido_en IS 'NULL';
+ALTER TABLE cumplimiento.cribado_contraparte ADD COLUMN IF NOT EXISTS listas_simuladas BOOLEAN;
+COMMENT ON COLUMN cumplimiento.cribado_contraparte.listas_simuladas IS 'si se cotejó contra registros inventados para pruebas y no contra las listas reales; vacío en los cribados anteriores a la marca, que se leen como simulados porque nunca hubo otra fuente.';
 ALTER TABLE cumplimiento.entorno_prueba_regulado ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN cumplimiento.entorno_prueba_regulado.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE cumplimiento.reclamo_cliente ADD COLUMN IF NOT EXISTS moneda CHAR(3);
@@ -114,6 +116,8 @@ ALTER TABLE organizador.organizador ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN organizador.organizador.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE publicidad.anunciante ADD COLUMN IF NOT EXISTS usuario_dueno_id UUID;
 COMMENT ON COLUMN publicidad.anunciante.usuario_dueno_id IS 'NULL, IDX, M1';
+ALTER TABLE publicidad.beneficiario_final_socio ADD COLUMN IF NOT EXISTS listas_simuladas BOOLEAN;
+COMMENT ON COLUMN publicidad.beneficiario_final_socio.listas_simuladas IS 'si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.';
 ALTER TABLE publicidad.clic_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN publicidad.clic_anuncio.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS cancelacion_pedida_en TIMESTAMPTZ;
@@ -128,6 +132,8 @@ ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS proximo_intento_
 COMMENT ON COLUMN publicidad.compra_a_aliado.proximo_intento_en IS 'NULL';
 ALTER TABLE publicidad.compra_a_aliado ADD COLUMN IF NOT EXISTS sucursal_socio_id UUID;
 COMMENT ON COLUMN publicidad.compra_a_aliado.sucursal_socio_id IS 'la sucursal elegida para retirar ([[sucursal_socio]]); vacía si se coordina con el negocio. La fija la compra y no cambia (R-PUB-17).';
+ALTER TABLE publicidad.expediente_kyb_socio ADD COLUMN IF NOT EXISTS listas_simuladas BOOLEAN;
+COMMENT ON COLUMN publicidad.expediente_kyb_socio.listas_simuladas IS 'si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.';
 ALTER TABLE publicidad.expediente_kyb_socio ADD COLUMN IF NOT EXISTS version INTEGER;
 COMMENT ON COLUMN publicidad.expediente_kyb_socio.version IS 'sube con cada edición del expediente; NULL es 0 (los anteriores a E7).';
 ALTER TABLE publicidad.impresion_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);

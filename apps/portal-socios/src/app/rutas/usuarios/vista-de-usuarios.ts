@@ -130,7 +130,7 @@ export class VistaDeUsuarios {
   }
 
   protected alInvitar(u: Plano<{ nombre: string; invitacionEnviada?: boolean | null }>): void {
-    const texto = u.invitacionEnviada === false ? `${u.nombre} ya tenía cuenta: le avisamos por correo y entra con su clave de siempre.` : `Invitamos a ${u.nombre}. Le llega un correo para crear su clave.`
+    const texto = u.invitacionEnviada === false ? `${u.nombre} ya tenía cuenta: le avisamos por correo y entra con su clave de siempre.` : `Invitamos a ${u.nombre}${u.nombre.endsWith('.') ? '' : '.'} Le llega un correo para crear su clave.`
     this.aviso.set({ tono: 'ok', texto })
     this.usuarios.reload()
   }

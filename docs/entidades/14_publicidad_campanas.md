@@ -403,6 +403,7 @@ contra qué listas. Sin el expediente, activar un socio era un clic sin respaldo
 - `estado`: `BORRADOR`, `EN_REVISION`, `OBSERVADO`, `APROBADO` o `RECHAZADO`.
 - `cribado_id`: el cribado de cumplimiento que respalda la decisión, por valor (sin FK entre servicios).
 - `resultado_cribado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`.
+- `listas_simuladas`: si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.
 - `kyc_representante_aprobado`: si identidad informó el KYC del representante legal aprobado.
 - `motivo_decision`: por qué se observó o rechazó; sin datos personales.
 - `abierto_por`: el operador que abrió el expediente.
@@ -544,6 +545,7 @@ cargo gerencial. Una declaración nueva sustituye a la anterior, que se conserva
 - `expuesto_politicamente`: si declaró serlo.
 - `cribado_id`: el cribado de cumplimiento de esa persona, por valor.
 - `resultado_cribado`: su resultado; sin uno limpio no se aprueba (R-PUB-30).
+- `listas_simuladas`: si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.
 - `declarado_por`: el operador que la cargó.
 - `declarado_en`: cuándo.
 - `sustituido_en`: cuándo dejó de valer; vacío mientras es parte de la declaración vigente.

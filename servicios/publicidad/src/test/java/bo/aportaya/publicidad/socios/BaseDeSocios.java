@@ -97,7 +97,8 @@ abstract class BaseDeSocios extends FixturaDeSocios {
         config = new ConfiguracionDeSocios(
                 List.of("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE"),
                 "INTERMEDIO",
-                new java.math.BigDecimal("20"));
+                new java.math.BigDecimal("20"),
+                true);
         expedientesRepo = new ExpedienteKybRepositorio();
         roles = new RolesDelSocio(new VinculosDelSocioRepositorio());
         // La categoria HOGAR de la semilla 27 (aplicar.sql no siembra): la misma fila, idempotente.

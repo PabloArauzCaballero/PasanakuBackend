@@ -11,10 +11,10 @@ import org.springframework.core.env.Profiles;
 
 /**
  * Que {@link FuenteDeListas} usa el servicio (R0-H2). Por defecto, {@link FuenteDeListasNoConfigurada}: falla cerrado.
- * El doble declarado ({@link FuenteDeListasDoble}) solo con {@code cumplimiento.cribado.doble.habilitado=true}, que
- * {@code application.yml} enciende unicamente en el perfil {@code local}; al arrancar con el doble se avisa en el log.
+ * El doble declarado ({@link FuenteDeListasDoble}) solo con la variable {@code CRIBADO_LISTAS_SIMULADAS=true}; ningun
+ * perfil lo enciende por su cuenta, y al arrancar con el se avisa en el log.
  *
- * <p>Una variable de entorno pisa al archivo, asi que el perfil solo no alcanza: con el doble pedido en un perfil que no
+ * <p>Con el doble pedido en un perfil que no
  * es local o test, o junto a production o staging, el servicio NO arranca. Daria por limpia a una empresa real.
  */
 @Configuration(proxyBeanMethods = false)
@@ -28,21 +28,23 @@ public class ConfiguracionDeFuenteDeListas {
             @Value("${cumplimiento.cribado.doble.disponible:true}") boolean disponible,
             @Value("${cumplimiento.cribado.doble.version:DOBLE-DECLARADO-A2-11}") String version,
             @Value("${cumplimiento.cribado.doble.registros:}") String registros,
+            @Value("${cumplimiento.cribado.doble.sin-respuesta:}") String sinRespuesta,
             Environment entorno) {
         if (habilitado && !entorno.acceptsProfiles(Profiles.of("(local | test) & !production & !staging"))) {
             throw new IllegalStateException(
-                    "cumplimiento.cribado.doble.habilitado: las listas simuladas solo se admiten en local o test");
+                    "CRIBADO_LISTAS_SIMULADAS: las listas simuladas solo se admiten en local o test");
         }
-        return elegir(habilitado, disponible, version, registros);
+        return elegir(habilitado, disponible, version, registros, sinRespuesta);
     }
 
-    public static FuenteDeListas elegir(boolean habilitado, boolean disponible, String version, String registros) {
+    public static FuenteDeListas elegir(
+            boolean habilitado, boolean disponible, String version, String registros, String sinRespuesta) {
         if (!habilitado) {
             return new FuenteDeListasNoConfigurada();
         }
         LOG.warn(
                 "Cribado de contrapartes contra el DOBLE DECLARADO de listas (version {}): solo para local y pruebas",
                 version);
-        return new FuenteDeListasDoble(disponible, version, registros);
+        return new FuenteDeListasDoble(disponible, version, registros, sinRespuesta);
     }
 }

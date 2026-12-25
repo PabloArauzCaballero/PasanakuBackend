@@ -75,6 +75,7 @@ for (const v of VIEWPORTS) {
       await page.getByRole('button', { name: 'Cambiar la declaración' }).click()
       await foto(page, 'paso-personas-editando', v, tema)
       await abrir('cuenta', 'Pendiente de verificación')
+      await expect(page.getByText('Listas simuladas: no sirve como control real')).toBeVisible()
       await abrir('decision', /Todavía faltan datos o documentos/)
       await abrir('paquete', /cuando el expediente está aprobado/, 'paso-paquete-bloqueado')
       for (const tipo of ['MATRICULA_SEPREC', 'PODER_REPRESENTANTE']) estado.documentos.push({ ...estado.documentos[0]!, documentoId: tipo, tipo })

@@ -19,7 +19,7 @@ export const erroresSocios: Readonly<Record<string, string>> = {
   'AP-CU145-07': 'Ese correo es del equipo interno de AportaYa: usá el correo de la persona del negocio.',
   'AP-CU145-04': 'Es la única persona administradora que puede entrar. Invitá a otra antes de quitarle el acceso.',
   'AP-CU145-09': 'Ese correo todavía no tiene cuenta: completá su teléfono y su fecha de nacimiento.',
-  'AP-CU145-10': 'Ese teléfono ya es de otra cuenta. Usá otro, o el correo de esa cuenta.',
+  'AP-CU145-10': 'No pudimos crear la cuenta con esos datos. Revisalos, o invitá con el correo que esa persona ya usa en AportaYa.',
   'AP-CU145-12': 'Otra persona cambió a este usuario. Actualizamos la lista: revisala antes de seguir.',
   'AP-CU145-13': 'El paquete no admite más usuarios.',
   'AP-CU145-15': 'Ya le mandamos varias invitaciones hoy a esa persona. Probá de nuevo mañana.',

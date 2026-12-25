@@ -45,7 +45,8 @@ const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export class SeccionDeRepresentante {
   readonly expediente = input.required<ExpedienteDeSocio>()
   readonly editable = input(true)
-  readonly cambio = output<ExpedienteDeSocio>()
+  /** El expediente como quedó; vacío si hay que volver a pedirlo. */
+  readonly cambio = output<ExpedienteDeSocio | undefined>()
 
   private readonly acciones = accionesDeExpediente()
   protected readonly t = t
@@ -73,7 +74,7 @@ export class SeccionDeRepresentante {
     } catch (x) {
       const r = traducirRechazo(x)
       this.rechazo.set(r.estado === 404 ? { ...r, mensaje: t.noExiste, campo: 'representante' } : r)
-      if (r.codigo === 'AP-CU143-13') this.cambio.emit(this.expediente()) // otra persona cambió algo: se trae lo último
+      if (r.codigo === 'AP-CU143-13') this.cambio.emit(undefined) // otra persona cambió algo: se trae lo último
     } finally {
       this.enviando.set(false)
     }

@@ -264,4 +264,18 @@ class ExpedienteDeSocioWebTest {
                         .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    @DisplayName("rechaza decidir sin decir qué versión se miraba: 400, no un error del servidor, y nada se decide")
+    void decidirSinVersion() throws Exception {
+        for (String decision : List.of("APROBAR", "RECHAZAR")) {
+            mvc.perform(post("/socios/expedientes/" + SOCIO + "/decision")
+                            .header("Idempotency-Key", UUID.randomUUID())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"decision\":\"" + decision + "\",\"motivo\":\"Motivo de prueba\"}")
+                            .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")))
+                    .andExpect(status().isBadRequest());
+        }
+        org.mockito.Mockito.verifyNoInteractions(cu143);
+    }
 }

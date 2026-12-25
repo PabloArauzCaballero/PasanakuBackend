@@ -50,6 +50,9 @@ final class DoblesDeSocios {
         /** El resultado de una persona puntual, por su documento (los beneficiarios finales). */
         final Map<String, String> porDocumento = new HashMap<>();
 
+        /** Si cumplimiento avisa que cotejo contra listas inventadas. */
+        boolean simuladas = false;
+
         @Override
         public Optional<Cribado> cribar(Pedido pedido, String clave) {
             if (caida) {
@@ -67,7 +70,7 @@ final class DoblesDeSocios {
                 return Optional.empty();
             }
             String r = quien != null ? resultado : porDocumento.getOrDefault(pedido.documento(), "SIN_COINCIDENCIA");
-            return Optional.of(porClave.computeIfAbsent(clave, c -> new Cribado(UUID.randomUUID(), r)));
+            return Optional.of(porClave.computeIfAbsent(clave, c -> new Cribado(UUID.randomUUID(), r, simuladas)));
         }
     }
 

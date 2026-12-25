@@ -66,6 +66,7 @@ public final class MapeoDeExpedientes {
                 .beneficiarios(v.beneficiarios().stream()
                         .map(MapeoDeExpedientes::beneficiario)
                         .toList())
+                .listasSimuladas(v.listasSimuladas())
                 .resueltoEn(f.resueltoEn());
         if (f.representanteLegalId() != null) {
             salida.representanteLegal(new ExpedienteDeSocioRepresentanteLegal(

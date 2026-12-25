@@ -935,6 +935,7 @@ entity "beneficiario_final_socio" as benfin {
   expuesto_politicamente : BOOLEAN
   cribado_id : UUID <<NULL, polimorfica>>
   resultado_cribado : VARCHAR(25) <<CK, NULL>>
+  listas_simuladas : BOOLEAN <<NULL>>
   # declarado_por : UUID <<FK>>
   declarado_en : TIMESTAMPTZ
   sustituido_en : TIMESTAMPTZ <<NULL>>
@@ -998,6 +999,7 @@ entity "expediente_kyb_socio" as expkyb {
   estado : VARCHAR(12) <<CK, IDX>>
   cribado_id : UUID <<NULL, polimorfica>>
   resultado_cribado : VARCHAR(25) <<CK, NULL>>
+  listas_simuladas : BOOLEAN <<NULL>>
   kyc_representante_aprobado : BOOLEAN
   motivo_decision : VARCHAR(500) <<NULL>>
   # abierto_por : UUID <<FK>>

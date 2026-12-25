@@ -27,7 +27,7 @@ class CotejoDeCribadosTest {
             "Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|";
 
     private static Cotejo.Instantanea vigentes() {
-        return new FuenteDeListasDoble(true, "DOBLE-PRUEBA", REGISTROS).vigentes();
+        return new FuenteDeListasDoble(true, "DOBLE-PRUEBA", REGISTROS, "").vigentes();
     }
 
     private static Cotejo.Veredicto cotejar(String nombre, String nit) {
@@ -115,8 +115,8 @@ class CotejoDeCribadosTest {
     @Test
     @DisplayName("limite: el umbral es inclusivo (similitud igual al umbral coincide) y 1,0 exige igualdad")
     void umbralInclusivo() {
-        Cotejo.Instantanea una =
-                new Cotejo.Instantanea(List.of(new Cotejo.Registro(NombreNormalizado.de("abcdefghij"), null)), "V1");
+        Cotejo.Instantanea una = new Cotejo.Instantanea(
+                List.of(new Cotejo.Registro(NombreNormalizado.de("abcdefghij"), null)), "V1", true);
         // una letra en diez: similitud exactamente 0,9
         assertThat(Cotejo.cotejar(NombreNormalizado.de("abcdefghix"), null, una, 0.9)
                         .resultado())
@@ -133,7 +133,8 @@ class CotejoDeCribadosTest {
                 List.of(
                         new Cotejo.Registro(NombreNormalizado.de("Alfa Sintetica"), null),
                         new Cotejo.Registro(NombreNormalizado.de("ALFA SINTÉTICA"), "1")),
-                "V1");
+                "V1",
+                true);
         assertThat(Cotejo.cotejar(NombreNormalizado.de("alfa sintetica"), null, dos, UMBRAL)
                         .coincidencias())
                 .isEqualTo(2);
@@ -142,10 +143,10 @@ class CotejoDeCribadosTest {
     @Test
     @DisplayName("limite: el doble sin registros configurados nunca coincide y deja su version")
     void dobleVacio() {
-        Cotejo.Instantanea vacia = new FuenteDeListasDoble(true, "DOBLE-VACIO", "").vigentes();
+        Cotejo.Instantanea vacia = new FuenteDeListasDoble(true, "DOBLE-VACIO", "", "").vigentes();
         assertThat(vacia.registros()).isEmpty();
         assertThat(vacia.versiones()).isEqualTo("DOBLE-VACIO");
-        assertThat(new FuenteDeListasDoble(true, "V", " ; ;").vigentes().registros())
+        assertThat(new FuenteDeListasDoble(true, "V", " ; ;", "").vigentes().registros())
                 .isEmpty();
     }
 
@@ -154,7 +155,7 @@ class CotejoDeCribadosTest {
     @Test
     @DisplayName("invalido: lista no disponible → ListasNoDisponibles (falla cerrado)")
     void listaNoDisponible() {
-        FuenteDeListasDoble caida = new FuenteDeListasDoble(false, "V", REGISTROS);
+        FuenteDeListasDoble caida = new FuenteDeListasDoble(false, "V", REGISTROS, "");
         assertThatThrownBy(caida::vigentes).isInstanceOf(FuenteDeListas.ListasNoDisponibles.class);
     }
 
@@ -212,7 +213,7 @@ class CotejoDeCribadosTest {
     @Test
     @DisplayName("R0-H2 · sin cumplimiento.cribado.doble.habilitado la fuente es la no configurada y falla cerrado")
     void sinDobleHabilitadoFallaCerrado() {
-        FuenteDeListas fuente = ConfiguracionDeFuenteDeListas.elegir(false, true, "V", REGISTROS);
+        FuenteDeListas fuente = ConfiguracionDeFuenteDeListas.elegir(false, true, "V", REGISTROS, "");
         assertThat(fuente).isInstanceOf(FuenteDeListasNoConfigurada.class);
         assertThatThrownBy(fuente::vigentes).isInstanceOf(FuenteDeListas.ListasNoDisponibles.class);
     }
@@ -220,7 +221,7 @@ class CotejoDeCribadosTest {
     @Test
     @DisplayName("R0-H2 · con el doble habilitado (local/pruebas) se usa el doble declarado")
     void conDobleHabilitado() {
-        FuenteDeListas fuente = ConfiguracionDeFuenteDeListas.elegir(true, true, "V", REGISTROS);
+        FuenteDeListas fuente = ConfiguracionDeFuenteDeListas.elegir(true, true, "V", REGISTROS, "");
         assertThat(fuente).isInstanceOf(FuenteDeListasDoble.class);
         assertThat(fuente.vigentes().versiones()).isEqualTo("V");
     }

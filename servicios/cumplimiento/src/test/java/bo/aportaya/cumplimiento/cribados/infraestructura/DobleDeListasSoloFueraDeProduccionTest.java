@@ -11,6 +11,8 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 /** Con el {@code application.yml} REAL del servicio: donde se instalan las listas simuladas y donde no pueden. */
 class DobleDeListasSoloFueraDeProduccionTest {
 
+    private static final String VARIABLE = "CRIBADO_LISTAS_SIMULADAS=true";
+
     private static ApplicationContextRunner conPerfil(String perfil) {
         return new ApplicationContextRunner()
                 .withInitializer(new ConfigDataApplicationContextInitializer())
@@ -19,22 +21,36 @@ class DobleDeListasSoloFueraDeProduccionTest {
     }
 
     @Test
-    @DisplayName("correcto: en local (y TEST) se instalan las simuladas; en production, las que fallan cerrado")
-    void porPerfil() {
-        conPerfil("local")
-                .run(c -> assertThat(c.getBean(FuenteDeListas.class)).isInstanceOf(FuenteDeListasDoble.class));
-        conPerfil("production")
-                .withPropertyValues("CRIBADO_DOBLE_DISPONIBLE=true")
-                .run(c -> assertThat(c.getBean(FuenteDeListas.class)).isInstanceOf(FuenteDeListasNoConfigurada.class));
+    @DisplayName("límite: sin la variable ningún perfil prende las simuladas; se usan las que fallan cerrado")
+    void sinVariable() {
+        for (String perfil : new String[] {"local", "test", "staging", "production"}) {
+            conPerfil(perfil)
+                    .withPropertyValues("CRIBADO_DOBLE_DISPONIBLE=true")
+                    .run(c -> assertThat(c.getBean(FuenteDeListas.class))
+                            .isInstanceOf(FuenteDeListasNoConfigurada.class));
+        }
+    }
+
+    @Test
+    @DisplayName("correcto: con la variable, en local (el perfil de TEST) se instalan las simuladas y lo dicen")
+    void conVariable() {
+        conPerfil("local").withPropertyValues(VARIABLE).run(c -> {
+            FuenteDeListas fuente = c.getBean(FuenteDeListas.class);
+            assertThat(fuente).isInstanceOf(FuenteDeListasDoble.class);
+            assertThat(fuente.vigentes().simuladas()).isTrue();
+        });
     }
 
     @Test
     @DisplayName(
-            "inválido: en production no arranca si alguien fuerza las simuladas por entorno o sumando el perfil local")
+            "inválido: con la variable, en production o staging el servicio no arranca, ni sumando el perfil local")
     void forzadas() {
-        conPerfil("production")
-                .withPropertyValues("cumplimiento.cribado.doble.habilitado=true")
-                .run(c -> assertThat(c).hasFailed());
-        conPerfil("production,local").run(c -> assertThat(c).hasFailed());
+        for (String perfil : new String[] {"production", "staging", "production,local", "local,staging"}) {
+            conPerfil(perfil).withPropertyValues(VARIABLE).run(c -> assertThat(c)
+                    .hasFailed()
+                    .getFailure()
+                    .rootCause()
+                    .hasMessageContaining("CRIBADO_LISTAS_SIMULADAS"));
+        }
     }
 }

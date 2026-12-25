@@ -44,7 +44,8 @@ const t = textosSocios.decision
 export class SeccionDeDecision {
   readonly expediente = input.required<ExpedienteDeSocio>()
   /** Tras el 200, o ante un 409 de faltantes: quien aloja vuelve a pedir el expediente. */
-  readonly cambio = output<void>()
+  /** El expediente como quedó; vacío si hay que volver a pedirlo. */
+  readonly cambio = output<ExpedienteDeSocio | undefined>()
 
   private readonly acciones = accionesDeExpediente()
   protected readonly t = t
@@ -78,14 +79,14 @@ export class SeccionDeDecision {
     this.enviando.set(true)
     this.rechazo.set(null)
     try {
-      await this.acciones.resolver(this.expediente().socioId, decision, decision === 'APROBAR' ? null : this.motivo().trim(), this.expediente().version ?? 0)
+      const quedo = await this.acciones.resolver(this.expediente().socioId, decision, decision === 'APROBAR' ? null : this.motivo().trim(), this.expediente().version ?? 0)
       this.confirmando.set(false)
-      this.cambio.emit()
+      this.cambio.emit(quedo)
     } catch (e) {
       const r = traducirRechazo(e, 'archivo', decision === 'APROBAR' ? undefined : 'motivo')
       this.rechazo.set(r)
       this.confirmando.set(false)
-      if (['AP-CU143-05', 'AP-CU143-07', 'AP-CU143-13'].includes(r.codigo ?? '')) this.cambio.emit()
+      if (['AP-CU143-05', 'AP-CU143-07', 'AP-CU143-13'].includes(r.codigo ?? '')) this.cambio.emit(undefined)
     } finally {
       this.enviando.set(false)
     }

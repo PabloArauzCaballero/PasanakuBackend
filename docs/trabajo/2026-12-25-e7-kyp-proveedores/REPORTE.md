@@ -1,12 +1,13 @@
-> **AVANCE: 34 / 36 — 94.4 %.**
+> **AVANCE: 42 / 44 — 95.5 %.**
 
 Describe toda la rama de E7, no solo lo que entró en #977.
 
 # Reporte — E7 · KYP del proveedor: alta, paquetes, accesos y subusuarios
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e7-kyp-proveedores-20261225` (sobre #977 de E3, `3b9c6bf41`)
-- Peldaño alcanzado: servidor y contratos `REGRESSION_VERIFIED` en publicidad e identidad · pantallas `TESTED` con backend
-  simulado y capturas miradas. El peldaño del trabajo es el más bajo: **`TESTED`**.
+- Peldaño alcanzado: servidor y contratos `REGRESSION_VERIFIED` en publicidad, identidad y cumplimiento · pantallas `VERIFIED`
+  contra los servicios reales, con capturas miradas. El peldaño del trabajo es el más bajo: **`VERIFIED`**.
+- **Dependencia: #993 (E12).** Sin él, un operador que solo tiene Publicidad no pasa del ingreso al backoffice (ver «Riesgos»).
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -20,7 +21,11 @@ Describe toda la rama de E7, no solo lo que entró en #977.
 | H4.S1.M1 | Asistente único de siete pasos, retomable, recorrible entero solo con teclado | `e2e/socios/alta-con-teclado.e2e.ts` | PASS |
 | H4.S1.M2–M4 | Paquetes en el backoffice, usuarios en el portal, capturas miradas y corregidas | E2E de `e2e/socios` y `e2e/capturas` | PASS |
 | H5.S3 | Las fallas que ejecutó la revisora R4, cada una con su prueba; permiso de cuenta bancaria aparte de retirar | suites de publicidad | PASS |
-| H5 | Recorrido real con matriz negativa, gates e integración con E3 | `recorrido/recorrido_nuevo.py` | **130 de 130 PASS** |
+| H5.S4.M1–M4 | Listas simuladas en TEST: por variable, marcadas, avisadas y rechazadas en producción | suites y recorrido, pasos 5 y 14 | PASS |
+| H5.S4.M5 | Alta, aprobación, invitación y subusuario por las pantallas, contra los servicios reales | `recorrido/pantallas-reales.cjs` | **14 de 14 PASS** · `evidencia/04-pantallas-reales.txt` |
+| H5.S4.M6 | El chat se entera por Kafka real de permisos, paquete y revocación | recorrido, paso 15 | PASS |
+| H5.S4.M7–M8 | Observaciones menores de R4 y propuesta de paquetes | specs · `PROPUESTA-PAQUETES.md` | PASS |
+| H5 | Recorrido real con matriz negativa, gates e integración con E3 | `recorrido/recorrido_nuevo.py` | **155 de 155 PASS** |
 
 La matriz negativa del encargo, contra los servicios reales: otro negocio (403/404), subusuario sin permiso (403), sucursal
 ajena (403/404/422), usuario revocado con la sesión abierta (el mismo token deja de entrar), sin sesión (401), escalar los
@@ -36,7 +41,7 @@ propios permisos (403 `AP-CU145-11`) y edición simultánea (una entra, la otra 
 | H5.S3.M8 | TODO | Que se fusione el PR de T1 con `verificar_rol_real.py` |
 
 ## Evidencia
-- `evidencia/01-reproduccion.txt`, `evidencia/02-recorrido-nuevo.txt`, `evidencia/03-pruebas-y-gates.txt`.
+- `evidencia/01-reproduccion.txt`, `02-recorrido-nuevo.txt`, `03-pruebas-y-gates.txt` y `04-pantallas-reales.txt`.
 - Artifact de capturas: los publica el CI del PR: `backoffice-capturas-<sha>`, `backoffice-e2e-reporte` y `portal-socios-capturas`.
 - Lo que cambió por mirar las capturas: «Nuevo socio» se desbordaba en los tres anchos; nombres de paso que se partían en
   móvil; «vence» en invitaciones ya vencidas; un estado cortado; botones de avance mal alineados; y los controles del cajón
@@ -61,16 +66,19 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 ## No cubierto
 - Que `nucleo-financiero` use `consultarPermisosDeDinero`: es de E1. Hasta entonces, quien solo tiene «retirar» o solo
   «cuenta bancaria» puede mirar la billetera y nada más (falla cerrado).
-- Kafka real para el aviso de miembros del chat: publicador y consumidor se probaron cada uno contra PostgreSQL.
 - El correo real: el envío es simulado y el recorrido abre el enlace reemplazando su huella en la base local.
-- Las listas de cumplimiento reales: el stack local usa la fuente de prueba de cumplimiento.
-- Las pantallas contra los servicios reales: los E2E usan backend simulado; los servicios reales se recorrieron por HTTP.
+- Las listas de cumplimiento reales: no existe todavía una fuente. Todo lo probado usa las simuladas.
+- El backoffice no tiene pantalla para que el oficial resuelva una coincidencia: se probó por HTTP (paso 14).
+- El entorno TEST: no se accedió, por instrucción. Allí hay que cargar `CRIBADO_LISTAS_SIMULADAS=true`.
+- Las pantallas reales se recorrieron en escritorio y tema claro; los tres anchos y dos temas, con backend simulado.
 - Confirmar una entrega real estando limitado a una sucursal: probado contra PostgreSQL, no en el recorrido.
 - La app sigue mostrando «Escribir» en negocios cuyo paquete no incluye chat: nadie del negocio puede atenderlo.
 - Lector de pantalla con una persona; las pruebas automáticas de accesibilidad sí pasan.
 - Carga y rendimiento.
 
 ## Desvíos del plan
+- Por las pantallas reales apareció un defecto propio: guardar dos cosas seguidas mostraba «Otra persona cambió este
+  expediente» sin que hubiera nadie más. La ficha usaba la versión vieja hasta volver a consultar. Corregido, con prueba.
 - Se integró la rama de E3 dos veces: la segunda, por orden de la orquestadora, partiendo de su commit final.
 - Se tocaron archivos del resto del portal (`nucleo/roles.ts`, `socio-activo.ts`, `guardas.ts` y los botones de productos,
   ventas, reseñas, sugerencias, perfil y sucursales). En la unión quedó la versión de E3; de esta rama, solo sugerencias y la
@@ -80,14 +88,18 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 ## Riesgos residuales
 - `ap-casilla` (de `packages/ui`) dibuja un guion y no un tilde al marcarse, y en una lista de permisos puede leerse como
   «parcial». Es un componente compartido: queda anotado, no se cambió.
-- **En TEST ningún alta termina todavía**: el control en listas no tiene una fuente real configurada y falla cerrado (503). El
-  compose lo deja así a propósito (`CRIBADO_DOBLE_DISPONIBLE=false`); falta contratar o habilitar una fuente.
+- **Producción queda bloqueada para altas** hasta que Cumplimiento elija la fuente real de listas y se conecte. Es a propósito:
+  sin fuente el control responde 503, y con las simuladas prendidas el servicio no arranca.
+- En TEST las altas terminan solo si se carga `CRIBADO_LISTAS_SIMULADAS=true` (`despliegue/TEST.md`).
+- **El ingreso de un operador de Publicidad se corta en `dev`**: su sesión lleva el rol `OPERADOR` y las rutas del autenticador
+  solo admiten `BACKOFFICE`, así que recibe 403. Lo corrige #993 de E12. Las pantallas reales se probaron con ese cambio
+  aplicado solo en la imagen local.
 - Sin `SOCIOS_CUENTAS_PIMIENTA` cargada en TEST, la cuenta bancaria vuelve a responder 503 (`despliegue/TEST.md`).
 
 ## Decisiones y ambigüedades
 | # | Pregunta | Supuesto tomado | Confirma |
 |---|---|---|---|
-| D1 | Contenido y **precio** de cada paquete | Solo existe `GENERAL`, sin topes. No hay campo de precio | Usuario |
+| D1 | Contenido y **precio** de cada paquete | Solo existe `GENERAL`, sin topes. Hay una propuesta para elegir: `PROPUESTA-PAQUETES.md` | Usuario |
 | D2 | «Que no se choquen» | Aislamiento, versión en cada edición, autoría por persona, una persona en varios negocios | Usuario |
 | D3 | Accesos sin catálogo cargado | Alcanza con aprobado y con paquete | Usuario |
 | D4 | Teléfono y nacimiento de una cuenta nueva | Los declara quien invita | Usuario / legal |

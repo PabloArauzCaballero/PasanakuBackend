@@ -79,7 +79,8 @@ public class CribadoPorHttp implements CribadoDeCumplimiento {
         try {
             return Optional.of(new Cribado(
                     UUID.fromString(r.path("cribadoId").asText()),
-                    r.path("resultado").asText()));
+                    r.path("resultado").asText(),
+                    r.path("listasSimuladas").asBoolean(true))); // si no lo dice, no se da por real
         } catch (IllegalArgumentException noEsUuid) {
             return Optional.empty();
         }

@@ -74,6 +74,8 @@ export type ExpedienteDeSocio = {
   documentos: DocumentoDeSocio[]
   representanteLegal?: { usuarioId: string; nombre: string; kycAprobado: boolean } | null
   cribado?: { cribadoId: string; resultado: ResultadoDeCribado } | null
+  /** Algún control en listas se hizo contra registros inventados (TEST). */
+  listasSimuladas?: boolean
   cuentaBancaria?: { enmascarado: string; estadoVerificacion: EstadoDeVerificacion } | null
   faltantes: Faltante[]
   motivoDecision?: string | null

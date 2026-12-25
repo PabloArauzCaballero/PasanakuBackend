@@ -2322,6 +2322,7 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 - `resultado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`.
 - `coincidencias`: cuántas coincidencias encontró; cero o más.
 - `versiones_listas`: qué versiones de las listas se consultaron.
+- `listas_simuladas`: si se cotejó contra registros inventados para pruebas y no contra las listas reales; vacío en los cribados anteriores a la marca, que se leen como simulados porque nunca hubo otra fuente.
 - `solicitado_por`: el servicio que lo pidió.
 - `resuelto_por`: el oficial que resolvió la coincidencia.
 - `resuelto_en`: cuándo se resolvió.
@@ -2341,6 +2342,7 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 | `resultado` | VARCHAR(25) | `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`. | VARCHAR(25), obligatoria, índice b-tree. | NINGUNA |
 | `coincidencias` | SMALLINT | cuántas coincidencias encontró; cero o más. | SMALLINT, obligatoria. | NINGUNA |
 | `versiones_listas` | VARCHAR(200) | qué versiones de las listas se consultaron. | VARCHAR(200), obligatoria. | NINGUNA |
+| `listas_simuladas` | BOOLEAN | si se cotejó contra registros inventados para pruebas y no contra las listas reales; vacío en los cribados anteriores a la marca, que se leen como simulados porque nunca hubo otra fuente. | BOOLEAN, opcional. | NINGUNA |
 | `solicitado_por` | VARCHAR(40) | el servicio que lo pidió. | VARCHAR(40), obligatoria. | NINGUNA |
 | `resuelto_por` | UUID | el oficial que resolvió la coincidencia. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `resuelto_en` | TIMESTAMPTZ | cuándo se resolvió. | TIMESTAMPTZ, opcional. | NINGUNA |
@@ -9702,6 +9704,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 - `expuesto_politicamente`: si declaró serlo.
 - `cribado_id`: el cribado de cumplimiento de esa persona, por valor.
 - `resultado_cribado`: su resultado; sin uno limpio no se aprueba (R-PUB-30).
+- `listas_simuladas`: si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.
 - `declarado_por`: el operador que la cargó.
 - `declarado_en`: cuándo.
 - `sustituido_en`: cuándo dejó de valer; vacío mientras es parte de la declaración vigente.
@@ -9721,6 +9724,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `expuesto_politicamente` | BOOLEAN | si declaró serlo. | BOOLEAN, obligatoria. | NINGUNA |
 | `cribado_id` | UUID | el cribado de cumplimiento de esa persona, por valor. | UUID, opcional. | NINGUNA |
 | `resultado_cribado` | VARCHAR(25) | su resultado; sin uno limpio no se aprueba (R-PUB-30). | VARCHAR(25), opcional. | NINGUNA |
+| `listas_simuladas` | BOOLEAN | si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí. | BOOLEAN, opcional. | NINGUNA |
 | `declarado_por` | UUID | el operador que la cargó. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |
 | `declarado_en` | TIMESTAMPTZ | cuándo. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `sustituido_en` | TIMESTAMPTZ | cuándo dejó de valer; vacío mientras es parte de la declaración vigente. | TIMESTAMPTZ, opcional. | NINGUNA |
@@ -10100,6 +10104,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 - `estado`: `BORRADOR`, `EN_REVISION`, `OBSERVADO`, `APROBADO` o `RECHAZADO`.
 - `cribado_id`: el cribado de cumplimiento que respalda la decisión, por valor (sin FK entre servicios).
 - `resultado_cribado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`.
+- `listas_simuladas`: si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.
 - `kyc_representante_aprobado`: si identidad informó el KYC del representante legal aprobado.
 - `motivo_decision`: por qué se observó o rechazó; sin datos personales.
 - `abierto_por`: el operador que abrió el expediente.
@@ -10121,6 +10126,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `estado` | VARCHAR(12) | `BORRADOR`, `EN_REVISION`, `OBSERVADO`, `APROBADO` o `RECHAZADO`. | VARCHAR(12), obligatoria, índice b-tree. | NINGUNA |
 | `cribado_id` | UUID | el cribado de cumplimiento que respalda la decisión, por valor (sin FK entre servicios). | UUID, opcional. | NINGUNA |
 | `resultado_cribado` | VARCHAR(25) | `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`. | VARCHAR(25), opcional. | NINGUNA |
+| `listas_simuladas` | BOOLEAN | si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí. | BOOLEAN, opcional. | NINGUNA |
 | `kyc_representante_aprobado` | BOOLEAN | si identidad informó el KYC del representante legal aprobado. | BOOLEAN, obligatoria. | NINGUNA |
 | `motivo_decision` | VARCHAR(500) | por qué se observó o rechazó; sin datos personales. | VARCHAR(500), opcional. | NINGUNA |
 | `abierto_por` | UUID | el operador que abrió el expediente. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |

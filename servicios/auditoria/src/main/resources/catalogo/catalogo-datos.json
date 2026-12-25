@@ -79,7 +79,7 @@
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
    "tablas": 54,
    "tablasDeNegocio": 51,
-   "columnas": 625,
+   "columnas": 626,
    "relaciones": 112,
    "appendOnly": 5,
    "conDatosPersonales": 12,
@@ -200,7 +200,7 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 42,
    "tablasDeNegocio": 38,
-   "columnas": 383,
+   "columnas": 385,
    "relaciones": 79,
    "appendOnly": 5,
    "conDatosPersonales": 3,
@@ -18285,7 +18285,7 @@
    "negocio": {
     "queEs": "El cribado de una contraparte (hoy: un socio comercial y su representante legal) contra las listas restrictivas vigentes (MKT Ola 2, CU-143, D11).",
     "negocio": "Que un socio no quede activo sin haber sido contrastado con las listas, y que una coincidencia potencial la resuelva un oficial de cumplimiento y no una regla automática.",
-    "porQue": "coincidencia_lista es de personas usuarias; un socio es una empresa. La fila no guarda nombres ni documentos: solo el resultado, cuántas coincidencias hubo y qué versiones de las listas se consultaron.\n\n- tipo_contraparte: PERSONA_JURIDICA o PERSONA_NATURAL.\n- referencia_id: la contraparte por valor (el socio comercial de publicidad), sin FK entre servicios.\n- usuario_id: el representante, cuando se cribó también a la persona.\n- resultado: SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA o DESCARTADA.\n- coincidencias: cuántas coincidencias encontró; cero o más.\n- versiones_listas: qué versiones de las listas se consultaron.\n- solicitado_por: el servicio que lo pidió.\n- resuelto_por: el oficial que resolvió la coincidencia.\n- resuelto_en: cuándo se resolvió.\n- clave_idempotencia: la clave del pedido; reintentar devuelve el mismo cribado.\n- creado_en: cuándo se cribó."
+    "porQue": "coincidencia_lista es de personas usuarias; un socio es una empresa. La fila no guarda nombres ni documentos: solo el resultado, cuántas coincidencias hubo y qué versiones de las listas se consultaron.\n\n- tipo_contraparte: PERSONA_JURIDICA o PERSONA_NATURAL.\n- referencia_id: la contraparte por valor (el socio comercial de publicidad), sin FK entre servicios.\n- usuario_id: el representante, cuando se cribó también a la persona.\n- resultado: SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA o DESCARTADA.\n- coincidencias: cuántas coincidencias encontró; cero o más.\n- versiones_listas: qué versiones de las listas se consultaron.\n- listas_simuladas: si se cotejó contra registros inventados para pruebas y no contra las listas reales; vacío en los cribados anteriores a la marca, que se leen como simulados porque nunca hubo otra fuente.\n- solicitado_por: el servicio que lo pidió.\n- resuelto_por: el oficial que resolvió la coincidencia.\n- resuelto_en: cuándo se resolvió.\n- clave_idempotencia: la clave del pedido; reintentar devuelve el mismo cribado.\n- creado_en: cuándo se cribó."
    },
    "reglas": [
     "ck_cribado_contraparte_resuelto",
@@ -18363,6 +18363,16 @@
      "negocio": "qué versiones de las listas se consultaron.",
      "origenNegocio": "ficha",
      "sistema": "VARCHAR(200), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "listas_simuladas",
+     "tipo": "BOOLEAN",
+     "nulable": true,
+     "pk": false,
+     "negocio": "si se cotejó contra registros inventados para pruebas y no contra las listas reales; vacío en los cribados anteriores a la marca, que se leen como simulados porque nunca hubo otra fuente.",
+     "origenNegocio": "ficha",
+     "sistema": "BOOLEAN, opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -82225,7 +82235,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "una persona natural declarada como beneficiaria final del negocio.\n\nPara qué sirve: saber quién está detrás de la empresa y cribarlo en listas antes de aprobarla.",
-    "porQue": "el D.S. 4904 (art. 17) obliga a identificarla en cascada: quien tiene el porcentaje de participación, si nadie lo tiene quien ejerce el control, y en último caso el máximo cargo gerencial. Una declaración nueva sustituye a la anterior, que se conserva.\n\n- socio_comercial_id: el negocio.\n- nombre: nombre completo, como figura en su documento. Dato personal: no va a bitácoras.\n- documento: su documento de identidad; hacia afuera sale enmascarado.\n- criterio: PARTICIPACION, CONTROL o ALTA_GERENCIA.\n- porcentaje: su participación; solo con PARTICIPACION y sin pasar de 100 entre todas (R-PUB-34).\n- expuesto_politicamente: si declaró serlo.\n- cribado_id: el cribado de cumplimiento de esa persona, por valor.\n- resultado_cribado: su resultado; sin uno limpio no se aprueba (R-PUB-30).\n- declarado_por: el operador que la cargó.\n- declarado_en: cuándo.\n- sustituido_en: cuándo dejó de valer; vacío mientras es parte de la declaración vigente."
+    "porQue": "el D.S. 4904 (art. 17) obliga a identificarla en cascada: quien tiene el porcentaje de participación, si nadie lo tiene quien ejerce el control, y en último caso el máximo cargo gerencial. Una declaración nueva sustituye a la anterior, que se conserva.\n\n- socio_comercial_id: el negocio.\n- nombre: nombre completo, como figura en su documento. Dato personal: no va a bitácoras.\n- documento: su documento de identidad; hacia afuera sale enmascarado.\n- criterio: PARTICIPACION, CONTROL o ALTA_GERENCIA.\n- porcentaje: su participación; solo con PARTICIPACION y sin pasar de 100 entre todas (R-PUB-34).\n- expuesto_politicamente: si declaró serlo.\n- cribado_id: el cribado de cumplimiento de esa persona, por valor.\n- resultado_cribado: su resultado; sin uno limpio no se aprueba (R-PUB-30).\n- listas_simuladas: si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.\n- declarado_por: el operador que la cargó.\n- declarado_en: cuándo.\n- sustituido_en: cuándo dejó de valer; vacío mientras es parte de la declaración vigente."
    },
    "reglas": [
     "ck_beneficiario_final_socio_porcentaje",
@@ -82322,6 +82332,16 @@
      "negocio": "su resultado; sin uno limpio no se aprueba (R-PUB-30).",
      "origenNegocio": "ficha",
      "sistema": "VARCHAR(25), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "listas_simuladas",
+     "tipo": "BOOLEAN",
+     "nulable": true,
+     "pk": false,
+     "negocio": "si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.",
+     "origenNegocio": "ficha",
+     "sistema": "BOOLEAN, opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -84958,7 +84978,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "el expediente de debida diligencia de la empresa (KYB) y de su representante (KYP), uno por socio.\n\nPara qué sirve: reúne el estado de la verificación —documentos, KYC del representante, cribado en listas— y la decisión de Operaciones; el socio pasa a ACTIVO solo con el expediente APROBADO (R-PUB-12).",
-    "porQue": "socio_comercial.verificado_por decía quién, pero no con qué evidencia ni contra qué listas. Sin el expediente, activar un socio era un clic sin respaldo.\n\n- socio_comercial_id: el socio; uno por socio.\n- estado: BORRADOR, EN_REVISION, OBSERVADO, APROBADO o RECHAZADO.\n- cribado_id: el cribado de cumplimiento que respalda la decisión, por valor (sin FK entre servicios).\n- resultado_cribado: SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA o DESCARTADA.\n- kyc_representante_aprobado: si identidad informó el KYC del representante legal aprobado.\n- motivo_decision: por qué se observó o rechazó; sin datos personales.\n- abierto_por: el operador que abrió el expediente.\n- resuelto_por: el operador que decidió; distinto de quien lo abrió (segregación de funciones).\n- resuelto_en: cuándo se decidió.\n- clave_idempotencia: la clave del alta; reintentar devuelve el mismo expediente.\n- creado_en: cuándo se abrió.\n- actualizado_en: el último cambio de estado.\n- version: sube con cada edición del expediente; NULL es 0 (los anteriores a E7)."
+    "porQue": "socio_comercial.verificado_por decía quién, pero no con qué evidencia ni contra qué listas. Sin el expediente, activar un socio era un clic sin respaldo.\n\n- socio_comercial_id: el socio; uno por socio.\n- estado: BORRADOR, EN_REVISION, OBSERVADO, APROBADO o RECHAZADO.\n- cribado_id: el cribado de cumplimiento que respalda la decisión, por valor (sin FK entre servicios).\n- resultado_cribado: SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA o DESCARTADA.\n- listas_simuladas: si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.\n- kyc_representante_aprobado: si identidad informó el KYC del representante legal aprobado.\n- motivo_decision: por qué se observó o rechazó; sin datos personales.\n- abierto_por: el operador que abrió el expediente.\n- resuelto_por: el operador que decidió; distinto de quien lo abrió (segregación de funciones).\n- resuelto_en: cuándo se decidió.\n- clave_idempotencia: la clave del alta; reintentar devuelve el mismo expediente.\n- creado_en: cuándo se abrió.\n- actualizado_en: el último cambio de estado.\n- version: sube con cada edición del expediente; NULL es 0 (los anteriores a E7)."
    },
    "reglas": [
     "ck_expediente_kyb_socio_aprobado",
@@ -85016,6 +85036,16 @@
      "negocio": "SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA o DESCARTADA.",
      "origenNegocio": "ficha",
      "sistema": "VARCHAR(25), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "listas_simuladas",
+     "tipo": "BOOLEAN",
+     "nulable": true,
+     "pk": false,
+     "negocio": "si ese resultado salió de listas inventadas para pruebas; vacío con resultado se lee como que sí.",
+     "origenNegocio": "ficha",
+     "sistema": "BOOLEAN, opcional.",
      "sensibilidad": "NINGUNA"
     },
     {

@@ -31,12 +31,12 @@ Las **38 tablas** de este módulo. Justificación de negocio en [[14_publicidad_
 | [[representante_socio_comercial]] | 10 | 3 | 2 |
 | [[permiso_usuario_socio]] | 7 | 3 | 0 |
 | [[sucursal_usuario_socio]] | 7 | 3 | 0 |
-| [[beneficiario_final_socio]] | 12 | 2 | 0 |
+| [[beneficiario_final_socio]] | 13 | 2 | 0 |
 | [[actuacion_expediente_kyb]] | 5 | 2 | 0 |
 | [[paquete_socio]] | 17 | 2 | 2 |
 | [[paquete_socio_categoria]] | 5 | 2 | 0 |
 | [[paquete_asignado_socio]] | 8 | 3 | 0 |
-| [[expediente_kyb_socio]] | 14 | 3 | 0 |
+| [[expediente_kyb_socio]] | 15 | 3 | 0 |
 | [[documento_socio_comercial]] | 11 | 2 | 0 |
 | [[importacion_catalogo]] | 15 | 3 | 1 |
 | [[fila_importacion_catalogo]] | 7 | 2 | 0 |

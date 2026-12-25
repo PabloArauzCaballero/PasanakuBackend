@@ -531,6 +531,8 @@ listas se consultaron.
 - `resultado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`.
 - `coincidencias`: cuántas coincidencias encontró; cero o más.
 - `versiones_listas`: qué versiones de las listas se consultaron.
+- `listas_simuladas`: si se cotejó contra registros inventados para pruebas y no contra las listas reales; vacío en los
+  cribados anteriores a la marca, que se leen como simulados porque nunca hubo otra fuente.
 - `solicitado_por`: el servicio que lo pidió.
 - `resuelto_por`: el oficial que resolvió la coincidencia.
 - `resuelto_en`: cuándo se resolvió.
