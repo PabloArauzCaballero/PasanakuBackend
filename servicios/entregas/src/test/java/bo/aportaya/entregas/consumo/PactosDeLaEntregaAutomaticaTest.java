@@ -93,6 +93,21 @@ class PactosDeLaEntregaAutomaticaTest {
     }
 
     @Test
+    @DisplayName("correcto e invalido: el ejemplo de periodo_sin_completar se lee entero; sin grupo se rechaza")
+    void periodoSinCompletar() throws IOException {
+        JsonNode e = ejemplo("aportes-entregas-periodo-sin-completar.json");
+
+        var evento = ConsumidorDePeriodoSinCompletarKafka.leer(conSobre(e));
+
+        assertThat(evento.eventoId()).isEqualTo(EVENTO);
+        assertThat(evento.periodoId()).hasToString(e.get("periodoId").asText());
+        assertThat(evento.grupoId()).hasToString(e.get("grupoId").asText());
+        ObjectNode sinGrupo = ((ObjectNode) e.deepCopy()).without("grupoId");
+        assertThatThrownBy(() -> ConsumidorDePeriodoSinCompletarKafka.leer(conSobre(sinGrupo)))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     @DisplayName("correcto: el ejemplo de turnos_asignados se lee con su turno, su periodo, su titular y su version")
     void turnosAsignadosCorrecto() throws IOException {
         JsonNode e = ejemplo("grupos-entregas-turnos-asignados.json");

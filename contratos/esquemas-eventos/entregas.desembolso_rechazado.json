@@ -11,7 +11,13 @@
     "entregaId": {
       "type": "string"
     },
+    "moneda": {
+      "type": "string"
+    },
     "monto": {
+      "type": "string"
+    },
+    "usuarioId": {
       "type": "string"
     }
   },
@@ -19,7 +25,9 @@
     "codigoError",
     "definitivo",
     "entregaId",
-    "monto"
+    "moneda",
+    "monto",
+    "usuarioId"
   ],
   "additionalProperties": false
 }
