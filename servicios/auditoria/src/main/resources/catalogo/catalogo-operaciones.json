@@ -1184,7 +1184,7 @@
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "Evento recibido: PROCESADO (primera vez, pago conciliado), DUPLICADO (mismo resultado que la primera entrega) o DESCARTADO (firma valida pero la regla de negocio lo rechaza: pago no encontrado o monto distinto)",
+        "condicion": "Evento recibido: PROCESADO (primera vez, pago conciliado), DUPLICADO (mismo resultado que la primera entrega) o DESCARTADO (firma valida pero no mueve dinero: pago no encontrado, monto distinto o el aviso no confirma un pago)",
         "siguiente": "Respuesta de la operación"
       },
       {
