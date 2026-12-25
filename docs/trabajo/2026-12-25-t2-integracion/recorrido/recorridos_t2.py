@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""T2 · recorridos de punta a punta por HTTP (Kong -> servicios reales). Datos sinteticos. Reusa los ayudantes de
+scripts/ciclo_central_recorrido.py. La base solo se LEE, salvo las precondiciones declaradas: operadores sinteticos y la
+clave + TOTP de un subusuario invitado (el correo no sale del servicio en local).
+
+    recorridos_t2.py <TMP del stack> [d a b c e f g r3 r4 ...]     estado entre corridas: <TMP>/t2-estado.json
+"""
+import base64, concurrent.futures as cf, hashlib, json, os, pathlib, secrets, sys, time, uuid
+RAIZ = pathlib.Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(RAIZ / "scripts"))
+import ciclo_central_recorrido as c  # noqa: E402
+
+TMP = pathlib.Path(sys.argv[1]); PEDIDOS = sys.argv[2:] or list("dabcefg") + ["r3", "r4"]
+c.PYLIB, c.SECRETOS = TMP / "pylib", TMP / "secretos-t2"
+c.OPERADORES = {k: (f"SINT-T2-{k[:4].upper()}", f"+5917000980{i}", rol) for i, (k, rol) in enumerate({
+    "cumplimiento": "OFICIAL_CUMPLIMIENTO", "contable": "CONTABILIDAD", "carga": "OPERADOR_PUBLICIDAD",
+    "aprueba": "OPERADOR_PUBLICIDAD", "modera": "MODERADOR_CONTENIDO", "soporte": "SOPORTE", "tesoreria": "TESORERIA"}.items())}
+EST = TMP / "t2-estado.json"; E = json.loads(EST.read_text()) if EST.exists() else {}
+RES, LAT = {}, {}
+
+class Bit:
+    f = open(TMP / "t2-detalle.txt", "a")
+    def linea(self, t=""): self.f.write(t[:900] + "\n"); self.f.flush()
+c.B = Bit()
+_http = c.http
+def http(m, ruta, *a, **k):
+    t = time.time(); r = _http(m, ruta, *a, **k)
+    import re
+    LAT.setdefault(m + " " + re.sub(r"[0-9a-f]{8}-[0-9a-f-]{27}", "{id}", ruta).split("?")[0], []).append((time.time() - t) * 1000)
+    return r
+c.http = http
+
+class Corte(Exception): pass
+def ok(r, que, *esperado):
+    esperado = esperado or (200, 201)
+    if r.estado not in esperado:
+        raise Corte(f"{que}: HTTP {r.estado} {json.dumps(c.enmascarar(r.cuerpo), ensure_ascii=False)[:330]} (X-Request-Id {r.traza})")
+    return r
+def bob(m): return {"monto": m, "moneda": "BOB"}
+
+PREP = c.preparar(); TOK = {}
+def op(a):
+    if a not in TOK or time.time() - TOK[a][1] > 600:
+        tel, s = PREP["ops"][a]; TOK[a] = (c.ingresar(tel, PREP["clave"], PREP["huella"], s, a)[0], time.time())
+    return TOK[a][0]
+def paso_libre(sem):
+    m = c.SECRETOS / ("paso-" + hashlib.sha256(sem.encode()).hexdigest()[:12]); u = int(m.read_text()) if m.exists() else 0
+    while int(time.time() // 30) <= u: time.sleep(.3)
+    p = int(time.time() // 30); m.write_text(str(p)); return c.totp(sem, p)
+
+def persona(n):
+    """Alta + KYC aprobado + TOTP propio enrolado por la API."""
+    if n not in E:
+        c.CTX["tok_cum"] = op("cumplimiento"); p = c.alta(PREP, n); c.subir_fotos(p); ok(c.aprobar(p), "aprobar KYC")
+        t, _ = c.ingresar(p["tel"], PREP["clave"], PREP["huella"], None, n)
+        r = ok(http("POST", "/sesion/factores/totp", t), "iniciar TOTP"); ok(http("POST", f"/sesion/factores/totp/{r['factorId']}/confirmacion", t, {"codigo": paso_libre(r["semilla"])}), "confirmar TOTP")
+        cta = None
+        for _ in range(40):
+            x = http("GET", "/billetera/cuentas/propia?moneda=BOB", t)
+            if x.estado == 200: cta = x["cuentaId"]; break
+            time.sleep(1)
+        if not cta: raise Corte(f"la billetera no nacio en 40 s: {x.estado} {x.cuerpo}")
+        E[n] = {"tel": p["tel"], "uid": p["uid"], "nombre": p["nombre"], "doc": p["doc"], "correo": p["correo"], "sem": r["semilla"], "cta": cta}; TOK[n] = (t, time.time()); guardar()
+    return E[n]
+def guardar(): EST.write_text(json.dumps(E)); os.chmod(EST, 0o600)
+def tok(n):
+    p = persona(n)
+    if n not in TOK or time.time() - TOK[n][1] > 600: TOK[n] = (c.ingresar(p["tel"], PREP["clave"], PREP["huella"], p["sem"], n)[0], time.time())
+    return TOK[n][0]
+def evidencia(n, destino, monto, clave):
+    p = persona(n); t = tok(n)
+    d = ok(http("POST", "/sesiones/desafios", t, {"proposito": "RETIRO", "ligadura": {"cuentaBilleteraId": p["cta"], "instrumentoDestinoId": destino, "monto": monto, "moneda": "BOB", "claveIdempotencia": clave}}, idem=True), "abrir desafio")
+    if d.get("tipoDeFactor") not in (None, "TOTP"): raise Corte(f"desafio pide {d.get('tipoDeFactor')} con TOTP enrolado")
+    return ok(http("POST", f"/sesiones/desafios/{d['desafioId']}/verificacion", t, {"factor": {"tipo": "TOTP", "valor": paso_libre(p["sem"])}}), "verificar desafio")["evidencia"]
+def saldo(n):
+    p = persona(n); s = ok(http("GET", f"/billetera/{p['cta']}/saldo", tok(n)), "saldo"); return s["disponible"]["monto"], s["retenido"]["monto"]
+def asiento(origen, que, tope=45):
+    """Por la API del mayor, como lo veria contabilidad; reintenta porque puede llegar por evento."""
+    fin = time.time() + tope
+    while True:
+        r = ok(http("GET", f"/contabilidad/asientos?origenId={origen}", op("contable")), "listar asientos")
+        if r["items"]:
+            for a in r["items"]:
+                if a["totalDebe"] != a["totalHaber"]: raise Corte(f"{que}: asiento {a['numero']} no cuadra")
+            return "; ".join(f"n.º {a['numero']} {a['origenTipo']} debe {a['totalDebe']} = haber {a['totalHaber']}" for a in r["items"])
+        if time.time() > fin: return None
+        time.sleep(1.5)
+def recargar(n, monto):
+    p = persona(n); o = ok(http("POST", "/billetera/recargas", tok(n), {"cuentaBilleteraId": p["cta"], "monto": bob(monto), "medio": "QR"}, idem=True), "pedir recarga")
+    k = str(uuid.uuid4()); r = ok(http("POST", f"/recargas-de-prueba/{o['ordenRecargaId']}/pago", tok(n), idem=k), "simular el pago"); r2 = http("POST", f"/recargas-de-prueba/{o['ordenRecargaId']}/pago", tok(n), idem=k)
+    if r2.get("transaccionId") != r["transaccionId"]: raise Corte(f"repetir la recarga no devuelve la misma transaccion: {r2.estado} {r2.cuerpo}")
+    return o["ordenRecargaId"], r["transaccionId"]
+
+def a():
+    antes = saldo("ana"); o, t = recargar("ana", "500.00"); d = saldo("ana")
+    if float(d[0]) - float(antes[0]) != 500: raise Corte(f"saldo {antes} -> {d}")
+    s = asiento(t, "recarga", 20) or asiento(o, "recarga", 20)
+    if not s: raise Corte("la recarga acredito y no hay asiento en 40 s")
+    return f"saldo {antes[0]} -> {d[0]}; repetida no duplica; {s}"
+
+def b():
+    ana = persona("ana")
+    if float(saldo("ana")[0]) < 50: recargar("ana", "200.00")
+    demo = "5a5d0000-0000-4000-8000-0000000000a1"
+    q = ok(http("POST", "/pagos-de-prueba/qr-de-negocio", tok("ana"), {"monto": bob("35.50"), "concepto": "Almuerzo"}), "QR del negocio")
+    l = ok(http("POST", "/billetera/qr/lecturas", tok("ana"), {"contenido": q["contenido"]}), "leer QR")
+    if not l.get("negocio"): raise Corte(f"la lectura no dice que es un negocio: {l.cuerpo}")
+    k = str(uuid.uuid4()); cuerpo = {"contenido": q["contenido"], "cuentaOrigenId": ana["cta"], "monto": bob("35.50")}
+    sin = http("POST", "/billetera/qr/pagos", tok("ana"), cuerpo, idem=str(uuid.uuid4()))
+    if sin.estado < 400: raise Corte("pago sin segunda confirmacion")
+    antes = saldo("ana"); ev = evidencia("ana", l["destinoDeConfirmacion"], "35.50", k)
+    p = ok(http("POST", "/billetera/qr/pagos", tok("ana"), {**cuerpo, "evidenciaMfa": ev}, idem=k), "pagar"); d = saldo("ana")
+    if round(float(antes[0]) - float(d[0]), 2) != 35.5: raise Corte(f"saldo {antes} -> {d}")
+    s = asiento(p["transaccionId"], "pago QR")
+    ve = c.uno(f"SELECT count(*) FROM nucleo_financiero.movimiento_billetera WHERE transaccion_id='{p['transaccionId']}'")
+    if not s: raise Corte(f"cobro al negocio {l['negocio']['nombre']} y no hay asiento en 45 s (movimientos: {ve})")
+    return f"sin confirmar -> {sin.estado} {sin.get('codigo')}; saldo {antes[0]} -> {d[0]}; {s}; destino {l['negocio']['socioId'] == demo}"
+
+def cc_():
+    ana = persona("ana")
+    if float(saldo("ana")[0]) < 120: recargar("ana", "300.00")
+    if "destino" not in ana:
+        r = ok(http("POST", "/cuentas-bancarias", tok("ana"), {"tipoCuenta": "AHORRO", "entidadFinanciera": "Banco Sintetico", "numeroCuenta": str(10**9 + secrets.randbelow(10**8)), "titularNombre": ana["nombre"], "titularDocumento": ana["doc"], "moneda": "BOB"}, idem=True), "guardar cuenta de retiro")
+        ana["destino"] = r["cuentaId"]; guardar()
+        v = http("POST", f"/cuentas-bancarias/{r['cuentaId']}/verificacion-de-prueba", tok("ana"), idem=True)
+        if v.estado >= 300: v = http("POST", f"/cuentas-bancarias/{r['cuentaId']}/verificacion-operador", op("tesoreria"), {"decision": "VERIFICAR"}, idem=True)
+        ok(v, "verificar la cuenta")
+    cuerpo = {"cuentaBilleteraId": ana["cta"], "monto": bob("100.00"), "instrumentoDestinoId": ana["destino"]}
+    sin = http("POST", "/billetera/retiros", tok("ana"), cuerpo, idem=True)
+    if sin.estado < 400: raise Corte("retiro sin segunda confirmacion")
+    antes = saldo("ana"); k = str(uuid.uuid4()); ev = evidencia("ana", ana["destino"], "100.00", k)
+    o = ok(http("POST", "/billetera/retiros", tok("ana"), {**cuerpo, "evidenciaMfa": ev}, idem=k), "retirar")
+    d = ok(http("POST", f"/pagos-de-prueba/retiros/{o['ordenRetiroId']}/desembolso", tok("ana"), {"resultado": "PAGADO"}, idem=True), "simular el desembolso")
+    f = saldo("ana"); s = asiento(o["ordenRetiroId"], "retiro")
+    if not s: raise Corte(f"retiro {d['estado']}, saldo {antes} -> {f}, sin asiento en 45 s")
+    return f"sin confirmar -> {sin.estado} {sin.get('codigo')}; {d['estado']}; saldo {antes} -> {f}; {s}"
+
+def d():
+    """Alta completa de un proveedor + paquete + dueno + sucursales + subusuario limitado."""
+    dueno = persona("dueno"); n = secrets.randbelow(10**7); ca, ap = op("carga"), op("aprueba")
+    e = ok(http("POST", "/socios/expedientes", ca, {"razonSocial": f"Negocio Sintetico {n}", "nit": str(10**8 + n), "matriculaSeprec": f"SEP-{n}", "domicilioLegal": "Calle Ficticia 123", "emailContacto": f"n{n}@ejemplo.invalid", "categoriaPrincipal": "HOGAR"}, idem=True), "abrir expediente")
+    s = e["socioId"]; x = f"/socios/expedientes/{s}"
+    for t in ("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE"):
+        ok(http("POST", x + "/documentos", ca, idem=True, multipart=({"tipo": t}, ("d.png", c.png_sintetico(1), "image/png"))), "documento " + t)
+    ok(http("PUT", x + "/representante-legal", ca, {"correo": dueno["correo"]}, idem=True), "representante por correo")
+    v = lambda: ok(http("GET", x, ca), "ver expediente").get("version", 0)
+    ok(http("PUT", x + "/beneficiarios", ca, {"version": v(), "beneficiarios": [{"nombre": "Persona Sintetica", "documento": "7654321", "criterio": "PARTICIPACION", "porcentaje": "60.00", "expuestoPoliticamente": False}]}, idem=True), "beneficiarios")
+    ok(http("POST", x + "/cribado", ca, {}, idem=True), "cribado")
+    ok(http("PUT", f"/billeteras-de-socio/{s}/cuenta-bancaria", ca, {"entidadFinanciera": "Banco Sintetico", "numeroCuenta": str(10**9 + n), "titularNombre": f"Negocio Sintetico {n}", "titularDocumento": str(10**8 + n)}, idem=True), "cuenta del negocio")
+    ok(http("POST", f"/billeteras-de-socio/{s}/cuenta-bancaria/verificacion", ap, {"decision": "VERIFICAR"}, idem=True), "verificar cuenta")
+    ok(http("POST", x + "/revision", ca, {"version": v()}, idem=True), "enviar a revision")
+    propio = http("POST", x + "/decision", ca, {"decision": "APROBAR", "version": v()}, idem=True)
+    if propio.estado < 400: raise Corte("quien cargo el expediente lo pudo aprobar")
+    ok(http("POST", x + "/decision", ap, {"decision": "APROBAR", "version": v()}, idem=True), "aprobar")
+    pq = ok(http("POST", "/socios/paquetes", ca, {"codigo": f"T2_{n}", "nombre": "Paquete T2", "descripcion": "Sintetico", "maxProductos": 5, "maxSucursales": 2, "maxUsuarios": 3, "incluyeChat": True, "incluyePublicidad": False, "incluyeImportacion": False, "todasLasCategorias": True, "categorias": []}, idem=True), "crear paquete")
+    ok(http("PUT", f"/socios/{s}/paquete", ca, {"paqueteId": pq["paqueteId"]}, idem=True), "habilitar paquete")
+    r = http("POST", f"/socios/{s}/usuarios", ca, {"correo": dueno["correo"], "nombre": dueno["nombre"], "rol": "ADMIN"}, idem=True)
+    if r.estado not in (200, 201, 409): ok(r, "vincular al dueno")
+    TOK.pop("dueno", None); td = tok("dueno")
+    if not any(i["socioId"] == s for i in (lambda j: j if isinstance(j, list) else j.get("items", j.get("socios", [])))(ok(http("GET", "/socios/mios", td), "mis socios").cuerpo)): raise Corte("el dueno no ve su negocio en /socios/mios")
+    suc = [ok(http("POST", f"/socios/{s}/sucursales", td, {"nombre": f"Sucursal {l}", "direccion": f"Avenida {l}", "ciudad": "Santa Cruz", "latitud": "-17.783300", "longitud": "-63.182100", "horario": [{"dia": 1, "abre": "09:00", "cierra": "18:00"}]}, idem=True), "crear sucursal " + l)["sucursalId"] for l in "AB"]
+    tercera = http("POST", f"/socios/{s}/sucursales", td, {"nombre": "Sucursal C", "direccion": "Avenida C", "ciudad": "Santa Cruz", "latitud": "-17.783300", "longitud": "-63.182100", "horario": []}, idem=True)
+    E["socio"] = {"id": s, "suc": suc}; guardar()
+    cajero = persona("cajero")
+    u = ok(http("POST", f"/socios/{s}/usuarios", td, {"correo": cajero["correo"], "nombre": cajero["nombre"], "rol": "A_MEDIDA", "permisos": ["VENTAS_ENTREGAR"], "todasLasSucursales": False, "sucursales": [suc[0]]}, idem=True), "invitar subusuario")
+    TOK.pop("cajero", None); tc = tok("cajero"); neg = {}
+    for q, m, ruta, cu in (("crear producto", "POST", f"/socios/{s}/productos", {"titulo": "X", "precio": "1.00", "entregaEstimadaDias": 1, "categoria": "HOGAR"}), ("ver billetera", "GET", f"/billeteras-de-socio/{s}", None), ("crear sucursal", "POST", f"/socios/{s}/sucursales", {"nombre": "Z", "direccion": "Zeta 1", "ciudad": "Santa Cruz", "latitud": "-17.7", "longitud": "-63.1", "horario": []}), ("invitar", "POST", f"/socios/{s}/usuarios", {"correo": "z@ejemplo.invalid", "nombre": "Zeta", "rol": "ADMIN"})):
+        neg[q] = http(m, ruta, tc, cu, idem=m == "POST").estado
+    lista = ok(http("GET", f"/socios/{s}/usuarios", td), "el dueno lista a sus usuarios")
+    malos = [k for k, z in neg.items() if z not in (403, 404)]
+    if malos: raise Corte(f"el subusuario limitado pudo o dio otro error: {neg}")
+    aviso = "" if tercera.estado >= 400 else " · OJO: el tope de 2 sucursales del paquete NO se aplica (la tercera dio 201)"
+    return f"quien cargo no aprueba ({propio.estado} {propio.get('codigo')}); negocio activo, 2 sucursales; subusuario {neg}{aviso}"
+
+def comprar(suc, monto="80.00", clave=None):
+    return http("POST", "/publicidad/compras", tok("ana"), {"publicacionId": E["prod"], "cuentaBilleteraId": E["ana"]["cta"], "montoEsperado": bob(monto), "sucursalId": suc}, idem=clave or True)
+def e():
+    if "socio" not in E: raise Corte("sin negocio (fallo d)")
+    s, suc = E["socio"]["id"], E["socio"]["suc"]; td = tok("dueno"); persona("ana"); notas = []
+    if "prod" not in E:
+        p = ok(http("POST", f"/socios/{s}/productos", td, {"titulo": "Lampara sintetica", "texto": "De prueba", "precio": "80.00", "stock": 20, "entregaEstimadaDias": 2, "categoria": "HOGAR"}, idem=True), "crear producto")["publicacionId"]
+        ok(http("POST", f"/socios/{s}/productos/{p}/imagen", td, idem=True, multipart=({}, ("f.png", c.png_sintetico(3), "image/png"))), "foto")
+        pz = c.uno(f"SELECT pieza_creativa_id FROM publicidad.publicacion_comercial WHERE id='{p}'")
+        ok(http("POST", f"/publicidad/piezas-creativas/{pz}/revision", op("modera"), {"decision": "APROBADA"}, idem=True), "moderar")
+        ok(http("POST", f"/socios/{s}/productos/{p}/estado", td, {"accion": "PUBLICAR"}, idem=True), "publicar"); E["prod"] = p; guardar()
+    cat = ok(http("GET", "/publicidad/catalogo?q=lampara", tok("ana")), "buscar en la tienda")
+    if not any(i["publicacionId"] == E["prod"] for i in cat["items"]): raise Corte("el producto publicado no sale en la busqueda")
+    if float(saldo("ana")[0]) < 170: recargar("ana", "400.00")
+    ch = ok(http("POST", "/conversaciones", tok("ana"), {"socioId": s, "publicacionId": E["prod"]}), "abrir chat")["conversacionId"]
+    ok(http("POST", f"/conversaciones/{ch}/mensajes", tok("ana"), {"idCliente": str(uuid.uuid4()), "tipo": "TEXTO", "texto": "Hola, ¿tienen stock?"}), "escribir al negocio")
+    bj = ok(http("GET", f"/conversaciones/socios/{s}/bandeja", tok("dueno")), "bandeja del negocio")
+    if not any(i["conversacionId"] == ch for i in bj["elementos"]): raise Corte("el mensaje no llega a la bandeja del negocio")
+    ok(http("POST", f"/conversaciones/{ch}/mensajes", tok("dueno"), {"idCliente": str(uuid.uuid4()), "tipo": "TEXTO", "texto": "Si, pasa cuando quieras"}), "responder")
+    antes = saldo("ana"); co = ok(comprar(suc[1]), "comprar en la sucursal B")
+    notas.append(f"compra SIN segunda confirmacion -> {co.estado} {co['estado']}")
+    cod = ok(http("POST", f"/publicidad/compras/{co['compraId']}/codigo-de-entrega", tok("ana"), idem=True), "codigo de entrega")["codigo"]
+    lv = http("GET", f"/socios/{s}/ventas", tok("cajero")); ve = lv.estado == 200 and any(i["compraId"] == co["compraId"] for i in lv["items"])
+    mal = http("POST", f"/socios/{s}/ventas/{co['compraId']}/entrega", tok("cajero"), {"codigo": cod}, idem=True)
+    notas.append(f"cajero de la sucursal A sobre compra de la B: la ve={ve}, confirmar -> {mal.estado} {mal.get('codigo')}")
+    if mal.estado >= 300: ok(http("POST", f"/socios/{s}/ventas/{co['compraId']}/entrega", tok("dueno"), {"codigo": cod}, idem=True), "confirmar la entrega")
+    est = c.esperar(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{co['compraId']}'", lambda z: z == "PAGADA", 45)
+    d_ = saldo("ana"); bi = ok(http("GET", f"/billeteras-de-socio/{s}", tok("dueno")), "billetera del negocio")
+    notas.append(f"compra {est}; ana {antes} -> {d_}; negocio disponible {bi['disponible']['monto']}")
+    a1 = asiento(co["compraId"], "compra", 30); notas.append("asiento: " + (a1 or "NO APARECE por compraId en 30 s"))
+    E["compra"] = co["compraId"]; guardar()
+    if est != "PAGADA" or mal.estado < 300 or not a1: raise Corte(" · ".join(notas))
+    return " · ".join(notas)
+
+def f():
+    t = ok(http("POST", "/conversaciones/soporte/tickets", tok("ana"), {"idCliente": str(uuid.uuid4()), "categoria": "PAGOS", "asunto": "No veo mi pago", "descripcion": "Texto sintetico"}), "abrir ticket")["ticketId"]; so = op("soporte"); at = f"/conversaciones/soporte/atencion/tickets/{t}"
+    ok(http("PUT", "/conversaciones/soporte/atencion/operadores/yo", so, {"alias": "Sofi"}), "presentarse")
+    if t not in json.dumps(ok(http("GET", "/conversaciones/soporte/atencion/tickets", so), "bandeja").cuerpo): raise Corte("el ticket no sale en la bandeja")
+    ok(http("POST", at + "/toma", so), "tomar"); ok(http("POST", at + "/mensajes", so, {"idCliente": str(uuid.uuid4()), "texto": "Hola, lo reviso"}), "responder")
+    ok(http("POST", at + "/notas", so, {"idCliente": str(uuid.uuid4()), "texto": "nota interna reservada"}), "nota interna", 200, 201)
+    m = ok(http("GET", f"/conversaciones/soporte/tickets/{t}/mensajes", tok("ana")), "la persona lee")
+    if "reservada" in json.dumps(m.cuerpo): raise Corte("la persona ve la nota interna")
+    if "lo reviso" not in json.dumps(m.cuerpo, ensure_ascii=False): raise Corte("la respuesta no le llega a la persona")
+    aj = http("GET", f"/conversaciones/soporte/tickets/{t}", tok("dueno")).estado
+    if aj != 404: raise Corte(f"otra persona ve el ticket: {aj}")
+    ok(http("POST", at + "/estado", so, {"estado": "RESUELTO", "mensaje": "Listo"}), "resolver"); z = ok(http("POST", f"/conversaciones/soporte/tickets/{t}/cierre", tok("ana")), "cerrar")
+    return f"{z['estado']}; ticket ajeno {aj}; la nota interna no se filtra"
+
+def g():
+    tel, sem = PREP["ops"]["contable"]; base = {"telefonoE164": tel, "credencial": PREP["clave"], "huellaDispositivo": secrets.token_hex(16), "plataforma": "WEB"}
+    sin = http("POST", "/sesiones", cuerpo=base); mal = http("POST", "/sesiones", cuerpo={**base, "factor": {"tipo": "TOTP", "valor": "000000"}}); TOK.pop("contable", None); t = op("contable")
+    if sin.get("tokenAcceso") or mal.get("tokenAcceso"): raise Corte("entro sin autenticador valido")
+    ok(http("GET", "/contabilidad/asientos?limite=1", t), "usar el backoffice")
+    return f"sin codigo {sin.estado} {sin.get('codigo')}; codigo malo {mal.estado} {mal.get('codigo')}; con codigo entra"
+
+def r3():
+    """Doble toque: 6 pedidos simultaneos con la misma clave, en compra y en pago QR."""
+    if float(saldo("ana")[0]) < 170: recargar("ana", "300.00")
+    k = str(uuid.uuid4()); a0 = saldo("ana"); T = tok("ana")
+    with cf.ThreadPoolExecutor(6) as x: rs = list(x.map(lambda _: comprar(E["socio"]["suc"][0], clave=k), range(6)))
+    a1 = saldo("ana"); ids = {r.get("compraId") for r in rs if r.estado in (200, 201)}; baja = round(float(a0[0]) - float(a1[0]), 2)
+    if baja != 80 or len(ids) != 1: raise Corte(f"compra x6: estados {[r.estado for r in rs]}, compras {len(ids)}, bajo {baja}")
+    l = ok(http("POST", "/pagos-de-prueba/qr-de-negocio", T, {"monto": bob("10.00")}), "QR"); q = ok(http("POST", "/billetera/qr/lecturas", T, {"contenido": l["contenido"]}), "leer"); k = str(uuid.uuid4()); ev = evidencia("ana", q["destinoDeConfirmacion"], "10.00", k); b0 = saldo("ana"); T = tok("ana")
+    cu = {"contenido": l["contenido"], "cuentaOrigenId": E["ana"]["cta"], "monto": bob("10.00"), "evidenciaMfa": ev}
+    with cf.ThreadPoolExecutor(6) as x: qs = list(x.map(lambda _: http("POST", "/billetera/qr/pagos", T, cu, idem=k), range(6)))
+    b1 = saldo("ana"); baja2 = round(float(b0[0]) - float(b1[0]), 2)
+    if baja2 != 10: raise Corte(f"QR x6: estados {[r.estado for r in qs]}, bajo {baja2}")
+    return f"compra x6 {sorted(r.estado for r in rs)} -> 1 cobro; QR x6 {sorted(r.estado for r in qs)} -> 1 cobro"
+
+def r4():
+    a0 = saldo("ana"); h, p, f_ = tok("ana").split("."); j = json.loads(base64.urlsafe_b64decode(p + "==")); j["exp"] = int(time.time()) - 60
+    alterado = ".".join([h, base64.urlsafe_b64encode(json.dumps(j).encode()).decode().rstrip("="), f_])
+    cu = {"publicacionId": E["prod"], "cuentaBilleteraId": E["ana"]["cta"], "montoEsperado": bob("80.00")}
+    r = http("POST", "/publicidad/compras", alterado, cu, idem=True); t = TOK["ana"][0]; ok(http("DELETE", "/sesion", t), "cerrar sesion", 200, 204); time.sleep(3)
+    r2 = http("POST", "/publicidad/compras", t, cu, idem=True); TOK.pop("ana"); a1 = saldo("ana")
+    if r.estado != 401 or r2.estado != 401 or a0 != a1: raise Corte(f"token vencido {r.estado}, sesion cerrada {r2.estado}, saldo {a0} -> {a1}")
+    return f"token vencido {r.estado}; sesion cerrada {r2.estado}; saldo intacto"
+
+F = {"a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
+for n in PEDIDOS:
+    t0 = time.time()
+    try: RES[n] = ("ANDA", F[n]())
+    except Corte as x: RES[n] = ("FALLA", str(x))
+    except Exception as x: RES[n] = ("FALLA", f"{type(x).__name__}: {str(x)[:300]}")
+    print(f"[{n}] {RES[n][0]} ({time.time() - t0:.0f}s) {RES[n][1]}", flush=True)
+print("\nlatencia por operacion, las 8 mas lentas (ms, mediana / maximo / n):")
+for k, v in sorted(LAT.items(), key=lambda z: -sorted(z[1])[len(z[1]) // 2])[:8]:
+    v = sorted(v); print(f"  {k}: {v[len(v) // 2]:.0f} / {v[-1]:.0f} / {len(v)}")
+desc = c.sql("SELECT count(*) FROM (SELECT asiento_id FROM nucleo_financiero.movimiento_contable GROUP BY 1 HAVING sum(debe) <> sum(haber)) x") if c.uno("SELECT to_regclass('nucleo_financiero.movimiento_contable')") else "tabla en otro esquema"
+print("asientos descuadrados:", desc)
