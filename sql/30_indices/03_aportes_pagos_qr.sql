@@ -163,8 +163,8 @@ CREATE INDEX IF NOT EXISTS ix_webhook_clave_webhook_id
 CREATE INDEX IF NOT EXISTS ix_webhook_clave_recibido_en
   ON aportes.webhook_clave (recibido_en);
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_tipo_cambio_moneda_destino_fecha_moneda_origen
-  ON catalogo.tipo_cambio (moneda_destino, fecha, moneda_origen);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tipo_cambio_moneda_destino_fecha_fuente_moneda_origen
+  ON catalogo.tipo_cambio (moneda_destino, fecha, fuente, moneda_origen);
 
 CREATE INDEX IF NOT EXISTS ix_tipo_cambio_fecha
   ON catalogo.tipo_cambio (fecha);

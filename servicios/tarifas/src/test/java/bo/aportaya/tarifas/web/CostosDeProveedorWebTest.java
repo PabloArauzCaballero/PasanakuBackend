@@ -38,6 +38,9 @@ class CostosDeProveedorWebTest {
     private ParametrosWeb parametrosWeb;
 
     @MockitoBean
+    private CotizacionesDelDolarWeb cotizacionesDelDolarWeb;
+
+    @MockitoBean
     private ConsultarCostosDeProveedor costos;
 
     @MockitoBean

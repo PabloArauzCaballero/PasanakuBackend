@@ -67,6 +67,11 @@
 #
 # CU-36 · Segmentar comercialmente y aplicar precio diferenciado
 #   AP-CU36-01  CRITERIO_INVALIDO      · el JSON no compila a expresion evaluable
+#   AP-CU30-08  YA_HAY_COTIZACION_OFICIAL · ese dia ya tiene la del BCB: no hace falta cargarla a mano
+#   AP-CU30-09  FECHA_NO_ADMITIDA      · futura, o tan vieja que ya no serviria
+#   AP-CU30-10  MISMA_PERSONA          · quien pidio la cotizacion no la resuelve (R-TAR-28)
+#   AP-CU30-11  PEDIDO_NO_RESOLUBLE    · no existe o ya lo resolvio otra persona
+#   AP-CU30-12  YA_HAY_UN_PEDIDO       · ese dia ya tiene una pedida o autorizada
 #   AP-CU30-07  CLAVE_DE_OTRO_PEDIDO   · 409: la misma cuenta repitio la clave con otro importe, hecho o tarifario
 #   AP-CU36-02  PRIORIDAD_DUPLICADA    · la ambiguedad se resuelve al definir, no al cobrar
 #   AP-CU36-03  SIN_TARIFARIO_VIGENTE  · no hay a que colgar la regla (R-CON-07)
@@ -75,10 +80,16 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 5.3.0
+  version: 6.4.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    6.4.0 (2026-12-25) · CARGA MANUAL DE LA COTIZACION DEL DOLAR (condicion 102). ADITIVO: `consultarCotizacionesDelDolar`,
+    `pedirCotizacionManual`, `autorizarCotizacionManual` y `rechazarCotizacionManual`. La pide una persona de Tesoreria con su
+    fuente y la autoriza otra; vale para medir operaciones en bolivianos mientras falta la oficial, nunca para cobrar comisiones.
+    Ningun consumidor existente cambia. ORDEN DE DESPLIEGUE: base, tarifas, cumplimiento.
 
 
     5.3.0 (2026-12-25) · ADITIVO (P0: ninguna compra entregada a un aliado se pagaba). `cotizarComision` admite ademas la
@@ -699,6 +710,117 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+  /tarifas/cotizaciones-del-dolar:
+    get:
+      operationId: consultarCotizacionesDelDolar    # CU-30, condicion 102
+      summary: La ultima cotizacion oficial del dolar, hasta cuando sirve y lo cargado a mano
+      responses:
+        '200':
+          description: La oficial (si hay) y las ultimas 50 cargas manuales, de la mas nueva a la mas vieja
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CotizacionesDelDolar' }
+        '403':
+          description: Sin TESORERIA_OPERAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    post:
+      operationId: pedirCotizacionManual    # CU-30, condicion 102 · primer acto
+      summary: Pedir que se cargue a mano la cotizacion de un dia que no tiene la oficial
+      description: >-
+        Queda PEDIDA y no rige hasta que OTRA persona la autoriza. Quien pide sale del token. Repetir la misma clave con el mismo
+        contenido devuelve el mismo pedido.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCotizacionManual' }
+      responses:
+        '201':
+          description: Pedida (o la misma, si es un reintento)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CotizacionManual' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU30-07 CLAVE_DE_OTRO_PEDIDO · AP-CU30-08 YA_HAY_COTIZACION_OFICIAL · AP-CU30-09 FECHA_NO_ADMITIDA
+          # AP-CU30-12 YA_HAY_UN_PEDIDO
+        '403':
+          description: Sin TESORERIA_OPERAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /tarifas/cotizaciones-del-dolar/{cotizacionId}/autorizacion:
+    post:
+      operationId: autorizarCotizacionManual    # CU-30, condicion 102 · segundo acto
+      summary: Autorizar una cotizacion pedida (otra persona, con su propio token)
+      description: Desde ese momento rige para ese dia mientras no llegue la oficial. Repetir la misma autorizacion no la carga dos veces.
+      parameters:
+        - { name: cotizacionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Autorizada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CotizacionManual' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU30-08 YA_HAY_COTIZACION_OFICIAL · AP-CU30-10 MISMA_PERSONA · AP-CU30-11 PEDIDO_NO_RESOLUBLE
+        '403':
+          description: Sin TESORERIA_OPERAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /tarifas/cotizaciones-del-dolar/{cotizacionId}/rechazo:
+    post:
+      operationId: rechazarCotizacionManual    # CU-30, condicion 102 · segundo acto
+      summary: Rechazar una cotizacion pedida, con motivo (otra persona, con su propio token)
+      parameters:
+        - { name: cotizacionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazoCotizacionManual' }
+      responses:
+        '200':
+          description: Rechazada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CotizacionManual' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU30-10 MISMA_PERSONA · AP-CU30-11 PEDIDO_NO_RESOLUBLE
+        '403':
+          description: Sin TESORERIA_OPERAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /tarifas/precios/resolver:
     post:
       operationId: resolverPrecio              # CU-36
@@ -1120,6 +1242,59 @@ components:
         motivoRechazo:
           type: [string, 'null']
           description: Por que se rechazo. Solo en RECHAZADA. Aditivo (5.1.0).
+    CotizacionesDelDolar:
+      type: object
+      additionalProperties: false
+      required: [cargadas]
+      properties:
+        oficial: { $ref: '#/components/schemas/CotizacionOficial' }
+        cargadas:
+          type: array
+          items: { $ref: '#/components/schemas/CotizacionManual' }
+    CotizacionOficial:
+      type: object
+      additionalProperties: false
+      description: La ultima del Banco Central. Ausente si nunca se cargo una.
+      required: [fecha, bolivianosPorDolar, sirveHasta]
+      properties:
+        fecha:              { type: string, format: date }
+        bolivianosPorDolar: { type: string }
+        sirveHasta:         { type: string, format: date, description: Ultimo dia en que se puede medir con ella. }
+    CotizacionManual:
+      type: object
+      additionalProperties: false
+      required: [id, fecha, bolivianosPorDolar, fuenteNombre, fuenteUrl, estado, pedidaPor, pedidaEn, laPediVos]
+      properties:
+        id:                 { type: string, format: uuid }
+        fecha:              { type: string, format: date }
+        bolivianosPorDolar: { type: string }
+        fuenteNombre:       { type: string }
+        fuenteUrl:          { type: string }
+        estado:             { type: string, enum: [PEDIDA, AUTORIZADA, RECHAZADA] }
+        pedidaPor:          { type: string, format: uuid }
+        pedidaEn:           { type: string, format: date-time }
+        laPediVos:          { type: boolean, description: Quien consulta es quien la pidio y no la puede resolver. }
+        resueltaPor:        { type: [string, 'null'], format: uuid }
+        resueltaEn:         { type: [string, 'null'], format: date-time }
+        motivoRechazo:      { type: [string, 'null'] }
+    EntradaCotizacionManual:
+      type: object
+      additionalProperties: false
+      required: [fecha, bolivianosPorDolar, fuenteNombre, fuenteUrl]
+      properties:
+        fecha:              { type: string, format: date }
+        bolivianosPorDolar:
+          type: string
+          pattern: '^(?=.*[1-9])\d{1,4}(\.\d{1,6})?$'
+          description: Cuantos bolivianos vale un dolar, como cadena decimal. Mayor que cero.
+        fuenteNombre:       { type: string, minLength: 3, maxLength: 120 }
+        fuenteUrl:          { type: string, pattern: '^https://\S+$', maxLength: 500 }
+    EntradaRechazoCotizacionManual:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 500, pattern: '^\s*\S(.*\S)?\s*$' }
     EntradaRechazoVersionParametro:
       type: object
       additionalProperties: false

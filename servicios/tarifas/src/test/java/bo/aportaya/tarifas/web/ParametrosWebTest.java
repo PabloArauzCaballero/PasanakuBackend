@@ -37,14 +37,14 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /**
- * CU-132 en el borde: quien propone y quien aprueba salen de su token, la segunda firma es de otra persona y el
- * contrato no acepta identidades ni valores fuera del patrón decimal. Matriz negativa: misma persona, rol insuficiente, sin
- * token, campo no declarado. Datos sintéticos.
+ * CU-132 en el borde: quien propone y quien aprueba salen de su token y son dos personas; ni identidades en el cuerpo ni
+ * valores fuera del patrón decimal. Matriz negativa: misma persona, rol insuficiente, sin token. Datos sintéticos.
  */
 @PruebaWeb(TarifasController.class)
 @Import(ParametrosWeb.class)
 @MockitoBean(
         types = {
+            CotizacionesDelDolarWeb.class,
             ConsultarCostosDeProveedor.class,
             ConsultarTarifarioVigente.class,
             ConsultarTarifarios.class,

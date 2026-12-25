@@ -989,7 +989,7 @@ entity "webhook_clave" as webclave {
 entity "tipo_cambio" as tcambio {
   * id : UUID <<PK>>
   --
-  moneda_origen : CHAR(3) <<UQ+moneda_destino+fecha>>
+  moneda_origen : CHAR(3) <<UQ+moneda_destino+fecha+fuente>>
   moneda_destino : CHAR(3)
   fecha : DATE <<IDX>>
   tipo_cambio : DECIMAL(12,6) <<CK: > 0>>

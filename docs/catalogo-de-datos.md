@@ -11419,6 +11419,31 @@ Que las tres vías cuelguen del mismo devengo es lo que permite cambiar la forma
 | `cotizada_por` | UUID | Atributo que representa cotizada por en el modelo de `cotizacion_comision`. | UUID, opcional. | NINGUNA |
 | `huella_pedido` | CHAR(64) | Atributo que representa huella pedido en el modelo de `cotizacion_comision`. | CHAR(64), opcional. | NINGUNA |
 
+### `cotizacion_manual`
+
+**Qué es.** El pedido de cargar a mano cuántos bolivianos vale un dólar un día en que falta la cotización oficial.
+
+**Para qué sirve.** Si la página del Banco Central no responde varios días, las operaciones en bolivianos quedan sin medir contra los umbrales. Tesorería puede cargar el valor publicado, con su fuente a la vista.
+
+**Por qué existe.** Un valor cargado a mano decide qué se informa. Por eso lo pide una persona y lo autoriza otra, y queda quién, cuándo y de dónde salió.
+
+**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: `ck_cotizacion_manual_dos_personas`, `ck_cotizacion_manual_fuente`, `ck_cotizacion_manual_resuelta`, `uq_cotizacion_manual_viva`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `fecha` | DATE | Fecha calendario correspondiente al devengo o ejecución de la operación. | DATE, obligatoria, índice b-tree. | NINGUNA |
+| `bolivianos_por_dolar` | DECIMAL(12,6) | Atributo que representa bolivianos por dolar en el modelo de `cotizacion_manual`. | DECIMAL(12,6), obligatoria. | NINGUNA |
+| `fuente_nombre` | VARCHAR(120) | Atributo que representa fuente nombre en el modelo de `cotizacion_manual`. | VARCHAR(120), obligatoria. | NINGUNA |
+| `fuente_url` | VARCHAR(500) | Localizador uniforme de recursos (URL/URI) correspondiente a fuente. | VARCHAR(500), obligatoria. | NINGUNA |
+| `pedida_por` | UUID | Atributo que representa pedida por en el modelo de `cotizacion_manual`. | UUID, obligatoria. | NINGUNA |
+| `pedida_en` | TIMESTAMPTZ | Marca temporal o fecha de pedida en `cotizacion_manual`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `resuelta_por` | UUID | Atributo que representa resuelta por en el modelo de `cotizacion_manual`. | UUID, opcional. | NINGUNA |
+| `resuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelta en `cotizacion_manual`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_rechazo` | VARCHAR(500) | Atributo que representa motivo rechazo en el modelo de `cotizacion_manual`. | VARCHAR(500), opcional. | NINGUNA |
+| `estado` | VARCHAR(12) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(12), obligatoria, índice b-tree. | NINGUNA |
+| `clave_idempotencia` | UUID | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | UUID, obligatoria, restricción única. | NINGUNA |
+
 ### `cuenta_por_cobrar_comision`
 
 **Qué es.** Los dos finales alternativos del devengo: se devuelve o queda por cobrar.

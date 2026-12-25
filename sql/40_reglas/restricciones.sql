@@ -1610,6 +1610,51 @@ ALTER TABLE factura_electronica
       estado_fiscal <> 'EMITIDA_OFFLINE' OR evento_significativo_id IS NOT NULL
   );
 
+-- R-TAR-28 · la cotización cargada a mano: dos personas, fuente a la vista, una viva por día, y resuelta no se toca
+ALTER TABLE cotizacion_manual DROP CONSTRAINT IF EXISTS ck_cotizacion_manual_dos_personas;
+ALTER TABLE cotizacion_manual
+  ADD CONSTRAINT ck_cotizacion_manual_dos_personas CHECK (resuelta_por IS NULL OR resuelta_por <> pedida_por);
+ALTER TABLE cotizacion_manual DROP CONSTRAINT IF EXISTS ck_cotizacion_manual_fuente;
+ALTER TABLE cotizacion_manual
+  ADD CONSTRAINT ck_cotizacion_manual_fuente CHECK (
+      char_length(btrim(fuente_nombre)) >= 3 AND fuente_url ~ '^https://[^[:space:]]+$'
+  );
+ALTER TABLE cotizacion_manual DROP CONSTRAINT IF EXISTS ck_cotizacion_manual_resuelta;
+ALTER TABLE cotizacion_manual
+  ADD CONSTRAINT ck_cotizacion_manual_resuelta CHECK (
+      CASE estado
+        WHEN 'PEDIDA' THEN resuelta_por IS NULL AND resuelta_en IS NULL AND motivo_rechazo IS NULL
+        WHEN 'AUTORIZADA' THEN resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND motivo_rechazo IS NULL
+        ELSE resuelta_por IS NOT NULL AND resuelta_en IS NOT NULL AND motivo_rechazo IS NOT NULL
+             AND char_length(btrim(motivo_rechazo)) BETWEEN 10 AND 500
+      END);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cotizacion_manual_viva
+  ON cotizacion_manual (fecha) WHERE estado IN ('PEDIDA', 'AUTORIZADA');
+
+CREATE OR REPLACE FUNCTION fn_tar_cotizacion_manual_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-TAR-28: una cotización manual no se borra';
+  END IF;
+  IF OLD.estado <> 'PEDIDA' OR NEW.estado = 'PEDIDA'
+     OR (NEW.id, NEW.fecha, NEW.bolivianos_por_dolar, NEW.fuente_nombre, NEW.fuente_url, NEW.pedida_por, NEW.pedida_en,
+         NEW.clave_idempotencia)
+        IS DISTINCT FROM
+        (OLD.id, OLD.fecha, OLD.bolivianos_por_dolar, OLD.fuente_nombre, OLD.fuente_url, OLD.pedida_por, OLD.pedida_en,
+         OLD.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-TAR-28: la cotización manual % no cambia salvo al resolverla; se pide otra', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_cotizacion_manual_inmutable ON cotizacion_manual;
+CREATE TRIGGER tg_cotizacion_manual_inmutable
+  BEFORE UPDATE OR DELETE ON cotizacion_manual
+  FOR EACH ROW EXECUTE FUNCTION fn_tar_cotizacion_manual_inmutable();
+
+-- La oficial y una manual del mismo día conviven: la unicidad pasó a incluir la fuente. Se retira la anterior.
+DROP INDEX IF EXISTS catalogo.uq_tipo_cambio_moneda_destino_fecha_moneda_origen;
+
 -- R-TAR-14 · cuatro ojos en la versión de un parámetro financiero
 ALTER TABLE version_parametro DROP CONSTRAINT IF EXISTS ck_version_parametro_cuatro_ojos;
 ALTER TABLE version_parametro

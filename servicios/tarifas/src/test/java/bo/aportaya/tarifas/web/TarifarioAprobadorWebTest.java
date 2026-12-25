@@ -69,6 +69,9 @@ class TarifarioAprobadorWebTest {
     @MockitoBean
     private ParametrosWeb parametrosWeb;
 
+    @MockitoBean
+    private CotizacionesDelDolarWeb cotizacionesDelDolarWeb;
+
     @BeforeEach
     void publicacionAceptada() {
         when(cu34.publicar(any(), any(), any()))

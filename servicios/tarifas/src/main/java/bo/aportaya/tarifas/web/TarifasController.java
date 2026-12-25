@@ -12,8 +12,12 @@ import bo.aportaya.tarifas.aplicacion.ConsultarTarifarioVigente;
 import bo.aportaya.tarifas.aplicacion.ConsultarTarifarios;
 import bo.aportaya.tarifas.web.generado.TarifasApi;
 import bo.aportaya.tarifas.web.generado.modelo.CostoDeProveedor;
+import bo.aportaya.tarifas.web.generado.modelo.CotizacionManual;
+import bo.aportaya.tarifas.web.generado.modelo.CotizacionesDelDolar;
+import bo.aportaya.tarifas.web.generado.modelo.EntradaCotizacionManual;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaLiquidacion;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaPublicacion;
+import bo.aportaya.tarifas.web.generado.modelo.EntradaRechazoCotizacionManual;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaRechazoVersionParametro;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaSegmento;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaVersionParametro;
@@ -55,6 +59,7 @@ public class TarifasController implements TarifasApi {
     private final ConsultarCostosDeProveedor costos;
     private final SesionDeLaPeticion sesion;
     private final ParametrosWeb parametros;
+    private final CotizacionesDelDolarWeb cotizaciones;
 
     public TarifasController(
             ConsultarTarifarioVigente vigentes,
@@ -64,7 +69,8 @@ public class TarifasController implements TarifasApi {
             CU36ResolverPrecio cu36,
             ConsultarCostosDeProveedor costos,
             SesionDeLaPeticion sesion,
-            ParametrosWeb parametros) {
+            ParametrosWeb parametros,
+            CotizacionesDelDolarWeb cotizaciones) {
         this.vigentes = vigentes;
         this.historial = historial;
         this.cu34 = cu34;
@@ -73,6 +79,7 @@ public class TarifasController implements TarifasApi {
         this.costos = costos;
         this.sesion = sesion;
         this.parametros = parametros;
+        this.cotizaciones = cotizaciones;
     }
 
     /**
@@ -124,40 +131,9 @@ public class TarifasController implements TarifasApi {
         var ctx = sesion.actual();
         UUID aprobadoPor = ctx.usuarioId();
 
-        var salida = cu34.publicar(
-                new CU34PublicarTarifario.EntradaPublicacion(
-                        cuerpo.getTarifarioBaseId(),
-                        cuerpo.getNombre(),
-                        cuerpo.getTipoCambio().getValue(),
-                        cuerpo.getDiasPreaviso(),
-                        aprobadoPor,
-                        cuerpo.getActaComite(),
-                        cuerpo.getUrlPublicacion().toString(),
-                        cuerpo.getHashDocumento(),
-                        cuerpo.getCanalAviso(),
-                        Boolean.TRUE.equals(cuerpo.getPermiteRescisionSinCosto()),
-                        // El escenario y el resultado de la simulacion de impacto no
-                        // viajan en el contrato. Van vacios y queda declarado: es un
-                        // hueco de contrato, no una simulacion que dio cero.
-                        "{}",
-                        "{}",
-                        cuerpo.getDeltaIngresoEstimado() == null
-                                ? BigDecimal.ZERO
-                                : new BigDecimal(cuerpo.getDeltaIngresoEstimado()),
-                        cuerpo.getUsuariosImpactados() == null ? 0 : cuerpo.getUsuariosImpactados(),
-                        // Opcional (contrato 1.1.0): si contradice la moneda del tarifario base, 400 AP-VAL-01.
-                        cuerpo.getMoneda() == null ? null : cuerpo.getMoneda().getValue()),
-                idempotencyKey,
-                sesion.actual());
+        var salida = cu34.publicar(MapeoDeTarifarios.aPublicar(cuerpo, aprobadoPor), idempotencyKey, sesion.actual());
 
-        var respuesta = new SalidaPublicacion();
-        respuesta.setTarifarioNuevoId(salida.tarifarioNuevoId());
-        respuesta.setCambioId(salida.cambioId());
-        respuesta.setVersion(salida.version());
-        respuesta.setEstado(SalidaPublicacion.EstadoEnum.fromValue(salida.estado()));
-        respuesta.setEntraEnVigencia(salida.entraEnVigencia());
-        respuesta.setRequierePreaviso(salida.requierePreaviso());
-        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+        return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeTarifarios.publicada(salida));
     }
 
     @Override
@@ -290,5 +266,31 @@ public class TarifasController implements TarifasApi {
     public ResponseEntity<VersionDeParametro> rechazarVersionDeParametro(
             UUID versionId, UUID idempotencyKey, EntradaRechazoVersionParametro cuerpo) {
         return ResponseEntity.ok(parametros.rechazar(versionId, cuerpo));
+    }
+
+    // Condicion 102: pedir y resolver con el mismo permiso; la segunda firma tiene que ser de otra persona.
+    @Override
+    @Permiso("TESORERIA_OPERAR")
+    public ResponseEntity<CotizacionesDelDolar> consultarCotizacionesDelDolar() {
+        return ResponseEntity.ok(cotizaciones.panorama());
+    }
+
+    @Override
+    @Permiso("TESORERIA_OPERAR")
+    public ResponseEntity<CotizacionManual> pedirCotizacionManual(UUID idempotencyKey, EntradaCotizacionManual cuerpo) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(cotizaciones.pedir(idempotencyKey, cuerpo));
+    }
+
+    @Override
+    @Permiso("TESORERIA_OPERAR")
+    public ResponseEntity<CotizacionManual> autorizarCotizacionManual(UUID cotizacionId, UUID idempotencyKey) {
+        return ResponseEntity.ok(cotizaciones.autorizar(cotizacionId));
+    }
+
+    @Override
+    @Permiso("TESORERIA_OPERAR")
+    public ResponseEntity<CotizacionManual> rechazarCotizacionManual(
+            UUID cotizacionId, UUID idempotencyKey, EntradaRechazoCotizacionManual cuerpo) {
+        return ResponseEntity.ok(cotizaciones.rechazar(cotizacionId, cuerpo.getMotivo()));
     }
 }

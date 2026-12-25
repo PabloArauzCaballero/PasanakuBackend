@@ -7,7 +7,7 @@ clase: TipoCambio
 modulo: "03 — Aportes, Pagos QR y Conciliación"
 estereotipo: Objeto de valor
 clave_primaria: [id]
-columnas: 7
+columnas: 8
 fk_salientes: 0
 fk_entrantes: 0
 append_only: false
@@ -22,17 +22,26 @@ append_only: false
 | Columna | Tipo | Clave | Nulo | Anotaciones |
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
-| `moneda_origen` | CHAR(3) | UQ | no | UQ+moneda_destino+fecha |
+| `moneda_origen` | CHAR(3) | UQ | no | UQ+moneda_destino+fecha+fuente |
 | `moneda_destino` | CHAR(3) | — | no | — |
 | `fecha` | DATE | IDX | no | IDX |
 | `tipo_cambio` | DECIMAL(12,6) | — | no | CK: > 0 |
 | `fuente` | VARCHAR(15) | — | no | CK |
+| `fuente_url` | VARCHAR(500) | — | sí | NULL |
 | `cargado_en` | TIMESTAMPTZ | — | no | — |
+
+## Reglas del catálogo
+
+> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
+
+| Regla | Tipo | Columnas |
+| --- | :-: | --- |
+| `ck_tipo_cambio_url_del_bcb` | CHECK | `fuente`, `fuente_url` |
 
 ## Notas del modelo
 
 > UNIQUE (moneda_origen, moneda_destino, fecha).
-> Lo consume fn_fx_a_usd() del motor de umbrales de la UIF
+> Lo consume el control de umbrales de la UIF (CU-41, CU-42)
 > (M12): el tipo de cambio aplicado se copia al registro de
 > la operacion para que el calculo sea reproducible.
 

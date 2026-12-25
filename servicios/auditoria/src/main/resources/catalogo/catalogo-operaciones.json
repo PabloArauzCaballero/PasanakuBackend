@@ -91230,6 +91230,686 @@
     }
   },
   {
+    "id": "tarifas-consultarCotizacionesDelDolar",
+    "servicio": "tarifas",
+    "metodo": "GET",
+    "ruta": "/tarifas/cotizaciones-del-dolar",
+    "operationId": "consultarCotizacionesDelDolar",
+    "modulo": "tarifas",
+    "cu": null,
+    "proposito": "La ultima cotizacion oficial del dolar, hasta cuando sirve y lo cargado a mano",
+    "explicacionNegocio": "La ultima cotizacion oficial del dolar, hasta cuando sirve y lo cargado a mano",
+    "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `consultarCotizacionesDelDolar`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "tarifas",
+        "tabla": "catalogo_hecho_generador",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `catalogo_hecho_generador` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "CotizacionesDelDolar",
+      "campos": [
+        {
+          "nombre": "oficial",
+          "tipo": "CotizacionOficial",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La ultima del Banco Central. Ausente si nunca se cargo una."
+        },
+        {
+          "nombre": "cargadas",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cargadas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "oficial": {
+        "fecha": {},
+        "bolivianosPorDolar": {},
+        "sirveHasta": {}
+      },
+      "cargadas": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La oficial (si hay) y las ultimas 50 cargas manuales, de la mas nueva a la mas vieja",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TESORERIA_OPERAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "tarifas-y-comisiones",
+      "nombre": "La comisión de Pasanaku, de la cotización al cierre del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "tarifas-pedirCotizacionManual",
+    "servicio": "tarifas",
+    "metodo": "POST",
+    "ruta": "/tarifas/cotizaciones-del-dolar",
+    "operationId": "pedirCotizacionManual",
+    "modulo": "tarifas",
+    "cu": null,
+    "proposito": "Pedir que se cargue a mano la cotizacion de un dia que no tiene la oficial",
+    "explicacionNegocio": "Queda PEDIDA y no rige hasta que OTRA persona la autoriza. Quien pide sale del token. Repetir la misma clave con el mismo contenido devuelve el mismo pedido.",
+    "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `pedirCotizacionManual`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "tarifas",
+        "tabla": "catalogo_hecho_generador",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `catalogo_hecho_generador` al invocar `pedirCotizacionManual`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "tarifas",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaCotizacionManual",
+      "campos": [
+        {
+          "nombre": "fecha",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fecha de la operación"
+        },
+        {
+          "nombre": "bolivianosPorDolar",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^(?=.*[1-9])\\d{1,4}(\\.\\d{1,6})?$",
+          "descripcion": "Cuantos bolivianos vale un dolar, como cadena decimal. Mayor que cero."
+        },
+        {
+          "nombre": "fuenteNombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo fuenteNombre de la operación"
+        },
+        {
+          "nombre": "fuenteUrl",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^https://\\S+$; Máx: 500",
+          "descripcion": "Campo fuenteUrl de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CotizacionManual",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "fecha",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fecha de la operación"
+        },
+        {
+          "nombre": "bolivianosPorDolar",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo bolivianosPorDolar de la operación"
+        },
+        {
+          "nombre": "fuenteNombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fuenteNombre de la operación"
+        },
+        {
+          "nombre": "fuenteUrl",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fuenteUrl de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PEDIDA, AUTORIZADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "pedidaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaPor de la operación"
+        },
+        {
+          "nombre": "pedidaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaEn de la operación"
+        },
+        {
+          "nombre": "laPediVos",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien consulta es quien la pidio y no la puede resolver."
+        },
+        {
+          "nombre": "resueltaPor",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaPor de la operación"
+        },
+        {
+          "nombre": "resueltaEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaEn de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoRechazo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "fecha": "2026-10-20",
+      "bolivianosPorDolar": "Ejemplo de texto",
+      "fuenteNombre": "Ejemplo de texto",
+      "fuenteUrl": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "fecha": "2026-10-20",
+      "bolivianosPorDolar": "Ejemplo de texto",
+      "fuenteNombre": "Ejemplo de texto",
+      "fuenteUrl": "Ejemplo de texto",
+      "estado": "PEDIDA",
+      "pedidaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "pedidaEn": "2026-10-20T14:30:00Z",
+      "laPediVos": true,
+      "resueltaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resueltaEn": "2026-10-20T14:30:00Z",
+      "motivoRechazo": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Pedida (o la misma, si es un reintento)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TESORERIA_OPERAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "tarifas-y-comisiones",
+      "nombre": "La comisión de Pasanaku, de la cotización al cierre del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "tarifas-autorizarCotizacionManual",
+    "servicio": "tarifas",
+    "metodo": "POST",
+    "ruta": "/tarifas/cotizaciones-del-dolar/{cotizacionId}/autorizacion",
+    "operationId": "autorizarCotizacionManual",
+    "modulo": "tarifas",
+    "cu": null,
+    "proposito": "Autorizar una cotizacion pedida (otra persona, con su propio token)",
+    "explicacionNegocio": "Desde ese momento rige para ese dia mientras no llegue la oficial. Repetir la misma autorizacion no la carga dos veces.",
+    "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `autorizarCotizacionManual`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "tarifas",
+        "tabla": "catalogo_hecho_generador",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `catalogo_hecho_generador` al invocar `autorizarCotizacionManual`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "tarifas",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_autorizarCotizacionManual",
+      "campos": [
+        {
+          "nombre": "cotizacionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro cotizacionId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CotizacionManual",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "fecha",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fecha de la operación"
+        },
+        {
+          "nombre": "bolivianosPorDolar",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo bolivianosPorDolar de la operación"
+        },
+        {
+          "nombre": "fuenteNombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fuenteNombre de la operación"
+        },
+        {
+          "nombre": "fuenteUrl",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fuenteUrl de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PEDIDA, AUTORIZADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "pedidaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaPor de la operación"
+        },
+        {
+          "nombre": "pedidaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaEn de la operación"
+        },
+        {
+          "nombre": "laPediVos",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien consulta es quien la pidio y no la puede resolver."
+        },
+        {
+          "nombre": "resueltaPor",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaPor de la operación"
+        },
+        {
+          "nombre": "resueltaEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaEn de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoRechazo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "cotizacionId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "fecha": "2026-10-20",
+      "bolivianosPorDolar": "Ejemplo de texto",
+      "fuenteNombre": "Ejemplo de texto",
+      "fuenteUrl": "Ejemplo de texto",
+      "estado": "PEDIDA",
+      "pedidaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "pedidaEn": "2026-10-20T14:30:00Z",
+      "laPediVos": true,
+      "resueltaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resueltaEn": "2026-10-20T14:30:00Z",
+      "motivoRechazo": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Autorizada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TESORERIA_OPERAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "tarifas-y-comisiones",
+      "nombre": "La comisión de Pasanaku, de la cotización al cierre del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "tarifas-rechazarCotizacionManual",
+    "servicio": "tarifas",
+    "metodo": "POST",
+    "ruta": "/tarifas/cotizaciones-del-dolar/{cotizacionId}/rechazo",
+    "operationId": "rechazarCotizacionManual",
+    "modulo": "tarifas",
+    "cu": null,
+    "proposito": "Rechazar una cotizacion pedida, con motivo (otra persona, con su propio token)",
+    "explicacionNegocio": "Rechazar una cotizacion pedida, con motivo (otra persona, con su propio token)",
+    "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `rechazarCotizacionManual`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "tarifas",
+        "tabla": "catalogo_hecho_generador",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `catalogo_hecho_generador` al invocar `rechazarCotizacionManual`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "tarifas",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRechazoCotizacionManual",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\s*\\S(.*\\S)?\\s*$; Máx: 500",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CotizacionManual",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "fecha",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fecha de la operación"
+        },
+        {
+          "nombre": "bolivianosPorDolar",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo bolivianosPorDolar de la operación"
+        },
+        {
+          "nombre": "fuenteNombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fuenteNombre de la operación"
+        },
+        {
+          "nombre": "fuenteUrl",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo fuenteUrl de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PEDIDA, AUTORIZADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "pedidaPor",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaPor de la operación"
+        },
+        {
+          "nombre": "pedidaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidaEn de la operación"
+        },
+        {
+          "nombre": "laPediVos",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien consulta es quien la pidio y no la puede resolver."
+        },
+        {
+          "nombre": "resueltaPor",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaPor de la operación"
+        },
+        {
+          "nombre": "resueltaEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaEn de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoRechazo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "fecha": "2026-10-20",
+      "bolivianosPorDolar": "Ejemplo de texto",
+      "fuenteNombre": "Ejemplo de texto",
+      "fuenteUrl": "Ejemplo de texto",
+      "estado": "PEDIDA",
+      "pedidaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "pedidaEn": "2026-10-20T14:30:00Z",
+      "laPediVos": true,
+      "resueltaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resueltaEn": "2026-10-20T14:30:00Z",
+      "motivoRechazo": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Rechazada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TESORERIA_OPERAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "tarifas-y-comisiones",
+      "nombre": "La comisión de Pasanaku, de la cotización al cierre del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "tarifas-resolverPrecio",
     "servicio": "tarifas",
     "metodo": "POST",

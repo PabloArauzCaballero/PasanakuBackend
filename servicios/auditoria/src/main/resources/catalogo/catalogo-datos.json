@@ -209,9 +209,9 @@
   {
    "nombre": "tarifas",
    "descripcion": "Tarifas, Comisiones, Impuestos y Facturación. La política de cobro es dato, no código: se cambia con un seeder.",
-   "tablas": 32,
-   "tablasDeNegocio": 27,
-   "columnas": 356,
+   "tablas": 33,
+   "tablasDeNegocio": 28,
+   "columnas": 368,
    "relaciones": 61,
    "appendOnly": 2,
    "conDatosPersonales": 4,
@@ -10700,7 +10700,7 @@
     "negocio": "Los umbrales de reporte están expresados en dólares y las operaciones ocurren en bolivianos. Sin el tipo de cambio del día guardado, la pregunta \"¿esta operación superaba el umbral?\" no tiene respuesta reproducible dos años después: cada recálculo daría un número distinto.",
     "porQue": "Porque el registro de la operación relevante ([[registro_operacion_relevante]], M12) copia el tipo_cambio_aplicado al momento del hecho. Esta tabla es de dónde sale ese número, y fuente dice si vino del banco central, de un proveedor o de una carga manual."
    },
-   "notaDeSistema": "UNIQUE (moneda_origen, moneda_destino, fecha). El control de umbrales (CU-41, CU-42) divide por la oficial de dólar a boliviano, la más reciente dentro de su vigencia. Sin una vigente la operación queda pendiente de medir: no se inventa una conversión ni se la da por no alcanzada.",
+   "notaDeSistema": "UNIQUE (moneda_origen, moneda_destino, fecha, fuente): la oficial y una manual del mismo día conviven, y rige la oficial. El control de umbrales (CU-41, CU-42) divide por la oficial de dólar a boliviano, la más reciente dentro de su vigencia. Sin una vigente la operación queda pendiente de medir: no se inventa una conversión ni se la da por no alcanzada.",
    "reglas": [
     "ck_tipo_cambio_url_del_bcb"
    ],
@@ -94242,6 +94242,162 @@
      "endpoints": []
     }
    ]
+  },
+  {
+   "tabla": "cotizacion_manual",
+   "esquema": "tarifas",
+   "tipo": "NEGOCIO",
+   "modulo": "11",
+   "nombreModulo": "Tarifas, Comisiones, Impuestos y Facturación",
+   "servicio": "tarifas",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "El pedido de cargar a mano cuántos bolivianos vale un dólar un día en que falta la cotización oficial.",
+    "negocio": "Si la página del Banco Central no responde varios días, las operaciones en bolivianos quedan sin medir contra los umbrales. Tesorería puede cargar el valor publicado, con su fuente a la vista.",
+    "porQue": "Un valor cargado a mano decide qué se informa. Por eso lo pide una persona y lo autoriza otra, y queda quién, cuándo y de dónde salió."
+   },
+   "notaDeSistema": "estado ∈ PEDIDA/AUTORIZADA/RECHAZADA; resuelta no se toca (R-TAR-28). Al autorizarla se escribe en catalogo.tipo_cambio con fuente = 'MANUAL', en la misma transacción. Una sola pedida o autorizada por día. No sirve para cobrar comisiones: esas usan solo la oficial (CU-30).\n\n*Fuente: condición 102; servicios/tarifas/.../CargarCotizacionManual.java.*",
+   "reglas": [
+    "ck_cotizacion_manual_dos_personas",
+    "ck_cotizacion_manual_fuente",
+    "ck_cotizacion_manual_resuelta",
+    "uq_cotizacion_manual_viva"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "fecha",
+     "tipo": "DATE",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Fecha calendario correspondiente al devengo o ejecución de la operación.",
+     "origenNegocio": "convencion",
+     "sistema": "DATE, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "bolivianos_por_dolar",
+     "tipo": "DECIMAL(12,6)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa bolivianos por dolar en el modelo de cotizacion_manual.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(12,6), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "fuente_nombre",
+     "tipo": "VARCHAR(120)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa fuente nombre en el modelo de cotizacion_manual.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(120), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "fuente_url",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Localizador uniforme de recursos (URL/URI) correspondiente a fuente.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(500), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "pedida_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa pedida por en el modelo de cotizacion_manual.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "pedida_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de pedida en cotizacion_manual.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelta_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa resuelta por en el modelo de cotizacion_manual.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de resuelta en cotizacion_manual.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_rechazo",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo rechazo en el modelo de cotizacion_manual.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(12), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: ck_cotizacion_manual_dos_personas, ck_cotizacion_manual_fuente, ck_cotizacion_manual_resuelta, uq_cotizacion_manual_viva.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "cuenta_por_cobrar_comision",
