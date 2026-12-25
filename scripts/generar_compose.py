@@ -96,6 +96,9 @@ DE_DESARROLLO = {
     # servicio no emite/valida. En el entorno desplegado las pone el almacen de secretos.
     "INVITACIONES_CLAVE": "invitaciones-local-no-es-la-de-produccion-0001",
     "QR_INTERNO_CLAVE": "qr-interno-local-no-es-el-de-produccion-0001",
+    # identidad y notificaciones: cifra el correo confirmado que viaja en el evento. La misma en los dos.
+    "CONTACTO_LLAVES": "1:contacto-local-no-es-la-de-produccion-0001",
+    "CONTACTO_LLAVE_VIGENTE": "1",
     # Inversiones (SINTETICO): el aliado queda DESHABILITADO. Es el unico modo que arranca en un
     # entorno productivo (GuardiaDeProduccion) y no hay aliado contratado (DR-INV-01).
     # B-20 (EJEC10) · fin de la convivencia del segundo factor de operador (autorizar entrega,
@@ -441,6 +444,9 @@ DE_ENTORNO = {
     # Secretos nuevos: se cargan en Coolify; el servicio no levanta sin ellos (regla 90.3.4).
     "INVITACIONES_CLAVE": "${INVITACIONES_CLAVE}",
     "QR_INTERNO_CLAVE": "${QR_INTERNO_CLAVE}",
+    # Opcional: sin ella los servicios arrancan, lo avisan y los avisos por correo no salen.
+    "CONTACTO_LLAVES": "${CONTACTO_LLAVES:-}",
+    "CONTACTO_LLAVE_VIGENTE": "${CONTACTO_LLAVE_VIGENTE:-}",
     # Inversiones queda con el aliado DESHABILITADO hasta que exista uno contratado (DR-INV-01).
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
     "INVERSIONES_ALIADO_URL": "http://127.0.0.1:4030",

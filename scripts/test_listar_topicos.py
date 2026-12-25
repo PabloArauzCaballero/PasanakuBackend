@@ -42,6 +42,8 @@ def main() -> int:
     for o in oyentes:
         if not o["topicos"] and not o["patrones"]:
             fallas.append(f"{o['archivo']}: @KafkaListener sin topico ni patron legible")
+        for expresion in o["sin_leer"]:
+            fallas.append(f"{o['archivo']}: no se pudo leer el topico {expresion!r}; quedaria sin cola muerta")
     publicados = {"aportaya." + t for t in lt.tipos_de_evento()}
     for o in oyentes:
         for p in o["patrones"]:
@@ -60,7 +62,10 @@ def main() -> int:
         fallas.append("--sin-dlt deja colas muertas")
     # Casos conocidos (uno literal, uno de arreglo, uno de patron por constante, uno de patron literal).
     for esperado in ("aportaya.aportes.aporte_cobrado.DLT", "aportaya.entregas.desembolso_acreditado.DLT",
-                     "aportaya.identidad.rol_asignado.DLT", "aportaya.grupos.indicador_calculado.DLT"):
+                     "aportaya.identidad.rol_asignado.DLT", "aportaya.grupos.indicador_calculado.DLT",
+                     # por constante del mismo archivo, por suma y por constante de otra clase
+                     "aportaya.conversaciones.evento_publicado.DLT", "aportaya.conversaciones.mensaje_recibido.DLT",
+                     "aportaya.identidad.aviso_de_acceso_solicitado.DLT"):
         if esperado not in todos:
             fallas.append(f"falta {esperado}")
     # R12-16: nombres de consumidor y marcas no son topicos; los eventos reales de notificaciones siguen.

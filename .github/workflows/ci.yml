@@ -200,6 +200,10 @@ jobs:
           python3 -I scripts/test_catalogo_de_servicios.py
           python3 -I scripts/catalogo_de_servicios.py --verificar
 
+      # Un oyente de Kafka sin su cola de fallos se detiene entero al primer mensaje que no puede procesar.
+      - name: 6l · test_listar_topicos.py — cada oyente de Kafka con su cola de fallos
+        run: python3 -I scripts/test_listar_topicos.py
+
       # ADR-060: la config de Kong (despliegue/kong/*.yml) y la colección de humo (postman/kong/) se generan de
       # scripts/modelo.py. Un prefijo nuevo sin regenerar dejaría a Kong sin su route; `kong config parse` valida
       # el resultado con el mismo Kong que se despliega (DB-less, sin base ni red).
