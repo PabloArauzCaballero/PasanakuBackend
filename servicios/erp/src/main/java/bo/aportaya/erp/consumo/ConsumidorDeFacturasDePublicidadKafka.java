@@ -52,8 +52,8 @@ public class ConsumidorDeFacturasDePublicidadKafka {
     static FacturaGenerada leer(ConsumerRecord<String, String> registro) {
         try {
             JsonNode cuerpo = registro.value() == null ? null : JSON.readTree(registro.value());
-            if (cuerpo == null || !cuerpo.path("conCuentaPorCobrar").isBoolean()) {
-                throw new IllegalArgumentException("El evento no dice si la factura ya tiene cuenta por cobrar");
+            if (cuerpo == null) {
+                throw new IllegalArgumentException("El evento llego vacio");
             }
             BigDecimal monto = new BigDecimal(texto(cuerpo, "montoTotal"));
             if (monto.signum() <= 0 || monto.scale() > 2) {
@@ -63,8 +63,7 @@ public class ConsumidorDeFacturasDePublicidadKafka {
                     UUID.fromString(cabecera(registro, "event_id")),
                     UUID.fromString(texto(cuerpo, "facturaPublicidadId")),
                     monto,
-                    Moneda.valueOf(texto(cuerpo, "moneda")),
-                    cuerpo.get("conCuentaPorCobrar").booleanValue());
+                    Moneda.valueOf(texto(cuerpo, "moneda")));
         } catch (JsonProcessingException ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer", ilegible);
         }

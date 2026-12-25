@@ -47,7 +47,8 @@ public class CandidatosRepositorio {
                           FROM publicidad.anuncio a
                           JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
                           JOIN publicidad.campana_publicitaria c ON c.id = cj.campana_publicitaria_id
-                          JOIN publicidad.cuenta_publicitaria cu ON cu.id = c.cuenta_publicitaria_id
+                          JOIN publicidad.cuenta_publicitaria cu
+                            ON cu.id = c.cuenta_publicitaria_id AND cu.moneda = cj.moneda
                           JOIN publicidad.pieza_creativa p ON p.id = a.pieza_creativa_id
                           JOIN publicidad.segmento_audiencia s ON s.id = cj.segmento_audiencia_id
                          WHERE cj.espacio_publicitario_id = ?

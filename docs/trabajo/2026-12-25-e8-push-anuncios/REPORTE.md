@@ -1,4 +1,5 @@
 > **AVANCE: 31 / 37 — 83,8 %.** Los anuncios (CU-183) están en commits locales; el resto, en #978, #998 y #999.
+> **AVANCE: 18 / 41 — 43,9 %.** Cuenta lo de esta rama (`-h3`); los avisos al teléfono van en `-h2`.
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
@@ -33,6 +34,10 @@
 | H3.S1.M3 | Vistas, personas, toques y porcentaje; sin vistas dice «sin medición» | `--tests '*CU183*' '*Desempeno*'` | PASS |
 | H3.S1.M4 | Lista, armado con vista previa y ficha en el backoffice | specs + `visual-anuncios.e2e.ts` | PASS, capturas miradas |
 | H3.S1.M5, M6 y M8 | Entrega y liquidación con el rol real, factura con líneas y cuenta por cobrar en `erp` | `publicidad` y `erp` completos | PASS · #998 |
+| H3.S1.M6 | La factura tiene una línea por campaña y suma el total al centavo | `--tests '*LineasDeFactura*' '*CU114*'` | PASS · `evidencia/h3-factura-publicidad.txt` |
+| H3.S1.M5 | P0: con `svc_publicidad`, entregar, medir y liquidar dan lo correcto; las 4 pruebas fallan sin el arreglo. En `dev` sigue roto hasta fusionar | `integrationTest --tests '*CU113CU114RolReal*'` | PASS · `evidencia/h3-anuncios-rol-real.txt` |
+| H3.S1.M8 | `erp` abre una sola cuenta por cobrar por factura | `:servicios:erp:integrationTest --tests '*CU114*'` | PASS |
+| H3.S1.M9 a M12 | Arreglos de la revisión de R5: una sola moneda por cuenta, solo meses terminados, una cuenta por cobrar por factura y líneas que suman el total. Los tres primeros cobraban mal; las pruebas se vieron en rojo antes | `integrationTest` de `publicidad` y `erp` + `prueba_humo.sql` | PASS · `evidencia/h3-revision-r5.txt` |
 
 ## A medias
 ninguna
@@ -47,6 +52,8 @@ ninguna
 ## Evidencia
 - Con `dev` unido: `notificaciones` 455 pruebas e `identidad` 966, sin fallas ni salteadas.
 - `evidencia/h1.txt`, `evidencia/h2-avisos.txt`, `evidencia/h3-anuncios-rol-real.txt`. Artifact de capturas: `backoffice-capturas-<sha>` del CI de #978.
+- Con `dev` unido: `erp` 206 pruebas y `publicidad` 561, sin fallas ni salteadas; `prueba_humo.sql` 162 OK, 0 FALLA; esquema aplicado dos veces sobre la misma base.
+- `evidencia/h1.txt`. Artifact de capturas: `backoffice-capturas-<sha>` del CI de #978.
 - Fuentes para H2 y H3: [entrega en FCM](https://firebase.google.com/docs/cloud-messaging/understand-delivery) («recibido» solo en Android), [App Review 4.5.4](https://developer.apple.com/app-store/review/guidelines/) (consentimiento y baja dentro de la app) y [norma MRC móvil](https://mediaratingcouncil.org/sites/default/files/Standards/062816%20Mobile%20Viewable%20Guidelines%20Final.pdf) (50 % visible durante 1 s).
 
 ## No cubierto

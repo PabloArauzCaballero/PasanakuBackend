@@ -19,6 +19,8 @@ import bo.aportaya.publicidad.infraestructura.CandidatosRepositorio;
 import bo.aportaya.publicidad.infraestructura.CreativaRepositorio;
 import bo.aportaya.publicidad.infraestructura.EntregaRepositorio;
 import bo.aportaya.publicidad.infraestructura.FacturacionRepositorio;
+import java.time.Instant;
+import java.time.YearMonth;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -32,6 +34,14 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /** El armado del carril de publicidad, con las piezas construidas a mano. */
 abstract class BaseDePublicidad {
+
+    /** Se liquida un mes terminado: estas pruebas consumen hoy y liquidan como si ya fuera el mes que viene. */
+    static final Instant MES_CERRADO = YearMonth.now(Reloj.ZONA)
+            .plusMonths(1)
+            .atDay(1)
+            .atStartOfDay(Reloj.ZONA)
+            .plusHours(2)
+            .toInstant();
 
     static DSLContext dsl;
     static DSLContext dslFixtura;
@@ -87,7 +97,7 @@ abstract class BaseDePublicidad {
                 campanas,
                 outbox,
                 Reloj.delSistema());
-        liquidacionCU = new CU114LiquidarPublicidad(datos, facturacion, anunciantes, outbox, Reloj.delSistema());
+        liquidacionCU = new CU114LiquidarPublicidad(datos, facturacion, anunciantes, outbox, Reloj.fijo(MES_CERRADO));
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

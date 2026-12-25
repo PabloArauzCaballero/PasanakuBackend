@@ -83,6 +83,7 @@ export const ErroresCU111 = {
   ESPACIO_PUBLICITARIO_INACTIVO: 'AP-CU111-02',
   CUENTA_PUBLICITARIA_NO_ACTIVA: 'AP-CU111-03',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU111-04',
+  MONEDA_DISTINTA_A_LA_CUENTA: 'AP-CU111-05',
 } as const
 ```
 
@@ -91,6 +92,7 @@ export const ErroresCU111 = {
 | `LIMITE_DE_GASTO_EXCEDIDO` | El presupuesto total supera el límite disponible de la cuenta publicitaria |
 | `ESPACIO_PUBLICITARIO_INACTIVO` | El `espacio_publicitario_id` referenciado tiene `activo = false` |
 | `CUENTA_PUBLICITARIA_NO_ACTIVA` | La cuenta publicitaria no está `ACTIVA` |
+| `MONEDA_DISTINTA_A_LA_CUENTA` | La campaña está en otra moneda que su cuenta publicitaria; se comprueba al crear y al aprobar |
 | `FILTRO_DE_LISTADO_INVALIDO` | La cola recibió un estado que no existe o un cursor a medias |
 
 **Cola de aprobación (backoffice carril A).** `GET /publicidad/campanas` (`listarCampanas`, `PUBLICIDAD_APROBAR_CAMPANA`): sin filtro devuelve `EN_REVISION`, la que empieza antes primero, con presupuestos como `Dinero`. Es la vista de Operaciones; el anunciante no ve campañas ajenas por esta ruta.

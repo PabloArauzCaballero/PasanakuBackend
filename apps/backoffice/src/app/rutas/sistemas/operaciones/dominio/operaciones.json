@@ -23691,6 +23691,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de cuentas: cursor a medias o estado desconocido",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-05",
+        "http": null,
+        "condicion": "CUENTA_YA_ABIERTA · una factura de publicidad tiene una sola cuenta (R-CTB-30)",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -23849,6 +23855,12 @@
         "codigo": "AP-CU104-04",
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de cuentas: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-05",
+        "http": null,
+        "condicion": "CUENTA_YA_ABIERTA · una factura de publicidad tiene una sola cuenta (R-CTB-30)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -69575,6 +69587,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · estado que no existe o cursor a medias",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-05",
+        "http": null,
+        "condicion": "MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -69717,6 +69735,12 @@
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · estado que no existe o cursor a medias",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-05",
+        "http": null,
+        "condicion": "MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -69851,6 +69875,12 @@
         "codigo": "AP-CU111-04",
         "http": null,
         "condicion": "FILTRO_DE_LISTADO_INVALIDO · estado que no existe o cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU111-05",
+        "http": null,
+        "condicion": "MONEDA_DISTINTA_A_LA_CUENTA · la campana va en la moneda de su cuenta: no se convierte",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -71035,6 +71065,30 @@
         "http": null,
         "condicion": "EMISION_FISCAL_FALLIDA · el SIN rechazo o no respondio el comprobante",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-04",
+        "http": null,
+        "condicion": "PERIODO_SIN_CERRAR · el mes no termino: lo que se consuma despues no se cobraria",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-05",
+        "http": null,
+        "condicion": "PERIODO_INVALIDO · el mes no existe (2026-13)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-06",
+        "http": null,
+        "condicion": "CONSUMO_EN_OTRA_MONEDA · dos monedas no se suman ni se convierten",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-07",
+        "http": null,
+        "condicion": "CUENTA_POR_COBRAR_NO_SE_MANDA · la abre erp al consumir el evento de la factura",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -71055,7 +71109,7 @@
     "modulo": "publicidad",
     "cu": "CU-114",
     "proposito": "CU-114 · Factura el gasto publicitario del mes",
-    "explicacionNegocio": "Interno (worker mensual). El comprobante fiscal y la cuenta por cobrar viven en otros esquemas: llegan como dato, ya emitidos. La factura es append-only y nace con ellos o no los tiene nunca.",
+    "explicacionNegocio": "Interno (worker mensual). Solo un mes terminado y en la moneda de la cuenta. El comprobante fiscal vive en otro esquema: llega como dato, ya emitido. La factura es append-only y nace con el o no lo tiene nunca. La cuenta por cobrar la abre erp.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `liquidarPeriodo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -71110,7 +71164,7 @@
           "tipo": "['string', 'null'] (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "La cuenta por cobrar, ya abierta por modulo 13 (CU-104)."
+          "descripcion": "No se manda: la cuenta por cobrar la abre erp al consumir el evento de la factura. Con valor, 422 AP-CU114-07."
         }
       ]
     },
@@ -71150,7 +71204,7 @@
           "tipo": "['string', 'null'] (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo cuentaPorCobrarId de la operación"
+          "descripcion": "Siempre vacia. La cuenta se busca en erp por su origen (FACTURA_PUBLICIDAD, id de la factura)."
         }
       ]
     },
@@ -71195,6 +71249,30 @@
         "codigo": "AP-CU114-03",
         "http": null,
         "condicion": "EMISION_FISCAL_FALLIDA · el SIN rechazo o no respondio el comprobante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-04",
+        "http": null,
+        "condicion": "PERIODO_SIN_CERRAR · el mes no termino: lo que se consuma despues no se cobraria",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-05",
+        "http": null,
+        "condicion": "PERIODO_INVALIDO · el mes no existe (2026-13)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-06",
+        "http": null,
+        "condicion": "CONSUMO_EN_OTRA_MONEDA · dos monedas no se suman ni se convierten",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-07",
+        "http": null,
+        "condicion": "CUENTA_POR_COBRAR_NO_SE_MANDA · la abre erp al consumir el evento de la factura",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

@@ -6,6 +6,7 @@ import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.mensajeria.Relevo;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -26,7 +27,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.kafka.core.DefaultKafkaProducerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.test.annotation.DirtiesContext;
@@ -74,9 +74,7 @@ class CU114FacturaPorKafkaTest {
     /** El contexto de Spring se levanta despues de esto: la factura se publica con erp todavia apagado. */
     @BeforeAll
     static void publicarConErpApagado() {
-        var c = BaseDePrueba.contenedor();
-        dsl = DSL.using(
-                new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword()), SQLDialect.POSTGRES);
+        dsl = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         kafka = new KafkaTemplate<>(new DefaultKafkaProducerFactory<>(Map.of(
                 ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, BaseDePrueba.kafka().getBootstrapServers(),
                 ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class,

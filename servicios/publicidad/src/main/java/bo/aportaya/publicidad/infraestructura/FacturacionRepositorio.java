@@ -1,7 +1,6 @@
 package bo.aportaya.publicidad.infraestructura;
 
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.publicidad.dominio.ConsumoDelPeriodo;
 import bo.aportaya.publicidad.dominio.LineasDeFactura.ConsumoDeCampana;
 import bo.aportaya.publicidad.dominio.LineasDeFactura.Linea;
 import java.math.BigDecimal;
@@ -21,100 +20,54 @@ public class FacturacionRepositorio {
     private static final String ESQUEMA = "publicidad";
 
     /**
-     * Lo que la cuenta consumio en el mes, separado por origen.
+     * Lo que la cuenta consumio en el mes, por campana. Es la unica consulta del consumo: el total de la factura sale de
+     * sumar estas filas, asi una impresion que entra en el medio no hace que las lineas y el total miren cosas distintas.
      *
-     * <p>El periodo llega como {@code YYYY-MM} y se traduce a los dos instantes que lo
-     * limitan, en la zona del negocio ({@link Reloj#ZONA}).
+     * <p>El mes se traduce a los dos instantes que lo limitan en la zona del negocio ({@link Reloj#ZONA}). Con
+     * {@code to_char(marca, 'YYYY-MM')} lo decidia la zona de la SESION, que el driver fija con la de la JVM: un clic del
+     * 30 de septiembre a las 21:00 en La Paz se facturaba en octubre si esa JVM estaba en UTC.
      *
-     * <p>Antes se comparaba con {@code to_char(marca, 'YYYY-MM')}, con el argumento de que
-     * «la frontera del mes la tiene que decidir la base, que es la que sabe en que zona
-     * estan guardadas esas marcas». Eso es justamente el malentendido: un
-     * {@code TIMESTAMPTZ} no guarda ninguna zona —es un instante— y {@code to_char} lo
-     * dibuja en la zona de la SESION, que el driver JDBC fija con la de la JVM. El mes de
-     * una factura lo terminaba decidiendo la maquina donde corriera el servicio: un clic
-     * del 30 de septiembre a las 21:00 en La Paz se facturaba en octubre si esa JVM estaba
-     * en UTC. El gemelo diario de este error dejaba gastar el presupuesto del dia dos
-     * veces (EntregaRepositorio).
+     * <p>Un costo en una moneda distinta a la de la cuenta se avisa ({@link ConsumoDelMes#enOtraMoneda}): nunca se suma.
      */
-    public ConsumoDelPeriodo consumo(DSLContext dsl, UUID cuentaId, String periodo) {
-        YearMonth mes = YearMonth.parse(periodo);
+    public ConsumoDelMes consumoPorCampana(DSLContext dsl, UUID cuentaId, YearMonth mes) {
         OffsetDateTime desde = mes.atDay(1).atStartOfDay(Reloj.ZONA).toOffsetDateTime();
         OffsetDateTime hasta =
                 mes.plusMonths(1).atDay(1).atStartOfDay(Reloj.ZONA).toOffsetDateTime();
-
-        BigDecimal impresiones = dsl.resultQuery(
+        var filas = dsl.resultQuery(
                         """
-                        SELECT COALESCE(SUM(i.costo), 0) AS total
-                          FROM publicidad.impresion_anuncio i
-                          JOIN publicidad.anuncio a ON a.id = i.anuncio_id
-                          JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
-                          JOIN publicidad.campana_publicitaria c ON c.id = cj.campana_publicitaria_id
-                         WHERE c.cuenta_publicitaria_id = ?
-                           AND i.mostrada_en >= ?::timestamptz AND i.mostrada_en < ?::timestamptz
-                        """,
-                        cuentaId,
-                        desde,
-                        hasta)
-                .fetchOne(f -> f.get("total", BigDecimal.class));
-
-        BigDecimal clics = dsl.resultQuery(
-                        """
-                        SELECT COALESCE(SUM(cl.costo), 0) AS total
-                          FROM publicidad.clic_anuncio cl
-                          JOIN publicidad.impresion_anuncio i ON i.id = cl.impresion_id
-                          JOIN publicidad.anuncio a ON a.id = i.anuncio_id
-                          JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
-                          JOIN publicidad.campana_publicitaria c ON c.id = cj.campana_publicitaria_id
-                         WHERE c.cuenta_publicitaria_id = ?
-                           AND cl.clic_en >= ?::timestamptz AND cl.clic_en < ?::timestamptz
-                        """,
-                        cuentaId,
-                        desde,
-                        hasta)
-                .fetchOne(f -> f.get("total", BigDecimal.class));
-
-        return new ConsumoDelPeriodo(impresiones, clics);
-    }
-
-    /**
-     * Lo mismo que {@link #consumo}, abierto por campana. En una sola consulta: el total de la factura sale de sumar estas
-     * filas, asi una impresion que entra en el medio no puede hacer que las lineas y el total miren cosas distintas.
-     */
-    public List<ConsumoDeCampana> consumoPorCampana(DSLContext dsl, UUID cuentaId, String periodo) {
-        YearMonth mes = YearMonth.parse(periodo);
-        OffsetDateTime desde = mes.atDay(1).atStartOfDay(Reloj.ZONA).toOffsetDateTime();
-        OffsetDateTime hasta =
-                mes.plusMonths(1).atDay(1).atStartOfDay(Reloj.ZONA).toOffsetDateTime();
-        return dsl.resultQuery(
-                        """
-                        SELECT x.campana_id, SUM(x.costo) AS consumo
-                          FROM (SELECT cj.campana_publicitaria_id AS campana_id, i.costo
+                        SELECT x.campana_id, SUM(x.costo) AS consumo, bool_or(x.moneda <> cta.moneda) AS otra_moneda
+                          FROM (SELECT cj.campana_publicitaria_id AS campana_id, i.costo, i.moneda
                                   FROM publicidad.impresion_anuncio i
                                   JOIN publicidad.anuncio a ON a.id = i.anuncio_id
                                   JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
-                                  JOIN publicidad.campana_publicitaria c ON c.id = cj.campana_publicitaria_id
-                                 WHERE c.cuenta_publicitaria_id = ?
+                                 WHERE i.costo > 0
                                    AND i.mostrada_en >= ?::timestamptz AND i.mostrada_en < ?::timestamptz
                                 UNION ALL
-                                SELECT cj.campana_publicitaria_id, cl.costo
+                                SELECT cj.campana_publicitaria_id, cl.costo, cl.moneda
                                   FROM publicidad.clic_anuncio cl
                                   JOIN publicidad.impresion_anuncio i ON i.id = cl.impresion_id
                                   JOIN publicidad.anuncio a ON a.id = i.anuncio_id
                                   JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
-                                  JOIN publicidad.campana_publicitaria c ON c.id = cj.campana_publicitaria_id
-                                 WHERE c.cuenta_publicitaria_id = ?
+                                 WHERE cl.costo > 0
                                    AND cl.clic_en >= ?::timestamptz AND cl.clic_en < ?::timestamptz) x
+                          JOIN publicidad.campana_publicitaria c ON c.id = x.campana_id
+                          JOIN publicidad.cuenta_publicitaria cta ON cta.id = c.cuenta_publicitaria_id
+                         WHERE cta.id = ?
                          GROUP BY x.campana_id
-                        HAVING SUM(x.costo) > 0
                         """,
-                        cuentaId,
                         desde,
                         hasta,
-                        cuentaId,
                         desde,
-                        hasta)
-                .fetch(f -> new ConsumoDeCampana(f.get("campana_id", UUID.class), f.get("consumo", BigDecimal.class)));
+                        hasta,
+                        cuentaId)
+                .fetch();
+        return new ConsumoDelMes(
+                filas.map(
+                        f -> new ConsumoDeCampana(f.get("campana_id", UUID.class), f.get("consumo", BigDecimal.class))),
+                filas.stream().anyMatch(f -> f.get("otra_moneda", Boolean.class)));
     }
+
+    public record ConsumoDelMes(List<ConsumoDeCampana> porCampana, boolean enOtraMoneda) {}
 
     /** Las lineas nacen con la factura, en su misma transaccion, y tampoco se modifican. */
     public void detallar(DSLContext dsl, UUID facturaId, String moneda, List<Linea> lineas) {
@@ -142,8 +95,8 @@ public class FacturacionRepositorio {
      * La factura del periodo, **completa desde el insert**.
      *
      * <p>{@code factura_publicidad} es append-only (R-AUD-01): su estado no se puede
-     * mover despues, y {@code factura_electronica_id} y {@code cuenta_por_cobrar_id} no
-     * se pueden completar mas tarde. Los tres datos son del alta o no son.
+     * mover despues y {@code factura_electronica_id} no se puede completar mas tarde: son del alta o no son.
+     * {@code cuenta_por_cobrar_id} queda vacia: la cuenta la abre {@code erp} y se encuentra por su origen.
      */
     public UUID emitir(
             DSLContext dsl,
@@ -152,7 +105,6 @@ public class FacturacionRepositorio {
             BigDecimal montoTotal,
             String moneda,
             UUID facturaElectronicaId,
-            UUID cuentaPorCobrarId,
             String estado,
             OffsetDateTime ahora) {
 
@@ -164,7 +116,6 @@ public class FacturacionRepositorio {
                 .set(DSL.field("monto_total", BigDecimal.class), montoTotal)
                 .set(DSL.field("moneda", String.class), moneda)
                 .set(DSL.field("factura_electronica_id", UUID.class), facturaElectronicaId)
-                .set(DSL.field("cuenta_por_cobrar_id", UUID.class), cuentaPorCobrarId)
                 .set(DSL.field("estado", String.class), estado)
                 .set(DSL.field("generada_en", OffsetDateTime.class), ahora)
                 .execute();

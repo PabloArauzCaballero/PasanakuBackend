@@ -55,7 +55,7 @@ class LineasDeFacturaTest {
                 consumos.add(new ConsumoDeCampana(new UUID(0, i), consumo));
                 bruto = bruto.add(consumo);
             }
-            var total = new ConsumoDelPeriodo(bruto, BigDecimal.ZERO).aFacturar();
+            var total = new ConsumoDelPeriodo(bruto).aFacturar();
             var lineas = LineasDeFactura.repartir(total, consumos);
             assertThat(suma(lineas)).as("%s campanas", cuantas).isEqualByComparingTo(total);
             assertThat(lineas).allMatch(l -> l.monto().signum() >= 0);

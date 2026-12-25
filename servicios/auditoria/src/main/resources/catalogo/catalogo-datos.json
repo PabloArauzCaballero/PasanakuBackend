@@ -32163,7 +32163,8 @@
    },
    "notaDeSistema": "origen_tipo/origen_id es polimórfica, igual que asiento_contable.origen_id en M3 — mismo patrón, no uno nuevo. Es la única tabla de M13 que M14 conoce: la publicidad no inventa su propio circuito de cobro.",
    "reglas": [
-    "ck_cxc_cobrado"
+    "ck_cxc_cobrado",
+    "uq_cuenta_por_cobrar_factura_publicidad"
    ],
    "columnas": [
     {
@@ -32305,7 +32306,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de tercero_comercial. La referencian cobro_cuenta_por_cobrar, publicidad.factura_publicidad. Reglas nombradas: ck_cxc_cobrado.",
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de tercero_comercial. La referencian cobro_cuenta_por_cobrar, publicidad.factura_publicidad. Reglas nombradas: ck_cxc_cobrado, uq_cuenta_por_cobrar_factura_publicidad.",
    "clasificacion": {
     "personales": 0,
     "financieros": 3,
