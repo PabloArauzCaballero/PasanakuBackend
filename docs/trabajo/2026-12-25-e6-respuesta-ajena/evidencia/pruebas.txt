@@ -1,6 +1,6 @@
 $ ./gradlew :plataforma:comun-web:check
-BUILD SUCCESSFUL in 36s
-106 casos 0 fallas
+BUILD SUCCESSFUL in 34s
+108 casos 0 fallas
 
 $ ./gradlew testClasses
 BUILD SUCCESSFUL in 1m 3s

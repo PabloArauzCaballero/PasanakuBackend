@@ -28,7 +28,7 @@ import org.springframework.web.client.RestClient;
  * devuelve vacio en vez de propagar la excepcion: quien pregunta decide si eso es un
  * rechazo o un valor por omision, y esa decision es de negocio, no del transporte.
  *
- * <p>Un 5xx sale como {@link bo.aportaya.plataforma.dominio.ServicioNoDisponible} (503, se puede reintentar) con un
+ * <p>Un 5xx o una respuesta ilegible salen como {@link bo.aportaya.plataforma.dominio.ServicioNoDisponible} (503, se puede reintentar) con un
  * texto fijo: lo que contesto el otro no llega a la persona ni a la bitacora ({@link RespuestaAjena}).
  */
 public class ClienteDeServicio {
@@ -82,9 +82,9 @@ public class ClienteDeServicio {
             }
             throw RespuestaAjena.fallo(destino, respondioMal);
         } catch (org.springframework.web.client.RestClientException falla) {
-            // El cuerpo no llego (timeout a mitad de la respuesta): la misma caida que arriba. Ilegible se propaga.
+            // El cuerpo no llego (timeout a mitad de la respuesta): la misma caida que arriba.
             if (!ClienteConCircuito.esDeRed(falla)) {
-                throw falla;
+                throw RespuestaAjena.ilegible(destino);
             }
             RespuestaAjena.registrarSinRespuesta(destino, falla);
             return Optional.empty();

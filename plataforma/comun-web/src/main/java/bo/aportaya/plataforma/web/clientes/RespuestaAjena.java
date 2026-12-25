@@ -40,6 +40,15 @@ final class RespuestaAjena {
         return new ServicioNoDisponible(CODIGO, MENSAJE, REINTENTAR_EN_SEGUNDOS);
     }
 
+    /**
+     * Contesto bien pero con algo que no se entiende (HTML, JSON roto, otro tipo). El mensaje del lector copia un trozo de lo
+     * recibido, y sin traducirlo viajaria a la cola muerta en las cabeceras de un consumidor.
+     */
+    static ServicioNoDisponible ilegible(String destino) {
+        BITACORA.warn("el servicio {} contesto algo ilegible trazaId={}", destino, Traza.actual());
+        return new ServicioNoDisponible(CODIGO, MENSAJE, REINTENTAR_EN_SEGUNDOS);
+    }
+
     static void registrar(String destino, RestClientResponseException respondio) {
         BITACORA.warn(
                 "el servicio {} respondio {} codigo={} trazaId={}",

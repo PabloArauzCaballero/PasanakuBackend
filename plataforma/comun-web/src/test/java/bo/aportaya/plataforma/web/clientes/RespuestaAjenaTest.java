@@ -9,6 +9,7 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.sun.net.httpserver.HttpServer;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import org.awaitility.Awaitility;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -45,14 +47,23 @@ class RespuestaAjenaTest {
     private HttpServer servidor;
     private volatile int estado = 200;
     private volatile String cuerpo = "";
+    private volatile String tipo = "application/json";
 
     record Ok(boolean ok) {}
 
     @BeforeEach
     void levantar() throws IOException {
         servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        servidor.createContext("/no-usa-el-caido", intercambio -> {
+            byte[] bytes = "{\"ok\":true}".getBytes(StandardCharsets.UTF_8);
+            intercambio.getResponseHeaders().add("Content-Type", "application/json");
+            intercambio.sendResponseHeaders(200, bytes.length);
+            intercambio.getResponseBody().write(bytes);
+            intercambio.close();
+        });
         servidor.createContext("/", intercambio -> {
             byte[] bytes = cuerpo.getBytes(StandardCharsets.UTF_8);
+            intercambio.getResponseHeaders().add("Content-Type", tipo);
             intercambio.sendResponseHeaders(estado, bytes.length == 0 ? -1 : bytes.length);
             if (bytes.length > 0) {
                 intercambio.getResponseBody().write(bytes);
@@ -124,6 +135,55 @@ class RespuestaAjenaTest {
                 soloLoPermitido(cada, codigo);
             }
         }
+    }
+
+    @Test
+    @DisplayName(
+            "200 ilegible (JSON roto, texto suelto, HTML): 503 con texto fijo, y nada de lo recibido en la bitacora")
+    void ilegible() {
+        for (String contesta : List.of(CORREO, "{\"ok\":" + CORREO, "<html>" + CORREO + "</html>")) {
+            for (String cada : List.of("application/json", "text/html")) {
+                cuerpo = contesta;
+                tipo = cada;
+                for (Supplier<Optional<Ok>> llamada : llamadas()) {
+                    capturado.list.clear();
+                    Throwable fallo = catchThrowable(llamada::get);
+                    assertThat(fallo)
+                            .isExactlyInstanceOf(ServicioNoDisponible.class)
+                            .hasNoCause();
+                    assertThat(fallo.getMessage()).doesNotContain(CORREO).doesNotContain("persona");
+                    assertThat(capturado.list).hasSize(1);
+                    assertThat(capturado.list.getFirst().getThrowableProxy()).isNull();
+                    assertThat(capturado.list.getFirst().getFormattedMessage())
+                            .startsWith("el servicio dependido contesto algo ilegible")
+                            .doesNotContain("persona");
+                }
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("una ruta del dependido rota por un tercero corta las demas un rato, y se recupera sola")
+    void elCircuitoSeRecupera() throws InterruptedException {
+        var cliente = new ClienteConCircuito(
+                constructor(), url(), "dependido", new ConfiguracionDeCircuito(4, 50, Duration.ofMillis(300), 2));
+        Supplier<Optional<Ok>> sana = () -> cliente.consultar("/no-usa-el-caido", Ok.class);
+        estado = 503;
+        // Por debajo del umbral, lo que no necesita al caido sigue atendido.
+        assertThat(sana.get()).isPresent();
+        assertThat(sana.get()).isPresent();
+        assertThat(catchThrowable(() -> cliente.consultar("/x", Ok.class))).isInstanceOf(ServicioNoDisponible.class);
+        assertThat(sana.get()).isPresent();
+
+        // Riesgo declarado: el circuito es por destino. Con la mitad fallando se abre tambien para la ruta sana.
+        assertThat(catchThrowable(() -> cliente.consultar("/x", Ok.class))).isInstanceOf(ServicioNoDisponible.class);
+        assertThat(cliente.estado()).isEqualTo(CircuitBreaker.State.OPEN);
+        assertThat(sana.get()).as("abierto: vacio, falla cerrado").isEmpty();
+
+        // Pasada la espera, dos llamadas buenas lo cierran sin que nadie toque nada.
+        Awaitility.await().atMost(Duration.ofSeconds(5)).until(() -> sana.get().isPresent());
+        assertThat(sana.get()).isPresent();
+        assertThat(cliente.estado()).isEqualTo(CircuitBreaker.State.CLOSED);
     }
 
     @Test

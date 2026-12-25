@@ -189,14 +189,14 @@ public final class ClienteConCircuito {
             if (esDeRed(falla)) {
                 return Optional.empty();
             }
-            throw falla;
+            throw RespuestaAjena.ilegible(destino);
         }
     }
 
     /**
      * Spring solo usa {@link ResourceAccessException} si la red se cae ANTES de leer la respuesta. Si las cabeceras
      * llegaron y el cuerpo no (timeout o corte a mitad), sale un {@link RestClientException} a secas con la causa
-     * adentro: es la misma caida y se trata igual. Un cuerpo ilegible no trae causa de red y se sigue propagando.
+     * adentro: es la misma caida y se trata igual. Un cuerpo ilegible no trae causa de red.
      */
     static boolean esDeRed(Throwable falla) {
         for (Throwable causa = falla; causa != null; causa = causa.getCause()) {
