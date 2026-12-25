@@ -114,7 +114,20 @@
      "color": {
       "mode": "fixed",
       "fixedColor": "#338ced"
-     }
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "Sin medición",
+         "color": "#8e8e8e",
+         "index": 0
+        }
+       }
+      }
+     ]
     },
     "overrides": []
    },
@@ -186,6 +199,19 @@
      "color": {
       "mode": "thresholds"
      },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "Sin medición",
+         "color": "#8e8e8e",
+         "index": 0
+        }
+       }
+      }
+     ],
      "decimals": 0
     },
     "overrides": []
@@ -253,7 +279,20 @@
      },
      "color": {
       "mode": "thresholds"
-     }
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "Sin medición",
+         "color": "#8e8e8e",
+         "index": 0
+        }
+       }
+      }
+     ]
     },
     "overrides": []
    },
@@ -320,7 +359,20 @@
      },
      "color": {
       "mode": "thresholds"
-     }
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "Sin medición",
+         "color": "#8e8e8e",
+         "index": 0
+        }
+       }
+      }
+     ]
     },
     "overrides": []
    },

@@ -42,3 +42,19 @@ OK
 == ALR-18 (base local, rol_alarmas): 3 compras en PENDIENTE_RETENCION, de hace 2 h, 40 min y 5 min, y una RECHAZADA vieja; tiene que contar 2
 consulta del procedimiento: 2
 ALR-18=2
+
+== ALR-11 por par evento y consumidor (hallazgo de R3), como rol_alarmas
+-- con la marca del asiento y sin la de billeteras; un pago y una reversa de un socio; un retiro sin socio
+                   tipo                   |                 consumidor                  | cuantos 
+------------------------------------------+---------------------------------------------+---------
+ garantia.fondo_devuelto                  | nucleo-financiero.fondo-devuelto-billeteras |       1
+ nucleo_financiero.pago_a_aliado_asentado | nucleo-financiero.mayor-de-socios           |       1
+ nucleo_financiero.transaccion_reversada  | nucleo-financiero.mayor-de-socios           |       1
+(3 rows)
+
+-- con todas las marcas
+ total 
+-------
+     0
+(1 row)
+

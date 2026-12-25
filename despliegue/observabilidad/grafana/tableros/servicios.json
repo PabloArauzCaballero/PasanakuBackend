@@ -114,7 +114,20 @@
      "color": {
       "mode": "fixed",
       "fixedColor": "#338ced"
-     }
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "Sin medición",
+         "color": "#8e8e8e",
+         "index": 0
+        }
+       }
+      }
+     ]
     },
     "overrides": []
    },
@@ -179,6 +192,19 @@
       "mode": "fixed",
       "fixedColor": "#338ced"
      },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "Sin medición",
+         "color": "#8e8e8e",
+         "index": 0
+        }
+       }
+      }
+     ],
      "decimals": 1
     },
     "overrides": []
@@ -251,6 +277,19 @@
      "color": {
       "mode": "thresholds"
      },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "Sin medición",
+         "color": "#8e8e8e",
+         "index": 0
+        }
+       }
+      }
+     ],
      "decimals": 2
     },
     "overrides": []
@@ -323,6 +362,19 @@
      "color": {
       "mode": "thresholds"
      },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null+nan",
+        "result": {
+         "text": "Sin medición",
+         "color": "#8e8e8e",
+         "index": 0
+        }
+       }
+      }
+     ],
      "decimals": 0
     },
     "overrides": []
@@ -1519,18 +1571,37 @@
      {
       "matcher": {
        "id": "byName",
-       "options": "frecuencia"
+       "options": "sesion"
       },
       "properties": [
        {
         "id": "displayName",
-        "value": "Demasiados envíos seguidos"
+        "value": "Demasiados desde un mismo aparato"
        },
        {
         "id": "color",
         "value": {
          "mode": "fixed",
          "fixedColor": "#fbb315"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "total"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "Demasiados entre todos"
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#9887ef"
         }
        }
       ]

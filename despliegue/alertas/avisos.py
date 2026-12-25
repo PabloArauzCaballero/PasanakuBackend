@@ -138,6 +138,8 @@ def guardar(ruta, estado):
 def textos(regla, actual, apto):
     nombre = regla["nombre"].replace("_", " ")
     if actual["tipo"] == "resuelta":
+        if regla.get("al_resolver"):  # dejo de sonar, pero no porque alguien lo haya arreglado
+            return f"Dejó de sonar: {nombre}", regla["al_resolver"]
         return f"Resuelta: {nombre}", f"La alarma {regla['id']} ({nombre}) volvió a la normalidad."
     mensaje = f"{regla['aviso']} Severidad: {regla['severidad'].lower()}. Procedimiento: {regla['id']}."
     if not apto:

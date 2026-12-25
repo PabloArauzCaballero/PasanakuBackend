@@ -146,6 +146,7 @@ pasa una vuelta del evaluador, entonces avisa a quien corresponde; y si no hay m
 | H8.S1.M7 | Las críticas, también por correo a los superusuarios | Una vez, y otra cuando se resuelve | `test_avisos.py` contra un doble | HECHO |
 | H8.S1.M8 | El correo, contra la operación real de `identidad` | Le llega al superusuario | recorrido real | BLOQUEADO |
 | H8.S1.M9 | ALR-18, compras a medio pedir (hueco hallado por T2) | Cuenta por antigüedad las que no tienen intentos | función sobre base inyectada | HECHO |
+| H8.S1.M10 | ALR-11 por par evento y consumidor (R3) | Suena si falla uno solo de los dos consumidores, y la prueba falla si núcleo suma uno sin vigilar | `AlarmasDeDineroContratoTest` y base inyectada | HECHO |
 
 SIMULACION-65 (H8.S1.M8, espera la operación de E13): el contrato es `POST /interno/avisos/superusuarios` con `codigo` y `situacion`. `aceptado`: 202, un
 correo al disparar y otro al resolver. `limite`: solo las CRITICA y solo con `ALARMAS_CORREO_HABILITADO=true`; nace apagado. `invalido`: 503, la campana

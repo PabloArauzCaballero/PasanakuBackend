@@ -4515,12 +4515,13 @@ CREATE TRIGGER tg_cuenta_contable_moneda_inmutable
 CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
   ON pago_a_proveedor (factura_proveedor_id, clave_idempotencia);
 
--- ALR-11 · plata que un servicio ya movio o cobro y le pidio a nucleo-financiero que la aplique o la asiente, y nucleo todavia
--- no la proceso. La marca de consumo es la prueba: se escribe en la misma transaccion que el asiento (ConsumoDeAsientos y sus
--- hermanos). Un evento sin partidas (devengo exonerado) no pide nada. La lista de tipos la compara con los oyentes de nucleo
--- AlarmasDeDineroContratoTest.
+-- ALR-11 · plata que un servicio ya movio o cobro y nucleo-financiero todavia no aplico o no asento. La marca de consumo es la
+-- prueba: se escribe en la misma transaccion que el asiento (ConsumoDeAsientos y sus hermanos). Se mira cada par evento y
+-- consumidor: la devolucion del fondo tiene dos (el asiento y la billetera de cada persona) y puede fallar uno solo. Un evento sin
+-- partidas (devengo exonerado) no pide nada, y del consumo de socios cuentan solo las transacciones donde interviene un socio. Los
+-- pares los compara con los oyentes de nucleo AlarmasDeDineroContratoTest.
 CREATE OR REPLACE FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(p_minutos INTEGER)
-RETURNS TABLE (tipo TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+RETURNS TABLE (tipo TEXT, consumidor TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
   WITH pedidos AS (
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos' AS consumidor
       FROM entregas.evento_dominio e WHERE e.tipo = 'entregas.desembolso_acreditado' AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
@@ -4542,13 +4543,25 @@ RETURNS TABLE (tipo TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
     UNION ALL
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.reembolsos-ejecutados'
       FROM aportes.evento_dominio e WHERE e.tipo = 'aportes.reembolso_ejecutado'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.fondo-devuelto-billeteras'
+      FROM garantia.evento_dominio e WHERE e.tipo = 'garantia.fondo_devuelto'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.mayor-de-socios'
+      FROM nucleo_financiero.evento_dominio e
+     WHERE e.tipo IN ('nucleo_financiero.pago_a_aliado_asentado', 'nucleo_financiero.retiro_pagado',
+                      'nucleo_financiero.transaccion_reversada')
+       AND EXISTS (SELECT 1 FROM nucleo_financiero.movimiento_billetera m
+                     JOIN nucleo_financiero.cuenta_billetera b ON b.id = m.cuenta_billetera_id
+                    WHERE b.tipo = 'SOCIO_COMERCIAL'
+                      AND m.transaccion_id = COALESCE(e.payload ->> 'transaccionOriginalId', e.payload ->> 'transaccionId')::uuid)
   )
-  SELECT p.tipo::text, count(*), min(p.ocurrido_en)
+  SELECT p.tipo::text, p.consumidor, count(*), min(p.ocurrido_en)
     FROM pedidos p
    WHERE p.ocurrido_en < now() - make_interval(mins => p_minutos)
      AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.evento_consumido c
                       WHERE c.id_evento = p.id AND c.consumidor = p.consumidor)
-   GROUP BY p.tipo
+   GROUP BY p.tipo, p.consumidor
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
 -- ALR-13 · devoluciones que un fondo de garantia no pudo descontar (R-GAR-20) y siguen sin resolver.
@@ -4601,6 +4614,8 @@ CREATE INDEX IF NOT EXISTS ix_tarifas_evtdom_dinero ON tarifas.evento_dominio (o
   WHERE tipo IN ('tarifas.comision_devengada', 'tarifas.comision_devuelta');
 CREATE INDEX IF NOT EXISTS ix_entregas_evtdom_dinero ON entregas.evento_dominio (ocurrido_en)
   WHERE tipo = 'entregas.desembolso_acreditado';
+CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_dinero_socios ON nucleo_financiero.evento_dominio (ocurrido_en)
+  WHERE tipo IN ('nucleo_financiero.pago_a_aliado_asentado', 'nucleo_financiero.retiro_pagado', 'nucleo_financiero.transaccion_reversada');
 
 
 -- ---------------------------------------------------------------------

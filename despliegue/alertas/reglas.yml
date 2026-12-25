@@ -261,7 +261,7 @@ reglas:
     detector: |
       SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_pedidos_de_dinero_sin_aplicar(:dinero_minutos)
     evidencia: |
-      SELECT tipo, cuantos, desde FROM aportes.fn_ops_pedidos_de_dinero_sin_aplicar(:dinero_minutos) ORDER BY desde LIMIT 5
+      SELECT tipo, consumidor, cuantos, desde FROM aportes.fn_ops_pedidos_de_dinero_sin_aplicar(:dinero_minutos) ORDER BY desde LIMIT 5
 
   - id: ALR-12
     nombre: libro_contable_apagado
@@ -347,6 +347,8 @@ reglas:
     escalamiento_rol: RESPONSABLE_SEGURIDAD
     evento_notificable: OPERACION_AVISO_DE_SEGURIDAD
     runbook: docs/operacion/alarmas/ALR-16-aviso-de-seguridad-sin-salir.md
+    # Un aviso fallido deja de contar a las 24 horas: decir «volvió a la normalidad» seria falso.
+    al_resolver: "Ya no hay avisos sin salir de las últimas 24 horas. Uno fallido no se vuelve a mandar: si nadie confirmó ese cambio de acceso, revisalo igual."
     detector: |
       SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_avisos_de_seguridad_sin_salir(:aviso_minutos)
     evidencia: |

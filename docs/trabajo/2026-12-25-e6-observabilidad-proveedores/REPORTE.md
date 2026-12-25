@@ -1,4 +1,4 @@
-> **AVANCE: 36 / 39 — 92,3 %.**
+> **AVANCE: 37 / 40 — 92,5 %.**
 
 # Reporte — E6 · Observabilidad (Grafana, alertas) y control de proveedores
 
@@ -21,6 +21,7 @@
 | H6.S1.M1–M7 | Correcciones de la revisión de R3 y de la orquestadora (tabla abajo) | `test_avisos.py` · `:servicios:notificaciones` · `promtool` | PASS |
 | H5.S1.M1–M3 | Variables documentadas, guardias en verde, PR abierto | [H5-guardias.txt](./evidencia/H5-guardias.txt) | PASS |
 | H8.S1.M1–M7, M9 | Ocho alarmas nuevas (ALR-11 a ALR-18), los dos ajustes de R3 y las críticas también por correo, contra un doble | `evidencia/H8-alarmas-de-dinero-y-sello.txt` | PASS |
+| H8.S1.M10 | ALR-11 mira cada par evento y consumidor: ve la devolución que no llegó a las billeteras y lo que pidieron los socios. «Sin medición» va en gris | `AlarmasDeDineroContratoTest`; reproducción de R3 como `rol_alarmas`; Grafana real | PASS |
 
 ## A medias
 ### H4.S1.M2 — Proponer y resolver cambios desde la pantalla
@@ -91,7 +92,7 @@ segunda persona, que la ve antes de firmar.
 - **ALR-09 con servicios reales: verificada por T2** (dispara, avisa a los dos roles y un reinicio no la apaga). Falta ver el aviso de «resuelta» y el tablero.
 - **H8:** ALR-12, 14, 15 y 17 se probaron con series inventadas. Las medidas reales llegan con la guarda de asientos (E6), #995 (E10) y la rama de E13; hasta
   entonces esas reglas quedan mudas, sin error. Falta confirmar el nombre final de cada una en Prometheus.
-- **H8:** ALR-11 no mira lo que piden los socios comerciales (`mayor-de-socios`), porque ese consumo nace apagado.
+- **H8:** ALR-14 con más de una réplica de `transparencia` seguiría sonando por la que quedó con una medida vieja. Hoy hay una sola.
 - Memoria: la sesión T2 la midió 30 minutos con los 17 servicios y esta configuración, sin reinicios (cifras en `despliegue/TEST.md`). Faltan el
   techo de Prometheus, que seguía subiendo (243 MiB de 512), varios días de retención y la máquina de TEST.
 - El servidor de TEST (no se tocó) y un arranque por Coolify.
@@ -110,6 +111,8 @@ Archivos fuera de la lista literal del encargo, por necesidad:
 - `aprovisionar_cuentas_servicio_test.sh`: una línea para la cuenta de las alarmas.
 
 ## Riesgos residuales y deuda
+
+- Con `CONSUMO_DE_SOCIOS_HABILITADO` apagado (la omisión del compose), ALR-11 suena apenas un socio cobra o retira: es cierto que el libro no lo registró.
 - Las funciones de conteo dependen de que su dueño pueda ver todas las filas. Si no puede, fallan (`row_security = off`) y el evaluador queda no sano.
 - Si `identidad` o `notificaciones` están caídos, la alarma no llega a la campana: reintenta y el contenedor queda «no sano». Falta un
   canal externo.

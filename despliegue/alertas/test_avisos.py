@@ -71,6 +71,13 @@ class VueltaTest(unittest.TestCase):
 
     CRITICA = CONFIG | {"reglas": [REGLA | {"severidad": "CRITICA"}]}
 
+    def test_limite_la_que_caduca_sola_no_dice_que_volvio_a_la_normalidad(self):
+        regla = next(r for r in yaml.safe_load(ev.REGLAS.read_text(encoding="utf-8"))["reglas"] if r["id"] == "ALR-16")
+        titulo, mensaje = avisos.textos(regla, {"tipo": "resuelta"}, True)
+        self.assertNotIn("Resuelta", titulo)
+        self.assertNotIn("normalidad", mensaje)
+        self.assertIn("revisalo igual", mensaje)
+
     def test_correcto_una_critica_sale_tambien_por_correo_una_vez_y_cuando_se_resuelve(self):
         self.vuelta(2, 5, self.CRITICA, True)
         self.vuelta(0, 80, self.CRITICA, True)

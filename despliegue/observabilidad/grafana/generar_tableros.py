@@ -18,7 +18,7 @@ import sys
 SALIDA = pathlib.Path(__file__).resolve().parent / "tableros"
 PROM = {"type": "prometheus", "uid": "prometheus"}
 # Los limites de color son los mismos umbrales PROVISORIOS de despliegue/alertas/reglas.yml.
-VERDE, AMARILLO, ROJO, AZUL = "#0aac23", "#fbb315", "#dc3c3d", "#338ced"
+VERDE, AMARILLO, ROJO, AZUL, GRIS = "#0aac23", "#fbb315", "#dc3c3d", "#338ced", "#8e8e8e"
 # Un color fijo por proveedor y por resultado: el mismo en todos los paneles. Los servicios son 17 y no hay 17 colores que se
 # distingan: en sus paneles (los 5 peores) Grafana reparte los suyos y el nombre esta en la leyenda y en el detalle.
 PROVEEDORES = {"CORREO_GMAIL_API": "#338ced", "CORREO_SMTP": "#e76624", "PUSH_APP": "#00a888", "SMS_LOCAL": "#d28e05",
@@ -28,7 +28,7 @@ RESULTADOS = {"ACEPTADO": ("Aceptadas", AZUL), "RECHAZADO": ("Rechazadas", AMARI
 
 SUPERFICIES = {"APP_ANDROID": ("App Android", "#00a888"), "APP_IOS": ("App iPhone", AZUL), "APP_WEB": ("App web", "#9887ef"),
                "BACKOFFICE": ("Backoffice", "#d28e05"), "SITIO": ("Sitio", "#e24d8b")}
-DESCARTES = {"frecuencia": ("Demasiados envíos seguidos", AMARILLO), "grupos_nuevos": ("Demasiados errores distintos", ROJO)}
+DESCARTES = {"sesion": ("Demasiados desde un mismo aparato", AMARILLO), "total": ("Demasiados entre todos", "#9887ef"), "grupos_nuevos": ("Demasiados errores distintos", ROJO)}
 
 SERV = 'service_name=~"$servicio"'
 HTTP = f'http_server_requests_milliseconds_count{{{SERV},uri!~"/actuator.*"'
@@ -65,6 +65,9 @@ def base(tipo, titulo, explica, consultas, unidad, ancho, alto, decimales=None, 
     d = {"unit": unidad, "noValue": "Sin medición", "min": minimo,
          "thresholds": umbrales or pasos((AZUL, None)),
          "color": {"mode": "fixed", "fixedColor": fijo} if fijo else {"mode": "thresholds" if umbrales else "palette-classic"}}
+    if tipo in ("stat", "bargauge"):
+        # Sin dato no es «todo bien»: va en gris y no en el color del primer umbral.
+        d["mappings"] = [{"type": "special", "options": {"match": "null+nan", "result": {"text": "Sin medición", "color": GRIS, "index": 0}}}]
     if decimales is not None:
         d["decimals"] = decimales
     if maximo is not None:
