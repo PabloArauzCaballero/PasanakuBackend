@@ -184,6 +184,17 @@ aceptan lo que los servicios reales rechazan (C3, C6).
 | H5.S5.M3 | El portal no ofrece dinero a quien trabaja en algunas sucursales | Se desmarca y se explica | `editor-de-acceso.spec.ts` | HECHO |
 | H5.S5.M4 | Sesión cortada: va al ingreso y dice qué pasó | No dice «no representás a ningún negocio» | specs y pantallas reales, paso 11 | HECHO |
 
+### H5.S6 — Coincidencias, personas sin rol y aviso de persona expuesta (agregada, pedida por la orquestadora)
+**CA:** ninguna coincidencia, persona sin rol ni negocio sin administrador queda sin alguien que lo vea y pueda resolverlo. **DoD:** suites, recorrido y pantallas reales.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H5.S6.M1 | El oficial descarta, confirma o pide datos, con motivo y evidencia | Quien cargó no decide; quien carga no ve el motivo | `CU143DecidirCoincidenciaTest`, recorrido 14 | HECHO |
+| H5.S6.M2 | Pantalla del oficial | Tres anchos, dos temas, teclado | `e2e/coincidencias.e2e.ts`, pantallas reales | HECHO |
+| H5.S6.M3 | Abrir los documentos de un alta | El oficial y el operador los descargan | `seccion-de-documentos.spec.ts`, pantallas reales | HECHO |
+| H5.S6.M4 | Un vínculo sin rol no pasa; el operador le da uno en un paso | Reglas de invitar, versión y bitácora | `CU145AsignarRolTest`, recorrido 16 | HECHO |
+| H5.S6.M5 | Negocio sin administrador visible en la bandeja | Aunque no esté en lo cargado | `bandeja-de-socios.spec.ts`, recorrido 16 | HECHO |
+| H5.S6.M6 | Cumplimiento escucha `kyc.verificacion_requiere_cumplimiento` | Una alerta por persona, aunque el aviso se repita | `CU03AvisoDePepTest`, recorrido 17 | HECHO |
+
 M7 de H5.S3 se destrabó con la decisión D10: BASICO, el nivel que kyc otorga.
 
 ## Riesgos

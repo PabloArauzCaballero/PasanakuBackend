@@ -1,4 +1,4 @@
-> **AVANCE: 47 / 48 — 97.9 %.**
+> **AVANCE: 53 / 54 — 98,1 %.**
 
 Describe toda la rama de E7, no solo lo que entró en #977.
 
@@ -22,11 +22,14 @@ Describe toda la rama de E7, no solo lo que entró en #977.
 | H4.S1.M2–M4 | Paquetes en el backoffice, usuarios en el portal, capturas miradas y corregidas | E2E de `e2e/socios` y `e2e/capturas` | PASS |
 | H5.S3 | Las fallas que ejecutó la revisora R4, cada una con su prueba; permiso de cuenta bancaria aparte de retirar | suites de publicidad | PASS |
 | H5.S4.M1–M4 | Listas simuladas en TEST: por variable, marcadas, avisadas y rechazadas en producción | suites y recorrido, pasos 5 y 14 | PASS |
-| H5.S4.M5 | Alta, aprobación, invitación y subusuario por las pantallas, contra los servicios reales | `recorrido/pantallas-reales.cjs` | **14 de 14 PASS** · `evidencia/04-pantallas-reales.txt` |
+| H5.S4.M5 | Alta, aprobación, invitación y subusuario por las pantallas, contra los servicios reales | `recorrido/pantallas-reales.cjs` | **17 de 17 PASS** · `evidencia/04-pantallas-reales.txt` |
 | H5.S4.M6 | El chat se entera por Kafka real de permisos, paquete y revocación | recorrido, paso 15 | PASS |
 | H5.S4.M7–M8 | Observaciones menores de R4 y propuesta de paquetes | specs · `PROPUESTA-PAQUETES.md` | PASS |
-| H5 | Recorrido real con matriz negativa, gates e integración con E3 | `recorrido/recorrido_nuevo.py` | **162 de 162 PASS** |
+| H5 | Recorrido real con matriz negativa, gates e integración con E3 | `recorrido/recorrido_nuevo.py` | **195 de 195 PASS** |
 | H5.S5 | Unión con #977 y #993; dinero solo con todas las sucursales; sesión cortada bien explicada | suites, recorrido y pantallas sobre la unión | PASS |
+| H5.S6.M1–M3 | El oficial resuelve coincidencias por pantalla, con cuatro ojos, y abre los documentos del alta | suites, recorrido 14, pantallas reales | PASS |
+| H5.S6.M4–M5 | Personas sin rol: el operador se lo asigna en un paso. La bandeja avisa y filtra los negocios sin administrador | `*CU145*` y recorrido, paso 16 | PASS |
+| H5.S6.M6 | Una persona expuesta que no lo declaró llega a la bandeja de alertas de Cumplimiento | `*CU03*` y recorrido, paso 17 | PASS |
 | H5.S3.M8 | Control de rol real de T1 | `verificar_rol_real.py` | salida 0 |
 
 La matriz negativa del encargo, contra los servicios reales: otro negocio (403/404), subusuario sin permiso (403), sucursal
@@ -71,7 +74,10 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
   «cuenta bancaria» puede mirar la billetera y nada más (falla cerrado).
 - El correo real: el envío es simulado y el recorrido abre el enlace reemplazando su huella en la base local.
 - Las listas de cumplimiento reales: no existe todavía una fuente. Todo lo probado usa las simuladas.
-- El backoffice no tiene pantalla para que el oficial resuelva una coincidencia: se probó por HTTP (paso 14).
+- Apagar publicidad de verdad al resolver una coincidencia: el 503 está probado con el cliente sin respuesta, no con el servicio caído.
+- Las pantallas de personas sin rol y de negocios sin administrador se miraron con backend simulado; contra los servicios reales
+  se probó el mismo camino por HTTP (paso 16).
+- El aviso de persona expuesta se escribió en la salida de kyc: todavía no hay un verificador contratado que lo genere.
 - El entorno TEST: no se accedió, por instrucción. Allí hay que cargar `CRIBADO_LISTAS_SIMULADAS=true`.
 - Las pantallas reales se recorrieron en escritorio y tema claro; los tres anchos y dos temas, con backend simulado.
 - Confirmar una entrega real estando limitado a una sucursal: probado contra PostgreSQL, no en el recorrido.
@@ -82,14 +88,20 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 ## Desvíos del plan
 - Por las pantallas reales apareció un defecto propio: guardar dos cosas seguidas mostraba «Otra persona cambió este
   expediente» sin que hubiera nadie más. La ficha usaba la versión vieja hasta volver a consultar. Corregido, con prueba.
-- Se integró la rama de E3 tres veces; la última, `d6e7bb5c2`. Donde las dos resolvían lo mismo quedó lo de E3. De esta rama se
-  repuso un caso que lo suyo no cubría: un vínculo anterior a los roles conserva lo que ya podía en reseñas y sugerencias.
+- Se integró la rama de E3 tres veces; la última, `d6e7bb5c2`. Donde las dos resolvían lo mismo quedó lo de E3. Un vínculo sin rol no
+  pasa por ninguna ruta, por decisión de la orquestadora: se le asigna uno.
 - Se tocaron archivos del resto del portal (`nucleo/roles.ts`, `socio-activo.ts`, `guardas.ts` y los botones de productos,
   ventas, reseñas, sugerencias, perfil y sucursales). En la unión quedó la versión de E3; de esta rama, solo sugerencias y la
   regla de analítica.
 - Se tocó el filtro de idempotencia de plataforma (C10): sin eso ningún archivo sube.
 
 ## Riesgos residuales
+- **Antes de pasar a TEST o producción hay que contar a las personas sin rol**: dejan de entrar hasta que se les asigne uno.
+  `SELECT socio_comercial_id, count(*) FROM publicidad.representante_socio_comercial WHERE rol IS NULL AND estado = 'ACTIVO' GROUP BY 1;`
+- kyc avisa a Cumplimiento solo si el verificador respondió CLARO y expuesta. Con un resultado dudoso no avisa, aunque la persona
+  sea expuesta (`VerificacionAutomatica.decidir`). Es de kyc: queda anotado, no se cambió.
+- La alerta `PEP_NO_DECLARADA` es una fila de la semilla 08. Sin ella el aviso no se pierde: queda en la cola muerta.
+- «Sin administrador» cuenta a quien tiene el rol, aunque todavía no haya abierto su invitación.
 - `ap-casilla` (de `packages/ui`) dibuja un guion y no un tilde al marcarse, y en una lista de permisos puede leerse como
   «parcial». Es un componente compartido: queda anotado, no se cambió.
 - **Producción queda bloqueada para altas** hasta que Cumplimiento elija la fuente real de listas y se conecte. Es a propósito:
@@ -110,6 +122,8 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 | D6 | «Quien carga no aprueba» | Nadie que haya cargado algo del expediente | Usuario |
 | D10 | Nivel de identidad del representante | **Decidido**: BASICO (documento, cinco fotos y revisión humana), declarado en la configuración | Usuario, trasladado por la orquestadora |
 | D11 | Dinero y sucursales | **Provisorio, de la orquestadora:** ver el saldo, retirar y cambiar la cuenta, solo con todas las sucursales. Ventas limitada a una pierde el saldo | Usuario |
+| D12 | Persona vinculada sin rol | **De la orquestadora, lo confirma R4:** no entra; el rol lo elige una persona, nunca el sistema | Usuario |
+| D13 | Severidad de una persona expuesta que no lo declaró | ALTA, solo alerta: no bloquea ni recalifica a nadie | Cumplimiento |
 | D7 | ¿Atención confirma entregas? | No, como decidió E3; se puede dar a medida | Usuario |
 | D8 | Analítica para quien trabaja en algunas sucursales | No la ve: son números de todo el negocio | Usuario |
 | D9 | Quitar el último acceso de una persona | Cierra también su sesión abierta en la app; su cuenta sigue | Usuario |

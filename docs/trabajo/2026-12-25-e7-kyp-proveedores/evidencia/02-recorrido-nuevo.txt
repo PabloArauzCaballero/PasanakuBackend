@@ -36,7 +36,7 @@ PASS  6 aprueba otra persona -> 200
 PASS  6 el paso siguiente es el paquete 
 
 ### Paquete con topes
-PASS  7 crear un paquete -> 201 E7_8711169
+PASS  7 crear un paquete -> 201 E7_4744814
 PASS  7 habilitarlo -> 200 
 
 ### Accesos
@@ -151,6 +151,29 @@ PASS  13 administradora en A, no en B -> 403 AP-CU145-03
 PASS  13 revocarla de B -> 200 
 PASS  13 sigue en A con la misma sesion -> 200 
 
+### Un negocio sin administrador y una persona vinculada sin rol
+PASS  16 la bandeja dice que B quedo sin administrador 
+PASS  16 el operador la ve sin rol -> 200 
+PASS  16 con una version vieja no pasa -> 409 AP-CU145-12
+PASS  16 dinero con sucursales elegidas no pasa -> 422 AP-CU145-16
+PASS  16 la administradora de A no puede hacerlo en B -> 404 AP-VAL-05
+PASS  16 un paso: rol y enlace -> 200 
+PASS  16 le mandamos el enlace 
+PASS  16 B ya no figura sin administrador 
+PASS    consultar la invitacion -> 200 
+PASS    pide segundo factor 
+PASS    iniciar el TOTP -> 201 
+PASS    definir clave y TOTP -> 200 
+PASS    el enlace no sirve dos veces -> 422 AP-CU09-04
+PASS    ingreso al portal con clave y TOTP -> 200 
+PASS  16 entra y administra B -> 200 
+PASS  16 queda quien lo hizo 
+
+### Una persona expuesta politicamente llega a Cumplimiento (Kafka real; el aviso de kyc se escribe en su outbox)
+PASS  17 hay una alerta abierta 
+PASS  17 el oficial la ve en su bandeja de alertas -> 200 
+PASS  17 con su tipologia y sin decir quien es 
+
 ### Listas simuladas: los otros dos casos
 PASS  14 si el oficial cargo algo de ese alta, la bandeja lo dice 
 PASS  14 y no la resuelve -> 403 AP-CU143-15
@@ -193,4 +216,4 @@ PASS  15 vuelve a verla -> 200
 PASS  15 revocar a quien atiende -> 200 
 PASS  15 revocado: ya no la ve -> 401 
 
-176 de 176 PASS · fallas: ninguna
+195 de 195 PASS · fallas: ninguna

@@ -328,6 +328,24 @@
           "vigente_desde": {
             "$sql": "now()"
           }
+        },
+        {
+          "codigo": "PEP_NO_DECLARADA",
+          "tipologia": "Persona expuesta políticamente sin declarar",
+          "descripcion": "La verificación de identidad la encontró expuesta políticamente y la persona no lo había declarado",
+          "expresion": {
+            "tipo": "aviso_de_identidad"
+          },
+          "ventana_evaluacion": "1 dia",
+          "umbral_monto": 0,
+          "umbral_cantidad": 1,
+          "severidad": "ALTA",
+          "accion_automatica": "SOLO_ALERTAR",
+          "fuente_normativa": "GAFI, Recomendación 12 (personas expuestas políticamente)",
+          "activa": true,
+          "vigente_desde": {
+            "$sql": "now()"
+          }
         }
       ]
     }

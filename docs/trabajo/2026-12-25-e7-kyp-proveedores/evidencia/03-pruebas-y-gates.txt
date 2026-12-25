@@ -42,3 +42,12 @@ $ :servicios:identidad:{test,webTest,integrationTest} :servicios:cumplimiento:{t
 $ :servicios:cumplimiento '*Cribad*' y :servicios:conversaciones '*Miembro*' -> BUILD SUCCESSFUL
 $ portal: 160 passed; verificar_rol_real.py -> salida 0
 $ recorrido_nuevo.py -> 162 de 162; pantallas-reales.cjs -> 14 de 14, sin parches locales
+
+--- coincidencias, personas sin rol y aviso de persona expuesta (sobre la union local) ---
+$ :servicios:{publicidad,cumplimiento,identidad}:{test,webTest,integrationTest} --continue
+  -> una falla propia: CU145InvitarUsuarioDeSocioTest escribia el prefijo de telefono reservado (TelefonosDePruebaTest). El resto en verde.
+$ corregido: :servicios:identidad:test -> salida 0
+$ backoffice: 1980 passed en 324 archivos (accesibilidad incluida); lint y tipos sin fallas; e2e socios y coincidencias 23 de 23
+$ gates python (criterios, seguridad, matriz negativa, rutas del frontend...) -> todos con salida 0
+CONCURRENCIA | dos operadores asignan rol -> [ADMIN, AP-CU145-12] queda ADMIN
+$ recorrido_nuevo.py -> 195 de 195 · pantallas-reales.cjs -> 17 de 17

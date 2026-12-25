@@ -288,6 +288,35 @@ cierto("13 ve los dos con permisos distintos", {i["socioId"]: i["plantilla"] for
 ver("13 administradora en A, no en B", c.http("GET", f"/socios/{B}/usuarios", adm), 403, "AP-CU145-03")
 ver("13 revocarla de B", c.http("POST", f"/socios/{B}/usuarios/{r['representanteId']}/revocacion", CARGA, {}, idem=True), 200)
 ver("13 sigue en A con la misma sesion", c.http("GET", sub, adm), 200)
+print("\n### Un negocio sin administrador y una persona vinculada sin rol")
+sin_admin = lambda: B in [i["socioId"] for i in c.http("GET", "/socios/expedientes?sinAdministrador=true&limite=50", CARGA)["items"]]
+cierto("16 la bandeja dice que B quedo sin administrador", sin_admin())
+vieja = c.alta(prep, "vinculada antes de los roles")
+c.sql(f"INSERT INTO publicidad.representante_socio_comercial (socio_comercial_id, usuario_id, estado, registrado_por) VALUES ('{B}', '{vieja['uid']}', 'ACTIVO', '{vieja['uid']}')")
+sr = next(iter(ver("16 el operador la ve sin rol", c.http("GET", f"/socios/{B}/usuarios", CARGA), 200)["sinRol"]))
+darle = f"/socios/{B}/usuarios/{sr['representanteId']}/rol"
+ver("16 con una version vieja no pasa", c.http("POST", darle, CARGA, {"rol": "ADMIN", "version": sr["version"] + 5}, idem=True), 409, "AP-CU145-12")
+ver("16 dinero con sucursales elegidas no pasa", c.http("POST", darle, CARGA, {"rol": "A_MEDIDA", "permisos": ["BILLETERA_RETIRAR"], "todasLasSucursales": False, "sucursales": [str(uuid.uuid4())], "version": sr["version"]}, idem=True), 422, "AP-CU145-16")
+ver("16 la administradora de A no puede hacerlo en B", c.http("POST", darle, adm, {"rol": "ADMIN", "version": sr["version"]}, idem=True), 404)
+ra = ver("16 un paso: rol y enlace", c.http("POST", darle, CARGA, {"rol": "ADMIN", "version": sr["version"]}, idem=True), 200)
+cierto("16 le mandamos el enlace", ra["invitacionEnviada"] is True and ra["rol"] == "ADMIN")
+cierto("16 B ya no figura sin administrador", not sin_admin())
+tv = ingresar(vieja["correo"], persona_de(vieja["uid"]))
+ver("16 entra y administra B", c.http("GET", f"/socios/{B}/usuarios", tv), 200)
+cierto("16 queda quien lo hizo", c.uno(f"SELECT count(*) FROM comun.bitacora_evento WHERE entidad_id='{sr['representanteId']}'") == "1")
+
+print("\n### Una persona expuesta politicamente llega a Cumplimiento (Kafka real; el aviso de kyc se escribe en su outbox)")
+c.sql("""INSERT INTO kyc.evento_dominio (tipo, agregado, agregado_id, payload, correlation_id) SELECT 'kyc.verificacion_requiere_cumplimiento', 'verificacion_kyc', x, jsonb_build_object('verificacionId', x, 'usuarioId', '%s', 'motivo', 'PEP'), gen_random_uuid() FROM (SELECT gen_random_uuid() AS x) y""" % vieja["uid"])
+alerta = f"SELECT count(*) FROM cumplimiento.alerta_monitoreo_lft a JOIN cumplimiento.regla_monitoreo_lft r ON r.id=a.regla_monitoreo_id WHERE r.codigo='PEP_NO_DECLARADA' AND a.usuario_id='{vieja['uid']}'"
+fin = time.time() + 40
+while c.uno(alerta) == "0" and time.time() < fin:
+    time.sleep(1)
+cierto("17 hay una alerta abierta", c.uno(alerta) == "1")
+t_, s_ = prep["ops"]["cumplimiento"]
+of_ = c.ingresar(t_, prep["clave"], prep["huella"], s_, "cumplimiento")[0]
+r = ver("17 el oficial la ve en su bandeja de alertas", c.http("GET", "/cumplimiento/alertas?limite=100", of_), 200)
+cierto("17 con su tipologia y sin decir quien es", any("expuesta" in str(i) for i in r["items"]) and vieja["uid"] not in str(r.cuerpo if hasattr(r, "cuerpo") else r["items"]))
+
 print("\n### Listas simuladas: los otros dos casos")
 listas_simuladas(n)
 print("\n### El chat se entera por Kafka (servicio conversaciones real)")
