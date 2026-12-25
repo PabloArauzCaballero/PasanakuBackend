@@ -226,5 +226,3 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
 Códigos de restricción repartidos: R-CTB-12 a 18 E14, 19 a 29 E15, 30 a 34 E8, 40 a 49 E11; R-PUB-17 a 34 E3 y E7, 40 a 49 E8; R-NOT-05 a 09 E6, 10 a 19 E8.
-
-La condición 42 (pago de la devolución a quien se retira) pasa de PRODUCCIÓN a TEST.
