@@ -76328,6 +76328,12 @@
         "http": 404,
         "condicion": "No existe o no esta aprobada; o AP-CU147-08, el almacen no la entrego (sin cache)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_406",
+        "http": 406,
+        "condicion": "AP-VAL-04, el pedido no acepta imagenes",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {

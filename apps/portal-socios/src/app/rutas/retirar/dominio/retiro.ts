@@ -38,5 +38,5 @@ export const PIDE_CODIGO_NUEVO = new Set(['AP-CU11-02', 'AP-CU11-07'])
  */
 export const ANTES_DE_LA_CLAVE = new Set(['AP-CU149-01', 'AP-CU149-02', 'AP-CU149-03', 'AP-CU149-06'])
 
-/** 409 AP-CU00-01 con el mismo monto: el retiro ya existe, confirmado con otro código. */
-export const YA_REGISTRADO = 'Tu retiro anterior ya quedó registrado: no hace falta repetirlo. Mirá cómo va en Billetera.'
+/** 409 AP-CU00-01: la clave está tomada con otro contenido. Casi seguro el retiro ya existe, pero no lo asegura. */
+export const YA_REGISTRADO = 'Puede que tu retiro anterior ya haya quedado registrado. Miralo en Billetera antes de repetirlo.'

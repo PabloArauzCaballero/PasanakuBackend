@@ -1,6 +1,6 @@
 # Reporte — E3 · Una compra cuyo pago se reversó se ve como revertida
 
-> **AVANCE: 52 / 52 — 100 %.**
+> **AVANCE: 53 / 53 — 100 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225`, sobre `dev` 09133123a (que ya tiene #977)
 - Peldaño de evidencia alcanzado: `TESTED`; el corte de tarifas y de núcleo, `VERIFIED` con servicios
@@ -61,6 +61,7 @@
 | H8.S1.M6 | Con una duda, `AP-CU149-01`, `02`, `03` y `06` no sueltan la clave (P3 de R7) | la misma | PASS |
 | H9.S1.M1 | Un archivo que falta se distingue de un almacén caído y se cuenta en `aportaya.publicidad.archivos.faltantes` | `test --tests '*AlmacenDelSocio*'` | PASS |
 | H9.S1.M2 | Fotos y documentos del expediente que faltan: 404 | `webTest` e `integrationTest` | PASS |
+| H9.S1.M3 | Un pedido que no acepta el formato del archivo recibe 406 `AP-VAL-04` | `webTest`, y servicios reales detrás del gateway | PASS, 208; fallaba antes del arreglo |
 
 ## A medias
 ninguna
@@ -79,6 +80,9 @@ esquema: aplicar.sql dos veces, salida 0 y 0 · SIN DERIVA desde dev (77481 obje
 portal: typecheck y lint salida 0 · 162 passed (Vitest) · 62 passed (Playwright)
 
 después de H6.S1.M7: publicidad integrationTest 410 · webTest 207 · test 131 · contractTest 23 · testBarrido 2, fallos 0 · SIN DERIVA (77482 objetos)
+
+sobre la unión con la corrida 4 (e49283b03): publicidad integrationTest 446 · webTest 208 · test 137 · contractTest 23 · testBarrido 2; tarifas, contratos de núcleo y barrido general en verde; SIN DERIVA (78618 objetos); portal 173 y 63
+servicios reales: retiro del negocio con la misma clave y otro código → el mismo retiro, una sola fila; 12 pedidos de una foto sin archivo → 404 y el servicio sigue
 
 antes, sobre la unión con #977 (9f85a84bc):
 publicidad: integrationTest 388 · webTest 206 · test 130 · contractTest 17 · testBarrido 2, fallos 0 

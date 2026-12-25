@@ -201,6 +201,19 @@ class GuardadosEImagenesWebTest {
     }
 
     @Test
+    @DisplayName(
+            "un pedido que no acepta imágenes, o con un Accept que no se entiende, es 406 del contrato y nunca 500")
+    void formatoQueNoSeAcepta() throws Exception {
+        when(imagenes.publica(ID)).thenReturn(Optional.of(new Imagen(new byte[] {1, 2, 3}, "image/png")));
+        for (String acepta : new String[] {"application/json", "text/html", "///", "image/png;q=x"}) {
+            mvc.perform(get(IMAGEN).header("Accept", acepta))
+                    .andExpect(status().isNotAcceptable())
+                    .andExpect(content().contentType("application/json"))
+                    .andExpect(jsonPath("$.codigo").value("AP-VAL-04"));
+        }
+    }
+
+    @Test
     @DisplayName("contenido de una pieza: solo quien modera, y no queda en cachés")
     void contenidoParaModerar() throws Exception {
         when(imagenes.deModeracion(eq(ID), any())).thenReturn(Optional.of(new Imagen(new byte[] {1}, "image/png")));

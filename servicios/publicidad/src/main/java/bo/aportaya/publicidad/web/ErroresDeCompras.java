@@ -14,6 +14,7 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -53,6 +54,18 @@ class ErroresDeCompras {
                 .cacheControl(CacheControl.noStore())
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(ErrorApi.de("AP-CU147-08", "La foto no esta disponible en este momento.", Traza.actual()));
+    }
+
+    /**
+     * El archivo existe y quien lo pide no acepta su formato: 406, con el cuerpo en JSON fijo para no negociarlo otra vez. Es un
+     * error del pedido: como 500, el gateway lo contaria como una caida del servicio.
+     */
+    @ExceptionHandler(HttpMediaTypeNotAcceptableException.class)
+    ResponseEntity<ErrorApi> formatoNoAceptado(HttpMediaTypeNotAcceptableException e) {
+        return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE)
+                .cacheControl(CacheControl.noStore())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(ErrorApi.de("AP-VAL-04", "Este archivo no esta en el formato que se pide.", Traza.actual()));
     }
 
     @ExceptionHandler(BilleteraNoDisponible.class)

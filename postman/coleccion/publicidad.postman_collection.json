@@ -530,7 +530,7 @@
             }
           ]
         },
-        "description": "## Los bytes de una imagen APROBADA de la tienda, sin sesion\n\nPublica porque un visor de imagenes no manda el token: solo sirve piezas APROBADAS (R-PUB-04) por su id; cualquier otra responde 404 igual. Sin metadatos (se quitan al subirla). Se puede guardar en cache una hora.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `verImagenDeLaTienda` |\n| **Ruta** | `GET /api/v1/publicidad/imagenes/{piezaId}` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Respuestas** | `200`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Los bytes de una imagen APROBADA de la tienda, sin sesion\n\nPublica porque un visor de imagenes no manda el token: solo sirve piezas APROBADAS (R-PUB-04) por su id; cualquier otra responde 404 igual. Sin metadatos (se quitan al subirla). Se puede guardar en cache una hora.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `verImagenDeLaTienda` |\n| **Ruta** | `GET /api/v1/publicidad/imagenes/{piezaId}` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Respuestas** | `200`, `404`, `406` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -540,7 +540,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 404];",
+              "const esperadas = [200, 404, 406];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
