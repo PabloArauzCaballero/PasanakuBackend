@@ -88,6 +88,10 @@ final class ClienteProveedorSimulado {
                 .build();
     }
 
+    boolean habilitado() {
+        return "simulado".equals(modo);
+    }
+
     void enviar(UUID referencia, Dinero monto) {
         exigirHabilitado();
         try {
@@ -233,7 +237,7 @@ final class ClienteProveedorSimulado {
     }
 
     private void exigirHabilitado() {
-        if (!"simulado".equals(modo)) {
+        if (!habilitado()) {
             throw noConfirmado();
         }
     }

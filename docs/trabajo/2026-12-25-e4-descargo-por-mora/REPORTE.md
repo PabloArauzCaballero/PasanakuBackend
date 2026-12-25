@@ -44,6 +44,9 @@ Saltos: aportes → garantia → notificaciones → garantia, todos por outbox y
 ### Dinero (regla 91.6)
 No se genera ningún asiento ni cambia ningún importe: el monto del expediente se lee y se muestra.
 
+## Unión con E12 y E8
+Las tres ramas juntas, en `evidencia/union.txt`: chocaron solo cifras y las suites pasan. El aviso ya abre «Tus casos».
+
 ## No cubierto
 - `aportes` real: su mensaje se publicó a mano, con la forma del pacto.
 - El aviso en la bandeja de la app: hoy no se lee del servidor. Lo hizo E8 y todavía no está en ninguna rama.

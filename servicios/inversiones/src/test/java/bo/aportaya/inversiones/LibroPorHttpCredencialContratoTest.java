@@ -43,7 +43,8 @@ class LibroPorHttpCredencialContratoTest extends BaseDelLibroHttp {
         var libroDeServicio = conCredencial(CREDENCIAL);
 
         libroDeServicio.debitarInversion(retencion, bob("1000.00"), "DEBITAR:y");
-        libroDeServicio.acreditarRescate(UUID.randomUUID(), bob("1.00"), "ACREDITAR:y", UUID.randomUUID());
+        libroDeServicio.acreditarRescate(
+                UUID.randomUUID(), bob("1.00"), "ACREDITAR:y", UUID.randomUUID(), UUID.randomUUID());
         libroDeServicio.liberar(retencion, "LIBERAR:y");
 
         assertThat(recibidas.get(0).autorizacion()).isEqualTo("Bearer " + CREDENCIAL);
@@ -75,8 +76,8 @@ class LibroPorHttpCredencialContratoTest extends BaseDelLibroHttp {
         assertThatThrownBy(() -> libro.debitarInversion(UUID.randomUUID(), bob("1.00"), "DEBITAR:s"))
                 .isInstanceOf(LibroNoDisponible.class)
                 .hasMessageContaining("credencial de servicio");
-        assertThatThrownBy(
-                        () -> libro.acreditarRescate(UUID.randomUUID(), bob("1.00"), "ACREDITAR:s", UUID.randomUUID()))
+        assertThatThrownBy(() -> libro.acreditarRescate(
+                        UUID.randomUUID(), bob("1.00"), "ACREDITAR:s", UUID.randomUUID(), UUID.randomUUID()))
                 .isInstanceOf(LibroNoDisponible.class);
         assertThat(recibidas).as("ni una sola peticion salio").isEmpty();
     }

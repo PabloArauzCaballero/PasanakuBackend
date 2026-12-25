@@ -24,6 +24,9 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
     public static final String BANDEJA = "/notificaciones/bandeja";
     private static final String EXTRACTO = "/billetera/extracto";
     private static final String MI_ESTADO = "/pasanaku/mi-estado";
+    /** «Tus casos»: ver el expediente por mora, responder y apelar. */
+    private static final String EXPEDIENTES = "/pasanaku/expedientes";
+
     private static final String GRUPOS = "/pasanaku";
     private static final String PUNTAJE = "/pasanaku/mi-puntaje";
     private static final String CONVERSACIONES = "/conversaciones";
@@ -33,8 +36,18 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
     private static final String AYUDA = "/soporte/ayuda";
 
     /** Todo lo que un push puede abrir. Lo que no esta aca, no sale. */
-    public static final Set<String> DESTINOS =
-            Set.of(BANDEJA, EXTRACTO, MI_ESTADO, GRUPOS, PUNTAJE, CONVERSACIONES, PERFIL, DISPOSITIVOS, ACCESO, AYUDA);
+    public static final Set<String> DESTINOS = Set.of(
+            BANDEJA,
+            EXTRACTO,
+            MI_ESTADO,
+            GRUPOS,
+            PUNTAJE,
+            CONVERSACIONES,
+            PERFIL,
+            DISPOSITIVOS,
+            ACCESO,
+            AYUDA,
+            EXPEDIENTES);
 
     private static final Map<String, AvisoEnPantallaBloqueada> POR_HECHO = Map.ofEntries(
             // Seguridad
@@ -148,17 +161,21 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Hay una novedad sobre tu cuenta",
                     "Entrá a la app para leerla y ver qué podés hacer.",
                     BANDEJA),
-            hecho("DESCARGO_HABILITADO", "Podés responder un pedido", "Tiene fecha límite. Miralo en la app.", BANDEJA),
-            hecho("DESCARGO_POR_VENCER", "Te queda poco para responder", "Mirá hasta cuándo en la app.", BANDEJA),
-            hecho("DESCARGO_ACEPTADO", "Respondimos lo que nos contaste", "Leé la respuesta en la app.", BANDEJA),
+            hecho(
+                    "DESCARGO_HABILITADO",
+                    "Podés responder un pedido",
+                    "Tiene fecha límite. Miralo en la app.",
+                    EXPEDIENTES),
+            hecho("DESCARGO_POR_VENCER", "Te queda poco para responder", "Mirá hasta cuándo en la app.", EXPEDIENTES),
+            hecho("DESCARGO_ACEPTADO", "Respondimos lo que nos contaste", "Leé la respuesta en la app.", EXPEDIENTES),
             hecho(
                     "DESCARGO_RECHAZADO",
                     "Hay una respuesta a tu descargo",
                     "Tenés opciones y una fecha. Miralas en la app.",
-                    BANDEJA),
-            hecho("EXPEDIENTE_FIRME", "Terminó un plazo", "Mirá cómo seguir en la app.", BANDEJA),
-            hecho("APELACION_ACEPTADA", "Respondimos tu apelación", "Leé la respuesta en la app.", BANDEJA),
-            hecho("APELACION_RECHAZADA", "Hay una respuesta a tu apelación", "Leela en la app.", BANDEJA),
+                    EXPEDIENTES),
+            hecho("EXPEDIENTE_FIRME", "Terminó un plazo", "Mirá cómo seguir en la app.", EXPEDIENTES),
+            hecho("APELACION_ACEPTADA", "Respondimos tu apelación", "Leé la respuesta en la app.", EXPEDIENTES),
+            hecho("APELACION_RECHAZADA", "Hay una respuesta a tu apelación", "Leela en la app.", EXPEDIENTES),
             hecho("SANCION_NOTIFICADA", "Tenés una notificación importante", "Leela en la app.", BANDEJA),
             // Grupos
             hecho("INVITACION_A_GRUPO", "Te invitaron a un pasanaku", "Mirá las condiciones en la app.", BANDEJA),

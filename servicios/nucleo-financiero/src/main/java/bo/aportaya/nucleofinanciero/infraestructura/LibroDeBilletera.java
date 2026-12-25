@@ -74,8 +74,12 @@ public class LibroDeBilletera {
                 ahora);
     }
 
-    /** A que grupo pertenece la transaccion y con que asiento del mayor quedo asentada (ambos opcionales). */
-    public record Vinculos(Optional<UUID> grupoId, Optional<UUID> asientoId) {
+    /** El grupo, el asiento del mayor y, si es un rescate, la orden de inversion de la que sale (R-BIL-39). Opcionales. */
+    public record Vinculos(Optional<UUID> grupoId, Optional<UUID> asientoId, Optional<UUID> ordenInversionId) {
+        public Vinculos(Optional<UUID> grupoId, Optional<UUID> asientoId) {
+            this(grupoId, asientoId, Optional.empty());
+        }
+
         public static Vinculos ninguno() {
             return new Vinculos(Optional.empty(), Optional.empty());
         }
@@ -131,6 +135,7 @@ public class LibroDeBilletera {
             OffsetDateTime ahora) {
 
         String hashAnterior = ultimoHash(dsl);
+        UUID ordenDeInversion = vinculos.ordenInversionId().orElse(null);
         dsl.insertInto(DSL.table(DSL.name("nucleo_financiero", "transaccion_billetera")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("tipo", String.class), tipo)
@@ -143,6 +148,7 @@ public class LibroDeBilletera {
                         vinculos.asientoId().orElse(null))
                 .set(DSL.field("origen_tipo", String.class), origenTipo)
                 .set(DSL.field("origen_id", UUID.class), origenId)
+                .set(DSL.field("orden_inversion_id", UUID.class), ordenDeInversion)
                 .set(DSL.field("canal", String.class), canal)
                 .set(DSL.field("iniciada_por", UUID.class), iniciadaPor.orElse(null))
                 .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)

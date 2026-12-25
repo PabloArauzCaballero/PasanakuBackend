@@ -21,6 +21,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await precargarImagenesDeMarca(tester);
   }
 
   testWidgets('avisa una vez cuando la sesión caducó por el tope de 8 horas', (

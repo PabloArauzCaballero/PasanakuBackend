@@ -3,6 +3,7 @@ package bo.aportaya.entregas.aplicacion;
 import bo.aportaya.entregas.dominio.FondeoDelPozo;
 import bo.aportaya.entregas.dominio.puertos.DeudaCubiertaPorElFondo;
 import bo.aportaya.entregas.dominio.puertos.RecaudoDelPozo;
+import bo.aportaya.entregas.dominio.puertos.TitularDelTurno;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -38,18 +39,23 @@ public class CU22EntregarPozoCompleto {
     private final RecaudoDelPozo recaudos;
     private final RegistroDelFondeo registro;
     private final DeudaCubiertaPorElFondo deudas;
+    private final TitularDelTurno titulares;
 
     /** Sin garantia conectada: el pozo sale entero. Lo usan las pruebas que no ejercitan la deduccion. */
-    public CU22EntregarPozoCompleto(RecaudoDelPozo recaudos, RegistroDelFondeo registro) {
-        this(recaudos, registro, cupo -> Optional.of(List.of()));
+    public CU22EntregarPozoCompleto(RecaudoDelPozo recaudos, RegistroDelFondeo registro, TitularDelTurno titulares) {
+        this(recaudos, registro, cupo -> Optional.of(List.of()), titulares);
     }
 
     @Autowired
     public CU22EntregarPozoCompleto(
-            RecaudoDelPozo recaudos, RegistroDelFondeo registro, DeudaCubiertaPorElFondo deudas) {
+            RecaudoDelPozo recaudos,
+            RegistroDelFondeo registro,
+            DeudaCubiertaPorElFondo deudas,
+            TitularDelTurno titulares) {
         this.recaudos = recaudos;
         this.registro = registro;
         this.deudas = deudas;
+        this.titulares = titulares;
     }
 
     public record Entrada(
@@ -115,7 +121,29 @@ public class CU22EntregarPozoCompleto {
                 deudas);
     }
 
+    /**
+     * AP-CU22-26: un turno sin dueño no se entrega. Quien se retiro recupera lo que aporto; darle ademas la bolsa es pagarle
+     * dos veces. La plata del periodo queda en la billetera del grupo.
+     */
+    private void exigirTitular(Entrada e) {
+        var titular = titulares.delTurno(e.turnoId());
+        if (titular.isPresent() && titular.get().participanteId().isEmpty()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(22, 26),
+                    "Ese turno ya no tiene dueño: la plata del periodo queda en el grupo y no se entrega a nadie.");
+        }
+        // Sin respuesta, o con otro dueño que la copia local todavia no conoce (un traspaso en camino): se reintenta.
+        if (!titular.flatMap(TitularDelTurno.Respuesta::participanteId)
+                .filter(e.beneficiarioId()::equals)
+                .isPresent()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(22, 6),
+                    "No se pudo confirmar con grupos quien es el dueño del turno: no se fondea nada.");
+        }
+    }
+
     private RecaudoDelPozo.Recaudo recaudo(Entrada e) {
+        exigirTitular(e);
         RecaudoDelPozo.Recaudo recaudo;
         try {
             recaudo = recaudos.consultar(e.periodoId())
