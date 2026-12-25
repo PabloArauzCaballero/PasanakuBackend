@@ -20,10 +20,10 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Prueba del cuelgue | falla sin arreglo | `--tests '*ArranqueHilos*'` rojo, `evidencia/antes.txt` | TODO |
-| H1.S1.M2 | Ejecutores de plataforma para Kafka, tareas programadas y verificador en comun-mensajeria | la prueba pasa | mismo comando verde | TODO |
-| H1.S1.M3 | Decidir HTTP con evidencia y ajustar los yml y `nuevo_servicio.py` | 0 yml con hilos virtuales activos (si así se decide) | `grep` + salida del experimento | TODO |
-| H1.S1.M4 | Control de regresión (barrido) | falla si se revierte | `testBarrido` rojo al revertir y verde | TODO |
+| H1.S1.M1 | Prueba del cuelgue | falla sin arreglo | `--tests '*ArranqueHilos*'` rojo, `evidencia/antes.txt` | HECHO |
+| H1.S1.M2 | Ejecutores de plataforma para Kafka, tareas programadas y verificador en comun-mensajeria | la prueba pasa | mismo comando verde | HECHO |
+| H1.S1.M3 | Decidir HTTP con evidencia y ajustar los yml y `nuevo_servicio.py` | 0 yml con hilos virtuales activos (si así se decide) | `grep` + salida del experimento | HECHO |
+| H1.S1.M4 | Control de regresión (barrido) | falla si se revierte | `testBarrido` rojo al revertir y verde | HECHO |
 
 ## H2 — Arranque y corte sin Kafka
 **CA:** Dado `kafka` sin resolver, cuando arranca el servicio, entonces atiende HTTP y deja eventos en PENDIENTE; cuando el broker vuelve, consume y publica sin reiniciar, sin pérdida ni duplicado.
@@ -35,10 +35,10 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Prueba de arranque sin broker | falla sin arreglo | salida en `evidencia/` | TODO |
-| H2.S1.M2 | Conector de oyentes con espera y tope, sin inundar el log | arranca y luego consume | prueba verde | TODO |
-| H2.S2.M1 | Relevo no gasta intentos sin broker ni deja filas TOMADO | filas PENDIENTE, intentos 0 | prueba verde | TODO |
-| H2.S3.M1 | Readiness no depende de Kafka; métrica de disponibilidad | readiness UP sin broker | aserción en la prueba | TODO |
+| H2.S1.M1 | Prueba de arranque sin broker | falla sin arreglo | salida en `evidencia/` | HECHO |
+| H2.S1.M2 | Conector de oyentes con espera y tope, sin inundar el log | arranca y luego consume | prueba verde | HECHO |
+| H2.S2.M1 | Relevo no gasta intentos sin broker ni deja filas TOMADO | filas PENDIENTE, intentos 0 | prueba verde | HECHO |
+| H2.S3.M1 | Readiness no depende de Kafka; métrica de disponibilidad | readiness UP sin broker | aserción en la prueba | HECHO |
 
 ## H3 — Verificación y entrega
 **CA:** gates verdes y PR contra dev. **DoD:** salidas pegadas. **Estado:** TODO
@@ -49,7 +49,7 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Memoria en 512 MB / 0,5 CPU, notificaciones, antes y después | cifras de ambos | `docker stats` en `evidencia/` | TODO |
-| H3.S1.M2 | ADR que enmienda ADR-015 | archivo existe y enlazado | `ls` + diff | TODO |
+| H3.S1.M2 | ADR que enmienda ADR-015 | archivo existe y enlazado | `ls` + diff | HECHO |
 | H3.S1.M3 | testBarrido, verificar_criterios, pruebas de módulos tocados | exit 0 | salidas | TODO |
 | H3.S1.M4 | REPORTE.md y PR | PR abierto | enlace | TODO |
 
