@@ -120,7 +120,7 @@ public class ConsumidorDeCambiosDeAccesoKafka {
             return "usuario_interno";
         }
         // CU-09: una persona recupero su clave. Es sobre la cuenta de la persona, no sobre un operador.
-        if (tipo.startsWith("identidad.persona_clave_")) {
+        if (tipo.equals("identidad.persona_clave_recuperada")) {
             return "usuario";
         }
         if (tipo.startsWith("identidad.cuenta_servicio_")) {
