@@ -59,3 +59,14 @@ Sin conflictos. Catálogos, esquema, semillas, gateway y colecciones regenerados
 notificaciones 402 · publicidad 546 · identidad 1021 · auditoria test 92 · contractTest de todos los servicios: 0 fallas, 0 salteadas
 verificar_rol_real.py: 0 · humo: 160 OK, 0 FALLA, sobre base limpia y sembrada
 backoffice: 1836 specs, tipos y lint · E2E f2-posiciones-y-roles y visual-campanas-por-permiso: 15 passed
+
+--- Unión con 6243b993f (#1007, esquema sobre base existente) y dev 37de3ef7e ---
+Sin conflictos. Catálogos, esquema, semillas, gateway y colecciones regenerados: sin deriva. Compuertas en verde.
+Esquema y semillas aplicados dos veces sobre bases creadas con dev 6bbe43ddd, dev 37de3ef7e y test e74ddb1b6: 0 errores.
+Comparadas con una base nueva (pg_dump -s), la única diferencia es la posición de transaccion_billetera.orden_inversion_id:
+PostgreSQL agrega la columna al final. Mismo tipo, mismo comentario, mismos índices.
+Humo: 160 OK, 0 FALLA, sobre base limpia, nueva sembrada y la que viene de test.
+notificaciones 402 · publicidad 546 · auditoria test · contractTest de todos los servicios (--rerun): 0 fallas, 0 salteadas
+verificar_rol_real.py: 0
+backoffice: 1836 specs, tipos y lint · E2E f2-posiciones-y-roles y visual-campanas-por-permiso: 15 passed
+app: ruta_del_aviso y fechas_en_la_consulta 46 en verde · flutter analyze --fatal-infos sin observaciones
