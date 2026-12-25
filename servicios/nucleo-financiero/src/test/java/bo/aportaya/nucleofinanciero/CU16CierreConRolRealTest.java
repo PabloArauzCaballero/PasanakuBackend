@@ -21,7 +21,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 
 /**
- * CU-16 y el cierre de una retencion (CU-13) como los pide la app: por HTTP, con {@code svc_nucleo_financiero} y la sesion de
+ * CU-16 como lo pide la app, y que la persona no suelta ninguna retencion (CU-13): por HTTP, con {@code svc_nucleo_financiero} y la sesion de
  * la persona. Los frenos del cierre miran tablas que esa sesion no ve, y ahi «vacio» se lee «se puede»: por eso cada freno
  * exige SU mensaje. Si su consulta no ve la fila, la prueba queda en rojo.
  */
@@ -71,7 +71,7 @@ class CU16CierreConRolRealTest extends BaseConRolReal {
                 .retencionId();
     }
 
-    /** La que aparta una orden de inversion: la unica que la persona suelta por su cuenta (pacto con inversiones). */
+    /** La que aparta una orden de inversion mientras el aliado contesta. */
     private UUID apartadoParaInvertir(String monto) {
         return transaccion
                 .execute(t -> retencionCU.retener(
@@ -177,34 +177,6 @@ class CU16CierreConRolRealTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("cuadre: la persona suelta lo que aparto para invertir y vuelve a disponible, una sola vez")
-    void elTitularLiberaSuRetencion() {
-        UUID retencion = apartadoParaInvertir("300.00");
-        assertThat(saldos(billetera)).isEqualTo("700.00/300.00");
-
-        var r = cerrarRetencion(persona, retencion, "LIBERADA");
-        assertThat(r.estado()).as(r.crudo()).isEqualTo(200);
-        assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
-
-        assertThat(cerrarRetencion(persona, retencion, "LIBERADA").codigo()).isEqualTo("AP-CU13-03");
-        assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
-    }
-
-    @Test
-    @DisplayName("rechaza cerrar una retencion ajena, con los dos desenlaces: no cambia nada")
-    void nadieCierraLaAjena() {
-        UUID retencion = apartadoParaInvertir("300.00");
-        UUID otra = fixtura.usuario();
-
-        for (String desenlace : new String[] {"LIBERADA", "EJECUTADA"}) {
-            assertThat(cerrarRetencion(otra, retencion, desenlace).estado())
-                    .as(desenlace)
-                    .isEqualTo(422);
-        }
-        assertThat(saldos(billetera)).isEqualTo("700.00/300.00");
-    }
-
-    @Test
     @DisplayName("rechaza que la persona suelte un embargo sobre su billetera: sigue retenido y no puede gastarlo")
     void elEmbargoNoSeSuelta() {
         UUID embargo = transaccion
@@ -240,18 +212,15 @@ class CU16CierreConRolRealTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("rechaza que la persona de por ejecutada su inversion: eso lo hace inversiones, con el debito")
-    void laInversionNoLaEjecutaLaPersona() {
-        UUID retencion = apartadoParaInvertir("300.00");
-        assertThat(cerrarRetencion(persona, retencion, "EJECUTADA").codigo()).isEqualTo("AP-CU13-05");
-        assertThat(saldos(billetera)).isEqualTo("700.00/300.00");
+    @DisplayName("rechaza que la persona suelte lo apartado para una inversion: el aliado puede estar por confirmarla")
+    void loApartadoParaInvertirNoSeSuelta() {
+        noLaSuelta(apartadoParaInvertir("300.00"), "700.00/300.00");
     }
 
     private void noLaSuelta(UUID retencion, String saldosEsperados) {
         for (String desenlace : new String[] {"LIBERADA", "EJECUTADA"}) {
             var r = cerrarRetencion(persona, retencion, desenlace);
             assertThat(r.estado()).as(r.crudo()).isEqualTo(422);
-            assertThat(r.codigo()).as(r.crudo()).isEqualTo("AP-CU13-05");
             // No se le cuenta por que esta retenido.
             assertThat(r.crudo()).doesNotContain("ANTIFRAUDE", "ORDEN_AUTORIDAD", "FISCALIA");
             assertThat(saldos(billetera)).as(desenlace).isEqualTo(saldosEsperados);

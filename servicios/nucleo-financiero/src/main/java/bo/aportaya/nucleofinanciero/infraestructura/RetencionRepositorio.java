@@ -149,15 +149,13 @@ public class RetencionRepositorio {
                                         ? DSL.field("ejecucion_pendiente", Boolean.class)
                                                 .isFalse()
                                         : DSL.noCondition())
-                        // Por /cierre el titular SOLO suelta lo que el mismo aparto (MOTIVOS_QUE_SUELTA_EL_TITULAR), y
-                        // solo lo libera. Es una lista de lo permitido: un embargo, una retencion por fraude, una
-                        // disputa, una compra o un motivo nuevo los cierra su flujo dueno, nunca la persona. Va en la
-                        // escritura porque la politica de fila no lo frena: este UPDATE corre como sistema.
+                        // CORR-C H5 (revision F1-bis): una retencion de compra a un aliado la cierra SOLO su flujo
+                        // dueno (pagarAlAliado, liberarRetencionDeCompra o el vencimiento), nunca el titular por
+                        // /cierre, con ningun desenlace. Tambien en la escritura: sin esto, EJECUTADA del titular
+                        // sobre una compra confirmada devolvia la plata sin asiento y el aliado no cobraba.
                         .and(
                                 porElTitular
-                                        ? DSL.field("motivo", String.class)
-                                                .in(MOTIVOS_QUE_SUELTA_EL_TITULAR)
-                                                .and(DSL.val(nuevoEstado).eq("LIBERADA"))
+                                        ? DSL.field("motivo", String.class).ne(MOTIVO_DE_FLUJO_DUENO)
                                         : DSL.noCondition())
                         // F1.L4.M21 (IDCU-DINERO-037): la retencion de un retiro la cierra SOLO su orden, nunca el
                         // titular por /cierre: la precondicion va en la escritura, igual que las dos de arriba. Se
@@ -176,10 +174,7 @@ public class RetencionRepositorio {
     /** F1.L4.M21: la referencia de la retencion de un retiro. Esta no vence: la cierra su orden (R-BIL-38). */
     public static final String REFERENCIA_DE_RETIRO = "ORDEN_RETIRO";
 
-    /** Lo unico que la persona suelta por {@code /cierre}: {@code inversiones} cancela con la sesion de ella (pacto). */
-    public static final java.util.Set<String> MOTIVOS_QUE_SUELTA_EL_TITULAR = java.util.Set.of("INVERSION_VOLUNTARIA");
-
-    /** La retencion de una compra en la tienda de aliados: se cancela desde la compra (revision F1-bis). */
+    /** El motivo cuyas retenciones no cierra el titular (revision F1-bis). */
     public static final String MOTIVO_DE_FLUJO_DUENO = "COMPRA_A_ALIADO";
 
     /** Por que {@link #cerrar} no toco la fila: otra operacion gano, o la entrega ya se confirmo (F1). */

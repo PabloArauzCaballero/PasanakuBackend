@@ -198,17 +198,15 @@ public class CU13RetenerSaldo {
 
     private SalidaCierre cerrar(UUID retencionId, String estado, String evento, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
-            // La politica de fila esconde la retencion a su titular: se busca como sistema, se exige titular y recien
-            // se cierra.
-            var retencion = Datos.comoSistema(dsl, () -> retenciones.ver(dsl, retencionId))
+            var retencion = retenciones
+                    .ver(dsl, retencionId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(13, 3), "Esa retencion no existe."));
             exigirTitular(dsl, retencion.cuentaId(), ctx);
-            return Datos.comoSistema(
-                    dsl, () -> cerrarDentroDe(dsl, retencionId, estado, evento, ctx, !ctx.esSistema()));
+            return cerrarDentroDe(dsl, retencionId, estado, evento, ctx, true);
         });
     }
 
-    /** {@code porElTitular}: el de {@code /cierre}; su UPDATE solo admite lo que el titular puede soltar. */
+    /** {@code porElTitular}: el de {@code /cierre}; su UPDATE excluye las COMPRA_A_ALIADO (revision F1-bis). */
     private SalidaCierre cerrarDentroDe(
             DSLContext dsl, UUID retencionId, String estado, String evento, ContextoSesion ctx, boolean porElTitular) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
@@ -225,10 +223,11 @@ public class CU13RetenerSaldo {
                         "Esa retencion ya esta " + retencion.estado() + ": no admite mas operaciones.",
                         Map.of("estado", retencion.estado()));
             }
-            // H4.S2.M3: ContextoSesion.deSistema es un proceso, no una persona (FK de liberada_por): sin autor.
+            // H4.S2.M3: con un ContextoSesion.deSistema(...) el usuarioId es de PROCESO, no de identidad.usuario (FK de
+            // liberada_por): sistema, sin autor humano (mismo patron que CU24RegistrarAsiento.iniciadaPor).
             Optional<UUID> liberadaPor = ctx.esSistema() ? Optional.empty() : Optional.of(ctx.usuarioId());
             if (!retenciones.cerrar(dsl, retencionId, estado, liberadaPor, ahora, porElTitular)) {
-                throw ReglasDeEjecucion.sinCierre(retenciones, dsl, retencion, estado, porElTitular);
+                throw ReglasDeEjecucion.sinCierre(retenciones, dsl, retencion, porElTitular);
             }
 
             outbox.emitir(

@@ -7,7 +7,6 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo.SalidaRetencion;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.plataforma.dominio.Traza;
 import java.math.BigDecimal;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -110,9 +109,7 @@ class CU13RechazosTest extends BaseDeBilletera {
         assertThat(contar("SELECT saldo_retenido::int FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuenta))
                 .isEqualTo(500);
 
-        transaccion.execute(e -> retencionCU.liberar(
-                a.retencionId(),
-                ContextoSesion.deSistema(usuario, new Traza(UUID.randomUUID().toString()))));
+        transaccion.execute(e -> retencionCU.liberar(a.retencionId(), ctx));
 
         assertThat(contar("SELECT saldo_retenido::int FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuenta))
                 .isEqualTo(300);

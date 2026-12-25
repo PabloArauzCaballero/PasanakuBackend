@@ -12,7 +12,6 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.plataforma.dominio.Traza;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -115,14 +114,11 @@ class CU13Test extends BaseDeBilletera {
         ContextoSesion ctx = contextoDe(usuario);
         SalidaRetencion retencion = transaccion.execute(
                 e -> retencionCU.retener(EntradaRetencion.simple(cuenta, bob("400.00"), "DISPUTA"), ctx));
-        // La cierra el sistema, que es quien la puso: el titular no la suelta por su cuenta.
-        ContextoSesion delSistema =
-                ContextoSesion.deSistema(usuario, new Traza(UUID.randomUUID().toString()));
 
-        SalidaCierre primera = transaccion.execute(e -> retencionCU.liberar(retencion.retencionId(), delSistema));
+        SalidaCierre primera = transaccion.execute(e -> retencionCU.liberar(retencion.retencionId(), ctx));
 
         assertThat(primera.saldoDisponible()).isEqualByComparingTo(bob("1000.00"));
-        assertThatThrownBy(() -> transaccion.execute(e -> retencionCU.liberar(retencion.retencionId(), delSistema)))
+        assertThatThrownBy(() -> transaccion.execute(e -> retencionCU.liberar(retencion.retencionId(), ctx)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("ya esta LIBERADA");
         assertThat(contar("SELECT saldo_disponible::int FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuenta))
@@ -139,13 +135,10 @@ class CU13Test extends BaseDeBilletera {
         ContextoSesion ctx = contextoDe(usuario);
         SalidaRetencion retencion = transaccion.execute(
                 e -> retencionCU.retener(EntradaRetencion.simple(cuenta, bob("400.00"), "ENTREGA_EN_CURSO"), ctx));
-        // La cierra el sistema, que es quien la puso: el titular no la suelta por su cuenta.
-        ContextoSesion delSistema =
-                ContextoSesion.deSistema(usuario, new Traza(UUID.randomUUID().toString()));
 
-        transaccion.execute(e -> retencionCU.ejecutar(retencion.retencionId(), delSistema));
+        transaccion.execute(e -> retencionCU.ejecutar(retencion.retencionId(), ctx));
 
-        assertThatThrownBy(() -> transaccion.execute(e -> retencionCU.liberar(retencion.retencionId(), delSistema)))
+        assertThatThrownBy(() -> transaccion.execute(e -> retencionCU.liberar(retencion.retencionId(), ctx)))
                 .isInstanceOf(ErrorDeNegocio.class);
         assertThat(contar(
                         "SELECT count(*)::int FROM nucleo_financiero.retencion_saldo WHERE id = ? AND estado = 'EJECUTADA'",
