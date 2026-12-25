@@ -116,6 +116,8 @@ ALTER TABLE publicidad.anunciante ADD COLUMN IF NOT EXISTS usuario_dueno_id UUID
 COMMENT ON COLUMN publicidad.anunciante.usuario_dueno_id IS 'NULL, IDX, M1';
 ALTER TABLE publicidad.clic_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN publicidad.clic_anuncio.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
+ALTER TABLE publicidad.expediente_kyb_socio ADD COLUMN IF NOT EXISTS version INTEGER;
+COMMENT ON COLUMN publicidad.expediente_kyb_socio.version IS 'NULL';
 ALTER TABLE publicidad.impresion_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN publicidad.impresion_anuncio.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE publicidad.publicacion_comercial ADD COLUMN IF NOT EXISTS categoria_id UUID;
@@ -123,10 +125,16 @@ COMMENT ON COLUMN publicidad.publicacion_comercial.categoria_id IS 'la categorí
 ALTER TABLE publicidad.publicacion_comercial ADD COLUMN IF NOT EXISTS stock_reservado INTEGER DEFAULT 0 NOT NULL;
 ALTER TABLE publicidad.publicacion_comercial ADD COLUMN IF NOT EXISTS stock_total INTEGER;
 COMMENT ON COLUMN publicidad.publicacion_comercial.stock_total IS 'NULL';
+ALTER TABLE publicidad.representante_socio_comercial ADD COLUMN IF NOT EXISTS alcance_sucursales VARCHAR(10);
+ALTER TABLE publicidad.representante_socio_comercial DROP CONSTRAINT IF EXISTS ck_representante_socio_comercial_alcance_sucursales;
+ALTER TABLE publicidad.representante_socio_comercial ADD CONSTRAINT ck_representante_socio_comercial_alcance_sucursales CHECK (alcance_sucursales IN ('ELEGIDAS', 'TODAS'));
+COMMENT ON COLUMN publicidad.representante_socio_comercial.alcance_sucursales IS 'CK, NULL';
 ALTER TABLE publicidad.representante_socio_comercial ADD COLUMN IF NOT EXISTS rol VARCHAR(10);
 ALTER TABLE publicidad.representante_socio_comercial DROP CONSTRAINT IF EXISTS ck_representante_socio_comercial_rol;
-ALTER TABLE publicidad.representante_socio_comercial ADD CONSTRAINT ck_representante_socio_comercial_rol CHECK (rol IN ('ADMIN', 'ATENCION', 'VENTAS'));
+ALTER TABLE publicidad.representante_socio_comercial ADD CONSTRAINT ck_representante_socio_comercial_rol CHECK (rol IN ('ADMIN', 'ATENCION', 'A_MEDIDA', 'VENTAS'));
 COMMENT ON COLUMN publicidad.representante_socio_comercial.rol IS 'CK, NULL';
+ALTER TABLE publicidad.representante_socio_comercial ADD COLUMN IF NOT EXISTS version INTEGER;
+COMMENT ON COLUMN publicidad.representante_socio_comercial.version IS 'NULL';
 ALTER TABLE publicidad.socio_comercial ADD COLUMN IF NOT EXISTS descripcion VARCHAR(600);
 COMMENT ON COLUMN publicidad.socio_comercial.descripcion IS 'el texto corto con el que el socio se presenta a los compradores. Opcional, público, sin datos de contacto (el filtro de la Ola 2 lo revisa al editarse).';
 ALTER TABLE publicidad.socio_comercial ADD COLUMN IF NOT EXISTS domicilio_legal VARCHAR(250);

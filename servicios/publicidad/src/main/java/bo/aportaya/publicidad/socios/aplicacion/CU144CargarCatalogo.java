@@ -4,6 +4,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.publicidad.socios.dominio.AccesoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo;
@@ -11,7 +12,6 @@ import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo.Cabecera;
 import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo.Fila;
 import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo.Vista;
 import bo.aportaya.publicidad.socios.dominio.PlanillaDeCatalogo;
-import bo.aportaya.publicidad.socios.dominio.RolDelSocio;
 import bo.aportaya.publicidad.socios.dominio.TipoRealDeArchivo;
 import bo.aportaya.publicidad.socios.dominio.VistaPreviaDeCatalogo;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
@@ -236,8 +236,8 @@ public class CU144CargarCatalogo {
 
     // ------------------------------------------------------------------ apoyo
 
-    private RolDelSocio gestiona(DSLContext dsl, UUID socioId, ContextoSesion ctx, boolean operadorAdmitido) {
-        RolDelSocio rol = roles.resolver(dsl, socioId, ctx, operadorAdmitido);
+    private AccesoDelSocio gestiona(DSLContext dsl, UUID socioId, ContextoSesion ctx, boolean operadorAdmitido) {
+        AccesoDelSocio rol = roles.resolver(dsl, socioId, ctx, operadorAdmitido);
         if (!rol.gestionaProductos()) {
             throw ErrorDeSocio.rolInsuficiente("AP-CU147-04");
         }

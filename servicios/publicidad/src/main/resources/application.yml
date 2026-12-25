@@ -77,6 +77,10 @@ aportaya:
       # CU-143 (L1-A1): nivel de identidad.consultarNivelKyc que cuenta como «KYC aprobado» del representante.
       # INTERMEDIO = CI + selfie de CU-02. Supuesto a confirmar con legal / cumplimiento.
       nivel-kyc-minimo: ${SOCIOS_KYB_NIVEL_KYC_MINIMO:INTERMEDIO}
+      # CU-143 (E7): porcentaje desde el que un socio de la empresa es beneficiario final. Fuente: D.S. 4904 (Bolivia),
+      # art. 17, par. II, inc. a): «igual o mayor al veinte por ciento (20%)», leido el 2026-12-25. A confirmar con
+      # cumplimiento si la reglamentacion de la UIF aplicable pide uno menor.
+      umbral-participacion: ${SOCIOS_KYB_UMBRAL_PARTICIPACION:20}
     almacen:
       # R0-641 #10 (regla 98.2.1): timeouts EXPLICITOS del cliente S3/MinIO de los archivos del socio (el de la libreria
       # es de minutos). Valores SINTETICOS: un documento es <= 10 MB y una planilla <= 50 MB; no salen de medir trafico.

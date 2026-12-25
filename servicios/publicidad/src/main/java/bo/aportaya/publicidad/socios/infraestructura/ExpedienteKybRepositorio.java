@@ -26,7 +26,7 @@ public class ExpedienteKybRepositorio {
             SELECT s.id AS socio_id, s.razon_social, s.numero_documento, s.matricula_seprec, s.domicilio_legal,
                    s.estado AS estado_socio, s.representante_legal_id, e.id AS expediente_id, e.estado, e.cribado_id,
                    e.resultado_cribado, e.kyc_representante_aprobado, e.motivo_decision, e.abierto_por, e.resuelto_en,
-                   e.creado_en
+                   e.creado_en, COALESCE(e.version, 0) AS version, s.rubro, s.email_contacto, s.telefono_contacto
               FROM publicidad.expediente_kyb_socio e
               JOIN publicidad.socio_comercial s ON s.id = e.socio_comercial_id
             """;
@@ -135,7 +135,7 @@ public class ExpedienteKybRepositorio {
                                      WHEN e.cribado_id IS NULL THEN e.estado
                                      WHEN e.estado = 'OBSERVADO' AND e.motivo_decision IS NOT NULL THEN e.estado
                                      ELSE 'EN_REVISION' END,
-                       actualizado_en = ?::timestamptz
+                       actualizado_en = ?::timestamptz, version = COALESCE(e.version, 0) + 1
                   FROM publicidad.socio_comercial s
                  WHERE s.id = e.socio_comercial_id AND e.socio_comercial_id = ?::uuid
                    AND e.estado NOT IN ('APROBADO', 'RECHAZADO')
@@ -215,7 +215,7 @@ public class ExpedienteKybRepositorio {
                 """
                 UPDATE publicidad.expediente_kyb_socio
                    SET estado = ?, motivo_decision = ?, resuelto_por = ?::uuid, resuelto_en = ?::timestamptz,
-                       actualizado_en = ?::timestamptz
+                       actualizado_en = ?::timestamptz, version = COALESCE(version, 0) + 1
                  WHERE socio_comercial_id = ?::uuid AND estado NOT IN ('APROBADO', 'RECHAZADO')
                    AND abierto_por <> ?::uuid
                    AND NOT EXISTS (SELECT 1 FROM publicidad.socio_comercial s
@@ -281,7 +281,11 @@ public class ExpedienteKybRepositorio {
                 f.get("motivo_decision", String.class),
                 f.get("abierto_por", UUID.class),
                 f.get("resuelto_en", OffsetDateTime.class),
-                f.get("creado_en", OffsetDateTime.class));
+                f.get("creado_en", OffsetDateTime.class),
+                f.get("version", Integer.class),
+                f.get("rubro", String.class),
+                f.get("email_contacto", String.class),
+                f.get("telefono_contacto", String.class));
     }
 
     private static Documento documento(Record f) {

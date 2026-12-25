@@ -83,10 +83,18 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 2.0.0
+  version: 3.0.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.0.0 (2026-12-25) · E7 · KYP del negocio, paquetes y subusuarios (CU-143, CU-145, CU-165). INCOMPATIBLE en un punto:
+    `cambiarRolDeUsuarioDelSocio` exige `version` (RFC 9110 13.1.1: sin ella, la ultima edicion pisaba a la otra en
+    silencio); una version vieja responde 409. Sin periodo de convivencia, por la misma decision de 2.0.0 (DEV, el unico
+    consumidor es el portal). El resto es aditivo: editar los datos del expediente, beneficiarios finales, envio a
+    revision, representante por correo, paquetes con sus topes, permisos por accion y por sucursal, estado del acceso y
+    reenvio de la invitacion.
 
 
     2.0.0 (2026-12-10) · S2 (dec9 lote5; supuesto a confirmar con Pablo, D25), INCOMPATIBLE (reglas 96.4.1 y 98.1.3):
@@ -1139,6 +1147,8 @@ paths:
   #   AP-CU143-06  APRUEBA_QUIEN_ABRIO            · cuatro ojos: quien abrio el expediente no lo resuelve (R-PUB-12)
   #   AP-CU143-07  EXPEDIENTE_YA_RESUELTO         · APROBADO o RECHAZADO no cambian
   #   AP-CU143-08  DEPENDENCIA_NO_DISPONIBLE      · identidad, cumplimiento o nucleo-financiero no respondieron (falla cerrado)
+  #   AP-CU143-13  VERSION_DESACTUALIZADA         · otra persona cambio el expediente mientras se editaba (E7)
+  #   AP-CU143-14  BENEFICIARIOS_INVALIDOS        · la declaracion no cumple la cascada del D.S. 4904, art. 17 (E7)
   #   (AP-CU143-09 SOLO_SERVICIO · AP-CU143-10 CRIBADO_YA_RESUELTO · AP-CU143-11 NADA_QUE_RESOLVER los devuelve
   #    cumplimiento en `cribarContraparte` y `resolverCribado`; viven tambien aca porque CU-143 es de publicidad)
   #
@@ -1150,12 +1160,26 @@ paths:
   #
   # CU-145 · Invitar y administrar a los usuarios del socio
   #   AP-CU145-01  USUARIO_YA_VINCULADO           · el correo ya es usuario de ese socio
-  #   AP-CU145-02  VERSION_INICIAL_NO_LISTA       · socio no ACTIVO o sin ninguna publicacion cargada (A2-3)
+  #   AP-CU145-02  VERSION_INICIAL_NO_LISTA       · socio no ACTIVO o sin paquete vigente (E7; antes, sin publicaciones)
   #   AP-CU145-03  ROL_INSUFICIENTE               · solo ADMIN (o el operador para el primer ADMIN) invita, cambia y revoca
   #   AP-CU145-04  ULTIMO_ADMIN                   · el socio no se queda sin ADMIN activo
   #   AP-CU145-05  IDENTIDAD_NO_DISPONIBLE        · identidad no respondio; reintentar con la misma clave retoma
   #   (AP-CU145-06 SOLO_SERVICIO · AP-CU145-07 CORREO_DE_PERSONAL_INTERNO · AP-CU145-08 CLAVE_DE_OTRA_OPERACION los
   #    devuelve identidad en `invitarUsuarioDeSocio`; publicidad traduce el 07 al cliente como 422 con ese mismo codigo)
+  #   AP-CU145-09  FALTAN_DATOS_DE_LA_PERSONA     · el correo no tiene cuenta: hacen falta telefono y nacimiento (E7)
+  #   AP-CU145-10  TELEFONO_DE_OTRA_CUENTA        · ese telefono ya es de otra cuenta (E7)
+  #   AP-CU145-11  PERMISO_NO_OTORGABLE           · nadie da lo que no tiene, ni toca a quien tiene mas (E7)
+  #   AP-CU145-12  VERSION_DESACTUALIZADA         · otra persona cambio a ese usuario mientras se editaba (E7)
+  #   AP-CU145-13  TOPE_DE_USUARIOS               · el paquete no admite mas usuarios (R-PUB-32, E7)
+  #   AP-CU145-14  SUCURSAL_DESCONOCIDA           · la sucursal no es de este negocio (E7)
+  #
+  # CU-165 · Definir los paquetes y habilitarle uno a un negocio (E7)
+  #   AP-CU165-01  PAQUETE_NO_DISPONIBLE          · no existe o esta retirado
+  #   AP-CU165-02  VERSION_DESACTUALIZADA         · otra persona cambio el paquete mientras se editaba
+  #   AP-CU165-03  CODIGO_REPETIDO                · ya hay un paquete con ese codigo
+  #   AP-CU165-04  SOCIO_NO_APROBADO              · solo se habilita con el expediente aprobado (R-PUB-31)
+  #   AP-CU165-05  TOPE_ALCANZADO                 · el paquete no admite mas productos o sucursales (R-PUB-32)
+  #   AP-CU165-06  NO_INCLUIDO                    · el paquete no incluye esa capacidad o categoria (R-PUB-32)
   #
   # CU-146 · Editar el perfil del socio
   #   AP-CU146-01  CAMPO_PROTEGIDO                · NIT, razon social, matricula, domicilio legal o representante legal
@@ -1270,6 +1294,109 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/ExpedienteDeSocio' }
         '404': { description: No existe }
+        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
+        '401': { description: Sin sesion }
+
+    patch:
+      operationId: editarExpedienteDeSocio         # CU-143 (3.0.0)
+      summary: Corrige los datos del negocio mientras el expediente no este resuelto
+      description: >-
+        Cambiar la razon social o el NIT invalida el cribado: era de otra empresa. Queda registrado quien edito, y no puede aprobar (R-PUB-30).
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaEdicionDeExpediente' }
+      responses:
+        '200':
+          description: Expediente con los datos nuevos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteDeSocio' }
+        '404':
+          description: El socio no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU143-01 DOCUMENTO_DEL_SOCIO_REPETIDO · AP-CU143-07 EXPEDIENTE_YA_RESUELTO · AP-CU143-13 VERSION_DESACTUALIZADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
+        '401': { description: Sin sesion }
+
+  /socios/expedientes/{socioId}/beneficiarios:
+    put:
+      operationId: declararBeneficiariosFinales         # CU-143 (3.0.0)
+      summary: Reemplaza la declaracion de beneficiarios finales del negocio
+      description: >-
+        Cascada del D.S. 4904, art. 17: participacion igual o mayor al umbral configurado; si nadie llega, control por otros medios; si tampoco, el maximo cargo gerencial. La declaracion anterior se conserva como sustituida. Cada persona nueva se criba.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaBeneficiariosFinales' }
+      responses:
+        '200':
+          description: Expediente con la declaracion nueva
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteDeSocio' }
+        '404':
+          description: El socio no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU143-07 EXPEDIENTE_YA_RESUELTO · AP-CU143-13 VERSION_DESACTUALIZADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: AP-CU143-14 BENEFICIARIOS_INVALIDOS
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
+        '401': { description: Sin sesion }
+
+  /socios/expedientes/{socioId}/revision:
+    post:
+      operationId: enviarExpedienteARevision         # CU-143 (3.0.0)
+      summary: Avisa que la carga termino y otra persona puede decidir
+      description: >-
+        Levanta una observacion ya corregida. No exige la cuenta verificada: la verifica otra persona en paralelo.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDeVersion' }
+      responses:
+        '200':
+          description: Expediente EN_REVISION
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteDeSocio' }
+        '404':
+          description: El socio no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU143-05 EXPEDIENTE_INCOMPLETO · AP-CU143-07 EXPEDIENTE_YA_RESUELTO · AP-CU143-13 VERSION_DESACTUALIZADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
         '401': { description: Sin sesion }
 
@@ -1436,6 +1563,136 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: Sin sesion }
+
+  /socios/paquetes:
+    get:
+      operationId: listarPaquetesDeSocio         # CU-165 (3.0.0)
+      summary: Los paquetes definidos, activos primero
+      responses:
+        '200':
+          description: Lista corta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDePaquetes' }
+        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
+        '401': { description: Sin sesion }
+    post:
+      operationId: crearPaqueteDeSocio         # CU-165 (3.0.0)
+      summary: Define un paquete nuevo
+      description: >-
+        El precio no forma parte del contrato: es una decision de negocio pendiente.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPaquete' }
+      responses:
+        '201':
+          description: Paquete creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Paquete' }
+        '409':
+          description: AP-CU165-03 CODIGO_REPETIDO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: AP-CU165-06 NO_INCLUIDO · una categoria no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
+        '401': { description: Sin sesion }
+
+  /socios/paquetes/{paqueteId}:
+    patch:
+      operationId: editarPaqueteDeSocio         # CU-165 (3.0.0)
+      summary: Cambia un paquete; rige al instante para los negocios que lo tienen
+      description: >-
+        Bajar un tope no borra lo que ya existe, impide sumar. Un paquete RETIRADO no se habilita a nadie mas.
+      parameters:
+        - $ref: '#/components/parameters/PaqueteId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaEdicionDePaquete' }
+      responses:
+        '200':
+          description: Paquete actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Paquete' }
+        '404':
+          description: El paquete no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU165-02 VERSION_DESACTUALIZADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: Una categoria no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/paquete:
+    get:
+      operationId: verPaqueteDelSocio         # CU-165 (3.0.0)
+      summary: El paquete vigente del negocio, sus topes y cuanto lleva usado
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+      responses:
+        '200':
+          description: Paquete y uso
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaqueteDelSocio' }
+        '404':
+          description: No existe, no lo representa o no tiene paquete
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin permiso }
+        '401': { description: Sin sesion }
+    put:
+      operationId: habilitarPaqueteAlSocio         # CU-165 (3.0.0)
+      summary: Le habilita un paquete al negocio aprobado
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPaqueteDelSocio' }
+      responses:
+        '200':
+          description: Paquete vigente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaqueteDelSocio' }
+        '404':
+          description: El socio no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU165-01 PAQUETE_NO_DISPONIBLE · AP-CU165-04 SOCIO_NO_APROBADO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin PUBLICIDAD_ANUNCIANTES }
         '401': { description: Sin sesion }
 
   /socios/{socioId}/importaciones:
@@ -1618,8 +1875,7 @@ paths:
       operationId: invitarUsuarioDelSocio          # CU-145 (1.4.0)
       summary: Invita a un usuario al portal; identidad le manda las credenciales por correo
       description: >-
-        El operador invita al PRIMER ADMIN cuando la version inicial esta lista (socio ACTIVO y al menos una publicacion
-        cargada; si no → 409 AP-CU145-02, A2-3). Despues, solo un ADMIN del socio invita (VENTAS → 403 AP-CU145-03).
+        El operador invita al PRIMER ADMIN con el socio ACTIVO y un paquete vigente (si no → 409 AP-CU145-02). Despues, solo un ADMIN del socio invita (VENTAS → 403 AP-CU145-03).
         publicidad llama a identidad `invitarUsuarioDeSocio` con la MISMA clave (idempotente de punta a punta) y recien
         con su respuesta crea el vinculo con el rol. Identidad caida → 503 AP-CU145-05 sin vinculo a medias.
       parameters:
@@ -1638,7 +1894,7 @@ paths:
               schema: { $ref: '#/components/schemas/UsuarioDelSocio' }
         '404': { description: No existe o la persona no lo representa }
         '409':
-          description: AP-CU145-01 USUARIO_YA_VINCULADO · AP-CU145-02 VERSION_INICIAL_NO_LISTA
+          description: AP-CU145-01 USUARIO_YA_VINCULADO · AP-CU145-02 VERSION_INICIAL_NO_LISTA · AP-CU145-13 TOPE_DE_USUARIOS
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1657,7 +1913,7 @@ paths:
   /socios/{socioId}/usuarios/{representanteId}:
     patch:
       operationId: cambiarRolDeUsuarioDelSocio     # CU-145 (1.4.0)
-      summary: Cambia el rol de un usuario del socio (solo ADMIN); nunca deja al socio sin ADMIN
+      summary: Cambia el rol, los permisos y las sucursales de un usuario; nunca deja al socio sin ADMIN
       parameters:
         - $ref: '#/components/parameters/SocioId'
         - $ref: '#/components/parameters/RepresentanteId'
@@ -1675,12 +1931,12 @@ paths:
               schema: { $ref: '#/components/schemas/UsuarioDelSocio' }
         '404': { description: No existe o es de otro socio }
         '409':
-          description: AP-CU145-04 ULTIMO_ADMIN
+          description: AP-CU145-04 ULTIMO_ADMIN · AP-CU145-12 VERSION_DESACTUALIZADA
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '403':
-          description: AP-CU145-03 ROL_INSUFICIENTE
+          description: AP-CU145-03 ROL_INSUFICIENTE · AP-CU145-11 PERMISO_NO_OTORGABLE
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1702,15 +1958,47 @@ paths:
               schema: { $ref: '#/components/schemas/UsuarioDelSocio' }
         '404': { description: No existe o es de otro socio }
         '409':
-          description: AP-CU145-04 ULTIMO_ADMIN
+          description: AP-CU145-04 ULTIMO_ADMIN · AP-CU145-12 VERSION_DESACTUALIZADA
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '403':
-          description: AP-CU145-03 ROL_INSUFICIENTE
+          description: AP-CU145-03 ROL_INSUFICIENTE · AP-CU145-11 PERMISO_NO_OTORGABLE
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: Sin sesion }
+
+  /socios/{socioId}/usuarios/{representanteId}/reenvio:
+    post:
+      operationId: reenviarInvitacionDelSocio         # CU-145 (3.0.0)
+      summary: Manda un enlace nuevo; el anterior deja de servir
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/RepresentanteId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Usuario con el estado de su acceso
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioDelSocio' }
+        '404':
+          description: No existe o es de otro socio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU145-01 USUARIO_YA_VINCULADO · la persona ya activo su acceso
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU145-05 IDENTIDAD_NO_DISPONIBLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Sin permiso · AP-CU145-03 · AP-CU145-11 }
         '401': { description: Sin sesion }
 
   /socios/{socioId}/productos:
@@ -2139,6 +2427,11 @@ components:
       in: path
       required: true
       description: El id del vinculo `representante_socio_comercial` (no el del usuario).
+      schema: { type: string, format: uuid }
+    PaqueteId:
+      name: paqueteId
+      in: path
+      required: true
       schema: { type: string, format: uuid }
   schemas:
     Monto:
@@ -2749,7 +3042,156 @@ components:
     # ---- MKT Ola 2 · socios (1.4.0) -------------------------------------------------------------------
     RolDelSocio:
       type: string
+      description: >-
+        El rol de 1.4.0. Para un usuario A_MEDIDA es el mas cercano por debajo de lo que puede; quien decide que mostrar
+        tiene que leer `permisos`.
       enum: [ADMIN, VENTAS, ATENCION]
+    PlantillaDeAcceso:
+      type: string
+      description: ADMIN, VENTAS y ATENCION traen sus permisos; con A_MEDIDA se eligen uno por uno
+      enum: [ADMIN, VENTAS, ATENCION, A_MEDIDA]
+    PermisoDelSocio:
+      type: string
+      enum: [PRODUCTOS_VER, PRODUCTOS_EDITAR, PRODUCTOS_PUBLICAR, SUCURSALES_VER, SUCURSALES_GESTIONAR, VENTAS_VER, VENTAS_ENTREGAR, BILLETERA_VER, BILLETERA_RETIRAR, RESENAS_VER, RESENAS_RESPONDER, SUGERENCIAS_VER, SUGERENCIAS_GESTIONAR, CHAT_ATENDER, ANALITICA_VER, PERFIL_VER, PERFIL_EDITAR, PUBLICIDAD_GESTIONAR, USUARIOS_ADMINISTRAR]
+    EntradaDeVersion:
+      type: object
+      additionalProperties: false
+      required: [version]
+      properties:
+        version: { type: integer, minimum: 0, description: La que trajo la ultima lectura }
+    EntradaEdicionDeExpediente:
+      type: object
+      additionalProperties: false
+      required: [version, razonSocial, nit, matriculaSeprec, domicilioLegal, emailContacto]
+      properties:
+        version: { type: integer, minimum: 0 }
+        razonSocial: { type: string, minLength: 2, maxLength: 150 }
+        nit: { type: string, minLength: 5, maxLength: 15, pattern: '^\d{5,15}$' }
+        matriculaSeprec: { type: string, minLength: 3, maxLength: 30 }
+        domicilioLegal: { type: string, minLength: 5, maxLength: 250 }
+        rubro: { type: [string, 'null'], maxLength: 60 }
+        emailContacto: { type: string, format: email, maxLength: 120 }
+        telefonoContacto: { type: [string, 'null'], pattern: '^\+?\d{7,15}$' }
+    CriterioDeBeneficiario:
+      type: string
+      enum: [PARTICIPACION, CONTROL, ALTA_GERENCIA]
+    EntradaBeneficiarioFinal:
+      type: object
+      additionalProperties: false
+      required: [nombre, documento, criterio, expuestoPoliticamente]
+      properties:
+        nombre: { type: string, minLength: 2, maxLength: 150 }
+        documento: { type: string, pattern: '^[A-Za-z0-9-]{4,20}$' }
+        criterio: { $ref: '#/components/schemas/CriterioDeBeneficiario' }
+        porcentaje: { type: [string, 'null'], pattern: '^\d{1,3}(\.\d{1,2})?$', description: Obligatorio con PARTICIPACION }
+        expuestoPoliticamente: { type: boolean }
+    EntradaBeneficiariosFinales:
+      type: object
+      additionalProperties: false
+      required: [version, beneficiarios]
+      properties:
+        version: { type: integer, minimum: 0 }
+        beneficiarios: { type: array, minItems: 1, maxItems: 20, items: { $ref: '#/components/schemas/EntradaBeneficiarioFinal' } }
+    BeneficiarioFinal:
+      type: object
+      additionalProperties: false
+      required: [beneficiarioId, nombre, documentoEnmascarado, criterio, expuestoPoliticamente]
+      properties:
+        beneficiarioId: { type: string, format: uuid }
+        nombre: { type: string }
+        documentoEnmascarado: { type: string, description: Solo los ultimos tres caracteres }
+        criterio: { $ref: '#/components/schemas/CriterioDeBeneficiario' }
+        porcentaje: { type: [string, 'null'] }
+        expuestoPoliticamente: { type: boolean }
+        resultadoCribado: { type: [string, 'null'], enum: [SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA, DESCARTADA, null] }
+    EntradaPaquete:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, descripcion, incluyeChat, incluyePublicidad, incluyeImportacion, todasLasCategorias, categorias]
+      properties:
+        codigo: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,39}$' }
+        nombre: { type: string, minLength: 2, maxLength: 60 }
+        descripcion: { type: string, minLength: 2, maxLength: 300 }
+        maxProductos: { type: [integer, 'null'], minimum: 1, maximum: 1000000, description: null = sin tope }
+        maxSucursales: { type: [integer, 'null'], minimum: 1, maximum: 100000 }
+        maxUsuarios: { type: [integer, 'null'], minimum: 1, maximum: 100 }
+        incluyeChat: { type: boolean }
+        incluyePublicidad: { type: boolean }
+        incluyeImportacion: { type: boolean }
+        todasLasCategorias: { type: boolean }
+        categorias: { type: array, maxItems: 100, items: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,39}$' }, description: Codigos; se ignora con todasLasCategorias }
+    EntradaEdicionDePaquete:
+      type: object
+      additionalProperties: false
+      required: [version, nombre, descripcion, incluyeChat, incluyePublicidad, incluyeImportacion, todasLasCategorias, categorias, estado]
+      properties:
+        version: { type: integer, minimum: 0 }
+        nombre: { type: string, minLength: 2, maxLength: 60 }
+        descripcion: { type: string, minLength: 2, maxLength: 300 }
+        maxProductos: { type: [integer, 'null'], minimum: 1, maximum: 1000000 }
+        maxSucursales: { type: [integer, 'null'], minimum: 1, maximum: 100000 }
+        maxUsuarios: { type: [integer, 'null'], minimum: 1, maximum: 100 }
+        incluyeChat: { type: boolean }
+        incluyePublicidad: { type: boolean }
+        incluyeImportacion: { type: boolean }
+        todasLasCategorias: { type: boolean }
+        categorias: { type: array, maxItems: 100, items: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,39}$' } }
+        estado: { type: string, enum: [ACTIVO, RETIRADO] }
+    Paquete:
+      type: object
+      additionalProperties: false
+      required: [paqueteId, codigo, nombre, descripcion, incluyeChat, incluyePublicidad, incluyeImportacion, todasLasCategorias, categorias, estado, version, negocios]
+      properties:
+        paqueteId: { type: string, format: uuid }
+        codigo: { type: string }
+        nombre: { type: string }
+        descripcion: { type: string }
+        maxProductos: { type: [integer, 'null'] }
+        maxSucursales: { type: [integer, 'null'] }
+        maxUsuarios: { type: [integer, 'null'] }
+        incluyeChat: { type: boolean }
+        incluyePublicidad: { type: boolean }
+        incluyeImportacion: { type: boolean }
+        todasLasCategorias: { type: boolean }
+        categorias: { type: array, items: { type: string } }
+        estado: { type: string, enum: [ACTIVO, RETIRADO] }
+        version: { type: integer }
+        negocios: { type: integer, minimum: 0, description: Cuantos negocios lo tienen vigente }
+    ListaDePaquetes:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 200, items: { $ref: '#/components/schemas/Paquete' } }
+    EntradaPaqueteDelSocio:
+      type: object
+      additionalProperties: false
+      required: [paqueteId]
+      properties:
+        paqueteId: { type: string, format: uuid }
+        motivo: { type: [string, 'null'], minLength: 5, maxLength: 300 }
+    PaqueteDelSocio:
+      type: object
+      additionalProperties: false
+      required: [paquete, vigenteDesde, uso]
+      properties:
+        paquete: { $ref: '#/components/schemas/Paquete' }
+        vigenteDesde: { type: string, format: date-time }
+        uso:
+          type: object
+          additionalProperties: false
+          required: [productos, usuarios]
+          properties:
+            productos: { type: integer, minimum: 0 }
+            usuarios: { type: integer, minimum: 0 }
+    AccesoDeUsuario:
+      type: object
+      additionalProperties: false
+      required: [estado]
+      description: Lo que informa identidad. SIN_DATO = no respondio; no es una negativa.
+      properties:
+        estado: { type: string, enum: [INVITACION_PENDIENTE, INVITACION_VENCIDA, ACTIVO, SIN_ACCESO, SIN_DATO] }
+        invitacionVenceEn: { type: [string, 'null'], format: date-time }
     MiSocio:
       type: object
       additionalProperties: false
@@ -2760,6 +3202,10 @@ components:
         logoUrl: { type: [string, 'null'], format: uri }
         estado: { type: string, enum: [POSTULADO, ACTIVO, SUSPENDIDO, DADO_DE_BAJA] }
         rol: { $ref: '#/components/schemas/RolDelSocio' }
+        plantilla: { $ref: '#/components/schemas/PlantillaDeAcceso' }
+        permisos: { type: array, items: { $ref: '#/components/schemas/PermisoDelSocio' } }
+        todasLasSucursales: { type: boolean }
+        sucursales: { type: array, maxItems: 200, items: { type: string, format: uuid } }
     ListaDeMisSocios:
       type: object
       additionalProperties: false
@@ -2830,9 +3276,25 @@ components:
         faltantes:
           type: array
           description: Lo que falta para poder APROBAR (vacio = listo). Codigos estables para la UI.
-          items: { type: string, enum: [DOCUMENTO_NIT, DOCUMENTO_MATRICULA_SEPREC, DOCUMENTO_PODER_REPRESENTANTE, REPRESENTANTE_LEGAL, KYC_REPRESENTANTE, CRIBADO, CUENTA_BANCARIA_VERIFICADA] }
+          items: { type: string, enum: [DOCUMENTO_NIT, DOCUMENTO_MATRICULA_SEPREC, DOCUMENTO_PODER_REPRESENTANTE, REPRESENTANTE_LEGAL, KYC_REPRESENTANTE, CRIBADO, CUENTA_BANCARIA_VERIFICADA, BENEFICIARIOS_FINALES, CRIBADO_BENEFICIARIOS] }
         motivoDecision: { type: [string, 'null'] }
         abiertoPorMi: { type: boolean, description: Si quien consulta lo abrio (no puede resolverlo) }
+        cargadoPorMi: { type: boolean, description: Si quien consulta cargo algo del expediente (no puede resolverlo, R-PUB-30) }
+        version: { type: integer, minimum: 0 }
+        rubro: { type: [string, 'null'] }
+        emailContacto: { type: string }
+        telefonoContacto: { type: [string, 'null'] }
+        beneficiarios: { type: array, items: { $ref: '#/components/schemas/BeneficiarioFinal' } }
+        umbralDeParticipacion: { type: string, description: 'Porcentaje desde el que un socio es beneficiario final (configuracion, D.S. 4904 art. 17)' }
+        paquete:
+          type: [object, 'null']
+          additionalProperties: false
+          required: [paqueteId, nombre]
+          properties:
+            paqueteId: { type: string, format: uuid }
+            nombre: { type: string }
+        usuariosActivos: { type: integer, minimum: 0 }
+        pasoActual: { type: string, enum: [DATOS, DOCUMENTOS, PERSONAS, CUENTA, DECISION, PAQUETE, ACCESOS, LISTO, RECHAZADO], description: El primer paso pendiente; es donde retoma el asistente }
         resueltoEn: { type: [string, 'null'], format: date-time }
         creadoEn: { type: string, format: date-time }
     PaginaDeExpedientes:
@@ -2856,15 +3318,17 @@ components:
     EntradaRepresentanteLegal:
       type: object
       additionalProperties: false
-      required: [usuarioId]
+      description: Exactamente uno de los dos. El correo es lo que un operador conoce; viaja en el cuerpo.
       properties:
-        usuarioId: { type: string, format: uuid }
+        usuarioId: { type: [string, 'null'], format: uuid }
+        correo: { type: [string, 'null'], format: email, maxLength: 120 }
     EntradaDecisionDeExpediente:
       type: object
       additionalProperties: false
       required: [decision]
       properties:
         decision: { type: string, enum: [APROBAR, OBSERVAR, RECHAZAR] }
+        version: { type: [integer, 'null'], minimum: 0, description: 'La del expediente que se estaba mirando: si otra persona lo cambio, 409 AP-CU143-13' }
         motivo: { type: [string, 'null'], minLength: 5, maxLength: 500, description: Obligatorio en OBSERVAR y RECHAZAR; sin datos personales }
     ErrorDeCelda:
       type: object
@@ -2958,6 +3422,14 @@ components:
         rol: { $ref: '#/components/schemas/RolDelSocio' }
         estado: { type: string, enum: [ACTIVO, REVOCADO] }
         creadoEn: { type: string, format: date-time }
+        plantilla: { $ref: '#/components/schemas/PlantillaDeAcceso' }
+        permisos: { type: array, items: { $ref: '#/components/schemas/PermisoDelSocio' } }
+        todasLasSucursales: { type: boolean }
+        sucursales: { type: array, maxItems: 200, items: { type: string, format: uuid } }
+        version: { type: integer, minimum: 0 }
+        esMio: { type: boolean, description: Si es quien consulta }
+        acceso: { $ref: '#/components/schemas/AccesoDeUsuario' }
+        invitacionEnviada: { type: [boolean, 'null'], description: Solo al invitar. false = ya tenia acceso y entra con su clave de siempre }
     ListaDeUsuariosDelSocio:
       type: object
       additionalProperties: false
@@ -2971,13 +3443,22 @@ components:
       properties:
         correo: { type: string, format: email, maxLength: 120 }
         nombre: { type: string, minLength: 2, maxLength: 120 }
-        rol: { $ref: '#/components/schemas/RolDelSocio' }
+        rol: { $ref: '#/components/schemas/PlantillaDeAcceso' }
+        telefono: { type: [string, 'null'], pattern: '^\+[1-9]\d{7,14}$', description: Solo si el correo no tiene cuenta (422 AP-CU145-09 lo pide) }
+        fechaNacimiento: { type: [string, 'null'], format: date }
+        permisos: { type: array, maxItems: 40, uniqueItems: true, items: { $ref: '#/components/schemas/PermisoDelSocio' }, description: Solo con A_MEDIDA }
+        todasLasSucursales: { type: boolean, default: true }
+        sucursales: { type: array, maxItems: 200, uniqueItems: true, items: { type: string, format: uuid }, description: Obligatorias si no son todas }
     EntradaRolDelSocio:
       type: object
       additionalProperties: false
-      required: [rol]
+      required: [rol, version]
       properties:
-        rol: { $ref: '#/components/schemas/RolDelSocio' }
+        version: { type: integer, minimum: 0 }
+        rol: { $ref: '#/components/schemas/PlantillaDeAcceso' }
+        permisos: { type: array, maxItems: 40, uniqueItems: true, items: { $ref: '#/components/schemas/PermisoDelSocio' }, description: Solo con A_MEDIDA }
+        todasLasSucursales: { type: boolean, default: true }
+        sucursales: { type: array, maxItems: 200, uniqueItems: true, items: { type: string, format: uuid }, description: Obligatorias si no son todas }
     EntradaProductoDelSocio:
       type: object
       additionalProperties: false

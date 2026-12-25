@@ -22,6 +22,11 @@
 | C7 | El correo apunta a `/acceso/invitacion`, y el portal solo tiene `/invitacion`: la ruta desconocida redirige y **pierde el token** | `EmisorDeInvitaciones.enlace`, `apps/portal-socios/src/app/app.routes.ts` | Aun recibiendo el correo, no se puede entrar |
 | C8 | A quien ya tiene segundo factor no se le manda nada, y la pantalla dice «Invitación enviada» | `Invitado(…, invitacionEnviada=false)` se descarta | La persona no se entera |
 | C9 | No hay reenvío ni estado de la invitación | contrato 1.4.0 | Una invitación vencida no tiene salida |
+| C10 | **Subir un documento responde 400** siempre: el filtro de idempotencia lee el cuerpo entero para su huella y Tomcat ya no encuentra las partes del multipart | `FiltroDeIdempotenciaPersistida.java`; `evidencia/01-reproduccion.txt` paso 2 | Tampoco suben imágenes de producto ni catálogos (afecta a E3) |
+| C11 | **Designar representante responde 503** siempre: `consultarNivelKyc` exige el permiso `PARTICIPANTE`, que la cuenta de servicio no tiene | `UsuariosController.consultarNivelKyc`; paso 3; log «el rol BACKOFFICE no tiene PARTICIPANTE» | Igual que C2, aun por API |
+| C12 | **Registrar la cuenta bancaria responde 503**: falta `SOCIOS_CUENTAS_PIMIENTA` en los compose | `HuellaDeCuenta.java`, `scripts/generar_compose.py`; paso 5 | Nunca se cumple `CUENTA_BANCARIA_VERIFICADA` |
+
+C10 a C12 solo se vieron recorriendo el flujo con los servicios reales levantados (`evidencia/01-reproduccion.txt`).
 
 `PORTAL_SOCIO` solo en el rol `ANUNCIANTE` **no** corta el ingreso: identidad asigna ese rol al invitar
 (`asegurarRol`). El corte real es C6/C7. Las suites pasaban porque publicidad prueba contra dobles que
@@ -61,7 +66,7 @@ aceptan lo que los servicios reales rechazan (C3, C6).
 **CA:** igual al hito. **DoD:** igual al hito.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Recorrer el alta por HTTP contra el código original | C3, C5, C6 con su código literal | `evidencia/01-reproduccion.txt` | EN CURSO |
+| H1.S1.M1 | Recorrer el alta por HTTP contra el código original | C3, C5, C6 con su código literal | `evidencia/01-reproduccion.txt` | HECHO |
 
 ## H2 — Modelo, reglas y contratos
 **CA:** Dada una base existente, cuando se aplica el esquema dos veces, entonces no cambia nada la segunda y nadie pierde acceso.
@@ -100,6 +105,13 @@ aceptan lo que los servicios reales rechazan (C3, C6).
 | H3.S3.M1 | Identidad: cuenta nueva, búsqueda, estado, reenvío, enlace correcto (C6–C9) | Un correo sin cuenta recibe un enlace que abre | `*CU145*` identidad | TODO |
 | H3.S3.M2 | Permisos por acción y sucursal, plantillas y a medida | Sin permiso 403, ajeno 404 | `*CU145*` publicidad | TODO |
 | H3.S3.M3 | Anti-escalada, último administrador **con acceso activo**, versión | 403 / 409 | `*CU145*` publicidad | TODO |
+
+### H3.S4 — Lo que cortaba fuera de los socios
+**CA:** documento, representante y cuenta responden 2xx con los servicios reales. **DoD:** recorrido real.
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H3.S4.M1 | C10: multipart con `Idempotency-Key` (archivo de plataforma, cambio mínimo, avisado a la orquestadora) | 201, y el reintento con otro boundary repite la respuesta | prueba con Tomcat real | TODO |
+| H3.S4.M2 | C12: la pimienta de cuentas en los compose | 200 al registrar la cuenta | recorrido real | TODO |
 
 ## H4 — Pantallas
 **CA:** Dado el asistente, cuando se sale y se vuelve, entonces retoma en el primer paso pendiente.

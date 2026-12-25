@@ -1,0 +1,132 @@
+package bo.aportaya.publicidad.socios.web;
+
+import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
+import bo.aportaya.plataforma.web.traza.Traza;
+import bo.aportaya.publicidad.socios.aplicacion.CU165PaquetesDeSocio;
+import bo.aportaya.publicidad.socios.aplicacion.CargarExpediente;
+import bo.aportaya.publicidad.socios.aplicacion.CribarExpediente;
+import bo.aportaya.publicidad.web.generado.modelo.EntradaBeneficiariosFinales;
+import bo.aportaya.publicidad.web.generado.modelo.EntradaDeVersion;
+import bo.aportaya.publicidad.web.generado.modelo.EntradaEdicionDeExpediente;
+import bo.aportaya.publicidad.web.generado.modelo.EntradaEdicionDePaquete;
+import bo.aportaya.publicidad.web.generado.modelo.EntradaPaquete;
+import bo.aportaya.publicidad.web.generado.modelo.EntradaPaqueteDelSocio;
+import bo.aportaya.publicidad.web.generado.modelo.EntradaRepresentanteLegal;
+import bo.aportaya.publicidad.web.generado.modelo.ExpedienteDeSocio;
+import bo.aportaya.publicidad.web.generado.modelo.ListaDePaquetes;
+import bo.aportaya.publicidad.web.generado.modelo.Paquete;
+import bo.aportaya.publicidad.web.generado.modelo.PaqueteDelSocio;
+import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
+/**
+ * E7 (CU-143, CU-165): lo que se carga en el expediente, el cribado y los paquetes. Delgada: traduce y delega. Base
+ * abstracta para que ningun controlador pase el tope de 300 lineas del barrido (mismo patron que sus vecinas).
+ */
+public abstract class RutasDeKypDelSocio extends RutasDelPortalDelSocio {
+
+    private ObjectProvider<CargarExpediente> cargar;
+    private ObjectProvider<CribarExpediente> cribar;
+    private ObjectProvider<CU165PaquetesDeSocio> paquetes;
+
+    @Autowired
+    public void conKyp(
+            ObjectProvider<CargarExpediente> cargar,
+            ObjectProvider<CribarExpediente> cribar,
+            ObjectProvider<CU165PaquetesDeSocio> paquetes) {
+        this.cargar = cargar;
+        this.cribar = cribar;
+        this.paquetes = paquetes;
+    }
+
+    @Override
+    @Permiso("PUBLICIDAD_ANUNCIANTES")
+    public ResponseEntity<ExpedienteDeSocio> editarExpedienteDeSocio(
+            UUID socioId, UUID idempotencyKey, EntradaEdicionDeExpediente e) {
+        Traza.marcarCasoDeUso("CU-143", "editar");
+        return ResponseEntity.ok(MapeoDeExpedientes.expediente(
+                cargar.getObject().editar(socioId, MapeoDeExpedientes.datos(e), e.getVersion(), sesion.actual())));
+    }
+
+    @Override
+    @Permiso("PUBLICIDAD_ANUNCIANTES")
+    public ResponseEntity<ExpedienteDeSocio> declararBeneficiariosFinales(
+            UUID socioId, UUID idempotencyKey, EntradaBeneficiariosFinales e) {
+        Traza.marcarCasoDeUso("CU-143", "beneficiarios");
+        return ResponseEntity.ok(MapeoDeExpedientes.expediente(cargar.getObject()
+                .declararBeneficiarios(socioId, MapeoDeExpedientes.declarados(e), e.getVersion(), sesion.actual())));
+    }
+
+    @Override
+    @Permiso("PUBLICIDAD_ANUNCIANTES")
+    public ResponseEntity<ExpedienteDeSocio> enviarExpedienteARevision(
+            UUID socioId, UUID idempotencyKey, EntradaDeVersion e) {
+        Traza.marcarCasoDeUso("CU-143", "revision");
+        return ResponseEntity.ok(MapeoDeExpedientes.expediente(
+                cargar.getObject().enviarARevision(socioId, e.getVersion(), sesion.actual())));
+    }
+
+    @Override
+    @Permiso("PUBLICIDAD_ANUNCIANTES")
+    public ResponseEntity<ExpedienteDeSocio> designarRepresentanteLegal(
+            UUID socioId, UUID idempotencyKey, EntradaRepresentanteLegal e) {
+        Traza.marcarCasoDeUso("CU-143", "representante");
+        return ResponseEntity.ok(MapeoDeExpedientes.expediente(
+                cargar.getObject().designarRepresentante(socioId, e.getUsuarioId(), e.getCorreo(), sesion.actual())));
+    }
+
+    @Override
+    @Permiso("PUBLICIDAD_ANUNCIANTES")
+    public ResponseEntity<ExpedienteDeSocio> solicitarCribadoDeSocio(UUID socioId, UUID idempotencyKey) {
+        Traza.marcarCasoDeUso("CU-143", "cribado");
+        return ResponseEntity.ok(MapeoDeExpedientes.expediente(
+                cribar.getObject().solicitar(socioId, idempotencyKey.toString(), sesion.actual())));
+    }
+
+    @Override
+    @Permiso("PUBLICIDAD_ANUNCIANTES")
+    public ResponseEntity<ListaDePaquetes> listarPaquetesDeSocio() {
+        Traza.marcarCasoDeUso("CU-165", "listar");
+        return ResponseEntity.ok(MapeoDePaquetes.lista(paquetes.getObject().listar(sesion.actual())));
+    }
+
+    @Override
+    @Permiso("PUBLICIDAD_ANUNCIANTES")
+    public ResponseEntity<Paquete> crearPaqueteDeSocio(UUID idempotencyKey, EntradaPaquete e) {
+        Traza.marcarCasoDeUso("CU-165", "crear");
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(MapeoDePaquetes.paquete(paquetes.getObject()
+                        .crear(MapeoDePaquetes.nuevo(e), idempotencyKey.toString(), sesion.actual())));
+    }
+
+    @Override
+    @Permiso("PUBLICIDAD_ANUNCIANTES")
+    public ResponseEntity<Paquete> editarPaqueteDeSocio(
+            UUID paqueteId, UUID idempotencyKey, EntradaEdicionDePaquete e) {
+        Traza.marcarCasoDeUso("CU-165", "editar");
+        return ResponseEntity.ok(MapeoDePaquetes.paquete(
+                paquetes.getObject().editar(MapeoDePaquetes.editado(paqueteId, e), sesion.actual())));
+    }
+
+    @Override
+    @Permiso("PORTAL_SOCIO")
+    @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
+    public ResponseEntity<PaqueteDelSocio> verPaqueteDelSocio(UUID socioId) {
+        Traza.marcarCasoDeUso("CU-165", "ver");
+        return ResponseEntity.ok(
+                MapeoDePaquetes.delSocio(paquetes.getObject().ver(socioId, sesion.actual(), operador())));
+    }
+
+    @Override
+    @Permiso("PUBLICIDAD_ANUNCIANTES")
+    public ResponseEntity<PaqueteDelSocio> habilitarPaqueteAlSocio(
+            UUID socioId, UUID idempotencyKey, EntradaPaqueteDelSocio e) {
+        Traza.marcarCasoDeUso("CU-165", "habilitar");
+        return ResponseEntity.ok(MapeoDePaquetes.delSocio(paquetes.getObject()
+                .habilitar(socioId, e.getPaqueteId(), e.getMotivo(), idempotencyKey.toString(), sesion.actual())));
+    }
+}
