@@ -10,6 +10,7 @@ import { SelectorSegmentado } from '@aportaya/ui/selector-segmentado/selector-se
 import type { IndicadoresDisponibles } from 'clientes/angular/auditoria'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { agregar, borradorDe, conForma, faltas, mover, nombreDe, quitar, TARJETAS_POR_TABLERO, type Borrador, type Forma } from './armado'
+import { enfocarDisponible, enfocarMovida, enfocarTrasQuitar, siguienteDisponible } from './foco-del-armador'
 import { ListaDeElegidos } from './lista-de-elegidos'
 import { ListaDeDisponibles } from './lista-de-disponibles'
 import { errorParaVista, recursoDisponibles, recursoTableroPropio, TablerosPropios } from '../dominio/tableros-propios'
@@ -100,19 +101,24 @@ export class Armador {
   }
 
   protected agregar(codigo: string): void {
+    const siguiente = siguienteDisponible(this.el.nativeElement, codigo)
     this.borrador.update((b) => agregar(b, codigo))
     this.anuncio.set(this.t.agregado(nombreDe(codigo)))
+    this.alPintar((raiz) => enfocarDisponible(raiz, siguiente))
   }
 
   protected quitar(codigo: string): void {
+    const lugar = this.borrador().tarjetas.findIndex((t) => t.codigo === codigo)
     this.borrador.update((b) => quitar(b, codigo))
     this.anuncio.set(this.t.quitado(nombreDe(codigo)))
+    this.alPintar((raiz) => enfocarTrasQuitar(raiz, lugar))
   }
 
   protected mover(codigo: string, pasos: -1 | 1): void {
     this.borrador.update((b) => mover(b, codigo, pasos))
     const tarjetas = this.borrador().tarjetas
     this.anuncio.set(this.t.movido(nombreDe(codigo), tarjetas.findIndex((t) => t.codigo === codigo) + 1, tarjetas.length))
+    this.alPintar((raiz) => enfocarMovida(raiz, codigo, pasos < 0 ? 'subir' : 'bajar'))
   }
 
   protected forma(codigo: string, forma: Forma): void {
@@ -138,7 +144,11 @@ export class Armador {
 
   /** En el celular el campo queda arriba, fuera de la vista: el foco lleva hasta él y el lector dice qué falta. */
   private irAlNombre(): void {
-    afterNextRender(() => this.el.nativeElement.querySelector<HTMLInputElement>('ap-campo input')?.focus(), { injector: this.inyector })
+    this.alPintar((raiz) => raiz.querySelector<HTMLInputElement>('ap-campo input')?.focus())
+  }
+
+  private alPintar(hacer: (raiz: HTMLElement) => void): void {
+    afterNextRender(() => hacer(this.el.nativeElement), { injector: this.inyector })
   }
 
   protected salir(): void {
