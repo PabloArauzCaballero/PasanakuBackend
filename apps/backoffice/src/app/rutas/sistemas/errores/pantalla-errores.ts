@@ -80,8 +80,8 @@ export class PantallaErrores {
     // «940» tapado a la mitad se lee «9»; un texto cortado se nota.
     { clave: 'veces', titulo: 'Veces', ordenable: true, numerica: true },
     { clave: 'sesiones', titulo: 'Sesiones', ordenable: true, numerica: true },
-    { clave: 'pantalla', titulo: 'Pantalla', ordenable: true, mono: true },
     { clave: 'superficie', titulo: 'Dónde', ordenable: true },
+    { clave: 'pantalla', titulo: 'Pantalla', ordenable: true, mono: true },
     { clave: 'version', titulo: 'Última versión', mono: true },
     { clave: 'ultimaVez', titulo: 'Última vez', ordenable: true },
     { clave: 'acciones' as keyof FilaDeError & string, titulo: 'Acciones', fijaDerecha: true },

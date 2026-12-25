@@ -5980,6 +5980,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Mín: 0",
           "descripcion": "Campo total de la operación"
+        },
+        {
+          "nombre": "descartadosUltimaHora",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Envios descartados por exceso; puede faltar algun error"
         }
       ]
     },
@@ -5993,7 +6000,8 @@
       "items": [
         {}
       ],
-      "total": 0
+      "total": 0,
+      "descartadosUltimaHora": 0
     },
     "decisiones": [
       {

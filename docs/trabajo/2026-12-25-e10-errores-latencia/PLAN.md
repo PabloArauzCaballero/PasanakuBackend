@@ -65,6 +65,12 @@
 | H3.S1.M2 | Reapareció | Resuelto + ocurrencia nueva posterior = `REAPARECIO` | prueba | HECHO |
 | H3.S1.M3 | Pantalla con sus cuatro estados | Carga, datos, vacío y error | Vitest + axe + capturas | HECHO |
 
+### H3.S2 — Lo que pidió R3 al aprobar #995
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S2.M1 | Un solo emisor no deja ciego el registro, y lo descartado se ve | Tope por IP menor que el total; aviso en pantalla | gateway y suites | HECHO |
+| H3.S2.M2 | «Reapareció» no depende del detalle por sesión | Con el detalle lleno o borrado, una versión conocida no reabre | `CU189Test` | HECHO |
+
 ## H4 — Bandeja única de pendientes (PR 4)
 **CA:** Dado un mensaje fallido o una cola trabada, cuando un operador con permiso lo reprocesa con un motivo, entonces se procesa una vez, queda quién y por qué, y repetirlo no duplica el efecto.
 **DoD:** prueba con Kafka real de doble reproceso; matriz de permisos; capturas. CU-191.

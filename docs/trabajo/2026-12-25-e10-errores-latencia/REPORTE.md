@@ -1,4 +1,4 @@
-> **AVANCE: 18 / 26 — 69,2 %.**
+> **AVANCE: 20 / 28 — 71,4 %.**
 
 # Reporte — Errores de los clientes, pendientes y latencia (E10)
 
@@ -18,6 +18,7 @@
 | H2.S2.M2 | La app registra sus errores, sin el mensaje ni la ruta abierta | `test:front` | PASS 1.630 · [salida](./evidencia/h2-app-y-h3.txt) |
 | H2.S2.M3 | Las métricas llegan al Collector del despliegue | recorrido entero | PASS · [salida](./evidencia/h2-recorrido-entero.txt) |
 | H3.S1 | Sistemas › Errores: lista, ficha, cambio de estado con nota y rastro, y «reapareció» solo desde una versión nueva | suites y Playwright | PASS · [salida](./evidencia/h2-app-y-h3.txt) |
+| H3.S2 | Una IP ya no agota el registro (40 por minuto y 120 por hora), la pantalla dice cuánto se descartó, y una versión conocida no hace reaparecer un error | `CU189Test`, `test_generar_gateway.py`, backoffice y Playwright | PASS: auditoria completa, 341 de Sistemas, 1 visual |
 
 ## A medias
 ninguna
@@ -49,6 +50,7 @@ ninguna
 - El guardián `sin-acciones-ajenas.spec.ts` del sitio ahora admite una escritura, con archivo y ruta exactos: el registro de errores.
 
 ## Riesgos residuales
+- El tope por IP se verificó en la configuración generada, no con Kong corriendo. Una red compartida reparte ese tope entre todos.
 - Con la base caída, cada envío ocupa al servidor 30 s antes de fallar. Lo acotan los topes de frecuencia; se revisa en H5.
 - Los códigos compilados abrevian nombres y sin su build no se leen los pasos.
 - Dos fallas de la misma clase en la misma pantalla y archivo quedan en un grupo.
