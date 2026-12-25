@@ -56,7 +56,7 @@ class BorradorOnboardingRepositorioTest {
                 "INSERT INTO identidad.usuario (id, codigo_publico, nombres, apellidos, telefono_e164, correo, fecha_nacimiento, estado, nivel_kyc, idioma, zona_horaria, fecha_registro) VALUES (?, ?, 'Incompleto', 'KYC', ?, ?, DATE '1995-01-01', 'INCOMPLETO_KYC', 'BASICO', 'es', 'America/La_Paz', now())",
                 id,
                 "AY-" + id.toString().substring(0, 8),
-                "+59178" + id.toString().substring(0, 6),
+                TelefonosDePrueba.unico(),
                 correo));
         return correo;
     }
