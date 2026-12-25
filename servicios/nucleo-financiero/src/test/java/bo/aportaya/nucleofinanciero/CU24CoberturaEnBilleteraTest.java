@@ -42,7 +42,7 @@ class CU24CoberturaEnBilleteraTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("cuota, cobertura, entrega y reembolso: billetera y mayor quedan en cero y el reembolso no se paga")
+    @DisplayName("cuadre: cuota, cobertura, entrega y reembolso: billetera y mayor quedan en cero y el reembolso no se paga")
     void cuotaCoberturaEntregaReembolso() {
         var a = aporte("1000.00");
         var cobro = cobrado(a, "450.00");
@@ -71,7 +71,7 @@ class CU24CoberturaEnBilleteraTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("la entrega llega antes que la cobertura: espera sin dejar rastro, y el reintento entra")
+    @DisplayName("fuera de orden: la entrega llega antes que la cobertura: espera sin dejar rastro, y el reintento entra")
     void enOrdenInverso() {
         var a = grupoConFaltante();
         UUID id = UUID.randomUUID();
@@ -88,7 +88,7 @@ class CU24CoberturaEnBilleteraTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("un fondo sin plata no cubre: no queda ni asiento ni movimiento")
+    @DisplayName("rechaza: un fondo sin plata no cubre: no queda ni asiento ni movimiento")
     void fondoSinPlata() {
         var a = conPozo("450.00");
         UUID id = UUID.randomUUID();
@@ -98,7 +98,7 @@ class CU24CoberturaEnBilleteraTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("el trabajo completa primero la cobertura vieja y despues la entrega que dependia de ella")
+    @DisplayName("cuadre: el trabajo completa primero la cobertura vieja y despues la entrega que dependia de ella")
     void completaLasViejasEnOrden() {
         var a = grupoConFaltante();
         // La entrega se asento antes que la cobertura: por numero de asiento iria primero.

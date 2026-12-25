@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 class CU24EntregaEnBilleteraTest extends BaseDeEntregas {
 
     @Test
-    @DisplayName("cuota, entrega y reembolso: el reembolso no se paga con la plata que ya se entrego")
+    @DisplayName("rechaza: cuota, entrega y reembolso: el reembolso no se paga con la plata que ya se entrego")
     void elReembolsoNoUsaPlataEntregada() {
         var a = aporte("1000.00");
         var cobro = cobrado(a, "500.00");
@@ -37,7 +37,7 @@ class CU24EntregaEnBilleteraTest extends BaseDeEntregas {
 
     @Test
     @DisplayName(
-            "billetera y mayor bajan lo mismo, enlazados; el mismo evento, u otro por la misma entrega, no repite nada")
+            "cuadre: billetera y mayor bajan lo mismo, enlazados; el mismo evento, u otro por la misma entrega, no repite nada")
     void unaSolaVez() {
         var a = conPozo("500.00");
         UUID id = UUID.randomUUID();
@@ -63,7 +63,7 @@ class CU24EntregaEnBilleteraTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("entrega que repone el fondo: el grupo baja la bolsa entera y el fondo sube su parte")
+    @DisplayName("cuadre: entrega que repone el fondo: el grupo baja la bolsa entera y el fondo sube su parte")
     void conReposicionDelFondo() {
         var a = conPozo("500.00");
         entregar(entrega(UUID.randomUUID(), a.grupo(), "450.00", "50.00"));
@@ -76,7 +76,7 @@ class CU24EntregaEnBilleteraTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("si la cuota todavia no llego, no queda ni asiento ni movimiento; al llegar, el reintento entra")
+    @DisplayName("fuera de orden: si la cuota todavia no llego, no queda ni asiento ni movimiento; al llegar, el reintento entra")
     void sinPozoTodavia() {
         var a = aporte("1000.00");
         UUID id = UUID.randomUUID();
@@ -94,7 +94,7 @@ class CU24EntregaEnBilleteraTest extends BaseDeEntregas {
 
     @Test
     @DisplayName(
-            "entrega vieja, con asiento y sin movimiento: se completa una vez, enlazada a su asiento, sin asiento nuevo")
+            "cuadre: entrega vieja, con asiento y sin movimiento: se completa una vez, enlazada a su asiento, sin asiento nuevo")
     void completaLasViejas() {
         var a = conPozo("500.00");
         UUID id = UUID.randomUUID();
@@ -118,7 +118,7 @@ class CU24EntregaEnBilleteraTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("una entrega cuyo asiento apunta al movimiento, y no a la entrega, no se toma por faltante")
+    @DisplayName("rechaza: una entrega cuyo asiento apunta al movimiento, y no a la entrega, no se toma por faltante")
     void conOtroEnlace() {
         var a = conPozo("500.00");
         var hecha = entregar(entrega(UUID.randomUUID(), a.grupo(), "100.00", "0.00"));
@@ -131,7 +131,7 @@ class CU24EntregaEnBilleteraTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("evento viejo sin grupo: se asienta igual y no se adivina la billetera")
+    @DisplayName("cuadre: evento viejo sin grupo: se asienta igual y no se adivina la billetera")
     void sinGrupo() {
         UUID id = UUID.randomUUID();
         assertThat(entregar(entrega(id, null, "10.00", "0.00")).resultado()).isEqualTo(Resultado.SIN_GRUPO);
@@ -162,7 +162,7 @@ class CU24EntregaEnBilleteraTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("la base no admite una segunda salida por la misma entrega, aunque la clave sea otra")
+    @DisplayName("rechaza: la base no admite una segunda salida por la misma entrega, aunque la clave sea otra")
     void laBaseLoSostiene() {
         var a = conPozo("500.00");
         UUID id = UUID.randomUUID();
