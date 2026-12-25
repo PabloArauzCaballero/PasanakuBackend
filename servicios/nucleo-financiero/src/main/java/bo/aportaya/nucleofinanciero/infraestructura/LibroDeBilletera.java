@@ -74,10 +74,21 @@ public class LibroDeBilletera {
                 ahora);
     }
 
-    /** A que grupo pertenece la transaccion y con que asiento del mayor quedo asentada (ambos opcionales). */
-    public record Vinculos(Optional<UUID> grupoId, Optional<UUID> asientoId) {
+    /**
+     * A que grupo pertenece la transaccion, con que asiento del mayor quedo asentada y, si es un rescate, de que orden de
+     * inversion sale (R-BIL-39). Todos opcionales.
+     */
+    public record Vinculos(Optional<UUID> grupoId, Optional<UUID> asientoId, Optional<UUID> ordenInversionId) {
+        public Vinculos(Optional<UUID> grupoId, Optional<UUID> asientoId) {
+            this(grupoId, asientoId, Optional.empty());
+        }
+
         public static Vinculos ninguno() {
             return new Vinculos(Optional.empty(), Optional.empty());
+        }
+
+        public static Vinculos deInversion(UUID ordenInversionId) {
+            return new Vinculos(Optional.empty(), Optional.empty(), Optional.of(ordenInversionId));
         }
     }
 
@@ -143,6 +154,9 @@ public class LibroDeBilletera {
                         vinculos.asientoId().orElse(null))
                 .set(DSL.field("origen_tipo", String.class), origenTipo)
                 .set(DSL.field("origen_id", UUID.class), origenId)
+                .set(
+                        DSL.field("orden_inversion_id", UUID.class),
+                        vinculos.ordenInversionId().orElse(null))
                 .set(DSL.field("canal", String.class), canal)
                 .set(DSL.field("iniciada_por", UUID.class), iniciadaPor.orElse(null))
                 .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)

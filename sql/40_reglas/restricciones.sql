@@ -797,6 +797,46 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_obligacion_aliados_moneda
   ON cuenta_billetera (moneda)
   WHERE tipo = 'OBLIGACION_ALIADOS' AND estado <> 'CERRADA';
 
+-- R-BIL-39 · el rescate de una inversion sale del capital de ESA inversion
+--
+-- La custodia es una sola cuenta por moneda (R-BIL-25): su saldo es de todos los que invirtieron. Comparar el rescate
+-- contra ese total deja que la ganancia de una persona, que el aliado todavia no entrego, se pague con el capital de otra.
+-- La orden de inversion es el `origen_id` de la transaccion INVERSION. El candado consultivo es por orden: dos rescates
+-- simultaneos de la misma se turnan y cada uno ve lo que acredito el otro. Tambien se mira al reversar una inversion.
+CREATE OR REPLACE FUNCTION fn_bil_rescate_dentro_del_capital() RETURNS trigger AS $$
+DECLARE
+  v_orden UUID;
+  v_capital NUMERIC;
+  v_rescatado NUMERIC;
+BEGIN
+  v_orden := CASE WHEN NEW.tipo = 'INVERSION' THEN NEW.origen_id ELSE NEW.orden_inversion_id END;
+  IF v_orden IS NULL THEN
+    -- Los rescates anteriores a esta regla no dicen su orden: se pueden reversar, no crear.
+    IF TG_OP = 'INSERT' THEN
+      RAISE EXCEPTION 'R-BIL-39: el rescate % no dice de que orden de inversion sale', NEW.id;
+    END IF;
+    RETURN NULL;
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended('orden_inversion:' || v_orden::text, 0));
+  SELECT COALESCE(SUM(monto_total) FILTER (WHERE tipo = 'INVERSION'), 0),
+         COALESCE(SUM(monto_total) FILTER (WHERE tipo = 'RESCATE_INVERSION'), 0)
+    INTO v_capital, v_rescatado
+    FROM transaccion_billetera
+   WHERE estado = 'APLICADA' AND moneda = NEW.moneda
+     AND ((tipo = 'INVERSION' AND origen_id = v_orden)
+       OR (tipo = 'RESCATE_INVERSION' AND orden_inversion_id = v_orden));
+  IF v_rescatado > v_capital THEN
+    RAISE EXCEPTION 'R-BIL-39: la orden de inversion % tiene % de capital y se rescatarian %', v_orden, v_capital, v_rescatado;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_transaccion_rescate_dentro_del_capital ON transaccion_billetera;
+CREATE TRIGGER tg_transaccion_rescate_dentro_del_capital
+  AFTER INSERT OR UPDATE OF estado ON transaccion_billetera
+  FOR EACH ROW WHEN (NEW.tipo IN ('INVERSION', 'RESCATE_INVERSION'))
+  EXECUTE FUNCTION fn_bil_rescate_dentro_del_capital();
+
 -- R-BIL-26 · una retencion de inversion o de compra nombra lo que la motiva
 ALTER TABLE retencion_saldo DROP CONSTRAINT IF EXISTS ck_retencion_referencia_motivo;
 ALTER TABLE retencion_saldo

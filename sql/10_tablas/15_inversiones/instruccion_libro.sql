@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS inversiones.instruccion_libro (
   aplicada_en                        TIMESTAMPTZ,
   CONSTRAINT pk_instruccion_libro PRIMARY KEY (id),
   CONSTRAINT ck_instruccion_libro_origen_tipo CHECK (origen_tipo IN ('ORDEN', 'RESCATE')),
-  CONSTRAINT ck_instruccion_libro_tipo CHECK (tipo IN ('RETENER', 'LIBERAR', 'DEBITAR', 'ACREDITAR')),
+  CONSTRAINT ck_instruccion_libro_tipo CHECK (tipo IN ('RETENER', 'LIBERAR', 'DEBITAR', 'ACREDITAR', 'RENDIR')),
   CONSTRAINT ck_instruccion_libro_monto CHECK (monto > 0),
   CONSTRAINT ck_instruccion_libro_estado CHECK (estado IN ('PENDIENTE', 'APLICADA', 'FALLIDA'))
 );
@@ -28,7 +28,7 @@ COMMENT ON TABLE inversiones.instruccion_libro IS 'Módulo 15 — Inversiones vo
 COMMENT ON COLUMN inversiones.instruccion_libro.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN inversiones.instruccion_libro.origen_tipo IS 'CK: ORDEN | RESCATE, IDX';
 COMMENT ON COLUMN inversiones.instruccion_libro.origen_id IS 'IDX, polimorfica';
-COMMENT ON COLUMN inversiones.instruccion_libro.tipo IS 'CK: RETENER | LIBERAR | DEBITAR | ACREDITAR';
+COMMENT ON COLUMN inversiones.instruccion_libro.tipo IS 'CK: RETENER | LIBERAR | DEBITAR | ACREDITAR | RENDIR';
 COMMENT ON COLUMN inversiones.instruccion_libro.monto IS 'CK: > 0';
 COMMENT ON COLUMN inversiones.instruccion_libro.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 COMMENT ON COLUMN inversiones.instruccion_libro.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';

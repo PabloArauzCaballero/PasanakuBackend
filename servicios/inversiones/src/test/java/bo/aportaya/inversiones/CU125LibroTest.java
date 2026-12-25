@@ -68,7 +68,7 @@ class CU125LibroTest extends BaseDeLiquidacion {
     // ------------------------------------------------------------------ rescate demorado y libro
     @Test
     @DisplayName(
-            "Dado un rescate demorado · Cuando el aliado confirma mas tarde · Entonces estuvo PENDIENTE hasta confirmar, despues liquida, descuenta las cuotas y acredita una sola vez")
+            "Dado un rescate demorado · Cuando el aliado confirma mas tarde · Entonces estuvo PENDIENTE hasta confirmar, despues liquida, descuenta las cuotas y acredita el capital una sola vez; el rendimiento queda pendiente")
     void rescateDemoradoDePuntaAPunta() {
         conSaldo("20000.00");
         UUID posicion = fondo("1000.00", "100.000000");
@@ -88,22 +88,25 @@ class CU125LibroTest extends BaseDeLiquidacion {
 
         // A mano: 4 x 102 = 408,00 ; costo liberado 1000 x 4 / 10 = 400,00 ; ganancia 8,00 ; exito (102-100) x 4 x 10 %
         // = 0,80
-        assertThat(liquidado.estado()).isEqualTo("LIQUIDADO");
-        assertThat(otraVez.estado()).isEqualTo("LIQUIDADO");
+        assertThat(liquidado.estado()).isEqualTo("POR_ACREDITAR");
+        assertThat(otraVez.estado()).isEqualTo("POR_ACREDITAR");
+        assertThat(otraVez.mensaje()).contains("Bs 400.00 de tu capital").contains("Bs 7.20 de rendimiento");
         var d = liquidacion(posicion).d();
         assertThat(d.principal()).isEqualByComparingTo("400.00");
         assertThat(d.interes()).isEqualByComparingTo("8.00");
         assertThat(d.comision()).isEqualByComparingTo("0.80");
         assertThat(d.neto()).isEqualByComparingTo("407.20");
-        assertThat(libro.total(cuenta)).isEqualByComparingTo("19407.20");
+        assertThat(libro.total(cuenta)).isEqualByComparingTo("19400.00");
+        assertThat(rendimientoPendiente(pendiente.rescateId())).isEqualByComparingTo("7.20");
         assertThat(libro.veces("ACREDITAR:" + pendiente.rescateId())).isEqualTo(1);
         assertThat(dslFixtura
                         .fetchOne("select cuotas from inversiones.posicion_inversion where id = ?", posicion)
                         .get(0, BigDecimal.class))
                 .isEqualByComparingTo("6.000000");
         assertThat(costoBase(posicion)).isEqualByComparingTo("600.00");
-        // Cuadre DESDE el mayor: el efecto neto sobre la billetera es el que dicen los comprobantes.
-        assertThat(efectoNetoSegunElMayor())
+        // Cuadre DESDE el mayor: el efecto neto sobre la billetera es el que dicen los comprobantes
+        // menos el rendimiento que todavia no llego.
+        assertThat(efectoNetoSegunElMayor().subtract(rendimientoPendiente(pendiente.rescateId())))
                 .isEqualByComparingTo(libro.total(cuenta).subtract(new BigDecimal("20000.00")));
     }
 
@@ -166,7 +169,7 @@ class CU125LibroTest extends BaseDeLiquidacion {
         UUID posicion = posicionConfirmada(PRODUCTO_DPF, "10000.00");
         AHORA.set(LUNES.plusSeconds(180L * 86400));
         aliado.liquidacionDpf("197.26", "19.73", 180);
-        cu124.solicitar(pedir(posicion, null), ctx);
+        VistaRescate r = cu124.solicitar(pedir(posicion, null), ctx);
 
         List<VistaComprobante> lista = cu123.comprobantes(posicion, ctx);
 
@@ -179,7 +182,10 @@ class CU125LibroTest extends BaseDeLiquidacion {
             assertThat(c.origen()).isEqualTo("SINTETICO");
         }
         assertThat(efectoNetoSegunElMayor()).isEqualByComparingTo("177.53");
-        assertThat(libro.total(cuenta).subtract(new BigDecimal("20000.00"))).isEqualByComparingTo("177.53");
+        assertThat(libro.total(cuenta))
+                .as("volvio el capital, ni un centavo mas")
+                .isEqualByComparingTo("20000.00");
+        assertThat(rendimientoPendiente(r.rescateId())).isEqualByComparingTo("177.53");
     }
 
     @Test

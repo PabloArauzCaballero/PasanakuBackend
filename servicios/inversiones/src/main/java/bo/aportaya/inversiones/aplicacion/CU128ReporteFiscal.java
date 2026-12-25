@@ -18,6 +18,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -141,14 +142,15 @@ public class CU128ReporteFiscal {
         OffsetDateTime fin = hasta.plusDays(1).atStartOfDay(Reloj.ZONA).toOffsetDateTime();
         return tx.en(() -> datos.conContexto(ctx, dsl -> {
             List<Comprobante> lista = comprobantes.delTitular(dsl, ctx.usuarioId(), inicio, fin);
-            Map<UUID, Instruccion> delLibro =
+            Map<UUID, EnElLibro> delLibro =
                     instrucciones
                             .deOrigenes(
                                     dsl,
                                     lista.stream().map(Comprobante::origenId).toList())
                             .stream()
-                            .filter(i -> "DEBITAR".equals(i.tipo()) || "ACREDITAR".equals(i.tipo()))
-                            .collect(Collectors.toMap(Instruccion::origenId, i -> i, (a, b) -> a));
+                            .filter(i ->
+                                    Set.of("DEBITAR", "ACREDITAR", "RENDIR").contains(i.tipo()))
+                            .collect(Collectors.toMap(Instruccion::origenId, EnElLibro::de, EnElLibro::junto));
             Map<UUID, String> codigos = new HashMap<>();
             List<Linea> lineas = lista.stream()
                     .map(c -> linea(c, delLibro.get(c.origenId()), codigoDe(dsl, c.posicionId(), codigos)))
@@ -173,7 +175,22 @@ public class CU128ReporteFiscal {
                 .orElse("?"));
     }
 
-    private static Linea linea(Comprobante c, Instruccion i, String codigo) {
+    /**
+     * Lo que el libro hizo por UN comprobante. Un rescate con ganancia tiene dos instrucciones (capital y rendimiento): se
+     * informa como aplicado solo lo aplicado, y la linea sigue pendiente mientras falte una.
+     */
+    private record EnElLibro(String estado, BigDecimal aplicado) {
+
+        static EnElLibro de(Instruccion i) {
+            return new EnElLibro(i.estado(), "APLICADA".equals(i.estado()) ? i.monto() : BigDecimal.ZERO.setScale(2));
+        }
+
+        EnElLibro junto(EnElLibro otra) {
+            return new EnElLibro("APLICADA".equals(estado) ? otra.estado : estado, aplicado.add(otra.aplicado));
+        }
+    }
+
+    private static Linea linea(Comprobante c, EnElLibro i, String codigo) {
         var d = c.d();
         BigDecimal esperado = "SUSCRIPCION".equals(c.tipo()) ? d.principal() : d.neto();
         String estado;
@@ -181,7 +198,7 @@ public class CU128ReporteFiscal {
             estado = SIN_INSTRUCCION;
         } else if ("PENDIENTE".equals(i.estado())) {
             estado = PENDIENTE_EN_LIBRO;
-        } else if ("APLICADA".equals(i.estado()) && i.monto().compareTo(esperado) == 0) {
+        } else if ("APLICADA".equals(i.estado()) && i.aplicado().compareTo(esperado) == 0) {
             estado = CONCILIADA;
         } else {
             estado = DIFERENCIA;
@@ -208,7 +225,7 @@ public class CU128ReporteFiscal {
             LocalDate hasta,
             List<Linea> lineas,
             List<Comprobante> lista,
-            Map<UUID, Instruccion> delLibro,
+            Map<UUID, EnElLibro> delLibro,
             int discrepancias) {
         Map<String, List<Comprobante>> porMoneda =
                 new TreeMap<>(lista.stream().collect(Collectors.groupingBy(Comprobante::moneda)));
@@ -248,8 +265,7 @@ public class CU128ReporteFiscal {
     }
 
     /** Los totales de comprobantes de UNA sola moneda: quien llama ya los agrupo. */
-    private static TotalesPorMoneda sumar(
-            String moneda, List<Comprobante> deUnaMoneda, Map<UUID, Instruccion> delLibro) {
+    private static TotalesPorMoneda sumar(String moneda, List<Comprobante> deUnaMoneda, Map<UUID, EnElLibro> delLibro) {
         BigDecimal cero = BigDecimal.ZERO.setScale(2);
         BigDecimal suscrito = cero;
         BigDecimal devuelto = cero;
@@ -262,11 +278,11 @@ public class CU128ReporteFiscal {
         BigDecimal acreditadoEnLibro = cero;
         for (Comprobante c : deUnaMoneda) {
             var d = c.d();
-            Instruccion i = delLibro.get(c.origenId());
-            boolean aplicada = i != null && "APLICADA".equals(i.estado());
+            EnElLibro i = delLibro.get(c.origenId());
+            BigDecimal aplicado = i == null ? cero : i.aplicado();
             if ("SUSCRIPCION".equals(c.tipo())) {
                 suscrito = suscrito.add(d.principal());
-                debitadoEnLibro = aplicada ? debitadoEnLibro.add(i.monto()) : debitadoEnLibro;
+                debitadoEnLibro = debitadoEnLibro.add(aplicado);
             } else {
                 devuelto = devuelto.add(d.principal());
                 interes = interes.add(d.interes());
@@ -274,7 +290,7 @@ public class CU128ReporteFiscal {
                 comision = comision.add(d.comision());
                 perdida = perdida.add(d.perdidaRealizada());
                 acreditado = acreditado.add(d.neto());
-                acreditadoEnLibro = aplicada ? acreditadoEnLibro.add(i.monto()) : acreditadoEnLibro;
+                acreditadoEnLibro = acreditadoEnLibro.add(aplicado);
             }
         }
         return new TotalesPorMoneda(

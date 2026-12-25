@@ -105,6 +105,8 @@ export const ErroresCU12 = {
   REPARTO_NO_VERIFICABLE: 'AP-CU12-14',
   SEGUNDO_FACTOR_REQUERIDO: 'AP-CU12-15',
   SEGUNDO_FACTOR_INVALIDO: 'AP-CU12-16',
+  INVERSION_NO_IDENTIFICADA: 'AP-CU12-17',
+  EXCEDE_EL_CAPITAL: 'AP-CU12-18',
 } as const
 ```
 
@@ -117,6 +119,8 @@ export const ErroresCU12 = {
 | `P2P_NO_HABILITADO` | La política de la cuenta no permite transferencias |
 | `CLAVE_DE_OTRO_RESCATE` | La clave, o el rescate, ya identifica otro importe o destino |
 | `CUSTODIA_NO_CONFIGURADA` | No hay custodia de inversión activa en esa moneda |
+| `INVERSION_NO_IDENTIFICADA` | El rescate no dice de qué orden de inversión sale, o esa orden no es del titular que cobra |
+| `EXCEDE_EL_CAPITAL` | El importe supera lo que queda en la custodia del capital de **esa** orden (`R-BIL-39`): la diferencia sería capital de otra persona |
 | `SOLO_SERVICIO` | Acreditar un rescate lo hace la identidad de servicio de inversiones, nunca el titular que lo espera |
 | `QR_YA_USADO` | El QR dinámico ya se pagó |
 | `QR_INTEROPERABLE_NO_HABILITADO` | El QR es de otro sistema de pagos: no se procesa |
@@ -215,6 +219,12 @@ Cuando se intenta transferir Bs 500
 Entonces se rechaza con AP-CU12-01 porque manda el libro
 
 # Rescate de una inversión (lo pide el servicio de inversiones)
+
+Dadas dos personas con 1000 invertidos cada una
+Cuando se rescatan 1005,63 de la primera
+Entonces se rechaza con AP-CU12-18
+Y cada una cobra sus 1000
+
 Dada una custodia de inversión con fondos suficientes
 Cuando el servicio de inversiones acredita un rescate de Bs 300 al titular
 Entonces el titular recibe Bs 300 y la custodia baja Bs 300
