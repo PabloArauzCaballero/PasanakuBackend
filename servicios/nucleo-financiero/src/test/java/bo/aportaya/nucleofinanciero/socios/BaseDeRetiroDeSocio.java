@@ -217,6 +217,7 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 new BanderaDeRetirosDeSocio(habilitados),
                 new ConfirmacionDeRetiroDeSocio(
                         factor,
+                        new CuentaBilleteraRepositorio(),
                         new OrdenRetiroRepositorio(),
                         new EvidenciaMfaConsumidaRepositorio(),
                         Reloj.delSistema(),

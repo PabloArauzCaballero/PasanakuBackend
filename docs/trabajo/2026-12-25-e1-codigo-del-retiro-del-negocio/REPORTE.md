@@ -1,4 +1,4 @@
-> **AVANCE: 5 / 5 — 100 %.**
+> **AVANCE: 6 / 6 — 100 %.**
 
 # Reporte — El código del retiro del negocio vale solo para ese retiro
 
@@ -12,6 +12,7 @@
 | H1.S1.M2 | Se gasta con la orden. Si el retiro se rechaza, el mismo código sirve después; usado, no sirve para otro; dos envíos a la vez dan la misma orden | `*CU149RetiroConfirmado*` | PASS |
 | H1.S1.M3 | Apagada la exigencia, vale uno sin ligar, nunca uno de otro retiro. Fuera de un perfil de prueba no arranca | `*CU149RetiroConfirmado*`, `*ArranqueSimulaciones*` | PASS |
 | H1.S1.M4 | El contrato dice con qué se arma la `ligadura` | `verificar_criterios.py` y los demás | rc=0 |
+| H1.S1.M6 | Los envíos de la misma clave a la vez, unos con el código bueno y otros con uno malo, ya no se traban. Sin el arreglo, en persona alguno recibía AP-BD-05 y en negocio la base cortaba la transacción ([evidencia/rojo-la-traba.txt](./evidencia/rojo-la-traba.txt)) | `*CU149RetiroConfirmado*`, `*CU11RetiroSimultaneo*` | PASS |
 | H1.S1.M5 | Regresión de `nucleo-financiero` y barrido del repo | cinco corredores, `testBarrido` | 0 fallas |
 
 ## A medias
@@ -43,6 +44,8 @@ ninguna de este plan. Fuera de él: el portal (E9), y después `SOCIOS_RETIRO_EX
 - El recorrido por HTTP con `identidad` real y el portal. El emisor de las pruebas es un doble que firma de verdad.
 
 ## Desvíos del plan
+- M6 salió de la revisión de R5: se tomaba la clave antes que la billetera, al revés que CU-11. Alcanzaba también al retiro de una persona, que ya estaba en `dev`.
+- La rama trae #1095, a pedido de F1, para correr un solo CI.
 - La guardia de producción mira también el interruptor equivalente del retiro de una persona (`aportaya.retiro.exigir-step-up-ligado`), que existía sin control.
 
 ## Riesgos residuales y deuda

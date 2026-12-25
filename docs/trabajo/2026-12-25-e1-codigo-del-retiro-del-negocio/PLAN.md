@@ -30,4 +30,5 @@
 | H1.S1.M2 | Gastarla una vez, con el retiro | Rechazado por saldo, el mismo código sirve; usado, no sirve para otro; repetir la clave devuelve la orden | `*CU149RetiroConfirmado*` | HECHO |
 | H1.S1.M3 | Convivencia y guardia | Apagada admite sin ligar; en producción no arranca | `*CU149RetiroConfirmado*`, `*ArranqueProduccion*` | HECHO |
 | H1.S1.M4 | Contrato y configuración | El contrato dice cómo se arma | `verificar_criterios.py` | HECHO |
+| H1.S1.M6 | Que envíos de la misma clave no se traben (P2 de R5), en negocio y en persona | A la vez, unos con el código bueno y otros con uno malo: una orden y ningún error de la base | `*CU149RetiroConfirmado*`, `*CU11RetiroSimultaneo*` | HECHO |
 | H1.S1.M5 | Regresión | 0 fallas | cinco corredores y `testBarrido` | HECHO |

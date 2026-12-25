@@ -16,3 +16,14 @@ verificar_criterios rc=0
 verificar_matriz_negativa rc=0
 verificar_narrativas rc=0
 verificar_rol_real rc=0
+
+== Union con #1095 (6cf8c70c6, con dev fe36bf9ca) y arreglo de la traba ==
+$ nucleo-financiero: check webTest integrationTest contractTest; y testBarrido del repo
+BUILD SUCCESSFUL in 10m 17s
+  CU11RetiroSimultaneoTest: 13 pruebas, 0 fallas
+  CU149RetiroConfirmadoTest: 7 pruebas, 0 fallas
+nucleo-financiero/build/test-results/test -> 172 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 189 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/integrationTest -> 956 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/contractTest -> 16 pruebas, 0 fallas, 0 omitidas
+sin el arreglo: rojo-la-traba.txt
