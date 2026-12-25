@@ -109,6 +109,8 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
         await enDuda.borrar(publicacionId);
         _confirmada = null;
       }
+      // Salió de la pantalla mientras se compraba: ya quedó anotado lo que hacía falta.
+      if (!ref.mounted) return;
       // Repetir una clave devuelve la compra anterior con 201, sea cual sea su estado: un 201 no
       // quiere decir que se compró.
       final noSeCompro = mensajeSiNoSeCompro(compra.estado);
@@ -130,6 +132,7 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
         _confirmada = null;
         await enDuda.borrar(publicacionId);
       }
+      if (!ref.mounted) return;
       if (salio) ref.invalidate(misComprasProvider);
       state = AsyncError(
         salio ? falloAlComprar(e) : errorDeLaTienda(e),

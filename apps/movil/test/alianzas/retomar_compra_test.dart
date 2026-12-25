@@ -1,11 +1,13 @@
 import 'dart:convert';
 
+import 'package:aportaya_movil/pantallas/alianzas/dominio/compra_en_duda.dart';
 import 'package:aportaya_movil/pantallas/alianzas/dominio/confirmacion_de_compra.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../comun.dart';
 import 'doble_de_la_tienda.dart';
@@ -144,10 +146,12 @@ void main() {
   late AlmacenEnMemoria almacen;
   late Sesion sesion;
   var evidencias = 0;
+  var pasaron = Duration.zero;
 
   setUp(() async {
     almacen = AlmacenEnMemoria();
     evidencias = 0;
+    pasaron = Duration.zero;
     String parte(Object o) =>
         base64Url.encode(utf8.encode(jsonEncode(o))).replaceAll('=', '');
     sesion = Sesion(AlmacenEnMemoria(), DateTime.now);
@@ -177,6 +181,13 @@ void main() {
       almacen: almacen,
       sesionAbierta: sesion,
       extra: <Override>[
+        comprasEnDudaProvider.overrideWithValue(
+          ComprasEnDuda(
+            almacen,
+            sesion.usuarioId,
+            () => DateTime.now().add(pasaron),
+          ),
+        ),
         confirmacionDeCompraProvider.overrideWithValue(
           (_, _, _) async => 'evidencia-${++evidencias}',
         ),
@@ -227,6 +238,7 @@ void main() {
       expect(servidor.claves.toSet(), hasLength(1));
       expect(servidor.compras, hasLength(1));
 
+      pasaron = const Duration(minutes: 2);
       await t.tap(find.byKey(const ValueKey('compra-ver-mis-compras')));
       await asentar(t);
       expect(find.text('Compra sintética 1'), findsOneWidget);
@@ -307,6 +319,45 @@ void main() {
     },
   );
 
+  testWidgets(
+    'límite: verlas enseguida no suelta la clave: el pedido puede estar viajando',
+    (t) async {
+      final servidor = _Servidor(cuentaLaEvidencia: true)..cortar = true;
+      await abrir(t, servidor);
+      await comprar(t);
+      await abrir(t, servidor);
+      await comprar(t);
+      await t.tap(find.byKey(const ValueKey('compra-ver-mis-compras')));
+      await asentar(t);
+      await abrir(t, servidor);
+      await comprar(t);
+      expect(servidor.claves.toSet(), hasLength(1));
+      expect(servidor.compras, hasLength(1));
+    },
+  );
+
+  testWidgets(
+    'inválido: salir de la hoja mientras espera no rompe y guarda la clave',
+    (t) async {
+      final servidor = _Servidor()..enProceso = 1000;
+      await abrir(t, servidor);
+      await t.tap(find.byKey(const ValueKey('tienda-comprar')));
+      await asentar(t);
+      await t.tap(find.text('Comprar por Bs 85,00'));
+      await t.pump(const Duration(seconds: 2));
+      GoRouter.of(
+        t.element(find.byKey(const ValueKey('compra-terminando'))),
+      ).go('/pasanaku/mi-estado');
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(seconds: 1));
+      }
+      expect(t.takeException(), isNull);
+      expect(find.text('mis grupos'), findsOneWidget);
+      expect(servidor.claves.length, lessThanOrEqualTo(2));
+      expect(await almacen.leer('compra.en-duda.${idDe(1)}'), isNotNull);
+    },
+  );
+
   testWidgets('inválido: si «Mis compras» no carga, la clave no se suelta', (
     t,
   ) async {
@@ -316,6 +367,7 @@ void main() {
     await abrir(t, servidor);
     await comprar(t);
     servidor.sinLista = true;
+    pasaron = const Duration(minutes: 2);
     await t.tap(find.byKey(const ValueKey('compra-ver-mis-compras')));
     await asentar(t);
     await abrir(t, servidor);

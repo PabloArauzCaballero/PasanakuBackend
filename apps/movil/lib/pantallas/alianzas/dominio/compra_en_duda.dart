@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../dominio/duda_anterior.dart' show margenDeUnPedidoEnCamino;
 import '../../../dominio/puertos/almacen_seguro.dart';
 import '../../../proveedores/idempotencia.dart' show respuestaDelRechazo;
 import '../../../proveedores/sesion.dart';
@@ -69,6 +70,15 @@ class ComprasEnDuda {
     if ((await leer(publicacionId))?.clave != clave) return null;
     final crudo = await _almacen.leer(_llave(publicacionId));
     return DateTime.parse((jsonDecode(crudo!) as Map)['desde'] as String);
+  }
+
+  /// Si se mandó hace tan poco que el pedido todavía puede estar viajando.
+  Future<bool> recienMandada(String publicacionId) async {
+    final compra = await leer(publicacionId);
+    if (compra == null) return false;
+    final desde = await _desde(publicacionId, compra.clave);
+    return desde == null ||
+        _ahora().difference(desde) < margenDeUnPedidoEnCamino;
   }
 
   Future<void> borrar(String publicacionId) async {
