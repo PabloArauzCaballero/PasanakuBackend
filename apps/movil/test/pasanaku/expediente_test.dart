@@ -18,8 +18,8 @@ import '../alianzas/doble_de_la_tienda.dart' show rechazo, responderSegun;
 import '../comun.dart';
 import 'expediente_de_ejemplo.dart';
 
-/// Condición 66 · ver el caso, contar qué pasó y pedir otra revisión. DOBLE del contrato propuesto de
-/// garantia; los datos son SINTÉTICOS.
+/// Condición 66 · ver el caso, contar qué pasó y pedir otra revisión. DOBLE del contrato de garantia
+/// 5.1; los datos son SINTÉTICOS.
 void main() {
   late Dio dio;
   late List<RequestOptions> envios;
@@ -130,11 +130,8 @@ void main() {
       await montar(t);
       expect(find.text('Una cuota figura sin pagar'), findsOneWidget);
       expect(find.textContaining('200,00'), findsWidgets);
-      expect(
-        find.textContaining('30 dic 2026, 10:00 (La Paz)'),
-        findsOneWidget,
-      );
-      expect(find.text('Faltan 5 días'), findsOneWidget);
+      expect(find.textContaining('4 ene 2027, 23:59 (La Paz)'), findsOneWidget);
+      expect(find.text('Faltan 10 días'), findsOneWidget);
       expect(find.text('Cuota del periodo 3 sin registrar'), findsOneWidget);
       expect(find.text('Caso EXP-SINT-0001'), findsOneWidget);
       expect(llave('caso-responder'), findsOneWidget);
@@ -175,6 +172,18 @@ void main() {
       expect(find.text('Pagué el lunes por transferencia'), findsOneWidget);
       expect(find.text('No figura el pago en el extracto'), findsOneWidget);
     });
+
+    for (final situacion in ['EN_PLAZO_DE_DESCARGO', 'EN_PLAZO_DE_APELACION']) {
+      testWidgets('límite: $situacion sin fecha todavía, igual se escribe', (
+        t,
+      ) async {
+        casos = [expediente(situacion: situacion, hasta: null)];
+        await montar(t);
+        expect(llave('caso-sin-fecha'), findsOneWidget);
+        expect(find.textContaining('La Paz'), findsNothing);
+        expect(llave('caso-responder'), findsOneWidget);
+      });
+    }
 
     testWidgets('límite: la lista vacía orienta', (t) async {
       casos = [];
@@ -243,14 +252,27 @@ void main() {
   group('acceso desde «mi estado»', () {
     testWidgets('correcto: el que vence primero, con su fecha', (t) async {
       casos = [
-        expediente(id: otroCaso, hasta: '2027-01-03T14:00:00Z'),
+        expediente(id: otroCaso, hasta: '2027-01-12T03:59:59Z'),
         expediente(),
       ];
       await montar(t, inicial: '/estado');
-      expect(find.textContaining('30 dic 2026, 10:00'), findsOneWidget);
+      expect(find.textContaining('4 ene 2027, 23:59'), findsOneWidget);
       await t.tap(llave('acceso-expedientes'));
       await asentar(t);
       expect(llave('caso-responder'), findsOneWidget);
+    });
+
+    testWidgets('límite: el que no tiene fecha va último', (t) async {
+      casos = [expediente(id: otroCaso, hasta: null), expediente()];
+      await montar(t, inicial: '/estado');
+      expect(find.textContaining('4 ene 2027, 23:59'), findsOneWidget);
+    });
+
+    testWidgets('límite: sin fecha todavía no la inventa', (t) async {
+      casos = [expediente(hasta: null)];
+      await montar(t, inicial: '/estado');
+      expect(llave('acceso-expediente-urgente'), findsOneWidget);
+      expect(find.textContaining('Tenés tiempo'), findsNothing);
     });
 
     testWidgets('límite: sin casos no ocupa nada', (t) async {
@@ -301,7 +323,7 @@ void main() {
         return (201, {'descargoId': otroCaso, 'estado': 'PRESENTADO'});
       });
       await abrir(t);
-      expect(find.textContaining('30 dic 2026, 10:00'), findsOneWidget);
+      expect(find.textContaining('4 ene 2027, 23:59'), findsOneWidget);
       await escribir(t, 'caso-texto', '  Pagué el lunes  ');
       await escribir(t, 'caso-comprobante', '123456');
       await t.ensureVisible(llave('caso-enviar'));
@@ -375,6 +397,20 @@ void main() {
       rutas.pop();
       await asentar(t);
       expect(find.text('Terminó el plazo'), findsOneWidget);
+    });
+
+    testWidgets('inválido: un comprobante ilegible dice cómo seguir', (
+      t,
+    ) async {
+      contestar('descargo', (_) => (422, rechazo('AP-CU25-13')));
+      await abrir(t);
+      await escribir(t, 'caso-texto', 'Pagué');
+      await enviar(t);
+      expect(
+        find.textContaining('número de comprobante. Revisalo'),
+        findsOneWidget,
+      );
+      expect(find.text('Pagué'), findsOneWidget);
     });
 
     testWidgets('correcto: pedir otra revisión va a la apelación', (t) async {

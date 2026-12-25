@@ -25,9 +25,10 @@ class AccesoALosExpedientes extends ConsumerWidget {
     final leidos = ref.watch(misExpedientesProvider);
     final casos = leidos.value ?? const <MiExpediente>[];
     final urgente =
-        (casos.where((e) => e.limite != null).toList()
-              ..sort((a, b) => a.limite!.compareTo(b.limite!)))
+        (casos.where((e) => e.situacion.esperaALaPersona).toList()
+              ..sort(_porVencimiento))
             .firstOrNull;
+    final limite = urgente?.limite;
     // Un servidor que todavía no tiene la operación contesta 4xx: no se ofrece lo que no anda.
     final cortado = switch (leidos.error) {
       null => false,
@@ -47,9 +48,9 @@ class AccesoALosExpedientes extends ConsumerWidget {
         : Alerta(
             key: const ValueKey('acceso-expediente-urgente'),
             titulo: TextosDelExpediente.motivo(urgente.tipo),
-            detalle: TextosDelExpediente.respondeHasta(
-              fechaDelCaso(urgente.limite!),
-            ),
+            detalle: limite == null
+                ? TextosDelExpediente.estado(urgente.situacion)
+                : TextosDelExpediente.respondeHasta(fechaDelCaso(limite)),
             tono: Tono.aviso,
             accion: Boton(
               key: const ValueKey('acceso-expedientes'),
@@ -63,4 +64,11 @@ class AccesoALosExpedientes extends ConsumerWidget {
       child: acceso,
     );
   }
+}
+
+/// El que vence primero va antes; el que todavía no tiene fecha, al final.
+int _porVencimiento(MiExpediente a, MiExpediente b) {
+  final (x, y) = (a.limite, b.limite);
+  if (x == null || y == null) return x == y ? 0 : (x == null ? 1 : -1);
+  return x.compareTo(y);
 }

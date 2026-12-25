@@ -59,6 +59,8 @@ abstract final class TextosDelExpediente {
   };
 
   static String respondeHasta(String fecha) => 'Tenés tiempo hasta el $fecha.';
+  static const sinFechaTodavia =
+      'Podés responder desde ahora. El plazo todavía no empezó: la fecha límite va a aparecer acá.';
   static const limiteDescargo = 'Para responder';
   static const limiteApelacion = 'Para pedir otra revisión';
   static const responderAntes = 'Te respondemos antes del';
@@ -102,6 +104,8 @@ abstract final class TextosDelExpediente {
       'El plazo ya terminó y no pudimos recibirlo. Escribinos a soporte y contanos tu caso.',
     ErrorDeApi(codigo: 'AP-CU25-03') =>
       'Solo puede responder la persona a la que se le abrió el caso.',
+    ErrorDeApi(codigo: 'AP-CU25-13') =>
+      'No pudimos leer el número de comprobante. Revisalo o borralo y volvé a enviar.',
     ErrorDeApi(:final mensaje) => mensaje,
     _ => 'No pudimos enviarlo. Lo que escribiste sigue acá: probá de nuevo.',
   };
