@@ -54,11 +54,12 @@ class CU73Test extends BaseDeTransparencia {
         sellar(grupo, 5);
         // Se altera el resumen del hecho sellado en el tercer bloque de la cadena. El
         // hash del bloque no cambia; la raiz que producen sus hechos, si.
-        long tercero = dsl.fetchOne(
+        long tercero = dslFixtura
+                .fetchOne(
                         "SELECT min(numero_bloque) + 2 FROM transparencia.bloque_transparencia WHERE grupo_id = ?",
                         grupo)
                 .get(0, Long.class);
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 UPDATE transparencia.bloque_transparencia SET raiz_merkle = repeat('a', 64)
                  WHERE grupo_id = ? AND numero_bloque = ?
@@ -96,7 +97,8 @@ class CU73Test extends BaseDeTransparencia {
                 new EntradaBloque(grupo, "HITO", List.of(), hasta.minusDays(2), hasta.minusDays(1), 0),
                 contextoDeSistema()));
         sellar(grupo, 1);
-        long cuarto = dsl.fetchOne(
+        long cuarto = dslFixtura
+                .fetchOne(
                         "SELECT min(numero_bloque) + 3 FROM transparencia.bloque_transparencia WHERE grupo_id = ?",
                         grupo)
                 .get(0, Long.class);
@@ -113,7 +115,7 @@ class CU73Test extends BaseDeTransparencia {
                 grupo);
         assertThat(defendido).contains("R-AUD-01");
 
-        dsl.execute(
+        dslFixtura.execute(
                 "DELETE FROM transparencia.bloque_transparencia WHERE grupo_id = ? AND numero_bloque = ?",
                 grupo,
                 cuarto);

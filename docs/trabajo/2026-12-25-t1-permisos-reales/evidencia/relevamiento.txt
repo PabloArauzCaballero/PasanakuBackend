@@ -1,0 +1,196 @@
+# H1.S1.M2 · suites de integracion con la conexion del codigo en svc_* (dev d13dfb881), antes de corregir
+# ./gradlew --parallel --continue <12 servicios>:integrationTest — BUILD FAILED in 11m 17s
+### erp: 127 pruebas, 35 fallos
+  [18] ERROR: permission denied for table factura_proveedor
+        CU103ListadoTest · Dadas dos facturas del mismo dia y una de ellas pagada entera · Cuando
+        CU103ListadoTest · Dada una factura aprobada y pagada en parte · Cuando Tesoreria lista l
+        CU103Test · concurrencia: dos transacciones sobre el mismo agregado, una gana y nu
+        CU103Test · cuadre: la suma de debitos iguala la de creditos, al centavo
+  [14] ERROR: permission denied for table cuenta_por_cobrar
+        CU104Test · concurrencia: dos transacciones sobre el mismo agregado, una gana y nu
+        CU104Test · cuadre: la suma de debitos iguala la de creditos, al centavo
+        CU104Test · evento duplicado y fuera de orden: un solo efecto
+        CU104Test · compensacion: se fuerza el fallo de cada paso y el sistema queda cuadr
+  [3] ERROR: permission denied for table factura_proveedor"
+        CU103RechazosTest · rechaza por R-CTB-04
+        CU103RechazosTest · rechaza por R-CTB-05
+        CU103RechazosTest · rechaza por R-CTB-05: el autorizante es el sujeto de la sesion y el cu
+### organizador: 59 pruebas, 17 fallos
+  [13] bo.aportaya.plataforma.dominio.ErrorDeNegocio: Ese organizador no existe. 	at bo.aportaya.organizador.aplicacion.CU93SancionarOrganizador.lambda$sancionar$0(CU9
+        CU93Test · concurrencia: dos transacciones sobre el mismo agregado, una gana y nu
+        CU93Test · cuadre: la suma de debitos iguala la de creditos, al centavo
+        CU93Test · compensacion: se fuerza el fallo de cada paso y el sistema queda cuadr
+        CU93Test · Dada una evaluación con acción sugerida de sanción · Cuando operacione
+  [3] org.assertj.core.error.AssertJMultipleFailuresError:  Multiple Failures (1 failure) -- failure 1 -- expected: "AP-CU93-07"  but was: "AP-CU93-01" at CU93Reclamo
+        CU93ReclamoEnCursoTest · rechaza: cumplimiento caido, 403 por falta de RECLAMO_VER o respuesta 
+        CU93ReclamoEnCursoTest · reintento: resuelto el reclamo la sancion se aplica y cuenta como la u
+        CU93ReclamoEnCursoTest · rechaza: con un reclamo en revision la sancion NO queda firme (AP-CU93
+  [1] java.lang.AssertionError:  Expecting throwable message:   "Ese organizador no existe." to contain:   "Nadie se sanciona a si mismo" but did not.  Throwable that
+        CU93RechazosTest · rechaza por R-SEG-04
+### auditoria: 113 pruebas, 2 fallos
+  [2] ERROR: permission denied for table expediente_cliente
+        CU07Test · Dado un titular sin relación vigente y con retención vencida · Cuando 
+        CU07Test · Dado un titular cuya retencion_hasta es futura · Cuando solicita supre
+### inversiones: 157 pruebas, 108 fallos
+  [107] ERROR: new row violates row-level security policy for table "consentimiento_inversion"
+        CU122Test · Dado el libro caido AL DEBITAR · Cuando se procesa la confirmacion · E
+        CU122Test · Dado un aliado que rechaza · Cuando se procesa la orden · Entonces la 
+        CU122Test · Dada la confirmacion del aliado · Cuando se procesa · Entonces nace la
+        CU122Test · Dada una orden de OTRA persona · Cuando intenta verla o sincronizarla 
+  [1] java.lang.ClassCastException: class org.jooq.exception.DataAccessException cannot be cast to class bo.aportaya.plataforma.dominio.ErrorDeNegocio (org.jooq.excep
+        CU122Test · Dado un aliado que confirma un importe DISTINTO · Cuando se procesa la
+### kyc: 74 pruebas, 6 fallos
+  [1] ERROR: new row violates row-level security policy for table "documento_identidad"
+        CUDocumentosDelAltaTest · invalido: el indice UNIQUE rechaza el duplicado aunque el lugar sea nu
+  [1] java.lang.AssertionError:  Expecting actual throwable to be an instance of:   bo.aportaya.plataforma.dominio.ErrorDeNegocio but was:   bo.aportaya.plataforma.do
+        FechaDeExpiracionRepositorioTest · rechaza · un expediente ya decidido (APROBADA o RECHAZADA) no admite c
+  [1] bo.aportaya.plataforma.dominio.ErrorDeDominio: Todavía no hay un expediente abierto para esa persona. 	at bo.aportaya.kyc.infraestructura.FechaDeExpiracionRepos
+        FechaDeExpiracionRepositorioTest · actualiza · con el expediente PENDIENTE o EN_REVISION la fecha queda e
+  [1] java.lang.AssertionError:  Expecting throwable message:   "Ese expediente no existe" to contain:   "no esta cargada" but did not.  Throwable that failed the che
+        CU02RevisionTest · colaDistingueFotosCargadasDeRellenosYFiltraPorEstado()
+  [1] java.lang.AssertionError:  Expecting Optional to contain a value but it was empty. 	at bo.aportaya.kyc.CU02RevisionTest.aprobarElExpedienteActivaAlUsuarioPendie
+        CU02RevisionTest · aprobarElExpedienteActivaAlUsuarioPendienteYRechazarNo()
+  [1] java.util.NoSuchElementException: No value present 	at java.base/java.util.Optional.orElseThrow(Optional.java:377) 	at bo.aportaya.kyc.CU02DecisionDelServidorTe
+        CU02DecisionDelServidorTest · laColaInformaElVencimientoYSiElDocumentoEstaVigente()
+### tarifas: 215 pruebas, 7 fallos
+  [6] ERROR: new row violates row-level security policy for table "factura_electronica"
+        CU32Test · concurrencia: dos transacciones sobre el mismo agregado, una gana y nu
+        CU32Test · cuadre: la suma de debitos iguala la de creditos, al centavo
+        CU32Test · Dado un devengo cobrado · Cuando se emite la factura en línea · Entonc
+        CU32Test · Dada una contingencia del servicio de impuestos · Cuando se emiten doc
+  [1] ERROR: new row violates row-level security policy for table "cuenta_por_cobrar_comision"
+        CU31Test · Dado un cobro fallido tres veces · Cuando se agota el reintento · Ento
+### transparencia: 204 pruebas, 58 fallos
+  [34] ERROR: new row violates row-level security policy for table "evento_reputacion"
+        CU71RechazosTest · rechaza por R-REP-02: cambiar el id de un modelo con puntajes calculad
+        CU71RechazosTest · rechaza por R-AUD-01
+        CU71RechazosTest · rechaza por R-REP-02
+        CU71RechazosTest · rechaza por R-REP-03
+  [21] ERROR: new row violates row-level security policy for table "puntaje_reputacion"
+        PerfilEnGrupoRepositorioTest · perfil propio · el dueño SI ve su puntaje exacto por esta ruta
+        PerfilEnGrupoRepositorioTest · rechaza · si grupos dice que no comparten (o no responde), es 403 y no
+        PerfilEnGrupoRepositorioTest · perfil ajeno · con historial: nivel, puntualidad, grupos, incumplimien
+        CalificacionesParaOrdenRepositorioTest · correcto · tras un recalculo (CU-71 cierra la vigencia, no borra) se e
+  [3] ERROR: new row violates row-level security policy for table "snapshot_reputacion"
+        CU71SnapshotTitularRolRealTest · rls: Dada la foto de un participante · Cuando otro participante la bus
+        CU71SnapshotTitularRolRealTest · rls: R9-04 · Dada una foto congelada · Cuando el sistema o soporte int
+        CU71SnapshotTitularRolRealTest · rls: Dada una foto del puntaje de un participante · Cuando él la lee c
+### garantia: 209 pruebas, 108 fallos
+  [107] ERROR: new row violates row-level security policy for table "registro_incumplimiento"
+        CU25DeclararConLaObligacionDeSuDuenoTest · reintento (limite) · la misma declaracion dos veces abre un solo exped
+        CU25DeclararConLaObligacionDeSuDuenoTest · cuadre (correcto) · el expediente guarda el saldo y los dias de mora d
+        CU25Test · concurrencia: dos transacciones sobre el mismo agregado, una gana y nu
+        CU25Test · cuadre: la suma de debitos iguala la de creditos, al centavo
+  [1] java.util.concurrent.TimeoutException: ceroEntraYLaClaveRepetidaNo() timed out after 120 seconds 	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596) 
+        CU29ImportesNoNegativosTest · rechaza R-GAR-14 · CORRECTO y LIMITE · cero y positivo entran; la clav
+### entregas: 264 pruebas, 4 fallos
+  [3] java.lang.AssertionError: [los dos pedidos esperan el lock de la cuenta]  Expecting actual:   0 to be greater than or equal to:   2  	at bo.aportaya.entregas.Ba
+        CU18VerificacionIdempotenciaTest · concurrencia · P-25 · LIMITE · dos operadores con claves distintas sob
+        CU18VerificacionIdempotenciaTest · reintento · R10-29 · el mismo pedido con la misma clave, dos veces a l
+        CU18RevisionPorSegundoOperadorTest · rechaza · P-25b · LIMITE · dos operadores revisan a la vez: una sola d
+  [1] ERROR: R-AUD-01: historial_estado_entrega es append-only; corrija con el movimiento inverso
+        CU28SeparacionYRetencionTest · rls · B3 · INVALIDO · el historial es append-only para svc_entregas: U
+### cumplimiento: 423 pruebas, 129 fallos
+  [31] ERROR: new row violates row-level security policy for table "registro_operacion_relevante"
+        CU42RechazosTest · rechaza por R-AUD-01
+        CU42RechazosTest · rechaza por R-UIF-03
+        CU42RechazosTest · rechaza por R-UIF-05
+        CU43Test · concurrencia: dos transacciones sobre el mismo agregado, una gana y nu
+  [23] ERROR: new row violates row-level security policy for table "cribado_contraparte"
+        CU143ResolverCribadoTest · R0-H14 · Dado un cribado · Cuando se consulta · Entonces queda un ACCE
+        CU143ResolverCribadoTest · Dada una coincidencia ya resuelta · Cuando se resuelve otra vez · Ento
+        CU143ResolverCribadoTest · Dados dos oficiales SIMULTANEOS sobre la misma coincidencia · Entonces
+        CU143ResolverCribadoTest · R0-H8 · Dado el MISMO pedido repetido (mismo oficial, misma decision) 
+  [12] ERROR: new row violates row-level security policy for table "requerimiento_autoridad"
+        CU45RechazosTest · rechaza por R-AUD-08
+        CU45RechazosTest · rechaza por R-BIL-14
+        CU45RechazosTest · rechaza por R-SEG-02
+        CU45RechazosTest · rechaza por R-UIF-08
+  [11] ERROR: new row violates row-level security policy for table "regla_monitoreo_lft"
+        DeteccionDeFraccionamientoResilienciaTest · limite · el mismo evento dos veces no duplica; justo en el umbral no c
+        DeteccionDeFraccionamientoResilienciaTest · correcto · tres operaciones justo debajo del umbral que lo suman: aler
+        DeteccionDeFraccionamientoResilienciaTest · invalido · sin patron no hay alerta; sin historial (caido o sin adapta
+        CU48Test · concurrencia: dos transacciones sobre el mismo agregado, una gana y nu
+  [11] bo.aportaya.plataforma.dominio.ErrorDeNegocio: No hay alertas para investigar con esos identificadores. 	at bo.aportaya.cumplimiento.aplicacion.CU44InvestigarYR
+        CU44Test · cuadre: la suma de debitos iguala la de creditos, al centavo
+        CU44Test · evento duplicado y fuera de orden: un solo efecto
+        CU44Test · compensacion: se fuerza el fallo de cada paso y el sistema queda cuadr
+        CU44Test · Dada una regla de fraccionamiento activa · Cuando un cliente realiza o
+  [10] ERROR: new row violates row-level security policy for table "oficial_cumplimiento"
+        CU49RechazosTest · rechaza por R-AUD-01
+        CU49RechazosTest · rechaza por R-AUD-04
+        CU49RechazosTest · rechaza por R-AUD-08
+        CU49RechazosTest · rechaza por R-UIF-12
+  [7] bo.aportaya.plataforma.dominio.ErrorDeNegocio: No hay responsable de seguridad de la informacion designado y activo: sin el no hay a quien le corran los plazos.
+        CU55Test · rechaza · un incidente vencido se reporta igual, y queda registrado qu
+        CU55Test · rechaza · correr el control dos veces no abre dos hallazgos por el mis
+        CU55Test · rechaza · el mismo hecho avisado dos veces no abre dos expedientes
+        CU55Test · Dado un incidente con datos personales afectados · Cuando se registra 
+  [5] ERROR: new row violates row-level security policy for table "debida_diligencia"
+        CU02MonedaTest · Dado un nivel ESTANDAR con un tope en USD y otro en BOB en el catálogo
+        CU02Test · concurrencia: dos transacciones sobre el mismo agregado, una gana y nu
+        CU02Test · compensacion: se fuerza el fallo de cada paso y el sistema queda cuadr
+        CU02Test · Dado un usuario en nivel SIMPLIFICADA · Cuando completa la documentaci
+  [4] bo.aportaya.plataforma.dominio.ErrorDeNegocio: Ese cliente no tiene calificacion de riesgo vigente: no hay nada que revisar. 	at bo.aportaya.cumplimiento.aplica
+        CU06Test · concurrencia: dos transacciones sobre el mismo agregado, una gana y nu
+        CU06Test · Dado un cliente de riesgo ALTO con periodicidad de 6 meses · Cuando pa
+        CU06Test · Dado un cliente cuyo monto observado supera en 300% al declarado · Cua
+        CU06Test · reintento: la misma clave de idempotencia dos veces devuelve la misma 
+  [2] bo.aportaya.plataforma.dominio.ErrorDeNegocio: Esa alerta ya fue cerrada. 	at bo.aportaya.cumplimiento.aplicacion.CU48CalibrarReglas.lambda$triar$2(CU48Calibrar
+        CU48Test · evento duplicado y fuera de orden: un solo efecto
+        CU48RechazosTest · rechaza por R-AUD-01
+  [2] ERROR: new row violates row-level security policy for table "caso_investigacion_lft"
+        CU03Test · Dado un usuario que declaró no ser PEP · Y existe una coincidencia_lis
+        CU03Test · reintento: la misma clave de idempotencia dos veces devuelve la misma 
+  [2] ERROR: new row violates row-level security policy for table "capacitacion_cumplimiento"
+        CU49Test · cuadre: la suma de debitos iguala la de creditos, al centavo
+        CU49Test · Dado un empleado activo sin capacitación aprobada del período · Cuando
+  [1] java.lang.AssertionError:  Expecting size of:   [bo.aportaya.plataforma.dominio.ErrorDeNegocio: No hay alertas para investigar con esos identificadores. 	at bo.
+        CU44Test · concurrencia: dos transacciones sobre el mismo agregado, una gana y nu
+  [1] ERROR: permission denied for table licencia_regulatoria
+        CU94Test · Dada una sesión con quórum y una evaluación de producto aprobada · Cua
+  [1] ERROR: R-AUD-01: aceptacion_contrato es append-only; corrija con el movimiento inverso
+        CUSelladoAppendOnlyRolRealTest · Dado el rol svc_cumplimiento · Cuando intenta UPDATE o DELETE sobre un
+  [1] ERROR: R-AUD-16: reporte_regulatorio no se borra
+        CUSelladoAppendOnlyRolRealTest · Dado un reporte GENERADO · Cuando avanza a APROBADO y a ENVIADO · Ento
+  [1] ERROR: R-AUD-01: envio_regulatorio es append-only; corrija con el movimiento inverso
+        CUSelladoAppendOnlyRolRealTest · Dado un envio regulatorio · Cuando el rol del servicio intenta UPDATE 
+  [1] org.opentest4j.AssertionFailedError:  expected: 0  but was: 2 	at bo.aportaya.cumplimiento.CU03BeneficiariosRolRealTest.lecturaDeVigentesYAislamiento(CU03Benefi
+        CU03BeneficiariosRolRealTest · rls: B-27 · con svc_cumplimiento, el sistema lee solo las vigentes y u
+  [1] java.lang.AssertionError:  Expecting code to raise a throwable. 	at bo.aportaya.cumplimiento.CU03BeneficiariosRolRealTest.filaSustituidaInmutable(CU03Beneficiar
+        CU03BeneficiariosRolRealTest · Dado un beneficiario_final ya sustituido · Cuando alguien intenta modi
+  [1] java.lang.AssertionError:  Expecting throwable message:   "Ese cliente no tiene calificacion de riesgo vigente: no hay nada que revisar." to contain:   "perfil 
+        CU06Test · compensacion: se fuerza el fallo de cada paso y el sistema queda cuadr
+  [1] java.lang.AssertionError:  Expecting actual:   0 to be greater than or equal to:   1  	at bo.aportaya.cumplimiento.CU06Test.criterio3(CU06Test.java:104) 	at jav
+        CU06Test · Dado una revisión vencida y no ejecutada · Cuando pasa el plazo de gra
+### aportes: 346 pruebas, 1 fallos
+  [1] ERROR: permission denied for table pago
+        AppendOnlyTest · rechaza el disparador R-AUD-01 editar o borrar un pago aun con un rol 
+### grupos: 411 pruebas, 28 fallos
+  [13] ERROR: permission denied for table dia_no_habil
+        CU59VencimientoTest · Dado un vencimiento a las 22:00 del 1 de mayo de 2026 hora de La Paz (
+        CU59VencimientoTest · Dado el mismo instante calculado en la zona UTC · Cuando se calcula el
+        CU59VencimientoTest · Dado un vencimiento a las 23:30 del 31 de diciembre de 2026 hora de La
+        CU59VencimientoTest · Dado un vencimiento el Viernes Santo de 2027, feriado nacional · Cuand
+  [5] bo.aportaya.plataforma.dominio.ErrorDeNegocio: Ese participante no existe. 	at bo.aportaya.grupos.aplicacion.CU65Retirarse.lambda$solicitar$0(CU65Retirarse.java
+        CU65Test · Dado un participante que ya cobró su turno y no debe nada · Cuando sol
+        CU65Test · Dado un participante que aún no cobró y aportó Bs 1.500 sin deuda · Cu
+        CU65Test · Dado un grupo que todavía no arrancó · Cuando un participante se retir
+        CU65Test · rechaza por R-AUD-05
+  [4] java.lang.NullPointerException: Cannot invoke "org.jooq.DSLContext.execute(String, Object[])" because "bo.aportaya.grupos.CU69EtapaContraTransparenciaTest.dslFi
+        CU69EtapaContraTransparenciaTest · Dado el caso invalido de un grupo que pide la etapa MEDIA con transpar
+        CU69EtapaContraTransparenciaTest · Dado el caso limite de un grupo que pide la etapa MEDIA · Cuando quier
+        CU69EtapaContraTransparenciaTest · Dado el caso invalido de un grupo que pide la etapa MEDIA con transpar
+        CU69EtapaContraTransparenciaTest · Dado el caso correcto de un grupo que pide la etapa MEDIA · Cuando qui
+  [1] org.opentest4j.AssertionFailedError:  expected: 1  but was: 0 	at bo.aportaya.grupos.CU69LimiteDeParticipacionesTest.soloCuentanLasVivasSinOrganizar(CU69LimiteD
+        CU69LimiteDeParticipacionesTest · Dada una persona que organiza grupos o ya salio de otros · Cuando se c
+  [1] org.opentest4j.AssertionFailedError:  expected: 2  but was: 0 	at bo.aportaya.grupos.CU69LimiteDeParticipacionesTest.alTopeNoEntra(CU69LimiteDeParticipacionesTe
+        CU69LimiteDeParticipacionesTest · Dada una persona que ya participa en el maximo de grupos vivos · Cuand
+  [1] bo.aportaya.plataforma.dominio.ErrorDeNegocio: La solicitud no existe. 	at bo.aportaya.grupos.infraestructura.AdmisionRepositorio.error(AdmisionRepositorio.java
+        CU68AdmisionTest · rechaza el historial del expediente a terceros (soporte, participante 
+  [1] java.lang.IllegalStateException: El titular del turno 3fca9660-6588-494a-b194-760ca65006b9 no tiene usuario 	at bo.aportaya.grupos.infraestructura.TurnosAsignad
+        TurnosAsignadosRepositorioTest · Correcto · los turnos del grupo, en orden, con periodo, cupo, titular 
+  [1] org.opentest4j.AssertionFailedError:  expected: 0  but was: 3 	at bo.aportaya.grupos.CU69CicloRolRealTest.sinContextoLaPoliticaOcultaLasFilas(CU69CicloRolRealTe
+        CU69CicloRolRealTest · rls: EJEC-6 · control: con svc_grupos y SIN contexto de sesion, la pol
+  [1] java.lang.AssertionError:  Expecting throwable message:   "Ese participante no existe." to contain:   "saldo pendiente" but did not.  Throwable that failed the 
+        CU65Test · Dado un participante que ya cobró su turno y todavía debe aportes · Cu

@@ -50,8 +50,7 @@ class CUActivacionPorKycTest {
     }
 
     private static UUID cuenta(String estado) {
-        UUID id = fixtura.usuario(
-                "+59176" + String.format("%06d", Math.abs(UUID.randomUUID().hashCode() % 1_000_000)));
+        UUID id = fixtura.usuario(TelefonosDePrueba.unico());
         dsl.execute("UPDATE identidad.usuario SET estado = ?, nivel_kyc = 'NINGUNO' WHERE id = ?", estado, id);
         return id;
     }

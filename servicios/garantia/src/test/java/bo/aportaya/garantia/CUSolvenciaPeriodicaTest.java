@@ -73,7 +73,8 @@ class CUSolvenciaPeriodicaTest extends BaseDeGarantia {
         assertThat(vuelta.enAlerta()).isGreaterThanOrEqualTo(1);
         assertThat(avisos(bajo)).isEqualTo(1);
         assertThat(avisos(sano)).isZero();
-        String payload = (String) dsl.fetchOne(
+        String payload = (String) dslFixtura
+                .fetchOne(
                         "SELECT payload::text FROM garantia.evento_dominio WHERE tipo = 'garantia.fondo_en_alerta' AND agregado_id = ?",
                         bajo.fondo())
                 .get(0);
@@ -87,7 +88,7 @@ class CUSolvenciaPeriodicaTest extends BaseDeGarantia {
         var igual = fondo();
         var cero = fondo();
         var cerrado = fondo();
-        dsl.execute("UPDATE garantia.fondo_garantia SET estado = 'CERRADO' WHERE id = ?", cerrado.fondo());
+        dslFixtura.execute("UPDATE garantia.fondo_garantia SET estado = 'CERRADO' WHERE id = ?", cerrado.fondo());
         var s = servicio(
                 Map.of(
                         igual.grupo(),

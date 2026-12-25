@@ -3,6 +3,7 @@ package bo.aportaya.transparencia;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.transparencia.aplicacion.CU70RegistrarEventoReputacion.EntradaEvento;
 import bo.aportaya.transparencia.aplicacion.CU71RecalcularPuntaje.EntradaPuntaje;
 import bo.aportaya.transparencia.dominio.IndicadoresDeReputacion;
@@ -43,7 +44,7 @@ class CU71RechazosTest extends BaseDeTransparencia {
                             "Hecho " + indice,
                             true,
                             OffsetDateTime.now(ZoneOffset.UTC)),
-                    ctx));
+                    ComoElServicio.operador(ctx)));
         }
         return new Caso(usuario, grupo, participante, ctx);
     }
@@ -62,8 +63,9 @@ class CU71RechazosTest extends BaseDeTransparencia {
         // de los que sale si lo son. Es lo que hace que un puntaje viejo se pueda
         // reconstruir aunque la fila ya no este.
         Caso c = conHistorial();
-        transaccion.execute(t ->
-                puntajeCU.recalcular(new EntradaPuntaje(c.usuario(), mediciones(), List.of(), INDICADORES), c.ctx()));
+        transaccion.execute(t -> puntajeCU.recalcular(
+                new EntradaPuntaje(c.usuario(), mediciones(), List.of(), INDICADORES),
+                ComoElServicio.operador(c.ctx())));
 
         assertThat(rechazaLaBase("DELETE FROM transparencia.evento_reputacion WHERE usuario_id = ?", c.usuario()))
                 .contains("R-AUD-01");
@@ -78,8 +80,9 @@ class CU71RechazosTest extends BaseDeTransparencia {
         // Un solo puntaje vigente por usuario. Dos harian que dos consultas del mismo
         // dia dieran numeros distintos, y no habria forma de decir cual manda.
         Caso c = conHistorial();
-        transaccion.execute(t ->
-                puntajeCU.recalcular(new EntradaPuntaje(c.usuario(), mediciones(), List.of(), INDICADORES), c.ctx()));
+        transaccion.execute(t -> puntajeCU.recalcular(
+                new EntradaPuntaje(c.usuario(), mediciones(), List.of(), INDICADORES),
+                ComoElServicio.operador(c.ctx())));
 
         assertThat(rechazaLaBase(
                         """
@@ -104,8 +107,9 @@ class CU71RechazosTest extends BaseDeTransparencia {
         // El total es la suma de sus componentes, y lo verifica la base al confirmar.
         // Es lo que hace que el numero se pueda abrir factor por factor y discutir.
         Caso c = conHistorial();
-        var salida = transaccion.execute(t ->
-                puntajeCU.recalcular(new EntradaPuntaje(c.usuario(), mediciones(), List.of(), INDICADORES), c.ctx()));
+        var salida = transaccion.execute(t -> puntajeCU.recalcular(
+                new EntradaPuntaje(c.usuario(), mediciones(), List.of(), INDICADORES),
+                ComoElServicio.operador(c.ctx())));
 
         // Se verifica al escribir: un puntaje nuevo sin sus partes no entra. Se cierra el vigente (lo unico que se le
         // puede hacer, R-REP-02) y se escribe otro por 100 puntos mas, sin componentes.
@@ -155,8 +159,9 @@ class CU71RechazosTest extends BaseDeTransparencia {
         // disparador lo rechaza. Ningun codigo cambia ids (son UUID inmutables); si alguna vez hiciera falta, es una
         // migracion consciente, no un UPDATE.
         Caso c = conHistorial();
-        var salida = transaccion.execute(t ->
-                puntajeCU.recalcular(new EntradaPuntaje(c.usuario(), mediciones(), List.of(), INDICADORES), c.ctx()));
+        var salida = transaccion.execute(t -> puntajeCU.recalcular(
+                new EntradaPuntaje(c.usuario(), mediciones(), List.of(), INDICADORES),
+                ComoElServicio.operador(c.ctx())));
 
         assertThat(rechazaAlConfirmar(
                         """

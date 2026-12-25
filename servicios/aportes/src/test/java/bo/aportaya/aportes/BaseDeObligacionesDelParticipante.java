@@ -8,12 +8,9 @@ import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
-import java.sql.Connection;
-import java.sql.SQLException;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.sql.DataSource;
@@ -22,7 +19,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 
 /**
@@ -47,22 +43,6 @@ abstract class BaseDeObligacionesDelParticipante extends BaseDeAportes {
         }
     }
 
-    /** Toda conexion sale con el rol del servicio, no con el dueno de la base. */
-    protected static final class ConRolDeServicio extends DriverManagerDataSource {
-        ConRolDeServicio(String url, String usuario, String clave) {
-            super(url, usuario, clave);
-        }
-
-        @Override
-        protected Connection getConnectionFromDriver(Properties props) throws SQLException {
-            Connection c = super.getConnectionFromDriver(props);
-            try (var s = c.createStatement()) {
-                s.execute("SET ROLE svc_aportes");
-            }
-            return c;
-        }
-    }
-
     protected GruposDoble grupos;
     protected ConsultarObligacionesDelParticipante consulta;
     // H3.S1.M4: las mismas piezas con el rol real, para armar otros casos de uso sobre la misma pertenencia.
@@ -72,17 +52,7 @@ abstract class BaseDeObligacionesDelParticipante extends BaseDeAportes {
 
     @BeforeEach
     void armarConRolReal() {
-        String url = System.getenv("APORTAYA_TEST_DB_URL");
-        DataSource fuente;
-        if (url != null && !url.isBlank()) {
-            fuente = new ConRolDeServicio(
-                    url,
-                    System.getenv().getOrDefault("APORTAYA_TEST_DB_USER", "pasanaku"),
-                    System.getenv().getOrDefault("APORTAYA_TEST_DB_PASSWORD", ""));
-        } else {
-            var c = BaseDePrueba.contenedor();
-            fuente = new ConRolDeServicio(c.getJdbcUrl(), c.getUsername(), c.getPassword());
-        }
+        DataSource fuente = ComoElServicio.conRol("svc_aportes");
         var dslDelServicio = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
         grupos = new GruposDoble();
         var pertenencia = new PertenenciaDelParticipante(

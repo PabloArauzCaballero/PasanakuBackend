@@ -24,13 +24,15 @@ class CU20Test extends BaseDeCU20 {
         var primero = transaccion.execute(tx -> crearGrupo.ejecutar(pedido, contexto()));
         var repetido = transaccion.execute(tx -> crearGrupo.ejecutar(pedido, contexto()));
         assertThat(repetido).isEqualTo(primero);
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT count(*)::int FROM grupos.participante WHERE grupo_id=? AND usuario_id=? AND es_organizador",
                                 primero.grupoId(),
                                 creador)
                         .get(0))
                 .isEqualTo(1);
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT count(*)::int FROM grupos.evento_dominio WHERE agregado_id=? AND tipo='grupos.grupo_creado'",
                                 primero.grupoId())
                         .get(0))
@@ -44,16 +46,19 @@ class CU20Test extends BaseDeCU20 {
     void elCreadorSinFilaDeOrganizadorCreaElGrupoYQuedaComoAdministrador() {
         UUID tarifa = UUID.randomUUID();
         dobles.publicarTarifario(tarifa);
-        assertThat(dsl.fetchOne("SELECT count(*)::int FROM organizador.organizador WHERE usuario_id = ?", creador)
+        assertThat(dslFixtura
+                        .fetchOne("SELECT count(*)::int FROM organizador.organizador WHERE usuario_id = ?", creador)
                         .get(0, Integer.class))
                 .isZero();
         var alta = transaccion.execute(tx -> crearGrupo.ejecutar(entrada(tarifa, true, true), contexto()));
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT organizador_id IS NULL AND NOT es_autogestionado FROM grupos.grupo WHERE id = ?",
                                 alta.grupoId())
                         .get(0, Boolean.class))
                 .isTrue();
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT count(*)::int FROM grupos.participante WHERE grupo_id=? AND usuario_id=? AND es_organizador",
                                 alta.grupoId(),
                                 creador)

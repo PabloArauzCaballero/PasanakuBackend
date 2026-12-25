@@ -79,7 +79,7 @@ class CU21CalendarioConciliacionTest extends BaseDeCalendario {
     }
 
     private BigDecimal suma(String consulta, Object... parametros) {
-        return dsl.fetchOne(consulta, parametros).get(0, BigDecimal.class);
+        return dslFixtura.fetchOne(consulta, parametros).get(0, BigDecimal.class);
     }
 
     @Test
