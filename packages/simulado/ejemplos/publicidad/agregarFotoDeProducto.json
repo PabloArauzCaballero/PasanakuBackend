@@ -1,0 +1,145 @@
+{
+  "servicio": "publicidad",
+  "operacion": "agregarFotoDeProducto",
+  "metodo": "post",
+  "ruta": "/socios/{socioId}/productos/{publicacionId}/fotos",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "items": [
+          {
+            "fotoId": "5e7a0000-0000-4000-8000-000000000301",
+            "portada": true,
+            "textoAlternativo": null,
+            "estadoModeracion": "APROBADA",
+            "motivoRechazo": null
+          },
+          {
+            "fotoId": "5e7a0000-0000-4000-8000-000000000302",
+            "portada": false,
+            "textoAlternativo": "De costado",
+            "estadoModeracion": "APROBADA",
+            "motivoRechazo": null
+          },
+          {
+            "fotoId": "5e7a0000-0000-4000-8000-000000000303",
+            "portada": false,
+            "textoAlternativo": "Con su caja",
+            "estadoModeracion": "EN_REVISION",
+            "motivoRechazo": null
+          },
+          {
+            "fotoId": "5e7a0000-0000-4000-8000-000000000304",
+            "portada": false,
+            "textoAlternativo": null,
+            "estadoModeracion": "RECHAZADA",
+            "motivoRechazo": "La foto tiene un número de teléfono."
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "items": [
+          {
+            "fotoId": "5e7a0000-0000-4000-8000-000000000301",
+            "portada": true,
+            "textoAlternativo": null,
+            "estadoModeracion": "EN_REVISION",
+            "motivoRechazo": null
+          }
+        ]
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "items": [
+          {
+            "fotoId": "5e7a0000-0000-4000-8000-000000000301",
+            "portada": true,
+            "textoAlternativo": null,
+            "estadoModeracion": "APROBADA",
+            "motivoRechazo": null
+          },
+          {
+            "fotoId": "5e7a0000-0000-4000-8000-000000000302",
+            "portada": false,
+            "textoAlternativo": "De costado",
+            "estadoModeracion": "APROBADA",
+            "motivoRechazo": null
+          },
+          {
+            "fotoId": "5e7a0000-0000-4000-8000-000000000303",
+            "portada": false,
+            "textoAlternativo": "Con su caja",
+            "estadoModeracion": "EN_REVISION",
+            "motivoRechazo": null
+          },
+          {
+            "fotoId": "5e7a0000-0000-4000-8000-000000000304",
+            "portada": false,
+            "textoAlternativo": null,
+            "estadoModeracion": "RECHAZADA",
+            "motivoRechazo": "La foto tiene un número de teléfono."
+          }
+        ]
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "items": [
+          {
+            "fotoId": "5e7a0000-0000-4000-8000-000000000301",
+            "portada": true,
+            "textoAlternativo": null,
+            "estadoModeracion": "APROBADA",
+            "motivoRechazo": null
+          },
+          {
+            "fotoId": "5e7a0000-0000-4000-8000-000000000302",
+            "portada": false,
+            "textoAlternativo": "De costado",
+            "estadoModeracion": "APROBADA",
+            "motivoRechazo": null
+          },
+          {
+            "fotoId": "5e7a0000-0000-4000-8000-000000000303",
+            "portada": false,
+            "textoAlternativo": "Con su caja",
+            "estadoModeracion": "EN_REVISION",
+            "motivoRechazo": null
+          },
+          {
+            "fotoId": "5e7a0000-0000-4000-8000-000000000304",
+            "portada": false,
+            "textoAlternativo": null,
+            "estadoModeracion": "RECHAZADA",
+            "motivoRechazo": "La foto tiene un número de teléfono."
+          }
+        ]
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU147-01",
+        "mensaje": "Transicion no admitida",
+        "detalle": {},
+        "trazaId": "traza-agregarFotoDeProducto-rechazo"
+      }
+    }
+  }
+}

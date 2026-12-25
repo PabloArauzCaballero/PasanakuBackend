@@ -62,3 +62,15 @@ con `dev` (`01a4a6094`): diferencia 0. Contra el `dev` de hoy da 2 líneas, por 
 - **Teléfono y correo**: como en todos los avisos (R12-08), el correo es respaldo: sale si no hay teléfono o si la entrega falla.
 - **La fecha de la próxima cuota no va**: no viene en el evento.
 - **Al unir con #1069**: sacar `aportes.pago_automatico_apagado` de `docs/auditoria-produccion/eventos-sin-oyente.json`.
+
+## Unión con el tramo 1 (175ac9ab8) y con #1069 (8937731b4)
+- La semilla de avisos se unió fila por fila: 69 filas de esta rama y las del tramo, sin que las dos partes tocaran la misma.
+- `eventos-sin-oyente.json`: salieron el del pago automático y los diez que ya tenían oyente. Entraron cinco oyentes de esta
+  rama que esperan a quien los emita (E1, E3 y E11).
+- «Tu contraseña cambió» salió de la lista de avisos sin emisor: con el tramo ya lo manda alguien.
+```text
+testClasses de todos los módulos 0 · notificaciones 547, garantia 552, 0 fallos · barrido 0 · nueve controles 0
+esquema sobre una base con datos: desde dev b5a47bbe8 y desde test e74ddb1b6, OK sin perder filas · humo 161 de 161
+test:front sin Flutter: backoffice 1879, portal 156, web 129; rojo solo simulado garantia/listarExpedientesSinAviso, del tramo (lo corrige E4)
+```
+No corrido acá: las pruebas de la app (no hay Flutter en este contenedor). Esta rama no toca la app.

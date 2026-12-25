@@ -28,7 +28,12 @@ BEGIN
   BEGIN
     EXECUTE p_sql;
   EXCEPTION WHEN others THEN
-    RETURN 'OK    · ' || p_caso || ' → rechazado';
+    -- Rechazado por una REGLA: CHECK, UNIQUE, EXCLUDE, trigger, columna generada o permiso. Cualquier otro motivo (una
+    -- columna que no existe, un dato obligatorio que falta) es el caso mal escrito, y la regla quedó sin probar.
+    IF SQLSTATE IN ('23514','23505','23P01','P0001','428C9','42501') THEN
+      RETURN 'OK    · ' || p_caso || ' → rechazado';
+    END IF;
+    RETURN 'FALLA · ' || p_caso || ' → rechazado por otro motivo: ' || left(SQLERRM, 90);
   END;
   RETURN 'FALLA · ' || p_caso || ' → la base lo permitió';
 END $$ LANGUAGE plpgsql;
@@ -182,9 +187,11 @@ $q$);
 -- 67 → 69 al sellar auditoria.despliegue_registrado y auditoria.respaldo_registrado (L6, 2026-12-12).
 -- 69 → 70 al sellar garantia.reverso_sin_recargo (R-GAR-19, 2026-12-25).
 -- 70 → 71 al sellar garantia.constancia_aviso_expediente (R-GAR-21, 2026-12-25).
-SELECT CASE WHEN count(*) = 71
-            THEN 'OK    · R-AUD-01 las 71 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 71 tablas selladas' END
+-- 71 → 72 al sellar garantia.acceso_de_persona (R-GAR-22, 2026-12-25).
+-- 72 → 73 al sellar publicidad.actuacion_expediente_kyb (E7, 2026-12-25).
+SELECT CASE WHEN count(*) = 73
+            THEN 'OK    · R-AUD-01 las 73 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 73 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -297,7 +304,7 @@ $q$);
 SELECT pg_temp.debe_fallar('R-UIF-07 alerta descartada sin conclusión', $q$
   INSERT INTO alerta_monitoreo_lft (regla_monitoreo_id, usuario_id,
       monto_involucrado, detalle, severidad, estado, detectada_en)
-  VALUES (NULL, NULL, 0, '{}'::jsonb, 'ALTA', 'DESCARTADA', now())
+  VALUES (gen_random_uuid(), gen_random_uuid(), 0, '{}'::jsonb, 'ALTA', 'DESCARTADA', now())
 $q$);
 
 -- --- R-LIM-01 · denegar por omisión y respeto del techo ---------------
@@ -808,6 +815,8 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-GAR-05 uq_restriccion_usuario_vigente','uq_restriccion_usuario_vigente'),
       ('R-GAR-06 ck_devolucion_cuadra',          'ck_devolucion_cuadra'),
       ('R-GAR-07 uq_alerta_temprana_abierta',    'uq_alerta_temprana_abierta'),
+      ('R-GAR-21 tg_restriccion_exige_firmeza',  'tg_restriccion_exige_firmeza'),
+      ('R-GAR-22 uq_acceso_de_persona_cambio',   'uq_acceso_de_persona_cambio'),
       ('R-DES-01 uq_orden_desembolso_clave',     'uq_orden_desembolso_clave'),
       ('R-DES-01 uq_orden_desembolso_viva_por_entrega','uq_orden_desembolso_viva_por_entrega'),
       ('R-DES-02 tg_orden_desembolso_cuenta_verificada','tg_orden_desembolso_cuenta_verificada'),

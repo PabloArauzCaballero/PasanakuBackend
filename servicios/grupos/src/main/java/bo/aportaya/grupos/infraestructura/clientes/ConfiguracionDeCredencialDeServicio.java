@@ -24,8 +24,9 @@ class ConfiguracionDeCredencialDeServicio {
             @Value("${aportaya.grupos.transparencia.credencial-servicio:}") String tokenEmitido,
             @Value("${aportaya.grupos.transparencia.cuenta-servicio.telefono:}") String telefono,
             @Value("${aportaya.grupos.transparencia.cuenta-servicio.clave:}") String clave,
-            @Value("${aportaya.grupos.transparencia.cuenta-servicio.factor-totp-semilla:}") String semilla) {
+            @Value("${aportaya.grupos.transparencia.cuenta-servicio.factor-totp-semilla:}") String semilla,
+            @Value("${aportaya.servicios.credencial-obligatoria:false}") boolean obligatoria) {
         return CredencialDeServicioConfigurada.de(
-                "grupos", "GRUPOS", identidad, timeout, tokenEmitido, telefono, clave, semilla);
+                "grupos", "GRUPOS", identidad, timeout, tokenEmitido, telefono, clave, semilla, obligatoria);
     }
 }

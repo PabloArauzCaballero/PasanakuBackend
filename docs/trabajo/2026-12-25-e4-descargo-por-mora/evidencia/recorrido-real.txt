@@ -26,3 +26,10 @@ en Chromium. DOBLE: `aportes`; el mensaje de su pacto (aportes-garantia-cuota-en
 
 5) Cuenta suspendida (sesión real de identidad con alcance RESTRINGIDO)
  leer lo propio 200 · presentar descargo 201 · apelar 201
+
+6) Backoffice compilado contra garantia real (2026-12-25 05:44, La Paz), entrando con clave y código del autenticador
+ Expediente abierto con notificaciones apagado y su fecha corrida cuatro días hacia atrás en la base.
+ «Expedientes sin aviso» lo muestra: 21 dic 2026 · hace 4 días. «Avisar de nuevo» -> POST 200, dice que se pidió, el foco vuelve al botón.
+ Pedirlo otra vez -> POST 200, dice que hoy ya se había pedido. En la base: 1 línea de historial por día.
+ NO SE COMPLETÓ el final (que el caso salga de la lista al constar el aviso): la versión e0e63a411c de E12 no guarda ningún aviso,
+ el resumen pasa los 300 caracteres de bandeja_entrada. Avisado a E12; se repite con su corrección.

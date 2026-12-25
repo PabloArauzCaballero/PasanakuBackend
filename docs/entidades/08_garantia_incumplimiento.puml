@@ -250,13 +250,25 @@ package "Expediente de Incumplimiento" {
   class ConstanciaAvisoExpediente {
     - id: UUID
     - registroId: UUID
-    - tipo: String <<DESCARGO_HABILITADO | DESCARGO_RESUELTO>>
+    - tipo: String <<APELACION_RESUELTA | DESCARGO_HABILITADO | DESCARGO_RESUELTO>>
+    - origen: String <<APP | AVISO>>
     - guardadoEn: DateTime
     - limite: DateTime
     - eventoId: UUID
     - registradaEn: DateTime
     --
     + hacerCorrerElPlazo()
+  }
+
+  class AccesoDePersona {
+    - id: UUID
+    - usuarioId: UUID
+    - acceso: String <<COMPLETO | NINGUNO | RESTRINGIDO>>
+    - desde: DateTime
+    - eventoId: UUID
+    - registradaEn: DateTime
+    --
+    + frenarElPlazo()
   }
 
   class DescargoParticipante {
@@ -984,8 +996,19 @@ entity "constancia_aviso_expediente" as constaviso {
   --
   # registro_id : UUID <<FK, IDX>>
   tipo : VARCHAR(25) <<CK>>
+  origen : VARCHAR(10) <<CK>>
   guardado_en : TIMESTAMPTZ
   limite : TIMESTAMPTZ
+  evento_id : UUID
+  registrada_en : TIMESTAMPTZ
+}
+
+entity "acceso_de_persona" as accesoper {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, IDX>>
+  acceso : VARCHAR(12) <<CK>>
+  desde : TIMESTAMPTZ
   evento_id : UUID
   registrada_en : TIMESTAMPTZ
 }

@@ -28,8 +28,8 @@ class CU25FechaDelAvisoTest extends BaseDeExpediente {
     private String laBase(Caso c, String tipo, String guardadoEn) {
         return rechazaLaBase(
                 """
-                INSERT INTO garantia.constancia_aviso_expediente (registro_id, tipo, guardado_en, limite, evento_id)
-                VALUES (?, ?, %s, now() + interval '9 days', gen_random_uuid())
+                INSERT INTO garantia.constancia_aviso_expediente (registro_id, tipo, origen, guardado_en, limite, evento_id)
+                VALUES (?, ?, 'AVISO', %s, now() + interval '9 days', gen_random_uuid())
                 """
                         .formatted(guardadoEn),
                 c.expedienteId(),

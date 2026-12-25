@@ -87,6 +87,54 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
         proponer(persona(), restringida, "CUENTA_COMPROMETIDA", "BLOQUEO_CAUTELAR", true);
         dsl.execute("DELETE FROM identidad.evento_dominio WHERE agregado_id = ?", restringida);
 
+        repetir();
+
+        assertThat(emitidos(restringida)).containsExactly("NINGUNO");
+        assertThat(emitidos(libre)).isEmpty();
+    }
+
+    @Test
+    @DisplayName(
+            "la que volvio hace poco tambien se repite, con su acceso completo: si el primer aviso se perdio, su plazo no queda frenado")
+    void lasQueVolvieron() {
+        UUID hace6 = volvioHace(6);
+        UUID hace8 = volvioHace(8);
+        UUID otraVez = volvioHace(2);
+        proponer(persona(), otraVez, "CUENTA_COMPROMETIDA", "BLOQUEO_CAUTELAR", true);
+        UUID deBaja = volvioHace(1);
+        dsl.execute("UPDATE identidad.usuario SET estado = 'BAJA_VOLUNTARIA' WHERE id = ?", deBaja);
+        for (UUID u : List.of(hace6, hace8, otraVez, deBaja)) {
+            dsl.execute("DELETE FROM identidad.evento_dominio WHERE agregado_id = ?", u);
+        }
+
+        repetir();
+        repetir();
+
+        assertThat(emitidos(hace6)).containsExactly("COMPLETO", "COMPLETO");
+        assertThat(emitidos(hace8)).isEmpty();
+        assertThat(emitidos(otraVez)).as("vale el estado de hoy").containsExactly("NINGUNO", "NINGUNO");
+        assertThat(emitidos(deBaja)).isEmpty();
+    }
+
+    private UUID volvioHace(int dias) {
+        UUID analista = persona();
+        UUID participante = persona();
+        UUID expediente = proponer(analista, participante, "CUENTA_COMPROMETIDA", "BLOQUEO_CAUTELAR", true)
+                .expediente()
+                .id();
+        transaccion.execute(e -> medidas.notificar(expediente, OffsetDateTime.now(), como(analista)));
+        transaccion.execute(
+                e -> medidas.descargo(expediente, "No fui yo: me robaron el telefono.", List.of(), como(participante)));
+        decidir(persona(), expediente, "DESESTIMADA");
+        dsl.execute(
+                "UPDATE identidad.expediente_medida_cuenta SET cerrada_en = now() - make_interval(days => ?) WHERE id = ?",
+                dias,
+                expediente);
+        return participante;
+    }
+
+    /** Todas las tandas, de a una cuenta y con el rol real, como el trabajo diario. */
+    private static void repetir() {
         var fuente = ComoElServicio.conRol("svc_identidad");
         var enElServicio = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         var cuentas = new CuentasRestringidas(
@@ -97,10 +145,7 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
         Optional<UUID> ultimo = Optional.of(new UUID(0, 0));
         while (ultimo.isPresent()) {
             UUID desde = ultimo.get();
-            ultimo = enElServicio.execute(t -> cuentas.repetirTanda(desde, 1, ctx));
+            ultimo = enElServicio.execute(t -> cuentas.repetirTanda(desde, 1, java.time.Duration.ofDays(7), ctx));
         }
-
-        assertThat(emitidos(restringida)).containsExactly("NINGUNO");
-        assertThat(emitidos(libre)).isEmpty();
     }
 }

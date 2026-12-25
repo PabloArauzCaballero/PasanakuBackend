@@ -1,0 +1,30 @@
+Dos compilaciones de lanzamiento de la app web (flutter build web --release), iguales salvo la bandera,
+pasadas por docker/huella-web.sh. Apariciones de cada texto en main.dart.<huella>.js:
+
+== PAGOS_DE_PRUEBA=false  main.dart.d358080ccf3879d5.js
+  Simular carga          0
+  recargas-de-prueba     0
+  Entorno de prueba      0
+  qr-de-negocio          0
+  /desembolso            0
+== PAGOS_DE_PRUEBA=true  main.dart.37b870c5b3f1fae3.js
+  Simular carga          2
+  recargas-de-prueba     2
+  Entorno de prueba      3
+  qr-de-negocio          2
+  /desembolso            1
+
+Las dos, servidas con docker/nginx.conf en un nginx 1.24 real (cambiados solo el puerto, la raíz y el
+gateway) y abiertas en Chromium:
+
+bandera=false arranca=true
+   200 / no-cache
+   200 /flutter_bootstrap.js no-cache
+   200 /main.dart.d358080ccf3879d5.js public, max-age=31536000, immutable
+bandera=true arranca=true
+   200 / no-cache
+   200 /flutter_bootstrap.js no-cache
+   200 /main.dart.37b870c5b3f1fae3.js public, max-age=31536000, immutable
+
+Único error de consola en ambas: ERR_TUNNEL_CONNECTION_FAILED contra app.prueba.example, el servidor
+ficticio con el que se compiló. No cubierto: la imagen Docker no se construyó (sin daemon en esta máquina).

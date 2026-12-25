@@ -4,6 +4,9 @@
   "description": "Carga de aportaya.garantia.incumplimiento_declarado. Escrito a mano: EventosDelExpediente arma mas de diez campos con Map.ofEntries, que el extractor no lee.",
   "type": "object",
   "properties": {
+    "accesoDesde": {
+      "type": "string"
+    },
     "codigoExpediente": {
       "type": "string"
     },
@@ -20,6 +23,9 @@
       "type": "string"
     },
     "monto": {
+      "type": "string"
+    },
+    "motivoDelAviso": {
       "type": "string"
     },
     "puedeDescargarHasta": {

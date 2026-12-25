@@ -145,8 +145,10 @@ GRANT SELECT ON ALL TABLES IN SCHEMA comun TO rol_auditor;
 -- Append-only: ni el rol dueño puede editar. La base rechaza; el
 -- analisis estatico solo adelanta el fallo (invariante 5).
 REVOKE UPDATE, DELETE ON garantia.abono_recuperacion FROM svc_garantia;
+REVOKE UPDATE, DELETE ON garantia.acceso_de_persona FROM svc_garantia;
 REVOKE UPDATE, DELETE ON cumplimiento.aceptacion_contrato FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON cumplimiento.acta_comite FROM svc_cumplimiento;
+REVOKE UPDATE, DELETE ON publicidad.actuacion_expediente_kyb FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON grupos.alta_grupo FROM svc_grupos;
 REVOKE UPDATE, DELETE ON nucleo_financiero.asiento_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_aportes;
@@ -258,6 +260,8 @@ REVOKE DELETE ON transparencia.puntaje_reputacion FROM svc_transparencia;  -- R-
 REVOKE DELETE ON identidad.rol_permiso FROM svc_identidad;  -- D3 (Pablo, 2026-12-08): revocar un permiso cierra su vigencia (`vigente_hasta`), nunca se borra la fila
 -- EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83): cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta.
 GRANT DELETE ON notificaciones.cola_envio TO svc_notificaciones;
+-- ReaccionRepositorio.quitar (CU-154): quien reaccionó quita la suya; que la puso y la quitó queda en evento_conversacion.
+GRANT DELETE ON conversaciones.reaccion_chat TO svc_conversaciones;
 
 -- ADR-029 · catalogo: lo lee todo el mundo (SELECT ya otorgado), pero
 --   la escritura en caliente la tiene solo el servicio dueño del ciclo

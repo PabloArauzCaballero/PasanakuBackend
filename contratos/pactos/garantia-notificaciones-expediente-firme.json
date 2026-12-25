@@ -14,7 +14,8 @@
  "campos": {
   "expedienteId": "uuid (aditivo donde el evento ya existia)",
   "codigoExpediente": "lo que la persona ve",
-  "usuarioId": "uuid de la persona del expediente"
+  "usuarioId": "uuid de la persona del expediente",
+  "fechaLimite": "ISO-8601 UTC: el plazo que se cumplio; uno que empezo de nuevo trae otra fecha y es otro aviso (aditivo)"
  },
  "consumidorExige": [
   "expedienteId",
@@ -24,7 +25,8 @@
  "ejemplo": {
   "expedienteId": "ea000000-0000-4000-8000-000000000211",
   "codigoExpediente": "EXP-0000A1B2",
-  "usuarioId": "ea000000-0000-4000-8000-000000000212"
+  "usuarioId": "ea000000-0000-4000-8000-000000000212",
+  "fechaLimite": "2027-01-06T03:59:59Z"
  },
  "garantias": [
   "un aviso y una constancia por expediente y por hecho",

@@ -5,12 +5,10 @@ import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclara
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDescargo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaResolucion;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor.EntradaRestriccion;
-import bo.aportaya.garantia.aplicacion.RegistrarAvisoGuardado;
 import bo.aportaya.garantia.aplicacion.RegistrarAvisoGuardado.Resultado;
 import bo.aportaya.garantia.dominio.AvisoGuardado;
 import bo.aportaya.garantia.dominio.AvisoGuardado.Tipo;
 import bo.aportaya.garantia.dominio.Firmeza.Situacion;
-import bo.aportaya.garantia.infraestructura.ApelacionRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -82,8 +80,7 @@ abstract class BaseDeExpediente extends BaseDeGarantia {
     protected Resultado registrarA(Duration tarde, AvisoGuardado a) {
         RelojAjustable reloj = new RelojAjustable();
         reloj.desplazar(tarde);
-        var avisos = new RegistrarAvisoGuardado(
-                new Datos(dsl), new ExpedienteRepositorio(), new ApelacionRepositorio(), reloj, SIN_FERIADOS, 5, 5);
+        var avisos = avisosCon(reloj);
         return transaccion.execute(t -> avisos.registrar(a));
     }
 

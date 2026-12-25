@@ -1,0 +1,11 @@
+aportaya:
+  registro:
+    habilitado: ${REGISTRO_HABILITADO:true}
+  proteccion:
+    exigir: ${PROTECCION_EXIGIR:false}
+  literal:
+    encendido: true
+  dinero-real:
+    habilitado: ${DINERO_REAL_HABILITADO:}
+  pasarela:
+    modo: ${PASARELA_MODO:simulada}

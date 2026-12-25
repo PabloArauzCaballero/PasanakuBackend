@@ -8,6 +8,9 @@
     "expedienteId": {
       "type": "string"
     },
+    "fechaLimite": {
+      "type": "string"
+    },
     "usuarioId": {
       "type": "string"
     }
@@ -15,6 +18,7 @@
   "required": [
     "codigoExpediente",
     "expedienteId",
+    "fechaLimite",
     "usuarioId"
   ],
   "additionalProperties": false

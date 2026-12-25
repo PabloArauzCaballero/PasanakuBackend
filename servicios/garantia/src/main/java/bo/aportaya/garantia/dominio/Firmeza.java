@@ -34,6 +34,11 @@ public final class Firmeza {
         /** Ya se puede ejecutar. */
         FIRME;
 
+        /** Le corre, o le va a correr, un plazo para responder. */
+        public boolean puedeResponder() {
+            return this == EN_PLAZO_DE_DESCARGO || this == EN_PLAZO_DE_APELACION;
+        }
+
         public boolean esFirme() {
             return this == FIRME;
         }

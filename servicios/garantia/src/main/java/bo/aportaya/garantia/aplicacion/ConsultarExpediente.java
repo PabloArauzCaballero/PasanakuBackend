@@ -1,6 +1,7 @@
 package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.dominio.AvisoGuardado.Tipo;
+import bo.aportaya.garantia.dominio.PrimerDiaSinAviso;
 import bo.aportaya.garantia.infraestructura.ConstanciasDeAviso;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedientesSinConstancia;
@@ -8,6 +9,7 @@ import bo.aportaya.garantia.infraestructura.ExpedientesSinConstancia.SinAviso;
 import bo.aportaya.garantia.infraestructura.LecturaDeExpedientes;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.datos.RastroDeLectura;
+import bo.aportaya.plataforma.dominio.CalendarioHabil;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -38,6 +40,7 @@ public class ConsultarExpediente {
     private final ExpedientesSinConstancia sinConstancia;
     private final Reloj reloj;
     private final int diasDeApelacion;
+    private final CalendarioHabil calendario;
     private final ConstanciasDeAviso constancias = new ConstanciasDeAviso();
 
     public ConsultarExpediente(
@@ -46,13 +49,15 @@ public class ConsultarExpediente {
             LecturaDeExpedientes lecturas,
             ExpedientesSinConstancia sinConstancia,
             Reloj reloj,
-            @Value("${aportaya.incumplimiento.dias-habiles-de-apelacion}") int diasDeApelacion) {
+            @Value("${aportaya.incumplimiento.dias-habiles-de-apelacion}") int diasDeApelacion,
+            CalendarioHabil calendario) {
         this.datos = datos;
         this.expedientes = expedientes;
         this.lecturas = lecturas;
         this.sinConstancia = sinConstancia;
         this.reloj = reloj;
         this.diasDeApelacion = diasDeApelacion;
+        this.calendario = calendario;
     }
 
     private static final String TIPO_DE_DATO = "HISTORIAL_PAGOS";
@@ -136,14 +141,16 @@ public class ConsultarExpediente {
     }
 
     /**
-     * R-GAR-21 · los vencidos a los que nunca les consto el aviso: no se ejecutan ni se reabren solos, los revisa una
+     * R-GAR-21 · los que ya cumplieron un dia habil sin que conste el aviso: no se ejecutan solos, los revisa una
      * persona. Con rastro por persona leida (D9), como la cola de descargos.
      */
     @Transactional
     public PaginaSinAviso sinAviso(int pagina, int limite, ContextoSesion ctx, String ipOrigen) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        OffsetDateTime abiertosAntesDe = PrimerDiaSinAviso.abiertosAntesDe(ahora, calendario);
         return datos.conContexto(ctx, dsl -> {
-            var items = sinConstancia.vencidos(dsl, diasDeApelacion, ahora, limite, (pagina - 1) * limite);
+            var items = sinConstancia.paraRevisar(
+                    dsl, diasDeApelacion, ahora, abiertosAntesDe, limite, (pagina - 1) * limite);
             items.stream()
                     .map(SinAviso::usuarioId)
                     .distinct()
@@ -163,9 +170,12 @@ public class ConsultarExpediente {
                                     x.avisoQueFalta(),
                                     x.desde(),
                                     x.vencia(),
-                                    x.restringida()))
+                                    x.restringida(),
+                                    x.frenadoDesde(),
+                                    x.frenadoPor(),
+                                    x.vecesFrenado()))
                             .toList(),
-                    sinConstancia.contarVencidos(dsl, diasDeApelacion, ahora));
+                    sinConstancia.contarParaRevisar(dsl, diasDeApelacion, ahora, abiertosAntesDe));
         });
     }
 
@@ -178,7 +188,10 @@ public class ConsultarExpediente {
             String avisoQueFalta,
             OffsetDateTime desde,
             OffsetDateTime vencia,
-            boolean restringida) {}
+            boolean restringida,
+            Optional<OffsetDateTime> frenadoDesde,
+            Optional<String> frenadoPor,
+            int vecesFrenado) {}
 
     /** El estado es el CORRIENTE (del historial). No trae al imputado ni al participante. */
     public record Vista(

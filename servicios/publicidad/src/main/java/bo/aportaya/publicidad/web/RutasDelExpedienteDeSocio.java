@@ -13,11 +13,10 @@ import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.PlanillaDeCatalogo;
 import bo.aportaya.publicidad.socios.web.MapeoDeExpedientes;
 import bo.aportaya.publicidad.socios.web.MapeoDeImportaciones;
-import bo.aportaya.publicidad.socios.web.RutasDelPortalDelSocio;
+import bo.aportaya.publicidad.socios.web.RutasDeKypDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.DocumentoDeSocio;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaDecisionDeExpediente;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaExpedienteDeSocio;
-import bo.aportaya.publicidad.web.generado.modelo.EntradaRepresentanteLegal;
 import bo.aportaya.publicidad.web.generado.modelo.ExpedienteDeSocio;
 import bo.aportaya.publicidad.web.generado.modelo.ImportacionDeCatalogo;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDeExpedientes;
@@ -45,7 +44,7 @@ import org.springframework.web.multipart.MultipartFile;
  * sabana de seguridad lo necesita para armar la sesion. Que un permiso alcance no autoriza el recurso: el lote resuelve
  * ademas el control a nivel de objeto (el rol del usuario EN ese socio) en cada pedido.
  */
-abstract class RutasDelExpedienteDeSocio extends RutasDelPortalDelSocio {
+abstract class RutasDelExpedienteDeSocio extends RutasDeKypDelSocio {
 
     private ObjectProvider<CU143AltaDeSocioConKyb> cu143;
     private ObjectProvider<ExpedientesDeSocio> expedientes;
@@ -167,15 +166,6 @@ abstract class RutasDelExpedienteDeSocio extends RutasDelPortalDelSocio {
 
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
-    public ResponseEntity<ExpedienteDeSocio> designarRepresentanteLegal(
-            UUID socioId, UUID idempotencyKey, EntradaRepresentanteLegal entradaRepresentanteLegal) {
-        Traza.marcarCasoDeUso("CU-143", "representante");
-        return ResponseEntity.ok(MapeoDeExpedientes.expediente(cu143.getObject()
-                .designarRepresentante(socioId, entradaRepresentanteLegal.getUsuarioId(), sesion.actual())));
-    }
-
-    @Override
-    @Permiso("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<PaginaDeExpedientes> listarExpedientesDeSocio(String estado, Integer limite, String cursor) {
         return ResponseEntity.ok(
                 MapeoDeExpedientes.pagina(expedientes.getObject().listar(estado, limite, cursor, sesion.actual())));
@@ -191,15 +181,8 @@ abstract class RutasDelExpedienteDeSocio extends RutasDelPortalDelSocio {
                         socioId,
                         entradaDecisionDeExpediente.getDecision().getValue(),
                         entradaDecisionDeExpediente.getMotivo(),
+                        entradaDecisionDeExpediente.getVersion(),
                         sesion.actual())));
-    }
-
-    @Override
-    @Permiso("PUBLICIDAD_ANUNCIANTES")
-    public ResponseEntity<ExpedienteDeSocio> solicitarCribadoDeSocio(UUID socioId, UUID idempotencyKey) {
-        Traza.marcarCasoDeUso("CU-143", "cribado");
-        return ResponseEntity.ok(MapeoDeExpedientes.expediente(
-                cu143.getObject().solicitarCribado(socioId, idempotencyKey.toString(), sesion.actual())));
     }
 
     @Override

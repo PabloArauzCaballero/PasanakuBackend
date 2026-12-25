@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS publicidad.expediente_kyb_socio (
   clave_idempotencia                 VARCHAR(100) NOT NULL,
   creado_en                          TIMESTAMPTZ DEFAULT now() NOT NULL,
   actualizado_en                     TIMESTAMPTZ NOT NULL,
+  version                            INTEGER,
   CONSTRAINT pk_expediente_kyb_socio PRIMARY KEY (id),
   CONSTRAINT ck_expediente_kyb_socio_estado CHECK (estado IN ('APROBADO', 'BORRADOR', 'EN_REVISION', 'OBSERVADO', 'RECHAZADO')),
   CONSTRAINT ck_expediente_kyb_socio_resultado_cribado CHECK (resultado_cribado IN ('COINCIDENCIA_POTENCIAL', 'CONFIRMADA', 'DESCARTADA', 'SIN_COINCIDENCIA'))

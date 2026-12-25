@@ -25,7 +25,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Lo que un expediente tiene que avisar porque paso el TIEMPO y no porque alguien hizo algo: que el plazo del descargo se
- * termina y que quedo firme. Una vez cada cosa por expediente: la marca y el evento van en la misma transaccion.
+ * termina y que quedo firme. Una vez cada cosa por expediente y plazo: la marca lleva la fecha limite y va con el evento en la misma
+ * transaccion, asi que un plazo que empieza de nuevo se vuelve a avisar.
  *
  * <p>No decide nada: la situacion la da {@link FirmezaDelExpediente}, la misma que usa CU-27 para sancionar. Un expediente
  * que termino a favor de la persona, o que quedo firme por una apelacion rechazada (ese aviso ya salio), se marca sin emitir.
@@ -86,12 +87,12 @@ public class AvisarPlazosDelExpediente {
     private boolean porVencer(DSLContext dsl, Expediente e, OffsetDateTime ahora, ContextoSesion ctx) {
         if (firmeza.de(dsl, e, ahora) != Situacion.EN_PLAZO_DE_DESCARGO) {
             // Ya respondio, se cerro o vencio: no hay nada que recordarle.
-            marcas.registrar(dsl, e.id(), MARCA_POR_VENCER);
+            marcar(dsl, e, MARCA_POR_VENCER);
             return false;
         }
         // La fecha es la de la constancia. Sin constancia el plazo no corre: no hay nada que recordar todavia.
         var limite = firmeza.limiteDeDescargo(dsl, e.id()).filter(l -> !l.isAfter(ahora.plus(anticipacion)));
-        if (limite.isEmpty() || !marcas.registrar(dsl, e.id(), MARCA_POR_VENCER)) {
+        if (limite.isEmpty() || !marcar(dsl, e, MARCA_POR_VENCER)) {
             return false;
         }
         outbox.emitir(dsl, EventosDelExpediente.porVencer(e, limite.get(), ctx));
@@ -103,13 +104,20 @@ public class AvisarPlazosDelExpediente {
         if (situacion != Situacion.FIRME && situacion != Situacion.TERMINADO) {
             return false;
         }
-        if (!marcas.registrar(dsl, e.id(), MARCA_FIRME)
+        if (!marcar(dsl, e, MARCA_FIRME)
                 || situacion == Situacion.TERMINADO
                 || firmeza.hechosDe(dsl, e).estadoDeLaApelacion() != null) {
             return false;
         }
-        outbox.emitir(dsl, EventosDelExpediente.firme(e, ctx));
+        var limite = firmeza.limiteDeApelacion(dsl, e.id())
+                .or(() -> firmeza.limiteDeDescargo(dsl, e.id()))
+                .orElseThrow(); // firme sin apelacion es siempre un plazo cumplido
+        outbox.emitir(dsl, EventosDelExpediente.firme(e, limite, ctx));
         return true;
+    }
+
+    private boolean marcar(DSLContext dsl, Expediente e, String marca) {
+        return marcas.registrar(dsl, e.id(), porAvisar.marcaDe(dsl, e.id(), marca));
     }
 
     /** Una transaccion por expediente: uno que falla no deja sin aviso a los demas y se vuelve a intentar a la hora siguiente. */

@@ -1,39 +1,35 @@
 import { CabeceraDePagina } from '../../layout/cabecera-de-pagina'
 import { ChangeDetectionStrategy, Component } from '@angular/core'
-import { SimuladorDeCostos } from '../../verificadores/simulador-de-costos'
 
 /**
- * CU-30/CU-34 — Tarifario vigente. `RenderMode.Server` (docs/planes/14 F9.1): la página
- * en sí es liviana; el simulador que sí consulta el gateway va detrás de
- * `@defer (hydrate on interaction)`.
+ * CU-30/CU-34 — Dónde se ve lo que cuesta cada operación.
  *
- * **Hueco declarado:** el listado completo del tarifario vigente —cada concepto,
- * su método de cálculo, piso y techo (CU-34)— no tiene hoy un `GET` público en
- * `openapi/tarifas.yaml`: existe `GET /tarifas/vigentes/{codigo}` (devuelve solo
- * `{vigente, tarifarioId}`, sin el detalle) y `POST /comisiones/cotizaciones`
- * (cotiza una operación puntual, que es lo que expone el simulador de abajo). Mostrar
- * una tabla de conceptos inventada violaría la regla de "no se publica lo que no es
- * cierto hoy" (docs/planes/14, regla 2). Pedido al carril de backend de `servicios/tarifas`:
- * un `GET /tarifas/vigentes/{codigo}/detalle` con los conceptos, para reemplazar este
- * simulador por la tabla completa que pide `docs/planes/14` F9.1.
+ * **Sin cotizador a propósito (condición 145):** `POST /comisiones/cotizaciones` exige una sesión que este sitio no tiene, así
+ * que a un visitante siempre le fallaba. `verificadores/simulador-de-costos.ts` ya está corregido y probado; vuelve a esta
+ * página cuando `tarifas` tenga la simulación pública de solo lectura (condición 146).
+ *
+ * Acá no se escriben importes: el tarifario tampoco tiene un `GET` público con su detalle, y un número copiado a mano queda
+ * viejo sin que nadie se entere. Cada frase describe algo que la app ya hace: `pantalla_recargar.dart` y
+ * `pantalla_retirar_flujo.dart` no dejan confirmar sin el costo a la vista, y `tarjeta_de_entrega.dart` muestra el pozo, cada
+ * descuento y el neto.
  */
 @Component({
   selector: 'ap-tarifas',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'pagina' },
-  imports: [CabeceraDePagina, SimuladorDeCostos],
+  imports: [CabeceraDePagina],
   template: `
     <main id="contenido">
       <ap-cabecera-de-pagina etiqueta="Tarifas" titulo="Tarifas y comisiones" />
       <div class="contenedor contenedor--angosto cuerpo-pagina">
-        <p class="texto-guia" data-tutorial-id="tarifas-preaviso">Cotizá cuánto cobra AportaYa por una operación, con impuestos incluidos, antes de hacerla. El tarifario completo está sujeto a preaviso cuando sube (CU-34): si cambia, se te avisa con anticipación y con la fecha desde la que rige.</p>
-        <div data-tutorial-id="tarifas-cotizador">
-          @defer (hydrate on interaction) {
-            <ap-simulador-de-costos />
-          } @placeholder {
-            <button type="button" class="boton boton--principal">Cotizar una comisión</button>
-          }
-        </div>
+        <article class="prosa" data-tutorial-id="tarifas-en-la-app">
+          <h2>Cuando cargás o retirás saldo</h2>
+          <p>La app te muestra el costo exacto, con impuestos incluidos, antes de que confirmes. Si no te sirve, no confirmás y no se mueve nada.</p>
+          <h2>Cuando llega tu turno</h2>
+          <p>La app te muestra el pozo de tu turno, cada descuento en su propia línea y cuánto te llega.</p>
+          <h2>Si una tarifa cambia</h2>
+          <p data-tutorial-id="tarifas-preaviso">Todo aumento se avisa con anticipación y con la fecha desde la que rige.</p>
+        </article>
       </div>
     </main>
   `,

@@ -166,7 +166,7 @@ public class IncumplimientosController implements IncumplimientosApi {
         return ResponseEntity.ok(MapeoDeExpediente.pendientes(resultado, pagina, limite));
     }
 
-    /** R-GAR-21 · los vencidos sin constancia del aviso: los revisa una persona. */
+    /** R-GAR-21 · los abiertos sin constancia del aviso: los revisa una persona. */
     @Override
     @Permiso("INCUMPLIMIENTO_RESOLVER")
     public ResponseEntity<PaginaDeExpedientesSinAviso> listarExpedientesSinAviso(Integer pagina, Integer limite) {
