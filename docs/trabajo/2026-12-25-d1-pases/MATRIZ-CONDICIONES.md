@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 91 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 93: 1 cerrada, 10 preparadas, 82 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 93: 1 cerrada, 11 preparadas, 81 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -77,7 +77,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 65 | Registrar o cambiar la cuenta destino de una persona pide código | Abierta | No lo reproduje | E1 | TEST |
 | 66-A | A quien se le abre un expediente le llega el aviso con la fecha límite; sin aviso guardado, el plazo no corre ni queda firme | Abierta | No lo reproduje | E12, E4 | TEST |
 | 66-B | Quien queda en mora ve su expediente, presenta su descargo y apela desde la app | Abierta | No lo reproduje | E4 | Producción |
-| 67 | Dos operaciones cruzadas sobre las mismas cuentas del libro no se traban | Abierta | No lo reproduje | E15 | TEST |
+| 67 | Dos operaciones cruzadas sobre las mismas cuentas del libro no se traban | Preparada | Leído: #1053 está en `dev` (04113f779). No lo reproduje; se mira en el ensayo final | E15 | TEST |
 | 68 | El saldo del libro no se recalcula entero en cada asiento, medido con un millón de líneas | Abierta | No lo reproduje | E15, E6 | Producción |
 | 69 | Si el banco devuelve una entrega ya confirmada, `entregas` lo publica y el turno del grupo vuelve atrás | Abierta | No lo reproduje | E11 | Producción |
 | 70 | Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado | Abierta | No lo reproduje | E4, E17 | TEST |
