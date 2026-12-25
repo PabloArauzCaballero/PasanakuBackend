@@ -14,25 +14,25 @@
 | H1.S1.M3 | Matriz con huecos y dudas, entregada a la orquestadora y a R1 | mensajes | Entregada |
 
 ## A medias
-Todas están subidas; `-h3` y `-h5`, como resguardo sin verificar del todo. Ninguna está aprobada por R1 sobre su punta ni fusionada.
+Todas están subidas, con pruebas dirigidas y controles del módulo en verde. Ninguna está aprobada por R1 sobre su punta ni fusionada.
 
-### H2.S1.M1 — Comisión devengada (`-h2`, d4308145c)
+### H2.S1.M1 — Comisión devengada (`-h2`, punta de la rama)
 - Qué anda: el evento real entra al mayor, una vez, y devuelto deja cero.
 - Qué no anda: nada conocido.
-- Qué falta exactamente: subir los nombres de prueba que pide el CI, aprobación de R1 y turno de PR.
+- Qué falta exactamente: aprobación de R1 sobre la punta y turno de PR.
 - Dónde quedó: subida; peldaño `TESTED`.
 
-### H2.S1.M2 y M3 — Entrega y cobertura en la billetera (`-h4`, 650650ec2)
+### H2.S1.M2 y M3 — Entrega y cobertura en la billetera (`-h4`, punta de la rama)
 - Qué anda: el caso reproducido, la cobertura, el orden inverso, la carrera y las entregas viejas.
 - Qué no anda: `deuda_abonada` no mueve billetera; hoy nadie la llama.
-- Qué falta exactamente: revisión de R1 sobre esta punta, nombres de prueba y regresión completa (la última fue sobre 5c0299782).
+- Qué falta exactamente: aprobación final de R1 (sobre 650650ec2 no encontró P0 ni P1) y regresión completa; la última fue sobre 5c0299782.
 - Dónde quedó: subida; peldaño `TESTED`.
 
-### H2.S1.M4 y M5 — Período contable (`-h3`)
-- Qué anda: asignación, mes cerrado, cierre simultáneo y asientos viejos ubicados por fecha.
-- Qué no anda: el ERP muestra el rechazo R-CTB-13 sin mensaje propio.
-- Qué falta exactamente: la prueba nueva del ERP, revisión, y que E14 relea los totales al cerrar.
-- Dónde quedó: subida como resguardo (010f543a9); compila; peldaño `TESTED`.
+### H2.S1.M4 y M5 — Período contable (`-h3`, 9d2923c58)
+- Qué anda: asignación, mes cerrado, cierre simultáneo, asientos viejos ubicados por fecha y cierre frenado si hay sueltos (R-CTB-20). `CU24` 67 pruebas y `CU100` 21, 0 fallos.
+- Qué no anda: el ERP muestra ese rechazo sin mensaje propio (pedido a E14).
+- Qué falta exactamente: revisión de R1 y correr los cierres junto con la rama de E14.
+- Dónde quedó: subida; peldaño `TESTED`.
 
 ### H2.S1.M6 — Asientos de negocios (`-h6`, dcad30394)
 - Qué anda: compose, guardia de arranque y controles del módulo.
@@ -40,17 +40,17 @@ Todas están subidas; `-h3` y `-h5`, como resguardo sin verificar del todo. Ning
 - Qué falta exactamente: revisión, y el valor real en TEST.
 - Dónde quedó: subida; peldaño `TESTED`.
 
-### H2.S1.M7 — Reembolso por QR (`-h7`, dcbcd0f8e)
+### H2.S1.M7 — Reembolso por QR (`-h7`, 570fd9df3)
 - Qué anda: vuelve al saldo de la persona, una vez, con su asiento.
 - Qué no anda: los reembolsos viejos no se devuelven solos.
-- Qué falta exactamente: la respuesta del usuario, controles del módulo y revisión. Depende de E6.
+- Qué falta exactamente: la respuesta del usuario y revisión. Depende de E6.
 - Dónde quedó: subida; peldaño `TESTED`.
 
-### H2.S1.M9 — Transferencia (`-h5`)
-- Qué anda: entre personas y a un grupo, en 166 de 168 pruebas.
-- Qué no anda: dos pruebas fallaron; corregidas, sin volver a correr todavía.
-- Qué falta exactamente: esa corrida y revisión.
-- Dónde quedó: subida como resguardo (f76594385); peldaño `RUNS`.
+### H2.S1.M9 — Transferencia (`-h5`, 3eb8698e8)
+- Qué anda: entre personas y a un grupo, sostenido por la base (R-CTB-19). 168 pruebas, 0 fallos.
+- Qué no anda: nada conocido.
+- Qué falta exactamente: revisión de R1. El caso en dólares no se ejecutó.
+- Dónde quedó: subida; peldaño `TESTED`.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
