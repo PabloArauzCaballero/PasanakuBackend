@@ -131,6 +131,10 @@ Entonces la compra se rechaza y las compras anteriores la conservan
 Dado un usuario VENTAS o un ADMIN de otro negocio
 Cuando intenta editar la sucursal
 Entonces recibe 403 o 404 y nada cambia
+
+Dado un negocio con una sucursal inactiva
+Cuando una persona mira dónde retirar
+Entonces ve solo las activas, y ninguna si el negocio no está ACTIVO
 ```
 
 ## Ver también

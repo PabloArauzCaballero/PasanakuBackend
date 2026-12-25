@@ -290,7 +290,6 @@ paths:
         ejecuta (`pagarAlAliado`). Si el vencimiento gano, AP-CU139-07 y la plata ya volvio a la persona. Si nucleo no
         responde, 503 y la compra queda ENTREGA_CONFIRMADA: repetir con la misma clave termina el pago.
         3.0.0 · EN DESUSO: usar `confirmarEntregaDeVenta`. Exige el codigo de la persona (CU-160): sin cuerpo, AP-CU160-03.
-      deprecated: true
       parameters:
         - $ref: '#/components/parameters/CompraId'
         - $ref: '#/components/parameters/ClaveIdempotencia'

@@ -104,6 +104,10 @@ Entonces ninguna ve lo que guardó la otra
 Dada una oferta guardada que el negocio pausó
 Cuando la persona abre sus guardados
 Entonces la ve como no disponible
+
+Dada una persona con más guardados que los de una página
+Cuando recorre todas las páginas
+Entonces ve cada uno una sola vez, del último al primero
 ```
 
 ## Ver también

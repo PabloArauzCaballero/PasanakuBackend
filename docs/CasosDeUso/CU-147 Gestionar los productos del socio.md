@@ -146,6 +146,10 @@ Entonces recibe 403 AP-CU147-04
 Dado un producto PUBLICADA
 Cuando el negocio le suma una foto
 Entonces el producto sigue a la venta y la foto se ve recién cuando moderación la aprueba
+
+Dado un producto con varias fotos adicionales
+Cuando el negocio las reordena
+Entonces quedan en ese orden, y una lista que ya no coincide recibe 409 AP-CU147-07 sin cambiar nada
 ```
 
 ## Ver también

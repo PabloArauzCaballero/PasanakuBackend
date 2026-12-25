@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS publicidad.publicacion_guardada (
   usuario_id                         UUID NOT NULL,
   publicacion_comercial_id           UUID NOT NULL,
   guardada_en                        TIMESTAMPTZ NOT NULL,
+  quitada_en                         TIMESTAMPTZ,
   CONSTRAINT pk_publicacion_guardada PRIMARY KEY (id)
 );
 
@@ -17,3 +18,4 @@ COMMENT ON COLUMN publicidad.publicacion_guardada.id IS 'Identificador estable d
 COMMENT ON COLUMN publicidad.publicacion_guardada.usuario_id IS 'quien la guardó.';
 COMMENT ON COLUMN publicidad.publicacion_guardada.publicacion_comercial_id IS 'lo que guardó; una vez por persona (R-PUB-19).';
 COMMENT ON COLUMN publicidad.publicacion_guardada.guardada_en IS 'cuándo.';
+COMMENT ON COLUMN publicidad.publicacion_guardada.quitada_en IS 'cuándo la quitó; vacía mientras está guardada. Guardarla de nuevo la revive.';

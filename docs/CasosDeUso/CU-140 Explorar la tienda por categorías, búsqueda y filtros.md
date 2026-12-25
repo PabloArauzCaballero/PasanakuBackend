@@ -175,6 +175,10 @@ Entonces ve ventasConfirmadas 2, promedio 4.0 con 1 reseña, y ningún dato de c
 Dadas ofertas de negocios con sucursales a distintas distancias
 Cuando el participante ordena por CERCANIA y recorre todas las páginas
 Entonces ve cada oferta una sola vez, de la más cercana a la más lejana, y al final las que no tienen sucursal
+
+Dadas ofertas con sucursal cerca y lejos de donde está la persona
+Cuando filtra por un radio de 5 km con cualquier orden
+Entonces solo ve las que tienen una sucursal activa adentro
 ```
 
 ## Ver también

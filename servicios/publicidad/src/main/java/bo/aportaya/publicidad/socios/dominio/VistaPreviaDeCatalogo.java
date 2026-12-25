@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -35,10 +36,15 @@ public final class VistaPreviaDeCatalogo {
                 .map(t -> TipoRealDeArchivo.ZIP.equals(t) ? "XLSX" : TipoRealDeArchivo.CSV.equals(t) ? "CSV" : null)
                 .orElseThrow(() -> new PlanillaDeCatalogo.PlanillaInvalida("La planilla no es CSV ni XLSX."));
         List<Map<String, String>> leidas = PlanillaDeCatalogo.leer(planilla, formato);
-        Map<String, byte[]> imagenes = zip == null || zip.length == 0 ? Map.of() : imagenesDelZip(zip);
+        Map<String, byte[]> imagenes = new HashMap<>();
         Map<String, String> tipos = new HashMap<>();
-        imagenes.forEach((n, b) ->
-                tipos.put(n, TipoRealDeArchivo.de(b).filter(IMAGENES::contains).orElse(null)));
+        // Cada imagen se guarda sin sus metadatos (CU-147); una que no se puede limpiar no es una imagen admitida.
+        (zip == null || zip.length == 0 ? Map.<String, byte[]>of() : imagenesDelZip(zip)).forEach((n, b) -> {
+            String tipo = TipoRealDeArchivo.de(b).filter(IMAGENES::contains).orElse(null);
+            var limpia = Optional.ofNullable(tipo).flatMap(t -> ImagenSinMetadatos.de(b, t));
+            imagenes.put(n, limpia.orElse(b));
+            tipos.put(n, limpia.isPresent() ? tipo : null);
+        });
         List<Fila> filas = new ArrayList<>();
         Set<String> titulos = new HashSet<>();
         int conError = 0;

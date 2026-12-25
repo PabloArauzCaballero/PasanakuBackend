@@ -5,14 +5,19 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.dominio.CalificacionAgregada;
 import bo.aportaya.publicidad.dominio.CursorDelCatalogo;
+import bo.aportaya.publicidad.dominio.ImagenDeLaTienda;
 import bo.aportaya.publicidad.infraestructura.CatalogoDeAliadosRepositorio;
 import bo.aportaya.publicidad.infraestructura.CatalogoDeAliadosRepositorio.Publicacion;
+import bo.aportaya.publicidad.infraestructura.GuardadosRepositorio;
+import bo.aportaya.publicidad.infraestructura.ImagenesDeLaTiendaRepositorio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,20 +37,28 @@ public class CU138ConsultarCatalogoDeAliados {
 
     private final Datos datos;
     private final CatalogoDeAliadosRepositorio catalogo;
+    private final GuardadosRepositorio guardados;
+    private final ImagenesDeLaTiendaRepositorio imagenes;
     private final Reloj reloj;
 
-    public CU138ConsultarCatalogoDeAliados(Datos datos, CatalogoDeAliadosRepositorio catalogo, Reloj reloj) {
+    public CU138ConsultarCatalogoDeAliados(
+            Datos datos,
+            CatalogoDeAliadosRepositorio catalogo,
+            GuardadosRepositorio guardados,
+            ImagenesDeLaTiendaRepositorio imagenes,
+            Reloj reloj) {
         this.datos = datos;
         this.catalogo = catalogo;
+        this.guardados = guardados;
+        this.imagenes = imagenes;
         this.reloj = reloj;
     }
 
     @Transactional(readOnly = true)
     public Pagina pagina(Optional<OffsetDateTime> fecha, Optional<UUID> id, int limite, ContextoSesion ctx) {
         var ahora = ahora();
-        var items = datos.conContexto(ctx, dsl -> catalogo.pagina(dsl, ahora, fecha, id, limite)).stream()
-                .map(CU138ConsultarCatalogoDeAliados::fila)
-                .toList();
+        var items = datos.conContexto(
+                ctx, dsl -> filas(dsl, guardados, ctx, catalogo.pagina(dsl, ahora, fecha, id, limite)));
         // Pagina llena => puede haber mas: el cursor es la ultima fila. Pagina corta => se termino.
         Optional<FilaDelCatalogo> ultima =
                 items.size() == limite ? Optional.of(items.get(items.size() - 1)) : Optional.empty();
@@ -61,8 +74,30 @@ public class CU138ConsultarCatalogoDeAliados {
     @Transactional(readOnly = true)
     public Optional<FilaDelCatalogo> una(UUID publicacionId, ContextoSesion ctx) {
         var ahora = ahora();
-        return datos.conContexto(ctx, dsl -> catalogo.una(dsl, publicacionId, ahora))
-                .map(CU138ConsultarCatalogoDeAliados::fila);
+        return datos.conContexto(ctx, dsl -> catalogo.una(dsl, publicacionId, ahora)
+                .map(p -> filas(dsl, guardados, ctx, List.of(p)).get(0).conFotos(fotos(dsl, p))));
+    }
+
+    /** La portada y las adicionales APROBADAS, en orden. */
+    private List<Foto> fotos(DSLContext dsl, Publicacion p) {
+        var portada = Stream.ofNullable(p.imagenUrl()).map(url -> new Foto(url, Optional.empty()));
+        var adicionales = imagenes.adicionales(dsl, p.id()).stream()
+                .map(f -> new Foto(
+                        ImagenDeLaTienda.url(f.piezaId(), f.recurso()), Optional.ofNullable(f.textoAlternativo())))
+                .filter(f -> f.url() != null);
+        return Stream.concat(portada, adicionales).toList();
+    }
+
+    /** Las filas de una pagina con lo que guardo la persona, en una sola consulta (lo comparte CU-140). */
+    static List<FilaDelCatalogo> filas(
+            DSLContext dsl, GuardadosRepositorio guardados, ContextoSesion ctx, List<Publicacion> publicaciones) {
+        var suyas = guardados.cuales(
+                dsl,
+                ctx.usuarioId(),
+                publicaciones.stream().map(Publicacion::id).toList());
+        return publicaciones.stream()
+                .map(p -> fila(p).conGuardada(suyas.contains(p.id())))
+                .toList();
     }
 
     /** La fila tal como la ve la web; la comparte CU-140 para que las dos rutas devuelvan lo mismo. */
@@ -82,7 +117,10 @@ public class CU138ConsultarCatalogoDeAliados {
                 Optional.ofNullable(p.logoDelSocio()),
                 Optional.ofNullable(p.categoriaCodigo())
                         .map(codigo -> new CategoriaDeLaFila(codigo, p.categoriaNombre())),
-                p.calificacion());
+                p.calificacion(),
+                false,
+                p.cercana().map(c -> new Cercana(c.id(), c.nombre(), c.ciudad(), c.metros())),
+                List.of());
     }
 
     private OffsetDateTime ahora() {
@@ -111,5 +149,42 @@ public class CU138ConsultarCatalogoDeAliados {
             Optional<OffsetDateTime> vigenteHasta,
             Optional<String> logoDelSocio,
             Optional<CategoriaDeLaFila> categoria,
-            CalificacionAgregada calificacion) {}
+            CalificacionAgregada calificacion,
+            boolean guardada,
+            Optional<Cercana> cercana,
+            List<Foto> fotos) {
+
+        FilaDelCatalogo conGuardada(boolean si) {
+            return con(si, fotos);
+        }
+
+        FilaDelCatalogo conFotos(List<Foto> nuevas) {
+            return con(guardada, nuevas);
+        }
+
+        private FilaDelCatalogo con(boolean si, List<Foto> nuevas) {
+            return new FilaDelCatalogo(
+                    publicacionId,
+                    socioId,
+                    nombreDelSocio,
+                    titulo,
+                    descripcion,
+                    imagenUrl,
+                    precio,
+                    moneda,
+                    entregaEstimadaDias,
+                    publicadaDesde,
+                    vigenteHasta,
+                    logoDelSocio,
+                    categoria,
+                    calificacion,
+                    si,
+                    cercana,
+                    nuevas);
+        }
+    }
+
+    public record Cercana(UUID sucursalId, String nombre, String ciudad, int metros) {}
+
+    public record Foto(String url, Optional<String> textoAlternativo) {}
 }

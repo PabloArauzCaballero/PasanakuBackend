@@ -4818,19 +4818,22 @@ CREATE TRIGGER tg_compra_a_aliado_sucursal
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_compra_sucursal();
 
 -- R-PUB-18 · fotos adicionales (E3, CU-147). El lugar es unico y se revisa al cerrar la transaccion: reordenar mueve
--- varias filas y el estado intermedio repite lugares.
+-- varias filas y el estado intermedio repite lugares. Quitar es una baja logica (ningun servicio tiene DELETE): la
+-- quitada libera su lugar, y por eso es una exclusion parcial y no un UNIQUE.
 ALTER TABLE publicidad.publicacion_imagen
   ADD CONSTRAINT ck_publicacion_imagen_orden CHECK (orden BETWEEN 1 AND 9);
 
 ALTER TABLE publicidad.publicacion_imagen
-  ADD CONSTRAINT uq_publicacion_imagen_orden UNIQUE (publicacion_comercial_id, orden) DEFERRABLE INITIALLY DEFERRED;
+  ADD CONSTRAINT uq_publicacion_imagen_orden
+  EXCLUDE USING btree (publicacion_comercial_id WITH =, orden WITH =) WHERE (quitada_en IS NULL)
+  DEFERRABLE INITIALLY DEFERRED;
 
--- R-PUB-19 · un guardado por persona y publicacion (E3, CU-162).
+-- R-PUB-19 · un guardado por persona y publicacion (E3, CU-162). Quitarlo es una baja logica; guardar de nuevo la revive.
 ALTER TABLE publicidad.publicacion_guardada
   ADD CONSTRAINT uq_publicacion_guardada_persona UNIQUE (usuario_id, publicacion_comercial_id);
 
 CREATE INDEX IF NOT EXISTS ix_publicacion_guardada_lista
-  ON publicidad.publicacion_guardada (usuario_id, guardada_en DESC, id DESC);
+  ON publicidad.publicacion_guardada (usuario_id, guardada_en DESC, id DESC) WHERE quitada_en IS NULL;
 
 -- R-PUB-20 · un codigo de entrega vigente por compra (E3, CU-160); usado o anulado es terminal.
 ALTER TABLE publicidad.codigo_de_entrega

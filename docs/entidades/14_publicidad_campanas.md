@@ -213,6 +213,8 @@ para reusar la moderación previa (R-PUB-04) sin sacar de la venta un producto p
 - `orden`: su lugar, de 1 a 9 (R-PUB-18).
 - `texto_alternativo`: qué muestra, para quien no la ve.
 - `creada_en`: cuándo se subió.
+- `quitada_en`: cuándo el negocio la quitó; vacía mientras se muestra. Quitada libera su lugar, no se
+  sirve y sale de la cola de moderación.
 
 ### `publicacion_guardada`
 
@@ -226,6 +228,7 @@ para reusar la moderación previa (R-PUB-04) sin sacar de la venta un producto p
 - `usuario_id`: quien la guardó.
 - `publicacion_comercial_id`: lo que guardó; una vez por persona (R-PUB-19).
 - `guardada_en`: cuándo.
+- `quitada_en`: cuándo la quitó; vacía mientras está guardada. Guardarla de nuevo la revive.
 
 ### `codigo_de_entrega`
 

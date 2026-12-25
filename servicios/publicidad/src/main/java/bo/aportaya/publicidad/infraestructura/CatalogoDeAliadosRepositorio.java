@@ -1,11 +1,22 @@
 package bo.aportaya.publicidad.infraestructura;
 
+import static bo.aportaya.publicidad.infraestructura.SqlDelCatalogo.A_LA_VENTA;
+import static bo.aportaya.publicidad.infraestructura.SqlDelCatalogo.BUSQUEDA;
+import static bo.aportaya.publicidad.infraestructura.SqlDelCatalogo.CERCANAS;
+import static bo.aportaya.publicidad.infraestructura.SqlDelCatalogo.CON_CERCANIA;
+import static bo.aportaya.publicidad.infraestructura.SqlDelCatalogo.PUBLICACIONES;
+import static bo.aportaya.publicidad.infraestructura.SqlDelCatalogo.SIN_SUCURSAL;
+import static bo.aportaya.publicidad.infraestructura.SqlDelCatalogo.UNIR_CERCANIA;
+
 import bo.aportaya.publicidad.dominio.CalificacionAgregada;
 import bo.aportaya.publicidad.dominio.CursorDelCatalogo;
+import bo.aportaya.publicidad.dominio.ImagenDeLaTienda;
 import bo.aportaya.publicidad.dominio.OrdenDelCatalogo;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -32,54 +43,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class CatalogoDeAliadosRepositorio {
 
-    private static final String A_LA_VENTA =
-            """
-            SELECT p.id, p.socio_comercial_id, s.razon_social, s.logo_url, c.titulo, c.texto,
-                   CASE WHEN c.tipo_recurso = 'IMAGEN' THEN c.url_recurso END AS imagen_url,
-                   p.precio, p.moneda, p.entrega_estimada_dias, p.vigente_desde, p.vigente_hasta,
-                   cat.codigo AS categoria_codigo, cat.nombre AS categoria_nombre,
-                   r.uno, r.dos, r.tres, r.cuatro, r.cinco, r.cantidad,
-                   CASE WHEN r.cantidad > 0 THEN round(r.suma::numeric / r.cantidad, 1) ELSE -1 END AS promedio_orden
-              FROM publicidad.publicacion_comercial p
-              JOIN publicidad.socio_comercial s
-                ON s.id = p.socio_comercial_id AND s.estado = 'ACTIVO'
-              JOIN publicidad.pieza_creativa c
-                ON c.id = p.pieza_creativa_id AND c.estado_moderacion = 'APROBADA'
-              JOIN publicidad.anunciante a
-                ON a.id = c.anunciante_id AND a.estado = 'ACTIVO'
-               AND a.socio_comercial_id = p.socio_comercial_id
-              LEFT JOIN publicidad.categoria_comercial cat ON cat.id = p.categoria_id
-             CROSS JOIN LATERAL (
-                   SELECT count(*) FILTER (WHERE rc.estrellas_producto = 1) AS uno,
-                          count(*) FILTER (WHERE rc.estrellas_producto = 2) AS dos,
-                          count(*) FILTER (WHERE rc.estrellas_producto = 3) AS tres,
-                          count(*) FILTER (WHERE rc.estrellas_producto = 4) AS cuatro,
-                          count(*) FILTER (WHERE rc.estrellas_producto = 5) AS cinco,
-                          count(*) AS cantidad,
-                          coalesce(sum(rc.estrellas_producto), 0) AS suma
-                     FROM publicidad.resena_compra rc
-                    WHERE rc.publicacion_comercial_id = p.id
-                      AND rc.estado_moderacion = 'PUBLICADA') r
-             WHERE p.estado = 'PUBLICADA'
-               AND p.vigente_desde <= ?::timestamptz
-               AND (p.vigente_hasta IS NULL OR p.vigente_hasta > ?::timestamptz)""";
-
-    /** R-PUB-09 · la expresion de cada indice, tal cual; el patron ya viene escapado ({@code %}, {@code _}). */
-    private static final String BUSQUEDA =
-            """
-             AND (p.pieza_creativa_id IN (
-                      SELECT pc.id FROM publicidad.pieza_creativa pc
-                       WHERE publicidad.normalizar_busqueda(pc.titulo || ' ' || coalesce(pc.texto, ''))
-                             LIKE '%' || publicidad.normalizar_busqueda(?) || '%')
-                  OR p.socio_comercial_id IN (
-                      SELECT sc.id FROM publicidad.socio_comercial sc
-                       WHERE publicidad.normalizar_busqueda(sc.razon_social)
-                             LIKE '%' || publicidad.normalizar_busqueda(?) || '%')
-                  OR p.categoria_id IN (
-                      SELECT cc.id FROM publicidad.categoria_comercial cc
-                       WHERE publicidad.normalizar_busqueda(cc.nombre)
-                             LIKE '%' || publicidad.normalizar_busqueda(?) || '%'))""";
-
     /** Pagina del catalogo de 1.1.0: de la mas nueva a la mas vieja (vigente_desde, id), R-PUB-07. */
     public List<Publicacion> pagina(
             DSLContext dsl,
@@ -104,8 +67,18 @@ public class CatalogoDeAliadosRepositorio {
             OrdenDelCatalogo orden,
             Optional<List<Object>> posicion,
             int limite) {
-        var parametros = new ArrayList<Object>(List.of(ahora, ahora));
-        var sql = new StringBuilder("SELECT * FROM (").append(A_LA_VENTA);
+        var parametros = new ArrayList<Object>();
+        var sql = new StringBuilder();
+        filtros.cercania().ifPresent(c -> {
+            Integer km = c.radioKm().orElse(null);
+            sql.append(CERCANAS);
+            parametros.addAll(Arrays.asList(c.latitud(), c.longitud(), km, c.latitud(), km, c.latitud(), km));
+        });
+        sql.append("SELECT * FROM (SELECT v.*");
+        sql.append(filtros.cercania().isPresent() ? CON_CERCANIA : "");
+        sql.append(" FROM (").append(A_LA_VENTA);
+        parametros.add(ahora);
+        parametros.add(ahora);
         filtros.patron().ifPresent(patron -> {
             sql.append(BUSQUEDA);
             parametros.add(patron);
@@ -132,7 +105,13 @@ public class CatalogoDeAliadosRepositorio {
             sql.append(" AND p.entrega_estimada_dias <= ?");
             parametros.add(dias);
         });
-        sql.append("\n) t WHERE TRUE");
+        sql.append("\n) v");
+        sql.append(filtros.cercania().isPresent() ? UNIR_CERCANIA : "");
+        sql.append(") t WHERE TRUE");
+        filtros.cercania().flatMap(Cercania::radioKm).ifPresent(km -> {
+            sql.append(" AND t.metros_orden <= ?");
+            parametros.add(km * 1000);
+        });
         filtros.calificacionMin().ifPresent(min -> {
             sql.append(" AND t.promedio_orden >= ?::numeric");
             parametros.add(min);
@@ -152,6 +131,22 @@ public class CatalogoDeAliadosRepositorio {
                 .map(CatalogoDeAliadosRepositorio::publicacion);
     }
 
+    /** Esas publicaciones, esten o no a la venta (CU-162), con su pieza APROBADA. */
+    public List<Encontrada> porIds(DSLContext dsl, List<UUID> ids, OffsetDateTime ahora) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        UUID[] pedidas = ids.toArray(UUID[]::new);
+        var vigentes = new HashSet<>(dsl.fetch(A_LA_VENTA + " AND p.id = ANY (?::uuid[])", ahora, ahora, pedidas)
+                .map(f -> f.get("id", UUID.class)));
+        return dsl
+                .fetch(PUBLICACIONES + " WHERE p.id = ANY (?::uuid[])", (Object) pedidas)
+                .map(CatalogoDeAliadosRepositorio::publicacion)
+                .stream()
+                .map(p -> new Encontrada(p, vigentes.contains(p.id())))
+                .toList();
+    }
+
     /** Lista blanca → SQL fijo. La entrada de la persona nunca llega aca como texto. */
     private static String ordenarPor(OrdenDelCatalogo orden) {
         return switch (orden) {
@@ -159,6 +154,7 @@ public class CatalogoDeAliadosRepositorio {
             case PRECIO_ASC -> "t.precio ASC, t.id ASC";
             case PRECIO_DESC -> "t.precio DESC, t.id DESC";
             case MEJOR_CALIFICADOS -> "t.promedio_orden DESC, t.cantidad DESC, t.id DESC";
+            case CERCANIA -> "t.metros_orden ASC, t.id ASC";
         };
     }
 
@@ -169,6 +165,7 @@ public class CatalogoDeAliadosRepositorio {
             case PRECIO_ASC -> "(t.precio, t.id) > (?::numeric, ?::uuid)";
             case PRECIO_DESC -> "(t.precio, t.id) < (?::numeric, ?::uuid)";
             case MEJOR_CALIFICADOS -> "(t.promedio_orden, t.cantidad, t.id) < (?::numeric, ?::bigint, ?::uuid)";
+            case CERCANIA -> "(t.metros_orden, t.id) > (?::integer, ?::uuid)";
         };
     }
 
@@ -180,7 +177,7 @@ public class CatalogoDeAliadosRepositorio {
                 f.get("logo_url", String.class),
                 f.get("titulo", String.class),
                 f.get("texto", String.class),
-                f.get("imagen_url", String.class),
+                ImagenDeLaTienda.url(f.get("pieza_id", UUID.class), f.get("recurso", String.class)),
                 f.get("precio", BigDecimal.class),
                 f.get("moneda", String.class),
                 f.get("entrega_estimada_dias", Integer.class),
@@ -194,8 +191,23 @@ public class CatalogoDeAliadosRepositorio {
                         f.get("tres", Long.class),
                         f.get("cuatro", Long.class),
                         f.get("cinco", Long.class)),
-                f.get("promedio_orden", BigDecimal.class));
+                f.get("promedio_orden", BigDecimal.class),
+                f.field("metros_orden") == null ? SIN_SUCURSAL : f.get("metros_orden", Integer.class),
+                f.field("sucursal_id") == null || f.get("sucursal_id") == null
+                        ? Optional.empty()
+                        : Optional.of(new SucursalCercana(
+                                f.get("sucursal_id", UUID.class),
+                                f.get("sucursal_nombre", String.class),
+                                f.get("sucursal_ciudad", String.class),
+                                f.get("metros_orden", Integer.class))));
     }
+
+    /** Desde donde se mira (posicion aproximada) y hasta que distancia. */
+    public record Cercania(BigDecimal latitud, BigDecimal longitud, Optional<Integer> radioKm) {}
+
+    public record SucursalCercana(UUID id, String nombre, String ciudad, int metros) {}
+
+    public record Encontrada(Publicacion publicacion, boolean aLaVenta) {}
 
     /**
      * Los filtros de CU-140 ya validados por el caso de uso. {@code patron} es el texto de la persona con {@code \},
@@ -208,10 +220,12 @@ public class CatalogoDeAliadosRepositorio {
             Optional<BigDecimal> precioMin,
             Optional<BigDecimal> precioMax,
             Optional<Integer> entregaMaxDias,
-            Optional<Integer> calificacionMin) {
+            Optional<Integer> calificacionMin,
+            Optional<Cercania> cercania) {
 
         public static Filtros ninguno() {
             return new Filtros(
+                    Optional.empty(),
                     Optional.empty(),
                     Optional.empty(),
                     Optional.empty(),
@@ -223,7 +237,7 @@ public class CatalogoDeAliadosRepositorio {
 
         /** Los mismos filtros con la categoria ya resuelta a su id. */
         public Filtros conCategoria(Optional<UUID> id) {
-            return new Filtros(patron, id, socioId, precioMin, precioMax, entregaMaxDias, calificacionMin);
+            return new Filtros(patron, id, socioId, precioMin, precioMax, entregaMaxDias, calificacionMin, cercania);
         }
 
         /** Escapa los comodines de LIKE: buscar «50%» busca el texto, no «50 y cualquier cosa». */
@@ -248,5 +262,7 @@ public class CatalogoDeAliadosRepositorio {
             String categoriaCodigo,
             String categoriaNombre,
             CalificacionAgregada calificacion,
-            BigDecimal promedioOrden) {}
+            BigDecimal promedioOrden,
+            int metrosOrden,
+            Optional<SucursalCercana> cercana) {}
 }

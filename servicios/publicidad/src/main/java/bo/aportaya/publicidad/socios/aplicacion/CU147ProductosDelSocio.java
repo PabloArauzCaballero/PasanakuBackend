@@ -9,7 +9,6 @@ import bo.aportaya.publicidad.socios.dominio.Cursor;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.ProductoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ProductoDelSocio.Datos;
-import bo.aportaya.publicidad.socios.dominio.TipoRealDeArchivo;
 import bo.aportaya.publicidad.socios.dominio.ValidadorDeFila;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ImportacionesRepositorio;
@@ -37,8 +36,6 @@ import org.springframework.stereotype.Service;
 public class CU147ProductosDelSocio {
 
     public static final int IMAGEN_MAXIMA = 5 * 1024 * 1024;
-    private static final Set<String> IMAGENES =
-            Set.of(TipoRealDeArchivo.JPEG, TipoRealDeArchivo.PNG, TipoRealDeArchivo.WEBP);
     private static final ZoneId LA_PAZ = ZoneId.of("America/La_Paz");
     private static final Map<String, List<String>> ACCIONES = Map.of(
             "PUBLICAR", List.of("BORRADOR"),
@@ -166,16 +163,10 @@ public class CU147ProductosDelSocio {
             }
             return p;
         });
-        if (datos != null && datos.length > IMAGEN_MAXIMA) {
-            throw new ErrorDeSocio(413, "AP-VAL-02", "La imagen pasa de 5 MB.", Map.of("campo", "archivo"));
-        }
-        String tipo = TipoRealDeArchivo.de(datos)
-                .filter(IMAGENES::contains)
-                .orElseThrow(
-                        () -> new ErrorDeNegocio(CodigoError.de(147, 5), "La imagen tiene que ser JPEG, PNG o WebP."));
+        FotosDelProducto.Archivo archivo = FotosDelProducto.admitida(datos);
         String clave;
         try {
-            clave = almacen.guardar("socios/" + socioId + "/productos", datos, tipo);
+            clave = almacen.guardar("socios/" + socioId + "/productos", archivo.datos(), archivo.tipo());
         } catch (AlmacenDelSocio.AlmacenNoDisponible caido) {
             throw CU143AltaDeSocioConKyb.dependenciaCaida();
         }

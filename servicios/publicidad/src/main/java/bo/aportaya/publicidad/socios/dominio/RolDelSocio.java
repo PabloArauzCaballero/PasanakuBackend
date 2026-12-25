@@ -44,6 +44,11 @@ public enum RolDelSocio {
         return this != ATENCION;
     }
 
+    /** Confirmar una entrega (CU-160): libera dinero, ATENCION no. */
+    public boolean confirmaEntregas() {
+        return this == ADMIN || this == VENTAS;
+    }
+
     /** Responder resenas (CU-150): VENTAS no. */
     public boolean respondeResenas() {
         return this != VENTAS;

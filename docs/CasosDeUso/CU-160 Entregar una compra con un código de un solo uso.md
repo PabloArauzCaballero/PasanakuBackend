@@ -140,6 +140,14 @@ Entonces la compra queda PAGADA sin que nadie la repita
 Dado un usuario de otro negocio o con rol ATENCION
 Cuando intenta confirmar la entrega con el código correcto
 Entonces recibe 404 o 403 y el código sigue sin usar
+
+Dado un código vigente que la persona muestra
+Cuando el negocio lo escanea como QR o lo escribe con espacios
+Entonces la entrega se confirma y el código no queda guardado en la base
+
+Dada una compra a la que le quedan dos minutos de retención
+Cuando quien compró pide el código
+Entonces el código vence con la compra, y una compra vencida ya no lo emite
 ```
 
 ## Ver también

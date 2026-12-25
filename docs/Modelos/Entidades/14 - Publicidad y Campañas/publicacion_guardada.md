@@ -6,7 +6,7 @@ tabla: publicacion_guardada
 clase: PublicacionGuardada
 modulo: "14 — Publicidad y Campañas"
 clave_primaria: [id]
-columnas: 4
+columnas: 5
 fk_salientes: 2
 fk_entrantes: 0
 append_only: false
@@ -24,6 +24,7 @@ append_only: false
 | `usuario_id` | UUID | FK IDX | no | FK, IDX |
 | `publicacion_comercial_id` | UUID | FK IDX | no | FK, IDX |
 | `guardada_en` | TIMESTAMPTZ | — | no | — |
+| `quitada_en` | TIMESTAMPTZ | — | sí | NULL |
 
 ## Reglas del catálogo
 
@@ -31,7 +32,7 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
-| `ix_publicacion_guardada_lista` | INDEX | expresión |
+| `ix_publicacion_guardada_lista` | INDEX parcial | expresión |
 | `uq_publicacion_guardada_persona` | UNIQUE | `usuario_id`, `publicacion_comercial_id` |
 
 ## Claves foráneas salientes

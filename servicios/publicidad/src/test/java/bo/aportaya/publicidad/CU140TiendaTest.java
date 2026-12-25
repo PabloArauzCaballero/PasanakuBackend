@@ -11,6 +11,7 @@ import bo.aportaya.publicidad.aplicacion.CU140ExplorarLaTienda.Consulta;
 import bo.aportaya.publicidad.aplicacion.CU140ExplorarLaTienda.Perfil;
 import bo.aportaya.publicidad.infraestructura.CatalogoDeAliadosRepositorio;
 import bo.aportaya.publicidad.infraestructura.CategoriasDeLaTiendaRepositorio;
+import bo.aportaya.publicidad.infraestructura.GuardadosRepositorio;
 import bo.aportaya.publicidad.infraestructura.PerfilDeSocioRepositorio;
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -36,7 +37,7 @@ import org.junit.jupiter.api.Test;
  * compara); las demas empiezan con «cuadre»: lo que devuelve la consulta coincide, fila por fila, con lo insertado.
  * Los rechazos y lo que no se ve: CU140RechazosTest. La compatibilidad con 1.1.0: CU138CatalogoDeAliadosTest.
  */
-class CU140TiendaTest extends BaseDePublicidad {
+class CU140TiendaTest extends BaseDeLaTienda {
 
     private static final OffsetDateTime AHORA = OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC);
 
@@ -53,6 +54,7 @@ class CU140TiendaTest extends BaseDePublicidad {
                 repositorio,
                 new CategoriasDeLaTiendaRepositorio(),
                 new PerfilDeSocioRepositorio(),
+                new GuardadosRepositorio(),
                 Reloj.fijo(AHORA.toInstant()));
         tiendaFixtura = new FixturaDeLaTienda(dslFixtura, fixtura);
         almacen = tiendaFixtura.categoria("ALMACEN", "Almacén y abarrotes", 10, true);

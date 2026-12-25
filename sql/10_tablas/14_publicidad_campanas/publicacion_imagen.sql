@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS publicidad.publicacion_imagen (
   orden                              SMALLINT NOT NULL,
   texto_alternativo                  VARCHAR(160),
   creada_en                          TIMESTAMPTZ DEFAULT now() NOT NULL,
+  quitada_en                         TIMESTAMPTZ,
   CONSTRAINT pk_publicacion_imagen PRIMARY KEY (id)
 );
 
@@ -21,3 +22,4 @@ COMMENT ON COLUMN publicidad.publicacion_imagen.pieza_creativa_id IS 'la pieza c
 COMMENT ON COLUMN publicidad.publicacion_imagen.orden IS 'su lugar, de 1 a 9 (R-PUB-18).';
 COMMENT ON COLUMN publicidad.publicacion_imagen.texto_alternativo IS 'qué muestra, para quien no la ve.';
 COMMENT ON COLUMN publicidad.publicacion_imagen.creada_en IS 'cuándo se subió.';
+COMMENT ON COLUMN publicidad.publicacion_imagen.quitada_en IS 'cuándo el negocio la quitó; vacía mientras se muestra. Quitada libera su lugar, no se sirve y sale de la cola de moderación.';

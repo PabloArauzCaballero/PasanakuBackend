@@ -6,7 +6,7 @@ tabla: publicacion_imagen
 clase: PublicacionImagen
 modulo: "14 — Publicidad y Campañas"
 clave_primaria: [id]
-columnas: 6
+columnas: 7
 fk_salientes: 2
 fk_entrantes: 0
 append_only: false
@@ -26,6 +26,7 @@ append_only: false
 | `orden` | SMALLINT | — | no | — |
 | `texto_alternativo` | VARCHAR(160) | — | sí | NULL |
 | `creada_en` | TIMESTAMPTZ | — | no | — |
+| `quitada_en` | TIMESTAMPTZ | — | sí | NULL |
 
 ## Reglas del catálogo
 
@@ -34,7 +35,7 @@ append_only: false
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
 | `ck_publicacion_imagen_orden` | CHECK | `orden` |
-| `uq_publicacion_imagen_orden` | UNIQUE | `publicacion_comercial_id`, `orden` |
+| `uq_publicacion_imagen_orden` | EXCLUDE | `orden`, `publicacion_comercial_id` |
 
 ## Claves foráneas salientes
 

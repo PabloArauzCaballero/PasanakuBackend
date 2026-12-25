@@ -4912,24 +4912,28 @@ COMMENT ON TABLE publicidad.publicacion_imagen IS '[NEGOCIO] una foto adicional 
 - `pieza_creativa_id`: la pieza con el archivo y su moderación; una pieza es una sola foto.
 - `orden`: su lugar, de 1 a 9 (R-PUB-18).
 - `texto_alternativo`: qué muestra, para quien no la ve.
-- `creada_en`: cuándo se subió. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+- `creada_en`: cuándo se subió.
+- `quitada_en`: cuándo el negocio la quitó; vacía mientras se muestra. Quitada libera su lugar, no se sirve y sale de la cola de moderación. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
 COMMENT ON COLUMN publicidad.publicacion_imagen.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN publicidad.publicacion_imagen.publicacion_comercial_id IS '[NEGOCIO] la publicación que ilustra. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `publicacion_comercial`, con índice B-tree.';
 COMMENT ON COLUMN publicidad.publicacion_imagen.pieza_creativa_id IS '[NEGOCIO] la pieza con el archivo y su moderación; una pieza es una sola foto. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `pieza_creativa`, restricción UNIQUE.';
 COMMENT ON COLUMN publicidad.publicacion_imagen.orden IS '[NEGOCIO] su lugar, de 1 a 9 (R-PUB-18). [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.publicacion_imagen.texto_alternativo IS '[NEGOCIO] qué muestra, para quien no la ve. [SISTEMA] varchar(160), opcional.';
 COMMENT ON COLUMN publicidad.publicacion_imagen.creada_en IS '[NEGOCIO] cuándo se subió. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.publicacion_imagen.quitada_en IS '[NEGOCIO] cuándo el negocio la quitó; vacía mientras se muestra. Quitada libera su lugar, no se sirve y sale de la cola de moderación. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE publicidad.publicacion_guardada IS '[NEGOCIO] una publicación que una persona marcó para ver después.
 
 **Para qué sirve**: la lista «Guardados» de la tienda.. es dato de la persona y tiene que seguirla entre teléfonos. Solo ella la ve (política de fila) y no se le informa al negocio.
 
 - `usuario_id`: quien la guardó.
 - `publicacion_comercial_id`: lo que guardó; una vez por persona (R-PUB-19).
-- `guardada_en`: cuándo. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+- `guardada_en`: cuándo.
+- `quitada_en`: cuándo la quitó; vacía mientras está guardada. Guardarla de nuevo la revive. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
 COMMENT ON COLUMN publicidad.publicacion_guardada.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN publicidad.publicacion_guardada.usuario_id IS '[NEGOCIO] quien la guardó. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
 COMMENT ON COLUMN publicidad.publicacion_guardada.publicacion_comercial_id IS '[NEGOCIO] lo que guardó; una vez por persona (R-PUB-19). [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `publicacion_comercial`, con índice B-tree.';
 COMMENT ON COLUMN publicidad.publicacion_guardada.guardada_en IS '[NEGOCIO] cuándo. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.publicacion_guardada.quitada_en IS '[NEGOCIO] cuándo la quitó; vacía mientras está guardada. Guardarla de nuevo la revive. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE publicidad.codigo_de_entrega IS '[NEGOCIO] un código de ocho dígitos, de un solo uso, que quien compró muestra al recibir.
 
 **Para qué sirve**: que la entrega la autorice quien pagó. Con él, el negocio confirma y cobra.. si el negocio pudiera confirmar solo, la retención no protegería a nadie. La base exige un código usado para pasar la compra a `ENTREGA_CONFIRMADA` (R-PUB-21).

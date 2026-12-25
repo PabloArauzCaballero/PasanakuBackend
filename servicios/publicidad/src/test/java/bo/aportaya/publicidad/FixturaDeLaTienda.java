@@ -207,17 +207,15 @@ final class FixturaDeLaTienda {
 
     /** Arma la consulta de CU-140 de a un filtro, para que cada caso diga solo lo que cambia. */
     static final class Pedido {
-        private String q;
-        private String categoria;
+        private String latitud, longitud, q, categoria;
+        private Integer radioKm;
         private UUID socio;
-        private String precioMin;
-        private String precioMax;
+        private String precioMin, precioMax;
         private String orden = "RECIENTES";
         private String cursor;
         private OffsetDateTime fecha;
         private UUID id;
-        private Integer entrega;
-        private Integer calificacion;
+        private Integer entrega, calificacion;
         private int limite = 20;
 
         Pedido q(String valor) {
@@ -267,6 +265,13 @@ final class FixturaDeLaTienda {
             return this;
         }
 
+        Pedido desde(String lat, String lon, Integer km) {
+            latitud = lat;
+            longitud = lon;
+            radioKm = km;
+            return this;
+        }
+
         Pedido limite(int valor) {
             limite = valor;
             return this;
@@ -285,6 +290,9 @@ final class FixturaDeLaTienda {
                     Optional.ofNullable(cursor),
                     Optional.ofNullable(fecha),
                     Optional.ofNullable(id),
+                    Optional.ofNullable(latitud),
+                    Optional.ofNullable(longitud),
+                    Optional.ofNullable(radioKm),
                     limite);
         }
     }

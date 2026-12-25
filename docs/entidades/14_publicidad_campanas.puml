@@ -423,6 +423,7 @@ package "Creatividad y moderacion" {
     - orden: Integer
     - textoAlternativo: String
     - creadaEn: DateTime
+    - quitadaEn: DateTime
   }
 
   class PublicacionGuardada {
@@ -430,6 +431,7 @@ package "Creatividad y moderacion" {
     - usuarioId: UUID
     - publicacionComercialId: UUID
     - guardadaEn: DateTime
+    - quitadaEn: DateTime
   }
 
   class CodigoDeEntrega {
@@ -775,6 +777,7 @@ entity "publicacion_imagen" as pubima {
   orden : SMALLINT
   texto_alternativo : VARCHAR(160) <<NULL>>
   creada_en : TIMESTAMPTZ
+  quitada_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "publicacion_guardada" as pubgua {
@@ -783,6 +786,7 @@ entity "publicacion_guardada" as pubgua {
   # usuario_id : UUID <<FK, IDX>>
   # publicacion_comercial_id : UUID <<FK, IDX>>
   guardada_en : TIMESTAMPTZ
+  quitada_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "codigo_de_entrega" as codent {

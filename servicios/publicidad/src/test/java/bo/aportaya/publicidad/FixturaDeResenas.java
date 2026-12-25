@@ -43,7 +43,11 @@ abstract class FixturaDeResenas extends BaseDeCompras {
         var compras = new CompraAAliadoRepositorio();
         cu141 = new CU141CalificarCompra(datos, resenas, sugerencias, compras, transacciones, Reloj.delSistema());
         cu142 = new CU142SugerirAlSocio(datos, sugerencias, resenas, compras, transacciones, Reloj.delSistema());
-        misCompras = new ConsultarMisCompras(datos, new MisComprasRepositorio(), transacciones);
+        misCompras = new ConsultarMisCompras(
+                datos,
+                new MisComprasRepositorio(),
+                new bo.aportaya.publicidad.infraestructura.SucursalesRepositorio(),
+                transacciones);
     }
 
     /** Una compra de {@code comprador} a {@link #socio} en {@code estado}, cada una un segundo despues de la anterior. */
@@ -161,6 +165,8 @@ abstract class FixturaDeResenas extends BaseDeCompras {
     RuntimeException capturar(String sql, Object... parametros) {
         try {
             transaccion.execute(estado -> {
+                // Sin caso de uso no hay sesion: como sistema, para que rechace la regla y no la politica de fila.
+                dsl.execute("SELECT set_config('app.rol', 'sistema', true)");
                 dsl.execute(sql, parametros);
                 estado.setRollbackOnly();
                 return null;

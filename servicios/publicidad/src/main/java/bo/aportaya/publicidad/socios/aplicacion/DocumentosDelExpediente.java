@@ -128,7 +128,7 @@ public class DocumentosDelExpediente {
     }
 
     public Contenido descargar(UUID socioId, UUID documentoId, String ip, ContextoSesion ctx) {
-        var guardado = tx.en(ctx, dsl -> {
+        var guardado = tx.comoSistema(ctx, dsl -> {
             Ficha f = expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
             var g = documentos.deSocio(dsl, socioId, documentoId).orElseThrow(ErrorDeSocio::noEncontrado);
             UUID afectado = f.representanteLegalId() != null ? f.representanteLegalId() : g.subidoPor();
