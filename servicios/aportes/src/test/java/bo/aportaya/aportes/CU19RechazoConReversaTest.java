@@ -35,7 +35,9 @@ class CU19RechazoConReversaTest extends BaseDeReversaDeAporte {
             new ObligacionRepositorio(),
             new RechazoDeReembolsoRepositorio(),
             new AuditoriaRepositorio(),
-            Reloj.delSistema());
+            Reloj.delSistema(),
+            interesCU,
+            transaccion.getTransactionManager());
 
     @RepeatedTest(10)
     @DisplayName("concurrencia · rechazar el reembolso y reversar la cuota a la vez: se cierra una sola vez")

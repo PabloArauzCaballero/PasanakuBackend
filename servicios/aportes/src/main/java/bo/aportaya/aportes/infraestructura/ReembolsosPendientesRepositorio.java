@@ -20,7 +20,8 @@ public class ReembolsosPendientesRepositorio {
     /** SQL-SEGURO: literal de texto, sin entrada interpolada. */
     private static final String PAGINA =
             """
-            SELECT r.id, r.pago_id, r.motivo, r.monto, p.moneda, p.monto AS monto_del_pago, r.solicitado_por, r.fecha_solicitud
+            SELECT r.id, r.pago_id, r.motivo, r.monto, p.moneda, p.monto AS monto_del_pago, r.solicitado_por, r.fecha_solicitud,
+                   p.registrado_por
               FROM aportes.reembolso r
               JOIN aportes.pago p ON p.id = r.pago_id
              WHERE COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_reembolso h
@@ -40,7 +41,8 @@ public class ReembolsosPendientesRepositorio {
                     Dinero.de(r.get("monto", BigDecimal.class), moneda),
                     Dinero.de(r.get("monto_del_pago", BigDecimal.class), moneda),
                     r.get("solicitado_por", UUID.class),
-                    r.get("fecha_solicitud", OffsetDateTime.class));
+                    r.get("fecha_solicitud", OffsetDateTime.class),
+                    r.get("registrado_por", UUID.class));
         });
     }
 }

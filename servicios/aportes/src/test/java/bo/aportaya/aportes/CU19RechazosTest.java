@@ -74,7 +74,7 @@ class CU19RechazosTest extends BaseDeAportes {
         ContextoSesion aprobador = contextoDe(fixtura.usuario());
         var solicitud = solicitud(c, "500.00", soporte);
 
-        transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), aprobador));
+        transaccion.execute(t -> aprobacionCU.aprobar(solicitud.reembolsoId(), aprobador));
 
         assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE id = ? AND monto = 500.00", c.pago()))
                 .isEqualTo(1);
@@ -93,7 +93,7 @@ class CU19RechazosTest extends BaseDeAportes {
         ContextoSesion aprobador = contextoDe(fixtura.usuario());
         var solicitud = solicitud(c, "300.00", soporte);
 
-        transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), aprobador));
+        transaccion.execute(t -> aprobacionCU.aprobar(solicitud.reembolsoId(), aprobador));
 
         assertThat(contar(
                         """
@@ -116,7 +116,7 @@ class CU19RechazosTest extends BaseDeAportes {
         ContextoSesion aprobador = contextoDe(fixtura.usuario());
         var solicitud = solicitud(c, "333.33", soporte);
 
-        transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), aprobador));
+        transaccion.execute(t -> aprobacionCU.aprobar(solicitud.reembolsoId(), aprobador));
 
         assertThat(dslFixtura
                         .fetchOne("SELECT monto_pagado FROM aportes.obligacion_aporte WHERE id = ?", c.obligacion())
@@ -133,7 +133,7 @@ class CU19RechazosTest extends BaseDeAportes {
         ContextoSesion soporte = contextoDe(fixtura.usuario());
         ContextoSesion aprobador = contextoDe(fixtura.usuario());
         var primera = solicitud(c, "500.00", soporte);
-        transaccion.execute(t -> reembolsoCU.aprobar(primera.reembolsoId(), aprobador));
+        transaccion.execute(t -> aprobacionCU.aprobar(primera.reembolsoId(), aprobador));
 
         assertThatThrownBy(() -> solicitud(c, "0.01", soporte))
                 .isInstanceOf(ErrorDeNegocio.class)
@@ -166,7 +166,7 @@ class CU19RechazosTest extends BaseDeAportes {
         ContextoSesion aprobador = contextoDe(fixtura.usuario());
         var solicitud = solicitud(c, "120.00", soporte);
 
-        transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), aprobador));
+        transaccion.execute(t -> aprobacionCU.aprobar(solicitud.reembolsoId(), aprobador));
 
         assertThat(contar(
                         "SELECT count(*)::int FROM aportes.evento_dominio WHERE agregado_id = ? AND tipo = ?",
@@ -199,7 +199,7 @@ class CU19RechazosTest extends BaseDeAportes {
         ContextoSesion soporte = contextoDe(fixtura.usuario());
         var solicitud = solicitud(c, "500.00", soporte);
 
-        assertThatThrownBy(() -> transaccion.execute(t -> reembolsoCU.aprobar(solicitud.reembolsoId(), soporte)))
+        assertThatThrownBy(() -> transaccion.execute(t -> aprobacionCU.aprobar(solicitud.reembolsoId(), soporte)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no puede ser quien lo solicito");
         assertThat(contar(

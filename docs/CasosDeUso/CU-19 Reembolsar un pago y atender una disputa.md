@@ -27,7 +27,7 @@ normas: [ASFI Consumidor Financiero, reglas de marca y contracargo, contabilidad
 1. Existe [[pago]] acreditado y conciliado ([[conciliacion]]).
 2. El [[proveedor_pago]] soporta reembolso, o existe procedimiento manual con
    evidencia.
-3. Quien aprueba no es quien solicitó (`R-SEG-04`).
+3. Quien aprueba no es quien solicitó (`R-SEG-04`), ni quien pagó la cuota o es su titular (`R-BIL-57`).
 
 ## Flujo principal
 
@@ -69,6 +69,7 @@ normas: [ASFI Consumidor Financiero, reglas de marca y contracargo, contabilidad
 | 2c | La persona del cargo no lo aprueba | Lo rechaza con su motivo: queda `RECHAZADO`, no se mueve plata, lo que tomaba del pago queda libre y no cambia más (`R-BIL-56`). Se puede pedir otro |
 | 2d | Quien lo pidió se arrepiente | Lo retira mientras está `SOLICITADO`; no cuenta como firma. El de otra persona se contesta como inexistente |
 | 2e | Se aprueba y se rechaza a la vez | Gana uno solo; el otro recibe `AP-CU19-03` |
+| 2f | Lo quiere aprobar quien pagó la cuota, aunque lo haya pedido otra persona | `AP-CU19-09`: sigue pedido y lo decide otra. Si `grupos` no dice de quién es la cuota, no se aprueba |
 | 3a | El beneficiario ya gastó el saldo | El reembolso deja la cuenta en deuda, no en saldo negativo: se crea [[deuda_participante]] y entra a cobranza (`R-BIL-02`) |
 | 2a | La persona se fue y la cuota vuelve con el reparto al terminar el grupo ([[CU-215 Repartir lo que queda al terminar el grupo]]) | `AP-CU19-07`; los reembolsos ya pedidos quedan `RECHAZADO`. Si uno se aprobó y el libro no lo hizo, también pasa a `RECHAZADO` y la cuota recupera lo pagado |
 | 2b | Un operador reversa ese mismo pago ([[CU-14 Reversar una transacción]]) antes de que se apruebe el reembolso | La plata vuelve por la reversa; el pedido queda `RECHAZADO` como atendido por la reversa, se le avisa a la persona y ya no se puede aprobar (`AP-CU19-01`) |
@@ -125,6 +126,7 @@ export const ErroresCU19 = {
   DISPUTA_DUPLICADA:   'AP-CU19-06',
   CUOTA_DEVUELTA_AL_CIERRE: 'AP-CU19-07',
   MOTIVO_INSUFICIENTE: 'AP-CU19-08',
+  TIENE_PARTE: 'AP-CU19-09',
 } as const
 ```
 
@@ -138,6 +140,7 @@ export const ErroresCU19 = {
 | `CUOTA_DEVUELTA_AL_CIERRE` | La cuota se devuelve con el reparto al terminar el grupo |
 | `DISPUTA_DUPLICADA` | Ya existe disputa abierta para ese pago y tipo |
 | `MOTIVO_INSUFICIENTE` | El rechazo no explica qué pasó |
+| `TIENE_PARTE` | Quien pagó la cuota, o es su titular, no decide su reembolso (`R-BIL-57`) |
 
 ## Descomposición atómica
 
@@ -169,7 +172,7 @@ export const ErroresCU19 = {
 ## Restricciones aplicables
 
 `R-BIL-01` · `R-BIL-02` · `R-BIL-06` · `R-BIL-12` · `R-SEG-04` · `R-AUD-01` ·
-`R-AUD-05` · `R-BIL-28` · `R-BIL-29` · `R-BIL-30` · `R-BIL-36` (el aviso de la pasarela es append-only y se cierra una sola vez) · `R-BIL-56` · `R-CON-01`
+`R-AUD-05` · `R-BIL-28` · `R-BIL-29` · `R-BIL-30` · `R-BIL-36` (el aviso de la pasarela es append-only y se cierra una sola vez) · `R-BIL-56` · `R-BIL-57` · `R-CON-01`
 
 ## Evidencia que deja
 
@@ -197,6 +200,10 @@ Dada una disputa recibida del proveedor
 Cuando se registra
 Entonces fecha_limite_respuesta queda guardada
 Y aparece en el tablero ordenada por plazo restante
+
+Dado un reembolso pedido por otra persona
+Cuando lo quiere aprobar quien pagó la cuota
+Entonces se rechaza y no se devuelve nada
 
 Dado un reembolso ya ejecutado
 Cuando el webhook del proveedor llega dos veces

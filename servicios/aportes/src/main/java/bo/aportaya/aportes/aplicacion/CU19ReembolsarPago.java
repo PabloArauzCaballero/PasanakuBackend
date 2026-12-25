@@ -3,12 +3,10 @@ package bo.aportaya.aportes.aplicacion;
 import bo.aportaya.aportes.dominio.MotivoDeReembolso;
 import bo.aportaya.aportes.dominio.PagoReembolsable;
 import bo.aportaya.aportes.dominio.TipoDeDisputa;
-import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.CierreDeAportesRepositorio;
 import bo.aportaya.aportes.infraestructura.DisputaPagoRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
-import bo.aportaya.aportes.infraestructura.ReversaDePagoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -45,8 +43,6 @@ public class CU19ReembolsarPago {
     private final ObligacionRepositorio obligaciones;
     private final Consumidos consumidos;
     private final Outbox outbox;
-    private final AuditoriaRepositorio auditoria;
-    private final DevolucionDeUnPago devolucion;
     private final Reloj reloj;
     private final Duration plazoDeDisputa;
 
@@ -57,8 +53,6 @@ public class CU19ReembolsarPago {
             ObligacionRepositorio obligaciones,
             Consumidos consumidos,
             Outbox outbox,
-            AuditoriaRepositorio auditoria,
-            DevolucionDeUnPago devolucion,
             Reloj reloj,
             @Value("${aportaya.reembolso.plazo-de-disputa}") Duration plazoDeDisputa) {
         this.datos = datos;
@@ -67,8 +61,6 @@ public class CU19ReembolsarPago {
         this.obligaciones = obligaciones;
         this.consumidos = consumidos;
         this.outbox = outbox;
-        this.auditoria = auditoria;
-        this.devolucion = devolucion;
         this.reloj = reloj;
         this.plazoDeDisputa = plazoDeDisputa;
     }
@@ -176,72 +168,10 @@ public class CU19ReembolsarPago {
     }
 
     /** AP-CU19-07 · R-BIL-51. */
-    private static void exigirSinCerrar(org.jooq.DSLContext dsl, UUID pagoId) {
+    static void exigirSinCerrar(org.jooq.DSLContext dsl, UUID pagoId) {
         if (CierreDeAportesRepositorio.estaCerrado(dsl, pagoId)) {
             throw PagoReembolsable.devueltoAlTerminarElGrupo();
         }
-    }
-
-    /** Aprobar y ejecutar. Quien aprueba no puede ser quien solicito. */
-    @Transactional
-    public SalidaEjecucion aprobar(UUID reembolsoId, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        UUID correlacion = UUID.fromString(ctx.traza().id());
-
-        return datos.conContexto(ctx, dsl -> {
-            var reembolso = pagos.verReembolso(dsl, reembolsoId)
-                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(19, 3), "Ese reembolso no existe."));
-
-            // AP-CU19-04 · R-SEG-04.
-            if (reembolso.solicitadoPor().equals(ctx.usuarioId())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(19, 4), "Quien aprueba un reembolso no puede ser quien lo solicito.");
-            }
-            // R8-23 · candado de la obligacion ANTES de ejecutar; la ejecucion exige el pago vigente en su escritura.
-            var pago = pagos.ver(dsl, reembolso.pagoId()).orElseThrow();
-            var obligacion = obligaciones.bloquear(dsl, pago.obligacionId()).orElseThrow();
-            if (!pagos.ejecutarReembolso(dsl, reembolsoId, ctx.usuarioId(), ahora)) {
-                // F1.L1.M09 · el reintento de quien ya lo aprobo recibe la misma respuesta, sin volver a mover nada.
-                if (ctx.usuarioId().equals(pagos.ejecutadoPor(dsl, reembolsoId).orElse(null))) {
-                    return new SalidaEjecucion(reembolsoId, "EJECUTADO", obligacion.id(), obligacion.estado());
-                }
-                PagoReembolsable.exigir(
-                        pagos.ver(dsl, reembolso.pagoId()).orElseThrow().estado());
-                exigirSinCerrar(dsl, reembolso.pagoId());
-                if (ReversaDePagoRepositorio.conReversaNoAplicada(dsl, reembolso.pagoId())) {
-                    throw PagoReembolsable.devueltoEnLaBilletera(); // R8-27
-                }
-                throw new ErrorDeNegocio(CodigoError.de(19, 3), "Ese reembolso ya no esta solicitado.");
-            }
-
-            // La obligacion vuelve a estar pendiente por ese importe: si quedara dada
-            // por pagada, el faltante lo absorben los demas del grupo sin enterarse.
-            // R19-07 · vencida la gracia, queda EN_MORA por el unico punto que avisa (una vez por cuota).
-            String estadoNuevo = devolucion.quitar(
-                    dsl, obligacion, reembolso.monto(), MoraDeCuotasVencidas.POR_REEMBOLSO, correlacion);
-
-            // H5/H7.S6 (PR4-seguridad): operacion critica — rastro append-only con quien aprobo, sobre que reembolso y
-            // el estado nuevo. Sin montos de terceros ni tokens: solo lo que un auditor necesita.
-            auditoria.registrar(
-                    dsl,
-                    "reembolso",
-                    reembolsoId,
-                    "APROBACION",
-                    ctx.usuarioId(),
-                    ctx.rol(),
-                    correlacion,
-                    null,
-                    "{\"estado\":\"EJECUTADO\",\"obligacionId\":\"%s\"}".formatted(obligacion.id()),
-                    null,
-                    ahora);
-
-            // El movimiento de dinero lo hace nucleo-financiero (invariante 12).
-            outbox.emitir(
-                    dsl,
-                    AvisoDeReembolsoEjecutado.de(dsl, reembolsoId, pago, obligacion, reembolso.monto(), correlacion));
-
-            return new SalidaEjecucion(reembolsoId, "EJECUTADO", obligacion.id(), estadoNuevo);
-        });
     }
 
     /**
@@ -289,8 +219,6 @@ public class CU19ReembolsarPago {
     public record EntradaReembolso(UUID pagoId, Dinero monto, String motivo, String claveIdempotencia) {}
 
     public record SalidaSolicitud(UUID reembolsoId, String estado, Dinero disponibleRestante) {}
-
-    public record SalidaEjecucion(UUID reembolsoId, String estado, UUID obligacionId, String estadoObligacion) {}
 
     public record EntradaDisputa(
             UUID pagoId, String tipo, String descripcion, Dinero montoDisputado, String referenciaDelProveedor) {}

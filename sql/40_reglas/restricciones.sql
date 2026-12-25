@@ -1298,6 +1298,26 @@ ALTER TABLE historial_estado_reembolso
       estado_anterior <> 'RECHAZADO'
       AND (estado_nuevo <> 'RECHAZADO' OR ejecutado_por IS NULL OR motivo IS NOT NULL)
   );
+
+-- R-BIL-57 · quien pagó la cuota no decide su reembolso. SECURITY DEFINER de alcance mínimo: contesta sin depender de las
+-- políticas de fila de la sesión. Retirar el propio pedido sigue permitido. Un pago automático no dice quién pagó: eso lo
+-- comprueba el servicio con `grupos`.
+CREATE OR REPLACE FUNCTION aportes.fn_apo_reembolso_de_otra_persona() RETURNS trigger AS $$
+BEGIN
+  IF NEW.ejecutado_por IS NOT NULL AND EXISTS (
+       SELECT 1 FROM aportes.reembolso r JOIN aportes.pago p ON p.id = r.pago_id
+        WHERE r.id = NEW.reembolso_id AND p.registrado_por = NEW.ejecutado_por
+          AND (NEW.estado_nuevo <> 'RECHAZADO' OR r.solicitado_por <> NEW.ejecutado_por)) THEN
+    RAISE EXCEPTION 'R-BIL-57: quien pago la cuota no decide el reembolso %', NEW.reembolso_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_reembolso_de_otra_persona ON historial_estado_reembolso;
+DROP TRIGGER IF EXISTS tg_reembolso_de_otra_persona ON historial_estado_reembolso;
+CREATE TRIGGER tg_reembolso_de_otra_persona
+  BEFORE INSERT ON historial_estado_reembolso
+  FOR EACH ROW EXECUTE FUNCTION aportes.fn_apo_reembolso_de_otra_persona();
 -- R-BIL-36 · el aviso de la pasarela se cierra una sola vez (F1.L1.M08, parte webhook): se sale de RECIBIDO por un
 -- solo estado, y dos procesamientos simultaneos del mismo aviso chocan aca, no en un if previo.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_historial_estado_webhook_salida

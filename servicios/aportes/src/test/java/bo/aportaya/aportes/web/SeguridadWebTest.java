@@ -33,6 +33,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private CU19ReembolsarPago cu19ReembolsarPago;
 
     @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU19AprobarReembolso aprobacion;
+
+    @MockitoBean
     private CU21CobrarAporte cu21CobrarAporte;
 
     @MockitoBean

@@ -82,7 +82,7 @@ describe('Devoluciones por autorizar · CU-14, CU-19 y CU-33', () => {
   })
 
   it('límite · con parte en la operación, ni autorizar ni rechazar', async () => {
-    const f = await abrir({ reversos: [reverso({ impedimento: 'TENES_PARTE' })], comisiones: [comision({ impedimento: 'TENES_PARTE' })] })
+    const f = await abrir({ reversos: [reverso({ impedimento: 'TENES_PARTE' })], comisiones: [comision({ impedimento: 'TENES_PARTE' })], reembolsos: [reembolso({ impedimento: 'TENES_PARTE' })] })
     expect(texto(f)).toContain('Tenés parte en esta operación')
     expect(enTarjeta(f, 'Autorizar')).toBeUndefined()
     expect(enTarjeta(f, 'Rechazar')).toBeUndefined()

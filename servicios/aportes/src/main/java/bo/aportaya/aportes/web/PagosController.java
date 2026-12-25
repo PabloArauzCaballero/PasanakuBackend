@@ -1,6 +1,7 @@
 package bo.aportaya.aportes.web;
 
 import bo.aportaya.aportes.aplicacion.CU100RecibirWebhookPasarela;
+import bo.aportaya.aportes.aplicacion.CU19AprobarReembolso;
 import bo.aportaya.aportes.aplicacion.CU19RechazarReembolso;
 import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago;
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
@@ -41,6 +42,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class PagosController implements PagosApi {
 
     private final CU19ReembolsarPago cu19;
+    private final CU19AprobarReembolso aprobacion;
     private final CU99EnrutarProveedor cu99;
     private final CU100RecibirWebhookPasarela cu100;
     private final ConsultarPlataformaDePagos plataforma;
@@ -48,11 +50,13 @@ public class PagosController implements PagosApi {
 
     public PagosController(
             CU19ReembolsarPago cu19,
+            CU19AprobarReembolso aprobacion,
             CU99EnrutarProveedor cu99,
             CU100RecibirWebhookPasarela cu100,
             ConsultarPlataformaDePagos plataforma,
             SesionDeLaPeticion sesion) {
         this.cu19 = cu19;
+        this.aprobacion = aprobacion;
         this.cu99 = cu99;
         this.cu100 = cu100;
         this.plataforma = plataforma;
@@ -90,7 +94,7 @@ public class PagosController implements PagosApi {
     public ResponseEntity<SalidaEjecucionReembolso> aprobarReembolso(UUID idempotencyKey, UUID reembolsoId) {
         Traza.marcarCasoDeUso("CU-19", reembolsoId.toString());
 
-        var salida = cu19.aprobar(reembolsoId, sesion.actual());
+        var salida = aprobacion.aprobar(reembolsoId, sesion.actual());
 
         var respuesta = new SalidaEjecucionReembolso();
         respuesta.setReembolsoId(salida.reembolsoId());

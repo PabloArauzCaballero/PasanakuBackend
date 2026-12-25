@@ -40,6 +40,9 @@ class ReembolsosPorAutorizarWebTest {
     private CU19ReembolsarPago cU19ReembolsarPago;
 
     @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU19AprobarReembolso aprobacion;
+
+    @MockitoBean
     private CU99EnrutarProveedor cU99EnrutarProveedor;
 
     @MockitoBean
@@ -110,5 +113,18 @@ class ReembolsosPorAutorizarWebTest {
                         .content(bien))
                 .andExpect(status().isNoContent());
         verify(rechazar).rechazar(any(), any(), eq(false), any());
+    }
+
+    @Test
+    @DisplayName("aprobar: a quien paga o es titular de la cuota se le contesta 422 AP-CU19-09")
+    void tieneParte() throws Exception {
+        when(aprobacion.aprobar(any(), any()))
+                .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
+                        bo.aportaya.plataforma.dominio.CodigoError.de(19, 9), "Esa cuota es tuya."));
+        mvc.perform(post("/pagos/reembolsos/{id}/aprobacion", UUID.randomUUID())
+                        .with(Sesiones.como("RESPONSABLE_RIESGOS", "REVERSO_AUTORIZAR"))
+                        .header("Idempotency-Key", UUID.randomUUID()))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU19-09"));
     }
 }

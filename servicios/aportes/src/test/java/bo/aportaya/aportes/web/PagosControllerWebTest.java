@@ -68,6 +68,9 @@ class PagosControllerWebTest {
     private CU19ReembolsarPago cu19;
 
     @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU19AprobarReembolso aprobacion;
+
+    @MockitoBean
     private CU99EnrutarProveedor cu99;
 
     @MockitoBean
@@ -106,14 +109,15 @@ class PagosControllerWebTest {
                             .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
                             .header("Idempotency-Key", CLAVE))
                     .andExpect(status().isForbidden());
-            verifyNoInteractions(cu19);
+            verifyNoInteractions(cu19, aprobacion);
         }
 
         @Test
         @DisplayName("con REVERSO_AUTORIZAR, la aprobacion responde 200 y devuelve la obligacion tocada")
         void aprobarConSuPermiso() throws Exception {
-            when(cu19.aprobar(eq(REEMBOLSO), any()))
-                    .thenReturn(new CU19ReembolsarPago.SalidaEjecucion(REEMBOLSO, "EJECUTADO", PAGO, "PENDIENTE"));
+            when(aprobacion.aprobar(eq(REEMBOLSO), any()))
+                    .thenReturn(new bo.aportaya.aportes.aplicacion.CU19AprobarReembolso.SalidaEjecucion(
+                            REEMBOLSO, "EJECUTADO", PAGO, "PENDIENTE"));
 
             mvc.perform(post("/pagos/reembolsos/{id}/aprobacion", REEMBOLSO)
                             .with(Sesiones.como("ADMIN_PLATAFORMA", "REVERSO_AUTORIZAR"))

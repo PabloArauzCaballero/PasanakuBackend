@@ -34477,7 +34477,7 @@
     "modulo": "grupos",
     "cu": "CU-25",
     "proposito": "De que usuario es un participante (CU-25, expediente automatico)",
-    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `garantia` para abrir el expediente automatico de CU-25 contra la PERSONA de una cuota en mora: el hecho que llega de `aportes` solo trae el `participanteId`. Exige la identidad de servicio `SERVICIO_GARANTIA`; una persona recibe 403. Respuesta minima (96.5.3): solo el id del participante y el del usuario, sin nombre, alias ni estado. Un participante inexistente es 404 sin cuerpo. No es un directorio: no se busca por usuario ni se lista.",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `garantia` para abrir el expediente automatico de CU-25 contra la PERSONA de una cuota en mora: el hecho que llega de `aportes` solo trae el `participanteId`. La usa tambien `aportes`, para que nadie apruebe el reembolso de su propia cuota (R-BIL-57). Exige la identidad de servicio `SERVICIO_GARANTIA` o `SERVICIO_APORTES`; una persona recibe 403. Respuesta minima (96.5.3): solo el id del participante y el del usuario, sin nombre, alias ni estado. Un participante inexistente es 404 sin cuerpo. No es un directorio: no se busca por usuario ni se lista.",
     "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `consultarTitularDelParticipante`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
