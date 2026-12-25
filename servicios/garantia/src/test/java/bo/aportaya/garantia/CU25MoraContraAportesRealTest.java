@@ -162,15 +162,19 @@ class CU25MoraContraAportesRealTest extends BaseDeGarantia {
     @CsvSource(
             delimiter = '|',
             value = {
-                "pago | monto_pagado = 500.00, estado = 'PAGADO'",
-                "se retiro del grupo y su cuota quedo anulada | estado = 'ANULADO'",
-                "la exoneraron | estado = 'EXONERADO'"
+                "pago | PAGADO | 500.00",
+                "se retiro del grupo y su cuota quedo anulada | ANULADO | 0.00",
+                "la exoneraron | EXONERADO | 0.00"
             })
     @DisplayName("rechaza abrir si entre el aviso y la pregunta la cuota dejó de deberse")
-    void yaNoSeDebe(String caso, String cambio) throws Exception {
+    void yaNoSeDebe(String caso, String estado, java.math.BigDecimal pagado) throws Exception {
         var c = cuotaCuyaGraciaTerminoHace(2);
         var aviso = esperarAviso(c.cuota());
-        dslFixtura.execute("UPDATE aportes.obligacion_aporte SET " + cambio + " WHERE id = ?", c.cuota());
+        dslFixtura.execute(
+                "UPDATE aportes.obligacion_aporte SET estado = ?, monto_pagado = ? WHERE id = ?",
+                estado,
+                pagado,
+                c.cuota());
 
         llega(aviso, c, AportesReal.adaptador());
 
