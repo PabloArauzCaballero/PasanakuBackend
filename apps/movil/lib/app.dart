@@ -55,6 +55,9 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa>
   @override
   void initState() {
     super.initState();
+    // En la web, la apertura borra de la barra el enlace con el que se entró: se guarda antes.
+    final entrada = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
+    if (entrada != Navigator.defaultRouteName) _enlacePendiente = entrada;
     _sesion = ref.read(sesionProvider);
     final ahora = ref.read(relojDeSesionProvider);
     final bloqueo = ref.read(bloqueoProvider);
@@ -114,10 +117,8 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa>
   /// Un enlace `aportaya://` (o cualquier ruta) que el SO entrega con la app abierta, por
   /// `flutter/navigation` → `pushRouteInformation`.
   ///
-  /// Mientras se hidrata la sesión no hay enrutador: lo que se ve es la apertura de marca,
-  /// un `MaterialApp` sin rutas que intentaba abrir el enlace como ruta con nombre, fallaba
-  /// («Could not find a generator for route») y el enlace se perdía. Ahora se guarda y es la
-  /// ubicación inicial del enrutador. Con enrutador, se le entrega con `go`, que es lo mismo
+  /// Mientras se hidrata la sesión no hay enrutador, solo la apertura de marca: el enlace se
+  /// guarda y es la ubicación inicial del enrutador. Con enrutador, se le entrega con `go`, que es lo mismo
   /// que hace go_router con un enlace del SO, sin depender de que su `Router` ya esté
   /// escuchando (docs/trabajo/2026-12-05-deep-link-intermitente).
   @override
@@ -168,6 +169,10 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa>
     super.dispose();
   }
 
+  static Route<void> _apertura() => MaterialPageRoute<void>(
+    builder: (_) => Scaffold(body: AperturaDeMarca(alTerminar: () {})),
+  );
+
   @override
   Widget build(BuildContext context) {
     final enrutador = _enrutador;
@@ -181,9 +186,9 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa>
           supportedLocales: idiomasDeLaApp,
           localizationsDelegates: delegadosDeIdioma,
           theme: temaDesde(Tokens.claro, Brightness.light),
-          // `builder` y no `home`: con `home` hay un Navigator, y en la web borra de la barra el
-          // enlace con el que se abrió la app antes de que el enrutador llegue a leerlo.
-          builder: (_, _) => Scaffold(body: AperturaDeMarca(alTerminar: () {})),
+          // Para cualquier ruta: con `home`, un enlace de entrada iría a parar al registro.
+          onGenerateRoute: (_) => _apertura(),
+          onGenerateInitialRoutes: (_) => [_apertura()],
         ),
       );
     }

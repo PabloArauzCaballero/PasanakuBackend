@@ -10,12 +10,12 @@
 ## H1 — El enlace llega
 **CA:** Dado un enlace de grupo, cuando se abre en el navegador, entonces la dirección no cambia hasta que el enrutador la lee. **DoD:** prueba que falla sin el arreglo y la app real en Chromium. **Estado:** HECHO
 
-### H1.S1 — Sin Navigator durante la apertura
+### H1.S1 — El enlace se guarda al arrancar
 **CA:** ídem. **DoD:** ídem. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | La apertura usa `builder` y no `home` | no hay Navigator ni avisos de ruta antes del enrutador | `test/widget/enlace_en_caliente_test.dart` | HECHO |
+| H1.S1.M1 | Leer el enlace antes de dibujar la apertura y dárselo al enrutador | con y sin sesión se llega al grupo; la apertura conserva su Navigator | `test/widget/enlace_en_caliente_test.dart` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

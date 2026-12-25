@@ -18,8 +18,12 @@ Ninguna.
 
 ## Evidencia
 ```text
+Chromium, lib/main.dart
 Antes:   /g#/g/***  =>  /g  =>  /g#/portada
 Después: /g#/g/***  =>  /g#/ingreso?volver=/g/***
+Con servicios reales: ingreso con celular y clave  =>  /g#/g/***, la invitación
+Errores de consola en 3 aperturas: 0
+flutter test (widget, identidad, navegación, unidad): +1337 All tests passed!
 ```
 - Capturas: ninguna; no cambia lo que se ve.
 
@@ -27,7 +31,7 @@ Después: /g#/g/***  =>  /g#/ingreso?volver=/g/***
 - Safari y Firefox. Un teléfono real.
 
 ## Desvíos del plan
-Ninguno.
+- El primer intento (`53e041318`) dibujaba la apertura sin Navigator. Arreglaba el enlace, pero dejaba un error de foco en la consola de la web al arrancar, siempre. Se retiró; la prueba nueva falla si la apertura vuelve a quedarse sin Navigator.
 
 ## Riesgos residuales
 Ninguno conocido.

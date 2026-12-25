@@ -68,31 +68,25 @@ void main() {
   }
 
   group('correcto', () {
-    // En la web, un Navigator durante la apertura reescribe la dirección y el enlace con el
-    // que se entró se pierde antes de que el enrutador lo lea.
-    testWidgets('mientras abre, nadie toca la dirección con la que se entró', (
+    // En el navegador, el enlace con el que se entra está en la barra hasta que se dibuja la
+    // apertura; después la barra queda en `/`.
+    testWidgets('en el navegador, el enlace de entrada llega al ingreso', (
       tester,
     ) async {
-      final avisos = <String>[];
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.navigation,
-        (m) async {
-          avisos.add(m.method);
-          return null;
-        },
-      );
-      addTearDown(
-        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          SystemChannels.navigation,
-          null,
-        ),
-      );
+      final almacen = _AlmacenLento();
       tester.platformDispatcher.defaultRouteNameTestValue = '/g/$codigoA';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      await tester.pumpWidget(app(_AlmacenLento()));
-      await tester.pump();
-      expect(find.byType(Navigator), findsNothing);
-      expect(avisos, isEmpty);
+      await tester.pumpWidget(app(almacen));
+      // Sin Navigator en la apertura, la web tira un error de foco al pasar a la app.
+      expect(find.byType(Navigator), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      tester.platformDispatcher.defaultRouteNameTestValue = '/';
+      almacen.listo.complete();
+      await tester.pumpAndSettle();
+      expect(
+        Uri.parse(rutaActual(tester)).queryParameters['volver'],
+        '/g/$codigoA',
+      );
     });
 
     testWidgets('con la portada abierta, el enlace del SO abre la invitación', (
@@ -201,8 +195,12 @@ class _AlmacenQueEspera extends AlmacenEnMemoria {
   }
 }
 
-/// La sesión todavía se está leyendo: es el momento de la apertura.
+/// La sesión tarda en leerse: mientras tanto se ve la apertura.
 class _AlmacenLento extends AlmacenEnMemoria {
+  final listo = Completer<void>();
   @override
-  Future<String?> leer(String clave) => Completer<String?>().future;
+  Future<String?> leer(String clave) async {
+    await listo.future;
+    return super.leer(clave);
+  }
 }
