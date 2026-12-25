@@ -10,11 +10,13 @@ import bo.aportaya.identidad.infraestructura.FactorTotpRepositorio;
 import bo.aportaya.identidad.infraestructura.RecuperacionesRepositorio;
 import bo.aportaya.identidad.infraestructura.TokensDeCuentaRepositorio;
 import bo.aportaya.plataforma.dominio.CodigoError;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
@@ -32,6 +34,7 @@ public class CU194AccesoDeOperador {
     private final RecuperacionesRepositorio recuperaciones;
     private final CodigosDeRespaldo respaldos;
     private final BitacoraDeCuenta bitacora;
+    private final Duration esperaEntreRecuperaciones;
 
     public CU194AccesoDeOperador(
             FactorTotpRepositorio factores,
@@ -39,13 +42,16 @@ public class CU194AccesoDeOperador {
             TokensDeCuentaRepositorio tokens,
             RecuperacionesRepositorio recuperaciones,
             CodigosDeRespaldo respaldos,
-            BitacoraDeCuenta bitacora) {
+            BitacoraDeCuenta bitacora,
+            @Value("${aportaya.acceso.recuperacion.espera-entre-clave-y-factor:PT72H}")
+                    Duration esperaEntreRecuperaciones) {
         this.factores = factores;
         this.correos = correos;
         this.tokens = tokens;
         this.recuperaciones = recuperaciones;
         this.respaldos = respaldos;
         this.bitacora = bitacora;
+        this.esperaEntreRecuperaciones = esperaEntreRecuperaciones;
     }
 
     DesafioDeFactor conRespaldo(
@@ -64,6 +70,16 @@ public class CU194AccesoDeOperador {
             DSLContext dsl, UUID usuario, EntradaAutenticacion entrada, DesafioDeFactor desafio, OffsetDateTime ahora) {
         if (!respaldos.esDelPersonal(dsl, usuario, ahora) || factores.algunaVezConfirmoTotp(dsl, usuario)) {
             return Optional.empty();
+        }
+        // CU-196: con la clave recien recuperada por correo, el codigo al mismo correo entregaria los dos factores a
+        // quien
+        // solo controla la casilla.
+        if (recuperaciones.seEncadena(
+                dsl, usuario, AlcanceDeCuenta.FACTOR.name(), ahora.minus(esperaEntreRecuperaciones))) {
+            return Optional.of(ResultadoDeAutenticacion.rechazado(
+                    CierreDeIntento.CLAVE_RECIEN_RECUPERADA,
+                    "Recuperaste tu clave hace poco. Por seguridad, vas a poder activar tu autenticador cuando pasen 72"
+                            + " horas."));
         }
         Optional<String> destino = correos.correoParaEnrolar(dsl, usuario);
         if (destino.isEmpty()) {

@@ -37,6 +37,7 @@ class CU09CuentaDeOperadorTest extends BaseDeCuentaDeOperador {
                 .isFalse();
         assertThat(estadoDelUltimoToken(operador)).isEqualTo("CONSUMIDO");
         assertThat(factorConfirmadoDe(operador)).isEqualTo(1);
+        assertThat(respaldosDe(operador)).isEqualTo(10);
 
         var segunda = completar(token, "otra-clave-larga-del-operador-2", null, inicio.factorId(), codigo);
         assertThat(segunda.exito()).isFalse();
@@ -100,6 +101,7 @@ class CU09CuentaDeOperadorTest extends BaseDeCuentaDeOperador {
 
         assertThat(resultado.exito()).isTrue();
         assertThat(factorConfirmadoDe(operador)).isEqualTo(1);
+        assertThat(respaldosDe(operador)).isEqualTo(10);
         assertThat(sesionViva(sesion)).isFalse();
         assertThat(sesionesVivasDe(operador)).isZero();
         assertThat(hasheador.coincide(claveActual.toCharArray(), hashDe(operador)))

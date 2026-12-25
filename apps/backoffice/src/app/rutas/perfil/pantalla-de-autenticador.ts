@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, inject, signal, viewChild } from '@angular/core'
+import { RouterLink } from '@angular/router'
 import { finalize } from 'rxjs'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
@@ -23,7 +24,7 @@ type Estado = 'consultando' | 'sinRespuesta' | 'sinFactor' | 'activo' | 'nuevo' 
 @Component({
   selector: 'ap-pantalla-de-autenticador',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, AltaDeAutenticador, Boton, CabeceraDePagina, CodigoActual, CodigosDeRespaldo, Esqueleto, EstadoDeError, RespaldosDeMiCuenta],
+  imports: [Alerta, AltaDeAutenticador, Boton, CabeceraDePagina, CodigoActual, CodigosDeRespaldo, Esqueleto, EstadoDeError, RespaldosDeMiCuenta, RouterLink],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Mi perfil" titulo="Autenticador" descripcion="La aplicación de tu teléfono que genera el código de 6 dígitos que te pedimos al entrar y antes de las acciones sensibles." />
@@ -40,7 +41,8 @@ type Estado = 'consultando' | 'sinRespuesta' | 'sinFactor' | 'activo' | 'nuevo' 
           @case ('activo') {
             <ap-alerta tono="ok" titulo="Tu autenticador está activo">Si cambiaste de teléfono o querés usar otra aplicación, podés reemplazarlo.</ap-alerta>
             @if (error(); as e) { @if (e.campo !== 'codigoActual') { <ap-alerta tono="error">{{ e.mensaje }}</ap-alerta> } }
-            <ap-codigo-actual #actual [admiteRespaldo]="true" [enviando]="ocupado()" [error]="error()?.campo === 'codigoActual' ? error()!.mensaje : undefined" (continuar)="rotar($event)" />
+            <ap-codigo-actual #actual [enviando]="ocupado()" [error]="error()?.campo === 'codigoActual' ? error()!.mensaje : undefined" (continuar)="rotar($event)" />
+            <p class="perdido">¿Ya no tenés ese teléfono? <a routerLink="/acceso/recuperar">Pedí el cambio</a>: lo aprueba otra persona. Mientras tanto entrás con tus códigos de respaldo.</p>
             <ap-respaldos-de-mi-cuenta [disponibles]="disponibles()" />
           }
           @case ('nuevo') {
@@ -59,6 +61,7 @@ type Estado = 'consultando' | 'sinRespuesta' | 'sinFactor' | 'activo' | 'nuevo' 
   styles: `
     .pantalla { display: grid; gap: var(--s5); max-width: 32rem; min-width: 0; }
     .zona { display: grid; gap: var(--s4); min-width: 0; }
+    .perdido { margin: 0; font: var(--t-cuerpo-chico); color: var(--text-2); }
     .zona:focus { outline: none; }
   `,
 })

@@ -63,7 +63,6 @@ class CU04RotacionTotpTest extends BaseDeCU04 {
                         verificador,
                         Reloj.delSistema(),
                         new Outbox("identidad"),
-                        PiezasDeOperador.respaldos(),
                         transaccion.getTransactionManager(),
                         5,
                         Duration.ofMinutes(30)),

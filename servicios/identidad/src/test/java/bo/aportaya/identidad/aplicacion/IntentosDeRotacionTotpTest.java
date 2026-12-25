@@ -38,7 +38,6 @@ class IntentosDeRotacionTotpTest {
     private final UsuarioRepositorio usuarios = mock(UsuarioRepositorio.class);
     private final VerificadorTotp verificador = mock(VerificadorTotp.class);
     private final Outbox outbox = mock(Outbox.class);
-    private final CodigosDeRespaldo respaldos = mock(CodigosDeRespaldo.class);
     private final PlatformTransactionManager gestor = mock(PlatformTransactionManager.class);
     private final TransactionStatus estado = mock(TransactionStatus.class);
     private final DSLContext dsl = mock(DSLContext.class);
@@ -62,7 +61,6 @@ class IntentosDeRotacionTotpTest {
                 verificador,
                 Reloj.fijo(Instant.parse("2026-12-12T12:00:00Z")),
                 outbox,
-                respaldos,
                 gestor,
                 5,
                 Duration.ofMinutes(30));

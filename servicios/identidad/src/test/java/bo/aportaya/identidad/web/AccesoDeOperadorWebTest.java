@@ -94,7 +94,7 @@ class AccesoDeOperadorWebTest {
     }
 
     @Test
-    @DisplayName("CU-195 · un codigo de respaldo no pasa la forma de «regenerar» (400) y si la de «rotar»")
+    @DisplayName("CU-195 · un codigo de respaldo no pasa la forma de «regenerar» ni la de «rotar» (400)")
     void formaDelCodigo() throws Exception {
         String respaldo = "0011-AAAA-BBBB-CCCC-DDDD-EEEE";
         mvc.perform(post("/sesion/factores/respaldo")
@@ -103,13 +103,12 @@ class AccesoDeOperadorWebTest {
                         .content("{\"codigo\":\"" + respaldo + "\"}"))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(regenerar);
-        when(rotarTotp.iniciar(eq(respaldo), any(), any(), any()))
-                .thenReturn(new EnrolarTotp.Inicio(UUID.randomUUID(), "GEZDGNBVGY3TQOJQ", "otpauth://totp/x"));
         mvc.perform(post("/sesion/factores/totp/rotacion")
                         .with(token("BACKOFFICE"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"codigoActual\":\"" + respaldo + "\"}"))
-                .andExpect(status().isCreated());
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(rotarTotp);
     }
 
     @Test

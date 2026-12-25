@@ -33354,8 +33354,8 @@
           "nombre": "codigoActual",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Patrón: ^([0-9]{6}|[0-9A-Za-z -]{24,40})$; Máx: 40",
-          "descripcion": "Codigo vigente del TOTP que se va a reemplazar o, si se perdio, un codigo de respaldo (CU-195)."
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9]{6}$",
+          "descripcion": "Codigo vigente del TOTP que se va a reemplazar."
         }
       ]
     },

@@ -186,6 +186,7 @@ paths:
           # AP-CU04-14 ENROLAMIENTO_REQUERIDO (CU-194): operador sin autenticador; el codigo ya salio a su correo.
           #   Con `codigoCorreo` valido responde 200 con `enrolamiento` y SIN tokenAcceso ni cookie.
           # AP-CU04-15 CORREO_NO_ENVIADO: el proveedor no acepto el mensaje; se puede reintentar.
+          # AP-CU09-13 RECUPERACIONES_ENCADENADAS (CU-196): sin autenticador y con la clave recuperada hace menos de 72 h.
       # Con `plataforma: WEB` la respuesta 200 trae ademas `Set-Cookie: aportaya_refresco`
       # (HttpOnly; Secure; SameSite=Strict; Path=/api/v1/sesion), el refresh de ADR-010.
       # Android/iOS reciben el refresh rotatorio en tokenRefresco (cuerpo); WEB lo recibe
@@ -2750,11 +2751,7 @@ components:
       additionalProperties: false
       required: [codigoActual]
       properties:
-        codigoActual:
-          type: string
-          maxLength: 40
-          pattern: '^([0-9]{6}|[0-9A-Za-z -]{24,40})$'
-          description: Codigo vigente del TOTP que se va a reemplazar o, si se perdio, un codigo de respaldo (CU-195).
+        codigoActual: { type: string, pattern: '^[0-9]{6}$', description: 'Codigo vigente del TOTP que se va a reemplazar.' }
     EntradaConfirmacionTotp:
       type: object
       additionalProperties: false

@@ -25,8 +25,9 @@ normas: [NIST SP 800-63B-4, OWASP Multifactor Authentication, ISO/IEC 27001 A.8.
 
 1. Al confirmar un autenticador recibe diez códigos de 120 bits, una sola vez. En [[factor_mfa]] queda una fila `RESPALDO` por código, con su HMAC.
 2. Sin su teléfono, ingresa con un código en lugar del TOTP. El código se gasta y se avisa al dueño.
-3. Con otro código inicia el cambio de autenticador. Al confirmar el nuevo recibe diez códigos y los anteriores se anulan.
-4. Con su autenticador puede pedir códigos nuevos desde «Mi perfil».
+3. Para poner su teléfono nuevo pide el cambio y lo aprueba otra persona ([[CU-196 Recuperar el autenticador sin abrir un atajo]]). Mientras tanto entra con sus códigos.
+4. Cada vez que confirma un autenticador recibe diez códigos y los anteriores se anulan.
+5. Con su autenticador puede pedir códigos nuevos desde «Mi perfil».
 
 ## Flujos alternativos
 
@@ -34,7 +35,8 @@ normas: [NIST SP 800-63B-4, OWASP Multifactor Authentication, ISO/IEC 27001 A.8.
 | :-: | --- | --- |
 | 2a | Código ya usado, ajeno o mal escrito | `TOKEN_VENCIDO`; cuenta para el bloqueo |
 | 2b | El mismo código presentado dos veces a la vez | Uno entra; el otro, `TOKEN_VENCIDO` |
-| 4a | Se piden códigos nuevos con un código de respaldo | Se rechaza: quien encontró la hoja no puede fabricar otra |
+| 3a | Se quiere cambiar el autenticador con un código de respaldo | `CODIGO_INVALIDO` y el código no se gasta: con la clave y la hoja nadie pone su propio teléfono |
+| 5a | Se piden códigos nuevos con un código de respaldo | Se rechaza: quien encontró la hoja no puede fabricar otra |
 | — | Se presenta en un paso sensible (step-up) | No vale: ahí se exige el autenticador |
 
 ## Postcondiciones
@@ -44,7 +46,7 @@ normas: [NIST SP 800-63B-4, OWASP Multifactor Authentication, ISO/IEC 27001 A.8.
 
 ## Contrato · `openapi/identidad.yaml`
 
-`POST /sesiones` con `factor.tipo: RESPALDO`; `POST /sesion/factores/totp/rotacion`; `POST /sesion/factores/respaldo` (`regenerarCodigosDeRespaldo`).
+`POST /sesiones` con `factor.tipo: RESPALDO`; `POST /sesion/factores/respaldo` (`regenerarCodigosDeRespaldo`).
 
 Los códigos pertenecen al caso de uso que publica la operación (CU-04, CU-08 y CU-09).
 
@@ -104,8 +106,8 @@ Entonces se rechaza y no se gasta
 
 Dado un operador que perdió su teléfono y entró con un código de respaldo
 Cuando presenta otro código para cambiar el autenticador
-Entonces puede enrolar uno nuevo
-Y al confirmarlo los códigos viejos dejan de servir
+Entonces se rechaza, no se gasta y sigue con el mismo
+Y con su autenticador puede cambiarlo y los códigos viejos dejan de servir
 
 Dado un operador con su autenticador
 Cuando pide códigos de respaldo nuevos con un código vigente

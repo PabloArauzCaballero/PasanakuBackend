@@ -84,7 +84,6 @@ abstract class BaseDeAccesoDeOperador extends BaseDeCuentaDeOperador {
                 verificador,
                 Reloj.delSistema(),
                 new Outbox("identidad"),
-                PiezasDeOperador.respaldos(),
                 gestor,
                 5,
                 Duration.ofMinutes(30));

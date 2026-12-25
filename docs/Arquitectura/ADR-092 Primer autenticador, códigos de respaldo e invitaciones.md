@@ -24,9 +24,10 @@ superadministrador invitado no podía entrar porque su correo nunca quedaba comp
 1. **El primer enrolamiento usa un permiso, no una sesión.** Con la clave y un código al correo registrado se entrega un
    token opaco (`ENROLAMIENTO_FACTOR`): diez minutos, un uso, solo su hash en la base. No es un JWT, así que ningún
    servicio lo acepta como token de acceso. No se crea fila en `sesion`.
-2. **Solo si la cuenta nunca tuvo un TOTP.** Reemplazar uno exige un código vigente, uno de respaldo o a otra persona.
-3. **Diez códigos de respaldo de 120 bits**, en `factor_mfa` tipo `RESPALDO`, con HMAC y llave fuera de la base. Sirven para
-   ingresar y para cambiar el autenticador. No sirven para el step-up ni para pedir códigos nuevos.
+2. **Solo si la cuenta nunca tuvo un TOTP.** Reemplazar uno exige un código vigente o a otra persona. Si
+   recuperó la clave hace menos de 72 horas, espera: el mismo correo no puede entregar los dos factores.
+3. **Diez códigos de respaldo de 120 bits**, en `factor_mfa` tipo `RESPALDO`, con HMAC y llave fuera de la base. Sirven solo
+   para ingresar. No sirven para el step-up, para pedir códigos nuevos ni para cambiar el autenticador.
 4. **Aprobar un cambio de autenticador cierra las sesiones en ese momento.** Si el dueño entra con su autenticador, el
    pedido se cancela. Clave y autenticador no se recuperan con menos de 72 horas de diferencia.
 5. **Usar un enlace prueba el correo** al que se mandó, mientras la cuenta conserve ese correo.
@@ -50,6 +51,7 @@ superadministrador invitado no podía entrar porque su correo nunca quedaba comp
 | --- | --- |
 | Una sesión normal con alcance restringido | La base la rechaza (`R-SEG-10`), y un JWT lo valida cada servicio: un olvido en uno lo abre |
 | Enrolar con la clave sola | Quien robó la clave pondría su teléfono en la cuenta |
+| Cambiar el autenticador con un código de respaldo | Quien tuviera la clave y la hoja pondría su teléfono y firmaría en el acto, sin espera ni otra persona (hallazgo de R4) |
 | Códigos de respaldo de 8 dígitos | Obligan a Argon2 por código y se confunden con un TOTP |
 | Tabla nueva para los códigos | `factor_mfa.tipo` ya preveía `RESPALDO` |
 | Sembrar con un guion SQL | Duplicaría el alta y obligaría a manejar contraseñas o llaves fuera del servicio |
