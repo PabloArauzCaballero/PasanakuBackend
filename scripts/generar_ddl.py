@@ -94,6 +94,14 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · CU-07: el pedido de la persona y las dos firmas de un borrado. NULL en las solicitudes de antes.
+    ("solicitud_datos_personales", "clave_idempotencia"),
+    ("solicitud_datos_personales", "ultima_actividad"),
+    ("solicitud_datos_personales", "borrado_propuesto_por"),
+    ("solicitud_datos_personales", "borrado_propuesto_en"),
+    ("solicitud_datos_personales", "borrado_motivo"),
+    ("solicitud_datos_personales", "borrado_confirmado_por"),
+    ("solicitud_datos_personales", "borrado_confirmado_en"),
     # 2026-12-25 · CU-19: por que se cerro un reembolso sin devolver nada. NULL en las demas.
     ("historial_estado_reembolso", "motivo"),
     # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.

@@ -1231,7 +1231,7 @@ Es exactamente la situación que hay que resolver bien: alguien que debe plata p
 
 **Casos de uso que la nombran.** CU-07 Ejercer derechos sobre datos personales (`ejercerDerechos`, `cambiarMiFotoDePerfil`, `consultarMiPerfil`, `revocarCertificado`)
 
-**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `proceso_anonimizacion`.
+**Sistema.** Vive en el esquema `auditoria`; la escribe y la lee solo el servicio `auditoria` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `proceso_anonimizacion`. Reglas nombradas: `ck_soldatos_firmas`, `uq_soldatos_abierta`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -1245,6 +1245,13 @@ Es exactamente la situación que hay que resolver bien: alguien que debe plata p
 | `respuesta` | TEXT | Atributo que representa respuesta en el modelo de `solicitud_datos_personales`. | TEXT, opcional. | NINGUNA |
 | `recibida_en` | TIMESTAMPTZ | Marca temporal o fecha de recibida en `solicitud_datos_personales`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `atendida_en` | TIMESTAMPTZ | Marca temporal o fecha de atendida en `solicitud_datos_personales`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `clave_idempotencia` | UUID | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | UUID, opcional, restricción única. | NINGUNA |
+| `ultima_actividad` | DATE | Atributo que representa ultima actividad en el modelo de `solicitud_datos_personales`. | DATE, opcional. | NINGUNA |
+| `borrado_propuesto_por` | UUID | Atributo que representa borrado propuesto por en el modelo de `solicitud_datos_personales`. | UUID, opcional. | NINGUNA |
+| `borrado_propuesto_en` | TIMESTAMPTZ | Marca temporal o fecha de borrado propuesto en `solicitud_datos_personales`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `borrado_motivo` | VARCHAR(500) | Atributo que representa borrado motivo en el modelo de `solicitud_datos_personales`. | VARCHAR(500), opcional. | NINGUNA |
+| `borrado_confirmado_por` | UUID | Atributo que representa borrado confirmado por en el modelo de `solicitud_datos_personales`. | UUID, opcional. | NINGUNA |
+| `borrado_confirmado_en` | TIMESTAMPTZ | Marca temporal o fecha de borrado confirmado en `solicitud_datos_personales`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `ticket_soporte`
 

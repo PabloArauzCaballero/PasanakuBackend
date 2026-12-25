@@ -2974,6 +2974,13 @@ COMMENT ON COLUMN auditoria.solicitud_datos_personales.fecha_limite_legal IS '[N
 COMMENT ON COLUMN auditoria.solicitud_datos_personales.respuesta IS '[NEGOCIO] Atributo que representa respuesta en el modelo de `solicitud_datos_personales`. [SISTEMA] text, opcional.';
 COMMENT ON COLUMN auditoria.solicitud_datos_personales.recibida_en IS '[NEGOCIO] Marca temporal o fecha de recibida en `solicitud_datos_personales`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN auditoria.solicitud_datos_personales.atendida_en IS '[NEGOCIO] Marca temporal o fecha de atendida en `solicitud_datos_personales`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN auditoria.solicitud_datos_personales.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] uuid, opcional, restricción UNIQUE.';
+COMMENT ON COLUMN auditoria.solicitud_datos_personales.ultima_actividad IS '[NEGOCIO] Atributo que representa ultima actividad en el modelo de `solicitud_datos_personales`. [SISTEMA] date, opcional.';
+COMMENT ON COLUMN auditoria.solicitud_datos_personales.borrado_propuesto_por IS '[NEGOCIO] Atributo que representa borrado propuesto por en el modelo de `solicitud_datos_personales`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN auditoria.solicitud_datos_personales.borrado_propuesto_en IS '[NEGOCIO] Marca temporal o fecha de borrado propuesto en `solicitud_datos_personales`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN auditoria.solicitud_datos_personales.borrado_motivo IS '[NEGOCIO] Atributo que representa borrado motivo en el modelo de `solicitud_datos_personales`. [SISTEMA] varchar(500), opcional.';
+COMMENT ON COLUMN auditoria.solicitud_datos_personales.borrado_confirmado_por IS '[NEGOCIO] Atributo que representa borrado confirmado por en el modelo de `solicitud_datos_personales`. [SISTEMA] uuid, opcional.';
+COMMENT ON COLUMN auditoria.solicitud_datos_personales.borrado_confirmado_en IS '[NEGOCIO] Marca temporal o fecha de borrado confirmado en `solicitud_datos_personales`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE auditoria.proceso_anonimizacion IS '[NEGOCIO] La ejecución técnica del borrado o seudonimización, con lo que se afecta y lo que se retiene por ley.. Borrar a un usuario de un sistema financiero no es un `DELETE`. Sus pagos aparecen en asientos contables que deben conservarse; sus aportes son parte de la historia de un grupo con otras once personas cuyos derechos también hay que respetar.
 
 `SEUDONIMIZACION` es habitualmente la respuesta correcta: **se rompe el vínculo con la persona pero se conserva la integridad de los registros.** El asiento contable sigue cuadrando; ya no dice quién.

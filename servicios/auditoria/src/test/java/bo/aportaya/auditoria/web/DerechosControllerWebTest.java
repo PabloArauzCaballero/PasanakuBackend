@@ -1,19 +1,35 @@
 package bo.aportaya.auditoria.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import bo.aportaya.auditoria.aplicacion.AtenderDerechosDeDatos;
+import bo.aportaya.auditoria.aplicacion.AtenderDerechosDeDatos.Detalle;
+import bo.aportaya.auditoria.aplicacion.AtenderDerechosDeDatos.Pagina;
 import bo.aportaya.auditoria.aplicacion.CU07EjercerDerechos;
+import bo.aportaya.auditoria.aplicacion.CU07EjercerDerechos.EntradaDerechos;
+import bo.aportaya.auditoria.aplicacion.CU07EjercerDerechos.MisDerechos;
+import bo.aportaya.auditoria.aplicacion.ConsultarBitacora;
+import bo.aportaya.auditoria.aplicacion.GestionarCatalogosOperativos;
+import bo.aportaya.auditoria.dominio.LoQueSeConserva;
+import bo.aportaya.auditoria.dominio.SolicitudDeDatos;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -23,118 +39,222 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
-/**
- * CU-07 · el contrato HTTP de {@code POST /auditoria/derechos}.
- *
- * <p>Lo que se fija aca: que la respuesta le diga al titular <b>qué quedó conservado y
- * con qué base legal</b>. Un derecho de cancelación que contesta «listo» y calla que
- * hay datos retenidos por obligación regulatoria es una respuesta que incumple mientras
- * dice que cumple.
- */
+/** CU-07 en el borde: cada uno pide lo suyo, atiende solo quien tiene el permiso propio y borrar lleva dos personas. */
 @PruebaWeb(AuditoriaController.class)
+@Import(DerechosDeDatosWeb.class)
+@MockitoBean(types = {GestionarCatalogosOperativos.class, ConsultarBitacora.class})
 class DerechosControllerWebTest {
 
-    private static final UUID USUARIO = UUID.fromString("a0000000-0000-4000-8000-000000000001");
-    private static final UUID SOLICITUD = UUID.fromString("a0000000-0000-4000-8000-000000000002");
+    private static final UUID ID = UUID.fromString("a0000000-0000-4000-8000-000000000002");
+    private static final UUID TITULAR = UUID.fromString("a0000000-0000-4000-8000-00000000beef");
     private static final String CLAVE = "a0000000-0000-4000-8000-0000000000ff";
-
-    private static final String CUERPO =
-            """
-            {"usuarioId":"a0000000-0000-4000-8000-000000000001","tipo":"CANCELACION",
-             "descripcion":"Solicito la cancelacion de mis datos personales",
-             "ultimaActividad":"2026-01-15"}
-            """;
+    private static final String DERECHOS = "/auditoria/derechos";
+    private static final String MIOS = "/auditoria/mis-derechos";
+    private static final String PEDIDO = "{\"tipo\":\"CANCELACION\",\"descripcion\":\"Quiero que borren mis datos\"}";
+    private static final String BORRADO =
+            "{\"ultimaActividad\":\"2026-01-15\",\"motivo\":\"Sin saldo ni deuda ni grupos\"}";
+    private static final String RESPUESTA =
+            "{\"resultado\":\"ATENDIDA\",\"respuesta\":\"Corregimos tu apellido como pediste.\"}";
 
     @Autowired
     private MockMvc mvc;
 
     @MockitoBean
-    private CU07EjercerDerechos cu07;
+    private CU07EjercerDerechos pedir;
 
     @MockitoBean
-    private bo.aportaya.auditoria.aplicacion.GestionarCatalogosOperativos catalogosCasoDeUso;
+    private AtenderDerechosDeDatos atender;
 
-    @MockitoBean
-    private bo.aportaya.auditoria.aplicacion.ConsultarBitacora bitacoraCasoDeUso;
+    private static SolicitudDeDatos solicitud(String estado, Optional<SolicitudDeDatos.Borrado> borrado) {
+        return new SolicitudDeDatos(
+                ID,
+                TITULAR,
+                "CANCELACION",
+                "Quiero que borren mis datos",
+                estado,
+                OffsetDateTime.parse("2027-01-15T23:59:59-04:00"),
+                OffsetDateTime.parse("2026-12-24T12:00:00Z"),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.of(LocalDate.parse("2026-01-15")),
+                borrado);
+    }
 
-    private org.springframework.test.web.servlet.ResultActions pedir(String cuerpo) throws Exception {
-        return mvc.perform(post("/auditoria/derechos")
-                .with(Sesiones.como("ANALISTA_CUMPLIMIENTO", "DATOS_SENSIBLES_LEER"))
-                .header("Idempotency-Key", CLAVE)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(cuerpo));
+    private static Optional<SolicitudDeDatos.Borrado> propuesto(boolean confirmado) {
+        var cuando = OffsetDateTime.parse("2026-12-24T13:00:00Z");
+        return Optional.of(new SolicitudDeDatos.Borrado(
+                Sesiones.USUARIO,
+                cuando,
+                "Sin saldo ni deuda ni grupos",
+                confirmado ? Optional.of(cuando) : Optional.empty()));
+    }
+
+    private static RequestPostProcessor atiende(UUID quien) {
+        return Sesiones.enSesion(quien, UUID.randomUUID(), "BACKOFFICE", "DERECHOS_DATOS_ATENDER");
+    }
+
+    private ResultActions enviar(String ruta, String cuerpo, RequestPostProcessor quien) throws Exception {
+        var pedido = post(ruta).with(quien).header("Idempotency-Key", CLAVE);
+        return mvc.perform(
+                cuerpo == null
+                        ? pedido
+                        : pedido.contentType(MediaType.APPLICATION_JSON).content(cuerpo));
     }
 
     @Test
-    @DisplayName("CU-07 · 201 con el plazo legal y lo que quedó retenido por ley")
-    void caminoFeliz() throws Exception {
-        when(cu07.ejecutar(any(), any()))
-                .thenReturn(new CU07EjercerDerechos.SalidaDerechos(
-                        SOLICITUD,
-                        OffsetDateTime.of(2026, 2, 14, 12, 0, 0, 0, ZoneOffset.UTC),
-                        "PARCIAL",
-                        List.of("movimientos de billetera · retencion de 10 anios (UIF)"),
-                        Optional.empty(),
-                        null));
-
-        pedir(CUERPO)
+    @DisplayName("Correcto · la persona pide lo suyo: el titular sale del token, no del cuerpo")
+    void pidoLoMio() throws Exception {
+        when(pedir.pedir(any(), any(), any())).thenReturn(solicitud("RECIBIDA", Optional.empty()));
+        enviar(MIOS, PEDIDO, Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.solicitudId").value(SOLICITUD.toString()))
-                .andExpect(jsonPath("$.estado").value("PARCIAL"))
-                // El plazo legal es del titular, no interno: si no viaja, nadie de
-                // afuera puede reclamar que se venció.
-                .andExpect(jsonPath("$.fechaLimiteLegal").exists())
-                .andExpect(jsonPath("$.datosRetenidosPorLey[0]").exists());
-    }
-
-    @Test
-    @DisplayName("CU-07 · el cuerpo llega al caso de uso con el tipo y la fecha exactos")
-    void loQueLlegaAlCasoDeUso() throws Exception {
-        when(cu07.ejecutar(any(), any()))
-                .thenReturn(new CU07EjercerDerechos.SalidaDerechos(
-                        SOLICITUD,
-                        OffsetDateTime.of(2026, 2, 14, 12, 0, 0, 0, ZoneOffset.UTC),
-                        "RECIBIDA",
-                        List.of(),
-                        Optional.empty(),
-                        null));
-
-        pedir(CUERPO).andExpect(status().isCreated());
-
-        var capturada = ArgumentCaptor.forClass(CU07EjercerDerechos.EntradaDerechos.class);
-        verify(cu07).ejecutar(capturada.capture(), any());
-        org.assertj.core.api.Assertions.assertThat(capturada.getValue().usuarioId())
-                .isEqualTo(USUARIO);
-        org.assertj.core.api.Assertions.assertThat(capturada.getValue().tipo()).isEqualTo("CANCELACION");
-        // La fecha decide el plazo legal: un desfase de un día cambia cuándo vence.
-        org.assertj.core.api.Assertions.assertThat(capturada.getValue().ultimaActividad())
-                .isEqualTo(LocalDate.of(2026, 1, 15));
-    }
-
-    @ParameterizedTest(name = "400 · tipo de derecho fuera del contrato: {0}")
-    @ValueSource(strings = {"SUPRESION", "borrar", "", "ACCESO_TOTAL"})
-    @DisplayName("CU-07 · un derecho que el contrato no enumera muere antes del caso de uso")
-    void tipoFueraDelContrato(String tipo) throws Exception {
-        pedir(CUERPO.replace("CANCELACION", tipo)).andExpect(status().isBadRequest());
-        verifyNoInteractions(cu07);
-    }
-
-    @Test
-    @DisplayName("CU-07 · 400: una descripción más corta que el mínimo del contrato")
-    void descripcionDemasiadoCorta() throws Exception {
-        pedir(CUERPO.replace("Solicito la cancelacion de mis datos personales", "borrar"))
+                .andExpect(jsonPath("$.estado").value("RECIBIDA"))
+                .andExpect(jsonPath("$.respondemosHasta").exists());
+        var entrada = ArgumentCaptor.forClass(EntradaDerechos.class);
+        verify(pedir).pedir(entrada.capture(), eq(UUID.fromString(CLAVE)), any());
+        assertThat(entrada.getValue().usuarioId()).isEqualTo(Sesiones.USUARIO);
+        enviar(
+                        MIOS,
+                        PEDIDO.replace("{\"tipo\"", "{\"usuarioId\":\"" + TITULAR + "\",\"tipo\""),
+                        Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
                 .andExpect(status().isBadRequest());
-        verifyNoInteractions(cu07);
     }
 
     @Test
-    @DisplayName("CU-07 · 400: JSON corrupto no llega al caso de uso")
-    void jsonCorrupto() throws Exception {
-        pedir("{ roto").andExpect(status().isBadRequest());
-        verifyNoInteractions(cu07);
+    @DisplayName(
+            "Límite · un borrado aprobado se ve como aprobado y en proceso, sin decir quienes firmaron ni que ya se hizo")
+    void veoLoMio() throws Exception {
+        when(pedir.mios(any()))
+                .thenReturn(new MisDerechos(
+                        15,
+                        List.of(solicitud("EN_PROCESO", propuesto(true))),
+                        List.of(new LoQueSeConserva(
+                                "Tus movimientos y pagos", 15, List.of("Código de Comercio art. 52")))));
+        mvc.perform(get(MIOS).with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pedidos[0].estado").value("EN_PROCESO"))
+                .andExpect(jsonPath("$.pedidos[0].borradoAprobado").value(true))
+                .andExpect(jsonPath("$.pedidos[0].respuesta").isEmpty())
+                .andExpect(jsonPath("$.seConserva[0].anios").value(15))
+                .andExpect(content().string(not(containsString(Sesiones.USUARIO.toString()))))
+                .andExpect(content().string(not(containsString("Sin saldo ni deuda"))));
+    }
+
+    @ParameterizedTest(name = "400 · {0}")
+    @ValueSource(strings = {"SUPRESION", "borrar", "", "ACCESO_TOTAL"})
+    @DisplayName("Inválido · un derecho que el contrato no enumera no llega al caso de uso")
+    void tipoFueraDelContrato(String tipo) throws Exception {
+        enviar(MIOS, PEDIDO.replace("CANCELACION", tipo), Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
+                .andExpect(status().isBadRequest());
+        enviar(
+                        MIOS,
+                        PEDIDO.replace("Quiero que borren mis datos", "borrar"),
+                        Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(pedir);
+    }
+
+    @Test
+    @DisplayName("Correcto · la cola enmascara a la persona y no trae lo que escribio; el detalle si")
+    void colaYDetalle() throws Exception {
+        when(atender.cola(eq(true), any(), anyInt(), any()))
+                .thenReturn(new Pagina(List.of(solicitud("EN_PROCESO", propuesto(false))), Optional.empty()));
+        mvc.perform(get(DERECHOS).with(atiende(Sesiones.OTRO_USUARIO)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].titularEnmascarado").value("****beef"))
+                .andExpect(jsonPath("$.items[0].esperaConfirmacion").value(true))
+                .andExpect(content().string(not(containsString(TITULAR.toString()))))
+                .andExpect(content().string(not(containsString("Quiero que borren"))));
+        when(atender.abrir(eq(ID), any(), any()))
+                .thenReturn(
+                        new Detalle(solicitud("EN_PROCESO", propuesto(false)), false, true, List.of("pago (Norma)")));
+        mvc.perform(get(DERECHOS + "/" + ID).with(atiende(Sesiones.USUARIO)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.descripcion").value("Quiero que borren mis datos"))
+                .andExpect(jsonPath("$.propuestoPorVos").value(true))
+                .andExpect(jsonPath("$.retenidoPorLey[0]").value("pago (Norma)"));
+    }
+
+    @Test
+    @DisplayName("Correcto e inválido · otra persona confirma o descarta; quien propuso recibe AP-CU07-06")
+    void segundaFirma() throws Exception {
+        when(atender.propuestoPor(eq(ID), any())).thenReturn(Sesiones.USUARIO);
+        when(atender.confirmarBorrado(eq(ID), any())).thenReturn(solicitud("EN_PROCESO", propuesto(true)));
+        when(atender.descartarBorrado(eq(ID), any())).thenReturn(solicitud("EN_PROCESO", Optional.empty()));
+        for (String acto : List.of("/borrado/confirmacion", "/borrado/descarte")) {
+            enviar(DERECHOS + "/" + ID + acto, null, atiende(Sesiones.USUARIO))
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU07-06"));
+        }
+        verify(atender, never()).confirmarBorrado(any(), any());
+        enviar(DERECHOS + "/" + ID + "/borrado/confirmacion", null, atiende(Sesiones.OTRO_USUARIO))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("EN_PROCESO"))
+                .andExpect(jsonPath("$.borradoAprobado").value(true));
+        enviar(DERECHOS + "/" + ID + "/borrado/descarte", null, atiende(Sesiones.OTRO_USUARIO))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("Correcto · contestar, proponer un borrado y abrir el pedido de otra persona")
+    void actos() throws Exception {
+        when(atender.responder(eq(ID), eq("ATENDIDA"), any(), any()))
+                .thenReturn(solicitud("ATENDIDA", Optional.empty()));
+        when(atender.proponerBorrado(eq(ID), any(), any(), any()))
+                .thenReturn(solicitud("EN_PROCESO", propuesto(false)));
+        when(pedir.pedir(any(), any(), any())).thenReturn(solicitud("RECIBIDA", Optional.empty()));
+        enviar(DERECHOS + "/" + ID + "/respuesta", RESPUESTA, atiende(Sesiones.USUARIO))
+                .andExpect(status().isOk());
+        enviar(DERECHOS + "/" + ID + "/borrado", BORRADO, atiende(Sesiones.USUARIO))
+                .andExpect(status().isOk());
+        enviar(
+                        DERECHOS,
+                        PEDIDO.replace("{\"tipo\"", "{\"usuarioId\":\"" + TITULAR + "\",\"tipo\""),
+                        atiende(Sesiones.USUARIO))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.estado").value("RECIBIDA"))
+                .andExpect(jsonPath("$.datosRetenidosPorLey").isEmpty());
+        enviar(
+                        DERECHOS + "/" + ID + "/respuesta",
+                        RESPUESTA.replace("Corregimos tu apellido como pediste.", "Listo"),
+                        atiende(Sesiones.USUARIO))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName(
+            "Inválido · 401 sin token, 403 sin el permiso propio (tampoco con DATOS_SENSIBLES_LEER), y nadie llega al caso de uso")
+    void sinPermiso() throws Exception {
+        var rutas = List.of(
+                DERECHOS + "/" + ID + "/respuesta",
+                DERECHOS + "/" + ID + "/borrado",
+                DERECHOS + "/" + ID + "/borrado/confirmacion",
+                DERECHOS + "/" + ID + "/borrado/descarte",
+                DERECHOS);
+        for (var sesion : List.of(
+                Sesiones.como("PARTICIPANTE", "PARTICIPANTE"),
+                Sesiones.como("BACKOFFICE", "DATOS_SENSIBLES_LEER"),
+                Sesiones.como("BACKOFFICE", "AUDITORIA_LEER"),
+                Sesiones.sinPermisos())) {
+            for (String ruta : rutas) {
+                String cuerpo = ruta.endsWith("respuesta")
+                        ? RESPUESTA
+                        : ruta.endsWith("borrado") ? BORRADO : ruta.equals(DERECHOS) ? PEDIDO : null;
+                enviar(ruta, cuerpo, sesion).andExpect(status().isForbidden());
+            }
+            mvc.perform(get(DERECHOS).with(sesion)).andExpect(status().isForbidden());
+            mvc.perform(get(DERECHOS + "/" + ID).with(sesion)).andExpect(status().isForbidden());
+        }
+        mvc.perform(get(DERECHOS)).andExpect(status().isUnauthorized());
+        mvc.perform(get(MIOS)).andExpect(status().isUnauthorized());
+        mvc.perform(get(MIOS).with(Sesiones.como("BACKOFFICE", "DERECHOS_DATOS_ATENDER")))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(atender, pedir);
     }
 }

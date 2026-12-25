@@ -2243,6 +2243,7 @@ ALTER TABLE estado_cuenta_billetera
 | R-SEG-16 | Nadie aprueba su propia recuperación de acceso, y una recuperación aprobada tiene aprobador, fecha y enfriamiento | ISO 27001 A.5.17, A.8.2 · ADR-038 §4 | [[CU-09 Cambiar credenciales y solicitar la baja]] |
 | R-SEG-18 | Solo el personal interno puede no tener fecha de nacimiento («sin dato»); todo otro usuario la tiene | GU-17 (decisión de Pablo 2026-11-26) · ISO 27001 A.5.34 | [[CU-08 Asignar y revocar roles de operador]] |
 | R-SEG-31 | Nadie entra con un nombre vacío, una fecha de nacimiento imposible o sin la mayoría de edad | Código Civil, art. 4 (mayoría de edad a los 18) | [[CU-01 Registro y apertura de billetera]] |
+| R-SEG-23 | Un derecho sobre datos personales no lo atiende quien lo pide; borrar exige dos personas y se da por cumplido solo con constancia de su ejecución; cerrada, la solicitud no cambia | Protección de datos · ISO/IEC 27701 | [[CU-07 Ejercer derechos sobre datos personales]] |
 
 ```sql
 -- R-SEG-01 · solo hash, token y enmascarado
@@ -2379,7 +2380,7 @@ DECLARE
       'referencia_personal','solicitud_baja','verificacion_kyc',
       'reputacion_usuario','cuenta_billetera','cuenta_bancaria_beneficiario',
       'instrumento_fondeo','respuesta_idempotente','reclamo_cliente',
-      'solicitud_datos_personales','notificacion','aceptacion_contrato',
+      'notificacion','aceptacion_contrato',
       'datos_facturacion','canal_vinculado','bandeja_entrada',
       'certificado_reputacion','insignia_otorgada','declaracion_origen_fondos',
       -- H4.S2.M5 (carril PR2, nucleo-financiero) · hallazgo critico verificado
@@ -2419,7 +2420,9 @@ DECLARE
   -- ADR-093 (inversiones): la persona LEE sus ordenes, posiciones, rescates, comprobantes, intereses y el
   -- estado en el libro de cada movimiento (su reporte fiscal). Sin esto ninguna podia ver ni ordenar una inversion. No los escribe: fabricarse una posicion o darla por
   -- liquidada es cosa del servicio como sistema, despues de validar la propiedad.
-  lectura_por_titular TEXT[] := ARRAY['organizador','participante','movimiento_billetera','solicitud_ingreso',
+  lectura_por_titular TEXT[] := ARRAY[
+                                      -- CU-07: la persona LEE sus pedidos; contestarlos o firmar un borrado, no.
+                                      'solicitud_datos_personales','organizador','participante','movimiento_billetera','solicitud_ingreso',
                                       'snapshot_reputacion','registro_incumplimiento',
                                       'asignacion_rol','verificacion_kyc','reputacion_usuario','perfil_financiero',
                                       'factor_mfa','token_verificacion','aceptacion_contrato',
@@ -2764,6 +2767,44 @@ END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
 CREATE TRIGGER tg_anonimizacion_retencion
   BEFORE INSERT OR UPDATE ON proceso_anonimizacion
   FOR EACH ROW EXECUTE FUNCTION fn_seg_validar_anonimizacion();
+-- R-SEG-23 · un derecho sobre datos personales: nadie atiende lo suyo, borrar lo confirma otra persona, uno abierto por derecho,
+-- y un borrado se da por cumplido solo con la constancia de que se ejecutó. Cerrada, la solicitud no cambia.
+ALTER TABLE solicitud_datos_personales DROP CONSTRAINT IF EXISTS ck_soldatos_firmas;
+ALTER TABLE solicitud_datos_personales
+  ADD CONSTRAINT ck_soldatos_firmas CHECK (
+      atendida_por IS DISTINCT FROM usuario_id AND borrado_propuesto_por IS DISTINCT FROM usuario_id
+      AND borrado_confirmado_por IS DISTINCT FROM usuario_id
+      AND (borrado_confirmado_por IS NULL OR borrado_confirmado_por <> borrado_propuesto_por)
+      AND (borrado_propuesto_por IS NULL) = (borrado_propuesto_en IS NULL)
+      AND (borrado_propuesto_por IS NULL) = (borrado_motivo IS NULL)
+      AND (borrado_confirmado_por IS NULL) = (borrado_confirmado_en IS NULL)
+      AND (borrado_confirmado_por IS NULL OR borrado_propuesto_por IS NOT NULL)
+      AND (borrado_propuesto_por IS NULL OR (tipo = 'CANCELACION' AND ultima_actividad IS NOT NULL))
+  );
+CREATE UNIQUE INDEX IF NOT EXISTS uq_soldatos_abierta
+  ON solicitud_datos_personales (usuario_id, tipo) WHERE estado IN ('RECIBIDA', 'EN_PROCESO');
+
+CREATE OR REPLACE FUNCTION fn_seg_solicitud_de_datos() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.estado IN ('ATENDIDA', 'PARCIAL', 'RECHAZADA') THEN
+    RAISE EXCEPTION 'R-SEG-23: una solicitud cerrada no cambia';
+  END IF;
+  IF NEW.tipo = 'CANCELACION' AND NEW.estado IN ('ATENDIDA', 'PARCIAL') AND NOT EXISTS (
+       SELECT 1 FROM auditoria.proceso_anonimizacion p
+        WHERE p.solicitud_id = NEW.id AND p.estado = 'EJECUTADO' AND p.ejecutado_en IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-SEG-23: un borrado se da por cumplido con la constancia de su ejecución';
+  END IF;
+  IF NEW.estado = 'RECHAZADA' AND NEW.borrado_confirmado_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-SEG-23: un borrado confirmado por dos personas no se rechaza';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_solicitud_de_datos ON solicitud_datos_personales;
+CREATE TRIGGER tg_solicitud_de_datos
+  BEFORE INSERT OR UPDATE ON solicitud_datos_personales
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_solicitud_de_datos();
+
 -- R-SEG-07 · nadie se amplía sus propios permisos
 ALTER TABLE asignacion_rol
   ADD CONSTRAINT ck_asignacion_no_autoasignada CHECK (usuario_id <> otorgada_por),

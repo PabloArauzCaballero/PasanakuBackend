@@ -13,6 +13,13 @@ CREATE TABLE IF NOT EXISTS auditoria.solicitud_datos_personales (
   respuesta                          TEXT,
   recibida_en                        TIMESTAMPTZ NOT NULL,
   atendida_en                        TIMESTAMPTZ,
+  clave_idempotencia                 UUID,
+  ultima_actividad                   DATE,
+  borrado_propuesto_por              UUID,
+  borrado_propuesto_en               TIMESTAMPTZ,
+  borrado_motivo                     VARCHAR(500),
+  borrado_confirmado_por             UUID,
+  borrado_confirmado_en              TIMESTAMPTZ,
   CONSTRAINT pk_solicitud_datos_personales PRIMARY KEY (id),
   CONSTRAINT ck_solicitud_datos_personales_tipo CHECK (tipo IN ('ACCESO', 'CANCELACION', 'OPOSICION', 'PORTABILIDAD', 'RECTIFICACION')),
   CONSTRAINT ck_solicitud_datos_personales_estado CHECK (estado IN ('ATENDIDA', 'EN_PROCESO', 'PARCIAL', 'RECHAZADA', 'RECIBIDA'))

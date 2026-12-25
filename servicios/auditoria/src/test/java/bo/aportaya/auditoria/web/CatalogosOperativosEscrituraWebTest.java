@@ -54,7 +54,7 @@ class CatalogosOperativosEscrituraWebTest {
     private bo.aportaya.auditoria.aplicacion.ConsultarBitacora bitacoraCasoDeUso;
 
     @MockitoBean
-    private bo.aportaya.auditoria.aplicacion.CU07EjercerDerechos cu07;
+    private DerechosDeDatosWeb derechos;
 
     private static ElementoCatalogoOperativo elemento(String id, int version) {
         ElementoCatalogoOperativo e = new ElementoCatalogoOperativo();

@@ -3840,6 +3840,358 @@
     }
   },
   {
+    "id": "auditoria-listarMisDerechos",
+    "servicio": "auditoria",
+    "metodo": "GET",
+    "ruta": "/auditoria/mis-derechos",
+    "operationId": "listarMisDerechos",
+    "modulo": "auditoria",
+    "cu": null,
+    "proposito": "Mis pedidos sobre mis datos personales, con su plazo y su respuesta",
+    "explicacionNegocio": "Los ultimos 50 de quien tiene la sesion, del mas nuevo al mas viejo, y lo que la ley obliga a conservar aunque pida borrar.",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `listarMisDerechos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "MisDerechos",
+      "campos": [
+        {
+          "nombre": "diasHabilesDePlazo",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo diasHabilesDePlazo de la operación"
+        },
+        {
+          "nombre": "pedidos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pedidos de la operación"
+        },
+        {
+          "nombre": "seConserva",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo seConserva de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "diasHabilesDePlazo": 1,
+      "pedidos": [
+        {}
+      ],
+      "seConserva": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Mis pedidos",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "La sesion no es de una persona usuaria",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "auditoria-pedirMiDerecho",
+    "servicio": "auditoria",
+    "metodo": "POST",
+    "ruta": "/auditoria/mis-derechos",
+    "operationId": "pedirMiDerecho",
+    "modulo": "auditoria",
+    "cu": null,
+    "proposito": "Pedir ver, corregir, llevarme, oponerme o borrar mis datos",
+    "explicacionNegocio": "El titular sale del token. El pedido queda abierto hasta que alguien lo contesta; repetir la clave devuelve el mismo.",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `pedirMiDerecho`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "auditoria",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaMiDerecho",
+      "campos": [
+        {
+          "nombre": "tipo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACCESO, RECTIFICACION, OPOSICION, PORTABILIDAD",
+          "descripcion": "Campo tipo de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\s*\\S[\\s\\S]*\\S\\s*$; Máx: 400",
+          "descripcion": "Campo descripcion de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "MiDerecho",
+      "campos": [
+        {
+          "nombre": "solicitudId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitudId de la operación"
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACCESO, RECTIFICACION, OPOSICION, PORTABILIDAD",
+          "descripcion": "Campo tipo de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo descripcion de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: RECIBIDA, EN_PROCESO, ATENDIDA, PARCIAL",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "recibidaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo recibidaEn de la operación"
+        },
+        {
+          "nombre": "respondemosHasta",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Compromiso de AportaYa."
+        },
+        {
+          "nombre": "borradoAprobado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El borrado se aprobo y todavia no consta que se haya hecho."
+        },
+        {
+          "nombre": "respuesta",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo respuesta de la operación"
+        },
+        {
+          "nombre": "atendidaEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo atendidaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "tipo": "ACCESO",
+      "descripcion": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "solicitudId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "tipo": "ACCESO",
+      "descripcion": "Ejemplo de texto",
+      "estado": "RECIBIDA",
+      "recibidaEn": "2026-10-20T14:30:00Z",
+      "respondemosHasta": "2026-10-20T14:30:00Z",
+      "borradoAprobado": true,
+      "respuesta": "valor",
+      "atendidaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Pedido abierto (o el mismo, si es un reintento)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "La sesion no es de una persona usuaria",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "auditoria-listarDerechos",
+    "servicio": "auditoria",
+    "metodo": "GET",
+    "ruta": "/auditoria/derechos",
+    "operationId": "listarDerechos",
+    "modulo": "auditoria",
+    "cu": null,
+    "proposito": "Los pedidos sobre datos personales, primero el que vence antes",
+    "explicacionNegocio": "No trae lo que escribio la persona ni quien es: para eso se abre la solicitud, y queda registrado. Cursor (vencimiento, id).",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `listarDerechos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarDerechos",
+      "campos": [
+        {
+          "nombre": "abiertas",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro abiertas"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeDerechos",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDe",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoDespuesDe de la operación"
+        },
+        {
+          "nombre": "proximoDespuesDeId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoDespuesDeId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "abiertas": "1",
+      "limite": "1",
+      "despuesDe": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoDespuesDe": "2026-10-20T14:30:00Z",
+      "proximoDespuesDeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Una pagina de la cola",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin DERECHOS_DATOS_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
     "id": "auditoria-ejercerDerechos",
     "servicio": "auditoria",
     "metodo": "POST",
@@ -3847,8 +4199,8 @@
     "operationId": "ejercerDerechos",
     "modulo": "auditoria",
     "cu": null,
-    "proposito": "Atiende un derecho del titular sobre sus datos personales",
-    "explicacionNegocio": "Acceso, rectificacion, oposicion, portabilidad y cancelacion. El plazo legal se calcula al abrir y SE GUARDA: recalcularlo al consultar lo haria moverse solo, y basta que alguien declare un feriado despues para que el vencimiento cambie sin que nadie lo decida.\nLa cancelacion NO elige entre el derecho y la obligacion de conservar: reparte. Borra lo que ya vencio, seudonimiza lo que la ley obliga a guardar, y devuelve la lista de lo que quedo con su base legal. Responder «no se puede borrar nada» seria mentirle al titular; borrar todo seria un incumplimiento.\nPor eso el estado puede ser PARCIAL: decir ATENDIDA sobre una solicitud que no se cumplio entera es la forma mas rapida de que el reclamo vuelva con la razon del otro lado.",
+    "proposito": "Abrir el pedido de una persona que lo hizo por otro canal",
+    "explicacionNegocio": "Lo carga quien atiende, despues de verificar quien pide. El plazo se calcula al abrir y SE GUARDA. Ningun pedido se resuelve al abrirlo: queda RECIBIDA hasta que alguien lo atiende.",
     "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `ejercerDerechos`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -3892,8 +4244,8 @@
         {
           "nombre": "ultimaActividad",
           "tipo": "string (date)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
           "descripcion": "Desde cuando corre la retencion. Lo aporta quien atiende porque la ultima operacion del titular vive en `nucleo-financiero` y este servicio no la puede consultar. Hueco declarado: deja de ser parametro cuando el contrato de la billetera exponga la fecha."
         }
       ]
@@ -3965,13 +4317,646 @@
       {
         "codigo": "EXITO",
         "http": 201,
-        "condicion": "Solicitud abierta, con su plazo y su desenlace",
+        "condicion": "Solicitud abierta, con su plazo",
         "siguiente": "Respuesta de la operación"
       },
       {
         "codigo": "HTTP_401",
         "http": 401,
         "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin DERECHOS_DATOS_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "auditoria-consultarDerecho",
+    "servicio": "auditoria",
+    "metodo": "GET",
+    "ruta": "/auditoria/derechos/{solicitudId}",
+    "operationId": "consultarDerecho",
+    "modulo": "auditoria",
+    "cu": null,
+    "proposito": "Abrir una solicitud para atenderla",
+    "explicacionNegocio": "Queda registrado quien la abrio y de quien es.",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `consultarDerecho`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarDerecho",
+      "campos": [
+        {
+          "nombre": "solicitudId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro solicitudId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "DetalleDeDerecho",
+      "campos": [
+        {
+          "nombre": "solicitudId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitudId de la operación"
+        },
+        {
+          "nombre": "titularId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo titularId de la operación"
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACCESO, RECTIFICACION, OPOSICION, PORTABILIDAD",
+          "descripcion": "Campo tipo de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo descripcion de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: RECIBIDA, EN_PROCESO, ATENDIDA, PARCIAL",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "recibidaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo recibidaEn de la operación"
+        },
+        {
+          "nombre": "vence",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vence de la operación"
+        },
+        {
+          "nombre": "respuesta",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo respuesta de la operación"
+        },
+        {
+          "nombre": "atendidaEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo atendidaEn de la operación"
+        },
+        {
+          "nombre": "esPropia",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La pidio quien mira y no la puede atender."
+        },
+        {
+          "nombre": "propuestoPorVos",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien mira propuso el borrado y no lo puede confirmar."
+        },
+        {
+          "nombre": "borradoAprobado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo borradoAprobado de la operación"
+        },
+        {
+          "nombre": "motivoDelBorrado",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoDelBorrado de la operación"
+        },
+        {
+          "nombre": "ultimaActividad",
+          "tipo": "['string', 'null'] (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo ultimaActividad de la operación"
+        },
+        {
+          "nombre": "retenidoPorLey",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Lo que quedaria guardado con la fecha propuesta, con su base legal."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "solicitudId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "solicitudId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "titularId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "tipo": "ACCESO",
+      "descripcion": "Ejemplo de texto",
+      "estado": "RECIBIDA",
+      "recibidaEn": "2026-10-20T14:30:00Z",
+      "vence": "2026-10-20T14:30:00Z",
+      "respuesta": "valor",
+      "atendidaEn": "2026-10-20T14:30:00Z",
+      "esPropia": true,
+      "propuestoPorVos": true,
+      "borradoAprobado": true,
+      "motivoDelBorrado": "valor",
+      "ultimaActividad": "2026-10-20",
+      "retenidoPorLey": [
+        "Ejemplo de texto"
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La solicitud",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin DERECHOS_DATOS_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "auditoria-responderDerecho",
+    "servicio": "auditoria",
+    "metodo": "POST",
+    "ruta": "/auditoria/derechos/{solicitudId}/respuesta",
+    "operationId": "responderDerecho",
+    "modulo": "auditoria",
+    "cu": null,
+    "proposito": "Contestar y cerrar una solicitud",
+    "explicacionNegocio": "La persona lee la respuesta en la app. Un pedido de borrar solo se puede rechazar por aca.",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `responderDerecho`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "auditoria",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRespuestaDeDerecho",
+      "campos": [
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ATENDIDA, PARCIAL, RECHAZADA",
+          "descripcion": "Campo resultado de la operación"
+        },
+        {
+          "nombre": "respuesta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\s*\\S[\\s\\S]*\\S\\s*$; Máx: 2000",
+          "descripcion": "Campo respuesta de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "DerechoAtendido",
+      "campos": [
+        {
+          "nombre": "solicitudId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitudId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: RECIBIDA, EN_PROCESO, ATENDIDA, PARCIAL",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "borradoAprobado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo borradoAprobado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "resultado": "ATENDIDA",
+      "respuesta": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "solicitudId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "RECIBIDA",
+      "borradoAprobado": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como quedo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin DERECHOS_DATOS_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "auditoria-proponerBorradoDeDatos",
+    "servicio": "auditoria",
+    "metodo": "POST",
+    "ruta": "/auditoria/derechos/{solicitudId}/borrado",
+    "operationId": "proponerBorradoDeDatos",
+    "modulo": "auditoria",
+    "cu": null,
+    "proposito": "Proponer que se borren los datos (primera firma)",
+    "explicacionNegocio": "Queda en proceso hasta que OTRA persona lo confirma o lo descarta.",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `proponerBorradoDeDatos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "auditoria",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaBorradoDeDatos",
+      "campos": [
+        {
+          "nombre": "ultimaActividad",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Desde cuando corre la conservacion legal."
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\s*\\S[\\s\\S]*\\S\\s*$; Máx: 500",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "DerechoAtendido",
+      "campos": [
+        {
+          "nombre": "solicitudId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitudId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: RECIBIDA, EN_PROCESO, ATENDIDA, PARCIAL",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "borradoAprobado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo borradoAprobado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "ultimaActividad": "2026-10-20",
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "solicitudId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "RECIBIDA",
+      "borradoAprobado": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como quedo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin DERECHOS_DATOS_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "auditoria-confirmarBorradoDeDatos",
+    "servicio": "auditoria",
+    "metodo": "POST",
+    "ruta": "/auditoria/derechos/{solicitudId}/borrado/confirmacion",
+    "operationId": "confirmarBorradoDeDatos",
+    "modulo": "auditoria",
+    "cu": null,
+    "proposito": "Confirmar el borrado propuesto (otra persona)",
+    "explicacionNegocio": "Deja listo el plan. La solicitud sigue EN_PROCESO hasta que conste que se ejecuto.",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `confirmarBorradoDeDatos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "auditoria",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_confirmarBorradoDeDatos",
+      "campos": [
+        {
+          "nombre": "solicitudId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro solicitudId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "DerechoAtendido",
+      "campos": [
+        {
+          "nombre": "solicitudId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitudId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: RECIBIDA, EN_PROCESO, ATENDIDA, PARCIAL",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "borradoAprobado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo borradoAprobado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "solicitudId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "solicitudId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "RECIBIDA",
+      "borradoAprobado": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como quedo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin DERECHOS_DATOS_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "auditoria-descartarBorradoDeDatos",
+    "servicio": "auditoria",
+    "metodo": "POST",
+    "ruta": "/auditoria/derechos/{solicitudId}/borrado/descarte",
+    "operationId": "descartarBorradoDeDatos",
+    "modulo": "auditoria",
+    "cu": null,
+    "proposito": "Descartar el borrado propuesto (otra persona)",
+    "explicacionNegocio": "La solicitud sigue abierta.",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `descartarBorradoDeDatos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "auditoria",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_descartarBorradoDeDatos",
+      "campos": [
+        {
+          "nombre": "solicitudId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro solicitudId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "DerechoAtendido",
+      "campos": [
+        {
+          "nombre": "solicitudId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo solicitudId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: RECIBIDA, EN_PROCESO, ATENDIDA, PARCIAL",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "borradoAprobado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo borradoAprobado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "solicitudId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "solicitudId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "RECIBIDA",
+      "borradoAprobado": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Como quedo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin DERECHOS_DATOS_ATENDER",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

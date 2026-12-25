@@ -37,7 +37,7 @@
    "descripcion": "Auditoría, Reportes y Cumplimiento. Poder demostrar todo lo anterior ante un reclamo o un regulador.",
    "tablas": 22,
    "tablasDeNegocio": 18,
-   "columnas": 230,
+   "columnas": 237,
    "relaciones": 15,
    "appendOnly": 3,
    "conDatosPersonales": 0,
@@ -8962,7 +8962,10 @@
     "negocio": "Es un derecho del usuario y una obligación de la plataforma, con plazo legal (fechaLimiteLegal). Incumplir el plazo es sancionable con independencia de si después se atiende.\n\nEl método rechazarPorObligacionesVigentes(motivo) es la pieza de negocio más delicada y merece explicación: el derecho de cancelación no borra registros con obligación legal o financiera vigente. Si el usuario tiene una deuda abierta en M8 o hay asientos contables suyos en M3, esos datos se conservan y se documenta la base legal.\n\nEs exactamente la situación que hay que resolver bien: alguien que debe plata pide que borren sus datos para desaparecer. La respuesta no puede ser \"no\" a secas ni \"sí\" sin más: es una atención parcial, fundamentada, con lo que se conserva y por qué.",
     "porQue": "Sin gestión formal, las solicitudes llegan por correo, se pierden y se incumplen los plazos."
    },
-   "reglas": [],
+   "reglas": [
+    "ck_soldatos_firmas",
+    "uq_soldatos_abierta"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -9067,6 +9070,77 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "ultima_actividad",
+     "tipo": "DATE",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa ultima actividad en el modelo de solicitud_datos_personales.",
+     "origenNegocio": "convencion",
+     "sistema": "DATE, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "borrado_propuesto_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa borrado propuesto por en el modelo de solicitud_datos_personales.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "borrado_propuesto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de borrado propuesto en solicitud_datos_personales.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "borrado_motivo",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa borrado motivo en el modelo de solicitud_datos_personales.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "borrado_confirmado_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa borrado confirmado por en el modelo de solicitud_datos_personales.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "borrado_confirmado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de borrado confirmado en solicitud_datos_personales.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -9105,7 +9179,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian proceso_anonimizacion.",
+   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian proceso_anonimizacion. Reglas nombradas: ck_soldatos_firmas, uq_soldatos_abierta.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

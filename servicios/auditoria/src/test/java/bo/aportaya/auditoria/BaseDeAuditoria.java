@@ -1,5 +1,6 @@
 package bo.aportaya.auditoria;
 
+import bo.aportaya.auditoria.aplicacion.AtenderDerechosDeDatos;
 import bo.aportaya.auditoria.aplicacion.CU07EjercerDerechos;
 import bo.aportaya.auditoria.aplicacion.CU58DescargarExportacion;
 import bo.aportaya.auditoria.aplicacion.CU58EjecutarReporte;
@@ -38,6 +39,7 @@ abstract class BaseDeAuditoria {
     protected static FixturaDeReportes reportes;
     protected static CU98PublicarTablero tableroCU;
     protected static CU07EjercerDerechos derechosCU;
+    protected static AtenderDerechosDeDatos atenderCU;
     protected static CU58EjecutarReporte reportesCU;
     protected static CU58DescargarExportacion descargasCU;
 
@@ -69,13 +71,19 @@ abstract class BaseDeAuditoria {
                 new Datos(dsl),
                 new SolicitudDatosRepositorio(),
                 new PoliticaRetencionRepositorio(),
-                new AnonimizacionRepositorio(),
                 new Outbox("auditoria"),
                 Reloj.delSistema(),
                 // Sin feriados declarados el plazo cae en dias corridos habiles, que es
                 // lo que hace la prueba determinista sin depender del calendario real.
                 CalendarioVacio.SIN_FERIADOS,
                 15);
+        atenderCU = new AtenderDerechosDeDatos(
+                new Datos(dsl),
+                new SolicitudDatosRepositorio(),
+                new PoliticaRetencionRepositorio(),
+                new AnonimizacionRepositorio(),
+                new Outbox("auditoria"),
+                Reloj.delSistema());
         reportesCU = new CU58EjecutarReporte(
                 new Datos(dsl),
                 new ReporteRepositorio(),

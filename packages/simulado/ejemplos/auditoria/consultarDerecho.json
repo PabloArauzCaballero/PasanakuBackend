@@ -1,0 +1,81 @@
+{
+  "servicio": "auditoria",
+  "operacion": "consultarDerecho",
+  "metodo": "get",
+  "ruta": "/auditoria/derechos/{solicitudId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "solicitudId": "c6e0d983-8346-41a9-85a6-d82a4a26db2c",
+        "titularId": "cc1382da-4c27-471e-8034-e5c4183ae9f8",
+        "tipo": "ACCESO",
+        "descripcion": "descripcion",
+        "estado": "RECIBIDA",
+        "recibidaEn": "2026-01-15T10:30:00Z",
+        "vence": "2026-01-15T10:30:00Z",
+        "respuesta": "respuesta",
+        "atendidaEn": "2026-01-15T10:30:00Z",
+        "esPropia": true,
+        "propuestoPorVos": true,
+        "borradoAprobado": true,
+        "motivoDelBorrado": "motivoDelBorrado",
+        "ultimaActividad": "2026-01-15",
+        "retenidoPorLey": [
+          "retenidoPorLey[0]"
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "solicitudId": "c6e0d983-8346-41a9-85a6-d82a4a26db2c",
+        "titularId": "cc1382da-4c27-471e-8034-e5c4183ae9f8",
+        "tipo": "ACCESO",
+        "descripcion": "descripcion",
+        "estado": "RECIBIDA",
+        "recibidaEn": "2026-01-15T10:30:00Z",
+        "vence": "2026-01-15T10:30:00Z",
+        "respuesta": "respuesta",
+        "atendidaEn": "2026-01-15T10:30:00Z",
+        "esPropia": false,
+        "propuestoPorVos": false,
+        "borradoAprobado": false,
+        "motivoDelBorrado": "motivoDelBorrado",
+        "ultimaActividad": "2026-01-15",
+        "retenidoPorLey": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "solicitudId": "c6e0d983-8346-41a9-85a6-d82a4a26db2c",
+        "titularId": "cc1382da-4c27-471e-8034-e5c4183ae9f8",
+        "tipo": "ACCESO",
+        "descripcion": "descripcion",
+        "estado": "RECIBIDA",
+        "recibidaEn": "2026-01-15T10:30:00Z",
+        "vence": "2026-01-15T10:30:00Z",
+        "respuesta": "respuesta",
+        "atendidaEn": "2026-01-15T10:30:00Z",
+        "esPropia": true,
+        "propuestoPorVos": true,
+        "borradoAprobado": true,
+        "motivoDelBorrado": "motivoDelBorrado",
+        "ultimaActividad": "2026-01-15",
+        "retenidoPorLey": [
+          "retenidoPorLey[0]"
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU07-05",
+        "mensaje": "Solicitud no resoluble",
+        "detalle": {},
+        "trazaId": "traza-consultarDerecho-rechazo"
+      }
+    }
+  }
+}

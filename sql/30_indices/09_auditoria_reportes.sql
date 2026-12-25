@@ -111,6 +111,17 @@ CREATE INDEX IF NOT EXISTS ix_solicitud_datos_personales_estado
 CREATE INDEX IF NOT EXISTS ix_solicitud_datos_personales_fecha_limite_legal
   ON auditoria.solicitud_datos_personales (fecha_limite_legal);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'auditoria' AND c.relname = 'uq_solicitud_datos_personales_clave_idempotencia'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX auditoria.uq_solicitud_datos_personales_clave_idempotencia;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_datos_personales_clave_idempotencia
+  ON auditoria.solicitud_datos_personales (clave_idempotencia);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_proceso_anonimizacion_usuario_id
   ON auditoria.proceso_anonimizacion (usuario_id);
 

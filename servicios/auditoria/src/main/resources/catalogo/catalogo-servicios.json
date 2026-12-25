@@ -64,9 +64,9 @@
       "contrato": {
         "ruta": "servicios/auditoria/src/main/resources/openapi/auditoria.yaml",
         "titulo": "auditoria",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "descripcion": "Servicio auditoria. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 30
+        "rutas": 36
       },
       "fuentes": {
         "contrato": "openapi info",

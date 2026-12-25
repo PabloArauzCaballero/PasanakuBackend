@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import bo.aportaya.auditoria.aplicacion.CU07EjercerDerechos;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import org.junit.jupiter.api.DisplayName;
@@ -29,7 +28,7 @@ class CuerpoEstrictoWebTest {
     private MockMvc mvc;
 
     @MockitoBean
-    private CU07EjercerDerechos cu07;
+    private DerechosDeDatosWeb derechos;
 
     @MockitoBean
     private bo.aportaya.auditoria.aplicacion.GestionarCatalogosOperativos catalogosCasoDeUso;
@@ -42,7 +41,7 @@ class CuerpoEstrictoWebTest {
     void rechazaElCampoDeMas() throws Exception {
         mvc.perform(
                         post("/auditoria/derechos")
-                                .with(Sesiones.como("ANALISTA_CUMPLIMIENTO", "DATOS_SENSIBLES_LEER"))
+                                .with(Sesiones.como("ANALISTA_CUMPLIMIENTO", "DERECHOS_DATOS_ATENDER"))
                                 .header("Idempotency-Key", CLAVE)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(
@@ -54,6 +53,6 @@ class CuerpoEstrictoWebTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("AP-VAL-02"));
 
-        verifyNoInteractions(cu07);
+        verifyNoInteractions(derechos);
     }
 }

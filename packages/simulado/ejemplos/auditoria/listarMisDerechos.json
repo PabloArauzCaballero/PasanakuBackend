@@ -1,0 +1,81 @@
+{
+  "servicio": "auditoria",
+  "operacion": "listarMisDerechos",
+  "metodo": "get",
+  "ruta": "/auditoria/mis-derechos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "diasHabilesDePlazo": 1,
+        "pedidos": [
+          {
+            "solicitudId": "28d0a3ad-4648-4907-8e98-9aaa6f18dcb4",
+            "tipo": "ACCESO",
+            "descripcion": "descripcion",
+            "estado": "RECIBIDA",
+            "recibidaEn": "2026-01-15T10:30:00Z",
+            "respondemosHasta": "2026-01-15T10:30:00Z",
+            "borradoAprobado": true,
+            "respuesta": "respuesta",
+            "atendidaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "seConserva": [
+          {
+            "que": "que",
+            "anios": 0,
+            "bases": [
+              "bases[0]"
+            ]
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "diasHabilesDePlazo": 1,
+        "pedidos": [],
+        "seConserva": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "diasHabilesDePlazo": 1,
+        "pedidos": [
+          {
+            "solicitudId": "28d0a3ad-4648-4907-8e98-9aaa6f18dcb4",
+            "tipo": "ACCESO",
+            "descripcion": "descripcion",
+            "estado": "RECIBIDA",
+            "recibidaEn": "2026-01-15T10:30:00Z",
+            "respondemosHasta": "2026-01-15T10:30:00Z",
+            "borradoAprobado": true,
+            "respuesta": "respuesta",
+            "atendidaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "seConserva": [
+          {
+            "que": "que",
+            "anios": 0,
+            "bases": [
+              "bases[0]"
+            ]
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU07-04",
+        "mensaje": "Ya hay una abierta",
+        "detalle": {},
+        "trazaId": "traza-listarMisDerechos-rechazo"
+      }
+    }
+  }
+}
