@@ -139,6 +139,10 @@ public class CU13PagarAlAliado {
         ContextoSesion ctx = comoOperacion(llamador);
         return datos.conContexto(ctx, dsl -> {
             libro.bloquearIdempotencia(dsl, Optional.empty(), ORIGEN, claveIdempotencia);
+            // Y de a uno por retencion, aunque traigan claves distintas: el segundo encuentra el pago del primero en
+            // vez de
+            // cotizar a la par (tarifas le responderia 409, en proceso).
+            libro.bloquearIdempotencia(dsl, Optional.empty(), ORIGEN, "retencion|" + retencionId);
             Retencion retencion = deCompra(dsl, retencionId);
             Optional<UUID> previa = libro.porClaveIdempotencia(dsl, Optional.empty(), ORIGEN, claveIdempotencia)
                     .or(() -> libro.porOrigen(dsl, ORIGEN, retencion.id()));
@@ -152,7 +156,7 @@ public class CU13PagarAlAliado {
                         Map.of("estado", retencion.estado()));
             }
             Dinero precio = retencion.monto();
-            Dinero comision = tarifas.costoDe(ORIGEN, retencion.id(), precio, "comision-" + retencion.id())
+            Dinero comision = tarifas.costoDe(ORIGEN, retencion.id(), precio, ClaveDeComision.de(retencion.id()))
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(13, 11),
                             "No se pudo saber la comision de la compra: no se paga sin conocer el reparto."));

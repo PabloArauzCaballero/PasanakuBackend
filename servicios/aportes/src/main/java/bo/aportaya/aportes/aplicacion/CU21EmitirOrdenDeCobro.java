@@ -88,6 +88,9 @@ public class CU21EmitirOrdenDeCobro {
 
             // Un reintento con la misma clave devuelve la orden ya emitida: no vuelve a cotizar (el precio es el que la
             // persona ya vio) ni depende de que `tarifas` este de pie.
+            // El candado evita que dos toques simultaneos coticen a la vez: tarifas rechaza al segundo (409, en
+            // proceso).
+            ordenes.bloquearClave(dsl, e.obligacionId(), e.claveIdempotencia());
             var previa = ordenes.porClave(dsl, e.obligacionId(), e.claveIdempotencia());
             if (previa.isPresent()) {
                 return verificarMismaCuota(previa.get(), e);
