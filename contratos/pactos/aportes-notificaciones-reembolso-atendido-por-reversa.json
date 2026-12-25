@@ -2,7 +2,7 @@
   "productor": "aportes",
   "consumidor": "notificaciones",
   "version": 1,
-  "estado": "PROPUESTO 2026-12-25 (E11, condicion 172): aportes ya lo publica; falta quien lo consuma en notificaciones",
+  "estado": "VIGENTE desde 2026-12-25 (E11, condicion 172; E12 lo consume en ConsumidorDeMovimientosKafka)",
   "descripcion": "Un operador reverso un pago que tenia un reembolso pedido o aprobado. La plata volvio entera a la billetera por la reversa, asi que el reembolso se cerro solo y ya no se puede aprobar. Uno por reembolso. Sin importes: el movimiento ya esta en la billetera.",
   "topico": "aportaya.aportes.reembolso_atendido_por_reversa",
   "tipo": "aportes.reembolso_atendido_por_reversa",

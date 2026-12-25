@@ -28,6 +28,10 @@ final class LecturaDeCompras {
         switch (texto(cuerpo, "hecho")) {
             // A quien compro no se le avisa lo que acaba de hacer en la app.
             case "APARTADA" -> alNegocio(avisos, "VENTA_NUEVA", negocio, variables);
+            // Solo a quien compro: el negocio ya recibio, o no, su VENTA_NUEVA.
+            case "EN_CONFIRMACION" -> avisos.add(new Aviso("COMPRA_EN_CONFIRMACION", comprador, variables));
+            case "CONFIRMADA" -> avisos.add(new Aviso("COMPRA_CONFIRMADA", comprador, variables));
+            case "NO_REALIZADA" -> avisos.add(new Aviso("COMPRA_NO_REALIZADA", comprador, variables));
             case "ENTREGADA" -> avisos.add(new Aviso("COMPRA_ENTREGADA", comprador, variables));
             case "CANCELADA" -> {
                 avisos.add(new Aviso("COMPRA_CANCELADA", comprador, variables));

@@ -50,6 +50,7 @@ public class ConsumidorDeMovimientosKafka {
                 "aportaya.aportes.pago_automatico_apagado",
                 "aportaya.aportes.pago_sin_aplicar",
                 "aportaya.aportes.pago_sin_aplicar_resuelto",
+                "aportaya.aportes.reembolso_atendido_por_reversa",
                 "aportaya.publicidad.reclamo_de_entrega_abierto",
                 "aportaya.publicidad.reclamo_de_entrega_terminado"
             },

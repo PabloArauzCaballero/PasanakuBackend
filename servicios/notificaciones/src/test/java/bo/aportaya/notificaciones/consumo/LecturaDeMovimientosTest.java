@@ -200,7 +200,6 @@ class LecturaDeMovimientosTest {
 
     @ParameterizedTest
     @CsvSource({
-        "nucleo-financiero-notificaciones-reparto-pagado, 1",
         "grupos-notificaciones-grupo-iniciado, 2",
         "entregas-notificaciones-desembolso-acreditado, 1",
         "aportes-notificaciones-pago-automatico-apagado, 1",
@@ -236,16 +235,18 @@ class LecturaDeMovimientosTest {
     @DisplayName(
             "reparto: la devolucion a quien se retiro tiene su texto, y un tipo desconocido va a la cola de fallos")
     void tiposDeReparto() throws IOException {
-        JsonNode doble = json(
-                Path.of("src/test/resources/pactos-en-camino/nucleo-financiero-notificaciones-reparto-pagado.json"));
-        ObjectNode cuerpo = doble.path("ejemplo").deepCopy();
+        JsonNode real = pacto("nucleo-financiero-notificaciones-reparto-pagado");
+        ObjectNode cuerpo = real.path("ejemplo").deepCopy();
+        assertThat(leer(real.path("topico").asText(), cuerpo).avisos())
+                .extracting(a -> a.tipo())
+                .containsExactly("REPARTO_COMPLETA_BOLSA");
         cuerpo.put("tipo", "DEVOLUCION");
-        var movimiento = leer(doble.path("topico").asText(), cuerpo);
+        var movimiento = leer(real.path("topico").asText(), cuerpo);
         assertThat(movimiento.avisos()).extracting(a -> a.tipo()).containsExactly("REPARTO_DEVOLUCION");
         sePuedenEscribir(movimiento);
 
         cuerpo.put("tipo", "OTRO");
-        assertThatThrownBy(() -> leer(doble.path("topico").asText(), cuerpo))
+        assertThatThrownBy(() -> leer(real.path("topico").asText(), cuerpo))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 

@@ -48,6 +48,7 @@ final class LecturaDeMovimientos {
     static final String PAGO_AUTOMATICO_APAGADO = "aportaya.aportes.pago_automatico_apagado";
     static final String PAGO_SIN_APLICAR = "aportaya.aportes.pago_sin_aplicar";
     static final String PAGO_RESUELTO = "aportaya.aportes.pago_sin_aplicar_resuelto";
+    static final String REEMBOLSO_ATENDIDO = "aportaya.aportes.reembolso_atendido_por_reversa";
     static final String GRUPO_INICIADO = "aportaya.grupos.grupo_iniciado";
     static final String REPARTO = "aportaya.nucleo_financiero.reparto_pagado";
     static final String TURNOS = "aportaya.grupos.turnos_asignados";
@@ -100,6 +101,8 @@ final class LecturaDeMovimientos {
                     case APORTE_REVERTIDO -> deDinero(deReversa(cuerpo), "usuarioId", "pagoId", cuerpo, agregado);
                     case ENTREGA_EN_ESPERA -> aSuPersona("ENTREGA_EN_ESPERA", cuerpo);
                     case PAGO_PEDIDO -> aSuPersona("ENTREGA_DESTRABADA", cuerpo);
+                    // A quien pago, nunca a quien pidio el reembolso: puede ser alguien de soporte.
+                    case REEMBOLSO_ATENDIDO -> aSuPersona("REEMBOLSO_ATENDIDO_POR_REVERSA", cuerpo);
                     case GRUPO_INICIADO -> LecturaDelGrupo.completo(cuerpo);
                     case TURNOS -> deTurnos(cuerpo);
                     default -> throw new IllegalArgumentException("Topico sin aviso: " + registro.topic());

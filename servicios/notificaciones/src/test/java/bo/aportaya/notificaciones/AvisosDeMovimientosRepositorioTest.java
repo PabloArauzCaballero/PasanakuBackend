@@ -231,6 +231,9 @@ class AvisosDeMovimientosRepositorioTest extends BaseDeMovimientos {
         "PAGO_ACREDITADO, , Cobraste una venta",
         "PAGO_RECHAZADO, , Estamos revisando un pago",
         "PAGO_REVERTIDO, Te devolvimos el dinero de una compra, Se revirtió el pago de una venta",
+        "EN_CONFIRMACION, Tu compra está en confirmación, ",
+        "CONFIRMADA, Tu compra quedó confirmada, ",
+        "NO_REALIZADA, Tu compra no se hizo, ",
         "UN_HECHO_NUEVO, , "
     })
     @DisplayName("cada paso de una compra avisa a quien le toca (contra el doble del pacto de publicidad)")
@@ -249,6 +252,21 @@ class AvisosDeMovimientosRepositorioTest extends BaseDeMovimientos {
         if (alNegocio != null) {
             assertThat(bandeja(negocio).get(0)).startsWith(alNegocio).contains(compra.toString());
         }
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({"CONFIRMADA, Tu compra quedó confirmada", "NO_REALIZADA, Tu compra no se hizo"})
+    @DisplayName("limite: si «en confirmacion» llega despues de la respuesta, ya no se dice")
+    void enConfirmacionTarde(String hecho, String titulo) {
+        UUID comprador = fixtura.usuario();
+        UUID negocio = fixtura.usuario();
+        UUID compra = UUID.randomUUID();
+
+        llega(COMPRA, UUID.randomUUID(), compra, DE_NOCHE, compra(compra, hecho, comprador, negocio));
+        llega(COMPRA, UUID.randomUUID(), compra, DE_NOCHE, compra(compra, "EN_CONFIRMACION", comprador, negocio));
+
+        assertThat(bandeja(comprador)).singleElement().asString().startsWith(titulo);
+        assertThat(bandeja(negocio)).isEmpty();
     }
 
     @Test

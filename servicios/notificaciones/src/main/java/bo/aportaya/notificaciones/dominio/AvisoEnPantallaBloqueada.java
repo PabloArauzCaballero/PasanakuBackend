@@ -142,10 +142,22 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Novedades de un pasanaku anterior",
                     "Mirá qué pasó en tus movimientos.",
                     EXTRACTO),
+            hecho(
+                    "REEMBOLSO_ATENDIDO_POR_REVERSA",
+                    "Se cerró un pedido de reembolso",
+                    "Mirá qué pasó en tus movimientos.",
+                    EXTRACTO),
             hecho("REVERSO_APLICADO", "Reversamos una operación", "Mirá cuál y por qué en tus movimientos.", EXTRACTO),
             hecho("COMISION_COBRADA", "Se cobró una comisión", "El detalle está en tu extracto.", EXTRACTO),
             hecho("FACTURA_EMITIDA", "Tu factura está lista", "La encontrás en la app.", BANDEJA),
             // Compras: sin producto, negocio ni importe
+            hecho(
+                    "COMPRA_EN_CONFIRMACION",
+                    "Tu compra está en confirmación",
+                    "No compres de nuevo. Mirá el detalle en la app.",
+                    BANDEJA),
+            hecho("COMPRA_CONFIRMADA", "Tu compra quedó confirmada", "Mirá el detalle en la app.", BANDEJA),
+            hecho("COMPRA_NO_REALIZADA", "Una compra no se hizo", "Mirá qué pasó en la app.", BANDEJA),
             hecho("COMPRA_ENTREGADA", "Entrega confirmada", "¿No la recibiste? Mirá el detalle en la app.", BANDEJA),
             hecho("COMPRA_CANCELADA", "Cancelaste una compra", "Mirá el detalle en la app.", BANDEJA),
             hecho("COMPRA_DEVUELTA", "Novedades de tu compra", "Mirá qué pasó en la app.", BANDEJA),

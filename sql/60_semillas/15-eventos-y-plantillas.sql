@@ -38,6 +38,10 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('FACTURA_EMITIDA', 'Tu factura electrónica está disponible', 'TRANSACCIONAL', TRUE, 'NORMAL', TRUE, TRUE, 1440, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('COMPRA_ENTREGADA', 'El negocio confirmó la entrega de una compra', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('COMPRA_CANCELADA', 'Quien compró canceló y el saldo volvió', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('COMPRA_EN_CONFIRMACION', 'Todavía no se sabe si se apartó el saldo de una compra', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('COMPRA_CONFIRMADA', 'Una compra que estaba en confirmación quedó hecha', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('COMPRA_NO_REALIZADA', 'Una compra que estaba en confirmación no se hizo', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
+  ('REEMBOLSO_ATENDIDO_POR_REVERSA', 'El pago se devolvió y su pedido de reembolso se cerró solo', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('COMPRA_DEVUELTA', 'La compra venció sin entrega y el saldo volvió', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('VENTA_NUEVA', 'El negocio tiene una compra por entregar', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
   ('VENTA_COBRADA', 'El negocio entregó y cobró una venta', 'TRANSACCIONAL', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'PUSH>CORREO', TRUE),
@@ -236,6 +240,18 @@ INSERT INTO plantilla_mensaje (codigo, evento_id, canal, descripcion, categoria_
   ('COMPRA_CANCELADA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'COMPRA_CANCELADA'), 'IN_APP', 'Cancelaste una compra', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('COMPRA_CANCELADA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'COMPRA_CANCELADA'), 'PUSH', 'Cancelaste una compra', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('COMPRA_CANCELADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'COMPRA_CANCELADA'), 'CORREO', 'Cancelaste una compra', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COMPRA_EN_CONFIRMACION_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'COMPRA_EN_CONFIRMACION'), 'IN_APP', 'Tu compra está en confirmación', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COMPRA_EN_CONFIRMACION_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'COMPRA_EN_CONFIRMACION'), 'PUSH', 'Tu compra está en confirmación', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COMPRA_EN_CONFIRMACION_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'COMPRA_EN_CONFIRMACION'), 'CORREO', 'Tu compra está en confirmación', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COMPRA_CONFIRMADA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'COMPRA_CONFIRMADA'), 'IN_APP', 'Tu compra quedó confirmada', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COMPRA_CONFIRMADA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'COMPRA_CONFIRMADA'), 'PUSH', 'Tu compra quedó confirmada', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COMPRA_CONFIRMADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'COMPRA_CONFIRMADA'), 'CORREO', 'Tu compra quedó confirmada', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COMPRA_NO_REALIZADA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'COMPRA_NO_REALIZADA'), 'IN_APP', 'Tu compra no se hizo', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COMPRA_NO_REALIZADA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'COMPRA_NO_REALIZADA'), 'PUSH', 'Tu compra no se hizo', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('COMPRA_NO_REALIZADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'COMPRA_NO_REALIZADA'), 'CORREO', 'Tu compra no se hizo', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('REEMBOLSO_ATENDIDO_POR_REVERSA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'REEMBOLSO_ATENDIDO_POR_REVERSA'), 'IN_APP', 'Se cerró un pedido de reembolso', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('REEMBOLSO_ATENDIDO_POR_REVERSA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'REEMBOLSO_ATENDIDO_POR_REVERSA'), 'PUSH', 'Se cerró un pedido de reembolso', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('REEMBOLSO_ATENDIDO_POR_REVERSA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'REEMBOLSO_ATENDIDO_POR_REVERSA'), 'CORREO', 'Se cerró un pedido de reembolso', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('COMPRA_DEVUELTA_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'COMPRA_DEVUELTA'), 'IN_APP', 'Te devolvimos una compra', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('COMPRA_DEVUELTA_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'COMPRA_DEVUELTA'), 'PUSH', 'Te devolvimos una compra', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('COMPRA_DEVUELTA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'COMPRA_DEVUELTA'), 'CORREO', 'Te devolvimos una compra', 'UTILITY', 'APROBADA', NULL, TRUE),
@@ -586,6 +602,26 @@ AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COMPRA_CANCELADA_CORREO'), 1, 'es-BO', 'Cancelaste una compra', '{{fecha}} · Cancelaste tu compra {{comprobante}}. El dinero volvió a tu billetera.
 
 AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COMPRA_EN_CONFIRMACION_IN_APP'), 1, 'es-BO', 'Tu compra está en confirmación', '{{fecha}} · Tu compra {{comprobante}} está en confirmación: todavía no sabemos si se apartó tu saldo. No compres de nuevo; te avisamos apenas se resuelva.', '{"comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COMPRA_EN_CONFIRMACION_PUSH'), 1, 'es-BO', 'Tu compra está en confirmación', '{{fecha}} · Tu compra {{comprobante}} está en confirmación: todavía no sabemos si se apartó tu saldo. No compres de nuevo; te avisamos apenas se resuelva.', '{"comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COMPRA_EN_CONFIRMACION_CORREO'), 1, 'es-BO', 'Tu compra está en confirmación', '{{fecha}} · Tu compra {{comprobante}} está en confirmación: todavía no sabemos si se apartó tu saldo. No compres de nuevo; te avisamos apenas se resuelva.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COMPRA_CONFIRMADA_IN_APP'), 1, 'es-BO', 'Tu compra quedó confirmada', '{{fecha}} · Tu compra {{comprobante}} quedó confirmada. Podés seguirla en la app.', '{"comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COMPRA_CONFIRMADA_PUSH'), 1, 'es-BO', 'Tu compra quedó confirmada', '{{fecha}} · Tu compra {{comprobante}} quedó confirmada. Podés seguirla en la app.', '{"comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COMPRA_CONFIRMADA_CORREO'), 1, 'es-BO', 'Tu compra quedó confirmada', '{{fecha}} · Tu compra {{comprobante}} quedó confirmada. Podés seguirla en la app.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COMPRA_NO_REALIZADA_IN_APP'), 1, 'es-BO', 'Tu compra no se hizo', '{{fecha}} · Tu compra {{comprobante}} no se hizo y no se te cobró. Si todavía la querés, podés intentarlo de nuevo.', '{"comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COMPRA_NO_REALIZADA_PUSH'), 1, 'es-BO', 'Tu compra no se hizo', '{{fecha}} · Tu compra {{comprobante}} no se hizo y no se te cobró. Si todavía la querés, podés intentarlo de nuevo.', '{"comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COMPRA_NO_REALIZADA_CORREO'), 1, 'es-BO', 'Tu compra no se hizo', '{{fecha}} · Tu compra {{comprobante}} no se hizo y no se te cobró. Si todavía la querés, podés intentarlo de nuevo.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'REEMBOLSO_ATENDIDO_POR_REVERSA_IN_APP'), 1, 'es-BO', 'Se cerró un pedido de reembolso', '{{fecha}} · Tu pago se devolvió a tu saldo, así que cerramos el pedido de reembolso. La cuota quedó pendiente.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'REEMBOLSO_ATENDIDO_POR_REVERSA_PUSH'), 1, 'es-BO', 'Se cerró un pedido de reembolso', '{{fecha}} · Tu pago se devolvió a tu saldo, así que cerramos el pedido de reembolso. La cuota quedó pendiente.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'REEMBOLSO_ATENDIDO_POR_REVERSA_CORREO'), 1, 'es-BO', 'Se cerró un pedido de reembolso', '{{fecha}} · Tu pago se devolvió a tu saldo, así que cerramos el pedido de reembolso. La cuota quedó pendiente.
+
+AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COMPRA_DEVUELTA_IN_APP'), 1, 'es-BO', 'Te devolvimos una compra', '{{fecha}} · Tu compra {{comprobante}} no se entregó a tiempo. El dinero volvió a tu billetera.', '{"comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COMPRA_DEVUELTA_PUSH'), 1, 'es-BO', 'Te devolvimos una compra', '{{fecha}} · Tu compra {{comprobante}} no se entregó a tiempo. El dinero volvió a tu billetera.', '{"comprobante": "string", "fecha": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'COMPRA_DEVUELTA_CORREO'), 1, 'es-BO', 'Te devolvimos una compra', '{{fecha}} · Tu compra {{comprobante}} no se entregó a tiempo. El dinero volvió a tu billetera.

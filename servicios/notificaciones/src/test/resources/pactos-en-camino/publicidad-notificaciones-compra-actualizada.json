@@ -1,7 +1,7 @@
 {
- "estado": "DOBLE DECLARADO (regla 65): acordado entre E12 y E3 el 2026-12-25; publicidad todavia no lo publica. Al llegar contratos/pactos/publicidad-notificaciones-compra-actualizada.json, la prueba pasa a leer ese archivo y este se borra.",
+ "estado": "DOBLE DECLARADO (regla 65): acordado entre E12 y E3 el 2026-12-25; el real esta en la rama de E3 (1edea48f4) y todavia no en dev. Al llegar contratos/pactos/publicidad-notificaciones-compra-actualizada.json, la prueba pasa a leer ese archivo y este se borra.",
  "topico": "aportaya.publicidad.compra_actualizada",
- "hechos": ["APARTADA", "ENTREGADA", "CANCELADA", "VENCIDA", "PAGO_ACREDITADO", "PAGO_RECHAZADO", "PAGO_REVERTIDO"],
+ "hechos": ["APARTADA", "ENTREGADA", "CANCELADA", "VENCIDA", "PAGO_ACREDITADO", "PAGO_RECHAZADO", "PAGO_REVERTIDO", "EN_CONFIRMACION", "CONFIRMADA", "NO_REALIZADA"],
  "ejemplo": {
   "compraId": "ea000000-0000-4000-8000-000000000061",
   "socioId": "ea000000-0000-4000-8000-000000000062",
