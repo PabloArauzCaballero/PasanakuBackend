@@ -336,6 +336,29 @@
           "vigente_desde": "2026-12-05T00:00:00-04:00"
         }
       ]
+    },
+    {
+      "tabla": "politica_token",
+      "conflicto": [
+        "proposito",
+        "vigente_desde"
+      ],
+      "comentario": "CU-194 (ADR-092): permiso para activar el primer autenticador desde el ingreso, después de comprobar la clave y un código del correo. Diez minutos, un solo uso, opaco. NIST SP 800-63B-4 limita a 10 minutos y a un uso los códigos para vincular un autenticador; el plazo es parámetro a confirmar con seguridad.",
+      "filas": [
+        {
+          "proposito": "ENROLAMIENTO_FACTOR",
+          "ttl_segundos": 600,
+          "longitud_codigo": 32,
+          "max_intentos_validacion": 5,
+          "max_reenvios_por_hora": 0,
+          "cooldown_reenvio_segundos": 0,
+          "max_emisiones_por_dia": 20,
+          "canales_permitidos": "RESPUESTA_HTTPS",
+          "exige_dispositivo_conocido": false,
+          "invalida_anteriores": true,
+          "vigente_desde": "2026-12-25T00:00:00-04:00"
+        }
+      ]
     }
   ]
 }

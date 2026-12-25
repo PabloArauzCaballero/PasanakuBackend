@@ -50,7 +50,7 @@ class CU04FactorPorCorreoDeOperadorTest extends BaseDeCU04 {
                 correo,
                 new CodigosDeDesafioEnBase(dsl, new SecretoDeInvitacion("pepper-de-prueba-de-al-menos-32-caracteres")),
                 Reloj.delSistema());
-        var correos = new CorreoDeAccesoRepositorio(proteccion);
+        var correos = PiezasDeOperador.correos();
         encendido = new CU04Autenticar(
                 datos,
                 new UsuarioRepositorio(),
@@ -60,7 +60,8 @@ class CU04FactorPorCorreoDeOperadorTest extends BaseDeCU04 {
                 correos,
                 new Outbox("identidad"),
                 Reloj.delSistema(),
-                new FactorPorCorreoDeOperador(true));
+                new FactorPorCorreoDeOperador(true),
+                PiezasDeOperador.acceso());
         stepUpEncendido = stepUp(datos, desafio, correos, new FactorPorCorreoDeOperador(true));
         stepUpApagado = stepUp(datos, desafio, correos, FactorPorCorreoDeOperador.APAGADO);
     }

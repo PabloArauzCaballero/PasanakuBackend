@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.socios;
 
+import bo.aportaya.identidad.PiezasDeOperador;
 import bo.aportaya.identidad.aplicacion.BitacoraDeCuenta;
 import bo.aportaya.identidad.aplicacion.EmisorDeInvitaciones;
 import bo.aportaya.identidad.aplicacion.InvitacionesDeCuenta;
@@ -132,7 +133,13 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
         var bitacora = new BitacoraDeCuenta(new Outbox("identidad"));
         correo = new CorreoEnMemoria();
         var emisor = new EmisorDeInvitaciones(
-                tokens, correo, bitacora, Reloj.delSistema(), "https://backoffice.ejemplo.invalid");
+                tokens,
+                correo,
+                bitacora,
+                Reloj.delSistema(),
+                PiezasDeOperador.envios(datos, transaccion.getTransactionManager()),
+                false,
+                "https://backoffice.ejemplo.invalid");
         socios = new InvitacionesDeSocio(
                 datos,
                 tokensDeSocio,
@@ -154,7 +161,8 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
                 Reloj.delSistema(),
                 10,
                 5,
-                new AceptacionDeSocio(tokensDeSocio, new BitacoraDeSocio()));
+                new AceptacionDeSocio(tokensDeSocio, new BitacoraDeSocio()),
+                PiezasDeOperador.respaldos());
         servicio = usuario(null);
     }
 

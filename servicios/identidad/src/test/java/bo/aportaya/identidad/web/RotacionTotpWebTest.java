@@ -51,6 +51,9 @@ class RotacionTotpWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.RegenerarRespaldos regenerarRespaldos;
+
+    @MockitoBean
     private RenovarSesion renovarSesion;
 
     @MockitoBean

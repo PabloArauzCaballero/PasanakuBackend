@@ -3,11 +3,13 @@ package bo.aportaya.identidad.web;
 import bo.aportaya.identidad.aplicacion.CerrarSesion;
 import bo.aportaya.identidad.aplicacion.EmitirAcceso;
 import bo.aportaya.identidad.aplicacion.EnrolarTotp;
+import bo.aportaya.identidad.aplicacion.RegenerarRespaldos;
 import bo.aportaya.identidad.aplicacion.RenovarSesion;
 import bo.aportaya.identidad.aplicacion.RotarTotp;
 import bo.aportaya.identidad.web.generado.SesionApi;
 import bo.aportaya.identidad.web.generado.modelo.EntradaConfirmacionTotp;
 import bo.aportaya.identidad.web.generado.modelo.EntradaRotacionTotp;
+import bo.aportaya.identidad.web.generado.modelo.SalidaCodigosDeRespaldo;
 import bo.aportaya.identidad.web.generado.modelo.SalidaConfirmacionTotp;
 import bo.aportaya.identidad.web.generado.modelo.SalidaEstadoFactorTotp;
 import bo.aportaya.identidad.web.generado.modelo.SalidaInicioEnrolamientoTotp;
@@ -44,6 +46,7 @@ public class SesionController implements SesionApi {
     private final bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion sesion;
     private final EnrolarTotp enrolarTotp;
     private final RotarTotp rotarTotp;
+    private final RegenerarRespaldos regenerarRespaldos;
 
     public SesionController(
             RenovarSesion refresco,
@@ -54,7 +57,8 @@ public class SesionController implements SesionApi {
             CerrarSesion cerrarSesion,
             bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion sesion,
             EnrolarTotp enrolarTotp,
-            RotarTotp rotarTotp) {
+            RotarTotp rotarTotp,
+            RegenerarRespaldos regenerarRespaldos) {
         this.refresco = refresco;
         this.acceso = acceso;
         this.cookie = cookie;
@@ -64,6 +68,7 @@ public class SesionController implements SesionApi {
         this.sesion = sesion;
         this.enrolarTotp = enrolarTotp;
         this.rotarTotp = rotarTotp;
+        this.regenerarRespaldos = regenerarRespaldos;
     }
 
     @Override
@@ -114,7 +119,7 @@ public class SesionController implements SesionApi {
 
     @Override
     @Permiso("PARTICIPANTE")
-    @PermisoAlternativo({"BACKOFFICE", "PORTAL_SOCIO"})
+    @PermisoAlternativo({"BACKOFFICE", "OPERADOR", "PORTAL_SOCIO"})
     public ResponseEntity<Void> cerrarSesion() {
         cerrarSesion.ejecutar(sesion.actual().usuarioId(), sesion.idDeLaSesion(), Traza.actual());
         if (cookie.leer(peticion).isPresent()) respuesta.addHeader(HttpHeaders.SET_COOKIE, cookie.borrar());
@@ -127,7 +132,7 @@ public class SesionController implements SesionApi {
      */
     @Override
     @Permiso("PARTICIPANTE")
-    @PermisoAlternativo({"BACKOFFICE"})
+    @PermisoAlternativo({"BACKOFFICE", "OPERADOR"})
     public ResponseEntity<SalidaInicioEnrolamientoTotp> iniciarEnrolamientoTotp() {
         Traza.marcarCasoDeUso("CU-04", "enrolar-totp");
         return creado(enrolarTotp.iniciar(sesion.actual()));
@@ -136,18 +141,19 @@ public class SesionController implements SesionApi {
     /** L2: whether the holder has a confirmed TOTP; the backoffice guard forces enrolment when it does not. */
     @Override
     @Permiso("PARTICIPANTE")
-    @PermisoAlternativo({"BACKOFFICE"})
+    @PermisoAlternativo({"BACKOFFICE", "OPERADOR"})
     public ResponseEntity<SalidaEstadoFactorTotp> consultarFactorTotp() {
         Traza.marcarCasoDeUso("CU-04", "estado-totp");
         var salida = new SalidaEstadoFactorTotp();
         salida.setConfirmado(enrolarTotp.confirmado(sesion.actual()));
+        salida.setCodigosDeRespaldoDisponibles(regenerarRespaldos.disponibles(sesion.actual()));
         return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").body(salida);
     }
 
     /** L2: rotate the TOTP with an inline step-up (a current code of the active factor). The seed travels once. */
     @Override
     @Permiso("PARTICIPANTE")
-    @PermisoAlternativo({"BACKOFFICE"})
+    @PermisoAlternativo({"BACKOFFICE", "OPERADOR"})
     public ResponseEntity<SalidaInicioEnrolamientoTotp> iniciarRotacionTotp(EntradaRotacionTotp cuerpo) {
         Traza.marcarCasoDeUso("CU-04", "rotar-totp");
         return creado(rotarTotp.iniciar(
@@ -155,6 +161,23 @@ public class SesionController implements SesionApi {
                 sesion.actual(),
                 Optional.ofNullable(peticion.getRemoteAddr()).orElse("0.0.0.0"),
                 Optional.ofNullable(peticion.getHeader("User-Agent")).orElse("desconocido")));
+    }
+
+    /** CU-195: codigos nuevos con un codigo vigente del autenticador; viajan una sola vez. */
+    @Override
+    @Permiso("BACKOFFICE")
+    @PermisoAlternativo("OPERADOR")
+    public ResponseEntity<SalidaCodigosDeRespaldo> regenerarCodigosDeRespaldo(EntradaConfirmacionTotp cuerpo) {
+        Traza.marcarCasoDeUso("CU-195", "regenerar-respaldo");
+        var salida = new SalidaCodigosDeRespaldo();
+        salida.setCodigos(regenerarRespaldos.ejecutar(
+                cuerpo.getCodigo(),
+                sesion.actual(),
+                Optional.ofNullable(peticion.getRemoteAddr()).orElse("0.0.0.0"),
+                Optional.ofNullable(peticion.getHeader("User-Agent")).orElse("desconocido")));
+        return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED)
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(salida);
     }
 
     private static ResponseEntity<SalidaInicioEnrolamientoTotp> creado(EnrolarTotp.Inicio inicio) {
@@ -169,7 +192,7 @@ public class SesionController implements SesionApi {
 
     @Override
     @Permiso("PARTICIPANTE")
-    @PermisoAlternativo({"BACKOFFICE"})
+    @PermisoAlternativo({"BACKOFFICE", "OPERADOR"})
     public ResponseEntity<SalidaConfirmacionTotp> confirmarEnrolamientoTotp(
             UUID factorId, EntradaConfirmacionTotp cuerpo) {
         Traza.marcarCasoDeUso("CU-04", factorId.toString());
@@ -177,6 +200,7 @@ public class SesionController implements SesionApi {
         var salida = new SalidaConfirmacionTotp();
         salida.setFactorId(confirmacion.factorId());
         salida.setConfirmadoEn(confirmacion.confirmadoEn());
-        return ResponseEntity.ok(salida);
+        salida.setCodigosDeRespaldo(confirmacion.codigosDeRespaldo());
+        return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").body(salida);
     }
 }
