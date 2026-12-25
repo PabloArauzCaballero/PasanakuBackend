@@ -176,7 +176,13 @@ public class GruposController extends RutasAOtrosServicios {
         var aportesLeidosEn = java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC);
         var pagos = pagosParaIrse(participanteId);
         var salida = cu65.solicitar(
-                MapeoDeGrupos.entradaDeRetiro(participanteId, cuerpo.getMotivo(), pagos, aportesLeidosEn), ctx);
+                MapeoDeGrupos.entradaDeRetiro(
+                        participanteId,
+                        cuerpo.getMotivo(),
+                        java.util.Optional.ofNullable(cuerpo.getMontoQueVio()),
+                        pagos,
+                        aportesLeidosEn),
+                ctx);
 
         var respuesta = new SalidaRetiro();
         respuesta.setSolicitudId(salida.solicitudId());

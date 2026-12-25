@@ -3,6 +3,8 @@
 library;
 
 const cuotaVencidaParaSalir = 'AP-CU65-06';
+/// La cuenta cambió entre que la persona la vio y confirmó: se le muestra de nuevo.
+const laCuentaCambio = 'AP-CU65-08';
 const yaCobroYLeFalta = 'AP-CU65-02';
 
 const Map<String, String> retiroDelGrupo = {
@@ -16,6 +18,8 @@ const Map<String, String> retiroDelGrupo = {
       'Las cuotas de este grupo se están actualizando. Probá de nuevo en unos minutos.',
   cuotaVencidaParaSalir:
       'Tenés una cuota vencida en este grupo: pagala para poder salir.',
+  laCuentaCambio:
+      'La cuenta cambió desde que la viste. No pedimos tu retiro: revisala y volvé a confirmar.',
   'AP-CU65-07':
       'No pudimos revisar tus cuotas, así que no pedimos tu retiro. Probá de nuevo en unos minutos.',
 };

@@ -94,6 +94,7 @@ export const ErroresCU65 = {
   CUOTAS_POR_CONFIRMAR:    'AP-CU65-05',
   CUOTA_VENCIDA:           'AP-CU65-06',
   CUOTAS_NO_DISPONIBLES:   'AP-CU65-07',
+  CUENTA_CAMBIO:           'AP-CU65-08',
 } as const
 ```
 
@@ -105,6 +106,7 @@ export const ErroresCU65 = {
 | `TURNO_EN_CURSO` | El período de su turno está abierto y todavía no se entregó: hasta saber si cobró no se sabe si le deben o si debe |
 | `CUOTAS_POR_CONFIRMAR` | Hay un período abierto cuyas cuotas aportes todavía no confirmó: no figuran en lo que debe. La confirmación corre cada hora |
 | `CUOTA_VENCIDA` | Todavía no cobró y tiene una cuota cuya fecha ya pasó, en mora o en gracia. Dice cuánto. Pagándola puede salir |
+| `CUENTA_CAMBIO` | Lo que se le devolvería ya no es lo que vio antes de confirmar: se le muestra de nuevo y vuelve a decidir |
 | `CUOTAS_NO_DISPONIBLES` | `aportes` no respondió (503): no se sabe qué debe y no se retira a nadie |
 
 **Cómo se sabe quién cobró y si el grupo arrancó (2026-12-25).** `entregas.turno_entregado` marca el turno `COBRADO` y el período
@@ -207,6 +209,10 @@ Entonces no lleva retirados
 Dado quien piensa en retirarse
 Cuando pregunta cómo quedaría
 Entonces ve cuánto se le devolvería y desde cuándo, sigue en el grupo, y al pedirlo recibe esa misma cuenta
+
+Dado quien confirma su retiro con una cuenta que ya cambió
+Cuando lo pide
+Entonces se rechaza con AP-CU65-08 y sigue en el grupo, y con la cuenta de ahora puede irse
 
 Dado quien tiene una cuota vencida, aunque esté en su plazo de gracia
 Cuando pide retirarse

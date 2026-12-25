@@ -851,6 +851,18 @@ entity "reparto_del_cierre" as repcierre {
   pagado_en : TIMESTAMPTZ <<NULL>>
 }
 
+entity "devolucion_de_aporte" as devaporte {
+  * id : UUID <<PK>>
+  --
+  # aporte_id : UUID <<FK>>
+  via : VARCHAR(15) <<CK>>
+  monto : DECIMAL(14,2) <<CK: >= 0>>
+  moneda : CHAR(3)
+  # transaccion_id : UUID <<FK, NULL>>
+  solicitud_retiro_id : UUID <<NULL, polimorfica>>
+  creado_en : TIMESTAMPTZ
+}
+
 entity "transferencia_p2p" as p2p {
   * id : UUID <<PK>>
   --

@@ -52,6 +52,7 @@ final class MapeoDeGrupos {
     static bo.aportaya.grupos.aplicacion.CU65Retirarse.EntradaRetiro entradaDeRetiro(
             java.util.UUID participanteId,
             String motivo,
+            java.util.Optional<bo.aportaya.grupos.web.generado.modelo.Dinero> loQueVio,
             bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.EstadoDePagos pagos,
             java.time.OffsetDateTime aportesLeidosEn) {
         var moneda = bo.aportaya.plataforma.dominio.Moneda.valueOf(pagos.moneda());
@@ -62,7 +63,11 @@ final class MapeoDeGrupos {
                 bo.aportaya.plataforma.dominio.Dinero.de(pagos.totalAportado(), moneda),
                 bo.aportaya.plataforma.dominio.Dinero.de(pagos.deudaVigente(), moneda),
                 bo.aportaya.plataforma.dominio.Dinero.de(pagos.vencido(), moneda),
-                bo.aportaya.plataforma.dominio.Dinero.de(pagos.porAportar(), moneda));
+                bo.aportaya.plataforma.dominio.Dinero.de(pagos.porAportar(), moneda),
+                loQueVio.map(d -> bo.aportaya.plataforma.dominio.Dinero.de(
+                        d.getMonto(),
+                        bo.aportaya.plataforma.dominio.Moneda.valueOf(
+                                d.getMoneda().getValue()))));
     }
 
     /** Lee el campo deprecado solo para rechazarlo si nombra a otro; se borra con el campo (2027-02-28). */

@@ -29,6 +29,7 @@
 #   AP-CU19-04  MISMO_SOLICITANTE     · quien aprueba no es quien solicito (R-SEG-04)
 #   AP-CU19-05  PROVEEDOR_SIN_SOPORTE · aca: motivo de reembolso que la DDL no admite.
 #                                       Ver el hueco declarado en docs/planes/informes/carril-3A.md
+#   AP-CU19-07  CUOTA_DEVUELTA_AL_CIERRE · vuelve con el reparto al terminar el grupo (R-BIL-51)
 #   AP-CU19-06  DISPUTA_DUPLICADA     · el proveedor reenvia; una disputa por pago
 #
 # CU-99 · Dar de alta un proveedor de pago y enrutar el cobro

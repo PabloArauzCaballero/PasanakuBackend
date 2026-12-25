@@ -56,7 +56,8 @@ info:
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    3.5.0 (2026-12-25) · LO QUE QUEDA AL TERMINAR UN GRUPO (CU-215), aditivo. `listarMisRepartos`: lo que la persona va a recibir
+    3.5.0 (2026-12-25) · LO QUE QUEDA AL TERMINAR UN GRUPO (CU-215), aditivo. Reversar un aporte ya devuelto en ese cierre, o ese pago,
+    se rechaza con AP-CU14-11. `listarMisRepartos`: lo que la persona va a recibir
     o recibio de un grupo que termino. `listarRepartosPorRevisar`: lo que no se pudo pagar, para Tesoreria, con su motivo y rastro
     de lectura. Ninguna operacion existente cambia. De 3.2.0 a 3.4.0 son de otros trabajos en curso.
 
@@ -1124,6 +1125,7 @@ paths:
           # AP-CU14-01 TRANSACCION_NO_REVERSABLE · AP-CU14-02 FALTA_AUTORIZACION (misma persona)
           # AP-CU14-03 SALDO_INSUFICIENTE_PARA_REVERSO · AP-CU14-05 SOLICITUD_NO_PENDIENTE
           # AP-CU14-06 CONTRA_ASIENTO_NO_INVERSO (el asiento ya tiene un contra-asiento que no es su inverso exacto)
+          # AP-CU14-11 APORTE_YA_REPARTIDO (R-BIL-51: esa plata ya se repartio al terminar el grupo)
           # AP-CU14-07 INVERSION_YA_RESCATADA (R-BIL-39: devolverla dos veces saldria del capital de otra persona)
         '401':
           $ref: '#/components/responses/NoAutenticado'

@@ -316,6 +316,22 @@ no del aviso. No se borra.
 
 ---
 
+### `DevolucionDeAporte` / `devolucion_de_aporte`
+
+**Qué es.** La constancia de que la plata de un aporte volvió a quien lo puso, y por qué camino: un reembolso o la devolución al terminar
+el grupo.
+
+**Para qué sirve (negocio).** Una cuota se devuelve una sola vez, venga por donde venga. Lo que se devolvió de más saldría de la plata de
+los otros integrantes.
+
+**Por qué debe existir.** El reembolso y el reparto del cierre los decide gente distinta en momentos distintos. Sin una fila por aporte,
+ninguno de los dos caminos se entera del otro.
+
+**A nivel de sistema.** Una sola fila `CIERRE` por aporte; después de ella la base no admite otro reembolso ni un reverso de ese aporte
+(`R-BIL-51`). No se edita ni se borra.
+
+---
+
 ### `OrdenRecarga` / `orden_recarga` y `OrdenRetiro` / `orden_retiro`
 
 **Qué son.** El *cash-in* y el *cash-out*: los dos puntos donde el dinero cruza la

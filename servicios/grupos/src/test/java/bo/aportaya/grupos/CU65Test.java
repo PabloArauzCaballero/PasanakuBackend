@@ -212,7 +212,8 @@ class CU65Test extends BaseDeCU65 {
                                 Dinero.de("500.00", BOB),
                                 Dinero.de("0.00", BOB),
                                 Dinero.de("0.00", BOB),
-                                Dinero.de("0.00", BOB)),
+                                Dinero.de("0.00", BOB),
+                                java.util.Optional.empty()),
                         sesionDe(companero))))
                 .hasMessageContaining("no existe");
         assertThat(estadoDelParticipante(participante)).isEqualTo("ACTIVO");

@@ -230,13 +230,14 @@ public class PagoRepositorio {
                            AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h
                                           WHERE h.pago_id = pago.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
                                         pago.estado) IN ('ACREDITADO', 'CONCILIADO')
-                           AND NOT EXISTS (SELECT 1 FROM aportes.evento_consumido m WHERE m.id_evento = pago.id AND m.consumidor = ?)
+                           AND NOT EXISTS (SELECT 1 FROM aportes.evento_consumido m WHERE m.id_evento = pago.id AND m.consumidor IN (?, ?))
                         ON CONFLICT (reembolso_id, estado_anterior) DO NOTHING
                         """,
                         aprobadoPor,
                         ahora,
                         reembolsoId,
-                        ReversaDePagoRepositorio.MARCA_PAGO_NO_APLICADO)
+                        ReversaDePagoRepositorio.MARCA_PAGO_NO_APLICADO,
+                        CierreDeAportesRepositorio.MARCA_PAGO_CERRADO)
                 == 1;
     }
 

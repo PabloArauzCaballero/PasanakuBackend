@@ -34212,6 +34212,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo aceptaPlanDePago de la operación"
+        },
+        {
+          "nombre": "montoQueVio",
+          "tipo": "Dinero",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo montoQueVio de la operación"
         }
       ]
     },
@@ -34237,7 +34244,11 @@
     "payloadEjemplo": {
       "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "motivo": "Ejemplo de texto",
-      "aceptaPlanDePago": true
+      "aceptaPlanDePago": true,
+      "montoQueVio": {
+        "monto": {},
+        "moneda": {}
+      }
     },
     "payloadRespuesta": {
       "solicitudId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -58461,9 +58472,9 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "politica_billetera",
+        "tabla": "devolucion_de_aporte",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `pagarRecargaDePrueba`.",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_aporte` al invocar `pagarRecargaDePrueba`.",
         "principal": true,
         "auditoria": false
       },
@@ -60679,9 +60690,9 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "politica_billetera",
+        "tabla": "devolucion_de_aporte",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `simularDesembolso`.",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_aporte` al invocar `simularDesembolso`.",
         "principal": true,
         "auditoria": false
       },
@@ -60844,6 +60855,14 @@
     "pideSesion": true,
     "idempotencia": false,
     "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_aporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_aporte` al invocar `emitirQrDeNegocioDePrueba`.",
+        "principal": true,
+        "auditoria": false
+      },
       {
         "esquema": "nucleo_financiero",
         "tabla": "qr_transferencia",
@@ -65132,9 +65151,9 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "politica_billetera",
+        "tabla": "devolucion_de_aporte",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `devolucion_de_aporte` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -65302,9 +65321,9 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "politica_billetera",
+        "tabla": "devolucion_de_aporte",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `devolucion_de_aporte` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -65452,17 +65471,17 @@
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "cuenta_custodia",
+        "tabla": "devolucion_de_aporte",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `cuenta_custodia` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `devolucion_de_aporte` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "estado_cuenta_billetera",
+        "tabla": "cuenta_custodia",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `estado_cuenta_billetera` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cuenta_custodia` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -65621,17 +65640,17 @@
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "cuenta_custodia",
+        "tabla": "devolucion_de_aporte",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuenta_custodia` al invocar `registrarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_aporte` al invocar `registrarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "estado_cuenta_billetera",
+        "tabla": "cuenta_custodia",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `estado_cuenta_billetera` al invocar `registrarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `cuenta_custodia` al invocar `registrarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -65845,17 +65864,17 @@
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "cuenta_custodia",
+        "tabla": "devolucion_de_aporte",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cuenta_custodia` al invocar `verificarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_aporte` al invocar `verificarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "estado_cuenta_billetera",
+        "tabla": "cuenta_custodia",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `estado_cuenta_billetera` al invocar `verificarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `cuenta_custodia` al invocar `verificarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -66019,9 +66038,9 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "politica_billetera",
+        "tabla": "devolucion_de_aporte",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `politica_billetera` al invocar `solicitarRetiroDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_aporte` al invocar `solicitarRetiroDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -66281,9 +66300,9 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
-        "tabla": "politica_billetera",
+        "tabla": "devolucion_de_aporte",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `devolucion_de_aporte` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -66405,6 +66424,14 @@
     "pideSesion": true,
     "idempotencia": false,
     "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "devolucion_de_aporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `devolucion_de_aporte` al invocar `emitirQrDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
       {
         "esquema": "nucleo_financiero",
         "tabla": "qr_transferencia",
