@@ -1,6 +1,6 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 23:44 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 23:45 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
@@ -95,7 +95,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **30** · `CONSUMO_DE_SOCIOS_HABILITADO` encendido (#1177: R5, R6 y R7 en 7f590752d; la punta que entra es 578fd82f1, con las pantallas de E14 y la 217: faltan sus vistos)
 - **32** · A `test` no llega #989 sin el PR chico de E14 (#1013) (#1074, que incluye #1013)
 - **36** · Alarma por operación sin asiento (dentro de la 8)
-- **38** · Una devolución de cuota pagada por QR no puede figurar hecha sin mover la plata (#1174 y E5 en d430fcbb1: R5, R1 y R7, y T2 en ejecución; vistos por mensaje; última unión)
+- **38** · Una devolución de cuota pagada por QR no puede figurar hecha sin mover la plata (#1174 y E5 en d430fcbb1: R5, R1 y R7, y T2 en ejecución; vistos por mensaje; última unión, donde T2 la repite en corto; falta mirar en la app cómo se ven los dos avisos)
 - **45** · Un reverso que dejaría a alguien en negativo queda pendiente y visible en Tesorería (dentro de la 8)
 - **46** · Alarma si no queda ningún superusuario a quien avisar (dentro de la 8)
 - **48** · Dar de alta a personal con permisos críticos pide una segunda persona (#1175 en 6fff11535: R4 y R6; dentro de la 9)

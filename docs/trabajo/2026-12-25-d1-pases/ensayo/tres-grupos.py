@@ -100,7 +100,7 @@ APROBADA = {'1': '#1033, y la cuota: E17 `-h7` con la app `-h4` de E2 en un mism
             '58': '#995, 1a78aa9d5: R4 cumplida, ejecutada; dentro de la 9 (1c25e8e20) como f0d2fa3be',
             '203': '#1186 en 32b835128: R1 y R7, y T2 en ejecución; vistos por mensaje; última unión',
             '244': 'E4 en f69440212: R2; visto por mensaje de F1; última unión',
-            '38': '#1174 y E5 en d430fcbb1: R5, R1 y R7, y T2 en ejecución; vistos por mensaje; última unión',
+            '38': '#1174 y E5 en d430fcbb1: R5, R1 y R7, y T2 en ejecución; vistos por mensaje; última unión, donde T2 la repite en corto; falta mirar en la app cómo se ven los dos avisos',
             '219': '6f9a3f239, R5, a falta de CI; visto por mensaje de la orquestadora. Va dentro de d430fcbb1 (la 38), aprobada por R5, R1 y R7; última unión',
             '229': '#1032 en bdf2e2d70, R4; última unión',
             '234': '#1014 en a0e97c1e3, R1, y #1023 en 7466e00e1, R3, que choca con `dev`: lo rehace E5 y vuelve a revisión; última unión'}
