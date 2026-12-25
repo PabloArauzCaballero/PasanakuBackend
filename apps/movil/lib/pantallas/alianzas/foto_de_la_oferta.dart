@@ -34,7 +34,6 @@ class FotoDeLaOferta extends ConsumerWidget {
     this.etiqueta = TextosDeLaTienda.imagenDe,
     this.radio = Radios.md,
     this.categoria,
-    this.tinteSinCategoria = Tinte.marca,
   });
 
   final String? url;
@@ -47,9 +46,6 @@ class FotoDeLaOferta extends ConsumerWidget {
   /// (una compra, el producto de un chat): se ve un paquete.
   final String? categoria;
 
-  /// El tono del respaldo cuando no se sabe la categoría: el del negocio, si se conoce.
-  final Tinte tinteSinCategoria;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final direccion = url;
@@ -59,7 +55,7 @@ class FotoDeLaOferta extends ConsumerWidget {
           ? IconosDeMarca.inventario
           : iconoDeCategoria(codigo),
       radio: radio,
-      tinte: codigo == null ? tinteSinCategoria : tinteDeCategoria(codigo),
+      tinte: codigo == null ? Tinte.marca : tinteDeCategoria(codigo),
     );
     final foto = ClipRRect(
       borderRadius: BorderRadius.circular(radio),

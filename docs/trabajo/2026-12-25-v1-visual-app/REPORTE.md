@@ -1,4 +1,4 @@
-> **AVANCE: 36 / 36 — 100 %.**
+> **AVANCE: 38 / 38 — 100 %.**
 
 # Reporte — V1: base visual común y pantallas de tienda, compras, chat y permiso de avisos
 
@@ -29,13 +29,14 @@
 | H5.S2.M1 a M4 | Segundo lote: grupos, perfil, campana, Inicio y vacíos | `test/capturas/v1_segundo_lote_capturas_test.dart` | 48 capturas; miradas las de los seis formatos en una muestra por pantalla |
 | H5.S2.M5 | `CampoMontoGrande(accion:)` para E2 | `flutter test test/widget/campo_monto_grande_test.dart` | PASS, 9 |
 | H5.S2.M6 | Suite, puertas, lint y tipos | ver pruebas.txt, tercera vuelta | App 2891 PASS y 2 omitidas; paquete 503 PASS; lint y tipos 0 |
+| H5.S3 | P2-1 y P2-2 de R2: aviso arriba del detalle, compra sin foto en tono de marca | `flutter test test/alianzas test/conversaciones` | PASS, 486 |
 | H3.S1.M1 | Skill impeccable, solo texto, con licencia y procedencia | `find .claude/skills/impeccable -type f ! -name '*.md' ! -name LICENSE` | Vacío |
 
 ## A medias
 ninguna
 
 ## Pendiente
-ninguna del plan. Abierto y fuera de él: los P2 y P3 de la crítica.
+ninguna del plan. Abierto y fuera de él: los P2 y P3 de la crítica, y de R2: títulos partidos y «Volver a intentar» fuera de la primera vista en 320 con letra al doble (P2), renglones pegados en botones de dos líneas, «Cancelada, plata devuelta» en dos renglones, botones a todo el ancho en tablet y la estrella del comercio desalineada (P3). R2 revisó 31f1f9d38; falta que mire el segundo lote.
 
 ## Evidencia
 - [pruebas.txt](./evidencia/pruebas.txt): comandos y salidas. · [critica.md](./evidencia/critica.md): puntaje y hallazgos.

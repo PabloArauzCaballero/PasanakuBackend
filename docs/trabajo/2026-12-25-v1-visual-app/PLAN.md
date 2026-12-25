@@ -141,6 +141,16 @@ Pedida por la orquestadora («visuales antes de TEST») y por E2. Lista cerrada 
 | H5.S2.M5 | `CampoMontoGrande(accion:)`, pedido de E2 | Por omisión no cambia nada | `flutter test test/widget/campo_monto_grande_test.dart` → verde | HECHO |
 | H5.S2.M6 | Suite, puertas, lint y tipos | Sin rojos | `yarn turbo run lint typecheck` y suites → verde | HECHO |
 
+### H5.S3 — Revisión de R2
+**CA:** Ningún P0 ni P1; los P2 baratos, corregidos.
+**DoD:** `flutter test test/alianzas` → verde.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S3.M1 | Aviso de la compra arriba del detalle | Se ve desde su comienzo a 360, también con letra al doble | `flutter test test/alianzas/retomar_compra_test.dart` → verde | HECHO |
+| H5.S3.M2 | Compra sin foto en tono de marca | No sale en amarillo junto al estado | captura `mis-compras` mirada | HECHO |
+
 ## H3 — Skill impeccable en el repositorio
 **CA:** Dada una sesión nueva, cuando busca la skill, entonces encuentra solo texto, con licencia y procedencia.
 **DoD:** `find .claude/skills/impeccable -type f` sin scripts ni hooks.

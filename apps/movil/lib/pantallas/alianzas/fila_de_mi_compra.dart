@@ -3,7 +3,6 @@ import 'package:aportaya_diseno/atomos/chip_estado.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/monto.dart';
 import 'package:aportaya_diseno/atomos/texto_grande.dart';
-import 'package:aportaya_diseno/atomos/tinte.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/dato_con_icono.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
@@ -58,11 +57,7 @@ class FilaDeMiCompra extends StatelessWidget {
     final foto = SizedBox(
       // 80: con 96, «Entregada y pagada» no entraba en un renglón a 360 dp.
       width: Espacio.s7 + Espacio.s6,
-      child: FotoDeLaOferta(
-        url: c.imagenUrl,
-        etiqueta: null,
-        tinteSinCategoria: tinteDe(c.socio.socioId),
-      ),
+      child: FotoDeLaOferta(url: c.imagenUrl, etiqueta: null),
     );
     final flecha = Icon(IconosDeMarca.seguir, size: Espacio.s5, color: t.text3);
     final textos = Column(
