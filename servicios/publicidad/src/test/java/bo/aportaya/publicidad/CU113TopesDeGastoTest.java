@@ -174,6 +174,33 @@ class CU113TopesDeGastoTest extends EscenarioDeCampana {
         assertThat(cobradoEnVistas()).isEqualByComparingTo("0");
     }
 
+    @Test
+    @DisplayName(
+            "rechaza cobrar mas que lo del dia: seis toques a la vez de 5,00 con 5,00 por dia guardan los seis y cobran uno")
+    void losToquesNoPasanLoDelDia() throws Exception {
+        var enAire = campanaEnAire("30.00", "5.00", "5.00", "CPC");
+        var vistas = java.util.stream.Stream.generate(this::mostrar).limit(6).toList();
+        var largada = new CountDownLatch(1);
+
+        try (var piscina = Executors.newFixedThreadPool(6)) {
+            var toques = vistas.stream()
+                    .map(v -> piscina.submit(() -> {
+                        largada.await();
+                        return transaccion.execute(t -> entregaCU.registrarClic(v.impresionId(), operaciones));
+                    }))
+                    .toList();
+            largada.countDown();
+            for (var toque : toques) {
+                assertThat(toque.get().clicId()).isNotNull();
+            }
+        }
+
+        assertThat(consumido(enAire.campanaId())).isEqualByComparingTo("5.00");
+        assertThat(consumidoDelMes()).isEqualByComparingTo("5.00");
+        assertThat(estado(enAire.campanaId())).isEqualTo("ACTIVA");
+        assertThat(mostrar().impresionId()).as("hoy ya no paga otro toque").isNull();
+    }
+
     private BigDecimal cobradoEnVistas() {
         return dslFixtura
                 .fetchOne(

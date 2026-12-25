@@ -15,9 +15,8 @@ Esquema y semillas dos veces sobre una base creada con test e74ddb1b6: 0 errores
 Cuadre: límite 0,05, vistas de 0,0150 → vistas 0,0450 = consumido de la campaña 0,0450 = consumido del mes 0,0450 → factura 0,05.
 Redondeo: uno solo, al facturar (mitad hacia arriba). El límite tiene 2 decimales, así que la factura de un mes no lo puede pasar.
 Asientos y reversa: este cambio no genera ninguno.
-Límites: con cobro por toque, el tope del día decide si se muestra; un toque sobre una vista ya mostrada puede pasarlo. El total de la
-campaña y el límite mensual no se pasan. Una campaña que cruza varios meses redondea una vez por mes: la suma de sus facturas puede
-diferir de su presupuesto en centavos.
+Límite: una campaña que cruza varios meses redondea una vez por mes; lo resuelve E14 en su rama.
+(El tope del día con cobro por toque se corrigió después: ver «Revisión de R5».)
 
 --- Bases que ya existen: sql/15_infra/correccion_topes_de_publicidad.sql ---
 Corre una vez (la marca es que la columna tenga 2 decimales). Recalcula lo gastado desde los cargos, que no se tocan.
@@ -39,3 +38,11 @@ Lo ya cobrado por encima del límite antes del cambio sale en la factura de ese 
   LIMITE_DEL_MES · 2026-12 · acordado 10,00 · gastado 12,0000 · exceso 2,0000
   PRESUPUESTO_DE_CAMPANA · acordado 1,00 · gastado 1,0450 · exceso 0,0450
   Con un usuario que no ve todos los cargos: ERROR.
+
+--- Revisión de R5 sobre a44d5900c: NO APROBADO ---
+- P1 (reproducido por R5): 5,00 por día y toque a 5,00; 6 vistas, 6 toques, 30,00 cobrados el mismo día. Ahora el toque mira lo que queda
+  del día con el conjunto bloqueado: si no alcanza se guarda con costo cero. Prueba: seis toques simultáneos, los seis guardados, 5,00 cobrado.
+  Un toque cuenta en el día en que se toca, el mismo que usa la factura; antes contaba en el de la vista.
+- P2, el mes retrocede: ya corregido por la revisión de R1.
+- P2, varios toques sobre la misma vista: decisión de negocio pendiente. Hoy se cobra cada uno, con el tope del día como techo.
+publicidad: integrationTest 393 · test 132 · testBarrido 2 · webTest 202 · contractTest 17. 0 fallas, 0 salteadas.

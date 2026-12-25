@@ -88,6 +88,9 @@ export const ErroresCU113 = {
 | `PRESUPUESTO_AGOTADO` | El cargo de una impresión o de un clic supera el presupuesto restante de la `campana_publicitaria` (422; el tope se aplica en la escritura, no con el CHECK) |
 | `LIMITE_MENSUAL_ALCANZADO` | El cargo pasa el límite mensual de la cuenta, que comparten todas sus campañas (R-PUB-02) |
 
+Un toque que no entra en lo que queda del `presupuesto_diario` no es un error: se registra con costo cero y la persona llega igual al
+anuncio. El día es el del toque.
+
 ## Descomposición atómica
 
 | Nivel | Pieza | Responsabilidad |

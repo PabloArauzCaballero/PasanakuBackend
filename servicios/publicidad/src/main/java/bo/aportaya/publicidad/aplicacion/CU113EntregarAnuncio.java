@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.publicidad.dominio.SubastaDelEspacio;
 import bo.aportaya.publicidad.infraestructura.AnuncianteRepositorio;
 import bo.aportaya.publicidad.infraestructura.CampanaRepositorio;
+import bo.aportaya.publicidad.infraestructura.CandidatosRepositorio;
 import bo.aportaya.publicidad.infraestructura.EntregaRepositorio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -40,8 +41,12 @@ public class CU113EntregarAnuncio {
     /** El proceso del sistema con que corre este caso de uso. */
     private static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000a19");
 
+    /** Un toque que no entra en lo del dia: la persona llega igual al anuncio y a quien anuncia no se le cobra. */
+    private static final BigDecimal SIN_COSTO = BigDecimal.ZERO;
+
     private final Datos datos;
     private final EntregaRepositorio entregas;
+    private final CandidatosRepositorio enCarrera;
     private final CampanaRepositorio campanas;
     private final AnuncianteRepositorio anunciantes;
     private final Outbox outbox;
@@ -50,12 +55,14 @@ public class CU113EntregarAnuncio {
     public CU113EntregarAnuncio(
             Datos datos,
             EntregaRepositorio entregas,
+            CandidatosRepositorio enCarrera,
             CampanaRepositorio campanas,
             AnuncianteRepositorio anunciantes,
             Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
         this.entregas = entregas;
+        this.enCarrera = enCarrera;
         this.campanas = campanas;
         this.anunciantes = anunciantes;
         this.outbox = outbox;
@@ -108,7 +115,7 @@ public class CU113EntregarAnuncio {
             // anunciante boliviano se agota con el dia boliviano. `ahora` esta en UTC, asi
             // que entre las 20:00 y la medianoche de La Paz daba el dia siguiente y el
             // presupuesto del dia arrancaba de cero cuatro horas antes de tiempo.
-            var candidatos = entregas.candidatos(dsl, espacio.id(), reloj.hoy());
+            var candidatos = enCarrera.candidatos(dsl, espacio.id(), reloj.hoy());
             var ganador = SubastaDelEspacio.ganador(candidatos);
             if (ganador.isEmpty()) {
                 // AP-CU113-01 · no es un error de cliente: el espacio no muestra nada.
@@ -174,6 +181,11 @@ public class CU113EntregarAnuncio {
             var origen = entregas.origenDeLaImpresion(dsl, impresionId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(113, 1), "Esa impresion no existe."));
             BigDecimal costo = SubastaDelEspacio.costoDeClic(origen.modeloPuja(), origen.pujaMaxima());
+            // El dia es un tope tambien para el toque de algo mostrado antes: se guarda, y no se cobra lo que no
+            // alcanza.
+            if (costo.compareTo(enCarrera.quedaHoy(dsl, origen.conjuntoId(), reloj.hoy())) > 0) {
+                costo = SIN_COSTO;
+            }
             var nuevo = entregas.registrarClic(dsl, impresionId, ctx.usuarioId(), costo, origen.moneda(), clave, ahora);
             if (nuevo.isEmpty()) {
                 var ganador = entregas.clicDeLaClave(dsl, clave)
