@@ -240,10 +240,10 @@ Cuando la persona lo lee y lo paga con su saldo
 Entonces ve el nombre del negocio, y el negocio tiene el importe disponible al instante, sin retención
 Y queda un asiento: debe el saldo de la persona y haber la obligación con el negocio
 
-Dado un pago a un negocio con comisión en el tarifario
+Dado un pago a un negocio por QR y una tarifa cargada para la compra en la tienda
 Cuando se paga
-Entonces la comisión es su propia línea del asiento y el negocio recibe el resto
-Y si la comisión no se puede cotizar no se paga (AP-CU12-14)
+Entonces el negocio recibe el importe entero, porque el pago en el local no cobra comisión
+Y no se le pregunta el precio a nadie
 
 Dado un entorno de prueba con su negocio de prueba activo
 Cuando se pide su QR

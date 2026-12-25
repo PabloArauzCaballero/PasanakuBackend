@@ -90,9 +90,12 @@ abstract class BaseDeTarifas {
                 outbox,
                 Reloj.delSistema(),
                 Duration.ofMinutes(15),
-                new bo.aportaya.tarifas.aplicacion.ConversionConTipoDeCambioOficial("BCB", 5),
-                new bo.aportaya.tarifas.infraestructura.TipoDeCambioRepositorio(),
-                "BCB");
+                new bo.aportaya.tarifas.aplicacion.PrecioDeUnaOperacion(
+                        tarifarios,
+                        Reloj.delSistema(),
+                        new bo.aportaya.tarifas.aplicacion.ConversionConTipoDeCambioOficial("BCB", 5),
+                        new bo.aportaya.tarifas.infraestructura.TipoDeCambioRepositorio(),
+                        "BCB"));
         devengoCU = new CU31DevengarComision(
                 datos,
                 devengos,

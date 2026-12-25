@@ -1,0 +1,26 @@
+$ ./gradlew {check,webTest,integrationTest,contractTest} de nucleo-financiero tarifas auditoria y :plataforma:comun-pruebas:testBarrido --continue
+BUILD SUCCESSFUL in 10m 9s
+nucleo-financiero/build/test-results/test -> 177 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 182 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/integrationTest -> 895 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/contractTest -> 16 pruebas, 0 fallas, 0 omitidas
+tarifas/build/test-results/test -> 83 pruebas, 0 fallas, 0 omitidas
+tarifas/build/test-results/webTest -> 114 pruebas, 0 fallas, 0 omitidas
+  CU30CompraAAliadoRolRealTest: 6 pruebas, 0 fallas
+  CU30CotizacionAjenaTest: 2 pruebas, 0 fallas
+  CU30RechazosTest: 5 pruebas, 0 fallas
+  CU30SinDescuentosTest: 1 pruebas, 0 fallas
+  CU30Test: 8 pruebas, 0 fallas
+  CU30TipoDeCambioTest: 3 pruebas, 0 fallas
+tarifas/build/test-results/integrationTest -> 224 pruebas, 0 fallas, 0 omitidas
+tarifas/build/test-results/contractTest -> 0 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/test -> 92 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/webTest -> 101 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/integrationTest -> 120 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/contractTest -> 0 pruebas, 0 fallas, 0 omitidas
+verificar_boveda rc=0
+verificar_seguridad rc=0
+verificar_criterios rc=0
+verificar_matriz_negativa rc=0
+verificar_narrativas rc=0
+verificar_rol_real rc=0
