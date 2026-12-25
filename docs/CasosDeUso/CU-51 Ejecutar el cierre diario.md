@@ -173,4 +173,4 @@ Entonces los recibe del más reciente al más antiguo con sus totales
 
 ## Ver también
 
-[[CU-21 Cobrar el aporte del período]] · [[CU-24 Registrar el asiento contable de una operación]] · [[CU-35 Cerrar la liquidación mensual de ingresos]] · [[CU-50 Conciliar la custodia y verificar el encaje]] · [[CU-57 Operar un punto de atención y arquear el efectivo]] · [[CU-72 Sellar el bloque de transparencia]] · [[CU-98 Publicar el tablero de indicadores]]
+[[CU-21 Cobrar el aporte del período]] · [[CU-24 Registrar el asiento contable de una operación]] · [[CU-35 Cerrar la liquidación mensual de ingresos]] · [[CU-50 Conciliar la custodia y verificar el encaje]] · [[CU-57 Operar un punto de atención y arquear el efectivo]] · [[CU-72 Sellar el bloque de transparencia]] · [[CU-98 Publicar el tablero de indicadores]] · [[CU-230 Controlar el libro contable todos los días]]

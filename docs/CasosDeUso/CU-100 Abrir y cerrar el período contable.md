@@ -198,4 +198,4 @@ Entonces ve los doce en orden, enero con su cierre y totales sellados, y los abi
 
 ## Ver también
 
-[[CU-101 Presupuestar por centro de costo]] · [[CU-105 Depreciar un activo fijo]] · [[CU-106 Generar el estado financiero del período]]
+[[CU-101 Presupuestar por centro de costo]] · [[CU-105 Depreciar un activo fijo]] · [[CU-106 Generar el estado financiero del período]] · [[CU-230 Controlar el libro contable todos los días]]

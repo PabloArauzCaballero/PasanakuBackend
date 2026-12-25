@@ -118,6 +118,10 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/03_aportes_pagos_qr/asiento_contable.sql
 \ir 10_tablas/03_aportes_pagos_qr/movimiento_contable.sql
 \ir 10_tablas/03_aportes_pagos_qr/control_saldo_contable.sql
+\ir 10_tablas/03_aportes_pagos_qr/control_contable.sql
+\ir 10_tablas/03_aportes_pagos_qr/resultado_control_contable.sql
+\ir 10_tablas/03_aportes_pagos_qr/caso_contable.sql
+\ir 10_tablas/03_aportes_pagos_qr/paso_caso_contable.sql
 \ir 10_tablas/03_aportes_pagos_qr/cierre_diario.sql
 --    módulo 04 — Entregas de Fondo
 \ir 10_tablas/04_entregas_fondo/entrega_fondo.sql

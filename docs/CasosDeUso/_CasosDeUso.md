@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 139
+total_casos: 140
 fecha: 2026-08-14
 ---
 
@@ -139,6 +139,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | --- | --- | --- | --- |
 | [[CU-50 Conciliar la custodia y verificar el encaje]] | Prueba diaria de respaldo | Sistema · Tesorería | ASFI · BCB |
 | [[CU-51 Ejecutar el cierre diario]] | Cuadre de la operación del día | Contabilidad | Contabilidad |
+| [[CU-230 Controlar el libro contable todos los días]] | Que un asiento que falta se vea esa misma noche | Sistema · Contabilidad | NIIF · control interno |
 | [[CU-52 Atender un reclamo en plazo]] | 5 días hábiles, prórroga a 10 | Punto de Reclamo | ASFI Libro 4 Título I |
 | [[CU-53 Elevar un reclamo a segunda instancia]] | Central de reclamos del supervisor | Cliente · Legal | ASFI |
 | [[CU-54 Registrar un evento de riesgo operativo]] | Base de pérdidas y plan de acción | Riesgos | ASFI Libro 3 Título V |

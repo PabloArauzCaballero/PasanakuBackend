@@ -87,6 +87,7 @@ ESQUEMA = {
 # de la partida doble pasaria a depender de una saga.
 LIBRO_CONTABLE = {
     "cuenta_contable", "asiento_contable", "movimiento_contable", "cierre_diario", "control_saldo_contable",
+    "control_contable", "resultado_control_contable", "caso_contable", "paso_caso_contable",
 }
 
 # ADR-029 · catalogo: parametros que TODO servicio LEE para denegar por omision
@@ -559,6 +560,8 @@ APPEND_ONLY = {
     "asiento_contable", "movimiento_contable",
     # R-CTB-22 · la constancia de cada control: retocarla esconderia una diferencia.
     "control_saldo_contable",
+    # R-CTB-25 y 26 · que se comparo, que dio y quien miro cada caso.
+    "control_contable", "resultado_control_contable", "paso_caso_contable",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
     "saldo_diario_billetera", "devengo_comision", "discrepancia_proveedor",
     # H2.S2.M2 (carril PR2): el jti de la evidencia step-up se consume una sola vez

@@ -83,6 +83,11 @@ CREATE TRIGGER tg_consentimiento_inversion_append_only
   BEFORE UPDATE OR DELETE ON inversiones.consentimiento_inversion
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_control_contable_append_only ON nucleo_financiero.control_contable;
+CREATE TRIGGER tg_control_contable_append_only
+  BEFORE UPDATE OR DELETE ON nucleo_financiero.control_contable
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_control_saldo_contable_append_only ON nucleo_financiero.control_saldo_contable;
 CREATE TRIGGER tg_control_saldo_contable_append_only
   BEFORE UPDATE OR DELETE ON nucleo_financiero.control_saldo_contable
@@ -288,6 +293,11 @@ CREATE TRIGGER tg_parametro_congelado_grupo_append_only
   BEFORE UPDATE OR DELETE ON tarifas.parametro_congelado_grupo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_paso_caso_contable_append_only ON nucleo_financiero.paso_caso_contable;
+CREATE TRIGGER tg_paso_caso_contable_append_only
+  BEFORE UPDATE OR DELETE ON nucleo_financiero.paso_caso_contable
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_pedido_refondeo_append_only ON entregas.pedido_refondeo;
 CREATE TRIGGER tg_pedido_refondeo_append_only
   BEFORE UPDATE OR DELETE ON entregas.pedido_refondeo
@@ -321,6 +331,11 @@ CREATE TRIGGER tg_registro_sellado_append_only
 DROP TRIGGER IF EXISTS tg_respaldo_registrado_append_only ON auditoria.respaldo_registrado;
 CREATE TRIGGER tg_respaldo_registrado_append_only
   BEFORE UPDATE OR DELETE ON auditoria.respaldo_registrado
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_resultado_control_contable_append_only ON nucleo_financiero.resultado_control_contable;
+CREATE TRIGGER tg_resultado_control_contable_append_only
+  BEFORE UPDATE OR DELETE ON nucleo_financiero.resultado_control_contable
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_reverso_sin_recargo_append_only ON garantia.reverso_sin_recargo;

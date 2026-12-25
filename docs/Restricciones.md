@@ -4344,6 +4344,8 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-17 | Un período pasa de abierto a en cierre y de ahí a cerrado, después de su último día; cerrado, no cambia más | Ley 393 · Código de Comercio | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-20 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-22 | El saldo contable avanza con cada movimiento y nadie más lo escribe; todos los días se compara con el mayor, y una diferencia frena el cierre | NIIF · integridad del cierre | [[CU-24 Registrar el asiento contable de una operación]] |
+| R-CTB-25 | Todos los días el libro se compara con las billeteras y con el banco; lo que falta para comparar se dice, nunca se da por igual | NIIF · integridad del libro | [[CU-230 Controlar el libro contable todos los días]] |
+| R-CTB-26 | Una diferencia confirmada abre un caso; lo cierra otra persona distinta de quien lo explica, y solo cuando el control ya da igual | Separación de funciones | [[CU-230 Controlar el libro contable todos los días]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4718,6 +4720,167 @@ RETURNS TABLE (faltan INTEGER, sobran INTEGER, faltan_con_en_camino INTEGER, sob
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 REVOKE ALL ON FUNCTION fn_ops_diferencia_de_custodia() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_diferencia_de_custodia() TO rol_alarmas;
+
+-- R-CTB-25 · el libro contra las billeteras y contra el banco
+--
+-- Una sola sentencia, una sola foto. No repite R-CTB-22 (el saldo guardado contra el mayor) ni fn_ops_diferencia_de_custodia
+-- (el libro contra el libro): acá el otro lado de la cuenta sale de otra parte. El reparto de billeteras por cuenta es PROVISORIO
+-- hasta Contabilidad: lo invertido sigue siendo de la persona, y lo que el moroso debe (1.2.02) se resta solo del fondo, porque
+-- la billetera del fondo recién sube cuando paga. Los demás tipos de billetera son internos y no tienen con qué compararse.
+CREATE OR REPLACE FUNCTION fn_ctb_comparar_con_el_origen()
+RETURNS TABLE (comparacion TEXT, clave TEXT, moneda TEXT, segun_libro NUMERIC, segun_origen NUMERIC, fecha_origen DATE) AS $$
+  WITH cuentas(clave, codigo, signo) AS (VALUES
+    ('PERSONAS', '2.1.01', 1), ('GRUPOS', '2.1.02', 1), ('FONDO_DE_GARANTIA', '2.1.03', 1), ('FONDO_DE_GARANTIA', '1.2.02', -1),
+    ('SIN_IDENTIFICAR', '2.1.04', 1), ('NEGOCIOS', '2.3.02', 1)
+  ), tipos(clave, tipo) AS (VALUES
+    ('PERSONAS', 'USUARIO'), ('PERSONAS', 'CUSTODIA_INVERSION'), ('GRUPOS', 'GRUPO'),
+    ('FONDO_DE_GARANTIA', 'FONDO_GARANTIA'), ('FONDO_DE_GARANTIA', 'FONDO_GRUPO'),
+    ('SIN_IDENTIFICAR', 'SUSPENSO_NO_IDENTIFICADO'), ('NEGOCIOS', 'SOCIO_COMERCIAL'), ('NEGOCIOS', 'OBLIGACION_ALIADOS')
+  ), libro AS (
+    SELECT q.clave, c.moneda, SUM(q.signo * c.saldo) AS monto
+      FROM cuentas q JOIN nucleo_financiero.cuenta_contable c ON c.codigo = q.codigo GROUP BY 1, 2
+  ), billeteras AS (
+    SELECT t.clave, b.moneda, SUM(b.saldo_total) AS monto
+      FROM tipos t JOIN nucleo_financiero.cuenta_billetera b ON b.tipo = t.tipo GROUP BY 1, 2
+  ), movido AS (
+    SELECT m.cuenta_billetera_id AS id, SUM(CASE m.sentido WHEN 'CREDITO' THEN m.monto ELSE -m.monto END) AS monto
+      FROM nucleo_financiero.movimiento_billetera m GROUP BY 1
+  ), conciliada AS (
+    -- El último día en que TODAS las cuentas de custodia activas de esa moneda tienen su conciliación.
+    SELECT a.moneda, (SELECT k.fecha FROM nucleo_financiero.conciliacion_custodia k
+                        JOIN nucleo_financiero.cuenta_custodia x ON x.id = k.cuenta_custodia_id
+                       WHERE x.moneda = a.moneda AND x.estado = 'ACTIVA'
+                       GROUP BY k.fecha HAVING count(DISTINCT x.id) = a.cuantas ORDER BY k.fecha DESC LIMIT 1) AS fecha
+      FROM (SELECT u.moneda, count(*) AS cuantas FROM nucleo_financiero.cuenta_custodia u
+             WHERE u.estado = 'ACTIVA' GROUP BY u.moneda) a
+  )
+  SELECT 'MASA', COALESCE(l.clave, b.clave), COALESCE(l.moneda, b.moneda)::text, COALESCE(l.monto, 0), COALESCE(b.monto, 0), NULL::date
+    FROM libro l FULL JOIN billeteras b ON b.clave = l.clave AND b.moneda = l.moneda
+  UNION ALL
+  SELECT 'BILLETERA', c.id::text, c.moneda::text, COALESCE(v.monto, 0), c.saldo_total, NULL::date
+    FROM nucleo_financiero.cuenta_billetera c LEFT JOIN movido v ON v.id = c.id
+   WHERE c.saldo_total <> COALESCE(v.monto, 0)
+  UNION ALL
+  -- Los bancos recaudadores (1.1.02) entran: lo cobrado que va en camino está en el tránsito de la conciliación.
+  SELECT 'CUSTODIA', 'BANCO', d.moneda::text,
+         COALESCE((SELECT SUM(m.debe - m.haber) FROM nucleo_financiero.movimiento_contable m
+                     JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id
+                     JOIN nucleo_financiero.asiento_contable a ON a.id = m.asiento_id
+                    WHERE c.codigo IN ('1.1.01', '1.1.02') AND c.moneda = d.moneda
+                      AND (d.fecha IS NULL OR (a.fecha AT TIME ZONE 'America/La_Paz')::date <= d.fecha)), 0),
+         (SELECT SUM(k.saldo_custodia + k.saldo_en_transito) FROM nucleo_financiero.conciliacion_custodia k
+            JOIN nucleo_financiero.cuenta_custodia x ON x.id = k.cuenta_custodia_id
+           WHERE x.moneda = d.moneda AND x.estado = 'ACTIVA' AND k.fecha = d.fecha),
+         d.fecha
+    FROM conciliada d
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ctb_comparar_con_el_origen() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ctb_comparar_con_el_origen() TO svc_nucleo_financiero;
+
+ALTER TABLE resultado_control_contable
+  ADD CONSTRAINT uq_resultado_control_contable UNIQUE (control_contable_id, comparacion, clave, moneda),
+  ADD CONSTRAINT ck_resultado_control_contable_coherente CHECK (
+        (resultado = 'SIN_DATO') = (segun_origen IS NULL)
+    AND (segun_origen IS NULL OR (resultado = 'IGUAL') = (segun_libro = segun_origen))
+    AND (NOT confirmada OR resultado = 'DISTINTO'));
+
+-- R-CTB-26 · el caso: uno abierto por diferencia, y dos personas para cerrarlo
+CREATE UNIQUE INDEX uq_caso_contable_sin_cerrar
+  ON caso_contable (comparacion, clave, moneda) WHERE estado <> 'CERRADO';
+
+ALTER TABLE caso_contable
+  ADD CONSTRAINT ck_caso_contable_explicado CHECK (
+        (estado = 'ABIERTO') = (explicado_por IS NULL)
+    AND (explicado_por IS NULL) = (explicado_en IS NULL)
+    AND (explicado_por IS NULL) = (explicacion IS NULL)
+    AND (explicacion IS NULL OR btrim(explicacion) <> '')),
+  ADD CONSTRAINT ck_caso_contable_devuelto CHECK (
+        (devuelto_por IS NULL) = (motivo_devolucion IS NULL)
+    AND (devuelto_por IS NULL OR estado = 'ABIERTO')
+    AND (motivo_devolucion IS NULL OR btrim(motivo_devolucion) <> '')),
+  ADD CONSTRAINT ck_caso_contable_cerrado CHECK (
+        (estado = 'CERRADO') = (cerrado_por IS NOT NULL)
+    AND (cerrado_por IS NULL) = (cerrado_en IS NULL)
+    AND (cerrado_por IS NULL OR cerrado_por <> explicado_por));
+
+CREATE OR REPLACE FUNCTION fn_ctb_caso_contable() RETURNS trigger AS $$
+DECLARE v_control UUID;
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'ABIERTO' OR NEW.devuelto_por IS NOT NULL THEN
+      RAISE EXCEPTION 'R-CTB-26: un caso contable nace ABIERTO';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM resultado_control_contable r
+                    WHERE r.control_contable_id = NEW.control_contable_id AND r.comparacion = NEW.comparacion
+                      AND r.clave = NEW.clave AND r.moneda = NEW.moneda AND r.confirmada) THEN
+      RAISE EXCEPTION 'R-CTB-26: un caso contable sale de una diferencia confirmada por el control';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF ROW(NEW.id, NEW.control_contable_id, NEW.comparacion, NEW.clave, NEW.moneda, NEW.diferencia_al_abrir, NEW.abierto_en)
+     IS DISTINCT FROM
+     ROW(OLD.id, OLD.control_contable_id, OLD.comparacion, OLD.clave, OLD.moneda, OLD.diferencia_al_abrir, OLD.abierto_en) THEN
+    RAISE EXCEPTION 'R-CTB-26: lo que abrió el caso % no se edita', OLD.id;
+  END IF;
+  IF (OLD.estado, NEW.estado) NOT IN (('ABIERTO', 'EXPLICADO'), ('EXPLICADO', 'ABIERTO'), ('EXPLICADO', 'CERRADO')) THEN
+    RAISE EXCEPTION 'R-CTB-26: el caso % no pasa de % a %', OLD.id, OLD.estado, NEW.estado;
+  END IF;
+  IF NEW.estado = 'ABIERTO' AND (NEW.devuelto_por IS NULL OR NEW.devuelto_por = OLD.explicado_por) THEN
+    RAISE EXCEPTION 'R-CTB-26: la explicación del caso % la devuelve otra persona', OLD.id;
+  END IF;
+  IF NEW.estado = 'CERRADO' THEN
+    IF ROW(NEW.explicado_por, NEW.explicado_en, NEW.explicacion)
+       IS DISTINCT FROM ROW(OLD.explicado_por, OLD.explicado_en, OLD.explicacion) THEN
+      RAISE EXCEPTION 'R-CTB-26: la explicación del caso % no se cambia al cerrarlo', OLD.id;
+    END IF;
+    SELECT c.id INTO v_control FROM control_contable c ORDER BY c.corrido_en DESC, c.id DESC LIMIT 1;
+    -- Una billetera que coincide no deja fila; una masa y la custodia, siempre. Sin dato no es igual.
+    IF EXISTS (SELECT 1 FROM resultado_control_contable r
+                WHERE r.control_contable_id = v_control AND r.comparacion = OLD.comparacion AND r.clave = OLD.clave
+                  AND r.moneda = OLD.moneda AND r.resultado <> 'IGUAL')
+       OR (OLD.comparacion <> 'BILLETERA' AND NOT EXISTS (
+             SELECT 1 FROM resultado_control_contable r
+              WHERE r.control_contable_id = v_control AND r.comparacion = OLD.comparacion AND r.clave = OLD.clave
+                AND r.moneda = OLD.moneda)) THEN
+      RAISE EXCEPTION 'R-CTB-26: el último control todavía no da igual; el caso % no se cierra', OLD.id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_caso_contable_estado
+  BEFORE INSERT OR UPDATE ON caso_contable
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_caso_contable();
+
+-- El recorrido lo escribe la base: ningún cambio de estado queda sin su paso.
+CREATE OR REPLACE FUNCTION fn_ctb_caso_contable_paso() RETURNS trigger AS $$
+BEGIN
+  INSERT INTO paso_caso_contable (id, caso_contable_id, paso, hecho_por, nota, ocurrido_en)
+  VALUES (gen_random_uuid(), NEW.id,
+          CASE WHEN NEW.devuelto_por IS NOT NULL THEN 'DEVUELTO' ELSE NEW.estado END,
+          CASE NEW.estado WHEN 'EXPLICADO' THEN NEW.explicado_por WHEN 'CERRADO' THEN NEW.cerrado_por ELSE NEW.devuelto_por END,
+          CASE NEW.estado WHEN 'EXPLICADO' THEN NEW.explicacion ELSE NEW.motivo_devolucion END,
+          clock_timestamp());
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_caso_contable_paso
+  AFTER INSERT OR UPDATE ON caso_contable
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_caso_contable_paso();
+
+-- Lo que leen ALR-47 y ALR-48: cuántos casos siguen sin cerrar, desde cuándo, cuántas comparaciones quedaron sin dato y cuándo
+-- corrió el control. Nunca de quién ni cuánto. Una fila siempre; `ultima_corrida` vacía es que nunca corrió.
+CREATE OR REPLACE FUNCTION fn_ops_control_contable()
+RETURNS TABLE (casos_sin_cerrar INTEGER, sin_explicar INTEGER, desde TIMESTAMPTZ, sin_dato INTEGER, ultima_corrida TIMESTAMPTZ) AS $$
+  SELECT (SELECT count(*) FROM nucleo_financiero.caso_contable WHERE estado <> 'CERRADO')::integer,
+         (SELECT count(*) FROM nucleo_financiero.caso_contable WHERE estado = 'ABIERTO')::integer,
+         (SELECT min(abierto_en) FROM nucleo_financiero.caso_contable WHERE estado <> 'CERRADO'),
+         u.sin_dato, u.corrido_en
+    FROM (SELECT 1) uno LEFT JOIN LATERAL (
+      SELECT c.sin_dato, c.corrido_en FROM nucleo_financiero.control_contable c ORDER BY c.corrido_en DESC, c.id DESC LIMIT 1) u ON TRUE
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_control_contable() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_control_contable() TO rol_alarmas;
 
 -- R-CTB-10 · el movimiento y su cuenta hablan la misma moneda
 --

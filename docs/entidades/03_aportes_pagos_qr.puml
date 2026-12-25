@@ -549,6 +549,46 @@ package "Contabilidad de doble partida" {
     - detalle: List<Diferencia> <<cuenta, saldo guardado y saldo segun el mayor>>
   }
 
+  class ControlContable {
+    - id: UUID
+    - corridoEn: DateTime
+    - comparaciones: Integer
+    - distintas: Integer
+    - sinDato: Integer
+  }
+
+  class ResultadoControlContable {
+    - id: UUID
+    - comparacion: Comparacion <<MASA | BILLETERA | CUSTODIA>>
+    - clave: String
+    - segunLibro: Decimal
+    - segunOrigen: Decimal
+    - fechaOrigen: Date
+    - resultado: Resultado <<IGUAL | DISTINTO | SIN_DATO>>
+    - confirmada: Boolean
+  }
+
+  class CasoContable {
+    - id: UUID
+    - estado: EstadoCaso <<ABIERTO | EXPLICADO | CERRADO>>
+    - diferenciaAlAbrir: Decimal
+    - explicacion: String
+    + explicar(persona, texto): void
+    + devolver(otraPersona, motivo): void
+    + cerrar(otraPersona): void
+  }
+
+  class PasoCasoContable {
+    - id: UUID
+    - paso: Paso
+    - nota: String
+    - ocurridoEn: DateTime
+  }
+
+  ControlContable "1" *-- "0..*" ResultadoControlContable
+  ControlContable "1" --> "0..*" CasoContable : abre
+  CasoContable "1" *-- "1..*" PasoCasoContable
+
   class ServicioConciliacion <<Svc>> {
     --
     + procesarWebhook(payload): Pago
@@ -1056,6 +1096,58 @@ entity "control_saldo_contable" as ctrlsaldo {
   detalle : JSONB
 }
 
+entity "control_contable" as ctrlcont {
+  * id : UUID <<PK>>
+  --
+  corrido_en : TIMESTAMPTZ <<IDX>>
+  comparaciones : INTEGER
+  distintas : INTEGER
+  sin_dato : INTEGER
+}
+
+entity "resultado_control_contable" as resctrl {
+  * id : UUID <<PK>>
+  --
+  # control_contable_id : UUID <<FK, IDX>>
+  comparacion : VARCHAR(12) <<CK: MASA|BILLETERA|CUSTODIA>>
+  clave : VARCHAR(40)
+  moneda : CHAR(3)
+  segun_libro : DECIMAL(18,2)
+  segun_origen : DECIMAL(18,2) <<NULL>>
+  fecha_origen : DATE <<NULL>>
+  resultado : VARCHAR(10) <<CK: IGUAL|DISTINTO|SIN_DATO>>
+  confirmada : BOOLEAN
+}
+
+entity "caso_contable" as casocont {
+  * id : UUID <<PK>>
+  --
+  # control_contable_id : UUID <<FK, IDX>>
+  comparacion : VARCHAR(12) <<CK: MASA|BILLETERA|CUSTODIA>>
+  clave : VARCHAR(40)
+  moneda : CHAR(3)
+  diferencia_al_abrir : DECIMAL(18,2)
+  estado : VARCHAR(10) <<CK: ABIERTO|EXPLICADO|CERRADO, IDX>>
+  abierto_en : TIMESTAMPTZ
+  # explicado_por : UUID <<FK, NULL>>
+  explicado_en : TIMESTAMPTZ <<NULL>>
+  explicacion : VARCHAR(500) <<NULL>>
+  # devuelto_por : UUID <<FK, NULL>>
+  motivo_devolucion : VARCHAR(500) <<NULL>>
+  # cerrado_por : UUID <<FK, NULL>>
+  cerrado_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "paso_caso_contable" as pasocaso {
+  * id : UUID <<PK>>
+  --
+  # caso_contable_id : UUID <<FK, IDX>>
+  paso : VARCHAR(10) <<CK: ABIERTO|EXPLICADO|DEVUELTO|CERRADO>>
+  # hecho_por : UUID <<FK, NULL>>
+  nota : VARCHAR(500) <<NULL>>
+  ocurrido_en : TIMESTAMPTZ
+}
+
 entity "cierre_diario" as cierre {
   * id : UUID <<PK>>
   --
@@ -1096,6 +1188,9 @@ webh }o--o| pago : "genera"
 webh ||--o{ histwebh : "transiciona"
 asiento ||--|{ movcta : "detalla"
 cta ||--o{ movcta : "afecta"
+ctrlcont ||--o{ resctrl : "deja"
+ctrlcont ||--o{ casocont : "abre"
+casocont ||--|{ pasocaso : "recorre"
 cta |o--o{ cta : "agrupa (plan de cuentas)"
 
 note bottom of tcambio

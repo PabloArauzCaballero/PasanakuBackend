@@ -29,6 +29,26 @@ ALTER TABLE nucleo_financiero.asiento_contable
   ADD CONSTRAINT fk_asiento_contable_registrado_por
   FOREIGN KEY (registrado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE nucleo_financiero.caso_contable DROP CONSTRAINT IF EXISTS fk_caso_contable_cerrado_por;
+ALTER TABLE nucleo_financiero.caso_contable
+  ADD CONSTRAINT fk_caso_contable_cerrado_por
+  FOREIGN KEY (cerrado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE nucleo_financiero.caso_contable DROP CONSTRAINT IF EXISTS fk_caso_contable_control_contable_id;
+ALTER TABLE nucleo_financiero.caso_contable
+  ADD CONSTRAINT fk_caso_contable_control_contable_id
+  FOREIGN KEY (control_contable_id) REFERENCES nucleo_financiero.control_contable (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE nucleo_financiero.caso_contable DROP CONSTRAINT IF EXISTS fk_caso_contable_devuelto_por;
+ALTER TABLE nucleo_financiero.caso_contable
+  ADD CONSTRAINT fk_caso_contable_devuelto_por
+  FOREIGN KEY (devuelto_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE nucleo_financiero.caso_contable DROP CONSTRAINT IF EXISTS fk_caso_contable_explicado_por;
+ALTER TABLE nucleo_financiero.caso_contable
+  ADD CONSTRAINT fk_caso_contable_explicado_por
+  FOREIGN KEY (explicado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE nucleo_financiero.cierre_diario DROP CONSTRAINT IF EXISTS fk_cierre_diario_cerrado_por;
 ALTER TABLE nucleo_financiero.cierre_diario
   ADD CONSTRAINT fk_cierre_diario_cerrado_por
@@ -209,6 +229,16 @@ ALTER TABLE aportes.pago
   ADD CONSTRAINT fk_pago_registrado_por
   FOREIGN KEY (registrado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE nucleo_financiero.paso_caso_contable DROP CONSTRAINT IF EXISTS fk_paso_caso_contable_caso_contable_id;
+ALTER TABLE nucleo_financiero.paso_caso_contable
+  ADD CONSTRAINT fk_paso_caso_contable_caso_contable_id
+  FOREIGN KEY (caso_contable_id) REFERENCES nucleo_financiero.caso_contable (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE nucleo_financiero.paso_caso_contable DROP CONSTRAINT IF EXISTS fk_paso_caso_contable_hecho_por;
+ALTER TABLE nucleo_financiero.paso_caso_contable
+  ADD CONSTRAINT fk_paso_caso_contable_hecho_por
+  FOREIGN KEY (hecho_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE aportes.plan_regularizacion DROP CONSTRAINT IF EXISTS fk_plan_regularizacion_aprobado_por;
 ALTER TABLE aportes.plan_regularizacion
   ADD CONSTRAINT fk_plan_regularizacion_aprobado_por
@@ -248,6 +278,11 @@ ALTER TABLE aportes.reembolso DROP CONSTRAINT IF EXISTS fk_reembolso_solicitado_
 ALTER TABLE aportes.reembolso
   ADD CONSTRAINT fk_reembolso_solicitado_por
   FOREIGN KEY (solicitado_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE nucleo_financiero.resultado_control_contable DROP CONSTRAINT IF EXISTS fk_resultado_control_contable_control_contable_id;
+ALTER TABLE nucleo_financiero.resultado_control_contable
+  ADD CONSTRAINT fk_resultado_control_contable_control_contable_id
+  FOREIGN KEY (control_contable_id) REFERENCES nucleo_financiero.control_contable (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE aportes.webhook_pasarela DROP CONSTRAINT IF EXISTS fk_webhook_pasarela_pago_id;
 ALTER TABLE aportes.webhook_pasarela
