@@ -163,4 +163,4 @@ Entonces recibe la más reciente primero y un cursor que lleva a la anterior
 
 ## Ver también
 
-[[CU-10 Recargar saldo]] · [[CU-15 Emitir extracto y certificado de saldo]] · [[CU-24 Registrar el asiento contable de una operación]] · [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] · [[CU-51 Ejecutar el cierre diario]] · [[CU-54 Registrar un evento de riesgo operativo]] · [[CU-57 Operar un punto de atención y arquear el efectivo]] · [[CU-99 Dar de alta un proveedor de pago y enrutar el cobro]]
+[[CU-10 Recargar saldo]] · [[CU-15 Emitir extracto y certificado de saldo]] · [[CU-24 Registrar el asiento contable de una operación]] · [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] · [[CU-51 Ejecutar el cierre diario]] · [[CU-54 Registrar un evento de riesgo operativo]] · [[CU-57 Operar un punto de atención y arquear el efectivo]] · [[CU-99 Dar de alta un proveedor de pago y enrutar el cobro]] · [[CU-192 Controlar que toda operación con plata tenga su asiento]]
