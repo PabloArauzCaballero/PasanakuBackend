@@ -7,6 +7,7 @@ import '../../../dominio/cu13_cuenta_propia.dart';
 import '../../../dominio/cu13_consultar_saldo.dart';
 import '../../../proveedores/idempotencia.dart';
 import '../../../proveedores/sesion.dart';
+import 'confirmacion_de_compra.dart';
 import 'errores_de_la_tienda.dart';
 import 'mis_compras.dart';
 
@@ -25,6 +26,11 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
   static String formularioDe(String publicacionId) =>
       'cu139-comprar-$publicacionId';
 
+  /// La última evidencia, con la clave a la que está atada. Tras un corte de red se reintenta
+  /// con las dos: si la compra ya se había hecho, el servidor la devuelve sin pedir otra
+  /// confirmación. Solo en memoria.
+  ({String clave, String evidencia})? _confirmada;
+
   @override
   Future<SalidaCompra?> build() async {
     ref.watch(generacionDeSesionProvider);
@@ -34,6 +40,8 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
   Future<void> enviar({
     required String publicacionId,
     required String monto,
+    required String socioId,
+    required Future<String?> Function(LigaduraDeCompra ligadura) confirmar,
     String? sucursalId,
   }) async {
     if (state.isLoading) return;
@@ -46,6 +54,27 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
         state = AsyncError(const SinBilleteraActiva(), StackTrace.current);
         return;
       }
+      final clave = claves.claveDe(
+        formulario,
+        contenido: '$monto|${sucursalId ?? ''}',
+      );
+      final previa = _confirmada;
+      final evidencia = previa != null && previa.clave == clave
+          ? previa.evidencia
+          : await _confirmar(
+              cuentaId: cuenta.cuentaId,
+              publicacionId: publicacionId,
+              socioId: socioId,
+              monto: monto,
+              clave: clave,
+              confirmar: confirmar,
+            );
+      if (evidencia == null) {
+        // Se arrepintió: no se compró nada y la hoja sigue con lo elegido.
+        state = const AsyncData(null);
+        return;
+      }
+      _confirmada = (clave: clave, evidencia: evidencia);
       final entrada = EntradaCompra(
         publicacionId: publicacionId,
         cuentaBilleteraId: cuenta.cuentaId,
@@ -58,16 +87,14 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
           .read(dioProvider)
           .post<Map<String, dynamic>>(
             '/publicidad/compras',
-            data: {...entrada.toJson(), 'sucursalId': ?sucursalId},
-            options: Options(
-              headers: {
-                'Idempotency-Key': claves.claveDe(
-                  formulario,
-                  contenido: '$monto|${sucursalId ?? ''}',
-                ),
-              },
-            ),
+            data: {
+              ...entrada.toJson(),
+              'sucursalId': ?sucursalId,
+              'evidenciaMfa': evidencia,
+            },
+            options: Options(headers: {'Idempotency-Key': clave}),
           );
+      _confirmada = null;
       claves.cerrar(formulario);
       state = AsyncData(SalidaCompra.fromJson(r.data!));
       // La plata pasó de disponible a apartada, y hay una compra más.
@@ -76,8 +103,34 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
         ..invalidate(misComprasProvider);
     } catch (e) {
       claves.trasElFallo(formulario, e);
+      // Un rechazo cierra el intento: el próximo lleva otra clave y otra confirmación.
+      if (esRechazoDefinitivo(e)) _confirmada = null;
       state = AsyncError(errorDeLaTienda(e), StackTrace.current);
     }
+  }
+
+  /// Pregunta al servidor a qué se ata la confirmación (oferta y negocio reales) y la pide.
+  Future<String?> _confirmar({
+    required String cuentaId,
+    required String publicacionId,
+    required String socioId,
+    required String monto,
+    required String clave,
+    required Future<String?> Function(LigaduraDeCompra ligadura) confirmar,
+  }) async {
+    final r = await ref
+        .read(dioProvider)
+        .post<Map<String, dynamic>>(
+          '/billetera/compras/destino',
+          data: {'publicacionId': publicacionId, 'socioComercialId': socioId},
+        );
+    return confirmar((
+      cuentaBilleteraId: cuentaId,
+      destino: r.data!['destinoDeConfirmacion'] as String,
+      monto: monto,
+      moneda: PrecioDelCatalogoMonedaEnum.BOB.value,
+      claveIdempotencia: clave,
+    ));
   }
 }
 

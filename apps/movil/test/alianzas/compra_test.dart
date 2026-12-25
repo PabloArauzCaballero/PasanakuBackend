@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
+import 'package:aportaya_movil/pantallas/alianzas/dominio/confirmacion_de_compra.dart';
+import 'package:aportaya_movil/pantallas/alianzas/fila_de_sucursal.dart';
 import 'package:aportaya_movil/pantallas/alianzas/pantalla_publicacion.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
@@ -72,6 +74,7 @@ Future<_Contador> _montar(
   ({Dio dio, DioAdapter adaptador}) simulado, {
   bool conCuenta = true,
   List<Map<String, dynamic>> sucursales = const [],
+  PedirConfirmacion? confirmar,
 }) async {
   final (:dio, :adaptador) = simulado;
   adaptador.onGet('/publicidad/catalogo/$_pub', (s) => s.reply(200, _oferta()));
@@ -93,6 +96,12 @@ Future<_Contador> _montar(
             'trazaId': 't',
           }),
     queryParameters: {'moneda': 'BOB'},
+  );
+  responderSegun(
+    dio,
+    '/billetera/compras/destino',
+    metodo: 'POST',
+    (o) => (200, {'destinoDeConfirmacion': 'destino-sintetico'}),
   );
   final contador = _Contador();
   dio.interceptors.insert(0, contador);
@@ -121,6 +130,9 @@ Future<_Contador> _montar(
         almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
         dioProvider.overrideWithValue(dio),
         sesionProvider.overrideWithValue(sesion),
+        confirmacionDeCompraProvider.overrideWithValue(
+          confirmar ?? (_, _) async => 'evidencia-sintetica',
+        ),
       ],
       child: MaterialApp.router(
         theme: temaDesde(Tokens.claro, Brightness.light),
@@ -316,4 +328,130 @@ void main() {
       expect(find.textContaining('texto crudo'), findsNothing);
     },
   );
+
+  group('segunda confirmación (doble del componente común)', () {
+    void responder(({Dio dio, DioAdapter adaptador}) d, List<int> estados) {
+      responderSegun(
+        d.dio,
+        '/publicidad/compras',
+        metodo: 'POST',
+        (_) => switch (estados.removeAt(0)) {
+          201 => (201, _salida()),
+          422 => (422, rechazo('AP-CU13-13')),
+          final e => (e, rechazo('AP-CU139-09')),
+        },
+      );
+    }
+
+    testWidgets(
+      'correcto: se ata a cuenta, destino, importe y a la MISMA clave de la compra',
+      (t) async {
+        final d = dioSimulado();
+        responder(d, [201]);
+        final pedidas = <LigaduraDeCompra>[];
+        final contador = await _montar(
+          t,
+          d,
+          confirmar: (_, l) async {
+            pedidas.add(l);
+            return 'evidencia-1';
+          },
+        );
+        await _abrirHoja(t);
+        await t.tap(find.text('Comprar por Bs 85,00'));
+        await asentar(t);
+        final l = pedidas.single;
+        expect(
+          (l.cuentaBilleteraId, l.destino, l.monto, l.moneda),
+          (_cuenta, 'destino-sintetico', '85.00', 'BOB'),
+        );
+        expect(contador.claves.single, l.claveIdempotencia);
+        expect(contador.cuerpo?['evidenciaMfa'], 'evidencia-1');
+      },
+    );
+
+    testWidgets(
+      'límite: si se arrepiente no compra y sigue elegida la sucursal',
+      (t) async {
+        final contador = await _montar(
+          t,
+          dioSimulado(),
+          sucursales: [
+            sucursal(1),
+            sucursal(2, nombre: 'Sucursal Sur'),
+          ],
+          confirmar: (_, _) async => null,
+        );
+        await _abrirHoja(t);
+        await t.tap(
+          find.descendant(
+            of: find.byKey(const ValueKey('compra-confirmar')),
+            matching: find.text('Sucursal Sur'),
+          ),
+        );
+        await asentar(t);
+        await t.tap(find.text('Comprar por Bs 85,00'));
+        await asentar(t);
+        expect(contador.compras, 0);
+        expect(find.byKey(const ValueKey('compra-error')), findsNothing);
+        final marcada = t.widget<FilaDeSucursal>(
+          find.byWidgetPredicate(
+            (w) =>
+                w is FilaDeSucursal &&
+                !w.conHorario &&
+                w.sucursal.nombre == 'Sucursal Sur',
+          ),
+        );
+        expect(marcada.elegida, isTrue);
+      },
+    );
+
+    testWidgets(
+      'límite: tras un corte reintenta con la misma clave y evidencia, sin pedirla otra vez',
+      (t) async {
+        final d = dioSimulado();
+        responder(d, [503, 201]);
+        var veces = 0;
+        final contador = await _montar(
+          t,
+          d,
+          confirmar: (_, _) async => 'evidencia-${++veces}',
+        );
+        await _abrirHoja(t);
+        await t.tap(find.text('Comprar por Bs 85,00'));
+        await asentar(t);
+        await t.tap(find.text('Comprar por Bs 85,00'));
+        await asentar(t);
+        expect(veces, 1);
+        expect(contador.compras, 2);
+        expect(contador.claves.toSet(), hasLength(1));
+      },
+    );
+
+    testWidgets(
+      'inválido: AP-CU13-13 lo dice; el próximo intento pide otra confirmación con otra clave',
+      (t) async {
+        final d = dioSimulado();
+        responder(d, [422, 201]);
+        var veces = 0;
+        final contador = await _montar(
+          t,
+          d,
+          confirmar: (_, _) async => 'evidencia-${++veces}',
+        );
+        await _abrirHoja(t);
+        await t.tap(find.text('Comprar por Bs 85,00'));
+        await asentar(t);
+        expect(
+          find.textContaining('No se apartó nada de tu saldo'),
+          findsOneWidget,
+        );
+        await t.tap(find.text('Comprar por Bs 85,00'));
+        await asentar(t);
+        expect(veces, 2);
+        expect(contador.claves.toSet(), hasLength(2));
+        expect(contador.cuerpo?['evidenciaMfa'], 'evidencia-2');
+      },
+    );
+  });
 }

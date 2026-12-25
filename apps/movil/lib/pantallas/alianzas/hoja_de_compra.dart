@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'compra_protegida.dart';
+import 'dominio/confirmacion_de_compra.dart';
 import 'dominio/cu139_comprar_a_aliado.dart';
 import 'dominio/oferta.dart';
 import 'dominio/sucursal.dart';
@@ -50,6 +51,9 @@ class _HojaDeCompraState extends ConsumerState<HojaDeCompra> {
           publicacionId: widget.oferta.id,
           monto: widget.oferta.precio,
           sucursalId: elegida ?? sucursales.firstOrNull?.id,
+          socioId: widget.oferta.socioId,
+          confirmar: (ligadura) =>
+              ref.read(confirmacionDeCompraProvider)(context, ligadura),
         );
   }
 
