@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, output, signal } from '@angular/core'
 import { Boton } from '@aportaya/ui/boton/boton'
+import { CabeceraDeSeccion } from '@aportaya/ui/cabecera-de-seccion/cabecera-de-seccion'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { DialogoDeActo } from '../compartido/dialogo-de-acto'
 import { accionesDeRoles, solicitudesDeRol, type SalidaDeRol, type SolicitudDeRol } from '../dominio/gobierno-de-roles'
@@ -13,10 +14,10 @@ const TIPO: Readonly<Record<SolicitudDeRol['tipo'], string>> = { CREAR: 'Crear r
 @Component({
   selector: 'ap-panel-de-solicitudes-de-rol',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Boton, DialogoDeActo, EstadoDePantalla],
+  imports: [Boton, CabeceraDeSeccion, DialogoDeActo, EstadoDePantalla],
   template: `
     <section aria-labelledby="titulo-solicitudes" class="panel">
-      <h2 id="titulo-solicitudes">Pendientes de una segunda persona</h2>
+      <ap-cabecera-de-seccion idTitulo="titulo-solicitudes" icono="aprobar" titulo="Pendientes de una segunda persona" />
       <ap-estado-de-pantalla [recurso]="recurso" [vacio]="estaVacio" mensajeVacio="No hay cambios de rol esperando aprobación. Cuando alguien proponga un rol con permisos de riesgo alto o crítico, aparece acá para que otra persona lo resuelva." explicacionVacio="Nadie tiene que aprobar nada ahora. Si esperabas una solicitud, revisá que la persona haya enviado el cambio de rol." etiquetaDeCarga="Cargando solicitudes" (reintentar)="recurso.reload()">
         <ul class="lista">
           @for (s of solicitudes(); track s.id) {
@@ -43,7 +44,6 @@ const TIPO: Readonly<Record<SolicitudDeRol['tipo'], string>> = { CREAR: 'Crear r
   `,
   styles: `
     .panel { display: grid; gap: var(--s3); }
-    h2 { margin: 0; font: var(--t-titulo-3); }
     .lista { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
     li { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; justify-content: space-between; padding: var(--s3); border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sombra-1); }
     .que { display: grid; gap: var(--s1); min-width: 0; }
