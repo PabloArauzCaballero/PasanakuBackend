@@ -153,7 +153,11 @@ class SegregacionDeFuncionesTest {
                     "PAGO_SIMULAR",
                     "INVERSIONES_PROCESAR",
                     "INVERSIONES_SINCRONIZAR",
-                    "GRUPO_ADMINISTRADOR_SUSTITUIR"));
+                    "GRUPO_ADMINISTRADOR_SUSTITUIR",
+                    // Las segundas personas de tres de las de arriba (R-TAR-31, R-INV-20, R-GRP-23).
+                    "PROVEEDOR_PAGO_ACTIVAR",
+                    "INVERSIONES_APROBAR",
+                    "GRUPO_SUSTITUCION_APROBAR"));
 
     @ParameterizedTest(name = "D6 · {0} hereda los permisos de {1}")
     @CsvSource({

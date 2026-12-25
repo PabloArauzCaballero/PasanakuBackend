@@ -51,8 +51,10 @@ sin-pantalla POST /erp/presupuestos/{presupuestoId}/aprobacion
 sin-pantalla POST /erp/terceros
 sin-pantalla POST /facturas
 sin-pantalla POST /grupos/{grupoId}/administrador/sustitucion
+sin-pantalla POST /grupos/{grupoId}/administrador/sustitucion/{pedidoId}/aprobacion
 sin-pantalla POST /identidad/medidas-cuenta/{expedienteId}/notificacion
 sin-pantalla POST /incumplimientos/{expedienteId}/descargo/apelacion/resolucion
+sin-pantalla POST /inversiones/corridas/{corridaId}/aprobacion
 sin-pantalla POST /inversiones/devengos
 sin-pantalla POST /inversiones/instrucciones/reintento
 sin-pantalla POST /inversiones/productos/sincronizacion
@@ -62,6 +64,7 @@ sin-pantalla POST /notificaciones/avisos-internos
 sin-pantalla POST /organizadores/sanciones/{sancionId}/resolucion
 sin-pantalla POST /organizadores/{organizadorId}/sanciones
 sin-pantalla POST /pagos/proveedores
+sin-pantalla POST /pagos/proveedores/{proveedorId}/activacion
 sin-pantalla POST /pagos/reembolsos/{reembolsoId}/aprobacion
 sin-pantalla POST /pagos/{pagoId}/disputas
 sin-pantalla POST /publicidad/piezas-creativas
