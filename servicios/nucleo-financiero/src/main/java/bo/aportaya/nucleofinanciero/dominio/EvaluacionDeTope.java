@@ -57,8 +57,8 @@ public final class EvaluacionDeTope {
                     return new Resultado(
                             false,
                             topes,
-                            "Supera el limite " + tope.concepto() + " por " + tope.ventana() + ": queda "
-                                    + tope.disponible() + ".",
+                            // Sin el importe: este texto va a la bitacora y al evento.
+                            "Supera el limite " + tope.concepto() + " por " + tope.ventana() + ".",
                             Optional.of(loQueQueda(topes, monto.moneda())));
                 }
             }

@@ -59,11 +59,15 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.23.0
+  version: 3.38.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    3.38.0 (2026-12-25) · ADITIVO. AP-CU40-02 (supera un limite) dice en `detalle` cuanto se puede todavia: `disponible`, cadena con dos
+    decimales, y `moneda`. Es el menor entre las ventanas; "0.00" si ya se uso todo. Solo lo recibe quien pidio la operacion, sobre
+    su propio limite. El importe deja de venir en `mensaje`.
 
     3.23.0 (2026-12-25) · TRANSFERIR DICE POR QUE NO SE PUDO. Aditivo: no cambia ningun campo. `transferirSaldo` y
     `consultarDestinoDeTransferencia` responden AP-CU12-21 cuando el alias es de quien transfiere. `transferirSaldo` responde AP-CU12-22
