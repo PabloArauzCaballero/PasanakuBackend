@@ -71,6 +71,10 @@ final class SobreDeEvento {
         return java.util.Optional.of(nodo.asText());
     }
 
+    boolean trae(String campo) {
+        return cuerpo.hasNonNull(campo);
+    }
+
     /** Los elementos de un campo-lista; vacio si el evento no lo trae (eventos anteriores al campo). */
     java.util.List<JsonNode> lista(String campo) {
         JsonNode nodo = cuerpo.get(campo);

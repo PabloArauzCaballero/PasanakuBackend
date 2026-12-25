@@ -1,0 +1,62 @@
+{
+  "productor": "grupos",
+  "consumidor": "nucleo-financiero",
+  "version": 1,
+  "estado": "VIGENTE desde 2026-12-25 (E11, CU-215)",
+  "descripcion": "Un grupo termino: nucleo-financiero reparte lo que quedo en su billetera. Primero completa las bolsas que salieron cortas (porque alguien se fue y dejo de aportar) y despues devuelve lo aportado a quien se retiro. Cuanto salio por cada entrega y cuanto aporto cada persona NO viaja: nucleo-financiero lo lee de su libro. Lo emite grupos por el outbox, una vez por grupo.",
+  "topico": "aportaya.grupos.reparto_del_cierre",
+  "tipo": "grupos.reparto_del_cierre",
+  "agregado": "grupo",
+  "cabeceras": [
+    "event_id",
+    "correlation_id"
+  ],
+  "campos": {
+    "grupoId": "uuid del grupo que termino",
+    "moneda": "ISO-4217 del grupo",
+    "bolsa": "decimal exacto como cadena: lo que recibe un turno cuando aportan todos",
+    "turnos": "los turnos cobrados: turnoId, numero (entero desde 1), entregaId, participanteId y usuarioId de quien lo cobro",
+    "retirados": "quien se fue con plata a favor, en el orden en que se fue: solicitudId, participanteId, usuarioId y maximo (lo calculado al irse, neto de su deuda; decimal como cadena)"
+  },
+  "consumidorExige": [
+    "grupoId",
+    "moneda",
+    "bolsa",
+    "turnos",
+    "retirados"
+  ],
+  "ejemplo": {
+    "grupoId": "e2150000-0000-4000-8000-000000000001",
+    "moneda": "BOB",
+    "bolsa": "300.00",
+    "turnos": [
+      {
+        "turnoId": "e2150000-0000-4000-8000-000000000011",
+        "numero": 1,
+        "entregaId": "e2150000-0000-4000-8000-000000000021",
+        "participanteId": "e2150000-0000-4000-8000-000000000031",
+        "usuarioId": "e2150000-0000-4000-8000-000000000041"
+      },
+      {
+        "turnoId": "e2150000-0000-4000-8000-000000000012",
+        "numero": 2,
+        "entregaId": "e2150000-0000-4000-8000-000000000022",
+        "participanteId": "e2150000-0000-4000-8000-000000000032",
+        "usuarioId": "e2150000-0000-4000-8000-000000000042"
+      }
+    ],
+    "retirados": [
+      {
+        "solicitudId": "e2150000-0000-4000-8000-000000000051",
+        "participanteId": "e2150000-0000-4000-8000-000000000033",
+        "usuarioId": "e2150000-0000-4000-8000-000000000043",
+        "maximo": "100.00"
+      }
+    ]
+  },
+  "garantias": [
+    "puede llegar mas de una vez: hay un solo pago por entrega y uno por retiro",
+    "puede llegar antes que el asiento de una entrega: se rechaza sin marcarlo y el reintento lo aplica; contarla como cero pagaria la bolsa dos veces",
+    "maximo es un tope: se paga lo menor entre el y lo que dice el libro"
+  ]
+}

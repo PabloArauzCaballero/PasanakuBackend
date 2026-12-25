@@ -83,9 +83,14 @@ abstract class BaseDeCicloCompleto extends BaseDeInicio {
         dslFixtura.execute("UPDATE grupos.periodo SET estado = 'ABIERTO' WHERE id = ?", t.periodoId());
     }
 
+    /** La entrega de un turno: siempre la misma, como en {@code entregas}. */
+    protected static UUID entregaDe(Turno t) {
+        return UUID.nameUUIDFromBytes(("entrega" + t.id()).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
     protected Resultado entregar(UUID grupo, Turno t, UUID evento) {
-        return comoServicio(() -> marcar.procesar(
-                new TurnoEntregado(evento, UUID.randomUUID(), grupo, t.periodoId(), t.id(), t.participanteId())));
+        return comoServicio(() -> marcar.procesar(new TurnoEntregado(
+                evento, UUID.randomUUID(), grupo, t.periodoId(), t.id(), t.participanteId(), entregaDe(t))));
     }
 
     protected List<UUID> cerrar() {

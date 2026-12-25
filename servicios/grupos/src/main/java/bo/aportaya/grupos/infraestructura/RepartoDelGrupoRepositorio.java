@@ -1,0 +1,80 @@
+package bo.aportaya.grupos.infraestructura;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
+import org.jooq.DSLContext;
+import org.springframework.stereotype.Component;
+
+/** Lo que {@code grupos} sabe de un grupo que termino y hace falta para repartir lo que quedo (CU-215). */
+@Component
+public class RepartoDelGrupoRepositorio {
+
+    /** {@code bolsa}: lo que recibe un turno cuando aportan todos, una cuota por cada periodo del grupo. */
+    public record Terminado(UUID grupoId, BigDecimal bolsa, String moneda) {}
+
+    public record TurnoCobrado(UUID turnoId, int numero, UUID entregaId, UUID participanteId, UUID usuarioId) {}
+
+    /** {@code maximo}: lo que se calculo al irse, neto de lo que debia. */
+    public record Retirado(UUID solicitudId, UUID participanteId, UUID usuarioId, BigDecimal maximo) {}
+
+    /**
+     * Los grupos {@code FINALIZADO} de los que nunca salio el aviso, tambien los que terminaron antes de que existiera. Tomados:
+     * otra replica sigue con los que quedan.
+     */
+    public List<Terminado> sinAvisar(DSLContext dsl, String tipoDeEvento, int limite) {
+        return dsl.fetch(
+                        """
+                        SELECT g.id, g.monto_aporte * g.num_periodos AS bolsa, g.moneda FROM grupos.grupo g
+                         WHERE g.estado = 'FINALIZADO'
+                           AND NOT EXISTS (SELECT 1 FROM grupos.evento_dominio e
+                                            WHERE e.agregado_id = g.id AND e.tipo = ?)
+                         ORDER BY g.id
+                         LIMIT ?
+                         FOR UPDATE OF g SKIP LOCKED
+                        """,
+                        tipoDeEvento,
+                        limite)
+                .map(f -> new Terminado(
+                        f.get("id", UUID.class),
+                        f.get("bolsa", BigDecimal.class),
+                        f.get("moneda", String.class).trim()));
+    }
+
+    /** Los que se cobraron y se sabe con que entrega. Uno sin ese dato no se informa: no hay con que comparar. */
+    public List<TurnoCobrado> cobrados(DSLContext dsl, UUID grupoId) {
+        return dsl.fetch(
+                        """
+                        SELECT t.id, t.orden_asignado, t.entrega_id, p.id AS participante, p.usuario_id
+                          FROM grupos.turno t JOIN grupos.participante p ON p.id = t.cobrado_por
+                         WHERE t.grupo_id = ? AND t.estado = 'COBRADO' AND t.entrega_id IS NOT NULL
+                         ORDER BY t.orden_asignado
+                        """,
+                        grupoId)
+                .map(f -> new TurnoCobrado(
+                        f.get("id", UUID.class),
+                        f.get("orden_asignado", Integer.class),
+                        f.get("entrega_id", UUID.class),
+                        f.get("participante", UUID.class),
+                        f.get("usuario_id", UUID.class)));
+    }
+
+    /** Quienes se fueron con plata a favor, en el orden en que se fueron. Quien termino cobrando su turno no. */
+    public List<Retirado> retirados(DSLContext dsl, UUID grupoId) {
+        return dsl.fetch(
+                        """
+                        SELECT s.id, s.participante_id, p.usuario_id, s.liquidacion_calculada
+                          FROM grupos.solicitud_retiro s JOIN grupos.participante p ON p.id = s.participante_id
+                         WHERE p.grupo_id = ? AND s.posicion = 'ACREEDORA' AND s.liquidacion_calculada > 0
+                           AND s.estado IN ('PENDIENTE', 'APROBADA') AND p.estado = 'RETIRADO'
+                           AND NOT EXISTS (SELECT 1 FROM grupos.turno t WHERE t.cobrado_por = p.id AND t.estado = 'COBRADO')
+                         ORDER BY s.solicitado_en, s.id
+                        """,
+                        grupoId)
+                .map(f -> new Retirado(
+                        f.get("id", UUID.class),
+                        f.get("participante_id", UUID.class),
+                        f.get("usuario_id", UUID.class),
+                        f.get("liquidacion_calculada", BigDecimal.class)));
+    }
+}

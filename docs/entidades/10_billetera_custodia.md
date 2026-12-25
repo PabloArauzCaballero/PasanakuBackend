@@ -301,6 +301,21 @@ inmediatamente hacia una cuenta recién agregada.
 
 ---
 
+### `RepartoDelCierre` / `reparto_del_cierre`
+
+**Qué es.** Un pago que corresponde al terminar un grupo: completar una bolsa que salió corta o devolverle lo aportado a quien se retiró.
+
+**Para qué sirve (negocio).** Cuando alguien se va a mitad de ciclo, el turno que sigue cobra de menos y la plata de su propio turno queda
+en el grupo. Esta tabla dice a quién le toca cada peso y si ya lo recibió.
+
+**Por qué debe existir.** Si la plata no alcanza, el pago tiene que quedar a la vista y nunca figurar hecho. Sin la fila, lo que falta pagar
+no está escrito en ningún lado.
+
+**A nivel de sistema.** Una fila por turno y otra por retiro (`R-BIL-41`). `PAGADO` exige su transacción. El importe sale del libro propio,
+no del aviso. No se borra.
+
+---
+
 ### `OrdenRecarga` / `orden_recarga` y `OrdenRetiro` / `orden_retiro`
 
 **Qué son.** El *cash-in* y el *cash-out*: los dos puntos donde el dinero cruza la

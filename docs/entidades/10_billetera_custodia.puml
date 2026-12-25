@@ -833,6 +833,24 @@ entity "orden_retiro" as oretiro {
   pagada_en : TIMESTAMPTZ <<NULL>>
 }
 
+entity "reparto_del_cierre" as repcierre {
+  * id : UUID <<PK>>
+  --
+  grupo_id : UUID <<IDX, polimorfica>>
+  tipo : VARCHAR(20) <<CK>>
+  referencia_id : UUID <<polimorfica>>
+  participante_id : UUID <<polimorfica>>
+  usuario_id : UUID <<IDX, polimorfica>>
+  orden : INTEGER
+  monto : DECIMAL(14,2) <<CK: > 0>>
+  moneda : CHAR(3)
+  estado : VARCHAR(15) <<CK, IDX>>
+  motivo_espera : VARCHAR(40) <<NULL>>
+  # transaccion_id : UUID <<FK, NULL>>
+  creado_en : TIMESTAMPTZ
+  pagado_en : TIMESTAMPTZ <<NULL>>
+}
+
 entity "transferencia_p2p" as p2p {
   * id : UUID <<PK>>
   --

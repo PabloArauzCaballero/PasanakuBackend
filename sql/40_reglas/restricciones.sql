@@ -3809,6 +3809,27 @@ DROP POLICY IF EXISTS pol_reverso_sin_recargo_alta ON reverso_sin_recargo;
 CREATE POLICY pol_reverso_sin_recargo_alta ON reverso_sin_recargo
   FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
 
+-- R-BIL-41 · el reparto al terminar el grupo (CU-215)
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reparto_del_cierre_referencia
+  ON reparto_del_cierre (tipo, referencia_id);
+ALTER TABLE reparto_del_cierre DROP CONSTRAINT IF EXISTS ck_reparto_del_cierre_pagado;
+ALTER TABLE reparto_del_cierre
+  ADD CONSTRAINT ck_reparto_del_cierre_pagado CHECK (
+    (estado = 'PAGADO') = (transaccion_id IS NOT NULL AND pagado_en IS NOT NULL)
+    AND (estado = 'PENDIENTE' OR motivo_espera IS NULL)
+  );
+ALTER TABLE reparto_del_cierre ENABLE ROW LEVEL SECURITY;
+ALTER TABLE reparto_del_cierre FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_reparto_del_cierre_lectura ON reparto_del_cierre;
+CREATE POLICY pol_reparto_del_cierre_lectura ON reparto_del_cierre
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema() OR usuario_id = fn_seg_usuario_actual());
+DROP POLICY IF EXISTS pol_reparto_del_cierre_alta ON reparto_del_cierre;
+CREATE POLICY pol_reparto_del_cierre_alta ON reparto_del_cierre
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_reparto_del_cierre_pago ON reparto_del_cierre;
+CREATE POLICY pol_reparto_del_cierre_pago ON reparto_del_cierre
+  FOR UPDATE TO rol_aplicacion USING (fn_seg_es_sistema()) WITH CHECK (fn_seg_es_sistema());
+
 -- R-GAR-16 · el descargo y su expediente (REV1-R3-03, regla 91.4). Las tres tablas hijas del expediente no tenían RLS:
 -- con svc_garantia y el contexto del imputado se podía `UPDATE descargo_participante SET estado = 'ACEPTADO'` (se
 -- auto-absolvía) y leer los descargos de todos los expedientes. Que «no se resuelve a sí mismo» viviera en un `if` del

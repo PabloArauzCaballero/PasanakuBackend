@@ -229,6 +229,11 @@ ALTER TABLE nucleo_financiero.regla_antifraude
   ADD CONSTRAINT fk_regla_antifraude_aprobada_por
   FOREIGN KEY (aprobada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE nucleo_financiero.reparto_del_cierre DROP CONSTRAINT IF EXISTS fk_reparto_del_cierre_transaccion_id;
+ALTER TABLE nucleo_financiero.reparto_del_cierre
+  ADD CONSTRAINT fk_reparto_del_cierre_transaccion_id
+  FOREIGN KEY (transaccion_id) REFERENCES nucleo_financiero.transaccion_billetera (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE nucleo_financiero.respuesta_idempotente DROP CONSTRAINT IF EXISTS fk_respuesta_idempotente_usuario_id;
 ALTER TABLE nucleo_financiero.respuesta_idempotente
   ADD CONSTRAINT fk_respuesta_idempotente_usuario_id

@@ -183,8 +183,16 @@ Entonces grupos contesta que de nadie, y con dueño lo nombra
 Dado quien se retiró y terminó cobrando su turno
 Cuando el grupo termina
 Entonces no se le anuncia además la devolución
+
+Dado un grupo que termina con alguien retirado
+Cuando corre el aviso del reparto
+Entonces sale una sola vez, con la bolsa completa, los turnos cobrados y quien se fue
+
+Dado un grupo que termina sin que nadie se vaya
+Cuando corre el aviso del reparto
+Entonces no lleva retirados
 ```
 
 ## Ver también
 
-[[CU-29 Devolver los aportes del fondo de garantía]] · [[CU-64 Traspasar un cupo]] · [[CU-66 Reemplazar a un participante moroso]] · [[CU-67 Disolver el grupo anticipadamente]]
+[[CU-29 Devolver los aportes del fondo de garantía]] · [[CU-64 Traspasar un cupo]] · [[CU-66 Reemplazar a un participante moroso]] · [[CU-67 Disolver el grupo anticipadamente]] · [[CU-215 Repartir lo que queda al terminar el grupo]]

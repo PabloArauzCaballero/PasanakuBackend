@@ -487,6 +487,7 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
 | R-BIL-37 | La comisión de Pasanaku en una orden de cobro es una línea aparte dentro del mismo QR: nunca negativa, nunca toda la orden (la cuota al pozo, `monto_exacto - monto_comision`, queda positiva: no sale del pozo) y, si es mayor que cero, trae la cotización de `tarifas` que la fijó | RN-18 · D21 (comisión única, sin descuentos ni exenciones, nunca del pozo) · regla 91.1 | [[CU-21 Cobrar el aporte del período]] |
 | R-BIL-38 | La retención de un retiro la cierra solo su orden: liberada únicamente si la orden está RECHAZADA, ejecutada únicamente si está PAGADA, y no vence mientras la orden esté viva | Nada del retiro se libera ni se gasta dos veces (F1.L4.M21, regla 91.1.5) | [[CU-13 Retener y liberar saldo]] |
 | R-BIL-39 | Un rescate de inversión dice de qué orden sale y nunca acredita más que el capital de esa orden que todavía está en la custodia, contando los reversos | El rescate de una persona no se paga con capital de otra | [[CU-125 Liquidar el rescate y acreditar al titular]] |
+| R-BIL-41 | Al terminar un grupo hay un solo pago por turno y uno por retiro; figura pagado únicamente con su transacción, y cada persona ve solo los suyos | Nadie cobra dos veces ni figura pagado sin estarlo (CU-215) | [[CU-215 Repartir lo que queda al terminar el grupo]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -3803,6 +3804,23 @@ CREATE POLICY pol_reverso_sin_recargo_lectura ON reverso_sin_recargo
   FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema());
 CREATE POLICY pol_reverso_sin_recargo_alta ON reverso_sin_recargo
   FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
+-- R-BIL-41 · el reparto al terminar el grupo (CU-215)
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reparto_del_cierre_referencia
+  ON reparto_del_cierre (tipo, referencia_id);
+ALTER TABLE reparto_del_cierre
+  ADD CONSTRAINT ck_reparto_del_cierre_pagado CHECK (
+    (estado = 'PAGADO') = (transaccion_id IS NOT NULL AND pagado_en IS NOT NULL)
+    AND (estado = 'PENDIENTE' OR motivo_espera IS NULL)
+  );
+ALTER TABLE reparto_del_cierre ENABLE ROW LEVEL SECURITY;
+ALTER TABLE reparto_del_cierre FORCE ROW LEVEL SECURITY;
+CREATE POLICY pol_reparto_del_cierre_lectura ON reparto_del_cierre
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema() OR usuario_id = fn_seg_usuario_actual());
+CREATE POLICY pol_reparto_del_cierre_alta ON reparto_del_cierre
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+CREATE POLICY pol_reparto_del_cierre_pago ON reparto_del_cierre
+  FOR UPDATE TO rol_aplicacion USING (fn_seg_es_sistema()) WITH CHECK (fn_seg_es_sistema());
 
 -- R-GAR-16 · el descargo y su expediente (REV1-R3-03, regla 91.4). Las tres tablas hijas del expediente no tenían RLS:
 -- con svc_garantia y el contexto del imputado se podía `UPDATE descargo_participante SET estado = 'ACEPTADO'` (se
