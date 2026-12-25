@@ -1,9 +1,8 @@
-> **AVANCE: 7 / 9 — 77,8 %.**
+> **AVANCE: 8 / 9 — 88,9 %.**
 
 # Reporte — Un servicio nuevo no pierde los eventos publicados mientras estaba apagado (E12 · 4)
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225-h3` · Peldaño: `REGRESSION_VERIFIED` en `auditoria`, `entregas`, `publicidad` y `transparencia`; `garantia`, sin cambios
-- **El control de CI queda en rojo por `garantia` a propósito**: esta rama no se integra hasta que esté el arreglo de E6.
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225-h3` · Peldaño: `REGRESSION_VERIFIED` en los cinco servicios
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -15,6 +14,7 @@
 | H1.S2.M4 | Escrito qué pasa en TEST y en producción | `docs/operacion/kafka-down.md` | PASS |
 | H1.S2.M5 | Regresión de los servicios de la rama | ver Evidencia | PASS |
 | H1.S2.M7 | Un aviso viejo de un período ya entregado a mano no paga otra vez, tampoco con la orden en camino | `integrationTest --tests *AvisoViejoTest` | PASS, 2 pruebas |
+| H1.S2.M6 | `garantia` procesa al encenderse los recargos y el reverso publicados con el servicio apagado, en cualquier orden, con el arreglo de #1002 | `ArranqueConEventosPreviosTest` | PASS |
 
 ## A medias
 ninguna
@@ -23,7 +23,6 @@ ninguna
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H1.S1.M2 | DESCARTADO: lo hace E6 | — |
-| H1.S2.M6 | BLOQUEADO | Que #1002 (E6) entre en `dev`. El cambio y su prueba ya están escritos: sobre la punta f195e4bfe de E6, con Kafka y base reales, pasaron 3 de 3 |
 
 ## Evidencia
 ```text
@@ -32,6 +31,7 @@ entregas         475 0 0 0
 transparencia    348 0 0 0
 publicidad       514 0 0 0
 auditoria        309 0 0 0
+garantia         451 0 0 0   (con #1002 integrado)
 notificaciones   396 0 0 0
 identidad        1018 0 0 0
 comun-pruebas    check → BUILD SUCCESSFUL (con los dos barridos corregidos)

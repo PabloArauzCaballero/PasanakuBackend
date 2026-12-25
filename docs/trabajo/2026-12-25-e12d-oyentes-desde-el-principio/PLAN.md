@@ -32,22 +32,22 @@
 ## H1 — Encender por primera vez no pierde ni repite nada
 **CA:** Dado un evento publicado con el oyente apagado, cuando el servicio se enciende con un grupo nuevo, entonces lo procesa una vez.
 **DoD:** una prueba por servicio, roja antes y verde después; regresión de los cinco; control de CI en verde.
-**Estado:** A MEDIAS (falta H1.S2.M6)
+**Estado:** HECHO
 
 ### H1.S1 — El fondo de garantía no depende del orden
-**CA:** recargo y su reverso dejan el fondo igual en cualquier orden. **DoD:** `CUIngresoAlFondoTest`. **Estado:** A MEDIAS (falta H1.S2.M6)
+**CA:** recargo y su reverso dejan el fondo igual en cualquier orden. **DoD:** `CUIngresoAlFondoTest`. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Prueba del reverso antes que el recargo | roja hoy | `integrationTest --tests CUIngresoAlFondoTest` → rojo | HECHO |
 | H1.S1.M2 | Marca por transacción compartida por los dos oyentes | el saldo no cambia, también a la vez | el mismo → verde | DESCARTADO: lo hace E6 (decisión de la orquestadora) |
 
 ### H1.S2 — Leer desde el principio
-**CA:** los cinco servicios procesan lo anterior. **DoD:** la tabla. **Estado:** A MEDIAS (falta H1.S2.M6)
+**CA:** los cinco servicios procesan lo anterior. **DoD:** la tabla. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | Una prueba por servicio con Kafka real | las cinco rojas hoy | `integrationTest --tests Arranque*EventosPrevios*` → rojo | HECHO |
 | H1.S2.M2 | `auto-offset-reset: earliest` en los cuatro sin dependencia | las cuatro verdes | el mismo → verde | HECHO |
-| H1.S2.M6 | Lo mismo en `garantia` | su prueba en verde sobre el arreglo de E6 | el mismo → verde | BLOQUEADO: espera a que el `-h4` de E6 entre en `dev` |
+| H1.S2.M6 | Lo mismo en `garantia` | su prueba en verde sobre el arreglo de E6 | el mismo → verde | HECHO |
 | H1.S2.M7 | Aviso viejo de un período ya entregado a mano (pedido de R3) | no nace otra orden | `integrationTest --tests *AvisoViejoTest` → verde | HECHO |
 | H1.S2.M3 | Control de CI | un servicio con oyente y sin el valor es rojo | `test_listar_topicos.py` con y sin el valor | HECHO |
 | H1.S2.M4 | Qué pasa en TEST y producción | escrito para quien opera | sección en `docs/operacion/kafka-down.md` y REPORTE | HECHO |
@@ -66,4 +66,4 @@ SIMULACION-65: aceptado|limite|invalido, sobre H1.S2.M6.
 - **Aceptado:** recargo y después reverso. **Límite:** reverso primero; los dos a la vez, 25 pares. **Inválido:** otra moneda y
   grupo sin fondo, que se rechazan; el mismo hecho repetido o republicado con otro id, que no suma. `CUIngresoAlFondoTest`, en verde.
 - **Con el doble**, la prueba de encendido de `garantia` pasó. **Con el arreglo real** de E6 (#1002, f195e4bfe) también: 3 de 3.
-- **Sigue `BLOQUEADO`** solo el paso de integrarlo: `garantia` no pasa a `earliest` antes de que #1002 esté en `dev`.
+- **Integrado:** #1002 ya está en `dev` y `garantia` lee desde el principio.
