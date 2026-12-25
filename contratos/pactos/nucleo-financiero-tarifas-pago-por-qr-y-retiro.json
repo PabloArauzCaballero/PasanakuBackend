@@ -35,6 +35,10 @@
         "estado": 201,
         "ejemplo": {
           "cotizacionId": "d5100000-0000-4000-8000-0000000000b3",
+          "montoBase": {
+            "monto": "120.00",
+            "moneda": "BOB"
+          },
           "montoComision": {
             "monto": "5.31",
             "moneda": "BOB"
@@ -88,6 +92,10 @@
         "estado": 201,
         "ejemplo": {
           "cotizacionId": "d5100000-0000-4000-8000-0000000000c3",
+          "montoBase": {
+            "monto": "100.00",
+            "moneda": "BOB"
+          },
           "montoComision": {
             "monto": "2.65",
             "moneda": "BOB"
