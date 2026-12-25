@@ -50,10 +50,14 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.1.1
+  version: 3.11.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.11.0 (2026-12-25) · EL LIBRO SE CONTROLA SOLO (CU-230). Rutas nuevas: `verControlContable`, `listarCasosContables`,
+    `explicarCasoContable`, `devolverCasoContable` y `cerrarCasoContable`. No cambia ninguna anterior. Numero provisorio.
 
 
     3.1.1 (2026-12-25) · CORRECCION. `SalidaRetiro.estado` suma EN_PROCESO y REVERSADA: repetir con la misma clave un retiro que
@@ -1524,6 +1528,144 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /contabilidad/control-diario:
+    get:
+      operationId: verControlContable               # CU-230
+      summary: El ultimo control del libro contra las billeteras y el banco
+      description: >-
+        Que comparo, que dio y que diferencias siguen. SIN_DATO es que falta con que comparar y no cuenta como igual. Las
+        diferencias van primero. Sin `control`, nunca corrio. La lectura deja rastro. Exige AUDITORIA_LEER o CONTABILIDAD.
+      responses:
+        '200':
+          description: El ultimo control, si alguna vez corrio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaControlContable' }
+        '403':
+          description: Sin AUDITORIA_LEER ni CONTABILIDAD
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/casos:
+    get:
+      operationId: listarCasosContables               # CU-230
+      summary: Los casos de diferencia contable, del mas nuevo al mas viejo
+      description: >-
+        Cada caso con su recorrido. Cursor (abiertoEn, casoId) descendente. La lectura deja rastro. Exige AUDITORIA_LEER o
+        CONTABILIDAD.
+      parameters:
+        - { name: soloSinCerrar, in: query, required: false, schema: { type: boolean, default: false } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: antesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: antesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay casos)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeCasosContables' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU230-05 CURSOR_INCOMPLETO
+        '403':
+          description: Sin AUDITORIA_LEER ni CONTABILIDAD
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/casos/{casoId}/explicacion:
+    post:
+      operationId: explicarCasoContable
+      summary: Explicar que paso
+      description: >-
+        El caso tiene que estar ABIERTO. Exige el rol CONTABILIDAD o TESORERIA.
+      parameters:
+        - { name: casoId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaExplicacionDeCaso' }
+      responses:
+        '204':
+          description: Hecho
+        '404':
+          description: AP-CU230-01 CASO_INEXISTENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU230-02 EL_CASO_YA_CAMBIO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin el rol CONTABILIDAD ni TESORERIA
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/casos/{casoId}/devolucion:
+    post:
+      operationId: devolverCasoContable
+      summary: Devolver la explicacion con un motivo
+      description: >-
+        El caso vuelve a ABIERTO y la explicacion anterior queda en su recorrido. Lo hace otra persona. Exige el rol CONTABILIDAD.
+      parameters:
+        - { name: casoId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDevolucionDeCaso' }
+      responses:
+        '204':
+          description: Hecho
+        '404':
+          description: AP-CU230-01 CASO_INEXISTENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU230-02 EL_CASO_YA_CAMBIO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU230-03 ES_LA_MISMA_PERSONA
+        '403':
+          description: Sin el rol CONTABILIDAD
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /contabilidad/casos/{casoId}/cierre:
+    post:
+      operationId: cerrarCasoContable
+      summary: Cerrar un caso explicado
+      description: >-
+        Lo hace otra persona, y solo si el ultimo control ya da igual. Exige el rol CONTABILIDAD.
+      parameters:
+        - { name: casoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204':
+          description: Hecho
+        '404':
+          description: AP-CU230-01 CASO_INEXISTENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU230-02 EL_CASO_YA_CAMBIO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU230-03 ES_LA_MISMA_PERSONA · AP-CU230-04 LA_DIFERENCIA_SIGUE
+        '403':
+          description: Sin el rol CONTABILIDAD
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /contabilidad/reversos:
     get:
       operationId: listarReversos             # CU-14 (backoffice carril A · H8)
@@ -2782,6 +2924,81 @@ components:
       properties:
         items: { type: array, items: { $ref: '#/components/schemas/AsientoDelMayor' } }
         proximoAntesDeNumero: { type: integer, format: int64 }
+    ComparacionContable:
+      type: string
+      enum: [MASA, BILLETERA, CUSTODIA]
+      description: MASA es una cuenta del libro contra la suma de sus billeteras; CUSTODIA, el libro contra el banco
+    SalidaControlContable:
+      type: object
+      additionalProperties: false
+      properties:
+        control: { $ref: '#/components/schemas/ControlContable' }
+    ControlContable:
+      type: object
+      additionalProperties: false
+      required: [corridoEn, comparaciones, distintas, sinDato, resultados]
+      properties:
+        corridoEn: { type: string, format: date-time }
+        comparaciones: { type: integer }
+        distintas: { type: integer }
+        sinDato: { type: integer }
+        resultados: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/ResultadoDeComparacion' } }
+    ResultadoDeComparacion:
+      type: object
+      additionalProperties: false
+      required: [comparacion, clave, moneda, segunLibro, resultado, confirmada]
+      properties:
+        comparacion: { $ref: '#/components/schemas/ComparacionContable' }
+        clave: { type: string, maxLength: 40, description: La masa o el identificador de la billetera o BANCO }
+        moneda: { type: string, enum: [BOB, USD] }
+        segunLibro: { type: string, pattern: '^-?\d+\.\d{2}$' }
+        segunOrigen: { type: string, pattern: '^-?\d+\.\d{2}$', description: Ausente si no hay con que comparar }
+        fechaDelOrigen: { type: string, format: date, description: El dia de la conciliacion con el banco }
+        resultado: { type: string, enum: [IGUAL, DISTINTO, SIN_DATO] }
+        confirmada: { type: boolean, description: La diferencia ya estaba en la corrida anterior }
+    CasoContable:
+      type: object
+      additionalProperties: false
+      required: [casoId, comparacion, clave, moneda, diferenciaAlAbrir, estado, abiertoEn, pasos]
+      properties:
+        casoId: { type: string, format: uuid }
+        comparacion: { $ref: '#/components/schemas/ComparacionContable' }
+        clave: { type: string, maxLength: 40 }
+        moneda: { type: string, enum: [BOB, USD] }
+        diferenciaAlAbrir: { type: string, pattern: '^-?\d+\.\d{2}$', description: Lo que dice el libro menos lo que dice el otro lado }
+        estado: { type: string, enum: [ABIERTO, EXPLICADO, CERRADO] }
+        abiertoEn: { type: string, format: date-time }
+        explicadoPor: { type: string, format: uuid }
+        pasos: { type: array, items: { $ref: '#/components/schemas/PasoDeCasoContable' } }
+    PasoDeCasoContable:
+      type: object
+      additionalProperties: false
+      required: [paso, ocurridoEn]
+      properties:
+        paso: { type: string, enum: [ABIERTO, EXPLICADO, DEVUELTO, CERRADO] }
+        hechoPor: { type: string, format: uuid, description: Ausente si lo abrio el control }
+        nota: { type: string, maxLength: 500 }
+        ocurridoEn: { type: string, format: date-time }
+    PaginaDeCasosContables:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/CasoContable' } }
+        proximoAntesDe: { type: string, format: date-time }
+        proximoAntesDeId: { type: string, format: uuid }
+    EntradaExplicacionDeCaso:
+      type: object
+      additionalProperties: false
+      required: [explicacion]
+      properties:
+        explicacion: { type: string, minLength: 10, maxLength: 500, pattern: '\S' }
+    EntradaDevolucionDeCaso:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 500, pattern: '\S' }
     EntradaQr:
       type: object
       additionalProperties: false
