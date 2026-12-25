@@ -40,7 +40,9 @@ class CredencialDeServicioConfiguradaTest {
                 .hasMessageContaining("entregas");
         assertThatThrownBy(() -> con("", "+59170000000", "clave", ""))
                 .isInstanceOf(IllegalStateException.class)
-                .hasMessageContaining("ENTREGAS_SERVICIO_TOTP_SEMILLA");
+                .hasMessageContaining("ENTREGAS_SERVICIO_TOTP_SEMILLA")
+                .hasMessageNotContaining("ENTREGAS_SERVICIO_TELEFONO")
+                .hasMessageNotContaining("ENTREGAS_SERVICIO_CLAVE");
         assertThat(con("", "", "", "").vigente()).isEmpty();
     }
 
