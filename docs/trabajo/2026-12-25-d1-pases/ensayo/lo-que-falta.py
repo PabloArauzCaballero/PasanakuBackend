@@ -24,7 +24,7 @@ FILAS = '''
 127 | E9 | R3 | última | En el mismo commit que la 111
 217 | E6 y E14 | R5 | última, **obligatoria** | Hecha en 56a63aaeb; falta R5
 225 | E11, E2, E16 | R2 (R7 si toca indicadores de plata) | última, si llega | No encontré rama; no frena el pase (orquestadora)
-202 | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | última | V1 publicada (dfc28e5fe): sacarle la carpeta de una skill. Extracto de E15 en 5999c53de. E2, local sin subir (280bffac5): falta Pagar la cuota, mirar 412 y 768 y regenerar imágenes de referencia. E10, local sin subir (ca1d5d9bb): faltan sus pantallas de escritorio. El resto, en CONTROL-VISUAL.md. E4: nada pendiente. E8: nada pendiente
+202 | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | última | V1 publicada (dfc28e5fe): sacarle la carpeta de una skill. Extracto de E15 en 5999c53de. E2, local sin subir (280bffac5): falta Pagar la cuota, mirar 412 y 768 y regenerar imágenes de referencia. E10, local sin subir (ca1d5d9bb): faltan sus pantallas de escritorio. Ficha de tabla de E16 en 16b8adbb6: falta R6. El resto, en CONTROL-VISUAL.md. E4: nada pendiente. E8: nada pendiente
 227 | Pablo (#1184), con E1 | R1 y R7 | última (#1184, b7a5c228c) | Los vistos sobre ese commit
 228 | E1 | R1 | última, si aplica | Que E1 mida: es de TEST solo si la pantalla de saldo tarda más de 1 segundo
 7 | E7 y T2 | R2 | ya en `dev` | Un alta de proveedor completa, de punta a punta
