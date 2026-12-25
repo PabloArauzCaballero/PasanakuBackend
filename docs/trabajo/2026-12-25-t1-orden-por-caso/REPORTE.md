@@ -26,7 +26,7 @@ ninguna
 ## Evidencia
 ```text
 comun-mensajeria: check verde (test, integrationTest, testBarrido y cobertura)
-servicios completos:  kyc 75/0 · grupos 434/0 · notificaciones 262/0 (pruebas/rojas)
+servicios completos:  kyc 75/0 · grupos 434/0 · notificaciones 262/0 (pruebas/rojas); auditoria: check verde
 sabotajes:            8 de 8 en rojo (evidencia/sabotajes.txt)
 una base de 470f42a27 se actualiza dos veces por los dos caminos, sin perder filas, y queda igual que una nueva.
 una base de b5a47bbe8 se actualiza dos veces por los dos caminos, sin perder filas, y queda igual que una nueva.
@@ -37,7 +37,7 @@ una base de b5a47bbe8 se actualiza dos veces por los dos caminos, sin perder fil
 - Kafka real con dos réplicas del servicio: las réplicas se probaron con PostgreSQL real y Kafka simulado.
 - El orden entre TIPOS de aviso distintos al recibirlos: cada tipo es un tópico, y un consumidor puede leer uno antes que otro aunque se hayan publicado en orden. Por eso las protecciones de los consumidores (164, 165) siguen haciendo falta.
 - El despliegue mezclado: mientras convivan una réplica vieja y una nueva, la vieja todavía puede adelantar un aviso.
-- El correo a sistemas: la alarma usa el mismo aviso que ALR-03 (`OPERACION_COLA_DETENIDA`). No se envió ninguno de verdad.
+- El correo a sistemas: por eso la alarma es CRITICA (solo esas salen por correo). El envío lo trae #1141 y nace apagado hasta que se encienda `ALARMAS_CORREO_HABILITADO`. No se envió ninguno de verdad.
 
 ## Desvíos del plan
 - `verificar_seguridad.py` marcaba dos consultas concatenadas en una prueba de #1130: se corrigió en esa rama (`05fae7686`).
@@ -48,7 +48,7 @@ una base de b5a47bbe8 se actualiza dos veces por los dos caminos, sin perder fil
 - Lo apartado no vuelve solo y no dispara alarma: el procedimiento trae la consulta para revisarlo en cada guardia.
 
 ## Decisiones y ambigüedades
-- El número ALR-44 es el primero libre que encontré en las ramas; E6 tiene que confirmarlo.
+- El número ALR-44 es provisorio: los reparte F1 y está pedido.
 - El umbral es `cola_minutos` (15), sintético como los demás: lo fija operaciones.
 - Deshacer pide motivo y una sola persona: devuelve las cosas a como estaban. Si se quieren dos, lo dice la orquestadora.
 - La siguiente fase posible es una pantalla de backoffice, donde cada persona entra con su sesión.

@@ -86,7 +86,7 @@ class ConsultarCatalogoDeDatosTest {
 
         assertThat(pagina.items())
                 .extracting(ConsultarCatalogoDeDatos.Fila::tabla)
-                .containsExactly("estado_saga", "evento_consumido", "evento_dominio", "shedlock");
+                .containsExactly("estado_saga", "evento_apartado", "evento_consumido", "evento_dominio", "shedlock");
     }
 
     @Test

@@ -133,7 +133,7 @@ reglas:
     descripcion: >-
       Un aviso que falla hace mas de :cola_minutos minutos retiene a los posteriores de su mismo caso: salen en
       orden, asi que esperan. Los demas casos siguen. No se resuelve solo si el aviso no se puede publicar nunca.
-    severidad: ALTA
+    severidad: CRITICA        # solo las criticas salen por correo, y esta tiene que llegar a sistemas por correo
     responsable_rol: ADMIN_PLATAFORMA
     escalamiento_rol: RESPONSABLE_SEGURIDAD
     evento_notificable: OPERACION_COLA_DETENIDA

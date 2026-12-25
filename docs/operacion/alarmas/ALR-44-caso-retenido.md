@@ -1,6 +1,6 @@
 # ALR-44 · Un aviso que no sale retiene a su caso
 
-Regla: `despliegue/alertas/reglas.yml` (`ALR-44`, severidad ALTA). Responsable: rol `ADMIN_PLATAFORMA`.
+Regla: `despliegue/alertas/reglas.yml` (`ALR-44`, severidad CRITICA: sale también por correo). Responsable: rol `ADMIN_PLATAFORMA`.
 Escala a: `RESPONSABLE_SEGURIDAD`. Evento de aviso: `OPERACION_COLA_DETENIDA`.
 
 Los avisos de un mismo caso (el mismo `agregado_id`) salen siempre en orden. Si uno falla, los posteriores de ese caso esperan;
