@@ -136,6 +136,7 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
   caída; si no, varios seguidos hacen esperar también a los negocios libres. Avisado a E1.
 - **Sin cumplimiento no salen retiros de negocios.** Es lo buscado. Un retiro que se cruza en el mismo instante con la
   confirmación puede salir: hasta 0,15 s en el ensayo. Todavía no lo ve nadie en el caso; lo va a ver Cumplimiento (H5.S8.M13).
+  **Un retiro que ya se mandó al banco no se frena con esto.**
 - **Un aviso sin control anotado se reintenta 85 s y hace esperar a los que vienen atrás.** Se demoran el aviso y la bandeja; la salida de plata
   no depende de eso.
 - **Un aviso sin `resueltoPor` frena igual, pero la base de `publicidad` no sabe quién confirmó** (P3 de R2). El contrato lo exige; solo
