@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -43,6 +44,13 @@ class _CapaDeAvisoDeContratoState extends ConsumerState<CapaDeAvisoDeContrato> {
     if (mounted) setState(() => _noAbrio = !abrio);
   }
 
+  String _comoActualizar(Uri? descarga) {
+    if (descarga != null) return 'Tocá «Actualizar», bajala e instalala.';
+    return kIsWeb
+        ? 'Volvé a cargar la página para usarla.'
+        : 'Actualizala para seguir operando sin problemas.';
+  }
+
   @override
   Widget build(BuildContext context) {
     final child = widget.child;
@@ -52,11 +60,16 @@ class _CapaDeAvisoDeContratoState extends ConsumerState<CapaDeAvisoDeContrato> {
     }
     final descarga = ref.watch(direccionDeDescargaProvider);
     final colores = Theme.of(context).colorScheme;
+    // En oscuro `errorContainer` es translúcido: se mezcla acá para que el contraste no dependa de lo que haya detrás.
+    final fondo = Color.alphaBlend(
+      colores.errorContainer,
+      Theme.of(context).scaffoldBackgroundColor,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Material(
-          color: colores.errorContainer,
+          color: fondo,
           child: SafeArea(
             bottom: false,
             // Con letra muy grande, el aviso se desplaza: nunca ocupa más de un tercio y siempre se ve el resto.
@@ -77,8 +90,8 @@ class _CapaDeAvisoDeContratoState extends ConsumerState<CapaDeAvisoDeContrato> {
                       _noAbrio
                           ? 'No pudimos abrir la descarga. Entrá desde el '
                                 'navegador a $descarga'
-                          : 'Hay una versión nueva de AportaYa. Actualizala '
-                                'para seguir operando sin problemas.',
+                          : 'Hay una versión nueva de AportaYa. '
+                                '${_comoActualizar(descarga)}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: colores.onErrorContainer,
                       ),
@@ -97,7 +110,14 @@ class _CapaDeAvisoDeContratoState extends ConsumerState<CapaDeAvisoDeContrato> {
             ),
           ),
         ),
-        Expanded(child: child),
+        // La franja ya dejó libre la muesca: que la pantalla de abajo no la cuente otra vez.
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: child,
+          ),
+        ),
       ],
     );
   }
