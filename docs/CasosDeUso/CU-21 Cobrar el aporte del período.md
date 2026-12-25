@@ -450,6 +450,10 @@ Dada una cuota vencida
 Cuando un pago parcial la deja EN_MORA y el aviso no se puede publicar
 Entonces no queda ni el pago, ni la mora, ni la marca, ni el aviso
 
+
+Dada una cuota de Bs 500 con Bs 200 pagados
+Cuando otro servicio pregunta cuánto le falta aportar a esa persona
+Entonces la respuesta es Bs 300, y no figura como deuda vencida
 ```
 
 ## Ver también

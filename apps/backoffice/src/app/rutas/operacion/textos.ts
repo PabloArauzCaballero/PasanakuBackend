@@ -19,14 +19,10 @@ export const textosOperacion = {
   solicitudesEscaladas: {
     titulo: 'Solicitudes de ingreso escaladas',
     proposito: 'El organizador dejó vencer las 48 horas para resolver una solicitud de ingreso: le toca a operación.',
-    sinContrato: 'Todavía no hay una cola de solicitudes escaladas.',
-    sinContratoExplicacion:
-      'El servicio de grupos no publica la operación que lista las solicitudes vencidas, así que esta pantalla no muestra datos de ejemplo ni botones que no envían nada. Las solicitudes se resuelven en Admisiones, una por una, con su identificador (lo trae el aviso de vencimiento).',
-    abrirTitulo: 'Resolver una solicitud en Admisiones',
-    solicitudEtiqueta: 'Identificador de la solicitud',
-    solicitudAyuda: 'Tiene la forma 8-4-4-4-12 (por ejemplo, 9f1c2b7e-3a54-4d0e-8a61-5b7d2c9e4f10).',
-    solicitudError: 'Ese identificador no tiene el formato de una solicitud de ingreso.',
-    abrir: 'Abrir en Admisiones',
-    sinAdmisiones: 'Resolver solicitudes de ingreso es de quien tiene acceso a Admisiones. Pedí ese acceso o derivá la solicitud.',
+    cargando: 'Cargando las solicitudes escaladas',
+    vacio: 'No hay solicitudes escaladas',
+    vacioExplicacion: 'Ninguna solicitud lleva 48 horas sin respuesta del organizador. Cuando una cumpla el plazo, aparece acá.',
+    registros: 'solicitudes',
+    sinAdmisiones: 'Podés ver la cola, pero aceptar o rechazar es de quien tiene acceso a Admisiones. Pedí ese acceso o avisale a esa persona.',
   },
 } as const

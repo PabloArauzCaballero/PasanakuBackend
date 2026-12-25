@@ -23,11 +23,13 @@ class VentasDelSocioRepositorioTest extends BaseDeSocios {
         fixtura.execute(
                 """
                 INSERT INTO publicidad.compra_a_aliado
-                    (id, publicacion_comercial_id, socio_comercial_id, comprada_por, cuenta_billetera_id, retencion_id, monto,
+                    (id, pieza_creativa_id, publicacion_comercial_id, socio_comercial_id, comprada_por, cuenta_billetera_id, retencion_id, monto,
                      moneda, estado, clave_idempotencia, motivo_cierre, actualizada_en)
-                VALUES (?, ?, ?, ?, ?, ?, ?::numeric, 'BOB', ?, ?, ?, now())
+                VALUES (?, (SELECT pieza_creativa_id FROM publicidad.publicacion_comercial WHERE id = ?), ?, ?, ?, ?, ?,
+                        ?::numeric, 'BOB', ?, ?, ?, now())
                 """,
                 id,
+                publicacion,
                 publicacion,
                 socio,
                 comprador,

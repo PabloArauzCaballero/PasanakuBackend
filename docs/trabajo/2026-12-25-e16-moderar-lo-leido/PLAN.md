@@ -8,7 +8,7 @@
 - IN: `publicidad` (CU-112, CU-139, CU-147, «Mis compras», ventas del socio), su contrato, la columna `compra_a_aliado.pieza_creativa_id`, la cola de moderación del backoffice.
 - OUT: mantener a la venta la versión aprobada mientras se revisa la nueva; la app y el portal, que no cambian.
 - Hechos: los anuncios usan el mismo camino (`moderarPiezaCreativa`). Las reseñas entre participantes (`resena_participante`) y las denuncias del chat no: ninguna consulta cambia su texto después de escrito, así que ahí no hay versión que comparar.
-- Ambigüedades registradas: de las compras anteriores a este cambio no quedó guardado qué se compró. Supuesto: se les fija la pieza que tenga el producto justo antes de su próxima corrección. A confirmar con la orquestadora.
+- Ambigüedades registradas: de las compras anteriores a este cambio no quedó guardado qué se compró. Supuesto: al aplicar el esquema se les fija la pieza que tenga el producto en ese momento. A confirmar con la orquestadora.
 
 ## H1 — Moderar lo leído y mostrar lo comprado
 **CA:** Dado un contenido que cambia, cuando alguien decide o consulta sobre él, entonces decide sobre lo que leyó y ve lo que compró.
@@ -45,6 +45,7 @@
 |---|---|---|---|---|
 | H1.S3.M6 | La cola no muestra una pendiente que ya tiene revisión | no aparece en ninguna página | `integrationTest --tests '*CU112VersionLeida*'` → 0 fallas | HECHO |
 | H1.S3.M7 | Título e imagen a la vez | los dos cambios quedan en una pieza, 20 de 20 | `integrationTest --tests '*CU112VersionLeida*'` → 0 fallas | HECHO |
+| H1.S3.M8 | Corregir un producto no toma sus compras (P2 de R5 sobre esta rama) | con una compra bloqueada por otra transacción, la corrección termina | `integrationTest --tests '*CU139CompraRolReal*'` → 0 fallas | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
