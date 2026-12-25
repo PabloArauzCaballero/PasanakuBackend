@@ -326,7 +326,8 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 178 | TEST | Una reversa de cuota no se puede reversar: se rechaza con texto claro y sin mover plata | E11 |
 | 179 | TEST | Antes y después del pase: interruptores que deben seguir apagados y cuotas pagadas sin su cobro en el libro, en cero al cerrar | D1 |
 | 180 | PRODUCCIÓN | Lista de reembolsos y reversos en el backoffice, con estado, motivo y dos personas (junto con la 160) | E11 |
-| 181 | TEST | Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda | E1, E2 |
+| 181 | TEST | Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda | E1, E2, E3, E4, E6 |
+| 182 | PRODUCCIÓN | Un servicio que no contesta se distingue siempre de un «no» en mensajes, alarmas y bandejas; una sola pieza común | E6 y dueñas de cada servicio |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
