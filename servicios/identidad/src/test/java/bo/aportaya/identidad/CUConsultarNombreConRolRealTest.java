@@ -10,7 +10,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import java.util.function.Supplier;
 import javax.sql.DataSource;
@@ -20,7 +20,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -35,22 +34,21 @@ class CUConsultarNombreConRolRealTest {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
-        dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        dsl = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
+        DataSource fuente = ComoElServicio.conRol("svc_identidad");
+        var delServicio = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
         fixtura = new FixturaDeIdentidad(dsl);
         consulta = new ConsultarNombreDelTitular(
-                new Datos(dsl), new TitularesRepositorio(), new ParticipantesRepositorio(), Reloj.delSistema());
+                new Datos(delServicio), new TitularesRepositorio(), new ParticipantesRepositorio(), Reloj.delSistema());
     }
 
     @Test
     @DisplayName("rls · correcto: la persona lee su nombre y nada mas, y el rastro es una lectura propia")
     void propia() {
         UUID ana = persona();
-        String esperado = (String) dsl.fetchValue(
-                "SELECT nombres || ' ' || apellidos FROM identidad.usuario WHERE id = ?", ana);
+        String esperado =
+                (String) dsl.fetchValue("SELECT nombres || ' ' || apellidos FROM identidad.usuario WHERE id = ?", ana);
 
         assertThat(comoServicio(() -> consulta.ejecutar(ana, "10.0.0.7", como(ana, "PARTICIPANTE"))))
                 .contains(esperado);
@@ -79,8 +77,7 @@ class CUConsultarNombreConRolRealTest {
         UUID beto = persona();
         long antes = rastroTotal();
 
-        assertThatThrownBy(() ->
-                        comoServicio(() -> consulta.ejecutar(ana, "10.0.0.7", como(beto, "PARTICIPANTE"))))
+        assertThatThrownBy(() -> comoServicio(() -> consulta.ejecutar(ana, "10.0.0.7", como(beto, "PARTICIPANTE"))))
                 .isInstanceOf(AccessDeniedException.class);
         assertThat(rastroTotal()).isEqualTo(antes);
     }
@@ -103,10 +100,7 @@ class CUConsultarNombreConRolRealTest {
     }
 
     private static <T> T comoServicio(Supplier<T> acto) {
-        return transaccion.execute(estado -> {
-            dsl.execute("SET LOCAL ROLE svc_identidad");
-            return acto.get();
-        });
+        return transaccion.execute(estado -> acto.get());
     }
 
     private static int rastroDe(UUID consultor, UUID afectado) {

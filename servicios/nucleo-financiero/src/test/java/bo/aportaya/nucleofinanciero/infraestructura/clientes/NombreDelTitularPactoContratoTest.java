@@ -119,8 +119,8 @@ class NombreDelTitularPactoContratoTest {
     void elNombre() {
         assertThat(cliente("servicio").de(ANA)).contains("Ana Sintética");
         assertThat(vistos)
-                .containsExactly(new Visto(
-                        "Bearer servicio", "token-de-la-persona", RUTA, "{\"usuarioId\":\"" + ANA + "\"}"));
+                .containsExactly(
+                        new Visto("Bearer servicio", "token-de-la-persona", RUTA, "{\"usuarioId\":\"" + ANA + "\"}"));
     }
 
     @Test
