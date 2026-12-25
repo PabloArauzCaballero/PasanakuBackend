@@ -33,7 +33,8 @@ import org.springframework.web.util.ContentCachingResponseWrapper;
  *   <li>La reserva se hace en una transaccion APARTE y se confirma antes de ejecutar nada: dos peticiones
  *       simultaneas con la misma clave se separan por el indice unico, y la segunda recibe {@code 409} (en
  *       proceso), nunca un segundo efecto.
- *   <li>La misma clave con OTRO cuerpo (o otra ruta) es {@code 409 AP-CU00-01}, no una reejecucion silenciosa.
+ *   <li>La misma clave con OTRO cuerpo (o otra ruta) es {@code 409 AP-CU00-01}, no una reejecucion silenciosa. Lo que
+ *       solo autoriza el pedido no cuenta como otro cuerpo ({@link CuerpoQueIdentifica}).
  *   <li>Solo una respuesta {@code 2xx} se guarda para repetirse. Un rechazo (4xx) o un fallo (5xx) LIBERA la
  *       reserva: el cliente corrige y reintenta con la misma clave sin quedar atado a un error de ayer.
  *   <li>El reintento recibe el mismo codigo y el mismo cuerpo, con {@code Idempotency-Replayed: true}.
@@ -67,18 +68,21 @@ public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
     private final TransaccionAparte aparte;
     private final SesionDeLaPeticion sesion;
     private final HandlerExceptionResolver errores;
+    private final CuerpoQueIdentifica identifica;
 
     public FiltroDeIdempotenciaPersistida(
             Idempotencia idempotencia,
             Datos datos,
             TransaccionAparte aparte,
             SesionDeLaPeticion sesion,
-            HandlerExceptionResolver errores) {
+            HandlerExceptionResolver errores,
+            Set<String> camposQueAutorizan) {
         this.idempotencia = idempotencia;
         this.datos = datos;
         this.aparte = aparte;
         this.sesion = sesion;
         this.errores = errores;
+        this.identifica = new CuerpoQueIdentifica(camposQueAutorizan);
     }
 
     @Override
@@ -115,7 +119,7 @@ public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
         } else {
             byte[] cuerpo = peticion.getInputStream().readAllBytes();
             repetible = new PeticionRepetible(peticion, cuerpo);
-            huella = huellaDe(peticion, cuerpo);
+            huella = huellaDe(peticion, identifica.de(cuerpo));
         }
         String operacion = operacionDe(peticion);
         ClaveIdempotencia clave = claveDe(claveCruda.strip());

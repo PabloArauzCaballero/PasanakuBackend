@@ -56,6 +56,7 @@ normas: [Política comercial interna, Regla 91 (dinero)]
 | 2a | Sin stock | 422 `SIN_STOCK` |
 | 3a | Saldo insuficiente | 422 `SALDO_INSUFICIENTE`; la compra queda `RECHAZADA` y el stock vuelve |
 | 3c | Falta la confirmación, o venció, ya se usó o es de otra compra o importe | 422 `AP-CU13-12` o `AP-CU13-13`, de núcleo; `RECHAZADA`, sin saldo apartado y con el stock devuelto. Con `AP-CU13-12` se confirma y se repite con la **misma** clave; con `AP-CU13-13`, otra clave y otra confirmación |
+| 3d | Repite la compra ya hecha con la misma clave y otra confirmación (cerró la app sin ver la respuesta) | La compra original, sin gastar otra confirmación. Si cambia producto, importe, sucursal o persona, se rechaza |
 | 3d | Se repite la clave de una compra `RECHAZADA` | El mismo 422 que la primera vez |
 | 3e | Nunca se supo si el saldo se apartó | Un día después de cuando se habría liberado solo, el trabajo la cierra `RECHAZADA` y el stock vuelve |
 | 3b | Núcleo no responde | 503; la compra queda `PENDIENTE_RETENCION` y el reintento con la misma clave la retoma |

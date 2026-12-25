@@ -58,10 +58,15 @@ class IdempotenciaMultipartRepositorioTest extends BaseIdempotenciaRepositorioTe
             }
         };
         var filtro = new FiltroDeIdempotenciaPersistida(
-                idempotencia, datos, new TransaccionAparte(gestor), sesion, (p, r, manejador, rechazo) -> {
+                idempotencia,
+                datos,
+                new TransaccionAparte(gestor),
+                sesion,
+                (p, r, manejador, rechazo) -> {
                     r.setStatus(rechazo instanceof OperacionRepetida ? 200 : 409);
                     return new org.springframework.web.servlet.ModelAndView();
-                });
+                },
+                java.util.Set.of());
         tomcat = new Tomcat();
         tomcat.setBaseDir(java.nio.file.Files.createTempDirectory("tomcat-e7").toString());
         tomcat.setPort(0);

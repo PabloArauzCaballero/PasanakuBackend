@@ -50,7 +50,13 @@ final class AltaDeCompra {
                     || !p.sucursalId().equals(e.sucursalId())) {
                 throw CU139ComprarAAliado.otraOperacion();
             }
-            return faltabaConfirmar(p, e) ? reabrir(dsl, p, e) : p;
+            if (faltabaConfirmar(p, e)) {
+                return reabrir(dsl, p, e);
+            }
+            if (!p.moneda().equals(e.moneda()) || p.monto().compareTo(e.montoEsperado()) != 0) {
+                throw CU139ComprarAAliado.otraOperacion();
+            }
+            return p;
         }
         var ahora = cu.ahora();
         var oferta = vendible(dsl, e, ahora);

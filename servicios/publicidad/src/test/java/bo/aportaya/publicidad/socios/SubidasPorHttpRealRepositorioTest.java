@@ -2,8 +2,7 @@ package bo.aportaya.publicidad.socios;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
-import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.publicidad.HttpReal;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.ByteArrayOutputStream;
@@ -12,11 +11,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.time.Instant;
 import java.util.Arrays;
-import java.util.List;
 import java.util.UUID;
-import javax.sql.DataSource;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,8 +21,6 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
@@ -36,7 +30,7 @@ import org.springframework.test.context.DynamicPropertySource;
  * controlador. Dobles declarados: el almacen de archivos y el emisor del token.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(SubidasPorHttpRealRepositorioTest.Dobles.class)
+@Import({HttpReal.class, SubidasPorHttpRealRepositorioTest.Dobles.class})
 class SubidasPorHttpRealRepositorioTest extends BaseDeSocios {
 
     @TestConfiguration
@@ -46,44 +40,11 @@ class SubidasPorHttpRealRepositorioTest extends BaseDeSocios {
         AlmacenDelSocio almacenDePrueba() {
             return new DoblesDeSocios.Almacen();
         }
-
-        @Bean
-        @Primary
-        DataSource comoElServicio() {
-            return ComoElServicio.conRol("svc_publicidad");
-        }
-
-        /** El token es {@code usuario.rol.permiso}. */
-        @Bean
-        @Primary
-        JwtDecoder decodificadorDePrueba() {
-            return token -> {
-                String[] p = token.split("\\.");
-                return Jwt.withTokenValue(token)
-                        .header("alg", "none")
-                        .subject(p[0])
-                        .claim("rol", p[1])
-                        .claim("permisos", List.of(p[2]))
-                        .claim("dispositivo", "prueba")
-                        .issuedAt(Instant.now())
-                        .expiresAt(Instant.now().plusSeconds(600))
-                        .build();
-            };
-        }
     }
 
     @DynamicPropertySource
     static void configuracion(DynamicPropertyRegistry registro) {
-        var contenedor = BaseDePrueba.contenedor();
-        registro.add("spring.datasource.url", contenedor::getJdbcUrl);
-        registro.add("spring.datasource.username", contenedor::getUsername);
-        registro.add("spring.datasource.password", contenedor::getPassword);
-        registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
-        registro.add("PUBLICIDAD_SERVICIO_CLAVE", () -> "");
-        registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
-        registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
-        registro.add("ARCHIVOS_CLAVE", () -> "prueba");
-        registro.add("PUBLICIDAD_ENTREGA_PEPPER", () -> "");
+        HttpReal.configurar(registro);
     }
 
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -136,7 +97,7 @@ class SubidasPorHttpRealRepositorioTest extends BaseDeSocios {
     private void verificar(
             String ruta, String parte, String nombre, String mime, byte[] archivo, byte[] distinto, String tipo)
             throws Exception {
-        String token = usuario() + ".BACKOFFICE.PUBLICIDAD_ANUNCIANTES";
+        String token = HttpReal.token(usuario(), "BACKOFFICE", "PUBLICIDAD_ANUNCIANTES");
         String clave = UUID.randomUUID().toString();
         var primera = subir(ruta, token, clave, parte, nombre, mime, archivo, tipo);
         assertThat(primera.statusCode()).as(primera.body()).isBetween(200, 299);

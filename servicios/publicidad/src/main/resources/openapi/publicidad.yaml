@@ -3168,6 +3168,7 @@ components:
             4.0.0 · la confirmacion con segundo factor de ESTA compra: la entrega `identidad` al resolver el reto que se
             abre con `POST /billetera/compras/destino` y la misma `Idempotency-Key` que lleva este pedido. Toda compra la
             necesita. Publicidad la pasa a nucleo-financiero, que la verifica y la consume; no se guarda ni se registra.
+            Autoriza la compra, no la identifica: repetir con la misma clave y otra evidencia devuelve la compra original.
     SalidaCompra:
       type: object
       additionalProperties: false
