@@ -44,6 +44,7 @@ final List<RouteBase> _rutasDeOperacion = [
       nombreDelGrupo: state.uri.queryParameters['nombre'],
     ),
   ),
+  ...rutasDelExpediente,
   GoRoute(
     path: '/pasanaku/mi-puntaje',
     name: 'pasanaku.miPuntaje',

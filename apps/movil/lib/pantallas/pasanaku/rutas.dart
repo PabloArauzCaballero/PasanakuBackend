@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'cobro/pantalla_cobrar_mi_turno.dart';
 import 'cobro/pantalla_mi_cuenta_de_cobro.dart';
+import 'expediente/rutas_del_expediente.dart';
 import 'pantalla_aportar.dart';
 import 'pantalla_crear_grupo.dart';
 import 'pantalla_enlace_del_grupo.dart';
