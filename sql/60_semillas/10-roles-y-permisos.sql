@@ -562,6 +562,13 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'INVERSIONES_APROBAR'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
+-- La siembra no reescribe un permiso que ya existe: en una base ya sembrada seguiria la descripcion vieja, y quien asigna permisos lee eso. Re-ejecutable (la segunda corrida no cambia nada).
+UPDATE permiso p SET descripcion = v.descripcion
+  FROM (VALUES ('PAGO_REEMBOLSAR', 'Sin asignar a propósito: reembolsar un pago pide REVERSO_AUTORIZAR; ninguna operación pide este (CU-19)'),
+              ('TESORERIA_OPERAR', 'Sin asignar a propósito: ninguna operación lo pide; los desembolsos piden ENTREGA_EJECUTAR (CU-28)')) AS v(codigo, descripcion)
+ WHERE p.codigo = v.codigo
+   AND p.descripcion IS DISTINCT FROM v.descripcion;
+
 -- P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).
 DELETE FROM rol_permiso
  WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO')
