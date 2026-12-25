@@ -13,6 +13,7 @@ export const ENTRADAS_DE_CUMPLIMIENTO: readonly { ruta: string; texto: string; c
   // P-12: resolver un descargo es `INCUMPLIMIENTO_RESOLVER` (garantia 1.6.0); lo exige el servidor en cada lectura y escritura.
   { ruta: '/cumplimiento/descargos', texto: 'Descargos', codigos: ['INCUMPLIMIENTO_RESOLVER'] },
   { ruta: '/cumplimiento/descargos/sin-aviso', texto: 'Expedientes sin aviso', codigos: ['INCUMPLIMIENTO_RESOLVER'] },
+  { ruta: '/cumplimiento/apelaciones', texto: 'Apelaciones', codigos: ['INCUMPLIMIENTO_RESOLVER'] },
   { ruta: '/cumplimiento/bloqueos', texto: 'Bloqueos de autoridad', codigos: ['BLOQUEO_AUTORIDAD_REGISTRAR', 'BLOQUEO_AUTORIDAD_LEVANTAR'] },
   { ruta: '/cumplimiento/participantes', texto: 'Participantes', codigos: ['PARTICIPANTES_LEER'] },
   { ruta: '/cumplimiento/uif/reportes', texto: 'Reportes UIF', codigos: ['CUMPLIMIENTO_REPORTAR', 'AUDITORIA_LEER'] },
