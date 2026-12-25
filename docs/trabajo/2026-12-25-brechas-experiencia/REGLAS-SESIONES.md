@@ -207,7 +207,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 61 | PRODUCCIÓN | Toda afirmación pública sobre dinero, orden de cobro, plazos, costos, garantías o autorizaciones tiene respaldo; la valida el área legal | D1 |
 | 62 | TEST | Quien espera cobrar recibe aviso cuando falta un aporte del grupo | E12 |
 | 63 | TEST | La persona puede leer sus avisos dentro de la app | E8 |
-| 64-A | TEST | Reemplazo y disolución apagados con error claro, expediente firme, personas distintas y lista de lectura de grupos trabados | E7 |
+| 64-A | TEST | Reemplazo y disolución apagados con error claro (lo cubre la 185; el resto es la 237) | E7, E12 |
 | 64-B | PRODUCCIÓN | El reemplazo cambia al titular del cupo y la disolución le paga a cada integrante, de punta a punta | E7, E11, E1 |
 | 65 | TEST | Registrar o cambiar la cuenta destino de una persona pide código | E1 |
 | 66-A | TEST | El aviso de un expediente de mora queda guardado y el plazo de descargo corre desde ahí, en días hábiles (provisorio); vale también para los ya abiertos | E12, E4 |
@@ -245,7 +245,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 97 | TEST | El pago al negocio se retoma solo cuando vuelve un servicio caído | E3 |
 | 98 | PRODUCCIÓN | Una operación sin tarifa definida falla con error claro | E1 |
 | 99 | TEST y PRODUCCIÓN | Corrida de CI completa y forzada sobre el commit exacto que pasa | F1, D1 |
-| 100 | TEST | Hay tipo de cambio vigente y se avisa antes de que venza | D1, E18 |
+| 100 | Después de TEST | Hay tipo de cambio vigente y se avisa antes de que venza | D1, E18 |
 | 101 | TEST | Los hallazgos viejos del escaneo de secretos están clasificados uno por uno | R4 |
 | 102 | PRODUCCIÓN | El control de umbrales usa una cotización vigente, cargada cada día | E18 |
 | 103 | TEST | Los correos se reparten por prioridad, con cupo reservado para los de seguridad | E12 |
@@ -274,7 +274,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 126 | TEST | Moderar aprueba la versión leída: si el contenido cambió, se rechaza y se vuelve a mostrar; «Mis compras» conserva título e imagen del momento de la compra | E16 |
 | 127 | TEST | Subir archivos comprueba permiso y peso antes de leer y mantiene acotada la memoria en todos los servicios | E9 |
 | 128 | PRODUCCIÓN | Quien dejó un negocio no aprueba devoluciones de ese negocio durante 12 meses (provisorio) | E5, E7 |
-| 129 | TEST | Dar de alta un proveedor de pagos responde bien por la entrada pública, y ningún contrato combina largo máximo con un formato que la validación no admite | E13 |
+| 129 | Después de TEST | Dar de alta un proveedor de pagos responde bien por la entrada pública, y ningún contrato combina largo máximo con un formato que la validación no admite | E13 |
 | 130 | PRODUCCIÓN | La base también limita qué retenciones puede liberar la titular | D1 |
 | 131 | TEST | Endurecimiento de funciones y roles de la base, con verificación en la prueba de humo del esquema | D1 |
 | 132 | TEST | La reversa directa de una compra entregada se rechaza salvo que nazca de un reclamo resuelto; la de un pago QR queda apagada hasta que se decida | E5 |
@@ -306,7 +306,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 158 | TEST | Los correos de identidad comparten un tope diario, con parte reservada para el ingreso del personal | E17, E6 |
 | 159 | TEST | Al transferir se distingue a dos compañeros con el mismo nombre antes de confirmar | E1, E2 |
 | 160 | PRODUCCIÓN | Un reembolso o una devolución de comisión se puede rechazar con motivo | E5, E11 |
-| 161 | TEST | Los esquemas de eventos coinciden con lo publicado y el CI lo controla | T1 |
+| 161 | Después de TEST | Los esquemas de eventos coinciden con lo publicado y el CI lo controla | T1 |
 | 162 | TEST | Quien tenía el pago automático encendido recibe un aviso obligatorio, una sola vez, de que se apagó | E12 |
 | 163 | PRODUCCIÓN | Las compras de la empresa desde el importe fijado llevan una firma extra, y el importe lo cambian dos personas | E14 |
 | 164 | TEST | Los eventos de una misma tanda se publican en el orden en que se escribieron | T1 |
@@ -319,7 +319,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 171 | TEST | Identidad tiene margen de memoria y un tope de cálculos simultáneos, probado con muchos ingresos a la vez | D1, E17 |
 | 172 | TEST | Una cuota reversada con un reembolso apenas pedido queda pendiente, y la plata vuelve una sola vez | E11 |
 | 173 | TEST | Las alarmas las recibe una persona por la campana y por correo, y se avisa si el evaluador deja de correr | E6, E13 |
-| 174 | TEST | Cada control que decide si algo pasa da rojo con una falla puesta a propósito | T1, F1 |
+| 174 | Después de TEST | Cada control que decide si algo pasa da rojo con una falla puesta a propósito | T1, F1 |
 | 175 | PRODUCCIÓN | Todo adaptador bancario pasa una prueba de contrato: misma clave en cada reintento, respuesta perdida y rechazo tardío | E1, E4 |
 | 176 | TEST | En las listas del backoffice, abrir una ficha justo después de buscar siempre funciona | E16 |
 | 177 | PRODUCCIÓN | El código para confirmar dinero se envía solo con una operación ya comprobada por el servicio que la va a ejecutar | E17, E1 |
