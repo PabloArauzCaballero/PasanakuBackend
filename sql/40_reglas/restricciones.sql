@@ -607,8 +607,11 @@ END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
 
 REVOKE ALL ON FUNCTION aportes.fn_webhook_mantener_particiones(DATE, INT, INT, BOOLEAN) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION aportes.fn_webhook_mantener_particiones(DATE, INT, INT, BOOLEAN) TO svc_aportes;
-CREATE UNIQUE INDEX IF NOT EXISTS uq_cotizacion_idem
-  ON cotizacion_comision (referencia_id, clave_idempotencia);
+-- R-TAR-23 · la clave es de quien cotiza: otra cuenta con la misma referencia y la misma clave tiene SU cotizacion, no
+-- recibe la ajena ni la traba. El indice anterior no miraba la cuenta.
+DROP INDEX IF EXISTS tarifas.uq_cotizacion_idem;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cotizacion_idem_por_cuenta
+  ON cotizacion_comision (cotizada_por, referencia_id, clave_idempotencia) NULLS NOT DISTINCT;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_token_verificacion_idem ON token_verificacion (
     COALESCE(usuario_id, '00000000-0000-0000-0000-000000000000'::uuid),
     clave_idempotencia);
@@ -783,6 +786,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_compra_mercado_origen
 -- CORR-C H5 · una compra a un aliado (su retencion) se paga una sola vez.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_compra_aliado_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'COMPRA_A_ALIADO';
+-- Una entrega sale de la billetera del grupo una sola vez, llegue el aviso que llegue.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_entrega_origen
+  ON transaccion_billetera (origen_id) WHERE tipo = 'ENTREGA_DE_FONDO';
+-- Y una cobertura sale del fondo hacia el grupo una sola vez.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_cobertura_origen
+  ON transaccion_billetera (origen_id) WHERE tipo = 'COBERTURA_GARANTIA';
 
 -- R-BIL-25 · una custodia de inversion activa por moneda
 --
@@ -4468,10 +4477,12 @@ ALTER TABLE estado_cuenta_billetera DROP CONSTRAINT IF EXISTS ck_extracto_emisio
 ALTER TABLE estado_cuenta_billetera
   ADD CONSTRAINT ck_extracto_emision_completa CHECK (
       (huella_codigo IS NULL AND formato IS NULL AND moneda IS NULL
-       AND solicitado_por IS NULL AND motivo_tercero IS NULL AND url_archivo IS NOT NULL)
+       AND solicitado_por IS NULL AND motivo_tercero IS NULL AND titular_nombre IS NULL
+       AND url_archivo IS NOT NULL)
    OR (huella_codigo IS NOT NULL AND huella_codigo ~ '^[0-9a-f]{64}$'
        AND formato IS NOT NULL AND moneda IN ('BOB', 'USD') AND moneda IS NOT NULL
        AND solicitado_por IS NOT NULL AND entregado_en IS NOT NULL
+       AND titular_nombre IS NOT NULL AND btrim(titular_nombre) <> ''
        AND periodo_desde <= periodo_hasta)
   );
 

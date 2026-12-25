@@ -76,6 +76,8 @@ export const ErroresCU24 = {
   REVERSA_NO_COINCIDE: 'AP-CU24-05',
   ORIGEN_PENDIENTE: 'AP-CU24-06',
   EVENTO_ILEGIBLE: 'AP-CU24-07',
+  FILTRO_DE_LISTADO_INVALIDO: 'AP-CU24-08',
+  ASIENTO_NO_ENCONTRADO: 'AP-CU24-09',
 } as const
 ```
 
@@ -88,6 +90,8 @@ export const ErroresCU24 = {
 | `REVERSA_NO_COINCIDE` | Las partidas del evento de reversa no son el inverso del asiento original |
 | `ORIGEN_PENDIENTE` | El asiento que el evento reversa todavía no llegó: se reintenta, no se descarta |
 | `EVENTO_ILEGIBLE` | El asiento propuesto por el evento no se puede leer (origen, importe o moneda inválidos) |
+| `FILTRO_DE_LISTADO_INVALIDO` | Libro de asientos: `hasta` es anterior a `desde` |
+| `ASIENTO_NO_ENCONTRADO` | Libro de asientos: no hay asiento con ese identificador |
 
 ## Descomposición atómica
 
@@ -111,7 +115,7 @@ export const ErroresCU24 = {
 ## Interfaz
 
 - **App:** No tiene pantalla: sostiene lo que el usuario ve en el panel de transparencia.
-- **Backoffice:** Libro mayor con filtro por cuenta, período y origen.
+- **Backoffice:** Libro mayor con filtro por cuenta, período y origen: `GET /contabilidad/asientos` (2.2.0), con `AUDITORIA_LEER` o `CONTABILIDAD`; cada lectura deja rastro en `registro_acceso_datos`.
 
 ## Restricciones aplicables
 
@@ -160,6 +164,21 @@ Entonces no se registra ningún asiento
 Dado un evento de devolución del fondo cuya cuenta de saldo de usuarios no tiene código en el plan
 Cuando se consume
 Entonces se rechaza con AP-CU24-02 sin asiento ni marca
+
+# Libro de asientos para operadores (nucleo-financiero 2.2.0)
+Dada una operación asentada
+Cuando un auditor la busca por su origen
+Entonces ve el asiento con sus líneas y sus totales iguales
+Y queda registrado a quién se leyó
+
+Dados más asientos de una cuenta que los que entran en una página
+Cuando se recorren las páginas
+Entonces salen todos, del último al primero, sin repetir ni saltear
+
+Dado un asiento de las 23:30 de Bolivia
+Cuando se filtra por ese día
+Entonces aparece, porque los días son los de Bolivia y los dos extremos se incluyen
+Y un rango al revés se rechaza con AP-CU24-08
 ```
 
 ## Ver también

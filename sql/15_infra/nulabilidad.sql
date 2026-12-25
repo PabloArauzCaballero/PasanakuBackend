@@ -755,6 +755,7 @@ ALTER TABLE nucleo_financiero.estado_cuenta_billetera ALTER COLUMN huella_codigo
 ALTER TABLE nucleo_financiero.estado_cuenta_billetera ALTER COLUMN moneda DROP NOT NULL;
 ALTER TABLE nucleo_financiero.estado_cuenta_billetera ALTER COLUMN motivo_tercero DROP NOT NULL;
 ALTER TABLE nucleo_financiero.estado_cuenta_billetera ALTER COLUMN solicitado_por DROP NOT NULL;
+ALTER TABLE nucleo_financiero.estado_cuenta_billetera ALTER COLUMN titular_nombre DROP NOT NULL;
 ALTER TABLE nucleo_financiero.estado_cuenta_billetera ALTER COLUMN url_archivo DROP NOT NULL;
 ALTER TABLE nucleo_financiero.evaluacion_antifraude ALTER COLUMN revisada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.evaluacion_antifraude ALTER COLUMN revisada_por DROP NOT NULL;
@@ -904,6 +905,8 @@ ALTER TABLE tarifas.concepto_tarifa ALTER COLUMN valor_porcentual DROP NOT NULL;
 ALTER TABLE tarifas.costo_proveedor_operacion ALTER COLUMN liquidacion_ingresos_id DROP NOT NULL;
 ALTER TABLE tarifas.costo_proveedor_operacion ALTER COLUMN transaccion_id DROP NOT NULL;
 ALTER TABLE tarifas.cotizacion_comision ALTER COLUMN aceptada_en DROP NOT NULL;
+ALTER TABLE tarifas.cotizacion_comision ALTER COLUMN cotizada_por DROP NOT NULL;
+ALTER TABLE tarifas.cotizacion_comision ALTER COLUMN huella_pedido DROP NOT NULL;
 ALTER TABLE tarifas.cotizacion_comision ALTER COLUMN mostrada_al_usuario_en DROP NOT NULL;
 ALTER TABLE tarifas.cuenta_por_cobrar_comision ALTER COLUMN castigada_en DROP NOT NULL;
 ALTER TABLE tarifas.cuenta_por_cobrar_comision ALTER COLUMN gestion_cobranza_id DROP NOT NULL;

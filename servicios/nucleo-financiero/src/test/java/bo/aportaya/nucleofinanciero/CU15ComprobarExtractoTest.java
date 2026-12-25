@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU15DescargarExtracto.Formato;
 import bo.aportaya.nucleofinanciero.aplicacion.CU15DescargarExtracto.Motivo;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.math.BigDecimal;
@@ -40,7 +41,7 @@ class CU15ComprobarExtractoTest extends BaseDeExtracto {
             assertThat(c.desde()).isEqualTo(LocalDate.parse("2026-11-01"));
             assertThat(c.hasta()).isEqualTo(LocalDate.parse("2026-11-30"));
             assertThat(c.emitidoEn()).isNotNull();
-            assertThat(c.toString()).doesNotContain("123.45");
+            assertThat(c.toString()).doesNotContain("123.45").doesNotContain(TITULAR);
         });
     }
 
@@ -101,6 +102,25 @@ class CU15ComprobarExtractoTest extends BaseDeExtracto {
         assertThat(rastro.get("ip")).isEqualTo(IP);
         assertThat(rastro.toString()).doesNotContain("123.45");
         assertThat(emisiones(dueña)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("rechaza emitir sin el nombre del titular: pide intentar mas tarde y no deja constancia ni rastro")
+    void sinNombre() {
+        var p = conSaldo();
+        nombreEnIdentidad = Optional.empty();
+        try {
+            assertThatThrownBy(() -> bajar(p, "2026-11-01", "2026-11-30", Formato.PDF))
+                    .isInstanceOf(ServicioNoDisponible.class)
+                    .hasMessageContaining("más tarde")
+                    .extracting("codigo.valor")
+                    .isEqualTo("AP-CU15-08");
+        } finally {
+            nombreEnIdentidad = Optional.of(TITULAR);
+        }
+        assertThat(emisiones(p)).isZero();
+        bajar(p, "2026-11-01", "2026-11-30", Formato.PDF);
+        assertThat(emisiones(p)).isEqualTo(1);
     }
 
     @Test
