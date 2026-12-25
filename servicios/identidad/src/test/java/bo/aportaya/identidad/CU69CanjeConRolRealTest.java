@@ -21,8 +21,7 @@ class CU69CanjeConRolRealTest extends BaseDeEmisionDeInvitacion {
             + " CANAL_NO_COINCIDE y no consume nada")
     void canjeAjenoDejaRastro() {
         var token = emitir(UUID.randomUUID(), grupo, telefono);
-        UUID ajeno = fixtura.usuario(
-                "+591" + String.format("%08d", Math.abs(UUID.randomUUID().hashCode() % 100000000)));
+        UUID ajeno = fixtura.usuario(TelefonosDePrueba.unico());
 
         Optional<ConsumirInvitacion.Consumo> canje = canjearComoServicio(token, ajeno);
 

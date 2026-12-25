@@ -5306,6 +5306,24 @@ Los doce tipos de incumplimiento no son variaciones del mismo hecho. Vale la pen
 | `registrada_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `expira_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `reverso_sin_recargo`
+
+**Qué es.** El reverso de una transacción de billetera que llegó cuando el fondo todavía no tenía anotado el recargo que revierte.
+
+**Para qué sirve.** El recargo por mora y su reverso son dos avisos distintos y pueden llegar en cualquier orden. Sin esta constancia, un reverso que llega primero se pierde y el fondo queda contando plata que ya se devolvió.
+
+**Por qué existe.** Al anotar un recargo se mira si su reverso ya estaba acá; si estaba, los dos movimientos se escriben juntos y el saldo no cambia. La mayoría de las filas son reversos de cuotas comunes: nunca van a tener recargo.
+
+**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Reglas nombradas: `uq_reverso_sin_recargo_original`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `transaccion_original_id` | UUID | Identificador de referencia para el concepto de transaccion original en `reverso_sin_recargo`. | UUID, obligatoria. | NINGUNA |
+| `transaccion_reverso_id` | UUID | Identificador de referencia para el concepto de transaccion reverso en `reverso_sin_recargo`. | UUID, obligatoria. | NINGUNA |
+| `correlation_id` | UUID | Identificador de referencia para el concepto de correlation en `reverso_sin_recargo`. | UUID, obligatoria. | NINGUNA |
+| `recibido_en` | TIMESTAMPTZ | Marca temporal o fecha de recibido en `reverso_sin_recargo`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `sancion`
 
 **Qué es.** La sanción concreta aplicada a una persona por un expediente.
@@ -9297,6 +9315,7 @@ Que la transacción sea una entidad separada de sus movimientos es lo que permit
 | `iniciada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `origen_tipo` | VARCHAR(30) | Atributo que representa origen tipo en el modelo de `transaccion_billetera`. | VARCHAR(30), obligatoria. | NINGUNA |
 | `origen_id` | UUID | Identificador de referencia para el concepto de origen en `transaccion_billetera`. | UUID, obligatoria, índice b-tree. | NINGUNA |
+| `orden_inversion_id` | UUID | Identificador de referencia para el concepto de orden inversion en `transaccion_billetera`. | UUID, opcional, índice b-tree. | NINGUNA |
 | `canal` | VARCHAR(15) | Atributo que representa canal en el modelo de `transaccion_billetera`. | VARCHAR(15), obligatoria. | NINGUNA |
 | `ip_origen` | INET | Dirección IP desde la cual se ejecutó la solicitud, registrada para auditoría de seguridad. | INET, opcional. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria. | NINGUNA |
