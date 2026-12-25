@@ -197,9 +197,19 @@ public class CU34PublicarTarifario {
                         "El preaviso de " + cambio.diasPreaviso() + " dias todavia no se cumple.");
             }
 
+            UUID anterior = tarifarios.anteriorDe(dsl, tarifarioNuevoId);
+            var pierde = tarifarios.operacionesQuePierde(dsl, anterior, tarifarioNuevoId);
+            if (!pierde.isEmpty()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(34, 8),
+                        "A esta version le falta la tarifa de " + String.join(", ", pierde)
+                                + ", que hoy se cobra: esas operaciones se rechazarian. Publica otra que las tenga; si van a"
+                                + " ser gratuitas, tambien se cargan.");
+            }
+
             // El anterior se cierra ANTES: si no, el EXCLUDE de R-TAR-01 rechaza el
             // nuevo por solapamiento, que es exactamente lo que tiene que hacer.
-            tarifarios.sustituir(dsl, entradaAnterior(dsl, tarifarioNuevoId), ahora);
+            tarifarios.sustituir(dsl, anterior, ahora);
             if (!tarifarios.cambiarEstado(dsl, tarifarioNuevoId, nuevo.estado(), "VIGENTE")) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(34, 2), "Ese tarifario ya no estaba en " + nuevo.estado() + ".");
@@ -216,13 +226,6 @@ public class CU34PublicarTarifario {
 
             return new SalidaVigencia(tarifarioNuevoId, "VIGENTE", ahora);
         });
-    }
-
-    private UUID entradaAnterior(org.jooq.DSLContext dsl, UUID nuevoId) {
-        return dsl.select(org.jooq.impl.DSL.field("tarifario_anterior_id", UUID.class))
-                .from(org.jooq.impl.DSL.table(org.jooq.impl.DSL.name("catalogo", "tarifario")))
-                .where(org.jooq.impl.DSL.field("id", UUID.class).eq(nuevoId))
-                .fetchOne(0, UUID.class);
     }
 
     public record EntradaPublicacion(

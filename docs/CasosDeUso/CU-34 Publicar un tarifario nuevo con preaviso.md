@@ -84,6 +84,9 @@ export const ErroresCU34 = {
   SIN_ACTA_DE_APROBACION: 'AP-CU34-03',
   VIGENCIAS_SOLAPADAS: 'AP-CU34-04',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU34-05',
+  APROBADOR_EN_EL_CUERPO: 'AP-CU34-06',
+  VERSION_SIGUIENTE_EXISTENTE: 'AP-CU34-07',
+  VERSION_INCOMPLETA: 'AP-CU34-08',
 } as const
 ```
 
@@ -94,6 +97,9 @@ export const ErroresCU34 = {
 | `SIN_ACTA_DE_APROBACION` | Falta el acta del comité (R-LIC-03) |
 | `VIGENCIAS_SOLAPADAS` | Ya hay un tarifario vigente en ese rango (R-TAR-01) |
 | `FILTRO_DE_LISTADO_INVALIDO` | El historial recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
+| `APROBADOR_EN_EL_CUERPO` | Reservado: desde la 2.0.0 el aprobador inventado en el cuerpo es 400 AP-VAL-02 |
+| `VERSION_SIGUIENTE_EXISTENTE` | La versión base ya tiene una posterior: se publica desde la última |
+| `VERSION_INCOMPLETA` | A la versión que va a regir le falta la tarifa de una operación que hoy la tiene: sigue rigiendo la de antes |
 
 **Historial de tarifarios (backoffice carril A · A6).** `GET /tarifas/tarifarios` (`listarTarifarios`,
 `TARIFARIO_PUBLICAR` o `AUDITORIA_LEER`) lista las versiones de los tarifarios —filtrables por `codigo` y
@@ -188,6 +194,10 @@ Entonces AP-CU34-07 y nada se escribe
 Dado una base ya SUSTITUIDA por una version vigente
 Cuando se publica desde la base vieja
 Entonces AP-CU34-07
+
+Dado una version en preaviso sin la tarifa de una operacion que hoy se cobra
+Cuando se la quiere poner en vigencia
+Entonces AP-CU34-08, sigue rigiendo la de antes y dice cual falta
 ```
 
 ## Ver también

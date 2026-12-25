@@ -210,4 +210,25 @@ class CU34RechazosTest extends BaseDeTarifas {
         assertThat(new EntradaEnVigencia(aviso, 60, true).cumplidoEn(OffsetDateTime.now(ZoneOffset.UTC)))
                 .isFalse();
     }
+
+    @Test
+    @DisplayName(
+            "Dado una version en preaviso sin la tarifa de una operacion que hoy se cobra · Cuando se la quiere poner en vigencia · Entonces AP-CU34-08, sigue rigiendo la de antes y dice cual falta")
+    void rechazaLaIncompleta() {
+        Base b = base();
+        var salida = transaccion.execute(t -> tarifarioCU.publicar(publicacion(b, "REDUCCION", 0, "ACTA-1"), b.ctx()));
+        String deLaNueva = "UPDATE tarifas.concepto_tarifa SET activo = ? WHERE tarifario_id = ?";
+        dslFixtura.execute(deLaNueva, false, salida.tarifarioNuevoId());
+
+        assertThatThrownBy(() -> transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), b.ctx())))
+                .satisfies(e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU34-08"))
+                .hasMessageContaining("ENTREGA-");
+        String rige = "SELECT count(*)::int FROM catalogo.tarifario WHERE id = ? AND estado = 'VIGENTE'";
+        assertThat(contar(rige, b.tarifarioId())).isEqualTo(1);
+        assertThat(contar(rige, salida.tarifarioNuevoId())).isZero();
+
+        dslFixtura.execute(deLaNueva, true, salida.tarifarioNuevoId());
+        transaccion.execute(t -> tarifarioCU.ponerVigente(salida.tarifarioNuevoId(), b.ctx()));
+        assertThat(contar(rige, salida.tarifarioNuevoId())).isEqualTo(1);
+    }
 }
