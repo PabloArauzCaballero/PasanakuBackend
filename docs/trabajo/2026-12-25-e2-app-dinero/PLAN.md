@@ -164,6 +164,9 @@ Simulación del contrato de E1 (regla 65), en tres niveles:
 | H7.S1.M4 | La operación en duda sobrevive al cierre de la app | Al reabrir se consulta antes de dejar pagar; no se paga dos veces | `flutter test test/billetera/operacion_en_duda_test.dart` → PASS | HECHO |
 | H7.S1.M5 | Destinos nuevos de los avisos push | — | cedido a E8 (`ruta_del_aviso.dart`), avisado el 2026-12-25 | DESCARTADO |
 | H7.S1.M6 | Regresión, goldens y capturas de la parte 2 | En verde y miradas | `evidencia/gates-parte2.txt` | HECHO |
+| H7.S1.M7 | Recorrido contra el servidor real de E1 (cargar, pagar por QR, retirar, transferir) | Cada saldo cambia una vez y el mayor cuadra | `evidencia/stack-real.txt` | HECHO |
+| H7.S1.M8 | Anotar la operación al pedir el código, no al mandarla | Matar la app en el instante del pago no pierde la marca (código escrito a los 8 s) | `flutter test test/billetera/operacion_en_duda_test.dart` → PASS · `evidencia/stack-real.txt` | HECHO |
+| H7.S1.M9 | El logo reserva su alto (pedido de la orquestadora) | Lo de abajo no se mueve al cargar la imagen | `flutter test test/widget/logo_aporteo_reserva_alto_test.dart` en `packages/diseno_flutter` → PASS · capturas de portada e ingreso | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

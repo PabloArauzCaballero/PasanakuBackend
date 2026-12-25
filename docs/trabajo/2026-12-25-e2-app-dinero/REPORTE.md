@@ -1,6 +1,6 @@
 # Reporte — E2: cargar, pagar, retirar e inicio rápido en la app
 
-> **AVANCE: 36 / 37 — 97,3 %.** El escaneo de secretos de #980 sigue en rojo: marca la clave de ejemplo pública del RFC 6455 en un commit viejo (no es un secreto). Se resuelve con una rama nueva sin ese commit, que espera permiso para subirse. Probado contra **dobles** del contrato, no contra el servidor. **Este cambio va después del de E1:** pagar por QR y retirar necesitan su nucleo-financiero 3.0.0. No se probó en un teléfono, con la cámara ni en TEST.
+> **AVANCE: 39 / 40 — 97,5 %.** El escaneo de secretos de #980 sigue en rojo: marca la clave de ejemplo pública del RFC 6455 en un commit viejo (no es un secreto). Se resuelve con una rama nueva sin ese commit, que espera permiso para subirse. La app se recorrió contra el servidor real de E1 levantado en el contenedor, **con un parche local**: sin él, todo pago por QR a un negocio falla (`AP-CU12-14`), y el arreglo es de E1. **Este cambio va después del de E1:** pagar por QR y retirar necesitan su nucleo-financiero 3.0.0. No se probó en un teléfono, con la cámara ni en TEST.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e2-app-dinero-20261225` (desde dev a1839f59)
 - Peldaño de evidencia: `TESTED` en la app (pruebas dirigidas, regresión, goldens y capturas miradas; servidor simulado). `VERIFIED` en el nginx (servidor real, gateway simulado) y en la bandera de la web (dos builds abiertas en Chromium). El trabajo queda en el más bajo: `TESTED`.
@@ -31,6 +31,9 @@
 | H7.S1.M3 | Transferir pide siempre el código, con la cuenta que recibe a la vista | `flutter test test/widget/pantalla_transferir_test.dart` | PASS |
 | H7.S1.M4 | Una operación en duda sobrevive al cierre de la app: al volver se comprueba antes de dejar mover plata | `flutter test test/billetera/operacion_en_duda_test.dart` | PASS |
 | H7.S1.M6 | Regresión, goldens y capturas de la parte 2 | `evidencia/gates-parte2.txt` | PASS |
+| H7.S1.M7 | Cargar, pagar por QR, retirar y transferir contra el servidor real de E1 | recorrido en Chromium | PASS con parche local · `evidencia/stack-real.txt` |
+| H7.S1.M8 | Matar la app en el instante del pago ya no pierde la marca si pasaron más de 5 s desde que se pidió el código | `flutter test test/billetera/operacion_en_duda_test.dart` y corte real | PASS · `evidencia/stack-real.txt` |
+| H7.S1.M9 | Portada e ingreso no saltan cuando carga el logo | `flutter test test/widget/logo_aporteo_reserva_alto_test.dart` | PASS; sin el arreglo, 3 fallas |
 
 ## A medias
 ninguna
@@ -91,7 +94,7 @@ Relevado en los contratos y en el código (`comun-web`, `aportes`, `publicidad`,
 | Cualquier otro código, o sin código | — | La app no lo conoce | Se conserva |
 
 ### Dinero (regla 91.6)
-1. **Asientos:** no los genera la app; son de E1. Acá no se probó ninguno.
+1. **Asientos:** los genera el servidor. En el recorrido real: 31 asientos, debe 17.110,00 = haber 17.110,00, ninguno descuadrado (`evidencia/stack-real.txt`).
 2. **Idempotencia:** ante un corte, «Comprobar el pago» repite la **misma** clave, y solo un rechazo de una lista cerrada la libera (`pagar_con_qr_test.dart`, `clave_en_la_duda_test.dart`). Que el servidor no duplique es de E1.
 3. **Cuadre:** la app no suma saldos. Después de cargar, pagar o retirar lo vuelve a leer del servidor. «Después de pagar te queda» es una resta en centavos enteros, solo informativa.
 4. **Reversa:** un retiro rechazado muestra el monto entero que volvió, sin costo (`seguimiento_de_retiro_test.dart`).
@@ -102,14 +105,16 @@ Relevado en los contratos y en el código (`comun-web`, `aportes`, `publicidad`,
 |---|---|---|---|
 | Pagar a otro, o un importe distinto del que se ve | Negocio e importe antes de autorizar y junto al botón; leer nunca paga (`confirmar_pago.dart`) | `pagar_con_qr_test.dart` | Un QR pegado encima por un tercero: lo delata solo el nombre que manda el servidor |
 | Que otro pague con el teléfono abierto | Segundo factor en cada pago, ligado a esa operación (`cu12_segundo_factor_de_pago.dart`) | casos «código incorrecto» y «no acepta la evidencia» | La validez de la evidencia la decide el servidor |
-| Cobrar dos veces por reintento | Misma clave ante corte; doble toque bloqueado (`cu12_pagar_qr.dart`) | casos «se corta al pagar» y «paga una vez» | La clave vive en memoria: ver Riesgos |
+| Cobrar dos veces por reintento | Misma clave ante corte; doble toque bloqueado (`cu12_pagar_qr.dart`) | casos «se corta al pagar» y «paga una vez» | En la web, matar el navegador en los primeros 5 s: ver Riesgos |
 | Simular dinero en producción | Constante de compilación apagada por omisión | dos builds comparadas | Si se enciende por error en producción, debe rechazarlo el servidor |
 | Operar sin identidad | `acceso_a_rutas.dart:36` | `acceso_a_rutas_test.dart` | Es comodidad: la barrera es el servidor |
 | Filtrar el QR en la URL | Viaja en el cuerpo y queda en memoria (`cu12_cobro_por_qr.dart`) | `pagar_con_qr_test.dart` | ninguno conocido |
 
 ## No cubierto
-- Servidor real, TEST, teléfono físico y cámara. La lectura del QR se probó desde el texto ya leído.
-- La imagen Docker de la web no se construyó: no hay Docker en esta máquina. Se probaron por separado el guion de la huella, el nginx y las builds.
+- TEST, teléfono físico y cámara. La lectura del QR se probó desde el texto ya leído. El servidor real se probó solo en la web, en Chromium.
+- Matar la app en medio de un pago en Android o iOS: se probó solo en Chromium.
+- Cerrar la app en medio de un **retiro**: no se ejercitó.
+- `Dockerfile.movil-web` completo no se construyó. Se probó su etapa final (nginx y web ya compilada) sirviendo la app.
 - Las pruebas de `integration_test/` (dispositivo) no se corrieron.
 - La latencia es de red simulada; no predice los tiempos de TEST.
 
@@ -122,7 +127,10 @@ Relevado en los contratos y en el código (`comun-web`, `aportes`, `publicidad`,
 
 ## Riesgos residuales
 - La operación en duda se guarda en el almacén seguro (cifrado) con el importe y el destino, sin código ni evidencia: hacen falta para repetir exactamente el mismo pedido. Si el almacén falla, la app no frena el pago y se pierde solo esa protección.
-- El logo de la banda de ingreso no reserva su alto y la pantalla salta al cargarlo (`logo_aporteo.dart`). Es del sistema de diseño: anotado, no tocado.
+- **Solo en la web:** Chromium tarda unos 5 s en bajar `localStorage` a disco. Si el navegador entero muere antes de ese plazo desde que se pidió el código, el pago puede haberse hecho y la app no avisa al volver. Pagar de nuevo sería otro pago. Un cierre normal no lo provoca. Lo medí; no lo cerré.
+- Si la app muere justo al mandar y el pago **no** se hizo, al volver puede no decir nada y mostrar «Pagar»: no se cobró, así que pagar es correcto.
+- Transferir no tiene ningún botón que lleve a esa pantalla, y su pantalla de éxito no tiene salida propia. Ya estaba así; falta decidir dónde va el acceso.
+- El campo del código no se anuncia como habilitado a los lectores de pantalla (`CampoOTP`, sistema de diseño). Anotado, no tocado.
 - El nginx de la web no comprime: `main.dart.js` viaja entero. Fuera de lo pedido; conviene sumarlo.
 - Los retiros propios, `evidenciaMfa`, `pagadoEn` y `destinoDeConfirmacion` se leen o mandan a mano porque el cliente generado de esta rama no los trae; al fusionar E1 conviene pasar al generado.
 

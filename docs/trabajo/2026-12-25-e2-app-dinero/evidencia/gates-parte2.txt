@@ -16,3 +16,14 @@ test/billetera/operacion_en_duda_test.dart — «cerrar la app» destruye árbol
   otra persona             → no ve la duda ajena
 No cubierto: cerrar la app en un teléfono de verdad; servidor real.
 Después de esa corrida: AP-CU139-11 en la lista cerrada y un caso más de operación en duda (403 al volver). Corridas solo las suites tocadas: 66 ok 0 fallas.
+
+== Después de anotar al pedir el código (H7.S1.M8), commit b8de3adb8
+regresión: 2085 ok 0 fallas · goldens: 492 ok 0 fallas · analyze y verificar_frontend: sin fallas
+== Después de reservar el alto del logo (H7.S1.M9)
+regresión: 2083 ok 2 fallas · goldens: 491 ok 1 falla
+  Las tres son imágenes del ingreso, la pantalla que cambia: motivo_de_salida (caducada tenía el logo
+  con alto 0, o sea el defecto; cerrada, redondeo menor a 1 px) y transición portada → ingreso (redondeo).
+  Miradas y regeneradas; las dos suites repetidas: 4 ok 0 fallas. La regresión entera no se repitió después.
+paquete de diseño: 532 ok 60 fallas. Las 60 son de test/capturas (comparan con imágenes que no se
+  versionan) y fallan igual sin el cambio.
+capturas de portada e ingreso, antes y después de cargar, 3 anchos y 2 temas: 12 ok, miradas
