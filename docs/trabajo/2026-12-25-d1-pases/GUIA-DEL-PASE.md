@@ -130,6 +130,8 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 - **Avisos de seguridad por correo: `CONTACTO_LLAVES`, `CONTACTO_LLAVE_VIGENTE=1` y `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api`.** Se cargan recién cuando la orquestadora
   confirme que el pase trae el reparto de correos por prioridad con tope diario (condición 103). Mientras no esté, **no se cargan y el pase no empieza**. Una sola
   variable alimenta a `identidad` y a `notificaciones`: no cargar valores distintos por servicio.
+- **Tope de correos:** `NOTIFICACIONES_CORREO_TOPE_DIARIO` vale 500 y `NOTIFICACIONES_CORREO_RESERVADO` 200 si no se cargan, y son los de una casilla `@gmail.com`. Si se cambia el tope, cambiar también `correo_tope` en `despliegue/alertas/reglas.yml`.
+- **`ALARMAS_EN_CAMINO_RESPALDA=true`, si el pase trae #1123.** La pasarela simulada nunca liquida, y sin esto la alarma `ALR-33` suena siempre. En producción no se carga.
 - **`NOTIFICACIONES_CAMPANAS_HABILITADO` no se carga.** Los avisos comerciales siguen apagados hasta probar la cuenta de servicio de
   `notificaciones` y un envío real por Firebase y por Apple.
 
@@ -143,6 +145,11 @@ for s in aportes cumplimiento entregas erp garantia grupos inversiones kyc nucle
 
 Cada una tiene que decir `cuenta=si clave=si asignado=si totp=si registrada=si`. Cargar en Coolify las tres variables de cada archivo de `/opt/aportaya/secretos/`. Una línea `SIN ARCHIVO` se acepta solo si las
 tres ya están en Coolify, y eso lo comprueba el paso 1-B. Si `aportes` dice `rol=falta`, **parar**: falta desplegar #1001.
+
+**`clave=si` no alcanza: puede ser otra clave.** Si aparece `ERROR: … la base tiene otros valores`, correr `bash /tmp/cuentas.sh --resincronizar SERVICIO`. Deja en la base los del archivo, no borra nada y cierra las sesiones
+de ese servicio: **no entra hasta que Coolify tenga los mismos valores y se redespliegue**. Por eso se hace con la entrada cerrada (después del paso 4), y no ahora.
+
+**`SEGURIDAD_PIMIENTA` y `MFA_LLAVES` no se cambian en un pase.** Con otra pimienta ninguna persona puede entrar, y eso no lo arregla ningún guion.
 
 ## Paso 1-B · Probar la lectura de Coolify (no cambia nada)
 
@@ -169,6 +176,23 @@ Tiene que decir el nombre de la aplicación de la API (`aportaya-api`) y `SEGUIR
 | `no se pudieron leer…`, u otra aplicación | **No empezar el pase** y avisar: el guion lee mal este Coolify |
 | `EXIGIR_CUENTA_DE_SERVICIO=false` | Borrar esa variable en Coolify y repetir |
 
+**Un token por cada cuenta, con lo cargado en Coolify** (freno). No muestra claves ni tokens:
+
+```bash
+docker exec coolify php artisan tinker --execute='foreach(\App\Models\Application::find(13)->environment_variables()->get() as $v){ if(str_contains($v->key,"_SERVICIO_")) echo $v->key."=".base64_encode((string)$v->value)."\n"; }' 2>/dev/null | bash /tmp/cuentas.sh --comprobar coolify
+```
+
+Tiene que terminar en `SEGUIR: 11 cuentas con token`. Si no:
+
+| Dice | Qué hacer |
+|---|---|
+| `faltan variables` | Cargar las tres de ese servicio y repetir |
+| `AP-CU04-01` | La clave de la base es otra. Primero comparar que lo cargado sea lo del archivo; si lo es, `--resincronizar` con la entrada cerrada |
+| `AP-CU04-04` | Lo mismo, con la semilla |
+| `AP-CU04-02` o `AP-CU04-05` | Bloqueada 30 minutos por intentos fallidos. La levanta `--resincronizar` |
+
+Con cuentas pendientes de resincronizar se puede seguir, pero **no se reabre** hasta que el control del paso 7 dé `SEGUIR`.
+
 **Para volver atrás acá no hace falta nada:** TEST sigue andando igual, porque no se tocó.
 
 ## Paso 1-C · Que el personal pueda entrar después (no cambia nada)
@@ -186,6 +210,8 @@ docker exec coolify php artisan tinker --execute='foreach(\App\Models\Applicatio
 
 Tiene que decir `MANDADO`, **y la persona tiene que confirmar que lo recibió** (mirar también correo no deseado). Si dice `PARAR` o no llega, no empezar el pase. La
 salida del comando de Coolify lleva la credencial: no separarlo de lo que sigue ni copiarlo a otro lado.
+
+Un alta de prueba no sirve para comprobar el correo: con `CODIGO_CORREO_FIJO` cargada, el alta no manda ninguno. Ese código vale solo ahí; no sirve para el ingreso del personal ni para operaciones con dinero.
 
 **2. Nadie del personal queda afuera.** Solo códigos internos, sin nombres ni correos:
 
@@ -527,11 +553,24 @@ sql -tAc "SELECT table_name || '.' || column_name || ': ' || coalesce(character_
 Tienen que salir las tres, y se anota cuánto dicen. Si dicen `150` no frena: el esquema nuevo las ensancha. El paso 3-B compara **todas** las columnas de la base, y después del paso 6
 las tres tienen que decir `255`.
 
-**Reembolsos, si el pase trae el paquete de E11.** Solo lee. Tiene que dar `0`; si no, **parar** y avisar a E11:
+**Retiros de grupos y reembolsos, si el pase trae el paquete de E11.** Solo leen. Van antes del esquema:
 
 ```bash
 git -C repo fetch -q origin claude/e11-libro-asientos-20261225-h14
-git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-e11-retiro-con-cuota-vencida/evidencia/antes-de-desplegar.sql | sql -X
+git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-e11-retiro-con-cuota-vencida/evidencia/antes-de-desplegar.sql | sql -X | tee respaldos/devoluciones-antes.txt
+git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-e11-reparto-del-cierre/evidencia/antes-de-desplegar.sql | sql -X | tee respaldos/reparto-antes.txt
+```
+
+- `reembolsos_sin_aporte` tiene que dar `0`. Si no, **parar** y avisar a E11.
+- La segunda tabla es lo ya devuelto de más, por moneda. Sin filas, no hay nada. Con filas no frena: la lista va a Tesorería y lo resuelve una persona; nada se corrige solo.
+- La tercera trae todos los turnos cobrados de antes. Importan solo las filas con `retirados` mayor que 0: esos grupos no se reparten solos, y los mira una persona.
+
+**Avisar a Finanzas que no apruebe devoluciones durante el pase** (condición 135). Mientras el esquema es nuevo y `nucleo-financiero` todavía es el viejo, los reembolsos y los reversos se rechazan. No se pierde plata.
+
+**Saldos contables, si el pase trae #1094.** Solo lee. No tiene que devolver filas; si devuelve, **parar** y avisar a E6 y a Contabilidad. Cambiar `NUMERO`:
+
+```bash
+git -C repo fetch -q origin refs/pull/NUMERO/head && git -C repo show FETCH_HEAD:despliegue/diagnosticos/saldos_contables_distintos_del_mayor.sql | sql -X
 ```
 
 **Medición de operaciones, si el pase trae la entrega de E18.** Con los umbrales y la cotización que van a regir ya cargados. Solo lee y da solo números:
@@ -885,6 +924,14 @@ sql -tAc "SELECT 'entregas sin asiento: ' || count(*) FROM entregas.entrega_fond
 Tiene que salir `0`, o el mismo número que antes del pase (paso 3), si había entregas viejas. Si sube, mirar que `consumo-de-asientos` diga `true` en `nucleo-financiero`; el
 asiento tarda unos segundos. Con eso apagado las entregas no bajan del libro ni de la billetera del grupo.
 
+**Un token por cada cuenta de servicio** (freno, antes de reabrir). Con lo que recibió cada contenedor:
+
+```bash
+bash /tmp/cuentas.sh --comprobar
+```
+
+Tiene que terminar en `SEGUIR: 11 cuentas con token`. Que los contenedores estén sanos no alcanza: un servicio con la clave vieja arranca igual, y falla recién cuando la necesita.
+
 **Funciones y roles de la base** (condición 131). Solo lee:
 
 ```bash
@@ -899,11 +946,10 @@ Tiene que salir `SEGUIR` dos veces.
 sql -c "SELECT count(DISTINCT l.usuario_id) AS personas, count(*) AS restricciones FROM garantia.lista_restriccion_interna l WHERE l.retirado_en IS NULL AND (l.vigente_hasta IS NULL OR l.vigente_hasta > now()) AND l.registro_origen_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM garantia.constancia_aviso_expediente c WHERE c.registro_id = l.registro_origen_id)"
 ```
 
-**Grupos que no se reparten solos, si el pase trae el paquete de E11.** Va acá y no antes, porque lee una columna que crea el pase. Los que tengan alguien en `retirados` hay que mirarlos a mano: pasarle la lista a E11.
+**Devoluciones de más, si el pase trae el paquete de E11** (condición 135). Tiene que coincidir con la segunda tabla de `respaldos/devoluciones-antes.txt`; sin casos, `0`. Son para una persona de Tesorería:
 
 ```bash
-git -C repo fetch -q origin claude/e11-libro-asientos-20261225-h14
-git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-e11-reparto-del-cierre/evidencia/antes-de-desplegar.sql | sql -X
+sql -tAc 'SELECT aportes.fn_ops_devoluciones_de_mas()'
 ```
 
 **Medición de operaciones, si el pase trae la entrega de E18.** Corre cada dos minutos, de a 10.000 operaciones. Cuando termine de ponerse al día, repetir la consulta del paso 3: `TOTAL` tiene que dar `0`, salvo por operaciones
@@ -1096,6 +1142,7 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
 - **Pago automático de la cuota** (#1061): `PAGO_AUTOMATICO_HABILITADO=false`. Antes de encenderlo, en cualquier entorno: `grupos` informa de quién es hoy la participación (E17) y `aportes` tiene su cuenta de servicio; `notificaciones` respeta
   el campo `avisar` (E12); hay una alarma en `despliegue/alertas/reglas.yml` para `aportes.debitos{resultado="CONTRADICCION"}`; y se probó con los servicios reales la espera de 24 horas (E17 y T2). El interruptor va último. Se
   apaga con `false`, y dejan de pedirse débitos.
+- **Fondo de garantía:** `MODELO_A_HABILITADO` sigue en `false`, además, hasta que se corrija lo que R3 anotó en #1123.
 - **Devolver un pago hecho con QR** (condición 132): `REVERSO_DE_PAGO_CON_QR_HABILITADO` queda en `false`. Encenderlo lo decide el usuario.
 - **Pedir ayuda con la cuenta suspendida** (E5 `-h15`): `CUENTA_SUSPENDIDA_PIDE_SOPORTE` queda sin cargar en todos los entornos, hasta que el usuario decida.
 - **Código de retiro de un negocio atado al importe y al destino** (condición 108, #1113): `SOCIOS_RETIRO_EXIGIR_LIGADO=false` hasta que esté desplegado el portal nuevo de E9; ese día pasa a `true`.

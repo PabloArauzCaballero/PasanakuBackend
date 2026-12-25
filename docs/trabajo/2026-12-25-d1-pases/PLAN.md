@@ -98,6 +98,9 @@
 | H3.S2.M39 | Condición 131: endurecimiento de funciones y roles de la base | la prueba de humo lo exige en todas, también en las nuevas; dos aplicaciones iguales; suites con roles reales en verde | `prueba_humo.sql`, control de T1 y los cinco corredores | HECHO |
 | H3.S2.M40 | Condición 130: la base limita qué retenciones libera la titular | cada caso rechazado con SQL directo; el vencimiento programado sigue andando | prueba de integración | HECHO |
 | H3.S2.M41 | #1100: sumar `paginas-de-enlaces/`, de `publicidad` | `publicidad` alcanza sus dos carpetas y nadie más | `cuentas-del-almacen.sh comprobar` | HECHO |
+| H3.S2.M42 | Las cuentas de servicio se comprueban con un token y se resincronizan (#1127) | con otra clave en la base, lo detecta y lo repara sin borrar | `aprovisionar_cuentas_servicio_test.sh --comprobar` | HECHO |
+| H3.S2.M43 | Qué hace `CODIGO_CORREO_FIJO` | alta sin correo; rechazado fuera del alta | ensayo con identidad real | HECHO |
+| H3.S2.M44 | Condición 135 con el `nucleo-financiero` viejo encendido | se rechaza y no se pierde plata | ensayo en Docker | TODO |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | la que no lo tiene, se saca | `AFIRMACIONES-PUBLICAS.md` | HECHO |
 
 ## H4 — Pases abiertos

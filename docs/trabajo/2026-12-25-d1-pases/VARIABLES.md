@@ -35,6 +35,8 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `PAGO_AUTOMATICO_HABILITADO` | no | #1061 | Nada: queda en `false` (guía, «Lo que queda apagado») | Queda en `false` |
 | `REVERSO_DE_PAGO_CON_QR_HABILITADO` | no | E5 `-h14` | Nada: lo decide el usuario | Queda en `false` |
 | `CUENTA_SUSPENDIDA_PIDE_SOPORTE` | no | E5 `-h15` | Nada: lo decide el usuario | Queda apagada |
+| `ALARMAS_EN_CAMINO_RESPALDA` | no | #1123 | **`true`, solo en TEST** | `ALR-33` suena siempre |
+| `NOTIFICACIONES_CORREO_TOPE_DIARIO` y `NOTIFICACIONES_CORREO_RESERVADO` | no | #1097, en `dev` | Nada: 500 y 200 | Valen 500 y 200 |
 | `SOCIOS_KYB_NIVEL_KYC_MINIMO` | no | #977 | **`BASICO`, solo en TEST** (lo decidió el usuario). En producción es una decisión pendiente de Cumplimiento y del usuario | Queda en `INTERMEDIO`, que hoy ningún proceso otorga: nadie puede representar a un negocio. La guía para si falta |
 | `ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA`, con `ENTREGAS_ACH_SIMULADO_HABILITADO`, `ENTREGAS_METODO_DESEMBOLSO` y las `ENTREGAS_PROVEEDOR_DESEMBOLSO_*` 🔒 | 🔒 el secreto | ya en `dev` | **Nada durante el pase.** Se encienden en TEST con el paso 8-D, cuando el usuario lo confirme. Si el paso 1-D muestra que ya están en `true`, avisar antes de seguir. **Nunca en producción**: ahí `entregas` no arranca | Queda en `false`. Según T2, las rutas manuales ya no existen y nadie cobraría su turno. No lo reproduje |
 | `DILIGENCIAS_REPUBLICAR_AL_ARRANCAR` | no | #1081 | Nada. `true` solo durante el paso 7-E, y después `false` | Queda en `false`. Si queda en `true`, publica avisos de más en cada arranque |

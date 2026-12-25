@@ -1,0 +1,18 @@
+Guion de cuentas de servicio, rama -h22 (7fb20691c), PostgreSQL 16 e identidad reales en Docker. Valores sinteticos.
+crear: creadas 12, registradas 12 | repetir: 0 y 0
+--comprobar contenedores: SEGUIR: 11 cuentas con token | --comprobar coolify: SEGUIR: 11 | dos veces seguidas: SEGUIR (espera el codigo siguiente)
+clave de kyc cambiada en el archivo (caso de A1): comprobar -> 422 AP-CU04-01, PARAR; corrida normal -> ERROR, la base no cambia; --resincronizar -> token
+semilla de grupos cambiada: lo mismo, AP-CU04-04
+pimienta y llave de los segundos factores cambiadas: las 12 fallan; --resincronizar -> todas con token; ningun usuario borrado, la clave anterior en historial
+sin archivo: no toca la base si no se nombra el servicio; nombrandolo, valores nuevos y token
+cuenta suspendida: no se resincroniza, la base no cambia | bloqueo por FRAUDE: no se levanta
+seis ingresos fallidos: AP-CU04-05 y despues AP-CU04-02, 30 minutos; --resincronizar lo levanta -> token
+el registro de identidad no muestra ninguna clave: 0 apariciones
+
+CODIGO_CORREO_FIJO, identidad de dev 4e85644a9 o anterior del dia, proveedor de correo con credencial falsa
+sin el fijo, pedir el codigo del alta: 422 AP-CU01-07 (intento mandar el correo y no pudo)
+con el fijo: 202 aceptado, sin intentar mandarlo; otro codigo 422; el fijo 200
+el fijo en el ingreso como TOTP y como OTP: 422 AP-CU04-04
+SUPER_ADMIN con clave y TOTP buenos y el fijo como codigo de correo: 422 AP-CU04-04
+desafios de RETIRO, ADMIN y CAMBIO_CUENTA con el fijo: 422 AP-CU04-04 | TRANSFERENCIA, COMPRA y PAGO_QR: no abiertos en este ensayo
+produccion y staging con la variable cargada: se ignora y el codigo sale al azar; el servicio arranca igual (CodigoDeCorreoPorPerfilTest, 6 bien)

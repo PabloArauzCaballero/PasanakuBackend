@@ -67,3 +67,5 @@ PARAR / PARAR
 * canales (condicion 144), dev fe36bf9caf6: test_listar_topicos.py OK. Kafka 7.7.1 con 1536 MB, como TEST: 408 de 408 en 3 min 33 s, 429 MB
 completos: 408, SEGUIR | falta una cola y sobra un canal viejo, con el conteo en 408: la nombra y PARAR | Kafka apagado: PARAR
 en el Kafka del ensayo chico (640 MB, 8.2.5) crear-topicos.sh lo deja sin memoria: solo afecta al ensayo local
+* E11 6b53b8cf7, sobre el esquema de dev: reembolsos_sin_aporte 0; devueltos de mas, sin filas; reparto, sin filas. La del reparto ya corre antes del esquema
+* retenciones de autoridad sin bloqueo (130): 0 en base sin casos

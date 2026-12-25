@@ -104,6 +104,15 @@ SELECT o.estado, count(*) AS ordenes, o.moneda, sum(o.monto_solicitado) AS impor
   - retiros de grupos (E11): `aportes`, `nucleo-financiero`, `grupos`;
   - negocio frenado (condición 84): `publicidad` (E7) y después `nucleo-financiero` (E1). Al revés no se pierde plata, pero ningún negocio puede retirar;
   - retención de una inversión (condición 130): `nucleo-financiero` e `inversiones` juntos (#1105), y el esquema en el mismo corte.
+- **Contabilidad de E14 y ERP:** primero el esquema y enseguida `erp`. En el medio no se pueden generar estados financieros.
+- **Devoluciones** (condición 135): el esquema y `nucleo-financiero` en la misma ventana, con Finanzas avisada de no aprobar devoluciones.
+- **Retenciones de autoridad sin bloqueo** (condición 130): contarlas antes; con la regla nueva no se pueden cerrar solas, así que cada una la resuelve una persona. Solo lee:
+
+```sql
+SELECT count(*) FROM nucleo_financiero.retencion_saldo r WHERE r.estado = 'VIGENTE' AND r.motivo = 'ORDEN_AUTORIDAD'
+   AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.bloqueo_saldo b WHERE b.retencion_id = r.id);
+```
+
 - **Medición de operaciones** (E18): antes del esquema, Cumplimiento ve los dos cuadros del paso 3 de la guía y los acepta por escrito. Sin eso no se despliega. Después, `TOTAL` tiene que dar `0`.
 
 ## 9. Recargas con dinero real (condición 123)
