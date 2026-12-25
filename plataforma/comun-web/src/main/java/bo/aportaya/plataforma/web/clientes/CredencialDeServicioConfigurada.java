@@ -6,6 +6,8 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Elige de donde sale la credencial de servicio de un servicio que le habla a otro sin una persona detras. Por orden:
@@ -20,6 +22,8 @@ import java.util.stream.Stream;
  * "sin credencial" (regla 90.3.4). Cada servicio le pasa los nombres de SUS variables para que el mensaje diga cual falta.
  */
 public final class CredencialDeServicioConfigurada {
+
+    private static final Logger BITACORA = LoggerFactory.getLogger(CredencialDeServicioConfigurada.class);
 
     private CredencialDeServicioConfigurada() {}
 
@@ -67,6 +71,12 @@ public final class CredencialDeServicioConfigurada {
                     + " exige su cuenta de servicio y no arranca sin ella. Faltan: " + String.join(", ", faltan) + ".");
         }
         if (!hayCuenta) {
+            if (tokenEmitido.isBlank()) {
+                BITACORA.warn(
+                        "SIN CUENTA DE SERVICIO: {} arranca, pero todo lo que le pida a otro servicio va a fallar. Faltan: {}.",
+                        servicio,
+                        String.join(", ", faltan));
+            }
             return CredencialDeServicio.fija(tokenEmitido);
         }
         if (!faltan.isEmpty()) {

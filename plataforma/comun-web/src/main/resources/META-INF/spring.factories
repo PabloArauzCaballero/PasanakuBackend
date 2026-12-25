@@ -1,1 +1,2 @@
-org.springframework.boot.env.EnvironmentPostProcessor=bo.aportaya.plataforma.web.observabilidad.DefaultsDeObservabilidad
+org.springframework.boot.env.EnvironmentPostProcessor=bo.aportaya.plataforma.web.observabilidad.DefaultsDeObservabilidad,\
+bo.aportaya.plataforma.web.clientes.CuentaDeServicioObligatoriaEnProduccion
