@@ -42,6 +42,15 @@ llega por otro camino.
 
 Los puntos 1 a 7 son la primera entrega; 8 a 10 van en las siguientes.
 
+### Excepciones a D6, del 2026-12-25
+
+D6 pide que un rol equivalente tenga los mismos permisos que el original. Al pasar rutas de pedir un rol a pedir un permiso, estos **no** se
+heredan. `SegregacionDeFuncionesTest` los nombra uno por uno.
+
+| Rol | Permiso que no hereda | Motivo |
+|---|---|---|
+| `SUPER_ADMIN` | `ORGANIZADOR_SANCION_APLICAR`, `ORGANIZADOR_APELACION_RESOLVER`, `AUTOMATIZACION_REGLA_DEFINIR`, `AUTOMATIZACION_REGLA_ACTIVAR` | Hoy no entra a esas rutas. Falta decidir qué permisos conservan los superadministradores |
+
 ## Motivo
 
 Quien reparte permisos, quien autoriza y quien ejecuta tienen que ser personas distintas: es lo que hace que un error o un abuso
