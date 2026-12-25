@@ -103,7 +103,8 @@ class CU147FotosDelProductoTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("la foto que tenía el producto al comprarlo se sigue sirviendo después de corregirlo; sin compras, no")
+    @DisplayName(
+            "compensa: la foto que tenía el producto al comprarlo se sigue sirviendo después de corregirlo; sin compras, no")
     void laDeLoComprado() {
         cu147.imagen(socio, producto, ImagenSinMetadatosTest.jpeg(true), portal(ventas), false);
         UUID vendida = portada();
