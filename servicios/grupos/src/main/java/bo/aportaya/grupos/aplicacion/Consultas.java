@@ -240,6 +240,32 @@ public class Consultas {
     /** {@code rotulo} vacio si no es del titular o el periodo no es de su grupo (B-58). */
     public record Admisibilidad(boolean esDelUsuario, boolean periodoAbierto, Optional<Rotulo> rotulo) {}
 
+    /**
+     * CU-21 · de quien es HOY esa participacion y si el periodo admite el pago, para cobrar de madrugada la cuota de quien
+     * encendio el pago automatico. Vacio si no existe, si el periodo es de otro grupo o si la persona ya no participa.
+     */
+    @Transactional(readOnly = true)
+    public Optional<TitularParaCobro> titularParaCobro(UUID participanteId, UUID periodoId, ContextoSesion ctx) {
+        ContextoSesion interno =
+                ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
+        return datos.conContexto(interno, dsl -> dsl.fetchOptional(
+                        """
+                                SELECT p.usuario_id, g.nombre, q.numero FROM grupos.participante p
+                                  JOIN grupos.periodo q ON q.grupo_id = p.grupo_id
+                                  JOIN grupos.grupo g ON g.id = p.grupo_id
+                                 WHERE p.id = ? AND q.id = ?
+                                   AND p.estado NOT IN ('RETIRADO', 'EXPULSADO', 'REEMPLAZADO', 'POSTULANTE', 'INVITADO')
+                                """,
+                        participanteId,
+                        periodoId)
+                .map(f -> new TitularParaCobro(
+                        f.get(0, UUID.class),
+                        consultas.periodoAdmitePago(dsl, periodoId),
+                        new Rotulo(f.get(1, String.class), f.get(2, Integer.class)))));
+    }
+
+    public record TitularParaCobro(UUID usuarioId, boolean periodoAbierto, Rotulo rotulo) {}
+
     /** El nombre del grupo y el numero del periodo que se informan a aportes (B-58). */
     public record Rotulo(String grupoNombre, int periodoNumero) {}
 

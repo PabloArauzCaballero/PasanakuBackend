@@ -8,7 +8,7 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 3.5.0
+  version: 3.3.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -44,6 +44,9 @@ info:
 
     2.1.0 (2026-12-07, EJEC-19d, compatible): se AGREGA consultarTitularDelParticipante, solo servicio
     (SERVICIO_GARANTIA): de que usuario es un participante, para que garantia abra el expediente automatico de CU-25.
+
+    3.3.0 (2026-12-25, CU-21, compatible; numero provisorio): se AGREGA `consultarTitularParaCobro`, solo servicio
+    (SERVICIO_APORTES), para el pago automatico de la cuota.
 
     2.3.0 (2026-12-09, D26, compatible; previo a 3.0.0): `traspasarCupo` suma `503` AP-CU64-07 IDENTIDAD_NO_DISPONIBLE (con
     `Retry-After`): si `identidad` no contesta al verificar el KYC del entrante, el traspaso falla cerrado y se puede
@@ -1360,6 +1363,33 @@ paths:
         '404':
           description: El turno no existe; sin cuerpo
 
+  /grupos/participantes/{participanteId}/periodos/{periodoId}/titular-para-cobro:
+    get:
+      operationId: consultarTitularParaCobro       # CU-21
+      summary: De quien es hoy esa participacion y si el periodo admite el pago
+      description: >-
+        [CONTRATO · SOLO SERVICIO] La usa `aportes` para cobrar, sin la sesion de nadie, las cuotas de quienes encendieron el
+        pago automatico. Exige la identidad de servicio `SERVICIO_APORTES`; una persona recibe 403. `periodoAbierto` sigue la
+        misma regla que `consultarAdmisibilidadDePago`. 404 sin cuerpo si la participacion no existe, si el periodo es de otro
+        grupo o si la persona se retiro o fue removida: no se cobra. Pacto: aportes-grupos-titular-para-cobro.json.
+      parameters:
+        - name: participanteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: periodoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: A quien cobrarle
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TitularParaCobro' }
+        '404':
+          description: No se cobra a nadie; sin cuerpo
+
   /grupos/sorteos/{sorteoId}/paquete:
     get:
       operationId: consultarPaqueteDelSorteo
@@ -2062,6 +2092,17 @@ components:
         turnoId:        { type: string, format: uuid }
         tieneTitular:   { type: boolean, description: Falso si se retiro, fue expulsado o el cupo quedo libre }
         participanteId: { type: [string, 'null'], format: uuid, description: Solo si `tieneTitular` }
+    TitularParaCobro:
+      type: object
+      additionalProperties: false
+      required: [participanteId, periodoId, usuarioId, periodoAbierto]
+      properties:
+        participanteId: { type: string, format: uuid }
+        periodoId:      { type: string, format: uuid }
+        usuarioId:      { type: string, format: uuid }
+        periodoAbierto: { type: boolean }
+        grupoNombre:    { type: string, maxLength: 120 }
+        periodoNumero:  { type: integer, minimum: 1 }
     CreadorDeGrupo:
       type: object
       additionalProperties: false

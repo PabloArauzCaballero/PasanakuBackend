@@ -6,6 +6,7 @@ import bo.aportaya.grupos.web.generado.modelo.AliasResuelto;
 import bo.aportaya.grupos.web.generado.modelo.PaqueteDelSorteo;
 import bo.aportaya.grupos.web.generado.modelo.TitularDelParticipante;
 import bo.aportaya.grupos.web.generado.modelo.TitularDelTurno;
+import bo.aportaya.grupos.web.generado.modelo.TitularParaCobro;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -57,6 +58,22 @@ class RespuestasAOtrosServicios {
         respuesta.setExiste(usuario.isPresent());
         usuario.ifPresent(respuesta::setUsuarioId);
         return ResponseEntity.ok(respuesta);
+    }
+
+    /** CU-21: a quien cobrarle esa cuota y si el periodo admite el pago. 404 sin cuerpo: a nadie. */
+    ResponseEntity<TitularParaCobro> consultarTitularParaCobro(
+            UUID participanteId, UUID periodoId, ContextoSesion ctx) {
+        return consultas
+                .titularParaCobro(participanteId, periodoId, ctx)
+                .map(t -> new TitularParaCobro()
+                        .participanteId(participanteId)
+                        .periodoId(periodoId)
+                        .usuarioId(t.usuarioId())
+                        .periodoAbierto(t.periodoAbierto())
+                        .grupoNombre(t.rotulo().grupoNombre())
+                        .periodoNumero(t.rotulo().periodoNumero()))
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /** De que usuario es un participante, y nada mas (EJEC-19d). Inexistente: 404 sin cuerpo. */
