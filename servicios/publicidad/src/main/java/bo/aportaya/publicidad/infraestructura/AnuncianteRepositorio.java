@@ -134,8 +134,9 @@ public class AnuncianteRepositorio {
 
     /**
      * Suma a lo gastado en ese mes con la precondicion en la escritura (R-PUB-02): sin limite siempre suma; con limite, solo
-     * si no lo pasa. El primer cargo de un mes nuevo empieza de cero: nadie tiene que reiniciar nada. {@code false} si no
-     * alcanza.
+     * si no lo pasa. El primer cargo de un mes nuevo empieza de cero: nadie tiene que reiniciar nada. El mes no
+     * retrocede: un cargo de las 23:59:59 que llega despues del primero del mes nuevo no entra, o borraria lo ya contado.
+     * {@code false} si no entra.
      */
     public boolean sumarConsumo(DSLContext dsl, UUID cuentaId, YearMonth mes, BigDecimal monto) {
         return dsl.execute(
@@ -144,7 +145,7 @@ public class AnuncianteRepositorio {
                            SET saldo_consumido_mes =
                                    CASE WHEN mes_consumido = ? THEN saldo_consumido_mes ELSE 0 END + ?::numeric,
                                mes_consumido = ?
-                         WHERE id = ?
+                         WHERE id = ? AND (mes_consumido IS NULL OR mes_consumido <= ?)
                            AND (limite_gasto_mensual IS NULL
                                 OR CASE WHEN mes_consumido = ? THEN saldo_consumido_mes ELSE 0 END + ?::numeric
                                    <= limite_gasto_mensual)
@@ -153,6 +154,7 @@ public class AnuncianteRepositorio {
                         monto.toPlainString(),
                         mes.toString(),
                         cuentaId,
+                        mes.toString(),
                         mes.toString(),
                         monto.toPlainString())
                 == 1;

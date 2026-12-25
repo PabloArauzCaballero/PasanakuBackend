@@ -160,6 +160,19 @@ class CU113TopesDeGastoTest extends EscenarioDeCampana {
         assertThat(factura.montoTotal()).isEqualByComparingTo("0.05");
     }
 
+    @Test
+    @DisplayName("fuera de orden: un cargo del mes anterior que llega tarde no entra ni borra lo contado del mes nuevo")
+    void elMesNoRetrocede() {
+        campanaEnAire("1.00", "1.00", "20.00", "CPM");
+        dsl.execute(
+                "UPDATE publicidad.cuenta_publicitaria SET mes_consumido = '2999-01', saldo_consumido_mes = 0.7000 WHERE id = ?",
+                cuentaId);
+
+        assertThatThrownBy(this::mostrar).satisfies(e -> assertThat(raizDe(e)).contains("limite mensual"));
+        assertThat(consumidoDelMes()).isEqualByComparingTo("0.70");
+        assertThat(cobradoEnVistas()).isEqualByComparingTo("0");
+    }
+
     private BigDecimal cobradoEnVistas() {
         return dslFixtura
                 .fetchOne(
