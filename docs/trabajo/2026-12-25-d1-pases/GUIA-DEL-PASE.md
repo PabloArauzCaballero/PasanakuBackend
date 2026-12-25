@@ -22,6 +22,8 @@ salir», no seguir**: ir a «Si algo sale mal».
 
 Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron**, hasta que entre el arreglo de E15, **ni de cuotas pagadas por QR**, hasta que la condición 38 esté cerrada.
 
+Y **nadie cierra días** (cierre diario) en TEST hasta que esté desplegado el pase que trae la condición 238: un día cerrado no se corrige.
+
 **No encender las inversiones con el aliado (`INVERSIONES_ALIADO_MODO`) ni los retiros de negocios (`SOCIOS_RETIROS_HABILITADOS`)** en TEST. Se comprueba en el paso 1-D, y otra vez en el paso 7.
 
 ## Antes de empezar
@@ -515,6 +517,14 @@ git -C repo fetch -q origin dev
 
 Tiene que salir: tres listas, cada una con su cantidad de filas, y `ROLLBACK` al final. Si hay filas, seguir y avisar **cuántas**. No copiar el
 archivo a un chat ni al repositorio: tiene importes. Contabilidad lo revisa después del pase (paso 8-B).
+
+**Días ya cerrados** (condición 238). Solo lee:
+
+```bash
+n=$(sql -tAc "SELECT (SELECT count(*) FROM nucleo_financiero.cierre_diario) + (SELECT count(*) FROM nucleo_financiero.saldo_diario_billetera)"); echo "cierres guardados: $n"; [ "$n" = 0 ] && echo SEGUIR || echo PARAR
+```
+
+Tiene que dar `0`. Si no, **parar** y avisar a E15 cuántos son, antes de tocar el esquema. No borrarlos.
 
 **Reembolsos que figuran pagados y no volvieron a ninguna billetera:**
 
@@ -1679,6 +1689,10 @@ Mirar antes la lista de la consulta 2 de E11: **esos grupos van a terminar** al 
 1. En Coolify, `ENTREGAS_COMPLETAR_TURNOS_HABILITADO=true`, y redesplegar `entregas`.
 2. Esperar a que el registro de `entregas` diga `completados en esta vuelta: 0`.
 3. Volver la variable a `false`, y redesplegar.
+
+## Paso 8-C-bis · Cerrar los días atrasados (condición 238)
+
+Recién con el pase desplegado y el paso 8 terminado. Los días se cierran **en orden, del más viejo al más nuevo**, sin saltear ninguno. **El detalle lo escribe E15 y todavía falta: sin él, no cerrar ninguno.**
 
 ## Paso 8-D · Encender la entrega automática del turno (otro día, solo TEST)
 
