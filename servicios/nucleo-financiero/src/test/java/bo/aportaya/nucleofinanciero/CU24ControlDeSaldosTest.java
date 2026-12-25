@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento;
-import bo.aportaya.nucleofinanciero.aplicacion.ControlarSaldosContables;
 import bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento.EntradaAsiento;
+import bo.aportaya.nucleofinanciero.aplicacion.ControlarSaldosContables;
 import bo.aportaya.nucleofinanciero.dominio.OrigenAsiento;
 import bo.aportaya.nucleofinanciero.dominio.Partida;
 import bo.aportaya.nucleofinanciero.infraestructura.ControlDeSaldosRepositorio;
@@ -117,7 +117,8 @@ class CU24ControlDeSaldosTest extends BaseDeCU24 {
     }
 
     @Test
-    @DisplayName("rechaza R-CTB-22: el rol del servicio no puede escribir el saldo, crear una cuenta ni usar la reparacion")
+    @DisplayName(
+            "rechaza R-CTB-22: el rol del servicio no puede escribir el saldo, crear una cuenta ni usar la reparacion")
     void elServicioNoLoEscribe() {
         for (String sql : List.of(
                 "UPDATE nucleo_financiero.cuenta_contable SET saldo = 0",
@@ -182,23 +183,26 @@ class CU24ControlDeSaldosTest extends BaseDeCU24 {
 
     /** Con el rol del ERP, que no puede leer el mayor: la regla la corre la base. */
     private void cerrarUnMesYDeshacer() throws SQLException {
+        UUID quien = new FixturaDeBilletera(dsl).usuario();
         try (Connection c = BaseDePrueba.conexion()) {
             c.setAutoCommit(false);
             try (var st = c.createStatement()) {
                 String ejercicio = UUID.randomUUID().toString();
                 String periodo = UUID.randomUUID().toString();
-                st.execute("INSERT INTO erp.ejercicio_fiscal (id, anio, fecha_inicio, fecha_fin, estado) VALUES ('" + ejercicio
-                        + "', 1931, '1931-01-01', '1931-12-31', 'ABIERTO')");
+                st.execute("INSERT INTO erp.ejercicio_fiscal (id, anio, fecha_inicio, fecha_fin, estado) VALUES ('"
+                        + ejercicio + "', 1931, '1931-01-01', '1931-12-31', 'ABIERTO')");
                 st.execute(
                         "INSERT INTO erp.periodo_contable (id, ejercicio_fiscal_id, mes, fecha_inicio, fecha_fin, estado) VALUES ('"
                                 + periodo + "', '" + ejercicio + "', 1, '1931-01-01', '1931-01-31', 'ABIERTO')");
                 st.execute("SET LOCAL ROLE svc_erp");
-                st.execute("UPDATE erp.periodo_contable SET estado = 'EN_CIERRE', cierre_en_curso = gen_random_uuid() WHERE id = '"
+                st.execute(
+                        "UPDATE erp.periodo_contable SET estado = 'EN_CIERRE', cierre_en_curso = gen_random_uuid() WHERE id = '"
+                                + periodo + "'");
+                st.execute(
+                        "INSERT INTO erp.cierre_periodo_contable (periodo_contable_id, cerrado_en, cerrado_por, total_debe, "
+                                + "total_haber) VALUES ('" + periodo + "', now(), '" + quien + "', 0, 0)");
+                st.execute("UPDATE erp.periodo_contable SET estado = 'CERRADO', cierre_en_curso = NULL WHERE id = '"
                         + periodo + "'");
-                st.execute("INSERT INTO erp.cierre_periodo_contable (periodo_contable_id, cerrado_en, cerrado_por, total_debe, "
-                        + "total_haber) VALUES ('" + periodo + "', now(), gen_random_uuid(), 0, 0)");
-                st.execute("UPDATE erp.periodo_contable SET estado = 'CERRADO', cierre_en_curso = NULL WHERE id = '" + periodo
-                        + "'");
             } finally {
                 c.rollback();
             }
@@ -206,7 +210,8 @@ class CU24ControlDeSaldosTest extends BaseDeCU24 {
     }
 
     @Test
-    @DisplayName("peor caso: la suma por movimiento no se enciende si un saldo ya venia distinto; igualado, si, y dos veces")
+    @DisplayName(
+            "peor caso: la suma por movimiento no se enciende si un saldo ya venia distinto; igualado, si, y dos veces")
     void primeraVez() throws Exception {
         comoServicio(tx -> cobrar(tx, registrar));
         String reglas = Files.readString(raiz().resolve("sql/40_reglas/restricciones.sql"));
@@ -222,7 +227,8 @@ class CU24ControlDeSaldosTest extends BaseDeCU24 {
                         "CREATE OR REPLACE FUNCTION aportes.fn_ctb_sincronizar_saldo() RETURNS trigger LANGUAGE plpgsql AS "
                                 + "$f$ BEGIN PERFORM fn_ctb_recalcular_saldo(NEW.cuenta_id); RETURN NULL; END $f$");
                 st.execute(comparacion);
-                st.execute("UPDATE nucleo_financiero.cuenta_contable SET saldo = saldo + 0.01 WHERE id = '" + caja + "'");
+                st.execute(
+                        "UPDATE nucleo_financiero.cuenta_contable SET saldo = saldo + 0.01 WHERE id = '" + caja + "'");
                 assertThatThrownBy(() -> st.execute(comparacion)).hasMessageContaining("R-CTB-22");
             } finally {
                 c.rollback();
