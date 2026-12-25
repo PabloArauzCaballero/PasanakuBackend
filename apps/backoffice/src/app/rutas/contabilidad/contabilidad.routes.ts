@@ -58,6 +58,13 @@ export const rutasContabilidad: Routes = [
     canMatch: [requierePermiso('CONTABILIDAD_ERP_COBRAR')],
   },
   {
+    // CU-230: la lee quien lee el libro (`AUDITORIA_LEER`) o el rol CONTABILIDAD, lo mismo que exige `nucleo-financiero`.
+    path: 'diferencias',
+    loadComponent: () => import('./diferencias/pantalla-de-diferencias').then((m) => m.PantallaDeDiferencias),
+    title: 'Diferencias del libro · AportaYa',
+    canMatch: [requierePermiso('AUDITORIA_LEER')],
+  },
+  {
     path: 'activos/:periodoVigenteId',
     loadComponent: () => import('./activos/pantalla-de-activos').then((m) => m.PantallaDeActivos),
     title: 'Activos fijos · AportaYa',

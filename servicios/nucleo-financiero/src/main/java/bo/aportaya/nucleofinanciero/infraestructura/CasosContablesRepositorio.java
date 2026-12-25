@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.plataforma.datos.Datos;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -109,15 +110,21 @@ public class CasosContablesRepositorio {
         return resultado.isEmpty() ? caso.comparacion().equals("BILLETERA") : resultado.equals(List.of("IGUAL"));
     }
 
-    /** De quien son esas billeteras: para dejar el rastro de la lectura a nombre de cada persona. */
+    /** De quien son esas billeteras: para dejar el rastro de la lectura a nombre de cada persona. Con el rol de sistema, porque
+     * a quien consulta la base no le muestra billeteras ajenas; solo sale el identificador. */
     public List<UUID> personasDe(DSLContext dsl, List<UUID> billeteras) {
-        return dsl.fetch(
-                        """
-                        SELECT DISTINCT usuario_id FROM nucleo_financiero.cuenta_billetera
-                         WHERE id = ANY(CAST(? AS uuid[])) AND usuario_id IS NOT NULL
-                        """,
-                        (Object) billeteras.toArray(UUID[]::new))
-                .getValues("usuario_id", UUID.class);
+        if (billeteras.isEmpty()) {
+            return List.of();
+        }
+        return Datos.comoSistema(
+                dsl,
+                () -> dsl.fetch(
+                                """
+                                SELECT DISTINCT usuario_id FROM nucleo_financiero.cuenta_billetera
+                                 WHERE id = ANY(CAST(? AS uuid[])) AND usuario_id IS NOT NULL
+                                """,
+                                (Object) billeteras.toArray(UUID[]::new))
+                        .getValues("usuario_id", UUID.class));
     }
 
     private static Caso caso(Record f) {

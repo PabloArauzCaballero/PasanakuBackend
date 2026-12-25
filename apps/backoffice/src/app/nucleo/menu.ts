@@ -93,6 +93,7 @@ export const MENU: readonly Grupo[] = [
           { ruta: '/contabilidad/presupuesto', texto: 'Presupuesto', icono: 'grafico', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_PRESUPUESTO')] },
           { ruta: '/contabilidad/compras', texto: 'Compras y cuentas por pagar', icono: 'recibo', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_COMPRAS')] },
           { ruta: '/contabilidad/cobros', texto: 'Cuentas por cobrar', icono: 'moneda', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_COBRAR')] },
+          { ruta: '/contabilidad/diferencias', texto: 'Diferencias del libro', icono: 'alerta', requiere: [CONTABILIDAD, p('AUDITORIA_LEER')] },
         ],
       },
       {

@@ -634,6 +634,43 @@ reglas:
     evidencia: |
       SELECT sobran_con_en_camino, calculada_en FROM aportes.fn_ops_diferencia_de_custodia()
 
+  - id: ALR-47
+    nombre: diferencia_contable
+    aviso: "El libro contable no coincide con las billeteras o con el banco. Hay que explicar por qué en Contabilidad › Diferencias del libro."
+    enlace: /contabilidad/diferencias
+    descripcion: >-
+      El control de la madrugada encontro una diferencia y la volvio a encontrar en la corrida siguiente. Queda un caso por cada una, y
+      la alarma calla cuando estan todos cerrados: lo cierra una persona distinta de la que lo explica, con el control ya en cero.
+    cuenta_casos: true
+    severidad: CRITICA
+    responsable_rol: CONTABILIDAD
+    escalamiento_rol: TESORERIA
+    evento_notificable: OPERACION_DIFERENCIA_CONTABLE
+    runbook: docs/operacion/alarmas/ALR-47-diferencia-contable.md
+    detector: |
+      SELECT casos_sin_cerrar FROM aportes.fn_ops_control_contable()
+    evidencia: |
+      SELECT casos_sin_cerrar, sin_explicar, desde, ultima_corrida FROM aportes.fn_ops_control_contable()
+
+  - id: ALR-48
+    nombre: control_contable_detenido
+    aviso: "El control diario del libro contable dejó de correr: si falta un asiento, no nos enteramos."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      Pasaron mas de 26 horas desde el ultimo control del libro contra las billeteras y el banco, que corre a las 04:20 y a las 04:50 de
+      La Paz, o nunca corrio.
+    severidad: ALTA
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: CONTABILIDAD
+    evento_notificable: OPERACION_CONTROL_CONTABLE
+    runbook: docs/operacion/alarmas/ALR-48-control-contable-detenido.md
+    # Si nunca corrio, max() da NULL y tambien suena.
+    detector: |
+      SELECT CASE WHEN max(ultima_corrida) >= now() - make_interval(hours => 26) THEN 0 ELSE 1 END
+        FROM aportes.fn_ops_control_contable()
+    evidencia: |
+      SELECT ultima_corrida, sin_dato FROM aportes.fn_ops_control_contable()
+
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
 outbox:

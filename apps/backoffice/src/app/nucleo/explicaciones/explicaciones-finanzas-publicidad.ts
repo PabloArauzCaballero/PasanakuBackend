@@ -42,6 +42,12 @@ export const moduloContabilidadExplicacion: ExplicacionDeModulo = {
       negocio:
         'La facturación formal de nuestros servicios. Asegura que por cada comisión cobrada por el uso de la billetera o la administración de pasanaku, el usuario reciba su factura electrónica oficial y válida para impuestos.',
     },
+    '/contabilidad/diferencias': {
+      sistemas:
+        'Control diario del libro (CU-230): `GET /contabilidad/control-diario` y `GET /contabilidad/casos` de nucleo-financiero. Compara el mayor con las billeteras y con la última conciliación de custodia, dos veces por madrugada; lo que difiere en las dos abre un caso. Quien lo explica no puede cerrarlo, y no se cierra mientras el control siga dando distinto. Lo avisa ALR-47.',
+      negocio:
+        'Dice si el libro contable coincide con el dinero de las personas, los grupos, los negocios y el banco. Cuando no coincide, una persona explica qué pasó y otra revisa y cierra el caso.',
+    },
     '/contabilidad/activos/[periodoVigenteId]': {
       sistemas:
         'Inventario y depreciación de activos fijos (CU-105): equipos de computación, servidores, mobiliario y licencias de software. Calcula la depreciación mensual según la tabla de vida útil oficial y genera los asientos contables respectivos.',

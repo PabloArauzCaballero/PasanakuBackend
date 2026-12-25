@@ -1,0 +1,52 @@
+/** CU-230 · los textos de «Diferencias del libro». */
+export const textosDeDiferencias = {
+  titulo: 'Diferencias del libro',
+  proposito: 'Cada madrugada el libro se compara con las billeteras y con el banco. Si algo no coincide, acá se explica y otra persona lo cierra.',
+  ultimoControl: 'Último control',
+  cargando: 'Cargando el último control',
+  nuncaCorrio: 'El control todavía no corrió',
+  nuncaCorrioDetalle: 'Corre todas las madrugadas. Si mañana sigue así, avisale a Sistemas.',
+  todoIgual: 'Todo lo que se pudo comparar coincide.',
+  hayDiferencias: (n: number) => (n === 1 ? 'Hay 1 diferencia.' : `Hay ${n} diferencias.`),
+  faltaComparar: (n: number) => (n === 1 ? '1 comparación quedó sin dato: no sabemos si coincide.' : `${n} comparaciones quedaron sin dato: no sabemos si coinciden.`),
+  soloLasPrimeras: 'Se muestran las primeras 100, con las diferencias adelante.',
+  comparaciones: { MASA: 'Cuenta del libro', BILLETERA: 'Billetera', CUSTODIA: 'Custodia' } as Readonly<Record<string, string>>,
+  claves: {
+    PERSONAS: 'Saldo de las personas',
+    GRUPOS: 'Saldo de los grupos',
+    FONDO_DE_GARANTIA: 'Fondo de garantía',
+    SIN_IDENTIFICAR: 'Dinero sin identificar',
+    NEGOCIOS: 'Saldo de los negocios',
+    BANCO: 'Lo que dice el banco',
+  } as Readonly<Record<string, string>>,
+  resultados: { IGUAL: 'Igual', DISTINTO: 'Distinto', SIN_DATO: 'Sin dato' } as Readonly<Record<string, string>>,
+  esperandoSegunda: 'Se confirma en la próxima corrida',
+  sinDato: 'Falta la conciliación',
+  casos: 'Casos',
+  sinCasos: 'No hay casos.',
+  sinCasosDetalle: 'Cuando una diferencia sigue en dos controles seguidos, aparece acá.',
+  ver: 'Ver el caso',
+  filtro: 'Qué casos ver',
+  estados: { ABIERTO: 'Sin explicar', EXPLICADO: 'Falta cerrar', CERRADO: 'Cerrado' } as Readonly<Record<string, string>>,
+  pasos: { ABIERTO: 'Lo encontró el control', EXPLICADO: 'Se explicó', DEVUELTO: 'Se devolvió la explicación', CERRADO: 'Se cerró' } as Readonly<Record<string, string>>,
+  recorrido: 'Qué pasó con este caso',
+  diferencia: 'Diferencia al abrirlo',
+  diferenciaAyuda: 'Lo que dice el libro menos lo que dice el otro lado.',
+  queHacer: 'Qué hacer',
+  acciones: { explicar: 'Guardar la explicación', devolver: 'Devolver la explicación', cerrar: 'Cerrar el caso' } as const,
+  explicacion: 'Qué pasó',
+  explicacionAyuda: 'Decí la causa y cómo se corrige. No pongas nombres ni números de cuenta de personas.',
+  motivo: 'Por qué la devolvés',
+  cortito: 'Escribí al menos 10 letras.',
+  sinAccion: {
+    cerrado: 'Este caso ya está cerrado.',
+    sinPermiso: 'Este paso lo hace Contabilidad.',
+    mismaPersona: 'Vos explicaste este caso: lo tiene que revisar otra persona.',
+  } as const,
+  entendido: 'Entendido',
+  hecho: { explicar: 'La explicación quedó guardada. Ahora la revisa otra persona.', devolver: 'La explicación se devolvió.', cerrar: 'El caso quedó cerrado.' } as const,
+}
+
+/** Una billetera se nombra por el principio de su identificador: alcanza para buscarla y no dice de quién es. */
+export const nombreDeLaClave = (comparacion: string, clave: string): string =>
+  comparacion === 'BILLETERA' ? `Billetera ${clave.slice(0, 8)}` : (textosDeDiferencias.claves[clave] ?? clave)
