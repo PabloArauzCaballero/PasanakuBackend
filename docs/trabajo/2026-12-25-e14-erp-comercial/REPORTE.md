@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 69 / 72 — 95,8 %.**
+> **AVANCE: 70 / 72 — 97,2 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -71,6 +71,7 @@
 | H2.S3.M20 | En tablet, la desviación del presupuesto se ve sin desplazar la tabla | `visual-presupuesto.e2e.ts`, misma rama 47891667d | PASS, capturas miradas |
 | H2.S3.M18 | Al anular un pago, la pantalla avisa que su comprobante todavía no se puede volver a usar | `visual-anulaciones.e2e.ts`, misma rama 10aa38612 | PASS, capturas miradas |
 | H2.S2.M47 | Un pago cargado con un dato equivocado se vuelve a cargar una vez, enlazado al anulado (R-CTB-57) | `CU210DatoEquivocadoTest`, `visual-dato-equivocado.e2e.ts`, rama `claude/e14-dato-equivocado-20261225` e2a4d11dd | PASS, [salida](./evidencia/saldo-y-dato-equivocado.txt). Falta la revisión de R7 |
+| H2.S3.M17 | El archivo de la factura se sube, se guarda con su huella y se descarga, con la cuenta propia del ERP (CU-212, R-CTB-58) | `CU212ArchivoDeFacturaTest`, `ArchivoDeFacturaWebTest`, `visual-archivos-de-factura.e2e.ts` y un almacén real, rama `claude/e14-archivo-de-factura-20261225` 850a772c6 | PASS, [salida](./evidencia/archivo-de-factura.txt). Falta la revisión de R4 |
 
 ## A medias
 ninguna
@@ -80,7 +81,6 @@ ninguna
 |---|---|---|
 | H2.S2.M31 · nota de crédito | TODO | La parte de E15 en dev; la cuenta y el saldo a favor los decide Contabilidad |
 | H2.S3.M5 · ficha con su asiento | TODO | #1076, que trae la pantalla del asiento |
-| H2.S3.M17 · adjuntar el archivo de la factura | TODO | Nada: D1 ya creó la credencial de `factura/` (f6dcf8342). No va a TEST |
 | Entregas 2 a 7 | Sin descomponer: no cuentan en el total | Terminar la entrega 1 y las respuestas del usuario |
 
 ## Evidencia
@@ -151,6 +151,9 @@ El historial de topes muestra por qué se canceló uno y con qué importe, no el
 - Al unir -h6 con #998, `AP-CU104-05` pasa a `AP-CU104-07`: esos dos números ya los usa la rama de publicidad.
 - Si el error fue cargar el pago en otra factura, no se corrige con «dato equivocado»: el comprobante sólo se libera para la misma (condición 193).
 - El ERP no sabe si había otra persona disponible. Quien registró el pago puede pedir la corrección si deja dicho que no hay otra; lo ve quien confirma.
+- El archivo de una factura no pasa por un antivirus. Se entrega siempre como descarga, nunca abierto en el sitio.
+- Guardar y leer del almacén no tiene un plazo propio en la plataforma: con el almacén colgado, la subida puede tardar en avisar.
+- Un archivo subido por error no se borra: se sube el correcto al lado (hasta cinco).
 
 ## Decisiones y ambigüedades
 - Firma extra en compras: desde Bs 5.000, provisorio. Lo fijó la orquestadora porque el usuario no contestó; a confirmar con el usuario.
