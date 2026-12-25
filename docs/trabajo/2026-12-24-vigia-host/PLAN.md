@@ -37,7 +37,7 @@
 **CA:** el compose del host está en el repo sin secretos. **DoD:** control en verde y en rojo ante falta. **Estado:** TODO
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | `infra-compose.yml`, `verificar_infra.py`, `comparar-infra.sh`, tests | falla si falta restart o healthcheck | `python3 -I scripts/test_generar_compose.py` | TODO |
+| H1.S2.M1 | `infra-compose.yml`, `verificar_infra.py`, `comparar-infra.sh`, tests | falla si falta restart o healthcheck | `python3 -I scripts/test_generar_compose.py` | HECHO |
 
 ### H1.S3 — Vigía
 **CA:** ver H1. **DoD:** pruebas reales con Docker. **Estado:** TODO

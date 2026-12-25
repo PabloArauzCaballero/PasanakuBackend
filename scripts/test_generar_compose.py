@@ -19,6 +19,8 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "scripts"))
 
 import generar_compose as gc  # noqa: E402
+sys.path.insert(0, str(RAIZ / "despliegue" / "host"))
+import verificar_infra as vi  # noqa: E402
 
 # Lo que YAML 1.1 (PyYAML) o 1.2 (Compose) tiparian si el valor saliera sin comillas.
 TIPADOS = [
@@ -148,6 +150,54 @@ class ComposeGeneradoTest(unittest.TestCase):
                 self.assertIn(variable, (RAIZ / "despliegue" / "TEST.md").read_text(encoding="utf-8"))
         publicado = yaml.safe_load((RAIZ / "docker-compose.coolify.yml").read_text(encoding="utf-8"))
         self.assertEqual(publicado["services"]["grupos"]["environment"]["GRUPOS_SERVICIO_CLAVE"], "${GRUPOS_SERVICIO_CLAVE:-}")
+
+
+class InfraDelHostTest(unittest.TestCase):
+    """despliegue/host/infra-compose.yml: versionada, sin secretos, con reinicio y healthcheck en todo (N2)."""
+
+    INFRA = RAIZ / "despliegue/host/infra-compose.yml"
+
+    def _leer(self, ruta):
+        return yaml.safe_load(ruta.read_text(encoding="utf-8"))
+
+    def test_correcto_la_infra_versionada_pasa_el_control(self):
+        self.assertEqual(vi.fallos(self._leer(self.INFRA)), [])
+        self.assertEqual(set(self._leer(self.INFRA)["services"]), {"postgres", "pgbouncer", "minio", "redis", "kafka"})
+
+    def test_invalido_falta_reinicio_o_healthcheck(self):
+        for clave, valor, esperado in (("restart", None, "restart"), ("restart", "no", "restart"),
+                                       ("restart", "always", "restart"), ("healthcheck", None, "healthcheck"),
+                                       ("healthcheck", {"test": ["NONE"]}, "healthcheck"),
+                                       ("healthcheck", {"disable": True, "test": "x"}, "healthcheck")):
+            with self.subTest(clave=clave, valor=valor):
+                doc = self._leer(self.INFRA)
+                doc["services"]["kafka"][clave] = valor
+                encontrados = vi.fallos(doc)
+                self.assertEqual(len(encontrados), 1, encontrados)
+                self.assertIn("kafka", encontrados[0])
+                self.assertIn(esperado, encontrados[0])
+
+    def test_limite_un_compose_vacio_tambien_falla(self):
+        self.assertEqual(len(vi.fallos({})), 1)
+        self.assertEqual(len(vi.fallos(None)), 1)
+
+    def test_sin_secretos_ni_puertos_publicados(self):
+        for nombre, servicio in self._leer(self.INFRA)["services"].items():
+            self.assertNotIn("ports", servicio, nombre)
+            for variable, valor in (servicio.get("environment") or {}).items():
+                if any(t in variable for t in ("PASSWORD", "CLAVE", "SECRET", "TOKEN", "USER")) and variable != "AUTH_QUERY":
+                    self.assertRegex(valor, r"^\$\{[A-Z_]+:\?.*\}$", f"{nombre}.{variable}")
+
+    def test_el_healthcheck_de_kafka_es_el_mismo_en_los_tres_archivos_y_no_levanta_una_jvm(self):
+        rutas = ("despliegue/compose/base.yml", "despliegue/ensayos/arranque/infra.yml", "despliegue/host/infra-compose.yml")
+        pruebas = [self._leer(RAIZ / r)["services"]["kafka"]["healthcheck"]["test"] for r in rutas]
+        self.assertEqual(pruebas[0], pruebas[1])
+        self.assertEqual(pruebas[0], pruebas[2])
+        self.assertNotIn("kafka-broker-api-versions", pruebas[0][-1])
+        for r in rutas:
+            kafka = self._leer(RAIZ / r)["services"]["kafka"]
+            self.assertIn("mem_limit", kafka, r)
+            self.assertIn("KAFKA_HEAP_OPTS", kafka["environment"], r)
 
 
 if __name__ == "__main__":
