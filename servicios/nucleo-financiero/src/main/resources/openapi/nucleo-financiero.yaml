@@ -48,10 +48,15 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.2.0
+  version: 3.3.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.3.0 (2026-12-25) · RECLAMO DE ENTREGA (R-BIL-40), aditivo y solo para `SERVICIO_PUBLICIDAD`: `congelarRetencionDeCompra` y
+    `resolverReclamoDeCompra`. Con el reclamo abierto la retencion no vence, y `liberarRetencionDeCompra` responde AP-CU13-13;
+    `marcarEjecucionPendiente` y `pagarAlAliado` siguen y cierran el reclamo. Ninguna compra sin reclamo cambia.
 
 
     3.2.0 (2026-12-25) · EL RESCATE DE UNA INVERSION SALE DE SU PROPIO CAPITAL (R-BIL-39, ADR-094). `acreditarRescate` recibe
@@ -663,7 +668,76 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU13-03 RETENCION_YA_EJECUTADA (o entrega ya confirmada) · AP-CU13-05 MOTIVO_INCOMPATIBLE
-          # AP-CU13-09 SOLO_SERVICIO
+          # AP-CU13-09 SOLO_SERVICIO · AP-CU13-13 COMPRA_EN_RECLAMO (3.3.0)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/retenciones/{retencionId}/reclamo:
+    post:
+      operationId: congelarRetencionDeCompra    # CU-13 / CU-139
+      summary: Deja quieta la plata de una compra mientras hay un reclamo de entrega
+      description: >-
+        [CONTRATO · SOLO SERVICIO] Lo pide `publicidad` (`SERVICIO_PUBLICIDAD`; una sesion de usuario final recibe 403)
+        cuando el negocio dice que entrego y el cliente no lo confirma. Con el reclamo abierto la retencion no vence y no se
+        cancela (R-BIL-40); sigue VIGENTE. Solo una `COMPRA_A_ALIADO` vigente, sin vencer y sin la entrega confirmada.
+        Repetirlo con el mismo `reclamoId` responde igual.
+      parameters:
+        - name: retencionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaReclamoDeCompra' }
+      responses:
+        '200':
+          description: Congelada (o ya lo estaba por ese mismo reclamo)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaReclamoDeCompra' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU13-03 vencida, entregada o cerrada · AP-CU13-05 · AP-CU13-09 · AP-CU13-12 RECLAMO_DE_OTRA_COMPRA
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/retenciones/{retencionId}/reclamo/resolucion:
+    post:
+      operationId: resolverReclamoDeCompra      # CU-13 / CU-139
+      summary: Paga la compra al negocio o la devuelve al cliente, segun lo que decidio soporte
+      description: >-
+        [CONTRATO · SOLO SERVICIO] Lo pide `publicidad` con la decision de una persona. `NEGOCIO` hace el mismo pago que
+        `pagarAlAliado`: asiento, comision e idempotencia. `CLIENTE` libera la retencion: la plata vuelve a su disponible, el
+        mayor no cambia y `retencion_liberada` sale con `motivo` RECLAMO_RESUELTO. Ocurre una sola vez: repetir la misma
+        decision responde igual y la contraria, AP-CU13-03. Si antes se entrego con el codigo, el reclamo ya quedo resuelto a
+        favor del negocio. Si `tarifas` no responde, no se paga y el reclamo sigue abierto (AP-CU13-11).
+      parameters:
+        - name: retencionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionDeReclamo' }
+      responses:
+        '200':
+          description: Resuelto (o la misma respuesta si se repite). Sin saldos de la persona.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaReclamoDeCompra' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU13-03 ya resuelto al reves · AP-CU13-05 · AP-CU13-09 · AP-CU13-11 · AP-CU13-12 RECLAMO_DE_OTRA_COMPRA
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '403':
@@ -2563,6 +2637,31 @@ components:
         retencionId:   { type: string, format: uuid }
         montoAlAliado: { $ref: '#/components/schemas/Dinero' }
         comision:      { $ref: '#/components/schemas/Dinero' }
+    EntradaReclamoDeCompra:
+      type: object
+      additionalProperties: false
+      required: [reclamoId]
+      properties:
+        reclamoId: { type: string, format: uuid }
+    EntradaResolucionDeReclamo:
+      type: object
+      additionalProperties: false
+      required: [reclamoId, aFavorDe]
+      properties:
+        reclamoId: { type: string, format: uuid }
+        aFavorDe:  { type: string, enum: [NEGOCIO, CLIENTE] }
+    SalidaReclamoDeCompra:
+      type: object
+      additionalProperties: false
+      required: [retencionId, reclamoId]
+      properties:
+        retencionId: { type: string, format: uuid }
+        reclamoId:   { type: string, format: uuid }
+        aFavorDe:
+          type: string
+          enum: [NEGOCIO, CLIENTE]
+          description: Solo con el reclamo ya resuelto.
+        resueltoEn: { type: string, format: date-time }
     EntradaAcreditacionRescate:
       type: object
       additionalProperties: false

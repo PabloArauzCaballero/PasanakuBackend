@@ -890,6 +890,31 @@ CREATE TRIGGER tg_reverso_dentro_del_capital
   AFTER INSERT OR UPDATE OF transaccion_reverso_id, estado ON reverso_transaccion
   FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_reverso_dentro_del_capital();
 
+-- R-BIL-40 · la plata de una compra en reclamo no se mueve hasta que se resuelve
+--
+-- Abierto = `reclamo_id` con `reclamo_resuelto_en` nulo, y la retencion sigue VIGENTE. Cerrarla exige resolver en el mismo
+-- UPDATE: un vencimiento, una cancelacion o un script que no sepan del reclamo chocan aca en vez de llevarse la plata.
+ALTER TABLE retencion_saldo DROP CONSTRAINT IF EXISTS ck_retencion_reclamo;
+ALTER TABLE retencion_saldo
+  ADD CONSTRAINT ck_retencion_reclamo CHECK (
+      (reclamo_id IS NULL AND reclamo_resuelto_en IS NULL)
+      OR (reclamo_id IS NOT NULL AND motivo = 'COMPRA_A_ALIADO'
+          AND (estado = 'VIGENTE') = (reclamo_resuelto_en IS NULL))
+  );
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_reclamo_inmutable() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'R-BIL-40: el reclamo de la retencion % no se cambia ni se quita', OLD.id;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_retencion_reclamo_inmutable ON retencion_saldo;
+CREATE TRIGGER tg_retencion_reclamo_inmutable
+  BEFORE UPDATE OF reclamo_id, reclamo_resuelto_en ON retencion_saldo
+  FOR EACH ROW WHEN (
+      (OLD.reclamo_id IS NOT NULL AND NEW.reclamo_id IS DISTINCT FROM OLD.reclamo_id)
+      OR (OLD.reclamo_resuelto_en IS NOT NULL AND NEW.reclamo_resuelto_en IS DISTINCT FROM OLD.reclamo_resuelto_en))
+  EXECUTE FUNCTION nucleo_financiero.fn_bil_reclamo_inmutable();
+
 -- R-BIL-26 · una retencion de inversion o de compra nombra lo que la motiva
 ALTER TABLE retencion_saldo DROP CONSTRAINT IF EXISTS ck_retencion_referencia_motivo;
 ALTER TABLE retencion_saldo
