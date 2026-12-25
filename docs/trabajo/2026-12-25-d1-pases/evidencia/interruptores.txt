@@ -1,0 +1,201 @@
+aportes            'true '   no arranca y nombra las 6
+aportes            'TRUE'    no arranca y nombra las 6
+aportes            '1'       no arranca y nombra las 6
+aportes            'si'      no arranca y nombra las 6
+aportes            ''        no arranca y nombra las 5
+aportes            'true'    pasa el control; 8 valores en el log
+aportes            'false'   pasa el control; 8 valores en el log
+aportes            ausente   pasa el control; 8 valores en el log
+                             aportaya.compensacion.consumo-habilitado=true
+                             aportaya.dinero-real.habilitado=(sin valor)
+                             aportaya.grupo-iniciado.consumo-habilitado=true
+                             aportaya.servicios.credencial-obligatoria=false
+auditoria          'true '   no arranca y nombra las 2
+auditoria          'TRUE'    no arranca y nombra las 2
+auditoria          '1'       no arranca y nombra las 2
+auditoria          'si'      no arranca y nombra las 2
+auditoria          ''        no arranca y nombra las 2
+auditoria          'true'    pasa el control; 5 valores en el log
+auditoria          'false'   pasa el control; 5 valores en el log
+auditoria          ausente   pasa el control; 5 valores en el log
+                             aportaya.idempotencia.persistida=true
+conversaciones     'true '   no arranca y nombra las 2
+conversaciones     'TRUE'    no arranca y nombra las 2
+conversaciones     '1'       no arranca y nombra las 2
+conversaciones     'si'      no arranca y nombra las 2
+conversaciones     ''        no arranca y nombra las 2
+conversaciones     'true'    pasa el control; 6 valores en el log
+conversaciones     'false'   pasa el control; 6 valores en el log
+conversaciones     ausente   pasa el control; 6 valores en el log
+                             aportaya.entorno.productivo=false
+                             aportaya.outbox.habilitado=true
+cumplimiento       'true '   no arranca y nombra las 4
+cumplimiento       'TRUE'    no arranca y nombra las 4
+cumplimiento       '1'       no arranca y nombra las 4
+cumplimiento       'si'      no arranca y nombra las 4
+cumplimiento       ''        no arranca y nombra las 4
+cumplimiento       'true'    pasa el control; 7 valores en el log
+cumplimiento       'false'   pasa el control; 7 valores en el log
+cumplimiento       ausente   pasa el control; 7 valores en el log
+                             aportaya.servicios.credencial-obligatoria=false
+                             cumplimiento.cribado.doble.disponible=true
+                             cumplimiento.cribado.doble.habilitado=true
+entregas           'true '   no arranca y nombra las 6
+entregas           'TRUE'    no arranca y nombra las 6
+entregas           '1'       no arranca y nombra las 6
+entregas           'si'      no arranca y nombra las 6
+entregas           ''        no arranca y nombra las 6
+entregas           'true'    pasa el control; 9 valores en el log
+entregas           'false'   pasa el control; 9 valores en el log
+entregas           ausente   pasa el control; 9 valores en el log
+                             aportaya.entrega-automatica.habilitada=false
+                             aportaya.idempotencia.persistida=true
+                             aportaya.proveedor-desembolso.ach-simulado.habilitado=false
+                             aportaya.proveedor-desembolso.habilitado=false
+                             aportaya.servicios.credencial-obligatoria=false
+erp                'true '   no arranca y nombra las 3
+erp                'TRUE'    no arranca y nombra las 3
+erp                '1'       no arranca y nombra las 3
+erp                'si'      no arranca y nombra las 3
+erp                ''        no arranca y nombra las 3
+erp                'true'    pasa el control; 6 valores en el log
+erp                'false'   pasa el control; 6 valores en el log
+erp                ausente   pasa el control; 6 valores en el log
+                             aportaya.idempotencia.persistida=true
+                             aportaya.servicios.credencial-obligatoria=false
+garantia           'true '   no arranca y nombra las 5
+garantia           'TRUE'    no arranca y nombra las 5
+garantia           '1'       no arranca y nombra las 5
+garantia           'si'      no arranca y nombra las 5
+garantia           ''        no arranca y nombra las 5
+garantia           'true'    pasa el control; 8 valores en el log
+garantia           'false'   pasa el control; 8 valores en el log
+garantia           ausente   pasa el control; 8 valores en el log
+                             aportaya.garantia.expediente-automatico.habilitado=true
+                             aportaya.idempotencia.persistida=true
+                             aportaya.modelo-a.habilitado=false
+                             aportaya.servicios.credencial-obligatoria=false
+grupos             'true '   no arranca y nombra las 8
+grupos             'TRUE'    no arranca y nombra las 8
+grupos             '1'       no arranca y nombra las 8
+grupos             'si'      no arranca y nombra las 8
+grupos             ''        no arranca y nombra las 8
+grupos             'true'    pasa el control; 10 valores en el log
+grupos             'false'   pasa el control; 10 valores en el log
+grupos             ausente   pasa el control; 10 valores en el log
+                             aportaya.grupos.admision.humana-obligatoria=true
+                             aportaya.grupos.apertura.consumo-habilitado=true
+                             aportaya.grupos.ingreso.solo-por-invitacion=true
+                             aportaya.grupos.sustitucion.automatica=false
+                             aportaya.grupos.sustitucion.consumo-habilitado=false
+                             aportaya.servicios.credencial-obligatoria=false
+identidad          'true '   no arranca y nombra las 3
+identidad          'TRUE'    no arranca y nombra las 3
+identidad          '1'       no arranca y nombra las 3
+identidad          'si'      no arranca y nombra las 3
+identidad          ''        no arranca y nombra las 3
+identidad          'true'    pasa el control; 5 valores en el log
+identidad          'false'   pasa el control; 5 valores en el log
+identidad          ausente   pasa el control; 5 valores en el log
+                             aportaya.identidad.operador.factor-por-correo=false
+inversiones        'true '   no arranca y nombra las 3
+inversiones        'TRUE'    no arranca y nombra las 3
+inversiones        '1'       no arranca y nombra las 3
+inversiones        'si'      no arranca y nombra las 3
+inversiones        ''        no arranca y nombra las 3
+inversiones        'true'    pasa el control; 8 valores en el log
+inversiones        'false'   pasa el control; 8 valores en el log
+inversiones        ausente   pasa el control; 8 valores en el log
+                             aportaya.entorno.productivo=false
+                             aportaya.inversiones.trabajos.habilitados=true
+                             aportaya.outbox.habilitado=true
+                             aportaya.servicios.credencial-obligatoria=false
+kyc                'true '   no arranca y nombra las 3
+kyc                'TRUE'    no arranca y nombra las 3
+kyc                '1'       no arranca y nombra las 3
+kyc                'si'      no arranca y nombra las 3
+kyc                ''        no arranca y nombra las 3
+kyc                'true'    pasa el control; 7 valores en el log
+kyc                'false'   pasa el control; 7 valores en el log
+kyc                ausente   pasa el control; 7 valores en el log
+                             aportaya.entorno.productivo=false
+                             aportaya.outbox.habilitado=true
+                             aportaya.servicios.credencial-obligatoria=false
+notificaciones     'true '   no arranca y nombra las 3
+notificaciones     'TRUE'    no arranca y nombra las 3
+notificaciones     '1'       no arranca y nombra las 3
+notificaciones     'si'      no arranca y nombra las 3
+notificaciones     ''        no arranca y nombra las 3
+notificaciones     'true'    pasa el control; 13 valores en el log
+notificaciones     'false'   pasa el control; 13 valores en el log
+notificaciones     ausente   pasa el control; 13 valores en el log
+                             aportaya.envios.despacho.habilitado=false
+                             aportaya.idempotencia.persistida=true
+                             aportaya.notificaciones.aviso-de-acceso.habilitado=true
+                             aportaya.notificaciones.avisos-consultados.habilitado=false
+                             aportaya.notificaciones.avisos-del-ciclo.habilitado=true
+                             aportaya.notificaciones.chat.habilitado=true
+                             aportaya.notificaciones.consultas.habilitado=false
+                             aportaya.notificaciones.push.habilitado=false
+                             aportaya.notificaciones.recordatorios-de-aportes.habilitado=false
+nucleo-financiero  'true '   no arranca y nombra las 11
+nucleo-financiero  'TRUE'    no arranca y nombra las 11
+nucleo-financiero  '1'       no arranca y nombra las 11
+nucleo-financiero  'si'      no arranca y nombra las 11
+nucleo-financiero  ''        no arranca y nombra las 11
+nucleo-financiero  'true'    pasa el control; 15 valores en el log
+nucleo-financiero  'false'   pasa el control; 15 valores en el log
+nucleo-financiero  ausente   pasa el control; 15 valores en el log
+                             aportaya.billetera.apertura.grupos.habilitado=true
+                             aportaya.billetera.apertura.usuarios.habilitado=true
+                             aportaya.contabilidad.consumo-de-aportes.habilitado=true
+                             aportaya.contabilidad.consumo-de-asientos.habilitado=false
+                             aportaya.contabilidad.consumo-de-socios.habilitado=true
+                             aportaya.contabilidad.cuentas-logicas.apto-produccion=false
+                             aportaya.entorno.productivo=false
+                             aportaya.mfa.doble-local=false
+                             aportaya.servicios.credencial-obligatoria=false
+                             aportaya.socios.retiros.dictamen-l11=false
+                             aportaya.socios.retiros.habilitados=false
+organizador        'true '   no arranca y nombra las 2
+organizador        'TRUE'    no arranca y nombra las 2
+organizador        '1'       no arranca y nombra las 2
+organizador        'si'      no arranca y nombra las 2
+organizador        ''        no arranca y nombra las 2
+organizador        'true'    pasa el control; 4 valores en el log
+organizador        'false'   pasa el control; 4 valores en el log
+organizador        ausente   pasa el control; 4 valores en el log
+publicidad         'true '   no arranca y nombra las 3
+publicidad         'TRUE'    no arranca y nombra las 3
+publicidad         '1'       no arranca y nombra las 3
+publicidad         'si'      no arranca y nombra las 3
+publicidad         ''        no arranca y nombra las 3
+publicidad         'true'    pasa el control; 6 valores en el log
+publicidad         'false'   pasa el control; 6 valores en el log
+publicidad         ausente   pasa el control; 6 valores en el log
+                             aportaya.idempotencia.persistida=true
+                             aportaya.servicios.credencial-obligatoria=false
+tarifas            'true '   no arranca y nombra las 4
+tarifas            'TRUE'    no arranca y nombra las 4
+tarifas            '1'       no arranca y nombra las 4
+tarifas            'si'      no arranca y nombra las 4
+tarifas            ''        no arranca y nombra las 4
+tarifas            'true'    pasa el control; 7 valores en el log
+tarifas            'false'   pasa el control; 7 valores en el log
+tarifas            ausente   pasa el control; 7 valores en el log
+                             aportaya.comisiones.devengo-consumo-habilitado=true
+                             aportaya.congelamiento.consumo-habilitado=true
+                             aportaya.idempotencia.persistida=true
+transparencia      'true '   no arranca y nombra las 5
+transparencia      'TRUE'    no arranca y nombra las 5
+transparencia      '1'       no arranca y nombra las 5
+transparencia      'si'      no arranca y nombra las 5
+transparencia      ''        no arranca y nombra las 5
+transparencia      'true'    pasa el control; 8 valores en el log
+transparencia      'false'   pasa el control; 8 valores en el log
+transparencia      ausente   pasa el control; 8 valores en el log
+                             aportaya.idempotencia.persistida=true
+                             aportaya.logros.grupo-perfecto.consumo-habilitado=true
+                             aportaya.sello-por-periodo.consumo-habilitado=true
+                             aportaya.servicios.credencial-obligatoria=false
+corridas: 136  mal: 0

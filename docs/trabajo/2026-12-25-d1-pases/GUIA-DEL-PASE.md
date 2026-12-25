@@ -207,6 +207,35 @@ sql -tAc "SELECT count(*) FROM aportes.preferencia_pago_automatico WHERE activo"
 Si no da `0`, avisar cuántas. Hoy figura encendido y no cobra nada. Con #1040 se apaga solo a las 00:30; ese día hay que correr la segunda consulta de
 `docs/operacion/pago-automatico-apagado.md`, que muestra si alguna quedó debiendo. **A esas personas hay que avisarles por otro medio.**
 
+**Expedientes de mora.** Hoy el plazo corre aunque no conste que la persona recibió el aviso. Antes del pase no existe ninguna constancia, así que
+todos los firmes quedaron firmes sin ella:
+
+```bash
+sql -X <<'Q' | tee respaldos/expedientes-antes-del-pase.txt
+WITH e AS (
+  SELECT r.id, r.fecha_limite_subsanacion AS limite, d.estado AS descargo, d.resuelto_en, a.estado AS apelacion,
+         coalesce((SELECT h.estado_nuevo FROM garantia.historial_estado_incumplimiento h WHERE h.registro_id = r.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1), r.estado) AS estado
+    FROM garantia.registro_incumplimiento r
+    LEFT JOIN LATERAL (SELECT estado, resuelto_en FROM garantia.descargo_participante WHERE registro_id = r.id ORDER BY presentado_en DESC LIMIT 1) d ON true
+    LEFT JOIN LATERAL (SELECT x.estado FROM garantia.apelacion_sancion x JOIN garantia.sancion s ON s.id = x.sancion_id WHERE s.registro_id = r.id ORDER BY x.presentada_en DESC LIMIT 1) a ON true
+), f AS (
+  SELECT id, CASE
+      WHEN estado IN ('SUBSANADO','CASTIGADO_INCOBRABLE','ANULADO_POR_ERROR','PRESCRITO') OR apelacion = 'ACEPTADA' THEN 'cerrado'
+      WHEN apelacion = 'RECHAZADA' THEN 'FIRME'
+      WHEN apelacion IN ('PRESENTADA','ADMITIDA','EN_REVISION') THEN 'abierto'
+      WHEN descargo IS NULL THEN CASE WHEN now() > limite THEN 'FIRME' ELSE 'abierto' END
+      WHEN descargo = 'ACEPTADO' THEN 'cerrado'
+      WHEN descargo = 'RECHAZADO' THEN CASE WHEN now() > resuelto_en + interval '5 days' THEN 'FIRME' ELSE 'abierto' END
+      ELSE 'abierto' END AS situacion
+    FROM e)
+SELECT situacion, count(*), CASE WHEN situacion = 'FIRME' THEN string_agg(id::text, ' ' ORDER BY id) END AS expedientes FROM f GROUP BY 1 ORDER BY 1;
+Q
+```
+
+- `abierto`: anotar cuántos son. Después del pase reciben aviso y plazo nuevo (cuando entren los arreglos de E12 y E4).
+- `FIRME`: pasarle la lista a Riesgos. **No sancionar, cobrar ni restringir a nadie por esos expedientes hasta que los revise.** La lista tiene
+  solo identificadores.
+
 **Cuentas de servicio y fondo de garantía:**
 
 ```bash
@@ -393,6 +422,17 @@ for s in conversaciones notificaciones; do docker logs "$(docker ps --format '{{
 ```
 
 Tiene que salir: `0` dos veces.
+
+**Interruptores.** El valor que cada servicio leyó de verdad, no el que dice Coolify:
+
+```bash
+for c in $(docker ps --format '{{.Names}}'); do docker logs "$c" 2>&1 | grep -oE 'interruptor aportaya[^ ]+|interruptor cumplimiento[^ ]+' | tail -n 40 | sort -u | sed "s/^/$c /"; done | tee respaldos/interruptores-despues-del-pase.txt
+grep -E 'segundo-factor|consumo-de-|modelo-a|dinero-real|retiros.habilitados|doble-local' respaldos/interruptores-despues-del-pase.txt
+```
+
+Tiene que decir `true` en los `exigir-segundo-factor` y en los `consumo-de-…`, y `false` en `modelo-a`, `dinero-real`, `retiros.habilitados` y
+`doble-local`. Si un servicio no arranca y su registro dice `Interruptores con un valor que no es exactamente true o false`, corregir en Coolify la variable que
+nombra: sin espacios, mayúsculas ni comillas.
 
 **Que todo esté en verde no alcanza.** Con las cuentas de prueba `SINT-E2E-*`, desde la app y el backoffice:
 

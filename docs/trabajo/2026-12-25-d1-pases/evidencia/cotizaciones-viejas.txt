@@ -1,0 +1,27 @@
+== esquema viejo
+esquema: 
+esquema: 519 tablas en pasanaku
+esquema: listo
+antes:   5000 filas, huella 828dacdcc0d25ed578f9acfd6804d03a
+== esquema nuevo
+esquema: 
+esquema: 524 tablas en pasanaku
+esquema: listo
+despues: 5000 filas, huella 828dacdcc0d25ed578f9acfd6804d03a
+PASS ninguna fila cambio
+sin cuenta: 5000, sin huella: 5000
+indices: uq_cotizacion_idem_por_cuenta valido
+codigo nuevo, cuenta 1:              INSERT 0 1
+codigo nuevo, cuenta 1 repite:       unique constraint "uq_cotizacion_idem_por_cuenta"
+codigo nuevo, cuenta 2, misma clave: INSERT 0 1
+vuelta atras, codigo viejo:          INSERT 0 1
+vuelta atras, codigo viejo repite:   unique constraint "uq_cotizacion_idem_por_cuenta"
+== segunda pasada del nuevo
+esquema: 
+esquema: 524 tablas en pasanaku
+esquema: listo
+== el esquema VIEJO sobre la base nueva
+esquema: restricciones CHECK actualizadas: 0
+esquema: aplicando sql/aplicar.sql
+psql:/sql/40_reglas/restricciones.sql:611: ERROR:  could not create unique index "uq_cotizacion_idem"
+FAIL el esquema no termino

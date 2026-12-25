@@ -1,9 +1,9 @@
 # Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 71 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 77 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8`, `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 73: 1 cerrada, 9 preparadas, 63 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 79: 1 cerrada, 10 preparadas, 68 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -82,6 +82,12 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 69 | Si el banco devuelve una entrega ya confirmada, `entregas` lo publica y el turno del grupo vuelve atrás | Abierta | No lo reproduje | E11 | Producción |
 | 70 | Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado | Abierta | No lo reproduje | E4, E17 | TEST |
 | 71 | Responder un requerimiento de una autoridad exige dos personas distintas y muestra su plazo | Abierta | No lo reproduje | E13 | Producción |
+| 72 | Un interruptor de dinero o seguridad mal escrito no deja arrancar, y nunca apaga una protección en silencio | Preparada | Los 17 servicios reales arrancados con ocho valores: 136 corridas, 0 mal (`evidencia/interruptores.txt`). #1054, espera a R4. Convive con lo de E6 en #1032 | D1, E6 | TEST |
+| 73 | A quien se retiró del grupo nunca se le paga el pozo; la plata de su turno queda retenida | Abierta | #1048, sin aprobar. No lo reproduje | E11 | TEST |
+| 74 | Un pago QR confirmado que llega tarde, o con la cuota ya pagada, se registra siempre con su asiento | Abierta | No lo reproduje | E6, avisos E12 | Producción, antes de cualquier pasarela real; deseable en TEST |
+| 75 | Avisos obligatorios con constancia: fuga de datos, sanciones, medidas de cuenta, restricciones, reclamos y bloqueos | Abierta | No lo reproduje. En TEST esos flujos no se usan con gente | E12 | Producción |
+| 76 | La sanción al organizador pasa por descargo antes de regir | Abierta | No lo reproduje | E4 | Producción |
+| 77 | El personal de todos los departamentos, Comercial y Ejecutivo incluidos, puede usar su segundo factor | Abierta | No lo reproduje | E17 | TEST |
 
 ## Fuera de la lista, y también frena
 

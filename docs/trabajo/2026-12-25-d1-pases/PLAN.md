@@ -80,6 +80,9 @@
 | H3.S2.M20 | Las pruebas de navegador de la app corren en CI (#1050) | las cinco, sin aflojar controles | el mismo comando, 5 de 5; falta verlo en Actions | A MEDIAS |
 | H3.S2.M22 | El autodespliegue frena si falta una cuenta de servicio (#1051) | no construye, no toca la base ni baja nada | `probar_reconstruir.sh`: 44 bien, 0 fallas | HECHO |
 | H3.S2.M23 | Límite de tiempo en los trabajos del CI (#1050) | todos los que lo admiten, sin otro cambio | comparación trabajo por trabajo del YAML | HECHO |
+| H3.S2.M24 | Un interruptor mal escrito no deja arrancar (condición 72) | ocho valores en los 17 servicios | `ensayo/interruptores.py`: 136 corridas, 0 mal | HECHO |
+| H3.S2.M25 | #1034 no viola datos viejos | filas iguales e índice válido | `ensayo/cotizaciones-viejas.sh` termina sin FAIL en el esquema nuevo | HECHO |
+| H3.S2.M26 | La guía cuenta los expedientes abiertos y firmes | siete casos bien clasificados | `ensayo/expedientes-de-mora.sql` | HECHO |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | la que no lo tiene, se saca | `AFIRMACIONES-PUBLICAS.md` | HECHO |
 
 ## H4 — Pases abiertos
