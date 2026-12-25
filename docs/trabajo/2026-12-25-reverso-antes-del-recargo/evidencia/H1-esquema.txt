@@ -1,0 +1,30 @@
+aplicar.sql, pasada 1: RC=0
+0
+aplicar.sql, pasada 2: RC=0
+0
+humo RC=0; FALLAS: 0
+OK    · R-AUD-01 las 70 tablas append-only están selladas
+verificaciones RC=0
+   grantee    |   permisos    
+--------------+---------------
+ rol_auditor  | SELECT
+ svc_garantia | INSERT,SELECT
+(2 rows)
+
+ relrowsecurity | relforcerowsecurity 
+----------------+---------------------
+ t              | t
+(1 row)
+
+             polname             | polcmd |             lee             |           escribe           
+---------------------------------+--------+-----------------------------+-----------------------------
+ pol_reverso_sin_recargo_lectura | r      | aportes.fn_seg_es_sistema() | 
+ pol_reverso_sin_recargo_alta    | a      |                             | aportes.fn_seg_es_sistema()
+(2 rows)
+
+            indexname            
+---------------------------------
+ pk_reverso_sin_recargo
+ uq_reverso_sin_recargo_original
+(2 rows)
+
