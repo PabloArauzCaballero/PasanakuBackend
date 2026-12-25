@@ -9,9 +9,11 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../comun.dart';
+import 'doble_de_la_tienda.dart';
 
 /// CORR-C H5.S1.M4 · «Comprar con mi saldo» con hoja de confirmación (CU-139) contra el
 /// contrato `comprarAAliado` (publicidad 1.2.0). El servidor es un DOBLE del contrato con la
@@ -69,9 +71,14 @@ Future<_Contador> _montar(
   WidgetTester t,
   ({Dio dio, DioAdapter adaptador}) simulado, {
   bool conCuenta = true,
+  List<Map<String, dynamic>> sucursales = const [],
 }) async {
   final (:dio, :adaptador) = simulado;
   adaptador.onGet('/publicidad/catalogo/$_pub', (s) => s.reply(200, _oferta()));
+  adaptador.onGet(
+    '/publicidad/socios/$socioA/sucursales',
+    (s) => s.reply(200, {'items': sucursales}),
+  );
   adaptador.onGet(
     '/billetera/cuentas/propia',
     (s) => conCuenta
@@ -94,6 +101,19 @@ Future<_Contador> _montar(
   t.view.physicalSize = const Size(412, 1600);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
+  final enrutador = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (_, _) => const PantallaPublicacion(publicacionId: _pub),
+      ),
+      GoRoute(
+        path: '/alianzas/tienda/mis-compras/:id',
+        builder: (_, s) => Scaffold(body: Text('destino:${s.uri.path}')),
+      ),
+    ],
+  );
+  addTearDown(enrutador.dispose);
   await t.pumpWidget(
     ProviderScope(
       retry: (_, _) => null,
@@ -102,9 +122,9 @@ Future<_Contador> _montar(
         dioProvider.overrideWithValue(dio),
         sesionProvider.overrideWithValue(sesion),
       ],
-      child: MaterialApp(
+      child: MaterialApp.router(
         theme: temaDesde(Tokens.claro, Brightness.light),
-        home: const PantallaPublicacion(publicacionId: _pub),
+        routerConfig: enrutador,
       ),
     ),
   );
@@ -116,7 +136,12 @@ Future<void> _abrirHoja(WidgetTester t) async {
   await t.tap(find.byKey(const ValueKey('tienda-comprar')));
   await asentar(t);
   expect(find.text('Confirmá tu compra'), findsOneWidget);
-  expect(find.textContaining('hasta 7 días'), findsOneWidget);
+  expect(
+    find.textContaining('Apartamos Bs 85,00 de tu saldo'),
+    findsOneWidget,
+    reason: 'dice qué pasa con la plata antes de comprar',
+  );
+  expect(find.textContaining('Si en 7 días no hubo entrega'), findsWidgets);
 }
 
 void main() {
@@ -131,15 +156,20 @@ void main() {
       );
       final contador = await _montar(t, simulado);
       await _abrirHoja(t);
-      await t.tap(find.text('Comprar'));
+      await t.tap(find.text('Comprar por Bs 85,00'));
       await t.pump(const Duration(milliseconds: 50));
-      await t.tap(find.text('Comprar'), warnIfMissed: false);
+      await t.tap(find.text('Comprar por Bs 85,00'), warnIfMissed: false);
       await t.pump(const Duration(milliseconds: 50));
       expect(contador.compras, 1);
       await t.pump(const Duration(seconds: 2));
       await asentar(t);
       expect(contador.compras, 1);
-      expect(find.text('Compra hecha'), findsOneWidget);
+      expect(
+        find.text('destino:/alianzas/tienda/mis-compras/$_compra'),
+        findsOneWidget,
+        reason: 'la compra hecha lleva a su seguimiento',
+      );
+      expect(contador.cuerpo?.containsKey('sucursalId'), isFalse);
       expect(contador.cuerpo?['cuentaBilleteraId'], _cuenta);
       expect(contador.cuerpo?['montoEsperado'], {
         'monto': '85.00',
@@ -164,7 +194,7 @@ void main() {
       );
       await _montar(t, simulado);
       await _abrirHoja(t);
-      await t.tap(find.text('Comprar'));
+      await t.tap(find.text('Comprar por Bs 85,00'));
       await asentar(t);
       expect(
         find.text(
@@ -192,10 +222,10 @@ void main() {
       );
       final contador = await _montar(t, simulado);
       await _abrirHoja(t);
-      await t.tap(find.text('Comprar'));
+      await t.tap(find.text('Comprar por Bs 85,00'));
       await asentar(t);
       expect(find.byKey(const ValueKey('compra-error')), findsOneWidget);
-      await t.tap(find.text('Comprar'));
+      await t.tap(find.text('Comprar por Bs 85,00'));
       await asentar(t);
       expect(contador.compras, 2);
       expect(contador.claves[0], contador.claves[1]);
@@ -206,7 +236,7 @@ void main() {
     final simulado = dioSimulado();
     final contador = await _montar(t, simulado, conCuenta: false);
     await _abrirHoja(t);
-    await t.tap(find.text('Comprar'));
+    await t.tap(find.text('Comprar por Bs 85,00'));
     await asentar(t);
     expect(
       find.text('Para comprar con saldo, tu billetera tiene que estar activa.'),
@@ -214,4 +244,76 @@ void main() {
     );
     expect(contador.compras, 0);
   });
+
+  testWidgets(
+    'sucursales · correcto: con una sola, la compra va con ella sin preguntar',
+    (t) async {
+      final simulado = dioSimulado();
+      simulado.adaptador.onPost(
+        '/publicidad/compras',
+        (s) => s.reply(201, _salida()),
+        data: Matchers.any,
+      );
+      final contador = await _montar(t, simulado, sucursales: [sucursal(1)]);
+      await _abrirHoja(t);
+      expect(find.text('¿Dónde lo retirás?'), findsNothing);
+      await t.tap(find.text('Comprar por Bs 85,00'));
+      await asentar(t);
+      expect(contador.cuerpo?['sucursalId'], idDe(0xa01));
+    },
+  );
+
+  testWidgets(
+    'sucursales · límite: con varias hay que elegir; no compra hasta que se elige',
+    (t) async {
+      final simulado = dioSimulado();
+      simulado.adaptador.onPost(
+        '/publicidad/compras',
+        (s) => s.reply(201, _salida()),
+        data: Matchers.any,
+      );
+      final contador = await _montar(
+        t,
+        simulado,
+        sucursales: [
+          sucursal(1),
+          sucursal(2, nombre: 'Sucursal Sur'),
+        ],
+      );
+      await _abrirHoja(t);
+      await t.tap(find.text('Comprar por Bs 85,00'));
+      await asentar(t);
+      expect(contador.compras, 0);
+      expect(find.text('Elegí en qué sucursal lo retirás.'), findsOneWidget);
+      await t.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('compra-confirmar')),
+          matching: find.text('Sucursal Sur'),
+        ),
+      );
+      await asentar(t);
+      expect(find.text('Elegí en qué sucursal lo retirás.'), findsNothing);
+      await t.tap(find.text('Comprar por Bs 85,00'));
+      await asentar(t);
+      expect(contador.cuerpo?['sucursalId'], idDe(0xa02));
+    },
+  );
+
+  testWidgets(
+    'sucursales · inválido: AP-CU139-11 se explica y la hoja sigue abierta',
+    (t) async {
+      final simulado = dioSimulado();
+      simulado.adaptador.onPost(
+        '/publicidad/compras',
+        (s) => s.reply(422, rechazo('AP-CU139-11')),
+        data: Matchers.any,
+      );
+      await _montar(t, simulado, sucursales: [sucursal(1)]);
+      await _abrirHoja(t);
+      await t.tap(find.text('Comprar por Bs 85,00'));
+      await asentar(t);
+      expect(find.textContaining('Esa sucursal ya no entrega'), findsOneWidget);
+      expect(find.textContaining('texto crudo'), findsNothing);
+    },
+  );
 }
