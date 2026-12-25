@@ -680,3 +680,15 @@ al momento de votar.
 **A nivel de sistema.** Append-only (R-GRP-19). El saliente y el entrante son participantes distintos del mismo grupo. El motivo no puede ser vacío. `obligaciones_conservadas` guarda en texto la participación y los cupos que conserva el saliente. `clave_idempotencia` única.
 
 *Fuente: CU-68; `docs/Restricciones.md` R-GRP-19; `SustitucionRepositorio.java`.*
+
+### `SolicitudSustitucion` / `solicitud_sustitucion`
+
+**Qué es.** El pedido de cambiar a quién administra un grupo: quién sale, quién entraría, por qué y quién lo pidió.
+
+**Para qué sirve (negocio).** Que nadie cambie solo al administrador de un grupo ajeno: una persona del equipo lo pide y otra lo aprueba. Hasta entonces el grupo sigue como estaba.
+
+**Por qué debe existir.** Sin ella, quien aprueba no tendría escrito qué se pidió ni quién lo pidió, y la base no podría comprobar que fueron dos personas.
+
+**A nivel de sistema.** Append-only (R-GRP-23): lo que se aprueba es lo que se pidió. No guarda un estado: está pendiente mientras no exista la `sustitucion_administrador` cuya clave es su `id` y siga administrando quien ella nombra como saliente. `clave_idempotencia` única.
+
+*Fuente: CU-68; `docs/Restricciones.md` R-GRP-23; `SolicitudDeSustitucionRepositorio.java`.*

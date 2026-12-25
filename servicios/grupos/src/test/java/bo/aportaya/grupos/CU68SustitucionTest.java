@@ -3,8 +3,11 @@ package bo.aportaya.grupos;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.grupos.aplicacion.PedirSustitucion;
 import bo.aportaya.grupos.aplicacion.SustituirAdministrador;
 import bo.aportaya.grupos.aplicacion.SustituirAdministrador.Entrada;
+import bo.aportaya.grupos.dominio.SustitucionDeAdministrador;
+import bo.aportaya.grupos.infraestructura.SolicitudDeSustitucionRepositorio;
 import bo.aportaya.grupos.infraestructura.SustitucionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -19,6 +22,7 @@ import org.junit.jupiter.api.Test;
 
 /** H5.S1.M7: el cambio de administrador conserva las obligaciones del saliente. PostgreSQL real. */
 class CU68SustitucionTest extends BaseDeCU68 {
+    private PedirSustitucion pedidos;
     private SustituirAdministrador sustitucion;
     private UUID grupo;
     private UUID saliente;
@@ -26,11 +30,14 @@ class CU68SustitucionTest extends BaseDeCU68 {
     private UUID entranteUsuario;
     private UUID entrante;
     private ContextoSesion backoffice;
+    private ContextoSesion otra;
 
     @BeforeEach
     void prepararGrupo() {
+        var solicitudes = new SolicitudDeSustitucionRepositorio();
+        pedidos = new PedirSustitucion(new Datos(dsl), new SustitucionRepositorio(), solicitudes, Reloj.delSistema());
         sustitucion = new SustituirAdministrador(
-                new Datos(dsl), new SustitucionRepositorio(), new Outbox("grupos"), Reloj.delSistema());
+                new Datos(dsl), new SustitucionRepositorio(), solicitudes, new Outbox("grupos"), Reloj.delSistema());
         grupo = grupoSinCuposLibres();
         var filas = dslFixtura.fetch(
                 "SELECT id, usuario_id FROM grupos.participante WHERE grupo_id=? ORDER BY id LIMIT 2", grupo);
@@ -40,6 +47,7 @@ class CU68SustitucionTest extends BaseDeCU68 {
         entranteUsuario = filas.get(1).get("usuario_id", UUID.class);
         dslFixtura.execute("UPDATE grupos.participante SET es_organizador=true WHERE id=?", saliente);
         backoffice = sesion(fixtura.usuario(), "BACKOFFICE");
+        otra = sesion(fixtura.usuario(), "BACKOFFICE");
     }
 
     private ContextoSesion sesion(UUID usuario, String rol) {
@@ -48,6 +56,12 @@ class CU68SustitucionTest extends BaseDeCU68 {
 
     private Entrada pedido(UUID clave, UUID nuevo) {
         return new Entrada(grupo, nuevo, clave, "Habilitación revocada por incumplimiento documentado");
+    }
+
+    /** Las dos personas: una lo pide y la otra lo aprueba. */
+    private SustitucionDeAdministrador sustituir(Entrada entrada, ContextoSesion quien) {
+        var pedido = pedidos.dejar(entrada, quien);
+        return sustitucion.aprobar(grupo, pedido.id(), otra);
     }
 
     private boolean esAdministrador(UUID participante) {
@@ -59,8 +73,7 @@ class CU68SustitucionTest extends BaseDeCU68 {
     @Test
     void cambiaQuienAdministraYElSalienteConservaParticipacionYCupos() {
         int cuposAntes = contar("SELECT count(*)::int FROM grupos.cupo WHERE participante_id=?", saliente);
-        var registro =
-                transaccion.execute(tx -> sustitucion.ejecutar(pedido(UUID.randomUUID(), entranteUsuario), backoffice));
+        var registro = transaccion.execute(tx -> sustituir(pedido(UUID.randomUUID(), entranteUsuario), backoffice));
         assertThat(esAdministrador(entrante)).isTrue();
         assertThat(esAdministrador(saliente)).isFalse();
         assertThat(contar("SELECT count(*)::int FROM grupos.cupo WHERE participante_id=?", saliente))
@@ -80,8 +93,8 @@ class CU68SustitucionTest extends BaseDeCU68 {
     @Test
     void reintentarConLaMismaClaveDevuelveLaOriginalSinDuplicarNiEmitirDeNuevo() {
         UUID clave = UUID.randomUUID();
-        var primera = transaccion.execute(tx -> sustitucion.ejecutar(pedido(clave, entranteUsuario), backoffice));
-        var segunda = transaccion.execute(tx -> sustitucion.ejecutar(pedido(clave, entranteUsuario), backoffice));
+        var primera = transaccion.execute(tx -> sustituir(pedido(clave, entranteUsuario), backoffice));
+        var segunda = transaccion.execute(tx -> sustituir(pedido(clave, entranteUsuario), backoffice));
         assertThat(segunda).isEqualTo(primera);
         assertThat(contar("SELECT count(*)::int FROM grupos.sustitucion_administrador WHERE grupo_id=?", grupo))
                 .isEqualTo(1);
@@ -95,7 +108,7 @@ class CU68SustitucionTest extends BaseDeCU68 {
     @Test
     void laMismaClaveParaOtroEntranteSeRechaza() {
         UUID clave = UUID.randomUUID();
-        transaccion.execute(tx -> sustitucion.ejecutar(pedido(clave, entranteUsuario), backoffice));
+        transaccion.execute(tx -> sustituir(pedido(clave, entranteUsuario), backoffice));
         UUID tercero = dslFixtura
                 .fetchOne(
                         "SELECT usuario_id FROM grupos.participante WHERE grupo_id=? AND id NOT IN (?,?) LIMIT 1",
@@ -103,7 +116,7 @@ class CU68SustitucionTest extends BaseDeCU68 {
                         saliente,
                         entrante)
                 .get(0, UUID.class);
-        assertThatThrownBy(() -> transaccion.execute(tx -> sustitucion.ejecutar(pedido(clave, tercero), backoffice)))
+        assertThatThrownBy(() -> transaccion.execute(tx -> sustituir(pedido(clave, tercero), backoffice)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("otra sustitucion");
     }
@@ -112,8 +125,8 @@ class CU68SustitucionTest extends BaseDeCU68 {
     void rolInsuficienteNoSustituyeNiAlteraNada() {
         for (String rol : new String[] {"PARTICIPANTE", "ORGANIZADOR"}) {
             var ctx = sesion(salienteUsuario, rol);
-            assertThatThrownBy(() -> transaccion.execute(
-                            tx -> sustitucion.ejecutar(pedido(UUID.randomUUID(), entranteUsuario), ctx)))
+            assertThatThrownBy(
+                            () -> transaccion.execute(tx -> sustituir(pedido(UUID.randomUUID(), entranteUsuario), ctx)))
                     .isInstanceOf(ErrorDeNegocio.class);
         }
         assertThat(esAdministrador(saliente)).isTrue();
@@ -124,8 +137,7 @@ class CU68SustitucionTest extends BaseDeCU68 {
     @Test
     void entranteQueNoEsParticipanteDelGrupoSeRechaza() {
         UUID ajeno = fixtura.usuario();
-        assertThatThrownBy(() ->
-                        transaccion.execute(tx -> sustitucion.ejecutar(pedido(UUID.randomUUID(), ajeno), backoffice)))
+        assertThatThrownBy(() -> transaccion.execute(tx -> sustituir(pedido(UUID.randomUUID(), ajeno), backoffice)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("participante activo");
         assertThat(esAdministrador(saliente)).isTrue();
@@ -133,8 +145,8 @@ class CU68SustitucionTest extends BaseDeCU68 {
 
     @Test
     void sustituirPorQuienYaAdministraSeRechaza() {
-        assertThatThrownBy(() -> transaccion.execute(
-                        tx -> sustitucion.ejecutar(pedido(UUID.randomUUID(), salienteUsuario), backoffice)))
+        assertThatThrownBy(() ->
+                        transaccion.execute(tx -> sustituir(pedido(UUID.randomUUID(), salienteUsuario), backoffice)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("ya es la administradora");
     }
@@ -142,19 +154,19 @@ class CU68SustitucionTest extends BaseDeCU68 {
     @Test
     void quienDecideNoPuedeQuedarComoAdministrador() {
         var autoDesignado = sesion(entranteUsuario, "BACKOFFICE");
-        assertThatThrownBy(() -> transaccion.execute(
-                        tx -> sustitucion.ejecutar(pedido(UUID.randomUUID(), entranteUsuario), autoDesignado)))
+        assertThatThrownBy(() ->
+                        transaccion.execute(tx -> sustituir(pedido(UUID.randomUUID(), entranteUsuario), autoDesignado)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no puede ser quien queda");
     }
 
     @Test
     void motivoVacioOClaveAusenteSeRechazan() {
-        assertThatThrownBy(() -> transaccion.execute(tx -> sustitucion.ejecutar(
-                        new Entrada(grupo, entranteUsuario, UUID.randomUUID(), "   "), backoffice)))
+        assertThatThrownBy(() -> transaccion.execute(
+                        tx -> sustituir(new Entrada(grupo, entranteUsuario, UUID.randomUUID(), "   "), backoffice)))
                 .isInstanceOf(ErrorDeNegocio.class);
         assertThatThrownBy(() -> transaccion.execute(
-                        tx -> sustitucion.ejecutar(new Entrada(grupo, entranteUsuario, null, "motivo"), backoffice)))
+                        tx -> sustituir(new Entrada(grupo, entranteUsuario, null, "motivo"), backoffice)))
                 .isInstanceOf(ErrorDeNegocio.class);
     }
 
@@ -162,7 +174,7 @@ class CU68SustitucionTest extends BaseDeCU68 {
     @DisplayName(
             "rechaza por R-GRP-19: la sustitución del administrador se conserva íntegra, la base no deja modificarla ni borrarla")
     void elRegistroEsAppendOnly() {
-        transaccion.execute(tx -> sustitucion.ejecutar(pedido(UUID.randomUUID(), entranteUsuario), backoffice));
+        transaccion.execute(tx -> sustituir(pedido(UUID.randomUUID(), entranteUsuario), backoffice));
         assertThat(rechazaLaBase("UPDATE grupos.sustitucion_administrador SET motivo='otro'"))
                 .isNotEmpty();
         assertThat(rechazaLaBase("DELETE FROM grupos.sustitucion_administrador"))
@@ -194,7 +206,7 @@ class CU68SustitucionTest extends BaseDeCU68 {
 
     private boolean intentar(UUID nuevo) {
         try {
-            transaccion.execute(tx -> sustitucion.ejecutar(pedido(UUID.randomUUID(), nuevo), backoffice));
+            transaccion.execute(tx -> sustituir(pedido(UUID.randomUUID(), nuevo), backoffice));
             return true;
         } catch (ErrorDeNegocio e) {
             return false;

@@ -3457,6 +3457,7 @@ ALTER TABLE evaluacion_riesgo_producto
 | R-GRP-20 | El sorteo se compromete solo con el grupo `CONFORMADO` —todos los cupos ocupados, o iniciado por el organizador con al menos el 75 % (`ceil(0,75 × cupos_totales)`) y achicado a los ocupados— y con el primer aporte **acreditado** en cada cupo ocupado. Plata prometida no habilita el sorteo. *Histórica desde ADR-059 (2026-12-02): ya no hay sorteo; el orden se fija al iniciar por la calificación (R-GRP-21) y la cuota 1 nace al iniciar* | Confianza · Decisión del dueño 2026-10-30 | [[CU-60 Sortear los turnos]] · [[CU-21 Cobrar el aporte del período]] |
 | R-GRP-21 | El orden de cobro de un grupo iniciado desde 2026-12-02 sale de la calificación interna congelada al iniciar: una foto por cupo, con el puntaje usado (o sin historial) y sus factores, que no se reescribe | Transparencia · Decisión del usuario 2026-12-01/02 (ADR-059) | [[CU-137 Asignar el orden de cobro por calificación]] |
 | R-GRP-22 | El recargo por mora respeta el tope legal (D34, Código Civil arts. 409, 410, 412, 413 y 534): la política porcentual no pasa de 3 % mensual, el recargo no se capitaliza (no hay `DIARIO_COMPUESTO`) y todos los recargos de una cuota suman a lo sumo la cuota | Usura · Decisión de Pablo 2026-12-10 (D34), provisional hasta el asesor jurídico | [[CU-21 Cobrar el aporte del período]] · [[CU-132 Registrar, aprobar y congelar parámetros financieros]] |
+| R-GRP-23 | Al administrador de un grupo lo cambian dos personas: una lo pide y otra lo aprueba; ninguna de las dos puede ser quien queda administrando. El proceso automático no cambia | Segregación de funciones · control interno | [[CU-68 Postular a un grupo y ser emparejado]] |
 
 ```sql
 -- R-GRP-01 · una entrega por turno y por período
@@ -3661,6 +3662,45 @@ ALTER TABLE grupos.sustitucion_administrador
   ADD CONSTRAINT fk_sustitucion_administrador_grupo FOREIGN KEY (grupo_id) REFERENCES grupos.grupo(id),
   ADD CONSTRAINT fk_sustitucion_administrador_saliente FOREIGN KEY (saliente_participante_id) REFERENCES grupos.participante(id),
   ADD CONSTRAINT fk_sustitucion_administrador_entrante FOREIGN KEY (entrante_participante_id) REFERENCES grupos.participante(id);
+
+-- R-GRP-23 · dos personas: quien pide cambiar al administrador no lo aprueba, y ninguna de las dos queda administrando.
+-- La sustitución que hace una persona lleva por clave el id de lo que se pidió. Lo que solo se le exige a un servicio va
+-- en el WHEN: la función corre como su dueño y adentro no se ve quién escribe.
+ALTER TABLE grupos.solicitud_sustitucion
+  ADD CONSTRAINT ck_solicitud_sustitucion_distintos CHECK (saliente_participante_id <> entrante_participante_id),
+  ADD CONSTRAINT ck_solicitud_sustitucion_motivo CHECK (length(btrim(motivo)) > 0),
+  ADD CONSTRAINT fk_solicitud_sustitucion_grupo FOREIGN KEY (grupo_id) REFERENCES grupos.grupo(id),
+  ADD CONSTRAINT fk_solicitud_sustitucion_saliente FOREIGN KEY (saliente_participante_id) REFERENCES grupos.participante(id),
+  ADD CONSTRAINT fk_solicitud_sustitucion_entrante FOREIGN KEY (entrante_participante_id) REFERENCES grupos.participante(id);
+
+CREATE OR REPLACE FUNCTION fn_grp_sustitucion_de_dos_personas() RETURNS trigger AS $$
+DECLARE
+  v_pidio UUID;
+  v_queda UUID;
+BEGIN
+  IF fn_seg_es_sistema() THEN
+    RETURN NEW;
+  END IF;
+  SELECT s.solicitada_por INTO v_pidio
+    FROM grupos.solicitud_sustitucion s
+   WHERE s.id = NEW.clave_idempotencia
+     AND s.grupo_id = NEW.grupo_id
+     AND s.saliente_participante_id = NEW.saliente_participante_id
+     AND s.entrante_participante_id = NEW.entrante_participante_id;
+  IF v_pidio IS NULL THEN
+    RAISE EXCEPTION 'R-GRP-23: cambiar al administrador se pide primero, y se aplica lo que se pidió';
+  END IF;
+  SELECT p.usuario_id INTO v_queda FROM grupos.participante p WHERE p.id = NEW.entrante_participante_id;
+  IF v_queda IS NULL OR NEW.actor_id = v_pidio OR v_queda IN (NEW.actor_id, v_pidio) THEN
+    RAISE EXCEPTION 'R-GRP-23: lo aprueba otra persona que quien lo pidió, y ninguna de las dos queda administrando';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_sustitucion_administrador_dos_personas
+  BEFORE INSERT ON grupos.sustitucion_administrador
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%')
+  EXECUTE FUNCTION fn_grp_sustitucion_de_dos_personas();
 
 -- R-GRP-18 · plantel, calendario y reglas congelados al comprometer el sorteo
 ALTER TABLE grupos.snapshot_sorteo

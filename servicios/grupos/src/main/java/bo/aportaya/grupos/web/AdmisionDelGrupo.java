@@ -2,14 +2,20 @@ package bo.aportaya.grupos.web;
 
 import bo.aportaya.grupos.aplicacion.CU68AceptarIngreso;
 import bo.aportaya.grupos.aplicacion.Consultas;
+import bo.aportaya.grupos.aplicacion.PedirSustitucion;
 import bo.aportaya.grupos.aplicacion.SustituirAdministrador;
 import bo.aportaya.grupos.dominio.DecisionDeIngreso;
+import bo.aportaya.grupos.dominio.PedidoDeSustitucion;
+import bo.aportaya.grupos.dominio.TraspasoAdmisible;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.grupos.web.generado.modelo.DecisionIngreso;
 import bo.aportaya.grupos.web.generado.modelo.EntradaDecisionIngreso;
 import bo.aportaya.grupos.web.generado.modelo.EntradaSustitucionAdministrador;
+import bo.aportaya.grupos.web.generado.modelo.SolicitudSustitucion;
 import bo.aportaya.grupos.web.generado.modelo.SustitucionAdministrador;
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
@@ -18,37 +24,43 @@ import org.springframework.stereotype.Component;
 @Component
 public class AdmisionDelGrupo {
     private final CU68AceptarIngreso admision;
+    private final PedirSustitucion pedidos;
     private final SustituirAdministrador sustitucion;
     private final HechosDeOtrosServicios afuera;
     private final Consultas consultas;
 
     public AdmisionDelGrupo(
             CU68AceptarIngreso admision,
+            PedirSustitucion pedidos,
             SustituirAdministrador sustitucion,
             HechosDeOtrosServicios afuera,
             Consultas consultas) {
         this.admision = admision;
+        this.pedidos = pedidos;
         this.sustitucion = sustitucion;
         this.afuera = afuera;
         this.consultas = consultas;
     }
 
-    /**
-     * Sustituye al administrador. Que el entrante tenga KYC suficiente (D25: ya no hay organizador habilitado) se pregunta ANTES de la transaccion
-     * (invariante 6) a quien lo sabe; sin respuesta afirmativa no se sustituye (denegar por omision).
-     */
-    public SustitucionAdministrador sustituir(
+    /** Deja pedido el cambio de administrador. No cambia nada hasta que otra persona lo apruebe (R-GRP-23). */
+    public SolicitudSustitucion pedirSustitucion(
             UUID grupoId, UUID clave, EntradaSustitucionAdministrador cuerpo, ContextoSesion ctx) {
-        if (!bo.aportaya.grupos.dominio.TraspasoAdmisible.NivelDeKyc.suficiente(
-                afuera.nivelDeKyc(cuerpo.getNuevoAdministradorId()), "BASICO")) {
-            throw new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
-                    bo.aportaya.plataforma.dominio.CodigoError.de(68, 14),
-                    "El nuevo administrador debe tener su identidad verificada.");
-        }
-        var s = sustitucion.ejecutar(
+        exigirIdentidadVerificada(cuerpo.getNuevoAdministradorId());
+        return salida(pedidos.dejar(
                 new SustituirAdministrador.Entrada(
                         grupoId, cuerpo.getNuevoAdministradorId(), clave, cuerpo.getMotivo()),
-                ctx);
+                ctx));
+    }
+
+    public List<SolicitudSustitucion> sustitucionesPendientes(UUID grupoId, ContextoSesion ctx) {
+        return pedidos.pendientes(grupoId, ctx).stream()
+                .map(AdmisionDelGrupo::salida)
+                .toList();
+    }
+
+    public SustitucionAdministrador aprobarSustitucion(UUID grupoId, UUID pedidoId, ContextoSesion ctx) {
+        exigirIdentidadVerificada(pedidos.entranteDelPedido(grupoId, pedidoId, ctx));
+        var s = sustitucion.aprobar(grupoId, pedidoId, ctx);
         var salida = new SustitucionAdministrador();
         salida.setId(s.id());
         salida.setGrupoId(s.grupoId());
@@ -57,6 +69,29 @@ public class AdmisionDelGrupo {
         salida.setMotivo(s.motivo());
         salida.setObligacionesConservadas(s.obligacionesConservadas());
         salida.setOcurridaEn(s.ocurridaEn());
+        return salida;
+    }
+
+    /**
+     * Que el entrante tenga KYC suficiente (D25: ya no hay organizador habilitado) se pregunta ANTES de la transaccion
+     * (invariante 6) a quien lo sabe; sin respuesta afirmativa no se sigue (denegar por omision).
+     */
+    private void exigirIdentidadVerificada(UUID usuarioId) {
+        if (!TraspasoAdmisible.NivelDeKyc.suficiente(afuera.nivelDeKyc(usuarioId), "BASICO")) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(68, 14), "El nuevo administrador debe tener su identidad verificada.");
+        }
+    }
+
+    private static SolicitudSustitucion salida(PedidoDeSustitucion p) {
+        var salida = new SolicitudSustitucion();
+        salida.setId(p.id());
+        salida.setGrupoId(p.grupoId());
+        salida.setSalienteParticipanteId(p.salienteParticipanteId());
+        salida.setEntranteParticipanteId(p.entranteParticipanteId());
+        salida.setMotivo(p.motivo());
+        salida.setSolicitadaPor(p.solicitadaPor());
+        salida.setSolicitadaEn(p.solicitadaEn());
         return salida;
     }
 

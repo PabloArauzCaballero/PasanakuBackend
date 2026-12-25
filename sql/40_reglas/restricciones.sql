@@ -3660,6 +3660,51 @@ ALTER TABLE grupos.sustitucion_administrador
   ADD CONSTRAINT fk_sustitucion_administrador_saliente FOREIGN KEY (saliente_participante_id) REFERENCES grupos.participante(id),
   ADD CONSTRAINT fk_sustitucion_administrador_entrante FOREIGN KEY (entrante_participante_id) REFERENCES grupos.participante(id);
 
+-- R-GRP-23 · dos personas: quien pide cambiar al administrador no lo aprueba, y ninguna de las dos queda administrando.
+-- La sustitución que hace una persona lleva por clave el id de lo que se pidió. Lo que solo se le exige a un servicio va
+-- en el WHEN: la función corre como su dueño y adentro no se ve quién escribe.
+ALTER TABLE grupos.solicitud_sustitucion DROP CONSTRAINT IF EXISTS ck_solicitud_sustitucion_distintos;
+ALTER TABLE grupos.solicitud_sustitucion DROP CONSTRAINT IF EXISTS ck_solicitud_sustitucion_motivo;
+ALTER TABLE grupos.solicitud_sustitucion DROP CONSTRAINT IF EXISTS fk_solicitud_sustitucion_grupo;
+ALTER TABLE grupos.solicitud_sustitucion DROP CONSTRAINT IF EXISTS fk_solicitud_sustitucion_saliente;
+ALTER TABLE grupos.solicitud_sustitucion DROP CONSTRAINT IF EXISTS fk_solicitud_sustitucion_entrante;
+ALTER TABLE grupos.solicitud_sustitucion
+  ADD CONSTRAINT ck_solicitud_sustitucion_distintos CHECK (saliente_participante_id <> entrante_participante_id),
+  ADD CONSTRAINT ck_solicitud_sustitucion_motivo CHECK (length(btrim(motivo)) > 0),
+  ADD CONSTRAINT fk_solicitud_sustitucion_grupo FOREIGN KEY (grupo_id) REFERENCES grupos.grupo(id),
+  ADD CONSTRAINT fk_solicitud_sustitucion_saliente FOREIGN KEY (saliente_participante_id) REFERENCES grupos.participante(id),
+  ADD CONSTRAINT fk_solicitud_sustitucion_entrante FOREIGN KEY (entrante_participante_id) REFERENCES grupos.participante(id);
+
+CREATE OR REPLACE FUNCTION fn_grp_sustitucion_de_dos_personas() RETURNS trigger AS $$
+DECLARE
+  v_pidio UUID;
+  v_queda UUID;
+BEGIN
+  IF fn_seg_es_sistema() THEN
+    RETURN NEW;
+  END IF;
+  SELECT s.solicitada_por INTO v_pidio
+    FROM grupos.solicitud_sustitucion s
+   WHERE s.id = NEW.clave_idempotencia
+     AND s.grupo_id = NEW.grupo_id
+     AND s.saliente_participante_id = NEW.saliente_participante_id
+     AND s.entrante_participante_id = NEW.entrante_participante_id;
+  IF v_pidio IS NULL THEN
+    RAISE EXCEPTION 'R-GRP-23: cambiar al administrador se pide primero, y se aplica lo que se pidió';
+  END IF;
+  SELECT p.usuario_id INTO v_queda FROM grupos.participante p WHERE p.id = NEW.entrante_participante_id;
+  IF v_queda IS NULL OR NEW.actor_id = v_pidio OR v_queda IN (NEW.actor_id, v_pidio) THEN
+    RAISE EXCEPTION 'R-GRP-23: lo aprueba otra persona que quien lo pidió, y ninguna de las dos queda administrando';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_sustitucion_administrador_dos_personas ON grupos.sustitucion_administrador;
+CREATE TRIGGER tg_sustitucion_administrador_dos_personas
+  BEFORE INSERT ON grupos.sustitucion_administrador
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%')
+  EXECUTE FUNCTION fn_grp_sustitucion_de_dos_personas();
+
 -- R-GRP-18 · plantel, calendario y reglas congelados al comprometer el sorteo
 ALTER TABLE grupos.snapshot_sorteo DROP CONSTRAINT IF EXISTS ck_snapshot_sorteo_hash;
 ALTER TABLE grupos.snapshot_sorteo DROP CONSTRAINT IF EXISTS ck_snapshot_sorteo_roster;

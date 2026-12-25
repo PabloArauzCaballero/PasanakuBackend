@@ -819,6 +819,19 @@ entity "sustitucion_administrador" as sustadm {
   correlacion_id : UUID
 }
 
+entity "solicitud_sustitucion" as solsust {
+  * id : UUID <<PK>>
+  --
+  grupo_id : UUID <<IDX>>
+  saliente_participante_id : UUID
+  entrante_participante_id : UUID
+  clave_idempotencia : UUID <<UQ>>
+  motivo : VARCHAR(1000)
+  solicitada_por : UUID
+  solicitada_en : TIMESTAMPTZ
+  correlacion_id : UUID
+}
+
 entity "enlace_grupo" as enlgrp {
   * id : UUID <<PK>>
   --

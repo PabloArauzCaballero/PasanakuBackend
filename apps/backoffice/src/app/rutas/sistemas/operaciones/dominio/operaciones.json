@@ -30893,6 +30893,101 @@
     }
   },
   {
+    "id": "grupos-listarSustitucionesPendientes",
+    "servicio": "grupos",
+    "metodo": "GET",
+    "ruta": "/grupos/{grupoId}/administrador/sustitucion",
+    "operationId": "listarSustitucionesPendientes",
+    "modulo": "grupos",
+    "cu": null,
+    "proposito": "Los pedidos de cambiar al administrador que esperan a la segunda persona",
+    "explicacionNegocio": "Los que siguen pendientes, del más nuevo al más viejo, hasta 50. Uno deja de estarlo cuando se aprueba o cuando el grupo ya tiene otro administrador.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `listarSustitucionesPendientes`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "sustitucion_administrador",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `sustitucion_administrador` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "solicitud_sustitucion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `solicitud_sustitucion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarSustitucionesPendientes",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": [
+      {
+        "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "salienteParticipanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "entranteParticipanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "motivo": "Ejemplo de texto",
+        "solicitadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "solicitadaEn": "2026-10-20T14:30:00Z"
+      }
+    ],
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Los pedidos pendientes",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin GRUPO_ADMINISTRADOR_SUSTITUIR ni GRUPO_SUSTITUCION_APROBAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "grupos-sustituirAdministrador",
     "servicio": "grupos",
     "metodo": "POST",
@@ -30900,8 +30995,8 @@
     "operationId": "sustituirAdministrador",
     "modulo": "grupos",
     "cu": null,
-    "proposito": "Backoffice cambia al administrador del grupo; el saliente conserva sus cupos y obligaciones",
-    "explicacionNegocio": "Continuidad tras una revocación o suspensión de la habilitación. El entrante tiene que ser participante activo del grupo y con KYC suficiente (D25). El saliente sigue siendo participante con sus cupos y deudas, identificados en el registro; retirarlo es otro acto. Idempotente por clave. AP-CU68-08 rol · 09 clave de otra sustitución · 10 grupo sin un administrador vigente · 11 entrante no es participante activo · 12 ya es el administrador · 13 conflicto de interés · 14 entrante sin KYC suficiente.",
+    "proposito": "Backoffice pide cambiar al administrador del grupo; lo aprueba otra persona",
+    "explicacionNegocio": "Deja el pedido y no cambia nada (R-GRP-23). El entrante tiene que ser participante activo del grupo y con KYC suficiente (D25). Idempotente por clave. AP-CU68-08 rol o datos · 09 clave de otro pedido · 10 grupo sin un administrador vigente · 11 entrante no es participante activo · 12 ya es el administrador · 13 conflicto de interés · 14 entrante sin KYC suficiente.",
     "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `sustituirAdministrador`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -30922,6 +31017,14 @@
         "tabla": "sustitucion_administrador",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `sustitucion_administrador` al invocar `sustituirAdministrador`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "solicitud_sustitucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `solicitud_sustitucion` al invocar `sustituirAdministrador`.",
         "principal": true,
         "auditoria": false
       },
@@ -30950,6 +31053,104 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Máx: 1000",
           "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "nuevoAdministradorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 202,
+        "condicion": "Pedido registrado, o el original si es un reintento",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "grupos-aprobarSustitucionDeAdministrador",
+    "servicio": "grupos",
+    "metodo": "POST",
+    "ruta": "/grupos/{grupoId}/administrador/sustitucion/{pedidoId}/aprobacion",
+    "operationId": "aprobarSustitucionDeAdministrador",
+    "modulo": "grupos",
+    "cu": null,
+    "proposito": "Otra persona aprueba el cambio de administrador, y recién ahí ocurre",
+    "explicacionNegocio": "El saliente sigue siendo participante con sus cupos y deudas, identificados en el registro; retirarlo es otro acto. Repetir la aprobación devuelve la misma sustitución. AP-CU68-18 lo aprueba quien lo pidió · AP-CU68-19 ese pedido no está pendiente. Vuelve a comprobar lo que se miró al pedirlo (10, 11, 13 y 14).",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `aprobarSustitucionDeAdministrador`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `grupo` al invocar `aprobarSustitucionDeAdministrador`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "sustitucion_administrador",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `sustitucion_administrador` al invocar `aprobarSustitucionDeAdministrador`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "solicitud_sustitucion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `solicitud_sustitucion` al invocar `aprobarSustitucionDeAdministrador`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_aprobarSustitucionDeAdministrador",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        },
+        {
+          "nombre": "pedidoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro pedidoId"
         }
       ]
     },
@@ -31008,8 +31209,8 @@
       ]
     },
     "payloadEjemplo": {
-      "nuevoAdministradorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "motivo": "Ejemplo de texto"
+      "grupoId": "ejemplo-uuid",
+      "pedidoId": "ejemplo-uuid"
     },
     "payloadRespuesta": {
       "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -31024,8 +31225,14 @@
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "Sustitución registrada o la original si es un reintento",
+        "condicion": "Sustitución registrada, o la original si es un reintento",
         "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin GRUPO_SUSTITUCION_APROBAR",
+        "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "HTTP_422",

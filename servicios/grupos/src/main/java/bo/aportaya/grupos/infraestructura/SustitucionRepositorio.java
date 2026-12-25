@@ -48,6 +48,13 @@ public class SustitucionRepositorio {
                 .map(f -> new Participante(f.get("id", UUID.class), f.get("usuario_id", UUID.class)));
     }
 
+    /** Quien es ese participante, en el estado en que este. */
+    public Optional<Participante> participante(DSLContext dsl, UUID participanteId) {
+        return Optional.ofNullable(
+                        dsl.fetchOne("SELECT id, usuario_id FROM grupos.participante WHERE id=?", participanteId))
+                .map(f -> new Participante(f.get("id", UUID.class), f.get("usuario_id", UUID.class)));
+    }
+
     /** Las obligaciones que el saliente CONSERVA: su participación y sus cupos, en texto para el registro. */
     public String obligacionesDe(DSLContext dsl, UUID participanteId) {
         var p = dsl.fetchOne(

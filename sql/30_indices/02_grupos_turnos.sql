@@ -70,6 +70,12 @@ CREATE INDEX IF NOT EXISTS ix_sustitucion_administrador_grupo_id
 CREATE UNIQUE INDEX IF NOT EXISTS uq_sustitucion_administrador_clave_idempotencia
   ON grupos.sustitucion_administrador (clave_idempotencia);
 
+CREATE INDEX IF NOT EXISTS ix_solicitud_sustitucion_grupo_id
+  ON grupos.solicitud_sustitucion (grupo_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_sustitucion_clave_idempotencia
+  ON grupos.solicitud_sustitucion (clave_idempotencia);
+
 CREATE INDEX IF NOT EXISTS ix_enlace_grupo_grupo_id
   ON grupos.enlace_grupo (grupo_id);
 

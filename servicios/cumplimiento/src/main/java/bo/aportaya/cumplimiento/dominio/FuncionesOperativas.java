@@ -26,7 +26,8 @@ public final class FuncionesOperativas {
             "PUBLICIDAD_APROBAR_CAMPANA",
             // Operar los grupos.
             "ORGANIZADORES_ADMINISTRAR",
-            "GRUPO_ADMINISTRADOR_SUSTITUIR");
+            "GRUPO_ADMINISTRADOR_SUSTITUIR",
+            "GRUPO_SUSTITUCION_APROBAR");
 
     private FuncionesOperativas() {}
 }

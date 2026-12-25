@@ -121,11 +121,11 @@
   {
    "nombre": "grupos",
    "descripcion": "Grupos, Cupos, Turnos y Gobernanza. Reglas del juego, orden de cobro y decisiones colectivas.",
-   "tablas": 29,
-   "tablasDeNegocio": 26,
-   "columnas": 313,
+   "tablas": 30,
+   "tablasDeNegocio": 27,
+   "columnas": 322,
    "relaciones": 49,
-   "appendOnly": 5,
+   "appendOnly": 6,
    "conDatosPersonales": 2,
    "servicio": "grupos"
   },
@@ -50035,6 +50035,173 @@
        "metodo": "POST",
        "ruta": "/grupos/{grupoId}/retiros",
        "operationId": "solicitarRetiro"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tabla": "solicitud_sustitucion",
+   "esquema": "grupos",
+   "tipo": "NEGOCIO",
+   "modulo": "02",
+   "nombreModulo": "Grupos, Cupos, Turnos y Gobernanza",
+   "servicio": "grupos",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "El pedido de cambiar a quién administra un grupo: quién sale, quién entraría, por qué y quién lo pidió.",
+    "negocio": "Que nadie cambie solo al administrador de un grupo ajeno: una persona del equipo lo pide y otra lo aprueba. Hasta entonces el grupo sigue como estaba.",
+    "porQue": "Sin ella, quien aprueba no tendría escrito qué se pidió ni quién lo pidió, y la base no podría comprobar que fueron dos personas."
+   },
+   "notaDeSistema": "Append-only (R-GRP-23): lo que se aprueba es lo que se pidió. No guarda un estado: está pendiente mientras no exista la sustitucion_administrador cuya clave es su id y siga administrando quien ella nombra como saliente. clave_idempotencia única.\n\n*Fuente: CU-68; docs/Restricciones.md R-GRP-23; SolicitudDeSustitucionRepositorio.java.*",
+   "reglas": [
+    "ck_solicitud_sustitucion_distintos",
+    "ck_solicitud_sustitucion_motivo"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "grupo_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Referencia al grupo de pasanaku en el que se enmarca esta operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "saliente_participante_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de saliente participante en solicitud_sustitucion.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "entrante_participante_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de entrante participante en solicitud_sustitucion.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(1000)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(1000), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "solicitada_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa solicitada por en el modelo de solicitud_sustitucion.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "solicitada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de solicitada en solicitud_sustitucion.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "correlacion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de correlacion en solicitud_sustitucion.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Reglas nombradas: ck_solicitud_sustitucion_distintos, ck_solicitud_sustitucion_motivo.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-68",
+     "titulo": "Postular a un grupo y ser emparejado",
+     "endpoints": [
+      {
+       "servicio": "aportes",
+       "metodo": "GET",
+       "ruta": "/aportes/grupos/{grupoId}/morosos",
+       "operationId": "contarMorosos"
+      },
+      {
+       "servicio": "garantia",
+       "metodo": "GET",
+       "ruta": "/cobranza/restricciones/vigentes/{usuarioId}",
+       "operationId": "consultarRestriccion"
+      },
+      {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/enlace-del-grupo/solicitudes",
+       "operationId": "solicitarIngresoPorEnlace"
+      },
+      {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/{grupoId}/enlace-del-grupo",
+       "operationId": "generarEnlaceDelGrupo"
+      },
+      {
+       "servicio": "grupos",
+       "metodo": "POST",
+       "ruta": "/grupos/{grupoId}/postulaciones",
+       "operationId": "postularAlGrupo"
+      },
+      {
+       "servicio": "transparencia",
+       "metodo": "GET",
+       "ruta": "/reputacion/etapas/de-personas",
+       "operationId": "consultarEtapasDePersonas"
       }
      ]
     }

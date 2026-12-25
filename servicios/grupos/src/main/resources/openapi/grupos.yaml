@@ -8,7 +8,7 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 3.1.0
+  version: 4.0.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -242,16 +242,33 @@ paths:
           # Al aprobar (reserva cupos, es un ingreso): AP-CU69-17 GRUPO_YA_INICIADO
           # AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima) · AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO
   /grupos/{grupoId}/administrador/sustitucion:
+    get:
+      operationId: listarSustitucionesPendientes
+      summary: Los pedidos de cambiar al administrador que esperan a la segunda persona
+      description: >-
+        Los que siguen pendientes, del más nuevo al más viejo, hasta 50. Uno deja de estarlo cuando se aprueba o cuando el
+        grupo ya tiene otro administrador.
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Los pedidos pendientes
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 50
+                items: { $ref: '#/components/schemas/SolicitudSustitucion' }
+        '403':
+          description: Sin GRUPO_ADMINISTRADOR_SUSTITUIR ni GRUPO_SUSTITUCION_APROBAR
     post:
       operationId: sustituirAdministrador
-      summary: Backoffice cambia al administrador del grupo; el saliente conserva sus cupos y obligaciones
+      summary: Backoffice pide cambiar al administrador del grupo; lo aprueba otra persona
       description: >-
-        Continuidad tras una revocación o suspensión de la habilitación. El entrante tiene que ser
-        participante activo del grupo y con KYC suficiente (D25). El saliente sigue siendo participante con sus
-        cupos y deudas, identificados en el registro; retirarlo es otro acto. Idempotente por clave.
-        AP-CU68-08 rol · 09 clave de otra sustitución · 10 grupo sin un administrador vigente ·
-        11 entrante no es participante activo · 12 ya es el administrador · 13 conflicto de interés ·
-        14 entrante sin KYC suficiente.
+        Deja el pedido y no cambia nada (R-GRP-23). El entrante tiene que ser participante activo del grupo y con KYC
+        suficiente (D25). Idempotente por clave. AP-CU68-08 rol o datos · 09 clave de otro pedido ·
+        10 grupo sin un administrador vigente · 11 entrante no es participante activo · 12 ya es el administrador ·
+        13 conflicto de interés · 14 entrante sin KYC suficiente.
       parameters:
         - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -261,11 +278,31 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaSustitucionAdministrador' }
       responses:
+        '202':
+          description: Pedido registrado, o el original si es un reintento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SolicitudSustitucion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+  /grupos/{grupoId}/administrador/sustitucion/{pedidoId}/aprobacion:
+    post:
+      operationId: aprobarSustitucionDeAdministrador
+      summary: Otra persona aprueba el cambio de administrador, y recién ahí ocurre
+      description: >-
+        El saliente sigue siendo participante con sus cupos y deudas, identificados en el registro; retirarlo es otro
+        acto. Repetir la aprobación devuelve la misma sustitución. AP-CU68-18 lo aprueba quien lo pidió · AP-CU68-19 ese pedido no
+        está pendiente. Vuelve a comprobar lo que se miró al pedirlo (10, 11, 13 y 14).
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: pedidoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
         '200':
-          description: Sustitución registrada o la original si es un reintento
+          description: Sustitución registrada, o la original si es un reintento
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SustitucionAdministrador' }
+        '403':
+          description: Sin GRUPO_SUSTITUCION_APROBAR
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
   /grupos/creadores/{usuarioId}:
     get:
@@ -1355,6 +1392,18 @@ components:
       properties:
         nuevoAdministradorId: { type: string, format: uuid, description: Usuario que pasa a administrar }
         motivo: { type: string, minLength: 1, maxLength: 1000 }
+    SolicitudSustitucion:
+      type: object
+      additionalProperties: false
+      required: [id, grupoId, salienteParticipanteId, entranteParticipanteId, motivo, solicitadaPor, solicitadaEn]
+      properties:
+        id: { type: string, format: uuid }
+        grupoId: { type: string, format: uuid }
+        salienteParticipanteId: { type: string, format: uuid }
+        entranteParticipanteId: { type: string, format: uuid }
+        motivo: { type: string }
+        solicitadaPor: { type: string, format: uuid }
+        solicitadaEn: { type: string, format: date-time }
     SustitucionAdministrador:
       type: object
       additionalProperties: false

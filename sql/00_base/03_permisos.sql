@@ -246,6 +246,7 @@ REVOKE UPDATE, DELETE ON garantia.reverso_sin_recargo FROM svc_garantia;
 REVOKE UPDATE, DELETE ON nucleo_financiero.saldo_diario_billetera FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON transparencia.snapshot_reputacion FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON grupos.snapshot_sorteo FROM svc_grupos;
+REVOKE UPDATE, DELETE ON grupos.solicitud_sustitucion FROM svc_grupos;
 REVOKE UPDATE, DELETE ON grupos.sustitucion_administrador FROM svc_grupos;
 REVOKE UPDATE, DELETE ON nucleo_financiero.transaccion_billetera FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON inversiones.valor_cuota FROM svc_inversiones;

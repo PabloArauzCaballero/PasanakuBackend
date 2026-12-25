@@ -192,6 +192,7 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('DESEMBOLSO_RESPUESTA_CONFIRMAR', 'Sin asignar a propósito: confirmar la respuesta de un desembolso; falta decidir qué cargo confirma', 'orden_desembolso', 'CONFIRMAR', TRUE, 'CRITICO', TRUE),
   ('COBRO_CONFIRMAR', 'Sin asignar a propósito: confirmar un cobro registrado a mano; falta decidir qué cargo confirma', 'cobro', 'CONFIRMAR', TRUE, 'CRITICO', TRUE),
   ('PROVEEDOR_PAGO_ACTIVAR', 'Activar un proveedor de pago que dio de alta otra persona (CU-99, R-TAR-31)', 'proveedor_pago', 'ACTIVAR', TRUE, 'CRITICO', FALSE),
+  ('GRUPO_SUSTITUCION_APROBAR', 'Aprobar el cambio de administrador de un grupo que pidió otra persona (CU-68, R-GRP-23)', 'sustitucion_administrador', 'APROBAR', TRUE, 'CRITICO', FALSE),
   ('INVERSIONES_APROBAR', 'Aprobar un devengo o un reintento de inversiones que pidió otra persona (CU-123, R-INV-20)', 'corrida_inversion', 'APROBAR', TRUE, 'CRITICO', FALSE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
@@ -557,6 +558,7 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'PUNTO_RECLAMO'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'RISK_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'PROVEEDOR_PAGO_ACTIVAR')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'GRUPO_SUSTITUCION_APROBAR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'INVERSIONES_APROBAR'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 

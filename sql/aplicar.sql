@@ -76,6 +76,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/02_grupos_turnos/solicitud_ingreso.sql
 \ir 10_tablas/02_grupos_turnos/decision_ingreso.sql
 \ir 10_tablas/02_grupos_turnos/sustitucion_administrador.sql
+\ir 10_tablas/02_grupos_turnos/solicitud_sustitucion.sql
 \ir 10_tablas/02_grupos_turnos/enlace_grupo.sql
 \ir 10_tablas/02_grupos_turnos/invitacion.sql
 \ir 10_tablas/02_grupos_turnos/periodo.sql

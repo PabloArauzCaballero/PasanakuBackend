@@ -2,12 +2,12 @@
 tags:
   - moc
   - indice
-entidades: 327
+entidades: 328
 ---
 
 # Índice de entidades
 
-Las **327 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son claves foráneas salientes y entrantes.
+Las **328 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son claves foráneas salientes y entrantes.
 
 [[Index|← Índice general]] · [[_Relaciones|Relaciones →]]
 
@@ -64,6 +64,7 @@ Las **327 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[solicitud_ingreso]] | 14 | 4 | 0 | — |
 | [[decision_ingreso]] | 16 | 0 | 0 | — |
 | [[sustitucion_administrador]] | 10 | 0 | 0 | — |
+| [[solicitud_sustitucion]] | 9 | 0 | 0 | — |
 | [[enlace_grupo]] | 8 | 2 | 1 | — |
 | [[invitacion]] | 16 | 3 | 0 | — |
 | [[periodo]] | 11 | 1 | 7 | muy conectada |

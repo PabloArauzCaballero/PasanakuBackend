@@ -127,6 +127,11 @@ export const ErroresCU68 = {
 | `SOLICITUD_DUPLICADA` | Ya tiene una solicitud pendiente para ese grupo (`R-GRP-14`) |
 | `PROPUESTA_EXPIRADA` | Se acepta después de `expira_en` |
 
+**Cambiar al administrador** lo hacen dos personas del equipo (`R-GRP-23`): una lo pide y otra lo aprueba, y
+ninguna de las dos puede ser quien queda administrando. Hasta que se aprueba, el grupo sigue como estaba. Quien lo
+pidió y quiere aprobarlo recibe `AP-CU68-18`; un pedido que no existe, que ya aprobó otra persona o que nombra a un
+administrador que ya no lo es, `AP-CU68-19`.
+
 ## Descomposición atómica
 
 | Nivel | Pieza | Responsabilidad |
@@ -160,7 +165,7 @@ export const ErroresCU68 = {
 
 ## Restricciones aplicables
 
-`R-UIF-09` · `R-GRP-14` · `R-GRP-15` · `R-GRP-17` · `R-GRP-19` · `R-AUD-01` · `R-AUD-04` · `R-SEG-03`
+`R-UIF-09` · `R-GRP-14` · `R-GRP-15` · `R-GRP-17` · `R-GRP-19` · `R-GRP-23` · `R-AUD-01` · `R-AUD-04` · `R-SEG-03`
 
 ## Evidencia que deja
 
@@ -169,7 +174,8 @@ export const ErroresCU68 = {
 [[score_riesgo_incumplimiento]] · [[perfil_financiero]] · [[cupo]] ·
 [[participante]] · [[aceptacion_reglamento]] · [[historial_estado_grupo]] ·
 `evento_dominio` ·
-[[alta_grupo]] · [[decision_ingreso]] · [[sustitucion_administrador]]
+[[alta_grupo]] · [[decision_ingreso]] · [[sustitucion_administrador]] ·
+[[solicitud_sustitucion]]
 
 ## Criterios de aceptación
 
@@ -235,6 +241,18 @@ Y una solicitud resuelta sale de la lista
 Dado un plazo de escalamiento menor a una hora
 Cuando se arma el caso de uso
 Entonces se rechaza el armado
+
+Dado un pedido de cambiar al administrador
+Cuando lo quiere aprobar quien lo pidió
+Entonces AP-CU68-18 y el grupo sigue con el mismo administrador
+
+Dado un pedido de cambiar al administrador
+Cuando lo aprueba otra persona
+Entonces cambia una sola vez y queda escrito quién lo pidió y quién lo aprobó
+
+Dado un pedido cuyo administrador saliente ya no administra
+Cuando otra persona lo quiere aprobar
+Entonces AP-CU68-19 y no cambia nada
 ```
 
 ## Ver también

@@ -1647,6 +1647,15 @@
           "exige_motivo": false
         },
         {
+          "codigo": "GRUPO_SUSTITUCION_APROBAR",
+          "descripcion": "Aprobar el cambio de administrador de un grupo que pidió otra persona (CU-68, R-GRP-23)",
+          "recurso": "sustitucion_administrador",
+          "accion": "APROBAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": false
+        },
+        {
           "codigo": "INVERSIONES_APROBAR",
           "descripcion": "Aprobar un devengo o un reintento de inversiones que pidió otra persona (CU-123, R-INV-20)",
           "recurso": "corrida_inversion",
@@ -5254,6 +5263,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "PROVEEDOR_PAGO_ACTIVAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "GRUPO_SUSTITUCION_APROBAR"
           }
         },
         {

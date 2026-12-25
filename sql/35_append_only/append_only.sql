@@ -358,6 +358,11 @@ CREATE TRIGGER tg_snapshot_sorteo_append_only
   BEFORE UPDATE OR DELETE ON grupos.snapshot_sorteo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_solicitud_sustitucion_append_only ON grupos.solicitud_sustitucion;
+CREATE TRIGGER tg_solicitud_sustitucion_append_only
+  BEFORE UPDATE OR DELETE ON grupos.solicitud_sustitucion
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_sustitucion_administrador_append_only ON grupos.sustitucion_administrador;
 CREATE TRIGGER tg_sustitucion_administrador_append_only
   BEFORE UPDATE OR DELETE ON grupos.sustitucion_administrador

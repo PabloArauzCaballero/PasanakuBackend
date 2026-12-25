@@ -4,6 +4,7 @@ import bo.aportaya.grupos.web.generado.GruposApi;
 import bo.aportaya.grupos.web.generado.modelo.DecisionIngreso;
 import bo.aportaya.grupos.web.generado.modelo.EntradaDecisionIngreso;
 import bo.aportaya.grupos.web.generado.modelo.EntradaSustitucionAdministrador;
+import bo.aportaya.grupos.web.generado.modelo.SolicitudSustitucion;
 import bo.aportaya.grupos.web.generado.modelo.SustitucionAdministrador;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
@@ -39,9 +40,23 @@ abstract class RutasDeAdmision implements GruposApi {
 
     @Override
     @Permiso("GRUPO_ADMINISTRADOR_SUSTITUIR")
-    public ResponseEntity<SustitucionAdministrador> sustituirAdministrador(
+    public ResponseEntity<SolicitudSustitucion> sustituirAdministrador(
             UUID grupoId, UUID idempotencyKey, EntradaSustitucionAdministrador cuerpo) {
-        return ResponseEntity.ok(admision.sustituir(grupoId, idempotencyKey, cuerpo, sesion.actual()));
+        return ResponseEntity.accepted()
+                .body(admision.pedirSustitucion(grupoId, idempotencyKey, cuerpo, sesion.actual()));
+    }
+
+    @Override
+    @Permiso("GRUPO_SUSTITUCION_APROBAR")
+    @PermisoAlternativo({"GRUPO_ADMINISTRADOR_SUSTITUIR"})
+    public ResponseEntity<List<SolicitudSustitucion>> listarSustitucionesPendientes(UUID grupoId) {
+        return ResponseEntity.ok(admision.sustitucionesPendientes(grupoId, sesion.actual()));
+    }
+
+    @Override
+    @Permiso("GRUPO_SUSTITUCION_APROBAR")
+    public ResponseEntity<SustitucionAdministrador> aprobarSustitucionDeAdministrador(UUID grupoId, UUID pedidoId) {
+        return ResponseEntity.ok(admision.aprobarSustitucion(grupoId, pedidoId, sesion.actual()));
     }
 
     /**

@@ -6205,6 +6205,30 @@ El versionado (`version`, `vigenteDesde/Hasta`) importa porque los reglamentos s
 | `liquidacion_calculada` | DECIMAL(14,2) | Atributo que representa liquidacion calculada en el modelo de `solicitud_retiro`. | DECIMAL(14,2), obligatoria. | NINGUNA |
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), opcional. | NINGUNA |
 
+### `solicitud_sustitucion`
+
+**Qué es.** El pedido de cambiar a quién administra un grupo: quién sale, quién entraría, por qué y quién lo pidió.
+
+**Para qué sirve.** Que nadie cambie solo al administrador de un grupo ajeno: una persona del equipo lo pide y otra lo aprueba. Hasta entonces el grupo sigue como estaba.
+
+**Por qué existe.** Sin ella, quien aprueba no tendría escrito qué se pidió ni quién lo pidió, y la base no podría comprobar que fueron dos personas.
+
+**Casos de uso que la nombran.** CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`)
+
+**Sistema.** Vive en el esquema `grupos`; la escribe y la lee solo el servicio `grupos` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Reglas nombradas: `ck_solicitud_sustitucion_distintos`, `ck_solicitud_sustitucion_motivo`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `grupo_id` | UUID | Referencia al grupo de pasanaku en el que se enmarca esta operación. | UUID, obligatoria, índice b-tree. | NINGUNA |
+| `saliente_participante_id` | UUID | Identificador de referencia para el concepto de saliente participante en `solicitud_sustitucion`. | UUID, obligatoria. | NINGUNA |
+| `entrante_participante_id` | UUID | Identificador de referencia para el concepto de entrante participante en `solicitud_sustitucion`. | UUID, obligatoria. | NINGUNA |
+| `clave_idempotencia` | UUID | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | UUID, obligatoria, restricción única. | NINGUNA |
+| `motivo` | VARCHAR(1000) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(1000), obligatoria. | NINGUNA |
+| `solicitada_por` | UUID | Atributo que representa solicitada por en el modelo de `solicitud_sustitucion`. | UUID, obligatoria. | NINGUNA |
+| `solicitada_en` | TIMESTAMPTZ | Marca temporal o fecha de solicitada en `solicitud_sustitucion`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `correlacion_id` | UUID | Identificador de referencia para el concepto de correlacion en `solicitud_sustitucion`. | UUID, obligatoria. | NINGUNA |
+
 ### `sorteo_turnos`
 
 **Qué es.** El sorteo del orden de cobro, con esquema criptográfico *commit-reveal* verificable.

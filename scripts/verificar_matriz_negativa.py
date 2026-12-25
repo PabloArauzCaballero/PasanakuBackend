@@ -156,6 +156,8 @@ EXCEPCIONES: dict[tuple[str, str], str] = {
     ("auditoria", "revisarColumna"): "ficha del catalogo de datos (metadatos del esquema); lo acota CATALOGO_DATOS_EDITAR",
     ("grupos", "resolverAdmision"): "decision de BACKOFFICE (ADMIN_PLATAFORMA) sobre la bandeja de todos los grupos; la regla propia (no decide la suya) la prueba CU68AceptarIngresoTest#backofficeNoDecideLaSuya",
     ("grupos", "sustituirAdministrador"): "decision de BACKOFFICE (ADMIN_PLATAFORMA) sobre cualquier grupo: es la salida cuando el administrador no responde",
+    ("grupos", "aprobarSustitucionDeAdministrador"): "la segunda persona de lo mismo; que no sea quien lo pidio lo prueba CU68SustitucionDosPersonasTest",
+    ("grupos", "listarSustitucionesPendientes"): "decision de BACKOFFICE sobre cualquier grupo; solo ids, sin datos de personas",
     ("tarifas", "proponerVersionDeParametro"): "parametro financiero de la empresa; lo acota TARIFARIO_ADMINISTRAR (y cuatro ojos en CU-132)",
     ("grupos", "consultarPaqueteDelSorteo"): "@Publico CU-61: el paquete del sorteo es publico por diseno",
     # D-dec7 (supuesto a confirmar con Pablo): operaciones de back-office por PERMISO sobre datos de la empresa
