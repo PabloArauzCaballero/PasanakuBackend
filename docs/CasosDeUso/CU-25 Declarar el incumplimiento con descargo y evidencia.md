@@ -320,6 +320,10 @@ Entonces se publica de nuevo el rechazo y no la apertura
 Dado un expediente sin constancia que con la cuenta anterior ya habria vencido
 Cuando corre la tarea que vuelve a avisar
 Entonces no se avisa ni se restringe y aparece en la lista para que lo revise una persona
+
+Dado un expediente vencido sin constancia de su aviso
+Cuando una persona de Riesgos pide avisar de nuevo dos veces el mismo dia
+Entonces se publica una sola vez, queda quien lo pidio y el plazo corre entero desde la constancia nueva
 ```
 
 ## Ver también

@@ -74,7 +74,8 @@ abstract final class TextosDelExpediente {
 
   static String respondeHasta(String fecha) => 'Tenés tiempo hasta el $fecha.';
   static const sinFechaTodavia =
-      'Podés responder desde ahora. El plazo todavía no empezó: la fecha límite va a aparecer acá.';
+      'Podés responder desde ahora. El plazo empieza cuando recibas el aviso, y la fecha límite va a '
+      'aparecer acá.';
   static const limiteDescargo = 'Fecha límite para responder';
   static const limiteApelacion = 'Fecha límite para pedir otra revisión';
   static const responderAntes = 'Te respondemos antes del';

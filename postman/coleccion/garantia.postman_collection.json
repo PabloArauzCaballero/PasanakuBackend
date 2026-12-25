@@ -633,6 +633,79 @@
       ]
     },
     {
+      "name": "avisarDeNuevo · Volver a avisarle a la persona que tiene un expediente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/incumplimientos/:expedienteId/aviso",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "incumplimientos",
+            ":expedienteId",
+            "aviso"
+          ],
+          "variable": [
+            {
+              "key": "expedienteId",
+              "value": "{{expedienteId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Volver a avisarle a la persona que tiene un expediente\n\nPara los de `/incumplimientos/sin-aviso`. Publica el hecho otra vez; cuando consta que el aviso se guardo empieza a correr un plazo entero (R-GAR-21). Una vez por dia y expediente: repetirlo no publica nada (`pedido: false`). Queda en el historial quien lo pidio. Exige `INCUMPLIMIENTO_RESOLVER`; el imputado no puede (AP-CU25-05).\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `avisarDeNuevo` |\n| **Ruta** | `POST /api/v1/incumplimientos/{expedienteId}/aviso` |\n| **Permiso** | `INCUMPLIMIENTO_RESOLVER` |\n| **Respuestas** | `200`, `401`, `403`, `404`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403, 404, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "resolverDescargo · Resolver el descargo",
       "request": {
         "method": "POST",

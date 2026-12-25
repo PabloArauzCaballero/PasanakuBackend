@@ -141,8 +141,10 @@ public class AperturaAutomaticaDelExpediente {
                         deuda.diasMora(),
                         false,
                         "LOG_SISTEMA",
-                        "Cuota de aporte vencida e impaga confirmada por aportes (P-16): " + deuda.diasMora()
-                                + " dia(s) despues del fin de la gracia, sin pago confirmado.",
+                        // Lo lee la persona en la app: sin siglas ni nombres de servicios.
+                        "La cuota figura sin pagar. "
+                                + (deuda.diasMora() == 1 ? "Pasó 1 día" : "Pasaron " + deuda.diasMora() + " días")
+                                + " desde que terminó el plazo de gracia",
                         null,
                         null),
                 ctx);

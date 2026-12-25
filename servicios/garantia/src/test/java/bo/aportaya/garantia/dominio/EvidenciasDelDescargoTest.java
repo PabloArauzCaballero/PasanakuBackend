@@ -30,7 +30,9 @@ class EvidenciasDelDescargoTest {
                 "[] sobra",
                 "[\"\\u0000\"]",
                 "[{\"\\u0000\":1}]",
-                "[1e999999]"
+                "[1e999999]",
+                "[\"\\ud800\"]",
+                "[{\"\\ud83d\":1}]"
             })
     @DisplayName("invalido · otra cosa es AP-CU25-13, no un error de la base")
     void ilegibles(String mal) {

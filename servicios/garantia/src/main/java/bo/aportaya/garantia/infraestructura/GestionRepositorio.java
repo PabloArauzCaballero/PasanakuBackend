@@ -110,16 +110,15 @@ public class GestionRepositorio {
                 == 1;
     }
 
-    /** La que nacio de ese expediente y sigue sin levantar, si hay. */
-    public Optional<UUID> restriccionNacidaDe(DSLContext dsl, UUID expedienteId) {
+    /** Las que nacieron de ese expediente y siguen sin levantar (una; en datos viejos puede haber mas). */
+    public List<UUID> restriccionesNacidasDe(DSLContext dsl, UUID expedienteId) {
         return dsl.select(DSL.field("id", UUID.class))
                 .from(DSL.table(DSL.name("garantia", "lista_restriccion_interna")))
                 .where(DSL.field("registro_origen_id", UUID.class)
                         .eq(expedienteId)
                         .and(DSL.field("retirado_en", OffsetDateTime.class).isNull()))
-                .orderBy(DSL.field("incluido_en").desc(), DSL.field("id"))
-                .limit(1)
-                .fetchOptional(0, UUID.class);
+                .orderBy(DSL.field("incluido_en"), DSL.field("id"))
+                .fetch(0, UUID.class);
     }
 
     // ----------------------------------------------------------- reemplazo
