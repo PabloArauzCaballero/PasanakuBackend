@@ -4,7 +4,7 @@ import bo.aportaya.publicidad.socios.dominio.AccesoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.RolDelSocio;
-import bo.aportaya.publicidad.socios.dominio.SucursalesDelSocio;
+import bo.aportaya.publicidad.socios.infraestructura.SucursalesDelSocio;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;

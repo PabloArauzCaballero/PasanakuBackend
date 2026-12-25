@@ -1,4 +1,4 @@
-package bo.aportaya.publicidad.socios.dominio;
+package bo.aportaya.publicidad.socios.infraestructura;
 
 import java.util.Set;
 import java.util.UUID;

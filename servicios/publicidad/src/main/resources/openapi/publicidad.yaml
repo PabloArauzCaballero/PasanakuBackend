@@ -1172,6 +1172,7 @@ paths:
   #   AP-CU145-12  VERSION_DESACTUALIZADA         · otra persona cambio a ese usuario mientras se editaba (E7)
   #   AP-CU145-13  TOPE_DE_USUARIOS               · el paquete no admite mas usuarios (R-PUB-32, E7)
   #   AP-CU145-14  SUCURSAL_DESCONOCIDA           · la sucursal no es de este negocio (E7)
+  #   AP-CU145-15  DEMASIADOS_ENVIOS          · ya se le mandaron hoy las invitaciones que permite la politica (E7)
   #
   # CU-165 · Definir los paquetes y habilitarle uno a un negocio (E7)
   #   AP-CU165-01  PAQUETE_NO_DISPONIBLE          · no existe o esta retirado

@@ -84,6 +84,11 @@ BEGIN
   END IF;
 END $siembra$;
 
+-- SINTETICO · E7 (CU-165): el paquete GENERAL (sin topes) de la semilla de reglas. R-PUB-31: con expediente no se publica sin paquete vigente. Si la migración ya le asignó uno, no escribe nada.
+INSERT INTO paquete_asignado_socio (id, socio_comercial_id, paquete_socio_id, clave_idempotencia, vigente_desde)
+SELECT '5a5d0000-0000-4000-8000-0000000000d1', '5a5d0000-0000-4000-8000-0000000000a1', 'e7000000-0000-4000-8000-000000000001', 'demo:paquete:1', now()
+ WHERE NOT EXISTS (SELECT 1 FROM paquete_asignado_socio WHERE socio_comercial_id = '5a5d0000-0000-4000-8000-0000000000a1' AND vigente_hasta IS NULL);
+
 -- SINTETICO · un producto PUBLICADA y uno BORRADOR, en BOB (precio de forma, no un parámetro comercial).
 DO $siembra$
 BEGIN

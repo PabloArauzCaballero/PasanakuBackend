@@ -4,12 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.identidad.infraestructura.PlantillaCorreoDeInvitacion;
 import bo.aportaya.identidad.socios.aplicacion.InvitacionesDeSocio;
+import bo.aportaya.identidad.socios.dominio.PersonaDeSocio.EstadoDeAcceso;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -29,7 +34,7 @@ class CU145InvitarUsuarioDeSocioTest extends BaseDeInvitacionDeSocio {
         assertThat(resultado).isEqualTo(new InvitacionesDeSocio.Invitado(usuario, true, true));
         assertThat(rolesVivos(usuario)).containsExactly("ANUNCIANTE");
         assertThat(correo.enlaces).hasSize(1);
-        assertThat(correo.enlaces.get(0)).startsWith(PORTAL + "/acceso/invitacion#token=");
+        assertThat(correo.enlaces.get(0)).startsWith(PORTAL + "/invitacion#token=");
         assertThat(correo.enlaces.get(0)).doesNotContain("?");
         String token = correo.ultimoToken();
         assertThat(estadosDeTokensDeSocio(usuario)).containsExactly("EMITIDO");
@@ -75,7 +80,7 @@ class CU145InvitarUsuarioDeSocioTest extends BaseDeInvitacionDeSocio {
         UUID usuario = usuario(correoDeLaPersona);
         UUID clave = UUID.randomUUID();
         var largada = new CountDownLatch(1);
-        List<CompletableFuture<InvitacionesDeSocio.Resultado>> pedidos = new ArrayList<>();
+        List<CompletableFuture<InvitacionesDeSocio.Invitado>> pedidos = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
             pedidos.add(CompletableFuture.supplyAsync(() -> {
                 try {
@@ -138,20 +143,146 @@ class CU145InvitarUsuarioDeSocioTest extends BaseDeInvitacionDeSocio {
         assertThat(resultado).isEqualTo(new InvitacionesDeSocio.Invitado(usuario, true, false));
         assertThat(rolesVivos(usuario)).containsExactly("ANUNCIANTE");
         assertThat(correo.enlaces).isEmpty();
+        assertThat(correo.avisos)
+                .as("E7: se entera de que ya puede entrar")
+                .containsExactly(correoDeLaPersona + " " + PORTAL);
     }
 
     @Test
     @DisplayName(
-            "Dado un correo sin cuenta · Cuando publicidad lo invita · Entonces no se escribe nada"
-                    + " (CuentaNuevaPendiente, DECISION_REQUIRED L3-A7: la base exige telefono y fecha que el contrato no trae)")
+            "Dado un correo sin cuenta · Cuando publicidad lo invita sin telefono o sin fecha de nacimiento, o con un"
+                    + " menor · Entonces 422 AP-CU145-09 y no se escribe nada")
     void correoSinCuentaNoEscribeNada() {
         long antes = dsl.fetchCount(org.jooq.impl.DSL.table("identidad.usuario"));
 
-        var resultado = invitar(UUID.randomUUID(), correoNuevo());
+        assertThat(rechazoDeInvitar(UUID.randomUUID(), correoNuevo())).isEqualTo("AP-CU145-09");
+        assertThat(rechazo(correoNuevo(), "+59171234567", null)).isEqualTo("AP-CU145-09");
+        assertThat(rechazo(correoNuevo(), null, LocalDate.of(1990, 1, 1))).isEqualTo("AP-CU145-09");
+        assertThat(rechazo(correoNuevo(), "+59171234567", LocalDate.now().minusYears(17)))
+                .isEqualTo("AP-CU145-09");
 
-        assertThat(resultado).isInstanceOf(InvitacionesDeSocio.CuentaNuevaPendiente.class);
         assertThat(dsl.fetchCount(org.jooq.impl.DSL.table("identidad.usuario"))).isEqualTo(antes);
         assertThat(correo.enlaces).isEmpty();
+    }
+
+    private String rechazo(String correoDeLaPersona, String telefono, LocalDate nacimiento) {
+        try {
+            invitar(UUID.randomUUID(), correoDeLaPersona, telefono, nacimiento);
+            return "SIN RECHAZO";
+        } catch (ErrorDeNegocio e) {
+            return e.codigo().valor();
+        }
+    }
+
+    private static String telefonoNuevo() {
+        return "+5916" + ThreadLocalRandom.current().nextInt(1_000_000, 10_000_000);
+    }
+
+    @Test
+    @DisplayName(
+            "E7 · Dado un correo sin cuenta con telefono y nacimiento · Entonces abre la cuenta en PRE_REGISTRO, le da"
+                    + " ANUNCIANTE y manda UN enlace; la misma clave no abre otra; un telefono ajeno es 422 AP-CU145-10")
+    void cuentaNueva() {
+        String nuevo = correoNuevo();
+        String telefono = telefonoNuevo();
+        UUID clave = UUID.randomUUID();
+
+        var primera = invitar(clave, nuevo, telefono, LocalDate.of(1990, 1, 1));
+        var segunda = invitar(clave, nuevo, telefono, LocalDate.of(1990, 1, 1));
+
+        assertThat(primera.yaExistia()).isFalse();
+        assertThat(primera.invitacionEnviada()).isTrue();
+        assertThat(segunda.usuarioId()).isEqualTo(primera.usuarioId());
+        assertThat(correo.enlaces).hasSize(1);
+        assertThat(rolesVivos(primera.usuarioId())).containsExactly("ANUNCIANTE");
+        assertThat(dsl.fetchOne(
+                                "SELECT estado || '/' || nivel_kyc || '/' || nombres || '/' || apellidos FROM identidad.usuario WHERE id = ?",
+                                primera.usuarioId())
+                        .get(0, String.class))
+                .isEqualTo("PRE_REGISTRO/NINGUNO/Ana/Prueba");
+        assertThat(rechazo(correoNuevo(), telefono, LocalDate.of(1990, 1, 1))).isEqualTo("AP-CU145-10");
+    }
+
+    @Test
+    @DisplayName(
+            "E7 · reenviar: el enlace anterior deja de servir; la misma clave no manda otro; quien no es usuario de un"
+                    + " socio no recibe nada; quien ya entra tampoco")
+    void reenviar() {
+        String suCorreo = correoNuevo();
+        UUID usuario = usuario(suCorreo);
+        UUID ajeno = usuario(correoNuevo());
+        invitar(UUID.randomUUID(), suCorreo);
+        String viejo = correo.ultimoToken();
+        UUID clave = UUID.randomUUID();
+
+        assertThat(reenvio(clave, usuario)).contains(new InvitacionesDeSocio.Invitado(usuario, true, true));
+        reenvio(clave, usuario);
+
+        assertThat(correo.enlaces).hasSize(2);
+        assertThat(rechazoDeConsultar(viejo)).isNotEqualTo("SIN RECHAZO");
+        assertThat(rechazoDeConsultar(correo.ultimoToken())).isEqualTo("SIN RECHAZO");
+        assertThat(reenvio(UUID.randomUUID(), ajeno)).isEmpty();
+        assertThat(reenvio(UUID.randomUUID(), UUID.randomUUID())).isEmpty();
+        totpConfirmado(usuario);
+        assertThat(reenvio(UUID.randomUUID(), usuario))
+                .contains(new InvitacionesDeSocio.Invitado(usuario, true, false));
+        assertThat(correo.enlaces).hasSize(2);
+    }
+
+    private Optional<InvitacionesDeSocio.Invitado> reenvio(UUID clave, UUID usuario) {
+        return transaccion.execute(e -> socios.reenviar(clave, usuario, comoServicio()));
+    }
+
+    @Test
+    @DisplayName(
+            "E7 · no se le llena el correo a nadie: la sexta invitacion del dia es 422 AP-CU145-15 y la quinta sigue viva")
+    void topeDiario() {
+        String suCorreo = correoNuevo();
+        UUID usuario = usuario(suCorreo);
+        for (int i = 0; i < 5; i++) {
+            invitar(UUID.randomUUID(), suCorreo);
+        }
+        assertThat(rechazoDeInvitar(UUID.randomUUID(), suCorreo)).isEqualTo("AP-CU145-15");
+        assertThat(correo.enlaces).hasSize(5);
+        assertThat(estadosDeTokensDeSocio(usuario))
+                .filteredOn("EMITIDO"::equals)
+                .hasSize(1);
+    }
+
+    @Test
+    @DisplayName(
+            "E7 · en que esta el acceso: SIN_ACCESO, INVITACION_PENDIENTE, INVITACION_VENCIDA, ACTIVO; el personal interno"
+                    + " no se encuentra por correo")
+    void estadoDelAcceso() {
+        String suCorreo = correoNuevo();
+        UUID usuario = usuario(suCorreo);
+        assertThat(acceso(suCorreo)).isEqualTo(EstadoDeAcceso.SIN_ACCESO);
+        invitar(UUID.randomUUID(), suCorreo);
+        assertThat(acceso(suCorreo)).isEqualTo(EstadoDeAcceso.INVITACION_PENDIENTE);
+        dsl.execute(
+                """
+                UPDATE identidad.token_verificacion SET emitido_en = now() - interval '4 days',
+                       expira_en = now() - interval '1 day' WHERE usuario_id = ?
+                """,
+                usuario);
+        assertThat(acceso(suCorreo)).isEqualTo(EstadoDeAcceso.INVITACION_VENCIDA);
+        totpConfirmado(usuario);
+        assertThat(acceso(suCorreo)).isEqualTo(EstadoDeAcceso.ACTIVO);
+        revocar(usuario);
+        assertThat(acceso(suCorreo)).isEqualTo(EstadoDeAcceso.SIN_ACCESO);
+        personalInterno(usuario);
+        assertThat(transaccion.<Boolean>execute(
+                        e -> personas.buscar(suCorreo, comoServicio()).isPresent()))
+                .isFalse();
+    }
+
+    private EstadoDeAcceso acceso(String suCorreo) {
+        return transaccion.execute(e -> {
+            var p = personas.buscar(suCorreo, comoServicio()).orElseThrow();
+            assertThat(personas.consultar(List.of(p.usuarioId(), UUID.randomUUID()), comoServicio()))
+                    .containsExactly(p);
+            return p.acceso();
+        });
     }
 
     @Test
@@ -206,7 +337,7 @@ class CU145InvitarUsuarioDeSocioTest extends BaseDeInvitacionDeSocio {
     @Test
     @DisplayName("R0-H4 · el asunto y el cuerpo del correo del socio no mencionan el backoffice y llevan el enlace")
     void plantillaDeSocioSinBackoffice() {
-        String enlace = PORTAL + "/acceso/invitacion#token=abc";
+        String enlace = PORTAL + "/invitacion#token=abc";
         assertThat(PlantillaCorreoDeInvitacion.asuntoDeSocio())
                 .containsIgnoringCase("portal de socios")
                 .doesNotContainIgnoringCase("backoffice");

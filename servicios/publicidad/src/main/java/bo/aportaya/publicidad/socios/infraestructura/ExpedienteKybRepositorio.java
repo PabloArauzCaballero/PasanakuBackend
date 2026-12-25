@@ -15,8 +15,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * {@code socio_comercial} + {@code expediente_kyb_socio} (CU-143). Cada cambio de estado lleva su precondicion en la
- * escritura (regla 96.3.2): resolver solo toca un expediente no resuelto y abierto por OTRA persona; activar solo un socio
- * POSTULADO. La base lo vuelve a exigir (R-PUB-12: CHECK de aprobado y de cuatro ojos, trigger de activacion).
+ * escritura (regla 96.3.2) y la base lo vuelve a exigir (R-PUB-12 y R-PUB-30).
  */
 @Component
 public class ExpedienteKybRepositorio {
@@ -188,7 +187,6 @@ public class ExpedienteKybRepositorio {
                 representanteCribadoId);
     }
 
-    /** El evento de cumplimiento: actualiza el expediente de ESE cribado si todavia no esta resuelto. */
     public int alResolverseCribado(DSLContext dsl, UUID cribadoId, String resultado, OffsetDateTime ahora) {
         String estado =
                 "DESCARTADA".equals(resultado) || "SIN_COINCIDENCIA".equals(resultado) ? "EN_REVISION" : "OBSERVADO";

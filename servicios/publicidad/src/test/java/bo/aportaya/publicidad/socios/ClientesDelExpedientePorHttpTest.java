@@ -47,19 +47,20 @@ class ClientesDelExpedientePorHttpTest {
     @Test
     @DisplayName("KYC correcto: el nivel del usuario pedido, con la identidad de servicio")
     void kycCorrecto() throws Exception {
-        try (var s = new ServidorHttpDePrueba(200, "{\"usuarioId\":\"" + USUARIO + "\",\"nivel\":\"INTERMEDIO\"}", 0)) {
+        try (var s =
+                new ServidorHttpDePrueba(200, "[{\"usuarioId\":\"" + USUARIO + "\",\"nivelKyc\":\"INTERMEDIO\"}]", 0)) {
             var n = kyc(s, SERVICIO).nivelDe(USUARIO);
             assertThat(n.desenlace()).isEqualTo(KycDeIdentidad.Desenlace.LEIDO);
             assertThat(n.nivel()).isEqualTo("INTERMEDIO");
             assertThat(s.autorizacion.get()).isEqualTo("Bearer token-de-servicio-publicidad");
-            assertThat(s.ruta.get()).isEqualTo("/usuarios/" + USUARIO + "/kyc");
+            assertThat(s.ruta.get()).isEqualTo("/usuarios-de-socio/consulta");
         }
     }
 
     @Test
-    @DisplayName("KYC límite: 404 es «no existe», no «caído»")
+    @DisplayName("KYC límite: una lista vacía es «no existe», no «caído»")
     void kycInexistente() throws Exception {
-        try (var s = new ServidorHttpDePrueba(404, "", 0)) {
+        try (var s = new ServidorHttpDePrueba(200, "[]", 0)) {
             assertThat(kyc(s, SERVICIO).nivelDe(USUARIO).desenlace()).isEqualTo(KycDeIdentidad.Desenlace.INEXISTENTE);
         }
     }
@@ -72,18 +73,19 @@ class ClientesDelExpedientePorHttpTest {
             assertThat(kyc(s, SERVICIO).nivelDe(USUARIO).desenlace()).isEqualTo(KycDeIdentidad.Desenlace.NO_DISPONIBLE);
         }
         try (var s = new ServidorHttpDePrueba(
-                200, "{\"usuarioId\":\"" + UUID.randomUUID() + "\",\"nivel\":\"COMPLETO\"}", 0)) {
+                200, "[{\"usuarioId\":\"" + UUID.randomUUID() + "\",\"nivelKyc\":\"COMPLETO\"}]", 0)) {
             assertThat(kyc(s, SERVICIO).nivelDe(USUARIO).desenlace()).isEqualTo(KycDeIdentidad.Desenlace.NO_DISPONIBLE);
         }
-        try (var s = new ServidorHttpDePrueba(200, "{\"usuarioId\":\"" + USUARIO + "\",\"nivel\":\"SUPREMO\"}", 0)) {
+        try (var s =
+                new ServidorHttpDePrueba(200, "[{\"usuarioId\":\"" + USUARIO + "\",\"nivelKyc\":\"SUPREMO\"}]", 0)) {
             assertThat(kyc(s, SERVICIO).nivelDe(USUARIO).desenlace()).isEqualTo(KycDeIdentidad.Desenlace.NO_DISPONIBLE);
         }
         try (var s = new ServidorHttpDePrueba(200, "{}", 0)) {
             assertThat(kyc(s, CredencialDeServicio.ninguna()).nivelDe(USUARIO).desenlace())
                     .isEqualTo(KycDeIdentidad.Desenlace.NO_DISPONIBLE);
         }
-        try (var s =
-                new ServidorHttpDePrueba(200, "{\"usuarioId\":\"" + USUARIO + "\",\"nivel\":\"COMPLETO\"}", 1500)) {
+        try (var s = new ServidorHttpDePrueba(
+                200, "[{\"usuarioId\":\"" + USUARIO + "\",\"nivelKyc\":\"COMPLETO\"}]", 1500)) {
             assertThat(kyc(s, SERVICIO).nivelDe(USUARIO).desenlace()).isEqualTo(KycDeIdentidad.Desenlace.NO_DISPONIBLE);
         }
     }
@@ -99,12 +101,17 @@ class ClientesDelExpedientePorHttpTest {
         try (var s = new ServidorHttpDePrueba(201, r, 0)) {
             var c = cribado(s)
                     .cribar(
-                            new CribadoDeCumplimiento.Pedido(SOCIO, "Comercio de prueba", "1234567", USUARIO),
+                            new CribadoDeCumplimiento.Pedido(
+                                    SOCIO, "Comercio de prueba", "1234567", USUARIO, "Persona Sintetica", "1000001"),
                             "clave-1");
             assertThat(c).contains(new CribadoDeCumplimiento.Cribado(CRIBADO, "COINCIDENCIA_POTENCIAL"));
             assertThat(s.clave.get()).isEqualTo("clave-1");
             assertThat(s.ruta.get()).isEqualTo("/cribados");
             assertThat(s.cuerpoRecibido.get()).contains("\"nit\":\"1234567\"").contains("PERSONA_JURIDICA");
+            // Sin el nombre, cumplimiento rechaza el cribado (AP-CU143-12): asi fallaban todos (E7, C3).
+            assertThat(s.cuerpoRecibido.get())
+                    .contains("\"representanteNombre\":\"Persona Sintetica\"")
+                    .contains("\"representanteDocumento\":\"1000001\"");
         }
     }
 
@@ -112,13 +119,14 @@ class ClientesDelExpedientePorHttpTest {
     @DisplayName(
             "cribado límite: DESCARTADA es un resultado válido; inválido: otro socio, resultado desconocido, 500 o timeout → vacío")
     void cribadoBordes() throws Exception {
-        var pedido = new CribadoDeCumplimiento.Pedido(SOCIO, "Comercio de prueba", "1234567", null);
+        var pedido = new CribadoDeCumplimiento.Pedido(
+                SOCIO, "Comercio de prueba", "1234567", USUARIO, "Persona Sintetica", null);
         try (var s = new ServidorHttpDePrueba(
                 200,
                 "{\"cribadoId\":\"" + CRIBADO + "\",\"referenciaId\":\"" + SOCIO + "\",\"resultado\":\"DESCARTADA\"}",
                 0)) {
             assertThat(cribado(s).cribar(pedido, "k")).isPresent();
-            assertThat(s.cuerpoRecibido.get()).doesNotContain("representanteUsuarioId");
+            assertThat(s.cuerpoRecibido.get()).doesNotContain("representanteDocumento");
         }
         try (var s = new ServidorHttpDePrueba(
                 200,

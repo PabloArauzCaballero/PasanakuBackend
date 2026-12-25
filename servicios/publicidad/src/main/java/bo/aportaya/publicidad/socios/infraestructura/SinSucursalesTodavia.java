@@ -1,6 +1,5 @@
 package bo.aportaya.publicidad.socios.infraestructura;
 
-import bo.aportaya.publicidad.socios.dominio.SucursalesDelSocio;
 import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;

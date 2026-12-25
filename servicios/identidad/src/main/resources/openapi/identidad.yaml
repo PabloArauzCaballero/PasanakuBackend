@@ -2137,6 +2137,7 @@ paths:
   #   AP-CU145-08  CLAVE_DE_OTRA_OPERACION    · la Idempotency-Key ya identifica otra invitacion
   #   AP-CU145-09  FALTAN_DATOS_DE_LA_PERSONA · el correo no tiene cuenta y no llegaron telefono y fecha de nacimiento
   #   AP-CU145-10  TELEFONO_DE_OTRA_CUENTA    · ese telefono ya es de otra cuenta
+  #   AP-CU145-15  DEMASIADOS_ENVIOS          · ya se le mandaron hoy las invitaciones que permite la politica (E7)
   # =====================================================================================================
 
   /usuarios-de-socio/invitaciones:

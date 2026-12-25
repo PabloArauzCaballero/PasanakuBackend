@@ -4845,15 +4845,16 @@ VALUES ('e7000000-0000-4000-8000-000000000001', 'GENERAL', 'General',
         TRUE, TRUE, TRUE, TRUE, 'ACTIVO', 0, '2026-12-25T00:00:00Z')
 ON CONFLICT (codigo) DO NOTHING;
 
--- Migracion: los negocios que ya operaban siguen igual. Los aprobados desde E7 pasan por el paso de paquete.
+-- Migracion: los negocios que ya operaban siguen igual. Los aprobados desde E7 dejan la actuacion DECISION y pasan por
+-- el paso de paquete. Se distingue por ese rastro y no por una fecha, que dependeria de cuando se despliegue.
 INSERT INTO publicidad.paquete_asignado_socio
     (socio_comercial_id, paquete_socio_id, motivo, clave_idempotencia, vigente_desde)
 SELECT s.id, 'e7000000-0000-4000-8000-000000000001', 'Migracion E7: el negocio ya operaba', 'E7-MIGRACION:' || s.id, now()
   FROM publicidad.socio_comercial s
  WHERE s.estado IN ('ACTIVO', 'SUSPENDIDO')
    AND NOT EXISTS (SELECT 1 FROM publicidad.paquete_asignado_socio a WHERE a.socio_comercial_id = s.id)
-   AND NOT EXISTS (SELECT 1 FROM publicidad.expediente_kyb_socio e
-                    WHERE e.socio_comercial_id = s.id AND e.resuelto_en >= '2026-12-25T00:00:00Z')
+   AND NOT EXISTS (SELECT 1 FROM publicidad.actuacion_expediente_kyb x
+                    WHERE x.socio_comercial_id = s.id AND x.tipo = 'DECISION')
 ON CONFLICT DO NOTHING;
 
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_paquete_solo_activo() RETURNS trigger AS $$

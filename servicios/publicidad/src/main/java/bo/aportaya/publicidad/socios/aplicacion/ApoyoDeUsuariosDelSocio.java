@@ -33,7 +33,7 @@ public class ApoyoDeUsuariosDelSocio {
     private final BitacoraDelSocio bitacora;
     private final Reloj reloj;
 
-    ApoyoDeUsuariosDelSocio(
+    public ApoyoDeUsuariosDelSocio(
             RolesDelSocio roles,
             UsuariosDelSocioRepositorio usuarios,
             AccesosDeIdentidad identidad,
@@ -93,6 +93,8 @@ public class ApoyoDeUsuariosDelSocio {
                             case "AP-CU145-09" ->
                                 "Ese correo todavia no tiene cuenta: completa el telefono y la fecha de nacimiento.";
                             case "AP-CU145-10" -> "Ese telefono ya es de otra cuenta.";
+                            case "AP-CU145-15" ->
+                                "Ya le mandamos varias invitaciones a esa persona hoy. Proba de nuevo mañana.";
                             default -> "Ese correo no se puede invitar al portal.";
                         });
             default -> {}
