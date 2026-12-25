@@ -37,6 +37,21 @@ String? campoDelDetalle(Object? detalle) => switch (detalle) {
   _ => null,
 };
 
+/// El día en que se abrió la cuenta (AP-CU15-10), tal como lo dice el servidor: ya viene en
+/// hora de Bolivia y no se convierte.
+DateTime? fechaDelDetalle(Object? detalle) => switch (detalle) {
+  {'abiertaEl': final String dia} => DateTime.tryParse(dia),
+  _ => null,
+};
+
+/// AP-CU15-10 · todo el período pedido es anterior a la cuenta.
+String todaviaSinCuenta(DateTime? apertura) {
+  const base = 'Todavía no tenías cuenta en esas fechas.';
+  if (apertura == null) return '$base Elegí un período más reciente.';
+  String dos(int n) => n.toString().padLeft(2, '0');
+  return '$base La abriste el ${dos(apertura.day)}/${dos(apertura.month)}/${apertura.year}.';
+}
+
 /// CU-21 · pagar la cuota con saldo (F1.L1.M11). El monto y el canal los fija el
 /// servidor: ninguno de estos textos le pide a la persona que los corrija.
 const Map<String, String> pagoDeCuotaConSaldo = {

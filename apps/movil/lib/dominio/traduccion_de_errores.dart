@@ -15,7 +15,7 @@ class _TraduccionDeErrores extends Interceptor {
         ),
       );
     }
-    final cuerpo = respuesta.data;
+    final cuerpo = _leido(respuesta.data);
     final mapa = cuerpo is Map<String, dynamic>
         ? cuerpo
         : const <String, dynamic>{};
@@ -41,9 +41,21 @@ class _TraduccionDeErrores extends Interceptor {
           estado: respuesta.statusCode ?? 0,
           contexto: _contextoError(err.requestOptions),
           campoDelServidor: campoDelDetalle(mapa['detalle']),
+          fechaDelServidor: fechaDelDetalle(mapa['detalle']),
         ),
       ),
     );
+  }
+}
+
+/// Un pedido de archivo recibe bytes también cuando falla: sin leerlos, el código del
+/// error se perdía y la persona veía «algo salió mal» en vez de qué hacer.
+Object? _leido(Object? cuerpo) {
+  if (cuerpo is! List<int>) return cuerpo;
+  try {
+    return jsonDecode(utf8.decode(cuerpo));
+  } on FormatException {
+    return null;
   }
 }
 

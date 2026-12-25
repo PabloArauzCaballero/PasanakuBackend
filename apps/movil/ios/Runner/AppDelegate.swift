@@ -8,6 +8,7 @@ import Vision
   private let proteccionPantalla = ProteccionPantalla()
   private let lectorDeRostro = LectorDeRostroVision()
   private let desbloqueo = DesbloqueoLocalIos()
+  private let entregaDeArchivo = EntregaDeArchivoIos()
 
   override func application(
     _ application: UIApplication,
@@ -26,6 +27,9 @@ import Vision
     }
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "DesbloqueoLocalIos") {
       desbloqueo.registrar(con: registrar.messenger())
+    }
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "EntregaDeArchivoIos") {
+      entregaDeArchivo.registrar(con: registrar.messenger())
     }
   }
 }
@@ -243,5 +247,46 @@ final class DesbloqueoLocalIos {
         }
       }
     }
+  }
+}
+
+/// Atiende `archivo` en `bo.aportaya/compartir`: la hoja del sistema para guardar, abrir o
+/// mandar un documento de la persona, como su extracto. Solo archivos de la carpeta
+/// `compartir` de la app. Los demás métodos del canal siguen sin existir en iOS, y la
+/// pantalla que los usa ofrece copiar.
+final class EntregaDeArchivoIos {
+  func registrar(con mensajero: FlutterBinaryMessenger) {
+    let canal = FlutterMethodChannel(name: "bo.aportaya/compartir", binaryMessenger: mensajero)
+    canal.setMethodCallHandler { [weak self] llamada, resultado in
+      guard let self, llamada.method == "archivo" else {
+        return resultado(FlutterMethodNotImplemented)
+      }
+      let ruta = (llamada.arguments as? [String: Any])?["ruta"] as? String
+      resultado(self.entregar(ruta ?? ""))
+    }
+  }
+
+  private func entregar(_ ruta: String) -> Bool {
+    let archivo = URL(fileURLWithPath: ruta).standardizedFileURL
+    guard archivo.deletingLastPathComponent().lastPathComponent == "compartir",
+      FileManager.default.fileExists(atPath: archivo.path),
+      let pantalla = pantallaActiva()
+    else { return false }
+    let hoja = UIActivityViewController(activityItems: [archivo], applicationActivities: nil)
+    // En iPad la hoja es un globo y sin un punto de anclaje la app se cierra.
+    hoja.popoverPresentationController?.sourceView = pantalla.view
+    hoja.popoverPresentationController?.sourceRect = CGRect(
+      x: pantalla.view.bounds.midX, y: pantalla.view.bounds.midY, width: 0, height: 0)
+    hoja.popoverPresentationController?.permittedArrowDirections = []
+    pantalla.present(hoja, animated: true)
+    return true
+  }
+
+  private func pantallaActiva() -> UIViewController? {
+    let escenas = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    let ventanas = escenas.flatMap { $0.windows }
+    var pantalla = (ventanas.first { $0.isKeyWindow } ?? ventanas.first)?.rootViewController
+    while let encima = pantalla?.presentedViewController { pantalla = encima }
+    return pantalla
   }
 }
