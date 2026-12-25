@@ -34,8 +34,9 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `APORTAYA_RETENCION_VENCIMIENTO_CRON` | no | E1, condición 250 (6e968e9c7) | **`-` antes de desplegar, siempre.** Se borra en el paso 7, después de contar | Sin cargarla corre cada minuto: así queda al cerrar el pase |
 | `APORTAYA_RETENCION_VENCIMIENTO_MARGEN` | no | E1, condición 250 | No cargarla | Vale `PT24H`. Con menos de `PT1H`, `nucleo-financiero` no arranca |
 | `RECARGA_VENCIDAS_CADA` y `RECARGA_VENCIDAS_PLAZO` | no | #1186 (E6), condición 203 | No cargarlas | Valen `PT15M` y `PT72H`, que es lo correcto |
-| `CUENTA_LOGICA_PAGOS_POR_APLICAR_BOB` y `_USD` | no | #1186 (E6), condición 203 | **Esperar los valores de E15.** La lee `nucleo-financiero` | Bolivianos usa `2.1.04` |
-| `TABLEROS_POR_PERSONA` | no | Tableros propios (E16) | **Esperar el valor de E15.** La lee `auditoria` | Sin confirmar |
+| `CUENTA_LOGICA_PAGOS_POR_APLICAR_BOB` | no | #1186 (E6), condición 203 | No cargarla. **Provisoria:** la confirma Contabilidad antes de producción | Vale `2.1.04`, saldos en suspenso no identificados. La lee `nucleo-financiero` |
+| `CUENTA_LOGICA_PAGOS_POR_APLICAR_USD` | no | #1186 (E6), condición 203 | No cargarla en TEST. **Producción:** Contabilidad tiene que definir la cuenta en dólares | Vacía |
+| `TABLEROS_POR_PERSONA` | no | Tableros propios (E16) | No cargarla | Vale 30: cuántos tableros propios guarda cada persona. La lee `auditoria` |
 | `REEMBOLSO_DE_OTROS_CANALES_HABILITADO` | no | E5, condición 38 | **no cargarla**, ni en TEST ni en producción; encenderla lo decide el usuario | Queda en `false`, que es lo correcto. La lee `aportes` |
 | `TRASPASO_DE_CUPO_HABILITADO` | no | E12 (condición 185) | **no cargarla**, ni en TEST ni en producción | Queda apagado, que es lo correcto |
 | `CUOTA_EXIGIR_SEGUNDO_FACTOR` | no | E17 `-h7` y E2 `-h4`, en un mismo PR | **`true`** desde la instalación, con la app nueva publicada antes (paso 5) | Queda en `false`: se paga la cuota sin confirmar, y el pase no se da por cerrado |

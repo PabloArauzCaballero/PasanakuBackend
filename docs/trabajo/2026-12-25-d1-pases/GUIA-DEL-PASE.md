@@ -608,6 +608,14 @@ git -C repo fetch -q origin claude/e15-contabilidad-extracto-20261225-h7
 Tiene que salir: `(0 rows)` y `ROLLBACK`. Si hay filas, el pase sigue, pero **avisar cuántas son, sin importes**: el código nuevo no las arregla solo y E15
 prepara cómo devolverlas. Un reembolso de los últimos minutos puede estar en camino. Este archivo tampoco se copia.
 
+**Reversos de cuotas que entraron por QR** (condición 38). Una cantidad, que se compara después del pase:
+
+```bash
+( umask 077; git -C repo fetch -q origin claude/d1-pases-20261225 && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/reversos-de-cuotas-por-qr.sql | sql -X > respaldos/reversos-qr-antes.txt ); cat respaldos/reversos-qr-antes.txt
+```
+
+Tiene que terminar en `ROLLBACK`. Si no es `0`, el pase sigue; avisar la cantidad.
+
 **Personas que pidieron irse de un grupo y siguen activas** (consulta de T1):
 
 ```bash
@@ -1363,6 +1371,8 @@ Reembolsos de cuotas (condición 38): el servidor rechaza con `AP-CU19-20` pedir
 git -C repo fetch -q origin claude/e15-contabilidad-extracto-20261225-h7
 ( umask 077; git -C repo show FETCH_HEAD:despliegue/diagnosticos/reembolsos_ejecutados_sin_devolver.sql | sql -X > respaldos/reembolsos-despues-del-pase.txt )
 [ -s respaldos/reembolsos-antes-del-pase.txt ] && grep -q ROLLBACK respaldos/reembolsos-despues-del-pase.txt && cmp -s respaldos/reembolsos-antes-del-pase.txt respaldos/reembolsos-despues-del-pase.txt && echo SEGUIR || echo PARAR
+( umask 077; git -C repo fetch -q origin claude/d1-pases-20261225 && git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-d1-pases/consultas/reversos-de-cuotas-por-qr.sql | sql -X > respaldos/reversos-qr-despues.txt )
+grep -q ROLLBACK respaldos/reversos-qr-antes.txt && cmp -s respaldos/reversos-qr-antes.txt respaldos/reversos-qr-despues.txt && echo SEGUIR || echo PARAR
 ```
 
 **5 · El teléfono de un integrante no se comparte** (condiciones 210 y 211). `CONTACTO_EN_GRUPO_HABILITADO` no se carga:
