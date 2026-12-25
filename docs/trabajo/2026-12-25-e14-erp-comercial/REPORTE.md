@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 32 / 38 — 84,2 %.**
+> **AVANCE: 33 / 42 — 78,6 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -34,6 +34,7 @@
 | H2.S2.M22 | No se anula lo que tiene dinero de antes, y una devolución del banco respalda un solo pago | mismo comando | PASS, misma evidencia |
 | H2.S3.M10 | Un control del CI falla si el ERP y Kong no coinciden sobre pagos y cobros | `verificar_dinero_del_erp.py` | PASS con la lista de #1018; sin ella falla, como debe |
 | H2.S3.M2, M3 y M4 | Se da de alta un proveedor, se crea su orden y se carga su factura desde la pantalla | `playwright test -c playwright.erp-real.config.ts altas`, vitest y `visual-altas` | PASS contra el ERP real: [altas.txt](./evidencia/altas.txt) |
+| H2.S2.M23 | Un presupuesto lo aprueba otra persona que quien lo creó o le agregó partidas; aprobado, ya no cambia (R-CTB-22) | `:servicios:erp:integrationTest` | PASS: [presupuesto-entre-dos.txt](./evidencia/presupuesto-entre-dos.txt) |
 
 ## A medias
 ninguna
@@ -41,7 +42,7 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Resto de H2.S2, H2.S3 y H2.S4 (6 microtareas) | TODO | H2.S2: nada, se sigue programando. H2.S3: el menú, de E5, y que entre el PR del libro de E11. H2.S4: el motor de E15 |
+| Resto de H2.S2, H2.S3 y H2.S4 (9 microtareas) | TODO | H2.S2: nada, se sigue programando. H2.S3: el menú, de E5, y que entre el PR del libro de E11. H2.S4: el motor de E15 |
 | Entregas 2 a 7 | Sin descomponer: no cuentan en el total | Terminar la entrega 1 y las respuestas del usuario |
 
 ## Evidencia
@@ -85,7 +86,7 @@ La rama `-h3` sola falla en `h17-pago-a-proveedor`, que espera la opción de efe
 
 La rama `-h5` necesita que #1018 entre antes: sin su lista, el control de pagos y cobros falla.
 
-Una factura gasta en todas las partidas con su cuenta y su mes, sin mirar el centro de costo. Es de antes: dos áreas con la misma cuenta suman el mismo gasto. No se tocó; hay que decidirlo con Contabilidad. Las facturas cargadas antes de este cambio no tienen registrado qué gastaron: al anularlas, su presupuesto no vuelve solo.
+Una factura gasta en todas las partidas con su cuenta y su mes, sin mirar el centro de costo. Es de antes: dos áreas con la misma cuenta suman el mismo gasto. Decidido el 2026-12-25 por la orquestadora: gasta solo en su centro, y sin centro queda «sin asignar» (H2.S2.M24). Contabilidad lo confirma. Las facturas cargadas antes de este cambio no tienen registrado qué gastaron: al anularlas, su presupuesto no vuelve solo.
 
 ## Decisiones y ambigüedades
 - «ERP completo» prevalece sobre «contable esencial»: lo respondió el usuario el 2026-08-14 y lo pide de nuevo hoy.

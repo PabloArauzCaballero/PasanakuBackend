@@ -62,6 +62,9 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S2.M20 | Repetir una reconfirmación por un corte de red | La misma persona, dos veces → una fila y ningún rechazo | `--tests '*CU102Reconfirmar*'` → verde | HECHO |
 | H2.S2.M21 | Anular una factura devuelve lo que gastó del presupuesto | Anular y corregir → un solo gasto; con el mes cerrado también; dos veces → una | `--tests '*CU210Presupuesto*'` → verde | HECHO |
 | H2.S2.M22 | No anular lo que tiene dinero de antes, ni respaldar dos pagos con la misma devolución | Los dos casos → rechazo por la base | mismo comando → verde | HECHO |
+| H2.S2.M23 | Quien crea un presupuesto o le agrega partidas no lo aprueba (R-CTB-22) | Los dos autores → rechazo; una tercera persona → aprobado; uno viejo → se reconfirma primero | `--tests '*CU101*'` → verde | HECHO |
+| H2.S2.M24 | Una factura gasta solo en el centro de costo que dice; sin centro, «sin asignar» | Dos áreas con la misma cuenta → el gasto en una sola | `:servicios:erp:integrationTest` → verde | TODO |
+| H2.S2.M25 | Quien abre una cuenta por cobrar no registra su cobro | La misma persona → rechazo por la base | mismo comando → verde | TODO |
 | H2.S2.M9 | Anular un pago con un documento de anulación | Dos anulaciones simultáneas → entra una; la factura recupera su saldo | mismo comando → verde | HECHO |
 | H2.S2.M10 | Volver a cargar una factura anulada con el mismo número | Con la anterior vigente → rechazo; anulada → corrección | mismo comando → verde | HECHO |
 | H2.S2.M8 | Enlazar documento y asiento en los dos sentidos | El mismo aviso dos veces deja un enlace | prueba del consumidor → verde | HECHO |
@@ -82,6 +85,7 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S3.M9 | Recorrer cargar, aprobar, pagar, cobrar y anular con los permisos de cada rol sembrado | Contabilidad, Tesorería y Finance Manager completan lo suyo; los demás no entran | `playwright test -c playwright.erp-real.config.ts roles` → verde | HECHO |
 | H2.S3.M10 | Controlar en CI que el ERP y Kong digan lo mismo sobre pagos y cobros | Si difieren, falla y dice qué perfil | `verificar_dinero_del_erp.py` → OK con la lista de #1018 | HECHO |
 | H2.S3.M11 | Elegir centro y cuenta de gasto al cargar una orden o una factura | La factura cargada en pantalla suma a su presupuesto | prueba de la pantalla → verde; falta una lista de centros y cuentas para elegir | TODO |
+| H2.S3.M12 | Adjuntar el archivo de la factura, y no perder el borrador al cerrar | Se ve el adjunto en la ficha; al volver, lo escrito sigue | prueba de la pantalla → verde | TODO |
 
 ### H2.S4 — Cierre
 **CA:** el recorrido completo cuadra. **DoD:** REPORTE con la regla 91.6. **Estado:** TODO
