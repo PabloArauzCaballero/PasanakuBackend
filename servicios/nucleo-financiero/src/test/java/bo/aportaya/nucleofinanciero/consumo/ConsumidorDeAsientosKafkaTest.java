@@ -69,9 +69,13 @@ class ConsumidorDeAsientosKafkaTest {
         // H1.S2.M1: la comision devengada se suma a la lista; D24: tambien los movimientos del FONDO del
         // grupo (plata de los participantes: devolucion, cobertura, abono, recargo y cierre). Lo prohibido sigue sin
         // estar.
+        var entrega = ConsumidorDeAsientosKafka.class
+                .getMethod("alEntregar", ConsumerRecord.class)
+                .getAnnotation(org.springframework.kafka.annotation.KafkaListener.class);
+        assertThat(entrega.topics()).containsExactly("aportaya.entregas.desembolso_acreditado");
+        assertThat(entrega.groupId()).as("sigue desde lo ya leido").isEqualTo(escucha.groupId());
         assertThat(escucha.topics())
                 .containsExactlyInAnyOrder(
-                        "aportaya.entregas.desembolso_acreditado",
                         "aportaya.tarifas.comision_devengada",
                         "aportaya.garantia.fondo_devuelto",
                         "aportaya.garantia.cobertura_aplicada",
