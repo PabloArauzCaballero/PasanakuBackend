@@ -120,4 +120,36 @@ class ReversoCuatroOjosWebTest extends BaseDeOperacionesWeb {
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU14-05"));
     }
+
+    @Test
+    @DisplayName("rechazar: con el permiso 200 y RECHAZADA; sin permiso 403, sin token 401 y sin motivo suficiente 400")
+    void rechazar() throws Exception {
+        String cuerpo = "{\"motivo\":\"No corresponde: el cobro estaba bien hecho.\"}";
+        var conPermiso = Sesiones.enSesion(AUTORIZA, UUID.randomUUID(), "RESPONSABLE_RIESGOS", "REVERSO_AUTORIZAR");
+        pendienteDe(PIDE);
+
+        mvc.perform(post("/billetera/reversos/{id}/rechazo", SOLICITUD)
+                        .contentType("application/json")
+                        .content(cuerpo))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/billetera/reversos/{id}/rechazo", SOLICITUD)
+                        .contentType("application/json")
+                        .content(cuerpo)
+                        .with(Sesiones.enSesion(AUTORIZA, UUID.randomUUID(), "PARTICIPANTE", "BILLETERA_OPERAR")))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/billetera/reversos/{id}/rechazo", SOLICITUD)
+                        .contentType("application/json")
+                        .content("{\"motivo\":\"no va\"}")
+                        .with(conPermiso))
+                .andExpect(status().isBadRequest());
+        org.mockito.Mockito.verifyNoInteractions(rechazarReverso);
+
+        mvc.perform(post("/billetera/reversos/{id}/rechazo", SOLICITUD)
+                        .contentType("application/json")
+                        .content(cuerpo)
+                        .with(conPermiso))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("RECHAZADA"));
+        verify(rechazarReverso).rechazar(eq(SOLICITUD), any(), any(), any());
+    }
 }

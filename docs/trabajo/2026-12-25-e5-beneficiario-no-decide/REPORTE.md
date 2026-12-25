@@ -19,7 +19,7 @@ ellos. Parte es: una billetera propia, la de un negocio donde se trabaja, o la d
 | H1.S2.M2 | Levantar un bloqueo (CU-17): titular, negocio y grupo | `CU17BeneficiarioNoDecideTest` | PASS |
 | H1.S2.M3 | Anular un desembolso (CU-28, R-DES-07) | `CU28AnulacionTest` | PASS |
 | H1.S2.M4 | Revisión de las demás operaciones | tabla de abajo | hecha |
-| H1.S3.M1 y M2 | Esquema desde `test` y `dev`, y regresión | [`evidencia/suites.txt`](./evidencia/suites.txt) | diferencia cero; 3084 pruebas, 0 fallas |
+| H1.S3.M1 y M2 | Esquema desde `test` y `dev`, y regresión | [`evidencia/suites.txt`](./evidencia/suites.txt) | diferencia cero; 3085 pruebas, 0 fallas |
 
 ## A medias
 ninguna
