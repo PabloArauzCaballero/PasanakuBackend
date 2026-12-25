@@ -105,7 +105,7 @@ SELECT o.estado, count(*) AS ordenes, o.moneda, sum(o.monto_solicitado) AS impor
   - negocio frenado (condición 84): `publicidad` (E7) y después `nucleo-financiero` (E1). Al revés no se pierde plata, pero ningún negocio puede retirar;
   - retención de una inversión (condición 130): `nucleo-financiero` e `inversiones` juntos (#1105), y el esquema en el mismo corte.
 - **Contabilidad de E14 y ERP:** primero el esquema y enseguida `erp`. En el medio no se pueden generar estados financieros.
-- **Devoluciones** (condición 135): el esquema y `nucleo-financiero` en la misma ventana, con Finanzas avisada de no aprobar devoluciones.
+- **Devoluciones** (condición 135): el esquema y `nucleo-financiero` en la misma ventana, con Finanzas avisada de no aprobar devoluciones. Después, reprocesar la cola de error de `aportaya.aportes.reembolso_ejecutado`.
 - **Retenciones de autoridad sin bloqueo** (condición 130): contarlas antes; con la regla nueva no se pueden cerrar solas, así que cada una la resuelve una persona. Solo lee:
 
 ```sql
@@ -114,8 +114,8 @@ SELECT count(*) FROM nucleo_financiero.retencion_saldo r WHERE r.estado = 'VIGEN
 ```
 
 - **Memoria de `identidad`** (condición 171): 1024 MB con 10 conexiones por réplica exige también el tope de E17. No desplegar una mitad sola.
-- **Tarifa de compra en la tienda** (#1121): antes de desplegar, mirar que el tarifario `GENERAL` **vigente** tenga el concepto `COM_COMPRA`. La semilla lo agrega solo a la versión 1, y sin él se rechazan todas las ventas. La
-  consulta la escribe E1; si falta, una persona carga una versión nueva. No se inventa ningún precio.
+- **Tarifa de compra en la tienda** (#1121): después de las semillas y antes de levantar `tarifas`, correr `psql -X -v ON_ERROR_STOP=1 -f despliegue/diagnosticos/tarifario_sin_operaciones.sql` (E1, #1134). Solo lee.
+  **Con salida distinta de 0 el pase no sigue**: nombra la operación sin tarifa, y una persona carga una versión nueva. No se inventa ningún precio. Lo corrí sobre el esquema de `dev`: frenó con salida 3 y nombró `COMPRA_A_ALIADO`.
 - **Aviso de un precio nuevo** (condición 137, E15 y E12): `tarifas` y `notificaciones` salen juntas. Antes, `despliegue/diagnosticos/tarifarios_con_aviso_sin_constancia.sql`, que solo lee; con alguna fila decide Cumplimiento.
 - **Medición de operaciones** (E18): antes del esquema, Cumplimiento ve los dos cuadros del paso 3 de la guía y los acepta por escrito. Sin eso no se despliega. Después, `TOTAL` tiene que dar `0`.
 

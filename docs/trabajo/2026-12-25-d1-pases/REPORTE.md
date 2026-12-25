@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 57 / 63 — 90,5 %.** Hoy no se puede fusionar: 117 de las 142 condiciones siguen abiertas.
+> **AVANCE: 58 / 64 — 90,6 %.** Hoy no se puede fusionar: 117 de las 142 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h16` (#1054), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -41,6 +41,7 @@
 | H3.S2.M41 | `publicidad` alcanza `socios/` y `paginas-de-enlaces/`, y nadie más (#1100) | `cuentas-del-almacen.sh comprobar` contra MinIO real | PASS: 28 combinaciones; con un permiso de más, frena. Sin revisar |
 | H3.S2.M42 | Las cuentas de servicio se comprueban con un token y se resincronizan (#1127) | el guion, con PostgreSQL e identidad reales | PASS: detecta clave, semilla y llaves cambiadas, y las repara sin borrar. `evidencia/cuentas-desincronizadas.txt`. Sin revisar |
 | H3.S2.M43 | `CODIGO_CORREO_FIJO`: el alta no manda correo, y el código no sirve para nada más de lo probado | identidad real | PASS. En producción se ignora, no impide arrancar. No probado en transferencia, compra ni pago QR |
+| H3.S2.M44 | Condición 135 con el `nucleo-financiero` viejo sobre el esquema de E11 | sus propias pruebas de integración, con el `sql/` nuevo | PASS: 31 de 170 fallan como se espera, al confirmar la transacción. El reembolso queda en la cola de error: paso agregado a la guía |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | `AFIRMACIONES-PUBLICAS.md` | PASS; aprobado por R3 |
 | H3.S2.M10 | Kafka 8.2.5 con los 17 servicios, ida, vuelta e ida; PR preparado sin abrir (`pr-kafka.md`) | `ensayo/kafka.sh`, `ensayo/kafka-trafico.sh` | PASS, `evidencia/kafka-17-servicios.txt` |
 | H3.S2.M11 | Prueba intermitente `accesibilidad-teclado` (#1024): el botón de ayuda llega tarde y la prueba no lo esperaba | navegador retrasado 1,5 s | PASS: antes 3 de 3 mal, después 5 de 5 bien; aprobado por R4 |
@@ -64,10 +65,15 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 - Qué falta exactamente: que corra una vez en GitHub Actions, cuando F1 dé turno.
 - Dónde quedó: rama `claude/d1-pases-20261225-h14`.
 
+### H3.S2.M45 — Memoria de `identidad` y los 17 servicios juntos (condición 171)
+- Qué anda: con 1024 MB y Java acotado, `identidad` no se reinicia con tandas de 100, y los 17 levantan juntos (#1136).
+- Qué no anda: con varias cuentas de servicio a la vez el ingreso todavía puede esperar 30 segundos. Lo corrige E17.
+- Qué falta exactamente: repetir el ensayo con el cambio de E17 y el arranque de los 17.
+- Dónde quedó: rama `claude/d1-pases-20261225-h24`, compila.
+
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S2.M44 | TODO | Nada externo: falta ensayar la condición 135 con el servicio viejo encendido |
 | H4.S1.M1 a M3 | BLOQUEADO (`DECISION_REQUIRED`) | La orquestadora declara `dev` completo |
 | H4.S1.M4 | TODO | Este reporte se cierra con los pases |
 

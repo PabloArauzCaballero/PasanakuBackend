@@ -584,7 +584,8 @@ git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-e11-reparto-del-cierre/evide
 - La segunda tabla es lo ya devuelto de más, por moneda. Sin filas, no hay nada. Con filas no frena: la lista va a Tesorería y lo resuelve una persona; nada se corrige solo.
 - La tercera trae todos los turnos cobrados de antes. Importan solo las filas con `retirados` mayor que 0: esos grupos no se reparten solos, y los mira una persona.
 
-**Avisar a Finanzas que no apruebe devoluciones durante el pase** (condición 135). Mientras el esquema es nuevo y `nucleo-financiero` todavía es el viejo, los reembolsos y los reversos se rechazan. No se pierde plata.
+**Avisar a Finanzas que no apruebe devoluciones durante el pase** (condición 135). Mientras el esquema es nuevo y `nucleo-financiero` todavía es el viejo, los reembolsos y los reversos se rechazan enteros, sin mover nada. Un reembolso ya aprobado que llegue en ese rato se reintenta un minuto y
+queda apartado: **no se paga hasta reprocesarlo**, en el paso 7.
 
 **Saldos contables, si el pase trae #1094.** Solo lee. No tiene que devolver filas; si devuelve, **parar** y avisar a E6 y a Contabilidad. Cambiar `NUMERO`:
 
@@ -974,6 +975,12 @@ Tiene que salir `SEGUIR` dos veces.
 
 ```bash
 sql -c "SELECT count(DISTINCT l.usuario_id) AS personas, count(*) AS restricciones FROM garantia.lista_restriccion_interna l WHERE l.retirado_en IS NULL AND (l.vigente_hasta IS NULL OR l.vigente_hasta > now()) AND l.registro_origen_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM garantia.constancia_aviso_expediente c WHERE c.registro_id = l.registro_origen_id)"
+```
+
+**Reembolsos apartados durante el corte, si el pase trae el paquete de E11** (condición 135). Correrlo siempre: con la cola vacía no hace nada. Tiene que decir `salida 0`:
+
+```bash
+bash /opt/aportaya/pase-nuevo/despliegue/host/reprocesar-cola-muerta.sh nucleo-financiero aportaya.aportes.reembolso_ejecutado; echo "salida $?"
 ```
 
 **Devoluciones de más, si el pase trae el paquete de E11** (condición 135). Tiene que coincidir con la segunda tabla de `respaldos/devoluciones-antes.txt`; sin casos, `0`. Son para una persona de Tesorería:

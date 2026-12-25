@@ -1,0 +1,6 @@
+Condicion 135. nucleo-financiero de dev b5a47bbe8, con el sql/ de E11 d82bc1a40. PostgreSQL real.
+integrationTest --tests CU14*, CUConsumoDeReembolsos*, CU149Reversa*, CUConsumoDeAportes*, CU24EntregaEnBilletera*, CU11Test, CU12RescateTest
+todas 170, mal 31. 25 por TransactionSystemException: JDBC commit failed (el control es al confirmar: se deshace todo); 3 por HTTP 500 en vez de 201
+mensaje de la base: R-BIL-51: la devolucion <id> no dice de que movimiento sale
+el consumidor de aportaya.aportes.reembolso_ejecutado reintenta 6 veces, unos 61 s, y pasa el mensaje a la cola de error (ConfiguracionMensajeria)
+No ensayado: el reproceso de esa cola con el servicio nuevo.
