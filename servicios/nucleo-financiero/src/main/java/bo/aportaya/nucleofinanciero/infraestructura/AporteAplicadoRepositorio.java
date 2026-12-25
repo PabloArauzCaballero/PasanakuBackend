@@ -13,8 +13,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class AporteAplicadoRepositorio {
 
-    /** El aporte que salio de una billetera: la transaccion, su asiento y las dos cuentas que movio. */
-    public record AporteAplicado(UUID transaccionId, UUID asientoId, UUID cuentaDelPagador, UUID cuentaDestino) {}
+    /** El aporte que salio de una billetera: la transaccion y su tipo, su asiento y las dos cuentas que movio. */
+    public record AporteAplicado(
+            UUID transaccionId, String tipo, UUID asientoId, UUID cuentaDelPagador, UUID cuentaDestino) {}
 
     /**
      * El aporte cobrado de ESE pago (clave {@code aporte-cobrado:<pagoId>}), sea quien sea el titular: el reembolso lo
@@ -23,7 +24,10 @@ public class AporteAplicadoRepositorio {
      */
     public Optional<AporteAplicado> delPago(DSLContext dsl, UUID pagoId) {
         return Datos.comoSistema(dsl, () -> {
-            var tx = dsl.select(DSL.field("id", UUID.class), DSL.field("asiento_contable_id", UUID.class))
+            var tx = dsl.select(
+                            DSL.field("id", UUID.class),
+                            DSL.field("tipo", String.class),
+                            DSL.field("asiento_contable_id", UUID.class))
                     .from(DSL.table(DSL.name("nucleo_financiero", "transaccion_billetera")))
                     .where(DSL.field("origen_tipo", String.class).eq("OBLIGACION_APORTE"))
                     .and(DSL.field("clave_idempotencia", String.class).eq("aporte-cobrado:" + pagoId))
@@ -39,7 +43,11 @@ public class AporteAplicadoRepositorio {
                             .and(DSL.field("sentido", String.class).eq(sentido))
                             .fetchOne(DSL.field("cuenta_billetera_id", UUID.class));
             return Optional.of(new AporteAplicado(
-                    id, tx.get("asiento_contable_id", UUID.class), cuenta.apply("DEBITO"), cuenta.apply("CREDITO")));
+                    id,
+                    tx.get("tipo", String.class),
+                    tx.get("asiento_contable_id", UUID.class),
+                    cuenta.apply("DEBITO"),
+                    cuenta.apply("CREDITO")));
         });
     }
 }

@@ -1,0 +1,39 @@
+# 1 · el recargo de 25 se reembolsa en dos partes
+billetera del fondo / fondo en garantia, al empezar: 65.00 90.00
+la persona paga el recargo -> 201 
+cobrado el recargo de 25: 90.00 115.00
+La persona pide reembolsar 10.00 -> 201 
+Beto aprueba -> 200 
+reembolsados 10.00 (billetera del fondo / fondo en garantia): 80.00 105.00
+La persona pide reembolsar 15.00 -> 201 
+Beto aprueba -> 200 
+reembolsados 15.00 (billetera del fondo / fondo en garantia): 65.00 90.00
+RECARGO_MORA|25.00|115.00|TRANSACCION_BILLETERA
+AJUSTE_CONTABLE|10.00|105.00|REEMBOLSO
+AJUSTE_CONTABLE|15.00|90.00|REEMBOLSO
+(descontados 25.0 del caso anterior al arreglo)
+DIFERENCIA: 0.00 (el guion comparaba «65.0» con «65.00» como texto)
+
+# 2 · garantia apagada: el cobro y el reembolso la esperan juntos en Kafka
+garantia APAGADA mientras se cobra y se reembolsa
+billetera del fondo / fondo en garantia, al empezar: 65.00 90.00
+la persona paga el recargo -> 201 
+cobrado el recargo de 25: 90.00 90.00
+La persona pide reembolsar 25.00 -> 201 
+Beto aprueba -> 200 
+garantia todavia apagada: 65.00 90.00
+garantia encendida: 65.00 90.00
+RECARGO_MORA|25.00|115.00|TRANSACCION_BILLETERA
+AJUSTE_CONTABLE|25.00|90.00|REEMBOLSO
+(descontados 25.0 del caso anterior al arreglo)
+DIFERENCIA: 0.00 (el guion comparaba «65.0» con «65.00» como texto)
+
+# 3 · consulta de fondos afectados: solo aparece el caso anterior al arreglo
+BEGIN
+SET
+               fondo_id               | moneda |  camino   |       transaccion_original_id        |       transaccion_que_devolvio       | importe_de_mas | saldo_actual |      recargo_anotado_en       |          devuelto_en          
+--------------------------------------+--------+-----------+--------------------------------------+--------------------------------------+----------------+--------------+-------------------------------+-------------------------------
+ 7ef0797c-3c31-46cd-80b1-f1c8893ac634 | BOB    | REEMBOLSO | 7de42152-5a15-4c63-88e1-e94a6fb02765 | 52316bde-662d-43c1-8c19-ee1988493195 |          25.00 |        90.00 | 2026-12-25 00:57:08.121298-04 | 2026-12-25 00:57:09.830614-04
+(1 row)
+
+ROLLBACK
