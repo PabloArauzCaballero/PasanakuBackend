@@ -55,7 +55,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_transferenci
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_transferencia_destino.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/entrada_verificacion_de_cuenta_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/error.dart';
-export 'package:aportaya_cliente_nucleofinanciero/src/model/grupo_sin_asiento.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/grupo_por_revisar.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/hecho_del_mayor.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/hechos_del_grupo.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/importe.dart';
@@ -82,7 +82,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_cierres_di
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_conciliaciones.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_mis_retiros.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_movimientos_de_socio.dart';
-export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_movimientos_sin_asiento.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_movimientos_por_revisar.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_reversos.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_recargas.dart';
