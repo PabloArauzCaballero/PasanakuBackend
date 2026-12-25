@@ -1,4 +1,4 @@
-> **AVANCE: 5 / 5 — 100,0 %.**
+> **AVANCE: 7 / 7 — 100,0 %.**
 
 # Reporte — Una salida de plata termina en 20 segundos o no pasó
 
@@ -13,6 +13,8 @@
 | H1.S1.M3 | Retiro con la billetera trabada y transferencia con `grupos` lento: no queda nada, y repetir con la misma clave lo hace una vez | `*TopeDeDuracion*` | PASS, `evidencia/pruebas.txt` |
 | H1.S1.M4 | `AP-CU00-04` en el ADR-046, sin otro uso en ninguna rama remota | `git grep AP-CU00-04` | PASS, `evidencia/pruebas.txt` |
 | H1.S1.M5 | Regresión de `plataforma`, `nucleo-financiero` y `aportes` | `check`, `webTest`, `integrationTest`, `contractTest`, `testBarrido` | PASS, `evidencia/pruebas.txt` |
+| H1.S1.M6 | Si la base rechaza recién al confirmar, sale su propio error y no «no sabemos»: una restricción diferida y un disparador diferido | `*GestorConPlazo*` | PASS, `evidencia/pruebas.txt` |
+| H1.S1.M7 | Los demás servicios, con la pieza apagada | `test`, `webTest` y `contractTest` de todos | PASS, `evidencia/pruebas.txt` |
 
 ## A medias
 ninguna
@@ -42,10 +44,13 @@ ninguna
 - Con PgBouncer encendido, con el gateway delante, y en TEST.
 - El pedido de pagar una cuota no tiene prueba propia del corte: usa las mismas piezas, y la suite de `aportes` corre con el plazo puesto.
 - El guardado de la respuesta y la reserva de la clave no tienen plazo.
-- La suite de los demás servicios: reciben la pieza apagada (sin `aportaya.plazo-del-pedido` no se activa) y los corre el CI.
+- La integración con base de `nucleo-financiero` y `aportes` completa es anterior al último cambio de `GestorConPlazo` (qué rechazos quedan en duda); después se repitieron las pruebas del tope y las de esa clase.
+- La integración con base de los demás servicios: reciben la pieza apagada y la corre el CI.
 
 ## Desvíos del plan
 - El código del 503 iba a ser `AP-CU00-02`, que ya quiere decir «en proceso», y después `AP-CU00-03`, que ya es de la condición 183 (E6). Se cambió por uno propio después de la regresión completa: se volvieron a correr `comun-web` entero, las pruebas del tope y `testBarrido`.
+
+- R7 encontró que un rechazo de la base al confirmar también se contestaba «no sabemos», y la app podía repetir para siempre. Corregido con una lista cerrada de estados.
 
 ## Riesgos residuales
 - Una operación legítima de más de 20 segundos se corta y hay que repetirla. Solo alcanza a pedidos con clave.

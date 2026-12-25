@@ -29,3 +29,29 @@ $ git grep -l "AP-CU00-04|CodigoError.de(0, 4)" -- plataforma servicios/*/src/ma
 docs/Arquitectura/ADR-046 Alcance de la idempotencia.md
 plataforma/comun-web/src/main/java/bo/aportaya/plataforma/web/plazo/FiltroDePlazo.java
 plataforma/comun-web/src/test/java/bo/aportaya/plataforma/web/plazo/FiltroDePlazoTest.java
+
+$ ./gradlew comun-datos:{check,integrationTest} nucleo-financiero:{spotlessCheck,integrationTest --tests '*TopeDeDuracion*'} :plataforma:comun-pruebas:testBarrido
+(con la separacion de los rechazos al confirmar)
+BUILD SUCCESSFUL in 55s
+GestorConPlazoRepositorioTest 8, CU11TopeDeDuracionTest 1, CU12TopeDeDuracionTest 1 -> 0 fallas
+
+$ ./gradlew :servicios:{todos}:{test,webTest,contractTest} --continue
+BUILD SUCCESSFUL in 14m 41s
+aportes: test 132, webTest 154, contractTest 6
+auditoria: test 93, webTest 101, contractTest 0
+conversaciones: test 10, webTest 122, contractTest 0
+cumplimiento: test 49, webTest 142, contractTest 4
+entregas: test 97, webTest 121, contractTest 8
+erp: test 16, webTest 52, contractTest 0
+garantia: test 168, webTest 98, contractTest 8
+grupos: test 154, webTest 244, contractTest 10
+identidad: test 285, webTest 248, contractTest 22
+inversiones: test 36, webTest 38, contractTest 23
+kyc: test 25, webTest 99, contractTest 13
+notificaciones: test 208, webTest 93, contractTest 0
+nucleo-financiero: test 175, webTest 196, contractTest 19
+organizador: test 20, webTest 67, contractTest 0
+publicidad: test 133, webTest 202, contractTest 17
+tarifas: test 83, webTest 114, contractTest 0
+transparencia: test 61, webTest 76, contractTest 4
+total 4046 pruebas, 0 fallas, 0 omitidas

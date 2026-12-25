@@ -175,6 +175,10 @@ confirma ninguna transacción más: lo mira la aplicación justo antes del `COMM
 
 - Contesta `503 AP-CU00-04`: «todavía no sabemos cómo terminó». No dice que no se hizo, porque pudo confirmarse una parte.
 - Se repite con la **misma** clave: un `503` no queda como respuesta final. Código propio y no `AP-CU00-02`, que es otro intento en curso.
+- No es `AP-CU00-03` (otro servicio no contestó; `RespuestaAjena`, condición 183): ese no promete que se pueda repetir con la misma
+  clave. Ninguno de los tres dice que no se hizo, y la app no los cuenta como rechazo definitivo.
+- Si la base rechaza la operación recién al confirmar (una regla diferida, un choque entre transacciones), sí se sabe que no se hizo:
+  sale su propio error. En duda queda solo lo que nadie contestó.
 - El plazo rodea la operación, no el guardado de su respuesta. Alcanza a los pedidos con `Idempotency-Key`; no a trabajos ni avisos.
 
 ## Cómo se verifica

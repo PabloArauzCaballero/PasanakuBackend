@@ -14,6 +14,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.TransactionException;
@@ -35,6 +37,18 @@ class GestorConPlazoRepositorioTest {
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(new GestorConPlazo(fuente));
         dsl.execute("CREATE TABLE IF NOT EXISTS public.prueba_de_plazo (n INT PRIMARY KEY, veces INT NOT NULL)");
+        // Las dos formas en que la base rechaza recien al confirmar: una restriccion diferida y un disparador diferido.
+        dsl.execute(
+                """
+                CREATE TABLE IF NOT EXISTS public.prueba_de_plazo_hija (
+                    madre INT REFERENCES public.prueba_de_plazo (n) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED);
+                CREATE OR REPLACE FUNCTION public.prueba_de_plazo_regla() RETURNS trigger LANGUAGE plpgsql AS
+                    $f$ BEGIN RAISE EXCEPTION 'R-PRU-01'; END $f$;
+                DROP TRIGGER IF EXISTS regla ON public.prueba_de_plazo_hija;
+                CREATE CONSTRAINT TRIGGER regla AFTER INSERT ON public.prueba_de_plazo_hija
+                    DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (NEW.madre = 1)
+                    EXECUTE FUNCTION public.prueba_de_plazo_regla()
+                """);
     }
 
     @BeforeEach
@@ -149,6 +163,22 @@ class GestorConPlazoRepositorioTest {
             assertThat(PlazoDelPedido.sinSaber()).isTrue();
         });
         assertThat(PlazoDelPedido.sinSaber()).isFalse();
+    }
+
+    @ParameterizedTest(name = "madre {0}")
+    @ValueSource(ints = {99, 1})
+    @DisplayName("invalido · si la base lo rechaza recien al confirmar, si se sabe: no se hizo, y no queda en duda")
+    void loRechazaAlConfirmar(int madre) {
+        con(5_000, () -> {
+            assertThatThrownBy(() -> transaccion.executeWithoutResult(t -> {
+                        sumar();
+                        assertThat(dsl.execute("INSERT INTO public.prueba_de_plazo_hija VALUES (?)", madre))
+                                .isEqualTo(1);
+                    }))
+                    .isInstanceOf(RuntimeException.class);
+            assertThat(PlazoDelPedido.sinSaber()).isFalse();
+        });
+        assertThat(veces()).isZero();
     }
 
     @Test

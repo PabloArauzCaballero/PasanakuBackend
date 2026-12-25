@@ -3,6 +3,7 @@ package bo.aportaya.plataforma.datos;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.Duration;
+import java.util.Set;
 import javax.sql.DataSource;
 import org.springframework.jdbc.support.JdbcTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -19,6 +20,9 @@ import org.springframework.transaction.support.DefaultTransactionStatus;
 public class GestorConPlazo extends JdbcTransactionManager {
 
     private static final long serialVersionUID = 1L;
+
+    /** Serializacion, abrazo mortal y transaccion que ya habia fallado. */
+    private static final Set<String> DESHECHAS = Set.of("40001", "40P01", "25P02");
 
     public GestorConPlazo(DataSource fuente) {
         super(fuente);
@@ -64,10 +68,26 @@ public class GestorConPlazo extends JdbcTransactionManager {
         }
         try {
             super.doCommit(estado);
-        } catch (RuntimeException sinRespuesta) {
-            PlazoDelPedido.quedoSinSaber();
-            throw sinRespuesta;
+        } catch (RuntimeException fallo) {
+            if (!laBaseLoRechazo(fallo)) {
+                PlazoDelPedido.quedoSinSaber();
+            }
+            throw fallo;
         }
+    }
+
+    /**
+     * Una regla que se mira al confirmar, o un choque entre transacciones: la base contesto y deshizo. Eso se sabe, y decir «no
+     * sabemos» haria repetir para siempre. Lista cerrada: cualquier otro estado, o ninguno, queda en duda.
+     */
+    private static boolean laBaseLoRechazo(Throwable fallo) {
+        for (Throwable causa = fallo; causa != null; causa = causa.getCause()) {
+            if (causa instanceof SQLException sql && sql.getSQLState() != null) {
+                String estado = sql.getSQLState();
+                return estado.startsWith("23") || estado.startsWith("P0") || DESHECHAS.contains(estado);
+            }
+        }
+        return false;
     }
 
     private static Duration exigirQueQuede(Duration queda) {
