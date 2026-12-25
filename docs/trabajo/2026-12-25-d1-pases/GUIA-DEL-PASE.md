@@ -330,6 +330,12 @@ apagados
 
 Con `PARAR`, **no empezar** y avisar a la orquestadora: hay que saber desde cuándo estuvo encendido y qué se movió. No apagarlo sin avisar.
 
+**Reemplazo, disolución y traspaso, sin cargar** (condición 185). El despliegue abre la entrada solo, así que se mira antes de cortar:
+
+```bash
+[ -s respaldos/valores-de-test.txt ] && ! grep -E '^(REEMPLAZO_Y_DISOLUCION|TRASPASO_DE_CUPO)_HABILITADO=' respaldos/valores-de-test.txt | grep -v '=(vacia)$' && echo SEGUIR || echo "PARAR: borrar en Coolify la que figura y repetir el paso 1-D"
+```
+
 **Interruptores bien escritos** (#1054). Con el código nuevo, un servicio **no arranca** si un interruptor tiene algo que no sea exactamente `true` o `false`: ni espacios, ni mayúsculas, ni comillas. Se mira antes de cortar.
 Cambiar `NUMERO` por el del PR del pase; muestra nombres, nunca valores:
 
