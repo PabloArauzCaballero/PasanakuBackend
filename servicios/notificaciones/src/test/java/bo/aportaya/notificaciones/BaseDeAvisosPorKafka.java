@@ -17,7 +17,9 @@ import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -32,6 +34,13 @@ import org.springframework.test.context.DynamicPropertySource;
 // consumiendo los eventos de la clase siguiente y una prueba de «encender sin offsets» pasaria por el oyente de otra.
 @DirtiesContext
 abstract class BaseDeAvisosPorKafka {
+
+    private static ConfigurableApplicationContext proceso;
+
+    @Autowired
+    void recordarElProceso(ConfigurableApplicationContext contexto) {
+        proceso = contexto;
+    }
 
     @DynamicPropertySource
     static void configuracion(DynamicPropertyRegistry registro) {
@@ -82,9 +91,16 @@ abstract class BaseDeAvisosPorKafka {
         }
     }
 
-    /** Comparten contenedor con las demas pruebas: deja el esquema vacio, como lo dejan ellas. */
+    /**
+     * Comparten contenedor con las demas pruebas: deja el esquema vacio, como lo dejan ellas. Primero detiene el proceso:
+     * {@code @DirtiesContext} lo cierra despues de esto, y hasta entonces sus oyentes y el despacho siguen escribiendo.
+     */
     @AfterAll
     static void limpiar() {
+        if (proceso != null) {
+            proceso.stop();
+            proceso = null;
+        }
         var fuente = new org.springframework.jdbc.datasource.DriverManagerDataSource(
                 BaseDePrueba.contenedor().getJdbcUrl(),
                 BaseDePrueba.contenedor().getUsername(),

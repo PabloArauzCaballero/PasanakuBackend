@@ -53,9 +53,10 @@ app y al teléfono de todos, con constancia por persona, y el preaviso no empiez
 **CA:** «notificado» es lo que se entregó. **DoD:** la tabla. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Modelo y carga de la lista, con segunda persona | nadie confirma lo que cargó | pruebas de CU-55 con el rol real → verde | TODO |
-| H3.S1.M2 | Aviso por persona y conteo real | el estado sale de las constancias | recorrido con dos servicios → verde | TODO |
-| H3.S1.M3 | Pantalla con fallidos y «sin constancia de aviso» | se ven | specs y capturas | TODO |
+| H3.S1.M1 | Modelo y carga de la lista, con segunda persona | nadie confirma lo que cargó | pruebas de CU-55 con el rol real → verde | DESCARTADO |
+| H3.S1.M2 | Aviso por persona y conteo real | el estado sale de las constancias | recorrido con dos servicios → verde | DESCARTADO |
+| H3.S1.M3 | Pantalla con fallidos y «sin constancia de aviso» | se ven | specs y capturas | DESCARTADO |
+Las tres se hicieron en `docs/trabajo/2026-12-25-e12s-aviso-a-afectados`; se descartan acá para no contarlas dos veces.
 ### H3.S2 — Cambio de tarifas
 **CA:** el preaviso cuenta desde que el aviso está guardado. **DoD:** la tabla. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD | Estado |

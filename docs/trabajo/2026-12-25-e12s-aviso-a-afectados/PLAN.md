@@ -18,26 +18,27 @@ Supuestos míos, a confirmar con Cumplimiento:
 - Con todos avisados el incidente queda notificado solo. Si alguno no se pudo avisar, lo cierra una persona, con el conteo a la vista.
 
 ## H1 — «Notificado» significa que les llegó
-**CA:** no hay forma de marcarlo sin entregas. **DoD:** la tabla. **Estado:** TODO
+**CA:** no hay forma de marcarlo sin entregas. **DoD:** la tabla. **Estado:** HECHO
 ### H1.S1 — Servidor
-**CA:** lista de dos personas, un evento por afectado, constancia de vuelta. **DoD:** la tabla. **Estado:** TODO
+**CA:** lista de dos personas, un evento por afectado, constancia de vuelta. **DoD:** la tabla. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Modelo y reglas en la base (R-SEG-21) | la base rechaza confirmar lo propio y notificar sin entregas | esquema dos veces y `TitularesAfectadosRepositorioTest` → verde | TODO |
-| H1.S1.M2 | Cargar, confirmar, descartar y leer, con permisos y rastro | nadie confirma lo que cargó; otro rol recibe 403 | `CU55AvisoALosAfectadosTest` y prueba web → verde | TODO |
-| H1.S1.M3 | Aviso por persona y su constancia en `notificaciones` | un aviso por persona aunque el evento se repita | prueba con el pacto → verde | TODO |
-| H1.S1.M4 | La constancia vuelve a `cumplimiento` | repetida no cuenta dos veces; de otra persona se rechaza | prueba con Kafka → verde | TODO |
+| H1.S1.M1 | Modelo y reglas en la base (R-SEG-21) | la base rechaza confirmar lo propio y notificar sin entregas | esquema dos veces y `AvisoALosAfectadosRepositorioTest` → verde | HECHO |
+| H1.S1.M2 | Cargar, confirmar, descartar y leer, con permisos y rastro | nadie confirma lo que cargó; otro rol recibe 403 | `CU55AvisoALosAfectadosTest`, `AvisoALosAfectadosRepositorioTest` y prueba web → verde | HECHO |
+| H1.S1.M3 | Aviso por persona y su constancia en `notificaciones` | un aviso por persona aunque el evento se repita | prueba con el pacto → verde | HECHO |
+| H1.S1.M4 | La constancia vuelve a `cumplimiento` | repetida no cuenta dos veces; de otra persona se rechaza | `ConsumidorDeAvisosGuardadosKafkaTest` y recorrido con Kafka real → verde | HECHO |
 ### H1.S2 — Pantalla
-**CA:** se ve a cuántos les llegó, a cuántos no y qué falta. **DoD:** la tabla. **Estado:** TODO
+**CA:** se ve a cuántos les llegó, a cuántos no y qué falta. **DoD:** la tabla. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Detalle del incidente con carga, confirmación, conteo y «sin constancia de aviso» | cuatro estados, tres tamaños, dos temas | specs, accesibilidad y capturas miradas | TODO |
+| H1.S2.M1 | Detalle del incidente con carga, confirmación, conteo y «sin constancia de aviso» | cuatro estados, tres tamaños, dos temas | specs, accesibilidad y capturas miradas | HECHO |
 ### H1.S3 — Cierre
-**CA:** nada roto alrededor. **DoD:** la tabla. **Estado:** TODO
+**CA:** nada roto alrededor. **DoD:** la tabla. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Recorrido con los dos servicios reales | con `notificaciones` apagado el conteo no avanza; al volver, llega a todos una vez | `evidencia/recorrido.txt` | TODO |
-| H1.S3.M2 | Regresión | 0 fallos | suites, controles y barrido | TODO |
+| H1.S3.M1 | Recorrido con los dos servicios reales | con `notificaciones` apagado el conteo no avanza; al volver, llega a todos una vez | `evidencia/recorrido.txt` | HECHO |
+| H1.S3.M2 | Regresión | 0 fallos | suites, controles y barrido | HECHO |
+| H1.S3.M3 | Las pruebas de `notificaciones` con Kafka limpian con el proceso detenido (agregada: fallaron dos en la regresión) | tres corridas seguidas sin fallos | `integrationTest --rerun` tres veces → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
