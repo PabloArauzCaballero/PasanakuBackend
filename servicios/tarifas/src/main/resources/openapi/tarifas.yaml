@@ -75,11 +75,16 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 6.0.0
+  version: 6.1.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    6.1.0 (2026-12-25) · ADITIVO: EL IVA LO CALCULA EL SERVIDOR, con el metodo que regia en la fecha en que nacio la comision.
+    `emitirFactura`: `montoIva` pasa a opcional; si viene y no coincide, 422 AP-CU32-05. Nueva `calcularImpuestos`
+    (GET /facturas/impuestos) para quien factura otra cosa: total, neto e impuestos con el metodo de esa fecha. En una nota de
+    credito va la fecha de la factura original.
 
     6.0.0 (2026-12-25) · SIN TARIFA NO ES GRATIS. Cambia lo que significa AP-CU30-01 en `cotizarComision` (regla 98.1.3), por
     eso major: antes decia que la operacion no tenia comision (`detalle.gratuita: true`), y un precio mal cargado, o un hecho mal
