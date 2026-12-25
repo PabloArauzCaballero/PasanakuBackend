@@ -1,6 +1,7 @@
 package bo.aportaya.conversaciones.web.soporte;
 
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte;
+import bo.aportaya.conversaciones.web.chat.MapeoDeChat;
 import bo.aportaya.conversaciones.web.generado.modelo.AdjuntoDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.AtencionDeSoporte;
 import bo.aportaya.conversaciones.web.generado.modelo.CategoriaDeTicket;
@@ -22,10 +23,7 @@ import bo.aportaya.conversaciones.web.generado.modelo.Ticket;
 import bo.aportaya.conversaciones.web.generado.modelo.TicketEnAtencion;
 import java.time.DayOfWeek;
 import java.util.List;
-import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
-import org.springframework.http.CacheControl;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
 /** Traduce las vistas de soporte al contrato 0.2.0. No decide nada: lo que la persona no ve ya no viene en su vista. */
@@ -126,12 +124,7 @@ public final class MapeoDeSoporte {
 
     /** Sin cache en ningun lado y sin que el navegador adivine otro tipo: es una foto de una persona. */
     public static ResponseEntity<Resource> foto(VistasDeSoporte.FotoDelTicket f) {
-        return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(f.tipo()))
-                .contentLength(f.bytes())
-                .cacheControl(CacheControl.noStore())
-                .header("X-Content-Type-Options", "nosniff")
-                .body(new InputStreamResource(f.datos()));
+        return MapeoDeChat.binario(f.datos(), f.bytes(), f.tipo());
     }
 
     public static NotaDeTicket nota(VistasDeSoporte.VistaNota v) {

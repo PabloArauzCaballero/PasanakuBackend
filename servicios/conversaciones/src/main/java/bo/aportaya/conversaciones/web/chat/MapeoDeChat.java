@@ -18,6 +18,12 @@ import bo.aportaya.conversaciones.web.generado.modelo.Reaccion;
 import bo.aportaya.conversaciones.web.generado.modelo.Silencio;
 import bo.aportaya.conversaciones.web.generado.modelo.TipoMensaje;
 import bo.aportaya.conversaciones.web.generado.modelo.Ubicacion;
+import java.io.InputStream;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 
 /**
  * Traduce las vistas del chat al contrato 0.1.0. No decide nada: lo que no viaja (contenido de un borrado, carpeta
@@ -148,5 +154,15 @@ public final class MapeoDeChat {
                 .toList());
         salida.setProximoCursor(p.proximoCursor());
         return salida;
+    }
+
+    /** Sin cache en ningun lado y sin que el navegador adivine otro tipo: es un archivo de una persona. */
+    public static ResponseEntity<Resource> binario(InputStream datos, long bytes, String tipo) {
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(tipo))
+                .contentLength(bytes)
+                .cacheControl(CacheControl.noStore())
+                .header("X-Content-Type-Options", "nosniff")
+                .body(new InputStreamResource(datos));
     }
 }

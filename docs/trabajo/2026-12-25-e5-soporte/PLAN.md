@@ -157,12 +157,12 @@
 |---|---|---|---|---|
 | H6.S1.M9 | La operación adjunta al ticket se confirma con su servicio dueño | si no contesta, se abre igual y el operador ve «sin verificar» | `*OperacionesDeLaPersona*`, `*CU160*`, `ng test` | HECHO |
 | H6.S1.M10 | Aviso de ticket por vencer (equipo) y «te respondieron» (persona) | un aviso por hecho, sin contenido | integración en `conversaciones` y `notificaciones` | HECHO |
-| H6.S1.M1 | Acordar el evento con E7 | esquema escrito | mensaje y contrato | TODO |
-| H6.S1.M2 | Consumidor de miembros que alimenta `miembro_socio_chat` | duplicado y versión vieja no aplican | integración con Kafka | TODO |
+| H6.S1.M1 | Acordar el evento con E7 | esquema escrito | mensaje y contrato | HECHO |
+| H6.S1.M2 | Consumidor de miembros que alimenta `miembro_socio_chat` | lo trae E7 en su PR (`daf92d714`); acá se prueba con Kafka y el rol real | integración con Kafka, después de su PR | TODO |
 | H6.S1.M3 | Revocar corta el chat abierto | el socket se cierra | ídem | TODO |
 | H6.S1.M6 | El CI de la app corre `test/conversaciones` | el job lo muestra | run de CI | HECHO |
 | H6.S1.M7 | «Mis reclamos»: lectura solo de los propios en `cumplimiento` y su pantalla | ajeno no se ve | webTest e integración | TODO |
-| H6.S1.M5 | Los adjuntos del chat también se sirven por el servicio | ídem H5.S1.M5 | webTest | TODO |
+| H6.S1.M5 | Los adjuntos del chat también se sirven por el servicio | ídem H5.S1.M5 | webTest | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
