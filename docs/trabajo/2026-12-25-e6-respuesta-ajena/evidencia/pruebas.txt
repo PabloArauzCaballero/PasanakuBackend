@@ -1,0 +1,25 @@
+$ ./gradlew :plataforma:comun-web:check
+BUILD SUCCESSFUL in 36s
+106 casos 0 fallas
+
+$ ./gradlew testClasses
+BUILD SUCCESSFUL in 1m 3s
+
+$ ./gradlew testBarrido contractTest --continue
+BUILD SUCCESSFUL in 2m 12s
+
+$ RespuestaAjenaTest con los clientes anteriores puestos a proposito
+RespuestaAjenaTest > red caida: vacio, y la bitacora no lleva la direccion ni la pila FAILED
+RespuestaAjenaTest > 4xx: sigue vacio, y la bitacora lleva destino, estado y codigo, nunca el cuerpo > con un dato FAILED
+RespuestaAjenaTest > 4xx: sigue vacio, y la bitacora lleva destino, estado y codigo, nunca el cuerpo > vacio FAILED
+RespuestaAjenaTest > 4xx: sigue vacio, y la bitacora lleva destino, estado y codigo, nunca el cuerpo > HTML FAILED
+RespuestaAjenaTest > 4xx: sigue vacio, y la bitacora lleva destino, estado y codigo, nunca el cuerpo > muy largo FAILED
+RespuestaAjenaTest > 4xx: sigue vacio, y la bitacora lleva destino, estado y codigo, nunca el cuerpo > codigo que no es nuestro FAILED
+RespuestaAjenaTest > 5xx: la persona recibe 503 con texto fijo; la bitacora, destino, estado y codigo > con un dato FAILED
+RespuestaAjenaTest > 5xx: la persona recibe 503 con texto fijo; la bitacora, destino, estado y codigo > vacio FAILED
+RespuestaAjenaTest > 5xx: la persona recibe 503 con texto fijo; la bitacora, destino, estado y codigo > HTML FAILED
+RespuestaAjenaTest > 5xx: la persona recibe 503 con texto fijo; la bitacora, destino, estado y codigo > muy largo FAILED
+RespuestaAjenaTest > 5xx: la persona recibe 503 con texto fijo; la bitacora, destino, estado y codigo > codigo que no es nuestro FAILED
+12 tests completed, 11 failed
+> Task :plataforma:comun-web:test FAILED
+BUILD FAILED in 6s

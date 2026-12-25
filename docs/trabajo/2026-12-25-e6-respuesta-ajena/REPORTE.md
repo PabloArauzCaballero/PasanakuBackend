@@ -14,9 +14,9 @@
 
 ## A medias
 ### H1.S1.M4 — Lo que usa el cliente sigue verde
-- Qué anda: `testClasses` de todo el repositorio compila.
+- Qué anda: `testClasses`, `testBarrido` y `contractTest` de todo el repositorio, en verde.
 - Qué no anda: nada en rojo hasta ahora; sin resultado todavía.
-- Qué falta exactamente: `testBarrido`, `contractTest`, y `test`, `webTest`, `sagaTest` e `integrationTest` de los 13 servicios que usan el cliente.
+- Qué falta exactamente: `test`, `webTest`, `sagaTest` e `integrationTest` de los 13 servicios que usan el cliente.
 - Dónde quedó: en esta rama; compila.
 
 ## Pendiente
