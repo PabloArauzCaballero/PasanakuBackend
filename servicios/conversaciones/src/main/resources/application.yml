@@ -92,6 +92,9 @@ aportaya:
     soporte-vencidos-cron: "0 */5 * * * *"    # un vencido se avisa a lo sumo cinco minutos tarde
     timeout-publicidad: PT2S                  # ADR-070 §2: socio y producto por API, con circuit breaker
     timeout-referencia: PT1S                  # la operacion adjunta a un ticket: si no contesta, queda sin verificar
+    referencia:                               # cuantas se miran hacia atras: el maximo que admite cada dueno
+      movimientos: 100
+      compras: 50
     circuito-publicidad:                      # regla 98.2.3; valores SINTETICOS (sin trafico real medido)
       ventana: 10
       umbral-de-fallos: 50
