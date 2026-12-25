@@ -30,9 +30,22 @@ const { roles, tokenDe } = leerCatalogoDeRoles(readFileSync(join(RAIZ, 'sql/60_s
 /** Quien usa la app o es otro servicio no trabaja en el backoffice. */
 const DEL_PERSONAL = [...roles].filter((r) => !r.startsWith('SERVICIO_') && !['PARTICIPANTE', 'ORGANIZADOR', 'ANUNCIANTE'].includes(r))
 const TOKENS = new Map(DEL_PERSONAL.map((r) => [r, [...tokenDe(r), 'BACKOFFICE']]))
+/** Lecturas que la pantalla pide solo con el permiso, o cuya falta explica en su lugar. Mirado en el código el 2026-12-25. */
+const CONDICIONALES: Record<string, string> = {
+  '/tablero': 'cada bandeja se pide si el rol la atiende (`bandejas.ts`)',
+  '/ GET /indicadores/catalogo-de-datos': 'el buscador pide las tablas con `ver:catalogo`',
+  '/ GET /notificaciones/avisos-internos': 'la campana aparece con uno de los permisos que pide el servidor',
+  '/tablero/comercial GET /indicadores/operacion/endpoints': 'solo el tablero de sistemas monta esa tabla',
+  '/tablero/financiero GET /indicadores/operacion/endpoints': 'solo el tablero de sistemas monta esa tabla',
+  '/grupos/:grupoId GET /qr/simulador/grupos/{grupoId}/pagos': 'el sondeo pide PAGO_SIMULAR',
+  '/operacion/reclamos GET /reclamos/{reclamoId}': 'la ficha se pide al responder, con RECLAMO_ATENDER',
+  '/cumplimiento/uif/requerimientos GET /uif/requerimientos/{requerimientoId}/respuesta': 'el botón exige el permiso de aprobar',
+  '/configuracion/parametros-financieros GET /grupos/backoffice': 'explica que falta el permiso (`grupos-que-afecta.ts`)',
+}
 /** Vive en `packages/tutoriales` y no le pide nada al servidor. */
 const FUERA_DE_LA_APP = ['PantallaCentroDeAyuda']
 
+let siguiente = 0
 type Guardia = { guardia: NonNullable<Route['canMatch']>[number]; ruta: Route; desde: number }
 type Pantalla = PantallaConLlamadas & { guardias: readonly Guardia[] }
 
@@ -44,7 +57,7 @@ async function pantallasDe(rutas: Routes, llamadas: LlamadasPorPantalla, prefijo
     const guardias = [...antes, ...(r.canMatch ?? []).map((guardia) => ({ guardia, ruta: r, desde: prefijo.split('/').length }))]
     const clase = ((await r.loadComponent?.()) ?? r.component) as { name: string } | undefined
     const nombre = clase?.name.replace(/^_/, '')
-    if (nombre) salida.push({ ruta: ruta || '/', guardias, pide: FUERA_DE_LA_APP.includes(nombre) ? [] : llamadas.de(nombre) })
+    if (nombre) salida.push({ id: siguiente++, ruta: ruta || '/', guardias, pide: FUERA_DE_LA_APP.includes(nombre) ? [] : llamadas.de(nombre) })
     const hijas = r.children ?? (r.loadChildren ? ((await r.loadChildren()) as Routes) : [])
     salida.push(...(await pantallasDe(hijas, llamadas, ruta, guardias)))
   }
@@ -74,7 +87,7 @@ function aperturas(pantallas: readonly Pantalla[]): Set<string> {
         const r = runInInjectionContext(inyector, () => (guardia as (...a: unknown[]) => unknown)(ruta, segmentos))
         return r !== false && !(r instanceof UrlTree)
       }
-      if (p.guardias.every(deja)) abiertas.add(`${rol} ${p.ruta}`)
+      if (p.guardias.every(deja)) abiertas.add(`${rol} ${p.id}`)
     }
   }
   return abiertas
@@ -92,7 +105,7 @@ describe('tareas que cada rol puede terminar', () => {
     expect(pantallas.flatMap((p) => p.pide).filter((l) => !publicadas.has(l)), 'llamadas que ningún contrato publica').toEqual([])
     expect(operaciones.flatMap((o) => o.codigos).filter((c) => !/^[A-Z][A-Z_]+$/.test(c)), 'códigos que no se pudieron leer').toEqual([])
 
-    const hoy = tareasQueNoCierran({ pantallas, operaciones, tokens: TOKENS, abre: (rol, ruta) => abiertas.has(`${rol} ${ruta}`), condicionales: ['/tablero'] })
+    const hoy = tareasQueNoCierran({ pantallas, operaciones, tokens: TOKENS, abre: (rol, id) => abiertas.has(`${rol} ${id}`), condicionales: Object.keys(CONDICIONALES) })
     const conocidas = readFileSync(LISTA, 'utf8').split('\n').filter((l) => l && !l.startsWith('#'))
     expect(hoy.filter((l) => !conocidas.includes(l)), 'tareas nuevas que alguien no puede terminar').toEqual([])
     expect(conocidas.filter((l) => !hoy.includes(l)), 'ya resueltas: borralas de tareas-que-no-cierran.txt').toEqual([])
@@ -102,7 +115,7 @@ describe('tareas que cada rol puede terminar', () => {
   const PAGAR: Operacion = { id: 'x pagar', metodo: 'POST', ruta: '/pagos', codigos: ['PAGAR'] }
   const LISTAR: Operacion = { id: 'x listar', metodo: 'GET', ruta: '/pagos', codigos: ['VER'] }
   const recorrer = (tokens: Record<string, string[]>, abre: (rol: string) => boolean, pide = ['POST /pagos', 'GET /pagos']) =>
-    tareasQueNoCierran({ pantallas: [{ ruta: '/caja', pide }], operaciones: [PAGAR, LISTAR], tokens: new Map(Object.entries(tokens)), abre })
+    tareasQueNoCierran({ pantallas: [{ id: 1, ruta: '/caja', pide }], operaciones: [PAGAR, LISTAR], tokens: new Map(Object.entries(tokens)), abre })
 
   it('quien abre la pantalla y tiene los permisos termina la tarea', () => {
     expect(recorrer({ CAJA: ['PAGAR', 'VER'] }, () => true)).toEqual([])

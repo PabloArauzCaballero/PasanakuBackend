@@ -1,15 +1,15 @@
 import type { Llamada } from './llamadas-en-el-codigo.pruebas'
 import type { Operacion } from './permisos-del-servidor.pruebas'
 
-export type PantallaConLlamadas = { readonly ruta: string; readonly pide: readonly Llamada[] }
+export type PantallaConLlamadas = { readonly ruta: string; readonly id: number; readonly pide: readonly Llamada[] }
 export type Recorrido = {
   readonly pantallas: readonly PantallaConLlamadas[]
   readonly operaciones: readonly Operacion[]
   /** Rol del personal → los códigos de su token. */
   readonly tokens: ReadonlyMap<string, readonly string[]>
-  /** ¿Las guardias dejan entrar a este rol en esta ruta? */
-  readonly abre: (rol: string, ruta: string) => boolean
-  /** Pantallas que piden cada panel solo si la sesión lo puede ver: sus lecturas no cuentan como negadas. */
+  /** ¿Las guardias dejan entrar a este rol en esta pantalla? Por `id`: dos rutas hermanas comparten dirección. */
+  readonly abre: (rol: string, id: number) => boolean
+  /** `ruta GET /x`: la pantalla lo pide solo si la sesión puede, o explica que falta el permiso. No cuenta como negada. */
   readonly condicionales?: readonly string[]
 }
 
@@ -29,7 +29,7 @@ export function tareasQueNoCierran({ pantallas, operaciones, tokens, abre, condi
     const clave = `${o.metodo} ${o.ruta}`
     const escribe = o.metodo !== 'GET'
     const donde = pantallas.filter((p) => p.pide.includes(clave))
-    const termina = (rol: string) => puede(rol, o) && donde.some((p) => abre(rol, p.ruta))
+    const termina = (rol: string) => puede(rol, o) && donde.some((p) => abre(rol, p.id))
     if (donde.length === 0) {
       if (escribe && !o.retirada && o.codigos.length > 0 && roles.some((r) => puede(r, o))) salida.push(`sin-pantalla ${clave}`)
       continue
@@ -37,8 +37,8 @@ export function tareasQueNoCierran({ pantallas, operaciones, tokens, abre, condi
     if (!roles.some(termina)) salida.push(`nadie ${clave}`)
     else if (escribe && o.codigos.length > 0) salida.push(...roles.filter((r) => puede(r, o) && !termina(r)).map((r) => `rol ${r} ${clave}`))
     if (escribe) continue
-    for (const p of donde.filter((d) => !condicionales.includes(d.ruta))) {
-      const negados = roles.filter((r) => abre(r, p.ruta) && !puede(r, o))
+    for (const p of donde.filter((d) => !condicionales.some((c) => c === d.ruta || c === `${d.ruta} ${clave}`))) {
+      const negados = roles.filter((r) => abre(r, p.id) && !puede(r, o))
       if (negados.length) salida.push(`lectura ${p.ruta} ${clave} · ${negados.sort().join(' ')}`)
     }
   }

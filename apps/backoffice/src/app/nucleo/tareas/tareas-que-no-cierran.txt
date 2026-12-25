@@ -15,7 +15,6 @@ rol CONTABILIDAD POST /reportes/{definicionId}/ejecuciones
 rol FINANCE_MANAGER POST /reportes/{definicionId}/ejecuciones
 rol FRAUD_ANALYST POST /reportes/{definicionId}/ejecuciones
 rol INTERNAL_IDENTITY_ADMIN POST /reportes/{definicionId}/ejecuciones
-rol INTERNAL_IDENTITY_ADMIN POST /usuarios-internos/nombres
 rol PUNTO_RECLAMO POST /identidad/participantes/{usuarioId}/revelaciones
 rol RESPONSABLE_SEGURIDAD POST /reportes/{definicionId}/ejecuciones
 rol RISK_ANALYST POST /identidad/participantes/{usuarioId}/revelaciones
