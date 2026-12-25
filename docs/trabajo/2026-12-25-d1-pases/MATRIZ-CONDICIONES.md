@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 111 se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 113: 1 cerrada, 12 preparadas, 100 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 113: 1 cerrada, 15 preparadas, 97 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -17,7 +17,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 6 | El comercio cobra con `tarifas` real | Abierta | #991: R1 **retiró la aprobación** a las 04:42 por un P1 (reintento rechazado hasta 24 h tras reiniciar) | E1, R1 | TEST |
 | 7 | #977 con sucursal validada y alta de proveedor completa | Abierta | #977 sin aprobar, P1 nuevo a las 04:11, 3 checks en rojo, conflicto con `dev` | E3, E7, R2 | TEST |
 | 8 | #976 y el libro de asientos de E11 juntos | Abierta | #976 perdió la aprobación por el mismo P1 de #991. La rama `claude/e11-libro-asientos-20261225` no tiene PR | E1, E11, R1 | TEST |
-| 9 | Rescate de inversión, o inversiones apagadas | Abierta | #1004 lo corrige y apaga las órdenes por omisión; sin revisión. Antes de desplegar, la consulta de rescates viejos tiene que dar 0 (guía, paso 3) | E11, R1, operador | TEST y producción |
+| 9 | Rescate de inversión, o inversiones apagadas | Preparada | #1007 está en `dev` (`9046448f5`, dentro de #1063). Falta mirar en el servidor: los rescates viejos y los créditos pendientes tienen que dar 0 (guía, paso 3) | E11, R1, operador | TEST y producción |
 | 10 | #991 antes que #976; sin tarifas cargadas | Abierta | Ninguno de los dos está en `dev`. Que TEST no tenga tarifas no se puede ver desde el repositorio: consulta en la guía | E1, F1, operador | TEST y producción |
 | 11 | `CONTACTO_LLAVES` y tópicos | Abierta | #1070 (E12 `-h3`), sin aprobar. Que falte la llave corta el pase; se carga cuando esté la condición 103 | E12; el usuario carga la secreta; operador | TEST y producción |
 | 12 | Dos personas que aprueben el cambio de autenticador | Abierta | Depende de #993: aprobado, con conflicto y CI cancelado. Son dos personas reales, no código | El usuario | Producción |
@@ -28,7 +28,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 17 | Fondo de garantía: reverso antes que recargo | Preparada | #1002 aprobado por R1 en `f195e4bfe`; CI cancelado, hay que repetirlo. La consulta de diagnóstico que vale es la de #1008 | F1; operador corre la consulta | TEST y producción |
 | 18 | Sellado de grupos nuevos | Abierta | `ConsultarHechosDelGrupo.java:28` en `dev` sigue en 366 días. El arreglo va dentro de #995. Orden: núcleo antes que transparencia, y después reprocesar la cola muerta | E10, R3 | TEST |
 | 19 | `CONSUMO_DE_ASIENTOS_HABILITADO` no apagado | Preparada | La omisión del compose de TEST es `true` (línea 859). Falta mirar si Coolify guardó `false` | Operador | TEST |
-| 20 | Datos personales de la semilla | Preparada | #994 aprobado por R4 en `bc8ed41c1`; CI sin terminar | F1; operador corre el conteo | TEST |
+| 20 | Datos personales de la semilla | Preparada | #994 está en `dev` (`24a7b8e76`). Falta el conteo en el servidor (guía, paso 3) | F1; operador corre el conteo | TEST |
 | 21 | Mapeo de cuentas confirmado | Abierta | `CUENTAS_LOGICAS_APTO_PRODUCCION` está **fijo** en `"false"` (línea 861): aunque Contabilidad confirme, no se puede cambiar desde Coolify. Hace falta un cambio en el generador del compose | Contabilidad, E6 | Producción |
 | 22 | Pasada final de cada flujo en tres escenarios, sin P0 ni P1 | Abierta | Espera a que `dev` esté completo. El ensayo se levanta con un comando: `ensayo/LEER.md` | A1, T2 | TEST y producción |
 | 23 | Portal del proveedor creado en Coolify, con dominio | Abierta | Nunca se desplegó. Depende de #977. Pasos en la guía, paso 6-B | Operador | TEST |
@@ -69,7 +69,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 58 | Una dependencia caída no hace que Kong deje afuera a un servicio entero | Abierta | Coordinado con #1018: no chocan en la lógica | E10 | TEST |
 | 59 | Transferir y comprar exigen segundo factor en TEST | Preparada | Es la condición 2. Ensayado con la rama de #1037 y los dos interruptores en `true` (`evidencia/sin-codigo.txt`). La app vieja pide actualizarse, sin tapar el saldo, y la nueva lleva a la descarga (#1049, aprobado por R3; falta su CI). #1037 ya está en `dev`; faltan la app de E2 (transferir), la de E4 (comprar, #1033) y publicidad de E3 (#977). La guía para si falta alguna | D1, E1 | TEST |
 | 60 | La baja de cuenta que pide la persona se completa | Abierta | Hoy nadie la atiende, según la orquestadora | E17 | Producción |
-| 61 | Los textos públicos solo afirman lo que tiene respaldo | Preparada | Tabla en `AFIRMACIONES-PUBLICAS.md`; #1039, aprobado por R3. Falta que una persona del área legal valide los textos legales, y publicar la landing: lo decide el usuario | D1 | Producción |
+| 61 | Los textos públicos solo afirman lo que tiene respaldo | Preparada | Tabla en `AFIRMACIONES-PUBLICAS.md`; #1039, en `dev` (`02192335f`). Falta que una persona del área legal valide los textos legales, y publicar la landing: lo decide el usuario | D1 | Producción |
 | 62 | Quien espera cobrar recibe un aviso cuando falta un aporte | Abierta | No lo reproduje | E12 | TEST |
 | 63 | La persona puede leer sus avisos dentro de la app | Abierta | No lo reproduje | E8 | TEST |
 | 64-A | Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados | Abierta | No lo reproduje | E7 | TEST |
@@ -99,9 +99,9 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 86 | Todo evento con datos sensibles tiene un destinatario definido, y nada de UIF llega a la persona | Abierta | No lo reproduje | E18, E12 | Producción |
 | 87 | Los plazos de disputas con el proveedor de pago y de contingencia fiscal están vigilados | Abierta | No lo reproduje | E1, E5, E15 | Producción |
 | 88 | Una operación que cruza un umbral acumulado se completa y queda registrada para evaluar | Abierta | No lo reproduje | E18 | TEST |
-| 89 | Una base con el esquema de `main` se actualiza hasta `dev` sin cortarse y sin perder filas | Preparada | #1071, espera a R4. Una base de `main` se actualiza dos veces, sin perder filas ni piezas (`evidencia/base-de-main.txt`). Un retiro `EN_REVISION` la frena a propósito: lo resuelve una persona antes. Entre `main` y `dev` hay 164 restricciones nuevas o cambiadas sobre tablas existentes (`evidencia/restricciones-main-dev.txt`) | D1, revisa R4 | Producción |
-| 90 | Repetir un retiro en proceso devuelve el mismo retiro, sin error y sin saldo apartado de más | Abierta | No lo reproduje. E1 en `-h16`; T2 repite los casos | E1, revisa R1 | TEST |
-| 91 | El portal muestra la cuenta para retirar | Abierta | No lo reproduje. E1 en `-h16`; T2 repite los casos | E1, revisa R1 | TEST |
+| 89 | Una base con el esquema de `main` se actualiza hasta `dev` sin cortarse y sin perder filas | Preparada | #1071, espera a R4. Una base de `main` se actualiza dos veces, sin perder filas ni piezas (`evidencia/base-de-main.txt`), y el cambio entra todo o nada (`evidencia/todo-o-nada.txt`). Un retiro `EN_REVISION` la frena a propósito: lo resuelve una persona antes. Entre `main` y `dev` hay 164 restricciones nuevas o cambiadas sobre tablas existentes (`evidencia/restricciones-main-dev.txt`) | D1, revisa R4 | Producción |
+| 90 | Repetir un retiro en proceso devuelve el mismo retiro, sin error y sin saldo apartado de más | Preparada | #1063 está en `dev` (`9046448f5`), aprobado por R1. No lo reproduje; T2 repite los casos | E1, revisa R1 | TEST |
+| 91 | El portal muestra la cuenta para retirar | Preparada | #1063 está en `dev` (`9046448f5`), aprobado por R1. No lo reproduje; T2 repite los casos | E1, revisa R1 | TEST |
 | 92 | Hay un saldo máximo según el nivel de verificación de la persona | Abierta | No lo reproduje | E18 | Producción |
 | 93 | Acreditar y conciliar piden permisos distintos | Abierta | No lo reproduje | E13 | TEST |
 | 94 | Un presupuesto lo aprueba otra persona | Abierta | No lo reproduje | E14 | TEST |

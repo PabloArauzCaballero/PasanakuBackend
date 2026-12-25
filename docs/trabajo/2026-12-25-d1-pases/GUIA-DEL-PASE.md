@@ -245,6 +245,8 @@ UNION ALL SELECT 'mensajes en cola que podrian salir', count(*) FROM notificacio
 UNION ALL SELECT 'asientos descuadrados', count(*) FROM (SELECT 1 FROM nucleo_financiero.movimiento_contable
  GROUP BY asiento_id, moneda HAVING sum(debe) <> sum(haber)) x
 UNION ALL SELECT 'rescates de inversion viejos', count(*) FROM nucleo_financiero.transaccion_billetera WHERE tipo = 'RESCATE_INVERSION' AND estado = 'APLICADA'
+UNION ALL SELECT 'creditos de rescate pendientes con el importe viejo', count(*) FROM inversiones.instruccion_libro i JOIN inversiones.comprobante_inversion c ON c.origen_id = i.origen_id
+ WHERE i.tipo = 'ACREDITAR' AND i.estado = 'PENDIENTE' AND i.monto > c.principal
 UNION ALL SELECT 'cuentas de desarrollo con datos reales', count(*) FROM identidad.usuario WHERE codigo_publico IN ('USR000090','USR000091') AND correo NOT LIKE '%@example.com'
 UNION ALL SELECT 'representantes de negocio sin rol', count(*) FROM publicidad.representante_socio_comercial WHERE estado = 'ACTIVO' AND rol IS NULL
 UNION ALL SELECT 'comprobantes de publicidad repetidos', count(*) FROM (
@@ -254,20 +256,21 @@ UNION ALL SELECT 'tarifas cargadas, sin la de entrega', count(*) FROM tarifas.co
  WHERE h.codigo <> 'ENTREGA_FONDO_ACREDITADA' AND (COALESCE(c.valor_porcentual, 0) > 0 OR COALESCE(c.valor_fijo, 0) > 0
   OR EXISTS (SELECT 1 FROM tarifas.regla_tarifa r WHERE r.concepto_tarifa_id = c.id AND (COALESCE(r.valor_porcentual, 0) > 0 OR COALESCE(r.valor_fijo, 0) > 0)));
 Q
+sql -tAc "SELECT 'entregas sin asiento: ' || count(*) FROM entregas.entrega_fondo e WHERE e.estado IN ('ENTREGADA', 'CONFIRMADA') AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.asiento_contable a WHERE a.origen_tipo = 'ENTREGA' AND a.origen_id = e.id)" | tee respaldos/entregas-sin-asiento.txt
 N=$(docker ps --format '{{.Names}}' | grep ^nucleo-financiero- | head -1)
 echo "asientos=$(docker exec $N printenv CONSUMO_DE_ASIENTOS_HABILITADO) socios=$(docker exec $N printenv CONSUMO_DE_SOCIOS_HABILITADO)"
 sql -tAc "SELECT 'personas con rol CONTABILIDAD: ' || count(DISTINCT a.usuario_id) FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id
  JOIN identidad.usuario u ON u.id = a.usuario_id WHERE r.codigo = 'CONTABILIDAD' AND a.revocada_en IS NULL AND u.estado = 'ACTIVO'"
 ```
 
-Tiene que salir: `0` en todas, `asientos=true socios=true`, y `2` personas de contabilidad o más. Si alguna no da `0`:
+Tiene que salir: `0` en todas (las entregas sin asiento solo se anotan, y se avisa a Contabilidad si hay), `asientos=true socios=true`, y `2` personas de contabilidad o más. Si alguna no da `0`:
 
 | Fila | Qué hacer |
 |---|---|
 | Políticas de recargo | **Parar.** Es una decisión de negocio |
 | Mensajes en cola | Cargar `NOTIFICACIONES_DESPACHO_HABILITADO=false` en Coolify y avisar. El código nuevo prende el envío y podrían salir avisos viejos |
 | Asientos descuadrados | **Parar.** Hay que explicarlo antes de tocar nada |
-| Rescates de inversión viejos | **Parar.** Se resuelven uno por uno con el archivo `antes-de-desplegar.sql` de #1004 |
+| Rescates de inversión viejos, o créditos pendientes con el importe viejo | **Parar.** Se resuelven uno por uno, con dos personas, siguiendo `docs/trabajo/2026-12-25-e11-rescate-de-inversion/evidencia/antes-de-desplegar.sql` (#1007) |
 | Cuentas con datos reales | Seguir y avisar: se corrigen con un guion versionado, no a mano |
 | Comprobantes de publicidad repetidos | **Parar.** El índice que lo impide no se podría crear. Los resuelve Contabilidad con E14, antes del pase |
 | Representantes sin rol | Seguir y anotar la cantidad: **dejan de entrar** hasta que alguien les asigne un rol desde Accesos. Hacerlo apenas termine el pase |
@@ -762,6 +765,15 @@ nombra: sin espacios, mayúsculas ni comillas.
 - [ ] **Dar un rol** a una persona de prueba del personal desde el backoffice. Si es un rol de riesgo alto, tiene que pedir una segunda persona.
 
 Ninguna puede mostrar un error inesperado. Por último, repetir tres consultas del paso 3: asientos descuadrados en `0`; tipo de cambio, con `BOB a USD` en `SEGUIR`; y ancho de las columnas de avisos, en `255`.
+
+**Cada entrega con su asiento.** Repetirla después de la entrega de prueba, y al día siguiente:
+
+```bash
+sql -tAc "SELECT 'entregas sin asiento: ' || count(*) FROM entregas.entrega_fondo e WHERE e.estado IN ('ENTREGADA', 'CONFIRMADA') AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.asiento_contable a WHERE a.origen_tipo = 'ENTREGA' AND a.origen_id = e.id)" | tee -a respaldos/entregas-sin-asiento.txt
+```
+
+Tiene que salir `0`, o el mismo número que antes del pase (paso 3), si había entregas viejas. Si sube, mirar que `consumo-de-asientos` diga `true` en `nucleo-financiero`; el
+asiento tarda unos segundos. Con eso apagado las entregas no bajan del libro ni de la billetera del grupo.
 
 **Avisos de seguridad por correo.** Que los dos servicios tengan la misma llave (muestra un resumen, no la llave) y que ningún superusuario quede sin aviso:
 

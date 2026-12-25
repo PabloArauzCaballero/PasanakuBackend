@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 48 / 55 — 87,3 %.** Hoy no se puede fusionar: 100 de las 113 condiciones siguen abiertas.
+> **AVANCE: 48 / 55 — 87,3 %.** Hoy no se puede fusionar: 97 de las 113 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h16` (#1054), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -50,16 +50,16 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 
 ## A medias
 ### H3.S2.M33 — La suite entera en #1038, #1051 y #1054
-- Qué anda: #1038 y #1051 están subidas. #1051: 8.820 pruebas; tres se pasaron de su tope de 5 segundos con la máquina cargada, y sus dos módulos completos dieron verde después.
+- Qué anda: las tres están subidas. #1038 y #1051, aprobadas. #1054: 8.838 pruebas, 0 fallas, 0 salteadas. En #1051 tres se pasaron de su tope de 5 segundos con la máquina cargada; sus dos módulos completos dieron verde después.
 - Qué no anda: nada que haya visto fallar por el cambio.
-- Qué falta exactamente: la suite de #1054, subir su punta, y que R6 y R4 aprueben las dos.
-- Dónde quedó: #1054 en local, rama `-h16`, compila. El defecto lo encontró R4: yo no había corrido la suite entera.
+- Qué falta exactamente: que R4 apruebe #1054 y que el CI de las tres termine en verde.
+- Dónde quedó: ramas `-h11`, `-h15` y `-h16`. El defecto lo encontró R4: yo no había corrido la suite entera.
 
 ### H3.S2.M34 — Una base de `main` se actualiza a `dev` (#1071)
-- Qué anda: dos pasadas terminan bien, sin perder filas ni piezas.
-- Qué no anda: R4 no la aprobó. Tres columnas de `notificaciones` quedaban en 150 caracteres y el código espera 255; y una restricción nueva que fallara dejaba la base a medias. Mi ensayo comparaba nombres, no tipos.
-- Qué falta exactamente: repetir los casos de R4 sobre el arreglo, ya escrito, y que lo apruebe.
-- Dónde quedó: rama `-h17`, arreglo en local y sin ejecutar.
+- Qué anda: dos pasadas terminan bien, sin perder filas ni piezas. Si algo no entra, la base queda idéntica: once casos en `evidencia/todo-o-nada.txt`. Desde `test` y desde `dev`, el control de T1 en verde.
+- Qué no anda: `identidad.permiso.nivel_riesgo` queda opcional en una base que viene de `main`, por un permiso retirado sin nivel. Le pregunté a E13.
+- Qué falta exactamente: que R4 apruebe la punta nueva. La anterior no la aprobó, con razón: mi ensayo comparaba nombres y no tipos, y una falla dejaba la base a medias.
+- Dónde quedó: rama `-h17`, punta `043542748`, subida.
 
 ### H3.S2.M20 — Las pruebas de navegador de la app en CI (#1050)
 - Qué anda: el comando corre las cinco y pasan, con la misma versión de Flutter que el CI.
