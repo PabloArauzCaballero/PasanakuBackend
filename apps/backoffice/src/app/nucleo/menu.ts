@@ -94,6 +94,8 @@ export const MENU: readonly Grupo[] = [
         prefijos: ['/contabilidad'],
         pantallas: [
           { ruta: '/contabilidad', texto: 'Períodos contables', icono: 'calendario', requiere: [CONTABILIDAD] },
+          { ruta: '/contabilidad/asientos', texto: 'Libro de asientos', icono: 'libro', requiere: [CONTABILIDAD, p('CONTABILIDAD_LIBRO_LEER')] },
+          { ruta: '/contabilidad/control', texto: 'Control de asientos', icono: 'balanza', requiere: [CONTABILIDAD, p('CONTABILIDAD_LIBRO_LEER')] },
           { ruta: '/contabilidad/presupuesto', texto: 'Presupuesto', icono: 'grafico', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_PRESUPUESTO')] },
           { ruta: '/contabilidad/compras', texto: 'Compras y cuentas por pagar', icono: 'recibo', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_COMPRAS')] },
           { ruta: '/contabilidad/cobros', texto: 'Cuentas por cobrar', icono: 'moneda', requiere: [CONTABILIDAD, p('CONTABILIDAD_ERP_COBRAR')] },

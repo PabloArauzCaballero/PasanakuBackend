@@ -153,6 +153,10 @@ aportaya:
         factor-totp-semilla: ${NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA:}
 
   contabilidad:
+    # CU-193: cuantos asientos entran en un archivo del libro. Lo confirma Contabilidad. El contrato y el texto del
+    # backoffice nombran esta cifra: si cambia, cambian los tres.
+    exportacion:
+      maximo-de-asientos: 5000
     consumo-de-asientos:
       # D5: registrar en el mayor los asientos que otros servicios proponen (hoy, el desembolso de entregas; sin
       # respaldo ni cobertura empresarial desde F2.L1.M01). Se enciende por entorno;

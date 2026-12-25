@@ -219,4 +219,4 @@ Entonces se lista sin parámetros y el catálogo no falla
 
 ## Ver también
 
-[[CU-15 Emitir extracto y certificado de saldo]] · [[CU-43 Remitir los reportes mensuales a la UIF]] · [[CU-45 Atender un requerimiento de autoridad]] · [[CU-98 Publicar el tablero de indicadores]] · [[CU-130 Gobernar la ficha de cada tabla del catálogo de datos]]
+[[CU-15 Emitir extracto y certificado de saldo]] · [[CU-43 Remitir los reportes mensuales a la UIF]] · [[CU-45 Atender un requerimiento de autoridad]] · [[CU-98 Publicar el tablero de indicadores]] · [[CU-130 Gobernar la ficha de cada tabla del catálogo de datos]] · [[CU-193 Exportar el libro de asientos]]
