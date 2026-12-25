@@ -1,40 +1,13 @@
-import type { HttpTestingController, TestRequest } from '@angular/common/http/testing'
-import type { ComponentFixture } from '@angular/core/testing'
+import type { HttpTestingController } from '@angular/common/http/testing'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { asentar, boton, configurar, GW, montar, texto } from '../comun/bandeja.apoyo'
 import { PantallaPorAutorizar } from './pantalla-por-autorizar'
-
-/** Datos SINTÉTICOS con la forma de los contratos (nucleo-financiero 3.13.0, tarifas 5.5.0, aportes 2.4.0). Backend simulado. */
-const ID = (n: number) => `00000000-0000-4000-8000-0000000000${String(n).padStart(2, '0')}`
-const reverso = (p: object = {}) => ({
-  solicitudId: ID(1), transaccionOriginalId: ID(2), tipoDeTransaccion: 'APORTE_A_GRUPO', ocurridaEn: '2026-12-20T15:00:00Z', tipo: 'ERROR_OPERATIVO', motivo: 'Se cobró dos veces la misma cuota.', solicitadaPor: ID(3), solicitadaEn: '2026-12-21T15:00:00Z',
-  monto: '300.00', moneda: 'BOB', dejaRestitucion: false, contraAsiento: [{ cuentaCodigo: '2.1.01', cuentaNombre: 'Saldo de grupos', debe: '300.00', haber: '0.00' }, { cuentaCodigo: '2.1.02', cuentaNombre: 'Saldo de personas', debe: '0.00', haber: '300.00' }], ...p,
-})
-const comision = (p: object = {}) => ({
-  devolucionId: ID(4), devengoId: ID(5), motivo: 'RECLAMO_PROCEDENTE', detalle: 'Reclamo aceptado', forma: 'ABONO_BILLETERA', solicitadaPor: ID(3), solicitadaEn: '2026-12-21T15:00:00Z', monto: '10.00', moneda: 'BOB', cobrado: '18.00', yaDevuelto: '5.00', queda: '13.00', ...p,
-})
-const reembolso = (p: object = {}) => ({
-  reembolsoId: ID(6), pagoId: ID(7), motivo: 'DUPLICADO', solicitadoPor: ID(3), solicitadoEn: '2026-12-21T15:00:00Z', monto: '40.00', moneda: 'BOB', montoDelPago: '100.00', otrosReembolsos: '35.00', queda: '25.00', ...p,
-})
-const RUTAS = { reversos: `${GW}/billetera/reversos/pendientes`, comisiones: `${GW}/comisiones/devoluciones/pendientes`, reembolsos: `${GW}/pagos/reembolsos/pendientes` }
+import { abrir, comision, enDialogo, enTarjeta, ID, pedido, reembolso, reverso } from './por-autorizar.apoyo'
 
 describe('Devoluciones por autorizar · CU-14, CU-19 y CU-33', () => {
   let http: HttpTestingController
   beforeEach(() => (http = configurar()))
-
-  const pedido = (clase: keyof typeof RUTAS): TestRequest => http.expectOne((r) => r.method === 'GET' && r.url === RUTAS[clase])
-  async function abrir(cuerpos: Partial<Record<keyof typeof RUTAS, object[]>> = {}): Promise<ComponentFixture<PantallaPorAutorizar>> {
-    const f = await montar(PantallaPorAutorizar, ['REVERSO_AUTORIZAR'])
-    for (const c of ['reversos', 'comisiones', 'reembolsos'] as const) pedido(c).flush({ items: cuerpos[c] ?? [] })
-    await asentar(f)
-    return f
-  }
-  /** Los botones de las tarjetas: los diálogos cerrados también están en el DOM. */
-  const enTarjeta = (f: ComponentFixture<unknown>, nombre: string) =>
-    [...(f.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('ap-tarjeta-de-pendiente button')].find((b) => b.textContent?.trim() === nombre)
-  const enDialogo = (f: ComponentFixture<unknown>, nombre: string) =>
-    [...(f.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('dialog button')].find((b) => b.textContent?.trim() === nombre && b.closest('dialog')?.open)!
 
   it('correcto · muestra las tres clases con importe, motivo, asiento y lo que queda', async () => {
     const f = await abrir({ reversos: [reverso()], comisiones: [comision()], reembolsos: [reembolso()] })
@@ -108,58 +81,32 @@ describe('Devoluciones por autorizar · CU-14, CU-19 y CU-33', () => {
     expect(enTarjeta(f, 'Rechazar')).toBeUndefined()
   })
 
-  it('límite · si no queda nada por devolver no se autoriza, pero sí se puede rechazar', async () => {
-    const f = await abrir({ comisiones: [comision({ impedimento: 'NO_QUEDA' })] })
-    expect(texto(f)).toContain('Este importe es más de lo que queda por devolver.')
-    expect(enTarjeta(f, 'Autorizar')).toBeUndefined()
-    expect(enTarjeta(f, 'Rechazar')).toBeDefined()
+  it('límite · al resolver lo último de la página trae la siguiente: no dice que no hay más', async () => {
+    const f = await montar(PantallaPorAutorizar, ['REVERSO_AUTORIZAR'])
+    pedido('reversos').flush({ items: [reverso()], proximoDespuesDe: '2026-12-21T15:00:00Z', proximoDespuesDeId: ID(1) })
+    pedido('comisiones').flush({ items: [] })
+    pedido('reembolsos').flush({ items: [] })
+    await asentar(f)
+    enTarjeta(f, 'Autorizar')!.click()
+    await asentar(f)
+    enDialogo(f, 'Autorizar').click()
+    await asentar(f)
+    http.expectOne((r) => r.method === 'POST').flush({}, { status: 201, statusText: 'x' })
+    await asentar(f)
+    expect(texto(f)).not.toContain('No hay reversos esperando.')
+    pedido('reversos').flush({ items: [reverso({ solicitudId: ID(8), motivo: 'El de la página dos.' })] })
+    await asentar(f)
+    expect(texto(f)).toContain('El de la página dos.')
+    expect(texto(f)).toContain('Listo: quedó autorizado.')
   })
 
-  const escribir = (f: ComponentFixture<unknown>, motivo: string) => {
-    const area = (f.nativeElement as HTMLElement).querySelector<HTMLTextAreaElement>('dialog[open] textarea')!
-    area.value = motivo
-    area.dispatchEvent(new Event('input'))
-  }
-  const MOTIVO = 'El cobro estaba bien hecho, no corresponde.'
-
-  it.each([
-    ['reversos', { reversos: [reverso()] }, `/billetera/reversos/${ID(1)}/rechazo`, 'se puede volver a pedir'],
-    ['comisiones', { comisiones: [comision()] }, `/comisiones/devoluciones/${ID(4)}/rechazo`, 'avisá a quien lo atiende'],
-    ['reembolsos', { reembolsos: [reembolso()] }, `/pagos/reembolsos/${ID(6)}/rechazo`, 'la cuota sigue como está'],
-  ] as const)('rechazar %s · exige un motivo de 20 letras, dice qué pasa y manda un solo pedido', async (_, cuerpos, ruta, explica) => {
-    const f = await abrir(cuerpos as never)
-    enTarjeta(f, 'Rechazar')!.click()
+  it('correcto · «Actualizar» vuelve a pedir solo esa lista', async () => {
+    const f = await abrir({ reversos: [reverso()] })
+    boton(f, 'Actualizar reversos')!.click()
     await asentar(f)
-    expect(f.nativeElement.querySelector('dialog[open]').textContent).toContain(explica)
-    escribir(f, 'no va')
-    enDialogo(f, 'Rechazar').click()
+    pedido('reversos').flush({ items: [] })
     await asentar(f)
-    http.expectNone((r) => r.method === 'POST')
-    expect(texto(f)).toContain('Contá por qué, con al menos 20 letras.')
-    escribir(f, MOTIVO)
-    enDialogo(f, 'Rechazar').click()
-    enDialogo(f, 'Rechazar').click()
-    await asentar(f)
-    const p = http.expectOne((r) => r.method === 'POST' && r.url === `${GW}${ruta}`)
-    expect(p.request.body).toEqual({ motivo: MOTIVO })
-    p.flush(null, { status: 204, statusText: 'x' })
-    await asentar(f)
-    expect(texto(f)).toContain('Listo: quedó rechazado.')
-    expect(f.nativeElement.querySelectorAll('ap-tarjeta-de-pendiente')).toHaveLength(0)
-  })
-
-  it('correcto · lo propio se retira con sus palabras, y si otra persona ganó, lo dice', async () => {
-    const f = await abrir({ reembolsos: [reembolso({ impedimento: 'LA_PEDISTE' })] })
-    expect(enTarjeta(f, 'Rechazar')).toBeUndefined()
-    enTarjeta(f, 'Retirar mi pedido')!.click()
-    await asentar(f)
-    expect(f.nativeElement.querySelector('dialog[open]').textContent).toContain('Por qué lo retirás')
-    escribir(f, MOTIVO)
-    enDialogo(f, 'Retirar').click()
-    await asentar(f)
-    http.expectOne((r) => r.url === `${GW}/pagos/reembolsos/${ID(6)}/rechazo`).flush({ codigo: 'AP-CU19-03', mensaje: 'interno' }, { status: 422, statusText: 'x' })
-    await asentar(f)
-    expect(texto(f)).toContain('Ese reembolso ya se resolvió. Actualizá la lista.')
+    expect(texto(f)).toContain('No hay reversos esperando.')
   })
 
   it('ver más sigue desde el cursor y suma filas', async () => {

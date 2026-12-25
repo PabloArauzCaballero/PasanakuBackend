@@ -66,6 +66,7 @@ test('rechazar una comisión y un reembolso: pide el motivo y sale un pedido por
     await dialogo.getByLabel('Por qué la rechazás').fill('El importe estaba bien cobrado, no corresponde.')
     await dialogo.getByRole('button', { name: 'Rechazar' }).click()
     await expect(tarjetas).toHaveCount(quedan)
+    await expect(page.locator(':focus')).toHaveText('Listo: quedó rechazado.')
   }
   expect(escritos).toEqual([`/pagos/reembolsos/${ID(21)}/rechazo con clave`, `/comisiones/devoluciones/${ID(11)}/rechazo con clave`])
 })

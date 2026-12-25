@@ -66,7 +66,7 @@ normas: [ASFI Consumidor Financiero, reglas de marca y contracargo, contabilidad
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 1a | Se pide reembolsar más de lo pagado | Rechazo `MONTO_EXCEDE_PAGO`; el acumulado de reembolsos previos también cuenta |
-| 2a | La persona del cargo no lo aprueba | Lo rechaza con su motivo: queda `RECHAZADO`, no se mueve plata, lo que tomaba del pago queda libre y no cambia más (`R-BIL-55`). Se puede pedir otro |
+| 2a | La persona del cargo no lo aprueba | Lo rechaza con su motivo: queda `RECHAZADO`, no se mueve plata, lo que tomaba del pago queda libre y no cambia más (`R-BIL-56`). Se puede pedir otro |
 | 2b | Quien lo pidió se arrepiente | Lo retira mientras está `SOLICITADO`; no cuenta como firma. El de otra persona se contesta como inexistente |
 | 2c | Se aprueba y se rechaza a la vez | Gana uno solo; el otro recibe `AP-CU19-03` |
 | 3a | El beneficiario ya gastó el saldo | El reembolso deja la cuenta en deuda, no en saldo negativo: se crea [[deuda_participante]] y entra a cobranza (`R-BIL-02`) |
@@ -167,7 +167,7 @@ export const ErroresCU19 = {
 ## Restricciones aplicables
 
 `R-BIL-01` · `R-BIL-02` · `R-BIL-06` · `R-BIL-12` · `R-SEG-04` · `R-AUD-01` ·
-`R-AUD-05` · `R-BIL-28` · `R-BIL-29` · `R-BIL-30` · `R-BIL-36` (el aviso de la pasarela es append-only y se cierra una sola vez) · `R-BIL-55` · `R-CON-01`
+`R-AUD-05` · `R-BIL-28` · `R-BIL-29` · `R-BIL-30` · `R-BIL-36` (el aviso de la pasarela es append-only y se cierra una sola vez) · `R-BIL-56` · `R-CON-01`
 
 ## Evidencia que deja
 

@@ -28,7 +28,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 
-/** CU-19 · rechazar o retirar un reembolso pedido (condicion 160, R-BIL-55), con {@code svc_aportes}. */
+/** CU-19 · rechazar o retirar un reembolso pedido (condicion 160, R-BIL-56), con {@code svc_aportes}. */
 class CU19RechazoTest extends BaseDeAportes {
 
     private static final String MOTIVO = "El pago estaba bien hecho: no corresponde devolverlo.";
