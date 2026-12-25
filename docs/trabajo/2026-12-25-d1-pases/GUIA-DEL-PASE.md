@@ -3,11 +3,11 @@
 Para la persona que tiene acceso al servidor y a Coolify. Se sigue de arriba abajo. **Si un paso no da lo que dice «Tiene que
 salir», no seguir**: ir a «Si algo sale mal».
 
-- `test` recibió #1001 y #1132 el 25/12, y a las 21:28 UTC también #1167, el tramo 1 (`fc3963287`). **Que esté fusionado no quiere decir que esté desplegado:** el paso «Qué versión corre hoy TEST» lo averigua, y la guía sirve para los dos casos. **Esta guía es para el pase siguiente**, con lo que `dev` sumó después. Para desplegar #1001 vale su propia
+- `test` recibió #1001 y #1132 el 25/12, y a las 21:28 UTC también #1167, el tramo 1 (`fc3963287`). **Que esté fusionado no quiere decir que esté desplegado:** el paso «Qué versión corre hoy TEST» lo averigua, y la guía sirve para los dos casos. Hay buen indicio de que ya corre: #1183 describe, visto en TEST, un rechazo que solo existe en esa versión. **Esta guía es para el pase siguiente**, con lo que `dev` sumó después. Para desplegar #1001 vale su propia
   guía (`docs/trabajo/2026-12-24-pase-test/GUIA-PASE.md`); las diferencias entre las dos están al final.
 - Se ensayó en Docker, no en el servidor. Lo no ensayado está dicho al final.
 - El respaldo contiene datos personales: no sacarlo del servidor.
-- **Avisar antes**: durante el pase nadie puede usar TEST.
+- **Avisar antes, con día y hora**: durante el pase nadie puede usar TEST. **Puede haber gente probando:** que terminen lo que tengan a medias. Si hubiera que volver atrás, se pierde lo que carguen después del respaldo.
 
 > **TEST BLOQUEADO hasta que entre la rama `-h4` de E2** (la app que acompaña a #1052). #1052 y #1040 entran antes a `dev`, así que `dev` va a quedar por delante de lo que TEST
 > puede recibir. Lo decidió la orquestadora. Que `dev` esté en verde no alcanza para empezar.
@@ -111,6 +111,7 @@ sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registra
 | `e74ddb1b6`, y `true` / `false` / `false` | #1001 desplegado, y #1132 todavía no | Seguir. #1132 no cambia la base |
 | `e0e600dbc`, y `true` / `false` / `false` | #1001 y #1132 desplegados | Seguir |
 | `fc3963287`, y `true` / `true` / `false` | El tramo 1 (#1167) desplegado | Seguir. A esa versión se vuelve si algo falla: el respaldo del paso 4 ya la incluye |
+| Otra más nueva que `fc3963287` | Entró otro PR a `test`, por ejemplo #1183 | **Parar** y avisar: hay que repetir la comparación con el pase y cambiar el commit del paso 4 |
 | Cualquier otra combinación | Un despliegue quedó a medias | **Parar** y avisar: la base y el código no son de la misma versión |
 
 **Que #1001 esté desplegado de verdad.** Solo lee:
@@ -145,6 +146,7 @@ piezas() {
   if git -C "$r" show "$c:servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml" 2>/dev/null | grep -q AP-CU11-25; then
     git -C "$r" grep -q AP-CU11-25 "$c" -- apps/movil/lib && echo "bien   retiro repetido, app (E2, condicion 205)" || { echo "FALTA  retiro repetido, app (E2, condicion 205)"; f=1; }; fi
   mira "evaluador de alarmas (E6, #1164)" docker-compose.coolify.yml '^  alarmas:'
+  mira "pago con saldo sin cadena (#1183, llevado a dev)" servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/clientes/SaldoDeQuienPagaPorHttp.java 'soloLibro=true'
   mira "aviso de version nueva (#1049)" apps/movil/lib/dominio/verificacion_contrato.dart "versionDeContratoCompilada = '2'"
   [ $f = 0 ] && echo SEGUIR || echo "PARAR: no empezar el pase y avisar a la orquestadora"
 }
@@ -941,6 +943,17 @@ Desde acá TEST queda sin servicio.
 
 ```bash
 docker stop $(docker ps -q --filter name='^gateway-')
+```
+
+**Dejar que termine lo que quedó en camino**, con la entrada ya cerrada: un pago recién hecho puede estar esperando al otro servicio. Con las funciones del paso 3:
+
+```bash
+for i in $(seq 20); do P=$(sin_publicar | awk -F'|' '{s+=$2; n++} END {print (n>=15) ? s+0 : "sin leer"}'); echo "pendientes: $P"; [ "$P" = 0 ] && break; sleep 15; done; [ "$P" = 0 ] && echo SEGUIR || echo PARAR
+```
+
+Con `PARAR`, no respaldar todavía: ver qué servicio no baja, con `sin_publicar`, y avisar. Reabrir con `docker start` del gateway si se va a demorar. Después, el respaldo:
+
+```bash
 D=/opt/aportaya/respaldos/antes-del-pase-$(date -u +%Y%m%dT%H%M%SZ).dump; mkdir -p respaldos
 VIEJO=$(cat ultimo-construido); echo "$D $VIEJO" | tee respaldos/pase-en-curso.txt
 docker exec $PG pg_dump -U "$ADMIN" -Fc pasanaku > "$D" && chmod 600 "$D" && ls -lh "$D"
