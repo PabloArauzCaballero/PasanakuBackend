@@ -4,6 +4,7 @@
 library;
 
 import 'errores_de_la_tienda.dart';
+import 'errores_del_retiro_del_grupo.dart';
 
 /// `AP-CU01-03` es uno solo («la cuenta ya existe») y el backend dice en
 /// `detalle.campo` CUÁL dato ya tiene cuenta. Sin esto, un correo repetido se leía
@@ -122,4 +123,5 @@ const Map<String, String> catalogoAparte = {
   ...fallasDeLaBase,
   ...rechazosConPista,
   ...erroresDeLaTienda,
+  ...retiroDelGrupo,
 };

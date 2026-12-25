@@ -35,6 +35,11 @@ final List<RouteBase> _rutasDeOperacion = [
         PantallaTransparencia(grupoId: state.pathParameters['grupoId']!),
   ),
   GoRoute(
+    path: rutaDeRepartos,
+    name: 'pasanaku.repartos',
+    builder: (context, state) => const PantallaLoQueMeCorresponde(),
+  ),
+  GoRoute(
     path: '/pasanaku/mi-estado',
     name: 'pasanaku.miEstado',
     builder: (context, state) => PantallaMiEstadoDeLaSesion(

@@ -9,7 +9,6 @@ import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/intro_de_pantalla.dart';
 import 'package:aportaya_diseno/moviles/hoja_de_confirmacion.dart';
-import 'package:aportaya_diseno/organismos/estado_de_tramite.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_accion.dart';
 import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
@@ -17,7 +16,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 
+import 'aporte/dominio/proveedores_de_obligaciones.dart';
 import 'dominio/cu65_solicitar_retiro.dart';
+import 'impedimento_para_salir.dart';
+import 'retiro_pedido.dart';
 import 'textos.dart';
 import 'textos_de_tramites_del_grupo.dart';
 
@@ -46,11 +48,15 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
     super.dispose();
   }
 
-  String _textoPosicion(String posicion) => switch (posicion) {
-    'ACREEDORA' => TextosPasanaku.posicionAcreedora,
-    'DEUDORA' => TextosPasanaku.posicionDeudora,
-    _ => TextosPasanaku.posicionNeutra,
-  };
+  bool get _conParticipacion => widget.participanteId.isNotEmpty;
+
+  /// Vuelve al formulario, con el motivo que ya escribió, si el servidor ya no ve deuda.
+  void _volverAPedirlo() {
+    if (_conParticipacion) {
+      ref.invalidate(obligacionesAbiertasProvider(widget.participanteId));
+    }
+    ref.invalidate(solicitarRetiroProvider);
+  }
 
   /// Retirarse no se deshace: la hoja repite la consecuencia antes de enviar.
   void _confirmar() => HojaDeConfirmacion.mostrar<void>(
@@ -82,6 +88,13 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
   Widget build(BuildContext context) {
     final estado = ref.watch(solicitarRetiroProvider);
     final resultado = estado.value;
+    final abiertas = _conParticipacion
+        ? ref.watch(obligacionesAbiertasProvider(widget.participanteId))
+        : null;
+    // Si no se pudieron leer las cuotas se deja pedir: quien decide es el servidor.
+    final impedimento =
+        Impedimento.delRechazo(estado.error) ??
+        Impedimento.deLasCuotas(abiertas?.value);
     final motivoCorto = _motivo.text.trim().length < 10;
     return Scaffold(
       // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
@@ -94,19 +107,24 @@ class _PantallaRetiroState extends ConsumerState<PantallaRetiro> {
           top: false,
           bottom: resultado != null,
           child: resultado != null
-              ? Padding(
-                  padding: const EdgeInsets.all(Espacio.s4),
-                  child: EstadoDeTramite(
-                    icono: resultado.posicion.name == 'DEUDORA'
-                        ? IconosDeMarca.estadoAviso
-                        : IconosDeMarca.verificada,
-                    tono: resultado.posicion.name == 'DEUDORA'
-                        ? Tono.aviso
-                        : Tono.ok,
-                    titulo: TextosDeTramitesDelGrupo.posicionDeRetiro(
-                      resultado.posicion.name,
+              ? RetiroPedido(posicion: resultado.posicion.name)
+              : impedimento != null
+              ? CuerpoConPie(
+                  relleno: const EdgeInsets.all(Espacio.s4),
+                  cuerpo: [
+                    ImpedimentoParaSalir(
+                      impedimento: impedimento,
+                      grupoId: widget.grupoId,
+                      participanteId: widget.participanteId,
                     ),
-                    detalle: _textoPosicion(resultado.posicion.name),
+                  ],
+                  pie: BarraDeAccion(
+                    hijo: Boton(
+                      texto: TextosDeTramitesDelGrupo.volverAPedirlo,
+                      expandido: true,
+                      cargando: abiertas?.isLoading ?? false,
+                      onPressed: _volverAPedirlo,
+                    ),
                   ),
                 )
               // UX-M-14: con texto > 1,3× el pie entra al desplazamiento. Antes el

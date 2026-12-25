@@ -18,6 +18,8 @@ import 'pantalla_mi_puntaje.dart';
 import 'pantalla_pedir_cupo.dart';
 import 'pantalla_reclamo.dart';
 import 'pantalla_retiro.dart';
+import 'reparto/dominio/lo_que_me_corresponde.dart' show rutaDeRepartos;
+import 'reparto/pantalla_lo_que_me_corresponde.dart';
 import 'pantalla_transparencia.dart';
 import 'pantalla_traspaso.dart';
 import 'pantalla_escanear.dart';
