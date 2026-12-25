@@ -7,6 +7,7 @@ import bo.aportaya.conversaciones.aplicacion.tiempo_real.DifusionEnVivo;
 import bo.aportaya.conversaciones.aplicacion.tiempo_real.EventoEnVivo;
 import bo.aportaya.conversaciones.aplicacion.tiempo_real.FueraDelFeed;
 import bo.aportaya.conversaciones.dominio.Lado;
+import bo.aportaya.conversaciones.dominio.tiempo_real.AmbitoDeBoleto;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.time.Duration;
@@ -79,7 +80,9 @@ public class SocketsEnVivo implements DifusionEnVivo {
     @Override
     public void alPublicarse(UUID conversacionId, long version, UUID clienteId, UUID socioId) {
         for (ConexionEnVivo conexion : abiertas) {
-            if (conexion.autenticada() && conexion.candidata(conversacionId, clienteId, socioId)) {
+            if (conexion.autenticada()
+                    && conexion.ambito() == AmbitoDeBoleto.CHAT
+                    && conexion.candidata(conversacionId, clienteId, socioId)) {
                 entregar(conexion, conversacionId, version);
             }
         }
@@ -167,6 +170,10 @@ public class SocketsEnVivo implements DifusionEnVivo {
 
     /** Revalidacion periodica del acceso: lo que se perdio deja de seguirse (y sin nada, 4403). */
     void revisarAcceso(ConexionEnVivo conexion) {
+        if (conexion.ambito() != AmbitoDeBoleto.CHAT) {
+            // Soporte: el aviso no lleva contenido y el permiso se valida en cada lectura REST (ADR-075 §3).
+            return;
+        }
         autorizacion.sociosVigentes(conexion.usuarioId()).ifPresent(conexion::socios);
         for (UUID conversacionId : conexion.seguidas()) {
             AutorizacionEnVivo.Veredicto acceso = autorizacion.consultar(conexion.usuarioId(), conversacionId);

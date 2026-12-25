@@ -225,6 +225,19 @@ public class ReversoRepositorio {
                 .orElse(false));
     }
 
+    /** ¿La plata salio de la billetera de un fondo de garantia? Lectura de sistema: esa billetera no es de una persona. */
+    public boolean salioDelFondo(DSLContext dsl, UUID transaccionId) {
+        return Datos.comoSistema(dsl, () -> dsl.fetchOne(
+                        """
+                        SELECT EXISTS (SELECT 1 FROM nucleo_financiero.movimiento_billetera m
+                                         JOIN nucleo_financiero.cuenta_billetera c ON c.id = m.cuenta_billetera_id
+                                        WHERE m.transaccion_id = ? AND m.sentido = 'DEBITO'
+                                          AND c.tipo IN ('FONDO_GRUPO', 'FONDO_GARANTIA')) AS salio
+                        """,
+                        transaccionId)
+                .get("salio", Boolean.class));
+    }
+
     public UUID registrar(
             DSLContext dsl,
             UUID originalId,
@@ -280,6 +293,11 @@ public class ReversoRepositorio {
         /** Solo se reversa lo aplicado: lo rechazado o ya reversado no tiene efecto que deshacer. */
         public boolean esReversable() {
             return "APLICADA".equals(estado);
+        }
+
+        /** La devolucion que hace CU-19 (la del fondo al cerrar el grupo tiene otro origen). */
+        public boolean esReembolsoDeUnAporte() {
+            return "DEVOLUCION".equals(tipo) && "OBLIGACION_APORTE".equals(origenTipo);
         }
     }
 

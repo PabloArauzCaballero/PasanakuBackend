@@ -169,10 +169,16 @@ class CU24LibroDeAsientosTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("rechaza · quien no tiene el permiso del libro, aunque lea la bitácora: 403 y sin rastro")
+    @DisplayName("rechaza · quien no tiene el permiso del libro, aunque lea la bitácora o tenga el cargo: 403 y sin rastro")
     void soloOperadores() {
+        assertThat(pedirComo(auditor, "CONTADOR", "/contabilidad/asientos?limite=1", "CONTABILIDAD_LIBRO_LEER")
+                        .estado())
+                .isEqualTo(200);
+        assertThat(pedirComo(persona, "CONTADOR", "/contabilidad/asientos?limite=1", "CONTABILIDAD")
+                        .estado())
+                .isEqualTo(403);
         assertThat(pedirComo(
-                                auditor,
+                                persona,
                                 "BACKOFFICE",
                                 "/contabilidad/asientos?limite=1",
                                 "SYSTEMS_ADMIN",

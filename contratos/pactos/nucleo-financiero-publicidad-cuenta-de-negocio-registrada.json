@@ -1,0 +1,36 @@
+{
+ "productor": "nucleo-financiero",
+ "consumidor": "publicidad",
+ "version": 1,
+ "descripcion": "Se registró la cuenta bancaria que recibe la plata de un negocio (CU-149). Publicidad le suma quiénes manejan su caja y publica publicidad.cuenta_de_negocio_cambiada. Productor: CU149CuentaDelNegocioDeSocio por su outbox (E1). Consumidor: ConsumidorDeCuentasDeNegocioKafka, probado por CU149AvisoDeCuentaCambiadaTest desde este archivo.",
+ "topico": "aportaya.nucleo_financiero.cuenta_de_negocio_registrada",
+ "tipo": "nucleo_financiero.cuenta_de_negocio_registrada",
+ "agregado": "instrumento_fondeo",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "socioComercialId": "uuid del negocio",
+  "instrumentoId": "uuid de la cuenta registrada",
+  "registradaPor": "uuid de quien la registró: del negocio o un operador",
+  "motivo": "ALTA si el negocio no tenía otra | CAMBIO"
+ },
+ "camposOpcionales": {},
+ "consumidorExige": [
+  "socioComercialId",
+  "instrumentoId",
+  "motivo"
+ ],
+ "ejemplo": {
+  "socioComercialId": "f1000000-0000-4000-8000-000000000001",
+  "instrumentoId": "f1000000-0000-4000-8000-000000000002",
+  "registradaPor": "f1000000-0000-4000-8000-000000000003",
+  "motivo": "CAMBIO"
+ },
+ "garantias": [
+  "ni el número de cuenta ni el titular viajan en el evento",
+  "sale con el registro, en la misma transacción"
+ ]
+}

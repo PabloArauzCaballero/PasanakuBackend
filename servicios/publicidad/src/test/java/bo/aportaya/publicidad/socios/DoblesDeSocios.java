@@ -101,8 +101,11 @@ final class DoblesDeSocios {
 
         @Override
         public byte[] leer(String claveObjeto) {
-            if (caido || !objetos.containsKey(claveObjeto)) {
-                throw new AlmacenNoDisponible("almacen de prueba sin el objeto", null);
+            if (caido) {
+                throw new AlmacenNoDisponible("almacen de prueba caido", null);
+            }
+            if (!objetos.containsKey(claveObjeto)) {
+                throw new ArchivoInexistente(null);
             }
             return objetos.get(claveObjeto).clone();
         }

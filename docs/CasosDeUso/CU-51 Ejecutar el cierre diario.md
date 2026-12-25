@@ -112,7 +112,7 @@ totales viajan como cadena **sin moneda**: la tabla no la modela y no se supone 
 carril).
 
 **Cerrar desde el backoffice (carril A · H8).** `POST /contabilidad/cierres-diarios`
-(`ejecutarCierreDiario`, rol `CONTABILIDAD`, `Idempotency-Key`) recibe solo la fecha. Las cifras las
+(`ejecutarCierreDiario`, permiso `CIERRE_DIARIO_EJECUTAR`, `Idempotency-Key`) recibe solo la fecha. Las cifras las
 informa `aportes` por `GET /aportes/recaudo-diario` (pagos `ACREDITADO` con acreditación en el día de
 `America/La_Paz`; conciliado = los que tienen conciliación `CONCILIADO_*`; excepciones = las no
 `RESUELTA` de esos pagos, por valor absoluto), preguntado con el token de quien cierra y **fuera** de la

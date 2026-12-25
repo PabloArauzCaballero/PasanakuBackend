@@ -11,6 +11,7 @@ export const textosPublicidad = {
     'AP-CU112-01': 'Esta pieza ya fue revisada por otra persona. Actualizá la cola.',
     'AP-CU112-02': 'El rechazo exige un motivo escrito.',
     'AP-CU112-03': 'Quien subió esta pieza no puede moderarla. La tiene que revisar otra persona.',
+    'AP-CU112-06': 'La pieza cambió mientras la revisabas y no se guardó tu decisión. Leé la versión nueva antes de decidir.',
   } as Readonly<Record<string, string>>,
   anunciantes: {
     titulo: 'Anunciantes',

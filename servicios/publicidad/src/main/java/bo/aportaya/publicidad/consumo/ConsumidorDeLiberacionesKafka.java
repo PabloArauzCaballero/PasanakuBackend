@@ -68,7 +68,7 @@ public class ConsumidorDeLiberacionesKafka {
             if (!consumidos.registrar(dsl, eventoId, CONSUMIDOR)) {
                 return false; // ya procesado
             }
-            return cu139.alLiberarseLaRetencion(dsl, compraId, retencionId);
+            return cu139.alLiberarseLaRetencion(dsl, compraId, retencionId, sistema);
         }));
         BITACORA.info("retencion_liberada {} compra {} -> {}", eventoId, compraId, cerro);
         return Boolean.TRUE.equals(cerro);

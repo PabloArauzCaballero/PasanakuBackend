@@ -1,5 +1,6 @@
 package bo.aportaya.conversaciones.web.tiempo_real;
 
+import bo.aportaya.conversaciones.dominio.tiempo_real.AmbitoDeBoleto;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
@@ -63,6 +64,7 @@ final class ConexionEnVivo {
     private final AtomicInteger numeroDePing = new AtomicInteger();
 
     private volatile UUID usuarioId;
+    private volatile AmbitoDeBoleto ambito = AmbitoDeBoleto.CHAT;
     private volatile UUID sesionId;
     private volatile List<UUID> socios = List.of();
 
@@ -92,6 +94,15 @@ final class ConexionEnVivo {
         this.sesionId = sesion;
         this.socios = List.copyOf(sociosQueAtiende);
         this.usuarioId = usuario;
+    }
+
+    /** Se fija antes de autenticar: desde el primer aviso, la conexion recibe solo lo de su ambito (ADR-075). */
+    void ambito(AmbitoDeBoleto deQue) {
+        this.ambito = deQue;
+    }
+
+    AmbitoDeBoleto ambito() {
+        return ambito;
     }
 
     UUID usuarioId() {

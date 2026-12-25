@@ -22,12 +22,15 @@ import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
+import bo.aportaya.plataforma.pruebas.web.SesionDeCargo;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -177,15 +180,26 @@ class BilleteraControllerWebTest {
             verifyNoInteractions(recargas);
         }
 
+        @ParameterizedTest(name = "403: {0} no acredita una recarga")
+        @ValueSource(strings = {"CONTABILIDAD", "ADMIN_PLATAFORMA", "SUPER_ADMIN", "AUDITOR_INTERNO"})
+        @DisplayName("quien concilia la custodia no acredita lo que despues concilia")
+        void otrosCargosNoAcreditan(String cargo) throws Exception {
+            mvc.perform(post("/billetera/recargas/{id}/acreditacion", TRANSACCION)
+                            .with(SesionDeCargo.de(cargo))
+                            .header("Idempotency-Key", CLAVE))
+                    .andExpect(status().isForbidden());
+            verifyNoInteractions(recargas);
+        }
+
         @Test
-        @DisplayName("con el rol de tesoreria, acreditar pasa: confirma que la plata llego")
+        @DisplayName("con lo que la siembra le da a TESORERIA, acreditar pasa: confirma que la plata llego")
         void acreditarConTesoreria() throws Exception {
             // H3.S2.M3: tesoreria fuerza la consulta al banco; el banco decide si se acredita.
             when(recargas.forzarConsulta(any(), any()))
                     .thenReturn(new CU10RecargarSaldo.SalidaAcreditacion(TRANSACCION, TRANSACCION, bob("200.00")));
 
             mvc.perform(post("/billetera/recargas/{id}/acreditacion", TRANSACCION)
-                            .with(Sesiones.como("BACKOFFICE", "TESORERIA"))
+                            .with(SesionDeCargo.de("TESORERIA"))
                             .header("Idempotency-Key", CLAVE))
                     .andExpect(status().isOk());
             verify(recargas).forzarConsulta(any(), any());

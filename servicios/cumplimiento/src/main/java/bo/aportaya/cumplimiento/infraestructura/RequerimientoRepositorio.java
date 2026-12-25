@@ -38,7 +38,8 @@ public class RequerimientoRepositorio {
             OffsetDateTime plazoRespuesta,
             String alcance,
             String documentoUrl,
-            String hashDocumento) {
+            String hashDocumento,
+            UUID registradoPor) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("cumplimiento", "requerimiento_autoridad")))
@@ -52,30 +53,56 @@ public class RequerimientoRepositorio {
                 .set(DSL.field("documento_url", String.class), documentoUrl)
                 .set(DSL.field("hash_documento", String.class), hashDocumento)
                 .set(DSL.field("estado", String.class), "RECIBIDO")
+                .set(DSL.field("registrado_por", UUID.class), registradoPor)
                 .execute();
         return id;
     }
 
     public boolean anotarBloqueo(DSLContext dsl, UUID requerimientoId, UUID bloqueoSaldoId) {
-        return dsl.update(DSL.table(DSL.name("cumplimiento", "requerimiento_autoridad")))
-                        .set(DSL.field("bloqueo_saldo_id", UUID.class), bloqueoSaldoId)
-                        .set(DSL.field("estado", String.class), "EN_PROCESO")
-                        .where(DSL.field("id", UUID.class).eq(requerimientoId))
-                        .execute()
+        // Un oficio ya respondido o archivado no vuelve a abrirse por anotarle su bloqueo.
+        return dsl.execute(
+                        """
+                        UPDATE cumplimiento.requerimiento_autoridad
+                           SET bloqueo_saldo_id = ?,
+                               estado = CASE WHEN estado IN ('RESPONDIDO', 'ARCHIVADO') THEN estado ELSE 'EN_PROCESO' END
+                         WHERE id = ?
+                        """,
+                        bloqueoSaldoId,
+                        requerimientoId)
                 == 1;
     }
 
-    public boolean responder(
-            DSLContext dsl, UUID requerimientoId, UUID respondidoPor, String respuestaUrl, OffsetDateTime ahora) {
-        return dsl.update(DSL.table(DSL.name("cumplimiento", "requerimiento_autoridad")))
-                        .set(DSL.field("estado", String.class), "RESPONDIDO")
-                        .set(DSL.field("respondido_por", UUID.class), respondidoPor)
-                        .set(DSL.field("respuesta_url", String.class), respuestaUrl)
-                        .set(DSL.field("respondido_en", OffsetDateTime.class), ahora)
-                        .where(DSL.field("id", UUID.class)
-                                .eq(requerimientoId)
-                                .and(DSL.field("estado", String.class).in("RECIBIDO", "EN_PROCESO")))
-                        .execute()
+    /** Deja la respuesta lista para que otra persona la apruebe. Prepararla de nuevo reemplaza la anterior y su firma. */
+    public boolean preparar(
+            DSLContext dsl, UUID requerimientoId, UUID quien, String respuestaUrl, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        UPDATE cumplimiento.requerimiento_autoridad
+                           SET estado = 'EN_PROCESO', respuesta_url = ?, preparada_por = ?, preparada_en = ?::timestamptz
+                         WHERE id = ? AND estado NOT IN ('RESPONDIDO', 'ARCHIVADO')
+                        """,
+                        respuestaUrl,
+                        quien,
+                        ahora,
+                        requerimientoId)
+                == 1;
+    }
+
+    /** La respuesta sale: solo si sigue siendo la que vio quien aprueba y no la preparo esa misma persona (R-UIF-15). */
+    public boolean aprobar(
+            DSLContext dsl, UUID requerimientoId, UUID quien, String respuestaUrl, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        UPDATE cumplimiento.requerimiento_autoridad
+                           SET estado = 'RESPONDIDO', respondido_por = ?, respondido_en = ?::timestamptz
+                         WHERE id = ? AND estado NOT IN ('RESPONDIDO', 'ARCHIVADO')
+                           AND respuesta_url = ? AND preparada_por <> ?
+                        """,
+                        quien,
+                        ahora,
+                        requerimientoId,
+                        respuestaUrl,
+                        quien)
                 == 1;
     }
 

@@ -408,6 +408,8 @@ package "Datos Personales y Soporte" {
     - resueltoEn: DateTime
     - causaRaiz: String
     - accionesCorrectivas: String
+    - origenEvento: String
+    - origenId: UUID
     --
     + declarar()
     + cerrar(postMortemUrl)
@@ -892,6 +894,8 @@ entity "incidente_operativo" as incop {
   resuelto_en : TIMESTAMPTZ <<NULL>>
   causa_raiz : TEXT <<NULL>>
   acciones_correctivas : TEXT <<NULL>>
+  origen_evento : VARCHAR(80) <<NULL>>
+  origen_id : UUID <<NULL>>
 }
 
 entity "disponibilidad_servicio_dia" as dispdia {

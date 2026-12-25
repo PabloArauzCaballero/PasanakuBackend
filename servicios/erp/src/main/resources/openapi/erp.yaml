@@ -23,6 +23,7 @@
 #   AP-CU100-09  CIERRE_DESPLAZADO            · R-CTB-17: otro cierre del mismo periodo se adelanto
 #   AP-CU100-10  ASIENTOS_SIN_PERIODO         · el libro tiene asientos que ningun periodo contiene: falta abrir uno
 #   AP-CU100-11  PERIODO_SIN_TERMINAR         · R-CTB-17: el mes se cierra despues de su ultimo dia
+#   AP-CU100-12  SALDOS_DISTINTOS_DEL_MAYOR   · R-CTB-22: una cuenta tiene un saldo distinto del que da el libro
 #
 # CU-101 · Presupuestar por centro de costo
 #   AP-CU101-01  CENTRO_COSTO_INEXISTENTE     · el centro no existe o esta inactivo
@@ -113,7 +114,7 @@
 openapi: 3.1.0
 info:
   title: erp
-  version: 1.2.0
+  version: 1.3.0
   description: >-
     Servicio erp. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -983,7 +984,7 @@ paths:
       operationId: generarEstadoFinanciero
       summary: CU-106 · Genera el balance o el estado de resultados del mes
       description: >-
-        Exige CONTABILIDAD_ERP_REPORTES. Con el mes abierto sale provisorio; cerrado, el definitivo, que es uno solo. El
+        Exige CONTABILIDAD_ERP_ESTADOS_GENERAR; descargar uno ya generado exige CONTABILIDAD_ERP_REPORTES. Con el mes abierto sale provisorio; cerrado, el definitivo, que es uno solo. El
         provisorio no se toca ni impide el definitivo, y el documento sellado dice cual es.
       parameters:
         - $ref: '#/components/parameters/PeriodoId'

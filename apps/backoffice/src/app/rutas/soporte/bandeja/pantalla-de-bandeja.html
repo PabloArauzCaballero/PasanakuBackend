@@ -1,0 +1,67 @@
+<section class="pantalla">
+  <ap-cabecera-de-pagina [eyebrow]="eyebrow" [titulo]="t.titulo" [descripcion]="t.proposito" />
+
+  <div class="vistas">
+    <ap-pestanas etiqueta="Qué tickets ver" estilo="segmentada" [pestanas]="vistas" [elegida]="consulta().asignacion" (elegidaChange)="cambiar('vista', $event)" />
+    @if (yo(); as o) {
+      <ap-mi-alias [alias]="o.alias" [guardando]="guardandoAlias()" [fallo]="falloDeAlias()" (guardado)="guardarAlias($event)" />
+    }
+  </div>
+
+  <div class="filtros" role="group" aria-label="Filtros de tickets">
+    @for (s of selectores(); track s.nombre) {
+      <ap-lista-de-opciones [compacta]="true" [etiqueta]="s.etiqueta" [opciones]="s.opciones" [valor]="s.valor" [textoVacio]="s.textoTodos ?? 'Todos'" [tooltip]="s.ayuda" (valorChange)="cambiar(s.nombre, $event)" />
+    }
+    @if (conFiltros()) { <ap-boton variante="fantasma" tamano="sm" (pulsado)="limpiar()">Limpiar filtros</ap-boton> }
+  </div>
+
+  <div class="novedades" role="status">
+    @if (hayNovedades()) {
+      <span>{{ t.hayNovedades }}</span>
+      <ap-boton tamano="sm" (pulsado)="actualizar()">{{ t.actualizar }}</ap-boton>
+    }
+  </div>
+
+  <div [id]="'panel-' + consulta().asignacion" role="tabpanel" [attr.aria-labelledby]="'pestana-' + consulta().asignacion">
+    @switch (bandeja.carga().tipo) {
+      @case ('cargando') { <ap-esqueleto forma="filas" [lineas]="5" etiqueta="Cargando tickets" /> }
+      @case ('error') {
+        @let c = bandeja.carga();
+        @if (c.tipo === 'error') { <ap-estado-de-error titulo="No pudimos cargar los tickets." [mensaje]="c.error.mensaje" [trazaId]="c.error.trazaId" (reintentar)="bandeja.recargar()" /> }
+      }
+      @default {
+        @if (bandeja.filas().length === 0) {
+          @if (conFiltros()) {
+            <ap-estado-vacio motivo="porFiltro" [titulo]="t.porFiltro" accionPropia="Limpiar filtros" (actuar)="limpiar()" />
+          } @else {
+            <ap-estado-vacio [titulo]="vacio()[0]" [explicacion]="vacio()[1]" />
+          }
+        } @else {
+          <ul class="lista" aria-label="Tickets, lo que vence antes primero">
+            @for (f of bandeja.filas(); track f.ticketId) {
+              <li>
+                <a class="fila" [routerLink]="['/soporte/tickets', f.ticketId]">
+                  <span class="quien">
+                    <span class="asunto">{{ f.asunto }}</span>
+                    <span class="detalle">{{ f.codigo }} · {{ categoria(f) }} · {{ f.operador ? 'Lo atiende ' + f.operador.alias : 'Sin tomar' }}</span>
+                  </span>
+                  <span class="chips">
+                    @if (f.noLeidos > 0) { <ap-chip-estado tono="info" icono="mensaje">{{ f.noLeidos }} sin leer</ap-chip-estado> }
+                    @if (f.estado !== 'ABIERTO') { <ap-chip-estado [tono]="estado(f).tono">{{ estado(f).texto }}</ap-chip-estado> }
+                    <ap-chip-estado [tono]="prioridad(f).tono" icono="bandera">{{ prioridad(f).texto }}</ap-chip-estado>
+                    <ap-vencimiento [ticket]="f" [ahora]="ahora()" />
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+          <div class="mas">
+            @if (bandeja.hayMas()) { <ap-boton [cargando]="bandeja.cargandoMas()" (pulsado)="bandeja.cargarMas()">{{ t.cargarMas }}</ap-boton> }
+          </div>
+        }
+        @if (bandeja.errorDeMas(); as e) { <p class="error" role="alert">{{ e.mensaje }}</p> }
+      }
+    }
+  </div>
+  <p class="pie">{{ t.propios }}</p>
+</section>

@@ -1,5 +1,6 @@
 package bo.aportaya.conversaciones.infraestructura.tiempo_real;
 
+import bo.aportaya.conversaciones.dominio.tiempo_real.AmbitoDeBoleto;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -15,11 +16,18 @@ public class BoletoRepositorio {
     private static final org.jooq.Table<Record> BOLETO = DSL.table(DSL.name("conversaciones", "boleto_tiempo_real"));
 
     public void emitir(
-            DSLContext dsl, UUID usuarioId, UUID sesionId, String hash, OffsetDateTime emitido, OffsetDateTime vence) {
+            DSLContext dsl,
+            UUID usuarioId,
+            UUID sesionId,
+            AmbitoDeBoleto ambito,
+            String hash,
+            OffsetDateTime emitido,
+            OffsetDateTime vence) {
         dsl.insertInto(BOLETO)
                 .set(DSL.field("id", UUID.class), UUID.randomUUID())
                 .set(DSL.field("usuario_id", UUID.class), usuarioId)
                 .set(DSL.field("sesion_id", UUID.class), sesionId)
+                .set(DSL.field("ambito", String.class), ambito.name())
                 .set(DSL.field("hash_boleto", String.class), hash)
                 .set(DSL.field("emitido_en", OffsetDateTime.class), emitido)
                 .set(DSL.field("vence_en", OffsetDateTime.class), vence)
@@ -53,11 +61,17 @@ public class BoletoRepositorio {
                 .where(DSL.field("hash_boleto", String.class).eq(hash))
                 .and(DSL.field("consumido_en").isNull())
                 .and(DSL.field("vence_en", OffsetDateTime.class).gt(ahora))
-                .returning(DSL.field("usuario_id", UUID.class), DSL.field("sesion_id", UUID.class))
+                .returning(
+                        DSL.field("usuario_id", UUID.class),
+                        DSL.field("sesion_id", UUID.class),
+                        DSL.field("ambito", String.class))
                 .fetchOne();
         return Optional.ofNullable(fila)
-                .map(f -> new Titular(f.get("usuario_id", UUID.class), f.get("sesion_id", UUID.class)));
+                .map(f -> new Titular(
+                        f.get("usuario_id", UUID.class),
+                        f.get("sesion_id", UUID.class),
+                        AmbitoDeBoleto.de(f.get("ambito", String.class))));
     }
 
-    public record Titular(UUID usuarioId, UUID sesionId) {}
+    public record Titular(UUID usuarioId, UUID sesionId, AmbitoDeBoleto ambito) {}
 }

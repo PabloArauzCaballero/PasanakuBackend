@@ -637,7 +637,7 @@
       },
       {
         "id": "conciliar-custodia",
-        "actor": "TESORERIA",
+        "actor": "CONTABILIDAD",
         "servicio": "nucleo-financiero",
         "operacion": "conciliarCustodia",
         "operacionId": "nucleo-financiero-conciliarCustodia",

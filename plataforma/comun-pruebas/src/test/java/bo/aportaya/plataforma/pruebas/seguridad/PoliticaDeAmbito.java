@@ -110,9 +110,9 @@ final class PoliticaDeAmbito {
                     "consultarSiCompartenGrupo",
                     Ambito.control(
                             "servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/ConsultarDetalleDelGrupo.java",
-                            "esIntegrante\\(dsl, grupoId, ctx.usuarioId\\(\\)\\)",
-                            "perfil del integrante (2026-10-21): solo si o no, y solo si quien pregunta (el token) es"
-                                    + " integrante; no dice estado ni cupo del otro")),
+                            "cumple\\(dsl, FIRMO_Y_ESTA, grupoId, ctx.usuarioId\\(\\)\\)",
+                            "perfil del integrante (2026-10-21): solo si o no, y solo si quien pregunta (el token) y"
+                                    + " el otro estan y firmaron; no dice estado ni cupo del otro")),
             Map.entry(
                     "consultarContactoEnGrupo",
                     Ambito.control(

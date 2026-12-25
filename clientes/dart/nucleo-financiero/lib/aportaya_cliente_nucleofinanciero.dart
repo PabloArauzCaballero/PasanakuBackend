@@ -82,6 +82,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/movimiento_billetera
 export 'package:aportaya_cliente_nucleofinanciero/src/model/movimiento_contable.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/movimiento_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/negocio_del_qr.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/operacion_confirmada.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/operacion_contable.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/operacion_cruzada.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/operacion_del_asiento.dart';
@@ -95,6 +96,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_conciliaci
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_mis_retiros.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_movimientos_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_movimientos_por_revisar.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_operaciones_confirmadas.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_repartos.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_pendientes.dart';

@@ -33,7 +33,12 @@ export const ENTRADA_DE_CUMPLIMIENTO: Entrada = {
       icono: 'candado',
       grupo: [cum('bloqueos', 'Bloqueos de autoridad', 'candado'), cum('descargos', 'Descargos por resolver', 'balanza'), cum('apelaciones', 'Apelaciones por resolver', 'balanza'), cum('descargos/sin-aviso', 'Expedientes sin aviso', 'campana')],
     },
-    cum('uif/reportes', 'Reportes a la UIF', 'enviar'),
+    {
+      ruta: '/cumplimiento/uif/reportes',
+      texto: 'Reportes y formularios',
+      icono: 'enviar',
+      grupo: [cum('uif/reportes', 'Reportes a la UIF', 'enviar'), cum('uif/operaciones', 'Formularios de operaciones', 'documento')],
+    },
     cum('uif/requerimientos', 'Requerimientos de autoridad', 'balanza'),
     cum('actas', 'Actas de comité', 'documento'),
     {

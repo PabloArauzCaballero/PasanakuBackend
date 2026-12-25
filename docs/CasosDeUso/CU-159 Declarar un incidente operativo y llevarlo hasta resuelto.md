@@ -37,6 +37,14 @@ normas: [Regla 91.2 — invariantes en la base; regla 96.3 — transiciones ató
 4. Al pasar a `POST_MORTEM` se exige la causa raíz; las acciones correctivas son opcionales.
 5. Al pasar a `RESUELTO` se fija `resuelto_en`.
 
+### Lo que detecta el sistema solo
+
+Cinco hechos abren su incidente sin que nadie lo declare: una cadena de transparencia rota, un sorteo que no
+verifica, un extracto descuadrado, una discrepancia con el proveedor de pagos y una liquidación que no cuadra
+con el libro. Queda guardado qué lo abrió y sobre qué registro, nunca importes. Mientras siga sin resolver, el
+mismo hecho no abre otro (`R-AUD-17`); si vuelve después de resuelto, sí. Las alarmas ALR-21, 22 y 23 suenan
+mientras quede alguno abierto.
+
 ## Flujos alternativos
 
 | # | Situación | Resultado |
@@ -143,6 +151,14 @@ Entonces responde 422 CAUSA_RAIZ_REQUERIDA
 Dado un identificador que no corresponde a ningún incidente
 Cuando se pide avanzarlo
 Entonces responde 404 INCIDENTE_INEXISTENTE
+
+Dado un hecho grave detectado por el sistema
+Cuando llega su aviso
+Entonces hay un incidente en DETECTADO con su registro y su rastro, y la alarma lo cuenta hasta que se resuelve
+
+Dado un incidente ya resuelto
+Cuando el mismo hecho vuelve a pasar
+Entonces abre otro: no estaba arreglado
 ```
 
 ## Ver también

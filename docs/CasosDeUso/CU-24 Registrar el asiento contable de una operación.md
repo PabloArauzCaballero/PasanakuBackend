@@ -32,9 +32,10 @@ normas: [Ley 393 (libros y conservación), plan de cuentas, NIIF]
    [[asiento_contable]] con `origen_tipo` / `origen_id` apuntando al hecho, y sus
    [[movimiento_contable]].
 3. Un trigger valida `SUM(debe) = SUM(haber)` al confirmar el asiento (`R-AUD-05`), **en una sola moneda**: cada cuenta y cada movimiento llevan su moneda, un movimiento es de la moneda de su cuenta (`R-CTB-10`) y un asiento no mezcla monedas (`R-AUD-12`). Sin un tipo de cambio registrado con su fecha no se suman BOB con USD: una operación en dos monedas son dos asientos. Cada movimiento va al debe o al haber, nunca a los dos, y nunca es negativo (`R-AUD-13`); las líneas entran en la misma transacción que crea el asiento, y un asiento en firme no recibe líneas nuevas ni queda con menos de dos (`R-AUD-14`, `R-AUD-05`).
-4. El saldo de cada [[cuenta_contable]] tocada se sincroniza **desde el libro, por
-   trigger** (`R-CTB-09`): la aplicación no lo escribe, igual que no escribe el de
-   billetera. Se emite `evento_dominio` en la misma transacción.
+4. El saldo de cada [[cuenta_contable]] tocada avanza con cada línea, **por trigger**
+   (`R-CTB-09`, `R-CTB-22`): la aplicación no lo escribe ni tiene permiso para hacerlo. Es
+   una copia para mirar: **ningún caso de uso decide con él**, todos suman el mayor. Se
+   emite `evento_dominio` en la misma transacción.
 5. El asiento entra al [[cierre_diario]] de su fecha ([[CU-51 Ejecutar el cierre diario]]).
 
 ## Flujos alternativos
@@ -50,6 +51,11 @@ normas: [Ley 393 (libros y conservación), plan de cuentas, NIIF]
 
 - El mayor refleja exactamente la posición de dinero del sistema.
 - La suma de saldos de billetera reconcilia contra las cuentas del mayor.
+
+**El saldo guardado contra el mayor (`R-CTB-22`).** Todos los días se comparan todas las
+cuentas en una sola lectura y queda una fila en [[control_saldo_contable]], aunque no haya
+diferencias. El control no corrige: una diferencia la mira Contabilidad, y mientras exista
+la base no deja cerrar el mes ([[CU-100 Abrir y cerrar el período contable]]).
 
 ## Contrato · `openapi/nucleo-financiero.yaml`
 
@@ -137,7 +143,7 @@ las ventas de otro tipo, que no tienen cuenta definida. La plata de la empresa n
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-AUD-11` · `R-AUD-12` · `R-AUD-13` · `R-AUD-14` · `R-CTB-02` · `R-CTB-09` · `R-CTB-10` · `R-CTB-23` · `R-CTB-24`
+`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-AUD-11` · `R-AUD-12` · `R-AUD-13` · `R-AUD-14` · `R-CTB-02` · `R-CTB-09` · `R-CTB-10` · `R-CTB-22` · `R-CTB-23` · `R-CTB-24`
 
 ## Evidencia que deja
 

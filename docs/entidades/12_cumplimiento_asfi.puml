@@ -332,6 +332,27 @@ package "Monitoreo y reporte de operaciones" {
     + cierraVentana(): Boolean
   }
 
+  class OperacionEvaluadaUif <<AR>> {
+    - id: UUID
+    - transaccionId: UUID <<por valor: la transaccion del libro (M10)>>
+    - secuencia: Integer <<orden en el libro>>
+    - usuarioId: UUID <<titular; nulo si es operativa propia>>
+    - tipoTransaccion: String
+    - conceptoOperacion: String
+    - monto: Decimal
+    - moneda: String
+    - tipoCambioAplicado: Decimal
+    - montoEquivalenteUsd: Decimal
+    - fechaOperacion: Date <<dia de La Paz>>
+    - ocurridaEn: DateTime
+    - estado: String <<EVALUADA | PENDIENTE_TIPO_CAMBIO | PENDIENTE_UMBRAL | SIN_TITULAR>>
+    - evaluadaEn: DateTime
+    - cotejadaEn: DateTime <<la vio la puesta al dia>>
+    - registradaEn: DateTime
+    --
+    + estaPendiente(): Boolean
+  }
+
   UmbralReporteUif "1" o-- "0..*" RegistroOperacionRelevante
 
   ReglaMonitoreoLft "1" o-- "0..*" AlertaMonitoreoLft
@@ -1189,6 +1210,7 @@ entity "declaracion_origen_fondos" as origenfondos {
   moneda : CHAR(3)
   origen : VARCHAR(20) <<CK>>
   descripcion : VARCHAR(300)
+  destino : VARCHAR(300) <<NULL>>
   documento_respaldo_url : VARCHAR(255) <<NULL>>
   hash_documento : VARCHAR(64) <<NULL>>
   estado : VARCHAR(15) <<CK>>
@@ -1321,6 +1343,34 @@ entity "registro_operacion_relevante" as opreleva {
   registrada_en : TIMESTAMPTZ
 }
 
+entity "operacion_evaluada_uif" as opevaluif {
+  * id : UUID <<PK>>
+  --
+  transaccion_id : UUID <<UQ>>
+  secuencia : BIGINT <<IDX>>
+  usuario_id : UUID <<NULL, IDX>>
+  tipo_transaccion : VARCHAR(30)
+  concepto_operacion : VARCHAR(30) <<CK>>
+  monto : DECIMAL(16,2) <<CK: > 0>>
+  moneda : CHAR(3)
+  tipo_cambio_aplicado : DECIMAL(12,6) <<NULL>>
+  monto_equivalente_usd : DECIMAL(16,2) <<NULL>>
+  fecha_operacion : DATE <<IDX>>
+  ocurrida_en : TIMESTAMPTZ
+  estado : VARCHAR(25) <<CK, IDX>>
+  evaluada_en : TIMESTAMPTZ <<NULL>>
+  cotejada_en : TIMESTAMPTZ <<NULL>>
+  registrada_en : TIMESTAMPTZ
+}
+
+note bottom of opevaluif
+  Una fila por transaccion confirmada del libro, tenga o no
+  formulario. Es lo que permite acumular por ventana sin leer
+  otra base, repetir sin duplicar y comparar lo que debia
+  reportarse con lo reportado (CU-41, CU-42).
+  La persona no la ve: cae en la politica reservada.
+end note
+
 entity "catalogo_reporte_regulatorio" as catreg {
   * id : UUID <<PK>>
   --
@@ -1391,6 +1441,8 @@ entity "requerimiento_autoridad" as requaut {
   --
   # usuario_afectado_id : UUID <<FK, NULL, M1>>
   # bloqueo_saldo_id : UUID <<FK, NULL, M10>>
+  # registrado_por : UUID <<FK, NULL>>
+  # preparada_por : UUID <<FK, NULL>>
   # respondido_por : UUID <<FK, NULL>>
   autoridad : VARCHAR(15) <<CK, IDX>>
   numero_oficio : VARCHAR(60) <<UQ>>
@@ -1401,6 +1453,7 @@ entity "requerimiento_autoridad" as requaut {
   hash_documento : VARCHAR(64)
   estado : VARCHAR(15) <<CK, IDX>>
   respuesta_url : VARCHAR(255) <<NULL>>
+  preparada_en : TIMESTAMPTZ <<NULL>>
   respondido_en : TIMESTAMPTZ <<NULL>>
 }
 

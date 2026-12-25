@@ -64,6 +64,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.AvisarASuperusuarios avisosASuperusuarios;
+
+    @MockitoBean
     private RenovarSesion renovarSesion;
 
     // SesionController depende de EnrolarTotp desde F1.S3.M2 (enrolamiento del TOTP).
@@ -155,4 +158,8 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private bo.aportaya.identidad.aplicacion.CU09ConfirmarClaveOlvidada confirmarClaveOlvidada;
+
+    // CU-194: el operador que confirma el correo de su cuenta.
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ConfirmarMiCorreo confirmarMiCorreo;
 }

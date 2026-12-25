@@ -14,7 +14,7 @@ export type ErrorTraducido = {
   detalle?: Record<string, unknown>
 }
 
-const CATALOGO: Readonly<Record<string, string>> = {
+export const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU04-01': 'El correo o la clave no coinciden. Revisalos y probá de nuevo.',
   'AP-CU04-02': 'Tu cuenta quedó bloqueada por intentos fallidos. Esperá unos minutos o pedí ayuda a quien te invitó.',
   'AP-CU04-03': 'Falta el código de tu aplicación de autenticación.',
@@ -44,6 +44,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU145-03': 'Solo un administrador de tu negocio puede hacer esto.',
   'AP-CU145-04': 'Tu negocio no puede quedarse sin un administrador activo. Designá a otra persona antes.',
   'AP-CU145-05': 'No pudimos registrar la invitación ahora. Probá de nuevo en un momento: no se duplica.',
+  'AP-CU145-16': 'Tu acceso a este negocio no tiene un rol asignado. Pedile a quien administra el negocio que te invite de nuevo.',
   'AP-CU145-07': 'Ese correo pertenece al personal de AportaYa. Usá el correo de la persona en tu negocio.',
   'AP-CU146-01': 'Ese dato lo cambia Operaciones. Escribinos si hay que corregirlo.',
   'AP-CU147-01': 'El producto cambió de estado mientras tanto. Actualizá la lista y probá de nuevo.',
@@ -52,6 +53,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU147-04': 'Tu rol no puede gestionar productos.',
   'AP-CU147-05': 'La imagen tiene que ser JPEG, PNG o WebP, abrirse bien y no pasar de 25 megapíxeles.',
   'AP-CU147-06': 'El producto ya tiene el máximo de 10 fotos. Quitá una para sumar otra.',
+  'AP-CU147-09': 'No pudimos guardar la foto. Lo demás sigue como estaba: probá de nuevo en un momento.',
   'AP-CU147-07': 'Las fotos cambiaron mientras tanto. Ya las actualizamos: ordenalas de nuevo.',
   'AP-CU148-01': 'Tu rol no puede ver las ventas ni la billetera del negocio.',
   'AP-CU148-02': 'No pudimos confirmar que representás a este negocio. Probá de nuevo en un momento.',
@@ -72,7 +74,17 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU168-04': 'Tu negocio llegó al máximo de sucursales.',
 }
 
+/** La clave de idempotencia ya está en uso, o el servidor cortó por tiempo: solo con estos estados. */
+const DE_LA_CLAVE: Readonly<Record<string, string>> = {
+  '409 AP-CU00-01': 'Un envío anterior quedó registrado con otros datos. Actualizá la pantalla y revisá antes de repetir.',
+  '409 AP-CU00-02': 'Tu pedido anterior todavía se está procesando. Esperá unos segundos.',
+  '503 AP-CU00-03': 'Todavía no sabemos si quedó registrado. Esperá unos segundos.',
+  '503 AP-CU00-04': 'Todavía no sabemos si quedó registrado. Esperá unos segundos.',
+}
+
 export function mensajeDe(codigo: string | undefined, estado: number): string {
+  const deLaClave = DE_LA_CLAVE[`${estado} ${codigo}`]
+  if (deLaClave) return deLaClave
   if (codigo && CATALOGO[codigo]) return CATALOGO[codigo]
   switch (estado) {
     case 401: return 'Tu sesión venció. Volvé a ingresar.'
@@ -98,9 +110,9 @@ export function mensajeDeTiempoAgotado(escritura: boolean): string {
  */
 export const sirveReintentar = (e: Pick<ErrorTraducido, 'estado'>): boolean => ![403, 404, 501].includes(e.estado ?? -1)
 
-/** ¿No sabemos si la escritura llegó? (sin red, plazo vencido, 5xx). Lo escrito se conserva y reintentar es seguro. */
+/** ¿No sabemos si la escritura llegó? (sin red, plazo vencido, 5xx, o 409 `AP-CU00-*`: la clave ya está en uso). */
 export function sinConfirmar(e: ErrorTraducido): boolean {
-  return !!(e.sinConexion || e.tiempoAgotado || (e.estado ?? 0) === 0 || (e.estado ?? 0) >= 500)
+  return !!(e.sinConexion || e.tiempoAgotado || (e.estado ?? 0) === 0 || (e.estado ?? 0) >= 500 || (e.estado === 409 && e.codigo?.startsWith('AP-CU00-')))
 }
 
 /** Para las pruebas: lo mismo que entrega el interceptor a partir de un cuerpo de error del contrato. */

@@ -119,8 +119,7 @@ public class CU14ReversarTransaccion {
                 return solicitudes
                         .porClave(dsl, entrada.claveIdempotencia())
                         .map(s -> repetida(s, entrada, ctx))
-                        .orElseThrow(() -> new ErrorDeNegocio(
-                                CodigoError.de(14, 1), "Esa transaccion ya tiene un reverso pendiente de autorizar."));
+                        .orElseThrow(() -> noSeReversa("Esa transaccion ya tiene un reverso pendiente de autorizar."));
             }
             return new SalidaSolicitud(creada.get(), "SOLICITADA");
         });
@@ -190,8 +189,7 @@ public class CU14ReversarTransaccion {
             DSLContext dsl, Solicitud solicitud, UUID autorizadaPor, ContextoSesion ctx, OffsetDateTime ahora) {
         var original = reversable.exigir(dsl, solicitud.transaccionOriginalId());
 
-        // Se bloquean las cuentas que el reverso va a tocar, en orden de
-        // identificador: es el mismo cuidado que en la transferencia.
+        // Las cuentas que el reverso va a tocar, bloqueadas en orden de identificador, como en la transferencia.
         original.patas().stream()
                 .map(ReversoRepositorio.Movimiento::cuentaId)
                 .distinct()

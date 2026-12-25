@@ -70,7 +70,7 @@ pasos:
         siguiente: FIN   # 200 con el mismo cierre; no reescribe los saldos diarios
 
   - id: conciliar-custodia
-    actor: TESORERIA   # rol TESORERIA; el saldo emitido lo calcula el servidor, el cliente manda extracto y tránsito
+    actor: CONTABILIDAD   # permiso CUSTODIA_CONCILIAR, incompatible con acreditar y pagar; el saldo emitido lo calcula el servidor
     servicio: nucleo-financiero
     operacion: conciliarCustodia
     precondicion: Cuenta de custodia existente; el día tiene saldos diarios sellados; saldos en la moneda de la custodia.

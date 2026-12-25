@@ -112,6 +112,16 @@ El cliente recarga por REST (`listarMensajes` y `verConversacion`) y vuelve a re
 | `AP-RT-02` | `enviar`, `leido` o `escribiendo` sobre una conversación ajena o sin acceso vigente (se responde igual que inexistente) |
 | `AP-RT-03` | Marco antes de `autenticar` |
 
+### `novedad_soporte` (ADR-075, agregado 2026-12-25)
+```json
+{ "tipo": "novedad_soporte", "ticketId": "4b7d…", "secuencia": 12 }
+```
+Solo llega a una conexión abierta con un boleto de soporte (`POST /conversaciones/soporte/tiempo-real/boletos` para la
+persona, `POST /conversaciones/soporte/atencion/tiempo-real/boletos` para el operador, que además recibe `version`).
+**No trae contenido**: quien lo recibe pide lo nuevo por REST. Esa conexión no recibe nada del chat, y del cliente solo
+acepta `autenticar` y `pong`; cualquier otro marco es `AP-RT-01`. Tras un corte no hay nada que reanudar: se pide por
+REST desde la última secuencia conocida.
+
 ### `ping`
 ```json
 { "tipo": "ping", "n": 12 }

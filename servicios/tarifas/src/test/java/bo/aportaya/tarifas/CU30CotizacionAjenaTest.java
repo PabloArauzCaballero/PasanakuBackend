@@ -132,6 +132,69 @@ class CU30CotizacionAjenaTest extends BaseDeTarifas {
     }
 
     @Test
+    @DisplayName(
+            "concurrencia · R-TAR-23: dos y ocho cotizaciones iguales a la vez, sin el filtro HTTP, dan una sola; con otro importe, AP-CU30-07")
+    void igualesALaVez() throws Exception {
+        var e = escenario("10.00", "50.00", false, false);
+        for (int cuantas : new int[] {2, 8}) {
+            UUID referencia = UUID.randomUUID();
+            var ids = new java.util.HashSet<UUID>();
+            for (var r : aLaVez(e, referencia, java.util.Collections.nCopies(cuantas, "6000.00"))) {
+                ids.add(r.get().cotizacionId());
+            }
+            assertThat(ids).hasSize(1);
+            assertThat(guardadas(referencia)).isEqualTo(1);
+        }
+        UUID referencia = UUID.randomUUID();
+        int rechazadas = 0;
+        for (var r : aLaVez(e, referencia, java.util.List.of("6000.00", "7000.00"))) {
+            try {
+                r.get();
+            } catch (java.util.concurrent.ExecutionException otroImporte) {
+                assertThat(((ErrorDeNegocio) otroImporte.getCause()).codigo().valor())
+                        .isEqualTo("AP-CU30-07");
+                rechazadas++;
+            }
+        }
+        assertThat(rechazadas).isEqualTo(1);
+        assertThat(guardadas(referencia)).isEqualTo(1);
+    }
+
+    private int guardadas(UUID referencia) {
+        return contar("SELECT count(*)::int FROM tarifas.cotizacion_comision WHERE referencia_id = ?", referencia);
+    }
+
+    /** Todas con su transaccion abierta antes de que cotice la primera. */
+    private java.util.List<java.util.concurrent.Future<SalidaCotizacion>> aLaVez(
+            Escenario e, UUID referencia, java.util.List<String> importes) throws Exception {
+        var todas = new java.util.concurrent.CountDownLatch(importes.size());
+        try (var hilos = java.util.concurrent.Executors.newFixedThreadPool(importes.size())) {
+            var tareas = new java.util.ArrayList<java.util.concurrent.Callable<SalidaCotizacion>>();
+            for (String importe : importes) {
+                tareas.add(() -> transaccion.execute(t -> {
+                    todas.countDown();
+                    try {
+                        todas.await();
+                    } catch (InterruptedException cortado) {
+                        throw new IllegalStateException(cortado);
+                    }
+                    return cotizacionCU.cotizar(
+                            new EntradaCotizacion(
+                                    "cot-a-la-vez",
+                                    e.codigoTarifario(),
+                                    e.hecho(),
+                                    "ENTREGA_FONDO",
+                                    referencia,
+                                    bob(importe),
+                                    Optional.empty()),
+                            e.ctx());
+                }));
+            }
+            return hilos.invokeAll(tareas);
+        }
+    }
+
+    @Test
     @DisplayName("rechaza · R-TAR-23: nadie acepta la cotizacion de otra cuenta, y la duena si")
     void rechazaAceptarLaAjena() {
         var e = escenario("10.00", "50.00", false, false);

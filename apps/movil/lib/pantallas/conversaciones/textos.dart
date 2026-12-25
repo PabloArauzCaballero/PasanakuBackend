@@ -136,6 +136,10 @@ String mensajeDelFallo(
     'Hubo muchos cambios. Recargá la conversación para verlos.',
   MotivoDelFallo.socioNoVerificable =>
     'No pudimos confirmar al socio ahora. Probá de nuevo en un momento.',
+  MotivoDelFallo.esTuPropioNegocio =>
+    'Este negocio es tuyo: no podés escribirle como cliente. Los mensajes de tus clientes los ves en el portal del socio.',
+  MotivoDelFallo.productoNoDisponible =>
+    'Ese producto ya no está publicado en este negocio. Volvé a la tienda y elegí otro para consultar.',
   MotivoDelFallo.servicioNoDisponible =>
     'El chat no responde ahora. Probá de nuevo en un momento.',
   MotivoDelFallo.desconocido =>

@@ -77,7 +77,10 @@ paths:
       tags: [bitacora]
       summary: Consulta el registro inmutable del sistema (bitacora de auditoria)
       description: >-
-        Registro de auditoria inmutable de comun.bitacora_evento paginado por cursor descendente.
+        Registro de auditoria inmutable de comun.bitacora_evento paginado por cursor descendente. En `valorAnterior`,
+        `valorNuevo` y `motivo` los documentos, cuentas, telefonos y correos llegan tapados; la fila guardada no cambia.
+        Un campo de nombre, apellido, direccion o nacimiento tambien llega tapado. Escritos a mano dentro de un texto
+        (`motivo`, `fundamento`), un nombre, una direccion o una fecha no se tapan: no se pueden reconocer.
         Permite filtrar por entidad, accion, actorUsuarioId, y rango de fechaHora. Exige AUDITORIA_LEER.
       parameters:
         - name: entidad

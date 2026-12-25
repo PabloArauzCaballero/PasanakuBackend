@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.publicidad.aplicacion.CU112ModerarPieza.EntradaPieza;
 import bo.aportaya.publicidad.aplicacion.CU112ModerarPieza.EntradaRevision;
+import bo.aportaya.publicidad.dominio.VersionDePieza;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
@@ -17,6 +18,9 @@ import org.junit.jupiter.api.Test;
 
 /** CU-112 · Moderar una pieza creativa. */
 class CU112Test extends EscenarioDeCampana {
+
+    private static final String VERSION = VersionDePieza.de(
+            "Promo del barrio", "Sumate a nuestro pasanaku", "https://cdn.aportaya.bo/promo.png", "IMAGEN");
 
     private ContextoSesion moderador;
 
@@ -43,7 +47,7 @@ class CU112Test extends EscenarioDeCampana {
         UUID piezaId = pieza();
 
         var salida = transaccion.execute(
-                t -> moderacionCU.moderar(new EntradaRevision(piezaId, "APROBADA", null), moderador));
+                t -> moderacionCU.moderar(new EntradaRevision(piezaId, VERSION, "APROBADA", null), moderador));
 
         assertThat(salida.estadoModeracion()).isEqualTo("APROBADA");
         assertThat(contar(
@@ -68,7 +72,7 @@ class CU112Test extends EscenarioDeCampana {
         UUID piezaId = pieza();
 
         assertThatThrownBy(() -> transaccion.execute(
-                        t -> moderacionCU.moderar(new EntradaRevision(piezaId, "RECHAZADA", null), moderador)))
+                        t -> moderacionCU.moderar(new EntradaRevision(piezaId, VERSION, "RECHAZADA", null), moderador)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("Un rechazo sin motivo"));
 
         assertThat(contar(
@@ -99,10 +103,11 @@ class CU112Test extends EscenarioDeCampana {
     @DisplayName("reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto")
     void reintento() {
         UUID piezaId = pieza();
-        transaccion.execute(t -> moderacionCU.moderar(new EntradaRevision(piezaId, "APROBADA", null), moderador));
+        transaccion.execute(
+                t -> moderacionCU.moderar(new EntradaRevision(piezaId, VERSION, "APROBADA", null), moderador));
 
         assertThatThrownBy(() -> transaccion.execute(
-                        t -> moderacionCU.moderar(new EntradaRevision(piezaId, "APROBADA", null), moderador)))
+                        t -> moderacionCU.moderar(new EntradaRevision(piezaId, VERSION, "APROBADA", null), moderador)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("se sube una corregida"));
 
         assertThat(contar(
@@ -123,8 +128,8 @@ class CU112Test extends EscenarioDeCampana {
                 piscina.submit(() -> {
                     try {
                         barrera.await();
-                        transaccion.execute(
-                                t -> moderacionCU.moderar(new EntradaRevision(piezaId, "APROBADA", null), quien));
+                        transaccion.execute(t ->
+                                moderacionCU.moderar(new EntradaRevision(piezaId, VERSION, "APROBADA", null), quien));
                         exitos.incrementAndGet();
                     } catch (RuntimeException | InterruptedException ignorada) {
                         // La que pierde es la que importa: no deja revision.
@@ -148,7 +153,8 @@ class CU112Test extends EscenarioDeCampana {
         // La moderacion no mueve dinero. Su cuadre es que toda pieza aprobada tenga
         // exactamente una revision aprobada detras, y ninguna aprobada sin ella.
         UUID piezaId = pieza();
-        transaccion.execute(t -> moderacionCU.moderar(new EntradaRevision(piezaId, "APROBADA", null), moderador));
+        transaccion.execute(
+                t -> moderacionCU.moderar(new EntradaRevision(piezaId, VERSION, "APROBADA", null), moderador));
 
         assertThat(contar(
                         """
@@ -166,12 +172,12 @@ class CU112Test extends EscenarioDeCampana {
     @DisplayName("evento duplicado y fuera de orden: un solo efecto")
     void eventoDuplicadoYFueraDeOrden() {
         UUID piezaId = pieza();
-        transaccion.execute(
-                t -> moderacionCU.moderar(new EntradaRevision(piezaId, "RECHAZADA", "Texto enganoso"), moderador));
+        transaccion.execute(t ->
+                moderacionCU.moderar(new EntradaRevision(piezaId, VERSION, "RECHAZADA", "Texto enganoso"), moderador));
 
         // Fuera de orden: aprobar despues de rechazar no reabre la pieza.
         assertThatThrownBy(() -> transaccion.execute(
-                        t -> moderacionCU.moderar(new EntradaRevision(piezaId, "APROBADA", null), moderador)))
+                        t -> moderacionCU.moderar(new EntradaRevision(piezaId, VERSION, "APROBADA", null), moderador)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("ya esta RECHAZADA"));
 
         assertThat(contar(
@@ -192,7 +198,7 @@ class CU112Test extends EscenarioDeCampana {
         var dueno = contextoDe(duenoDelAnuncianteId);
 
         assertThatThrownBy(() -> transaccion.execute(
-                        t -> moderacionCU.moderar(new EntradaRevision(piezaId, "APROBADA", null), dueno)))
+                        t -> moderacionCU.moderar(new EntradaRevision(piezaId, VERSION, "APROBADA", null), dueno)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("R-PUB-05"));
 
         assertThat(contar(

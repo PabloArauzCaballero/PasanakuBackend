@@ -91,6 +91,9 @@ class TableroDeCumplimientoWeb {
                     f.setConBloqueoDeSaldo(r.conBloqueoDeSaldo());
                     f.setRespondidoPor(r.respondidoPor().orElse(null));
                     f.setRespondidoEn(r.respondidoEn().orElse(null));
+                    f.setRegistradoPor(r.registradoPor().orElse(null));
+                    f.setPreparadaPor(r.preparadaPor().orElse(null));
+                    f.setPreparadaEn(r.preparadaEn().orElse(null));
                     return f;
                 })
                 .toList());

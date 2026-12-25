@@ -1,0 +1,22 @@
+Recorrido local, 2026-12-25. Reales: identidad y notificaciones con sus roles de base, PostgreSQL, PgBouncer, Kafka y el cliente
+de E6 (despliegue/alertas/avisos.py, d9eadef3a) con su cuenta de servicio, clave y segundo factor.
+Doble: la API de Gmail, un servidor local que recibe el correo. Casillas sinteticas. NOTIFICACIONES_CORREO_ALARMAS=3 para llenar
+el cupo. Dos superusuarios con su correo comprobado, cargados a mano en esa base.
+
+cliente de E6, dos alarmas -> aceptado
+misma clave otra vez -> aceptado
+misma clave, otras alarmas -> 422
+alarma de prueba -> 202, {'destinatarios': 2}
+mensaje de alarmas_sin_revisar (ALR-44) puesto dos veces en el topico con el mismo event_id
+
+Correos que recibio el doble de Gmail (asunto «Alarma crítica en AportaYa»):
+  superusuario 1 | ALR-16 (empezó), ALR-07 (se resolvió)
+  superusuario 2 | ALR-16 (empezó), ALR-07 (se resolvió)
+  superusuario 1 | ALR-43 (es una prueba: no pasó nada)
+
+Envios en la base:                 ENVIADO 3 · PENDIENTE TOPE_DIARIO_DEL_CORREO 3 (los que no entran en el cupo de 3)
+Eventos por el mensaje repetido:   1
+Tope de identidad, en correos:     4 (dos pedidos por dos personas; la clave repetida y el 422 no gastan)
+
+Lo que encontro el recorrido y las suites no: las alarmas entraban en la particion COMERCIAL, la penultima. Ahora TRANSACCIONAL.
+Lo que NO prueba: un correo real, el evaluador completo de E6, ni el productor de alarmas_sin_revisar, que esta en su rama.

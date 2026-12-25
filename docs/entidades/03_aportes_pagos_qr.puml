@@ -560,6 +560,14 @@ package "Contabilidad de doble partida" {
     - recibidoEn: DateTime
   }
 
+  class ControlSaldoContable {
+    - id: UUID
+    - corridoEn: DateTime
+    - cuentasRevisadas: Integer
+    - cuentasDistintas: Integer
+    - detalle: List<Diferencia> <<cuenta, saldo guardado y saldo segun el mayor>>
+  }
+
   class ServicioConciliacion <<Svc>> {
     --
     + procesarWebhook(payload): Pago
@@ -1076,6 +1084,15 @@ entity "hecho_contable_recibido" as hechorec {
   evento_id : UUID <<polimorfica>>
   correlacion_id : UUID <<polimorfica>>
   recibido_en : TIMESTAMPTZ <<IDX>>
+}
+
+entity "control_saldo_contable" as ctrlsaldo {
+  * id : UUID <<PK>>
+  --
+  corrido_en : TIMESTAMPTZ <<IDX>>
+  cuentas_revisadas : INTEGER
+  cuentas_distintas : INTEGER
+  detalle : JSONB
 }
 
 entity "cierre_diario" as cierre {

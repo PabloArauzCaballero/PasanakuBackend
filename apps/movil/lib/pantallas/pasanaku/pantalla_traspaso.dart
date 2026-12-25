@@ -80,6 +80,8 @@ class _PantallaTraspasoState extends ConsumerState<PantallaTraspaso>
     final envio = ref.watch(traspasarCupoProvider);
     final salida = envio.value;
     final listo = salida != null && mio != null && entrante != null;
+    // Un traspaso ya hecho muestra su comprobante aunque después se haya apagado.
+    final disponible = listo || (d?.traspasoDisponible ?? false);
     return Scaffold(
       body: PantallaConCabecera(
         titulo: TextosDelTraspaso.titulo,
@@ -100,6 +102,13 @@ class _PantallaTraspasoState extends ConsumerState<PantallaTraspaso>
                 reintentar: () =>
                     ref.invalidate(detalleDelGrupoProvider(widget.grupoId)),
                 exito: (d) {
+                  if (!disponible) {
+                    return const EstadoVacio(
+                      titulo: TextosDelTraspaso.noDisponible,
+                      mensaje: TextosDelTraspaso.noDisponibleDetalle,
+                      icono: IconosDeMarca.grupos,
+                    );
+                  }
                   if (mio == null) {
                     return const EstadoVacio(
                       titulo: TextosDelTraspaso.sinCupoTitulo,
@@ -157,7 +166,7 @@ class _PantallaTraspasoState extends ConsumerState<PantallaTraspaso>
                 },
               ),
             ],
-            pie: d == null || mio == null
+            pie: d == null || mio == null || !disponible
                 ? const SizedBox.shrink()
                 : AccionDelTraspaso(
                     paso: _paso,

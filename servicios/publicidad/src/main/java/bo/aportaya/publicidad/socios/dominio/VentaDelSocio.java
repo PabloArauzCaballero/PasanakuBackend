@@ -18,7 +18,8 @@ public record VentaDelSocio(
         OffsetDateTime creadaEn,
         OffsetDateTime venceEn,
         OffsetDateTime entregadaEn,
-        String sucursal) {
+        String sucursal,
+        OffsetDateTime pagoRevertidoEn) {
 
     /**
      * El estado de la base al del contrato (brecha L1-B13): LIBERADA con motivo CANCELADA → CANCELADA; LIBERADA por

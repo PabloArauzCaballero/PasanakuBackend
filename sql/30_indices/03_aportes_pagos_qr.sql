@@ -202,5 +202,8 @@ CREATE INDEX IF NOT EXISTS ix_hecho_contable_recibido_origen_id
 CREATE INDEX IF NOT EXISTS ix_hecho_contable_recibido_recibido_en
   ON nucleo_financiero.hecho_contable_recibido (recibido_en);
 
+CREATE INDEX IF NOT EXISTS ix_control_saldo_contable_corrido_en
+  ON nucleo_financiero.control_saldo_contable (corrido_en);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cierre_diario_fecha
   ON nucleo_financiero.cierre_diario (fecha);

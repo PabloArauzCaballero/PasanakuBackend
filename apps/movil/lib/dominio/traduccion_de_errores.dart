@@ -42,6 +42,7 @@ class _TraduccionDeErrores extends Interceptor {
           contexto: _contextoError(err.requestOptions),
           campoDelServidor: campoDelDetalle(mapa['detalle']),
           fechaDelServidor: fechaDelDetalle(mapa['detalle']),
+          desde: desdeDelDetalle(mapa['detalle']),
         ),
       ),
     );

@@ -26,6 +26,12 @@ final class LoQueSePuedeReversar {
             throw new ErrorDeNegocio(
                     CodigoError.de(14, 1), "Esa transaccion esta " + original.estado() + ": no se reversa.");
         }
+        // Aportes sabe deshacer un reembolso (CU-19); garantia no sabe volver a sumar al fondo el de un recargo.
+        if (original.esReembolsoDeUnAporte() && reversos.salioDelFondo(dsl, original.id())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(14, 1),
+                    "Un recargo devuelto no se reversa: la plata ya salio del fondo de garantia.");
+        }
         if (reversos.yaFueReversada(dsl, original.id())) {
             throw new ErrorDeNegocio(CodigoError.de(14, 1), "Esa transaccion ya fue reversada.");
         }

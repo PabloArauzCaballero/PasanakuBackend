@@ -137,7 +137,6 @@ public class LibroDeBilletera {
             List<Pata> patas,
             Vinculos vinculos,
             OffsetDateTime ahora) {
-
         String hashAnterior = ultimoHash(dsl);
         UUID ordenDeInversion = vinculos.ordenInversionId().orElse(null);
         UUID participante = vinculos.participanteId().orElse(null);
@@ -192,6 +191,7 @@ public class LibroDeBilletera {
                     ahora);
         }
         insert.execute();
+        TransaccionAplicada.avisar(dsl, id);
         return id;
     }
 

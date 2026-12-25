@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.web;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -34,6 +35,8 @@ import bo.aportaya.publicidad.aplicacion.ImagenesDeLaTienda;
 import bo.aportaya.publicidad.aplicacion.ImagenesDeLaTienda.Imagen;
 import bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante;
 import bo.aportaya.publicidad.socios.aplicacion.CU168Sucursales;
+import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio.AlmacenNoDisponible;
+import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio.ArchivoInexistente;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -177,6 +180,40 @@ class GuardadosEImagenesWebTest {
                 .andExpect(header().string("Cache-Control", "max-age=3600, public"));
         mvc.perform(get("/publicidad/imagenes/" + ID)).andExpect(status().isNotFound());
         mvc.perform(get("/publicidad/imagenes/no-es-uuid")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName(
+            "con el almacén caído la foto es 404 AP-CU147-08 sin caché, nunca 503, aunque el visor pida solo imágenes")
+    void fotoSinAlmacen() throws Exception {
+        when(imagenes.publica(ID)).thenThrow(new AlmacenNoDisponible("caido", null));
+        when(imagenes.deModeracion(eq(ID), any())).thenThrow(new AlmacenNoDisponible("caido", null));
+        mvc.perform(get(IMAGEN).accept("image/avif", "image/webp"))
+                .andExpect(status().isNotFound())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.codigo").value("AP-CU147-08"));
+        mvc.perform(get(CONTENIDO).with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_MODERAR")))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("AP-CU147-08"));
+        reset(imagenes);
+        when(imagenes.publica(ID)).thenThrow(new ArchivoInexistente(null));
+        mvc.perform(get(IMAGEN))
+                .andExpect(status().isNotFound())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(jsonPath("$.codigo").value("AP-CU147-08"));
+    }
+
+    @Test
+    @DisplayName(
+            "un pedido que no acepta imágenes, o con un Accept que no se entiende, es 406 del contrato y nunca 500")
+    void formatoQueNoSeAcepta() throws Exception {
+        when(imagenes.publica(ID)).thenReturn(Optional.of(new Imagen(new byte[] {1, 2, 3}, "image/png")));
+        for (String acepta : new String[] {"application/json", "text/html", "///", "image/png;q=x"}) {
+            mvc.perform(get(IMAGEN).header("Accept", acepta))
+                    .andExpect(status().isNotAcceptable())
+                    .andExpect(content().contentType("application/json"))
+                    .andExpect(jsonPath("$.codigo").value("AP-VAL-04"));
+        }
     }
 
     @Test

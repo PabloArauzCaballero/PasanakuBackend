@@ -96,6 +96,9 @@ export const ErroresCU106 = {
 canónico con la misma función que lo selló, recalcula el SHA-256 y solo entrega si coincide; la
 cabecera `X-Hash-Contenido` repite el hash. El cliente compara, no recalcula.
 
+**Quién.** Generar exige `CONTABILIDAD_ERP_ESTADOS_GENERAR` (Contabilidad). Auditoría conserva
+`CONTABILIDAD_ERP_REPORTES`: descarga lo ya generado y no genera.
+
 **Los ya generados.** `GET /erp/estados-financieros` (`listarEstadosFinancieros`, `CONTABILIDAD_ERP_REPORTES`): del más
 nuevo al más viejo, por cursor, sin importes. Dice si cada uno es provisorio (se generó antes del cierre del mes). Quien
 audita los encuentra y los descarga sin generarlos. Cada uno listado (`ACCESO_DATOS`) y cada descarga (`EXPORTACION`)

@@ -233,7 +233,7 @@ class PagosControllerWebTest {
             when(cu19.registrarDisputa(any(), any()))
                     .thenReturn(new CU19ReembolsarPago.SalidaDisputa(DISPUTA, limite, true));
             mvc.perform(post("/pagos/{id}/disputas", PAGO)
-                            .with(Sesiones.como("SOPORTE"))
+                            .with(Sesiones.como("DISPUTA_GESTIONAR"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(DISPUTA_PEDIDA))
                     .andExpect(status().isCreated())
@@ -243,7 +243,7 @@ class PagosControllerWebTest {
             when(cu19.registrarDisputa(any(), any()))
                     .thenReturn(new CU19ReembolsarPago.SalidaDisputa(DISPUTA, limite, false));
             mvc.perform(post("/pagos/{id}/disputas", PAGO)
-                            .with(Sesiones.como("SOPORTE"))
+                            .with(Sesiones.como("DISPUTA_GESTIONAR"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(DISPUTA_PEDIDA))
                     // Registrar dos veces la misma disputa no abre dos: el segundo
@@ -269,7 +269,7 @@ class PagosControllerWebTest {
         void faltaLaReferencia() throws Exception {
             mvc.perform(
                             post("/pagos/{id}/disputas", PAGO)
-                                    .with(Sesiones.como("SOPORTE"))
+                                    .with(Sesiones.como("DISPUTA_GESTIONAR"))
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(
                                             """
@@ -282,7 +282,7 @@ class PagosControllerWebTest {
     }
 
     @Test
-    @DisplayName("dar de alta un proveedor de pago es de ADMIN_PLATAFORMA, y de nadie mas")
+    @DisplayName("dar de alta un proveedor de pago exige PROVEEDOR_PAGO_REGISTRAR")
     void altaDeProveedorEsDelAdministrador() throws Exception {
         mvc.perform(post("/pagos/proveedores")
                         .with(Sesiones.como("SOPORTE", "BILLETERA_OPERAR", "REVERSO_AUTORIZAR"))

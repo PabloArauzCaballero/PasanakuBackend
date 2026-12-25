@@ -74,12 +74,18 @@ aportaya:
       pepper: ${PUBLICIDAD_ENTREGA_PEPPER}
       vigencia: PT10M               # tope de NIST SP 800-63B-4 para un secreto corto entregado por otro medio
       intentos: 5
-      # Pagos de entregas confirmadas con nucleo caido: cada cuanto se miran y desde que antiguedad.
-      reintento-intervalo: PT1M
-      reintento-antiguedad: PT1M
-      # Cada fallo duplica la espera de ESA compra hasta este tope; desde tantos intentos se avisa como error.
+      # Entregas confirmadas sin pagar y cancelaciones sin devolver: cada cuanto se miran y cuanto espera cada una. Con otro
+      # servicio caido (nucleo, o tarifas detras) se prueba siempre a este ritmo, asi al volver se paga en menos de 2 minutos:
+      # 30 s de espera, 15 s hasta la proxima mirada y los 30 s que nucleo deja abierto su circuito hacia tarifas.
+      reintento-intervalo: PT15S
+      reintento-antiguedad: PT30S
+      # Un fallo inesperado duplica la espera de ESA compra hasta este tope. Cada tantos intentos se escribe un error.
       reintento-espera-maxima: PT30M
-      reintento-avisar-desde: 8
+      reintento-avisar-desde: 20
+      # Sin terminar pasado este tiempo, cuenta en la metrica de compras trabadas, que tiene alarma.
+      reintento-avisar-tras: PT10M
+      # Una compra que no sabe si su saldo se aparto: cuanto se espera a que la persona reintente antes de preguntarle a nucleo.
+      consultar-tras: PT2M
     # Credencial de SERVICIO de publicidad (rol SERVICIO_PUBLICIDAD, regla 98.6), la que usa hacia la billetera. D25
     # (2026-12-10): ya no pregunta por organizadores; la propiedad `organizadores` se renombro a `servicio`.
     # Vacia = sin credencial: la compra a un aliado falla cerrado. A medias el servicio NO arranca. El vacio es la

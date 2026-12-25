@@ -132,7 +132,13 @@ class RutasParaKycWebTest {
         when(operador.de(TOKEN_DEL_OPERADOR)).thenReturn(OPERADOR);
         when(titulares.ejecutar(any(), any(), eq(OPERADOR)))
                 .thenReturn(List.of(new ConsultarTitulares.Titular(
-                        TITULAR, "Ana", "Sintetica", "+59170000001", "ana@ejemplo.test")));
+                        TITULAR,
+                        "Ana",
+                        "Sintetica",
+                        "+59170000001",
+                        "ana@ejemplo.test",
+                        java.time.LocalDate.of(1990, 5, 20),
+                        36)));
 
         mvc.perform(titularesDe(TITULAR).with(Sesiones.como("SERVICIO_KYC")))
                 .andExpect(status().isOk())

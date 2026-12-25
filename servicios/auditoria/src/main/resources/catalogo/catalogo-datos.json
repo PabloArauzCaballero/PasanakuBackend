@@ -37,7 +37,7 @@
    "descripcion": "Auditoría, Reportes y Cumplimiento. Poder demostrar todo lo anterior ante un reclamo o un regulador.",
    "tablas": 24,
    "tablasDeNegocio": 20,
-   "columnas": 253,
+   "columnas": 255,
    "relaciones": 16,
    "appendOnly": 3,
    "conDatosPersonales": 0,
@@ -66,21 +66,21 @@
   {
    "nombre": "conversaciones",
    "descripcion": "Conversaciones del marketplace. Que cliente y socio conversen en tiempo real sin perder ni duplicar un mensaje.",
-   "tablas": 15,
-   "tablasDeNegocio": 12,
-   "columnas": 126,
-   "relaciones": 22,
-   "appendOnly": 1,
+   "tablas": 21,
+   "tablasDeNegocio": 18,
+   "columnas": 187,
+   "relaciones": 34,
+   "appendOnly": 4,
    "conDatosPersonales": 0,
    "servicio": "conversaciones"
   },
   {
    "nombre": "cumplimiento",
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
-   "tablas": 54,
-   "tablasDeNegocio": 51,
-   "columnas": 625,
-   "relaciones": 112,
+   "tablas": 55,
+   "tablasDeNegocio": 52,
+   "columnas": 645,
+   "relaciones": 114,
    "appendOnly": 5,
    "conDatosPersonales": 12,
    "servicio": "cumplimiento"
@@ -110,11 +110,11 @@
   {
    "nombre": "garantia",
    "descripcion": "Garantía, Incumplimiento, Cobranza y Sanciones. El grupo no se detiene, pero la deuda no se perdona sola.",
-   "tablas": 37,
-   "tablasDeNegocio": 32,
-   "columnas": 398,
-   "relaciones": 89,
-   "appendOnly": 7,
+   "tablas": 38,
+   "tablasDeNegocio": 33,
+   "columnas": 407,
+   "relaciones": 90,
+   "appendOnly": 8,
    "conDatosPersonales": 1,
    "servicio": "garantia"
   },
@@ -132,10 +132,10 @@
   {
    "nombre": "identidad",
    "descripcion": "Identidad, Usuarios y Seguridad. Saber con certeza a quién le estás confiando plata ajena.",
-   "tablas": 41,
-   "tablasDeNegocio": 38,
-   "columnas": 411,
-   "relaciones": 61,
+   "tablas": 42,
+   "tablasDeNegocio": 39,
+   "columnas": 418,
+   "relaciones": 62,
    "appendOnly": 4,
    "conDatosPersonales": 5,
    "servicio": "identidad"
@@ -165,22 +165,22 @@
   {
    "nombre": "notificaciones",
    "descripcion": "Notificaciones y Comunicaciones. WhatsApp como canal real de cobro, sin spam ni doble aviso.",
-   "tablas": 25,
-   "tablasDeNegocio": 21,
-   "columnas": 257,
-   "relaciones": 32,
-   "appendOnly": 1,
+   "tablas": 28,
+   "tablasDeNegocio": 24,
+   "columnas": 281,
+   "relaciones": 34,
+   "appendOnly": 2,
    "conDatosPersonales": 0,
    "servicio": "notificaciones"
   },
   {
    "nombre": "nucleo_financiero",
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
-   "tablas": 38,
-   "tablasDeNegocio": 35,
-   "columnas": 456,
+   "tablas": 39,
+   "tablasDeNegocio": 36,
+   "columnas": 461,
    "relaciones": 84,
-   "appendOnly": 11,
+   "appendOnly": 12,
    "conDatosPersonales": 6,
    "servicio": "nucleo-financiero"
   },
@@ -200,8 +200,8 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 43,
    "tablasDeNegocio": 39,
-   "columnas": 391,
-   "relaciones": 81,
+   "columnas": 394,
+   "relaciones": 82,
    "appendOnly": 6,
    "conDatosPersonales": 3,
    "servicio": "publicidad"
@@ -7687,10 +7687,13 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "Un fallo del sistema con impacto en usuarios o en dinero.",
-    "negocio": "impactoUsuarios e impactoMonetario son los campos que distinguen un incidente técnico de un incidente de negocio. Un servicio caído dos horas un domingo es una cosa; el mismo servicio caído el día de vencimiento de cuarenta grupos es otra completamente distinta, y hay que poder cuantificarla — entre otras cosas para decidir si corresponde condonar la mora de ese día. causaRaiz y accionesCorrectivas con post mortem convierten el incidente en aprendizaje en vez de en un susto que se repite.",
+    "negocio": "impactoUsuarios e impactoMonetario son los campos que distinguen un incidente técnico de un incidente de negocio. Un servicio caído dos horas un domingo es una cosa; el mismo servicio caído el día de vencimiento de cuarenta grupos es otra completamente distinta, y hay que poder cuantificarla — entre otras cosas para decidir si corresponde condonar la mora de ese día. origenEvento y origenId dicen qué detectó el sistema solo (un saldo que no cuadra, una historia alterada) y sobre qué registro; vacíos si lo declaró una persona. Mientras ese incidente siga sin resolver, el mismo hecho no abre otro (R-AUD-17). causaRaiz y accionesCorrectivas con post mortem convierten el incidente en aprendizaje en vez de en un susto que se repite.",
     "porQue": "Sin registro de incidentes no se puede correlacionar un reclamo masivo de usuarios con la caída que lo causó, ni decidir con fundamento sobre las consecuencias (perdonar mora, reprogramar entregas, compensar)."
    },
-   "reglas": [],
+   "reglas": [
+    "uq_incidente_operativo_origen_abierto",
+    "ck_incidente_operativo_origen_completo"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -7822,6 +7825,26 @@
      "origenNegocio": "convencion",
      "sistema": "TEXT, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "origen_evento",
+     "tipo": "VARCHAR(80)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa origen evento en el modelo de incidente_operativo.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(80), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "origen_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de origen en incidente_operativo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -7859,7 +7882,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian cumplimiento.evento_riesgo_operativo, cumplimiento.incidente_seguridad, nucleo_financiero.descuadre_custodia.",
+   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian cumplimiento.evento_riesgo_operativo, cumplimiento.incidente_seguridad, nucleo_financiero.descuadre_custodia. Reglas nombradas: uq_incidente_operativo_origen_abierto, ck_incidente_operativo_origen_completo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -12641,6 +12664,78 @@
    },
    "operaciones": [
     {
+     "casoDeUso": "CU-01",
+     "titulo": "Registro y apertura de billetera",
+     "endpoints": [
+      {
+       "servicio": "cumplimiento",
+       "metodo": "GET",
+       "ruta": "/cumplimiento/contratos/vigentes",
+       "operationId": "listarContratosVigentes"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios",
+       "operationId": "registrarUsuario"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/verificaciones/correo",
+       "operationId": "solicitarVerificacionCorreo"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/comprobacion",
+       "operationId": "comprobarVerificacionDeCorreo"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/confirmacion",
+       "operationId": "confirmarVerificacionCorreo"
+      },
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/altas/{usuarioId}/documento",
+       "operationId": "registrarDocumentoDelAlta"
+      },
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/borradores/consulta",
+       "operationId": "consultarBorradorDelAlta"
+      },
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/borradores/eliminacion",
+       "operationId": "eliminarBorradorDelAlta"
+      },
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/kyc/documentos/disponibilidad",
+       "operationId": "consultarDisponibilidadDeDocumento"
+      },
+      {
+       "servicio": "kyc",
+       "metodo": "PUT",
+       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/borrador",
+       "operationId": "guardarBorradorOnboarding"
+      },
+      {
+       "servicio": "kyc",
+       "metodo": "POST",
+       "ruta": "/usuarios/{usuarioId}/titularidad/verificacion",
+       "operationId": "verificarTitularidad"
+      }
+     ]
+    },
+    {
      "casoDeUso": "CU-07",
      "titulo": "Ejercer derechos sobre datos personales",
      "endpoints": [
@@ -13114,6 +13209,174 @@
    "operaciones": []
   },
   {
+   "tabla": "adjunto_ticket",
+   "esquema": "conversaciones",
+   "tipo": "NEGOCIO",
+   "modulo": "17",
+   "nombreModulo": "Conversaciones del marketplace",
+   "servicio": "conversaciones",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Una foto subida a un ticket.",
+    "negocio": "Mostrar un comprobante o una pantalla.",
+    "porQue": "El archivo vive en el almacén (ADR-034); acá queda su dueño, su huella y su estado."
+   },
+   "notaDeSistema": "Nace PENDIENTE; un mensaje lo ata una vez (R-TKT-03). La clave del objeto no sale del servicio.",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ticket_atencion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "ticket_atencion",
+     "negocio": "Referencia por clave foránea a la entidad ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a ticket_atencion, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "conversaciones"
+    },
+    {
+     "nombre": "mensaje_ticket_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "mensaje_ticket",
+     "negocio": "Referencia por clave foránea a la entidad mensaje_ticket.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a mensaje_ticket, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true,
+     "esquemaReferencia": "conversaciones"
+    },
+    {
+     "nombre": "subido_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "clave_objeto",
+     "tipo": "VARCHAR(500)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa clave objeto en el modelo de adjunto_ticket.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(500), obligatoria, sensibilidad secreto.",
+     "sensibilidad": "SECRETO"
+    },
+    {
+     "nombre": "tipo_detectado",
+     "tipo": "VARCHAR(60)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa tipo detectado en el modelo de adjunto_ticket.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(60), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "bytes",
+     "tipo": "BIGINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa bytes en el modelo de adjunto_ticket.",
+     "origenNegocio": "convencion",
+     "sistema": "BIGINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "hash_archivo",
+     "tipo": "CHAR(64)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Resumen criptográfico SHA-256 para verificación inmutable de archivo.",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(64), obligatoria, sensibilidad derivado.",
+     "sensibilidad": "DERIVADO"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "creado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal UTC en que el registro fue creado en la base de datos.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "ticket_atencion_id",
+      "tabla": "ticket_atencion",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_adjunto_ticket_ticket_atencion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "mensaje_ticket_id",
+      "tabla": "mensaje_ticket",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_adjunto_ticket_mensaje_ticket_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "1:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "subido_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_adjunto_ticket_subido_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema conversaciones; la escribe y la lee solo el servicio conversaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, mensaje_ticket, ticket_atencion.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 1,
+    "derivados": 1
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "boleto_tiempo_real",
    "esquema": "conversaciones",
    "tipo": "NEGOCIO",
@@ -13202,6 +13465,16 @@
      "negocio": "Marca temporal o fecha de consumido en boleto_tiempo_real.",
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ambito",
+     "tipo": "VARCHAR(20)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa ambito en el modelo de boleto_tiempo_real.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), opcional.",
      "sensibilidad": "NINGUNA"
     }
    ],
@@ -14080,6 +14353,131 @@
    "operaciones": []
   },
   {
+   "tabla": "evento_ticket",
+   "esquema": "conversaciones",
+   "tipo": "NEGOCIO",
+   "modulo": "17",
+   "nombreModulo": "Conversaciones del marketplace",
+   "servicio": "conversaciones",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "El historial del ticket: apertura, toma, reasignación, prioridad, estado, notas y mensajes.",
+    "negocio": "Responder quién hizo qué y cuándo.",
+    "porQue": "Una atención sobre la plata de alguien tiene que poder reconstruirse."
+   },
+   "notaDeSistema": "Append-only. UNIQUE (ticket_atencion_id, version). actor_id es NULL cuando actuó el sistema. datos no lleva el texto de mensajes ni de notas.",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ticket_atencion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "ticket_atencion",
+     "negocio": "Referencia por clave foránea a la entidad ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a ticket_atencion, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "conversaciones"
+    },
+    {
+     "nombre": "version",
+     "tipo": "BIGINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Número de versión para control de concurrencia optimista y auditoría de modificaciones.",
+     "origenNegocio": "convencion",
+     "sistema": "BIGINT, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tipo",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Subtipo o modalidad específica que determina las reglas operativas aplicables al registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "actor_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "datos",
+     "tipo": "JSONB",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa datos en el modelo de evento_ticket.",
+     "origenNegocio": "convencion",
+     "sistema": "JSONB, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ocurrido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de ocurrido en evento_ticket.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "ticket_atencion_id",
+      "tabla": "ticket_atencion",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_evento_ticket_ticket_atencion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "actor_id",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_evento_ticket_actor_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema conversaciones; la escribe y la lee solo el servicio conversaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, ticket_atencion.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "mensaje_chat",
    "esquema": "conversaciones",
    "tipo": "NEGOCIO",
@@ -14444,6 +14842,152 @@
    "operaciones": []
   },
   {
+   "tabla": "mensaje_ticket",
+   "esquema": "conversaciones",
+   "tipo": "NEGOCIO",
+   "modulo": "17",
+   "nombreModulo": "Conversaciones del marketplace",
+   "servicio": "conversaciones",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "Lo que se dijeron la persona y soporte.",
+    "negocio": "Conversar sin perder ni repetir mensajes.",
+    "porQue": "Es la evidencia de qué se le respondió a la persona."
+   },
+   "notaDeSistema": "Append-only (R-TKT-01). secuencia única por ticket; UNIQUE (autor_id, id_cliente). La base exige que el autor sea de su lado (R-TKT-03).",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ticket_atencion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "ticket_atencion",
+     "negocio": "Referencia por clave foránea a la entidad ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a ticket_atencion, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "conversaciones"
+    },
+    {
+     "nombre": "secuencia",
+     "tipo": "BIGINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa secuencia en el modelo de mensaje_ticket.",
+     "origenNegocio": "convencion",
+     "sistema": "BIGINT, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "autor_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "lado",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa lado en el modelo de mensaje_ticket.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "id_cliente",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa id cliente en el modelo de mensaje_ticket.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "texto",
+     "tipo": "VARCHAR(4000)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa texto en el modelo de mensaje_ticket.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(4000), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "enviado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de enviado en mensaje_ticket.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "ticket_atencion_id",
+      "tabla": "ticket_atencion",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_mensaje_ticket_ticket_atencion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "autor_id",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_mensaje_ticket_autor_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": [
+     {
+      "columna": "mensaje_ticket_id",
+      "tabla": "adjunto_ticket",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_adjunto_ticket_mensaje_ticket_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "1:1",
+      "obligatoria": false
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema conversaciones; la escribe y la lee solo el servicio conversaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, ticket_atencion. La referencian adjunto_ticket.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "miembro_socio_chat",
    "esquema": "conversaciones",
    "tipo": "NEGOCIO",
@@ -14542,6 +15086,205 @@
       "restriccion": "fk_miembro_socio_chat_usuario_id",
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema conversaciones; la escribe y la lee solo el servicio conversaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "nota_ticket",
+   "esquema": "conversaciones",
+   "tipo": "NEGOCIO",
+   "modulo": "17",
+   "nombreModulo": "Conversaciones del marketplace",
+   "servicio": "conversaciones",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "Una nota interna del equipo sobre un ticket.",
+    "negocio": "Pasarse contexto entre operadores.",
+    "porQue": "Vive aparte del hilo para que ninguna consulta de mensajes la pueda devolver por error."
+   },
+   "notaDeSistema": "Append-only. Ninguna ruta de participante la lee; el evento que la acompaña lleva solo su id y no se difunde a la persona.",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ticket_atencion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "ticket_atencion",
+     "negocio": "Referencia por clave foránea a la entidad ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a ticket_atencion, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "conversaciones"
+    },
+    {
+     "nombre": "autor_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "id_cliente",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa id cliente en el modelo de nota_ticket.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "texto",
+     "tipo": "VARCHAR(2000)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa texto en el modelo de nota_ticket.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(2000), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "creada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal UTC en que la entidad fue creada en la base de datos.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "ticket_atencion_id",
+      "tabla": "ticket_atencion",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_nota_ticket_ticket_atencion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "autor_id",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_nota_ticket_autor_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema conversaciones; la escribe y la lee solo el servicio conversaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, ticket_atencion.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "operador_soporte",
+   "esquema": "conversaciones",
+   "tipo": "NEGOCIO",
+   "modulo": "17",
+   "nombreModulo": "Conversaciones del marketplace",
+   "servicio": "conversaciones",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Quién usa la bandeja de soporte, con el alias que ven sus compañeros.",
+    "negocio": "Elegir a quién reasignar un ticket.",
+    "porQue": "El permiso de otra persona vive en identidad; abrir la bandeja con TICKET_ATENDER en el token es la prueba local de que lo tiene."
+   },
+   "notaDeSistema": "Una fila por operador. Solo se reasigna a quien tuvo actividad dentro de la ventana configurada. El alias no se muestra a la persona.",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "operador_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a usuario, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true,
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "alias",
+     "tipo": "VARCHAR(40)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa alias en el modelo de operador_soporte.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ultima_actividad_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de ultima actividad en operador_soporte.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "operador_id",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_operador_soporte_operador_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
       "obligatoria": true
      }
     ],
@@ -14952,6 +15695,356 @@
     "entrantes": []
    },
    "sistema": "Infraestructura del servicio conversaciones, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "ticket_atencion",
+   "esquema": "conversaciones",
+   "tipo": "NEGOCIO",
+   "modulo": "17",
+   "nombreModulo": "Conversaciones del marketplace",
+   "servicio": "conversaciones",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "El pedido de ayuda de una persona a soporte, con su categoría, prioridad, estado, responsable y vencimientos.",
+    "negocio": "Que la persona siga su problema con un código y que el equipo sepa qué vence antes (CU-160, CU-161).",
+    "porQue": "Es la raíz de autorización: lo ve la persona que lo abrió y quien tiene TICKET_ATENDER; nadie más. No es un reclamo formal, que vive en cumplimiento (CU-52)."
+   },
+   "notaDeSistema": "UNIQUE (persona_id, id_cliente) hace idempotente la apertura. Los vencimientos se calculan en horario de atención y se guardan. proximo_vencimiento_en es el que ordena la bandeja, y queda en NULL en pausa, resuelto o cerrado. R-TKT-02 y R-TKT-04 sostienen la máquina de estados en la base.",
+   "reglas": [
+    "ck_ticket_atencion_no_a_si_mismo",
+    "ck_ticket_atencion_coherente"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "codigo",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Código mnemotécnico o identificador legible para operadores y personas usuarias.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(12), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "persona_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "id_cliente",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa id cliente en el modelo de ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "categoria",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa categoria en el modelo de ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "asunto",
+     "tipo": "VARCHAR(120)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa asunto en el modelo de ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(120), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "prioridad",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa prioridad en el modelo de ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "asignado_a",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "referencia_tipo",
+     "tipo": "VARCHAR(20)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa referencia tipo en el modelo de ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "referencia_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de referencia en ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ultima_secuencia",
+     "tipo": "BIGINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa ultima secuencia en el modelo de ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "BIGINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ultima_version",
+     "tipo": "BIGINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa ultima version en el modelo de ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "BIGINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "leido_persona",
+     "tipo": "BIGINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa leido persona en el modelo de ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "BIGINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "leido_soporte",
+     "tipo": "BIGINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa leido soporte en el modelo de ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "BIGINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "abierto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de abierto en ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ultimo_movimiento_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de ultimo movimiento en ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vence_primera_respuesta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de vence primera respuesta en ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "primera_respuesta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de primera respuesta en ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vence_resolucion_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de vence resolucion en ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "proximo_vencimiento_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de proximo vencimiento en ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "pausado_desde",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa pausado desde en el modelo de ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de resuelto en ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cerrado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de cerrado en ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cuenta_suspendida",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa cuenta suspendida en el modelo de ticket_atencion.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "persona_id",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_ticket_atencion_persona_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "asignado_a",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_ticket_atencion_asignado_a",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": [
+     {
+      "columna": "ticket_atencion_id",
+      "tabla": "mensaje_ticket",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_mensaje_ticket_ticket_atencion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "ticket_atencion_id",
+      "tabla": "nota_ticket",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_nota_ticket_ticket_atencion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "ticket_atencion_id",
+      "tabla": "evento_ticket",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_evento_ticket_ticket_atencion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "ticket_atencion_id",
+      "tabla": "adjunto_ticket",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_adjunto_ticket_ticket_atencion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema conversaciones; la escribe y la lee solo el servicio conversaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian adjunto_ticket, evento_ticket, mensaje_ticket, nota_ticket. Reglas nombradas: ck_ticket_atencion_no_a_si_mismo, ck_ticket_atencion_coherente.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -19384,6 +20477,16 @@
      "negocio": "Detalle descriptivo que explica el contenido, propósito o contexto de la entidad.",
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(300), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "destino",
+     "tipo": "VARCHAR(300)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa destino en el modelo de declaracion_origen_fondos.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(300), opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -23974,6 +25077,210 @@
    ]
   },
   {
+   "tabla": "operacion_evaluada_uif",
+   "esquema": "cumplimiento",
+   "tipo": "NEGOCIO",
+   "modulo": "12",
+   "nombreModulo": "Cumplimiento Regulatorio y Consumidor Financiero",
+   "servicio": "cumplimiento",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Una fila por cada transacción confirmada del libro que cumplimiento ya recibió, con el resultado de medirla contra los umbrales de la UIF.",
+    "negocio": "Acumular por persona dentro de la ventana que manda la norma, y poder demostrar que ninguna operación quedó sin evaluar: lo que debía reportarse se compara con lo que se reportó.",
+    "porQue": "[[registro_operacion_relevante]] solo guarda lo que alcanzó un umbral. Sin las demás no se puede acumular, ni reconocer un aviso repetido o tardío, ni saber si falta alguna."
+   },
+   "notaDeSistema": "- transaccion_id: la transacción del libro, por valor y sin clave foránea entre servicios.\n- secuencia: su orden en el libro; la usa la puesta al día para detectar huecos.\n- usuario_id: el titular. Vacío cuando ninguna de las cuentas es de una persona.\n- tipo_transaccion y concepto_operacion: el tipo del libro y su concepto en el instructivo.\n- monto y moneda: los de la transacción.\n- tipo_cambio_aplicado y monto_equivalente_usd: con qué cotización se midió; vacíos mientras falte.\n- fecha_operacion: el día calendario de La Paz, que es el que cuenta para la ventana y el período.\n- ocurrida_en: el instante en que ocurrió.\n- estado: EVALUADA, PENDIENTE_TIPO_CAMBIO, PENDIENTE_UMBRAL o SIN_TITULAR.\n- evaluada_en: cuándo se midió.\n- cotejada_en: cuándo la puesta al día confirmó que el libro la tiene y cumplimiento también.\n- registrada_en: cuándo se recibió.\n\nLa persona titular no puede leerla: cae en la política reservada, como todo lo que cumplimiento anota sobre alguien.",
+   "reglas": [
+    "ck_opevaluif_estado_coherente"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "transaccion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la transacción del libro, por valor y sin clave foránea entre servicios.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "secuencia",
+     "tipo": "BIGINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "su orden en el libro; la usa la puesta al día para detectar huecos.",
+     "origenNegocio": "ficha",
+     "sistema": "BIGINT, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "el titular. Vacío cuando ninguna de las cuentas es de una persona.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tipo_transaccion",
+     "tipo": "VARCHAR(30)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el tipo del libro y su concepto en el instructivo.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(30), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "concepto_operacion",
+     "tipo": "VARCHAR(30)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el tipo del libro y su concepto en el instructivo.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(30), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "monto",
+     "tipo": "DECIMAL(16,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "los de la transacción.",
+     "origenNegocio": "ficha",
+     "sistema": "DECIMAL(16,2), obligatoria, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "los de la transacción.",
+     "origenNegocio": "ficha",
+     "sistema": "CHAR(3), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tipo_cambio_aplicado",
+     "tipo": "DECIMAL(12,6)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "con qué cotización se midió; vacíos mientras falte.",
+     "origenNegocio": "ficha",
+     "sistema": "DECIMAL(12,6), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "monto_equivalente_usd",
+     "tipo": "DECIMAL(16,2)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "con qué cotización se midió; vacíos mientras falte.",
+     "origenNegocio": "ficha",
+     "sistema": "DECIMAL(16,2), opcional, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "fecha_operacion",
+     "tipo": "DATE",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el día calendario de La Paz, que es el que cuenta para la ventana y el período.",
+     "origenNegocio": "ficha",
+     "sistema": "DATE, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ocurrida_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el instante en que ocurrió.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(25)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "EVALUADA, PENDIENTE_TIPO_CAMBIO, PENDIENTE_UMBRAL o SIN_TITULAR.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(25), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "evaluada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cuándo se midió.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cotejada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cuándo la puesta al día confirmó que el libro la tiene y cumplimiento también.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "registrada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se recibió.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: ck_opevaluif_estado_coherente.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 2,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-41",
+     "titulo": "Detectar umbral y registrar formulario PCC-01",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-42",
+     "titulo": "Detectar umbral y registrar ROG",
+     "endpoints": []
+    }
+   ]
+  },
+  {
    "tabla": "perfil_transaccional",
    "esquema": "cumplimiento",
    "tipo": "NEGOCIO",
@@ -27340,6 +28647,30 @@
      "esquemaReferencia": "nucleo_financiero"
     },
     {
+     "nombre": "registrado_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "preparada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
      "nombre": "respondido_por",
      "tipo": "UUID",
      "nulable": true,
@@ -27443,6 +28774,16 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "preparada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de preparada en requerimiento_autoridad.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "respondido_en",
      "tipo": "TIMESTAMPTZ",
      "nulable": true,
@@ -27471,6 +28812,26 @@
       "esquema": "nucleo_financiero",
       "columnaDestino": "id",
       "restriccion": "fk_requerimiento_autoridad_bloqueo_saldo_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "registrado_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_requerimiento_autoridad_registrado_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "preparada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_requerimiento_autoridad_preparada_por",
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
@@ -39460,6 +40821,142 @@
    ]
   },
   {
+   "tabla": "devolucion_sin_saldo",
+   "esquema": "garantia",
+   "tipo": "NEGOCIO",
+   "modulo": "08",
+   "nombreModulo": "Garantía, Incumplimiento, Cobranza y Sanciones",
+   "servicio": "garantia",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "Un recargo por mora que ya se le devolvió a la persona, pero que el fondo no pudo descontar porque ya lo había gastado.",
+    "negocio": "Es la lista de pendientes de Tesorería: a la persona se le devolvió todo, y falta decidir quién cubre la diferencia del fondo.",
+    "porQue": "Sin esto, el aviso de la devolución fallaba en cada intento hasta perderse en la cola muerta, y nadie sabía que el fondo contaba con plata que no tiene."
+   },
+   "notaDeSistema": "Una fila por devolución (R-GAR-20). Nunca se descuenta una parte ni se aplica sola cuando vuelve a haber saldo: lo resuelve una persona. Está resuelto cuando existe el movimiento_fondo con ese camino y esa transacción: no hay un estado aparte que se pueda desincronizar. Retención: la misma que movimiento_fondo.",
+   "reglas": [
+    "uq_devolucion_sin_saldo_hecho",
+    "ck_devolucion_sin_saldo_falta"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "fondo_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "fondo_garantia",
+     "negocio": "Referencia por clave foránea a la entidad fondo_garantia.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a fondo_garantia, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "garantia"
+    },
+    {
+     "nombre": "camino",
+     "tipo": "VARCHAR(30)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa camino en el modelo de devolucion_sin_saldo.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(30), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "transaccion_devolucion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de transaccion devolucion en devolucion_sin_saldo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "monto",
+     "tipo": "DECIMAL(14,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Importe monetario principal de la transacción o concepto financiero.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "saldo_del_fondo",
+     "tipo": "DECIMAL(16,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa saldo del fondo en el modelo de devolucion_sin_saldo.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(16,2), obligatoria, sensibilidad financiero.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "correlation_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de correlation en devolucion_sin_saldo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "detectado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de detectado en devolucion_sin_saldo.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "fondo_id",
+      "tabla": "fondo_garantia",
+      "esquema": "garantia",
+      "columnaDestino": "id",
+      "restriccion": "fk_devolucion_sin_saldo_fondo_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de fondo_garantia. Reglas nombradas: uq_devolucion_sin_saldo_hecho, ck_devolucion_sin_saldo_falta.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 2,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "disolucion_anticipada",
    "esquema": "garantia",
    "tipo": "NEGOCIO",
@@ -40537,6 +42034,16 @@
      },
      {
       "columna": "fondo_id",
+      "tabla": "devolucion_sin_saldo",
+      "esquema": "garantia",
+      "columnaDestino": "id",
+      "restriccion": "fk_devolucion_sin_saldo_fondo_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "fondo_id",
       "tabla": "devolucion_fondo",
       "esquema": "garantia",
       "columnaDestino": "id",
@@ -40557,7 +42064,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo, nucleo_financiero.cuenta_contable. La referencian cobertura_incumplimiento, devolucion_fondo, movimiento_fondo.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo, nucleo_financiero.cuenta_contable. La referencian cobertura_incumplimiento, devolucion_fondo, devolucion_sin_saldo, movimiento_fondo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
@@ -54145,6 +55652,119 @@
    ]
   },
   {
+   "tabla": "envio_de_correo",
+   "esquema": "identidad",
+   "tipo": "NEGOCIO",
+   "modulo": "01",
+   "nombreModulo": "Identidad, Usuarios y Seguridad",
+   "servicio": "identidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Un lugar ocupado en el cupo de correos que identidad manda directo por la casilla compartida: el código del alta, el de recuperar la clave, el de ingreso, el que confirma una operación de dinero y las invitaciones.",
+    "negocio": "Que nadie pueda gastar los correos del día de todos. Pasado su tope se frena esa parte. Confirmar dinero tiene la suya, que no usa nada más, y los códigos del personal y las invitaciones tienen un lugar reservado. Una sola cuenta no puede gastar la parte de todos.",
+    "porQue": "La casilla admite un número fijo de correos cada 24 horas corridas; si se pasa, deja de mandar todos. Un tope por destinatario no alcanza, y uno en memoria vale por réplica."
+   },
+   "notaDeSistema": "Una fila por correo pedido, con reservado_en. Se cuentan las de las últimas 24 horas bajo un candado de base, así que dos réplicas a la vez no se pasan. devuelto_en se escribe si el correo no salió: ese lugar no cuenta. usuario_id está vacío en el alta, porque todavía no hay cuenta; huella_de_red es un HMAC de la red, nunca la IP, y solo la lleva el alta. negocio_id es el socio comercial que pidió una invitación para su portal (referencia lógica a publicidad): sirve para que un negocio no gaste lo de los otros. No guarda destinatario ni contenido. Las filas viejas se depuran por mantenimiento.\n\n*Fuente: CU-01, CU-04, CU-09, CU-197; servicios/identidad/.../CupoDeCorreosEnBase.java.*",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "parte",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa parte en el modelo de envio_de_correo.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "huella_de_red",
+     "tipo": "VARCHAR(64)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa huella de red en el modelo de envio_de_correo.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(64), opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "negocio_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de negocio en envio_de_correo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "reservado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de reservado en envio_de_correo.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "devuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de devuelto en envio_de_correo.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "usuario_id",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_envio_de_correo_usuario_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de usuario.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "evento_consumido",
    "esquema": "identidad",
    "tipo": "INFRAESTRUCTURA",
@@ -59488,7 +61108,8 @@
    "reglas": [
     "ck_solicitud_cambio_rol_cuatro_ojos",
     "ck_solicitud_cambio_rol_resolucion",
-    "ck_solicitud_cambio_rol_rol_requerido"
+    "ck_solicitud_cambio_rol_rol_requerido",
+    "uq_solicitud_asignacion_pendiente"
    ],
    "columnas": [
     {
@@ -59643,7 +61264,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de rol, usuario. Reglas nombradas: ck_solicitud_cambio_rol_cuatro_ojos, ck_solicitud_cambio_rol_resolucion, ck_solicitud_cambio_rol_rol_requerido.",
+   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de rol, usuario. Reglas nombradas: ck_solicitud_cambio_rol_cuatro_ojos, ck_solicitud_cambio_rol_resolucion, ck_solicitud_cambio_rol_rol_requerido, uq_solicitud_asignacion_pendiente.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -61373,6 +62994,16 @@
      },
      {
       "columna": "usuario_id",
+      "tabla": "envio_de_correo",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_envio_de_correo_usuario_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "usuario_id",
       "tabla": "solicitud_recuperacion_acceso",
       "esquema": "identidad",
       "columnaDestino": "id",
@@ -62982,6 +64613,26 @@
       "obligatoria": false
      },
      {
+      "columna": "registrado_por",
+      "tabla": "requerimiento_autoridad",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_requerimiento_autoridad_registrado_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "preparada_por",
+      "tabla": "requerimiento_autoridad",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_requerimiento_autoridad_preparada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "respondido_por",
       "tabla": "requerimiento_autoridad",
       "esquema": "cumplimiento",
@@ -63920,10 +65571,80 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
+     },
+     {
+      "columna": "persona_id",
+      "tabla": "ticket_atencion",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_ticket_atencion_persona_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "asignado_a",
+      "tabla": "ticket_atencion",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_ticket_atencion_asignado_a",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "autor_id",
+      "tabla": "mensaje_ticket",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_mensaje_ticket_autor_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "autor_id",
+      "tabla": "nota_ticket",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_nota_ticket_autor_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "actor_id",
+      "tabla": "evento_ticket",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_evento_ticket_actor_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "subido_por",
+      "tabla": "adjunto_ticket",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_adjunto_ticket_subido_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "operador_id",
+      "tabla": "operador_soporte",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_operador_soporte_operador_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
      }
     ]
    },
-   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.ejecucion_reporte, auditoria.elemento_catalogo_operativo, auditoria.proceso_anonimizacion, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, conversaciones.adjunto_chat, conversaciones.boleto_tiempo_real, conversaciones.carpeta_chat, conversaciones.conversacion, conversaciones.denuncia_mensaje, conversaciones.mensaje_chat, conversaciones.mensaje_oculto, conversaciones.miembro_socio_chat, conversaciones.participante_conversacion, conversaciones.preferencia_chat, conversaciones.reaccion_chat, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_cumplimiento, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.coincidencia_lista, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_interno, cumplimiento.cribado_contraparte, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_operacion_sospechosa, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, desafio_step_up, direccion_usuario, dispositivo, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, erp.anulacion_de_documento, erp.aprobacion_factura_proveedor, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.cobro_cuenta_por_cobrar, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.partida_presupuestaria, erp.presupuesto, erp.reconfirmacion_de_autor, erp.resolucion_de_anulacion, erp.tercero_comercial, evidencia_medida_cuenta, evidencia_step_up_consumida, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.acceso_de_persona, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.candidato_reemplazo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.promesa_pago, garantia.registro_incumplimiento, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.campana_push, notificaciones.canal_vinculado, notificaciones.destinatario_campana, notificaciones.notificacion, notificaciones.permiso_marketing, notificaciones.politica_marketing, notificaciones.propuesta_politica_marketing, nucleo_financiero.asiento_contable, nucleo_financiero.bloqueo_saldo, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.estado_cuenta_billetera, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.orden_retiro, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.sancion_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, progreso_tutorial, publicidad.actuacion_expediente_kyb, publicidad.beneficiario_final_socio, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.compra_a_aliado, publicidad.denuncia_resena, publicidad.documento_socio_comercial, publicidad.expediente_kyb_socio, publicidad.importacion_catalogo, publicidad.impresion_anuncio, publicidad.paquete_asignado_socio, publicidad.paquete_socio, publicidad.permiso_usuario_socio, publicidad.publicacion_guardada, publicidad.representante_socio_comercial, publicidad.resena_compra, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, publicidad.sucursal_usuario_socio, publicidad.sugerencia_socio, referencia_personal, reputacion_usuario, restriccion_usuario, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.simulacion_tarifa, token_verificacion, tope_de_consulta, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno.",
+   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.ejecucion_reporte, auditoria.elemento_catalogo_operativo, auditoria.proceso_anonimizacion, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, conversaciones.adjunto_chat, conversaciones.adjunto_ticket, conversaciones.boleto_tiempo_real, conversaciones.carpeta_chat, conversaciones.conversacion, conversaciones.denuncia_mensaje, conversaciones.evento_ticket, conversaciones.mensaje_chat, conversaciones.mensaje_oculto, conversaciones.mensaje_ticket, conversaciones.miembro_socio_chat, conversaciones.nota_ticket, conversaciones.operador_soporte, conversaciones.participante_conversacion, conversaciones.preferencia_chat, conversaciones.reaccion_chat, conversaciones.ticket_atencion, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_cumplimiento, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.coincidencia_lista, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_interno, cumplimiento.cribado_contraparte, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_operacion_sospechosa, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, desafio_step_up, direccion_usuario, dispositivo, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, envio_de_correo, erp.anulacion_de_documento, erp.aprobacion_factura_proveedor, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.cobro_cuenta_por_cobrar, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.partida_presupuestaria, erp.presupuesto, erp.reconfirmacion_de_autor, erp.resolucion_de_anulacion, erp.tercero_comercial, evidencia_medida_cuenta, evidencia_step_up_consumida, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.acceso_de_persona, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.candidato_reemplazo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.promesa_pago, garantia.registro_incumplimiento, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.campana_push, notificaciones.canal_vinculado, notificaciones.destinatario_campana, notificaciones.notificacion, notificaciones.permiso_marketing, notificaciones.politica_marketing, notificaciones.propuesta_politica_marketing, nucleo_financiero.asiento_contable, nucleo_financiero.bloqueo_saldo, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.estado_cuenta_billetera, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.orden_retiro, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.sancion_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, progreso_tutorial, publicidad.actuacion_expediente_kyb, publicidad.beneficiario_final_socio, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.compra_a_aliado, publicidad.denuncia_resena, publicidad.documento_socio_comercial, publicidad.expediente_kyb_socio, publicidad.importacion_catalogo, publicidad.impresion_anuncio, publicidad.paquete_asignado_socio, publicidad.paquete_socio, publicidad.permiso_usuario_socio, publicidad.publicacion_guardada, publicidad.representante_socio_comercial, publicidad.resena_compra, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, publicidad.sucursal_usuario_socio, publicidad.sugerencia_socio, referencia_personal, reputacion_usuario, restriccion_usuario, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.simulacion_tarifa, token_verificacion, tope_de_consulta, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno.",
    "clasificacion": {
     "personales": 6,
     "financieros": 0,
@@ -68495,6 +70216,7 @@
     "negocio": "Alerta a operadores sobre hechos operativos críticos: una nueva alerta de monitoreo, un caso asignado, una ficha técnica pendiente de revisión o un fallo de despliegue. Puede dirigirse a un operador específico o a todo un rol (ej. ADMIN_PLATAFORMA, OFICIAL_CUMPLIMIENTO).",
     "porQue": "Sin este registro, los operadores no tendrían una campana de notificaciones real que les informe de eventos urgentes con enlace directo a la pantalla de resolución."
    },
+   "notaDeSistema": "leido_por es la primera persona que lo marcó como leído; no se pisa. En un aviso a un rol, es lo que dice que alguien lo vio.",
    "reglas": [
     "uq_aviso_interno_clave"
    ],
@@ -68579,6 +70301,16 @@
      "negocio": "Marca temporal o fecha de leido en aviso_interno.",
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "leido_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa leido por en el modelo de aviso_interno.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -68892,6 +70624,197 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "cambio_proveedor",
+   "esquema": "notificaciones",
+   "tipo": "NEGOCIO",
+   "modulo": "05",
+   "nombreModulo": "Notificaciones y Comunicaciones",
+   "servicio": "notificaciones",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "La propuesta de encender, apagar o cambiar la prioridad de un proveedor de mensajería, con su motivo y con quién la propuso y quién la resolvió.",
+    "negocio": "Apagar por error el proveedor que lleva los avisos de cobro deja a la gente sin enterarse de que le vence el aporte. Pedir dos personas evita que un descuido, o una sola cuenta robada, corte los avisos.",
+    "porQue": "Cambiar la fila del proveedor a mano no deja rastro de quién lo hizo, cuándo ni por qué."
+   },
+   "notaDeSistema": "Una sola propuesta PENDIENTE por proveedor (uq_cambio_proveedor_pendiente). La base impide que quien propone sea quien revisa (ck_cambio_proveedor_cuatro_ojos). prioridad_anterior es la que tenía al proponer: si cambió entre medio, no se aplica.\n\n*Fuente: E6 (2026-12-25); NIST SP 800-53 r5, AC-3(2).*",
+   "reglas": [
+    "ck_cambio_proveedor_cuatro_ojos",
+    "ck_cambio_proveedor_resolucion",
+    "ck_cambio_proveedor_rechazo_motivado",
+    "ck_cambio_proveedor_prioridad",
+    "uq_cambio_proveedor_pendiente"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "proveedor_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "proveedor_mensajeria",
+     "negocio": "Referencia por clave foránea a la entidad proveedor_mensajeria.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a proveedor_mensajeria, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "notificaciones"
+    },
+    {
+     "nombre": "accion",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa accion en el modelo de cambio_proveedor.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "prioridad_anterior",
+     "tipo": "SMALLINT",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa prioridad anterior en el modelo de cambio_proveedor.",
+     "origenNegocio": "convencion",
+     "sistema": "SMALLINT, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "prioridad_nueva",
+     "tipo": "SMALLINT",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa prioridad nueva en el modelo de cambio_proveedor.",
+     "origenNegocio": "convencion",
+     "sistema": "SMALLINT, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(300)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(300), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa propuesto por en el modelo de cambio_proveedor.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "propuesto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de propuesto en cambio_proveedor.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "revisado_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador del usuario u operador que realizó la revisión técnica o de gobierno.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "revisado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de revisado en cambio_proveedor.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_rechazo",
+     "tipo": "VARCHAR(300)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo rechazo en el modelo de cambio_proveedor.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(300), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "proveedor_id",
+      "tabla": "proveedor_mensajeria",
+      "esquema": "notificaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_cambio_proveedor_proveedor_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": [
+     {
+      "columna": "cambio_id",
+      "tabla": "evidencia_step_up_mensajeria",
+      "esquema": "notificaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_evidencia_step_up_mensajeria_cambio_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema notificaciones; la escribe y la lee solo el servicio notificaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de proveedor_mensajeria. La referencian evidencia_step_up_mensajeria. Reglas nombradas: ck_cambio_proveedor_cuatro_ojos, ck_cambio_proveedor_resolucion, ck_cambio_proveedor_rechazo_motivado, ck_cambio_proveedor_prioridad, uq_cambio_proveedor_pendiente.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
   },
   {
    "tabla": "campana_push",
@@ -71366,6 +73289,120 @@
    ]
   },
   {
+   "tabla": "evidencia_step_up_mensajeria",
+   "esquema": "notificaciones",
+   "tipo": "NEGOCIO",
+   "modulo": "05",
+   "nombreModulo": "Notificaciones y Comunicaciones",
+   "servicio": "notificaciones",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "La marca de que una evidencia de segundo factor (el jti del JWT de step-up que emite identidad) ya se usó para proponer o para aprobar un cambio de proveedor.",
+    "negocio": "Que cada firma la confirme la persona con su segundo factor, una vez por acto: una sesión robada no alcanza para tocar los avisos.",
+    "porQue": "La evidencia vale minutos. Sin guardar su consumo, la misma serviría de nuevo en otra réplica o tras un reinicio."
+   },
+   "notaDeSistema": "jti único: el INSERT ... ON CONFLICT (jti) DO NOTHING es la barrera. Append-only. Se consume en la transacción del acto: si el acto revierte, la evidencia no se gastó.\n\n*Fuente: E6 (2026-12-25); mismo patrón que entregas.evidencia_step_up_entrega.*",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "jti",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa jti en el modelo de evidencia_step_up_mensajeria.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "operador_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de operador en evidencia_step_up_mensajeria.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cambio_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "cambio_proveedor",
+     "negocio": "Referencia por clave foránea a la entidad cambio_proveedor.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a cambio_proveedor, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "notificaciones"
+    },
+    {
+     "nombre": "acto",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa acto en el modelo de evidencia_step_up_mensajeria.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "consumida_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de consumida en evidencia_step_up_mensajeria.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vence_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de vence en evidencia_step_up_mensajeria.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "cambio_id",
+      "tabla": "cambio_proveedor",
+      "esquema": "notificaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_evidencia_step_up_mensajeria_cambio_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema notificaciones; la escribe y la lee solo el servicio notificaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de cambio_proveedor.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "lista_supresion",
    "esquema": "notificaciones",
    "tipo": "NEGOCIO",
@@ -72824,6 +74861,16 @@
     "entrantes": [
      {
       "columna": "proveedor_id",
+      "tabla": "cambio_proveedor",
+      "esquema": "notificaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_cambio_proveedor_proveedor_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "proveedor_id",
       "tabla": "envio_notificacion",
       "esquema": "notificaciones",
       "columnaDestino": "id",
@@ -72834,7 +74881,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema notificaciones; la escribe y la lee solo el servicio notificaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian envio_notificacion.",
+   "sistema": "Vive en el esquema notificaciones; la escribe y la lee solo el servicio notificaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian cambio_proveedor, envio_notificacion.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -73104,6 +75151,67 @@
     "financieros": 0,
     "secretos": 0,
     "derivados": 1
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "senal_de_vida",
+   "esquema": "notificaciones",
+   "tipo": "NEGOCIO",
+   "modulo": "05",
+   "nombreModulo": "Notificaciones y Comunicaciones",
+   "servicio": "notificaciones",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "La última vez que un proceso vigilado avisó que terminó bien su trabajo. Hoy hay uno: el evaluador de alarmas.",
+    "negocio": "Si las alarmas dejan de revisarse, nadie se entera de un problema de plata. Con esta marca, otro proceso nota el silencio y le avisa a una persona.",
+    "porQue": "Un proceso caído no puede avisar que se cayó."
+   },
+   "notaDeSistema": "Una fila por emisor, que solo avanza. La escribe notificaciones cuando el evaluador deja su señal, y la mira cada minuto.\n\n*Fuente: E6 (2026-12-25), condición 173.*",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "emisor",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa emisor en el modelo de senal_de_vida.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "ultima_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de ultima en senal_de_vida.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema notificaciones; la escribe y la lee solo el servicio notificaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
    },
    "operaciones": []
   },
@@ -75485,6 +77593,92 @@
        "operationId": "consultarConsumoDeLimites"
       }
      ]
+    }
+   ]
+  },
+  {
+   "tabla": "control_saldo_contable",
+   "esquema": "nucleo_financiero",
+   "tipo": "NEGOCIO",
+   "modulo": "03",
+   "nombreModulo": "Aportes, Pagos QR y Conciliación",
+   "servicio": "nucleo-financiero",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "La constancia de cada comparación entre el saldo guardado de las cuentas contables y la suma del mayor: cuándo corrió, cuántas cuentas miró y cuántas no coinciden.",
+    "negocio": "El saldo de cuenta_contable avanza con cada movimiento para no volver a sumar el libro entero. Este control prueba, todos los días, que ese atajo sigue diciendo lo mismo que el mayor. Una diferencia avisa y frena el cierre de mes (R-CTB-22).",
+    "porQue": "Sin constancia no se distingue «todo coincide» de «el control dejó de correr»."
+   },
+   "notaDeSistema": "Una fila por corrida, que no se edita ni se borra. detalle dice qué cuentas difieren y por cuánto. No corrige nada: la causa la mira Contabilidad.",
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "corrido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de corrido en control_saldo_contable.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cuentas_revisadas",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa cuentas revisadas en el modelo de control_saldo_contable.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cuentas_distintas",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa cuentas distintas en el modelo de control_saldo_contable.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "detalle",
+     "tipo": "JSONB",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa detalle en el modelo de control_saldo_contable.",
+     "origenNegocio": "convencion",
+     "sistema": "JSONB, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-24",
+     "titulo": "Registrar el asiento contable de una operación",
+     "endpoints": []
     }
    ]
   },
@@ -87074,7 +89268,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "la compra de una oferta de la tienda por una persona, con su estado (PENDIENTE_RETENCION → RETENIDA → ENTREGA_CONFIRMADA → PAGADA, o LIBERADA / RECHAZADA / PAGO_FALLIDO), el precio fijado por el servidor y su moneda.\n\nPara qué sirve: orquesta la saga de CU-139 desde publicidad y atribuye cada pago al aliado que corresponde, cosa que el libro no hace (núcleo acredita una sola obligación con aliados por moneda). La plata no pasa por acá: cuenta_billetera_id, retencion_id y transaccion_pago_id son referencias lógicas a nucleo_financiero, sin clave foránea (regla 98.1.1).",
-    "porQue": "sin ella, un doble envío crearía dos retenciones (clave_idempotencia UNIQUE lo impide), la carrera «confirma vs. vence» no tendría un lugar donde resolverse con la precondición en el UPDATE, y el stock se devolvería más de una vez.\n\n- sucursal_socio_id: la sucursal elegida para retirar ([[sucursal_socio]]); vacía si se coordina con el negocio. La fija la compra y no cambia (R-PUB-17).\n- entregada_en: cuándo se confirmó la entrega con el código.\n- entregada_por: qué usuario del negocio la confirmó."
+    "porQue": "sin ella, un doble envío crearía dos retenciones (clave_idempotencia UNIQUE lo impide), la carrera «confirma vs. vence» no tendría un lugar donde resolverse con la precondición en el UPDATE, y el stock se devolvería más de una vez.\n\n- sucursal_socio_id: la sucursal elegida para retirar ([[sucursal_socio]]); vacía si se coordina con el negocio. La fija la compra y no cambia (R-PUB-17).\n- entregada_en: cuándo se confirmó la entrega con el código.\n- entregada_por: qué usuario del negocio la confirmó.\n- pago_revertido_en: cuándo se reversó el pago al negocio (CU-14). El estado no cambia: la entrega ocurrió igual.\n- ultimo_error: con qué código falló la última vez que se intentó terminarla (el de núcleo, un estado HTTP, SIN_RESPUESTA o INESPERADO). Nunca un mensaje."
    },
    "reglas": [
     "ck_compra_a_aliado_moneda",
@@ -87082,7 +89276,8 @@
     "ix_compra_a_aliado_pendientes",
     "ck_compra_a_aliado_cancelacion",
     "ck_compra_a_aliado_intentos",
-    "ix_compra_a_aliado_cancelandose"
+    "ix_compra_a_aliado_cancelandose",
+    "ix_compra_a_aliado_por_revisar"
    ],
    "columnas": [
     {
@@ -87224,6 +89419,18 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "pieza_creativa_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "pieza_creativa",
+     "negocio": "Referencia por clave foránea a la entidad pieza_creativa.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a pieza_creativa, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
      "nombre": "creada_en",
      "tipo": "TIMESTAMPTZ",
      "nulable": false,
@@ -87306,6 +89513,26 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "pago_revertido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cuándo se reversó el pago al negocio (CU-14). El estado no cambia: la entrega ocurrió igual.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ultimo_error",
+     "tipo": "VARCHAR(20)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "con qué código falló la última vez que se intentó terminarla (el de núcleo, un estado HTTP, SIN_RESPUESTA o INESPERADO). Nunca un mensaje.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(20), opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -87339,6 +89566,16 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
+     },
+     {
+      "columna": "pieza_creativa_id",
+      "tabla": "pieza_creativa",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_compra_a_aliado_pieza_creativa_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
      },
      {
       "columna": "sucursal_socio_id",
@@ -87404,7 +89641,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, publicacion_comercial, socio_comercial, sucursal_socio. La referencian codigo_de_entrega, compra_a_aliado_operacion, resena_compra, sugerencia_socio. Reglas nombradas: ck_compra_a_aliado_moneda, ck_compra_a_aliado_retenida, ix_compra_a_aliado_pendientes, ck_compra_a_aliado_cancelacion, ck_compra_a_aliado_intentos, ix_compra_a_aliado_cancelandose.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, pieza_creativa, publicacion_comercial, socio_comercial, sucursal_socio. La referencian codigo_de_entrega, compra_a_aliado_operacion, resena_compra, sugerencia_socio. Reglas nombradas: ck_compra_a_aliado_moneda, ck_compra_a_aliado_retenida, ix_compra_a_aliado_pendientes, ck_compra_a_aliado_cancelacion, ck_compra_a_aliado_intentos, ix_compra_a_aliado_cancelandose, ix_compra_a_aliado_por_revisar.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -90877,6 +93114,16 @@
      },
      {
       "columna": "pieza_creativa_id",
+      "tabla": "compra_a_aliado",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_compra_a_aliado_pieza_creativa_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "pieza_creativa_id",
       "tabla": "publicacion_imagen",
       "esquema": "publicidad",
       "columnaDestino": "id",
@@ -90907,7 +93154,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de anunciante. La referencian anuncio, publicacion_comercial, publicacion_imagen, revision_creativa. Reglas nombradas: ix_pieza_creativa_busqueda.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de anunciante. La referencian anuncio, compra_a_aliado, publicacion_comercial, publicacion_imagen, revision_creativa. Reglas nombradas: ix_pieza_creativa_busqueda.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

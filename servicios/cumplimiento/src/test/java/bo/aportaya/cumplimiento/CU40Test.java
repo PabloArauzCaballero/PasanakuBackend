@@ -170,8 +170,8 @@ class CU40Test extends BaseDeCumplimiento {
         // que una operacion se dejo pasar. Dos evaluaciones son dos hechos distintos.
         assertThat(contar(
                         """
-                        SELECT count(*)::int FROM cumplimiento.evento_dominio
-                         WHERE tipo = 'cumplimiento.limites_evaluados' AND agregado_id = ?
+                        SELECT count(*)::int FROM comun.bitacora_evento
+                         WHERE entidad = 'evaluacion_de_limites' AND entidad_id = ?
                         """,
                         cuenta))
                 .isEqualTo(2);

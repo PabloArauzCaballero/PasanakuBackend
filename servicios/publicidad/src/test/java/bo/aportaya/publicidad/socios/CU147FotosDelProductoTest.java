@@ -103,6 +103,46 @@ class CU147FotosDelProductoTest extends BaseDeSocios {
     }
 
     @Test
+    @DisplayName(
+            "rechaza sumar una foto con el almacén caído: 503 AP-CU147-09, nada cambia y la misma clave la termina")
+    void almacenCaido() {
+        String clave = clave();
+        almacen.caido = true;
+        assertThatThrownBy(() -> agregar(clave)).isInstanceOfSatisfying(ErrorDeSocio.class, e -> {
+            assertThat(e.estado()).isEqualTo(503);
+            assertThat(e.codigo()).isEqualTo("AP-CU147-09");
+        });
+        assertThat(fotos.listar(socio, producto, portal(ventas), false)).hasSize(1);
+        almacen.caido = false;
+        assertThat(agregar(clave)).hasSize(2);
+    }
+
+    @Test
+    @DisplayName(
+            "compensa: la foto que tenía el producto al comprarlo se sigue sirviendo después de corregirlo; sin compras, no")
+    void laDeLoComprado() {
+        cu147.imagen(socio, producto, ImagenSinMetadatosTest.jpeg(true), portal(ventas), false);
+        UUID vendida = portada();
+        moderar(vendida, "APROBADA");
+        fixtura.execute("UPDATE publicidad.publicacion_comercial SET estado = 'PUBLICADA' WHERE id = ?", producto);
+        VentasDelSocioRepositorioTest.compra(socio, producto, "PAGADA", null, "10.00");
+
+        cu147.imagen(socio, producto, ImagenSinMetadatosTest.jpeg(true), portal(ventas), false);
+        UUID sinVender = portada();
+        moderar(sinVender, "APROBADA");
+        cu147.imagen(socio, producto, ImagenSinMetadatosTest.jpeg(true), portal(ventas), false);
+
+        assertThat(portada()).isNotIn(vendida, sinVender);
+        assertThat(imagenes.publica(vendida)).as("alguien la compró").isPresent();
+        assertThat(imagenes.publica(sinVender)).as("nadie la compró").isEmpty();
+    }
+
+    private UUID portada() {
+        return UUID.fromString(
+                uno("SELECT pieza_creativa_id FROM publicidad.publicacion_comercial WHERE id = ?", producto));
+    }
+
+    @Test
     @DisplayName("rechaza la décima adicional (AP-CU147-06, R-PUB-18) y, al quitar una, reusa su lugar")
     void hastaNueve() {
         List<FotoDelProducto> todas = List.of();

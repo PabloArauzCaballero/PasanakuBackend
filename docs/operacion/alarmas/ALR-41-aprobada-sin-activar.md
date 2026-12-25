@@ -13,7 +13,7 @@ decidió; el aviso no se aplicó en `identidad`.
 
 ## Diagnóstico
 
-La evidencia trae el principio del identificador de cada verificación, nunca datos de la persona.
+La alarma dice cuántas son y desde cuándo, nunca quiénes.
 
 - **La cuenta está `INCOMPLETO_KYC`:** falta aplicar `kyc.verificacion_iniciada`. La aprobada se rechazó a propósito y espera en la
   cola de fallos.

@@ -124,6 +124,12 @@ public class CadenaRepositorio {
                 .execute();
     }
 
+    /** Todos los grupos que sellaron algo, para el control diario. */
+    public List<UUID> gruposConHistoria(DSLContext dsl) {
+        return dsl.fetch("select distinct grupo_id from transparencia.bloque_transparencia order by grupo_id")
+                .getValues(0, UUID.class);
+    }
+
     /** La cadena entera de un grupo, en orden. Es lo que se verifica. */
     public List<Persistido> cadenaDe(DSLContext dsl, UUID grupoId) {
         return dsl.select(

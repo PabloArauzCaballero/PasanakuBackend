@@ -1,0 +1,26 @@
+{
+ "productor": "nucleo-financiero",
+ "consumidor": "cumplimiento",
+ "version": 1,
+ "descripcion": "CU-41 y CU-42. Una transacción del libro quedó confirmada: cumplimiento la pregunta por contrato (verOperacionConfirmada) y la mide contra los umbrales. Lleva solo el identificador. Productor: LibroDeBilletera por su outbox. Consumidor: RecibirOperacionUif vía ConsumidorDeOperacionesKafka. Lo comparten OperacionesConfirmadasRepositorioTest (productor) y ConsumidorDeOperacionesKafkaTest (consumidor).",
+ "topico": "aportaya.nucleo_financiero.transaccion_aplicada",
+ "tipo": "nucleo_financiero.transaccion_aplicada",
+ "agregado": "transaccion_billetera",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "campos": {
+  "transaccionId": "uuid de la transacción del libro"
+ },
+ "consumidorExige": [
+  "transaccionId"
+ ],
+ "ejemplo": {
+  "transaccionId": "f0000000-0000-4000-8000-000000000041"
+ },
+ "garantias": [
+  "existe si y solo si la transacción se confirmó",
+  "repetido, tardío o desordenado deja el mismo resultado"
+ ]
+}

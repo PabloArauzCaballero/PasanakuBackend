@@ -7,6 +7,7 @@ import { of } from 'rxjs'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { routes } from '../app.routes'
 import { EstadoDelAutenticador } from '../rutas/ingreso/autenticador/dominio/factor-totp'
+import { EstadoDeMiCorreo } from '../rutas/ingreso/correo/dominio/mi-correo'
 import { GATEWAY } from './gateway'
 import { MENU } from './menu'
 import { cumple, entradasVisibles, hojas } from './navegacion'
@@ -80,6 +81,7 @@ describe('menú ⇔ guardias de las rutas', () => {
         // L2: TEST DOUBLE of the TOTP gate (every session here has its authenticator confirmed). This matrix is about
         // permissions; the gate itself is covered by `requiere-autenticador.spec.ts`.
         { provide: EstadoDelAutenticador, useValue: { consultar: () => of(true), marcarConfirmado: () => undefined } },
+        { provide: EstadoDeMiCorreo, useValue: { consultar: () => of(true), resolver: () => undefined } },
       ],
     })
     router = TestBed.inject(Router)

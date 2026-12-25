@@ -51,6 +51,19 @@
           "activo": true
         },
         {
+          "tipo": "INTENTOS_DE_INGRESO",
+          "descripcion": "Varios intentos de ingreso con una contraseña equivocada",
+          "categoria": "SEGURIDAD",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
           "tipo": "TELEFONO_CAMBIADO",
           "descripcion": "El teléfono de la cuenta fue modificado — se avisa al número anterior",
           "categoria": "SEGURIDAD",
@@ -87,6 +100,19 @@
           "ventana_deduplicacion_min": 0,
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "ALARMA_CRITICA_DEL_SISTEMA",
+          "descripcion": "Una alarma crítica de la plataforma empezó, sigue o se resolvió: se avisa a los superusuarios de sistemas",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "CORREO",
+          "cadena_respaldo": "CORREO",
           "activo": true
         },
         {
@@ -1396,6 +1422,45 @@
           "activa": true
         },
         {
+          "codigo": "INTENTOS_DE_INGRESO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "INTENTOS_DE_INGRESO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Intentos de entrar a tu cuenta",
+          "categoria_proveedor": "AUTHENTICATION",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "INTENTOS_DE_INGRESO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "INTENTOS_DE_INGRESO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Intentos de entrar a tu cuenta",
+          "categoria_proveedor": "AUTHENTICATION",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "INTENTOS_DE_INGRESO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "INTENTOS_DE_INGRESO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Intentos de entrar a tu cuenta",
+          "categoria_proveedor": "AUTHENTICATION",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
           "codigo": "TELEFONO_CAMBIADO_IN_APP",
           "evento_id": {
             "$ref": "evento_notificable",
@@ -2638,6 +2703,32 @@
           },
           "canal": "CORREO",
           "descripcion": "Novedades en tu ticket",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ALARMA_CRITICA_DEL_SISTEMA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ALARMA_CRITICA_DEL_SISTEMA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Alarmas críticas de la plataforma, a los superusuarios de sistemas (condición 173)",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ALARMA_RESERVADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ALARMA_CRITICA_DEL_SISTEMA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Hay una alarma reservada de Cumplimiento sin atender: sin código ni cantidad (condición 173)",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -4176,6 +4267,19 @@
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
           "activa": true
+        },
+        {
+          "codigo": "ACCESO_DE_OTRO_OPERADOR_CAMBIADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ACCESO_DE_OPERADOR_CAMBIADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Aviso a cumplimiento de que cambió el acceso de otra persona del equipo (CU-08, GU-05)",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
         }
       ]
     },
@@ -4779,6 +4883,69 @@
           "variables": {
             "fecha_hora": "datetime",
             "dispositivo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "INTENTOS_DE_INGRESO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Intentos de entrar a tu cuenta",
+          "cuerpo": "Alguien probó varias veces entrar a tu cuenta con una contraseña equivocada. La última fue el {{fecha_hora}}. Tu cuenta sigue funcionando en tus teléfonos de siempre. Si no fuiste vos, no compartas ningún código y cambiá tu contraseña.",
+          "variables": {
+            "fecha_hora": "datetime"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/seguridad/contrasena"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "INTENTOS_DE_INGRESO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Intentos de entrar a tu cuenta",
+          "cuerpo": "Alguien probó varias veces entrar a tu cuenta con una contraseña equivocada. La última fue el {{fecha_hora}}. Tu cuenta sigue funcionando en tus teléfonos de siempre. Si no fuiste vos, no compartas ningún código y cambiá tu contraseña.",
+          "variables": {
+            "fecha_hora": "datetime"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/seguridad/contrasena"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "INTENTOS_DE_INGRESO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Intentos de entrar a tu cuenta",
+          "cuerpo": "Alguien probó varias veces entrar a tu cuenta con una contraseña equivocada. La última fue el {{fecha_hora}}. Tu cuenta sigue funcionando en tus teléfonos de siempre. Si no fuiste vos, no compartas ningún código y cambiá tu contraseña.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha_hora": "datetime"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -6995,6 +7162,40 @@
             "codigo": "string",
             "estado": "string",
             "detalle": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ALARMA_CRITICA_DEL_SISTEMA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Alarma crítica en AportaYa",
+          "cuerpo": "Hay novedades en las alarmas críticas de AportaYa: {{alarmas}}. El detalle y qué hacer en cada caso están en la campana del backoffice, con el mismo código. Este correo no lleva datos de personas ni importes.",
+          "variables": {
+            "alarmas": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ALARMA_RESERVADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Alarmas reservadas de Cumplimiento en AportaYa",
+          "cuerpo": "{{aviso}}",
+          "variables": {
+            "aviso": "string"
           },
           "botones": null,
           "url_encabezado_media": null,
@@ -9847,6 +10048,40 @@
             "fecha": "string",
             "monto": "money",
             "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ACCESO_DE_OPERADOR_CAMBIADO_CORREO"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Cambió tu acceso al backoffice de AportaYa",
+          "cuerpo": "Cambió tu acceso al backoffice de AportaYa: {{accion}}. Si no fuiste vos ni lo pediste, avisale enseguida a quien administra los accesos. AportaYa nunca te va a pedir tu clave ni tu código.",
+          "variables": {
+            "accion": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ACCESO_DE_OTRO_OPERADOR_CAMBIADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Cambió el acceso de otra persona del equipo",
+          "cuerpo": "Cambió el acceso de otra persona del equipo: {{accion}}. Tu acceso sigue igual. Mirá quién y cuándo en el backoffice, en Sistemas → Bitácora de accesos. AportaYa nunca te va a pedir tu clave ni tu código.",
+          "variables": {
+            "accion": "string"
           },
           "botones": null,
           "url_encabezado_media": null,

@@ -44,7 +44,7 @@ public class AutomatizacionController implements AutomatizacionApi {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("AUTOMATIZACION_REGLA_DEFINIR")
     public ResponseEntity<SalidaRegla> definirRegla(EntradaRegla cuerpo) {
         Traza.marcarCasoDeUso("CU-95", cuerpo.getCodigo());
 
@@ -63,7 +63,7 @@ public class AutomatizacionController implements AutomatizacionApi {
     }
 
     @Override
-    @Permiso("ADMIN_PLATAFORMA")
+    @Permiso("AUTOMATIZACION_REGLA_ACTIVAR")
     public ResponseEntity<SalidaRegla> activarRegla(UUID reglaId) {
         Traza.marcarCasoDeUso("CU-95", reglaId.toString());
         return ResponseEntity.ok(regla(cu95.activar(reglaId, sesion.actual())));
