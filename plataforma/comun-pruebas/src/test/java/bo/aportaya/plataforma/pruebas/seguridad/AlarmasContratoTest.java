@@ -25,8 +25,7 @@ import org.yaml.snakeyaml.Yaml;
 /**
  * H13.S1.M5 · Las reglas de alerta son verificables: cada una apunta a un detector que SOLO
  * LEE tablas que existen, a un responsable que existe en el catalogo de roles, a un
- * procedimiento que existe y esta completo, y a un aviso con la forma que
- * {@code notificaciones} acepta.
+ * procedimiento completo, y a un aviso con la forma que {@code notificaciones} acepta.
  *
  * <p>El doble de notificaciones (regla 65): este contrato no depende de que el evento de aviso
  * este sembrado ni de que el servicio corra; fija la FORMA del cuerpo
@@ -53,7 +52,8 @@ class AlarmasContratoTest {
             "errores_de_la_app_sin_registrar",
             "dinero_sin_asentar",
             "libro_contable_apagado",
-            "devoluciones_sin_resolver", "plata_sin_acreditar",
+            "devoluciones_sin_resolver",
+            "plata_sin_acreditar",
             "asientos_sin_sellar",
             "control_del_sello_detenido",
             "aviso_de_seguridad_sin_salir",

@@ -96,9 +96,8 @@ public class LibroDeBilletera {
             this(grupoId, asientoId, ordenInversionId, participanteId, Optional.empty());
         }
 
-        public static Vinculos deUnPagoAnterior(UUID asientoId, OffsetDateTime ocurridaEn) {
-            return new Vinculos(
-                    Optional.empty(), Optional.of(asientoId), Optional.empty(), Optional.empty(), Optional.of(ocurridaEn));
+        public Vinculos conFecha(OffsetDateTime cuando) {
+            return new Vinculos(grupoId, asientoId, ordenInversionId, participanteId, Optional.of(cuando));
         }
 
         public static Vinculos ninguno() {

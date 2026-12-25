@@ -168,7 +168,7 @@ public class CU40EvaluarLimites {
 
     /** Suma la operacion al acumulado. Se llama DESPUES de escribir el movimiento. */
     public void acumularDentroDe(DSLContext dsl, UUID cuentaId, List<LimiteAplicado> aplicados, Dinero monto) {
-        OffsetDateTime ahora = ahora();
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         for (LimiteAplicado limite : aplicados) {
             limites.acumular(dsl, cuentaId, limite.limiteId(), limite.inicio(), limite.fin(), monto, ahora);
         }

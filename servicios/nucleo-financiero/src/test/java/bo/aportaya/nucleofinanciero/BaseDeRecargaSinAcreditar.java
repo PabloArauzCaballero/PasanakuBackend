@@ -169,9 +169,10 @@ abstract class BaseDeRecargaSinAcreditar extends BaseDeBilletera {
     protected int alarmaDeRecargas() {
         return dslFixtura.transactionResult(c -> {
             c.dsl().execute("SET LOCAL ROLE rol_alarmas");
-            return ((Number) c.dsl()
-                            .fetchValue(
-                                    "SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_plata_sin_acreditar(0) WHERE origen = 'RECARGA'"))
+            return ((Number)
+                            c.dsl()
+                                    .fetchValue(
+                                            "SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_plata_sin_acreditar(0) WHERE origen = 'RECARGA'"))
                     .intValue();
         });
     }

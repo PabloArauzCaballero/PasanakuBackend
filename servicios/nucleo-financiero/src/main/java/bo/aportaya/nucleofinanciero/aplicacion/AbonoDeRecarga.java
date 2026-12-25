@@ -76,8 +76,11 @@ public class AbonoDeRecarga {
     /** Lanza si supera un tope: nada queda escrito. */
     Abonado abonar(DSLContext dsl, Abono a, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        var aplicados =
-                limites.exigirDentroDe(dsl, new EntradaLimites(a.cuentaId(), CONCEPTO, a.monto()), ctx, a.pagadaEn().toInstant());
+        var aplicados = limites.exigirDentroDe(
+                dsl,
+                new EntradaLimites(a.cuentaId(), CONCEPTO, a.monto()),
+                ctx,
+                a.pagadaEn().toInstant());
 
         // El asiento espejo PRIMERO (apunta a la transaccion que va a existir) y la transaccion nace ya
         // enlazada: el libro es append-only, enlazarlos despues exigiria un UPDATE (regla 91.1.3).
@@ -97,7 +100,7 @@ public class AbonoDeRecarga {
                 List.of(
                         Pata.debito(cuentaPuenteDeCustodia, a.monto(), "Ingreso desde custodia"),
                         Pata.credito(a.cuentaId(), a.monto(), "Recarga acreditada")),
-                Vinculos.deUnPagoAnterior(asientoId, a.pagadaEn()),
+                new Vinculos(Optional.empty(), Optional.of(asientoId)).conFecha(a.pagadaEn()),
                 ahora);
         limites.acumularDentroDe(dsl, a.cuentaId(), aplicados, a.monto());
 

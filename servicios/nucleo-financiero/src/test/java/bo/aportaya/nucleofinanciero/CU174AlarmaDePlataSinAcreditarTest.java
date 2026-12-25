@@ -20,7 +20,9 @@ class CU174AlarmaDePlataSinAcreditarTest extends BaseDeRecargaSinAcreditar {
         cobrada(acreditada, "90.00", ahora().minusMinutes(95));
         consulta().consultar(sistema, 10);
         assertThat(saldo()).isEqualTo(90);
-        assertThat(alarmaDeRecargas()).as("la que se acredito no espera a nadie").isEqualTo(antes);
+        assertThat(alarmaDeRecargas())
+                .as("la que se acredito no espera a nadie")
+                .isEqualTo(antes);
 
         UUID orden = vencida("200.00", Duration.ofHours(3));
         cobrada(orden, "150.00", ahora().minusHours(2));

@@ -86,7 +86,10 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_de
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_retiros_pendientes.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_de_reversos.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/pagina_recargas.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/recarga_sin_acreditar.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/recargas_sin_acreditar.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/reparto.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/resolucion_de_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/retiro_de_socio.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/retiro_pendiente.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/reverso_en_lista.dart';

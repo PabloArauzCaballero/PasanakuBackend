@@ -239,12 +239,7 @@ class AvisosQueFaltabanRepositorioTest extends BaseDeMovimientos {
                 .contains("100.00 BOB", "no figura en tu saldo", "no pagues de nuevo");
 
         // El segundo cobro de la misma orden es otra plata: se avisa aparte.
-        llega(
-                "nucleo_financiero.recarga_sin_acreditar",
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                DE_NOCHE,
-                cuerpo);
+        llega("nucleo_financiero.recarga_sin_acreditar", UUID.randomUUID(), UUID.randomUUID(), DE_NOCHE, cuerpo);
         assertThat(bandeja(persona)).hasSize(2);
     }
 
