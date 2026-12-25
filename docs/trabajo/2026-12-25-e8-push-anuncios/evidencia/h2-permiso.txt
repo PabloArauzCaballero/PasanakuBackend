@@ -8,3 +8,11 @@ $ psql -f aplicar.sql, dos veces, sobre una base ya existente   0 y 0; consentim
 
 CU181PermitirAvisosComercialesTest (7) corre con el rol svc_identidad y la sesion de la persona: apagado por omision,
 repetir no agrega, historial sellado, texto viejo, dos toques a la vez, solo lo propio y los campos del pacto.
+
+H4.S1.M2 · la pantalla de la app
+$ flutter test permiso_de_avisos_test                6 PASS, contra un doble del gateway: versión y clave al permitir, fallo sin
+                                                     dar por guardado, texto cambiado, y tamaño táctil, contraste y nombres
+$ flutter test goldens de la pantalla                6 PASS (360, 412 y 600 dp, claro y oscuro, texto al 130 %), miradas
+$ goldens del Perfil                                 12 cambiaron por la fila nueva y se regeneraron; sin el cambio no fallaba
+                                                     ninguna. Se miraron cinco.
+No se corrió la suite entera de la app.

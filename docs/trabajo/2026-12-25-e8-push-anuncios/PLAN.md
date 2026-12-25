@@ -20,7 +20,7 @@
 ### Ambigüedades y supuestos
 - El administrador recibe `PUBLICIDAD_ADMINISTRAR`, un permiso nuevo que no abre altas ni cuentas de socios (pedido de la orquestadora y de R3).
 - El consentimiento de marketing vive en `identidad.consentimiento` (tipo `MARKETING`), en un PR propio (pedido de la orquestadora).
-- Límite de frecuencia y horario de descanso de marketing: valores provisorios, configurables. Confirmar con el usuario.
+- Límite de frecuencia y horario de descanso de marketing: confirmados el 2026-12-25 (20:00 a 09:00, 2 cada 7 días), según la orquestadora.
 - Factura de publicidad ya cobrada: qué hacer con el importe (propuesta: saldo a favor). La orquestadora se lo lleva al usuario; mientras, se rechaza.
 - El asiento del ingreso nace al cobrar (CU-104). Para Contabilidad: si además se devenga al facturar.
 - Conversión de una campaña push: definición provisoria en ADR-086. Confirmar con el usuario.
@@ -120,7 +120,7 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | Anuncio marcado, con impresión y clic | lista cerrada de lugares; falla en silencio sin hueco | `flutter test test/anuncios` | TODO |
-| H4.S1.M2 | Consentimiento de avisos comerciales | apagado por omisión; el fallo no lo da por guardado | `flutter test test/notificaciones` | TODO |
+| H4.S1.M2 | Consentimiento de avisos comerciales | apagado por omisión; el fallo no lo da por guardado | `flutter test test/notificaciones` | HECHO (`evidencia/h2-permiso.txt`, commit local) |
 | H4.S1.M3 | Registrar la apertura del push | una por envío | `flutter test test/unidad` | TODO |
 | H4.S1.M4 | CU-184: la bandeja muestra los avisos del servidor | cuatro estados | `flutter test test/notificaciones` | TODO |
 

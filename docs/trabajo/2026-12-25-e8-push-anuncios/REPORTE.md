@@ -1,4 +1,4 @@
-> **AVANCE: 23 / 37 — 62,2 %.** Once están en #978; las otras doce, en commits locales sin subir.
+> **AVANCE: 24 / 37 — 64,9 %.** Once están en #978; las otras trece, en commits locales sin subir.
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
@@ -28,6 +28,7 @@
 | H2.S1.M8 | 401 y 403 por operación | `CampanasPushWebTest` | PASS, 24 |
 | H2.S2.M1 a M4 | Lista, editor con vista previa, prueba, aprobación, resultados, menú y capturas | specs + `visual-avisos.e2e.ts` | PASS |
 | H2.S1.M3 | La persona da y retira el permiso; queda versión, huella, fecha y origen, y `notificaciones` se entera por evento | `--tests '*CU181*'` | PASS · `evidencia/h2-permiso.txt` |
+| H4.S1.M2 | La app permite y retira el permiso con un interruptor, apagado por omisión | `flutter test test/identidad/permiso_de_avisos_test.dart` | PASS |
 
 ## A medias
 ### H3.S1.M5 — P0: la entrega y la liquidación de anuncios fallan con el rol real de la base
@@ -39,7 +40,7 @@
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S1.M1 a M4, H3.S1.M6 a M8, H4 (11 microtareas) | TODO | nada externo; van en PR separados |
+| H3.S1.M1 a M4, H3.S1.M6 a M8, H4.S1.M1, M3 y M4 (10 microtareas) | TODO | nada externo; van en PR separados |
 | H2.S3.M1 y M2 | DESCARTADO | pasaron a E5 y E12 |
 
 ## Evidencia
@@ -65,7 +66,7 @@
 ## Decisiones y ambigüedades
 - **Falta que Legal confirme** el texto del permiso (versión 1). Cambiarlo es una versión nueva.
 - Del retiro queda la fecha, no el origen (IP y equipo): la base solo deja escribir la fecha.
-- **Falta que el negocio confirme** el descanso (20:00 a 09:00) y el tope (2 avisos cada 7 días). La pantalla los muestra como provisorios.
+- Descanso (20:00 a 09:00) y tope (2 cada 7 días): confirmados, según la orquestadora.
 - `ADMIN_PLATAFORMA` y `SUPER_ADMIN` reciben `PUBLICIDAD_ADMINISTRAR`, que no abre nada de socios.
 - Deuda, sanción, restricción, entrega de la bolsa y transferencia recibida van en neutro en la pantalla bloqueada (acordado con la orquestadora y R3).
 - `menu.ts` es de E5: la orquestadora autorizó cambiar tres `requiere`.

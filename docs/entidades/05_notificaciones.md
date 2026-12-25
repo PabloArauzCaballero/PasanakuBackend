@@ -464,7 +464,7 @@ autor, aprobación, público y medición propios.
 
 **Para qué sirve (negocio).** Que lo comercial no moleste. Se cambia sin tocar código, y cada cambio queda como fila nueva.
 
-**Por qué debe existir.** Los valores iniciales son provisorios y los tiene que poder ajustar el negocio.
+**Por qué debe existir.** El negocio tiene que poder ajustar los valores sin tocar código.
 
 ---
 
