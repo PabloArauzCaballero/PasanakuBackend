@@ -414,6 +414,13 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 266 | PRODUCCIÓN | Los plazos de cumplimiento avisan antes de vencer y al vencer | E18, R4 |
 | 267 | PRODUCCIÓN | Las tareas programadas del organizador se ejecutan o no se ofrecen | E6, R2 |
 | 268 | PRODUCCIÓN | Quitar a un superusuario pide dos personas y siempre queda uno activo | E12, R4, R6 |
+| 269 | TEST | Pantallas de salir del grupo y ver mi reparto, y la bandeja de Contabilidad | E11, R1, R2 |
+| 270 | TEST | El asiento de una transferencia entre personas, comprobado en ejecución | E15, E11, R1 |
+| 271 | Después de TEST | Encuesta y respuestas guardadas de soporte | E5, R3 |
+| 272 | PRODUCCIÓN | El preaviso de tarifas corre desde que consta el aviso | E15, R1 |
+| 273 | PRODUCCIÓN | Recuperar la cuenta con ayuda de una persona | E17, R4 |
+| 274 | PRODUCCIÓN | Control en CI de rutas que la app y las webs piden y no existen | E10, R3 |
+| 275 | TEST | Comparación de todas las ramas contra lo que entra, repetida sobre la última unión | D1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
