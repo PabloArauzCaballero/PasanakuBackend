@@ -242,6 +242,12 @@ CREATE INDEX IF NOT EXISTS ix_reclamo_cliente_conservar_hasta
 CREATE INDEX IF NOT EXISTS ix_instancia_reclamo_reclamo_id
   ON cumplimiento.instancia_reclamo (reclamo_id);
 
+CREATE INDEX IF NOT EXISTS ix_tarea_de_reclamo_reclamo_id
+  ON cumplimiento.tarea_de_reclamo (reclamo_id);
+
+CREATE INDEX IF NOT EXISTS ix_tarea_de_reclamo_vence_en
+  ON cumplimiento.tarea_de_reclamo (vence_en);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_evento_riesgo_operativo_codigo
   ON cumplimiento.evento_riesgo_operativo (codigo);
 

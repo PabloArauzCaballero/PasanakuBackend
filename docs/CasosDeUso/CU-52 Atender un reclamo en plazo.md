@@ -49,6 +49,7 @@ normas: [ASFI RNSF Libro 4 Título I — 5 días hábiles, prórroga a 10, conse
 | 5a | Requiere más análisis | Dentro de los 5 días se comunica al cliente la fecha de respuesta: `plazo_prorrogado_hasta` (máximo 10 días) y `prorroga_comunicada_al_cliente_en` (`R-CON-02`) |
 | 5b | Se necesita más de 10 días | Además se comunica por escrito al supervisor y al cliente con justificación: `prorroga_comunicada_al_organismo_en` + `justificacion_prorroga` (`R-CON-03`) |
 | 5c | Vence sin respuesta | Aparece en el tablero de vencidos y escala a [[hallazgo_auditoria]] |
+| 6a | Se rechaza la devolución que se había pedido por el reclamo | Queda una sola tarea para quien los atiende, con fecha límite (`R-CON-09`). No se reabre el reclamo ni se le contesta a la persona: lo decide alguien |
 | — | El cliente no queda conforme | [[CU-53 Elevar un reclamo a segunda instancia]] |
 | 4a | El reclamo revela una falla sistémica | Se abre [[evento_riesgo_operativo]] y se evalúa comunicación proactiva a otros afectados |
 
@@ -136,7 +137,7 @@ trae `moneda` OPCIONAL y se guarda en `reclamo_cliente.moneda`; un monto sin mon
 
 ## Restricciones aplicables
 
-`R-CON-01` · `R-CON-02` · `R-CON-03` · `R-CON-04` · `R-CON-05` · `R-AUD-08`
+`R-CON-01` · `R-CON-02` · `R-CON-03` · `R-CON-04` · `R-CON-05` · `R-CON-09` · `R-AUD-08`
 
 ## Evidencia que deja
 

@@ -72,6 +72,8 @@ aportaya:
     dias-habiles-de-respuesta: 5
     maximo-dias-de-prorroga: 10
     dias-para-elevar: 30
+    # VALOR DE PRUEBA, sin sustento legal: cuanto tiene Cumplimiento para tomar un reclamo cuya devolucion se rechazo. Lo fija Legal.
+    dias-habiles-de-tarea: 2
   continuidad:
     dias-para-regularizar: 30
   desvio:

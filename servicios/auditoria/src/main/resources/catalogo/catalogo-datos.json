@@ -77,10 +77,10 @@
   {
    "nombre": "cumplimiento",
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
-   "tablas": 54,
-   "tablasDeNegocio": 51,
-   "columnas": 625,
-   "relaciones": 112,
+   "tablas": 55,
+   "tablasDeNegocio": 52,
+   "columnas": 642,
+   "relaciones": 113,
    "appendOnly": 5,
    "conDatosPersonales": 12,
    "servicio": "cumplimiento"
@@ -25398,10 +25398,20 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
+     },
+     {
+      "columna": "reclamo_id",
+      "tabla": "tarea_de_reclamo",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_tarea_de_reclamo_reclamo_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
      }
     ]
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de auditoria.ticket_soporte, identidad.usuario, punto_reclamo, tarifas.devolucion_comision. La referencian instancia_reclamo, tarifas.devolucion_comision. Reglas nombradas: ck_reclamo_cliente_moneda, ck_reclamo_plazo, ck_reclamo_dias, uq_reclamo_codigo, ck_reclamo_prorroga, ck_reclamo_prorroga_extendida, ck_reclamo_reparacion, ck_reclamo_conservacion, ix_reclamo_vencidos.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de auditoria.ticket_soporte, identidad.usuario, punto_reclamo, tarifas.devolucion_comision. La referencian instancia_reclamo, tarea_de_reclamo, tarifas.devolucion_comision. Reglas nombradas: ck_reclamo_cliente_moneda, ck_reclamo_plazo, ck_reclamo_dias, uq_reclamo_codigo, ck_reclamo_prorroga, ck_reclamo_prorroga_extendida, ck_reclamo_reparacion, ck_reclamo_conservacion, ix_reclamo_vencidos.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -27375,6 +27385,223 @@
     "entrantes": []
    },
    "sistema": "Infraestructura del servicio cumplimiento, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "tarea_de_reclamo",
+   "esquema": "cumplimiento",
+   "tipo": "NEGOCIO",
+   "modulo": "12",
+   "nombreModulo": "Cumplimiento Regulatorio y Consumidor Financiero",
+   "servicio": "cumplimiento",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Lo que queda por hacer en un reclamo cuando se rechaza la devolución que se había pedido por él.",
+    "negocio": "A la persona se le pudo haber contestado que se le devolvía. Si después esa devolución se rechaza, el reclamo sigue cerrado y nadie se entera. La tarea lo pone delante de quien atiende reclamos, con una fecha límite, y guarda quién la tomó, quién la cerró, qué decidió y por qué.",
+    "porQue": "No se reabre el reclamo solo ni se le escribe a la persona solo: decidir qué contestarle es de alguien. Hay una por devolución (uq_tarea_de_reclamo_origen), quien rechazó no la cierra, y quien reclama no la ve aunque trabaje en el cargo (R-CON-09). Si es urgente se calcula al leerla, con la fecha de respuesta del reclamo: no se guarda, porque la respuesta puede llegar después."
+   },
+   "reglas": [
+    "uq_tarea_de_reclamo_origen",
+    "ix_tarea_de_reclamo_abiertas",
+    "ck_tarea_de_reclamo_tomada",
+    "ck_tarea_de_reclamo_resuelta"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "reclamo_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "reclamo_cliente",
+     "negocio": "Referencia por clave foránea a la entidad reclamo_cliente.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a reclamo_cliente, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "cumplimiento"
+    },
+    {
+     "nombre": "origen_clase",
+     "tipo": "VARCHAR(15)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa origen clase en el modelo de tarea_de_reclamo.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "origen_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de origen en tarea_de_reclamo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(30)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Justificación declarada o causal que originó la creación, rechazo o transición del registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(30), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "retirada",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa retirada en el modelo de tarea_de_reclamo.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "rechazada_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa rechazada por en el modelo de tarea_de_reclamo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "rechazada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de rechazada en tarea_de_reclamo.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vence_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de vence en tarea_de_reclamo.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(15)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tomada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa tomada por en el modelo de tarea_de_reclamo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tomada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de tomada en tarea_de_reclamo.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelta_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa resuelta por en el modelo de tarea_de_reclamo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de resuelta en tarea_de_reclamo.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "decision",
+     "tipo": "VARCHAR(30)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa decision en el modelo de tarea_de_reclamo.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(30), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "nota",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa nota en el modelo de tarea_de_reclamo.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "avisada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de avisada en tarea_de_reclamo.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "reclamo_id",
+      "tabla": "reclamo_cliente",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_tarea_de_reclamo_reclamo_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de reclamo_cliente. Reglas nombradas: uq_tarea_de_reclamo_origen, ix_tarea_de_reclamo_abiertas, ck_tarea_de_reclamo_tomada, ck_tarea_de_reclamo_resuelta.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

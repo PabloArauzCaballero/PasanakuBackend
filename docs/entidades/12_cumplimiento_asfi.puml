@@ -1502,6 +1502,27 @@ entity "instancia_reclamo" as instrec {
   monto_resarcido : DECIMAL(14,2) <<NULL>>
 }
 
+entity "tarea_de_reclamo" as tareareclamo {
+  * id : UUID <<PK>>
+  --
+  # reclamo_id : UUID <<FK, IDX>>
+  origen_clase : VARCHAR(15) <<CK>>
+  origen_id : UUID
+  motivo : VARCHAR(30)
+  retirada : BOOLEAN
+  rechazada_por : UUID
+  rechazada_en : TIMESTAMPTZ
+  vence_en : TIMESTAMPTZ <<IDX>>
+  estado : VARCHAR(15) <<CK>>
+  tomada_por : UUID <<NULL>>
+  tomada_en : TIMESTAMPTZ <<NULL>>
+  resuelta_por : UUID <<NULL>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+  decision : VARCHAR(30) <<CK, NULL>>
+  nota : VARCHAR(500) <<NULL>>
+  avisada_en : TIMESTAMPTZ <<NULL>>
+}
+
 entity "evento_riesgo_operativo" as evriesgo {
   * id : UUID <<PK>>
   --
@@ -1841,6 +1862,7 @@ envreg ||--o{ obsreg : "recibe"
 contadh ||--o{ aceptcont : "se acepta en"
 ptoreclamo ||--o{ reclamo : "recibe"
 reclamo ||--o{ instrec : "se eleva a"
+reclamo ||--o{ tareareclamo : "deja pendiente"
 control ||--o{ pruebactrl : "se prueba con"
 evriesgo ||--o{ planriesgo : "remedia con"
 hallazgo ||--o{ planriesgo : "remedia con"

@@ -2273,6 +2273,7 @@ CREATE TRIGGER tg_cribado_contraparte_transicion
 | R-CON-06 | No se opera sin contrato de adhesión aceptado | ASFI | [[CU-05 Aceptar contrato de adhesión y tarifario]] |
 | R-CON-07 | Debe existir tarifario publicado vigente | ASFI | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
 | R-CON-08 | Los extractos se archivan con hash | ASFI | [[CU-15 Emitir extracto y certificado de saldo]] |
+| R-CON-09 | Una devolución rechazada deja una sola tarea en su reclamo: dice quién la toma y cómo se cierra, quien reclama no la ve, y quien rechazó no la cierra | Que lo prometido a la persona no se pierda (condición 160) | [[CU-52 Atender un reclamo en plazo]] |
 
 ```sql
 -- R-CON-01 · plazo guardado, nunca recalculado
@@ -2341,6 +2342,29 @@ ALTER TABLE estado_cuenta_billetera
   ADD CONSTRAINT ck_extracto_cuadra CHECK (
       saldo_final = saldo_inicial + total_creditos - total_debitos
   );
+
+-- R-CON-09 · la tarea que deja en un reclamo su devolución rechazada (condición 160). Una por devolución. Quien reclama no la ve ni
+-- la toma aunque sea del cargo: su propio reclamo lo atienden otros. Una tarea resuelta no cambia.
+CREATE UNIQUE INDEX uq_tarea_de_reclamo_origen ON tarea_de_reclamo (origen_clase, origen_id);
+CREATE INDEX ix_tarea_de_reclamo_abiertas ON tarea_de_reclamo (vence_en, id) WHERE estado <> 'RESUELTA';
+ALTER TABLE tarea_de_reclamo
+  ADD CONSTRAINT ck_tarea_de_reclamo_tomada CHECK (
+      (estado = 'PENDIENTE') = (tomada_por IS NULL) AND (tomada_por IS NULL) = (tomada_en IS NULL)
+  ),
+  ADD CONSTRAINT ck_tarea_de_reclamo_resuelta CHECK (
+      (estado = 'RESUELTA') = (resuelta_por IS NOT NULL)
+      AND (estado <> 'RESUELTA' OR (resuelta_en IS NOT NULL AND decision IS NOT NULL
+                                    AND length(btrim(nota)) >= 20 AND resuelta_por <> rechazada_por))
+  );
+CREATE OR REPLACE FUNCTION cumplimiento.fn_con_tarea_resuelta_final() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'R-CON-09: la tarea % ya se resolvio y no cambia', OLD.id;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE TRIGGER tg_tarea_de_reclamo_resuelta_final
+  BEFORE UPDATE ON tarea_de_reclamo
+  FOR EACH ROW WHEN (OLD.estado = 'RESUELTA')
+  EXECUTE FUNCTION cumplimiento.fn_con_tarea_resuelta_final();
 ```
 
 ---
@@ -3923,6 +3947,18 @@ BEGIN
       ADD CONSTRAINT ck_abono_recuperacion_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
   END IF;
 END $$;
+
+-- R-CON-09 · quién ve la tarea de un reclamo: el sistema y el cargo, salvo que sea quien reclama.
+ALTER TABLE tarea_de_reclamo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE tarea_de_reclamo FORCE ROW LEVEL SECURITY;
+CREATE POLICY pol_tarea_de_reclamo_reservada ON tarea_de_reclamo
+  FOR ALL TO rol_aplicacion
+  USING (fn_seg_es_sistema() OR (fn_seg_rol_privilegiado() AND EXISTS (
+           SELECT 1 FROM cumplimiento.reclamo_cliente r
+            WHERE r.id = tarea_de_reclamo.reclamo_id AND r.usuario_id <> fn_seg_usuario_actual())))
+  WITH CHECK (fn_seg_es_sistema() OR (fn_seg_rol_privilegiado() AND EXISTS (
+           SELECT 1 FROM cumplimiento.reclamo_cliente r
+            WHERE r.id = tarea_de_reclamo.reclamo_id AND r.usuario_id <> fn_seg_usuario_actual())));
 
 -- R-GAR-19 · el reverso que llegó antes que su recargo. Solo lo escribe y lo lee el sistema (el consumidor de eventos): ni
 -- una persona ni el backoffice tienen nada que hacer acá. Append-only: ver scripts/modelo.py.

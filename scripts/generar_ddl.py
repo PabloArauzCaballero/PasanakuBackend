@@ -477,6 +477,12 @@ VALORES = {
         ["PARTICIPACION_ACCIONARIA", "CONTROL_EFECTIVO", "REPRESENTACION_LEGAL", "OTRO"],
     ("capacitacion_cumplimiento", "modalidad"):
         ["PRESENCIAL", "VIRTUAL", "MIXTA", "AUTOESTUDIO"],
+    ("tarea_de_reclamo", "origen_clase"):
+        ["COMISION", "REEMBOLSO"],
+    ("tarea_de_reclamo", "estado"):
+        ["PENDIENTE", "TOMADA", "RESUELTA"],
+    ("tarea_de_reclamo", "decision"):
+        ["SE_PIDIO_OTRA", "SE_VOLVIO_A_RESPONDER", "NO_CORRESPONDE"],
     ("instancia_reclamo", "estado"):
         ["PRESENTADA", "EN_TRAMITE", "RESUELTA", "DESISTIDA"],
     ("reclamo_cliente", "canal_ingreso"):

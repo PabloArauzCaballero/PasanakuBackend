@@ -318,6 +318,13 @@ ALTER TABLE cumplimiento.revision_periodica_kyc ALTER COLUMN calificacion_riesgo
 ALTER TABLE cumplimiento.revision_periodica_kyc ALTER COLUMN ejecutada_por DROP NOT NULL;
 ALTER TABLE cumplimiento.revision_periodica_kyc ALTER COLUMN fecha_ejecutada DROP NOT NULL;
 ALTER TABLE cumplimiento.revision_periodica_kyc ALTER COLUMN resultado DROP NOT NULL;
+ALTER TABLE cumplimiento.tarea_de_reclamo ALTER COLUMN avisada_en DROP NOT NULL;
+ALTER TABLE cumplimiento.tarea_de_reclamo ALTER COLUMN decision DROP NOT NULL;
+ALTER TABLE cumplimiento.tarea_de_reclamo ALTER COLUMN nota DROP NOT NULL;
+ALTER TABLE cumplimiento.tarea_de_reclamo ALTER COLUMN resuelta_en DROP NOT NULL;
+ALTER TABLE cumplimiento.tarea_de_reclamo ALTER COLUMN resuelta_por DROP NOT NULL;
+ALTER TABLE cumplimiento.tarea_de_reclamo ALTER COLUMN tomada_en DROP NOT NULL;
+ALTER TABLE cumplimiento.tarea_de_reclamo ALTER COLUMN tomada_por DROP NOT NULL;
 ALTER TABLE entregas.confirmacion_recepcion ALTER COLUMN comentario DROP NOT NULL;
 ALTER TABLE entregas.confirmacion_recepcion ALTER COLUMN confirmada_en DROP NOT NULL;
 ALTER TABLE entregas.confirmacion_recepcion ALTER COLUMN ip_confirmacion DROP NOT NULL;

@@ -210,7 +210,8 @@ class FixturaDeTarifas {
      *
      * <p>Y por eso mismo tampoco se pueden borrar sus hijos: {@code cargo_comision},
      * {@code calculo_impuesto}, {@code cuenta_por_cobrar_comision}, las devoluciones y
-     * las facturas cuelgan de un devengo que sigue ahi.
+     * las facturas cuelgan de un devengo que sigue ahi. Los reclamos tampoco: una devolucion rechazada conserva el suyo
+     * (R-TAR-25).
      */
     void limpiar() {
         // El nombre de la tabla va como IDENTIFICADOR de jOOQ, no concatenado: una
@@ -228,8 +229,6 @@ class FixturaDeTarifas {
             {"grupos", "cupo"},
             {"grupos", "participante"},
             {"grupos", "grupo"},
-            {"cumplimiento", "reclamo_cliente"},
-            {"cumplimiento", "punto_reclamo"},
             {"tarifas", "simulacion_tarifa"},
             {"tarifas", "cambio_tarifario"},
             {"tarifas", "segmento_comercial"},

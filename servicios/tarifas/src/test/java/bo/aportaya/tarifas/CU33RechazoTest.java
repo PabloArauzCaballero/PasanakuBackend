@@ -10,11 +10,15 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.tarifas.aplicacion.CU33DevolverComision;
 import bo.aportaya.tarifas.aplicacion.CU33RechazarDevolucion;
 import bo.aportaya.tarifas.infraestructura.DevengoRepositorio;
 import bo.aportaya.tarifas.infraestructura.DevolucionRepositorio;
 import bo.aportaya.tarifas.infraestructura.RechazoDeDevolucionRepositorio;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -36,6 +40,7 @@ class CU33RechazoTest extends BaseDeTarifas {
             new DevengoRepositorio(),
             new DevolucionRepositorio(),
             new RechazoDeDevolucionRepositorio(),
+            new Outbox("tarifas"),
             Reloj.delSistema());
 
     private UUID pago;
@@ -79,6 +84,10 @@ class CU33RechazoTest extends BaseDeTarifas {
     }
 
     private UUID pide(UUID quien, UUID devengo, String monto) {
+        return pide(quien, devengo, monto, Optional.empty());
+    }
+
+    private UUID pide(UUID quien, UUID devengo, String monto, Optional<UUID> reclamo) {
         return comoServicio(() -> devolucionCU.solicitar(
                         new CU33DevolverComision.EntradaSolicitud(
                                 devengo,
@@ -86,7 +95,7 @@ class CU33RechazoTest extends BaseDeTarifas {
                                 "Reclamo procedente",
                                 Dinero.de(monto, Moneda.BOB),
                                 "ABONO_BILLETERA",
-                                Optional.empty(),
+                                reclamo,
                                 UUID.randomUUID().toString()),
                         responsable(quien)))
                 .devolucionId();
@@ -174,6 +183,54 @@ class CU33RechazoTest extends BaseDeTarifas {
         comoServicio(() -> devolucionCU.autorizar(hecha, responsable(otra)));
         falla("AP-CU33-05", () -> rechaza(otra, hecha));
         assertThat(en(hecha, "EJECUTADA")).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · la de un reclamo avisa una vez, con la forma del pacto con cumplimiento; sin reclamo no avisa")
+    void avisaAlReclamo() throws Exception {
+        UUID devengo = devengoFacturado();
+        UUID pide = fixtura.usuario();
+        UUID otra = fixtura.usuario();
+        UUID reclamo = facturacion.reclamo(pago);
+        UUID sinReclamo = pide(pide, devengo, "2.00");
+        UUID conReclamo = pide(pide, devengo, "3.00", Optional.of(reclamo));
+        UUID retirada = pide(pide, devengo, "4.00", Optional.of(reclamo));
+        rechaza(otra, sinReclamo);
+        rechaza(otra, conReclamo);
+        rechaza(otra, conReclamo);
+        rechaza(pide, retirada);
+
+        assertThat(avisos(sinReclamo)).isEmpty();
+        assertThat(avisos(conReclamo)).hasSize(1);
+        var json = new ObjectMapper();
+        var aviso = json.readTree(avisos(conReclamo).getFirst());
+        var pacto = json.readTree(
+                Files.readString(raiz().resolve("contratos/pactos/tarifas-cumplimiento-devolucion-rechazada.json")));
+        assertThat(aviso.fieldNames()).toIterable().containsExactlyInAnyOrderElementsOf(() -> pacto.path("campos")
+                .fieldNames());
+        assertThat(aviso.path("reclamoId").asText()).isEqualTo(reclamo.toString());
+        assertThat(aviso.path("rechazadaPor").asText()).isEqualTo(otra.toString());
+        assertThat(aviso.path("retirada").asText()).isEqualTo("false");
+        assertThat(aviso.toString()).doesNotContain(MOTIVO);
+        assertThat(json.readTree(avisos(retirada).getFirst()).path("retirada").asText())
+                .isEqualTo("true");
+    }
+
+    private List<String> avisos(UUID devolucion) {
+        return dslFixtura
+                .fetch(
+                        "SELECT payload::text FROM tarifas.evento_dominio WHERE tipo = 'tarifas.devolucion_rechazada' AND agregado_id = ?",
+                        devolucion)
+                .getValues(0, String.class);
+    }
+
+    private static Path raiz() {
+        Path p = Path.of("").toAbsolutePath();
+        while (!Files.isDirectory(p.resolve("contratos/pactos"))) {
+            p = p.getParent();
+        }
+        return p;
     }
 
     @RepeatedTest(10)

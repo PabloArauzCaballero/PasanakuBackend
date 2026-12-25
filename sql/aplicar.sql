@@ -320,6 +320,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/12_cumplimiento_asfi/punto_reclamo.sql
 \ir 10_tablas/12_cumplimiento_asfi/reclamo_cliente.sql
 \ir 10_tablas/12_cumplimiento_asfi/instancia_reclamo.sql
+\ir 10_tablas/12_cumplimiento_asfi/tarea_de_reclamo.sql
 \ir 10_tablas/12_cumplimiento_asfi/evento_riesgo_operativo.sql
 \ir 10_tablas/12_cumplimiento_asfi/control_interno.sql
 \ir 10_tablas/12_cumplimiento_asfi/prueba_control.sql

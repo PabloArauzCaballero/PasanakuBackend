@@ -3111,7 +3111,7 @@ Tenerlos como tablas convierte "sí, capacitamos" en un reporte con nombres y fe
 
 **Casos de uso que la nombran.** CU-33 Devolver comisión y emitir nota de crédito (`autorizarDevolucionDeComision`, `solicitarDevolucionDeComision`) · CU-52 Atender un reclamo en plazo (`listarBandejaDeReclamos`, `ingresarReclamoPropio`, `consultarEfectoDeReclamos`, `consultarReclamo`, `responderReclamo`) · CU-53 Elevar un reclamo a segunda instancia · CU-59 Mantener el calendario de días no hábiles (`calcularPlazoHabil`, `calcularVencimientoLocal`) · CU-82 Procesar una respuesta entrante (`procesarRespuestaEntrante`)
 
-**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `auditoria.ticket_soporte`, `identidad.usuario`, `punto_reclamo`, `tarifas.devolucion_comision`. La referencian `instancia_reclamo`, `tarifas.devolucion_comision`. Reglas nombradas: `ck_reclamo_cliente_moneda`, `ck_reclamo_plazo`, `ck_reclamo_dias`, `uq_reclamo_codigo`, `ck_reclamo_prorroga`, `ck_reclamo_prorroga_extendida`, `ck_reclamo_reparacion`, `ck_reclamo_conservacion`, `ix_reclamo_vencidos`.
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `auditoria.ticket_soporte`, `identidad.usuario`, `punto_reclamo`, `tarifas.devolucion_comision`. La referencian `instancia_reclamo`, `tarea_de_reclamo`, `tarifas.devolucion_comision`. Reglas nombradas: `ck_reclamo_cliente_moneda`, `ck_reclamo_plazo`, `ck_reclamo_dias`, `uq_reclamo_codigo`, `ck_reclamo_prorroga`, `ck_reclamo_prorroga_extendida`, `ck_reclamo_reparacion`, `ck_reclamo_conservacion`, `ix_reclamo_vencidos`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -3380,6 +3380,36 @@ El envío guarda `numero_constancia`: la prueba de que se envió. La observació
 | `lock_until` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `locked_at` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `locked_by` | VARCHAR(255) | — | VARCHAR(255), obligatoria. | NINGUNA |
+
+### `tarea_de_reclamo`
+
+**Qué es.** Lo que queda por hacer en un reclamo cuando se rechaza la devolución que se había pedido por él.
+
+**Para qué sirve.** A la persona se le pudo haber contestado que se le devolvía. Si después esa devolución se rechaza, el reclamo sigue cerrado y nadie se entera. La tarea lo pone delante de quien atiende reclamos, con una fecha límite, y guarda quién la tomó, quién la cerró, qué decidió y por qué.
+
+**Por qué existe.** No se reabre el reclamo solo ni se le escribe a la persona solo: decidir qué contestarle es de alguien. Hay una por devolución (`uq_tarea_de_reclamo_origen`), quien rechazó no la cierra, y quien reclama no la ve aunque trabaje en el cargo (`R-CON-09`). Si es urgente se calcula al leerla, con la fecha de respuesta del reclamo: no se guarda, porque la respuesta puede llegar después.
+
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `reclamo_cliente`. Reglas nombradas: `uq_tarea_de_reclamo_origen`, `ix_tarea_de_reclamo_abiertas`, `ck_tarea_de_reclamo_tomada`, `ck_tarea_de_reclamo_resuelta`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `reclamo_id` | UUID | Referencia por clave foránea a la entidad `reclamo_cliente`. | UUID, obligatoria, referencia a `reclamo_cliente`, índice b-tree. | NINGUNA |
+| `origen_clase` | VARCHAR(15) | Atributo que representa origen clase en el modelo de `tarea_de_reclamo`. | VARCHAR(15), obligatoria. | NINGUNA |
+| `origen_id` | UUID | Identificador de referencia para el concepto de origen en `tarea_de_reclamo`. | UUID, obligatoria. | NINGUNA |
+| `motivo` | VARCHAR(30) | Justificación declarada o causal que originó la creación, rechazo o transición del registro. | VARCHAR(30), obligatoria. | NINGUNA |
+| `retirada` | BOOLEAN | Atributo que representa retirada en el modelo de `tarea_de_reclamo`. | BOOLEAN, obligatoria. | NINGUNA |
+| `rechazada_por` | UUID | Atributo que representa rechazada por en el modelo de `tarea_de_reclamo`. | UUID, obligatoria. | NINGUNA |
+| `rechazada_en` | TIMESTAMPTZ | Marca temporal o fecha de rechazada en `tarea_de_reclamo`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `vence_en` | TIMESTAMPTZ | Marca temporal o fecha de vence en `tarea_de_reclamo`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
+| `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria. | NINGUNA |
+| `tomada_por` | UUID | Atributo que representa tomada por en el modelo de `tarea_de_reclamo`. | UUID, opcional. | NINGUNA |
+| `tomada_en` | TIMESTAMPTZ | Marca temporal o fecha de tomada en `tarea_de_reclamo`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `resuelta_por` | UUID | Atributo que representa resuelta por en el modelo de `tarea_de_reclamo`. | UUID, opcional. | NINGUNA |
+| `resuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelta en `tarea_de_reclamo`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `decision` | VARCHAR(30) | Atributo que representa decision en el modelo de `tarea_de_reclamo`. | VARCHAR(30), opcional. | NINGUNA |
+| `nota` | VARCHAR(500) | Atributo que representa nota en el modelo de `tarea_de_reclamo`. | VARCHAR(500), opcional. | NINGUNA |
+| `avisada_en` | TIMESTAMPTZ | Marca temporal o fecha de avisada en `tarea_de_reclamo`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ## Esquema `entregas`
 
