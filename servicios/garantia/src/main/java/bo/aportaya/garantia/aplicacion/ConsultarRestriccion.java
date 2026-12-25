@@ -47,9 +47,13 @@ public class ConsultarRestriccion {
     public Restriccion ejecutar(UUID usuarioId, ContextoSesion ctx, String ipOrigen) {
         var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
-            var restriccion = gestion.restriccionVigente(dsl, usuarioId, ahora)
+            // Como sistema: la persona no lee `lista_restriccion_interna` ni `deuda_participante` (politica de fila).
+            // Con su
+            // propia sesion la fila no aparecia y una persona restringida figuraba SIN restriccion (ADR-093). Que puede
+            // preguntar por ese usuario lo valida el controlador.
+            var restriccion = Datos.comoSistema(dsl, () -> gestion.restriccionVigente(dsl, usuarioId, ahora)
                     .map(r -> new Restriccion(true, r.nivel(), gestion.deudaViva(dsl, usuarioId)))
-                    .orElseGet(() -> new Restriccion(false, null, List.of()));
+                    .orElseGet(() -> new Restriccion(false, null, List.of())));
             Datos.comoSistema(dsl, () -> {
                 RastroDeLectura.registrar(
                         dsl,
