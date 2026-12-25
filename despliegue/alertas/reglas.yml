@@ -103,6 +103,25 @@ reglas:
                           WHERE k.cuenta_custodia_id = c.id
                             AND k.ejecutada_en > now() - make_interval(hours => :conciliacion_horas)) LIMIT 5
 
+  - id: ALR-45
+    nombre: control_de_negocio_por_aclarar
+    aviso: "Hay un negocio frenado que Cumplimiento tiene que aclarar. Entrá a Cumplimiento para ver cuál."
+    al_resolver: "Ya no queda ninguno por aclarar. Un negocio puede seguir frenado si apareció el control que faltaba."
+    enlace: /cumplimiento
+    descripcion: >-
+      Un negocio quedo frenado, sin cobrar ni retirar, y falta un registro que lo respalde (R-PUB-35). La evidencia es cuantos hay
+      y desde cuando: el detalle solo se ve en Cumplimiento, con su permiso.
+    cuenta_casos: true
+    severidad: CRITICA
+    responsable_rol: OFICIAL_CUMPLIMIENTO
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_NEGOCIO_POR_ACLARAR
+    runbook: docs/operacion/alarmas/ALR-45-control-de-negocio-por-aclarar.md
+    detector: |
+      SELECT cuantos FROM aportes.fn_ops_coincidencias_por_aclarar()
+    evidencia: |
+      SELECT cuantos, desde FROM aportes.fn_ops_coincidencias_por_aclarar()
+
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
 outbox:

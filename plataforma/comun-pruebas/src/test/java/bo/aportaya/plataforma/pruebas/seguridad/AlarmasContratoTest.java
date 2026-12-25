@@ -38,8 +38,12 @@ class AlarmasContratoTest {
     private static final List<String> SECCIONES =
             List.of("sintomas", "diagnostico", "acciones seguras", "recuperacion", "validacion", "escalamiento");
     private static final Set<String> SEVERIDADES = Set.of("CRITICA", "ALTA", "NORMAL");
-    private static final Set<String> TIPOS_ESPERADOS =
-            Set.of("brecha_de_caja", "atraso_de_aportes", "cola_detenida", "conciliacion_vencida");
+    private static final Set<String> TIPOS_ESPERADOS = Set.of(
+            "brecha_de_caja",
+            "atraso_de_aportes",
+            "cola_detenida",
+            "conciliacion_vencida",
+            "control_de_negocio_por_aclarar");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");
@@ -64,14 +68,13 @@ class AlarmasContratoTest {
     }
 
     @Test
-    @DisplayName(
-            "estan las cuatro alarmas que pide el plan: brecha de caja, atraso, cola detenida, conciliacion vencida")
-    void estanLasCuatro() {
+    @DisplayName("estan todas las alarmas acordadas, y ninguna que nadie haya anotado aca")
+    void estanTodas() {
         assertThat(reglas().stream().map(r -> (String) r.get("nombre")).collect(Collectors.toSet()))
                 .isEqualTo(TIPOS_ESPERADOS);
         assertThat(reglas().stream().map(r -> (String) r.get("id")).distinct().count())
                 .as("ids unicos")
-                .isEqualTo(4);
+                .isEqualTo(TIPOS_ESPERADOS.size());
     }
 
     @Test
@@ -168,6 +171,22 @@ class AlarmasContratoTest {
     }
 
     @Test
+    @DisplayName("reserva: la alarma de un negocio frenado no dice de quien ni por que; solo cuenta")
+    void laDelNegocioFrenadoNoIdentifica() {
+        Map<String, Object> regla = reglas().stream()
+                .filter(r -> "ALR-45".equals(r.get("id")))
+                .findFirst()
+                .orElseThrow();
+        assertThat(String.valueOf(regla.get("evidencia")).strip())
+                .isEqualTo("SELECT cuantos, desde FROM aportes.fn_ops_coincidencias_por_aclarar()");
+        for (String clave : List.of("nombre", "aviso", "al_resolver", "enlace", "evento_notificable", "runbook")) {
+            assertThat(String.valueOf(regla.get(clave)).toLowerCase(java.util.Locale.ROOT))
+                    .as(clave)
+                    .doesNotContain("coincidencia", "lista", "cribado", "uif", "sospech");
+        }
+    }
+
+    @Test
     @DisplayName("la alarma de cola detenida cubre el outbox de los quince servicios, ni uno menos")
     @SuppressWarnings("unchecked")
     void colaDeLosQuinceServicios() throws IOException {
@@ -226,6 +245,12 @@ class AlarmasContratoTest {
     private static Set<String> tablasDelEsquema() throws IOException {
         Pattern crear = Pattern.compile("CREATE TABLE IF NOT EXISTS ([a-z_]+\\.[a-z_]+)");
         Set<String> tablas = new HashSet<>();
+        // Las funciones de conteo de las alarmas (fn_ops_*) viven en el esquema de las funciones de regla.
+        Matcher f = Pattern.compile("CREATE (?:OR REPLACE )?FUNCTION (fn_ops_[a-z_]+)")
+                .matcher(Files.readString(raiz.resolve("sql/40_reglas/restricciones.sql")));
+        while (f.find()) {
+            tablas.add("aportes." + f.group(1));
+        }
         try (Stream<Path> sql = Files.walk(raiz.resolve("sql"))) {
             for (Path archivo : sql.filter(p -> p.toString().endsWith(".sql"))
                     .filter(p -> {

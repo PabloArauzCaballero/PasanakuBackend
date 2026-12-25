@@ -1,4 +1,4 @@
-> **AVANCE: 71 / 72 — 98,6 %.**
+> **AVANCE: 72 / 73 — 98,6 %.**
 
 Describe toda la rama de E7, no solo lo que entró en #977.
 
@@ -42,6 +42,7 @@ Describe toda la rama de E7, no solo lo que entró en #977.
 | H5.S8.M7 | En tableta se ve entero si cada persona tiene acceso; antes lo tapaba la columna de acciones | `npx playwright test e2e/usuarios.e2e.ts` | PASS; sin el arreglo falla (394,8 contra 386,9 px) |
 | H5.S8.M8 | Un aviso de Cumplimiento que llega antes de que el control esté anotado se reintenta y no se pierde; lo mismo un pedido de datos | `CU143AvisoAntesDelControlTest` | PASS, 5 casos; uno con Kafka real y la cola de fallos |
 | H5.S8.M9 | Una coincidencia confirmada sin control anotado frena al negocio en el acto, sin fabricar un control; Cumplimiento la ve «Por aclarar» | `CU143CoincidenciaPorAclararTest`, spec y `e2e/coincidencias.e2e.ts` | PASS, 6 casos; capturas miradas en tres anchos y dos temas (pantalla contra doble) |
+| H5.S8.M10 | Cumplimiento recibe un aviso (ALR-45) cuando un negocio queda «por aclarar»; solo cuenta, sin nombre ni motivo | `ensayo_alarmas.sh`, `AlarmasContratoTest` | PASS: suena, no se repite y se apaga al liberarlo |
 | H5.S3.M8 | Control de rol real de T1 | `verificar_rol_real.py` | salida 0 |
 
 La matriz negativa del encargo, contra los servicios reales: otro negocio (403/404), subusuario sin permiso (403), sucursal
@@ -122,12 +123,13 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 - Se tocó el filtro de idempotencia de plataforma (C10): sin eso ningún archivo sube.
 - **La confirmada de un representante que ya no está también frena.** La orquestadora pidió que no frenara. Un mismo control cubre a la
   empresa y a su representante, así que no se sabe por cuál coincidió, y eximirla dejaría quitarse el freno cambiando de representante
-  (lo que cerró R5). Falta que la orquestadora lo confirme.
+  (lo que cerró R5). La orquestadora lo confirmó. Separar el control de la empresa y el de la persona queda para la segunda pasada, con E18.
 
 ## Riesgos residuales
 - **Una coincidencia «por aclarar» no sabe de quién es** (negocio, representante o beneficiario): se muestra a nombre del negocio. Si el control
   nunca aparece, el negocio sigue frenado hasta que otra persona de Cumplimiento lo libere. El aviso queda además en la cola de fallos, con un
   error en el registro: `docs/operacion/reproceso-cola-muerta.md`.
+- **ALR-45 avisa recién cuando se una con la rama de E6**, que trae el proceso que revisa las alarmas cada minuto y el rol que solo cuenta. El número es provisorio.
 - **El esquema de #977 no se aplica sobre una base de `dev` existente**: falta declarar `transaccion_billetera.orden_inversion_id` como columna agregada (viene de #1007, avisado). Con ese arreglo en una copia, la migración de este trabajo pasó dos veces sobre `dev` con cuatro altas: recupera una confirmada ya borrada, frena a un negocio aprobado que la tenía y deja vendiendo al limpio.
 - **Al migrar, un negocio que hoy vende puede quedar frenado** si tuvo una coincidencia confirmada que un cambio borró. Contarlos antes: `SELECT count(DISTINCT referencia_id) FROM cumplimiento.cribado_contraparte WHERE resultado = 'CONFIRMADA';`
 - Un aviso de coincidencia resuelto por alguien que pasó a ser parte del negocio en el medio queda en la cola muerta y el negocio sigue frenado.

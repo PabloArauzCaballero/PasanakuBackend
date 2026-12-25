@@ -5388,6 +5388,21 @@ CREATE TRIGGER tg_coincidencia_por_aclarar
   BEFORE INSERT OR UPDATE ON publicidad.coincidencia_por_aclarar
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_coincidencia_por_aclarar();
 
+-- ALR-45 · controles de un negocio confirmados sin respaldo y todavia abiertos: cuantos y desde cuando, nunca de quien.
+CREATE OR REPLACE FUNCTION fn_ops_coincidencias_por_aclarar()
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(m.recibida_en)
+    FROM publicidad.coincidencia_por_aclarar m
+   WHERE m.estado = 'ABIERTA'
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_coincidencias_por_aclarar() FROM PUBLIC;
+-- El rol de las alarmas llega con E6; sin el, la funcion queda para el dueño del esquema.
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    GRANT EXECUTE ON FUNCTION fn_ops_coincidencias_por_aclarar() TO rol_alarmas;
+  END IF;
+END $$;
+
 CREATE INDEX IF NOT EXISTS ix_cribado_de_socio_abiertos
   ON publicidad.cribado_de_socio (creado_en, cribado_id)
   WHERE resultado = 'COINCIDENCIA_POTENCIAL' OR (resultado = 'CONFIRMADA' AND liberado_en IS NULL);
