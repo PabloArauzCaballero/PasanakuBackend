@@ -544,8 +544,8 @@ APPEND_ONLY = {
     "asiento_contable", "movimiento_contable",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
     "saldo_diario_billetera", "devengo_comision", "discrepancia_proveedor",
-    # R-BIL-51 · por donde volvio cada aporte: borrarla o editarla permite devolverlo otra vez.
-    "devolucion_de_aporte",
+    # R-BIL-51 · por donde volvio cada movimiento: borrarla o editarla permite devolverlo otra vez.
+    "devolucion_de_movimiento",
     # H2.S2.M2 (carril PR2): el jti de la evidencia step-up se consume una sola vez
     # (INSERT ... ON CONFLICT DO NOTHING); un UPDATE la convertiria en reusable.
     "evidencia_mfa_consumida",
@@ -764,7 +764,6 @@ OVERRIDES = {
     # --- M10: billetera y custodia ---
     "transaccion_id": "transaccion_billetera",
     "transaccion_origen_id": "transaccion_billetera",
-    "aporte_id": "transaccion_billetera",
     "transaccion_original_id": "transaccion_billetera",
     "transaccion_reverso_id": "transaccion_billetera",
     "cuenta_billetera_origen_id": "cuenta_billetera",

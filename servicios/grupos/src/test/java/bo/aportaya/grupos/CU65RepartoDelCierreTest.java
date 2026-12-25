@@ -64,6 +64,25 @@ class CU65RepartoDelCierreTest extends BaseDeCicloCompleto {
         assertThat(carga.get("retirados").get(0).get("solicitudId").asText())
                 .isEqualTo(retiro.solicitudId().toString());
         assertThat(carga.get("retirados").get(0).get("maximo").asText()).isEqualTo("100.00");
+        assertThat(carga.get("retirados").get(0).get("deuda").asText()).isEqualTo("0.00");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado alguien que se fue sin nada a favor · Cuando el grupo termina · Entonces el aviso también lo nombra, y el libro dice si se le debe algo")
+    void quienSeFueEnCero() throws IOException {
+        UUID grupo = iniciado();
+        List<Turno> turnos = turnos(grupo);
+        UUID retiro = pedirRetiro(turnos.get(2), "0.00").solicitudId();
+        entregarHastaTerminar(grupo, turnos.subList(0, 2), turnos.get(2));
+        assertThat(cerrar()).contains(grupo);
+
+        avisar();
+
+        var retirados = carga(grupo).get("retirados");
+        assertThat(retirados).hasSize(1);
+        assertThat(retirados.get(0).get("solicitudId").asText()).isEqualTo(retiro.toString());
+        assertThat(retirados.get(0).get("maximo").asText()).isEqualTo("0.00");
     }
 
     @Test

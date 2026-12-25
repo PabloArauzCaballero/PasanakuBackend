@@ -76,7 +76,8 @@ info:
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
-    3.1.0 (2026-12-25, compatible) · `consultarEstadoDelParticipante` suma `vencido`: lo que ya paso su fecha, tambien en gracia.
+    3.1.0 (2026-12-25, compatible) · `consultarEstadoDelParticipante` suma `vencido`: lo que ya paso su fecha, tambien en gracia; y
+    `pagoEnProceso`.
 
 
     3.0.0 (2026-12-25) · «PAGADA» SOLO CUANDO LA PLATA SE MOVIO. CAMBIO DE SEMANTICA (regla 98.1.3), por eso major; la forma es
@@ -1320,6 +1321,9 @@ components:
           description: >-
             3.1.0 · Lo que ya paso su fecha y falta pagar, este en mora o todavia en su plazo de gracia. Incluye `deudaVigente`.
             Con esto distinto de cero no se puede salir del grupo (AP-CU65-06).
+        pagoEnProceso:
+          type: boolean
+          description: 3.1.0 · Mando a pagar una cuota y todavia no se debito. Hasta que se resuelva no puede salir del grupo (AP-CU65-05).
         porAportar: { type: string, pattern: '^-?\d+\.\d{2}$' }
         obligacionesAbiertas: { type: integer }
         moneda: { type: string, enum: [BOB, USD] }

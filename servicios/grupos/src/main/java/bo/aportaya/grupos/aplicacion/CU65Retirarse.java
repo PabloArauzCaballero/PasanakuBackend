@@ -1,6 +1,7 @@
 package bo.aportaya.grupos.aplicacion;
 
 import bo.aportaya.grupos.dominio.PosicionAlRetirarse;
+import bo.aportaya.grupos.dominio.RetiroPedido;
 import bo.aportaya.grupos.infraestructura.RetiroRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -100,6 +101,8 @@ public class CU65Retirarse {
                     posicion.tipo().name(),
                     posicion.tipo() == PosicionAlRetirarse.Tipo.ACREEDORA && arranco,
                     posicion.monto().monto(),
+                    entrada.deudaVigente().monto(),
+                    entrada.clave(),
                     ahora);
             // La persona LEE su fila de participante y no la escribe (politica de fila): la salida la escribe el
             // servicio como
@@ -130,6 +133,16 @@ public class CU65Retirarse {
             }
             return new SalidaRetiro(solicitud, posicion);
         });
+    }
+
+    /**
+     * El retiro que quien llama ya pidio con esa clave. Se pregunta antes que nada: despues de irse ya no integra el grupo, y al
+     * reintento se le contestaria que no tiene permiso cuando el retiro salio bien.
+     */
+    @Transactional(readOnly = true)
+    public Optional<RetiroPedido> yaPedido(UUID grupoId, UUID clave, ContextoSesion ctx) {
+        return datos.conContexto(
+                ctx, dsl -> Datos.comoSistema(dsl, () -> retiros.pedidoCon(dsl, grupoId, ctx.usuarioId(), clave)));
     }
 
     /**
@@ -195,7 +208,48 @@ public class CU65Retirarse {
             Dinero deudaVigente,
             Dinero vencido,
             Dinero aportesRestantesDelCiclo,
-            Optional<Dinero> montoQueVio) {}
+            boolean pagoEnProceso,
+            Optional<Dinero> montoQueVio,
+            Optional<UUID> clave) {
+
+        /** Sin clave: la consulta previa, que no escribe nada. */
+        public EntradaRetiro(
+                UUID participanteId,
+                String motivo,
+                OffsetDateTime aportesLeidosEn,
+                Dinero totalAportado,
+                Dinero deudaVigente,
+                Dinero vencido,
+                Dinero aportesRestantesDelCiclo,
+                boolean pagoEnProceso,
+                Optional<Dinero> montoQueVio) {
+            this(
+                    participanteId,
+                    motivo,
+                    aportesLeidosEn,
+                    totalAportado,
+                    deudaVigente,
+                    vencido,
+                    aportesRestantesDelCiclo,
+                    pagoEnProceso,
+                    montoQueVio,
+                    Optional.empty());
+        }
+
+        public EntradaRetiro conClave(UUID suClave) {
+            return new EntradaRetiro(
+                    participanteId,
+                    motivo,
+                    aportesLeidosEn,
+                    totalAportado,
+                    deudaVigente,
+                    vencido,
+                    aportesRestantesDelCiclo,
+                    pagoEnProceso,
+                    montoQueVio,
+                    Optional.of(suClave));
+        }
+    }
 
     public record SalidaRetiro(UUID solicitudId, PosicionAlRetirarse posicion) {}
 }

@@ -137,7 +137,7 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
         // Sin respuesta no se afirma que esta al dia: es lo unico que no se puede suponer.
         return estadoDePagosSiResponde(participanteId)
                 .orElse(new EstadoDePagos(
-                        false, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0, "BOB"));
+                        false, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0, false, "BOB"));
     }
 
     @Override
@@ -153,6 +153,7 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
                         new BigDecimal(e.vencido() == null ? e.deudaVigente() : e.vencido()),
                         new BigDecimal(e.porAportar()),
                         e.obligacionesAbiertas(),
+                        Boolean.TRUE.equals(e.pagoEnProceso()),
                         e.moneda()));
     }
 
@@ -264,6 +265,7 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
             String vencido,
             String porAportar,
             int obligacionesAbiertas,
+            Boolean pagoEnProceso,
             String moneda) {}
 
     private record Morosos(int morosos) {}

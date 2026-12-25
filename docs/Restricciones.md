@@ -488,7 +488,8 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
 | R-BIL-38 | La retención de un retiro la cierra solo su orden: liberada únicamente si la orden está RECHAZADA, ejecutada únicamente si está PAGADA, y no vence mientras la orden esté viva | Nada del retiro se libera ni se gasta dos veces (F1.L4.M21, regla 91.1.5) | [[CU-13 Retener y liberar saldo]] |
 | R-BIL-39 | Un rescate de inversión dice de qué orden sale y nunca acredita más que el capital de esa orden que todavía está en la custodia, contando los reversos | El rescate de una persona no se paga con capital de otra | [[CU-125 Liquidar el rescate y acreditar al titular]] |
 | R-BIL-50 | Al terminar un grupo hay un solo pago por turno y uno por retiro; figura pagado únicamente con su transacción, y cada persona ve solo los suyos | Nadie cobra dos veces ni figura pagado sin estarlo (CU-215) | [[CU-215 Repartir lo que queda al terminar el grupo]] |
-| R-BIL-51 | Cada aporte se devuelve una sola vez, por reembolso, por reverso o al terminar el grupo; una vez devuelto al cierre no admite ninguna otra devolución | Lo devuelto de más saldría de la plata de los otros integrantes (CU-14, CU-19, CU-215) | [[CU-215 Repartir lo que queda al terminar el grupo]] |
+| R-BIL-51 | Por cada movimiento original, lo devuelto por todas las vías juntas (reembolso, reverso, cierre del grupo y las que se agreguen) nunca supera su importe; lo que se devolvió al cierre no admite ninguna otra devolución | Lo devuelto de más saldría de la plata de otra persona (CU-14, CU-19, CU-215) | [[CU-14 Reversar una transacción]] |
+| R-BIL-52 | Un grupo que terminó tiene un solo cierre, y lo que queda en su billetera sin dueño figura con su importe | Ninguna plata se queda en un grupo terminado sin que se vea (CU-215) | [[CU-215 Repartir lo que queda al terminar el grupo]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -573,6 +574,8 @@ CREATE UNIQUE INDEX uq_intento_pago_idem
   ON intento_pago (orden_cobro_id, clave_idempotencia);
 CREATE UNIQUE INDEX uq_pago_idem
   ON pago (obligacion_id, clave_idempotencia);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_retiro_idem
+  ON solicitud_retiro (participante_id, clave_idempotencia);
 -- F1.L1.M16 · la idempotencia del aviso de la pasarela es GLOBAL (proveedor + clave), no por mes. `webhook_pasarela`
 -- esta particionada por `recibido_en` y un UNIQUE de una tabla particionada tiene que incluir la columna de particion:
 -- el mismo aviso reenviado en otro mes entraria. La unicidad la ampara `webhook_clave` (PK proveedor + clave, sin
@@ -3823,32 +3826,39 @@ CREATE POLICY pol_reparto_del_cierre_alta ON reparto_del_cierre
 CREATE POLICY pol_reparto_del_cierre_pago ON reparto_del_cierre
   FOR UPDATE TO rol_aplicacion USING (fn_seg_es_sistema()) WITH CHECK (fn_seg_es_sistema());
 
--- R-BIL-51 · cada aporte se devuelve una sola vez, venga por donde venga
+-- R-BIL-51 · lo devuelto de un movimiento, por todas las vias juntas, nunca supera su importe
 --
--- La plata de una cuota puede volver por un reembolso (CU-19), por un reverso del operador (CU-14) o por la devolucion al
--- terminar el grupo (CU-215). Lo que se devuelve de mas sale de la plata de los otros integrantes. La fila CIERRE cierra el
--- aporte: despues de ella no entra ninguna otra devolucion ni un reverso, tampoco si quedo en cero.
+-- `devolucion_de_movimiento` es el unico lugar donde se anota que un movimiento volvio: por un reembolso (CU-19), por un reverso
+-- del operador (CU-14) o al terminar el grupo (CU-215). Vale para cualquier original: un aporte, una compra, un cobro por QR o
+-- una transferencia. Una via nueva no necesita su propia regla: su transaccion (DEVOLUCION o REVERSO) no se confirma sin su fila,
+-- y la fila no entra si no queda tanto por devolver.
 --
--- El candado consultivo es por aporte: los dos caminos a la vez se turnan, y el segundo ve lo que hizo el primero.
-CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_de_aporte_cierre
-  ON devolucion_de_aporte (aporte_id) WHERE via = 'CIERRE';
-CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_de_aporte_transaccion
-  ON devolucion_de_aporte (transaccion_id) WHERE transaccion_id IS NOT NULL;
-ALTER TABLE devolucion_de_aporte
-  ADD CONSTRAINT ck_devolucion_de_aporte_via CHECK (
-    (via = 'REEMBOLSO' AND transaccion_id IS NOT NULL AND solicitud_retiro_id IS NULL AND monto > 0)
+-- Deshacer una devolucion la descuenta: lo que se habia devuelto se puede devolver otra vez, una sola.
+-- La fila CIERRE cierra el movimiento: despues de ella no entra ninguna otra, tampoco si quedo en cero.
+--
+-- El candado consultivo es por el movimiento del que sale toda la cadena: dos vias a la vez se turnan, y la segunda ve la primera.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_de_movimiento_cierre
+  ON devolucion_de_movimiento (transaccion_original_id) WHERE via = 'CIERRE';
+CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_de_movimiento_transaccion
+  ON devolucion_de_movimiento (transaccion_id) WHERE transaccion_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ix_devolucion_de_movimiento_original
+  ON devolucion_de_movimiento (transaccion_original_id);
+ALTER TABLE devolucion_de_movimiento
+  ADD CONSTRAINT ck_devolucion_de_movimiento_por_via CHECK (
+    (via <> 'CIERRE' AND transaccion_id IS NOT NULL AND transaccion_id <> transaccion_original_id
+      AND solicitud_retiro_id IS NULL AND monto > 0)
     OR (via = 'CIERRE' AND transaccion_id IS NULL AND solicitud_retiro_id IS NOT NULL)
   );
-ALTER TABLE devolucion_de_aporte ENABLE ROW LEVEL SECURITY;
-ALTER TABLE devolucion_de_aporte FORCE ROW LEVEL SECURITY;
-CREATE POLICY pol_devolucion_de_aporte_lectura ON devolucion_de_aporte
+ALTER TABLE devolucion_de_movimiento ENABLE ROW LEVEL SECURITY;
+ALTER TABLE devolucion_de_movimiento FORCE ROW LEVEL SECURITY;
+CREATE POLICY pol_devolucion_de_movimiento_lectura ON devolucion_de_movimiento
   FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema() OR fn_seg_rol_privilegiado());
-CREATE POLICY pol_devolucion_de_aporte_alta ON devolucion_de_aporte
-  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+CREATE POLICY pol_devolucion_de_movimiento_alta ON devolucion_de_movimiento
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema() OR (via = 'REVERSO' AND fn_seg_rol_privilegiado()));
 
--- Los reembolsos anteriores a esta regla: su aporte sale del pago que nombra la glosa.
+-- Lo devuelto antes de esta regla. Se anota como fue, tambien si se devolvio de mas: el disparador se crea despues.
 DO $$ BEGIN
-  INSERT INTO nucleo_financiero.devolucion_de_aporte (aporte_id, via, monto, moneda, transaccion_id, creado_en)
+  INSERT INTO nucleo_financiero.devolucion_de_movimiento (transaccion_original_id, via, monto, moneda, transaccion_id, creado_en)
   SELECT DISTINCT a.id, 'REEMBOLSO', r.monto_total, r.moneda, r.id, r.registrada_en
     FROM nucleo_financiero.transaccion_billetera r
     JOIN nucleo_financiero.movimiento_billetera m ON m.transaccion_id = r.id
@@ -3856,82 +3866,133 @@ DO $$ BEGIN
       ON a.origen_tipo = 'OBLIGACION_APORTE'
      AND a.clave_idempotencia = 'aporte-cobrado:' || substring(m.glosa FROM ' del pago ([0-9a-f-]{36})$')
    WHERE r.tipo = 'DEVOLUCION' AND r.clave_idempotencia LIKE 'reembolso-ejecutado:%'
-     AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_aporte d WHERE d.transaccion_id = r.id);
+     AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d WHERE d.transaccion_id = r.id);
+  INSERT INTO nucleo_financiero.devolucion_de_movimiento (transaccion_original_id, via, monto, moneda, transaccion_id, creado_en)
+  SELECT r.transaccion_original_id, 'REVERSO', t.monto_total, t.moneda, t.id, t.registrada_en
+    FROM nucleo_financiero.reverso_transaccion r
+    JOIN nucleo_financiero.transaccion_billetera t ON t.id = r.transaccion_reverso_id
+   WHERE r.estado <> 'RECHAZADO'
+     AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d WHERE d.transaccion_id = t.id);
 END $$;
 
--- Lo que queda de un aporte despues de sus reembolsos y reversos (y de los reversos de esos).
-CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_aporte_vigente(p_aporte UUID) RETURNS NUMERIC AS $$
+-- De donde sale una transaccion: ella misma, lo que devolvio, lo que esa habia devuelto, y asi hasta el original.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_cadena_del_movimiento(p_transaccion UUID)
+RETURNS TABLE (id UUID, distancia INT) AS $$
+  WITH RECURSIVE cadena AS (
+    SELECT p_transaccion AS id, 0 AS distancia
+    UNION ALL
+    SELECT d.transaccion_original_id, c.distancia + 1
+      FROM cadena c JOIN nucleo_financiero.devolucion_de_movimiento d ON d.transaccion_id = c.id
+  )
+  SELECT c.id, c.distancia FROM cadena c
+$$ LANGUAGE sql SET search_path = pg_catalog, pg_temp;
+
+-- Lo que queda de un movimiento despues de sus devoluciones (y de las que se deshicieron).
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_vigente(p_transaccion UUID) RETURNS NUMERIC AS $$
   WITH RECURSIVE efecto AS (
-    SELECT t.id, t.monto_total AS monto FROM nucleo_financiero.transaccion_billetera t WHERE t.id = p_aporte AND t.estado = 'APLICADA'
+    SELECT t.id, t.monto_total::numeric AS monto, 1 AS signo
+      FROM nucleo_financiero.transaccion_billetera t WHERE t.id = p_transaccion AND t.estado = 'APLICADA'
     UNION ALL
-    SELECT d.transaccion_id, -d.monto FROM nucleo_financiero.devolucion_de_aporte d WHERE d.aporte_id = p_aporte AND d.via = 'REEMBOLSO'
-    UNION ALL
-    SELECT r.transaccion_reverso_id, -e.monto
-      FROM efecto e JOIN nucleo_financiero.reverso_transaccion r ON r.transaccion_original_id = e.id
-     WHERE r.transaccion_reverso_id IS NOT NULL AND r.estado <> 'RECHAZADO'
+    SELECT d.transaccion_id, d.monto, -e.signo
+      FROM efecto e JOIN nucleo_financiero.devolucion_de_movimiento d ON d.transaccion_original_id = e.id
   )
-  SELECT COALESCE(SUM(monto), 0) FROM efecto
+  SELECT COALESCE(SUM(signo * monto), 0) FROM efecto
 $$ LANGUAGE sql SET search_path = pg_catalog, pg_temp;
 
--- Si una transaccion (o lo que ella reversa) es de un aporte ya cerrado, o es el pago de un reparto.
-CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_es_de_un_aporte_cerrado(p_transaccion UUID) RETURNS BOOLEAN AS $$
-  WITH RECURSIVE origen AS (
-    SELECT p_transaccion AS id
-    UNION
-    SELECT r.transaccion_original_id FROM origen o JOIN nucleo_financiero.reverso_transaccion r ON r.transaccion_reverso_id = o.id
-  ), aporte AS (
-    SELECT id FROM origen
-    UNION
-    SELECT d.aporte_id FROM origen o JOIN nucleo_financiero.devolucion_de_aporte d ON d.transaccion_id = o.id
-  )
-  SELECT EXISTS (SELECT 1 FROM aporte a JOIN nucleo_financiero.devolucion_de_aporte d ON d.aporte_id = a.id AND d.via = 'CIERRE')
-      OR EXISTS (SELECT 1 FROM origen o JOIN nucleo_financiero.transaccion_billetera t ON t.id = o.id
-                  WHERE t.clave_idempotencia LIKE 'reparto-del-cierre:%')
+-- Si el movimiento ya se devolvio al terminar un grupo, o es el pago de ese reparto.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_devuelto_al_cierre(p_transaccion UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM nucleo_financiero.fn_bil_cadena_del_movimiento(p_transaccion) c
+     WHERE EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d
+                    WHERE d.transaccion_original_id = c.id AND d.via = 'CIERRE')
+        OR EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera t
+                    WHERE t.id = c.id AND t.clave_idempotencia LIKE 'reparto-del-cierre:%'))
 $$ LANGUAGE sql SET search_path = pg_catalog, pg_temp;
 
-CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_devolver_una_vez() RETURNS trigger AS $$
+-- Cuanto se puede devolver todavia. Deshacer un reverso vuelve a poner lo que ese reverso habia sacado de su origen, dos
+-- pasos atras: ahi tambien tiene que quedar.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_devolvible(p_transaccion UUID) RETURNS NUMERIC AS $$
+  SELECT CASE WHEN nucleo_financiero.fn_bil_devuelto_al_cierre(p_transaccion) THEN 0
+              ELSE GREATEST(MIN(nucleo_financiero.fn_bil_vigente(c.id)), 0) END
+    FROM nucleo_financiero.fn_bil_cadena_del_movimiento(p_transaccion) c
+   WHERE c.distancia % 2 = 0
+$$ LANGUAGE sql SET search_path = pg_catalog, pg_temp;
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_devolver_sin_pasarse() RETURNS trigger AS $$
+DECLARE
+  v_origen UUID;
 BEGIN
-  PERFORM pg_advisory_xact_lock(hashtextextended('aporte:' || NEW.aporte_id::text, 0));
-  IF nucleo_financiero.fn_bil_es_de_un_aporte_cerrado(NEW.aporte_id) THEN
-    RAISE EXCEPTION 'R-BIL-51: el aporte % ya se devolvio al terminar su grupo', NEW.aporte_id;
+  SELECT c.id INTO v_origen FROM nucleo_financiero.fn_bil_cadena_del_movimiento(NEW.transaccion_original_id) c
+   ORDER BY c.distancia DESC LIMIT 1;
+  PERFORM pg_advisory_xact_lock(hashtextextended('movimiento:' || v_origen::text, 0));
+  IF NOT EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera t
+                  WHERE t.id = NEW.transaccion_original_id AND t.moneda = NEW.moneda) THEN
+    RAISE EXCEPTION 'R-BIL-51: la devolucion no va en la moneda del movimiento %', NEW.transaccion_original_id;
   END IF;
-  IF NEW.monto > nucleo_financiero.fn_bil_aporte_vigente(NEW.aporte_id) THEN
-    RAISE EXCEPTION 'R-BIL-51: se devolveria mas de lo que queda del aporte %', NEW.aporte_id;
+  IF nucleo_financiero.fn_bil_devuelto_al_cierre(NEW.transaccion_original_id) THEN
+    RAISE EXCEPTION 'R-BIL-51: el movimiento % ya se devolvio al terminar su grupo', NEW.transaccion_original_id;
+  END IF;
+  IF NEW.monto > nucleo_financiero.fn_bil_devolvible(NEW.transaccion_original_id) THEN
+    RAISE EXCEPTION 'R-BIL-51: se devolveria mas de lo que queda del movimiento %', NEW.transaccion_original_id;
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
 
-CREATE TRIGGER tg_devolucion_de_aporte_una_vez
-  BEFORE INSERT ON devolucion_de_aporte
-  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_devolver_una_vez();
+CREATE TRIGGER tg_devolucion_de_movimiento_sin_pasarse
+  BEFORE INSERT ON devolucion_de_movimiento
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_devolver_sin_pasarse();
 
-CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_reverso_de_aporte_abierto() RETURNS trigger AS $$
+-- Una devolucion que no dice de que movimiento sale no se descontaria: al confirmar tiene que estar su fila, por su importe.
+-- Quedan afuera la devolucion del fondo de garantia y el pago del reparto, que no devuelven un movimiento sino un saldo: cada
+-- una tiene su propia unicidad (por beneficiario, y R-BIL-50).
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_devolucion_con_su_origen() RETURNS trigger AS $$
 BEGIN
-  PERFORM pg_advisory_xact_lock(hashtextextended('aporte:' || NEW.transaccion_original_id::text, 0));
-  IF nucleo_financiero.fn_bil_es_de_un_aporte_cerrado(NEW.transaccion_original_id) THEN
-    RAISE EXCEPTION 'R-BIL-51: la transaccion % es de un aporte que ya se devolvio al terminar su grupo', NEW.transaccion_original_id;
-  END IF;
-  RETURN NEW;
-END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
-
-CREATE TRIGGER tg_reverso_de_aporte_abierto
-  BEFORE INSERT ON reverso_transaccion
-  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_reverso_de_aporte_abierto();
-
--- Un reembolso sin su fila no estaria a la vista del cierre: al confirmar la transaccion tiene que estar.
-CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_reembolso_con_su_aporte() RETURNS trigger AS $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_aporte d WHERE d.transaccion_id = NEW.id) THEN
-    RAISE EXCEPTION 'R-BIL-51: el reembolso % no dice de que aporte sale', NEW.id;
+  IF NOT EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d
+                  WHERE d.transaccion_id = NEW.id AND d.monto = NEW.monto_total AND d.moneda = NEW.moneda) THEN
+    RAISE EXCEPTION 'R-BIL-51: la devolucion % no dice de que movimiento sale', NEW.id;
   END IF;
   RETURN NULL;
 END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
 
-CREATE CONSTRAINT TRIGGER tg_reembolso_con_su_aporte
+CREATE CONSTRAINT TRIGGER tg_devolucion_con_su_origen
   AFTER INSERT ON transaccion_billetera
   DEFERRABLE INITIALLY DEFERRED
-  FOR EACH ROW WHEN (NEW.tipo = 'DEVOLUCION' AND NEW.clave_idempotencia LIKE 'reembolso-ejecutado:%')
-  EXECUTE FUNCTION nucleo_financiero.fn_bil_reembolso_con_su_aporte();
+  FOR EACH ROW WHEN (NEW.tipo IN ('DEVOLUCION', 'REVERSO')
+                     AND NEW.clave_idempotencia NOT LIKE 'fondo-devuelto:%'
+                     AND NEW.clave_idempotencia NOT LIKE 'reparto-del-cierre:%')
+  EXECUTE FUNCTION nucleo_financiero.fn_bil_devolucion_con_su_origen();
+
+-- ALR-35 · cuantos movimientos ya volvieron de mas, y cuantas devoluciones no dicen de que movimiento salen. Tiene que dar cero. Se
+-- calcula en el momento: no depende de un trabajo que pueda dejar de correr. No dice cuales ni cuanto; la lista la saca una persona
+-- de Tesoreria con la consulta de la guia, y nada se corrige solo.
+CREATE OR REPLACE FUNCTION fn_ops_devoluciones_de_mas() RETURNS INTEGER AS $$
+  SELECT ((SELECT count(*) FROM (SELECT DISTINCT d.transaccion_original_id AS id FROM nucleo_financiero.devolucion_de_movimiento d) o
+            WHERE nucleo_financiero.fn_bil_vigente(o.id) < 0)
+        + (SELECT count(*) FROM nucleo_financiero.transaccion_billetera t
+            WHERE t.tipo IN ('DEVOLUCION', 'REVERSO') AND t.clave_idempotencia NOT LIKE 'fondo-devuelto:%'
+              AND t.clave_idempotencia NOT LIKE 'reparto-del-cierre:%'
+              AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d WHERE d.transaccion_id = t.id)))::integer
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_devoluciones_de_mas() FROM PUBLIC;
+DO $$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_alarmas') THEN
+    GRANT EXECUTE ON FUNCTION fn_ops_devoluciones_de_mas() TO rol_alarmas;
+  END IF;
+END $$;
+
+-- R-BIL-52 · un solo cierre por grupo (CU-215)
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cierre_de_grupo_grupo
+  ON cierre_de_grupo (grupo_id);
+CREATE INDEX IF NOT EXISTS ix_cierre_de_grupo_por_mirar
+  ON cierre_de_grupo (recibido_en, id) WHERE estado = 'ESPERA_ENTREGAS' OR queda_sin_dueno > 0;
+ALTER TABLE cierre_de_grupo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cierre_de_grupo FORCE ROW LEVEL SECURITY;
+CREATE POLICY pol_cierre_de_grupo_lectura ON cierre_de_grupo
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema());
+CREATE POLICY pol_cierre_de_grupo_alta ON cierre_de_grupo
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+CREATE POLICY pol_cierre_de_grupo_cambio ON cierre_de_grupo
+  FOR UPDATE TO rol_aplicacion USING (fn_seg_es_sistema()) WITH CHECK (fn_seg_es_sistema());
 
 -- R-GAR-16 · el descargo y su expediente (REV1-R3-03, regla 91.4). Las tres tablas hijas del expediente no tenían RLS:
 -- con svc_garantia y el contexto del imputado se podía `UPDATE descargo_participante SET estado = 'ACEPTADO'` (se

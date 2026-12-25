@@ -213,6 +213,7 @@ class CU65Test extends BaseDeCU65 {
                                 Dinero.de("0.00", BOB),
                                 Dinero.de("0.00", BOB),
                                 Dinero.de("0.00", BOB),
+                                false,
                                 java.util.Optional.empty()),
                         sesionDe(companero))))
                 .hasMessageContaining("no existe");

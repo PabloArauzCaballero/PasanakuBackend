@@ -1,33 +1,40 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.dominio.PagoDeReparto.Tipo;
-import bo.aportaya.nucleofinanciero.infraestructura.DevolucionDeAporteRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.CierreDeGrupoRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.DevolucionRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.DevolucionRepositorio.AporteVigente;
 import bo.aportaya.nucleofinanciero.infraestructura.RepartoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * CU-215 · {@code grupos.reparto_del_cierre}: el grupo termino. Anota que le falta a cada uno y lo paga en la misma
- * transaccion ({@link PagarReparto}).
+ * CU-215 · {@code grupos.reparto_del_cierre}: el grupo termino. Guarda el aviso, anota que le falta a cada uno y lo paga
+ * ({@link PagarReparto}). {@link #revisar} vuelve sobre lo mismo hasta que el grupo queda en cero.
+ *
+ * <p><b>La invariante</b>: lo que entro a la billetera del grupo es lo que se entrego, mas lo que se devolvio, mas lo que espera
+ * pago, mas lo que queda sin dueño, que se ve. Nadie recibe mas de lo que puso, salvo quien cobro su turno.
  *
  * <ul>
- *   <li><b>Las cifras salen del libro</b> (regla 91.1.5): cuanto salio por cada entrega, cuanto aporto quien se fue. Del aviso
- *       se toma la bolsa completa, que es el contrato del grupo, y un tope para la devolucion.
- *   <li><b>Sin adivinar</b>: si falta el asiento de una entrega se rechaza SIN marcar. Contarla como cero pagaria otra bolsa.
- *   <li><b>Una sola vez</b>: la marca {@code evento_consumido}, y un solo pago por entrega y por retiro aunque el aviso sea otro.
+ *   <li><b>Las cifras salen del libro</b> (regla 91.1.5): cuanto salio por cada entrega, cuanto aporto quien se fue.
+ *   <li><b>Sin adivinar</b>: si falta el asiento de una entrega no se reparte nada y el cierre espera, a la vista. Contarla como
+ *       cero pagaria otra bolsa.
+ *   <li><b>Lo que llega tarde</b>: una cuota que se debita despues del cierre tambien vuelve a quien se fue.
+ *   <li><b>Una sola vez</b>: la marca {@code evento_consumido}, un cierre por grupo, un pago por entrega y por devolucion, y cada
+ *       aporte cerrado una vez (R-BIL-50 a 52).
  * </ul>
  */
 @Service
@@ -35,12 +42,19 @@ public class CU215RepartirAlCierre {
 
     public static final String CONSUMIDOR = "nucleo-financiero.reparto-del-cierre";
 
-    /** Las devoluciones van despues de todas las bolsas. */
+    /** Las devoluciones van despues de todas las bolsas, y las tardias al final. */
     private static final int DESPUES_DE_LAS_BOLSAS = 100_000;
+
+    private static final int TARDIAS = 200_000;
 
     public record TurnoCobrado(int numero, UUID entregaId, UUID participanteId, UUID usuarioId) {}
 
-    public record Retirado(UUID solicitudId, UUID participanteId, UUID usuarioId, Dinero maximo) {}
+    /**
+     * {@code deuda}: lo que debia al irse. Si {@code grupos} no la sabe (retiros de antes) rige {@code maximo}, lo que calculo
+     * entonces, y lo que sobre queda a la vista de Tesoreria.
+     */
+    public record Retirado(
+            UUID solicitudId, UUID participanteId, UUID usuarioId, Dinero maximo, Optional<Dinero> deuda) {}
 
     public record GrupoTerminado(
             UUID eventoId,
@@ -56,7 +70,8 @@ public class CU215RepartirAlCierre {
     private final Datos datos;
     private final RepartoRepositorio repartos;
     private final PagarReparto pagos;
-    private final DevolucionDeAporteRepositorio devoluciones = new DevolucionDeAporteRepositorio();
+    private final CierreDeGrupoRepositorio cierres = new CierreDeGrupoRepositorio();
+    private final DevolucionRepositorio devoluciones = new DevolucionRepositorio();
     private final Outbox outbox = new Outbox("nucleo_financiero");
     private final Consumidos consumidos = new Consumidos("nucleo_financiero");
 
@@ -68,98 +83,160 @@ public class CU215RepartirAlCierre {
 
     @Transactional
     public Salida procesar(GrupoTerminado g) {
-        var ctx = ContextoSesion.deSistema(
-                PagarReparto.PROCESO, new Traza(g.correlationId().toString()));
+        var ctx = sistema(new Traza(g.correlationId().toString()));
         return datos.conContexto(ctx, dsl -> {
             if (!consumidos.registrar(dsl, g.eventoId(), CONSUMIDOR)) {
                 return new Salida(false, 0, 0);
             }
-            // Antes de mirar el libro: un reembolso que llega a la vez espera, y ve lo que aca se decida.
-            pagos.tomarBilleteras(
-                    dsl,
-                    g.grupoId(),
-                    g.bolsa().moneda(),
-                    java.util.stream.Stream.concat(
-                                    g.turnos().stream().map(TurnoCobrado::usuarioId),
-                                    g.retirados().stream().map(Retirado::usuarioId))
-                            .toList());
-            int anotados = 0;
-            for (TurnoCobrado t : g.turnos()) {
-                Dinero salio = Dinero.de(
-                        repartos.entregado(dsl, t.entregaId())
-                                .orElseThrow(() -> new ErrorDeNegocio(
-                                        CodigoError.de(24, 6),
-                                        "La entrega de un turno todavia no esta en el libro: no se reparte nada.",
-                                        Map.of("entregaId", t.entregaId().toString()))),
-                        g.bolsa().moneda());
-                Dinero falta = g.bolsa().menos(salio);
-                if (falta.esCero() || falta.esNegativo()) {
-                    continue;
-                }
-                anotados += anotar(
+            cierres.recibir(dsl, g.grupoId(), g.bolsa().moneda(), AvisoDeCierre.escribir(g));
+            return repartir(dsl, g.grupoId(), ctx);
+        });
+    }
+
+    /** Otra vuelta sobre un grupo que ya aviso: lo que esperaba, y lo que se movio desde la ultima vez. */
+    @Transactional
+    public Salida revisar(UUID grupoId, Traza traza) {
+        var ctx = sistema(traza);
+        return datos.conContexto(ctx, dsl -> repartir(dsl, grupoId, ctx));
+    }
+
+    @Transactional(readOnly = true)
+    public List<UUID> porMirar(UUID despuesDe, int limite, Traza traza) {
+        return datos.conContexto(sistema(traza), dsl -> cierres.porMirar(dsl, despuesDe, limite));
+    }
+
+    private Salida repartir(DSLContext dsl, UUID grupoId, ContextoSesion ctx) {
+        var cierre = cierres.tomar(dsl, grupoId).orElseThrow();
+        GrupoTerminado g = AvisoDeCierre.leer(cierre.aviso());
+        // Antes de mirar el libro: un reembolso que llega a la vez espera, y ve lo que aca se decida.
+        pagos.tomarBilleteras(
+                dsl,
+                grupoId,
+                g.bolsa().moneda(),
+                Stream.concat(
+                                g.turnos().stream().map(TurnoCobrado::usuarioId),
+                                g.retirados().stream().map(Retirado::usuarioId))
+                        .toList());
+        int anotados = 0;
+        if (CierreDeGrupoRepositorio.ESPERA.equals(cierre.estado())) {
+            var faltantes = bolsasPorCompletar(dsl, g);
+            if (faltantes.isEmpty()) {
+                cierres.revisado(
                         dsl,
-                        g,
+                        grupoId,
+                        CierreDeGrupoRepositorio.ESPERA,
+                        Dinero.cero(g.bolsa().moneda()));
+                return new Salida(true, 0, 0);
+            }
+            for (var f : faltantes.get().entrySet()) {
+                anotados += anotarBolsa(dsl, g, f.getKey(), f.getValue());
+            }
+            int orden = DESPUES_DE_LAS_BOLSAS;
+            for (Retirado r : g.retirados()) {
+                anotados += devolver(dsl, g, r, ++orden, ctx);
+            }
+        } else {
+            for (Retirado r : g.retirados()) {
+                anotados += devolverLoTardio(dsl, g, r, ctx);
+            }
+        }
+        int pagados = pagos.pagar(dsl, grupoId, ctx);
+        cierres.revisado(
+                dsl,
+                grupoId,
+                CierreDeGrupoRepositorio.REPARTIDO,
+                pagos.sinDueno(dsl, grupoId, g.bolsa().moneda()));
+        return new Salida(true, anotados, pagados);
+    }
+
+    /** Lo que le falta a cada bolsa. Vacio si alguna entrega todavia no esta en el libro. */
+    private Optional<Map<TurnoCobrado, Dinero>> bolsasPorCompletar(DSLContext dsl, GrupoTerminado g) {
+        var faltan = new java.util.LinkedHashMap<TurnoCobrado, Dinero>();
+        for (TurnoCobrado t : g.turnos()) {
+            var salio = repartos.entregado(dsl, t.entregaId());
+            if (salio.isEmpty()) {
+                return Optional.empty();
+            }
+            Dinero falta = g.bolsa().menos(Dinero.de(salio.get(), g.bolsa().moneda()));
+            if (!falta.esCero() && !falta.esNegativo()) {
+                faltan.put(t, falta);
+            }
+        }
+        return Optional.of(faltan);
+    }
+
+    private int anotarBolsa(DSLContext dsl, GrupoTerminado g, TurnoCobrado t, Dinero falta) {
+        return repartos.anotar(
+                        dsl,
+                        g.grupoId(),
                         Tipo.COMPLETA_BOLSA,
                         t.entregaId(),
                         t.participanteId(),
                         t.usuarioId(),
                         t.numero(),
-                        falta);
-            }
-            int orden = DESPUES_DE_LAS_BOLSAS;
-            for (Retirado r : g.retirados()) {
-                orden++;
-                anotados += devolver(dsl, g, r, orden, ctx);
-            }
-            return new Salida(true, anotados, pagos.pagar(dsl, g.grupoId(), ctx));
-        });
+                        falta)
+                ? 1
+                : 0;
     }
 
     /**
      * Lo que aporto quien se fue, aporte por aporte, y con eso cada aporte queda cerrado: despues no admite un reembolso ni un
-     * reverso (R-BIL-51). Se cierran todos, tambien los que quedaron en cero o por encima del tope.
+     * reverso (R-BIL-51). Se cierran todos, tambien los que quedaron en cero o cubrieron su deuda.
      */
     private int devolver(DSLContext dsl, GrupoTerminado g, Retirado r, int orden, ContextoSesion ctx) {
-        var moneda = g.bolsa().moneda();
-        // Otro aviso del mismo cierre no cierra un aporte que llego despues: quedaria cerrado sin que nadie se lo
-        // pague.
-        if (devoluciones.yaSeCerroEl(dsl, r.solicitudId())) {
-            return 0;
-        }
-        var aportes = devoluciones.abiertosDe(dsl, g.grupoId(), r.usuarioId(), moneda);
-        Dinero queda = r.maximo();
-        Dinero suyo = Dinero.cero(moneda);
+        var aportes = devoluciones.abiertosDe(
+                dsl, g.grupoId(), r.usuarioId(), g.bolsa().moneda());
+        Dinero cero = Dinero.cero(g.bolsa().moneda());
+        Dinero total = aportes.stream().map(AporteVigente::queda).reduce(cero, Dinero::mas);
+        Dinero tope = r.deuda().map(total::menos).orElse(r.maximo());
+        Dinero suyo = cero;
         for (var aporte : aportes) {
+            Dinero queda = tope.menos(suyo);
             Dinero parte = aporte.queda().esMayorQue(queda) ? queda : aporte.queda();
-            parte = parte.esNegativo() ? Dinero.cero(moneda) : parte;
-            queda = queda.menos(parte);
+            parte = parte.esNegativo() ? cero : parte;
             suyo = suyo.mas(parte);
-            devoluciones.cerrar(dsl, aporte.aporteId(), parte, r.solicitudId());
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "nucleo_financiero.aporte_cerrado",
-                            "transaccion_billetera",
-                            aporte.aporteId(),
-                            Map.of(
-                                    "pagoId", aporte.pagoId().toString(),
-                                    "grupoId", g.grupoId().toString()),
-                            UUID.fromString(ctx.traza().id())));
+            cerrar(dsl, g, r, aporte, parte, ctx);
         }
-        return suyo.esCero()
-                ? 0
-                : anotar(dsl, g, Tipo.DEVOLUCION, r.solicitudId(), r.participanteId(), r.usuarioId(), orden, suyo);
+        return suyo.esCero() ? 0 : anotarDevolucion(dsl, g, r, r.solicitudId(), orden, suyo);
     }
 
-    private int anotar(
-            DSLContext dsl,
-            GrupoTerminado g,
-            Tipo tipo,
-            UUID referenciaId,
-            UUID participanteId,
-            UUID usuarioId,
-            int orden,
-            Dinero monto) {
-        return repartos.anotar(dsl, g.grupoId(), tipo, referenciaId, participanteId, usuarioId, orden, monto) ? 1 : 0;
+    /** Una cuota que quien se fue habia mandado a pagar y se debito con el grupo ya repartido: vuelve entera. */
+    private int devolverLoTardio(DSLContext dsl, GrupoTerminado g, Retirado r, ContextoSesion ctx) {
+        int anotados = 0;
+        for (var aporte : devoluciones.abiertosDe(
+                dsl, g.grupoId(), r.usuarioId(), g.bolsa().moneda())) {
+            cerrar(dsl, g, r, aporte, aporte.queda(), ctx);
+            if (!aporte.queda().esCero()) {
+                anotados += anotarDevolucion(dsl, g, r, aporte.aporteId(), TARDIAS, aporte.queda());
+            }
+        }
+        return anotados;
+    }
+
+    private int anotarDevolucion(
+            DSLContext dsl, GrupoTerminado g, Retirado r, UUID referencia, int orden, Dinero monto) {
+        return repartos.anotar(
+                        dsl, g.grupoId(), Tipo.DEVOLUCION, referencia, r.participanteId(), r.usuarioId(), orden, monto)
+                ? 1
+                : 0;
+    }
+
+    private void cerrar(
+            DSLContext dsl, GrupoTerminado g, Retirado r, AporteVigente aporte, Dinero parte, ContextoSesion ctx) {
+        devoluciones.cerrar(dsl, aporte.aporteId(), parte, r.solicitudId());
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "nucleo_financiero.aporte_cerrado",
+                        "transaccion_billetera",
+                        aporte.aporteId(),
+                        Map.of(
+                                "pagoId", aporte.pagoId().toString(),
+                                "grupoId", g.grupoId().toString()),
+                        UUID.fromString(ctx.traza().id())));
+    }
+
+    private static ContextoSesion sistema(Traza traza) {
+        return ContextoSesion.deSistema(PagarReparto.PROCESO, traza);
     }
 }

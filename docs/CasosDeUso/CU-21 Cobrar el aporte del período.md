@@ -499,6 +499,10 @@ Entonces la respuesta es Bs 300, y no figura como deuda vencida
 Dado quien se retira con una cuota cuyo pago espera el débito
 Cuando aportes recibe su retiro
 Entonces la cuota no se toca, y se anula sola si el pago se rechaza o queda pagada si se confirma
+
+Dado un pago mandado que todavía no se debitó
+Cuando otro servicio pregunta cómo viene esa persona
+Entonces dice que hay uno en proceso, y resuelto deja de decirlo
 ```
 
 ## Ver también

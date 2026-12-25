@@ -7,7 +7,8 @@ import bo.aportaya.nucleofinanciero.infraestructura.AporteAplicadoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.DevolucionDeAporteRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.DevolucionRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.DevolucionRepositorio.Via;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
@@ -89,7 +90,7 @@ public class ConsumoDeReembolsos {
     private final AsientoRepositorio asientos;
     private final CuentaContableRepositorio plan;
     private final Reloj reloj;
-    private final DevolucionDeAporteRepositorio devoluciones = new DevolucionDeAporteRepositorio();
+    private final DevolucionRepositorio devoluciones = new DevolucionRepositorio();
     private final Outbox outbox = new Outbox("nucleo_financiero");
     private final Consumidos consumidos = new Consumidos("nucleo_financiero");
 
@@ -160,8 +161,7 @@ public class ConsumoDeReembolsos {
                     .sorted()
                     .forEach(id -> cuentas.bloquear(dsl, id));
             // Con las billeteras tomadas: el cierre del grupo toma las mismas, asi que ya decidio o todavia no empezo.
-            if (devoluciones.yaSeCerro(dsl, aporte.transaccionId())
-                    || r.monto().monto().compareTo(devoluciones.vigente(dsl, aporte.transaccionId())) > 0) {
+            if (r.monto().monto().compareTo(devoluciones.devolvible(dsl, aporte.transaccionId())) > 0) {
                 outbox.emitir(dsl, rechazo(r));
                 return Salida.sinEfecto(Resultado.RECHAZADO);
             }
@@ -219,7 +219,7 @@ public class ConsumoDeReembolsos {
                             Pata.credito(aporte.cuentaDelPagador(), r.monto(), glosa)),
                     new Vinculos(Optional.of(r.grupoId()), Optional.of(asiento.asientoId())),
                     ahora);
-            devoluciones.reembolsado(dsl, aporte.transaccionId(), r.monto(), transaccionId);
+            devoluciones.anotar(dsl, aporte.transaccionId(), Via.REEMBOLSO, r.monto(), transaccionId);
             return new Salida(Resultado.APLICADO, Optional.of(transaccionId), Optional.of(asiento.asientoId()));
         });
     }

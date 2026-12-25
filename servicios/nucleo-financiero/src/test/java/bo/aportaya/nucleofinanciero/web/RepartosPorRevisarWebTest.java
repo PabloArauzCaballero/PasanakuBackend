@@ -12,6 +12,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado;
 import bo.aportaya.nucleofinanciero.aplicacion.CierreDiarioDesdeContabilidad;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRepartos;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarTesoreria;
+import bo.aportaya.nucleofinanciero.dominio.CierrePorRevisar;
 import bo.aportaya.nucleofinanciero.dominio.PagoDeReparto;
 import bo.aportaya.nucleofinanciero.dominio.PagoDeReparto.Espera;
 import bo.aportaya.nucleofinanciero.dominio.PagoDeReparto.Tipo;
@@ -78,6 +79,45 @@ class RepartosPorRevisarWebTest {
         mvc.perform(get("/contabilidad/repartos").with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isForbidden());
         mvc.perform(get("/contabilidad/repartos").with(Sesiones.como("AUDITOR", "AUDITORIA_LEER")))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(repartos);
+    }
+
+    @Test
+    @DisplayName("grupos por revisar · Tesoreria ve que grupo espera un asiento y cual quedo con plata sin dueño")
+    void cierres() throws Exception {
+        var fecha = OffsetDateTime.parse("2026-12-25T12:00:00Z");
+        when(repartos.cierresPorRevisar(any(), eq(20), any(), any()))
+                .thenReturn(new ConsultarRepartos.PaginaDeCierres(
+                        List.of(
+                                new CierrePorRevisar(
+                                        REPARTO,
+                                        PERSONA,
+                                        CierrePorRevisar.Motivo.FALTA_EL_ASIENTO_DE_UNA_ENTREGA,
+                                        Dinero.de("0.00", Moneda.BOB),
+                                        fecha),
+                                new CierrePorRevisar(
+                                        PERSONA,
+                                        REPARTO,
+                                        CierrePorRevisar.Motivo.QUEDA_PLATA_SIN_DUENO,
+                                        Dinero.de("25.50", Moneda.BOB),
+                                        fecha)),
+                        Optional.empty()));
+        mvc.perform(get("/contabilidad/cierres-de-grupos").with(Sesiones.como("TESORERIA", "TESORERIA_OPERAR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].motivo").value("FALTA_EL_ASIENTO_DE_UNA_ENTREGA"))
+                .andExpect(jsonPath("$.items[1].motivo").value("QUEDA_PLATA_SIN_DUENO"))
+                .andExpect(jsonPath("$.items[1].queda.monto").value("25.50"))
+                .andExpect(jsonPath("$.items[1].queda.moneda").value("BOB"));
+    }
+
+    @Test
+    @DisplayName("grupos por revisar · sin sesion 401; una persona o un auditor 403; nadie llega a leer")
+    void cierresSoloTesoreria() throws Exception {
+        mvc.perform(get("/contabilidad/cierres-de-grupos")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/contabilidad/cierres-de-grupos").with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/contabilidad/cierres-de-grupos").with(Sesiones.como("AUDITOR", "AUDITORIA_LEER")))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(repartos);
     }

@@ -92,6 +92,20 @@ abstract class RutasDelLibroDeAsientos extends RutasDelPozoParaAportes {
         return ResponseEntity.ok(MapeoDeRepartos.pagina(pagina, true));
     }
 
+    /** CU-215 · los grupos que terminaron y no quedaron en cero, o que esperan el asiento de una entrega. */
+    @Override
+    @Permiso("TESORERIA_OPERAR")
+    public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeCierresPorRevisar>
+            listarCierresPorRevisar(Integer limite, UUID despuesDe) {
+        Traza.marcarCasoDeUso("CU-215", "cierres-por-revisar");
+        return ResponseEntity.ok(MapeoDeRepartos.cierres(repartos.getObject()
+                .cierresPorRevisar(
+                        Optional.ofNullable(despuesDe),
+                        limite == null ? 20 : limite,
+                        OrigenDeLaPeticion.ip(),
+                        sesionDeAsientos.actual())));
+    }
+
     private static AsientoDelMayor asiento(AsientoConLineas x) {
         var a = x.asiento();
         var salida = new AsientoDelMayor();

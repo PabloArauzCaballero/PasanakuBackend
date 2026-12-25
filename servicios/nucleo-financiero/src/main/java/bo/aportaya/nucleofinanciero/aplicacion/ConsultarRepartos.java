@@ -1,6 +1,8 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.CierrePorRevisar;
 import bo.aportaya.nucleofinanciero.dominio.PagoDeReparto;
+import bo.aportaya.nucleofinanciero.infraestructura.CierreDeGrupoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeAsientosRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RepartoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -24,6 +26,7 @@ public class ConsultarRepartos {
     private final RepartoRepositorio repartos;
     private final LibroDeAsientosRepositorio rastro;
     private final Reloj reloj;
+    private final CierreDeGrupoRepositorio cierres = new CierreDeGrupoRepositorio();
 
     public ConsultarRepartos(Datos datos, RepartoRepositorio repartos, LibroDeAsientosRepositorio rastro, Reloj reloj) {
         this.datos = datos;
@@ -58,6 +61,26 @@ public class ConsultarRepartos {
         });
     }
 
+    /** Los grupos terminados que no quedaron en cero o que todavia no se pudieron repartir. No trae personas. */
+    @Transactional
+    public PaginaDeCierres cierresPorRevisar(Optional<UUID> despuesDe, int limite, String ip, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> {
+            var filas = Datos.comoSistema(dsl, () -> cierres.porRevisar(dsl, despuesDe, limite + 1));
+            boolean hayMas = filas.size() > limite;
+            var items = List.copyOf(hayMas ? filas.subList(0, limite) : filas);
+            rastro.registrarLectura(
+                    dsl,
+                    ctx.usuarioId(),
+                    List.of(ctx.usuarioId()),
+                    "Grupos terminados por revisar (CU-215)",
+                    items.size(),
+                    ip,
+                    reloj.ahora().atOffset(ZoneOffset.UTC));
+            return new PaginaDeCierres(
+                    items, hayMas ? Optional.of(items.get(limite - 1).id()) : Optional.empty());
+        });
+    }
+
     private static Pagina pagina(List<PagoDeReparto> filas, int limite) {
         if (filas.size() <= limite) {
             return new Pagina(filas, Optional.empty());
@@ -65,6 +88,8 @@ public class ConsultarRepartos {
         var items = List.copyOf(filas.subList(0, limite));
         return new Pagina(items, Optional.of(items.get(limite - 1).id()));
     }
+
+    public record PaginaDeCierres(List<CierrePorRevisar> items, Optional<UUID> proximo) {}
 
     public record Pagina(List<PagoDeReparto> items, Optional<UUID> proximo) {}
 }

@@ -44,6 +44,24 @@ persona recibe a lo sumo lo que aportó. **DoD:** pruebas con PostgreSQL y rol r
 | H2.S1.M4 | Los reembolsos anteriores quedan atados a su aporte | Aplicado dos veces, una fila | `*CU215UnaSolaDevolucion*` | HECHO |
 | H2.S1.M5 | Si la cuenta que vio la persona cambió, no se retira y la ve de nuevo | AP-CU65-08 | `*CU65RetiroConCuotaVencida*` | HECHO |
 
+## H3 — Al cerrar el grupo, todo cuadra o se ve (P1 de R2 y R1, condición 135)
+**CA:** Dado cualquier orden de pagos, débitos, retiros, reembolsos, reversos y cierre, también a la vez, cuando el grupo termina,
+entonces cada persona recibe lo que le toca, el grupo queda en cero y lo que no cuadre lo ve Tesorería.
+**DoD:** historias al azar contra PostgreSQL y rol real. **Estado:** A MEDIAS (falta la revisión)
+### H3.S1 — Un solo lugar para lo devuelto y un cierre que se retoma
+**CA:** el del hito. **DoD:** las filas. **Estado:** HECHO
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Lo devuelto de un movimiento, por todas las vías juntas, no supera su importe (R-BIL-51, para cualquier movimiento) | Cada par de vías, en los dos órdenes y a la vez, y en partes | `*CU14UnaSolaDevolucion*`, `*CU215UnaSolaDevolucion*` | HECHO |
+| H3.S1.M2 | No se sale con un pago sin acreditar | AP-CU65-05 en la consulta previa y en el pedido | `*CU65RetiroConCuotaVencida*`, `*CU21EstadoDelParticipante*` | HECHO |
+| H3.S1.M3 | El cierre descuenta la deuda, no un tope viejo, y nombra a todo retirado que no cobró | El aviso lleva `deuda`, también de quien se fue en cero | `*CU65RepartoDelCierre*`, `*ConsumidorDeReparto*` | HECHO |
+| H3.S1.M4 | El cierre se guarda y se retoma; lo tardío se devuelve; la plata sin dueño queda a la vista de Tesorería (R-BIL-52) | Lista con motivo e importe; 401 y 403 | `*CU215RepartoDelCierre*`, `*RepartosPorRevisarWeb*` | HECHO |
+| H3.S1.M5 | La invariante con historias al azar | 25 en serie y 25 a la vez; sin el control fallan | `*CU215InvarianteDelCierre*` | HECHO |
+| H3.S1.M6 | Consulta de solo lectura con lo ya devuelto de más, para el despliegue | Corre sobre el esquema de TEST | `evidencia/antes-de-desplegar.sql` | HECHO |
+| H3.S1.M7 | El mismo control, para una alarma (ALR-35, la regla la escribe E6) | Da 0; con un caso forzado da 1 | `*CU14UnaSolaDevolucion*` | HECHO |
+| H3.S1.M8 | El reintento del retiro, ya afuera, recibe el mismo 201 (T2) | Misma clave, mismo retiro; la de otra persona, nada | `*GruposRetiroWeb*`, `*CU65RetiroConCuotaVencida*` | HECHO |
+| H3.S1.M9 | La cuota reembolsada de quien ya se fue no se le vuelve a cobrar (T2) | Queda anulada; si el libro no hizo el reembolso, como estaba | `*CU19CierreDelGrupo*` | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

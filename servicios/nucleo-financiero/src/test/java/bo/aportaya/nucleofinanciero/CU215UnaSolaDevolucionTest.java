@@ -65,14 +65,17 @@ class CU215UnaSolaDevolucionTest extends BaseDeReparto {
 
         assertThat(reembolsar(r)).isEqualTo(ConsumoDeReembolsos.Resultado.RECHAZADO);
         assertThat(rechazosAvisados(r)).isEqualTo(1);
-        cumple("reembolso-rechazado", "nucleo_financiero.reembolso_rechazado", r.reembolsoId());
-        cumple("aporte-cerrado", "nucleo_financiero.aporte_cerrado", transaccionDe(k.extra()));
+        cumple("aportes-reembolso-rechazado", "nucleo_financiero.reembolso_rechazado", r.reembolsoId());
+        cumple("aportes-aporte-cerrado", "nucleo_financiero.aporte_cerrado", transaccionDe(k.extra()));
         assertThat(recibio(k)).isEqualByComparingTo("0.00");
 
         procesar(cobrado(k.ciclo().a(), "100.00"));
         reintentar(grupo);
         assertThat(estadoDe(k.ciclo().solicitud())).isEqualTo("PAGADO");
         assertThat(recibio(k)).isEqualByComparingTo("200.00");
+        cumple("notificaciones-reparto-pagado", "nucleo_financiero.reparto_pagado", (UUID) dslFixtura.fetchValue(
+                "SELECT id FROM nucleo_financiero.reparto_del_cierre WHERE referencia_id = ?",
+                k.ciclo().solicitud()));
     }
 
     @Test
@@ -133,7 +136,7 @@ class CU215UnaSolaDevolucionTest extends BaseDeReparto {
                         k.ciclo().solicitud()))
                 .isZero();
         assertThat(contar(
-                        "SELECT count(*) FROM nucleo_financiero.devolucion_de_aporte WHERE solicitud_retiro_id = ?",
+                        "SELECT count(*) FROM nucleo_financiero.devolucion_de_movimiento WHERE solicitud_retiro_id = ?",
                         k.ciclo().solicitud()))
                 .isEqualTo(2);
     }
@@ -145,7 +148,7 @@ class CU215UnaSolaDevolucionTest extends BaseDeReparto {
         var k = caso();
         UUID aporte = transaccionDe(k.extra());
         String regla = java.nio.file.Files.readString(raiz().resolve("sql/40_reglas/restricciones.sql"));
-        int desde = regla.lastIndexOf("DO $$", regla.indexOf("INSERT INTO nucleo_financiero.devolucion_de_aporte"));
+        int desde = regla.lastIndexOf("DO $$", regla.indexOf("INSERT INTO nucleo_financiero.devolucion_de_movimiento"));
         String relleno = regla.substring(desde, regla.indexOf("END $$;", desde) + 7);
 
         // Se arma sin su fila, como lo dejaba el codigo de antes, y no se confirma.
@@ -175,7 +178,7 @@ class CU215UnaSolaDevolucionTest extends BaseDeReparto {
                     t.execute(relleno);
                     t.execute(relleno);
                     throw new IllegalStateException(t.fetchOne(
-                                    "SELECT count(*) || '/' || min(monto) || '/' || nucleo_financiero.fn_bil_aporte_vigente(?) FROM nucleo_financiero.devolucion_de_aporte WHERE aporte_id = ? AND transaccion_id = ?",
+                                    "SELECT count(*) || '/' || min(monto) || '/' || nucleo_financiero.fn_bil_vigente(?) FROM nucleo_financiero.devolucion_de_movimiento WHERE transaccion_original_id = ? AND transaccion_id = ?",
                                     aporte,
                                     aporte,
                                     viejo)
@@ -211,16 +214,15 @@ class CU215UnaSolaDevolucionTest extends BaseDeReparto {
 
         assertThat(catchThrowable(() -> dslFixtura.execute(
                         """
-                        INSERT INTO nucleo_financiero.devolucion_de_aporte (aporte_id, via, monto, moneda, solicitud_retiro_id)
+                        INSERT INTO nucleo_financiero.devolucion_de_movimiento (transaccion_original_id, via, monto, moneda, solicitud_retiro_id)
                         VALUES (?, 'CIERRE', 0, 'BOB', gen_random_uuid())
                         """,
                         aporte)))
                 .hasStackTraceContaining("R-BIL-51");
         assertThat(catchThrowable(() -> dslFixtura.execute(
                         """
-                        INSERT INTO nucleo_financiero.reverso_transaccion
-                        SELECT (jsonb_populate_record(r, jsonb_build_object('id', gen_random_uuid(), 'transaccion_original_id', ?::uuid))).*
-                          FROM (SELECT NULL::nucleo_financiero.reverso_transaccion AS r) x
+                        INSERT INTO nucleo_financiero.devolucion_de_movimiento (transaccion_original_id, via, monto, moneda, transaccion_id)
+                        SELECT id, 'REVERSO', 1, 'BOB', id FROM nucleo_financiero.transaccion_billetera WHERE id = ?
                         """,
                         aporte)))
                 .hasStackTraceContaining("R-BIL-51");
@@ -236,6 +238,21 @@ class CU215UnaSolaDevolucionTest extends BaseDeReparto {
                 .hasStackTraceContaining("R-BIL-51");
     }
 
+    @Test
+    @DisplayName("rechaza: R-BIL-52, la base no admite un segundo cierre del mismo grupo")
+    void unSoloCierre() {
+        var k = caso();
+        repartir(aviso(k.ciclo(), "200.00"));
+        assertThat(catchThrowable(() -> dslFixtura.execute(
+                        """
+                        INSERT INTO nucleo_financiero.cierre_de_grupo
+                        SELECT (jsonb_populate_record(c, jsonb_build_object('id', gen_random_uuid()))).*
+                          FROM nucleo_financiero.cierre_de_grupo c WHERE grupo_id = ?
+                        """,
+                        k.ciclo().a().grupo())))
+                .hasStackTraceContaining("uq_cierre_de_grupo_grupo");
+    }
+
     private static UUID pagoDe(UUID solicitud) {
         return (UUID) dslFixtura.fetchValue(
                 "SELECT transaccion_id FROM nucleo_financiero.reparto_del_cierre WHERE referencia_id = ?", solicitud);
@@ -249,11 +266,11 @@ class CU215UnaSolaDevolucionTest extends BaseDeReparto {
         return p;
     }
 
-    /** Lo que sale por el outbox tiene los campos del pacto que lee {@code aportes}, y ninguno mas. */
+    /** Lo que sale por el outbox tiene los campos del pacto, y ninguno mas. */
     private static void cumple(String pacto, String tipo, UUID agregado) {
         try {
             var p = raiz();
-            String archivo = "contratos/pactos/nucleo-financiero-aportes-" + pacto + ".json";
+            String archivo = "contratos/pactos/nucleo-financiero-" + pacto + ".json";
             var campos = new java.util.TreeSet<String>();
             JSON.readTree(p.resolve(archivo).toFile())
                     .path("campos")

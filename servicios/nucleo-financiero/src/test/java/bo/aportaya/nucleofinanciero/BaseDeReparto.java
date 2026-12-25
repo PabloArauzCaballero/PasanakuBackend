@@ -38,7 +38,6 @@ abstract class BaseDeReparto extends BaseDeEntregas {
         CuentasLogicas logicas = (l, m) -> Optional.ofNullable(MAPEO.get(l + "." + m.name()));
         var repartos = new RepartoRepositorio();
         pagar = new PagarReparto(
-                new Datos(dsl),
                 repartos,
                 new DestinoRepositorio(),
                 new CuentasDeSistemaRepositorio(),
@@ -59,12 +58,16 @@ abstract class BaseDeReparto extends BaseDeEntregas {
 
     /** Otra persona del mismo grupo, con su cuota y su billetera. */
     protected Aporte companero(Aporte a) {
+        return companeroCon(a, "1000.00");
+    }
+
+    protected Aporte companeroCon(Aporte a, String saldo) {
         UUID usuario = fixtura.usuario();
         return new Aporte(
                 usuario,
                 obligaciones.obligacionDeAporte(usuario),
                 a.grupo(),
-                fixtura.billetera(usuario, "ESTANDAR", new java.math.BigDecimal("1000.00")),
+                fixtura.billetera(usuario, "ESTANDAR", new java.math.BigDecimal(saldo)),
                 a.billeteraDelGrupo());
     }
 
@@ -97,7 +100,7 @@ abstract class BaseDeReparto extends BaseDeEntregas {
                 List.of(
                         new TurnoCobrado(1, c.entregaA(), UUID.randomUUID(), c.a().usuario()),
                         new TurnoCobrado(2, c.entregaB(), UUID.randomUUID(), c.b().usuario())),
-                List.of(new Retirado(c.solicitud(), UUID.randomUUID(), c.c().usuario(), bs(maximo))));
+                List.of(new Retirado(c.solicitud(), UUID.randomUUID(), c.c().usuario(), bs(maximo), Optional.empty())));
     }
 
     protected static Dinero bs(String monto) {
@@ -110,7 +113,8 @@ abstract class BaseDeReparto extends BaseDeEntregas {
 
     protected static int reintentar(UUID grupo) {
         return conRolReal(
-                () -> pagar.delGrupo(grupo, new Traza(UUID.randomUUID().toString())));
+                        () -> anotar.revisar(grupo, new Traza(UUID.randomUUID().toString())))
+                .pagados();
     }
 
     protected static String estadoDe(UUID referencia) {

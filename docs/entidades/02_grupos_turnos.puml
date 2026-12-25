@@ -764,6 +764,8 @@ entity "solicitud_retiro" as retiro {
   requiere_reemplazo : BOOLEAN
   liquidacion_calculada : DECIMAL(14,2)
   moneda : CHAR(3) <<NULL>>
+  deuda_al_irse : DECIMAL(14,2) <<NULL>>
+  clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
 entity "solicitud_ingreso" as soling {

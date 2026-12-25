@@ -88,12 +88,15 @@ public class AvisarRepartoDelCierre {
                 "usuarioId", t.usuarioId().toString());
     }
 
+    /** Sin {@code deuda} (retiros de antes), nucleo-financiero usa {@code maximo} como tope. */
     private static Map<String, Object> retirado(Retirado r) {
-        return Map.of(
-                "solicitudId", r.solicitudId().toString(),
-                "participanteId", r.participanteId().toString(),
-                "usuarioId", r.usuarioId().toString(),
-                "maximo", importe(r.maximo()));
+        var campos = new java.util.LinkedHashMap<String, Object>();
+        campos.put("solicitudId", r.solicitudId().toString());
+        campos.put("participanteId", r.participanteId().toString());
+        campos.put("usuarioId", r.usuarioId().toString());
+        campos.put("maximo", importe(r.maximo()));
+        r.deuda().ifPresent(d -> campos.put("deuda", importe(d)));
+        return campos;
     }
 
     private static String importe(BigDecimal monto) {

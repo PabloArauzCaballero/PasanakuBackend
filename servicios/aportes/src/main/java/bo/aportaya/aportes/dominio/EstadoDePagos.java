@@ -18,6 +18,7 @@ public record EstadoDePagos(
         BigDecimal vencido,
         BigDecimal porAportar,
         int obligacionesAbiertas,
+        boolean pagoEnProceso,
         String moneda) {
 
     /**
@@ -27,6 +28,7 @@ public record EstadoDePagos(
      * Decir que no lo esta bloquearia a cualquiera que recien entra.
      */
     public static EstadoDePagos sinObligaciones() {
-        return new EstadoDePagos(true, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0, "BOB");
+        return new EstadoDePagos(
+                true, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0, false, "BOB");
     }
 }

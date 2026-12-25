@@ -59,4 +59,13 @@ public class CierreDeAportesRepositorio {
                         desde)
                 == 1;
     }
+
+    /** La cuota espera al menos {@code pagado}. No toca la version: va antes de {@code acreditar}, en la misma transaccion. */
+    public void reponerLoEsperado(DSLContext dsl, UUID obligacionId, bo.aportaya.plataforma.dominio.Dinero pagado) {
+        dsl.execute(
+                "UPDATE aportes.obligacion_aporte SET monto_esperado = ? WHERE id = ? AND monto_esperado < ?",
+                pagado.monto(),
+                obligacionId,
+                pagado.monto());
+    }
 }

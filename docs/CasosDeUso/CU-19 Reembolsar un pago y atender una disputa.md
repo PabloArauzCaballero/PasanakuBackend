@@ -203,6 +203,10 @@ Entonces queda RECHAZADO y la cuota recupera lo pagado, una sola vez
 Dado un período recaudado completo con un pago de Bs 500
 Cuando se ejecuta un reembolso aprobado de ese pago
 Entonces el recaudo que consulta entregas vuelve a informar faltante de Bs 500
+
+Dada una cuota de quien ya se fue del grupo
+Cuando se le reembolsa, entera o en parte
+Entonces no se le vuelve a cobrar, y si el libro no hizo el reembolso queda como estaba
 ```
 
 ## Ver también

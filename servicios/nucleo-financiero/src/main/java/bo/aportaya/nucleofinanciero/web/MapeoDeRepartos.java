@@ -2,6 +2,8 @@ package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRepartos;
 import bo.aportaya.nucleofinanciero.dominio.PagoDeReparto;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.CierrePorRevisar;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeCierresPorRevisar;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeRepartos;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.Reparto;
 
@@ -13,6 +15,25 @@ final class MapeoDeRepartos {
     static PaginaDeRepartos pagina(ConsultarRepartos.Pagina pagina, boolean conPersona) {
         var salida = new PaginaDeRepartos();
         salida.setItems(pagina.items().stream().map(p -> reparto(p, conPersona)).toList());
+        pagina.proximo().ifPresent(salida::setProximo);
+        return salida;
+    }
+
+    static PaginaDeCierresPorRevisar cierres(ConsultarRepartos.PaginaDeCierres pagina) {
+        var salida = new PaginaDeCierresPorRevisar();
+        salida.setItems(pagina.items().stream()
+                .map(c -> {
+                    var x = new CierrePorRevisar();
+                    x.setCierreId(c.id());
+                    x.setGrupoId(c.grupoId());
+                    x.setMotivo(CierrePorRevisar.MotivoEnum.fromValue(c.motivo().name()));
+                    if (!c.queda().esCero()) {
+                        x.setQueda(MapeoDeBilletera.dinero(c.queda()));
+                    }
+                    x.setRecibidoEn(c.recibidoEn());
+                    return x;
+                })
+                .toList());
         pagina.proximo().ifPresent(salida::setProximo);
         return salida;
     }

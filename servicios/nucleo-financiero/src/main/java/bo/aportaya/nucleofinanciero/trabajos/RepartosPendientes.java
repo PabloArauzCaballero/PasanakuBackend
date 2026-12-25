@@ -1,6 +1,6 @@
 package bo.aportaya.nucleofinanciero.trabajos;
 
-import bo.aportaya.nucleofinanciero.aplicacion.PagarReparto;
+import bo.aportaya.nucleofinanciero.aplicacion.CU215RepartirAlCierre;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.util.List;
 import java.util.UUID;
@@ -11,7 +11,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
- * CU-215 · vuelve a intentar los pagos que esperaban plata en el grupo o una billetera donde recibir. Dos replicas a la vez no
+ * CU-215 · vuelve sobre los grupos terminados que esperan algo: un asiento, plata, una billetera, o una cuota que se debito tarde. Dos replicas a la vez no
  * pagan dos veces: la billetera del grupo se toma primero.
  */
 @Component
@@ -21,9 +21,9 @@ public class RepartosPendientes {
     private static final Logger LOG = LoggerFactory.getLogger(RepartosPendientes.class);
     private static final int TANDA = 50;
 
-    private final PagarReparto repartos;
+    private final CU215RepartirAlCierre repartos;
 
-    public RepartosPendientes(PagarReparto repartos) {
+    public RepartosPendientes(CU215RepartirAlCierre repartos) {
         this.repartos = repartos;
     }
 
@@ -31,11 +31,11 @@ public class RepartosPendientes {
     public void correr() {
         UUID desde = new UUID(0L, 0L);
         List<UUID> grupos;
-        while (!(grupos = repartos.gruposConPendientes(desde, TANDA, traza())).isEmpty()) {
+        while (!(grupos = repartos.porMirar(desde, TANDA, traza())).isEmpty()) {
             for (UUID grupo : grupos) {
                 desde = grupo;
                 try {
-                    int pagados = repartos.delGrupo(grupo, traza());
+                    int pagados = repartos.revisar(grupo, traza()).pagados();
                     if (pagados > 0) {
                         LOG.info("CU-215 · grupo {}: {} pago(s) que esperaban", grupo, pagados);
                     }

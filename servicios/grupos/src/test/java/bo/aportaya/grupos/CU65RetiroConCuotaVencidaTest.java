@@ -111,6 +111,69 @@ class CU65RetiroConCuotaVencidaTest extends BaseDeCicloCompleto {
         assertThat(ajena.codigo().toString()).isEqualTo("AP-CU65-01");
     }
 
+    @Test
+    @DisplayName(
+            "Dado quien mandó a pagar una cuota que todavía no se debitó · Cuando pregunta cómo quedaría o pide su retiro · Entonces espera con AP-CU65-05 y sigue en el grupo")
+    void conUnPagoEnProceso() {
+        Turno ultimo = turnos(iniciado()).get(2);
+        var quien = ContextoSesion.de(
+                titularDe(ultimo), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+        var entrada = new EntradaRetiro(
+                ultimo.participanteId(),
+                "me mudo de ciudad",
+                java.time.OffsetDateTime.now(),
+                Dinero.de("100.00", Moneda.BOB),
+                Dinero.cero(Moneda.BOB),
+                Dinero.cero(Moneda.BOB),
+                Dinero.cero(Moneda.BOB),
+                true,
+                java.util.Optional.empty());
+        var ver = new VerAntesDeRetirarse(new Datos(dsl), new RetiroRepositorio(), Reloj.delSistema());
+
+        for (org.assertj.core.api.ThrowableAssert.ThrowingCallable intento :
+                List.<org.assertj.core.api.ThrowableAssert.ThrowingCallable>of(
+                        () -> comoServicio(() -> ver.calcular(entrada, quien)),
+                        () -> comoServicio(() -> retirarse.solicitar(entrada, quien)))) {
+            var espera = catchThrowableOfType(ErrorDeNegocio.class, intento);
+            assertThat(espera.codigo().toString()).isEqualTo("AP-CU65-05");
+        }
+        assertThat(situacion(ultimo)).startsWith("ACTIVO/1/0");
+    }
+
+    @Test
+    @DisplayName(
+            "reintento: con la misma clave se encuentra el mismo retiro, y con la clave de otra persona no hay nada")
+    void elMismoRetiro() {
+        UUID grupo = iniciado();
+        Turno ultimo = turnos(grupo).get(2);
+        confirmarCuotas(ultimo, java.time.OffsetDateTime.now().minusMinutes(1));
+        UUID clave = UUID.randomUUID();
+        var quien = ContextoSesion.de(
+                titularDe(ultimo), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+        var entrada = new EntradaRetiro(
+                ultimo.participanteId(),
+                "me mudo de ciudad",
+                java.time.OffsetDateTime.now(),
+                Dinero.de("100.00", Moneda.BOB),
+                Dinero.cero(Moneda.BOB),
+                Dinero.cero(Moneda.BOB),
+                Dinero.cero(Moneda.BOB),
+                false,
+                java.util.Optional.empty());
+        assertThat(comoServicio(() -> retirarse.yaPedido(grupo, clave, quien))).isEmpty();
+
+        UUID retiro = comoServicio(() -> retirarse.solicitar(entrada.conClave(clave), quien))
+                .solicitudId();
+
+        assertThat(comoServicio(() -> retirarse.yaPedido(grupo, clave, quien)))
+                .hasValueSatisfying(p -> assertThat(p.solicitudId()).isEqualTo(retiro));
+        var otra = ContextoSesion.de(
+                titularDe(turnos(grupo).get(1)),
+                "PARTICIPANTE",
+                new Traza(UUID.randomUUID().toString()));
+        assertThat(comoServicio(() -> retirarse.yaPedido(grupo, clave, otra))).isEmpty();
+    }
+
     private static UUID titularDe(Turno t) {
         return UUID.fromString(uno("SELECT usuario_id FROM grupos.participante WHERE id = ?", t.participanteId()));
     }
@@ -126,6 +189,7 @@ class CU65RetiroConCuotaVencidaTest extends BaseDeCicloCompleto {
                         Dinero.cero(Moneda.BOB),
                         Dinero.de(vencido, Moneda.BOB),
                         Dinero.cero(Moneda.BOB),
+                        false,
                         java.util.Optional.empty()),
                 ContextoSesion.de(
                         quien, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()))));
