@@ -803,6 +803,7 @@ ALTER TABLE nucleo_financiero.orden_recarga ALTER COLUMN referencia_externa DROP
 ALTER TABLE nucleo_financiero.orden_recarga ALTER COLUMN transaccion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN aprobada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN cotizacion_id DROP NOT NULL;
+ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN enviada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN liberacion_propuesta_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN liberacion_propuesta_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN liberada_en DROP NOT NULL;

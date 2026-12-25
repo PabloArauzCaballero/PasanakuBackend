@@ -839,6 +839,7 @@ entity "orden_retiro" as oretiro {
   liberacion_propuesta_en : TIMESTAMPTZ <<NULL>>
   liberada_por : UUID <<NULL>>
   liberada_en : TIMESTAMPTZ <<NULL>>
+  enviada_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "reparto_del_cierre" as repcierre {

@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.orden_retiro (
   liberacion_propuesta_en            TIMESTAMPTZ,
   liberada_por                       UUID,
   liberada_en                        TIMESTAMPTZ,
+  enviada_en                         TIMESTAMPTZ,
   CONSTRAINT pk_orden_retiro PRIMARY KEY (id),
   CONSTRAINT ck_orden_retiro_monto_solicitado CHECK (monto_solicitado > 0),
   CONSTRAINT ck_orden_retiro_estado CHECK (estado IN ('AUTORIZADA', 'BORRADOR', 'EN_PROCESO', 'PAGADA', 'PENDIENTE', 'RECHAZADA', 'REVERSADA'))

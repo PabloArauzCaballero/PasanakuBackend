@@ -9260,6 +9260,7 @@ Guardar la evaluación importa por dos razones opuestas: cuando el motor **acert
 | `liberacion_propuesta_en` | TIMESTAMPTZ | Marca temporal o fecha de liberacion propuesta en `orden_retiro`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `liberada_por` | UUID | Atributo que representa liberada por en el modelo de `orden_retiro`. | UUID, opcional. | NINGUNA |
 | `liberada_en` | TIMESTAMPTZ | Marca temporal o fecha de liberada en `orden_retiro`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `enviada_en` | TIMESTAMPTZ | Marca temporal o fecha de enviada en `orden_retiro`. | TIMESTAMPTZ, opcional. | NINGUNA |
 
 ### `politica_billetera`
 

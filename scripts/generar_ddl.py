@@ -104,6 +104,8 @@ COLUMNAS_AGREGADAS = {
     ("orden_retiro", "liberacion_propuesta_en"),
     ("orden_retiro", "liberada_por"),
     ("orden_retiro", "liberada_en"),
+    # 2026-12-25 · CU-11: cuando se puso en camino al banco. NULL = no se mando, o se mando antes de guardar la hora.
+    ("orden_retiro", "enviada_en"),
     # 2026-12-25 · CU-19: por que se cerro un reembolso sin devolver nada. NULL en las demas.
     ("historial_estado_reembolso", "motivo"),
     # 2026-12-25 · CU-65: lo que debia al irse. NULL en los retiros de antes.
