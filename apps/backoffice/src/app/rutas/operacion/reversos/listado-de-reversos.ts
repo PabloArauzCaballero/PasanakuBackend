@@ -4,6 +4,7 @@ import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import type { ColumnaExportable } from '@aportaya/ui/exportar-listado/exportar'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
 import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
+import { EnlaceAlLibro } from '../../../nucleo/enlace-al-libro'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { fechaComoSeVe, sinMonedaComoSeVe } from '../comun/como-se-ve'
 import { ImporteSinMoneda } from '../comun/importe-sin-moneda'
@@ -35,13 +36,13 @@ const EXPORTABLES: ColumnaExportable<ReversoEnLista>[] = [
 
 /**
  * CU-14 · listado de reversos de solo lectura para Tesorería y Auditoría (AUDITORIA_LEER). Un reverso es un registro
- * contable: no se edita ni se elimina (regla 91.1.3), así que la fila no tiene acciones. El estado viaja al servidor
+ * contable: no se edita ni se elimina (regla 91.1.3), así que la fila solo ofrece ver sus asientos. El estado viaja al servidor
  * (`estados`); tipo, búsqueda y descarga trabajan sobre la página cargada.
  */
 @Component({
   selector: 'ap-listado-de-reversos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CabeceraDePagina, ChipEstado, Fecha, ImporteSinMoneda, ListadoPorCursorVista],
+  imports: [CabeceraDePagina, ChipEstado, EnlaceAlLibro, Fecha, ImporteSinMoneda, ListadoPorCursorVista],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Operación" [titulo]="t.titulo" [descripcion]="t.proposito" />
@@ -57,6 +58,8 @@ const EXPORTABLES: ColumnaExportable<ReversoEnLista>[] = [
             @default { <span class="id" [attr.title]="r[columna.clave]">{{ r[columna.clave] }}</span> }
           }
         </ng-template>
+        <!-- La transacción original en el libro: su asiento y, si se ejecutó, la reversa. -->
+        <ng-template #acciones let-r><ap-enlace-al-libro clase="MOVIMIENTO" [operacionId]="r.transaccionOriginalId" /></ng-template>
       </ap-listado-por-cursor>
     </section>
   `,
