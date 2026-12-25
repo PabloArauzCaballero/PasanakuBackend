@@ -32301,6 +32301,117 @@
     }
   },
   {
+    "id": "grupos-consultarTitularDelTurno",
+    "servicio": "grupos",
+    "metodo": "GET",
+    "ruta": "/grupos/turnos/{turnoId}/titular",
+    "operationId": "consultarTitularDelTurno",
+    "modulo": "grupos",
+    "cu": "CU-22",
+    "proposito": "Quien es hoy el dueño de un turno, antes de pagarlo (CU-22, CU-28)",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `entregas` al fondear el pozo y otra vez justo antes de ordenar el pago: su copia de los turnos conserva a quien se retiro, y pagarle seria darle la bolsa y ademas la devolucion de lo que aporto. Exige la identidad de servicio `SERVICIO_ENTREGAS`; una persona recibe 403. Respuesta minima (96.5.3): el participante, sin nombre, alias ni motivo. `tieneTitular` falso es una respuesta («nadie»), no una falla. Un turno inexistente es 404 sin cuerpo.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `consultarTitularDelTurno`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "turno",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `turno` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "sorteo_turnos",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `sorteo_turnos` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarTitularDelTurno",
+      "campos": [
+        {
+          "nombre": "turnoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro turnoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "TitularDelTurno",
+      "campos": [
+        {
+          "nombre": "turnoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo turnoId de la operación"
+        },
+        {
+          "nombre": "tieneTitular",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Falso si se retiro"
+        },
+        {
+          "nombre": "participanteId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si `tieneTitular`"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "turnoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "turnoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "tieneTitular": true,
+      "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El dueño del turno, o que no lo tiene",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El turno no existe; sin cuerpo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "grupos-consultarPaqueteDelSorteo",
     "servicio": "grupos",
     "metodo": "GET",
@@ -55385,7 +55496,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, AUTORIZADA, PAGADA, RECHAZADA",
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, AUTORIZADA, EN_PROCESO, PAGADA",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -60314,7 +60425,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo cuentaBancaria de la operación"
+          "descripcion": "Donde se paga el retiro. Nula si no hay ninguna, o si quien consulta no es ADMIN del socio."
         },
         {
           "nombre": "calculadoEn",

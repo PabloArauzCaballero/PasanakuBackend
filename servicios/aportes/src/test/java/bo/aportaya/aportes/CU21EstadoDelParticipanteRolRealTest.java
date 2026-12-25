@@ -35,6 +35,24 @@ class CU21EstadoDelParticipanteRolRealTest extends BaseDeObligacionesDelParticip
     }
 
     @Test
+    @DisplayName(
+            "Dada una cuota de Bs 500 con Bs 200 pagados · Cuando otro servicio pregunta cuánto le falta aportar a esa persona · Entonces la respuesta es Bs 300, y no figura como deuda vencida")
+    void loQueFaltaDeUnaCuotaAMedias() {
+        Caso c = caso();
+        dslFixtura.execute(
+                "UPDATE aportes.obligacion_aporte SET estado = 'PAGADO_PARCIAL', monto_pagado = 200.00 WHERE participante_id = ?",
+                c.primera().participanteId());
+
+        assertThat(estados.delUsuario(c.primera().participanteId(), como(c.usuario())))
+                .hasValueSatisfying(e -> {
+                    assertThat(e.totalAportado()).isEqualByComparingTo("200.00");
+                    assertThat(e.porAportar()).isEqualByComparingTo("300.00");
+                    assertThat(e.deudaVigente()).isEqualByComparingTo("0.00");
+                    assertThat(e.obligacionesAbiertas()).isEqualTo(1);
+                });
+    }
+
+    @Test
     @DisplayName("rls · otra persona no ve nada")
     void elAjeno() {
         Caso c = caso();

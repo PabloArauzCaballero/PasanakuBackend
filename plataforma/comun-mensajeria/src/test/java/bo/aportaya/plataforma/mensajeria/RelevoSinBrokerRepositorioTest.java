@@ -58,6 +58,7 @@ class RelevoSinBrokerRepositorioTest extends BaseDePruebaMensajeria {
         relevo(broker(false, false)).relevar();
         verifyNoInteractions(kafka);
         assertThat(filaDe(id).get("estado", String.class)).isEqualTo("PENDIENTE");
+        System.gc(); // el Relevo de arriba ya no lo sostiene nadie: el medidor no puede depender de eso
         assertThat(metricas.get("aportaya.outbox.edad_mas_viejo_segundos")
                         .gauge()
                         .value())

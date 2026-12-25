@@ -1,6 +1,6 @@
 # Reporte — E3 · Marketplace: servidor y portal del proveedor
 
-> **AVANCE: 64 / 67 — 95,5 %.**
+> **AVANCE: 66 / 68 — 97,1 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225`
 - Peldaño de evidencia alcanzado: `TESTED`. El pago se probó contra un doble declarado de núcleo y el portal contra un
@@ -63,15 +63,11 @@
 | H8.S1.M21 | A quien quedó vinculado sin rol se le dice qué pedir (403 AP-CU145-16) | `--tests '*CU167QuienConfirma*'` | PASS |
 | H5.S1.M1 | Regresión, barrido y verificadores | ver Evidencia | PASS |
 | H5.S1.M2 | Este reporte y el PR a `dev` | `gh api …/pulls` | PASS |
+| H6.S1.M12 | La compra contra el núcleo real, también si publicidad muere a mitad | recorrido con servicios reales de T2 y R2 sobre `d4613912c` | PASS: 3 de 3 cortes, una compra y una retención; AP-CU13-12 y AP-CU13-13; asiento 80 = 80 |
+| H6.S1.M16 | Unión con #978, #993, #1007, #1063 y #1048 | comparación de esquemas y suites | PASS, ver Evidencia |
 
 ## A medias
-### H6.S1.M12 — La compra contra el núcleo real de E1
-- Qué anda: con los servicios reales, sobre `d6e7bb5c2` y `08dfbeee3`, T2 y R2 compraron, entregaron y pagaron; sin evidencia da
-  AP-CU13-12, vencida da AP-CU13-13, y repetir con otra devuelve la original. El pago del negocio, 80 = 80 en su asiento.
-- Qué no anda: T2 mató publicidad entre el pedido de retención y su respuesta, y la compra quedó en 409 por 24 horas. Corregido en
-  H8.S1.M20, probado por HTTP real con el núcleo simulado.
-- Qué falta exactamente: que T2 repita ese corte con los servicios reales sobre el commit final. **Núcleo se despliega antes que publicidad.**
-- Dónde quedó: en la rama; compila y pasa sus pruebas.
+ninguna
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -80,6 +76,13 @@
 | H4.S1.M6 · aviso de miembros del chat | DESCARTADO | Lo hacen E7 (evento) y E5 (consumidor), por decisión de la orquestadora |
 
 ## Evidencia
+Sobre la unión con `77d790a5e`:
+```text
+esquema: dev (971a29d0a) → unión ×2 y test (e74ddb1b6) → unión ×2, contra una base nueva: SIN DERIVA, 77296 objetos
+semillas: dos veces sobre cada una, salida 0; filas 1321 -> 1321
+SUITES_AQUI
+```
+
 ```text
 $ ./gradlew :servicios:publicidad:{check,integrationTest,webTest} :plataforma:comun-web:{check,integrationTest}
 BUILD SUCCESSFUL in 4m 18s

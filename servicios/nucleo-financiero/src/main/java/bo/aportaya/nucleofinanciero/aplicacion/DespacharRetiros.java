@@ -5,6 +5,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.ColaDeRetirosRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ColaDeRetirosRepositorio.Pendiente;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
@@ -74,7 +75,9 @@ public class DespacharRetiros {
                     BITACORA.warn(
                             "CU-11 despacho · orden {} no se pudo mover: {}",
                             p.ordenId(),
-                            fallo.getClass().getSimpleName());
+                            fallo instanceof ErrorDeNegocio e
+                                    ? e.codigo().valor()
+                                    : fallo.getClass().getSimpleName());
                 }
                 ultima = Optional.of(p);
             }

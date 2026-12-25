@@ -1,0 +1,17 @@
+== dev b95f22c96, 17 servicios reales: el banco confirmo la entrega del turno 1 y pasaron varias vueltas del cierre (cada minuto) ==
+ turno |  entrega   | turno_en_grupos |  periodo   |   grupo    
+-------+------------+-----------------+------------+------------
+     1 | ENTREGADA  | PROGRAMADO      | ABIERTO    | CONFORMADO
+     2 | PROGRAMADA | PROGRAMADO      | ABIERTO    | CONFORMADO
+     3 |            | PROGRAMADO      | PROGRAMADO | CONFORMADO
+(3 rows)
+
+
+== El mismo grupo, con grupos y entregas de esta rama y el completado encendido (minutos despues) ==
+ turno |  entrega   | turno_en_grupos |  periodo   |   grupo    
+-------+------------+-----------------+------------+------------
+     1 | ENTREGADA  | COBRADO         | LIQUIDADO  | CONFORMADO
+     2 | PROGRAMADA | PROGRAMADO      | ABIERTO    | CONFORMADO
+     3 |            | PROGRAMADO      | PROGRAMADO | CONFORMADO
+(3 rows)
+
