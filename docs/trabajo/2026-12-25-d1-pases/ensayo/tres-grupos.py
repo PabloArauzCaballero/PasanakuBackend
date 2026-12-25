@@ -94,7 +94,7 @@ APROBADA = {'1': '#1033, y la cuota: E17 `-h7` con la app `-h4` de E2 en un mism
             '78': '#1175 en 6fff11535: R4 y R6; dentro de la 9',
             '93': '#1175 en 6fff11535: R4 y R6; dentro de la 9',
             '210': '#1179 en 67534df86: R4 el servidor, R2 la app; falta que entre en la 9',
-            '219': '6f9a3f239, R5, a falta de CI; visto por mensaje de la orquestadora; última unión',
+            '219': '6f9a3f239, R5, a falta de CI; visto por mensaje de la orquestadora. Va dentro de d430fcbb1 (la 38), que R5 vuelve a mirar; última unión',
             '227': '#1184 en 2c4fbde7e: R1 y R7, visto por mensaje de F1; falta su CI; última unión',
             '229': '#1032 en bdf2e2d70, R4; última unión',
             '234': '#1014 en a0e97c1e3, R1, y #1023 en 7466e00e1, R3, que choca con `dev`: lo rehace E5 y vuelve a revisión; última unión'}
@@ -112,7 +112,7 @@ SERVIDOR = {'64-A': 'la cubre la 185, ya en `dev`; T2 comprueba en ejecución qu
             '179': 'correr las comprobaciones de los pasos 1-D, 3, 7 y 8',
             '206': 'comprobar que estén apagados, paso 7'}
 SIN = {k: '' for k in test if k not in FUSIONADA and k not in APROBADA and k not in SERVIDOR}
-ENVIADAS = {'38': 'E5; revisan R5 y R7',
+ENVIADAS = {'38': 'E5 en d430fcbb1; revisan R5, R7 y R1',
             '7': '#977 ya en `dev`; falta confirmar el alta de proveedor completa',
             '58': '#995 (E10), R4 conforme con el cambio de Kong; falta decir que la cierra',
             '65': '#1073, falta la app',

@@ -1,10 +1,10 @@
 # Lo que falta aprobar para TEST: 28
 
-Generado el 25/12, 22:43 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
+Generado el 25/12, 22:46 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
 | # | Condición | Dueña | Revisora | Unión | Qué falta |
 |---|---|---|---|---|---|
-| 116 | Los documentos de identidad los abre solo Cumplimiento | E13 y E7 | R4 y R6 ya aprobaron la de E13; R4 revisa la de E7 | 9 (#1175) y última | La parte de E7, en daf1031ba sin subir: pasarla a la base actual, el permiso del usuario, revisión y CI |
+| 116 | Los documentos de identidad los abre solo Cumplimiento | E13 y E7 | R4 y R6 ya aprobaron la de E13; R4 y R6 revisan la de E7 | 9 (#1175) y última | La parte de E7, en daf1031ba sin subir: pasarla a la base actual, el permiso del usuario, revisión y CI |
 | 65 | Registrar o cambiar la cuenta destino de una persona pide código | E2 | R1 | 9 | Subir la app (`-h7`) |
 | 205 | #1160 no llega a TEST sin la app que maneja AP-CU11-25 (segundo retiro igual con el primero en camino) | E2 | R1 | 9 | Subir la app (`-h4`) |
 | 208 | La persona registra su cuenta bancaria desde la app con la segunda confirmación que pide el servidor, y cada rechazo de cargar, registrar y  | E2, con E4 | R1 | 9 | Subir la app (`-h7`); los textos de E4, aprobados. E8 la repite con servicios reales |
@@ -14,7 +14,7 @@ Generado el 25/12, 22:43 UTC, mirado contra GitHub ese día, con las correccione
 | 218 | Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas | E7 | R4 | última | Escrita en 873594312, sin subir: espera el permiso del usuario |
 | 58 | Una dependencia caída no hace que Kong deje afuera a un servicio entero | E10 | R4 ya dio conforme | 9 (222cefc12), copiado en f0d2fa3be, mismo cambio | Que E10 y R4 digan por escrito que la cierra |
 | 209 | El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal | E10 y T1 | R4 | #1182, pedido para la 9; el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8) |
-| 38 | Una devolución de cuota pagada por QR no puede figurar hecha sin mover la plata | E5 | R5 y R7 | última; **frena** | Que se rechace con error claro, con su prueba, y T2 en ejecución. La función completa va después de TEST |
+| 38 | Una devolución de cuota pagada por QR no puede figurar hecha sin mover la plata | E5 | R5, R7 y R1 | última (d430fcbb1, contiene la 219); **frena** | Los tres vistos, y T2 en ejecución. La función completa va después de TEST |
 | 238 | El cierre diario se completa cada día y hay extractos | E15 | R7 y R1; E4 repite | última; **frena** | Los dos arreglos juntos (E15), los vistos, y el detalle para cerrar los días atrasados |
 | 203 | Toda recarga cobrada por el proveedor termina acreditada una sola vez o visible para Tesorería con alarma y aviso, también si se confirma ta | E6 | R1, R7 y T2 | última (#1186, 3a3b02238) | En revisión |
 | 214 | Cumplimiento resuelve una apelación desde el backoffice, con otra persona, y quien apeló ve el resultado en la app | E16 | R2; R4 ya aprobó | última | Que R2 confirme sobre 17fee4237; ya aprobó eec0052ab |

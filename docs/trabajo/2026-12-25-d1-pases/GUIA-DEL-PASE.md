@@ -149,6 +149,7 @@ piezas() {
   if git -C "$r" show "$c:servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml" 2>/dev/null | grep -q AP-CU11-25; then
     git -C "$r" grep -q AP-CU11-25 "$c" -- apps/movil/lib && echo "bien   retiro repetido, app (E2, condicion 205)" || { echo "FALTA  retiro repetido, app (E2, condicion 205)"; f=1; }; fi
   mira "evaluador de alarmas (E6, #1164)" docker-compose.coolify.yml '^  alarmas:'
+  mira "reembolsos solo de la billetera (E5, condicion 38)" servicios/aportes/src/main/resources/application.yml 'REEMBOLSO_DE_OTROS_CANALES_HABILITADO:false'
   mira "pago con saldo sin cadena (#1183, llevado a dev)" servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/clientes/SaldoDeQuienPagaPorHttp.java 'soloLibro=true'
   mira "aviso de version nueva (#1049)" apps/movil/lib/dominio/verificacion_contrato.dart "versionDeContratoCompilada = '2'"
   [ $f = 0 ] && echo SEGUIR || echo "PARAR: no empezar el pase y avisar a la orquestadora"
@@ -1288,10 +1289,10 @@ Tiene que decir `SEGUIR` dos veces. Después, en el portal del proveedor, con qu
 Y las devoluciones por QR, también apagadas (#1174, condición de R7):
 
 ```bash
-for c in $(docker ps --format '{{.Names}}'); do docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -E '^REVERSO_DE_(PAGO|CUOTA)_CON_QR_HABILITADO=' | grep -vE '=(false)?$'; done | grep . && echo PARAR || echo SEGUIR
+for c in $(docker ps --format '{{.Names}}'); do docker inspect "$c" --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -E '^(REVERSO_DE_(PAGO|CUOTA)_CON_QR|REEMBOLSO_DE_OTROS_CANALES)_HABILITADO=' | grep -vE '=(false)?$'; done | grep . && echo PARAR || echo SEGUIR
 ```
 
-Reembolsos de cuotas (condición 38): repetir la consulta de solo lectura del paso 3: tiene que dar las mismas filas que antes del pase, ninguna más.
+Reembolsos de cuotas (condición 38): el servidor rechaza con `AP-CU19-20` pedir o aprobar los que no salieron de la billetera; T2 lo prueba en el ensayo final. Además, repetir la consulta de solo lectura del paso 3: tiene que dar las mismas filas que antes del pase, ninguna más.
 
 ```bash
 git -C repo fetch -q origin claude/e15-contabilidad-extracto-20261225-h7
@@ -1778,7 +1779,7 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
   apaga con `false`, y dejan de pedirse débitos.
 - **Fondo de garantía:** `MODELO_A_HABILITADO` sigue en `false`, además, hasta que se corrija lo que R3 anotó en #1123.
 - **Pedir o aprobar un cambio de proveedor de mensajería** (#986, después de TEST): la pantalla de Proveedores es solo para mirar y lo dice. Está apagado en el código de la pantalla: no hay nada que cargar en Coolify.
-- **Devolver un pago o una cuota hechos con QR** (condiciones 132, 38 y 201): `REVERSO_DE_PAGO_CON_QR_HABILITADO` y `REVERSO_DE_CUOTA_CON_QR_HABILITADO` no se cargan, y valen `false`. Es condición de R7 para #1174. Se comprueba en el paso 7.
+- **Devolver un pago o una cuota hechos con QR** (condiciones 132, 38 y 201): `REVERSO_DE_PAGO_CON_QR_HABILITADO`, `REVERSO_DE_CUOTA_CON_QR_HABILITADO` y `REEMBOLSO_DE_OTROS_CANALES_HABILITADO` no se cargan, y valen `false`. Es condición de R7 para #1174. Se comprueba en el paso 7.
 - **Medidas cautelares:** hasta que se cierre la condición 199, en TEST no se aplica ninguna sobre una cuenta que alguien necesite usar. Avisarle a quien trabaje en Cumplimiento antes de abrir.
 - **Disolución, reemplazo y retiros de negocios:** no se encienden sin las condiciones 195 (los dos primeros) y 196, 206, 220 y 221 (los retiros).
 - **Alta de proveedores de pago** (condición 129): en TEST no se da de alta ninguno.
