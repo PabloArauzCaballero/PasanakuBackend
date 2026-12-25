@@ -1,9 +1,9 @@
-> **AVANCE: 3 / 8 — 37,5 %.**
+> **AVANCE: 4 / 8 — 50,0 %.**
 
 # Reporte — Corrida 5: cuatro cambios en un solo PR
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e4-app-marketplace-20261225-h12`, sobre `7f2521afc6`
-- Peldaño de evidencia: **WRITTEN**. La unión está hecha; las suites están corriendo y todavía no hay resultado.
+- Peldaño de evidencia: **RUNS**. Compila entero y pasan los verificadores, la base y el lint; las suites largas corren junto con el CI.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -11,6 +11,7 @@
 | H1.S1.M1 | Un merge por cada cambio, con un solo conflicto resuelto | `git log --merges` | PASS, [`union.txt`](./evidencia/union.txt) |
 | H1.S1.M2 | Regenerado sin deriva | generadores y 8 verificadores | PASS, [`union.txt`](./evidencia/union.txt) |
 | H1.S1.M5 | Sumadas la corrida 4 y #1161 | verificadores | PASS; solo chocaron cifras en documentos (ahora 257 restricciones) |
+| H1.S1.M8 | Sumados los registros de nginx de D1, sin la consulta de la dirección (condición 191) | verificadores | PASS, [`antes-del-ci.txt`](./evidencia/antes-del-ci.txt) |
 
 ## A medias
 ### H1.S1.M3 — Backend entero
@@ -29,10 +30,10 @@
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H1.S1.M4 | TODO | Corre sola cuando termina el backend |
-| H1.S1.M8 | TODO | Que R4 apruebe los registros de nginx de D1 |
-| H1.S1.M6 | TODO | El turno de CI de F1 |
+| H1.S1.M6 | A MEDIAS | Subida con turno; falta que el CI termine |
 
 ## Evidencia
+- [`evidencia/antes-del-ci.txt`](./evidencia/antes-del-ci.txt).
 - [`evidencia/union.txt`](./evidencia/union.txt). Capturas: ninguna propia; cada PR trae las suyas.
 
 ## No cubierto

@@ -71,10 +71,6 @@
    "duena": "E5 · backoffice",
    "que_falta": "Hoy no puede salir: no hay proveedor de identidad contratado. Es condición para contratar uno."
   },
-  "grupos.participante_retirado": {
-   "duena": "E11 · grupos",
-   "que_falta": "Confirmar qué servicio tiene que enterarse de que alguien salió del grupo."
-  },
   "grupos.sustitucion_requerida": {
    "duena": "E5 · backoffice",
    "que_falta": "Hoy no puede salir: el hecho que lo dispara no tiene emisor. Espera la decisión del dueño."
@@ -126,10 +122,6 @@
   "nucleo_financiero.saldo_bloqueado_por_autoridad": {
    "duena": "E12 · avisos obligatorios",
    "que_falta": "Espera la decisión de Cumplimiento sobre el aviso."
-  },
-  "nucleo_financiero.obligacion_pagada": {
-   "duena": "E1 · nucleo-financiero",
-   "que_falta": "DINERO. Falta el oyente en aportes; mientras, el campo se retira del contrato."
   },
   "tarifas.tarifario_en_preaviso": {
    "duena": "E15 y E12 · tarifas y avisos",
@@ -214,6 +206,14 @@
   "nucleo_financiero.bloqueo_levantado": {
    "duena": "por asignar",
    "que_falta": "Espera la decisión de Cumplimiento sobre el aviso."
+  },
+  "aportes.reembolso_atendido_por_reversa": {
+   "duena": "E12 · notificaciones",
+   "que_falta": "Avisarle a quien pago que su reembolso se cerro porque el pago ya se devolvio. Pacto propuesto por E11 (aportes-notificaciones-reembolso-atendido-por-reversa)."
+  },
+  "nucleo_financiero.cuenta_de_negocio_registrada": {
+   "duena": "E3 · publicidad",
+   "que_falta": "SEGURIDAD. Lo escucha publicidad y avisa por publicidad.cuenta_de_negocio_cambiada; entra con la rama de E3. Avisarle al negocio que cambio la cuenta donde cobra, para que lo note si no fue el. Hasta entonces lo frena la espera de 72 horas y la verificacion."
   }
  },
  "oyentes_sin_emisor": {
@@ -224,10 +224,6 @@
   "aportes.pago_sin_aplicar_resuelto": {
    "duena": "E1 · aportes",
    "que_falta": "Lo emite la misma rama de E1. El oyente espera: avisa cómo se resolvió ese pago."
-  },
-  "nucleo_financiero.reparto_pagado": {
-   "duena": "E11 · nucleo-financiero",
-   "que_falta": "Lo emite claude/e11-libro-asientos-20261225-h14, que todavía no entró. El oyente espera."
   },
   "organizador.habilitacion_revocada": {
    "duena": "E11 · grupos",
@@ -254,7 +250,7 @@
    "que_falta": "Falta que E3 lo publique, en su PR siguiente a #977. Hasta entonces el negocio no recibe el aviso de la venta en el local."
   }
  },
- "tope_sin_revisar": 142,
+ "tope_sin_revisar": 141,
  "sin_revisar": [
   "aportes.conciliacion_ejecutada",
   "aportes.obligaciones_generadas",
@@ -270,7 +266,6 @@
   "cumplimiento.caso_decidido",
   "cumplimiento.caso_lft_abierto",
   "cumplimiento.contrato_aceptado",
-  "cumplimiento.diligencia_elevada",
   "cumplimiento.evaluacion_producto_aprobada",
   "cumplimiento.evaluacion_producto_creada",
   "cumplimiento.kyc_revisado",

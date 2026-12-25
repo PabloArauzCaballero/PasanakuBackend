@@ -22,8 +22,8 @@
 | H1.S1.M4 | Frontend entero | etapa del CI, 0 fallas | etapa de frontend | TODO |
 | H1.S1.M7 | El diálogo de «Entregas detenidas» dice qué período y grupo es (R4, P3) | se ven los dos al pedir y al confirmar | `entregas-detenidas.spec.ts`, su E2E y captura mirada | A MEDIAS |
 | H1.S1.M5 | Sumar la corrida 4 (#1162, `2532707d50`) y #1161 de E11 (`5284449ba1`) | sin perder nada; verificadores sin fallas | verificadores | HECHO |
-| H1.S1.M8 | Sumar los registros de nginx de D1 (`fcdcf09bdb`) | con la aprobación de R4 | verificadores y sus guiones | TODO |
-| H1.S1.M6 | CI del PR, con turno de F1 | verde | corrida del PR | TODO |
+| H1.S1.M8 | Sumar los registros de nginx de D1 (`fcdcf09bdb`) | con la aprobación de R4 | verificadores | HECHO |
+| H1.S1.M6 | CI del PR, con turno de F1 | verde | corrida del PR | A MEDIAS |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
