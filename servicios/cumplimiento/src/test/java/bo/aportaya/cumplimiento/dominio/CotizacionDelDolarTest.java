@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class CotizacionDelDolarTest {
 
     private static CotizacionDelDolar a(String valor) {
-        return new CotizacionDelDolar(new BigDecimal(valor), LocalDate.of(2026, 11, 10), "BCB");
+        return new CotizacionDelDolar(null, new BigDecimal(valor), LocalDate.of(2026, 11, 10), "BCB");
     }
 
     @Test
@@ -36,7 +36,7 @@ class CotizacionDelDolarTest {
     void sinValor() {
         assertThatThrownBy(() -> a("0")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> a("-1")).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new CotizacionDelDolar(null, LocalDate.of(2026, 11, 10), "BCB"))
+        assertThatThrownBy(() -> new CotizacionDelDolar(null, null, LocalDate.of(2026, 11, 10), "BCB"))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

@@ -14,8 +14,8 @@
 - CU-41 y CU-42 vuelven a calcular los dólares con el tipo de cambio en vez de usar lo medido.
 
 ## Alcance
-- IN: conversión en un solo lugar, vigencia configurable, qué cotización se usó en cada medición, carga manual por dos personas, alarma antes de vencer.
-- OUT: qué cotización corresponde (la define Cumplimiento), volver a medir lo ya medido, el cálculo de comisiones de `tarifas`.
+- IN: freno y corrección de una manual, volver a medir lo medido con una corregida, conversión en un solo lugar, vigencia configurable, qué cotización se usó en cada medición, carga manual por dos personas, alarma antes de vencer.
+- OUT: qué cotización corresponde (la define Cumplimiento), el cálculo de comisiones de `tarifas`.
 - Ambigüedades:
   - Compra, venta u oficial única: se usa la oficial única que publica la portada del BCB. A confirmar: Cumplimiento.
   - Vigencia de 5 días: provisoria. A confirmar: Cumplimiento.
@@ -69,8 +69,40 @@
 H3.S1.M1 se descarta: la ALR-25 de E6 (condición 100) ya vigila la misma cotización, a los 3 días, con aviso a Tesorería. Se le pidió que
 su texto nombre también las operaciones sin medir.
 
+## H4 — Una manual equivocada se frena, se corrige y se vuelve a medir
+Agregado el 2026-12-25 por pedido de la orquestadora y de la revisión de dinero (R7).
+**CA:** Dada una cotización manual equivocada, cuando dos personas la corrigen, entonces lo medido con ella se vuelve a medir y quedan las dos medidas a la vista, sin tocar lo ya informado.
+**DoD:** suites de `tarifas`, `cumplimiento` y backoffice en verde; esquema aplicado dos veces.
+**Estado:** HECHO
+
+### H4.S1 — Freno y corrección
+**CA:** Nadie corrige ni autoriza solo. **DoD:** pruebas dirigidas. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Freno por desvío | Pasado el umbral provisorio, o sin oficial, autorizar exige motivo | `:servicios:tarifas:integrationTest --tests '*Cotizacion*'` → verde | HECHO |
+| H4.S1.M2 | Corregir con otra | Dos personas; la anterior queda; dos a la vez dejan una vigente | el mismo → verde | HECHO |
+| H4.S1.M3 | Pantalla | Muestra el desvío, pide el motivo y permite corregir | pruebas y capturas miradas del backoffice | HECHO |
+
+### H4.S2 — Volver a medir
+**CA:** Nada se duplica ni se pisa. **DoD:** pruebas dirigidas. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H4.S2.M1 | Volver a medir operaciones y ventanas | Medida de más y de menos; repetir y correr dos a la vez no duplica; no falta ningún formulario | `:servicios:cumplimiento:integrationTest --tests '*CotizacionCorregida*'` → verde | HECHO |
+| H4.S2.M2 | Las dos medidas a la vista | El control las muestra, sin personas, y deja rastro de quien miró | el mismo, `webTest` y capturas miradas | HECHO |
+| H4.S2.M3 | Distinguir los dos sentidos del tipo de cambio guardado | Cada registro dice con qué fila del catálogo se midió | el mismo → verde | HECHO |
+
+### H4.S3 — Cuántas esperan
+**CA:** Tesorería ve si hace falta cargar una. **DoD:** pruebas dirigidas. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H4.S3.M1 | Contar en la pantalla las sin medir por falta de cotización | Total y días, sin personas ni importes | `webTest --tests '*OperacionesUifWeb*'` y pantalla → verde | HECHO |
+| H4.S3.M2 | Cargar una a mano mide las que esperaban | Las de ese día y las siguientes mientras sirva | `integrationTest --tests '*CotizacionDeUmbrales*'` → verde | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
 | Un ambiente sin salida al BCB | Todo queda pendiente de medir | La alarma y la carga manual; el dinero nunca se frena |
-| Mediciones anteriores guardaron la inversa | Volver a calcular con ellas daría otro importe | Se usa el importe ya medido; nunca se recalcula |
+| Mediciones anteriores guardaron la inversa | Volver a calcular con ellas daría otro importe | Se usa el importe ya medido; solo se vuelve a medir lo hecho con una manual corregida |

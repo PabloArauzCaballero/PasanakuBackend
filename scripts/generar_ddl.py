@@ -175,7 +175,11 @@ COLUMNAS_AGREGADAS = {
     # las filas de antes: ahi cuenta la ultima version conocida.
     ("grupo_error_cliente", "versiones_vistas"),
     # 2026-12-25 · CU-19 y CU-33 (R-BIL-56, R-TAR-25): quien rechazo una devolucion pedida y por que. NULL en las demas.
+    # 2026-12-25 · R-TAR-28: cuando dejo de regir una cotizacion corregida. NULL en las vigentes y en las de antes.
+    ("tipo_cambio", "reemplazado_en"),
     # 2026-12-25 · R-UIF-22: con que cotizacion se midio una operacion en bolivianos. NULL en lo medido antes.
+    ("operacion_evaluada_uif", "cotizacion_id"),
+    ("registro_operacion_relevante", "cotizacion_id"),
     ("operacion_evaluada_uif", "cotizacion_fecha"),
     ("operacion_evaluada_uif", "cotizacion_fuente"),
     # 2026-12-25 · CU-41: a que se destinan los fondos (art. 52, origen y destino). NULL en las declaraciones de antes, que
@@ -616,7 +620,7 @@ VALORES = {
     ("requerimiento_autoridad", "estado"):
         ["RECIBIDO", "EN_PROCESO", "RESPONDIDO", "VENCIDO", "ARCHIVADO"],
     ("tipo_cambio", "fuente"): ["BCB", "PROVEEDOR", "MANUAL"],
-    ("cotizacion_manual", "estado"): ["PEDIDA", "AUTORIZADA", "RECHAZADA"],
+    ("cotizacion_manual", "estado"): ["PEDIDA", "AUTORIZADA", "RECHAZADA", "REEMPLAZADA"],
 
     # --- la extension del carnet boliviano -------------------------------------
     # El numero de CI NO es unico por si solo: se repite entre departamentos, y lo

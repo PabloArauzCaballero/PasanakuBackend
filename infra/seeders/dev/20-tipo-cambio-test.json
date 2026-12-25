@@ -18,12 +18,7 @@
   "bloques": [
     {
       "tabla": "tipo_cambio",
-      "conflicto": [
-        "moneda_destino",
-        "fecha",
-        "moneda_origen",
-        "fuente"
-      ],
+      "conflicto": [],
       "comentario": "SINTETICO · apto_produccion=false. Una sola fila con id estable; el conflicto es la clave natural (la unicidad por par, fecha y fuente, REV-A R-A-08): si ya hay una cotizacion BOB->USD de esa fecha, no se inserta nada y la siembra no aborta.",
       "filas": [
         {

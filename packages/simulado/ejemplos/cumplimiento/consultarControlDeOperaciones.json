@@ -28,6 +28,48 @@
             "fechaOperacion": "2026-01-15",
             "recibidaEn": "2026-01-15T10:30:00Z"
           }
+        ],
+        "porVolverAMedir": 0,
+        "totalCorregidas": 0,
+        "corregidas": [
+          {
+            "transaccionId": "d1c78e75-9772-4c01-86b5-4274693a5a76",
+            "fechaOperacion": "2026-01-15",
+            "antesUsd": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "ahoraUsd": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "cambioAntes": "cambioAntes",
+            "cambioAhora": "cambioAhora",
+            "medidaAntesEn": "2026-01-15T10:30:00Z",
+            "corregidaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "totalFormulariosMedidosDeNuevo": 0,
+        "formulariosMedidosDeNuevo": [
+          {
+            "registroId": "13926cea-9577-405a-86e5-8cb0a90a4d44",
+            "formulario": "formulario",
+            "periodo": "periodo",
+            "antesUsd": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "ahoraUsd": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "umbralUsd": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "alcanza": true,
+            "medidoEn": "2026-01-15T10:30:00Z"
+          }
         ]
       }
     },
@@ -41,7 +83,12 @@
         "totalSinFormulario": 0,
         "totalSinMedir": 0,
         "sinFormulario": [],
-        "sinMedir": []
+        "sinMedir": [],
+        "porVolverAMedir": 0,
+        "totalCorregidas": 0,
+        "corregidas": [],
+        "totalFormulariosMedidosDeNuevo": 0,
+        "formulariosMedidosDeNuevo": []
       }
     },
     "adverso": {
@@ -67,6 +114,48 @@
             "moneda": "BOB",
             "fechaOperacion": "2026-01-15",
             "recibidaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "porVolverAMedir": 0,
+        "totalCorregidas": 0,
+        "corregidas": [
+          {
+            "transaccionId": "d1c78e75-9772-4c01-86b5-4274693a5a76",
+            "fechaOperacion": "2026-01-15",
+            "antesUsd": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "ahoraUsd": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "cambioAntes": "cambioAntes",
+            "cambioAhora": "cambioAhora",
+            "medidaAntesEn": "2026-01-15T10:30:00Z",
+            "corregidaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "totalFormulariosMedidosDeNuevo": 0,
+        "formulariosMedidosDeNuevo": [
+          {
+            "registroId": "13926cea-9577-405a-86e5-8cb0a90a4d44",
+            "formulario": "formulario",
+            "periodo": "periodo",
+            "antesUsd": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "ahoraUsd": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "umbralUsd": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "alcanza": true,
+            "medidoEn": "2026-01-15T10:30:00Z"
           }
         ]
       }

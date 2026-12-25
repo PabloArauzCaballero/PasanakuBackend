@@ -121,6 +121,7 @@ public class CU41RegistrarPcc01 {
                                 entrada.moneda(),
                                 medido,
                                 enDolares.tasa(),
+                                enDolares.cotizacionId(),
                                 montoUsd,
                                 umbral.umbralUsd(),
                                 entrada.exento(),

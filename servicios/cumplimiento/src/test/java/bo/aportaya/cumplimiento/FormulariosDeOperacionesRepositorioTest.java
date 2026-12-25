@@ -9,6 +9,7 @@ import bo.aportaya.cumplimiento.aplicacion.ConsultarFormulariosDeOperaciones.Pag
 import bo.aportaya.cumplimiento.aplicacion.ConsultarFormulariosDeOperaciones.Pedido;
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.Formulario;
 import bo.aportaya.cumplimiento.infraestructura.FormulariosDeOperacionesRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.MedicionCorregidaRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.OperacionRelevanteRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -40,7 +41,11 @@ class FormulariosDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
     @BeforeEach
     void armarConsulta() {
         consulta = new ConsultarFormulariosDeOperaciones(
-                new Datos(dsl), new FormulariosDeOperacionesRepositorio(), Reloj.delSistema(), 400);
+                new Datos(dsl),
+                new FormulariosDeOperacionesRepositorio(),
+                new MedicionCorregidaRepositorio(),
+                Reloj.delSistema(),
+                400);
         oficial = fixtura.usuario();
     }
 
@@ -61,7 +66,7 @@ class FormulariosDeOperacionesRepositorioTest extends EscenarioDeUmbrales {
 
     private ConsultarFormulariosDeOperaciones.Control control(String rol) {
         var ctx = ContextoSesion.de(oficial, rol, new Traza(UUID.randomUUID().toString()));
-        return transaccion.execute(t -> consulta.control(ctx));
+        return transaccion.execute(t -> consulta.control(ctx, "127.0.0.1"));
     }
 
     private Optional<Formulario> elDe(Pagina pagina, UUID transaccion) {

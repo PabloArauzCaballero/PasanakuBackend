@@ -97,6 +97,7 @@ public class CU42RegistrarRog {
                                 entrada.moneda(),
                                 medicion.montoMedido(),
                                 enDolares.tasa(),
+                                enDolares.cotizacionId(),
                                 montoUsd,
                                 umbral.umbralUsd(),
                                 entrada.exento(),

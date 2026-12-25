@@ -16,10 +16,10 @@ import { Fecha } from '@aportaya/ui/fecha/fecha'
 import type { Tono } from '@aportaya/ui/tono/tono'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
-import { crearCotizacionesDelDolar, legible, normalizar, PEDIDO_VACIO, validarPedido, type CampoDelPedido, type CotizacionManual, type CotizacionesDelDolar, type ErroresDelPedido } from '../dominio/cu30-cotizacion-del-dolar'
+import { crearCotizacionesDelDolar, desvioLegible, legible, motivoValido, normalizar, PEDIDO_VACIO, validarPedido, type CampoDelPedido, type CotizacionManual, type CotizacionesDelDolar, type ErroresDelPedido, type OperacionesSinCotizacion } from '../dominio/cu30-cotizacion-del-dolar'
 import { textosCotizacion } from './textos-cotizacion'
 
-const TONOS: Record<CotizacionManual['estado'], Tono> = { PEDIDA: 'aviso', AUTORIZADA: 'ok', RECHAZADA: 'neutro' }
+const TONOS: Record<CotizacionManual['estado'], Tono> = { PEDIDA: 'aviso', AUTORIZADA: 'ok', RECHAZADA: 'neutro', REEMPLAZADA: 'neutro' }
 /** Hoy en La Paz, que es el día que cuenta para la cotización. */
 const hoyEnLaPaz = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/La_Paz' }).format(new Date())
 
@@ -38,9 +38,12 @@ export class PantallaDeCotizacionDelDolar {
   protected readonly t = textosCotizacion
   protected readonly TONOS = TONOS
   protected readonly legible = legible
+  protected readonly desvioLegible = desvioLegible
   private readonly api = crearCotizacionesDelDolar()
   protected readonly datos = signal<CotizacionesDelDolar | null>(null)
   protected readonly error = signal<ErrorTraducido | null>(null)
+  /** Aparte de lo demás: si cumplimiento no contesta, la cotización se puede ver y cargar igual. */
+  protected readonly sinMedir = signal<OperacionesSinCotizacion | 'cargando' | 'error'>('cargando')
   protected readonly aviso = signal('')
   protected readonly vencida = computed(() => {
     const d = this.datos()
@@ -52,6 +55,14 @@ export class PantallaDeCotizacionDelDolar {
   protected readonly errores = signal<ErroresDelPedido>({})
   protected readonly errorAlPedir = signal('')
   protected readonly enviando = signal(false)
+  /** La que se está corrigiendo; sin ella, el formulario pide una nueva. */
+  protected readonly corrige = signal<CotizacionManual | null>(null)
+  protected readonly motivoDeCorregir = signal('')
+  protected readonly descripcionDelFormulario = computed(() => {
+    const c = this.corrige()
+    return c ? this.t.corregirAyuda(legible(c.bolivianosPorDolar)) : this.t.ayudaFormulario
+  })
+  protected readonly errorDeCorregir = signal('')
 
   protected readonly elegida = signal<CotizacionManual | null>(null)
   protected readonly autorizando = signal(false)
@@ -68,10 +79,19 @@ export class PantallaDeCotizacionDelDolar {
   protected recargar(): void {
     this.error.set(null)
     this.api.cargar().subscribe({ next: (d) => this.datos.set(d), error: (e: ErrorTraducido) => this.error.set(e) })
+    this.contar()
   }
 
-  protected abrirFormulario(): void {
-    this.pedido.set({ ...PEDIDO_VACIO, fecha: hoyEnLaPaz() })
+  protected contar(): void {
+    this.sinMedir.set('cargando')
+    this.api.sinMedir().subscribe({ next: (n) => this.sinMedir.set(n), error: () => this.sinMedir.set('error') })
+  }
+
+  protected abrirFormulario(corrige: CotizacionManual | null = null): void {
+    this.corrige.set(corrige)
+    this.motivoDeCorregir.set('')
+    this.errorDeCorregir.set('')
+    this.pedido.set({ ...PEDIDO_VACIO, fecha: corrige?.fecha ?? hoyEnLaPaz() })
     this.errores.set({})
     this.errorAlPedir.set('')
     this.aviso.set('')
@@ -89,9 +109,12 @@ export class PantallaDeCotizacionDelDolar {
     const errores = validarPedido(cuerpo, this.t.errores)
     this.errores.set(errores)
     this.errorAlPedir.set('')
-    if (Object.keys(errores).length) return
+    const corrige = this.corrige()
+    const sinMotivo = corrige !== null && !motivoValido(this.motivoDeCorregir())
+    this.errorDeCorregir.set(sinMotivo ? this.t.errores.motivo : '')
+    if (sinMotivo || Object.keys(errores).length) return
     this.enviando.set(true)
-    this.api.pedir(cuerpo).subscribe({
+    this.api.pedir(corrige ? { ...cuerpo, corrige: { cotizacionId: corrige.id, motivo: this.motivoDeCorregir().trim() } } : cuerpo).subscribe({
       next: () => {
         this.enviando.set(false)
         this.abierto.set(false)
@@ -117,17 +140,18 @@ export class PantallaDeCotizacionDelDolar {
   }
 
   protected autorizar(c: CotizacionManual): void {
-    this.resolver(this.api.autorizar(c.id), this.t.autorizada)
+    if (c.exigeMotivo && !this.hayMotivo()) return
+    this.resolver(this.api.autorizar(c.id, c.exigeMotivo ? this.motivo().trim() : undefined), this.t.autorizada)
   }
 
   protected rechazar(c: CotizacionManual): void {
-    const motivo = this.motivo().trim()
-    if (motivo.length < 10 || motivo.length > 500) {
-      this.errorDeMotivo.set(this.t.motivoCorto)
-      return
-    }
-    this.errorDeMotivo.set('')
-    this.resolver(this.api.rechazar(c.id, motivo), this.t.rechazada)
+    if (this.hayMotivo()) this.resolver(this.api.rechazar(c.id, this.motivo().trim()), this.t.rechazada)
+  }
+
+  private hayMotivo(): boolean {
+    const vale = motivoValido(this.motivo())
+    this.errorDeMotivo.set(vale ? '' : this.t.motivoCorto)
+    return vale
   }
 
   private resolver(accion: Observable<CotizacionManual>, hecho: string): void {

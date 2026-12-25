@@ -1,6 +1,7 @@
 package bo.aportaya.tarifas.web;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -17,11 +18,13 @@ import bo.aportaya.tarifas.aplicacion.CU34PublicarTarifario;
 import bo.aportaya.tarifas.aplicacion.CU35CerrarLiquidacion;
 import bo.aportaya.tarifas.aplicacion.CU36ResolverPrecio;
 import bo.aportaya.tarifas.aplicacion.CargarCotizacionManual;
+import bo.aportaya.tarifas.aplicacion.CargarCotizacionManual.CargadaAMano;
 import bo.aportaya.tarifas.aplicacion.CargarCotizacionManual.Panorama;
 import bo.aportaya.tarifas.aplicacion.ConsultarCostosDeProveedor;
 import bo.aportaya.tarifas.aplicacion.ConsultarTarifarioVigente;
 import bo.aportaya.tarifas.aplicacion.ConsultarTarifarios;
 import bo.aportaya.tarifas.dominio.CotizacionManual;
+import bo.aportaya.tarifas.dominio.CotizacionManual.Correccion;
 import bo.aportaya.tarifas.dominio.TipoDeCambioOficial;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -29,6 +32,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -82,7 +86,20 @@ class CotizacionesDelDolarWebTest {
                 OffsetDateTime.parse("2026-12-24T12:00:00Z"),
                 resuelta ? Optional.of(Sesiones.OTRO_USUARIO) : Optional.empty(),
                 resuelta ? Optional.of(OffsetDateTime.parse("2026-12-24T13:00:00Z")) : Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
                 Optional.empty());
+    }
+
+    private static CargadaAMano comparada(String estado) {
+        return new CargadaAMano(cotizacion(estado), Optional.of(new BigDecimal("-42.40")), true);
+    }
+
+    /** Lo que se contesta sale de comparar la cotizacion con la oficial. */
+    @BeforeEach
+    void compara() {
+        when(cargar.comparada(any(), any())).thenAnswer(i -> comparada(((CotizacionManual) i.getArgument(0)).estado()));
     }
 
     private static RequestPostProcessor tesoreria(UUID quien) {
@@ -105,11 +122,13 @@ class CotizacionesDelDolarWebTest {
                         Optional.of(new TipoDeCambioOficial(
                                 Moneda.USD, Moneda.BOB, new BigDecimal("12.10"), LocalDate.parse("2026-12-20"), "BCB")),
                         5,
-                        List.of(cotizacion("PEDIDA"))));
+                        List.of(comparada("PEDIDA"))));
         mvc.perform(get("/tarifas/cotizaciones-del-dolar").with(tesoreria(Sesiones.USUARIO)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.oficial.bolivianosPorDolar").value("12.10"))
                 .andExpect(jsonPath("$.oficial.sirveHasta").value("2026-12-25"))
+                .andExpect(jsonPath("$.cargadas[0].exigeMotivo").value(true))
+                .andExpect(jsonPath("$.cargadas[0].desvioPorciento").value("-42.40"))
                 .andExpect(jsonPath("$.cargadas[0].laPediVos").value(true));
         mvc.perform(get("/tarifas/cotizaciones-del-dolar").with(tesoreria(Sesiones.OTRO_USUARIO)))
                 .andExpect(jsonPath("$.cargadas[0].laPediVos").value(false));
@@ -123,6 +142,22 @@ class CotizacionesDelDolarWebTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.bolivianosPorDolar").value("6.970000"))
                 .andExpect(jsonPath("$.estado").value("PEDIDA"));
+    }
+
+    @Test
+    @DisplayName("Correcto e inválido · la correccion viaja con su motivo; sin motivo, o corto, 400")
+    void pideCorregir() throws Exception {
+        when(cargar.solicitar(any(), any(), any())).thenReturn(cotizacion("PEDIDA"));
+        String corrige =
+                CUERPO.replace("}", ",\"corrige\":{\"cotizacionId\":\"" + ID + "\",\"motivo\":\"Se corrio la coma\"}}");
+        pedir(tesoreria(Sesiones.USUARIO), corrige).andExpect(status().isCreated());
+        verify(cargar)
+                .solicitar(
+                        argThat(p -> p.corrige().equals(Optional.of(new Correccion(ID, "Se corrio la coma")))),
+                        any(),
+                        any());
+        pedir(tesoreria(Sesiones.USUARIO), corrige.replace("Se corrio la coma", "corta"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -143,19 +178,24 @@ class CotizacionesDelDolarWebTest {
     @DisplayName("Correcto e inválido · otra persona autoriza y rechaza; quien la pidio recibe AP-CU30-10")
     void segundaFirma() throws Exception {
         when(cargar.pedidaPor(eq(ID), any())).thenReturn(Sesiones.USUARIO);
-        when(cargar.autorizar(eq(ID), any())).thenReturn(cotizacion("AUTORIZADA"));
+        when(cargar.autorizar(eq(ID), any(), any())).thenReturn(cotizacion("AUTORIZADA"));
         when(cargar.rechazar(eq(ID), any(), any())).thenReturn(cotizacion("RECHAZADA"));
         mvc.perform(post("/tarifas/cotizaciones-del-dolar/{id}/autorizacion", ID)
                         .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}")
                         .with(tesoreria(Sesiones.USUARIO)))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU30-10"));
-        verify(cargar, never()).autorizar(any(), any());
+        verify(cargar, never()).autorizar(any(), any(), any());
         mvc.perform(post("/tarifas/cotizaciones-del-dolar/{id}/autorizacion", ID)
                         .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(MOTIVO)
                         .with(tesoreria(Sesiones.OTRO_USUARIO)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("AUTORIZADA"));
+        verify(cargar).autorizar(eq(ID), eq(Optional.of("No coincide con el boletin")), any());
         mvc.perform(post("/tarifas/cotizaciones-del-dolar/{id}/rechazo", ID)
                         .header("Idempotency-Key", CLAVE)
                         .with(tesoreria(Sesiones.OTRO_USUARIO))
@@ -168,13 +208,17 @@ class CotizacionesDelDolarWebTest {
     @DisplayName("Inválido · autorizar sin token es 401 y sin el permiso de Tesoreria 403")
     void autorizarSinPermiso() throws Exception {
         mvc.perform(post("/tarifas/cotizaciones-del-dolar/{id}/autorizacion", ID)
-                        .header("Idempotency-Key", CLAVE))
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
                 .andExpect(status().isUnauthorized());
         mvc.perform(post("/tarifas/cotizaciones-del-dolar/{id}/autorizacion", ID)
                         .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}")
                         .with(Sesiones.enSesion(Sesiones.OTRO_USUARIO, UUID.randomUUID(), "SOPORTE", "BILLETERA_VER")))
                 .andExpect(status().isForbidden());
-        verify(cargar, never()).autorizar(any(), any());
+        verify(cargar, never()).autorizar(any(), any(), any());
     }
 
     @Test

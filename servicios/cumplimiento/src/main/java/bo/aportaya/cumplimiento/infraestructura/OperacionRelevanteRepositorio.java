@@ -89,6 +89,7 @@ public class OperacionRelevanteRepositorio {
                 .set(DSL.field("moneda", String.class), r.moneda())
                 .set(DSL.field("monto_acumulado_ventana", BigDecimal.class), r.acumulado())
                 .set(DSL.field("tipo_cambio_aplicado", BigDecimal.class), r.tipoDeCambio())
+                .set(DSL.field("cotizacion_id", UUID.class), r.cotizacionId())
                 .set(DSL.field("monto_equivalente_usd", BigDecimal.class), r.montoUsd())
                 .set(DSL.field("umbral_aplicado_usd", BigDecimal.class), r.umbralUsd())
                 .set(DSL.field("exento", Boolean.class), r.exento())
@@ -195,6 +196,7 @@ public class OperacionRelevanteRepositorio {
             String moneda,
             BigDecimal acumulado,
             BigDecimal tipoDeCambio,
+            UUID cotizacionId,
             BigDecimal montoUsd,
             BigDecimal umbralUsd,
             boolean exento,

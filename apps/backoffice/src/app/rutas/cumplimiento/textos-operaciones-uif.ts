@@ -31,5 +31,18 @@ export const textosOperaciones = {
     anteriores: (n: number) => (n === 1 ? '1 operación anterior quedó sin medir. No es una falla: Cumplimiento decide si se revisa.' : `${n} operaciones anteriores quedaron sin medir. No es una falla: Cumplimiento decide si se revisan.`),
     primeras: (mostradas: number, total: number) => `Se muestran las primeras ${mostradas} de ${total}.`,
     actualizar: 'Actualizar el control',
+    corregidas: {
+      titulo: 'Vuelto a medir',
+      explicacion: 'Se corrigió una cotización del dólar y se volvió a medir lo que se había medido con ella. Los formularios ya generados no se modifican: Cumplimiento decide qué hacer con cada uno.',
+      esperando: (n: number) => (n === 1 ? '1 operación espera para volver a medirse. Se mide sola en unos minutos.' : `${n} operaciones esperan para volver a medirse. Se miden solas en unos minutos.`),
+      formularios: 'Formularios ya generados',
+      yaNo: 'Ya no alcanza el umbral',
+      sigue: 'Sigue alcanzando el umbral',
+      umbral: 'Umbral',
+      operaciones: 'Operaciones',
+      antes: 'Antes',
+      ahora: 'Ahora',
+      cambio: (valor: string) => `a ${valor} bolivianos por dólar`,
+    },
   },
 }

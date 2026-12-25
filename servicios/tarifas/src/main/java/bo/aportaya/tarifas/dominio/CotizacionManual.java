@@ -18,11 +18,18 @@ public record CotizacionManual(
         OffsetDateTime pedidaEn,
         Optional<UUID> resueltaPor,
         Optional<OffsetDateTime> resueltaEn,
-        Optional<String> motivoRechazo) {
+        Optional<String> motivoRechazo,
+        Optional<String> motivoAutorizacion,
+        Optional<Correccion> corrige,
+        Optional<OffsetDateTime> reemplazadaEn) {
+
+    /** Que cotizacion autorizada viene a reemplazar, y por que. */
+    public record Correccion(UUID cotizacionId, String motivo) {}
 
     public static final String PEDIDA = "PEDIDA";
     public static final String AUTORIZADA = "AUTORIZADA";
     public static final String RECHAZADA = "RECHAZADA";
+    public static final String REEMPLAZADA = "REEMPLAZADA";
 
     public boolean laPidio(UUID persona) {
         return pedidaPor.equals(persona);
@@ -38,6 +45,7 @@ public record CotizacionManual(
                 && bolivianosPorDolar.compareTo(otro.bolivianosPorDolar) == 0
                 && fuenteNombre.equals(otro.fuenteNombre)
                 && fuenteUrl.equals(otro.fuenteUrl)
-                && pedidaPor.equals(otro.pedidaPor);
+                && pedidaPor.equals(otro.pedidaPor)
+                && corrige.equals(otro.corrige);
     }
 }

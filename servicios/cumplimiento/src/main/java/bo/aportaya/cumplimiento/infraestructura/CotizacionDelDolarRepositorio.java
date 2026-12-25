@@ -5,6 +5,7 @@ import bo.aportaya.cumplimiento.dominio.CotizacionDelDolar.EnDolares;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
+import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
@@ -14,7 +15,7 @@ import org.springframework.stereotype.Repository;
  * {@code tarifas} guarda cada dia la oficial del BCB (dolar a boliviano) y, si falta, la que cargan dos personas de Tesoreria.
  *
  * <p>Rige la mas nueva hasta ese dia, y el mismo dia la oficial antes que la manual. Pasada la vigencia no rige ninguna: la
- * operacion queda pendiente de medir, nunca se da por no alcanzada.
+ * operacion queda pendiente de medir, nunca se da por no alcanzada. Una corregida deja de regir.
  */
 @Repository
 public class CotizacionDelDolarRepositorio {
@@ -40,14 +41,15 @@ public class CotizacionDelDolarRepositorio {
     private Optional<CotizacionDelDolar> vigente(DSLContext dsl, LocalDate dia) {
         return dsl.fetchOptional(
                         """
-                        SELECT tipo_cambio, fecha, fuente FROM catalogo.tipo_cambio
+                        SELECT id, tipo_cambio, fecha, fuente FROM catalogo.tipo_cambio
                          WHERE moneda_origen = 'USD' AND moneda_destino = 'BOB' AND fuente IN ('BCB', 'MANUAL')
-                           AND fecha BETWEEN ?::date AND ?::date
+                           AND fecha BETWEEN ?::date AND ?::date AND reemplazado_en IS NULL
                          ORDER BY fecha DESC, (fuente = 'BCB') DESC LIMIT 1
                         """,
                         dia.minusDays(vigenciaEnDias),
                         dia)
                 .map(f -> new CotizacionDelDolar(
+                        f.get("id", UUID.class),
                         f.get("tipo_cambio", BigDecimal.class),
                         f.get("fecha", LocalDate.class),
                         f.get("fuente", String.class)));

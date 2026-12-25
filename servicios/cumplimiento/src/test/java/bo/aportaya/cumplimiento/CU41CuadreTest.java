@@ -78,7 +78,8 @@ class CU41CuadreTest extends BaseDeCumplimiento {
                 "CARGA_BILLETERA",
                 new BigDecimal("6960.00"),
                 "BOB",
-                new CotizacionDelDolar(new BigDecimal("6.96"), LocalDate.now(ZoneOffset.UTC), "MANUAL")
+                new CotizacionDelDolar(
+                                UUID.randomUUID(), new BigDecimal("6.96"), LocalDate.now(ZoneOffset.UTC), "MANUAL")
                         .convertir(new BigDecimal("6960.00")),
                 BigDecimal.ZERO,
                 null,

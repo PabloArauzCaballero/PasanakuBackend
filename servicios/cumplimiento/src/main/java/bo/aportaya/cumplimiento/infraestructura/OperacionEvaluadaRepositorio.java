@@ -7,9 +7,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -49,13 +47,14 @@ public class OperacionEvaluadaRepositorio {
                 """
                 INSERT INTO cumplimiento.operacion_evaluada_uif
                     (id, transaccion_id, secuencia, usuario_id, tipo_transaccion, concepto_operacion, monto, moneda,
-                     tipo_cambio_aplicado, cotizacion_fecha, cotizacion_fuente, monto_equivalente_usd, fecha_operacion,
-                     ocurrida_en, estado, evaluada_en, registrada_en)
-                VALUES (gen_random_uuid(), ?, ?, ?, ?, ?, ?::numeric, ?, ?::numeric, ?::date, ?, ?::numeric,
+                     tipo_cambio_aplicado, cotizacion_id, cotizacion_fecha, cotizacion_fuente, monto_equivalente_usd,
+                     fecha_operacion, ocurrida_en, estado, evaluada_en, registrada_en)
+                VALUES (gen_random_uuid(), ?, ?, ?, ?, ?, ?::numeric, ?, ?::numeric, ?, ?::date, ?, ?::numeric,
                         ?::date, ?::timestamptz, ?, ?::timestamptz, now())
                 ON CONFLICT (transaccion_id) DO UPDATE
                    SET estado = EXCLUDED.estado, tipo_cambio_aplicado = EXCLUDED.tipo_cambio_aplicado,
-                       cotizacion_fecha = EXCLUDED.cotizacion_fecha, cotizacion_fuente = EXCLUDED.cotizacion_fuente,
+                       cotizacion_id = EXCLUDED.cotizacion_id, cotizacion_fecha = EXCLUDED.cotizacion_fecha,
+                       cotizacion_fuente = EXCLUDED.cotizacion_fuente,
                        monto_equivalente_usd = EXCLUDED.monto_equivalente_usd, evaluada_en = EXCLUDED.evaluada_en
                  WHERE cumplimiento.operacion_evaluada_uif.estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL')
                 """,
@@ -67,6 +66,7 @@ public class OperacionEvaluadaRepositorio {
                 o.monto(),
                 o.moneda(),
                 m == null ? null : m.tasa(),
+                c == null ? null : c.id(),
                 c == null ? null : c.fecha(),
                 c == null ? null : c.fuente(),
                 m == null ? null : m.monto(),
@@ -104,7 +104,8 @@ public class OperacionEvaluadaRepositorio {
         return dsl.fetch(
                         """
                         SELECT transaccion_id, secuencia, tipo_transaccion, concepto_operacion, monto, moneda,
-                               tipo_cambio_aplicado, cotizacion_fecha, cotizacion_fuente, monto_equivalente_usd, fecha_operacion, ocurrida_en
+                               tipo_cambio_aplicado, cotizacion_id, cotizacion_fecha, cotizacion_fuente, monto_equivalente_usd,
+                               fecha_operacion, ocurrida_en
                           FROM cumplimiento.operacion_evaluada_uif
                          WHERE usuario_id = ? AND estado = 'EVALUADA' AND concepto_operacion = ANY(?::varchar[])
                            AND fecha_operacion BETWEEN ?::date AND ?::date
@@ -117,21 +118,30 @@ public class OperacionEvaluadaRepositorio {
                 .map(OperacionEvaluadaRepositorio::medida);
     }
 
-    /** Transaccion → registro existente de la persona para ese inciso, en cualquiera de sus vigencias. */
-    public Map<UUID, UUID> registradas(DSLContext dsl, UUID usuarioId, String formulario, String inciso) {
-        Map<UUID, UUID> registros = new HashMap<>();
-        dsl.fetch(
+    /** Los registros acumulados de la persona para ese inciso, en cualquiera de sus vigencias, con su ultima medicion. */
+    public List<RegistroPrevio> registradas(DSLContext dsl, UUID usuarioId, String formulario, String inciso) {
+        return dsl.fetch(
                         """
-                        SELECT r.transaccion_id, r.id
+                        SELECT r.id, r.transaccion_id, r.fecha_operacion, COALESCE(v.ventana_desde, r.ventana_desde) AS desde,
+                               COALESCE(v.usd_medido, r.monto_acumulado_ventana) AS medido, COALESCE(v.alcanza, true) AS alcanza
                           FROM cumplimiento.registro_operacion_relevante r
                           JOIN catalogo.umbral_reporte_uif u ON u.id = r.umbral_reporte_id
+                          LEFT JOIN LATERAL (
+                            SELECT m.ventana_desde, m.usd_medido, m.alcanza
+                              FROM cumplimiento.formulario_medido_de_nuevo_uif m
+                             WHERE m.registro_operacion_id = r.id ORDER BY m.medido_en DESC LIMIT 1) v ON true
                          WHERE r.usuario_id = ? AND u.formulario = ? AND u.inciso = ? AND u.es_acumulado
                         """,
                         usuarioId,
                         formulario,
                         inciso)
-                .forEach(f -> registros.put(f.get(0, UUID.class), f.get(1, UUID.class)));
-        return registros;
+                .map(f -> new RegistroPrevio(
+                        f.get("id", UUID.class),
+                        f.get("transaccion_id", UUID.class),
+                        f.get("fecha_operacion", OffsetDateTime.class),
+                        f.get("desde", LocalDate.class),
+                        f.get("medido", BigDecimal.class),
+                        f.get("alcanza", Boolean.class)));
     }
 
     /** Hasta donde la puesta al dia ya confirmo, con un margen para las que confirmaron fuera de orden. */
@@ -184,12 +194,13 @@ public class OperacionEvaluadaRepositorio {
                 : new EnDolares(
                         usd,
                         new CotizacionDelDolar(
+                                f.get("cotizacion_id", UUID.class),
                                 f.get("tipo_cambio_aplicado", BigDecimal.class),
                                 f.get("cotizacion_fecha", LocalDate.class),
                                 f.get("cotizacion_fuente", String.class)));
     }
 
-    private static Medida medida(Record f) {
+    static Medida medida(Record f) {
         return new Medida(
                 f.get("transaccion_id", UUID.class),
                 f.get("concepto_operacion", String.class),
@@ -199,6 +210,19 @@ public class OperacionEvaluadaRepositorio {
                 f.get("fecha_operacion", LocalDate.class),
                 f.get("ocurrida_en", OffsetDateTime.class));
     }
+
+    /**
+     * Un registro acumulado que ya existe.
+     *
+     * @param alcanza falso si, al volver a medir con la cotizacion corregida, su ventana ya no llega al umbral (R-UIF-23)
+     */
+    public record RegistroPrevio(
+            UUID id,
+            UUID transaccionId,
+            OffsetDateTime ocurridaEn,
+            LocalDate ventanaDesde,
+            BigDecimal medido,
+            boolean alcanza) {}
 
     /** Con que se midio; los importes van vacios mientras falte la cotizacion o el umbral. */
     public record Resultado(String estado, EnDolares medido, OffsetDateTime evaluadaEn) {}
@@ -211,6 +235,10 @@ public class OperacionEvaluadaRepositorio {
             EnDolares enDolares,
             LocalDate fecha,
             OffsetDateTime ocurridaEn) {
+
+        public Medida con(EnDolares otra) {
+            return new Medida(transaccionId, concepto, monto, moneda, otra, fecha, ocurridaEn);
+        }
 
         public BigDecimal montoUsd() {
             return enDolares.monto();

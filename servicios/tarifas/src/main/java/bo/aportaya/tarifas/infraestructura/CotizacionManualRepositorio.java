@@ -3,7 +3,9 @@ package bo.aportaya.tarifas.infraestructura;
 import static bo.aportaya.tarifas.generado.Tables.COTIZACION_MANUAL;
 
 import bo.aportaya.tarifas.dominio.CotizacionManual;
+import bo.aportaya.tarifas.dominio.CotizacionManual.Correccion;
 import bo.aportaya.tarifas.generado.tables.records.CotizacionManualRecord;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -27,6 +29,12 @@ public class CotizacionManualRepositorio {
                         .set(COTIZACION_MANUAL.PEDIDA_POR, c.pedidaPor())
                         .set(COTIZACION_MANUAL.PEDIDA_EN, c.pedidaEn())
                         .set(COTIZACION_MANUAL.ESTADO, c.estado())
+                        .set(
+                                COTIZACION_MANUAL.CORRIGE_ID,
+                                c.corrige().map(Correccion::cotizacionId).orElse(null))
+                        .set(
+                                COTIZACION_MANUAL.MOTIVO_CORRECCION,
+                                c.corrige().map(Correccion::motivo).orElse(null))
                         .set(COTIZACION_MANUAL.CLAVE_IDEMPOTENCIA, clave)
                         .onConflictDoNothing()
                         .execute()
@@ -39,15 +47,35 @@ public class CotizacionManualRepositorio {
                         .set(COTIZACION_MANUAL.ESTADO, como)
                         .set(COTIZACION_MANUAL.RESUELTA_POR, quien)
                         .set(COTIZACION_MANUAL.RESUELTA_EN, ahora)
-                        .set(COTIZACION_MANUAL.MOTIVO_RECHAZO, motivo)
+                        .set(COTIZACION_MANUAL.MOTIVO_RECHAZO, CotizacionManual.RECHAZADA.equals(como) ? motivo : null)
+                        .set(
+                                COTIZACION_MANUAL.MOTIVO_AUTORIZACION,
+                                CotizacionManual.AUTORIZADA.equals(como) ? motivo : null)
                         .where(COTIZACION_MANUAL.ID.eq(id))
                         .and(COTIZACION_MANUAL.ESTADO.eq(CotizacionManual.PEDIDA))
                         .execute()
                 == 1;
     }
 
+    /** La autorizada deja de regir porque otra la corrige: de dos correcciones a la vez, una sola la encuentra. */
+    public boolean reemplazar(DSLContext dsl, UUID id, OffsetDateTime ahora) {
+        return dsl.update(COTIZACION_MANUAL)
+                        .set(COTIZACION_MANUAL.ESTADO, CotizacionManual.REEMPLAZADA)
+                        .set(COTIZACION_MANUAL.REEMPLAZADA_EN, ahora)
+                        .where(COTIZACION_MANUAL.ID.eq(id))
+                        .and(COTIZACION_MANUAL.ESTADO.eq(CotizacionManual.AUTORIZADA))
+                        .execute()
+                == 1;
+    }
+
     public Optional<CotizacionManual> ver(DSLContext dsl, UUID id) {
         return una(dsl, COTIZACION_MANUAL.ID.eq(id));
+    }
+
+    /** La autorizada de ese dia: hay a lo sumo una. */
+    public Optional<CotizacionManual> autorizadaDe(DSLContext dsl, LocalDate fecha) {
+        return una(
+                dsl, COTIZACION_MANUAL.FECHA.eq(fecha).and(COTIZACION_MANUAL.ESTADO.eq(CotizacionManual.AUTORIZADA)));
     }
 
     public Optional<CotizacionManual> porClave(DSLContext dsl, UUID clave) {
@@ -77,6 +105,9 @@ public class CotizacionManualRepositorio {
                 r.getPedidaEn(),
                 Optional.ofNullable(r.getResueltaPor()),
                 Optional.ofNullable(r.getResueltaEn()),
-                Optional.ofNullable(r.getMotivoRechazo()));
+                Optional.ofNullable(r.getMotivoRechazo()),
+                Optional.ofNullable(r.getMotivoAutorizacion()),
+                Optional.ofNullable(r.getCorrigeId()).map(id -> new Correccion(id, r.getMotivoCorreccion())),
+                Optional.ofNullable(r.getReemplazadaEn()));
     }
 }

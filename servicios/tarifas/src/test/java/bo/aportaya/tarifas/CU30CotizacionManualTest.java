@@ -46,6 +46,42 @@ class CU30CotizacionManualTest extends BaseDeCotizacionManual {
     }
 
     @Test
+    @DisplayName(
+            "Dada una cotización manual que se aparta mucho de la última oficial · Cuando otra persona la autoriza sin explicar por qué · Entonces se rechaza y no rige; con el motivo, queda guardado")
+    void frenoPorDesvio() {
+        cotizacionOficial(hoy.minusDays(1), "7.00");
+        var pedida = pedir(hoy, "0.70", UUID.randomUUID(), una);
+        assertThat(codigoDe(() -> autorizar(pedida.id(), null, otra))).isEqualTo("AP-CU30-13");
+        assertThat(codigoDe(() -> autorizar(pedida.id(), "  ok  ", otra))).isEqualTo("AP-CU30-13");
+        assertThat(enElCatalogo("MANUAL")).isZero();
+        assertThat(autorizar(pedida.id(), "Coincide con el boletin", otra).motivoAutorizacion())
+                .contains("Coincide con el boletin");
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una cotización manual equivocada ya autorizada · Cuando una persona pide corregirla y otra la autoriza · Entonces rige la nueva y la anterior queda guardada como reemplazada")
+    void correccion() {
+        var mala = autorizar(pedir(hoy, "0.70", UUID.randomUUID(), una).id(), otra);
+        var pedida = corregir(mala, "7.00", una);
+        assertThat(vigentes()).as("pedida no rige").containsExactly("0.700000");
+        assertThat(codigoDe(() -> autorizar(pedida.id(), una))).isEqualTo("AP-CU30-10");
+
+        autorizar(pedida.id(), otra);
+
+        assertThat(vigentes()).containsExactly("7.000000");
+        assertThat(enElCatalogo("MANUAL")).as("la anterior no se borra").isEqualTo(2);
+        var anterior = comoServicio(() -> cotizaciones.panorama(otra)).cargadas().stream()
+                .map(c -> c.cotizacion())
+                .filter(c -> c.id().equals(mala.id()))
+                .findFirst()
+                .orElseThrow();
+        assertThat(anterior.estado()).isEqualTo("REEMPLAZADA");
+        assertThat(anterior.resueltaPor()).contains(otra.usuarioId());
+        assertThat(anterior.reemplazadaEn()).isPresent();
+    }
+
+    @Test
     @DisplayName("rechaza que la misma persona pida y autorice o rechace, y no carga nada (AP-CU30-10, R-TAR-28)")
     void rechazaLaMismaPersona() {
         var pedida = pedir(hoy, "6.97", UUID.randomUUID(), una);

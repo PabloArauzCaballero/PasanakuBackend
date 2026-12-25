@@ -2,12 +2,19 @@ package bo.aportaya.cumplimiento.web;
 
 import bo.aportaya.cumplimiento.aplicacion.ConsultarFormulariosDeOperaciones;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarFormulariosDeOperaciones.Pedido;
+import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.Corregida;
+import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.DiaSinCotizacion;
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.Formulario;
+import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.MedidoDeNuevo;
 import bo.aportaya.cumplimiento.web.generado.modelo.ControlDeOperaciones;
+import bo.aportaya.cumplimiento.web.generado.modelo.DiaSinCotizar;
 import bo.aportaya.cumplimiento.web.generado.modelo.Dinero;
 import bo.aportaya.cumplimiento.web.generado.modelo.FormularioDeOperacion;
+import bo.aportaya.cumplimiento.web.generado.modelo.FormularioMedidoDeNuevo;
+import bo.aportaya.cumplimiento.web.generado.modelo.MedicionCorregida;
 import bo.aportaya.cumplimiento.web.generado.modelo.OperacionSinFormulario;
 import bo.aportaya.cumplimiento.web.generado.modelo.OperacionSinMedir;
+import bo.aportaya.cumplimiento.web.generado.modelo.OperacionesSinCotizacion;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeFormulariosDeOperacion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -57,7 +64,7 @@ class OperacionesUifWeb {
 
     ResponseEntity<ControlDeOperaciones> control() {
         Traza.marcarCasoDeUso("CU-41", "control");
-        var c = consulta.control(sesion.actual());
+        var c = consulta.control(sesion.actual(), OrigenDeLaPeticion.ip());
         var salida = new ControlDeOperaciones();
         salida.setDesde(c.desde());
         salida.setHasta(c.hasta());
@@ -79,7 +86,49 @@ class OperacionesUifWeb {
                         .fechaOperacion(o.fecha())
                         .recibidaEn(o.recibidaEn()))
                 .toList());
+        salida.setPorVolverAMedir(c.porVolverAMedir());
+        salida.setTotalCorregidas(c.totalCorregidas());
+        salida.setCorregidas(
+                c.corregidas().stream().map(OperacionesUifWeb::corregida).toList());
+        salida.setTotalFormulariosMedidosDeNuevo(c.totalMedidosDeNuevo());
+        salida.setFormulariosMedidosDeNuevo(c.medidosDeNuevo().stream()
+                .map(OperacionesUifWeb::medidoDeNuevo)
+                .toList());
         return ResponseEntity.ok(salida);
+    }
+
+    ResponseEntity<OperacionesSinCotizacion> sinCotizacion() {
+        Traza.marcarCasoDeUso("CU-41", "sin-cotizacion");
+        var dias = consulta.sinCotizacion(sesion.actual());
+        return ResponseEntity.ok(new OperacionesSinCotizacion()
+                .total(dias.stream().mapToInt(DiaSinCotizacion::cuantas).sum())
+                .dias(dias.stream()
+                        .map(d -> new DiaSinCotizar().fecha(d.fecha()).cuantas(d.cuantas()))
+                        .toList()));
+    }
+
+    private static MedicionCorregida corregida(Corregida c) {
+        return new MedicionCorregida()
+                .transaccionId(c.transaccionId())
+                .fechaOperacion(c.fecha())
+                .antesUsd(dinero(c.antesUsd(), "USD"))
+                .ahoraUsd(dinero(c.ahoraUsd(), "USD"))
+                .cambioAntes(c.cambioAntes().toPlainString())
+                .cambioAhora(c.cambioAhora().toPlainString())
+                .medidaAntesEn(c.medidaAntesEn())
+                .corregidaEn(c.corregidaEn());
+    }
+
+    private static FormularioMedidoDeNuevo medidoDeNuevo(MedidoDeNuevo m) {
+        return new FormularioMedidoDeNuevo()
+                .registroId(m.registroId())
+                .formulario(m.formulario())
+                .periodo(m.periodo())
+                .antesUsd(dinero(m.antesUsd(), "USD"))
+                .ahoraUsd(dinero(m.ahoraUsd(), "USD"))
+                .umbralUsd(dinero(m.umbralUsd(), "USD"))
+                .alcanza(m.alcanza())
+                .medidoEn(m.medidoEn());
     }
 
     private static FormularioDeOperacion fila(Formulario f) {

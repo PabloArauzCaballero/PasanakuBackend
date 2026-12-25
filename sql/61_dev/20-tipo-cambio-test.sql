@@ -7,6 +7,6 @@ BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
     INSERT INTO tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en) VALUES
       ('7c3e0f2a-5d1b-4b8e-9a64-20261204c0a1', 'BOB', 'USD', '2026-01-01', 0.143678, 'MANUAL', '2026-12-04T00:00:00Z')
-    ON CONFLICT (moneda_destino, fecha, moneda_origen, fuente) DO NOTHING;
+    ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;

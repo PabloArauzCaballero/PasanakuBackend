@@ -33,6 +33,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU30-10': 'La pediste vos: la tiene que resolver otra persona de Tesorería.',
   'AP-CU30-11': 'Otra persona ya resolvió ese pedido. Actualizamos la lista.',
   'AP-CU30-12': 'Ese día ya tiene una cotización pedida o autorizada. Mirá la lista.',
+  'AP-CU30-13': 'Ese valor se aparta de la última oficial, o no hay ninguna con qué compararlo. Para autorizarlo, explicá por qué es correcto.',
   // CU-68 · el servidor reutiliza 06, 08, 09 y 10 en operaciones distintas: el texto cubre los dos sentidos.
   // AP-CU34-01 habla del plazo y también del precio: una suba sin aviso, o por encima de lo avisado, tampoco entra.
   'AP-CU34-01': 'Todavía no se cumple el preaviso de este tarifario, o cobra más que el que rige o que lo que se avisó. Si falta el plazo, esperá a que venza; si sube un precio, se avisa como incremento.',

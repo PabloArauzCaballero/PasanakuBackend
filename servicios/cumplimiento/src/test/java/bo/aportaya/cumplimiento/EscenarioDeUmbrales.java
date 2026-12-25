@@ -1,11 +1,13 @@
 package bo.aportaya.cumplimiento;
 
 import bo.aportaya.cumplimiento.aplicacion.EvaluarOperacionUif;
+import bo.aportaya.cumplimiento.aplicacion.MedirVentanasUif;
 import bo.aportaya.cumplimiento.aplicacion.PonerAlDiaOperacionesUif;
 import bo.aportaya.cumplimiento.aplicacion.RecibirOperacionUif;
 import bo.aportaya.cumplimiento.aplicacion.RecibirOperacionUif.AvisoDeOperacion;
 import bo.aportaya.cumplimiento.dominio.OperacionesDelLibro;
 import bo.aportaya.cumplimiento.infraestructura.CotizacionDelDolarRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.MedicionCorregidaRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.OperacionEvaluadaRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.OperacionRelevanteRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -93,8 +95,13 @@ abstract class EscenarioDeUmbrales extends BaseDeCumplimiento {
                 new OperacionEvaluadaRepositorio(),
                 new CotizacionDelDolarRepositorio(5),
                 new OperacionRelevanteRepositorio(),
-                pccCU,
-                rogCU,
+                new MedicionCorregidaRepositorio(),
+                new MedirVentanasUif(
+                        new OperacionEvaluadaRepositorio(),
+                        new OperacionRelevanteRepositorio(),
+                        new MedicionCorregidaRepositorio(),
+                        pccCU,
+                        rogCU),
                 Reloj.delSistema());
         recibir = new RecibirOperacionUif(datos, transaccion, libro, new OperacionEvaluadaRepositorio(), motor);
     }
@@ -127,6 +134,7 @@ abstract class EscenarioDeUmbrales extends BaseDeCumplimiento {
                 transaccion,
                 libro,
                 new OperacionEvaluadaRepositorio(),
+                new MedicionCorregidaRepositorio(),
                 motor,
                 Reloj.delSistema(),
                 Duration.ofMinutes(15),
