@@ -17,7 +17,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.client.RestClient;
 
 /**
  * CU-13 · el pago de una compra entregada contra la {@code tarifas} REAL ({@link TarifasReal}). Con dobles esto estaba en
@@ -42,7 +41,7 @@ class CU13ContraTarifasRealTest extends BaseDePagoAlAliado {
         pagoCU = pagoCon(
                 Reloj.delSistema(),
                 conRespaldo(new CotizadorPorHttp(
-                        RestClient.builder(),
+                        clienteEstricto(),
                         TarifasReal.url(),
                         TarifasReal.tarifario(dslFixtura, "COMPRA_A_ALIADO", "0.05"),
                         Duration.ofSeconds(5))));

@@ -64,6 +64,20 @@ abstract class BaseDePagoAlAliado extends BaseDeInversiones {
         pagoCU = pagoCon(Reloj.delSistema());
     }
 
+    /**
+     * El cliente HTTP con el JSON de produccion ({@code fail-on-unknown-properties: true}). El de {@code
+     * RestClient.builder()} a secas es permisivo y tapaba que la respuesta de tarifas no se podia leer.
+     */
+    static org.springframework.web.client.RestClient.Builder clienteEstricto() {
+        var json = new com.fasterxml.jackson.databind.ObjectMapper()
+                .findAndRegisterModules()
+                .enable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+        return org.springframework.web.client.RestClient.builder().messageConverters(convertidores -> {
+            convertidores.clear();
+            convertidores.add(new org.springframework.http.converter.json.MappingJackson2HttpMessageConverter(json));
+        });
+    }
+
     /** Lo que en produccion hace el respaldo de {@code @Retry} (los aspectos de Spring no estan aca): sin precio, vacio. */
     static CotizadorDeComision conRespaldo(CotizadorDeComision real) {
         return (hecho, ref, base, clave) -> {
