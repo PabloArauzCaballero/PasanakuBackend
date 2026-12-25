@@ -7,9 +7,9 @@
 
 | Rama | Commit | Qué trae | Revisión de R6 |
 |---|---|---|---|
-| `-h2` | 5aac5b99c | La base rechaza funciones incompatibles; identidad comprueba al dueño del control al arrancar | Enviada, en espera |
-| `-h6` (sobre #993) | f6a2fe65a | Contacto enmascarado, tope de búsquedas, avisos, permisos nuevos y control de rutas por rol | Enviada, en espera |
-| `-h5` | 156c9f8cc | Segunda persona para roles de riesgo alto, también en el alta | Enviada, en espera |
+| `-h2` | 5aac5b99c | La base rechaza funciones incompatibles; identidad comprueba al dueño del control al arrancar | **Aprobada** |
+| `-h6` (sobre #993) | f6a2fe65a | Contacto enmascarado, tope de búsquedas, avisos, permisos nuevos y control de rutas por rol | **Aprobada** |
+| `-h5` | 156c9f8cc | Segunda persona para roles de riesgo alto, también en el alta | **Aprobada** |
 | `-h9` | dd421336a | Quien aprueba ve quiénes reciben un permiso | Enviada, en espera |
 | `-h7` | 7a6298572 | Cuatro rutas de `organizador` piden permiso | Enviada, en espera |
 | `-h8` | 63108ab50 | Ocho rutas de `cumplimiento` piden permiso | Enviada, en espera |

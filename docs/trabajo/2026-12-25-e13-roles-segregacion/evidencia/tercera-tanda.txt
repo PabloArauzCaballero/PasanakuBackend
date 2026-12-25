@@ -26,3 +26,10 @@ Recorrido por rol (-h11): 96 pantallas, 35 roles, 113 casos
   nadie POST /erp/facturas-de-proveedor/{facturaId}/pagos
   nadie POST /publicidad/campanas
   rol 24 · lectura 13 · sin-pantalla 73
+
+Actualizar una base existente con `despliegue/aplicar-esquema.sh`, dos veces, comparada contra una nueva
+(columnas, restricciones, índices, disparadores, funciones y su dueño, políticas, permisos de tabla, concesiones y pares):
+  desde test e74ddb1b6 y desde dev, con su siembra → -h2: 0 y 0 diferencias · -h5: 0 y 0 diferencias
+
+Siembra por estructura (roles | permisos | concesiones | pares):
+  dev 51|84|278|6 · -h2 51|84|278|6 · -h6 y -h5 51|96|307|11. Ninguna concesión ni par de dev se pierde.
