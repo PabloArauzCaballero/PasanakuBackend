@@ -122,6 +122,7 @@ class AccesosDeIdentidadPorHttpTest {
             assertThat(contra(s, SERVICIO).buscar("p@ejemplo.bo").desenlace()).isEqualTo(Desenlace.RECHAZADO);
             assertThat(contra(s, SERVICIO).reenviar(USUARIO, SOCIO, "k").desenlace())
                     .isEqualTo(Desenlace.RECHAZADO);
+            assertThat(s.ruta.get()).isEqualTo("/usuarios-de-socio/" + USUARIO + "/reenvio?socioComercialId=" + SOCIO);
         }
         try (var s = new ServidorHttpDePrueba(500, "{}", 0)) {
             assertThat(contra(s, SERVICIO).buscar("p@ejemplo.bo").desenlace()).isEqualTo(Desenlace.NO_DISPONIBLE);

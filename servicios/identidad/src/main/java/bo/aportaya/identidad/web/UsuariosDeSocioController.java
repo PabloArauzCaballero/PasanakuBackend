@@ -7,7 +7,6 @@ import bo.aportaya.identidad.web.generado.UsuariosDeSocioApi;
 import bo.aportaya.identidad.web.generado.modelo.ConsultaDeTitulares;
 import bo.aportaya.identidad.web.generado.modelo.CorreoAComprobar;
 import bo.aportaya.identidad.web.generado.modelo.EntradaInvitacionDeSocio;
-import bo.aportaya.identidad.web.generado.modelo.EntradaReenvioDeSocio;
 import bo.aportaya.identidad.web.generado.modelo.PersonaParaSocio;
 import bo.aportaya.identidad.web.generado.modelo.SalidaInvitacionDeSocio;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -66,10 +65,9 @@ public class UsuariosDeSocioController implements UsuariosDeSocioApi {
     @Override
     @Permiso("SERVICIO_PUBLICIDAD")
     public ResponseEntity<SalidaInvitacionDeSocio> reenviarInvitacionDeSocio(
-            UUID usuarioId, UUID idempotencyKey, EntradaReenvioDeSocio entrada) {
-        UUID negocio = entrada == null ? null : entrada.getSocioComercialId();
+            UUID usuarioId, UUID idempotencyKey, UUID socioComercialId) {
         return invitaciones
-                .reenviar(idempotencyKey, usuarioId, negocio, sesion.actual())
+                .reenviar(idempotencyKey, usuarioId, socioComercialId, sesion.actual())
                 .map(i -> ResponseEntity.ok(salida(i)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

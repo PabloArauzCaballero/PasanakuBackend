@@ -112,6 +112,12 @@ class PersonasDeSocioControllerWebTest {
                         .header("Idempotency-Key", CLAVE)
                         .with(Sesiones.como("SERVICIO_PUBLICIDAD")))
                 .andExpect(status().isNotFound());
+        UUID negocio = UUID.randomUUID();
+        mvc.perform(post("/usuarios-de-socio/" + USUARIO + "/reenvio")
+                .param("socioComercialId", negocio.toString())
+                .header("Idempotency-Key", CLAVE)
+                .with(Sesiones.como("SERVICIO_PUBLICIDAD")));
+        org.mockito.Mockito.verify(invitaciones).reenviar(any(), eq(USUARIO), eq(negocio), any());
         mvc.perform(post("/usuarios-de-socio/" + USUARIO + "/reenvio").header("Idempotency-Key", CLAVE))
                 .andExpect(status().isUnauthorized());
     }

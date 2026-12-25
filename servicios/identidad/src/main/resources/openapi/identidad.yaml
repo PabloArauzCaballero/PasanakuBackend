@@ -2580,11 +2580,7 @@ paths:
       parameters:
         - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
         - $ref: '#/components/parameters/ClaveIdempotencia'
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaReenvioDeSocio' }
+        - { name: socioComercialId, in: query, required: false, schema: { type: string, format: uuid }, description: 'El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.32.0)' }
       responses:
         '200':
           description: Reenviada (o la misma si se repite la clave)
@@ -4141,11 +4137,6 @@ components:
         socioComercialId: { type: string, format: uuid, description: Solo para el texto del correo y la auditoria; el vinculo vive en publicidad }
         telefono: { type: [string, 'null'], pattern: '^\+[1-9]\d{7,14}$', description: Solo si el correo no tiene cuenta }
         fechaNacimiento: { type: [string, 'null'], format: date }
-    EntradaReenvioDeSocio:
-      type: object
-      additionalProperties: false
-      properties:
-        socioComercialId: { type: string, format: uuid, description: 'El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.32.0)' }
     PersonaParaSocio:
       type: object
       additionalProperties: false

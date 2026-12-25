@@ -7226,10 +7226,6 @@
         "method": "POST",
         "header": [
           {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
             "key": "Idempotency-Key",
             "value": "{{$guid}}",
             "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
@@ -7255,18 +7251,17 @@
               "value": "{{usuarioId}}",
               "description": "Identificador; se encadena desde una peticion anterior."
             }
+          ],
+          "query": [
+            {
+              "key": "socioComercialId",
+              "value": "{{socioComercialId}}",
+              "description": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.32.0)",
+              "disabled": true
+            }
           ]
         },
-        "description": "## [CONTRATO · SOLO SERVICIO] Emite un enlace nuevo e invalida el anterior\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `reenviarInvitacionDeSocio` |\n| **Ruta** | `POST /api/v1/usuarios-de-socio/{usuarioId}/reenvio` |\n| **Permiso** | `SERVICIO_PUBLICIDAD` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU145-06` | Solo servicio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"socioComercialId\": \"{{socioComercialId}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
+        "description": "## [CONTRATO · SOLO SERVICIO] Emite un enlace nuevo e invalida el anterior\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `reenviarInvitacionDeSocio` |\n| **Ruta** | `POST /api/v1/usuarios-de-socio/{usuarioId}/reenvio` |\n| **Permiso** | `SERVICIO_PUBLICIDAD` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU145-06` | Solo servicio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
