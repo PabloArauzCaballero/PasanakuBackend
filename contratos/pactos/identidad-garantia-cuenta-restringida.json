@@ -27,7 +27,7 @@
   "desde": "2026-12-28T14:00:00.123456Z"
  },
  "garantias": [
-  "identidad lo publica en la misma transaccion que cambia la cuenta (outbox) y lo repite al arrancar y cada dia",
+  "identidad lo publica en la misma transaccion que cambia la cuenta (outbox) y lo repite al arrancar y cada dia, tambien COMPLETO en las cuentas que volvieron en los ultimos 7 dias",
   "puede llegar repetido o desordenado: vale el de desde mas nuevo"
  ]
 }
