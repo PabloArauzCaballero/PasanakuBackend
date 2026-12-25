@@ -14,6 +14,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.plataforma.pruebas.EfectoDeReclamosDeEnsayo;
 import bo.aportaya.plataforma.pruebas.EfectoDeReclamosDeEnsayo.Caso;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
@@ -75,7 +76,7 @@ class CU27ReclamoEnCursoTest extends BaseDeGarantia {
                         "Vencido y sin pago",
                         null,
                         null),
-                gestor));
+                ComoElServicio.operador(gestor)));
         fixturaDeDeudor.cubiertoPorElFondo(expediente.expedienteId(), "800.00", gestor.usuarioId(), true);
         return new Caso27(usuario, expediente.expedienteId(), gestor);
     }
@@ -101,11 +102,11 @@ class CU27ReclamoEnCursoTest extends BaseDeGarantia {
 
     /** Lo que hace el controlador: preguntar FUERA de la transaccion y recien despues escribir. */
     private void restringir(ReclamosEnCurso guardia, Caso27 c) {
-        guardia.exigirQueNoFrene(c.expedienteId(), 27, c.gestor());
+        guardia.exigirQueNoFrene(c.expedienteId(), 27, ComoElServicio.operador(c.gestor()));
         transaccion.execute(t -> restriccionCU.restringir(
                 new EntradaRestriccion(
                         c.expedienteId(), "LIMITADO", "Deuda de Bs 800 sin regularizar", Optional.empty()),
-                c.gestor()));
+                ComoElServicio.operador(c.gestor())));
     }
 
     private int restriccionesDe(UUID usuario) {

@@ -102,17 +102,19 @@ public class CU125LiquidarRescate {
     /** Consulta al aliado por la referencia y avanza: liquida, rechaza o deja pendiente. */
     public VistaRescate sincronizar(UUID rescateId, ContextoSesion ctx) {
         Rescate r = propio(rescateId, ctx);
+        // Validada la propiedad, el avance se escribe como sistema (ADR-093).
+        ContextoSesion sistema = ctx.comoSistema();
         if (EN_CURSO.contains(r.estado())) {
             try {
                 Optional<OperacionDelAliado> op = aliado.consultar(rescateId);
                 if (op.isPresent()) {
-                    resolver(r, op.get(), ctx);
+                    resolver(r, op.get(), sistema);
                 } else {
-                    reenviar(r, ctx);
+                    reenviar(r, sistema);
                 }
             } catch (AliadoNoDisponible noSeSabe) {
                 tx.en(() -> datos.conContexto(
-                        ctx,
+                        sistema,
                         dsl -> rescates.pasar(
                                 dsl,
                                 rescateId,
@@ -125,7 +127,7 @@ public class CU125LiquidarRescate {
                                 ahora())));
             }
         }
-        acreditar(rescateId, ctx);
+        acreditar(rescateId, sistema);
         return ver(rescateId, ctx);
     }
 

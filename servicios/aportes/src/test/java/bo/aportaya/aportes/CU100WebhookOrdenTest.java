@@ -40,7 +40,7 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
     @AfterEach
     void limpiar() {
         // El aviso es append-only (R-BIL-36): fixtura.limpiar() lo borra con la barrera de prueba abierta.
-        dsl.execute("DELETE FROM aportes.orden_cobro");
+        dslFixtura.execute("DELETE FROM aportes.orden_cobro");
         fixtura.limpiar();
     }
 
@@ -113,7 +113,7 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
                         "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado'  AND agregado_id = ?",
                         obligacionDeLaOrden))
                 .isEqualTo(1);
-        var aviso = dsl.fetchOne(
+        var aviso = dslFixtura.fetchOne(
                 "SELECT payload->>'usuarioId', payload->>'moneda', payload->>'canal' FROM aportes.evento_dominio  WHERE tipo = 'aportes.aporte_cobrado' AND agregado_id = ?",
                 obligacionDeLaOrden);
         assertThat(aviso.get(0, String.class)).isEqualTo(pagador.toString());
@@ -122,7 +122,8 @@ class CU100WebhookOrdenTest extends BaseDeAportes {
         // Caida del consumidor (regla 65, doble: ningun consumidor corre en esta prueba): el aviso queda PENDIENTE en
         // el
         // outbox, no se pierde, y el cobro ya esta registrado.
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT publicado_en IS NULL FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado'  AND agregado_id = ?",
                                 obligacionDeLaOrden)
                         .get(0, Boolean.class))

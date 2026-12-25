@@ -31,7 +31,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.Instant;
@@ -43,7 +43,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 
 /**
@@ -64,6 +63,7 @@ public abstract class BaseDeInversiones {
     protected static DSLContext dslFixtura;
     protected static Datos datos;
     protected static Transaccionar tx;
+    protected static Transaccionar txDelDueno;
     protected static CatalogoRepositorio catalogo;
     protected static OrdenRepositorio ordenes;
     protected static PosicionRepositorio posiciones;
@@ -99,11 +99,11 @@ public abstract class BaseDeInversiones {
 
     @BeforeEach
     void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_inversiones");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        DataSource dueno = ComoElServicio.dueno();
+        dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
+        txDelDueno = new Transaccionar(new DataSourceTransactionManager(dueno));
         var gestor = new DataSourceTransactionManager(fuente);
         datos = new Datos(dsl);
         tx = new Transaccionar(gestor);
@@ -258,8 +258,8 @@ public abstract class BaseDeInversiones {
     /** Devuelve el mensaje con que la BASE rechaza la sentencia, o vacio si la acepto (y la deshace). */
     protected String rechazaLaBase(String sql, Object... parametros) {
         try {
-            tx.en(() -> {
-                dsl.execute(sql, parametros);
+            txDelDueno.en(() -> {
+                dslFixtura.execute(sql, parametros);
                 throw new Deshacer();
             });
             return "";

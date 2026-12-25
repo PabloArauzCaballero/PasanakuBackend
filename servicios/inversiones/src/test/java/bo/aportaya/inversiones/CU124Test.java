@@ -98,7 +98,7 @@ class CU124Test extends BaseDeRescates {
 
         // A nivel base: dos rescates VENCIMIENTO vigentes del mismo deposito no pueden coexistir.
         tx.en(() -> datos.conContexto(
-                ctx,
+                ctx.comoSistema(),
                 d -> rescates.crear(
                         d,
                         posicion,
@@ -110,7 +110,7 @@ class CU124Test extends BaseDeRescates {
                         null,
                         java.time.OffsetDateTime.now())));
         assertThatThrownBy(() -> tx.en(() -> datos.conContexto(
-                        ctx,
+                        ctx.comoSistema(),
                         d -> rescates.crear(
                                 d,
                                 posicion,

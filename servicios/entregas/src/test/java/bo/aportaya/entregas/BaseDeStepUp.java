@@ -145,7 +145,8 @@ abstract class BaseDeStepUp extends BaseDeEntregas {
     }
 
     protected String estadoDe(UUID entregaId) {
-        return dsl.fetchValue("SELECT estado FROM entregas.entrega_fondo WHERE id = ?", entregaId)
+        return dslFixtura
+                .fetchValue("SELECT estado FROM entregas.entrega_fondo WHERE id = ?", entregaId)
                 .toString();
     }
 
