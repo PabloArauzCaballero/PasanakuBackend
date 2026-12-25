@@ -23,7 +23,7 @@
 | H1.S1.M2 | Mensaje vencido de verdad | el original ya no está en Kafka y el reenviado sí, con las mismas cabeceras | ídem → verde | HECHO |
 | H1.S1.M3 | Cortada a la mitad y repetida | sigue donde quedó; no falta ninguno | ídem → verde | HECHO |
 | H1.S1.M4 | Solo los oyentes de asientos leen esos temas | ningún otro oyente del repositorio | `AtrasadosContratoTest` → verde | HECHO |
-| H1.S1.M5 | De punta a punta en nucleo | un asiento por hecho; el ya asentado no se repite | `CU24AtrasadosKafkaTest` → verde | HECHO |
+| H1.S1.M5 | De punta a punta en nucleo | un asiento por hecho; el ya asentado no se repite | `CUAtrasadosKafkaTest` → verde | HECHO |
 
 ### H1.S2 — Rastro y procedimiento
 **CA:** queda quién, por qué, cuántos y hasta dónde llegó. **DoD:** esquema y runbook. **Estado:** HECHO

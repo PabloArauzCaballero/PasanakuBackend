@@ -36,7 +36,7 @@ import org.springframework.test.context.DynamicPropertySource;
         })
 @ActiveProfiles("test")
 @DirtiesContext
-class CU24AtrasadosKafkaTest extends BaseDeCU24 {
+class CUAtrasadosKafkaTest extends BaseDeCU24 {
 
     private static final String TIPO = "tarifas.comision_devengada";
     private static final String MOTIVO = "el consumo estuvo apagado diez dias";
@@ -90,8 +90,11 @@ class CU24AtrasadosKafkaTest extends BaseDeCU24 {
                 """
                         .formatted(devengo, porCobrar, ingreso);
         dsl.execute(
-                "INSERT INTO tarifas.evento_dominio (id, tipo, agregado, agregado_id, payload, correlation_id, ocurrido_en,"
-                        + " estado, publicado_en) VALUES (?, ?, 'devengo', ?, ?::jsonb, gen_random_uuid(), ?::timestamptz, 'PUBLICADO', now())",
+                """
+                INSERT INTO tarifas.evento_dominio (id, tipo, agregado, agregado_id, payload, correlation_id, ocurrido_en,
+                                                    estado, publicado_en)
+                VALUES (?, ?, 'devengo', ?, ?::jsonb, gen_random_uuid(), ?::timestamptz, 'PUBLICADO', now())
+                """,
                 evento,
                 TIPO,
                 devengo,
@@ -147,8 +150,12 @@ class CU24AtrasadosKafkaTest extends BaseDeCU24 {
         assertThat(cuenta("SELECT count(*) FROM nucleo_financiero.evento_consumido WHERE id_evento = ?", evento))
                 .isEqualTo(1);
         var suma = dsl.fetchOne(
-                "SELECT sum(m.debe)::text, sum(m.haber)::text FROM nucleo_financiero.movimiento_contable m"
-                        + " JOIN nucleo_financiero.asiento_contable a ON a.id = m.asiento_id WHERE a.origen_id = ?",
+                """
+                SELECT sum(m.debe)::text, sum(m.haber)::text
+                  FROM nucleo_financiero.movimiento_contable m
+                  JOIN nucleo_financiero.asiento_contable a ON a.id = m.asiento_id
+                 WHERE a.origen_id = ?
+                """,
                 devengo);
         assertThat(suma.get(0)).isEqualTo("10.00").isEqualTo(suma.get(1));
         assertThat(dsl.fetchCount(DSL.table("tarifas.corrida_de_atrasados"))).isEqualTo(2);

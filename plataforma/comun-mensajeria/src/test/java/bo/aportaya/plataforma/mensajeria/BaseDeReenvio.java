@@ -93,9 +93,12 @@ abstract class BaseDeReenvio {
     protected UUID publicado(String tipo, int minuto) {
         UUID id = UUID.randomUUID();
         dsl.execute(
-                "INSERT INTO {0} (id, tipo, agregado, agregado_id, payload, metadatos, correlation_id, causation_id,"
-                        + " ocurrido_en, estado, publicado_en) VALUES ({1}, {2}, 'devengo', gen_random_uuid(),"
-                        + " jsonb_build_object('n', {3}), '{}', gen_random_uuid(), gen_random_uuid(), {4}, 'PUBLICADO', now())",
+                """
+                INSERT INTO {0} (id, tipo, agregado, agregado_id, payload, metadatos, correlation_id, causation_id,
+                                 ocurrido_en, estado, publicado_en)
+                VALUES ({1}, {2}, 'devengo', gen_random_uuid(), jsonb_build_object('n', {3}), '{}', gen_random_uuid(),
+                        gen_random_uuid(), {4}, 'PUBLICADO', now())
+                """,
                 EVENTOS, DSL.val(id), DSL.val(tipo), DSL.val(minuto), DSL.val(desde.plusMinutes(minuto)));
         return id;
     }

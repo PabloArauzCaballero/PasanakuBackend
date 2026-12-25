@@ -87,9 +87,12 @@ class ReenvioCortadoRepositorioTest extends BaseDeReenvio {
     @DisplayName("mas de una pagina: salen todos, en orden y sin repetir, aunque compartan la hora")
     void variasPaginas() {
         dsl.execute(
-                "INSERT INTO {0} (tipo, agregado, agregado_id, payload, correlation_id, ocurrido_en, estado)"
-                        + " SELECT {1}, 'devengo', gen_random_uuid(), '{}', gen_random_uuid(),"
-                        + " {2} + (i / 7) * interval '1 second', 'PUBLICADO' FROM generate_series(1, 1203) i",
+                """
+                INSERT INTO {0} (tipo, agregado, agregado_id, payload, correlation_id, ocurrido_en, estado)
+                SELECT {1}, 'devengo', gen_random_uuid(), '{}', gen_random_uuid(), {2} + (i / 7) * interval '1 second',
+                       'PUBLICADO'
+                  FROM generate_series(1, 1203) i
+                """,
                 EVENTOS, DSL.val(TIPO), DSL.val(desde));
         var ids = dsl.fetch("SELECT id FROM {0} ORDER BY ocurrido_en, id", EVENTOS)
                 .getValues(0, UUID.class);
