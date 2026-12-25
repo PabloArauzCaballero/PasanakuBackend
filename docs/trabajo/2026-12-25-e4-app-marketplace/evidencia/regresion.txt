@@ -69,3 +69,9 @@ La primera corrida dio 1 rojo (TEST_BUG): la prueba nueva pasaba el error crudo 
 == Parte 2, con E2 3bc34ef61 y dev b95f22c96 integrados (2026-12-25) ==
 lint TODO OK · analyze 0 · front +1938 · goldens +492 · a11y +32 · conversaciones y rediseno +288 · diseno_flutter +538: PASS
 Capturas miradas: compra-en-duda y compra-procesando, en teléfono y tableta, claro y oscuro, y 320 px con letra al doble.
+
+== Parte 2 sobre el tramo completo de #1120 (319bbf1a0), que trae #977 (2026-12-25) ==
+app: front +2321 · goldens +492 · a11y +32 · analyze 0: PASS
+diseno_flutter +466 y a11y +16 · backoffice 1879 y a11y 108 · portal 156 · web 129, builds y E2E de web: PASS
+nucleo-financiero CU13CompraConfirmadaTest 4 pruebas, 0 fallas: sin confirmar, AP-CU13-12
+test_generar_compose.py: COMPRA_EXIGIR_SEGUNDO_FACTOR es true por omision en local y en Coolify
