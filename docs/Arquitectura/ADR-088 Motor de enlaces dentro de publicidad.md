@@ -23,16 +23,19 @@ credencial que da acceso, y el QR de cobro mueve dinero. Un enlace para comparti
 1. **Es un módulo de `publicidad`** (`bo.aportaya.publicidad.enlaces`, prefijo `/enlaces`), no un servicio. No cumple
    ninguna razón de la regla 98.7: lo opera la misma gente que las campañas, es material de promoción, no tiene otra
    cadencia y no mueve dinero ni guarda datos de personas.
-2. **El QR lleva un código al azar, no el destino.** 58 bits: no se recorre en serie, y la ruta pública tiene corte por
-   tasa. El código no cambia nunca (R-ENL-01).
+2. **El QR lleva un código al azar, no el destino.** 58 bits: no se recorre en serie. El código no cambia nunca (R-ENL-01).
 3. **Ningún destino se publica sin control.** Solo https a un dominio público. Un dominio exacto de
    `ENLACES_DOMINIOS_PERMITIDOS` se publica en el acto; cualquier otro lo aprueba otra persona (R-ENL-03), y mientras
    tanto sigue el destino anterior. La ruta pública recibe un código y nunca una dirección.
-4. **302 con `no-store`, nunca 301.** Un navegador que guarda la redirección seguiría yendo al destino viejo.
-5. **Compartir y escanear usan caminos distintos**, `/e/` y `/q/`: así se separan sin seguir a nadie.
-6. **El dominio es `ENLACES_URL_BASE`.** Vacía, no hay dirección ni QR: imprimir con un dominio provisorio es un error
+4. **La ruta pública usa el corte general de Kong, 100 por segundo y por IP**, no el de 10 de las rutas de ingreso y
+   dinero: en un evento, cientos de teléfonos salen por la misma IP del operador móvil. Y 100 no ayuda a adivinar: con
+   mil enlaces vivos, a ese ritmo se acierta uno cada 115.000 años en promedio. Quien recibe el corte ve una página que
+   le pide probar de nuevo.
+5. **302 con `no-store`, nunca 301.** Un navegador que guarda la redirección seguiría yendo al destino viejo.
+6. **Compartir y escanear usan caminos distintos**, `/e/` y `/q/`: así se separan sin seguir a nadie.
+7. **El dominio es `ENLACES_URL_BASE`.** Vacía, no hay dirección ni QR: imprimir con un dominio provisorio es un error
    que no se corrige después. Conviene decidirla antes de imprimir, porque cambiarla rompe lo impreso.
-7. **El QR para imprimir se distingue del de cobro**: marco, título y «No sirve para pagar». La app no lo acepta como pago.
+8. **El QR para imprimir se distingue del de cobro**: marco, título y «No sirve para pagar». La app no lo acepta como pago.
 
 ## Motivo
 
@@ -54,6 +57,9 @@ servidor y que el público mande solo un identificador.
 ## Consecuencias
 
 - `publicidad` es nivel N3, lo primero que se apaga en degradación: mientras esté apagado, los QR impresos no abren.
+- **Condición para sumar un dominio a la lista:** que ese sitio no tenga una redirección abierta propia
+  (`…/?ir=https://otro`). Si la tiene, nuestro enlace llevaría a cualquier lado sin que nadie lo mire, y desde acá no se
+  puede detectar. Lo revisa quien administra la configuración.
 - La lista permitida vive en la configuración. Sacar un dominio frena los cambios nuevos, no lo ya publicado: eso se pausa.
 - Quien tiene los dos permisos igual no puede aprobar lo que propuso: se compara la persona, en el servicio y en la base.
 

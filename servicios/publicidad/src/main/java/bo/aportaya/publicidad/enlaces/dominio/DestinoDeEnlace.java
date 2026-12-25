@@ -2,6 +2,9 @@ package bo.aportaya.publicidad.enlaces.dominio;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -18,6 +21,9 @@ public record DestinoDeEnlace(String url, String anfitrion) {
     public static final int LARGO_MAXIMO = 2048;
 
     private static final int PUERTO_HTTPS = 443;
+    /** Cuantas capas de codificacion se deshacen: un proxy delante de otro puede sacar mas de una. */
+    private static final int DECODIFICACIONES = 3;
+
     private static final Pattern ANFITRION =
             Pattern.compile("(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})");
     private static final Pattern DE_RED_INTERNA =
@@ -82,6 +88,34 @@ public record DestinoDeEnlace(String url, String anfitrion) {
             throw new NoAdmitido(Razon.DOMINIO_NO_PUBLICO);
         }
         return new DestinoDeEnlace(armar(anfitrion, uri), anfitrion);
+    }
+
+    /**
+     * El camino como lo va a entender el servidor que lo reciba: sin codificar, sin barras repetidas y con los puntos ya
+     * resueltos. Comparar el texto crudo deja pasar {@code /%65/x}, {@code //e/x} o {@code /a/../e/x}.
+     */
+    public String caminoNormalizado() {
+        String camino = URI.create(url).getRawPath();
+        for (int i = 0; i < DECODIFICACIONES && camino.indexOf('%') >= 0; i++) {
+            camino = decodificar(camino);
+        }
+        var partes = new ArrayDeque<String>();
+        for (String parte : camino.split("/")) {
+            if ("..".equals(parte)) {
+                partes.pollLast();
+            } else if (!parte.isEmpty() && !".".equals(parte)) {
+                partes.addLast(parte);
+            }
+        }
+        return "/" + String.join("/", partes);
+    }
+
+    private static String decodificar(String camino) {
+        try {
+            return URLDecoder.decode(camino.replace("+", "%2B"), StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException codificacionRota) {
+            return camino.replace("%", "");
+        }
     }
 
     /** Un nombre de dominio publico: ni una IP, ni una maquina de la red interna. */

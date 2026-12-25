@@ -74123,7 +74123,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "Ubicación: path",
-          "descripcion": "Parámetro codigo"
+          "descripcion": "Sin limite de forma a proposito: uno mal escrito recibe la misma pagina 404"
         }
       ]
     },

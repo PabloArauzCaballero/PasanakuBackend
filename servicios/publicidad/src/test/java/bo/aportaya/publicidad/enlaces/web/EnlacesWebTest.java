@@ -129,6 +129,15 @@ class EnlacesWebTest {
     }
 
     @Test
+    @DisplayName("publica: un codigo larguisimo recibe la misma pagina, no un error de la API")
+    void codigoLarguisimo() throws Exception {
+        when(abrir.destinoDe(any(), any())).thenReturn(Optional.empty());
+        mvc.perform(get("/enlaces/ir/{c}", "a".repeat(500)))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML));
+    }
+
+    @Test
     @DisplayName("ver: la situacion sale de la fecha y dice si la propuesta es de quien mira")
     void ver() throws Exception {
         when(consultas.uno(eq(ID), any())).thenReturn(enlace(Sesiones.USUARIO));

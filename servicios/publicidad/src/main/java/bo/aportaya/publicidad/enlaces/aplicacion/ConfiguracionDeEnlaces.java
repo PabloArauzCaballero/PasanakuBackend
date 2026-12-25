@@ -37,10 +37,17 @@ public class ConfiguracionDeEnlaces {
         return permitidos.contains(destino.anfitrion());
     }
 
-    /** Si el destino es otro enlace corto nuestro: seria una cadena, y un enlace a si mismo no termina nunca. */
+    /**
+     * Si el destino es otro enlace corto nuestro: seria una cadena, y un enlace a si mismo no termina nunca. En el dominio
+     * de los enlaces, por sus dos caminos; en cualquier otro, por el de la API, al que llega todo dominio nuestro. No se
+     * cierra el dominio entero porque puede ser el mismo de la app web.
+     */
     public boolean esUnEnlaceCorto(DestinoDeEnlace destino) {
-        return !base.isEmpty()
-                && (destino.url().startsWith(base + "/e/") || destino.url().startsWith(base + "/q/"));
+        String camino = destino.caminoNormalizado().toLowerCase(Locale.ROOT);
+        boolean enElDominio = !base.isEmpty()
+                && destino.anfitrion().equals(URI.create(base).getHost())
+                && (camino.startsWith("/e/") || camino.startsWith("/q/"));
+        return enElDominio || camino.contains("/enlaces/ir/");
     }
 
     public Optional<String> urlCorta(String codigo) {

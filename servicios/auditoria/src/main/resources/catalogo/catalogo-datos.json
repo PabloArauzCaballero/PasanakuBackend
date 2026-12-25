@@ -84068,13 +84068,7 @@
     "secretos": 0,
     "derivados": 0
    },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-185",
-     "titulo": "Crear y administrar un enlace corto con su QR",
-     "endpoints": []
-    }
-   ]
+   "operaciones": []
   },
   {
    "tabla": "espacio_publicitario",
@@ -85106,13 +85100,7 @@
     "secretos": 0,
     "derivados": 0
    },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-185",
-     "titulo": "Crear y administrar un enlace corto con su QR",
-     "endpoints": []
-    }
-   ]
+   "operaciones": []
   },
   {
    "tabla": "importacion_catalogo",
@@ -85945,13 +85933,7 @@
     "secretos": 0,
     "derivados": 0
    },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-185",
-     "titulo": "Crear y administrar un enlace corto con su QR",
-     "endpoints": []
-    }
-   ]
+   "operaciones": []
   },
   {
    "tabla": "publicacion_comercial",

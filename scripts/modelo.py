@@ -451,8 +451,6 @@ RUTAS_SENSIBLES = {
     "kyc":               ["/usuarios/{usuarioId}/documentos", "/usuarios/{usuarioId}/documento/fecha-expiracion",
                           "/usuarios/{usuarioId}/verificacion", "/usuarios/{usuarioId}/titularidad/verificacion",
                           "/usuarios/verificaciones/correo/{verificacionId}/borrador"],
-    # CU-185: la redireccion no tiene sesion. La tasa frena a quien prueba codigos en serie.
-    "publicidad":        ["/enlaces/ir"],
     # L6 (2026-12-12): los dos receptores firmados de /plataforma no tienen sesion; los corta la tasa ademas de la firma.
     "auditoria":         ["/plataforma/despliegues/registros", "/plataforma/respaldos/registros"],
 }

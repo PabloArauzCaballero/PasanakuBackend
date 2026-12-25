@@ -9940,8 +9940,6 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 - `creado_en`: cuándo se creó.
 - `actualizado_en`: cuándo cambió por última vez.
 
-**Casos de uso que la nombran.** CU-185 Crear y administrar un enlace corto con su QR
-
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `historial_enlace`, `propuesta_destino_enlace`. Reglas nombradas: `ck_enlace_corto_codigo`, `ck_enlace_corto_destino`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
@@ -10130,8 +10128,6 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 - `hecho_por`: quién lo hizo.
 - `hecho_en`: cuándo.
 
-**Casos de uso que la nombran.** CU-185 Crear y administrar un enlace corto con su QR
-
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `enlace_corto`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
@@ -10254,8 +10250,6 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 - `resuelta_por`: quién decidió; nunca la misma persona que lo pidió.
 - `resuelta_en`: cuándo se decidió.
 - `motivo_decision`: por qué se rechazó, o el comentario de quien aprobó.
-
-**Casos de uso que la nombran.** CU-185 Crear y administrar un enlace corto con su QR
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `enlace_corto`. Reglas nombradas: `ck_propuesta_destino_enlace_https`, `ck_propuesta_destino_enlace_cuatro_ojos`, `ck_propuesta_destino_enlace_rechazo`, `uq_propuesta_destino_enlace_pendiente`.
 

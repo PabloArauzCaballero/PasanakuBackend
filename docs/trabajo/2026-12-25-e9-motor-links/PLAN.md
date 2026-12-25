@@ -29,39 +29,40 @@
 ## H1 — Enlace corto con su QR (CU-185, ADR-088)
 **CA:** Dado un operador, cuando crea un enlace, le cambia el destino o lo pausa, entonces el mismo código lleva al destino vigente aprobado y queda quién hizo cada cambio.
 **DoD:** pruebas de `publicidad` en verde con el rol `svc_publicidad` · recorrido con servicio y base reales · capturas en tres anchos y dos temas · verificadores de la bóveda.
-**Estado:** EN CURSO
+**Estado:** HECHO (falta la revisión de R2 sobre el commit final)
 
 ### H1.S1 — Modelo, reglas y contrato
-**CA:** la base rechaza lo prohibido aunque el servicio falle. **DoD:** `sql/aplicar.sql` dos veces y generadores sin diferencia. **Estado:** TODO
+**CA:** la base rechaza lo prohibido aunque el servicio falle. **DoD:** `sql/aplicar.sql` dos veces y generadores sin diferencia. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | ADR-088 y CU-185 | dueño justificado sin servicio nuevo | `verificar_boveda.py` → sin errores | TODO |
-| H1.S1.M2 | Tablas y reglas R-ENL | aplicar dos veces termina en 0 | `psql -f sql/aplicar.sql` ×2 → EXIT 0 | TODO |
-| H1.S1.M3 | Permisos `ENLACES_*` en semillas | segunda corrida no inserta | `sembrar.sql` ×2 → mismos conteos | TODO |
-| H1.S1.M4 | Contrato `/enlaces` | genera servidor y clientes | `./gradlew :servicios:publicidad:compileJava` → 0 | TODO |
+| H1.S1.M1 | ADR-088 y CU-185 | dueño justificado sin servicio nuevo | `verificar_boveda.py` → sin errores | HECHO |
+| H1.S1.M2 | Tablas y reglas R-ENL | aplicar dos veces termina en 0 | `psql -f sql/aplicar.sql` ×2 → EXIT 0 | HECHO |
+| H1.S1.M3 | Permisos `ENLACES_*` en semillas | segunda corrida no inserta | `sembrar.sql` ×2 → mismos conteos | HECHO |
+| H1.S1.M4 | Contrato `/enlaces` | genera servidor y clientes | `./gradlew :servicios:publicidad:compileJava` → 0 | HECHO |
 
 ### H1.S2 — Servicio
-**CA:** ningún destino no permitido se publica sin una segunda persona. **DoD:** pruebas unitarias, web e integración. **Estado:** TODO
+**CA:** ningún destino no permitido se publica sin una segunda persona. **DoD:** pruebas unitarias, web e integración. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Validación del destino | rechaza http, IP, credenciales, puerto, barra invertida, host parecido | `:publicidad:test --tests '*DestinoDeEnlace*'` | TODO |
-| H1.S2.M2 | Crear, editar, pausar, historial | cada cambio deja una fila de historial | `integrationTest --tests '*CU185*'` | TODO |
-| H1.S2.M3 | Aprobación por otra persona | quien propone recibe 422; dos decisiones a la vez, una gana | `integrationTest --tests '*CU185*'` | TODO |
-| H1.S2.M4 | Ruta pública de redirección | 302 sin caché; pausado, vencido e inexistente responden igual | `webTest --tests '*Enlaces*'` | TODO |
-| H1.S2.M5 | Matriz de autorización negativa | 401 y 403 por operación | `webTest --tests '*Enlaces*'` | TODO |
-| H1.S2.M6 | Rol real de base | todo con `svc_publicidad`; no edita ni borra historial | `integrationTest --tests '*RolReal*'` | TODO |
+| H1.S2.M1 | Validación del destino | rechaza http, IP, credenciales, puerto, barra invertida, host parecido | `:publicidad:test --tests '*DestinoDeEnlace*'` | HECHO |
+| H1.S2.M2 | Crear, editar, pausar, historial | cada cambio deja una fila de historial | `integrationTest --tests '*CU185*'` | HECHO |
+| H1.S2.M3 | Aprobación por otra persona | quien propone recibe 422; dos decisiones a la vez, una gana | `integrationTest --tests '*CU185*'` | HECHO |
+| H1.S2.M4 | Ruta pública de redirección | 302 sin caché; pausado, vencido e inexistente responden igual | `webTest --tests '*Enlaces*'` | HECHO |
+| H1.S2.M5 | Matriz de autorización negativa | 401 y 403 por operación | `webTest --tests '*Enlaces*'` | HECHO |
+| H1.S2.M6 | Rol real de base | todo con `svc_publicidad`; no edita ni borra historial | `integrationTest --tests '*RolReal*'` | HECHO |
 
 ### H1.S3 — Entrada pública y backoffice
-**CA:** se maneja entero desde pantalla. **DoD:** pruebas de componente, axe y capturas miradas. **Estado:** TODO
+**CA:** se maneja entero desde pantalla. **DoD:** pruebas de componente, axe y capturas miradas. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Kong: ruta pública con corte por tasa | la ruta existe sin `jwt` y con límite | `generar_gateway.py --verificar` y sus pruebas | TODO |
-| H1.S3.M2 | nginx: `/e/` y `/q/` | redirige pasando por el gateway | `curl` contra nginx real con doble del gateway | TODO |
-| H1.S3.M3 | Lista y alta | cuatro estados y errores por campo | `ng test` de `rutas/enlaces` | TODO |
-| H1.S3.M4 | Ficha: destino, pausa, vencimiento, aprobación, historial | cada acción pide lo que exige el contrato | `ng test` de `rutas/enlaces` | TODO |
-| H1.S3.M5 | QR descargable, distinto del de pago | lleva «No sirve para pagar» y abre la URL corta | prueba + captura | TODO |
-| H1.S3.M6 | Prueba visual | tres anchos, dos temas, sin desborde | capturas en artifact | TODO |
-| H1.S3.M7 | Recorrido real | crear → aprobar → abrir → cambiar destino → abrir | servicio y base reales, salida pegada | TODO |
+| H1.S3.M1 | Kong: ruta pública con corte por tasa | la ruta existe sin `jwt` y con límite | `generar_gateway.py --verificar` y sus pruebas | HECHO |
+| H1.S3.M2 | nginx: `/e/` y `/q/` | redirige pasando por el gateway | `curl` contra nginx real con doble del gateway | HECHO |
+| H1.S3.M3 | Lista y alta | cuatro estados y errores por campo | `ng test` de `rutas/enlaces` | HECHO |
+| H1.S3.M4 | Ficha: destino, pausa, vencimiento, aprobación, historial | cada acción pide lo que exige el contrato | `ng test` de `rutas/enlaces` | HECHO |
+| H1.S3.M5 | QR descargable, distinto del de pago | lleva «No sirve para pagar» y abre la URL corta | prueba + captura | HECHO |
+| H1.S3.M6 | Prueba visual | tres anchos, dos temas, sin desborde | `e2e/visual-enlaces.e2e.ts` → 4 de 4, 36 capturas miradas; en CI quedan como artifact | HECHO |
+| H1.S3.M8 | Observaciones de la revisión adelantada de R2 (agregada) | cadenas, HEAD, corte por tasa y código largo resueltos | `evidencia/h1-recorrido-real.txt` filas 11 a 14 | HECHO |
+| H1.S3.M7 | Recorrido real | crear → aprobar → abrir → cambiar destino → abrir | servicio y base reales, salida pegada | HECHO |
 
 ## H2 — Página de enlaces por bloques (CU-186, ADR-089)
 **CA:** Dado un borrador, cuando se publica y después se restaura una versión anterior, entonces el público ve la versión restaurada. **DoD:** como H1. **Estado:** TODO

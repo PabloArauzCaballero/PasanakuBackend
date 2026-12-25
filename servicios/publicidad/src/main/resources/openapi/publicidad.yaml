@@ -2086,7 +2086,7 @@ paths:
         cuenta cual es. Nunca recibe una direccion, solo un codigo.
       security: []
       parameters:
-        - { name: codigo, in: path, required: true, schema: { type: string, maxLength: 64 } }
+        - { name: codigo, in: path, required: true, description: 'Sin limite de forma a proposito: uno mal escrito recibe la misma pagina 404', schema: { type: string } }
       responses:
         '302':
           description: Al destino vigente

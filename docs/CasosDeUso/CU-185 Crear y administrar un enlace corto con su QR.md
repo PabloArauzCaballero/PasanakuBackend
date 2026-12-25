@@ -47,6 +47,7 @@ normas: [OWASP Unvalidated Redirects and Forwards, RFC 9110 §15.4 (redirección
 | 7b | Se propone otro destino con uno pendiente | El pendiente queda `REEMPLAZADA`; el vigente no cambia |
 | 7c | Pausar o reanudar sin destino aprobado | 409 `AP-CU185-06` |
 | 6a | El código no existe, está en pausa, venció o no tiene destino | La misma página 404 para los cuatro |
+| 6b | Demasiadas aperturas desde la misma IP, o el servicio no responde | Página que pide probar de nuevo, sin caché |
 | — | Cursor a medias | 422 `AP-CU185-08` |
 | — | El enlace no existe | 404 `AP-CU185-09` |
 | — | Sin sesión / sin el permiso | 401 / 403 |

@@ -89,15 +89,38 @@ class DestinoDeEnlaceTest {
         assertThat(configuracion.permitido(DestinoDeEnlace.de(destino))).isEqualTo(permitido);
     }
 
-    @Test
-    @DisplayName("un destino que es otro enlace corto nuestro se reconoce, y el resto de nuestro sitio no")
-    void sinCadenas() throws Exception {
-        assertThat(configuracion.esUnEnlaceCorto(DestinoDeEnlace.de(BASE + "/e/abc")))
-                .isTrue();
-        assertThat(configuracion.esUnEnlaceCorto(DestinoDeEnlace.de(BASE + "/q/abc")))
-                .isTrue();
-        assertThat(configuracion.esUnEnlaceCorto(DestinoDeEnlace.de(BASE + "/ayuda")))
-                .isFalse();
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                BASE + "/e/abc",
+                BASE + "/q/abc?x=1",
+                BASE + "/%65/abc",
+                BASE + "/%2565/abc",
+                BASE + "/./e/abc",
+                BASE + "//e/abc",
+                BASE + "/x/../q/abc",
+                BASE + "/x%2F..%2Fq/abc",
+                BASE + "/api/v1/enlaces/ir/abc",
+                "https://aportaya.example/api/v1/%65nlaces/ir/abc",
+            })
+    @DisplayName("un destino que es otro enlace corto nuestro se reconoce, lo escriban como lo escriban")
+    void sinCadenas(String destino) throws Exception {
+        assertThat(configuracion.esUnEnlaceCorto(DestinoDeEnlace.de(destino))).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+            strings = {
+                BASE,
+                BASE + "/ayuda",
+                BASE + "/g/abc",
+                BASE + "/e",
+                "https://aportaya.example/e/abc",
+                BASE + "/100%25",
+            })
+    @DisplayName("el resto de nuestro sitio si es un destino")
+    void nuestroSitioSi(String destino) throws Exception {
+        assertThat(configuracion.esUnEnlaceCorto(DestinoDeEnlace.de(destino))).isFalse();
     }
 
     @ParameterizedTest
