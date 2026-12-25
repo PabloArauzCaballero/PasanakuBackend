@@ -35,6 +35,7 @@ class ResultadoDelExtracto extends StatelessWidget {
             saldoFinal: e.saldoFinal.monto,
             moneda: e.saldoFinal.moneda.value,
             cantidadMovimientos: e.cantidadMovimientos,
+            diasSinCerrar: e.diasSinCerrar ?? false,
           ),
           const SizedBox(height: Espacio.s3),
           DescargaDelExtracto(

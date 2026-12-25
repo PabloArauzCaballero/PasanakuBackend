@@ -180,6 +180,18 @@ class CU15Test extends BaseDeBilletera {
 
         assertThat(salida.emitido()).isTrue();
         assertThat(salida.saldoFinal()).isEqualByComparingTo(bob("100.00"));
+        assertThat(salida.diasSinCerrar()).isTrue();
+
+        // Solo hoy, que nunca esta cerrado: sale igual y lo dice.
+        SalidaExtracto deHoy =
+                transaccion.execute(t -> extractoCU.emitir(new EntradaExtracto(cuenta, hoy(), hoy(), false), ctx));
+        assertThat(deHoy.emitido()).isTrue();
+        assertThat(deHoy.diasSinCerrar()).isTrue();
+        fixtura.cierreDelDia(cuenta, hoy(), new BigDecimal("100.00"), 1);
+        assertThat(transaccion
+                        .execute(t -> extractoCU.emitir(new EntradaExtracto(cuenta, hoy(), hoy(), false), ctx))
+                        .diasSinCerrar())
+                .isFalse();
     }
 
     @Test

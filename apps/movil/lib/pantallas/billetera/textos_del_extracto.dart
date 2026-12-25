@@ -19,6 +19,8 @@ abstract final class TextosDelExtracto {
       'No pudimos preparar tu extracto en este momento. Probá de nuevo más tarde.';
   static const extractoPorSoporte =
       'Por ahora no podés bajar tu extracto desde la app. Pedíselo a Soporte.';
+  static const diasSinCerrar =
+      'Incluye días que Contabilidad todavía no cerró.';
   static const esteMes = 'Este mes';
   static const mesPasado = 'Mes pasado';
   static const elegirFechas = 'Elegir fechas';

@@ -83,7 +83,7 @@ info:
     suma RECHAZADA y CADUCADA. Si quien la pidio tiene parte, al querer autorizarla la solicitud caduca sola (AP-CU14-10).
 
     3.29.0 (2026-12-25) · EL EXTRACTO DE CUENTA (CU-15, ADR-097), aditivo: `descargarExtracto` y `comprobarExtracto`;
-    `emitirExtracto` suma AP-CU15-10 cuando la cuenta todavia no existia.
+    `emitirExtracto` suma AP-CU15-10 cuando la cuenta todavia no existia y `diasSinCerrar`; ya no exige el cierre.
 
     3.26.0 (2026-12-25) · EL LIBRO DE ASIENTOS DEL BACKOFFICE (CU-192, CU-193, ADR-091), aditivo y solo lectura.
     `listarAsientos` suma los filtros `moneda`, `situacion` y `tipoDeMovimiento`; `AsientoDelMayor` suma `situacion`,
@@ -2655,6 +2655,9 @@ components:
         hashArchivo: { type: string, minLength: 64, maxLength: 64, nullable: true }
         emitido: { type: boolean }
         motivoDelBloqueo: { type: string, nullable: true }
+        diasSinCerrar:
+          type: boolean
+          description: Si Contabilidad todavia no cerro algun dia del periodo. Se emite igual; quien lo muestra lo dice.
     EntradaDescargaDeExtracto:
       type: object
       additionalProperties: false

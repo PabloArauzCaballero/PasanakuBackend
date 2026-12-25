@@ -146,6 +146,7 @@ final class MapeoDeBilletera {
         respuesta.setHashArchivo(salida.hashArchivo());
         respuesta.setEmitido(salida.emitido());
         respuesta.setMotivoDelBloqueo(salida.motivoDelBloqueo());
+        respuesta.setDiasSinCerrar(salida.diasSinCerrar());
         return respuesta;
     }
 

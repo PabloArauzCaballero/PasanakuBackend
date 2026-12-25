@@ -228,7 +228,8 @@ class BilleteraControllerWebTest {
                     bob("1234.56"),
                     "0f".repeat(32),
                     true,
-                    null);
+                    null,
+                    true);
         }
 
         private org.springframework.test.web.servlet.ResultActions pedir(

@@ -64089,6 +64089,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo motivoDelBloqueo de la operación"
+        },
+        {
+          "nombre": "diasSinCerrar",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Si Contabilidad todavia no cerro algun dia del periodo. Se emite igual; quien lo muestra lo dice."
         }
       ]
     },
@@ -64120,7 +64127,8 @@
       "cantidadMovimientos": 1,
       "hashArchivo": "Ejemplo de texto",
       "emitido": true,
-      "motivoDelBloqueo": "Ejemplo de texto"
+      "motivoDelBloqueo": "Ejemplo de texto",
+      "diasSinCerrar": true
     },
     "decisiones": [
       {

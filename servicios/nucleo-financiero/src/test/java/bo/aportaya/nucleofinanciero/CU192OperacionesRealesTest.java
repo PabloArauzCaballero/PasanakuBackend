@@ -42,8 +42,10 @@ class CU192OperacionesRealesTest extends BaseDeEntregas {
                         original,
                         "ERROR_OPERATIVO",
                         "se hizo por error y se devuelve completo"),
+                reversoCU.porComprobar(original, operador()),
                 operador()));
-        conRolReal(() -> reversoCU.autorizar(pedida.solicitudId(), operador()));
+        conRolReal(() ->
+                reversoCU.autorizar(pedida.solicitudId(), reversoCU.porComprobar(original, operador()), operador()));
     }
 
     @Test

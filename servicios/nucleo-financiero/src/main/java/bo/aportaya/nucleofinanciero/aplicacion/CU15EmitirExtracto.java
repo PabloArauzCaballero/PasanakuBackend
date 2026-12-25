@@ -90,7 +90,8 @@ public class CU15EmitirExtracto {
                         armado.contradiccion().get(),
                         null,
                         false,
-                        "El extracto no cuadra con el cierre del dia: ya avisamos para que lo revisen.");
+                        "El extracto no cuadra con el cierre del dia: ya avisamos para que lo revisen.",
+                        armado.diasSinCerrar());
             }
             outbox.emitir(
                     dsl,
@@ -108,7 +109,8 @@ public class CU15EmitirExtracto {
                     entrada.hasta(),
                     extracto.saldoFinal(),
                     extracto.lineas().size());
-            return new SalidaExtracto(armado.cuentaId(), extracto, extracto.saldoFinal(), hash, true, null);
+            return new SalidaExtracto(
+                    armado.cuentaId(), extracto, extracto.saldoFinal(), hash, true, null, armado.diasSinCerrar());
         });
     }
 
@@ -194,6 +196,7 @@ public class CU15EmitirExtracto {
      * @param emitido false cuando el extracto no cuadra: la emision se bloquea pero el
      *     descuadre queda registrado, que es lo que pide el criterio de aceptacion
      * @param motivoDelBloqueo la explicacion, o null si se emitio
+     * @param diasSinCerrar si Contabilidad todavia no cerro algun dia del periodo: se emite igual y la pantalla lo dice
      */
     public record SalidaExtracto(
             UUID cuentaBilleteraId,
@@ -201,7 +204,8 @@ public class CU15EmitirExtracto {
             Dinero saldoFinal,
             String hashArchivo,
             boolean emitido,
-            String motivoDelBloqueo) {
+            String motivoDelBloqueo,
+            boolean diasSinCerrar) {
 
         public int cantidadMovimientos() {
             return extracto.lineas().size();

@@ -54,6 +54,23 @@ class CU15ExtractoConRolRealTest extends BaseConRolReal {
     }
 
     @Test
+    @DisplayName("cuadre: el extracto de hoy, un dia que nadie cerro, sale igual por HTTP y dice que falta el cierre")
+    void elDeHoySinCierre() {
+        var r = pedirComo(
+                persona,
+                "PARTICIPANTE",
+                get("/billetera/{cuentaId}/extracto", billetera)
+                        .param("desde", hoy.toString())
+                        .param("hasta", hoy.toString()),
+                "BILLETERA_VER");
+
+        assertThat(r.estado()).as(r.crudo()).isEqualTo(200);
+        assertThat(r.json().path("emitido").asBoolean()).isTrue();
+        assertThat(r.json().path("diasSinCerrar").asBoolean()).isTrue();
+        assertThat(r.json().path("saldoFinal").path("monto").asText()).isEqualTo("1000.00");
+    }
+
+    @Test
     @DisplayName("rechaza el extracto ajeno, y el de quien trae el permiso del personal deja su rastro de lectura")
     void nadieEmiteElAjeno() {
         fixtura.cierreDelDia(billetera, hoy, new BigDecimal("1000.00"), 1);
