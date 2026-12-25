@@ -1,0 +1,57 @@
+Recorrido contra el servidor real, levantado en el contenedor de la sesión · 2026-12-25
+Servidor: rama de E1 en 39b6c06ed, 17 servicios + Kong + Postgres + Kafka + Redis
+  (despliegue/ensayos/ciclo_central_stack.sh: 18 de 18 sanos). Almacén de archivos: DOBLE.
+App: build web release de esta rama, servida por la imagen nginx-unprivileged con
+  apps/movil/docker/nginx.conf, en Chromium. Personas y saldos SINTÉTICOS.
+PARCHE LOCAL, no versionado: el núcleo mandaba "comision-<uuid>" como Idempotency-Key y tarifas
+  exige un UUID; sin el parche TODO pago por QR a un negocio da 422 AP-CU12-14. Avisado a E1.
+
+Operación            Saldo antes  Saldo después  Qué se vio
+ingresar             -            3589.50        sesión con segundo factor TOTP
+cargar 50            3589.50      3639.50
+pagar QR (sin parche)3639.50      3639.50        422 AP-CU12-14; la app dice que no se hizo
+pagar QR 10          3639.50      3629.50        desafío PAGO_QR; comprobante
+retirar 20           3629.50      3609.50        retenido, después acreditado
+transferir 15        3609.50      3594.50        desafío TRANSFERENCIA con destinatario
+
+Matar el navegador (SIGKILL) en el instante en que sale el pedido
+ANTES del arreglo (se anotaba al mandar):
+  pago QR 10         3594.50      3584.50        al volver NO avisa: marca perdida -> DEFECTO
+DESPUÉS (se anota al pedir el código), código escrito a los 8 s:
+  pago QR 10         3574.50      3564.50        al volver: «Tu operación anterior sí se hizo»; no cobra
+  transferir 15      3564.50      3549.50        al volver: «Tu operación anterior sí se hizo»; no cobra
+  pago que no llegó  3564.50      3564.50        enseguida: «Todavía no sabemos», sin botón de pagar
+                                                 pasado el minuto: AP-CU12-15, deja pagar
+DESPUÉS, código escrito a los 3 s:
+  pago QR 10         3584.50      3574.50        marca perdida igual -> RIESGO RESIDUAL, solo web
+
+Por qué: tiempo hasta que localStorage de Chromium sobrevive a SIGKILL
+  500 ms: no · 2000 ms: no · 4000 ms: no · 5500 ms: sí · 7000 ms: sí
+
+Libro mayor al final (movimiento_contable)
+  asientos 31 | debe 17110.00 | haber 17110.00 | descuadrados 0
+Saldo de cada cuenta con movimientos = saldo posterior de su último movimiento (consultado antes de los
+  tres últimos movimientos: 6 de 6 iguales).
+Últimas transacciones, una por operación, sin repetidas:
+  TRANSFERENCIA_P2P 15.00  DEBITO 15.00 / CREDITO 15.00
+  COMPRA_A_ALIADO   10.00  DEBITO 10.00 / CREDITO 10.00   (tres: las tres veces que se mató la app)
+
+== SEGUNDO RECORRIDO, SIN NINGÚN PARCHE (03:52 a 03:57 UTC)
+Servidor: rama completa de E1 (39b6c06ed) + #976 (4a6b2d7f8) + #991 (b029a5846) + dev, 18 de 18 sanos.
+  Un conflicto de fusión, solo en comentarios de nucleo-financiero.yaml.
+  Con #976 y #991 solos NO alcanza: identidad 2.6.0 responde 400 AP-VAL-02 a PAGO_QR. Hace falta la
+  parte de E1 con identidad 2.7.0, que está en su rama y todavía no tiene PR.
+cargar 50        3589.50 -> 3639.50
+pagar QR 10      3639.50 -> 3629.50
+retirar 20       3629.50 -> 3609.50 (20.00 retenido, después 0.00)
+transferir 15    3609.50 -> 3594.50
+
+SIGKILL del navegador al salir el pedido, con el código escrito unos 3 s después de pedirlo
+  pago 10            3594.50 -> 3584.50   marca local perdida; al volver y tocar Pagar:
+                                          «Ya salieron Bs 10,00 de tu billetera hace menos de un minuto».
+                                          Cancelar: sin código, saldo igual
+  transferencia 15   3584.50 -> 3569.50   al repetir, el mismo aviso; saldo igual
+  retiro 20          3569.50 -> 3549.50 (20.00 retenido)   figura en «Tus últimos retiros»; al repetir,
+                                          «Ya pediste retirar Bs 20,00…»; saldo igual
+  retiro que no llegó 3549.50 -> 3549.50  no se creó orden: 2 órdenes en total, las 2 pedidas
+Libro mayor: asientos 29 | debe 17090.00 | haber 17090.00 | descuadrados 0

@@ -9,6 +9,7 @@ import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados.Pagina;
 import bo.aportaya.publicidad.aplicacion.CU140ExplorarLaTienda;
 import bo.aportaya.publicidad.infraestructura.CatalogoDeAliadosRepositorio;
 import bo.aportaya.publicidad.infraestructura.CategoriasDeLaTiendaRepositorio;
+import bo.aportaya.publicidad.infraestructura.GuardadosRepositorio;
 import bo.aportaya.publicidad.infraestructura.PerfilDeSocioRepositorio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -28,7 +29,7 @@ import org.junit.jupiter.api.Test;
  * prueba reparte las resenas segun el orden de los ids para que un desempate solo por id de un resultado DISTINTO.
  * Contra PostgreSQL real; datos SINTETICOS, sin depender de la semilla 27.
  */
-class CU140DesempatesTest extends BaseDePublicidad {
+class CU140DesempatesTest extends BaseDeLaTienda {
 
     private static final OffsetDateTime AHORA = OffsetDateTime.of(2026, 12, 5, 12, 0, 0, 0, ZoneOffset.UTC);
 
@@ -44,6 +45,7 @@ class CU140DesempatesTest extends BaseDePublicidad {
                 new CatalogoDeAliadosRepositorio(),
                 new CategoriasDeLaTiendaRepositorio(),
                 new PerfilDeSocioRepositorio(),
+                new GuardadosRepositorio(),
                 Reloj.fijo(AHORA.toInstant()));
         tiendaFixtura = new FixturaDeLaTienda(dslFixtura, fixtura);
         almacen = tiendaFixtura.categoria("ALMACEN", "Almacén y abarrotes", 10, true);
@@ -78,10 +80,7 @@ class CU140DesempatesTest extends BaseDePublicidad {
 
         var vistas = new ArrayList<UUID>();
         var tamanos = new ArrayList<Integer>();
-        var pedido = new FixturaDeLaTienda.Pedido()
-                .socio(socio)
-                .orden("MEJOR_CALIFICADOS")
-                .limite(2);
+        var pedido = new Pedido().socio(socio).orden("MEJOR_CALIFICADOS").limite(2);
         for (int vuelta = 0; vuelta < 6; vuelta++) {
             Pagina p = transaccion.execute(e -> tienda.pagina(pedido.armar(), contextoDe(UUID.randomUUID())));
             tamanos.add(p.items().size());

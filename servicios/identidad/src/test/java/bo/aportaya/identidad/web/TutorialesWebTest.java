@@ -82,6 +82,13 @@ class TutorialesWebTest {
     }
 
     @Test
+    @DisplayName("listar · 200: tambien el personal sin datos ajenos (sesion OPERADOR), y solo su propio avance")
+    void elPersonalComercialTambien() throws Exception {
+        when(progreso.listar(any())).thenReturn(List.of(fila()));
+        mvc.perform(get(BASE).with(Sesiones.como("OPERADOR"))).andExpect(status().isOk());
+    }
+
+    @Test
     @DisplayName("guardar · 200: el backoffice tambien puede, y el caso de uso recibe lo del cuerpo sin ningun dueño")
     void guardaYDevuelveLaFila() throws Exception {
         when(progreso.guardar(any(), any())).thenReturn(fila());

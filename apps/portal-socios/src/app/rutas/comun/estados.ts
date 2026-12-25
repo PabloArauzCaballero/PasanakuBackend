@@ -5,8 +5,8 @@ import type { Tono } from '@aportaya/ui/tono/tono'
 export type Rotulo = { texto: string; tono: Tono; icono: NombreDeIcono; ayuda?: string }
 
 export const ESTADO_DE_VENTA: Readonly<Record<string, Rotulo>> = {
-  RETENIDA: { texto: 'Pago retenido', tono: 'aviso', icono: 'reloj', ayuda: 'El cliente pagó; el dinero se libera cuando confirma la entrega.' },
-  ENTREGA_CONFIRMADA: { texto: 'Entregada', tono: 'info', icono: 'entrega', ayuda: 'El cliente confirmó la entrega; el dinero pasa a «Por liberar».' },
+  RETENIDA: { texto: 'Pago retenido', tono: 'aviso', icono: 'reloj', ayuda: 'El cliente pagó; el dinero se libera cuando confirmás la entrega con su código.' },
+  ENTREGA_CONFIRMADA: { texto: 'Entregada', tono: 'info', icono: 'entrega', ayuda: 'Ya confirmaste la entrega; el pago se está completando.' },
   PAGADA: { texto: 'Liberada', tono: 'ok', icono: 'aprobar', ayuda: 'El dinero ya está en tu billetera.' },
   CANCELADA: { texto: 'Cancelada', tono: 'apagado', icono: 'cerrar' },
   VENCIDA: { texto: 'Vencida', tono: 'error', icono: 'alerta' },

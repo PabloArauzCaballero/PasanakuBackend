@@ -59,7 +59,7 @@ class EstadoDeVerificacionWebTestComplemento {
                 .thenReturn(new ExpedienteDeIdentidad(
                         UUID.fromString("dddddddd-0000-4000-8000-000000000001"),
                         USUARIO,
-                        "Pablo Arauz",
+                        "Bruno Prueba",
                         "CI SC",
                         estado,
                         OffsetDateTime.now(),
