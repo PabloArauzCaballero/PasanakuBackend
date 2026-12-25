@@ -208,6 +208,8 @@ public class CU33DevolverComision {
                             Map.of(
                                     "devengoId", devolucion.devengoId().toString(),
                                     "monto", devolucion.monto().toString(),
+                                    // Regla 91.1.2: ningun importe viaja sin su moneda (s6, aditivo al contrato).
+                                    "moneda", devolucion.monto().moneda().name(),
                                     "motivo", devolucion.motivo(),
                                     "total", Boolean.toString(total)),
                             UUID.fromString(ctx.traza().id())));
