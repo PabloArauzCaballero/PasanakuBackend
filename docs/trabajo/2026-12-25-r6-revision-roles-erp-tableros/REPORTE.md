@@ -1,4 +1,4 @@
-> **AVANCE: 14 / 17 — 82,4 %.**
+> **AVANCE: 16 / 19 — 84,2 %.**
 
 # Reporte — Revisión R6: roles, ERP comercial y tableros
 
@@ -17,6 +17,8 @@
 | H3.S1.M8 | Escritor de CSV de E16 revisado en 492de188c | `:plataforma:comun-archivos:test` y apertura en una planilla | No aprobado; detalle enviado a su dueña |
 | H3.S1.M9 | Padrón y avisos de E13 revisados en e728b5237 | `:servicios:identidad:integrationTest`, clases dirigidas | No aprobado; detalle enviado a su dueña |
 | H3.S1.M10 | Permisos y control de rutas de E13 revisados en 3febc0677 | `:plataforma:comun-pruebas:contractTest --rerun` y siembra doble | No aprobado; detalle enviado a su dueña |
+| H3.S1.M11 | CSV (00ed94ab0) y PDF (f8eea730f) de E16 aprobados | `:plataforma:comun-documentos:test`, LibreOffice y `pdftoppm` | 58 pruebas, 0 fallas; la dependencia la revisa R4 |
+| H3.S1.M12 | ADR-098 aprobado en 0c14d5e4c | Lectura | Diseño, sin código |
 
 ## A medias
 ninguna
@@ -33,7 +35,7 @@ La salida literal no se publica: el repositorio es público y hay correcciones e
 La rama base de T1 (#989), la suite completa de identidad, servicios completos levantados, gateway, pantallas, correos y tableros.
 
 ## Desvíos del plan
-Se agregaron H1.S1.M4, y H3.S1.M4 a M10. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
+Se agregaron H1.S1.M4, y H3.S1.M4 a M12. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
 
 ## Riesgos residuales
 Hay hallazgos sin corregir en `dev`, comunicados a la orquestadora. El detalle se agrega cuando estén corregidos.

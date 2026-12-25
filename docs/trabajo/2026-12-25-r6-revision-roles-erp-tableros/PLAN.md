@@ -53,6 +53,8 @@ HECHO significa ataque ejecutado, no defensa correcta. El detalle se comparte so
 | H3.S1.M8 | E16, escritor de CSV en 492de188c | Veredicto enviado | Archivo hostil abierto en una planilla → no aprobado, detalle reservado | HECHO |
 | H3.S1.M9 | E13, padrón y avisos en e728b5237 | Veredicto enviado | Ataques con `svc_identidad` y pruebas dirigidas → no aprobado, detalle reservado | HECHO |
 | H3.S1.M10 | E13, permisos y control de rutas en 3febc0677 | Veredicto enviado | Siembra en base poblada y rutas de prueba → no aprobado, detalle reservado | HECHO |
+| H3.S1.M11 | E16, CSV en 00ed94ab0 y PDF en f8eea730f | Veredicto enviado | Suite de `comun-documentos`, apertura en una planilla y PDF mirado → aprobados | HECHO |
+| H3.S1.M12 | E16, ADR-098 en 0c14d5e4c | Veredicto enviado | Lectura del diseño contra la lista de ataques → aprobado | HECHO |
 | H3.S1.M1 | Ejecutar el resto de E13 | Veredicto enviado | Suite de ataques de roles, padrón y correos | BLOQUEADO |
 | H3.S1.M2 | Ejecutar el resto de E14 | Veredicto enviado | Suite de ataques del ERP | BLOQUEADO |
 | H3.S1.M3 | Ejecutar el resto de E16 | Veredicto enviado | Suite de ataques de tableros | BLOQUEADO |
