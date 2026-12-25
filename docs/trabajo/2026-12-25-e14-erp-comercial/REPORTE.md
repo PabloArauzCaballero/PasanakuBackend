@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 39 / 48 — 81,2 %.**
+> **AVANCE: 40 / 48 — 83,3 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -40,6 +40,7 @@
 | H2.S2.M26 | Abrir y cobrar una cuenta informan al libro en la misma transacción, una vez por documento (R-CTB-53). El libro todavía no los asienta: el consumidor es de E15 | `CU104HechoContableTest`, rama -h8 d6dc2e668 | PASS: suites de erp en verde, humo 168/0 |
 | H2.S2.M27 | Un trabajo diario informa lo aprobado, pagado, abierto y cobrado antes; dos corridas, o dos a la vez, informan una vez. Lo anulado no se informa | `CU104PuestaAlDiaTest`, rama -h8 2ea6d17c2 | PASS (rol svc_erp, base real) |
 | H2.S2.M28 | El mismo trabajo cuenta por hecho lo que sigue sin informar o sin asiento, y vuelve a mandar a los 6 días lo que no tuvo respuesta | `CU104PuestaAlDiaTest` | PASS. No cubierto: contra el consumidor real de núcleo; un pago viejo que sólo quedó sumado en la factura, sin fila propia, no se cuenta; una anulación sin contra-asiento tampoco |
+| H2.S2.M29 | La factura guarda la cuenta de gasto elegida y el hecho la lleva; una cuenta que no existe se rechaza al cargar. La pantalla todavía no la deja elegir (H2.S3.M11) | `CU103HechoContableTest`, rama -h8 9dc20ae43 | PASS: suites de erp y barrido del repositorio en verde; esquema aplicado dos veces sobre base nueva; humo sin fallas |
 | H2.S3.M13 | «Sin asentar» en facturas, pagos y cuentas por cobrar; en tablet, «Pagada en parte» y «Cobrada en parte» ya no quedan tapadas por las acciones | `visual-gasto-y-cobro.e2e.ts` (red simulada), 3 anchos × 2 temas | PASS: 29 recorridos visuales; 2017 pruebas de pantalla |
 
 ## A medias

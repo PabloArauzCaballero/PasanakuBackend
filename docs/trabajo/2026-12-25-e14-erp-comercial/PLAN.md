@@ -68,7 +68,7 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S2.M26 | Abrir y cobrar una cuenta informan su hecho contable en la misma transacción (condición 121, pacto v2) | Un hecho por documento, repetirlo → rechazo por la base | `CU104HechoContableTest` → verde | HECHO |
 | H2.S2.M27 | Puesta al día: informar lo aprobado, pagado, abierto y cobrado antes | Dos corridas → un solo hecho por documento | `CU104PuestaAlDiaTest` → verde | HECHO |
 | H2.S2.M28 | Control diario del ERP contra el libro: cuántos documentos siguen sin asiento | Falta un asiento → lo cuenta; no falta → calla | `CU104PuestaAlDiaTest` → verde | HECHO |
-| H2.S2.M29 | La cuenta de gasto queda en la factura y viaja al libro | El hecho la lleva | prueba dirigida → verde | TODO |
+| H2.S2.M29 | La cuenta de gasto queda en la factura y viaja al libro | El hecho la lleva | `CU103HechoContableTest` → verde | HECHO |
 | H2.S2.M30 | Dar de alta un proveedor que ya existe no revela su razón social sin dejar rastro (P2 de R6) | El intento queda en la bitácora | prueba dirigida → verde | TODO |
 | H2.S2.M9 | Anular un pago con un documento de anulación | Dos anulaciones simultáneas → entra una; la factura recupera su saldo | mismo comando → verde | HECHO |
 | H2.S2.M10 | Volver a cargar una factura anulada con el mismo número | Con la anterior vigente → rechazo; anulada → corrección | mismo comando → verde | HECHO |
