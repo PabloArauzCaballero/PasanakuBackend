@@ -83,6 +83,7 @@ export 'package:aportaya_cliente_publicidad/src/model/lista_de_categorias.dart';
 export 'package:aportaya_cliente_publicidad/src/model/lista_de_fotos.dart';
 export 'package:aportaya_cliente_publicidad/src/model/lista_de_mis_socios.dart';
 export 'package:aportaya_cliente_publicidad/src/model/lista_de_paquetes.dart';
+export 'package:aportaya_cliente_publicidad/src/model/lista_de_paquetes_categorias_disponibles_inner.dart';
 export 'package:aportaya_cliente_publicidad/src/model/lista_de_sucursales.dart';
 export 'package:aportaya_cliente_publicidad/src/model/lista_de_usuarios_del_socio.dart';
 export 'package:aportaya_cliente_publicidad/src/model/mi_compra.dart';

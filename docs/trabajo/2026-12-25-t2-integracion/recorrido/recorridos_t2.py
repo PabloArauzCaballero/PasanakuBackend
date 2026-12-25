@@ -12,9 +12,10 @@ import ciclo_central_recorrido as c  # noqa: E402
 
 TMP = pathlib.Path(sys.argv[1]); PEDIDOS = sys.argv[2:] or list("dabcefg") + ["r3", "r4"]
 c.PYLIB, c.SECRETOS = TMP / "pylib", TMP / "secretos-t2"
-c.OPERADORES = {k: (f"SINT-T2-{k[:4].upper()}", f"+5917000980{i}", rol) for i, (k, rol) in enumerate({
+c.OPERADORES = {k: (f"SINT-T2-{i}{k[:3].upper()}", f"+5917000981{i}", rol) for i, (k, rol) in enumerate({
     "cumplimiento": "OFICIAL_CUMPLIMIENTO", "contable": "CONTABILIDAD", "carga": "OPERADOR_PUBLICIDAD",
-    "aprueba": "OPERADOR_PUBLICIDAD", "modera": "MODERADOR_CONTENIDO", "soporte": "SOPORTE", "tesoreria": "TESORERIA"}.items())}
+    "aprueba": "OPERADOR_PUBLICIDAD", "modera": "MODERADOR_CONTENIDO", "soporte": "SOPORTE", "tesoreria": "TESORERIA",
+    "admin1": "ADMIN_PLATAFORMA", "admin2": "ADMIN_PLATAFORMA"}.items())}
 EST = TMP / "t2-estado.json"; E = json.loads(EST.read_text()) if EST.exists() else {}
 RES, LAT = {}, {}
 
@@ -116,15 +117,22 @@ def b():
     if not s: raise Corte(f"cobro al negocio {l['negocio']['nombre']} y no hay asiento en 45 s (movimientos: {ve})")
     return f"sin confirmar -> {sin.estado} {sin.get('codigo')}; saldo {antes[0]} -> {d[0]}; {s}; destino {l['negocio']['socioId'] == demo}"
 
+def enfriamiento_sintetico():
+    """Precondicion SINTETICA, por la API y con dos personas: el parametro no tiene valor de negocio cargado (97.5.4)."""
+    import datetime as dt
+    p = ok(http("POST", "/tarifas/parametros/ENFRIAMIENTO_DE_CUENTA_DESTINO/versiones", op("admin1"), {"valor": "0.00001", "vigenteDesde": (dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ"), "procedencia": {"fuente": "SINTETICO: ensayo local de T2", "referencia": "recorridos_t2.py", "fecha": dt.date.today().isoformat()}}, idem=True), "proponer enfriamiento")
+    ok(http("POST", f"/tarifas/parametros/versiones/{p.get('versionId') or p.get('id')}/aprobacion", op("admin2"), idem=True), "aprobar enfriamiento")
+
 def cc_():
     ana = persona("ana")
     if float(saldo("ana")[0]) < 120: recargar("ana", "300.00")
     if "destino" not in ana:
         r = ok(http("POST", "/cuentas-bancarias", tok("ana"), {"tipoCuenta": "AHORRO", "entidadFinanciera": "Banco Sintetico", "numeroCuenta": str(10**9 + secrets.randbelow(10**8)), "titularNombre": ana["nombre"], "titularDocumento": ana["doc"], "moneda": "BOB"}, idem=True), "guardar cuenta de retiro")
         ana["destino"] = r["cuentaId"]; guardar()
-        v = http("POST", f"/cuentas-bancarias/{r['cuentaId']}/verificacion-de-prueba", tok("ana"), idem=True)
-        if v.estado >= 300: v = http("POST", f"/cuentas-bancarias/{r['cuentaId']}/verificacion-operador", op("tesoreria"), {"decision": "VERIFICAR"}, idem=True)
-        ok(v, "verificar la cuenta")
+    if "destino_ok" not in ana:
+        enfriamiento_sintetico()
+        ok(http("POST", f"/cuentas-bancarias/{ana['destino']}/verificacion-de-prueba", tok("ana"), idem=True), "verificar la cuenta"); time.sleep(3)
+        ana["destino_ok"] = True; guardar()
     cuerpo = {"cuentaBilleteraId": ana["cta"], "monto": bob("100.00"), "instrumentoDestinoId": ana["destino"]}
     sin = http("POST", "/billetera/retiros", tok("ana"), cuerpo, idem=True)
     if sin.estado < 400: raise Corte("retiro sin segunda confirmacion")
