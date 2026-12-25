@@ -21,16 +21,13 @@
    "denunciarMensaje",
    "desbloquearConversacion",
    "editarCarpeta",
-   "emitirBoletoDeTiempoReal",
    "enviarMensaje",
    "iniciarConversacion",
    "listarBandejaDelSocio",
    "listarCarpetasDelSocio",
    "listarDenunciasDeMensajes",
-   "listarEventosDeConversacion",
    "listarMensajes",
    "listarMisConversaciones",
-   "marcarLectura",
    "moverConversacionACarpeta",
    "quitarReaccion",
    "reaccionarAMensaje",
@@ -40,9 +37,7 @@
    "verPreferenciasDeChat"
   ],
   "conexiones": [
-   "BaseDeTiempoReal",
-   "BaseDelChat",
-   "ServidorDeSocket"
+   "BaseDelChat"
   ]
  },
  "cumplimiento": {
