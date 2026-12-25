@@ -18,10 +18,10 @@ webTest ok   200, 201 y 204 · con su permiso firma, propone y confirma el sujet
 
 integrationTest: 306 pruebas, 0 fallas, 0 salteadas
 test: 20 pruebas, 0 fallas, 0 salteadas
-testBarrido: 2 pruebas, 0 fallas, 0 salteadas
+testBarrido: ANULADO. El «2 pruebas, 0 fallas» que decía acá salió de un resultado viejo; en ese commit fallaba (ver abajo).
 webTest: 64 pruebas, 0 fallas, 0 salteadas
 
-gradlew spotlessApply testBarrido test webTest contractTest integrationTest -> BUILD SUCCESSFUL
+gradlew spotlessApply :plataforma:comun-pruebas:testBarrido test webTest contractTest integrationTest -> BUILD SUCCESSFUL
 yarn typecheck -> rc=0
 yarn ng test --watch=false -> Tests 2075 passed (2075)
 playwright visual-compra-grande -> 12 passed (tres anchos, dos temas, red simulada)
@@ -31,3 +31,16 @@ Commit e23f50e9a (documento sin letras ni números), después:
 gradlew, las mismas tareas -> BUILD SUCCESSFUL
 yarn ng test --watch=false -> Tests 2076 passed (2076)
 prueba_humo.sql en base nueva -> OK=175 FALLA=0
+
+Corrección (la encontró R5). `:servicios:erp:testBarrido` no se había corrido: sólo el de comun-pruebas.
+En e23f50e9a: BarridoTest > tamano-archivo FAILED, tres archivos de 302, 319 y 333 líneas.
+En 1d660531d (punta única): ComprasRepositorio, 312 líneas.
+
+Punta única a84b32761: gradlew testBarrido (todos los módulos) -> BUILD SUCCESSFUL
+  :servicios:erp:check y suites -> webTest 62, test 20, testBarrido 2, integrationTest 291; 0 fallas
+  gradlew spotlessCheck check -x test ... (paso 3 del CI) -> BUILD SUCCESSFUL
+  controles de Python del CI -> todos pasan menos verificar_dinero_del_erp.py
+  ese, unida en una copia a dev b5a47bbe8 -> FALLA; con dev y #1018 (ec219af2a) -> OK
+Segunda aprobación c57f09da0: testBarrido de todos, check y suites del ERP -> BUILD SUCCESSFUL
+  yarn ng test -> 2077 passed; portal-socios 153 passed; visual-compra-grande -> 6 passed, capturas miradas
+  Sin correr: apps/movil y diseno_flutter, porque acá no hay Flutter. No se tocaron.

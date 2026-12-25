@@ -60,7 +60,7 @@
 | H2.S2.M39 | Desde el tope, sin la segunda aprobación la compra no se paga ni va al libro | `CU103SegundaAprobacionTest`, misma rama | PASS, [evidencia/firma-extra.txt](./evidencia/firma-extra.txt) |
 | H2.S2.M40 | Compras al mismo proveedor en siete días que juntas llegan al tope: se avisa, sin bloquear | `CU103SegundaAprobacionTest` | PASS, [evidencia/firma-extra.txt](./evidencia/firma-extra.txt) |
 | H2.S2.M41 | Al ir a cerrar el mes se ven las compras que esperan la firma, y el mes cierra igual | `CU103SegundaAprobacionTest` | PASS, [evidencia/firma-extra.txt](./evidencia/firma-extra.txt) |
-| H2.S2.M42 | Un documento de proveedor sin letras ni números se rechaza | `CU102ProveedoresTest`, e23f50e9a | PASS, [evidencia/firma-extra.txt](./evidencia/firma-extra.txt) |
+| H2.S2.M42 | Un documento de proveedor sin letras ni números se rechaza | `CU102ProveedoresTest`, c57f09da0 | PASS, [evidencia/firma-extra.txt](./evidencia/firma-extra.txt) |
 | H2.S3.M16 | La pantalla pide la firma, avisa, dice si no hay tope y deja cambiarlo entre dos | `compra-grande.spec`, `visual-compra-grande` | PASS con red simulada, [evidencia/firma-extra.txt](./evidencia/firma-extra.txt) |
 
 ## A medias
@@ -93,6 +93,7 @@ Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
 - La segunda aprobación se probó con el rol real de la base y contra un doble del libro; no con el servicio del libro levantado. Sus pantallas se vieron con red simulada.
 
 ## Desvíos del plan
+`:servicios:erp:testBarrido` no se corría: se usaba el de `comun-pruebas`, que no mira el ERP. R5 encontró el rojo. Se partieron los archivos largos y ahora se corre el de todos los módulos.
 El tope de Bs 5.000 no se cargó: nadie tiene todavía el permiso de segunda aprobación y las compras grandes quedarían trabadas. Lo carga quien lo reciba, con la confirmación de otra persona.
 H2.S2.M13 cambió de criterio: E15 asienta en el primer período abierto, así que lo que hay que sostener es el total sellado.
 Las capturas mostraron tres defectos que se corrigieron: el vencimiento se veía un día antes, un importe sin formato y el estado tapado en tablet.
@@ -130,7 +131,9 @@ Una cuenta vieja con dinero anotado y sin la fila de su cobro devuelve un «cobr
 
 La rama `-h3` sola falla en `h17-pago-a-proveedor`, que espera la opción de efectivo; está corregido en `-h5`.
 
-La rama `-h5` necesita que #1018 entre antes: sin su lista, el control de pagos y cobros falla.
+La punta única (a84b32761) necesita #1018: sin su lista de rutas, `verificar_dinero_del_erp.py` falla. F1 pidió sumarla en la unión final.
+
+Si se confirma un tope futuro y después otro desde hoy, el futuro vuelve a regir en su día (P2 de R6). La pantalla lo avisa; si debe ganar la última decisión lo define la orquestadora.
 
 - Una factura gasta sólo en su centro desde -h6; Contabilidad todavía tiene que confirmar esa decisión de la orquestadora. Las ya cargadas conservan lo que sumaron.
 - Al unir -h6 con #998, `AP-CU104-05` pasa a `AP-CU104-07`: esos dos números ya los usa la rama de publicidad.
