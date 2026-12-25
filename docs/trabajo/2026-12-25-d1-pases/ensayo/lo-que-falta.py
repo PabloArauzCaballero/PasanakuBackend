@@ -15,7 +15,6 @@ FILAS = '''
 38 | E5 | R5, R7 y R1 | última (d430fcbb1, contiene la 219); **frena** | Los tres vistos, y T2 en ejecución. La función completa va después de TEST
 238 | E15 | R7 y R1; E4 repite | última; **frena** | Los dos arreglos juntos (E15), los vistos, y el detalle para cerrar los días atrasados
 203 | E6 | R1, R7 y T2 | última (#1186, 3a3b02238) | En revisión
-214 | E16 | R2; R4 ya aprobó | última | Que R2 confirme sobre 17fee4237; ya aprobó eec0052ab
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63
 224 | E8, con V1 | R2 | última | En el mismo commit que la 63
 63 | E8 | R2 | última | Escrita, sin subir (045ff96ec, destino `-h5`)
