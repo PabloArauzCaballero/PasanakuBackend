@@ -33,7 +33,7 @@ void main() {
       final delServidor = RegExp(
         r'static final String \w+ = "(/[^"]+)"',
       ).allMatches(fuente).map((m) => m.group(1)!).toSet();
-      expect(delServidor, hasLength(10));
+      expect(delServidor, hasLength(11));
       for (final ruta in delServidor) {
         expect(rutaDelAviso(ruta), ruta, reason: ruta);
       }
@@ -49,6 +49,8 @@ void main() {
       ('host relativo', '//evil.com/conversaciones'),
       ('solo empieza parecido', '/conversacionesx'),
       ('cuelga de uno permitido', '/pasanaku/grupos/nuevo'),
+      ('el caso de alguien', '/pasanaku/expedientes/3f2a9c1e'),
+      ('responder sin mirar', '/pasanaku/expedientes/3f2a9c1e/descargo'),
       ('pagar', '/billetera/pagar'),
       ('retirar', '/billetera/retirar'),
       ('transferir', '/billetera/transferir'),

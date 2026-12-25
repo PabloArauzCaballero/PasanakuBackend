@@ -139,9 +139,9 @@
       "contrato": {
         "ruta": "servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml",
         "titulo": "cumplimiento",
-        "version": "2.1.0",
+        "version": "2.3.0",
         "descripcion": "Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 29
+        "rutas": 30
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -251,9 +251,9 @@
       "contrato": {
         "ruta": "servicios/garantia/src/main/resources/openapi/garantia.yaml",
         "titulo": "garantia",
-        "version": "5.0.0",
+        "version": "5.1.0",
         "descripcion": "Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 17
+        "rutas": 21
       },
       "fuentes": {
         "contrato": "openapi info",

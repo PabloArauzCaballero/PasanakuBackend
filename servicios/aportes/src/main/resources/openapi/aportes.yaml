@@ -414,7 +414,7 @@ paths:
           description: >-
             Evento recibido: PROCESADO (primera vez, pago conciliado), DUPLICADO
             (mismo resultado que la primera entrega) o DESCARTADO (firma valida pero
-            la regla de negocio lo rechaza: pago no encontrado o monto distinto)
+            no mueve dinero: pago no encontrado, monto distinto o el aviso no confirma un pago)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaWebhook' }

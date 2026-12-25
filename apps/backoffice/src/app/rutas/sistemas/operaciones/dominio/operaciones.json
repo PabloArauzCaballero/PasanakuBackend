@@ -1210,7 +1210,7 @@
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "Evento recibido: PROCESADO (primera vez, pago conciliado), DUPLICADO (mismo resultado que la primera entrega) o DESCARTADO (firma valida pero la regla de negocio lo rechaza: pago no encontrado o monto distinto)",
+        "condicion": "Evento recibido: PROCESADO (primera vez, pago conciliado), DUPLICADO (mismo resultado que la primera entrega) o DESCARTADO (firma valida pero no mueve dinero: pago no encontrado, monto distinto o el aviso no confirma un pago)",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -14204,6 +14204,99 @@
     }
   },
   {
+    "id": "cumplimiento-consultarSiUnReclamoFrenaLaDeuda",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/reclamos/usuarios/{usuarioId}/frena-deuda",
+    "operationId": "consultarSiUnReclamoFrenaLaDeuda",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Si algun reclamo de la persona frena restringirla por su deuda (servicio a servicio)",
+    "explicacionNegocio": "La consulta `garantia` ANTES de restringir a un deudor (debido proceso, regla 91.4). Contesta SOLO si o no: ni cuantos reclamos hay, ni cuales, ni por que. La regla es la de `/efecto` (`bloqueaDeudaEjecutable`). Ante un caso que no se puede interpretar, frena.\nPermiso propio `RECLAMO_FRENO_LEER`, que solo tiene la credencial de `garantia`: no abre `/efecto`, la bandeja ni la ficha. Cada consulta queda en el registro de acceso a datos. Una persona que no existe no se distingue de una sin reclamos.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `consultarSiUnReclamoFrenaLaDeuda`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "matriz_riesgo_lft",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `matriz_riesgo_lft` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarSiUnReclamoFrenaLaDeuda",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro usuarioId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "FrenoDeReclamo",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "frena",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Verdadero si algun reclamo impide volver ejecutable la deuda"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "usuarioId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "frena": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Si frena o no",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso RECLAMO_FRENO_LEER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "cumplimiento-listarBandejaDeReclamos",
     "servicio": "cumplimiento",
     "metodo": "GET",
@@ -25584,6 +25677,448 @@
     }
   },
   {
+    "id": "garantia-listarMisExpedientes",
+    "servicio": "garantia",
+    "metodo": "GET",
+    "ruta": "/incumplimientos/mios",
+    "operationId": "listarMisExpedientes",
+    "modulo": "garantia",
+    "cu": "CU-134",
+    "proposito": "Los expedientes abiertos a quien tiene la sesion",
+    "explicacionNegocio": "Lo que se le imputa a quien pregunta, del mas nuevo al mas viejo (notificado_en, id), con hasta cuando puede responder y en que quedo (regla 91.4). Solo los propios: no recibe ningun identificador de persona. Admite la sesion restringida de una cuenta suspendida (CU-134).",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `listarMisExpedientes`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "fondo_garantia",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `fondo_garantia` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarMisExpedientes",
+      "campos": [
+        {
+          "nombre": "pagina",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro pagina"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeMisExpedientes",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "pagina",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pagina de la operación"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo limite de la operación"
+        },
+        {
+          "nombre": "total",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo total de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "pagina": "1",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "pagina": 1,
+      "limite": 1,
+      "total": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Una pagina de expedientes propios",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "pagina o limite fuera de su dominio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el rol PARTICIPANTE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-consultarMiExpediente",
+    "servicio": "garantia",
+    "metodo": "GET",
+    "ruta": "/incumplimientos/mios/{expedienteId}",
+    "operationId": "consultarMiExpediente",
+    "modulo": "garantia",
+    "cu": "CU-134",
+    "proposito": "Un expediente propio, con sus plazos, su descargo y su apelacion",
+    "explicacionNegocio": "Uno ajeno y uno inexistente responden igual: 404 AP-CU25-02. Admite la sesion restringida de una cuenta suspendida (CU-134). Si no constaba que la persona recibio el aviso, abrirlo deja la constancia y desde ahi corre su plazo entero (R-GAR-21); volver a abrirlo no lo mueve.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `consultarMiExpediente`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "fondo_garantia",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `fondo_garantia` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarMiExpediente",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro expedienteId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "MiExpediente",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "codigoExpediente",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El numero con que soporte lo encuentra."
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo tipo de la operación"
+        },
+        {
+          "nombre": "montoInvolucrado",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo montoInvolucrado de la operación"
+        },
+        {
+          "nombre": "abiertoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo abiertoEn de la operación"
+        },
+        {
+          "nombre": "obligacionId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La cuota, para poder pagarla."
+        },
+        {
+          "nombre": "situacion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: EN_PLAZO_DE_DESCARGO, DESCARGO_SIN_RESOLVER, EN_PLAZO_DE_APELACION, EN_APELACION",
+          "descripcion": "Se deduce de los hechos guardados (regla 91.4); nunca es un campo que alguien escribe."
+        },
+        {
+          "nombre": "descargoHasta",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Hasta cuando puede presentar su descargo. Es null mientras no conste que el aviso se guardo: el plazo todavia no corre (R-GAR-21) y puede responder igual."
+        },
+        {
+          "nombre": "apelarHasta",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Hasta cuando puede apelar un rechazo. Es null si no hay rechazo o si su aviso todavia no consta."
+        },
+        {
+          "nombre": "evidencias",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo evidencias de la operación"
+        },
+        {
+          "nombre": "descargo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo descargo de la operación"
+        },
+        {
+          "nombre": "apelacion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo apelacion de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "expedienteId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigoExpediente": "Ejemplo de texto",
+      "tipo": "Ejemplo de texto",
+      "montoInvolucrado": {
+        "monto": {},
+        "moneda": {}
+      },
+      "abiertoEn": "2026-10-20T14:30:00Z",
+      "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "situacion": "EN_PLAZO_DE_DESCARGO",
+      "descargoHasta": "2026-10-20T14:30:00Z",
+      "apelarHasta": "2026-10-20T14:30:00Z",
+      "evidencias": [
+        {}
+      ],
+      "descargo": "Ejemplo de texto",
+      "apelacion": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El expediente propio",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el rol PARTICIPANTE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El expediente no existe o no es de quien pregunta (AP-CU25-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-listarExpedientesSinAviso",
+    "servicio": "garantia",
+    "metodo": "GET",
+    "ruta": "/incumplimientos/sin-aviso",
+    "operationId": "listarExpedientesSinAviso",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Expedientes abiertos a los que no les consta el aviso",
+    "explicacionNegocio": "Expedientes abiertos que ya cumplieron un dia habil sin que conste que la persona recibio el aviso. No quedan firmes ni se ejecutan solos: los revisa una persona (regla 91.4). `restringida` avisa que ya hay una restriccion vigente nacida de ese expediente; `frenadoDesde`, que su plazo esta frenado, y `frenadoPor` dice por que. Del mas antiguo al mas nuevo. Exige `INCUMPLIMIENTO_RESOLVER` y deja rastro de lectura.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `listarExpedientesSinAviso`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "reverso_sin_recargo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `reverso_sin_recargo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "constancia_aviso_expediente",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `constancia_aviso_expediente` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarExpedientesSinAviso",
+      "campos": [
+        {
+          "nombre": "pagina",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro pagina"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeExpedientesSinAviso",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "pagina",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pagina de la operación"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo limite de la operación"
+        },
+        {
+          "nombre": "total",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo total de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "pagina": "1",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "pagina": 1,
+      "limite": 1,
+      "total": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Una pagina de expedientes para revisar",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "pagina o limite fuera de su dominio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "garantia-consultarExpediente",
     "servicio": "garantia",
     "metodo": "GET",
@@ -25808,15 +26343,15 @@
           "nombre": "argumento",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido",
+          "validacion": "@NotNull / Requerido; Máx: 2000",
           "descripcion": "Campo argumento de la operación"
         },
         {
           "nombre": "evidenciasJson",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo evidenciasJson de la operación"
+          "validacion": "@NotNull / Requerido; Máx: 4000",
+          "descripcion": "Un arreglo JSON de referencias; [] si no hay. Otra cosa es 422 AP-CU25-13."
         }
       ]
     },
@@ -25876,6 +26411,119 @@
       "paso": "presentar-descargo",
       "precondicion": "Expediente del propio participante, dentro del plazo de descargo.",
       "exito": "resolver-descargo"
+    }
+  },
+  {
+    "id": "garantia-avisarDeNuevo",
+    "servicio": "garantia",
+    "metodo": "POST",
+    "ruta": "/incumplimientos/{expedienteId}/aviso",
+    "operationId": "avisarDeNuevo",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Volver a avisarle a la persona que tiene un expediente",
+    "explicacionNegocio": "Para los de `/incumplimientos/sin-aviso`. Publica el hecho otra vez; cuando consta que el aviso se guardo empieza a correr un plazo entero (R-GAR-21). Una vez por dia y expediente: repetirlo no publica nada (`pedido: false`). Queda en el historial quien lo pidio. Exige `INCUMPLIMIENTO_RESOLVER`; el imputado no puede (AP-CU25-05).",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `avisarDeNuevo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "constancia_aviso_expediente",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `constancia_aviso_expediente` al invocar `avisarDeNuevo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_avisarDeNuevo",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro expedienteId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaAviso",
+      "campos": [
+        {
+          "nombre": "expedienteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo expedienteId de la operación"
+        },
+        {
+          "nombre": "pedido",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "false: hoy ya se habia pedido."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "expedienteId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "expedienteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "pedido": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El aviso se pidio, o ya se habia pedido hoy",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin el permiso INCUMPLIMIENTO_RESOLVER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El expediente no existe (AP-CU25-02)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
     }
   },
   {
@@ -61879,7 +62527,7 @@
     "modulo": "nucleo-financiero",
     "cu": "CU-11",
     "proposito": "El ADMIN retira saldo liberado a la cuenta verificada del negocio, con segundo factor y sin comision",
-    "explicacionNegocio": "Reusa `SolicitudDeRetiro` (CU-11): retencion primero, orden despues; el proveedor se instruye fuera de la transaccion. Con la bandera `aportaya.socios.retiros.habilitados` apagada → 409 AP-CU149-01 sin efecto (produccion hasta L-11; TEST la prende, D4). Solo ADMIN (otro rol → 403 AP-CU149-02). `evidenciaMfa`: el JWT de step-up de identidad, de un solo uso (sin el → 422 AP-CU11-02; ajeno o usado → AP-CU11-07). Solo saldo disponible (AP-CU11-01); cuenta VERIFICADO (AP-CU149-03) y fuera del enfriamiento (AP-CU11-03). Sin comision ni minimo (D15, configurables). La misma `Idempotency-Key` devuelve la misma orden; dos pedidos simultaneos por el total → uno pasa y el otro AP-CU11-01.",
+    "explicacionNegocio": "Reusa `SolicitudDeRetiro` (CU-11): retencion primero, orden despues; el proveedor se instruye fuera de la transaccion. Con la bandera `aportaya.socios.retiros.habilitados` apagada → 409 AP-CU149-01 sin efecto (produccion hasta L-11; TEST la prende, D4). Solo ADMIN (otro rol → 403 AP-CU149-02). `evidenciaMfa`: el JWT de step-up de identidad, de un solo uso (sin el → 422 AP-CU11-02; ajeno, usado o de otro retiro → AP-CU11-07). Confirma ESTE retiro: se pide a identidad con proposito RETIRO y `ligadura` = { cuentaId: `cuentaBilleteraId`, destinoId: `cuentaBancaria.instrumentoId` (los dos de `consultarBilleteraDeSocio`), monto, clave: la misma `Idempotency-Key` }. Si el retiro se rechaza por otro motivo, el codigo no se pierde. Solo saldo disponible (AP-CU11-01); cuenta VERIFICADO (AP-CU149-03) y fuera del enfriamiento (AP-CU11-03). Sin comision ni minimo (D15, configurables). La misma `Idempotency-Key` devuelve la misma orden; dos pedidos simultaneos por el total → uno pasa y el otro AP-CU11-01.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `solicitarRetiroDeSocio`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
