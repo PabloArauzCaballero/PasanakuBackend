@@ -1,4 +1,4 @@
-> **AVANCE: 42 / 50 — 84,0 %.** Lo de este PR está cerrado; faltan las 8 de H6, que van en otro PR. Verificado contra dobles y contra el servicio real en el contenedor; **no** se probó en TEST ni en un teléfono.
+> **AVANCE: 45 / 51 — 88,2 %.** Lo de este PR está cerrado; faltan las 6 de H6, que van en otro PR. Verificado contra dobles y contra el servicio real en el contenedor; **no** se probó en TEST ni en un teléfono.
 
 # Reporte — E5 · Motor de soporte y reclamo formal
 
@@ -25,6 +25,7 @@
 | H5.S1.M5 | La foto la entrega el servicio (P1-4), como ya hacía `kyc`; no sale ningún enlace a MinIO | webTest y recorrido real | bytes iguales, `no-store`, 401/403/404 |
 | H5.S2 | Backoffice y app se ponen al día en **todo** `listo` (P1-3); «Esperar» pide el mensaje; ningún fallo al enviar queda callado; «Mis tickets» conserva las páginas | `ng test` de soporte, `flutter test test/widget/soporte`, Playwright | 24, 54 y 10 en verde |
 | H5.S3 | Suite del servicio y recorrido real repetidos | `:servicios:conversaciones:{test,webTest,integrationTest}`; guion | 22 + 133 + 166, 0 fallas; TODO OK; con `dev` integrado, `ng test` completo 1950 de 1950 y 788 de la app (soporte, conversaciones y unidad) · `evidencia/h5-recorrido-real.txt` |
+| H5.S4 | Todo el servicio probado con su rol real. Aparecieron **dos defectos más que ya estaban en `dev`**, tapados por pruebas que entraban como dueño: marcar leído y quitar una reacción en el chat con negocios. Corregidos | `:servicios:conversaciones:{test,webTest,integrationTest}`; `verificar_rol_real.py` | 22 + 133 + 167, 0 fallas; 55 de 55 operaciones |
 
 ## A medias
 ninguna
@@ -32,7 +33,7 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H6 | TODO | Va en otro PR: miembros del socio en el chat, chat cliente-negocio con el rol real, adjuntos del chat (siguen firmando contra MinIO), `test/conversaciones` en el CI, «mis reclamos» y quitar una reacción (hoy falla con el rol real, también en `dev`) |
+| H6 | TODO | Va en otro PR: miembros del socio en el chat, adjuntos del chat (siguen firmando contra MinIO), `test/conversaciones` en el CI y «mis reclamos» |
 | Aviso de «ticket por vencer» y push «te respondieron» | sin empezar, fuera de este carril | Un consumidor en `notificaciones` (E8). Hoy un vencido solo se ve arriba de la bandeja: **no le avisa a nadie** |
 
 ## Evidencia

@@ -133,6 +133,14 @@
 | H5.S2.M3 | «Esperar a la persona» pide el mensaje | obligatorio si lo último lo dijo la persona | `ng test` y E2E | HECHO |
 | H5.S2.M4 | P2-5 · ningún fallo al enviar queda callado | se dice y se conserva lo escrito | `flutter test test/widget/soporte` | HECHO |
 | H5.S2.M5 | P3 · «Mis tickets» no pierde las páginas abiertas con cada aviso | conserva páginas | ídem | HECHO |
+### H5.S4 — Con el rol real de la base (ADR-093, lo pidió F1)
+**CA:** todo `conversaciones` anda con `svc_conversaciones`, no solo con el dueño. **DoD:** suite e2e del servicio con ese rol y `verificar_rol_real.py` de #989. **Estado:** HECHO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H5.S4.M1 | Las bases de prueba conectan con el rol real | 55 de 55 operaciones | `verificar_rol_real.py` (unido a `aaa6a2f2a`) | HECHO |
+| H5.S4.M2 | Marcar leído en el chat con negocios daba error con el rol real | se marca y avisa | `*CU153Lectura*` | HECHO |
+| H5.S4.M3 | Quitar una reacción daba error con el rol real | se quita | `*CU154Reaccionar*` | HECHO |
+
 ### H5.S3 — Cierre
 **CA:** todo vuelve a pasar junto. **DoD:** recorrido real y gates. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD | Estado |
@@ -152,10 +160,8 @@
 | H6.S1.M1 | Acordar el evento con E7 | esquema escrito | mensaje y contrato | TODO |
 | H6.S1.M2 | Consumidor de miembros que alimenta `miembro_socio_chat` | duplicado y versión vieja no aplican | integración con Kafka | TODO |
 | H6.S1.M3 | Revocar corta el chat abierto | el socket se cierra | ídem | TODO |
-| H6.S1.M4 | Chat cliente-negocio con el rol real | abrir, listar y escribir | integración con `svc_conversaciones` | TODO |
-| H6.S1.M6 | El CI de la app corre `test/conversaciones` | el job lo muestra | run de CI | TODO |
+| H6.S1.M6 | El CI de la app corre `test/conversaciones` | el job lo muestra | run de CI | HECHO |
 | H6.S1.M7 | «Mis reclamos»: lectura solo de los propios en `cumplimiento` y su pantalla | ajeno no se ve | webTest e integración | TODO |
-| H6.S1.M8 | Quitar una reacción del chat falla con el rol real: falta `DELETE` en `reaccion_chat` (ya venía de `dev`, lo encontró T1) | se quita con `svc_conversaciones` | integración con el rol | TODO |
 | H6.S1.M5 | Los adjuntos del chat también se sirven por el servicio | ídem H5.S1.M5 | webTest | TODO |
 
 ## Riesgos y bloqueos previstos
