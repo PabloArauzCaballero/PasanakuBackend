@@ -3,6 +3,10 @@ package bo.aportaya.identidad;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.identidad.aplicacion.InvitacionesDeCuenta;
+import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -88,6 +92,39 @@ class CU196RecuperacionTest extends BaseDeAccesoDeOperador {
 
         UUID otraClave = pedir(usuario, "CLAVE");
         assertThat(rechazoDe(() -> aprobar(otraClave))).isEqualTo("AP-CU09-13");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un operador que completó el cambio de autenticador aprobado por otra persona · Cuando quiere confirmar una acción sensible o cambiarlo otra vez antes de 24 horas · Entonces todavía no puede, ni con el código nuevo ni con uno de respaldo · Y no le quedan sesiones abiertas")
+    void trasElCambioHayQueEsperar() {
+        UUID usuario = operadorSinAutenticador("+59176196004");
+        activar(usuario);
+        UUID solicitud = pedir(usuario, "FACTOR");
+        aprobar(solicitud);
+        cumplirEspera(solicitud);
+        correrElTrabajo();
+        String enlace = correo.ultimoToken();
+        fixtura.sesionAbierta(usuario);
+
+        var inicio = comoServicio(() -> invitaciones.iniciarFactor(enlace, origen()));
+        var hecho = comoServicio(() -> invitaciones.completar(
+                new InvitacionesDeCuenta.Entrada(enlace, null, CLAVE, inicio.factorId(), totp(inicio.semillaBase32())),
+                origen()));
+
+        assertThat(hecho.exito()).isTrue();
+        assertThat(sesionesVivasDe(usuario)).isZero();
+        boolean enEspera = comoServicio(
+                () -> new Datos(dsl).conContexto(comoOperador(usuario).comoSistema(), d -> new AccesoRepositorio()
+                        .factorReinscritoDesde(d, usuario, OffsetDateTime.now().minusHours(24))));
+        assertThat(enEspera).as("es lo que mira el step-up (AP-CU04-11)").isTrue();
+        pasaElTiempo(usuario);
+        assertThat(rechazoDe(
+                        () -> comoServicio(() -> rotar.iniciar(totp(inicio.semillaBase32()), comoOperador(usuario)))))
+                .isEqualTo("AP-CU04-11");
+        assertThat(rechazoDe(() -> comoServicio(
+                        () -> rotar.iniciar(hecho.codigosDeRespaldo().get(0), comoOperador(usuario)))))
+                .isEqualTo("AP-CU04-11");
     }
 
     private UUID pedir(UUID usuario, String alcance) {

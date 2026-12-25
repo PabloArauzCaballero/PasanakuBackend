@@ -49,7 +49,7 @@
 |---|---|---|---|---|
 | H2.S1.M1 | Generar al confirmar (invitación, sesión y rotación) | 10 códigos; en base, solo hash | `CU195CodigosDeRespaldoTest` | HECHO |
 | H2.S1.M2 | Ingresar con un código | abre sesión; reuso y carrera de dos → uno solo | `CU195CodigosDeRespaldoTest` | HECHO |
-| H2.S1.M3 | Cambiar de autenticador con un código | rotación iniciada | `CU195CodigosDeRespaldoTest` | HECHO |
+| H2.S1.M3 | Un código de respaldo NO cambia el autenticador (corregida tras la revisión de R4) | `AP-CU04-04`, sin gastar el código | `CU195CodigosDeRespaldoTest` | HECHO |
 | H2.S1.M4 | Regenerar con TOTP vigente | los anteriores dejan de servir y se avisa | `CU195CodigosDeRespaldoTest` | HECHO |
 | H2.S1.M5 | Pantallas: mostrar una vez, usar y regenerar | copiar, descargar y confirmar que se guardaron | specs del backoffice | HECHO |
 
@@ -61,6 +61,7 @@
 |---|---|---|---|---|
 | H3.S1.M1 | Cerrar sesiones al aprobar `FACTOR` | 0 sesiones vivas | `CU196RecuperacionTest` | HECHO |
 | H3.S1.M2 | Ingreso del dueño con TOTP cancela el pedido vivo | `VENCIDA` y enlace invalidado | `CU196RecuperacionTest` | HECHO |
+| H3.S1.M4 | Con la clave recién recuperada no hay primer enrolamiento (agregada tras R4, P2-1) | `AP-CU09-13` hasta 72 h | `CU194SesionDeEnrolamientoTest` | HECHO |
 | H3.S1.M3 | No aprobar `FACTOR` con una recuperación de clave viva o reciente | `AP-CU09-13` | `CU196RecuperacionTest` | HECHO |
 
 ## H4 — Invitaciones por correo
@@ -96,6 +97,8 @@
 | H6.S1.M2 | Guía de ingreso paso a paso | variables, orden y qué ver en cada paso | lectura de `docs/operacion/ingreso-al-backoffice.md` | HECHO |
 | H6.S1.M3 | Regresión de identidad y backoffice | 0 fallos | Gradle y `test:front` | HECHO |
 | H6.S1.M4 | Capturas en tres anchos y dos temas | miradas, sin versionar | Playwright | A MEDIAS: miradas; falta ver el artifact del CI de #988 |
+| H6.S1.M6 | Recuperación real con dos personas, desde la pantalla (agregada tras R4) | aprueba otra, se corta la sesión, 24 h sin firmar | guion local, salida en `evidencia/recorrido-real.txt` | HECHO |
+| H6.S1.M7 | El aviso de seguridad llega al correo | correo recibido | guion local con `notificaciones` | BLOQUEADO: `notificaciones` lo suprime; ningún servicio registra el correo como canal verificado. Lo destraba el dueño de `notificaciones` (DECISION_REQUIRED: quién lo registra) |
 | H6.S1.M5 | Recorrido real con el servicio, la base, Kafka y el navegador (agregada en curso) | una persona invitada por la siembra entra con su autenticador | guion local, salida en `evidencia/recorrido-real.txt` | HECHO |
 
 ## Riesgos

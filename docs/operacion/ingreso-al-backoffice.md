@@ -15,7 +15,7 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. Cargar **
 | 3 | `MFA_LLAVES` 🔒 y `MFA_LLAVE_VIGENTE` | `1:<llave de 32+ caracteres>` y `1`. **Si ya tienen valor, no cambiarlas** | Identidad no arranca |
 | 4 | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` 🔒, `GMAIL_REFRESH_TOKEN` 🔒, `GMAIL_FROM_EMAIL` | El cliente OAuth con permiso `gmail.send` y la cuenta que envía | No sale ningún correo |
 | 5 | `NOTIFICATION_EMAIL_PROVIDER` | `gmail_api` (códigos e invitaciones, los manda identidad) | Con `local` la siembra se ignora |
-| 6 | `NOTIFICACIONES_CORREO_PROVEEDOR` | `gmail_api` (avisos de seguridad al dueño de la cuenta) | Los avisos no salen por correo |
+| 6 | `NOTIFICACIONES_CORREO_PROVEEDOR` | `gmail_api` (avisos de seguridad al dueño de la cuenta) | Los avisos no salen por correo. **Hoy tampoco salen con `gmail_api`**: falta que el correo quede registrado como canal verificado |
 | 7 | `IDENTIDAD_FACTOR_CORREO_OPERADOR` | `false` | Con `true` el operador entra con el código del correo y no se le pide activar el autenticador |
 | 8 | `IDENTIDAD_SIEMBRA_OPERADORES` | La lista del paso 2 | Vacía: no se siembra a nadie |
 
@@ -73,7 +73,7 @@ Conviene empezar por el rol `SUPER_ADMIN`.
 | `siembra de operadores interrumpida` | Reiniciar identidad: sigue donde quedó |
 | `CORREO_NO_SALIO=n` | Gmail rechazó el envío: credencial vencida o tope diario. Corregir y reiniciar identidad **pasados cinco minutos**: reintenta solo esas |
 | La cuenta ya tenía contraseña y nunca activó un autenticador | Ingresar con correo y contraseña: llega un código al correo y de ahí se activa |
-| Perdió el teléfono | «Usar un código de respaldo» en el ingreso. Después, *Mi perfil → Autenticador* para enrolar otro |
+| Perdió el teléfono | «Usar un código de respaldo» en el ingreso. Después, pedir el cambio en «No puedo entrar»: lo aprueba otra persona y tarda 24 horas. Mientras tanto se entra con los códigos |
 | Perdió el teléfono y los códigos | «No puedo entrar». Lo aprueba otra persona y el enlace sale a las 24 horas |
 
 Si la única persona con acceso pierde el teléfono y los códigos, nadie puede aprobar su pedido. Por eso conviene dejar por lo

@@ -1747,7 +1747,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"codigoActual\": \"111111111111111111111111111111\"\n}",
+              "raw": "{\n  \"codigoActual\": \"111111\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1841,7 +1841,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"codigoActual\": \"111111111111111111111111111111\"\n}",
+              "raw": "{\n  \"codigoActual\": \"111111\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1901,7 +1901,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"codigoActual\": \"111111111111111111111111111111\"\n}",
+              "raw": "{\n  \"codigoActual\": \"111111\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

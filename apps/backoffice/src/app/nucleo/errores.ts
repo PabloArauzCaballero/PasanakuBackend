@@ -109,7 +109,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU09-09': 'No podés decidir tu propia solicitud. La tiene que decidir otra persona con este mismo permiso.',
   'AP-CU09-11': 'Esa solicitud ya no existe. Actualizá la bandeja.',
   'AP-CU09-12': 'Esa solicitud ya fue decidida por otra persona. Actualizá la bandeja para ver cómo quedó.',
-  'AP-CU09-13': 'Esta persona tiene otra recuperación en curso o reciente. La clave y el autenticador no se restablecen juntos: esperá a que pasen 72 horas.',
+  'AP-CU09-13': 'Hay otra recuperación en curso o reciente. Por seguridad, la clave y el autenticador no se restablecen juntos: esperá a que pasen 72 horas.',
   // CU-197 · invitación del operador.
   'AP-CU08-17': 'Esta persona ya definió su clave. Si no puede entrar, tiene que pedir la recuperación desde el ingreso.',
   'AP-CU08-18': 'Ya se mandó una invitación hace poco o se llegó al máximo del día. Esperá antes de mandar otra.',

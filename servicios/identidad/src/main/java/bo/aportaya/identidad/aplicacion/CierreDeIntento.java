@@ -15,6 +15,7 @@ import org.jooq.DSLContext;
 final class CierreDeIntento {
 
     static final CodigoError CORREO_NO_ENVIADO = CodigoError.de(4, 15);
+    static final CodigoError CLAVE_RECIEN_RECUPERADA = CodigoError.de(9, 13);
 
     private final AccesoRepositorio accesos;
     private final Outbox outbox;
@@ -38,9 +39,13 @@ final class CierreDeIntento {
             PoliticaDeIntentos politica,
             OffsetDateTime ahora,
             ResultadoDeAutenticacion resultado) {
-        // Que el correo no haya salido no es un error de la persona: no suma para el bloqueo.
+        // Que el correo no haya salido, o que falte cumplir una espera, no es un error de la persona: no suma para el
+        // bloqueo.
         boolean pideFactor = resultado.requiereFactorAdicional()
-                || resultado.codigo().filter(CORREO_NO_ENVIADO::equals).isPresent();
+                || resultado
+                        .codigo()
+                        .filter(c -> CORREO_NO_ENVIADO.equals(c) || CLAVE_RECIEN_RECUPERADA.equals(c))
+                        .isPresent();
         cerrar(dsl, intentoId, pideFactor ? "FACTOR_REQUERIDO" : "TOKEN_VENCIDO", resultado);
         if (!pideFactor && entrada.codigoCorreo().isPresent()) {
             bloquearSiCorresponde(dsl, usuario, entrada, politica, ahora);

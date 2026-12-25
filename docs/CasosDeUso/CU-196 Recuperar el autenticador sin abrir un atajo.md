@@ -29,6 +29,7 @@ normas: [NIST SP 800-63B-4, OWASP Multifactor Authentication, ISO/IEC 27001 A.8.
 3. En ese momento se cierran todas las sesiones del titular y sus dispositivos dejan de ser confiables.
 4. Pasadas 24 horas sale el enlace a su correo registrado.
 5. Con el enlace, su clave actual y el primer código activa el autenticador nuevo y recibe otros códigos de respaldo.
+6. Durante 24 horas puede entrar, pero no confirmar acciones sensibles ni volver a cambiar el autenticador (`AP-CU04-11`).
 
 ## Flujos alternativos
 
@@ -97,6 +98,11 @@ Entonces el pedido se cancela y su enlace deja de servir
 Dado una recuperación de clave aprobada o reciente
 Cuando se quiere aprobar además el cambio de autenticador
 Entonces se rechaza hasta que pase el plazo, y al revés también
+
+Dado un operador que completó el cambio de autenticador aprobado por otra persona
+Cuando quiere confirmar una acción sensible o cambiarlo otra vez antes de 24 horas
+Entonces todavía no puede, ni con el código nuevo ni con uno de respaldo
+Y no le quedan sesiones abiertas
 ```
 
 ## Ver también

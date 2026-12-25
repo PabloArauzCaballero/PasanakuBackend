@@ -52,7 +52,8 @@ public final class PiezasDeOperador {
                 tokens(),
                 new RecuperacionesRepositorio(),
                 respaldos(),
-                bitacora());
+                bitacora(),
+                java.time.Duration.ofHours(72));
     }
 
     public static RegistroDeEnvios envios(Datos datos, PlatformTransactionManager gestor) {

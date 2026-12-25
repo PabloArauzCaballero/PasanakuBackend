@@ -37,6 +37,7 @@ normas: [NIST SP 800-63B-4, OWASP Multifactor Authentication, ISO/IEC 27001 A.8.
 | 1a | El correo no sale | `CORREO_NO_ENVIADO`; no cuenta para el bloqueo |
 | 2a | Código equivocado | `TOKEN_VENCIDO`; al quinto se bloquea la cuenta |
 | 3a | Permiso vencido, usado o con un TOTP ya activo | `TOKEN_INVALIDO`, sin decir cuál |
+| 1b | Recuperó su clave hace menos de 72 horas | `RECUPERACIONES_ENCADENADAS` (`AP-CU09-13`), sin correo ni permiso: quien solo controla la casilla no arma los dos factores |
 | — | La cuenta ya tuvo un TOTP, o es de un socio | `FACTOR_NO_ENROLADO`; se deriva a la recuperación |
 
 ## Postcondiciones
@@ -112,6 +113,11 @@ Y la falla del correo no cuenta para el bloqueo
 Dado un permiso de enrolamiento
 Cuando vence o se presenta para renovar una sesión
 Entonces se rechaza
+
+Dado un operador sin autenticador que recuperó su clave hace menos de 72 horas
+Cuando ingresa
+Entonces no recibe código ni permiso y no cuenta para el bloqueo
+Y pasado el plazo sí
 
 Dado una cuenta de socio sin autenticador
 Cuando ingresa

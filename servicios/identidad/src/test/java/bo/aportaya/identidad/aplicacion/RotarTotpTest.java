@@ -86,8 +86,7 @@ class RotarTotpTest {
                 .isInstanceOf(ErrorDeNegocio.class)
                 .extracting(e -> ((ErrorDeNegocio) e).codigo().valor())
                 .isEqualTo("AP-CU04-11");
-        verify(intentos, never())
-                .exigir(anyString(), any(), anyString(), anyString(), org.mockito.ArgumentMatchers.anyBoolean());
+        verify(intentos, never()).exigir(anyString(), any(), anyString(), anyString());
         verify(enrolar, never()).nuevoPendiente(any(), any());
     }
 
@@ -108,7 +107,7 @@ class RotarTotpTest {
     void rechazaCodigoMalo() {
         doThrow(new ErrorDeNegocio(bo.aportaya.plataforma.dominio.CodigoError.de(4, 4), "Código rechazado"))
                 .when(intentos)
-                .exigir(eq("000000"), any(), anyString(), anyString(), org.mockito.ArgumentMatchers.anyBoolean());
+                .exigir(eq("000000"), any(), anyString(), anyString());
 
         assertThatThrownBy(() -> rotar.iniciar("000000", ctx()))
                 .isInstanceOf(ErrorDeNegocio.class)

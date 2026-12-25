@@ -84,13 +84,21 @@ class CU195CodigosDeRespaldoTest extends BaseDeAccesoDeOperador {
 
     @Test
     @DisplayName(
-            "Dado un operador que perdió su teléfono y entró con un código de respaldo · Cuando presenta otro código para cambiar el autenticador · Entonces puede enrolar uno nuevo · Y al confirmarlo los códigos viejos dejan de servir")
-    void cambiaDeAutenticador() {
+            "Dado un operador que perdió su teléfono y entró con un código de respaldo · Cuando presenta otro código para cambiar el autenticador · Entonces se rechaza, no se gasta y sigue con el mismo · Y con su autenticador puede cambiarlo y los códigos viejos dejan de servir")
+    void conRespaldoNoCambiaDeAutenticador() {
         UUID usuario = operadorSinAutenticador("+59176195006");
-        List<String> viejos = activar(usuario).respaldos();
+        var activado = activar(usuario);
+        List<String> viejos = activado.respaldos();
         ingresar(usuario, CLAVE, null, viejos.get(0));
 
-        var nuevo = comoServicio(() -> rotar.iniciar(viejos.get(1), comoOperador(usuario)));
+        // Con la clave y la hoja de codigos nadie pone SU telefono: eso es CU-196, con otra persona y su espera.
+        assertThat(rechazoDe(() -> comoServicio(() -> rotar.iniciar(viejos.get(1), comoOperador(usuario)))))
+                .isEqualTo("AP-CU04-04");
+        assertThat(disponibles(usuario)).isEqualTo(9);
+        assertThat(factorConfirmadoDe(usuario)).isEqualTo(1);
+
+        pasaElTiempo(usuario);
+        var nuevo = comoServicio(() -> rotar.iniciar(totp(activado.semilla()), comoOperador(usuario)));
         var hecho = comoServicio(
                 () -> enrolar.confirmar(nuevo.factorId(), totp(nuevo.semillaBase32()), comoOperador(usuario)));
 

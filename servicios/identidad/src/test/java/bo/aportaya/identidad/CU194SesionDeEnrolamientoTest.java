@@ -156,6 +156,32 @@ class CU194SesionDeEnrolamientoTest extends BaseDeAccesoDeOperador {
 
     @Test
     @DisplayName(
+            "Dado un operador sin autenticador que recuperó su clave hace menos de 72 horas · Cuando ingresa · Entonces no recibe código ni permiso y no cuenta para el bloqueo · Y pasado el plazo sí")
+    void conLaClaveRecienRecuperadaEspera() {
+        UUID usuario = operadorSinAutenticador("+59176194008");
+        UUID aprobador = operadorConClaveInutilizable("+59176194009");
+        dsl.execute(
+                """
+                INSERT INTO identidad.solicitud_recuperacion_acceso (id, usuario_id, alcance, estado, motivo, solicitada_en,
+                  decidida_por, decidida_en, motivo_decision, enfriamiento_hasta, completada_en, clave_idempotencia)
+                VALUES (gen_random_uuid(), ?, 'CLAVE', 'COMPLETADA', 'La olvidé', now() - interval '5 days', ?,
+                  now() - interval '4 days', 'Verificado', now() - interval '3 days', now() - interval '71 hours', 'prueba-' || gen_random_uuid())
+                """,
+                usuario,
+                aprobador);
+        for (int i = 0; i < 6; i++) {
+            assertThat(codigoDe(ingresar(usuario, CLAVE, null, null))).isEqualTo("AP-CU09-13");
+        }
+        assertThat(codigos.enviados).isEmpty();
+
+        dsl.execute(
+                "UPDATE identidad.solicitud_recuperacion_acceso SET completada_en = now() - interval '73 hours' WHERE usuario_id = ?",
+                usuario);
+        assertThat(codigoDe(ingresar(usuario, CLAVE, null, null))).isEqualTo("AP-CU04-14");
+    }
+
+    @Test
+    @DisplayName(
             "Dado una cuenta de socio sin autenticador · Cuando ingresa · Entonces no recibe el permiso del personal interno")
     void elSocioNoEntraPorAca() {
         UUID usuario = operadorSinAutenticador("+59176194007");

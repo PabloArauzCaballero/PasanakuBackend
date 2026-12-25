@@ -1,4 +1,4 @@
-> **AVANCE: 27 / 28 — 96,4 %.**
+> **AVANCE: 29 / 31 — 93,5 %.**
 
 # Reporte — Autenticador del backoffice y usuarios por correo (E12)
 
@@ -10,18 +10,20 @@ Un operador invitado define su clave, activa Google Authenticator, guarda sus c�
 nunca activó un autenticador, lo activa desde el ingreso. Qué cargar y en qué orden:
 [`docs/operacion/ingreso-al-backoffice.md`](../../operacion/ingreso-al-backoffice.md).
 
+**Ojo:** los avisos de seguridad al dueño se emiten, pero hoy **no llegan por correo** (ver Pendiente).
+
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1–M3 | Clave y código del correo dan un permiso de 10 minutos y un uso; no abre sesión ni reemplaza un autenticador | `integrationTest` · `CU194SesionDeEnrolamientoTest` | PASS, 7 pruebas · `evidencia/identidad.txt` |
+| H1.S1.M1–M3 | Clave y código del correo dan un permiso de 10 minutos y un uso; no abre sesión ni reemplaza un autenticador | `integrationTest` · `CU194SesionDeEnrolamientoTest` | PASS, 8 pruebas · `evidencia/identidad.txt` |
 | H1.S1.M4 | Ninguna ruta protegida de identidad acepta el permiso | `ArranquePermisoDeEnrolamientoTest` y recorrido real | PASS: 401 con permiso donde la sesión recibe 200 |
 | H1.S1.M5 | Un superadministrador invitado entra con clave, correo y autenticador | `CU197InvitacionTest` y recorrido real | PASS |
 | H1.S2.M1 | Activación desde la pantalla de ingreso | `test:front`, Playwright y recorrido real | PASS |
-| H2.S1.M1–M5 | Diez códigos de un uso; en la base, solo hash; dos usos a la vez, entra uno | `CU195CodigosDeRespaldoTest` y pantallas | PASS, 6 pruebas |
-| H3.S1.M1–M3 | Aprobar cierra sesiones; el dueño cancela entrando; clave y autenticador no se encadenan | `CU196RecuperacionTest` | PASS, 3 pruebas |
+| H2.S1.M1–M5 | Diez códigos de un uso, solo para entrar; en la base, solo hash; dos usos a la vez, entra uno; con uno no se cambia el autenticador | `CU195CodigosDeRespaldoTest` y pantallas | PASS, 6 pruebas |
+| H3.S1.M1–M4 | Aprobar cierra sesiones; el dueño cancela entrando; clave y autenticador no se encadenan; tras el cambio, 24 h sin firmar | `CU196RecuperacionTest`, `CU194SesionDeEnrolamientoTest` | PASS |
 | H4.S1.M1–M5 | `URL_BACKOFFICE` obligatoria; estado real del envío; reenvío con límite | `UrlDelBackofficeTest`, `CU197InvitacionTest`, `InvitacionDeOperadorWebTest` | PASS |
 | H5.S1.M1–M4 | Una persona por rol, sin duplicar ni reenviar, sin contraseñas | `ListaDeSiembraTest`, `CU197SiembraTest` y recorrido real | PASS: 35 roles, 35 correos, 0 repetidos |
-| H6.S1.M1–M3, M5 | ADR-092, CU-194 a 197, guía, regresión y recorrido real | `evidencia/gates.txt`, `identidad.txt`, `recorrido-real.txt` | PASS |
+| H6.S1.M1–M3, M5, M6 | ADR-092, CU-194 a 197, guía, regresión y recorrido real | `evidencia/gates.txt`, `identidad.txt`, `recorrido-real.txt` | PASS |
 
 ## A medias
 ### H6.S1.M4 — Capturas
@@ -33,6 +35,7 @@ nunca activó un autenticador, lo activa desde el ingreso. Qué cargar y en qué
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
+| H6.S1.M7 · El aviso llega al correo | BLOQUEADO | `notificaciones` suprimió los avisos: «El CORREO del destinatario no esta verificado». En `dev` ningún código de producción escribe `canal_vinculado` para CORREO; solo los datos de desarrollo. Afecta a todos los avisos por correo, no solo a estos. Hay que decidir quién lo registra |
 | Revisión de R4 y fusión de #988 | TODO | R4 |
 
 ## Evidencia
@@ -49,14 +52,15 @@ siembra: {CORREO_NO_SALIO=35} → {REINTENTADO=35} → {YA_EXISTIA=35}
 ## No cubierto
 - **Gmail real y el servidor de TEST.** El recorrido usó un doble; ningún correo real salió.
 - Un teléfono real con Google Authenticator. Los códigos los calculó un programa según RFC 6238.
-- Que el aviso al dueño llegue por correo: se probó que el evento se emite, no su entrega desde `notificaciones`.
-- El recorrido real de la recuperación con otra persona: está probado en integración, no desde la pantalla.
 - El recorrido real usó Kafka solo en su último tramo; los demás servicios no estaban levantados.
 - La integración corre como dueño de la base. Las piezas de la siembra corren como `svc_identidad` en sus pruebas, y el
   recorrido real completo también. La suite entera con ese rol da 59 fallos por sus datos de prueba, los mismos que en el
   commit de partida.
 
 ## Desvíos del plan
+- **Revisión de R4 (P1-1).** La primera versión dejaba cambiar el autenticador con un código de respaldo: quien tuviera la clave y
+  la hoja ponía su teléfono y firmaba en el acto. Ahora el respaldo solo sirve para entrar y el cambio pasa por otra persona.
+- **Revisión de R4 (P2-1).** Con la clave recuperada hace menos de 72 horas no se puede activar el primer autenticador.
 - `CORREO_NO_SALIO` en el resumen de la siembra: sin eso, un rechazo de Gmail figuraba como invitación hecha.
 - Rol `OPERADOR` agregado a las rutas del propio autenticador, cierre de sesión y cambio de clave: esos operadores no podían usarlas.
 - Tres pruebas anteriores cambiaron lo que esperan, porque cambió el requisito: dos esperaban el callejón (`AP-CU04-06`) y una,
@@ -73,7 +77,7 @@ siembra: {CORREO_NO_SALIO=35} → {REINTENTADO=35} → {YA_EXISTIA=35}
 
 ## Decisiones y ambigüedades
 A confirmar con Pablo, todas en ADR-092 (estado: propuesta):
-1. Los códigos de respaldo sirven para entrar y cambiar el autenticador, no para confirmar operaciones sensibles.
+1. Los códigos de respaldo sirven solo para entrar.
 2. La siembra no corre con perfil productivo.
 3. La activación desde el ingreso vale solo si la cuenta nunca tuvo un autenticador.
 4. 72 horas entre recuperar la clave y recuperar el autenticador.

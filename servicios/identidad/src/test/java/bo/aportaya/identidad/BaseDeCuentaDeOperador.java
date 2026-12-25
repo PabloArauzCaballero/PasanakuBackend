@@ -239,6 +239,15 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
                 .get(0, String.class);
     }
 
+    protected int respaldosDe(UUID operador) {
+        return dsl.fetchValue(
+                                "SELECT count(*)::int FROM identidad.factor_mfa WHERE usuario_id = ? AND tipo = 'RESPALDO' AND activo",
+                                operador)
+                        instanceof Integer cuantos
+                ? cuantos
+                : -1;
+    }
+
     protected int factorConfirmadoDe(UUID operador) {
         return dsl.fetchCount(
                 org.jooq.impl.DSL.table("identidad.factor_mfa"),

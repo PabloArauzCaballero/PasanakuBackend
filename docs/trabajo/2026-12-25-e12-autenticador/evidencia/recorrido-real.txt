@@ -23,6 +23,18 @@ responde por oauth2.googleapis.com y gmail.googleapis.com. No salio ningun corre
    OK  el permiso ya usado se rechaza: 422
 5. Ficha del usuario interno con «Invitacion por correo»: 3 anchos x 2 temas, sin desborde.
 
+6. Recuperacion con otra persona (CU-196), desde las pantallas, con `notificaciones` y Kafka levantados
+   OK  rotar con un codigo de respaldo se rechaza: 400
+   OK  pedido desde «No puedo entrar»
+   OK  otra persona aprueba con su segundo factor
+   OK  la sesion abierta del titular deja de servir
+       (se adelantan las 24 h en la base)
+   OK  autenticador nuevo activado con el enlace y la clave actual
+   OK  entra con el autenticador nuevo
+       accion sensible -> 422 AP-CU04-11 · cambiarlo otra vez -> 422 AP-CU04-11
+7. Avisos de seguridad: FAIL. identidad los emite y Kafka los entrega, pero notificaciones los suprime:
+   notificaciones.notificacion_suprimida · «El CORREO del destinatario no esta verificado.» · 152 de 152, 0 envios
+
 Defecto encontrado aca y corregido: la politica ENROLAMIENTO_FACTOR regia desde el 25/12 a medianoche de Bolivia y alla
 todavia era 24. El paso 4 respondia 500. Las pruebas no lo veian porque cargan su propia politica.
 Los pasos 1 a 3 corrieron sin Kafka; el 4 se repitio con Kafka porque sin el toda ruta con sesion responde 401.
