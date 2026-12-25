@@ -32,9 +32,11 @@ normas: [SIN facturación en línea, Ley 393]
    [[clic_anuncio]] del período, agrupado por `cuenta_publicitaria_id`.
 2. Se crea [[factura_publicidad]] con `periodo` (`YYYY-MM`), `monto_total`,
    `moneda` y estado `GENERADA`, y una [[linea_factura_publicidad]] por campaña. El
-   total se redondea una vez; los centavos que sobran del reparto van de a uno a las
-   campañas de mayor consumo (a igual consumo, por identificador): la suma de las
-   líneas es el total.
+   total es el acumulado de la cuenta redondeado una vez, menos lo ya facturado: una
+   campaña que cruza meses nunca suma más que su gasto ni que su presupuesto. Las
+   fracciones de centavo pasan a la factura siguiente. Los centavos que sobran del
+   reparto van de a uno a las campañas de mayor consumo (a igual consumo, por
+   identificador): la suma de las líneas es el total.
 3. Se emite la [[factura_electronica]] (módulo 11) como comprobante fiscal,
    enlazada por `factura_electronica_id`; `estado = 'FACTURADA'`.
 4. En la misma transacción de la factura se guarda en el outbox
@@ -99,6 +101,7 @@ export const ErroresCU114 = {
   COMPROBANTE_YA_USADO: 'AP-CU114-08',
   COMPROBANTE_NO_CORRESPONDE: 'AP-CU114-09',
   CURSOR_DE_PENDIENTES_INVALIDO: 'AP-CU114-10',
+  CUENTA_FACTURADA_DE_MAS: 'AP-CU114-11',
 } as const
 ```
 
@@ -114,6 +117,7 @@ export const ErroresCU114 = {
 | `COMPROBANTE_YA_USADO` | El comprobante fiscal ya respalda otra factura |
 | `COMPROBANTE_NO_CORRESPONDE` | El comprobante es por otro importe u otra moneda, o está anulado o rechazado |
 | `CURSOR_DE_PENDIENTES_INVALIDO` | El cursor del listado de pendientes viene a medias |
+| `CUENTA_FACTURADA_DE_MAS` | Un mes de la cuenta se facturó por más de lo consumido: no se liquida ningún otro hasta corregirlo con una nota de crédito |
 
 ## Descomposición atómica
 

@@ -22,7 +22,7 @@ import { textosPublicidad } from '../textos'
     <ng-template #celda let-fila let-columna="columna">
       @switch (columna.clave) {
         @case ('liquidado') {
-          @if (fila.liquidado) { {{ t.vaEnLaSiguiente }} } @else {
+          @if (fila.facturadoDeMas !== '0.00') { {{ t.deMas(cifra(fila.facturadoDeMas) + ' ' + fila.moneda) }} } @else if (fila.liquidado) { {{ t.vaEnLaSiguiente }} } @else {
             <ap-boton variante="secundario" (pulsado)="elegir(fila)">{{ t.revisar }}<span class="oculto"> {{ fila.periodo }} de {{ fila.razonSocialFacturacion }}</span></ap-boton>
           }
         }
@@ -39,6 +39,7 @@ import { textosPublicidad } from '../textos'
 export class MesesPorFacturar {
   readonly elegido = output<PedidoDeConsumo>()
   protected readonly t = textosPublicidad.porFacturar
+  protected readonly cifra = importeSinMoneda
   protected readonly pagina = recursoDePendientes()
   /** En error, `value()` lanza: se lee solo si hay valor. */
   protected readonly filas = computed(() => (this.pagina.hasValue() ? this.pagina.value().items : []))

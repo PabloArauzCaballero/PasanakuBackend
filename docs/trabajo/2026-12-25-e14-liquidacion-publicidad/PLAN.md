@@ -15,7 +15,7 @@
 **CA:** Dado un mes liquidado que recibe consumo después, cuando se liquida el siguiente, entonces ese consumo se cobra en su
 propia línea y la factura anterior queda igual.
 **DoD:** suites de publicidad y erp en verde · esquema aplicado dos veces sobre una base con liquidaciones viejas · prueba visual.
-**Estado:** A MEDIAS — falta la revisión de R5 y R1
+**Estado:** A MEDIAS — falta unir con la punta definitiva de #998 y la revisión de R5 y R1
 
 ### H1.S1 — Base
 | ID | Microtarea | CA (binario) | DoD | Estado |
@@ -43,6 +43,13 @@ propia línea y la factura anterior queda igual.
 |---|---|---|---|---|
 | H1.S4.M1 | Recorrido con publicidad, erp, núcleo y Kafka reales | Aviso repetido, ERP apagado y núcleo apagado: una cuenta por factura y todo cuadra | `evidencia/servicios-reales.txt` | HECHO |
 | H1.S4.M2 | Tiempo con un año de datos sintéticos | La lista de meses responde en menos de 3 s con dos millones de vistas | `evidencia/tiempos-un-anio.txt` | HECHO |
+
+### H1.S5 — Nada se cobra dos veces (pedidos de R5 y de la orquestadora)
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S5.M1 | Freno a la cuenta con un mes facturado de más | No se liquida ningún mes de esa cuenta y el caso sale en la lista con su importe | `CU114FacturadoDeMasTest` | HECHO |
+| H1.S5.M2 | Importe por acumulado | Una campaña de tres meses a 0,0001 suma su gasto redondeado una vez | `ConsumoSinFacturarTest` | HECHO |
+| H1.S5.M3 | Unir con la punta definitiva de #998 | Suites, esquema dos veces y contrato 4.2.0 | espera la punta de E8 | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

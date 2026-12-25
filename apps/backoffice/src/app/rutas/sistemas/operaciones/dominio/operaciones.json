@@ -67893,6 +67893,12 @@
         "http": null,
         "condicion": "CURSOR_DE_PENDIENTES_INVALIDO · el cursor viene a medias",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-11",
+        "http": null,
+        "condicion": "CUENTA_FACTURADA_DE_MAS · un mes cobro de mas: no se liquida hasta corregirlo con una nota de credito",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -67912,8 +67918,8 @@
     "operationId": "listarLiquidacionesPendientes",
     "modulo": "publicidad",
     "cu": "CU-114",
-    "proposito": "CU-114 · Meses terminados con consumo que ninguna factura cobro",
-    "explicacionNegocio": "Del mes mas viejo al mas nuevo. Con `liquidado` en falso, el mes todavia no se liquido. En verdadero, entro consumo despues de liquidarlo: la factura no se toca y ese consumo va en la proxima que se emita para la cuenta, en su propia linea. Cursor (periodo, cuenta).",
+    "proposito": "CU-114 · Meses terminados cuyo consumo y factura no coinciden",
+    "explicacionNegocio": "Del mes mas viejo al mas nuevo. Con `liquidado` en falso, el mes todavia no se liquido. En verdadero, entro consumo despues de liquidarlo: la factura no se toca y ese consumo va en la proxima que se emita para la cuenta, en su propia linea. Con `facturadoDeMas`, el mes cobro de mas y la cuenta no se liquida hasta corregirlo con una nota de credito. Cursor (periodo, cuenta).",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarLiquidacionesPendientes`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -68088,6 +68094,12 @@
         "codigo": "AP-CU114-10",
         "http": null,
         "condicion": "CURSOR_DE_PENDIENTES_INVALIDO · el cursor viene a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-11",
+        "http": null,
+        "condicion": "CUENTA_FACTURADA_DE_MAS · un mes cobro de mas: no se liquida hasta corregirlo con una nota de credito",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -68291,6 +68303,12 @@
         "codigo": "AP-CU114-10",
         "http": null,
         "condicion": "CURSOR_DE_PENDIENTES_INVALIDO · el cursor viene a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU114-11",
+        "http": null,
+        "condicion": "CUENTA_FACTURADA_DE_MAS · un mes cobro de mas: no se liquida hasta corregirlo con una nota de credito",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

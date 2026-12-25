@@ -1,6 +1,6 @@
 # Reporte — Liquidación de publicidad: nada consumido queda sin cobrar (condición 104)
 
-> **AVANCE: 11 / 11 — 100 %.** Falta la revisión de R5 y R1.
+> **AVANCE: 13 / 14 — 92,9 %.** Falta unir con la punta definitiva de #998. R5 aprobó 626679165; lo posterior vuelve a revisión.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-liquidacion-publicidad-20261225`, apilada sobre #998
 - Peldaño de evidencia alcanzado: `VERIFIED` en los servicios (procesos, base y Kafka reales); `TESTED` en la pantalla, con red simulada
@@ -19,12 +19,16 @@
 | H1.S3.M2 | 3 anchos × 2 temas, cuatro estados | `visual-liquidacion.e2e.ts`, 18 | PASS, capturas miradas |
 | H1.S4.M1 | Con los tres servicios y Kafka reales: el aviso repetido no abre otra cuenta; con ERP apagado la factura sale y la cuenta se abre al volver; con núcleo apagado se factura y se cobra | [salida](./evidencia/servicios-reales.txt) | PASS: 182,50 consumido, facturado y por cobrar |
 | H1.S4.M2 | Dos millones de vistas y 60.000 clics de un año: 2,6 s la lista de todas las cuentas, 0,7 s liquidar una | [tiempos](./evidencia/tiempos-un-anio.txt) | PASS |
+| H1.S5.M1 | Una cuenta con un mes facturado de más no se liquida (`AP-CU114-11`) y sale en la lista con el importe | `CU114FacturadoDeMasTest` | PASS |
+| H1.S5.M2 | El importe es el acumulado redondeado una vez menos lo ya facturado; ninguna campaña pasa su gasto ni su presupuesto | `ConsumoSinFacturarTest`, 400 historias con fracciones | PASS |
 
 ## A medias
 ninguna
 
 ## Pendiente
-ninguna
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H1.S5.M3 | TODO | La punta definitiva de #998 (E8) |
 
 ## Evidencia
 [Controles](./evidencia/controles.txt) · [base con liquidaciones viejas](./evidencia/base-con-liquidaciones-viejas.txt)
@@ -35,9 +39,9 @@ y después, y la cuenta se puede cobrar. La línea sin mes vale por el de su fac
 toca: la diferencia aparece en la consulta y va en la factura siguiente de la cuenta.
 
 **Dinero (regla 91.6).** Asientos: ninguno; el ingreso se asienta al cobrar (CU-104). Repetición: un mes liquidado devuelve
-`PERIODO_YA_LIQUIDADO` y lo atrasado no se cobra dos veces. Cuadre: `ConsumoSinFacturarTest` repite 300 historias de consumo
-que llega tarde y al final lo facturado es lo consumido (medio centavo de tolerancia si la factura vieja no tenía líneas).
-Reversa: la factura no se edita ni se borra. Redondeo: una vez, sobre el total; el resto se reparte entre las líneas.
+`PERIODO_YA_LIQUIDADO` y lo atrasado no se cobra dos veces. Cuadre: `ConsumoSinFacturarTest` repite 400 historias de cinco meses
+con fracciones y consumo tardío: lo facturado nunca pasa lo consumido y queda a menos de dos centavos.
+Reversa: la factura no se edita ni se borra. Redondeo: una vez, sobre el acumulado; la fracción que falta pasa a la factura siguiente.
 
 - Artifact de capturas: ninguno publicado todavía; se adjuntan al abrir el PR.
 
@@ -55,6 +59,8 @@ Reversa: la factura no se edita ni se borra. Redondeo: una vez, sobre el total; 
   una por fila. La lista tardaba 12 s con un año de datos. Prueba: `CU113CU114RolRealTest.soloElSistemaVeLasVistas`.
 
 ## Riesgos residuales
+- Una cuenta frenada por un mes facturado de más queda así hasta que exista la nota de crédito, que es de E8 (H3.S1.M7).
+- El ingreso por publicidad no llega al libro: núcleo no tiene quien lea los hechos del ERP, y el cobro no emite ese aviso.
 - La consulta recorre todo el historial: el tiempo crece con las vistas acumuladas. Con varios años habrá que guardar
   el consumo por mes.
 - Si ERP muere de golpe, Kafka espera unos 45 s antes de darle el tema al proceso nuevo. La cuenta se abre después; no se pierde.

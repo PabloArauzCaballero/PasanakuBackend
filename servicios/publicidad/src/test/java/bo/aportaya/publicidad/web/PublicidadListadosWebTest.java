@@ -252,6 +252,7 @@ class PublicidadListadosWebTest {
                         .with(Sesiones.como("CONTABILIDAD", "PUBLICIDAD_LIQUIDAR")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].pendiente").value("100.00"))
+                .andExpect(jsonPath("$.items[0].facturadoDeMas").value("0.00"))
                 .andExpect(jsonPath("$.items[0].moneda").value("BOB"))
                 .andExpect(jsonPath("$.items[0].liquidado").value(true))
                 .andExpect(jsonPath("$.proximoPeriodo").value("2026-01"))

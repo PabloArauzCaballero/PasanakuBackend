@@ -7,16 +7,16 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.dominio.ConsumoSinFacturar;
 import bo.aportaya.publicidad.infraestructura.FacturacionRepositorio;
+import bo.aportaya.publicidad.infraestructura.FacturacionRepositorio.Cobro;
 import bo.aportaya.publicidad.infraestructura.FacturacionRepositorio.Consumo;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.jooq.DSLContext;
@@ -25,7 +25,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * CU-114 · los meses terminados cuyo consumo y factura no coinciden: los que nadie liquido y los que recibieron consumo
- * despues de liquidados. Los segundos no se corrigen tocando la factura: entran en la siguiente (R-PUB-51).
+ * despues de liquidados. Los segundos no se corrigen tocando la factura: entran en la siguiente (R-PUB-51). Tambien lista los
+ * facturados de mas: esa cuenta no se liquida hasta que se corrija con una nota de credito.
  *
  * <p>Usa la misma cuenta que la factura ({@link ConsumoSinFacturar}) y corre como proceso del sistema por la misma razon que
  * {@link CU114LiquidarPublicidad}: la politica de fila de las impresiones esconderia lo gastado.
@@ -58,7 +59,6 @@ public class ConsultarLiquidacionesPendientes {
                 datos
                         .conContexto(CU114LiquidarPublicidad.comoProceso(ctx), dsl -> queNoCierran(dsl, consumos(dsl)))
                         .stream()
-                        .filter(p -> p.pendiente().signum() > 0)
                         .filter(p -> desde.isEmpty() || (p.mes() + "|" + p.cuentaId()).compareTo(desde.get()) > 0)
                         .limit(limite + 1L)
                         .toList();
@@ -99,32 +99,37 @@ public class ConsultarLiquidacionesPendientes {
 
     private List<Pendiente> queNoCierran(DSLContext dsl, List<Consumo> consumos) {
         YearMonth ultimo = CU114LiquidarPublicidad.ultimoMesTerminado(reloj);
-        Map<UUID, List<Consumo>> porCuenta = consumos.stream().collect(Collectors.groupingBy(Consumo::cuentaId));
-        var facturados = facturacion.facturados(dsl, null);
-        Set<UUID> cuentas = new HashSet<>(porCuenta.keySet());
-        cuentas.addAll(facturados.keySet());
+        Map<UUID, List<Consumo>> consumido = consumos.stream().collect(Collectors.groupingBy(Consumo::cuentaId));
+        Map<UUID, List<Cobro>> cobrado =
+                facturacion.facturados(dsl, null).stream().collect(Collectors.groupingBy(Cobro::cuentaId));
+        Map<UUID, Cuenta> cuentas = new HashMap<>();
+        consumos.forEach(c -> cuentas.putIfAbsent(c.cuentaId(), new Cuenta(c.razonSocial(), c.moneda())));
+        cobrado.forEach((id, cobros) -> cuentas.putIfAbsent(
+                id, new Cuenta(cobros.get(0).razonSocial(), cobros.get(0).moneda())));
         List<Pendiente> filas = new ArrayList<>();
-        for (UUID cuentaId : cuentas) {
-            var suyos = porCuenta.getOrDefault(cuentaId, List.of());
-            var una = suyos.stream().findFirst();
-            new ConsumoSinFacturar(
-                            suyos.stream().map(Consumo::deCampana).toList(),
-                            facturados.getOrDefault(cuentaId, List.of()))
-                    .queNoCierranHasta(ultimo)
-                    .forEach(m -> filas.add(new Pendiente(
-                            cuentaId,
-                            una.map(Consumo::razonSocial).orElse(null),
-                            m.mes(),
-                            m.consumo(),
-                            m.facturado(),
-                            m.pendiente(),
-                            una.map(Consumo::moneda).orElse(null),
-                            m.liquidado())));
-        }
+        cuentas.forEach((id, cuenta) -> new ConsumoSinFacturar(
+                        consumido.getOrDefault(id, List.of()).stream()
+                                .map(Consumo::deCampana)
+                                .toList(),
+                        cobrado.getOrDefault(id, List.of()).stream()
+                                .map(Cobro::facturado)
+                                .toList())
+                .queNoCierranHasta(ultimo)
+                .forEach(m -> filas.add(new Pendiente(
+                        id,
+                        cuenta.razonSocial(),
+                        m.mes(),
+                        m.consumo(),
+                        m.facturado(),
+                        m.pendiente(),
+                        cuenta.moneda(),
+                        m.liquidado()))));
         return filas.stream().sorted(ORDEN).toList();
     }
 
-    /** Sin razon social ni moneda solo si se facturo a una cuenta sin ningun consumo: nunca esta pendiente. */
+    private record Cuenta(String razonSocial, String moneda) {}
+
+    /** {@code pendiente} negativo es lo facturado de mas. */
     public record Pendiente(
             UUID cuentaId,
             String razonSocial,

@@ -144,7 +144,8 @@ final class MapeoDePublicidad {
                     fila.setPeriodo(p.mes().toString());
                     fila.setConsumo(aCentavos(p.consumo()));
                     fila.setFacturado(aCentavos(p.facturado()));
-                    fila.setPendiente(aCentavos(p.pendiente()));
+                    fila.setPendiente(aCentavos(p.pendiente().max(BigDecimal.ZERO)));
+                    fila.setFacturadoDeMas(aCentavos(p.pendiente().negate().max(BigDecimal.ZERO)));
                     fila.setMoneda(LiquidacionPendiente.MonedaEnum.fromValue(p.moneda()));
                     fila.setLiquidado(p.liquidado());
                     return fila;

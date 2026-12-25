@@ -2926,7 +2926,7 @@
       ]
     },
     {
-      "name": "listarLiquidacionesPendientes · CU-114 · Meses terminados con consumo que ninguna factura cobro",
+      "name": "listarLiquidacionesPendientes · CU-114 · Meses terminados cuyo consumo y factura no coinciden",
       "request": {
         "method": "GET",
         "header": [
@@ -2966,7 +2966,7 @@
             }
           ]
         },
-        "description": "## CU-114 · Meses terminados con consumo que ninguna factura cobro\n\nDel mes mas viejo al mas nuevo. Con `liquidado` en falso, el mes todavia no se liquido. En verdadero, entro consumo despues de liquidarlo: la factura no se toca y ese consumo va en la proxima que se emita para la cuenta, en su propia linea. Cursor (periodo, cuenta).\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `listarLiquidacionesPendientes` |\n| **Ruta** | `GET /api/v1/publicidad/liquidaciones-pendientes` |\n| **Permiso** | `PUBLICIDAD_LIQUIDAR` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU114-10` | Cursor de pendientes invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## CU-114 · Meses terminados cuyo consumo y factura no coinciden\n\nDel mes mas viejo al mas nuevo. Con `liquidado` en falso, el mes todavia no se liquido. En verdadero, entro consumo despues de liquidarlo: la factura no se toca y ese consumo va en la proxima que se emita para la cuenta, en su propia linea. Con `facturadoDeMas`, el mes cobro de mas y la cuenta no se liquida hasta corregirlo con una nota de credito. Cursor (periodo, cuenta).\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `listarLiquidacionesPendientes` |\n| **Ruta** | `GET /api/v1/publicidad/liquidaciones-pendientes` |\n| **Permiso** | `PUBLICIDAD_LIQUIDAR` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU114-10` | Cursor de pendientes invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

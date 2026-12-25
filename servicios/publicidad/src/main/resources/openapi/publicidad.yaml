@@ -48,6 +48,7 @@
 #   AP-CU114-08  COMPROBANTE_YA_USADO        · un comprobante respalda una sola factura (R-PUB-41)
 #   AP-CU114-09  COMPROBANTE_NO_CORRESPONDE  · otro importe u otra moneda, anulado o rechazado (R-PUB-42)
 #   AP-CU114-10  CURSOR_DE_PENDIENTES_INVALIDO · el cursor viene a medias
+#   AP-CU114-11  CUENTA_FACTURADA_DE_MAS     · un mes cobro de mas: no se liquida hasta corregirlo con una nota de credito
 #
 # CU-140 · Explorar la tienda por categorias, busqueda y filtros (1.3.0)
 #   AP-CU140-01  ORDEN_NO_ADMITIDO           · orden fuera de la lista blanca (nunca se interpola)
@@ -1111,11 +1112,12 @@ paths:
   /publicidad/liquidaciones-pendientes:
     get:
       operationId: listarLiquidacionesPendientes      # CU-114
-      summary: CU-114 · Meses terminados con consumo que ninguna factura cobro
+      summary: CU-114 · Meses terminados cuyo consumo y factura no coinciden
       description: >-
         Del mes mas viejo al mas nuevo. Con `liquidado` en falso, el mes todavia no se liquido. En verdadero, entro consumo
         despues de liquidarlo: la factura no se toca y ese consumo va en la proxima que se emita para la cuenta, en su propia
-        linea. Cursor (periodo, cuenta).
+        linea. Con `facturadoDeMas`, el mes cobro de mas y la cuenta no se
+        liquida hasta corregirlo con una nota de credito. Cursor (periodo, cuenta).
       parameters:
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
         - { name: despuesDePeriodo, in: query, required: false, schema: { type: string, pattern: '^\d{4}-\d{2}$' } }
@@ -2415,7 +2417,7 @@ components:
     LiquidacionPendiente:
       type: object
       additionalProperties: false
-      required: [cuentaPublicitariaId, razonSocialFacturacion, periodo, consumo, facturado, pendiente, moneda, liquidado]
+      required: [cuentaPublicitariaId, razonSocialFacturacion, periodo, consumo, facturado, pendiente, facturadoDeMas, moneda, liquidado]
       properties:
         cuentaPublicitariaId: { type: string, format: uuid }
         razonSocialFacturacion: { type: string }
@@ -2423,6 +2425,9 @@ components:
         consumo: { $ref: '#/components/schemas/Monto' }
         facturado: { $ref: '#/components/schemas/Monto' }
         pendiente: { $ref: '#/components/schemas/Monto' }
+        facturadoDeMas:
+          $ref: '#/components/schemas/Monto'
+          description: Lo que ese mes cobro de mas. Con un importe aca, la cuenta no se liquida (AP-CU114-11).
         moneda: { type: string, enum: [BOB, USD] }
         liquidado: { type: boolean, description: Verdadero si el consumo entro despues de liquidar el mes }
     EntradaLiquidacion:

@@ -110,17 +110,24 @@ public class CU114LiquidarPublicidad {
                         Map.of("facturaPublicidadId", yaFacturado.get().toString()));
             }
 
+            var consumido = sinFacturar(dsl, cuenta.id(), mes);
+            // AP-CU114-11 · lo facturado de mas en un mes no compensa a otro: seguir cobrando cobraria dos veces lo
+            // mismo.
+            if (consumido.facturadaDeMas()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(114, 11),
+                        "Esta cuenta tiene un mes facturado de mas: no se liquida hasta corregirlo con una nota de credito.");
+            }
             // Lo del mes y lo que quedo afuera de los ya facturados: nada consumido se pierde (R-PUB-51).
-            var porCampana = sinFacturar(dsl, cuenta.id(), mes).paraLaFacturaDe(mes);
-            var consumo = ConsumoDelPeriodo.de(porCampana);
+            var lineas = consumido.paraLaFacturaDe(mes);
             // AP-CU114-01 · no hay obligacion de facturar cero.
-            if (consumo.estaVacio()) {
+            if (lineas.isEmpty()) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(114, 1),
                         "La cuenta no consumio nada en " + entrada.periodo() + ": no se factura cero.");
             }
 
-            BigDecimal total = consumo.aFacturar();
+            BigDecimal total = totalDe(lineas);
             String estado = entrada.facturaElectronicaId() == null ? "GENERADA" : "FACTURADA";
             UUID facturaId = facturacion.emitir(
                     dsl,
@@ -131,7 +138,7 @@ public class CU114LiquidarPublicidad {
                     entrada.facturaElectronicaId(),
                     estado,
                     ahora);
-            facturacion.detallar(dsl, facturaId, cuenta.moneda(), LineasDeFactura.repartir(total, porCampana));
+            facturacion.detallar(dsl, facturaId, cuenta.moneda(), lineas);
 
             outbox.emitir(
                     dsl,
@@ -168,9 +175,17 @@ public class CU114LiquidarPublicidad {
         }
     }
 
-    /** Lo que la cuenta no facturo todavia, visto hasta {@code mes}. */
+    private static BigDecimal totalDe(List<LineasDeFactura.Linea> lineas) {
+        return lineas.stream().map(LineasDeFactura.Linea::monto).reduce(BigDecimal.ZERO.setScale(2), BigDecimal::add);
+    }
+
+    /**
+     * Lo que la cuenta no facturo todavia. Mira todos los meses, tambien los posteriores a {@code mes}: si ya se facturaron,
+     * cuentan en el acumulado.
+     */
     private ConsumoSinFacturar sinFacturar(DSLContext dsl, UUID cuentaId, YearMonth mes) {
-        var consumos = facturacion.consumos(dsl, cuentaId, mes);
+        YearMonth actual = YearMonth.from(reloj.ahora().atZone(Reloj.ZONA));
+        var consumos = facturacion.consumos(dsl, cuentaId, mes.isAfter(actual) ? mes : actual);
         // AP-CU114-06 · dos monedas no se suman ni se convierten: se corrige la campana antes de facturar. Mira solo el
         // mes
         // que se factura: uno viejo en otra moneda no traba los siguientes, y lo avisa el control diario.
@@ -182,7 +197,9 @@ public class CU114LiquidarPublicidad {
         }
         return new ConsumoSinFacturar(
                 consumos.stream().map(FacturacionRepositorio.Consumo::deCampana).toList(),
-                facturacion.facturados(dsl, cuentaId).getOrDefault(cuentaId, List.of()));
+                facturacion.facturados(dsl, cuentaId).stream()
+                        .map(FacturacionRepositorio.Cobro::facturado)
+                        .toList());
     }
 
     /** Lo del mes y lo que se facturaria ahora, sin emitir nada: es lo que mira Contabilidad antes de correr. */
@@ -193,7 +210,7 @@ public class CU114LiquidarPublicidad {
             var cuenta = sinFacturar(dsl, cuentaId, mes);
             return new Consumido(
                     new ConsumoDelPeriodo(cuenta.consumido(mes)).aFacturar(),
-                    ConsumoDelPeriodo.de(cuenta.paraLaFacturaDe(mes)).aFacturar(),
+                    totalDe(cuenta.paraLaFacturaDe(mes)),
                     cuenta.liquidado(mes));
         });
     }

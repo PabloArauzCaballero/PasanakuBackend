@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.publicidad.dominio.ConsumoSinFacturar.Facturado;
 import bo.aportaya.publicidad.dominio.LineasDeFactura.ConsumoDeCampana;
+import bo.aportaya.publicidad.dominio.LineasDeFactura.Linea;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,11 +28,11 @@ class ConsumoSinFacturarTest {
     }
 
     private static Facturado linea(YearMonth factura, YearMonth mes, UUID campana, String importe) {
-        return new Facturado(factura, mes, campana, new BigDecimal(importe));
+        return new Facturado(factura, mes, campana, new BigDecimal(importe), new BigDecimal(importe));
     }
 
-    private static BigDecimal suma(List<ConsumoDeCampana> lineas) {
-        return lineas.stream().map(ConsumoDeCampana::consumo).reduce(BigDecimal.ZERO, BigDecimal::add);
+    private static BigDecimal suma(List<Linea> lineas) {
+        return lineas.stream().map(Linea::monto).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     @Test
@@ -40,7 +42,8 @@ class ConsumoSinFacturarTest {
                 List.of(consumo(A, ENERO, "200"), consumo(A, FEBRERO, "30")), List.of(linea(ENERO, ENERO, A, "100")));
 
         assertThat(cuenta.paraLaFacturaDe(FEBRERO))
-                .containsExactlyInAnyOrder(consumo(A, ENERO, "100"), consumo(A, FEBRERO, "30"));
+                .extracting(l -> l.mes() + " " + l.monto())
+                .containsExactlyInAnyOrder("2026-01 100.00", "2026-02 30.00");
         assertThat(cuenta.paraLaFacturaDe(ENERO)).as("enero ya se liquido").isEmpty();
     }
 
@@ -48,7 +51,9 @@ class ConsumoSinFacturarTest {
     @DisplayName("un mes anterior que nadie liquido no se cuela en la factura de otro: tiene la suya")
     void sinLiquidar() {
         var cuenta = new ConsumoSinFacturar(List.of(consumo(A, ENERO, "50"), consumo(A, FEBRERO, "30")), List.of());
-        assertThat(cuenta.paraLaFacturaDe(FEBRERO)).containsExactly(consumo(A, FEBRERO, "30"));
+        assertThat(cuenta.paraLaFacturaDe(FEBRERO))
+                .extracting(l -> l.mes() + " " + l.monto())
+                .containsExactly("2026-02 30.00");
         assertThat(cuenta.queNoCierranHasta(FEBRERO))
                 .extracting(ConsumoSinFacturar.Mes::liquidado)
                 .containsExactly(false, false);
@@ -60,7 +65,9 @@ class ConsumoSinFacturarTest {
         var cuenta = new ConsumoSinFacturar(
                 List.of(consumo(A, ENERO, "200"), consumo(B, FEBRERO, "7")),
                 List.of(linea(ENERO, ENERO, A, "100"), linea(FEBRERO, ENERO, A, "100")));
-        assertThat(cuenta.paraLaFacturaDe(MARZO)).containsExactly(consumo(B, FEBRERO, "7"));
+        assertThat(cuenta.paraLaFacturaDe(MARZO))
+                .extracting(l -> l.campanaId() + " " + l.mes() + " " + l.monto())
+                .containsExactly(B + " 2026-02 7.00");
     }
 
     @Test
@@ -82,44 +89,91 @@ class ConsumoSinFacturarTest {
     void deMas() {
         var cuenta =
                 new ConsumoSinFacturar(List.of(consumo(A, ENERO, "80")), List.of(linea(ENERO, ENERO, null, "100.00")));
-        assertThat(cuenta.paraLaFacturaDe(FEBRERO)).isEmpty();
+        assertThat(cuenta.facturadaDeMas()).isTrue();
         assertThat(cuenta.queNoCierranHasta(ENERO).get(0).pendiente()).isEqualByComparingTo("-20");
+    }
+
+    /** Factura cada mes con lo que haya, y devuelve todo lo cobrado. */
+    private static List<Facturado> facturarHasta(
+            YearMonth ultimo, List<ConsumoDeCampana> consumos, List<Facturado> antes) {
+        List<Facturado> cobrado = new ArrayList<>(antes);
+        for (YearMonth mes = ENERO; !mes.isAfter(ultimo); mes = mes.plusMonths(1)) {
+            YearMonth factura = mes;
+            var hasta = consumos.stream().filter(c -> !c.mes().isAfter(factura)).toList();
+            new ConsumoSinFacturar(hasta, List.copyOf(cobrado))
+                    .paraLaFacturaDe(factura)
+                    .forEach(l -> cobrado.add(new Facturado(factura, l.mes(), l.campanaId(), l.consumo(), l.monto())));
+        }
+        return cobrado;
+    }
+
+    private static BigDecimal cobradoDe(List<Facturado> cobrado, UUID campana) {
+        return cobrado.stream()
+                .filter(f -> campana.equals(f.campanaId()))
+                .map(Facturado::monto)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    @Test
+    @DisplayName("cuadre: una campana de tres meses a 0,0001 la vista factura su gasto redondeado una vez, no tres")
+    void tresMesesDeFracciones() {
+        // 150 vistas por mes: 0,0150 cada uno. Redondeando mes a mes daria 0,06; el gasto es 0,0450.
+        var consumos = List.of(consumo(A, ENERO, "0.0150"), consumo(A, FEBRERO, "0.0150"), consumo(A, MARZO, "0.0150"));
+        assertThat(cobradoDe(facturarHasta(MARZO, consumos, List.of()), A)).isEqualByComparingTo("0.05");
+
+        // 40 vistas por mes no llegan a medio centavo: esperan juntas y se cobran cuando alcanzan.
+        var pocas = List.of(consumo(A, ENERO, "0.0040"), consumo(A, FEBRERO, "0.0040"), consumo(A, MARZO, "0.0040"));
+        var cobrado = facturarHasta(MARZO, pocas, List.of());
+        assertThat(cobradoDe(cobrado, A)).isEqualByComparingTo("0.01");
+        assertThat(cobrado.stream().map(Facturado::consumo).reduce(BigDecimal.ZERO, BigDecimal::add))
+                .as("enero y febrero salen en febrero; marzo espera el centavo siguiente")
+                .isEqualByComparingTo("0.0080");
     }
 
     @Test
     @DisplayName(
-            "cuadre: con consumo que llega tarde una y otra vez, lo facturado termina siendo lo consumido, sin pasarse")
-    void cuadraSiempre() {
+            "cuadre: con fracciones y consumo tardio, ninguna campana pasa su gasto al centavo ni la cuenta el suyo")
+    void nuncaDeMas() {
         var azar = new Sucesion();
-        for (int vuelta = 0; vuelta < 300; vuelta++) {
-            boolean sinLineas = vuelta % 2 == 0;
-            var a = BigDecimal.valueOf(1 + azar.menorQue(500_000), 4);
-            var b = BigDecimal.valueOf(1 + azar.menorQue(500_000), 4);
-            List<Facturado> facturado = new ArrayList<>();
-            if (sinLineas) {
-                facturado.add(new Facturado(
-                        ENERO,
-                        ENERO,
-                        null,
-                        a.add(b).setScale(2, java.math.RoundingMode.HALF_UP).max(new BigDecimal("0.01"))));
-            } else {
-                facturado.add(new Facturado(ENERO, ENERO, A, a));
-                facturado.add(new Facturado(ENERO, ENERO, B, b));
-            }
-            for (int mes = 1; mes <= 4; mes++) {
-                a = a.add(BigDecimal.valueOf(azar.menorQue(90_000), 4));
-                b = b.add(BigDecimal.valueOf(azar.menorQue(90_000), 4));
-                var cuenta = new ConsumoSinFacturar(
-                        List.of(new ConsumoDeCampana(A, ENERO, a), new ConsumoDeCampana(B, ENERO, b)), facturado);
-                YearMonth siguiente = ENERO.plusMonths(mes);
-                for (var linea : cuenta.paraLaFacturaDe(siguiente)) {
-                    facturado.add(new Facturado(siguiente, linea.mes(), linea.campanaId(), linea.consumo()));
+        for (int vuelta = 0; vuelta < 400; vuelta++) {
+            List<ConsumoDeCampana> consumos = new ArrayList<>();
+            for (UUID campana : List.of(A, B, new UUID(0, 3))) {
+                for (int mes = 0; mes < 5; mes++) {
+                    int tope = vuelta % 2 == 0 ? 400 : 90_000;
+                    consumos.add(new ConsumoDeCampana(
+                            campana, ENERO.plusMonths(mes), BigDecimal.valueOf(azar.menorQue(tope), 4)));
                 }
-                var cobrado = facturado.stream().map(Facturado::monto).reduce(BigDecimal.ZERO, BigDecimal::add);
-                assertThat(a.add(b).subtract(cobrado).abs())
-                        .as("vuelta %d, mes %d", vuelta, mes)
-                        .isLessThanOrEqualTo(new BigDecimal(sinLineas ? "0.005" : "0"));
             }
+            List<Facturado> antes = List.of();
+            if (vuelta % 4 >= 2) {
+                // Enero ya estaba facturado, con una parte de lo que termino consumiendo.
+                antes = facturarHasta(
+                        ENERO,
+                        consumos.stream()
+                                .map(c -> new ConsumoDeCampana(
+                                        c.campanaId(),
+                                        c.mes(),
+                                        c.consumo().divide(BigDecimal.TWO, 4, RoundingMode.DOWN)))
+                                .toList(),
+                        List.of());
+            }
+            var cobrado = facturarHasta(ENERO.plusMonths(4), consumos, antes);
+            BigDecimal gasto = BigDecimal.ZERO;
+            for (UUID campana : List.of(A, B, new UUID(0, 3))) {
+                BigDecimal suyo = consumos.stream()
+                        .filter(c -> c.campanaId().equals(campana))
+                        .map(ConsumoDeCampana::consumo)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+                gasto = gasto.add(suyo);
+                assertThat(cobradoDe(cobrado, campana))
+                        .as("vuelta %d, campana %s", vuelta, campana)
+                        .isLessThanOrEqualTo(suyo.setScale(2, RoundingMode.UP));
+            }
+            BigDecimal total = cobrado.stream().map(Facturado::monto).reduce(BigDecimal.ZERO, BigDecimal::add);
+            assertThat(total).as("vuelta %d", vuelta).isLessThanOrEqualTo(gasto.setScale(2, RoundingMode.HALF_UP));
+            assertThat(gasto.subtract(total))
+                    .as("vuelta %d, sin cobrar", vuelta)
+                    .isLessThan(new BigDecimal("0.02"));
         }
     }
 

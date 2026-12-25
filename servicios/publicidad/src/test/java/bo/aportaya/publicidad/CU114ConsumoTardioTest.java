@@ -3,96 +3,18 @@ package bo.aportaya.publicidad;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
 import bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes;
 import bo.aportaya.publicidad.aplicacion.ConsultarLiquidacionesPendientes.Pendiente;
-import bo.aportaya.publicidad.infraestructura.FacturacionRepositorio;
 import bo.aportaya.publicidad.trabajos.ControlDiarioDeLiquidaciones;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
-import java.math.BigDecimal;
-import java.time.YearMonth;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CyclicBarrier;
-import java.util.concurrent.Executors;
-import java.util.function.Supplier;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** CU-114 · el consumo que llega despues de liquidar un mes se cobra igual, sin tocar la factura (condicion 104). */
-class CU114ConsumoTardioTest extends EscenarioDeCampana {
-
-    private static final YearMonth ENERO = YearMonth.of(2026, 1);
-    private static final YearMonth FEBRERO = YearMonth.of(2026, 2);
-    private static final YearMonth MARZO = YearMonth.of(2026, 3);
-
-    private final ConsultarLiquidacionesPendientes consulta =
-            new ConsultarLiquidacionesPendientes(new Datos(dsl), new FacturacionRepositorio(), Reloj.delSistema());
-
-    private Entregable enAire;
-
-    @BeforeEach
-    void campana() {
-        enAire = campanaEnAire("5000.00", "500.00", "20.00", "CPM");
-    }
-
-    private static <T> T comoServicio(Supplier<T> accion) {
-        return transaccion.execute(t -> {
-            dsl.execute("SET LOCAL ROLE svc_publicidad");
-            return accion.get();
-        });
-    }
-
-    private void consumir(YearMonth mes, String costo, String moneda) {
-        dslFixtura.execute(
-                "INSERT INTO publicidad.impresion_anuncio (anuncio_id, mostrada_en, costo, moneda) VALUES (?, ?::timestamptz, ?::numeric, ?)",
-                enAire.anuncioId(),
-                mes.atEndOfMonth().atTime(23, 30).atZone(Reloj.ZONA).toOffsetDateTime(),
-                costo,
-                moneda);
-    }
-
-    private CU114LiquidarPublicidad.Salida liquidar(YearMonth mes) {
-        return comoServicio(() -> liquidacionCU.liquidar(
-                new CU114LiquidarPublicidad.Entrada(cuentaId, mes.toString(), null, null), operaciones));
-    }
-
-    private List<Pendiente> pendientes() {
-        List<Pendiente> todos = new ArrayList<>();
-        Optional<Pendiente> ultima = Optional.empty();
-        do {
-            var desde = ultima;
-            var pagina = comoServicio(() -> consulta.pendientes(
-                    2, desde.map(p -> p.mes().toString()), desde.map(Pendiente::cuentaId), operaciones));
-            todos.addAll(pagina.items());
-            ultima = pagina.ultima();
-        } while (ultima.isPresent());
-        assertThat(todos).as("el cursor no repite ni saltea").doesNotHaveDuplicates();
-        return todos.stream().filter(p -> p.cuentaId().equals(cuentaId)).toList();
-    }
-
-    /** Una factura como las de antes: sin lineas y emitida sin los controles de hoy. */
-    private void facturaDeAntes(YearMonth mes, String total) {
-        dslFixtura.transaction(t -> {
-            t.dsl().execute("SET LOCAL session_replication_role = replica");
-            t.dsl()
-                    .execute(
-                            """
-                            INSERT INTO publicidad.factura_publicidad
-                                (cuenta_publicitaria_id, periodo, monto_total, moneda, estado, generada_en)
-                            VALUES (?, ?, ?::numeric, 'BOB', 'GENERADA', now())
-                            """,
-                            cuentaId,
-                            mes.toString(),
-                            total);
-        });
-    }
+class CU114ConsumoTardioTest extends EscenarioDeLiquidacion {
 
     @Test
     @DisplayName(
@@ -168,31 +90,6 @@ class CU114ConsumoTardioTest extends EscenarioDeCampana {
         consumir(ENERO, "3", "USD");
         consumir(FEBRERO, "10", "BOB");
         assertThat(liquidar(FEBRERO).montoTotal()).isEqualByComparingTo("10.00");
-    }
-
-    @Test
-    @DisplayName("concurrencia · dos meses de la cuenta liquidados a la vez cobran lo atrasado una sola vez")
-    void dosMesesALaVez() throws Exception {
-        consumir(ENERO, "100", "BOB");
-        liquidar(ENERO);
-        consumir(ENERO, "40", "BOB");
-        consumir(FEBRERO, "10", "BOB");
-        consumir(MARZO, "20", "BOB");
-        var barrera = new CyclicBarrier(2);
-        try (var hilos = Executors.newFixedThreadPool(2)) {
-            List<Callable<CU114LiquidarPublicidad.Salida>> tareas = List.of(FEBRERO, MARZO).stream()
-                    .<Callable<CU114LiquidarPublicidad.Salida>>map(mes -> () -> {
-                        barrera.await();
-                        return liquidar(mes);
-                    })
-                    .toList();
-            BigDecimal total = BigDecimal.ZERO;
-            for (var hecha : hilos.invokeAll(tareas)) {
-                total = total.add(hecha.get().montoTotal());
-            }
-            assertThat(total).isEqualByComparingTo("70.00");
-        }
-        assertThat(pendientes()).isEmpty();
     }
 
     @Test

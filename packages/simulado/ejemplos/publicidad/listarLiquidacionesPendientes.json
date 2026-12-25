@@ -15,6 +15,7 @@
             "consumo": "4.44",
             "facturado": "4.44",
             "pendiente": "4.44",
+            "facturadoDeMas": "4.44",
             "moneda": "BOB",
             "liquidado": true
           }
@@ -42,6 +43,7 @@
             "consumo": "4.44",
             "facturado": "4.44",
             "pendiente": "4.44",
+            "facturadoDeMas": "4.44",
             "moneda": "BOB",
             "liquidado": true
           }

@@ -8,7 +8,7 @@ const CUENTA = '1c2d00f1-f282-4b27-8115-0942a0eaf6c1'
 const LIQUIDAR = `${GW}/publicidad/cuentas/${CUENTA}/liquidaciones`
 
 const PENDIENTES = `${GW}/publicidad/liquidaciones-pendientes?limite=100`
-const fila = (extra = {}) => ({ cuentaPublicitariaId: CUENTA, razonSocialFacturacion: 'Panadería de prueba', periodo: '2026-08', consumo: '200.00', facturado: '100.00', pendiente: '100.00', moneda: 'BOB', liquidado: true, ...extra })
+const fila = (extra = {}) => ({ cuentaPublicitariaId: CUENTA, razonSocialFacturacion: 'Panadería de prueba', periodo: '2026-08', consumo: '200.00', facturado: '100.00', pendiente: '100.00', facturadoDeMas: '0.00', moneda: 'BOB', liquidado: true, ...extra })
 
 async function consultado(total: string, extra: Record<string, unknown> = {}, pendientes: unknown[] = []) {
   const http = configurar([], [{ provide: ActivatedRoute, useValue: { queryParamMap: of(convertToParamMap({ cuenta: CUENTA, periodo: '2026-09' })) } }])
@@ -79,6 +79,13 @@ describe('PantallaDeLiquidacion · CU-114', () => {
     boton(f.nativeElement.querySelector('ap-meses-por-facturar')!, 'Revisar 2026-07 de Panadería de prueba')!.click()
     await esperar(f)
     http.expectOne(`${GW}/publicidad/cuentas/${CUENTA}/consumo?periodo=2026-07`)
+  })
+
+  it('meses por facturar · lo cobrado de más dice cuánto y que la cuenta espera la corrección, sin ofrecer liquidar', async () => {
+    const { f } = await consultado('320.00', {}, [fila({ facturado: '240.00', pendiente: '0.00', facturadoDeMas: '40.00' })])
+    const lista = f.nativeElement.querySelector('ap-meses-por-facturar')! as HTMLElement
+    expect(lista.textContent).toContain('Se facturó 40,00 BOB de más')
+    expect(boton(lista, /^Revisar/)).toBeUndefined()
   })
 
   it('meses por facturar · error y vacío se dicen, sin tapar la consulta de arriba', async () => {

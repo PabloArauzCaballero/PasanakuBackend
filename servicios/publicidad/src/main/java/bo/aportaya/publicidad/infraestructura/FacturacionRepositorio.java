@@ -10,7 +10,6 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.YearMonth;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -72,26 +71,34 @@ public class FacturacionRepositorio {
     }
 
     /** Lo ya cobrado, por cuenta y mes de consumo. Una factura de antes de las lineas aporta su total, sin campana. */
-    public Map<UUID, List<Facturado>> facturados(DSLContext dsl, UUID cuentaId) {
+    public List<Cobro> facturados(DSLContext dsl, UUID cuentaId) {
         return dsl.resultQuery(
                         """
-                        SELECT f.cuenta_publicitaria_id AS cuenta_id, f.periodo AS factura,
-                               COALESCE(l.periodo_consumo, f.periodo) AS mes, l.campana_publicitaria_id AS campana_id,
-                               COALESCE(l.consumo, f.monto_total) AS monto
+                        SELECT f.cuenta_publicitaria_id AS cuenta_id, an.razon_social_facturacion, f.moneda,
+                               f.periodo AS factura, COALESCE(l.periodo_consumo, f.periodo) AS mes,
+                               l.campana_publicitaria_id AS campana_id, COALESCE(l.consumo, f.monto_total) AS consumo,
+                               COALESCE(l.monto, f.monto_total) AS monto
                           FROM publicidad.factura_publicidad f
+                          JOIN publicidad.cuenta_publicitaria cta ON cta.id = f.cuenta_publicitaria_id
+                          JOIN publicidad.anunciante an ON an.id = cta.anunciante_id
                           LEFT JOIN publicidad.linea_factura_publicidad l ON l.factura_publicidad_id = f.id
                          WHERE (?::uuid IS NULL OR f.cuenta_publicitaria_id = ?::uuid)
                         """,
                         cuentaId,
                         cuentaId)
-                .fetchGroups(
-                        f -> f.get("cuenta_id", UUID.class),
-                        f -> new Facturado(
+                .fetch(f -> new Cobro(
+                        f.get("cuenta_id", UUID.class),
+                        f.get("razon_social_facturacion", String.class),
+                        f.get("moneda", String.class),
+                        new Facturado(
                                 YearMonth.parse(f.get("factura", String.class)),
                                 YearMonth.parse(f.get("mes", String.class)),
                                 f.get("campana_id", UUID.class),
-                                f.get("monto", BigDecimal.class)));
+                                f.get("consumo", BigDecimal.class),
+                                f.get("monto", BigDecimal.class))));
     }
+
+    public record Cobro(UUID cuentaId, String razonSocial, String moneda, Facturado facturado) {}
 
     public record Consumo(
             UUID cuentaId, String razonSocial, String moneda, ConsumoDeCampana deCampana, boolean enOtraMoneda) {}

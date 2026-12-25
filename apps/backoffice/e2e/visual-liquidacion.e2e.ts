@@ -4,8 +4,8 @@ import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
 /** CU-114 · liquidación y meses por facturar, en 3 viewports × 2 temas y con sus estados. Red simulada declarada (regla 80.3.10). */
 const VIEWPORTS = [{ nombre: 'movil', width: 390, height: 844 }, { nombre: 'tablet', width: 768, height: 1024 }, { nombre: 'escritorio', width: 1440, height: 900 }] as const
 const CUENTA = 'e1400000-0000-4000-8000-000000000001'
-const fila = (periodo: string, razonSocialFacturacion: string, facturado: string, pendiente: string, liquidado: boolean) => ({ cuentaPublicitariaId: CUENTA, razonSocialFacturacion, periodo, consumo: '200.00', facturado, pendiente, moneda: 'BOB', liquidado })
-const FILAS = [fila('2026-08', 'Panadería Sintética SRL', '100.00', '100.00', true), fila('2026-10', 'Servicios Generales de Limpieza y Mantenimiento del Altiplano Sintético SA', '0.00', '200.00', false)]
+const fila = (periodo: string, razonSocialFacturacion: string, facturado: string, pendiente: string, liquidado: boolean) => ({ cuentaPublicitariaId: CUENTA, razonSocialFacturacion, periodo, consumo: '200.00', facturado, pendiente, facturadoDeMas: '0.00', moneda: 'BOB', liquidado })
+const FILAS = [fila('2026-08', 'Panadería Sintética SRL', '100.00', '100.00', true), fila('2026-10', 'Servicios Generales de Limpieza y Mantenimiento del Altiplano Sintético SA', '0.00', '200.00', false), { ...fila('2026-09', 'Kiosco Sintético', '240.00', '0.00', true), facturadoDeMas: '40.00' }]
 
 async function abrir(page: Page, pendientes: { status: number; json: unknown } | 'nunca'): Promise<string[]> {
   const errores: string[] = []

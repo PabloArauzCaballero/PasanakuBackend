@@ -10,6 +10,8 @@ export type LiquidacionPendiente = {
   consumo: string
   facturado: string
   pendiente: string
+  /** Con importe, el mes cobró de más: la cuenta no se liquida hasta corregirlo (AP-CU114-11). */
+  facturadoDeMas: string
   moneda: 'BOB' | 'USD'
   /** El mes ya se liquidó y después entró consumo: va en la factura siguiente. */
   liquidado: boolean
