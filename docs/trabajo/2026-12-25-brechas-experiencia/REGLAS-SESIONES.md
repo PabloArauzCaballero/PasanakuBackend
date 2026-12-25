@@ -343,6 +343,8 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 195 | PRODUCCIÓN | Una votación la cancela solo quien la propuso y sin votos emitidos; requisito para encender disolución y reemplazo | E12 |
 | 196 | PRODUCCIÓN | Antes de cada salida de dinero de un negocio se consulta el freno a Cumplimiento en el momento; sin respuesta, no sale. Requisito para encender retiros de negocios | E7, con E1 |
 | 197 | TEST si no atrasa; si no, PRODUCCIÓN | Avisar a la persona cuando su reembolso se cierra porque la cuota ya fue revertida | E12 |
+| 198 | TEST | La persona titular consulta, responde y apela una medida sobre su propia cuenta, probado con su rol real de base | E17 |
+| 199 | PRODUCCIÓN | Toda medida sobre una cuenta se avisa, la entrega queda registrada y sin aviso no queda abierta en silencio | E17, con E12 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
