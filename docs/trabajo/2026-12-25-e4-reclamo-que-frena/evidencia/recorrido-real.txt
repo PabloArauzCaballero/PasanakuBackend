@@ -1,0 +1,29 @@
+identidad, grupos, garantia, notificaciones y cumplimiento reales, con Kafka y PostgreSQL, imagenes construidas desde esta rama unida
+a la de #1065 (se unen sin conflictos). Datos sinteticos, todo local. La base ya estaba sembrada: la semilla agrego el permiso sola.
+Quien restringe es la cuenta de servicio de garantia, con su token real. Permisos en el token: RECLAMO_FRENO_LEER, SERVICIO_GARANTIA.
+
+1) cumplimiento contesta solo si o no
+{"usuarioId":"3ef1a330-a4d7-4282-948b-c0a32b1dc8cb","frena":false} -> 200
+   el rastro de los casos -> 403
+   una persona -> 403
+   Cumplimiento -> 403
+2) USR000006 reclama por la app
+{"reclamoId":"c784f90e-9db6-4c68-a3b3-7b5170fafa40","codigo":"REC-2026-3cc3218e","estado":"INGRESADO","plazoRespuesta":"2027-01-04T13:15:30.794816Z","diasHabilesPlazo":5} -> 201
+{"usuarioId":"3ef1a330-a4d7-4282-948b-c0a32b1dc8cb","frena":true} -> 200
+   restringir {"codigo":"AP-CU27-07","mensaje":"Hay un reclamo en curso de esa persona, o no se pudo confirmar que no lo haya: no se vuelve ejecutable la deuda mientras no se resuelva." -> 422
+   vigentes: 0
+3) cumplimiento apagado, USR000003 sin reclamos
+   restringir {"codigo":"AP-CU27-07","mensaje":"Hay un reclamo en curso de esa persona, o no se pudo confirmar que no lo haya: no se vuelve ejecutable la deuda mientras no se resuelva." -> 422
+   vigentes: 0
+4) cumplimiento de vuelta, USR000003 sin reclamos
+   restringir {"restriccionId":"1348629c-64e9-421c-9efd-a945ca046d91","nivel":"LIMITADO","vigenteHasta":null,"esNueva":true} -> 201
+   vigentes: 1
+5) el reclamo de USR000006 termina por desistimiento (cerrado por SQL: el operador del ensayo no atiende reclamos)
+   restringir {"restriccionId":"298df5f7-76a9-4040-9dbe-a6d0c476fddc","nivel":"LIMITADO","vigenteHasta":null,"esNueva":true} -> 201
+6) rastro de las consultas
+SVCGARANTIA | USR000003 | FICHA_PARTICIPANTE | CU-27: si un reclamo frena restringir a la persona | 1
+SVCGARANTIA | USR000006 | FICHA_PARTICIPANTE | CU-27: si un reclamo frena restringir a la persona | 4 (antes del paso 5)
+
+Suites: cumplimiento 616 y garantia 446, 0 fallas, 0 omitidas (mas una prueba web agregada despues, en verde) · testBarrido PASS.
+Matriz negativa 0 huecos · boveda, criterios, limites, narrativas, pruebas web, rol real y seguridad sin fallas.
+La prueba del permiso, sin el permiso en la semilla: «Status expected:<200> but was:<403>», 3 pruebas, 1 falla. Con el: 0 fallas.

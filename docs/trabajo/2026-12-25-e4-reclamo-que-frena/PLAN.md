@@ -26,14 +26,14 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Ruta `frena-deuda` y su permiso | 200 con dos campos; `/efecto` sigue en 403 para esa cuenta | `FrenoDeReclamoPactoWebTest` | HECHO |
-| H1.S1.M2 | Cada consulta deja rastro | una fila por consulta; sin rastro no hay respuesta | `CU52FrenoDeReclamoTest` | A MEDIAS |
+| H1.S1.M2 | Cada consulta deja rastro | una fila por consulta; sin rastro no hay respuesta | `CU52FrenoDeReclamoTest` | HECHO |
 
 ### H1.S2 — garantia pregunta con su cuenta
 **CA:** todo lo que no sea un «no frena» de esa persona frena. **DoD:** `:servicios:garantia:check integrationTest`. **Estado:** TODO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Adaptador con credencial de servicio | correcto, límite e inválido contra el pacto | `EfectoDeReclamosPorHttpTest` | A MEDIAS |
+| H1.S2.M1 | Adaptador con credencial de servicio | correcto, límite e inválido contra el pacto | `EfectoDeReclamosPorHttpTest` | HECHO |
 | H1.S2.M2 | El ensayo usa la cuenta real | sin persona inventada | lectura de `h14.py` y recorrido | A MEDIAS |
 
 ### H1.S3 — Recorrido real
@@ -41,7 +41,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Los tres casos con servicios reales | 201, 422 y 422 | `evidencia/recorrido-real.txt` | TODO |
+| H1.S3.M1 | Los tres casos con servicios reales | 201, 422 y 422 | `evidencia/recorrido-real.txt` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
