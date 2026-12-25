@@ -46,7 +46,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.Set;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -55,7 +55,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -65,6 +64,7 @@ abstract class BaseDeCumplimiento {
     static DSLContext dsl;
     protected static DSLContext dslFixtura;
     static TransactionTemplate transaccion;
+    static TransactionTemplate transaccionDelDueno;
     static FixturaDeCumplimiento fixtura;
     protected static FixturaDeRiesgos riesgos;
     protected static FixturaDeIncidentes incidentes;
@@ -129,11 +129,11 @@ abstract class BaseDeCumplimiento {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_cumplimiento");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        DataSource dueno = ComoElServicio.dueno();
+        dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
+        transaccionDelDueno = new TransactionTemplate(new DataSourceTransactionManager(dueno));
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         fixtura = new FixturaDeCumplimiento(dslFixtura);
         riesgos = new FixturaDeRiesgos(dslFixtura);
@@ -227,14 +227,14 @@ abstract class BaseDeCumplimiento {
     }
 
     protected int contar(String consulta, Object... parametros) {
-        return ((Number) dsl.fetchOne(consulta, parametros).get(0)).intValue();
+        return ((Number) dslFixtura.fetchOne(consulta, parametros).get(0)).intValue();
     }
 
     /** Devuelve el mensaje con que la BASE rechaza, o vacio si no rechazo. */
     protected String rechazaLaBase(String sql, Object... parametros) {
         try {
-            transaccion.execute(estado -> {
-                dsl.execute(sql, parametros);
+            transaccionDelDueno.execute(estado -> {
+                dslFixtura.execute(sql, parametros);
                 estado.setRollbackOnly();
                 return null;
             });

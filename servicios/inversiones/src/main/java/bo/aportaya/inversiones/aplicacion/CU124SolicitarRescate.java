@@ -93,12 +93,13 @@ public class CU124SolicitarRescate {
     public VistaRescate solicitar(EntradaRescate e, ContextoSesion ctx) {
         Creacion c;
         try {
-            c = tx.en(() -> datos.conContexto(ctx, dsl -> crear(dsl, e, ctx)));
+            // Escribe como sistema: `crear` exige que la posicion sea de quien pide (ADR-093).
+            c = tx.en(() -> datos.conContexto(ctx.comoSistema(), dsl -> crear(dsl, e, ctx)));
         } catch (DobleDisponibilidad d) {
             throw Errores.de(124, 2, "Esas cuotas (o ese deposito) ya estan comprometidas en otro rescate.");
         }
         if (c.nuevo()) {
-            pedirAlAliado(c.rescate(), c.posicion(), ctx);
+            pedirAlAliado(c.rescate(), c.posicion(), ctx.comoSistema());
         } else {
             liquidacion.sincronizar(c.rescate().id(), ctx);
         }

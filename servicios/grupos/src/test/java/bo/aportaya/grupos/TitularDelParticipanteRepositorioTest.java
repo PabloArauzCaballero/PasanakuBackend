@@ -40,7 +40,7 @@ class TitularDelParticipanteRepositorioTest extends BaseDeCU60 {
 
     private UUID participante(UUID grupo, UUID usuario, String estado) {
         UUID id = UUID.randomUUID();
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO grupos.participante
                   (id, grupo_id, usuario_id, alias, estado, es_organizador, fecha_ingreso,

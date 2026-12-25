@@ -29,13 +29,13 @@ class WebhookParticionadoRepositorioTest extends BaseDeAportes {
 
     @BeforeEach
     void particionesDelMesEnCurso() {
-        dsl.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(current_date, 24, 3, true)");
+        dslFixtura.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(current_date, 24, 3, true)");
     }
 
     @AfterEach
     void limpiar() {
         // Solo las particiones que estas pruebas crean (anios 2020, 2022 y 2031, sueltas o no): jamas las reales.
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 DO $$ DECLARE r RECORD; BEGIN
                   FOR r IN SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -76,7 +76,8 @@ class WebhookParticionadoRepositorioTest extends BaseDeAportes {
         OffsetDateTime ahora = OffsetDateTime.now(ZoneOffset.UTC);
         assertThat(registrar(p, "evt-mes-1", ahora)).isPresent();
 
-        String particion = (String) dsl.fetchOne(
+        String particion = (String) dslFixtura
+                .fetchOne(
                         "SELECT (SELECT n.nspname || '.' || c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.oid = tableoid) FROM aportes.webhook_pasarela WHERE clave_idempotencia = 'evt-mes-1'")
                 .get(0);
         assertThat(particion).isEqualTo(String.format("aportes.webhook_pasarela_%tY%<tm", ahora));
@@ -87,7 +88,7 @@ class WebhookParticionadoRepositorioTest extends BaseDeAportes {
     @DisplayName("correcto · el mismo aviso reenviado en OTRO mes es DUPLICADO (idempotencia global)")
     void elMismoAvisoEnOtroMesEsDuplicado() {
         UUID p = proveedor();
-        dsl.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(current_date, 24, 3, true)");
+        dslFixtura.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(current_date, 24, 3, true)");
         OffsetDateTime hoy = OffsetDateTime.now(ZoneOffset.UTC);
 
         assertThat(registrar(p, "evt-otro-mes", hoy.minusMonths(2))).isPresent();
@@ -146,7 +147,7 @@ class WebhookParticionadoRepositorioTest extends BaseDeAportes {
         assertThat(registrar(p, "evt-directo", OffsetDateTime.now(ZoneOffset.UTC)))
                 .isPresent();
 
-        assertThatThrownBy(() -> transaccion.execute(e -> dsl.execute(
+        assertThatThrownBy(() -> transaccionDelDueno.execute(e -> dslFixtura.execute(
                         """
                         INSERT INTO aportes.webhook_pasarela (id, proveedor_id, evento, payload_crudo, firma,
                             firma_valida, recibido_en, estado, clave_idempotencia)
@@ -164,7 +165,7 @@ class WebhookParticionadoRepositorioTest extends BaseDeAportes {
     @DisplayName("limite · el aviso al borde del mes cae en el mes que le toca (UTC), al microsegundo")
     void avisoAlBordeDelMes() {
         UUID p = proveedor();
-        dsl.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(current_date, 24, 3, true)");
+        dslFixtura.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(current_date, 24, 3, true)");
         OffsetDateTime inicio = OffsetDateTime.now(ZoneOffset.UTC)
                 .plusMonths(1)
                 .withDayOfMonth(1)
@@ -176,10 +177,12 @@ class WebhookParticionadoRepositorioTest extends BaseDeAportes {
                 .isPresent(); // 23:59:59.999999 del mes anterior
         assertThat(registrar(p, "evt-borde-b", inicio)).isPresent(); // 00:00:00 del mes siguiente
 
-        String antes = (String) dsl.fetchOne(
+        String antes = (String) dslFixtura
+                .fetchOne(
                         "SELECT (SELECT n.nspname || '.' || c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.oid = tableoid) FROM aportes.webhook_pasarela WHERE clave_idempotencia = 'evt-borde-a'")
                 .get(0);
-        String despues = (String) dsl.fetchOne(
+        String despues = (String) dslFixtura
+                .fetchOne(
                         "SELECT (SELECT n.nspname || '.' || c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.oid = tableoid) FROM aportes.webhook_pasarela WHERE clave_idempotencia = 'evt-borde-b'")
                 .get(0);
         assertThat(antes).isEqualTo(String.format("aportes.webhook_pasarela_%tY%<tm", inicio.minusMonths(1)));
@@ -197,7 +200,8 @@ class WebhookParticionadoRepositorioTest extends BaseDeAportes {
         assertThat(registrar(p, "evt-futuro", utc("2045-06-15T12:00:00Z"))).isPresent();
 
         for (String clave : new String[] {"evt-viejo", "evt-futuro"}) {
-            String particion = (String) dsl.fetchOne(
+            String particion = (String) dslFixtura
+                    .fetchOne(
                             "SELECT (SELECT n.nspname || '.' || c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.oid = tableoid) FROM aportes.webhook_pasarela WHERE clave_idempotencia = ?",
                             clave)
                     .get(0);
@@ -212,8 +216,8 @@ class WebhookParticionadoRepositorioTest extends BaseDeAportes {
     @DisplayName("invalido · el cierre de un aviso que no existe lo frena la base (sin FK, por trigger)")
     void elHistorialDeUnAvisoInexistenteSeRechaza() {
         assertThatThrownBy(
-                        () -> transaccion.execute(
-                                e -> dsl.execute(
+                        () -> transaccionDelDueno.execute(
+                                e -> dslFixtura.execute(
                                         """
                         INSERT INTO aportes.historial_estado_webhook (id, webhook_id, estado_anterior, estado_nuevo, fecha_hora)
                         VALUES (gen_random_uuid(), gen_random_uuid(), 'RECIBIDO', 'PROCESADO', now())

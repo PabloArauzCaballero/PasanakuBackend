@@ -12,7 +12,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -34,7 +34,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -49,15 +48,15 @@ class VerificacionIniciadaPactoContratoTest {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final Instant AHORA = Instant.parse("2026-12-04T16:00:00Z");
     private static DSLContext dsl;
+    private static DSLContext dslFixtura;
     private static TransactionTemplate transaccion;
     private static CU02IniciarVerificacion iniciar;
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_kyc");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
         var registros = new RegistroRepositorio();
         iniciar = new CU02IniciarVerificacion(
@@ -97,7 +96,7 @@ class VerificacionIniciadaPactoContratoTest {
     }
 
     private static Record aviso(UUID verificacionId) {
-        return dsl.fetchOne(
+        return dslFixtura.fetchOne(
                 """
                 SELECT id, tipo, agregado, agregado_id, payload::text AS cuerpo, correlation_id
                   FROM kyc.evento_dominio WHERE tipo = ? AND agregado_id = ?
@@ -162,7 +161,7 @@ class VerificacionIniciadaPactoContratoTest {
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("ya esta en curso");
 
-        assertThat(dsl.fetchCount(
+        assertThat(dslFixtura.fetchCount(
                         DSL.table(DSL.name("kyc", "evento_dominio")),
                         DSL.field("tipo")
                                 .eq(AvisoDeVerificacionIniciada.TIPO)

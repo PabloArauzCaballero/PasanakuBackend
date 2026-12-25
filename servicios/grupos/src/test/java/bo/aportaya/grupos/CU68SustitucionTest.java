@@ -51,7 +51,8 @@ class CU68SustitucionTest extends BaseDeCU68 {
     }
 
     private boolean esAdministrador(UUID participante) {
-        return (boolean) dsl.fetchOne("SELECT es_organizador FROM grupos.participante WHERE id=?", participante)
+        return (boolean) dslFixtura
+                .fetchOne("SELECT es_organizador FROM grupos.participante WHERE id=?", participante)
                 .get(0);
     }
 
@@ -65,7 +66,8 @@ class CU68SustitucionTest extends BaseDeCU68 {
         assertThat(contar("SELECT count(*)::int FROM grupos.cupo WHERE participante_id=?", saliente))
                 .isEqualTo(cuposAntes)
                 .isPositive();
-        assertThat(dsl.fetchOne("SELECT estado FROM grupos.participante WHERE id=?", saliente)
+        assertThat(dslFixtura
+                        .fetchOne("SELECT estado FROM grupos.participante WHERE id=?", saliente)
                         .get(0))
                 .isEqualTo("ACTIVO");
         assertThat(registro.obligacionesConservadas())

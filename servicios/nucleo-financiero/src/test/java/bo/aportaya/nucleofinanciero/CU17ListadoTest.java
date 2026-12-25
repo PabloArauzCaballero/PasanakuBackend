@@ -9,6 +9,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.IdsAleatorios;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -94,10 +95,9 @@ WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
 """,
                 registra.usuarioId(),
                 titular);
-        assertThat(fila)
-                .contains("10.0.0.17")
-                .contains("CU-17")
-                .doesNotContainPattern("\\b777\\b"); // el importe, no un UUID que lo contenga
+        assertThat(fila).contains("10.0.0.17").contains("CU-17");
+        // El importe se busca fuera de los UUID y de la hora: sus digitos al azar traian "777" sin que hubiera importe.
+        assertThat(IdsAleatorios.sinIdsNiInstantes(fila)).doesNotContain("777");
 
         ContextoSesion otro = contextoDe(fixtura.usuario());
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> transaccion.execute(
