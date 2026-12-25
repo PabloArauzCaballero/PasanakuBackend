@@ -52,7 +52,13 @@ public class VerificadorDeColasMuertas {
 
     @EventListener(ApplicationReadyEvent.class)
     public void alArrancar() {
-        Thread.ofVirtual().name("verificador-colas-muertas").start(this::verificar);
+        Thread.ofPlatform().daemon().name("verificador-colas-muertas").start(this::verificar);
+    }
+
+    /** N1: si al arrancar no habia broker, se vuelve a verificar cuando aparece. */
+    @EventListener(BrokerConectado.class)
+    public void alConectar() {
+        alArrancar();
     }
 
     /** Las DLT que faltan; vacio si estan todas. Publico para probarlo y para un chequeo a pedido. */

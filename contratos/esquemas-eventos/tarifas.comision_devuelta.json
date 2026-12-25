@@ -7,6 +7,9 @@
     "devengoId": {
       "type": "string"
     },
+    "moneda": {
+      "type": "string"
+    },
     "monto": {
       "type": "string"
     },
@@ -15,6 +18,7 @@
   },
   "required": [
     "devengoId",
+    "moneda",
     "monto",
     "motivo",
     "total"

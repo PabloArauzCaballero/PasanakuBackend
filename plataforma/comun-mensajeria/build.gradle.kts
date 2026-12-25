@@ -26,6 +26,9 @@ dependencies {
     testImplementation(project(":plataforma:comun-pruebas"))
     testImplementation(libs.bundles.pruebas)
     testImplementation(libs.testcontainers.kafka)
+    // N1: la prueba de hilos y arranque sin Kafka levanta un servicio de verdad (HTTP + salud) en otra JVM.
+    testImplementation(libs.spring.boot.web)
+    testImplementation(libs.spring.boot.actuator)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
