@@ -1,0 +1,8 @@
+-h22, 2064d5bdb
+aportes: test 128, webTest 154, integrationTest 391, testBarrido 4; grupos: 153, 238, 437, 2. 0 fallas
+Primera version, columna usuario_id: 4 pruebas de aportes en rojo. Ese nombre enciende la seguridad por fila y el servicio
+  dejaba de ver las cuotas. Se renombro a titular_usuario_id
+En grupos, con JOIN en lugar de LEFT JOIN, quien no ve al participante recibia un cupo menos (y habria faltado su cuota): la prueba
+  nueva falla con JOIN y pasa con LEFT JOIN
+esquema desde -h20, dos veces, contra una base nueva: 0 lineas distintas. Verificadores: salida 0
+Dos P3 de R5 (foco al campo, aviso en un tablero de otra persona): backoffice 1918, tableros-propios.e2e.ts 4 de 4, dos capturas miradas
