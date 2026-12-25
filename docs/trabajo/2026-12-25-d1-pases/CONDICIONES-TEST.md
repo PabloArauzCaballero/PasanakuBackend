@@ -1,6 +1,6 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 17:34 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 17:35 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
@@ -56,7 +56,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 
 ## 2. Aprobada, esperando CI y fusión
 
-- **1** · Segunda confirmación completa en `dev` (#1033 y #1149; falta la app de E2)
+- **1** · Segunda confirmación completa en `dev` (#1033, y la cuota: E17 `-h7` con la app `-h4` de E2 en un mismo PR)
 - **18** · Sellado de grupos nuevos (#995; choca con `dev`)
 - **29** · Un mes cerrado no acepta asientos (#1075)
 - **32** · A `test` no llega #989 sin el PR chico de E14 (#1013) (#1074, que incluye #1013)

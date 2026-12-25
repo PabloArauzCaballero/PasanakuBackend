@@ -128,7 +128,7 @@ piezas() {
   mira "app, transferir (E2)" apps/movil/lib/dominio/cu12_transferir_saldo.dart "'evidenciaMfa'"
   mira "app, comprar (E4, #1033)" apps/movil/lib/pantallas/alianzas/dominio/cu139_comprar_a_aliado.dart evidenciaMfa
   mira "publicidad (E3, #977)" servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/BilleteraPorHttp.java evidenciaMfa
-  mira "cuota, servidor (E17 -h7, #1149)" servicios/aportes/src/main/resources/application.yml 'CUOTA_EXIGIR_SEGUNDO_FACTOR'
+  mira "cuota, servidor (E17 -h7, en un PR con la app -h4 de E2)" servicios/aportes/src/main/resources/application.yml 'CUOTA_EXIGIR_SEGUNDO_FACTOR'
   mira "cuota, app (E2 -h4)" apps/movil/lib/dominio/operacion_a_confirmar.dart PAGO_CUOTA
   mira "cuenta destino, servidor (E1)" servicios/entregas/src/main/resources/application.yml 'CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR'
   mira "cuenta destino, app (E2 -h7)" apps/movil/lib/dominio/operacion_a_confirmar.dart CUENTA_DESTINO
