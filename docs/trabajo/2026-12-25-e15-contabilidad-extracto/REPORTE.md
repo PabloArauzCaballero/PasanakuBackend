@@ -14,7 +14,7 @@
 | H1.S1.M3 | Matriz con huecos y dudas, entregada a la orquestadora y a R1 | mensajes | Entregada |
 
 ## A medias
-Todas compilan y están subidas o en el contenedor de la sesión. Ninguna está aprobada por R1 sobre su punta ni fusionada.
+Todas están subidas; `-h3` y `-h5`, como resguardo sin verificar del todo. Ninguna está aprobada por R1 sobre su punta ni fusionada.
 
 ### H2.S1.M1 — Comisión devengada (`-h2`, d4308145c)
 - Qué anda: el evento real entra al mayor, una vez, y devuelto deja cero.
@@ -31,8 +31,8 @@ Todas compilan y están subidas o en el contenedor de la sesión. Ninguna está 
 ### H2.S1.M4 y M5 — Período contable (`-h3`)
 - Qué anda: asignación, mes cerrado, cierre simultáneo y asientos viejos ubicados por fecha.
 - Qué no anda: el ERP muestra el rechazo R-CTB-13 sin mensaje propio.
-- Qué falta exactamente: la prueba nueva del ERP, subir la rama, y que E14 relea los totales al cerrar.
-- Dónde quedó: solo en el contenedor, sin subir; compila; peldaño `TESTED`.
+- Qué falta exactamente: la prueba nueva del ERP, revisión, y que E14 relea los totales al cerrar.
+- Dónde quedó: subida como resguardo (010f543a9); compila; peldaño `TESTED`.
 
 ### H2.S1.M6 — Asientos de negocios (`-h6`, dcad30394)
 - Qué anda: compose, guardia de arranque y controles del módulo.
@@ -49,8 +49,8 @@ Todas compilan y están subidas o en el contenedor de la sesión. Ninguna está 
 ### H2.S1.M9 — Transferencia (`-h5`)
 - Qué anda: entre personas y a un grupo, en 166 de 168 pruebas.
 - Qué no anda: dos pruebas fallaron; corregidas, sin volver a correr todavía.
-- Qué falta exactamente: esa corrida, subir la rama y revisión.
-- Dónde quedó: solo en el contenedor; peldaño `RUNS`.
+- Qué falta exactamente: esa corrida y revisión.
+- Dónde quedó: subida como resguardo (f76594385); peldaño `RUNS`.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
