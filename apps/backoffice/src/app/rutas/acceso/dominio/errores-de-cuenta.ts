@@ -29,6 +29,7 @@ const POR_CODIGO: Readonly<Record<string, Omit<ErrorDeCuenta, 'mensaje'> & { men
   'AP-CU09-04': { tokenInvalido: true, mensaje: MENSAJE_TOKEN_INVALIDO },
   'AP-CU09-09': { mensaje: 'No podés decidir tu propia solicitud. La tiene que decidir otra persona con este mismo permiso.' },
   'AP-CU09-11': { mensaje: 'Esa solicitud ya no existe. Actualizá la bandeja.' },
+  'AP-CU09-13': { mensaje: 'Esta persona tiene otra recuperación en curso o reciente. Por seguridad la clave y el autenticador no se restablecen juntos: esperá a que pasen 72 horas.' },
   'AP-CU09-12': { mensaje: 'Esa solicitud ya fue decidida por otra persona. Actualizá la bandeja para ver cómo quedó.' },
   // Approving a recovery needs step-up evidence bound to APROBAR_RECUPERACION + the request id (ADR-038 §3).
   'AP-CU08-09': { campo: 'codigo', mensaje: 'Falta confirmar con tu segundo factor, o el código ya se usó o venció. Escribí uno nuevo.' },

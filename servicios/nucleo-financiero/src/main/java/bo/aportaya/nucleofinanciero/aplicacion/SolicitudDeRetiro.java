@@ -132,7 +132,8 @@ public final class SolicitudDeRetiro {
     public record DestinoDelSocio(
             UUID socioId, boolean verificada, boolean titularCoincide, Optional<OffsetDateTime> bloqueadoHasta) {}
 
-    CU11RetirarSaldo.SalidaRetiro solicitar(CU11RetirarSaldo.EntradaRetiro entrada, ContextoSesion ctx) {
+    CU11RetirarSaldo.SalidaRetiro solicitar(
+            CU11RetirarSaldo.EntradaRetiro entrada, ContextoSesion ctx, ResolucionDeRetiro resolucion) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
@@ -174,6 +175,8 @@ public final class SolicitudDeRetiro {
                 retirosRechazados.increment();
                 throw new ErrorDeNegocio(CodigosDeRetiro.de(veredicto.codigo()), veredicto.motivo());
             }
+
+            resolucion.exigirAsentable(dsl, cuenta.id(), entrada.costo());
 
             return retenerYOrdenar(dsl, cuenta, entrada, instrumento.bloqueadoHasta(), ctx, ahora);
         });

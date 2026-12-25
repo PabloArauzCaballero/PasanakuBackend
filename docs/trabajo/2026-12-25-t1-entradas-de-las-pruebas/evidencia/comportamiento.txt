@@ -1,0 +1,32 @@
+== sin el arreglo (b95f22c96) ==
+MAL infra/seeders/minimos/10-roles-y-permisos.json: 0/94 tareas volvieron a correr
+MAL sql/40_reglas/restricciones.sql: 0/94 tareas volvieron a correr
+MAL contratos/pactos/grupos-entregas-participaciones.json: 0/94 tareas volvieron a correr
+MAL servicios/tarifas/src/main/resources/openapi/tarifas.yaml: 4/94 tareas volvieron a correr
+MAL servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU20CrearGrupo.java: 0/5 tareas volvieron a correr
+MAL servicios/grupos/README.md: 0/3 tareas volvieron a correr
+MAL despliegue/alertas/reglas.yml: 0/3 tareas volvieron a correr
+MAL docs/operacion/rotacion-de-secretos-ensayada.md: 0/3 tareas volvieron a correr
+MAL scripts/generar_compose.py: 0/3 tareas volvieron a correr
+MAL buildSrc/plantillas-openapi/spring/pojo.mustache: 0/3 tareas volvieron a correr
+
+== con el arreglo ==
+ok  infra/seeders/minimos/10-roles-y-permisos.json: 94/94 tareas volvieron a correr
+ok  sql/40_reglas/restricciones.sql: 94/94 tareas volvieron a correr
+ok  contratos/pactos/grupos-entregas-participaciones.json: 94/94 tareas volvieron a correr
+ok  servicios/tarifas/src/main/resources/openapi/tarifas.yaml: 94/94 tareas volvieron a correr
+ok  servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU20CrearGrupo.java: 5/5 tareas volvieron a correr
+ok  servicios/grupos/README.md: 3/3 tareas volvieron a correr
+ok  despliegue/alertas/reglas.yml: 3/3 tareas volvieron a correr
+ok  docs/operacion/rotacion-de-secretos-ensayada.md: 3/3 tareas volvieron a correr
+ok  scripts/generar_compose.py: 3/3 tareas volvieron a correr
+ok  buildSrc/plantillas-openapi/spring/pojo.mustache: 3/3 tareas volvieron a correr
+OK · 94 tareas de prueba; cada una vuelve a correr cuando cambia lo que lee.
+
+== ComisionesController:49 sin su @Permiso, despues de un verde ==
+[sin el arreglo] > Task :plataforma:comun-pruebas:contractTest UP-TO-DATE · BUILD SUCCESSFUL in 1s
+[con el arreglo]
+    java.lang.AssertionError: [operacion sin @Permiso ni @Publico, o sin controlador: queda abierta o no existe] 
+    Expecting empty but was: ["tarifas POST /comisiones/cotizaciones (cotizarComision) -> NINGUNA servicios/tarifas/src/main/java/bo/aportaya/tarifas/web/ComisionesController.java:49"]
+> Task :plataforma:comun-pruebas:contractTest FAILED
+BUILD FAILED in 6s

@@ -8,6 +8,7 @@ import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
 import bo.aportaya.identidad.dominio.PoliticaDeIntentos;
 import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
 import bo.aportaya.identidad.web.generado.SesionesApi;
+import bo.aportaya.identidad.web.generado.modelo.PermisoDeEnrolamiento;
 import bo.aportaya.identidad.web.generado.modelo.SalidaAutenticacion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.web.seguridad.Publico;
@@ -122,12 +123,12 @@ public class SesionesController implements SesionesApi {
                 salida.setTokenRefresco(emitido.token());
             }
         }
-        return respuesta.body(salida);
+        return respuesta.header(HttpHeaders.CACHE_CONTROL, "no-store").body(salida);
     }
 
     @Override
     @bo.aportaya.plataforma.web.seguridad.Permiso("PARTICIPANTE")
-    @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo({"BACKOFFICE", "PORTAL_SOCIO"})
+    @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo({"BACKOFFICE", "OPERADOR", "PORTAL_SOCIO"})
     public ResponseEntity<bo.aportaya.identidad.web.generado.modelo.SalidaDesafioDeStepUp> abrirDesafioDeStepUp(
             java.util.UUID idempotencyKey, bo.aportaya.identidad.web.generado.modelo.EntradaDesafioDeStepUp cuerpo) {
         Traza.marcarCasoDeUso("CU-04", cuerpo.getProposito().getValue());
@@ -177,7 +178,7 @@ public class SesionesController implements SesionesApi {
 
     @Override
     @bo.aportaya.plataforma.web.seguridad.Permiso("PARTICIPANTE")
-    @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo({"BACKOFFICE", "PORTAL_SOCIO"})
+    @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo({"BACKOFFICE", "OPERADOR", "PORTAL_SOCIO"})
     public ResponseEntity<bo.aportaya.identidad.web.generado.modelo.SalidaEvidenciaDeStepUp> verificarDesafioDeStepUp(
             java.util.UUID desafioId, bo.aportaya.identidad.web.generado.modelo.EntradaVerificacionDeStepUp cuerpo) {
         Traza.marcarCasoDeUso("CU-04", desafioId.toString());
@@ -232,6 +233,13 @@ public class SesionesController implements SesionesApi {
                 new SalidaAutenticacion(resultado.requiereFactorAdicional(), resultado.dispositivoConfiable());
         resultado.sesionId().ifPresent(salida::setSesionId);
         resultado.expiraEn().ifPresent(salida::setExpiraEn);
+
+        // CU-194: el permiso de enrolamiento no es un token de acceso ni abre sesion: ni token ni cookie en esta
+        // respuesta.
+        resultado
+                .enrolamiento()
+                .ifPresent(permiso ->
+                        salida.setEnrolamiento(new PermisoDeEnrolamiento(permiso.token(), permiso.venceEn())));
 
         if (!resultado.requiereFactorAdicional()) {
             resultado
