@@ -36,12 +36,14 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `REVERSO_DE_PAGO_CON_QR_HABILITADO` | no | E5 `-h14` | Nada: lo decide el usuario | Queda en `false` |
 | `CUENTA_SUSPENDIDA_PIDE_SOPORTE` | no | E5 `-h15` | Nada: lo decide el usuario | Queda apagada |
 | `CRIBADO_HUELLA_CLAVE` 🔒 | 🔒 | E18, condición 125 | Propia, de 32 caracteres o más | Arranca y revisa todo de nuevo. Con menos de 32, `cumplimiento` no arranca |
+| `CRIBADO_PERSONAS_HABILITADO` | no | E18 | Nada: `false` en todos los ambientes, hasta que lo diga la orquestadora | Queda en `false`; en producción suena `ALR-42` a propósito |
+| `IDENTIDAD_INGRESOS_A_LA_VEZ` y `IDENTIDAD_INGRESOS_DE_SERVICIOS` | no | #1136 y E17 | Nada: 4 y 1 | Valen 4 y 1. Un valor que no entra en la memoria o en las conexiones no deja arrancar |
 | `NOTIFICACIONES_CORREO_TOPE_DIARIO` y `NOTIFICACIONES_CORREO_RESERVADO` | no | #1097, en `dev` | Nada: 500 y 200 | Valen 500 y 200 |
 | `SOCIOS_KYB_NIVEL_KYC_MINIMO` | no | #977 | **`BASICO`, solo en TEST** (lo decidió el usuario). En producción es una decisión pendiente de Cumplimiento y del usuario | Queda en `INTERMEDIO`, que hoy ningún proceso otorga: nadie puede representar a un negocio. La guía para si falta |
 | `ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA`, con `ENTREGAS_ACH_SIMULADO_HABILITADO`, `ENTREGAS_METODO_DESEMBOLSO` y las `ENTREGAS_PROVEEDOR_DESEMBOLSO_*` 🔒 | 🔒 el secreto | ya en `dev` | **Nada durante el pase.** Se encienden en TEST con el paso 8-D, cuando el usuario lo confirme. Si el paso 1-D muestra que ya están en `true`, avisar antes de seguir. **Nunca en producción**: ahí `entregas` no arranca | Queda en `false`. Según T2, las rutas manuales ya no existen y nadie cobraría su turno. No lo reproduje |
 | `DILIGENCIAS_REPUBLICAR_AL_ARRANCAR` | no | #1081 | Nada. `true` solo durante el paso 7-E, y después `false` | Queda en `false`. Si queda en `true`, publica avisos de más en cada arranque |
 | `RETIROS_CUPO_PONER_AL_DIA` | no | #1095 | Nada. `true` solo durante el paso 7-F, y después `false` | Queda en `false` |
-| `PUBLICIDAD_ENTREGA_PEPPER` | 🔒 | #977 | 32 caracteres o más | Nadie puede entregar una compra (503) y a los 7 días el dinero vuelve al cliente |
+| `PUBLICIDAD_ENTREGA_PEPPER` 🔒 | 🔒 | #977 | Al azar, de 32 caracteres o más | **`publicidad` no arranca**: la guía frena en el paso 1-B |
 | `SOCIOS_CUENTAS_PIMIENTA` | 🔒 | #977 | 32 caracteres o más. **No cambiarla después** | No se puede registrar la cuenta de un negocio (503), así que ninguno se aprueba |
 | `PORTAL_SOCIOS_URL` | no | ya existe | `https://socios.aportaya.161.97.85.216.sslip.io`, si se usa ese dominio en el paso 6-B | El enlace de invitación sale vacío |
 | `CONTACTO_LLAVES` 🔒 y `CONTACTO_LLAVE_VIGENTE` | 🔒 | #1070 | `1:<llave>` y `1`, **recién cuando entre el reparto por prioridad** (condición 103). **No reemplazarla después**: agregar una versión. Es la misma para `identidad` y `notificaciones` | No salen los avisos de seguridad: **el pase no sigue** |

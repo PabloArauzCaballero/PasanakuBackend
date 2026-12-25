@@ -101,7 +101,8 @@
 | H3.S2.M42 | Las cuentas de servicio se comprueban con un token y se resincronizan (#1127) | con otra clave en la base, lo detecta y lo repara sin borrar | `aprovisionar_cuentas_servicio_test.sh --comprobar` | HECHO |
 | H3.S2.M43 | Qué hace `CODIGO_CORREO_FIJO` | alta sin correo; rechazado fuera del alta | ensayo con identidad real | HECHO |
 | H3.S2.M44 | Condición 135 con el `nucleo-financiero` viejo encendido | se rechaza y no se pierde plata | ensayo en Docker | HECHO |
-| H3.S2.M45 | Memoria de `identidad` y los 17 servicios juntos (condición 171, #1136) | con la mitad de E17: 1, 3, 11, 40 y 100 ingresos, sin reinicios ni esperas de 30 s | `ensayo/ingresos.py` | EN CURSO |
+| H3.S2.M45 | Memoria de `identidad` y los 17 servicios juntos (condición 171, #1136) | con la mitad de E17: 1, 3, 11, 40 y 100 ingresos, sin reinicios ni esperas de 30 s | `ensayo/ingresos.py` | HECHO |
+| H3.S2.M46 | Reproceso del reembolso apartado, con el servicio nuevo | se paga una vez, también si se reprocesa tres | `ensayo/reembolso-apartado.sh` | HECHO |
 | H3.S2.M21 | Cada afirmación pública con su respaldo (#1039) | la que no lo tiene, se saca | `AFIRMACIONES-PUBLICAS.md` | HECHO |
 
 ## H4 — Pases abiertos

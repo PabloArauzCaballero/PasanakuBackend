@@ -1,0 +1,13 @@
+Condicion 171. identidad con #1136 (f821ceeb7) y E17 (80c3c971b), PgBouncer, 2 nucleos, 1024 MB. Cuentas y telefonos sinteticos.
+a la vez | cuentas de servicio, la mas lenta | personas, la mas lenta | resultado
+  1 | 0,6 s | -      | todas con token
+  5 | 0,9 s | -      | todas con token
+ 11 | 1,7 s | -      | todas con token
+ 40 | 4,3 s | 4,9 s  | todas contestadas
+100 | 5,0 s | 10,7 s | las once cuentas con token; de 3 a 14 personas, 503 AP-CU04-16 (volver a intentar)
+reinicios 0 · errores de conexion 0 · memoria maxima 695 MB
+los 17 servicios a la vez: listos 17 de 17 en 59 s, sin cuentas bloqueadas
+17 servicios, base, PgBouncer, Redis, MinIO, Kafka y Kong: 5940 MB
+mal configurada (512 MB, o tope igual a las conexiones): no arranca y el mensaje dice por que
+R4 midio 512 MB con tandas de 40 y no se reinicio, casi sin margen; en este banco si se reiniciaba. Los dos resultados llevan a lo mismo.
+No cubierto: tandas de cambio de clave, invitacion, autenticador y segundo factor (pruebas de E17); el servidor.

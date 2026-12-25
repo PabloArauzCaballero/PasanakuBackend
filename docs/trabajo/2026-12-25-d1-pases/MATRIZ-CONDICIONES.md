@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 142: 1 cerrada, 24 preparadas, 117 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 144: 1 cerrada, 24 preparadas, 119 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -146,11 +146,13 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 132 | Devolver un pago hecho con QR queda detrás de un interruptor, apagado por omisión | Abierta | E5 `-h14`, detrás de #1088; no lo reproduje. Encenderlo lo decide el usuario | E5 | Producción |
 | 144 | Todos los canales de mensajes y sus colas de error existen antes de levantar los servicios | Preparada | #1097 está en `dev` y `test_listar_topicos.py` da OK. La guía compara nombre por nombre y frena (paso 5-B); probado con un Kafka como el de TEST. Falta hacerlo en el servidor | E10, D1 | TEST |
 | 145 | El simulador de costos de `/tarifas`, en la web pública, muestra el costo real | Abierta | Lo arregla E12; no lo reproduje. La web se publica en TEST; no hay despliegue de producción definido | E12 | TEST |
-| 135 | Un movimiento no se devuelve más de una vez ni por más de su importe, y lo ya excedido queda a la vista de una persona | Abierta | E11 `-h14` (d82bc1a40), sin PR. Consultas en la guía. Ensayado con el `nucleo-financiero` viejo: rechaza la transacción entera; el reembolso queda en la cola de error y se reprocesa en el paso 7 | E11 | TEST |
+| 135 | Un movimiento no se devuelve más de una vez ni por más de su importe, y lo ya excedido queda a la vista de una persona | Abierta | E11 `-h14` (d82bc1a40), sin PR. Consultas en la guía. Ensayado con el `nucleo-financiero` viejo: rechaza la transacción entera; el reembolso queda en la cola de error y se reprocesa en el paso 7; con el servicio nuevo se paga una sola vez | E11 | TEST |
 | 158 | Identidad tiene topes de correo propios | Abierta | Lo lleva E17; faltan sus variables para la guía | E17 | TEST |
 | 162 | `notificaciones` puede leer el aviso cuando se apagan los pagos automáticos | Abierta | Lo lleva E12, encima de #1114; #1052 ya está en `dev` | E12, T2 | TEST |
-| 171 | `identidad` tiene margen de memoria y de conexiones para los ingresos simultáneos | Abierta | #1136 (D1), la memoria. Falta la parte de E17 y repetir el ensayo con las dos | D1, E17 | TEST |
+| 171 | `identidad` tiene margen de memoria y de conexiones para los ingresos simultáneos | Abierta | Las dos mitades ensayadas juntas: #1136 (f821ceeb7) y E17 (80c3c971b), las dos con el visto bueno de R4. E17 las une en una sola rama. Falta su CI | D1, E17 | TEST |
 | 125-B | Tarifario vigente completo antes de desplegar #1121, y aviso de un precio nuevo con su constancia (137) | Abierta | Consultas previas en `RIESGOS-MAIN.md` | E1, E15, E12 | Producción |
+| 165 | Nadie queda con la identidad aprobada y la cuenta trabada | Abierta | #1140, de T1, sin aprobar. La consulta para contarlos está en la guía | T1 | TEST |
+| 172 | Una cuota no figura pagada si su plata ya volvió | Abierta | E11 `-h14` (da2b271b9), sin PR. Consulta en la guía, antes y después | E11 | TEST |
 
 ## Fuera de la lista, y también frena
 

@@ -114,8 +114,13 @@ SELECT count(*) FROM nucleo_financiero.retencion_saldo r WHERE r.estado = 'VIGEN
 ```
 
 - **Memoria de `identidad`** (condición 171): 1024 MB con 10 conexiones por réplica exige también el tope de E17. No desplegar una mitad sola.
-- **Tarifa de compra en la tienda** (#1121): después de las semillas y antes de levantar `tarifas`, correr `psql -X -v ON_ERROR_STOP=1 -f despliegue/diagnosticos/tarifario_sin_operaciones.sql` (E1, #1134). Solo lee.
-  **Con salida distinta de 0 el pase no sigue**: nombra la operación sin tarifa, y una persona carga una versión nueva. No se inventa ningún precio. Lo corrí sobre el esquema de `dev`: frenó con salida 3 y nombró `COMPRA_A_ALIADO`.
+- **Tarifa de compra en la tienda** (#1121): después de las semillas y antes de levantar `tarifas`, la consulta de E1 (#1134). Solo lee. `psql` termina en 0 aunque diga `PARAR`, así que se lee el texto; si no dice `SEGUIR`, falla o no
+  contesta, **el pase no sigue**. Una persona carga una versión nueva del tarifario; no se inventa ningún precio. Probado con los tres casos: completo, con una tarifa de menos y con la consulta fallando.
+
+```bash
+v=$(sql -X -tA < despliegue/diagnosticos/tarifario_vigente_incompleto.sql | tail -1 | cut -d'|' -f1); if [ "$v" = SEGUIR ]; then echo SEGUIR; else echo "PARAR (respuesta: ${v:-ninguna})"; false; fi
+```
+
 - **Aviso de un precio nuevo** (condición 137, E15 y E12): `tarifas` y `notificaciones` salen juntas. Antes, `despliegue/diagnosticos/tarifarios_con_aviso_sin_constancia.sql`, que solo lee; con alguna fila decide Cumplimiento.
 - **Medición de operaciones** (E18): antes del esquema, Cumplimiento ve los dos cuadros del paso 3 de la guía y los acepta por escrito. Sin eso no se despliega. Después, `TOTAL` tiene que dar `0`.
 

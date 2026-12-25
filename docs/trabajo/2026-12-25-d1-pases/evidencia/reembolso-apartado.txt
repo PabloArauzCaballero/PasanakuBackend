@@ -1,0 +1,11 @@
+Condicion 135. PostgreSQL con el esquema de E11 (d82bc1a40) y datos de desarrollo, Kafka, nucleo-financiero viejo y nuevo.
+persona 600,00 · grupo 3000,00
+aporte de 100 con el viejo            -> 500,00 · 3100,00
+reembolso de 40 con el viejo, a los 85 s -> 500,00 · 3100,00 · 0 pagos · 1 apartado (PSQLException)
+nuevo arriba, entregado a mano dos veces -> 540,00 · 3060,00 · 1 pago (APLICADO y YA_APLICADO)
+reembolso de 30 con el viejo          -> 540,00 · 3060,00 · 0 pagos · 1 apartado mas
+nuevo arriba, primer reproceso        -> 570,00 · 3030,00 · 1 pago · salida 0, 2 republicados (el de 40 dio DUPLICADO)
+segundo y tercer reproceso            -> sin cambios · salida 0, 0 republicados · sin reprocesar 0
+asientos sin cuadrar 0 en todos los pasos · aportes.fn_ops_devoluciones_de_mas() = 0
+El comando de docs/operacion/reproceso-cola-muerta.md no arranca (salida 1); use SERVER_PORT=-1. El guion de E10 (#995) no lo ensaye: no esta subido.
+medicion de colas: vacia 0; canal inexistente y Kafka apagado dan PARAR

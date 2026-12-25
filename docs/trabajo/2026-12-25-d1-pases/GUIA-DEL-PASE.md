@@ -80,11 +80,17 @@ Tiene que salir `SEGUIR`. Un control salteado cuenta como falla; el único que s
 ```bash
 docker ps --format '{{.Names}}' | xargs docker inspect --format '{{.Name}} cpu={{.HostConfig.NanoCpus}} memoria={{.HostConfig.Memory}} reinicios={{.RestartCount}} imagen={{.Config.Image}}' | sort | tee respaldos/topes-antes.txt
 nproc; free -m
-[ "$(free -m | awk '/^Mem:/{print $7}')" -ge 1536 ] && echo SEGUIR || echo PARAR
+[ "$(free -m | awk '/^Mem:/{print $7}')" -ge 3072 ] && echo SEGUIR || echo PARAR
 ```
 
-La última línea mira la memoria disponible con TEST andando. El pase sube 512 MB el tope de `identidad`; los 1.536 MB son ese aumento más un margen que puse yo. Los topes declarados de la aplicación suman 11.008 MB, más 1.536 de Kafka y 1.024 de
-los sitios; PostgreSQL, PgBouncer, MinIO y Redis no tienen tope. En el ensayo, los 17 servicios con su base, Kafka y Kong usaron de verdad unos 6.000 MB. Si dice `PARAR`, avisar antes de seguir.
+La última línea mira la memoria disponible con TEST andando. **El mínimo son 3.072 MB**: unos 2.000 para construir los servicios (Gradle toma hasta 1.536 más lo suyo), 512 que sube `identidad` y un margen. Lo de construir lo calculé leyendo el
+`Dockerfile`; no lo medí en el servidor. Para comparar: en el ensayo, los 17 servicios con su base, PgBouncer, Redis, MinIO, Kafka y Kong usaron 5.940 MB. Los topes declarados suman 11.008 MB de la aplicación, 1.536 de Kafka y 1.024 de los sitios.
+
+Si dice `PARAR`, bajar en este orden y volver a medir. **Nunca `identidad` ni la base:**
+
+1. Detener `prometheus` y `otel-collector` hasta terminar. Se pierden las métricas de ese rato y las alarmas que salen de ahí.
+2. Detener la web pública (`aportaya-web`) hasta terminar.
+3. Si no alcanza, **no empezar** y avisar: hace falta más memoria en el servidor. No bajar el tope de ningún servicio que mueve dinero.
 
 **Qué versión corre hoy TEST.** Puede ser la de antes de #1001 o la de #1001. Hay que anotarla, porque es a la que se vuelve si algo falla:
 
@@ -145,6 +151,8 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
   confirme que el pase trae el reparto de correos por prioridad con tope diario (condición 103). Mientras no esté, **no se cargan y el pase no empieza**. Una sola
   variable alimenta a `identidad` y a `notificaciones`: no cargar valores distintos por servicio.
 - **Tope de correos:** `NOTIFICACIONES_CORREO_TOPE_DIARIO` vale 500 y `NOTIFICACIONES_CORREO_RESERVADO` 200 si no se cargan, y son los de una casilla `@gmail.com`. Si se cambia el tope, cambiar también `correo_tope` en `despliegue/alertas/reglas.yml`.
+- **`PUBLICIDAD_ENTREGA_PEPPER`** 🔒: al azar, de 32 caracteres o más. **Sin ella `publicidad` no arranca.** Va antes de desplegar, junto con `SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO`.
+- **`CRIBADO_PERSONAS_HABILITADO`** no se carga: queda en `false` hasta que lo diga la orquestadora.
 - **`CRIBADO_HUELLA_CLAVE`** 🔒, si el pase trae la condición 125 (E18): propia de cada ambiente y distinta de las demás, de 32 caracteres o más. Más corta, `cumplimiento` no arranca; vacía, arranca y vuelve a revisar todo.
 - **`NOTIFICACIONES_CAMPANAS_HABILITADO` no se carga.** Los avisos comerciales siguen apagados hasta probar la cuenta de servicio de
   `notificaciones` y un envío real por Firebase y por Apple.
@@ -211,6 +219,12 @@ Tiene que terminar en `SEGUIR: 11 cuentas con token`. Si no:
 | `AP-CU04-02` o `AP-CU04-05` | Bloqueada 30 minutos por intentos fallidos. La levanta `--resincronizar` |
 
 Con cuentas pendientes de resincronizar se puede seguir, pero **no se reabre** hasta que el control del paso 7 dé `SEGUIR`.
+
+**La clave de las entregas de la tienda** (freno). Dice solo si está y si alcanza el largo, no el valor:
+
+```bash
+docker exec coolify php artisan tinker --execute='$v=\App\Models\Application::find(13)?->environment_variables()->where("key","PUBLICIDAD_ENTREGA_PEPPER")->first(); echo strlen((string)($v->value ?? "")) >= 32 ? "SEGUIR" : "PARAR";'; echo
+```
 
 **Para volver atrás acá no hace falta nada:** TEST sigue andando igual, porque no se tocó.
 
@@ -632,6 +646,38 @@ for v in CRIBADO_DOBLE_DISPONIBLE CRIBADO_LISTAS_SIMULADAS; do grep -qx "$v=true
 por un expediente sin constancia de aviso. Quien ya lo estaba sigue así hasta que se le avise o abra su caso en la app; ahí empieza su plazo y la restricción se levanta sola, con motivo `R-GAR-21` y sin nombre
 de nadie. No es un error.
 
+**Mensajes apartados por error.** Las colas nunca se achican: lo que se compara es cuántos hay antes y después. Definir esto en la terminal, que se usa también en el paso 7:
+
+```bash
+kaf() { docker exec aportaya-kafka "$@" --bootstrap-server kafka:9092 2>/dev/null; }
+colas() { kaf kafka-get-offsets --topic 'aportaya\..*\.DLT' | awk -F: '{s[$1]+=$3} END {for (t in s) print t, s[t]}' | sort; }
+sin_reprocesar() { local fin leido; fin=$(kaf kafka-get-offsets --topic "$1.DLT" | awk -F: 'NF==3 {s+=$3; n++} END {if (n) print s}'); leido=$(kaf kafka-consumer-groups --describe --group "reproceso-$1" | awk -v t="$1.DLT" '$2==t {s+=$4} END {print s+0}'); [ -n "$fin" ] && echo $((fin - leido)) || echo "PARAR: no pude leer la cola"; }
+colas > respaldos/colas-antes.txt; wc -l < respaldos/colas-antes.txt; awk '$2 > 0' respaldos/colas-antes.txt; sin_reprocesar aportaya.aportes.reembolso_ejecutado
+```
+
+La última línea son los reembolsos apartados que nadie reprocesó. Si no es `0`, avisar a E11 antes de seguir.
+
+**Cuotas pagadas cuya plata ya volvió** (condición 172, de E11). Solo lee, y corre sobre lo que hoy tiene TEST. Repetirla después del pase:
+
+```bash
+git -C repo fetch -q origin claude/e11-libro-asientos-20261225-h14
+( umask 077; git -C repo show FETCH_HEAD:docs/trabajo/2026-12-25-e11-retiro-con-cuota-vencida/evidencia/cuotas-pagadas-con-la-plata-devuelta.sql | sql -X | tee respaldos/cuotas-172-antes.txt )
+```
+
+Con filas no frena: es plata que le falta a un grupo, y la resuelve Tesorería. Nada se corrige solo.
+
+**Personas aprobadas con la cuenta trabada** (condición 165, de T1). Son solo cantidades; pasárselas a T1:
+
+```bash
+sql <<'Q'
+SELECT u.estado, count(*) AS personas, min(v.resuelta_en) AS desde FROM identidad.usuario u
+  JOIN LATERAL (SELECT max(k.resuelta_en) AS resuelta_en FROM kyc.verificacion_kyc k WHERE k.usuario_id = u.id AND k.estado = 'APROBADA') v ON v.resuelta_en IS NOT NULL
+ WHERE u.estado IN ('INCOMPLETO_KYC', 'PENDIENTE_VERIFICACION') AND v.resuelta_en < now() - interval '15 minutes' GROUP BY u.estado;
+Q
+```
+
+Sin filas, no hay nadie trabado. Si hay, después del pase se sigue `docs/operacion/alarmas/ALR-41-aprobada-sin-activar.md` (#1140): primero contar, y aplicar solo con el visto bueno de la orquestadora.
+
 **Personas con funciones incompatibles.** Con la consulta que trae el pase. Cambiar `NUMERO`:
 
 ```bash
@@ -944,6 +990,8 @@ sql -tAc "SELECT 'entregas sin asiento: ' || count(*) FROM entregas.entrega_fond
 Tiene que salir `0`, o el mismo número que antes del pase (paso 3), si había entregas viejas. Si sube, mirar que `consumo-de-asientos` diga `true` en `nucleo-financiero`; el
 asiento tarda unos segundos. Con eso apagado las entregas no bajan del libro ni de la billetera del grupo.
 
+**`identidad` y su memoria van juntas, también para volver atrás.** Con 512 MB, la versión nueva no arranca y dice por qué. No cambiar una sin la otra.
+
 **Topes de cada contenedor.** Ninguno puede quedar por debajo de lo que tenía en vivo, y ninguno reiniciado:
 
 ```bash
@@ -977,10 +1025,20 @@ Tiene que salir `SEGUIR` dos veces.
 sql -c "SELECT count(DISTINCT l.usuario_id) AS personas, count(*) AS restricciones FROM garantia.lista_restriccion_interna l WHERE l.retirado_en IS NULL AND (l.vigente_hasta IS NULL OR l.vigente_hasta > now()) AND l.registro_origen_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM garantia.constancia_aviso_expediente c WHERE c.registro_id = l.registro_origen_id)"
 ```
 
-**Reembolsos apartados durante el corte, si el pase trae el paquete de E11** (condición 135). Correrlo siempre: con la cola vacía no hace nada. Tiene que decir `salida 0`:
+**Reembolsos apartados durante el corte, si el pase trae el paquete de E11** (condición 135). Es un freno: al cerrar el pase, la última línea tiene que decir `0`:
 
 ```bash
-bash /opt/aportaya/pase-nuevo/despliegue/host/reprocesar-cola-muerta.sh nucleo-financiero aportaya.aportes.reembolso_ejecutado; echo "salida $?"
+sin_reprocesar aportaya.aportes.reembolso_ejecutado
+bash /opt/aportaya/pase-nuevo/despliegue/host/reprocesar-cola-muerta.sh nucleo-financiero aportaya.aportes.reembolso_ejecutado; echo "salida $?"; sleep 15
+sin_reprocesar aportaya.aportes.reembolso_ejecutado
+```
+
+`salida 0` es todo republicado. Repetirlo no paga dos veces: lo ensayé tres veces seguidas, y se pagó una. **No usar el comando de `docs/operacion/reproceso-cola-muerta.md`** hasta que entre su arreglo: no arranca.
+
+**Otras colas que crecieron.** Cada línea es un canal con mensajes apartados nuevos: avisar a quien lo lleva.
+
+```bash
+colas | diff respaldos/colas-antes.txt - | grep '^>'
 ```
 
 **Devoluciones de más, si el pase trae el paquete de E11** (condición 135). Tiene que coincidir con la segunda tabla de `respaldos/devoluciones-antes.txt`; sin casos, `0`. Son para una persona de Tesorería:
@@ -1054,6 +1112,8 @@ Los pasos están en `docs/operacion/ingreso-al-backoffice.md` (secciones 4 y 5).
 - [ ] Hay **dos personas activas o más** que pueden restablecer accesos (`SUPER_ADMIN`, `ADMIN_PLATAFORMA` o `RESPONSABLE_SEGURIDAD`), cada una con sus códigos de
       respaldo guardados. Con una sola, si pierde el teléfono queda afuera.
 - [ ] Hay **al menos una persona en Tesorería y otra distinta en Contabilidad**. Con una sola en los dos lados, hay operaciones que nadie puede terminar.
+- [ ] **Quien va a probar activa su autenticador antes de empezar.** Sin él, cada código sale por correo, y la casilla de TEST tiene un tope diario: alcanza para unos 7 grupos completos de 4 personas por día (28 códigos cada uno; contado por
+      E17 en el código, no medido). Con autenticador no se gasta ningún correo.
 - [ ] **Un aviso real a cada superusuario:** cada uno entra una vez con un código de respaldo y confirma que le llegó el aviso a su correo (mirar también correo no deseado). Ese
       código queda gastado. Si a uno no le llega, no pasar al paso 8.
 
