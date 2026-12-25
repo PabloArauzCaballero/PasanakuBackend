@@ -1,0 +1,39 @@
+{
+  "productor": "grupos",
+  "consumidor": "notificaciones",
+  "version": 1,
+  "estado": "PROPUESTO desde 2026-12-25 (E11): el productor lo emite; el consumidor lo hace notificaciones (E12)",
+  "descripcion": "El pasanaku termino: notificaciones avisa «Tu pasanaku termino» a cada usuario de usuarioIds. Es el mismo evento que ya lee transparencia (grupos-transparencia-ciclo-cerrado.json). Lo emite grupos por el outbox en la MISMA transaccion que marca el grupo FINALIZADO. No lleva nombres, importes ni datos de contacto: el texto y el canal son de notificaciones. Que el ciclo termine no promete que toda la plata pendiente ya se pago.",
+  "topico": "aportaya.grupos.ciclo_cerrado",
+  "tipo": "grupos.ciclo_cerrado",
+  "agregado": "grupo",
+  "cabeceras": [
+    "event_id",
+    "correlation_id"
+  ],
+  "campos": {
+    "grupoId": "uuid del grupo cuyo ciclo termino (tambien la clave del mensaje)",
+    "ciclo": "numero de ciclo, entero positivo como cadena decimal (supuesto C1: siempre \"1\")",
+    "cerradoEn": "ISO-8601 con zona: el instante en que se cerro el ciclo",
+    "usuarioIds": "lista de uuid de los usuarios que seguian en el grupo al terminar, cada uno una vez y sin quienes se retiraron, fueron expulsados o reemplazados; como maximo 40 (el maximo de cupos)"
+  },
+  "consumidorExige": [
+    "grupoId",
+    "ciclo",
+    "usuarioIds"
+  ],
+  "ejemplo": {
+    "grupoId": "e9000000-0000-4000-8000-000000000001",
+    "ciclo": "1",
+    "cerradoEn": "2026-12-10T12:00:00Z",
+    "usuarioIds": [
+      "e9000000-0000-4000-8000-000000000031",
+      "e9000000-0000-4000-8000-000000000032"
+    ]
+  },
+  "garantias": [
+    "puede llegar mas de una vez: notificaciones avisa una sola vez por event_id y usuario",
+    "un evento emitido antes del 2026-12-25 no trae usuarioIds: no se avisa a nadie y no es un error",
+    "usuarioIds puede venir vacio si nadie seguia en el grupo: no se avisa a nadie"
+  ]
+}

@@ -159,19 +159,12 @@ class CUConsumoDeAportesRechazosTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("rechaza cuenta no operativa: una billetera BLOQUEADA o CONGELADA (del participante o del grupo) es"
-            + " AP-CU12-03 y no se mueve")
+    @DisplayName(
+            "rechaza cuenta no operativa: la del grupo es AP-CU12-03 y se reintenta; la de quien paga es un rechazo"
+                    + " DEFINITIVO con aviso, y ese pago no se debita aunque despues la desbloqueen")
     void rechazaCuentaNoOperativa() {
         var a = aporte("1000.00");
         var e = cobrado(a, "100.00");
-
-        dslFixtura.execute(
-                "UPDATE nucleo_financiero.cuenta_billetera SET estado = 'BLOQUEADA_AUTORIDAD' WHERE id = ?",
-                a.billetera());
-        assertThatThrownBy(() -> procesar(e)).isInstanceOf(ErrorDeNegocio.class).satisfies(x -> assertThat(codigo(x))
-                .isEqualTo("AP-CU12-03"));
-        dslFixtura.execute(
-                "UPDATE nucleo_financiero.cuenta_billetera SET estado = 'ACTIVA' WHERE id = ?", a.billetera());
 
         dslFixtura.execute(
                 "UPDATE nucleo_financiero.cuenta_billetera SET estado = 'CONGELADA' WHERE id = ?",
@@ -180,6 +173,26 @@ class CUConsumoDeAportesRechazosTest extends BaseDeAportes {
                 .isEqualTo("AP-CU12-03"));
 
         sinEfectos(a, e);
+        assertThat(saldoDelLibro(a.billetera())).isEqualByComparingTo("1000.00");
+        dslFixtura.execute(
+                "UPDATE nucleo_financiero.cuenta_billetera SET estado = 'ACTIVA' WHERE id = ?", a.billeteraDelGrupo());
+
+        dslFixtura.execute(
+                "UPDATE nucleo_financiero.cuenta_billetera SET estado = 'BLOQUEADA_AUTORIDAD' WHERE id = ?",
+                a.billetera());
+        assertThat(procesar(e).resultado()).isEqualTo(Resultado.RECHAZADO_POR_CUENTA);
+        assertThat(contar(
+                        """
+                        SELECT count(*) FROM nucleo_financiero.evento_dominio
+                         WHERE tipo = 'nucleo_financiero.aporte_no_aplicado' AND agregado_id = ?
+                           AND payload->>'motivo' = 'CUENTA_NO_OPERATIVA' AND payload->>'codigo' = 'AP-CU12-03'
+                        """,
+                        a.obligacion()))
+                .isEqualTo(1);
+
+        dslFixtura.execute(
+                "UPDATE nucleo_financiero.cuenta_billetera SET estado = 'ACTIVA' WHERE id = ?", a.billetera());
+        assertThat(procesar(reenviado(e)).resultado()).isEqualTo(Resultado.RECHAZADO_POR_SALDO);
         assertThat(saldoDelLibro(a.billetera())).isEqualByComparingTo("1000.00");
     }
 

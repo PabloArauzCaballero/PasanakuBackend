@@ -143,6 +143,13 @@ describe('TablaDeFacturas · CU-103 por cursor', () => {
     expect(textoDe(f)).toContain('no puede autorizar su pago')
   })
 
+  it('correcto · el vencimiento es un día sin hora: se muestra el día que es, no el anterior', async () => {
+    http = configurarListado(['CONTABILIDAD_ERP_PAGAR'])
+    const f = await montarListado(http, TablaDeFacturas, FACTURAS, { cuerpo: { items: [factura({ fechaVencimiento: '2099-10-02' })] } })
+    expect(textoDe(f)).toContain('2 oct 2099')
+    expect(textoDe(f)).not.toContain('1 oct 2099')
+  })
+
   it('límite · una factura vencida con saldo se marca y el filtro «Vencida con saldo» la aísla en la página', async () => {
     http = configurarListado(['CONTABILIDAD_ERP_PAGAR'])
     const f = await montarListado(http, TablaDeFacturas, FACTURAS, { cuerpo: { items: [factura(), factura({ facturaProveedorId: 'f-2', numeroFactura: 'F-0010', fechaVencimiento: '2020-01-01' })] } })

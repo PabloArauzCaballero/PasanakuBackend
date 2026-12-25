@@ -16,6 +16,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/alerta_de_origen_lft.dar
 export 'package:aportaya_cliente_cumplimiento/src/model/alerta_en_bandeja.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/asistente_de_sesion.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/asunto_de_sesion.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/beneficiario_a_cribar.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/caso_de_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/caso_en_bandeja.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/compromiso_de_sesion.dart';
@@ -46,6 +47,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/error.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/evento_de_riesgo_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/ficha_de_caso_lft.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/ficha_de_reclamo.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/freno_de_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/incidente_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/interesados_de_asunto.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_actas.dart';

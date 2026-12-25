@@ -1,6 +1,10 @@
 package bo.aportaya.plataforma.dominio;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Objects;
 
 /**
@@ -45,6 +49,20 @@ public final class PlazoHabil {
             }
         }
         return fecha;
+    }
+
+    /**
+     * Hasta cuando hay plazo si empezo a correr en {@code desde}: las 23:59:59 de La Paz del ultimo dia habil, sin contar el
+     * dia en que empezo. En UTC, para guardarlo y mandarlo. Dos servicios que la llaman con el mismo instante y el mismo
+     * calendario obtienen la misma fecha: es la que se le muestra a la persona y la que despues se le aplica.
+     */
+    public static OffsetDateTime limite(Instant desde, int dias, CalendarioHabil calendario) {
+        Objects.requireNonNull(desde, "inicio del plazo");
+        LocalDate ultimo = sumar(LocalDate.ofInstant(desde, Reloj.ZONA), dias, calendario);
+        return ultimo.atTime(LocalTime.of(23, 59, 59))
+                .atZone(Reloj.ZONA)
+                .toOffsetDateTime()
+                .withOffsetSameInstant(ZoneOffset.UTC);
     }
 
     /** Corre al siguiente habil. A favor del cliente: nunca hacia atras. */

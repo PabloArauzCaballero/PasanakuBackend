@@ -1,0 +1,531 @@
+{
+  "consumidor": "publicidad",
+  "productor": "nucleo-financiero",
+  "version": 1,
+  "estado": "Consumidor probado (BilleteraPorHttpPactoContratoTest, publicidad). Productor PENDIENTE: lo escribe nucleo-financiero (E1) desde este archivo, contra nucleo 3.0.0.",
+  "descripcion": "Lo que publicidad le pide a nucleo por una compra en la tienda (CU-139, CU-167) y por la cuenta de cobro del negocio (CU-143), y lo que entiende de cada respuesta. Las dos mitades leen ESTE archivo. 'resultado' es lo que concluye el consumidor; todo lo que no figura aca se lee como NO_DISPONIBLE o RECHAZADA, nunca como hecho.",
+  "marcadores": "{cuenta} {socio} {compraN} {retencionN} {evidenciaN} {claveN} {vence}...: el productor los crea (estado previo) y el consumidor usa valores fijos. 'captura' guarda un campo de la respuesta; 'igualA' exige que coincida con lo capturado.",
+  "identidades": {
+    "PERSONA": "Authorization: Bearer <token de quien compra>",
+    "SERVICIO": "Authorization: Bearer <credencial de SERVICIO_PUBLICIDAD>, SIEMPRE; nunca el token de una persona"
+  },
+  "interacciones": [
+    {
+      "id": "retener-confirmada",
+      "puerto": "retener",
+      "resultado": "HECHO",
+      "estadoPrevio": "la billetera {cuenta} es de la persona y tiene 1000.00; {evidencia1} esta ligada a esta compra; se exige confirmacion",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/retenciones",
+        "identidad": "PERSONA",
+        "clave": "{clave1}",
+        "cuerpo": {
+          "cuentaBilleteraId": "{cuenta}",
+          "monto": {
+            "monto": "60.00",
+            "moneda": "BOB"
+          },
+          "motivo": "COMPRA_A_ALIADO",
+          "referenciaTipo": "COMPRA_A_ALIADO",
+          "referenciaId": "{compra1}",
+          "expiraEn": "{vence}",
+          "socioComercialId": "{socio}",
+          "confirmacionDeCompra": {
+            "publicacionId": "{publicacion}",
+            "claveDeCompra": "compra-1",
+            "evidenciaMfa": "{evidencia1}"
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 201,
+        "campos": [
+          "retencionId",
+          "expiraEn"
+        ],
+        "captura": {
+          "retencion1": "retencionId"
+        },
+        "ejemplo": {
+          "retencionId": "{retencion1}",
+          "saldoDisponible": {
+            "monto": "940.00",
+            "moneda": "BOB"
+          },
+          "saldoRetenido": {
+            "monto": "60.00",
+            "moneda": "BOB"
+          },
+          "expiraEn": "{vence}"
+        }
+      }
+    },
+    {
+      "id": "retener-repetida",
+      "puerto": "retener",
+      "resultado": "HECHO",
+      "limite": "la misma clave sin evidencia devuelve la retencion original: ni aparta otra vez ni la pide",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/retenciones",
+        "identidad": "PERSONA",
+        "clave": "{clave1}",
+        "cuerpo": {
+          "cuentaBilleteraId": "{cuenta}",
+          "monto": {
+            "monto": "60.00",
+            "moneda": "BOB"
+          },
+          "motivo": "COMPRA_A_ALIADO",
+          "referenciaTipo": "COMPRA_A_ALIADO",
+          "referenciaId": "{compra1}",
+          "expiraEn": "{vence}",
+          "socioComercialId": "{socio}"
+        }
+      },
+      "respuesta": {
+        "estado": 201,
+        "campos": [
+          "retencionId",
+          "expiraEn"
+        ],
+        "ejemplo": {
+          "retencionId": "{retencion1}",
+          "saldoDisponible": {
+            "monto": "940.00",
+            "moneda": "BOB"
+          },
+          "saldoRetenido": {
+            "monto": "60.00",
+            "moneda": "BOB"
+          },
+          "expiraEn": "{vence}"
+        },
+        "igualA": {
+          "retencionId": "retencion1"
+        }
+      }
+    },
+    {
+      "id": "retener-en-convivencia",
+      "puerto": "retener",
+      "resultado": "HECHO",
+      "estadoPrevio": "COMPRA_EXIGIR_SEGUNDO_FACTOR=false; solo en perfiles de prueba",
+      "limite": "sin el campo se admite; vacio no viaja nunca (seria un 400)",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/retenciones",
+        "identidad": "PERSONA",
+        "clave": "{clave2}",
+        "cuerpo": {
+          "cuentaBilleteraId": "{cuenta}",
+          "monto": {
+            "monto": "60.00",
+            "moneda": "BOB"
+          },
+          "motivo": "COMPRA_A_ALIADO",
+          "referenciaTipo": "COMPRA_A_ALIADO",
+          "referenciaId": "{compra2}",
+          "expiraEn": "{vence}",
+          "socioComercialId": "{socio}"
+        }
+      },
+      "respuesta": {
+        "estado": 201,
+        "campos": [
+          "retencionId",
+          "expiraEn"
+        ],
+        "captura": {
+          "retencion2": "retencionId"
+        },
+        "ejemplo": {
+          "retencionId": "{retencion2}",
+          "saldoDisponible": {
+            "monto": "940.00",
+            "moneda": "BOB"
+          },
+          "saldoRetenido": {
+            "monto": "60.00",
+            "moneda": "BOB"
+          },
+          "expiraEn": "{vence}"
+        }
+      }
+    },
+    {
+      "id": "retener-sin-confirmar",
+      "puerto": "retener",
+      "resultado": "SIN_CONFIRMACION",
+      "estadoPrevio": "se exige confirmacion",
+      "invalido": "no se aparta nada: publicidad cierra la compra confiando en eso",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/retenciones",
+        "identidad": "PERSONA",
+        "clave": "{clave3}",
+        "cuerpo": {
+          "cuentaBilleteraId": "{cuenta}",
+          "monto": {
+            "monto": "60.00",
+            "moneda": "BOB"
+          },
+          "motivo": "COMPRA_A_ALIADO",
+          "referenciaTipo": "COMPRA_A_ALIADO",
+          "referenciaId": "{compra3}",
+          "expiraEn": "{vence}",
+          "socioComercialId": "{socio}"
+        }
+      },
+      "respuesta": {
+        "estado": 422,
+        "codigo": "AP-CU13-12",
+        "ejemplo": {
+          "codigo": "AP-CU13-12",
+          "mensaje": "mensaje del productor",
+          "trazaId": "traza-pacto"
+        }
+      }
+    },
+    {
+      "id": "retener-confirmacion-invalida",
+      "puerto": "retener",
+      "resultado": "CONFIRMACION_INVALIDA",
+      "invalido": "vencida, usada, o de otra compra o importe; se valida siempre, tambien en convivencia",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/retenciones",
+        "identidad": "PERSONA",
+        "clave": "{clave4}",
+        "cuerpo": {
+          "cuentaBilleteraId": "{cuenta}",
+          "monto": {
+            "monto": "60.00",
+            "moneda": "BOB"
+          },
+          "motivo": "COMPRA_A_ALIADO",
+          "referenciaTipo": "COMPRA_A_ALIADO",
+          "referenciaId": "{compra4}",
+          "expiraEn": "{vence}",
+          "socioComercialId": "{socio}",
+          "confirmacionDeCompra": {
+            "publicacionId": "{publicacion}",
+            "claveDeCompra": "compra-4",
+            "evidenciaMfa": "{evidenciaMala}"
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 422,
+        "codigo": "AP-CU13-13",
+        "ejemplo": {
+          "codigo": "AP-CU13-13",
+          "mensaje": "mensaje del productor",
+          "trazaId": "traza-pacto"
+        }
+      }
+    },
+    {
+      "id": "retener-sin-saldo",
+      "puerto": "retener",
+      "resultado": "SALDO_INSUFICIENTE",
+      "estadoPrevio": "{evidencia5} esta ligada a esta compra",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/retenciones",
+        "identidad": "PERSONA",
+        "clave": "{clave5}",
+        "cuerpo": {
+          "cuentaBilleteraId": "{cuenta}",
+          "monto": {
+            "monto": "99999.00",
+            "moneda": "BOB"
+          },
+          "motivo": "COMPRA_A_ALIADO",
+          "referenciaTipo": "COMPRA_A_ALIADO",
+          "referenciaId": "{compra5}",
+          "expiraEn": "{vence}",
+          "socioComercialId": "{socio}",
+          "confirmacionDeCompra": {
+            "publicacionId": "{publicacion}",
+            "claveDeCompra": "compra-5",
+            "evidenciaMfa": "{evidencia5}"
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 422,
+        "codigo": "AP-CU13-01",
+        "ejemplo": {
+          "codigo": "AP-CU13-01",
+          "mensaje": "mensaje del productor",
+          "trazaId": "traza-pacto"
+        }
+      }
+    },
+    {
+      "id": "marcar-entrega",
+      "puerto": "marcarEjecucionPendiente",
+      "resultado": "HECHO",
+      "limite": "repetirla responde 204",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/retenciones/{retencion1}/ejecucion-pendiente",
+        "identidad": "SERVICIO",
+        "clave": "{clave6}"
+      },
+      "respuesta": {
+        "estado": 204
+      }
+    },
+    {
+      "id": "liberar-ya-entregada",
+      "puerto": "liberar",
+      "resultado": "YA_CERRADA",
+      "invalido": "con la entrega confirmada solo se puede pagar",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/retenciones/{retencion1}/liberacion-de-compra",
+        "identidad": "SERVICIO",
+        "clave": "{clave7}"
+      },
+      "respuesta": {
+        "estado": 422,
+        "codigo": "AP-CU13-03",
+        "ejemplo": {
+          "codigo": "AP-CU13-03",
+          "mensaje": "mensaje del productor",
+          "trazaId": "traza-pacto"
+        }
+      }
+    },
+    {
+      "id": "pagar",
+      "puerto": "pagar",
+      "resultado": "HECHO",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/retenciones/{retencion1}/pago-a-aliado",
+        "identidad": "SERVICIO",
+        "clave": "{clave8}"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": [
+          "transaccionId"
+        ],
+        "captura": {
+          "pago1": "transaccionId"
+        },
+        "ejemplo": {
+          "transaccionId": "{pago1}",
+          "retencionId": "{retencion1}",
+          "montoAlAliado": {
+            "monto": "60.00",
+            "moneda": "BOB"
+          },
+          "comision": {
+            "monto": "0.00",
+            "moneda": "BOB"
+          }
+        }
+      }
+    },
+    {
+      "id": "pagar-repetido",
+      "puerto": "pagar",
+      "resultado": "HECHO",
+      "limite": "el reintento usa la misma clave y no genera otro asiento",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/retenciones/{retencion1}/pago-a-aliado",
+        "identidad": "SERVICIO",
+        "clave": "{clave8}"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": [
+          "transaccionId"
+        ],
+        "igualA": {
+          "transaccionId": "pago1"
+        },
+        "ejemplo": {
+          "transaccionId": "{pago1}",
+          "retencionId": "{retencion1}",
+          "montoAlAliado": {
+            "monto": "60.00",
+            "moneda": "BOB"
+          },
+          "comision": {
+            "monto": "0.00",
+            "moneda": "BOB"
+          }
+        }
+      }
+    },
+    {
+      "id": "pagar-11",
+      "puerto": "pagar",
+      "resultado": "NO_DISPONIBLE",
+      "estadoPrevio": "tarifas no contesta",
+      "invalido": "no se escribe nada y la retencion sigue VIGENTE: publicidad repite con la misma clave",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/retenciones/{retencion2}/pago-a-aliado",
+        "identidad": "SERVICIO",
+        "clave": "{clave9}"
+      },
+      "respuesta": {
+        "estado": 422,
+        "codigo": "AP-CU13-11",
+        "ejemplo": {
+          "codigo": "AP-CU13-11",
+          "mensaje": "mensaje del productor",
+          "trazaId": "traza-pacto"
+        }
+      }
+    },
+    {
+      "id": "pagar-06",
+      "puerto": "pagar",
+      "resultado": "NO_DISPONIBLE",
+      "estadoPrevio": "la comision esta mal cargada",
+      "invalido": "no se escribe nada y la retencion sigue VIGENTE: publicidad repite con la misma clave",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/retenciones/{retencion2}/pago-a-aliado",
+        "identidad": "SERVICIO",
+        "clave": "{clave9}"
+      },
+      "respuesta": {
+        "estado": 422,
+        "codigo": "AP-CU13-06",
+        "ejemplo": {
+          "codigo": "AP-CU13-06",
+          "mensaje": "mensaje del productor",
+          "trazaId": "traza-pacto"
+        }
+      }
+    },
+    {
+      "id": "pagar-07",
+      "puerto": "pagar",
+      "resultado": "NO_DISPONIBLE",
+      "estadoPrevio": "falta una cuenta de sistema",
+      "invalido": "no se escribe nada y la retencion sigue VIGENTE: publicidad repite con la misma clave",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/retenciones/{retencion2}/pago-a-aliado",
+        "identidad": "SERVICIO",
+        "clave": "{clave9}"
+      },
+      "respuesta": {
+        "estado": 422,
+        "codigo": "AP-CU13-07",
+        "ejemplo": {
+          "codigo": "AP-CU13-07",
+          "mensaje": "mensaje del productor",
+          "trazaId": "traza-pacto"
+        }
+      }
+    },
+    {
+      "id": "liberar",
+      "puerto": "liberar",
+      "resultado": "HECHO",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/retenciones/{retencion2}/liberacion-de-compra",
+        "identidad": "SERVICIO",
+        "clave": "{clave10}"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": [
+          "retencionId",
+          "estado"
+        ],
+        "ejemplo": {
+          "retencionId": "{retencion2}",
+          "estado": "LIBERADA",
+          "saldoDisponible": {
+            "monto": "940.00",
+            "moneda": "BOB"
+          },
+          "saldoRetenido": {
+            "monto": "0.00",
+            "moneda": "BOB"
+          }
+        }
+      }
+    },
+    {
+      "id": "pagar-ya-liberada",
+      "puerto": "pagar",
+      "resultado": "YA_CERRADA",
+      "invalido": "la compra vencio o se cancelo: el dinero ya volvio a la persona",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/retenciones/{retencion2}/pago-a-aliado",
+        "identidad": "SERVICIO",
+        "clave": "{clave11}"
+      },
+      "respuesta": {
+        "estado": 422,
+        "codigo": "AP-CU13-03",
+        "ejemplo": {
+          "codigo": "AP-CU13-03",
+          "mensaje": "mensaje del productor",
+          "trazaId": "traza-pacto"
+        }
+      }
+    },
+    {
+      "id": "cuenta-del-negocio",
+      "puerto": "cuentaDelNegocio",
+      "resultado": "LEIDA",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/billeteras-de-socio/{socio}/cuenta-bancaria",
+        "identidad": "SERVICIO"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": [
+          "enmascarado",
+          "estadoVerificacion"
+        ],
+        "ejemplo": {
+          "instrumentoId": "{instrumento}",
+          "entidadFinanciera": "Banco Sintetico",
+          "enmascarado": "****4321",
+          "titularNombre": "Comercio de prueba",
+          "moneda": "BOB",
+          "estadoVerificacion": "VERIFICADO",
+          "bloqueadoHasta": null,
+          "verificadoEn": "2026-12-01T12:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "cuenta-sin-registrar",
+      "puerto": "cuentaDelNegocio",
+      "resultado": "SIN_CUENTA",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/billeteras-de-socio/{socioSinCuenta}/cuenta-bancaria",
+        "identidad": "SERVICIO"
+      },
+      "respuesta": {
+        "estado": 404,
+        "ejemplo": {
+          "codigo": "AP-VAL-05",
+          "mensaje": "No existe o no esta disponible.",
+          "trazaId": "traza-pacto"
+        }
+      }
+    }
+  ]
+}

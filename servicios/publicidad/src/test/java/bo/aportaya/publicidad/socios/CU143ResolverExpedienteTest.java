@@ -25,7 +25,7 @@ class CU143ResolverExpedienteTest extends BaseDeSocios {
         UUID abre = usuario();
         UUID aprueba = usuario();
         UUID socio = expedienteCompleto(abre);
-        var vista = cu143.resolver(socio, "APROBAR", null, sesionDe(aprueba));
+        var vista = resolver(socio, "APROBAR", null, sesionDe(aprueba));
         assertThat(vista.ficha().estado()).isEqualTo("APROBADO");
         assertThat(vista.ficha().estadoSocio()).isEqualTo("ACTIVO");
         assertThat(vista.faltantes()).isEmpty();
@@ -39,7 +39,7 @@ class CU143ResolverExpedienteTest extends BaseDeSocios {
                         socio))
                 .isEqualTo(1);
         // La misma decision repetida es idempotente: no duplica el evento ni el anunciante.
-        cu143.resolver(socio, "APROBAR", null, sesionDe(aprueba));
+        resolver(socio, "APROBAR", null, sesionDe(aprueba));
         assertThat(contar("SELECT count(*) FROM publicidad.evento_dominio WHERE agregado_id = ?", socio))
                 .isEqualTo(1);
     }
@@ -51,7 +51,7 @@ class CU143ResolverExpedienteTest extends BaseDeSocios {
         cumplimiento.resultado = "COINCIDENCIA_POTENCIAL";
         UUID abre = usuario();
         UUID socio = expedienteCompleto(abre);
-        assertThatThrownBy(() -> cu143.resolver(socio, "APROBAR", null, sesionDe(usuario())))
+        assertThatThrownBy(() -> resolver(socio, "APROBAR", null, sesionDe(usuario())))
                 .isInstanceOfSatisfying(ErrorDeSocio.class, x -> {
                     assertThat(x.estado()).isEqualTo(409);
                     assertThat(x.codigo()).isEqualTo("AP-CU143-05");
@@ -67,7 +67,7 @@ class CU143ResolverExpedienteTest extends BaseDeSocios {
     void cuatroOjos() {
         UUID abre = usuario();
         UUID socio = expedienteCompleto(abre);
-        assertThatThrownBy(() -> cu143.resolver(socio, "APROBAR", null, sesionDe(abre)))
+        assertThatThrownBy(() -> resolver(socio, "APROBAR", null, sesionDe(abre)))
                 .isInstanceOfSatisfying(ErrorDeSocio.class, x -> {
                     assertThat(x.estado()).isEqualTo(403);
                     assertThat(x.codigo()).isEqualTo("AP-CU143-06");
@@ -81,12 +81,12 @@ class CU143ResolverExpedienteTest extends BaseDeSocios {
     void cuenta() {
         UUID socio = expedienteCompleto(usuario());
         nucleo.cuenta = Cuenta.leida("****4321", "PENDIENTE");
-        assertThatThrownBy(() -> cu143.resolver(socio, "APROBAR", null, sesionDe(usuario())))
+        assertThatThrownBy(() -> resolver(socio, "APROBAR", null, sesionDe(usuario())))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class,
                         x -> assertThat(x.detalle().get("faltantes")).isEqualTo(List.of("CUENTA_BANCARIA_VERIFICADA")));
         nucleo.cuenta = Cuenta.noDisponible();
-        assertThatThrownBy(() -> cu143.resolver(socio, "APROBAR", null, sesionDe(usuario())))
+        assertThatThrownBy(() -> resolver(socio, "APROBAR", null, sesionDe(usuario())))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.codigo()).isEqualTo("AP-CU143-08"));
         assertThat(uno("SELECT estado FROM publicidad.socio_comercial WHERE id = ?", socio))
@@ -97,11 +97,11 @@ class CU143ResolverExpedienteTest extends BaseDeSocios {
     @DisplayName("rechaza resolver un expediente ya resuelto (409 AP-CU143-07) y observar sin motivo (400)")
     void yaResueltoYMotivo() {
         UUID socio = expedienteCompleto(usuario());
-        assertThatThrownBy(() -> cu143.resolver(socio, "OBSERVAR", " ", sesionDe(usuario())))
+        assertThatThrownBy(() -> resolver(socio, "OBSERVAR", " ", sesionDe(usuario())))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.estado()).isEqualTo(400));
-        cu143.resolver(socio, "RECHAZAR", "Documentos ilegibles", sesionDe(usuario()));
-        assertThatThrownBy(() -> cu143.resolver(socio, "APROBAR", null, sesionDe(usuario())))
+        resolver(socio, "RECHAZAR", "Documentos ilegibles", sesionDe(usuario()));
+        assertThatThrownBy(() -> resolver(socio, "APROBAR", null, sesionDe(usuario())))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.codigo()).isEqualTo("AP-CU143-07"));
         assertThat(uno("SELECT estado FROM publicidad.socio_comercial WHERE id = ?", socio))
@@ -124,7 +124,12 @@ class CU143ResolverExpedienteTest extends BaseDeSocios {
                          WHERE socio_comercial_id = ?
                         """,
                         socio))
-                .hasMessageContaining("ck_expediente_kyb_socio_cuatro_ojos");
+                .hasMessageContaining("R-PUB-30");
+        // El CHECK de R-PUB-12 sigue puesto debajo: el disparador de R-PUB-30, mas amplio, habla antes.
+        assertThat(
+                        contar(
+                                "SELECT count(*) FROM pg_constraint WHERE conname = 'ck_expediente_kyb_socio_cuatro_ojos' AND convalidated"))
+                .isEqualTo(1);
     }
 
     @Test
@@ -135,7 +140,7 @@ class CU143ResolverExpedienteTest extends BaseDeSocios {
         UUID socio = expedienteCompleto(abre);
         UUID representante = UUID.fromString(
                 uno("SELECT representante_legal_id::text FROM publicidad.socio_comercial WHERE id = ?", socio));
-        assertThatThrownBy(() -> cu143.resolver(socio, "APROBAR", null, sesionDe(representante)))
+        assertThatThrownBy(() -> resolver(socio, "APROBAR", null, sesionDe(representante)))
                 .isInstanceOfSatisfying(ErrorDeSocio.class, x -> {
                     assertThat(x.estado()).isEqualTo(403);
                     assertThat(x.codigo()).isEqualTo("AP-CU143-06");
@@ -160,7 +165,7 @@ class CU143ResolverExpedienteTest extends BaseDeSocios {
                 socio,
                 delSocio,
                 delSocio);
-        assertThatThrownBy(() -> cu143.resolver(socio, "RECHAZAR", "Prueba", sesionDe(delSocio)))
+        assertThatThrownBy(() -> resolver(socio, "RECHAZAR", "Prueba", sesionDe(delSocio)))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.codigo()).isEqualTo("AP-CU143-06"));
         assertThat(uno("SELECT estado FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?", socio))

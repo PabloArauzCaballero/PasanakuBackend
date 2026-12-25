@@ -53,6 +53,8 @@ aportaya:
       bob: ${SALDO_MAXIMO_BILLETERA_BOB}
       usd: ${SALDO_MAXIMO_BILLETERA_USD}
   servicios:
+    # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
+    credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # A quien se le pregunta. Un servicio no lee la base de otro (invariante 11):
     # pregunta por su contrato, y fuera de la transaccion (invariante 6).
     tarifas: ${URL_TARIFAS:http://tarifas:8080}
@@ -76,6 +78,10 @@ aportaya:
       # prueba = DesembolsosProveedorLocal: el pago lo simula /pagos-de-prueba. Solo con perfil local/test; en cualquier
       # otro el proceso NO arranca (GuardiaDeSimulaciones).
       modo: ${RETIRO_DESEMBOLSO_MODO:proveedor}
+    cupo:
+      # Condicion 119 · al arrancar deja escrito en consumo_limite lo ya retirado en las ventanas abiertas, y dice en cuantas
+      # billeteras. El tope frena igual sin esto: es para lo que se muestra. Repetirlo da lo mismo.
+      poner-al-dia-al-arrancar: ${RETIROS_CUPO_PONER_AL_DIA:false}
   qr:
     negocio-de-prueba:
       # El socio ACTIVO que hace de local en /pagos-de-prueba/qr-de-negocio. Vacio = la ruta no existe (404). Solo local/test.
@@ -119,6 +125,9 @@ aportaya:
       habilitados: ${SOCIOS_RETIROS_HABILITADOS:false}
       # Con el perfil `production`, encender los retiros exige declarar que el dictamen L-11 existe: sin esto el
       # servicio no arranca (GuardiaDeRetirosDeSocio, hallazgo H3 de R0 #620). En TEST no se mira.
+      # El codigo confirma ESTE retiro (billetera, cuenta bancaria, importe y clave). En false admite uno sin ligar: solo en
+      # un perfil de prueba y mientras el portal no lo mande (GuardiaDeSimulaciones).
+      exigir-confirmacion-ligada: ${SOCIOS_RETIRO_EXIGIR_LIGADO:true}
       dictamen-l11: ${SOCIOS_RETIROS_DICTAMEN_L11:false}
       enfriamiento: ${SOCIOS_RETIROS_ENFRIAMIENTO:PT72H}
       minimo: "0.00"

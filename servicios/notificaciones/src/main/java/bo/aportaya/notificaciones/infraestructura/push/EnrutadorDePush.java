@@ -63,7 +63,7 @@ public class EnrutadorDePush implements AdaptadorMensajeria {
                 LOG.info("push {}: token invalido, canales marcados NO_ALCANZABLE: {}", envioId, marcadas);
                 yield new Resultado(false, null, "TOKEN_INVALIDO");
             }
-            case NO_DISPONIBLE -> new Resultado(false, null, "PROVEEDOR_NO_DISPONIBLE");
+            case NO_DISPONIBLE, CON_ERROR, SIN_RESPUESTA -> new Resultado(false, null, "PROVEEDOR_NO_DISPONIBLE");
         };
     }
 

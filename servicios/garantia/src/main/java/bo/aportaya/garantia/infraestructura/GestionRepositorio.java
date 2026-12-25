@@ -110,6 +110,29 @@ public class GestionRepositorio {
                 == 1;
     }
 
+    /** Las que nacieron de ese expediente y siguen sin levantar (una; en datos viejos puede haber mas). */
+    public List<UUID> restriccionesNacidasDe(DSLContext dsl, UUID expedienteId) {
+        return dsl.select(DSL.field("id", UUID.class))
+                .from(DSL.table(DSL.name("garantia", "lista_restriccion_interna")))
+                .where(DSL.field("registro_origen_id", UUID.class)
+                        .eq(expedienteId)
+                        .and(DSL.field("retirado_en", OffsetDateTime.class).isNull()))
+                .orderBy(DSL.field("incluido_en"), DSL.field("id"))
+                .fetch(0, UUID.class);
+    }
+
+    /** Las mismas, solo las puestas desde ese momento. */
+    public List<UUID> restriccionesNacidasDe(DSLContext dsl, UUID expedienteId, OffsetDateTime desde) {
+        return dsl.select(DSL.field("id", UUID.class))
+                .from(DSL.table(DSL.name("garantia", "lista_restriccion_interna")))
+                .where(DSL.field("registro_origen_id", UUID.class)
+                        .eq(expedienteId)
+                        .and(DSL.field("retirado_en", OffsetDateTime.class).isNull())
+                        .and(DSL.field("incluido_en", OffsetDateTime.class).ge(desde)))
+                .orderBy(DSL.field("incluido_en"), DSL.field("id"))
+                .fetch(0, UUID.class);
+    }
+
     // ----------------------------------------------------------- reemplazo
 
     public UUID proponerReemplazo(

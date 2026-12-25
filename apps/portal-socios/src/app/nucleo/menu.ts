@@ -35,12 +35,14 @@ export const MENU: readonly GrupoDeMenu[] = [
     entradas: [
       { vista: 'resenas', ruta: '/resenas', texto: 'Reseñas', icono: 'estrella' },
       { vista: 'sugerencias', ruta: '/sugerencias', texto: 'Sugerencias', icono: 'bombilla' },
+      { vista: 'chats', ruta: '/chats', texto: 'Chats con clientes', icono: 'mensaje' },
     ],
   },
   {
     titulo: 'Cuenta',
     entradas: [
       { vista: 'perfil', ruta: '/perfil', texto: 'Perfil del negocio', icono: 'etiqueta' },
+      { vista: 'sucursales', ruta: '/sucursales', texto: 'Sucursales', icono: 'ubicacion' },
       { vista: 'usuarios', ruta: '/usuarios', texto: 'Usuarios', icono: 'grupo' },
     ],
   },

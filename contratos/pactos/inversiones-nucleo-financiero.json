@@ -153,7 +153,7 @@
       "peticion": {
         "metodo": "POST",
         "ruta": "/billetera/retenciones/{retencion2}/cierre",
-        "identidad": "PERSONA",
+        "identidad": "SERVICIO",
         "clave": "{clave6}",
         "cuerpo": { "desenlace": "LIBERADA" }
       },

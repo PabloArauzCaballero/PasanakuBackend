@@ -22,7 +22,7 @@ import { Icono } from '../../../layout/icono'
         </div>
         <div>
           <div class="historial">
-            <div class="historial-cab"><span class="tt">Historial de Las Comadres</span><span class="sub">Bs 250 por período · 10 cupos</span></div>
+            <div class="historial-cab"><span class="tt">Historial de Las Comadres</span><span class="sub">Ejemplo con datos inventados · Bs 250 por período · 10 cupos</span></div>
             @for (p of periodos; track p.mes) {
               <div class="periodo">
                 <span class="mes">{{ p.mes }}</span>

@@ -11,6 +11,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Locale;
@@ -35,10 +36,8 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li><b>El correo sale despues del commit</b> y el enlace apunta al portal de socios con el token en el fragmento.
  * </ul>
  *
- * <p><b>Cuenta nueva: DECISION_REQUIRED (L3-A7).</b> {@code identidad.usuario} exige telefono E.164 unico y la
- * fecha de nacimiento de toda persona que no es personal interno (R-SEG-18); el contrato 1.3.0 no los transporta y
- * inventarlos esta prohibido (regla 00 §2). Un correo sin cuenta responde {@link CuentaNuevaPendiente} sin escribir
- * nada; publicidad lo trata como identidad no disponible y no deja vinculo a medias.
+ * <p><b>Cuenta nueva (E7).</b> {@code identidad.usuario} exige telefono unico y fecha de nacimiento (R-SEG-18). Los declara
+ * quien invita, igual que los de un operador (GU-17); sin ellos, 422 AP-CU145-09 y no se escribe nada.
  */
 @Service
 public class InvitacionesDeSocio {
@@ -48,6 +47,7 @@ public class InvitacionesDeSocio {
 
     static final CodigoError PERSONAL_INTERNO_NO_INVITABLE = CodigoError.de(145, 7);
     static final CodigoError OPERACION_DE_OTRA_INVITACION = CodigoError.de(145, 8);
+    static final CodigoError DEMASIADOS_ENVIOS = CodigoError.de(145, 15);
     static final String ROL = "ANUNCIANTE";
     private static final String MOTIVO_REVOCACION = "CU-145: ya no representa a ningun socio";
 
@@ -56,6 +56,7 @@ public class InvitacionesDeSocio {
     private final AccesosRepositorio accesos;
     private final EmisorDeInvitaciones emisor;
     private final UrlDelPortalDeSocios portal;
+    private final PersonasDeSocio personas;
     private final Reloj reloj;
 
     public InvitacionesDeSocio(
@@ -64,33 +65,30 @@ public class InvitacionesDeSocio {
             AccesosRepositorio accesos,
             EmisorDeInvitaciones emisor,
             UrlDelPortalDeSocios portal,
+            PersonasDeSocio personas,
             Reloj reloj) {
         this.datos = datos;
         this.tokens = tokens;
         this.accesos = accesos;
         this.emisor = emisor;
         this.portal = portal;
+        this.personas = personas;
         this.reloj = reloj;
     }
 
-    public record Entrada(String correo, String nombre, UUID socioComercialId) {
+    public record Entrada(
+            String correo, String nombre, UUID socioComercialId, String telefono, LocalDate fechaNacimiento) {
         @Override
         public String toString() {
             return "Entrada[correo=REDACTADO, socioComercialId=" + socioComercialId + "]";
         }
     }
 
-    /** Lo que sale de invitar. */
-    public sealed interface Resultado permits Invitado, CuentaNuevaPendiente {}
-
     /** {@code invitacionEnviada = false}: la cuenta ya tenia TOTP confirmado y no hace falta credencial nueva. */
-    public record Invitado(UUID usuarioId, boolean yaExistia, boolean invitacionEnviada) implements Resultado {}
-
-    /** El correo no tiene cuenta y el contrato no trae lo que la base exige para crearla (L3-A7). */
-    public record CuentaNuevaPendiente() implements Resultado {}
+    public record Invitado(UUID usuarioId, boolean yaExistia, boolean invitacionEnviada) {}
 
     @Transactional
-    public Resultado invitar(UUID clave, Entrada entrada, ContextoSesion servicio) {
+    public Invitado invitar(UUID clave, Entrada entrada, ContextoSesion servicio) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         String correo = entrada.correo().trim().toLowerCase(Locale.ROOT);
         return datos.conContexto(deSistema(servicio), dsl -> {
@@ -100,10 +98,10 @@ public class InvitacionesDeSocio {
                 return repetida(dsl, previa.get(), correo);
             }
             Optional<UUID> existente = usuarioPorCorreo(dsl, correo);
-            if (existente.isEmpty()) {
-                return new CuentaNuevaPendiente();
-            }
-            UUID usuario = existente.get();
+            UUID usuario = existente.isPresent()
+                    ? existente.get()
+                    : personas.abrirCuenta(
+                            dsl, correo, entrada.nombre(), entrada.telefono(), entrada.fechaNacimiento());
             if (esPersonalInterno(dsl, usuario)) {
                 throw new ErrorDeNegocio(
                         PERSONAL_INTERNO_NO_INVITABLE,
@@ -123,21 +121,60 @@ public class InvitacionesDeSocio {
                         "0.0.0.0",
                         "servicio-publicidad",
                         correlacion(origenDeLaTraza));
-                return new Invitado(usuario, true, false);
+                emisor.avisarAccesoDeSocio(correo, portal.valor());
+                return new Invitado(usuario, existente.isPresent(), false);
             }
-            var emitido = tokens.emitir(
-                    dsl,
-                    usuario,
-                    TokensDeCuentaRepositorio.enmascarar(correo),
-                    clave,
-                    ahora,
-                    "0.0.0.0",
-                    "servicio-publicidad",
-                    correlacion(origenDeLaTraza));
-            emisor.enviarDespuesDelCommit(
-                    correo, portal.valor(), emitido.token(), Duration.between(ahora, emitido.expiraEn()));
-            return new Invitado(usuario, true, true);
+            emitir(dsl, usuario, correo, clave, ahora, origenDeLaTraza);
+            return new Invitado(usuario, existente.isPresent(), true);
         });
+    }
+
+    /**
+     * E7 · un enlace nuevo; el anterior deja de servir. Vacio si la persona no existe o no tiene acceso de socio (404).
+     * Quien ya activo su acceso no recibe otra credencial: {@code invitacionEnviada = false}.
+     */
+    @Transactional
+    public Optional<Invitado> reenviar(UUID clave, UUID usuarioId, ContextoSesion servicio) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        return datos.conContexto(deSistema(servicio), dsl -> {
+            dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "invitacion-socio:" + clave);
+            String correo = dsl.fetchOptional(
+                            "SELECT correo FROM identidad.usuario WHERE id = ? AND eliminado_en IS NULL", usuarioId)
+                    .map(f -> f.get(0, String.class))
+                    .orElse(null);
+            if (correo == null
+                    || !accesos.codigosDeRolesVigentes(dsl, usuarioId, ahora).contains(ROL)) {
+                return Optional.empty();
+            }
+            Optional<TokensDeInvitacionDeSocio.Previa> previa = tokens.porClave(dsl, clave);
+            if (previa.isPresent()) {
+                return Optional.of(repetida(dsl, previa.get(), correo));
+            }
+            if (tieneTotpConfirmado(dsl, usuarioId)) {
+                return Optional.of(new Invitado(usuarioId, true, false));
+            }
+            emitir(dsl, usuarioId, correo, clave, ahora, servicio.traza().id());
+            return Optional.of(new Invitado(usuarioId, true, true));
+        });
+    }
+
+    /** Emite y manda despues del commit, con el tope diario de la politica: nadie usa esto para llenarle el correo a otro. */
+    private void emitir(DSLContext dsl, UUID usuario, String correo, UUID clave, OffsetDateTime ahora, String traza) {
+        if (tokens.llegoAlTopeDiario(dsl, usuario, ahora)) {
+            throw new ErrorDeNegocio(
+                    DEMASIADOS_ENVIOS, "Ya le mandamos varias invitaciones a esa persona hoy. Proba de nuevo mañana.");
+        }
+        var emitido = tokens.emitir(
+                dsl,
+                usuario,
+                TokensDeCuentaRepositorio.enmascarar(correo),
+                clave,
+                ahora,
+                "0.0.0.0",
+                "servicio-publicidad",
+                correlacion(traza));
+        emisor.enviarDespuesDelCommit(
+                correo, portal.valor(), emitido.token(), Duration.between(ahora, emitido.expiraEn()));
     }
 
     /**
@@ -171,7 +208,7 @@ public class InvitacionesDeSocio {
         });
     }
 
-    private Resultado repetida(DSLContext dsl, TokensDeInvitacionDeSocio.Previa previa, String correo) {
+    private Invitado repetida(DSLContext dsl, TokensDeInvitacionDeSocio.Previa previa, String correo) {
         String delUsuario = dsl.fetchOptional("SELECT correo FROM identidad.usuario WHERE id = ?", previa.usuarioId())
                 .map(f -> f.get(0, String.class))
                 .orElse("");

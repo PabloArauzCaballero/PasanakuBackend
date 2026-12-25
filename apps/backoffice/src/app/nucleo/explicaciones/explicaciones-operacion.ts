@@ -33,9 +33,9 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
     },
     '/operacion/solicitudes-escaladas': {
       sistemas:
-        'Cola de solicitudes de ingreso que fueron observadas por el motor de scoring de riesgo o presentaron discrepancias en las referencias comunitarias. Permite al analista aprobar o rechazar con causal fundada que se guarda en la bitácora.',
+        'Solicitudes de ingreso PENDIENTES que el organizador no respondió en 48 horas (CU-68, `GET /grupos/solicitudes-escaladas`). Un trabajo programado les pone la fecha de escalamiento una sola vez; al resolverse salen de la lista. Verlas exige `SOLICITUD_INGRESO_VER`; decidirlas se hace en Admisiones.',
       negocio:
-        'Revisión manual de personas que desean unirse a un grupo pero el sistema automático detectó alguna duda (por ejemplo, datos no legibles en su documento). El operador analiza el caso con criterio humano para no dejar afuera a nadie honesto sin motivo.',
+        'Personas que pidieron entrar a un grupo y llevan dos días sin respuesta de quien lo organiza. Aparece primero la que más espera, para que nadie quede olvidado. La decisión la toma quien trabaja en Admisiones.',
     },
     '/operacion/custodia': {
       sistemas:
@@ -54,6 +54,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
         'Lo que espera la segunda firma (cuatro ojos): solicitudes de reverso (CU-14), devoluciones de comisión (CU-33) y reembolsos de cuotas (CU-19). Cada clase se lee de su servicio con `REVERSO_AUTORIZAR`; quien pidió algo, o tiene parte, no lo autoriza y el servidor lo comprueba al firmar.',
       negocio:
         'Devolver plata lo deciden siempre dos personas: una lo pide y otra lo autoriza. Acá está todo lo pedido, con su importe, su motivo y el asiento que se va a registrar.',
+    },
+    '/operacion/retiros-pendientes': {
+      sistemas:
+        'Órdenes de retiro de personas y de negocios en AUTORIZADA (sin enviar) o EN_PROCESO (en el banco), de la más antigua a la más nueva (CU-11 y CU-149, `GET /contabilidad/retiros-pendientes`). Exige `AUDITORIA_LEER`. No trae nombres, cuentas ni destino, y la pantalla no escribe.',
+      negocio:
+        'Plata que alguien pidió sacar y que todavía no le llegó. El que más espera aparece primero, y los que pasaron un día quedan marcados para que Tesorería pregunte qué los frena.',
     },
     '/operacion/reversos': {
       sistemas:

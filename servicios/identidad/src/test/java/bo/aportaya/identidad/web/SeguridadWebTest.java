@@ -38,7 +38,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @MockitoBean(
         types = {
             bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class,
-            bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class
+            bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class,
+            bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class
         })
 @MockitoBean(
         types = {
@@ -57,7 +58,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             bo.aportaya.identidad.aplicacion.RecuperacionesDeAcceso.class,
             bo.aportaya.identidad.aplicacion.CambiarClaveDeCuenta.class,
             // MKT Ola 2 · L3: UsuariosDeSocioController (su matriz vive en UsuariosDeSocioControllerWebTest).
-            bo.aportaya.identidad.socios.aplicacion.InvitacionesDeSocio.class
+            bo.aportaya.identidad.socios.aplicacion.InvitacionesDeSocio.class,
+            bo.aportaya.identidad.socios.aplicacion.PersonasDeSocio.class
         })
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
@@ -143,4 +145,11 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     // El listado paginado de personal interno tiene su caso de uso desde GU-17 (2026-11-24).
     @MockitoBean
     private bo.aportaya.identidad.aplicacion.ListarUsuariosInternos listarUsuariosInternos;
+
+    // CU-09 §4-§5: la persona que olvido su clave.
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU09PedirClaveOlvidada pedirClaveOlvidada;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU09ConfirmarClaveOlvidada confirmarClaveOlvidada;
 }

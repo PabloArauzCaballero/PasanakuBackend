@@ -5,12 +5,13 @@ import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.publicidad.socios.dominio.KycDeIdentidad;
 import com.fasterxml.jackson.databind.JsonNode;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 /**
@@ -36,6 +37,10 @@ public class KycPorHttp implements KycDeIdentidad {
         this.servicio = servicio;
     }
 
+    /**
+     * Por {@code consultarAccesosDeSocio} y no por {@code consultarNivelKyc}: esa exige el permiso de participante, que
+     * una cuenta de servicio no tiene, y respondia 403 a todo (E7, C11).
+     */
     @Override
     public Nivel nivelDe(UUID usuarioId) {
         var token = servicio.vigente();
@@ -44,13 +49,12 @@ public class KycPorHttp implements KycDeIdentidad {
         }
         JsonNode cuerpo;
         try {
-            cuerpo = cliente.ejecutar(rest -> rest.get()
-                    .uri("/usuarios/{id}/kyc", usuarioId)
+            cuerpo = cliente.ejecutar(rest -> rest.post()
+                    .uri("/usuarios-de-socio/consulta")
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.get())
+                    .body(Map.of("usuarioIds", List.of(usuarioId.toString())))
                     .retrieve()
                     .body(JsonNode.class));
-        } catch (HttpClientErrorException.NotFound noExiste) {
-            return Nivel.inexistente();
         } catch (RuntimeException noSePudo) {
             return Nivel.noDisponible();
         }
@@ -58,11 +62,17 @@ public class KycPorHttp implements KycDeIdentidad {
     }
 
     static Nivel leer(JsonNode cuerpo, UUID usuarioId) {
-        if (cuerpo == null
-                || !usuarioId.toString().equals(cuerpo.path("usuarioId").asText(null))
-                || !NIVELES.contains(cuerpo.path("nivel").asText(""))) {
+        if (cuerpo == null || !cuerpo.isArray()) {
             return Nivel.noDisponible();
         }
-        return Nivel.leido(cuerpo.path("nivel").asText());
+        if (cuerpo.isEmpty()) {
+            return Nivel.inexistente();
+        }
+        JsonNode persona = cuerpo.get(0);
+        if (!usuarioId.toString().equals(persona.path("usuarioId").asText(null))
+                || !NIVELES.contains(persona.path("nivelKyc").asText(""))) {
+            return Nivel.noDisponible();
+        }
+        return Nivel.leido(persona.path("nivelKyc").asText());
     }
 }

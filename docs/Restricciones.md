@@ -61,7 +61,7 @@ fn_<dominio>_<accion>  función
 | `R-GAR` | Garantía, incumplimiento y cobranza | 13 |
 | `R-DES` | Desembolsos y entregas | 6 |
 | `R-ORG` | Organizador y automatización | 7 |
-| `R-CTB` | Contabilidad financiera y ERP | 11 |
+| `R-CTB` | Contabilidad financiera y ERP | 12 |
 | `R-PUB` | Publicidad y campañas | 6 |
 | `R-INV` | Inversiones voluntarias | 10 |
 | `R-CHT` | Conversaciones del marketplace | 7 |
@@ -2519,7 +2519,9 @@ DECLARE
       'orden_retiro','orden_recarga',
       -- CU-90: quien postula crea y ve SU solicitud. Sin esto, postular a organizador
       -- violaba la politica de fila con un 500 para el propio titular.
-      'solicitud_organizador'];
+      'solicitud_organizador',
+      -- E3 (CU-169): los guardados de la tienda son de quien los guarda y de nadie mas.
+      'publicacion_guardada'];
   -- Solo LECTURA para el titular. El titular ve su fila de `organizador` (para saber si
   -- esta habilitado), su fila de `participante` y los movimientos de su billetera, pero
   -- NO puede escribirlas: editar su propio `organizador` seria subirse los limites, y
@@ -3740,6 +3742,7 @@ ALTER TABLE etapa
 | R-NOT-02 | Tope de mensajes por destinatario y día | Buenas prácticas · protección del canal | [[CU-81 Programar recordatorios de aporte]] |
 | R-NOT-03 | Una supresión vigente corta los envíos comerciales | Consumidor financiero | [[CU-82 Procesar una respuesta entrante]] |
 | R-NOT-04 | Un aviso interno por clave de idempotencia: reintentar la emisión no crea otro aviso | Idempotencia (regla 91.1.4, 91.2.4) · dec7 H1.S1.M4 | [[CU-80 Despachar una notificación]] |
+| R-NOT-10 | El horario de descanso y el tope de avisos comerciales se cambian entre dos personas: quien propone no aprueba, y rige exactamente lo aprobado | Control interno · cuatro ojos | [[CU-181 Enviar un aviso comercial a quienes lo aceptaron]] |
 
 ```sql
 -- R-NOT-01 · idempotencia del envío, amparada en la notificación (R-BIL-06)
@@ -3801,6 +3804,69 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_notificacion_supresion
   BEFORE INSERT ON notificacion
   FOR EACH ROW EXECUTE FUNCTION fn_not_validar_supresion();
+
+-- R-NOT-10 · cuatro ojos para el descanso y el tope de los avisos comerciales
+ALTER TABLE propuesta_politica_marketing
+  ADD CONSTRAINT ck_propuesta_politica_revision CHECK (
+        (estado = 'PENDIENTE') = (revisada_por IS NULL)
+        AND (revisada_por IS NULL) = (revisada_en IS NULL)),
+  ADD CONSTRAINT ck_propuesta_politica_cuatro_ojos CHECK (
+        estado <> 'APROBADA' OR revisada_por <> propuesta_por),
+  ADD CONSTRAINT ck_propuesta_politica_descanso CHECK (descanso_desde <> descanso_hasta);
+
+-- Una por vez: con dos abiertas, quien aprueba la segunda pisa la primera sin verla.
+CREATE UNIQUE INDEX uq_propuesta_politica_pendiente
+  ON propuesta_politica_marketing (estado)
+  WHERE estado = 'PENDIENTE';
+
+-- Lo propuesto no se edita y lo decidido no vuelve: se aprueba lo que se leyó.
+CREATE OR REPLACE FUNCTION fn_not_propuesta_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF OLD.estado <> 'PENDIENTE'
+     OR (NEW.id, NEW.descanso_desde, NEW.descanso_hasta, NEW.maximo_envios, NEW.ventana_dias, NEW.propuesta_por,
+         NEW.propuesta_en, NEW.clave_idempotencia)
+        IS DISTINCT FROM
+        (OLD.id, OLD.descanso_desde, OLD.descanso_hasta, OLD.maximo_envios, OLD.ventana_dias, OLD.propuesta_por,
+         OLD.propuesta_en, OLD.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-NOT-10: la propuesta % no se edita ni se vuelve a decidir', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_propuesta_politica_inmutable
+  BEFORE UPDATE ON propuesta_politica_marketing
+  FOR EACH ROW EXECUTE FUNCTION fn_not_propuesta_inmutable();
+
+-- La política que rige sale de una propuesta aprobada, con los mismos valores. La única sin propuesta es la
+-- primera (la semilla): con una ya vigente, nadie agrega otra sin pasar por dos personas.
+ALTER TABLE politica_marketing
+  ADD CONSTRAINT ck_politica_marketing_cuatro_ojos CHECK (
+        (definida_por IS NULL AND aprobada_por IS NULL AND propuesta_id IS NULL)
+     OR (definida_por IS NOT NULL AND aprobada_por IS NOT NULL AND propuesta_id IS NOT NULL
+         AND definida_por <> aprobada_por));
+
+CREATE OR REPLACE FUNCTION fn_not_politica_aprobada() RETURNS trigger AS $$
+BEGIN
+  IF NEW.propuesta_id IS NULL
+     AND (NOT EXISTS (SELECT 1 FROM notificaciones.politica_marketing)
+          -- Volver a sembrar: esa fila ya está y la unicidad de vigente_desde la descarta.
+          OR EXISTS (SELECT 1 FROM notificaciones.politica_marketing p WHERE p.vigente_desde = NEW.vigente_desde)) THEN
+    RETURN NEW;
+  END IF;
+  IF NOT EXISTS (
+       SELECT 1 FROM notificaciones.propuesta_politica_marketing p
+        WHERE p.id = NEW.propuesta_id AND p.estado = 'APROBADA'
+          AND p.propuesta_por = NEW.definida_por AND p.revisada_por = NEW.aprobada_por
+          AND (p.descanso_desde, p.descanso_hasta, p.maximo_envios, p.ventana_dias)
+            = (NEW.descanso_desde, NEW.descanso_hasta, NEW.maximo_envios, NEW.ventana_dias)) THEN
+    RAISE EXCEPTION 'R-NOT-10: la política de avisos comerciales sale de una propuesta aprobada por otra persona';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_politica_marketing_aprobada
+  BEFORE INSERT ON politica_marketing
+  FOR EACH ROW EXECUTE FUNCTION fn_not_politica_aprobada();
 ```
 
 ---
@@ -3820,6 +3886,8 @@ CREATE TRIGGER tg_notificacion_supresion
 | R-GAR-17 | La apelación de un descargo rechazado no la resuelve el imputado ni quien resolvió ese descargo (cuatro ojos reales) | Debido proceso (regla 91.4, 91.2.5; F1.S2.M1) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-18 | Todo importe de las tablas de garantía que sobreviven al modelo A (deuda, subrogación, abono de recuperación, movimiento del fondo, castigo y quita) es mayor o igual que cero: el signo lo da el tipo o la cuenta, no el número | Dinero (regla 91.2.2; F1.L2.M11) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 | R-GAR-19 | El reverso que llega antes que su recargo queda registrado una sola vez por transacción original, y solo lo ve el sistema | Exactitud del dinero (regla 91.1.4, 98.3.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
+| R-GAR-21 | El plazo de descargo y el de apelación corren desde que consta que el aviso a la persona se guardó (vale la fecha más tardía entre la del aviso y la de su registro; una anterior al hecho o futura se rechaza): hay una sola constancia por expediente, tipo y origen (aviso guardado o caso abierto en la app), si constan los dos vale el límite más tardío, la escribe solo el sistema, no se edita ni se borra, y la lee también el titular. Nadie se restringe por un expediente sin el plazo cumplido o con un descargo o una apelación sin resolver | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
+| R-GAR-22 | Mientras la persona no puede entrar a su cuenta, sus expedientes no quedan firmes ni la restringen: la constancia cuyo plazo corría deja de valer y el plazo empieza entero con una posterior al regreso. Lo mismo, provisoriamente, con la cuenta suspendida, que no puede pagar: si la cuota venció estando suspendida el plazo empieza entero al volver; si venció antes, sigue con los días hábiles que le quedaban. Una apelación rechazada durante el freno rige recién cuando consta que la persona se enteró, ya de vuelta. Lo que ya estaba firme antes del freno no cambia. Los cambios de acceso los escribe solo el sistema y no se editan ni se borran | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 
 ```sql
 -- R-GAR-01 · notificar es lo que hace correr el plazo, y el plazo se persiste
@@ -3860,7 +3928,9 @@ CREATE UNIQUE INDEX uq_restriccion_usuario_vigente
 
 ALTER TABLE lista_restriccion_interna
   ADD CONSTRAINT ck_lista_retiro_motivado CHECK (
-        retirado_en IS NULL OR (retirado_por IS NOT NULL AND motivo_retiro IS NOT NULL));
+        retirado_en IS NULL OR (motivo_retiro IS NOT NULL
+        -- Sin persona solo lo que levanta el sistema porque el plazo sigue abierto: atribuírselo a alguien sería falso.
+        AND (retirado_por IS NOT NULL OR motivo_retiro LIKE 'R-GAR-21: %' OR motivo_retiro LIKE 'R-GAR-22: %')));
 
 -- R-GAR-06 · la devolución del fondo no inventa dinero
 ALTER TABLE devolucion_fondo
@@ -3934,6 +4004,166 @@ CREATE POLICY pol_reverso_sin_recargo_lectura ON reverso_sin_recargo
   FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema());
 CREATE POLICY pol_reverso_sin_recargo_alta ON reverso_sin_recargo
   FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
+-- R-GAR-21 · sin constancia del aviso el plazo no corre (regla 91.4). La escribe solo el sistema, al recibir de
+-- notificaciones que el aviso quedó guardado; la lee el titular del expediente o quien lo gestiona. Una que valga por
+-- origen (lo exige tg_constancia_con_fecha_posible) y la tabla es append-only (scripts/modelo.py). Con dos, vale el
+-- límite más tardío.
+DROP INDEX IF EXISTS garantia.uq_constancia_aviso_expediente_tipo;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_constancia_aviso_expediente_guardado
+  ON constancia_aviso_expediente (registro_id, tipo, origen, guardado_en);
+-- La tabla ya existe en las bases de antes, con dos tipos: APELACION_RESUELTA es la constancia de que supo del rechazo.
+ALTER TABLE constancia_aviso_expediente
+  ADD CONSTRAINT ck_constancia_aviso_expediente_tipo
+  CHECK (tipo IN ('APELACION_RESUELTA', 'DESCARGO_HABILITADO', 'DESCARGO_RESUELTO'));
+ALTER TABLE constancia_aviso_expediente
+  ADD CONSTRAINT ck_constancia_aviso_limite_posterior CHECK (limite > guardado_en AND limite > registrada_en);
+ALTER TABLE constancia_aviso_expediente ENABLE ROW LEVEL SECURITY;
+ALTER TABLE constancia_aviso_expediente FORCE ROW LEVEL SECURITY;
+CREATE POLICY pol_constancia_aviso_expediente_lectura ON constancia_aviso_expediente
+  FOR SELECT TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema() OR EXISTS (
+           SELECT 1 FROM garantia.registro_incumplimiento r
+            WHERE r.id = constancia_aviso_expediente.registro_id AND r.usuario_id = fn_seg_usuario_actual()));
+CREATE POLICY pol_constancia_aviso_expediente_alta ON constancia_aviso_expediente
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
+-- R-GAR-22 · quien no puede entrar a su cuenta no puede defenderse, y a quien no puede pagar no se lo castiga por no pagar: el
+-- plazo se frena. Lo avisa identidad
+-- y lo escribe solo el sistema; vale el cambio más nuevo por `desde`, aunque los mensajes lleguen desordenados.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_acceso_de_persona_cambio
+  ON acceso_de_persona (usuario_id, desde, acceso);
+ALTER TABLE acceso_de_persona
+  ADD CONSTRAINT ck_acceso_de_persona_no_futuro CHECK (desde <= registrada_en + interval '1 minute');
+ALTER TABLE acceso_de_persona ENABLE ROW LEVEL SECURITY;
+ALTER TABLE acceso_de_persona FORCE ROW LEVEL SECURITY;
+CREATE POLICY pol_acceso_de_persona_lectura ON acceso_de_persona
+  FOR SELECT TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema() OR usuario_id = fn_seg_usuario_actual());
+CREATE POLICY pol_acceso_de_persona_alta ON acceso_de_persona
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
+-- Cuándo estuvo frenado el plazo de un expediente, y por qué. Es la única definición: la usan el servicio y los triggers.
+--   · SIN_ACCESO: la persona no podía entrar a su cuenta (bloqueo de seguridad).
+--   · VENCIO_SUSPENDIDA: la cuota venció con la cuenta suspendida, que no puede verla ni pagarla (403).
+--   · SUSPENDIDA: venció antes, pero suspendida tampoco la puede pagar. Es una pausa: al volver le quedan los días hábiles que
+--     tenía. En los otros dos casos el plazo empieza entero.
+-- PROVISORIO lo de la cuenta suspendida, hasta que el dueño del producto decida si puede pagar: si puede, se quita la
+-- condición `OR a.acceso = 'RESTRINGIDO'` y nada más.
+-- El último día para pagar (fin de la gracia, de donde cuenta `aportes`) es `detectado_en - dias_mora_al_detectar`, en fecha de
+-- Bolivia; basta con que ese día, a cualquier hora, haya estado suspendida.
+-- `hasta` infinity: sigue frenado. Cambios seguidos sin poder responder son un solo período.
+CREATE OR REPLACE FUNCTION garantia.fn_gar_frenos(expediente UUID)
+RETURNS TABLE (desde TIMESTAMPTZ, hasta TIMESTAMPTZ, porque TEXT) AS $$
+  WITH cambios AS (
+    SELECT a.acceso, a.desde, (a.acceso = 'NINGUNO' OR a.acceso = 'RESTRINGIDO') AS frena,
+           COALESCE(lead(a.desde) OVER w, 'infinity') AS fin, a.registrada_en, a.id,
+           ((r.detectado_en AT TIME ZONE 'America/La_Paz')::date - r.dias_mora_al_detectar)::timestamp
+             AT TIME ZONE 'America/La_Paz' AS ultimo_dia
+      FROM garantia.registro_incumplimiento r
+      JOIN garantia.acceso_de_persona a ON a.usuario_id = r.usuario_id
+     WHERE r.id = expediente
+    WINDOW w AS (ORDER BY a.desde, a.registrada_en, a.id)),
+  periodos AS (
+    SELECT c.*, count(*) FILTER (WHERE NOT c.frena) OVER (ORDER BY c.desde, c.registrada_en, c.id) AS periodo
+      FROM cambios c)
+  SELECT min(p.desde), max(p.fin),
+         CASE WHEN bool_or(p.acceso = 'NINGUNO') THEN 'SIN_ACCESO'
+              WHEN min(p.desde) < min(p.ultimo_dia) + interval '1 day' AND max(p.fin) > min(p.ultimo_dia) THEN 'VENCIO_SUSPENDIDA'
+              ELSE 'SUSPENDIDA' END
+    FROM periodos p WHERE p.frena GROUP BY p.periodo
+$$ LANGUAGE sql STABLE;
+
+-- ¿Vale una constancia? No, si el plazo estuvo frenado en algún momento entre que se guardó el aviso y su límite. Un plazo
+-- que venció antes del freno no se toca.
+CREATE OR REPLACE FUNCTION garantia.fn_gar_constancia_vale(expediente UUID, guardado TIMESTAMPTZ, limite TIMESTAMPTZ)
+RETURNS boolean AS $$
+  SELECT NOT EXISTS (SELECT 1 FROM garantia.fn_gar_frenos(expediente) f WHERE f.desde < limite AND f.hasta > guardado)
+$$ LANGUAGE sql STABLE;
+
+-- La apelación se rechazó con el plazo frenado: no rige hasta que conste que la persona se enteró, ya de vuelta.
+CREATE OR REPLACE FUNCTION garantia.fn_gar_rechazo_por_avisar(expediente UUID) RETURNS boolean AS $$
+  SELECT EXISTS (
+           SELECT 1 FROM garantia.sancion s
+             JOIN garantia.apelacion_sancion a ON a.sancion_id = s.id AND a.estado = 'RECHAZADA'
+             JOIN garantia.fn_gar_frenos(expediente) f ON f.desde <= a.resuelta_en AND f.hasta > a.resuelta_en
+            WHERE s.registro_id = expediente)
+     AND NOT EXISTS (
+           SELECT 1 FROM garantia.constancia_aviso_expediente c
+            WHERE c.registro_id = expediente AND c.tipo = 'APELACION_RESUELTA'
+              AND garantia.fn_gar_constancia_vale(expediente, c.guardado_en, c.limite))
+$$ LANGUAGE sql STABLE;
+
+-- Una fecha imposible no se podría corregir después (append-only) y dejaría firme en el acto: anterior a la apertura (o al
+-- rechazo del descargo), o futura. Un minuto es lo que pueden diferir los relojes de dos servicios.
+CREATE OR REPLACE FUNCTION fn_gar_constancia_con_fecha_posible() RETURNS trigger AS $$
+DECLARE
+  hecho TIMESTAMPTZ;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    'garantia.registro_incumplimiento|expediente|' || NEW.registro_id, 0::bigint));
+  IF (SELECT count(*) FROM garantia.constancia_aviso_expediente c
+       WHERE c.registro_id = NEW.registro_id AND c.tipo = NEW.tipo AND c.origen = NEW.origen
+         AND garantia.fn_gar_constancia_vale(c.registro_id, c.guardado_en, c.limite)) > 1 THEN
+    RAISE EXCEPTION 'R-GAR-21: el expediente % ya tiene una constancia que vale', NEW.registro_id;
+  END IF;
+  IF NEW.tipo = 'DESCARGO_HABILITADO' THEN
+    SELECT r.detectado_en INTO hecho FROM garantia.registro_incumplimiento r WHERE r.id = NEW.registro_id;
+  ELSIF NEW.tipo = 'APELACION_RESUELTA' THEN
+    SELECT max(a.resuelta_en) INTO hecho FROM garantia.apelacion_sancion a
+      JOIN garantia.sancion s ON s.id = a.sancion_id
+     WHERE s.registro_id = NEW.registro_id AND a.estado = 'RECHAZADA';
+  ELSE
+    SELECT d.resuelto_en INTO hecho FROM garantia.descargo_participante d
+     WHERE d.registro_id = NEW.registro_id AND d.estado = 'RECHAZADO';
+  END IF;
+  IF hecho IS NULL OR NEW.guardado_en < hecho - interval '1 minute'
+     OR NEW.guardado_en > NEW.registrada_en + interval '1 minute' THEN
+    RAISE EXCEPTION 'R-GAR-21: la fecha del aviso guardado es imposible para el expediente %', NEW.registro_id;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_constancia_con_fecha_posible
+  AFTER INSERT ON constancia_aviso_expediente
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_constancia_con_fecha_posible();
+
+-- La precondición de la restricción va en la escritura (reglas 91.4 y 96.3.2). Toma el MISMO candado que presentar el
+-- descargo y apelar (ExpedienteRepositorio.bloquear): el que entró en plazo y todavía no confirmó se espera y se ve.
+CREATE OR REPLACE FUNCTION fn_gar_restriccion_exige_firmeza() RETURNS trigger AS $$
+DECLARE
+  descargo TEXT;
+  apelacion TEXT;
+  limite_cumplido BOOLEAN;
+BEGIN
+  IF NEW.registro_origen_id IS NULL THEN
+    RETURN NULL;
+  END IF;
+  PERFORM pg_advisory_xact_lock(hashtextextended(
+    'garantia.registro_incumplimiento|expediente|' || NEW.registro_origen_id, 0::bigint));
+  SELECT d.estado INTO descargo FROM garantia.descargo_participante d WHERE d.registro_id = NEW.registro_origen_id;
+  SELECT a.estado INTO apelacion FROM garantia.apelacion_sancion a
+    JOIN garantia.sancion s ON s.id = a.sancion_id
+   WHERE s.registro_id = NEW.registro_origen_id ORDER BY a.presentada_en DESC LIMIT 1;
+  SELECT COALESCE(max(c.limite) < NEW.incluido_en, false) INTO limite_cumplido
+    FROM garantia.constancia_aviso_expediente c
+   WHERE c.registro_id = NEW.registro_origen_id
+     AND garantia.fn_gar_constancia_vale(c.registro_id, c.guardado_en, c.limite)
+     AND c.tipo = CASE WHEN descargo IS NULL THEN 'DESCARGO_HABILITADO' ELSE 'DESCARGO_RESUELTO' END;
+  IF COALESCE(descargo, 'RECHAZADO') <> 'RECHAZADO'
+     OR COALESCE(apelacion, 'DESISTIDA') NOT IN ('RECHAZADA', 'DESISTIDA')
+     OR (apelacion IS DISTINCT FROM 'RECHAZADA' AND NOT limite_cumplido) THEN
+    RAISE EXCEPTION 'R-GAR-21: el expediente % todavía no está firme', NEW.registro_origen_id;
+  END IF;
+  IF garantia.fn_gar_rechazo_por_avisar(NEW.registro_origen_id) THEN
+    RAISE EXCEPTION 'R-GAR-22: del expediente % falta avisar que se rechazó la apelación', NEW.registro_origen_id;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_restriccion_exige_firmeza
+  AFTER INSERT ON lista_restriccion_interna
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_restriccion_exige_firmeza();
 
 -- R-GAR-16 · el descargo y su expediente (REV1-R3-03, regla 91.4). Las tres tablas hijas del expediente no tenían RLS:
 -- con svc_garantia y el contexto del imputado se podía `UPDATE descargo_participante SET estado = 'ACEPTADO'` (se
@@ -4405,7 +4635,7 @@ ALTER TABLE ejecucion_tarea
 
 | Código | Regla | Obliga | Se verifica en |
 | --- | --- | --- | --- |
-| R-CTB-01 | Un período contable por ejercicio y mes; no se asienta en uno cerrado | Ley 393 · Código de Comercio | [[CU-100 Abrir y cerrar el período contable]] |
+| R-CTB-01 | Un período contable por ejercicio y mes; no se asienta en uno cerrado, y el asiento sin período recibe el abierto que le toca por su fecha | Ley 393 · Código de Comercio | [[CU-100 Abrir y cerrar el período contable]] |
 | R-CTB-02 | Solo las cuentas de movimiento reciben asientos; una sumarizadora no | NIIF · plan de cuentas | [[CU-106 Generar el estado financiero del período]] |
 | R-CTB-03 | Un presupuesto por centro de costo y ejercicio | Control interno | [[CU-101 Presupuestar por centro de costo]] |
 | R-CTB-04 | Una factura por proveedor y número; el saldo nunca queda negativo | Código de Comercio | [[CU-103 Registrar y pagar una factura de proveedor]] |
@@ -4416,6 +4646,9 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-09 | El saldo de una cuenta contable se deriva del libro, no lo escribe la aplicación | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-10 | Un movimiento contable es de la misma moneda que su cuenta, y la cuenta no cambia de moneda con movimientos | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-11 | Un pago a proveedor por factura y clave de idempotencia: reintentar el mismo pago no lo duplica | Control interno · idempotencia de dinero (regla 91.1.4) | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-17 | Un período pasa de abierto a en cierre y de ahí a cerrado, después de su último día; cerrado, no cambia más | Ley 393 · Código de Comercio | [[CU-100 Abrir y cerrar el período contable]] |
+| R-CTB-20 | Todo asiento pertenece a un período; el que nació sin él se ubica por su fecha, y no se cierra un mes con asientos sin ubicar | NIIF · integridad del cierre | [[CU-100 Abrir y cerrar el período contable]] |
+| R-CTB-30 | Una factura de publicidad tiene una sola cuenta por cobrar, la abra el evento o una persona | Idempotencia de dinero (regla 91.1.4) | [[CU-104 Cobrar una cuenta por cobrar]] · [[CU-114 Liquidar y facturar el gasto publicitario]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4436,13 +4669,35 @@ ALTER TABLE cierre_periodo_contable
 CREATE OR REPLACE FUNCTION fn_ctb_periodo_abierto() RETURNS trigger AS $$
 DECLARE
   v_estado TEXT;
+  v_dia DATE := (NEW.fecha AT TIME ZONE 'America/La_Paz')::date;
 BEGIN
-  IF NEW.periodo_contable_id IS NULL THEN
-    -- Asientos anteriores a M13 no llevan período: se aceptan sin validar.
+  IF NEW.periodo_contable_id IS NULL
+     AND EXISTS (SELECT 1 FROM periodo_contable WHERE v_dia BETWEEN fecha_inicio AND fecha_fin) THEN
+    -- El asiento automático no conoce el período (es del ERP): lo pone la base por su fecha de Bolivia. Sin esto
+    -- nacía sin período, entraba en un mes cerrado y ningún cierre ni balance lo sumaba. Si el de su fecha ya
+    -- cerró, va al primero abierto que le sigue: lo sellado no cambia y la operación de la persona no se frena.
+    -- Sin ninguno abierto queda sin período, que nunca es uno cerrado, y lo informa el control contable.
+    -- FOR SHARE: el cierre espera a los asientos en curso. Si el período elegido se cierra mientras este
+    -- asiento espera, la fila deja de cumplir y se elige de nuevo.
+    LOOP
+      SELECT p.id INTO NEW.periodo_contable_id
+        FROM periodo_contable p
+       WHERE p.estado = 'ABIERTO' AND p.fecha_fin >= v_dia
+       ORDER BY p.fecha_inicio, p.id
+       LIMIT 1
+         FOR SHARE OF p;
+      EXIT WHEN FOUND OR NOT EXISTS (
+        SELECT 1 FROM periodo_contable p WHERE p.estado = 'ABIERTO' AND p.fecha_fin >= v_dia);
+    END LOOP;
     RETURN NEW;
   END IF;
+  IF NEW.periodo_contable_id IS NULL THEN
+    -- Ningún período contiene esa fecha: Contabilidad todavía no lo abrió.
+    RETURN NEW;
+  END IF;
+  -- FOR SHARE: el cierre espera a los asientos en curso antes de leer sus totales (R-CTB-17).
   SELECT estado INTO v_estado
-    FROM periodo_contable WHERE id = NEW.periodo_contable_id;
+    FROM periodo_contable WHERE id = NEW.periodo_contable_id FOR SHARE;
   IF v_estado IS NULL THEN
     RAISE EXCEPTION 'R-CTB-01: el período contable % no existe',
                     NEW.periodo_contable_id;
@@ -4457,6 +4712,46 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_asiento_periodo_abierto
   BEFORE INSERT ON asiento_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_periodo_abierto();
+
+-- R-CTB-20 · ningún asiento queda fuera de los períodos sin que se note
+--
+-- El libro es append-only: a los asientos escritos sin período no se les puede poner uno. Se ubican al leer, por su
+-- fecha, con la misma regla del alta: el período de ese día o, si ya había cerrado cuando el asiento entró, el
+-- siguiente. Se compara con el instante del cierre, que no cambia, así que la respuesta es siempre la misma.
+CREATE OR REPLACE FUNCTION fn_ctb_periodo_de(p_fecha TIMESTAMPTZ) RETURNS UUID AS $$
+  SELECT p.id FROM periodo_contable p
+   WHERE p.fecha_fin >= (p_fecha AT TIME ZONE 'America/La_Paz')::date
+     AND EXISTS (SELECT 1 FROM periodo_contable d
+                  WHERE (p_fecha AT TIME ZONE 'America/La_Paz')::date BETWEEN d.fecha_inicio AND d.fecha_fin)
+     AND NOT EXISTS (SELECT 1 FROM cierre_periodo_contable c
+                      WHERE c.periodo_contable_id = p.id AND c.cerrado_en <= p_fecha)
+   ORDER BY p.fecha_inicio, p.id LIMIT 1
+$$ LANGUAGE sql STABLE;
+
+CREATE INDEX ix_asiento_contable_sin_periodo
+  ON asiento_contable (fecha) WHERE periodo_contable_id IS NULL;
+
+-- Un mes no se cierra si en su ejercicio, hasta ese mes, queda un asiento que ningún período contiene.
+CREATE OR REPLACE FUNCTION fn_ctb_cierre_sin_huecos() RETURNS trigger AS $$
+DECLARE v_sueltos BIGINT;
+BEGIN
+  SELECT count(*) INTO v_sueltos
+    FROM asiento_contable a, ejercicio_fiscal e
+   WHERE e.id = NEW.ejercicio_fiscal_id AND a.periodo_contable_id IS NULL
+     AND a.fecha >= (e.fecha_inicio::timestamp AT TIME ZONE 'America/La_Paz')
+     AND a.fecha < ((NEW.fecha_fin + 1)::timestamp AT TIME ZONE 'America/La_Paz')
+     AND fn_ctb_periodo_de(a.fecha) IS NULL;
+  IF v_sueltos > 0 THEN
+    RAISE EXCEPTION 'R-CTB-20: % asiento(s) hasta el % no pertenecen a ningún período; ábralo antes de cerrar',
+                    v_sueltos, NEW.fecha_fin;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_periodo_cierre_sin_huecos
+  BEFORE UPDATE OF estado ON periodo_contable
+  FOR EACH ROW WHEN (NEW.estado = 'CERRADO' AND OLD.estado <> 'CERRADO')
+  EXECUTE FUNCTION fn_ctb_cierre_sin_huecos();
 
 -- R-CTB-02 · una cuenta sumarizadora es un total, no un destino de asiento
 CREATE OR REPLACE FUNCTION fn_ctb_cuenta_de_movimiento() RETURNS trigger AS $$
@@ -4666,6 +4961,44 @@ CREATE TRIGGER tg_cuenta_contable_moneda_inmutable
 -- INSERT entra el duplicado: el UNIQUE es lo que lo corta.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
   ON pago_a_proveedor (factura_proveedor_id, clave_idempotencia);
+
+-- R-CTB-17 · el mes deja de recibir asientos antes de leer sus totales
+-- EN_CIERRE no es ABIERTO: tg_asiento_periodo_abierto ya rechaza el asiento, así que lo que se suma es lo que se sella.
+CREATE OR REPLACE FUNCTION fn_ctb_cierre_del_periodo() RETURNS trigger AS $$
+DECLARE
+  v_cerrado_en TIMESTAMPTZ;
+BEGIN
+  IF OLD.estado = 'CERRADO' THEN
+    RAISE EXCEPTION 'R-CTB-17: el período contable % está CERRADO; no cambia más', OLD.id;
+  END IF;
+  IF (NEW.estado = 'EN_CIERRE') <> (NEW.cierre_en_curso IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-CTB-17: solo un período en cierre lleva su intento de cierre';
+  END IF;
+  IF NEW.estado = 'CERRADO' THEN
+    IF OLD.estado <> 'EN_CIERRE' THEN
+      RAISE EXCEPTION 'R-CTB-17: el período contable % pasa por EN_CIERRE antes de cerrarse', OLD.id;
+    END IF;
+    SELECT cerrado_en INTO v_cerrado_en FROM cierre_periodo_contable WHERE periodo_contable_id = OLD.id;
+    IF v_cerrado_en IS NULL THEN
+      RAISE EXCEPTION 'R-CTB-17: el período contable % no tiene la constancia de su cierre', OLD.id;
+    END IF;
+    IF (v_cerrado_en AT TIME ZONE 'America/La_Paz')::date <= OLD.fecha_fin THEN
+      RAISE EXCEPTION 'R-CTB-17: el período contable % todavía no terminó', OLD.id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_periodo_contable_cierre
+  BEFORE UPDATE ON periodo_contable
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_cierre_del_periodo();
+
+-- R-CTB-30 · una factura de publicidad, una cuenta por cobrar
+-- La cuenta se puede abrir por el evento de publicidad o a mano (CU-104). Los otros orígenes
+-- quedan afuera: su dueño decide si admiten más de una cuenta.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_por_cobrar_factura_publicidad
+  ON cuenta_por_cobrar (origen_id)
+  WHERE origen_tipo = 'FACTURA_PUBLICIDAD';
 ```
 
 ---
@@ -4687,7 +5020,21 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
 | R-PUB-11 | Una sugerencia al socio la habilita una compra entregada del mismo socio y de quien sugiere, y no cambia de compra, socio, autor ni clave | Regla 91.2 (invariante en la base) · D1 | MKT Ola 1 H1.S4 · `SugerenciaAlSocioTest` |
 | R-PUB-12 | Un socio con expediente KYB se activa solo con el expediente APROBADO (también al insertarlo); aprobar exige cribado limpio y referenciado, KYC del representante y un operador distinto de quien lo abrió; APROBADO y RECHAZADO son terminales y un socio ACTIVO no tiene un expediente sin aprobar | D11 · segregación de funciones · regla 91.2 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 | R-PUB-13 | Un documento vigente por tipo y socio (salvo OTRO) | Evidencia sin ambigüedad (D11) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
+| R-PUB-17 | Una sucursal tiene ubicación dentro de rango, horario en lista y nombre único en su negocio; una compra solo se retira en una sucursal activa de ese negocio y no la cambia después | Regla 91.2 (invariante en la base) · 90.1.3 (objeto) | [[CU-168 Administrar las sucursales del socio]] · [[CU-139 Comprar a un aliado con saldo retenido]] |
+| R-PUB-18 | Una publicación tiene como mucho nueve fotos adicionales, cada una en su lugar y con su propia pieza moderada | R-PUB-04 (moderación previa) | [[CU-147 Gestionar los productos del socio]] |
+| R-PUB-19 | Una persona guarda una publicación una sola vez y solo ella ve lo que guardó | Regla 90.2 (datos de la persona) | [[CU-169 Guardar publicaciones de la tienda]] |
+| R-PUB-20 | Una compra tiene un solo código de entrega vigente; usado o anulado no vuelve a servir | NIST SP 800-63B-4 (un uso) · Regla 90.2.9 (solo el hash) | [[CU-167 Entregar una compra con un código de un solo uso]] |
+| R-PUB-21 | Una compra pasa a entrega confirmada solo con un código usado, y queda quién la confirmó y cuándo | Regla 91.3 (nada se paga antes de confirmarse) · 91.2 | [[CU-167 Entregar una compra con un código de un solo uso]] |
 | R-PUB-14 | Una importación de catálogo cuadra sus filas, solo se confirma sin errores y CONFIRMADA o DESCARTADA no cambian más | D12 · nada se publica sin vista previa | [[CU-144 Cargar el catálogo de un socio]] |
+| R-PUB-44 | Se cobra un solo toque por cada vista servida | Regla 91.2 (invariante en la base) · condición 113 | [[CU-113 Entregar un anuncio y medir su desempeño]] |
+| R-PUB-40 | Las líneas de una factura de publicidad suman su total y van en su moneda, al cerrar la transacción que las escribe | Regla 91.2 (invariante en la base) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
+| R-PUB-41 | Un comprobante fiscal respalda una sola factura de publicidad | Regla 91.2 (invariante en la base) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
+| R-PUB-42 | El comprobante de una factura de publicidad es por el mismo importe y la misma moneda, y no está anulado ni rechazado | Regla 91.2 (invariante en la base) | [[CU-114 Liquidar y facturar el gasto publicitario]] |
+| R-PUB-30 | Quien cargó algo del expediente KYB (datos, documentos, representante o beneficiarios) no lo aprueba, y con beneficiarios finales declarados todos tienen el cribado limpio | Segregación de funciones · regla 91.2 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
+| R-PUB-31 | Un socio opera con un solo paquete vigente a la vez, y solo se le asigna estando ACTIVO; un socio con expediente publica solo con un paquete vigente | E7 · regla 91.2 (invariante en la base) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
+| R-PUB-32 | Los topes del paquete vigente (productos, usuarios, categorías, importación y publicidad) se cumplen aunque dos personas carguen a la vez | E7 · regla 96.3.2 (precondición en la escritura) | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
+| R-PUB-33 | Un permiso o una sucursal se otorga una sola vez a la vez a cada usuario del socio, y quien lo quita queda registrado | R-SEG-08 · regla 96.8.3 | [[CU-145 Invitar y administrar a los usuarios del socio]] |
+| R-PUB-34 | Un beneficiario final declarado por participación lleva su porcentaje, entre 0 y 100, y los vigentes no suman más de 100 | D.S. 4904, art. 17 | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 
 ```sql
 -- R-PUB-01 · exactamente una referencia según el tipo de anunciante
@@ -5030,6 +5377,459 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_importacion_catalogo_terminal
   BEFORE UPDATE ON publicidad.importacion_catalogo
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_importacion_terminal();
+
+-- R-PUB-30 · quien cargo no aprueba (E7, CU-143): R-PUB-12 solo miraba a quien ABRIO el expediente; quien subio los
+-- documentos o designo al representante podia aprobarlo. Y un beneficiario final con el cribado sin limpiar no deja aprobar.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_expediente_carga_no_aprueba() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado = 'APROBADO' AND OLD.estado IS DISTINCT FROM 'APROBADO' THEN
+    IF EXISTS (SELECT 1 FROM publicidad.actuacion_expediente_kyb a
+                WHERE a.socio_comercial_id = NEW.socio_comercial_id AND a.realizada_por = NEW.resuelto_por
+                  AND a.tipo IN ('DATOS', 'DOCUMENTO', 'REPRESENTANTE', 'BENEFICIARIOS')) THEN
+      RAISE EXCEPTION 'R-PUB-30: quien cargo el expediente % no lo aprueba', NEW.id USING ERRCODE = 'check_violation';
+    END IF;
+    IF EXISTS (SELECT 1 FROM publicidad.beneficiario_final_socio b
+                WHERE b.socio_comercial_id = NEW.socio_comercial_id AND b.sustituido_en IS NULL
+                  AND (b.resultado_cribado IS NULL OR b.resultado_cribado NOT IN ('SIN_COINCIDENCIA', 'DESCARTADA'))) THEN
+      RAISE EXCEPTION 'R-PUB-30: el expediente % tiene un beneficiario final sin cribado limpio', NEW.id
+        USING ERRCODE = 'check_violation';
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_expediente_kyb_socio_carga_no_aprueba
+  BEFORE UPDATE ON publicidad.expediente_kyb_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_expediente_carga_no_aprueba();
+
+-- R-PUB-31 · un paquete vigente por socio (E7). GENERAL no tiene topes: es lo que todo negocio ya podia hacer. Vive aca y
+-- no en un seeder porque la migracion de los negocios que ya operan lo necesita antes de que el trigger lo exija.
+-- El contenido y el precio de los demas paquetes son una decision de negocio pendiente (PLAN de E7, D1).
+CREATE UNIQUE INDEX uq_paquete_asignado_socio_vigente
+  ON publicidad.paquete_asignado_socio (socio_comercial_id) WHERE vigente_hasta IS NULL;
+ALTER TABLE publicidad.paquete_asignado_socio
+  ADD CONSTRAINT ck_paquete_asignado_socio_vigencia CHECK (vigente_hasta IS NULL OR vigente_hasta >= vigente_desde);
+CREATE UNIQUE INDEX uq_paquete_socio_categoria_vigente
+  ON publicidad.paquete_socio_categoria (paquete_socio_id, categoria_id) WHERE retirada_en IS NULL;
+ALTER TABLE publicidad.paquete_socio
+  ADD CONSTRAINT ck_paquete_socio_topes CHECK (
+        COALESCE(max_productos, 1) > 0 AND COALESCE(max_sucursales, 1) > 0 AND COALESCE(max_usuarios, 1) > 0);
+
+INSERT INTO publicidad.paquete_socio
+    (id, codigo, nombre, descripcion, incluye_chat, incluye_publicidad, incluye_importacion, todas_las_categorias,
+     estado, version, creado_en)
+VALUES ('e7000000-0000-4000-8000-000000000001', 'GENERAL', 'General',
+        'Todo habilitado y sin topes: lo que cada negocio podia hacer antes de que existieran los paquetes.',
+        TRUE, TRUE, TRUE, TRUE, 'ACTIVO', 0, '2026-12-25T00:00:00Z')
+ON CONFLICT (codigo) DO NOTHING;
+
+-- Migracion: los negocios que ya operaban siguen igual. Los aprobados desde E7 dejan la actuacion DECISION y pasan por
+-- el paso de paquete. Se distingue por ese rastro y no por una fecha, que dependeria de cuando se despliegue.
+INSERT INTO publicidad.paquete_asignado_socio
+    (socio_comercial_id, paquete_socio_id, motivo, clave_idempotencia, vigente_desde)
+SELECT s.id, 'e7000000-0000-4000-8000-000000000001', 'Migracion E7: el negocio ya operaba', 'E7-MIGRACION:' || s.id, now()
+  FROM publicidad.socio_comercial s
+ WHERE s.estado IN ('ACTIVO', 'SUSPENDIDO')
+   AND NOT EXISTS (SELECT 1 FROM publicidad.paquete_asignado_socio a WHERE a.socio_comercial_id = s.id)
+   AND NOT EXISTS (SELECT 1 FROM publicidad.actuacion_expediente_kyb x
+                    WHERE x.socio_comercial_id = s.id AND x.tipo = 'DECISION')
+ON CONFLICT DO NOTHING;
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_paquete_solo_activo() RETURNS trigger AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM publicidad.socio_comercial s
+                  WHERE s.id = NEW.socio_comercial_id AND s.estado IN ('ACTIVO', 'SUSPENDIDO')) THEN
+    RAISE EXCEPTION 'R-PUB-31: el socio % no esta aprobado; no se le habilita un paquete', NEW.socio_comercial_id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_paquete_asignado_socio_activo
+  BEFORE INSERT ON publicidad.paquete_asignado_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_paquete_solo_activo();
+
+-- R-PUB-32 · los topes del paquete vigente. La fila de la asignacion se bloquea (FOR UPDATE) antes de contar: dos altas
+-- simultaneas se ordenan y la segunda ve a la primera. Bajar un tope no borra lo que ya existe: impide sumar.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_paquete_vigente(p_socio UUID) RETURNS publicidad.paquete_socio AS $$
+DECLARE
+  v_paquete UUID;
+  v publicidad.paquete_socio;
+BEGIN
+  SELECT a.paquete_socio_id INTO v_paquete FROM publicidad.paquete_asignado_socio a
+   WHERE a.socio_comercial_id = p_socio AND a.vigente_hasta IS NULL FOR UPDATE;
+  IF v_paquete IS NOT NULL THEN
+    SELECT * INTO v FROM publicidad.paquete_socio WHERE id = v_paquete;
+  END IF;
+  RETURN v;
+END $$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_publicacion_en_paquete() RETURNS trigger AS $$
+DECLARE
+  v publicidad.paquete_socio;
+  v_viva BOOLEAN := NEW.estado <> 'RETIRADA' AND (TG_OP = 'INSERT' OR OLD.estado = 'RETIRADA');
+BEGIN
+  IF TG_OP = 'UPDATE' AND NEW.estado = OLD.estado AND NEW.categoria_id IS NOT DISTINCT FROM OLD.categoria_id THEN
+    RETURN NEW;
+  END IF;
+  IF NEW.estado = 'RETIRADA' OR (TG_OP = 'UPDATE' AND NEW.estado = 'PAUSADA') THEN
+    RETURN NEW; -- pausar o retirar nunca lo frena un paquete
+  END IF;
+  v := publicidad.fn_pub_paquete_vigente(NEW.socio_comercial_id);
+  IF v.id IS NULL THEN
+    IF NEW.estado = 'PUBLICADA'
+       AND EXISTS (SELECT 1 FROM publicidad.expediente_kyb_socio e WHERE e.socio_comercial_id = NEW.socio_comercial_id) THEN
+      RAISE EXCEPTION 'R-PUB-31: el socio % no tiene un paquete vigente', NEW.socio_comercial_id
+        USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF v_viva AND v.max_productos IS NOT NULL
+     AND (SELECT count(*) FROM publicidad.publicacion_comercial p
+           WHERE p.socio_comercial_id = NEW.socio_comercial_id AND p.estado <> 'RETIRADA' AND p.id <> NEW.id)
+         >= v.max_productos THEN
+    RAISE EXCEPTION 'R-PUB-32: el paquete % admite % productos', v.codigo, v.max_productos USING ERRCODE = 'check_violation';
+  END IF;
+  IF NOT v.todas_las_categorias
+     AND NOT EXISTS (SELECT 1 FROM publicidad.paquete_socio_categoria c
+                      WHERE c.paquete_socio_id = v.id AND c.categoria_id = NEW.categoria_id AND c.retirada_en IS NULL) THEN
+    RAISE EXCEPTION 'R-PUB-32: el paquete % no admite esa categoria', v.codigo USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_publicacion_comercial_en_paquete
+  BEFORE INSERT OR UPDATE OF estado, categoria_id ON publicidad.publicacion_comercial
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_publicacion_en_paquete();
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_usuario_en_paquete() RETURNS trigger AS $$
+DECLARE
+  v publicidad.paquete_socio;
+BEGIN
+  IF NEW.estado <> 'ACTIVO' OR NEW.rol IS NULL
+     OR (TG_OP = 'UPDATE' AND OLD.estado = 'ACTIVO' AND OLD.rol IS NOT NULL) THEN
+    RETURN NEW;
+  END IF;
+  v := publicidad.fn_pub_paquete_vigente(NEW.socio_comercial_id);
+  IF v.id IS NOT NULL AND v.max_usuarios IS NOT NULL
+     AND (SELECT count(*) FROM publicidad.representante_socio_comercial r
+           WHERE r.socio_comercial_id = NEW.socio_comercial_id AND r.estado = 'ACTIVO' AND r.rol IS NOT NULL
+             AND r.id <> NEW.id) >= v.max_usuarios THEN
+    RAISE EXCEPTION 'R-PUB-32: el paquete % admite % usuarios', v.codigo, v.max_usuarios USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_representante_socio_en_paquete
+  BEFORE INSERT OR UPDATE OF estado, rol ON publicidad.representante_socio_comercial
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_usuario_en_paquete();
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_importacion_en_paquete() RETURNS trigger AS $$
+DECLARE
+  v publicidad.paquete_socio;
+BEGIN
+  v := publicidad.fn_pub_paquete_vigente(NEW.socio_comercial_id);
+  IF v.id IS NOT NULL AND NOT v.incluye_importacion THEN
+    RAISE EXCEPTION 'R-PUB-32: el paquete % no incluye la importacion de catalogo', v.codigo USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_importacion_catalogo_en_paquete
+  BEFORE INSERT ON publicidad.importacion_catalogo
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_importacion_en_paquete();
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_campana_en_paquete() RETURNS trigger AS $$
+DECLARE
+  v_socio UUID;
+  v publicidad.paquete_socio;
+BEGIN
+  SELECT a.socio_comercial_id INTO v_socio
+    FROM publicidad.cuenta_publicitaria c JOIN publicidad.anunciante a ON a.id = c.anunciante_id
+   WHERE c.id = NEW.cuenta_publicitaria_id;
+  IF v_socio IS NULL THEN
+    RETURN NEW; -- anunciante que no es un socio: no lleva paquete
+  END IF;
+  v := publicidad.fn_pub_paquete_vigente(v_socio);
+  IF v.id IS NOT NULL AND NOT v.incluye_publicidad THEN
+    RAISE EXCEPTION 'R-PUB-32: el paquete % no incluye publicidad', v.codigo USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_campana_publicitaria_en_paquete
+  BEFORE INSERT ON publicidad.campana_publicitaria
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_campana_en_paquete();
+
+-- R-PUB-33 · un permiso y una sucursal vigentes por usuario del socio; quitarlos los marca (no hay DELETE), con autor.
+CREATE UNIQUE INDEX uq_permiso_usuario_socio_vigente
+  ON publicidad.permiso_usuario_socio (representante_socio_comercial_id, permiso) WHERE revocado_en IS NULL;
+CREATE UNIQUE INDEX uq_sucursal_usuario_socio_vigente
+  ON publicidad.sucursal_usuario_socio (representante_socio_comercial_id, sucursal_id) WHERE revocado_en IS NULL;
+ALTER TABLE publicidad.permiso_usuario_socio
+  ADD CONSTRAINT ck_permiso_usuario_socio_revocacion CHECK ((revocado_en IS NULL) = (revocado_por IS NULL));
+ALTER TABLE publicidad.sucursal_usuario_socio
+  ADD CONSTRAINT ck_sucursal_usuario_socio_revocacion CHECK ((revocado_en IS NULL) = (revocado_por IS NULL));
+
+-- R-PUB-34 · beneficiario final (E7, D.S. 4904 art. 17): por participacion lleva porcentaje; los vigentes no pasan de 100.
+ALTER TABLE publicidad.beneficiario_final_socio
+  ADD CONSTRAINT ck_beneficiario_final_socio_porcentaje CHECK (
+        (porcentaje IS NULL AND criterio <> 'PARTICIPACION') OR (porcentaje > 0 AND porcentaje <= 100)),
+  ADD CONSTRAINT ck_beneficiario_final_socio_cribado CHECK (resultado_cribado IS NULL OR cribado_id IS NOT NULL);
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_beneficiarios_suman_cien() RETURNS trigger AS $$
+BEGIN
+  IF (SELECT COALESCE(sum(porcentaje), 0) FROM publicidad.beneficiario_final_socio
+       WHERE socio_comercial_id = NEW.socio_comercial_id AND sustituido_en IS NULL) > 100 THEN
+    RAISE EXCEPTION 'R-PUB-34: los beneficiarios finales del socio % suman mas de 100', NEW.socio_comercial_id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+CREATE CONSTRAINT TRIGGER tg_beneficiario_final_socio_suma
+  AFTER INSERT OR UPDATE ON publicidad.beneficiario_final_socio DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_beneficiarios_suman_cien();
+
+-- R-PUB-17 · sucursales (E3, CU-168): WGS 84 dentro de rango (RFC 7946 §4), horario en lista y nombre unico por negocio.
+ALTER TABLE publicidad.sucursal_socio
+  ADD CONSTRAINT ck_sucursal_socio_ubicacion CHECK (latitud BETWEEN -90 AND 90 AND longitud BETWEEN -180 AND 180),
+  ADD CONSTRAINT ck_sucursal_socio_horario CHECK (jsonb_typeof(horario) = 'array');
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_sucursal_socio_nombre
+  ON publicidad.sucursal_socio (socio_comercial_id, publicidad.normalizar_busqueda(nombre));
+
+CREATE INDEX IF NOT EXISTS ix_sucursal_socio_ubicacion
+  ON publicidad.sucursal_socio (latitud, longitud)
+  WHERE estado = 'ACTIVA';
+
+-- R-PUB-17 · distancia en metros sobre la esfera (haversine, radio medio IUGG 6 371 008,8 m). Entera: el cursor de la
+-- tienda la compara por igualdad. `least(1, ...)` evita que el redondeo pase de 1 en puntos opuestos.
+CREATE OR REPLACE FUNCTION publicidad.distancia_metros(
+  lat1 NUMERIC, lon1 NUMERIC, lat2 NUMERIC, lon2 NUMERIC) RETURNS INTEGER AS $$
+  SELECT round(2 * 6371008.8 * asin(sqrt(least(1,
+           power(sin(radians((lat2 - lat1)::float8) / 2), 2)
+           + cos(radians(lat1::float8)) * cos(radians(lat2::float8))
+             * power(sin(radians((lon2 - lon1)::float8) / 2), 2)))))::integer
+$$ LANGUAGE sql IMMUTABLE PARALLEL SAFE;
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_compra_sucursal() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    IF NEW.sucursal_socio_id IS DISTINCT FROM OLD.sucursal_socio_id THEN
+      RAISE EXCEPTION 'R-PUB-17: la compra % no cambia de sucursal', OLD.id;
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF NEW.sucursal_socio_id IS NOT NULL AND NOT EXISTS (
+       SELECT 1 FROM publicidad.sucursal_socio s
+        WHERE s.id = NEW.sucursal_socio_id AND s.socio_comercial_id = NEW.socio_comercial_id
+          AND s.estado = 'ACTIVA') THEN
+    RAISE EXCEPTION 'R-PUB-17: la sucursal % no entrega esta compra', NEW.sucursal_socio_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_compra_a_aliado_sucursal
+  BEFORE INSERT OR UPDATE ON publicidad.compra_a_aliado
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_compra_sucursal();
+
+-- R-PUB-33 · la sucursal que se le da a un usuario existe y es de SU negocio (E3, sobre la tabla de E7).
+ALTER TABLE publicidad.sucursal_usuario_socio
+  ADD CONSTRAINT fk_sucursal_usuario_socio_sucursal
+  FOREIGN KEY (sucursal_id) REFERENCES publicidad.sucursal_socio (id);
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_sucursal_del_mismo_socio() RETURNS trigger AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM publicidad.representante_socio_comercial r
+                   JOIN publicidad.sucursal_socio s ON s.socio_comercial_id = r.socio_comercial_id
+                  WHERE r.id = NEW.representante_socio_comercial_id AND s.id = NEW.sucursal_id) THEN
+    RAISE EXCEPTION 'R-PUB-33: la sucursal % no es del negocio de ese usuario', NEW.sucursal_id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_sucursal_usuario_socio_mismo_socio
+  BEFORE INSERT OR UPDATE OF sucursal_id, representante_socio_comercial_id ON publicidad.sucursal_usuario_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_sucursal_del_mismo_socio();
+
+-- R-PUB-12 · solo vende un negocio verificado (E3): con el expediente KYB APROBADO. Un socio ACTIVO anterior a la Ola 2, sin
+-- expediente, no aparece en la tienda ni se le compra hasta que lo complete. La usan la tienda y la compra.
+CREATE OR REPLACE FUNCTION publicidad.socio_verificado(p_socio UUID) RETURNS BOOLEAN AS $$
+  SELECT EXISTS (SELECT 1 FROM publicidad.expediente_kyb_socio e
+                  WHERE e.socio_comercial_id = p_socio AND e.estado = 'APROBADO')
+$$ LANGUAGE sql STABLE PARALLEL SAFE;
+
+-- R-PUB-08 · cancelar primero deja su pedido escrito: con el pedido hecho, la entrega no se confirma (E3, CU-139).
+ALTER TABLE publicidad.compra_a_aliado
+  ADD CONSTRAINT ck_compra_a_aliado_cancelacion CHECK (
+      cancelacion_pedida_en IS NULL OR estado IN ('RETENIDA', 'LIBERADA')),
+  ADD CONSTRAINT ck_compra_a_aliado_intentos CHECK (intentos_de_cierre IS NULL OR intentos_de_cierre >= 0);
+
+CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_cancelandose
+  ON publicidad.compra_a_aliado (cancelacion_pedida_en)
+  WHERE estado = 'RETENIDA' AND cancelacion_pedida_en IS NOT NULL;
+
+-- R-PUB-18 · fotos adicionales (E3, CU-147). El lugar es unico y se revisa al cerrar la transaccion: reordenar mueve
+-- varias filas y el estado intermedio repite lugares. Quitar es una baja logica (ningun servicio tiene DELETE): la
+-- quitada libera su lugar, y por eso es una exclusion parcial y no un UNIQUE.
+ALTER TABLE publicidad.publicacion_imagen
+  ADD CONSTRAINT ck_publicacion_imagen_orden CHECK (orden BETWEEN 1 AND 9);
+
+ALTER TABLE publicidad.publicacion_imagen
+  ADD CONSTRAINT uq_publicacion_imagen_orden
+  EXCLUDE USING btree (publicacion_comercial_id WITH =, orden WITH =) WHERE (quitada_en IS NULL)
+  DEFERRABLE INITIALLY DEFERRED;
+
+-- R-PUB-19 · un guardado por persona y publicacion (E3, CU-169). Quitarlo es una baja logica; guardar de nuevo la revive.
+ALTER TABLE publicidad.publicacion_guardada
+  ADD CONSTRAINT uq_publicacion_guardada_persona UNIQUE (usuario_id, publicacion_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_publicacion_guardada_lista
+  ON publicidad.publicacion_guardada (usuario_id, guardada_en DESC, id DESC) WHERE quitada_en IS NULL;
+
+-- R-PUB-20 · el codigo y las claves de una compra son del sistema: ni quien compro ni el negocio los leen de la base. No
+-- llevan usuario_id, asi que el recorrido de politicas por titular no las alcanza (regla 90.1.3, denegar por omision).
+DO $$
+DECLARE
+  t TEXT;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['codigo_de_entrega', 'compra_a_aliado_operacion'] LOOP
+    EXECUTE format('ALTER TABLE publicidad.%I ENABLE ROW LEVEL SECURITY', t);
+    EXECUTE format('ALTER TABLE publicidad.%I FORCE ROW LEVEL SECURITY', t);
+    EXECUTE format('DROP POLICY IF EXISTS pol_%s_sistema ON publicidad.%I', t, t);
+    EXECUTE format('CREATE POLICY pol_%s_sistema ON publicidad.%I FOR ALL TO rol_aplicacion '
+                   'USING (fn_seg_es_sistema()) WITH CHECK (fn_seg_es_sistema())', t, t);
+  END LOOP;
+END $$;
+
+-- R-PUB-20 · un codigo de entrega vigente por compra (E3, CU-167); usado o anulado es terminal.
+ALTER TABLE publicidad.codigo_de_entrega
+  ADD CONSTRAINT ck_codigo_de_entrega_vigencia CHECK (vence_en > emitido_en),
+  ADD CONSTRAINT ck_codigo_de_entrega_cierre CHECK (usado_en IS NULL OR anulado_en IS NULL),
+  ADD CONSTRAINT ck_codigo_de_entrega_hash CHECK (codigo_hash ~ '^[0-9a-f]{64}$');
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_codigo_de_entrega_vigente
+  ON publicidad.codigo_de_entrega (compra_a_aliado_id)
+  WHERE usado_en IS NULL AND anulado_en IS NULL;
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_codigo_terminal() RETURNS trigger AS $$
+BEGIN
+  IF OLD.usado_en IS NOT NULL OR OLD.anulado_en IS NOT NULL
+     OR NEW.compra_a_aliado_id IS DISTINCT FROM OLD.compra_a_aliado_id
+     OR NEW.codigo_hash IS DISTINCT FROM OLD.codigo_hash
+     OR NEW.emitido_en IS DISTINCT FROM OLD.emitido_en
+     OR NEW.vence_en IS DISTINCT FROM OLD.vence_en
+     OR NEW.intentos < OLD.intentos THEN
+    RAISE EXCEPTION 'R-PUB-20: el codigo % ya se cerro o no admite ese cambio', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_codigo_de_entrega_terminal
+  BEFORE UPDATE ON publicidad.codigo_de_entrega
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_codigo_terminal();
+
+-- R-PUB-21 · nadie cobra sin el codigo de quien compro (E3, CU-167). Las confirmadas antes de esta regla no se tocan: el
+-- trigger mira la TRANSICION.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_entrega_con_codigo() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado = 'ENTREGA_CONFIRMADA' AND OLD.estado IS DISTINCT FROM 'ENTREGA_CONFIRMADA'
+     AND (NEW.entregada_en IS NULL OR NEW.entregada_por IS NULL
+          OR NOT EXISTS (SELECT 1 FROM publicidad.codigo_de_entrega c
+                          WHERE c.compra_a_aliado_id = NEW.id AND c.usado_en IS NOT NULL)) THEN
+    RAISE EXCEPTION 'R-PUB-21: la compra % no tiene un codigo de entrega usado', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_compra_a_aliado_entrega_con_codigo
+  BEFORE UPDATE OF estado ON publicidad.compra_a_aliado
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_entrega_con_codigo();
+
+-- R-PUB-44 · un solo toque cobrado por vista servida
+-- La base pone la vista en `vista_cobrada` cuando el toque cuesta, y el índice no deja otra. Los toques de antes quedan en
+-- NULL: podía haber varios cobrados sobre la misma vista, y `clic_anuncio` es de solo agregar.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_vista_cobrada() RETURNS trigger AS $$
+BEGIN
+  NEW.vista_cobrada := CASE WHEN NEW.costo > 0 THEN NEW.impresion_id END;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_clic_anuncio_vista_cobrada ON clic_anuncio;
+CREATE TRIGGER tg_clic_anuncio_vista_cobrada
+  BEFORE INSERT ON clic_anuncio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_vista_cobrada();
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_clic_anuncio_vista_cobrada
+  ON clic_anuncio (vista_cobrada)
+  WHERE vista_cobrada IS NOT NULL;
+
+-- R-PUB-40 · las líneas de la factura suman su total, en su moneda
+-- Diferido: la factura y sus líneas se escriben en sentencias distintas de la misma transacción. Se dispara al
+-- insertar cualquiera de las dos, así una línea agregada después a una factura emitida tampoco pasa.
+CREATE OR REPLACE FUNCTION fn_pub_factura_cuadra() RETURNS trigger AS $$
+DECLARE
+  v_factura UUID;
+  v_total   NUMERIC;
+  v_moneda  TEXT;
+  v_lineas  NUMERIC;
+  v_otras   INT;
+BEGIN
+  IF TG_TABLE_NAME = 'factura_publicidad' THEN
+    v_factura := NEW.id;
+  ELSE
+    v_factura := NEW.factura_publicidad_id;
+  END IF;
+  SELECT monto_total, moneda INTO v_total, v_moneda
+    FROM publicidad.factura_publicidad WHERE id = v_factura;
+  SELECT COALESCE(SUM(monto), 0), count(*) FILTER (WHERE moneda <> v_moneda)
+    INTO v_lineas, v_otras
+    FROM publicidad.linea_factura_publicidad WHERE factura_publicidad_id = v_factura;
+  IF v_lineas IS DISTINCT FROM v_total OR v_otras > 0 THEN
+    RAISE EXCEPTION 'R-PUB-40: las lineas de la factura % suman % y su total es % (% en otra moneda)',
+                    v_factura, v_lineas, v_total, v_otras;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql;
+
+CREATE CONSTRAINT TRIGGER tg_factura_publicidad_cuadra
+  AFTER INSERT ON factura_publicidad
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION fn_pub_factura_cuadra();
+
+CREATE CONSTRAINT TRIGGER tg_linea_factura_publicidad_cuadra
+  AFTER INSERT ON linea_factura_publicidad
+  DEFERRABLE INITIALLY DEFERRED
+  FOR EACH ROW EXECUTE FUNCTION fn_pub_factura_cuadra();
+
+-- R-PUB-41 · un comprobante fiscal respalda una sola factura de publicidad
+CREATE UNIQUE INDEX IF NOT EXISTS uq_factura_publicidad_comprobante
+  ON factura_publicidad (factura_electronica_id)
+  WHERE factura_electronica_id IS NOT NULL;
+
+-- R-PUB-42 · el comprobante dice lo mismo que la factura que respalda
+-- La base es la única que ve los dos lados: `publicidad` no lee las tablas de `tarifas`. SECURITY DEFINER por eso. El
+-- comprobante que no se encuentra se rechaza igual: no se da por bueno lo que no se pudo comparar.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_comprobante_coincide() RETURNS trigger AS $$
+BEGIN
+  IF NEW.factura_electronica_id IS NOT NULL AND NOT EXISTS (
+       SELECT 1 FROM tarifas.factura_electronica e
+        WHERE e.id = NEW.factura_electronica_id
+          AND e.monto_total = NEW.monto_total
+          AND e.moneda = NEW.moneda
+          AND e.estado_fiscal NOT IN ('ANULADA', 'RECHAZADA')) THEN
+    RAISE EXCEPTION 'R-PUB-42: el comprobante % no respalda la factura %: importe, moneda o estado',
+                    NEW.factura_electronica_id, NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_factura_publicidad_comprobante ON factura_publicidad;
+CREATE TRIGGER tg_factura_publicidad_comprobante
+  BEFORE INSERT ON factura_publicidad
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_comprobante_coincide();
 ```
 
 ---

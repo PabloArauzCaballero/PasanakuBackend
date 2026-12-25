@@ -235,6 +235,11 @@ class BilleteraSaldoWebTest {
         mvc.perform(get("/billetera/{id}/saldo", CUENTA)
                         .with(Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER", "BILLETERA_OPERAR")))
                 .andExpect(status().isOk());
+        // Suspendido, un operador no conserva la vista de billeteras ajenas: se pide como quien ve solo lo suyo.
+        mvc.perform(get("/billetera/{id}/saldo", CUENTA)
+                .with(Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER", "BILLETERA_VER_TERCEROS")));
+        org.mockito.Mockito.verify(saldos, org.mockito.Mockito.never())
+                .ejecutar(any(), any(), org.mockito.ArgumentMatchers.eq(true), any());
         mvc.perform(get("/billetera/{id}/movimientos", CUENTA)
                         .with(Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER", "BILLETERA_OPERAR")))
                 .andExpect(status().isForbidden());

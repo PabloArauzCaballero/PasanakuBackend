@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.FactorTotpRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -58,11 +59,13 @@ public class RotarTotp {
         this.enfriamientoDelFactor = enfriamientoDelFactor;
     }
 
+    @ConTurno(conexionesDeMas = 2)
     @Transactional
     public EnrolarTotp.Inicio iniciar(String codigoActual, ContextoSesion ctx) {
         return iniciar(codigoActual, ctx, "0.0.0.0", "rotacion-totp (sin HTTP)");
     }
 
+    @ConTurno(conexionesDeMas = 2)
     @Transactional
     public EnrolarTotp.Inicio iniciar(String codigoActual, ContextoSesion ctx, String ip, String agente) {
         OffsetDateTime desde = reloj.ahora().atOffset(ZoneOffset.UTC).minus(enfriamientoDelFactor);

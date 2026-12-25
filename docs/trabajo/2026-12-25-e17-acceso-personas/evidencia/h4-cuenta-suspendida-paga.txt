@@ -1,0 +1,24 @@
+# Una cuenta suspendida paga su cuota: identidad, grupos y aportes reales (PostgreSQL 16, roles svc_*, Kafka 7.7.1).
+# Persona sintetica de la siembra de desarrollo. nucleo-financiero no estuvo levantado: el asiento no se observo.
+
+## Antes
+ingreso suspendida 200 {'sesionId': '…', 'expiraEn': '2026-12-25T14:42:22.422846Z', 'requiereFactorAdicional': False, 'dispositivoConfiable': False}
+grupos admisibilidad 403 AP-SEG-01
+pagar cuota intento 1 422 {'codigo': 'AP-CU21-07', 'mensaje': 'No pudimos verificar esa obligacion: intentalo de nuevo.', 'detalle': {}, 'trazaId': '…'}
+pagar cuota intento 2 422 {'codigo': 'AP-CU21-07', 'mensaje': 'No pudimos verificar esa obligacion: intentalo de nuevo.', 'detalle': {}, 'trazaId': '…'}
+obligacion PENDIENTE 0.00 -> PENDIENTE · pagos 
+lecturas con sesion restringida: {403: 55, 422: 1, 404: 1}
+no dieron 403: [('grupos', '/grupos/sorteos/{sorteoId}/paquete', 422), ('identidad', '/identidad/medidas-cuenta/{expedienteId}', 404)]
+grupo nuevo 403 · step-up 403
+admisibilidad ajena 403 AP-SEG-01
+
+## Despues
+ingreso suspendida 200 {'sesionId': '…', 'expiraEn': '2026-12-25T14:43:51.75458Z', 'requiereFactorAdicional': False, 'dispositivoConfiable': False}
+grupos admisibilidad 200 {'esDelUsuario': True, 'periodoAbierto': True, 'grupoNombre': 'Pasanaku demo del barrio', 'periodoNumero': 3}
+pagar cuota intento 1 201 {'pagoId': '251fbb17-0baa-4ea7-8955-1622c52387fb', 'obligacionId': '433d47ca-b885-4a7c-85e0-40f0b551c895', 'estadoObligacion': 'PAGADO', 'pendiente': {'monto': '0.00', 'moneda': 'BOB'}, 'esNuevo': True}
+pagar cuota intento 2 200 {'pagoId': '251fbb17-0baa-4ea7-8955-1622c52387fb', 'obligacionId': '433d47ca-b885-4a7c-85e0-40f0b551c895', 'estadoObligacion': 'PAGADO', 'pendiente': {'monto': '0.00', 'moneda': 'BOB'}, 'esNuevo': False}
+obligacion PENDIENTE 0.00 -> PAGADO · pagos 
+lecturas con sesion restringida: {403: 54, 200: 1, 422: 1, 404: 1}
+no dieron 403: [('grupos', '/grupos/obligaciones/admisibilidad', 200), ('grupos', '/grupos/sorteos/{sorteoId}/paquete', 422), ('identidad', '/identidad/medidas-cuenta/{expedienteId}', 404)]
+grupo nuevo 403 · step-up 403
+admisibilidad ajena 200 {'esDelUsuario': False, 'periodoAbierto': True, 'grupoNombre': None, 'periodoNumero': None}
