@@ -102,7 +102,7 @@
         "titulo": "conversaciones",
         "version": "0.2.0",
         "descripcion": "Servicio conversaciones (ADR-070): chat en tiempo real entre un cliente y un socio del marketplace. Un caso de uso = una o mas operaciones, con el codigo CU en el comentario del operationId.",
-        "rutas": 44
+        "rutas": 45
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -330,7 +330,7 @@
         "titulo": "identidad",
         "version": "2.9.0",
         "descripcion": "Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 70
+        "rutas": 73
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -442,7 +442,7 @@
         "titulo": "notificaciones",
         "version": "1.3.0",
         "descripcion": "Servicio notificaciones. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 21
+        "rutas": 34
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -479,9 +479,9 @@
       "contrato": {
         "ruta": "servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml",
         "titulo": "nucleo-financiero",
-        "version": "3.2.0",
+        "version": "3.3.0",
         "descripcion": "Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 53
+        "rutas": 61
       },
       "fuentes": {
         "contrato": "openapi info",
@@ -556,7 +556,7 @@
         "titulo": "publicidad",
         "version": "5.0.0",
         "descripcion": "Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 80
+        "rutas": 87
       },
       "fuentes": {
         "contrato": "openapi info",

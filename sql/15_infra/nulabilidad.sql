@@ -709,6 +709,12 @@ ALTER TABLE notificaciones.cambio_proveedor ALTER COLUMN prioridad_anterior DROP
 ALTER TABLE notificaciones.cambio_proveedor ALTER COLUMN prioridad_nueva DROP NOT NULL;
 ALTER TABLE notificaciones.cambio_proveedor ALTER COLUMN revisado_en DROP NOT NULL;
 ALTER TABLE notificaciones.cambio_proveedor ALTER COLUMN revisado_por DROP NOT NULL;
+ALTER TABLE notificaciones.campana_push ALTER COLUMN finalizada_en DROP NOT NULL;
+ALTER TABLE notificaciones.campana_push ALTER COLUMN motivo_rechazo DROP NOT NULL;
+ALTER TABLE notificaciones.campana_push ALTER COLUMN preparada_en DROP NOT NULL;
+ALTER TABLE notificaciones.campana_push ALTER COLUMN programada_para DROP NOT NULL;
+ALTER TABLE notificaciones.campana_push ALTER COLUMN revisada_en DROP NOT NULL;
+ALTER TABLE notificaciones.campana_push ALTER COLUMN revisada_por DROP NOT NULL;
 ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN motivo_opt_out DROP NOT NULL;
 ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN opt_in_en DROP NOT NULL;
 ALTER TABLE notificaciones.canal_vinculado ALTER COLUMN opt_out_en DROP NOT NULL;

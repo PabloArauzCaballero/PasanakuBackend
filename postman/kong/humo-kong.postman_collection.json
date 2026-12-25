@@ -1802,6 +1802,43 @@
           }
         },
         {
+          "name": "publicidad · @Publico abrirEnlace (GET /enlaces/ir/{codigo})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Kong no exige token en una ruta @Publico', () => pm.expect(pm.response.code).to.not.eql(401));",
+                  "pm.test('Kong la enruta (hay route)', () => pm.expect(pm.response.text()).to.not.include('no Route matched'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/enlaces/ir/00000000-0000-4000-8000-000000000000",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "enlaces",
+                "ir",
+                "00000000-0000-4000-8000-000000000000"
+              ]
+            }
+          }
+        },
+        {
           "name": "publicidad · @Publico verImagenDeLaTienda (GET /publicidad/imagenes/{piezaId})",
           "event": [
             {

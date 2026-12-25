@@ -695,6 +695,12 @@
           "codigo": "PUSH_CAMPANA_GESTIONAR",
           "descripcion": "Crear, probar y seguir campañas push",
           "recurso": "campana_push",
+          "accion": "GESTIONAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
           "codigo": "ENLACES_GESTIONAR",
           "descripcion": "Crear, editar y pausar enlaces cortos y proponer su destino",
           "recurso": "enlace_corto",
@@ -707,6 +713,12 @@
           "codigo": "PUSH_CAMPANA_APROBAR",
           "descripcion": "Aprobar o rechazar una campaña push",
           "recurso": "campana_push",
+          "accion": "APROBAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": true
+        },
+        {
           "codigo": "ENLACES_APROBAR",
           "descripcion": "Aprobar o rechazar un destino fuera de la lista permitida",
           "recurso": "enlace_corto",

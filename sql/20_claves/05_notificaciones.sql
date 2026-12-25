@@ -29,6 +29,16 @@ ALTER TABLE notificaciones.cambio_proveedor
   ADD CONSTRAINT fk_cambio_proveedor_proveedor_id
   FOREIGN KEY (proveedor_id) REFERENCES notificaciones.proveedor_mensajeria (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE notificaciones.campana_push DROP CONSTRAINT IF EXISTS fk_campana_push_creada_por;
+ALTER TABLE notificaciones.campana_push
+  ADD CONSTRAINT fk_campana_push_creada_por
+  FOREIGN KEY (creada_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE notificaciones.campana_push DROP CONSTRAINT IF EXISTS fk_campana_push_revisada_por;
+ALTER TABLE notificaciones.campana_push
+  ADD CONSTRAINT fk_campana_push_revisada_por
+  FOREIGN KEY (revisada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE notificaciones.canal_vinculado DROP CONSTRAINT IF EXISTS fk_canal_vinculado_usuario_id;
 ALTER TABLE notificaciones.canal_vinculado
   ADD CONSTRAINT fk_canal_vinculado_usuario_id
