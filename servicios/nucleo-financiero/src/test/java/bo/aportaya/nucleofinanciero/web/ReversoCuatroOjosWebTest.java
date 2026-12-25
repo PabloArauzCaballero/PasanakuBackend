@@ -6,6 +6,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -151,5 +152,27 @@ class ReversoCuatroOjosWebTest extends BaseDeOperacionesWeb {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("RECHAZADA"));
         verify(rechazarReverso).rechazar(eq(SOLICITUD), any(), any(), any());
+    }
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.ReversosPendientes pendientes;
+
+    @Test
+    @DisplayName("pendientes: con el permiso 200; sin permiso 403, sin token 401 y con un limite fuera de rango 400")
+    void pendientes() throws Exception {
+        var ruta = "/billetera/reversos/pendientes";
+        var conPermiso = Sesiones.enSesion(AUTORIZA, UUID.randomUUID(), "RESPONSABLE_RIESGOS", "REVERSO_AUTORIZAR");
+        mvc.perform(get(ruta)).andExpect(status().isUnauthorized());
+        mvc.perform(get(ruta).with(Sesiones.enSesion(AUTORIZA, UUID.randomUUID(), "AUDITOR", "AUDITORIA_LEER")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(ruta + "?limite=101").with(conPermiso)).andExpect(status().isBadRequest());
+        verifyNoInteractions(pendientes);
+
+        when(pendientes.listar(any(), any(), eq(25), any()))
+                .thenReturn(new bo.aportaya.nucleofinanciero.aplicacion.ReversosPendientes.Pagina(
+                        java.util.List.of(), false));
+        mvc.perform(get(ruta).with(conPermiso))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isEmpty());
     }
 }

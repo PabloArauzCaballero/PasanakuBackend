@@ -219,14 +219,8 @@ public class CU14ReversarTransaccion {
         // el error fue nuestro y la deuda queda a la vista, no escondida en un
         // saldo negativo que la persona no entiende.
         List<Pata> espejo = new ArrayList<>();
-        boolean generaRestitucion = false;
+        boolean generaRestitucion = RestitucionDelReverso.haceFalta(dsl, cuentas, original);
         for (var pata : original.patas()) {
-            if ("CREDITO".equals(pata.sentido())) {
-                var cuenta = cuentas.ver(dsl, pata.cuentaId()).orElseThrow();
-                if (pata.monto().esMayorQue(cuenta.disponible()) && !cuenta.permiteNegativo()) {
-                    generaRestitucion = true;
-                }
-            }
             espejo.add(new Pata(pata.cuentaId(), pata.sentidoInverso(), pata.monto(), "Reverso de: " + pata.glosa()));
         }
 

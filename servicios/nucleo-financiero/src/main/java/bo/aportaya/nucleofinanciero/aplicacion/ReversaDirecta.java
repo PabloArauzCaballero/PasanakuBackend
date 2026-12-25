@@ -1,11 +1,14 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.aplicacion.ReversosPendientes.Impedimento;
 import bo.aportaya.nucleofinanciero.infraestructura.PagosSinReversaDirectaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.util.Optional;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,14 +39,26 @@ public class ReversaDirecta {
 
     @Transactional(readOnly = true)
     public void exigirPermitida(UUID transaccionId, ContextoSesion ctx) {
-        if (datos.conContexto(ctx, dsl -> pagos.esCompraEntregada(dsl, transaccionId))) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(14, 11),
-                    "Es el pago de una compra ya entregada y no se reversa desde aca: registra el caso en Soporte. No se movio nada.");
+        switch (datos.conContexto(ctx, dsl -> cerrada(dsl, transaccionId)).orElse(null)) {
+            case null -> {}
+            case COMPRA_ENTREGADA ->
+                throw new ErrorDeNegocio(
+                        CodigoError.de(14, 11),
+                        "Es el pago de una compra ya entregada y no se reversa desde aca: registra el caso en Soporte. No se movio nada.");
+            case PAGO_CON_QR ->
+                throw new ErrorDeNegocio(
+                        CodigoError.de(14, 12), "Los pagos con QR todavia no se reversan. No se movio nada.");
+            default -> throw new IllegalStateException("motivo que no es de la transaccion");
         }
-        if (!pagoConQrHabilitado && datos.conContexto(ctx, dsl -> pagos.esPagoConQr(dsl, transaccionId))) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(14, 12), "Los pagos con QR todavia no se reversan. No se movio nada.");
+    }
+
+    /** Por que esa transaccion no se reversa a mano, o vacio si se puede. */
+    Optional<Impedimento> cerrada(DSLContext dsl, UUID transaccionId) {
+        if (pagos.esCompraEntregada(dsl, transaccionId)) {
+            return Optional.of(Impedimento.COMPRA_ENTREGADA);
         }
+        return !pagoConQrHabilitado && pagos.esPagoConQr(dsl, transaccionId)
+                ? Optional.of(Impedimento.PAGO_CON_QR)
+                : Optional.empty();
     }
 }

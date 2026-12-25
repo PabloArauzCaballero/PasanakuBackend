@@ -76,10 +76,13 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 5.4.0
+  version: 5.5.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    5.5.0 (2026-12-25) · DEVOLUCIONES PENDIENTES (CU-33), aditivo: `listarDevolucionesPendientes`. Nada de lo existente cambia.
 
 
     5.4.0 (2026-12-25) · Quien pago una comision no pide ni autoriza su devolucion: 422 AP-CU33-06 (condicion 105, R-TAR-24). Sin
@@ -302,6 +305,31 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaSolicitudDevolucion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /comisiones/devoluciones/pendientes:
+    get:
+      operationId: listarDevolucionesPendientes    # CU-33
+      summary: Devoluciones de comision que esperan la segunda firma, de la mas vieja a la mas nueva
+      description: >-
+        Cada una con su importe, su motivo, quien la pidio, lo cobrado, lo ya devuelto y lo que queda. `impedimento` dice por que
+        quien mira no puede autorizarla; ausente no lo garantiza: el servidor comprueba todo otra vez al autorizar.
+        Cursor (solicitada, id) ascendente. Exige REVERSO_AUTORIZAR.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada pendiente)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeDevolucionesPendientes' }
+        '400':
+          description: AP-VAL-02 · limite fuera de rango o cursor a medias
+        '403':
+          description: Sin REVERSO_AUTORIZAR
+        '401':
+          description: Sin sesion
 
   /comisiones/devoluciones/{devolucionId}/autorizacion:
     post:
@@ -845,6 +873,32 @@ components:
           type: [string, 'null']
           format: uuid
           description: presente si se emitio bajo contingencia; lleva su plazo guardado
+    PaginaDeDevolucionesPendientes:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/DevolucionPendiente' } }
+        proximoDespuesDe: { type: [string, 'null'], format: date-time }
+        proximoDespuesDeId: { type: [string, 'null'], format: uuid }
+    DevolucionPendiente:
+      type: object
+      additionalProperties: false
+      required: [devolucionId, devengoId, motivo, detalle, forma, solicitadaEn, monto, moneda, cobrado, yaDevuelto, queda]
+      properties:
+        devolucionId: { type: string, format: uuid }
+        devengoId: { type: string, format: uuid }
+        motivo: { type: string, enum: [ENTREGA_ANULADA, ERROR_DE_TARIFA, FALLA_DE_SERVICIO, RECLAMO_PROCEDENTE] }
+        detalle: { type: string, maxLength: 300 }
+        forma: { type: string, enum: [ABONO_BILLETERA, COMPENSACION, NOTA_CREDITO] }
+        solicitadaPor: { type: string, format: uuid, description: Ausente en las anteriores a los cuatro ojos; esas no se autorizan }
+        solicitadaEn: { type: string, format: date-time }
+        monto: { type: string, pattern: '^\d+\.\d{2}$', description: En la moneda de `moneda`, como los demas importes }
+        moneda: { type: string, enum: [BOB, USD] }
+        cobrado: { type: string, pattern: '^\d+\.\d{2}$' }
+        yaDevuelto: { type: string, pattern: '^\d+\.\d{2}$' }
+        queda: { type: string, pattern: '^\d+\.\d{2}$', description: Lo que se puede devolver todavia, sin contar esta }
+        impedimento: { type: string, enum: [LA_PEDISTE, TENES_PARTE, SIN_SOLICITANTE, NO_QUEDA], description: Por que quien mira no puede autorizarla }
     EntradaDevolucion:
       type: object
       additionalProperties: false

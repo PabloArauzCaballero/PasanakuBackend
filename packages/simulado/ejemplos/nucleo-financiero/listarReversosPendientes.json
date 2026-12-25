@@ -1,0 +1,87 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarReversosPendientes",
+  "metodo": "get",
+  "ruta": "/billetera/reversos/pendientes",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "solicitudId": "5f1c3407-30b7-428f-8fab-06888fd36696",
+            "transaccionOriginalId": "82152ee5-02f2-4137-80e7-8fd28507d01c",
+            "tipoDeTransaccion": "tipoDeTransaccion",
+            "ocurridaEn": "2026-01-15T10:30:00Z",
+            "tipo": "ANULACION",
+            "motivo": "motivo",
+            "solicitadaPor": "c3050a5e-bba3-411c-88a6-6b427ea86b7a",
+            "solicitadaEn": "2026-01-15T10:30:00Z",
+            "monto": "4.44",
+            "moneda": "BOB",
+            "dejaRestitucion": true,
+            "impedimento": "LA_PEDISTE",
+            "contraAsiento": [
+              {
+                "cuentaCodigo": "cuentaCodigo",
+                "cuentaNombre": "cuentaNombre",
+                "debe": "4.44",
+                "haber": "4.44"
+              }
+            ]
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "a851b721-e9fd-453f-81ac-c21e924f2c60"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "a851b721-e9fd-453f-81ac-c21e924f2c60"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "solicitudId": "5f1c3407-30b7-428f-8fab-06888fd36696",
+            "transaccionOriginalId": "82152ee5-02f2-4137-80e7-8fd28507d01c",
+            "tipoDeTransaccion": "tipoDeTransaccion",
+            "ocurridaEn": "2026-01-15T10:30:00Z",
+            "tipo": "ANULACION",
+            "motivo": "motivo",
+            "solicitadaPor": "c3050a5e-bba3-411c-88a6-6b427ea86b7a",
+            "solicitadaEn": "2026-01-15T10:30:00Z",
+            "monto": "4.44",
+            "moneda": "BOB",
+            "dejaRestitucion": true,
+            "impedimento": "LA_PEDISTE",
+            "contraAsiento": [
+              {
+                "cuentaCodigo": "cuentaCodigo",
+                "cuentaNombre": "cuentaNombre",
+                "debe": "4.44",
+                "haber": "4.44"
+              }
+            ]
+          }
+        ],
+        "proximoDespuesDe": "2026-01-15T10:30:00Z",
+        "proximoDespuesDeId": "a851b721-e9fd-453f-81ac-c21e924f2c60"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU14-04",
+        "mensaje": "Filtro de listado invalido",
+        "detalle": {},
+        "trazaId": "traza-listarReversosPendientes-rechazo"
+      }
+    }
+  }
+}

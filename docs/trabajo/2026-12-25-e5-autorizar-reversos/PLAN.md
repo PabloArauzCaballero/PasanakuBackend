@@ -18,7 +18,9 @@
 - Decidido por la orquestadora: quien pidió no autoriza; si nadie puede, se dice y lo resuelve otra persona del cargo. La reversa
   de una compra entregada va solo por Soporte, y la de un pago QR espera la confirmación de la persona: sin botón.
 - Ambigüedades: ¿esas dos también las rechaza el servidor? Supuesto: sí debería, porque la pantalla no es barrera (95.6.1).
-  A confirmar: orquestadora.
+  Confirmado: también las rechaza el servidor (condición 132, `-h14`).
+- El reembolso y la devolución de comisión no tienen cómo rechazarse: solo se autorizan. A confirmar: orquestadora.
+- Lo ya devuelto de una transacción de billetera sale del cálculo único de E11 (condición 135). Falta sumarlo acá cuando suba.
 
 ## H1 — Lo pendiente se ve y se resuelve
 **CA:** Dada una solicitud pendiente, cuando otra persona del cargo abre Reversos, entonces la ve con su importe, motivo,
@@ -29,13 +31,13 @@ solicitante y asiento, y la autoriza o la rechaza.
 ### H1.S1 — Lecturas
 **CA:** solo con el permiso, paginadas, las más viejas primero, con el motivo por el que esta sesión no puede decidir.
 **DoD:** pruebas con el rol real y matriz negativa.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Reversos pendientes con la vista previa del asiento | la vista previa es igual al contra-asiento que se escribe después | prueba de integración → PASS | TODO |
-| H1.S1.M2 | Devoluciones de comisión pendientes | importe, moneda, motivo y solicitante | prueba de integración → PASS | TODO |
-| H1.S1.M3 | Reembolsos solicitados | igual | prueba de integración → PASS | TODO |
+| H1.S1.M1 | Reversos pendientes con la vista previa del asiento | la vista previa es igual al contra-asiento que se escribe después | prueba de integración → PASS | HECHO |
+| H1.S1.M2 | Devoluciones de comisión pendientes | importe, moneda, motivo y solicitante | prueba de integración → PASS | HECHO |
+| H1.S1.M3 | Reembolsos solicitados | igual | prueba de integración → PASS | HECHO |
 
 ### H1.S2 — Pantalla
 **CA:** cargando, vacío, error, sin permiso y «no podés, porque…» resueltos.

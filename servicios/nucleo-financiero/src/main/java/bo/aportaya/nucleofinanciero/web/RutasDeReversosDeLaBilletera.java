@@ -3,10 +3,12 @@ package bo.aportaya.nucleofinanciero.web;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14RechazarReverso;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion;
 import bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera;
+import bo.aportaya.nucleofinanciero.aplicacion.ReversosPendientes;
 import bo.aportaya.nucleofinanciero.dominio.Ajenos;
 import bo.aportaya.nucleofinanciero.web.generado.BilleteraApi;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaRechazoDeReverso;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaReverso;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeReversosPendientes;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaReverso;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaSolicitudReverso;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -15,8 +17,11 @@ import bo.aportaya.plataforma.web.seguridad.CuatroOjos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import java.time.OffsetDateTime;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -36,6 +41,7 @@ abstract class RutasDeReversosDeLaBilletera extends RutasDeConsumoDeLimitesDeLaB
     private CU14ReversarTransaccion cu14;
     private InteresEnLaBilletera interes;
     private CU14RechazarReverso rechazo;
+    private ObjectProvider<ReversosPendientes> pendientes;
 
     /** Por setter: el constructor de {@link BilleteraController} no cambia y Spring lo inyecta antes de atender. */
     @Autowired
@@ -44,12 +50,28 @@ abstract class RutasDeReversosDeLaBilletera extends RutasDeConsumoDeLimitesDeLaB
             CuatroOjos cuatroOjos,
             CU14ReversarTransaccion cu14,
             InteresEnLaBilletera interes,
-            CU14RechazarReverso rechazo) {
+            CU14RechazarReverso rechazo,
+            ObjectProvider<ReversosPendientes> pendientes) {
         this.sesionDelReverso = sesion;
         this.cuatroOjos = cuatroOjos;
         this.cu14 = cu14;
         this.interes = interes;
         this.rechazo = rechazo;
+        this.pendientes = pendientes;
+    }
+
+    @Override
+    @Permiso("REVERSO_AUTORIZAR")
+    public ResponseEntity<PaginaDeReversosPendientes> listarReversosPendientes(
+            Integer limite, OffsetDateTime despuesDe, UUID despuesDeId) {
+        Traza.marcarCasoDeUso("CU-14", "pendientes");
+        return ResponseEntity.ok(MapeoDeReversosPendientes.pagina(pendientes
+                .getObject()
+                .listar(
+                        Optional.ofNullable(despuesDe),
+                        Optional.ofNullable(despuesDeId),
+                        limite,
+                        sesionDelReverso.actual())));
     }
 
     @Override

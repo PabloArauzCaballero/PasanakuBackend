@@ -64,6 +64,8 @@ normas: [SIN, ASFI atención de reclamos]
 
 ## Contrato · `openapi/tarifas.yaml`
 
+`listarDevolucionesPendientes` (5.5.0): lo que espera la segunda firma, con lo cobrado, lo ya devuelto y lo que queda. No autoriza nada: al autorizar se comprueba todo otra vez.
+
 ```ts
 export const EntradaCU33 = z.object({
   claveIdempotencia: z.string().uuid(),
