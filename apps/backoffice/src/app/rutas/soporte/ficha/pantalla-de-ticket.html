@@ -1,5 +1,5 @@
 <section class="pantalla">
-  <a class="volver" routerLink="/soporte/tickets" queryParamsHandling="preserve">{{ t.volver }}</a>
+  <a class="volver" routerLink="/soporte/tickets" queryParamsHandling="preserve"><ap-icono nombre="flechaIzquierda" tamano="s4" />{{ t.volver }}</a>
   @if (ficha.error(); as e) {
     <ap-estado-de-error titulo="No pudimos abrir el ticket." [mensaje]="e.mensaje" [trazaId]="e.trazaId" (reintentar)="ficha.cargar()" />
   } @else if (ficha.cargando() || !ficha.ticket()) {
@@ -8,15 +8,15 @@
     @let k = ficha.ticket()!;
     <ap-cabecera-de-pagina [eyebrow]="eyebrow" [titulo]="k.asunto">
       <div acciones class="acciones">
-        @if (k.estado === 'ABIERTO') { <ap-boton variante="primario" [cargando]="ocupado() === 'tomar'" (pulsado)="hacer('tomar', ficha.tomar)">{{ a.tomar }}</ap-boton> }
+        @if (k.estado === 'ABIERTO') { <ap-boton variante="primario" icono="personaMas" [cargando]="ocupado() === 'tomar'" (pulsado)="hacer('tomar', ficha.tomar)">{{ a.tomar }}</ap-boton> }
         @if (k.asignadoAMi) {
-          @if (k.estado === 'EN_ATENCION' || k.estado === 'ESPERANDO_PERSONA') { <ap-boton variante="primario" (pulsado)="abrir('resolver')">{{ a.resolver }}</ap-boton> }
-          @if (k.estado === 'EN_ATENCION') { <ap-boton (pulsado)="abrir('esperar')">{{ a.esperar }}</ap-boton> }
-          @if (k.estado === 'ESPERANDO_PERSONA' || k.estado === 'RESUELTO') { <ap-boton [cargando]="ocupado() === 'retomar'" (pulsado)="hacer('retomar', retomar)">{{ a.retomar }}</ap-boton> }
-          @if (k.estado === 'RESUELTO') { <ap-boton variante="peligro" (pulsado)="abrir('cerrar')">{{ a.cerrar }}</ap-boton> }
+          @if (k.estado === 'EN_ATENCION' || k.estado === 'ESPERANDO_PERSONA') { <ap-boton variante="primario" icono="aprobar" (pulsado)="abrir('resolver')">{{ a.resolver }}</ap-boton> }
+          @if (k.estado === 'EN_ATENCION') { <ap-boton icono="pausa" (pulsado)="abrir('esperar')">{{ a.esperar }}</ap-boton> }
+          @if (k.estado === 'ESPERANDO_PERSONA' || k.estado === 'RESUELTO') { <ap-boton icono="reproducir" [cargando]="ocupado() === 'retomar'" (pulsado)="hacer('retomar', retomar)">{{ a.retomar }}</ap-boton> }
+          @if (k.estado === 'RESUELTO') { <ap-boton variante="peligro" icono="candado" (pulsado)="abrir('cerrar')">{{ a.cerrar }}</ap-boton> }
         }
-        @if (k.estado !== 'CERRADO') { <ap-boton variante="fantasma" (pulsado)="abrir('reasignar')">{{ a.reasignar }}</ap-boton> }
-        @if (k.estado === 'ABIERTO' || k.estado === 'EN_ATENCION') { <ap-boton variante="fantasma" (pulsado)="abrir('prioridad')">{{ a.prioridad }}</ap-boton> }
+        @if (k.estado !== 'CERRADO') { <ap-boton variante="fantasma" icono="grupo" (pulsado)="abrir('reasignar')">{{ a.reasignar }}</ap-boton> }
+        @if (k.estado === 'ABIERTO' || k.estado === 'EN_ATENCION') { <ap-boton variante="fantasma" icono="bandera" (pulsado)="abrir('prioridad')">{{ a.prioridad }}</ap-boton> }
       </div>
     </ap-cabecera-de-pagina>
 
