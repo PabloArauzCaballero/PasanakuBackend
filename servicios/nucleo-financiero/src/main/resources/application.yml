@@ -89,6 +89,11 @@ aportaya:
     # en cada despliegue es otra fila, y equivocarla mueve dinero al lugar equivocado.
     cuenta-puente: ${CUENTA_PUENTE_CUSTODIA}
 
+  # CU-134: si una cuenta suspendida baja su propio extracto. Apagado hasta que el usuario lo decida: se le dice que lo
+  # pida a Soporte.
+  cuenta-suspendida:
+    bajar-extracto: ${CUENTA_SUSPENDIDA_BAJA_SU_EXTRACTO:false}
+
   extracto:
     # CU-15: la pagina publica donde se comprueba un extracto; va en su QR. Vacia: el QR lleva solo el codigo.
     url-comprobacion: ${URL_COMPROBAR_EXTRACTO:}

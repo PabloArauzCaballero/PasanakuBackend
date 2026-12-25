@@ -103,6 +103,7 @@ export const ErroresCU15 = {
   FALTA_EL_MOTIVO: 'AP-CU15-06',
   DEMASIADOS_A_LA_VEZ: 'AP-CU15-07',
   TITULAR_NO_DISPONIBLE: 'AP-CU15-08',
+  SE_PIDE_A_SOPORTE: 'AP-CU15-09',
 } as const
 ```
 

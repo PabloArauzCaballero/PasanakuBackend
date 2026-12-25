@@ -7,7 +7,9 @@ import bo.aportaya.nucleofinanciero.web.generado.ExtractosApi;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaComprobacionDeExtracto;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaDescargaDeExtracto;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaComprobacionDeExtracto;
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
@@ -16,6 +18,7 @@ import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.CacheControl;
@@ -34,18 +37,31 @@ public class ExtractosController implements ExtractosApi {
 
     private final CU15DescargarExtracto cu15;
     private final SesionDeLaPeticion sesion;
+    private final boolean suspendidaBajaSuExtracto;
 
-    public ExtractosController(CU15DescargarExtracto cu15, SesionDeLaPeticion sesion) {
+    public ExtractosController(
+            CU15DescargarExtracto cu15,
+            SesionDeLaPeticion sesion,
+            @Value("${aportaya.cuenta-suspendida.bajar-extracto}") boolean suspendidaBajaSuExtracto) {
         this.cu15 = cu15;
         this.sesion = sesion;
+        this.suspendidaBajaSuExtracto = suspendidaBajaSuExtracto;
     }
 
+    // CU-134: una cuenta suspendida llega hasta aca para que se le diga a quien pedirlo; bajarlo depende del
+    // interruptor.
     @Override
     @Permiso("BILLETERA_VER")
     @PermisoAlternativo({"BILLETERA_VER_TERCEROS"})
-    @PermitidoEnRestriccion // CU-134: la constancia de su propia plata, como consultarSaldo. No mueve nada.
+    @PermitidoEnRestriccion
     public ResponseEntity<Resource> descargarExtracto(EntradaDescargaDeExtracto cuerpo) {
         Traza.marcarCasoDeUso("CU-15", cuerpo.getCuentaBilleteraId().toString());
+        boolean restringida = sesion.restringida();
+        if (restringida && !suspendidaBajaSuExtracto) {
+            // Sin decir por que: el motivo lo ve en su medida, no en un extracto.
+            throw new ErrorDeNegocio(
+                    CodigoError.de(15, 9), "Por ahora no podés bajar tu extracto desde acá. Pedíselo a Soporte.");
+        }
         var archivo = cu15.descargar(
                 new CU15DescargarExtracto.Pedido(
                         cuerpo.getCuentaBilleteraId(),
@@ -53,7 +69,8 @@ public class ExtractosController implements ExtractosApi {
                         cuerpo.getHasta(),
                         Formato.valueOf(cuerpo.getFormato().getValue()),
                         Optional.ofNullable(cuerpo.getMotivo()).map(m -> Motivo.valueOf(m.getValue())),
-                        sesion.permisos().contains("BILLETERA_VER_TERCEROS"),
+                        // Con la cuenta suspendida, solo lo propio: aunque su rol alcance a otras personas.
+                        !restringida && sesion.permisos().contains("BILLETERA_VER_TERCEROS"),
                         OrigenDeLaPeticion.ip()),
                 sesion.actual());
         return ResponseEntity.ok()

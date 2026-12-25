@@ -20,6 +20,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU15DescargarExtracto.Motivo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU15DescargarExtracto.Pedido;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Optional;
@@ -90,15 +91,17 @@ class ExtractosControllerWebTest {
     }
 
     @Test
-    @DisplayName("CU-134 · una cuenta suspendida baja su extracto como propio; sin el permiso de la ruta, 403")
+    @DisplayName("CU-134 · rechaza a una cuenta suspendida: que lo pida a Soporte, sin decir por que, y nada se genera")
     void suspendida() throws Exception {
-        when(cu15.descargar(any(), any())).thenReturn(new Archivo("extracto.pdf", Formato.PDF, new byte[] {1}));
+        String texto = pedir(Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER"), PEDIDO.formatted(CUENTA, "PDF", ""))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU15-09"))
+                .andReturn()
+                .getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
 
-        pedir(Sesiones.restringida("PARTICIPANTE", "GRUPO_VER"), PEDIDO.formatted(CUENTA, "PDF", ""))
-                .andExpect(status().isForbidden());
-        pedir(Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER"), PEDIDO.formatted(CUENTA, "PDF", ""))
-                .andExpect(status().isOk());
-        assertThat(pedidoRecibido().delegado()).isFalse();
+        assertThat(texto).contains("Soporte").doesNotContainIgnoringCase("suspen", "medida", "bloque", "restring");
+        verifyNoInteractions(cu15);
     }
 
     @Test
