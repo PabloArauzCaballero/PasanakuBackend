@@ -65,26 +65,50 @@ class CU128Test extends BaseDeAnalisis {
 
     @Test
     @DisplayName(
+            "Dado un rescate con ganancia que el aliado no entrego · Cuando se informa · Entonces el capital figura acreditado, la linea sigue PENDIENTE_EN_LIBRO y el reporte no dice que cuadra")
+    void gananciaSinEntregar() {
+        dpfLiquidado();
+
+        var r = cu128.reporte(DESDE, HASTA, ctx);
+
+        assertThat(r.lineas()).extracting(l -> l.estadoEnLibro()).containsExactly("CONCILIADA", "PENDIENTE_EN_LIBRO");
+        var c = r.conciliacion();
+        assertThat(c.debitadoEnLibro())
+                .isEqualByComparingTo("10000.00")
+                .isEqualByComparingTo(c.debitadoSegunComprobantes());
+        assertThat(c.acreditadoSegunComprobantes()).isEqualByComparingTo("10177.53");
+        assertThat(c.acreditadoEnLibro()).isEqualByComparingTo("10000.00");
+        assertThat(c.lineasPendientesEnLibro()).isEqualTo(1);
+        assertThat(c.cuadra()).isFalse();
+        assertThat(c.lineasConDiferencia()).isZero();
+        // Lo que el libro mueve de verdad: sale 10000,00 y vuelven 10000,00.
+        assertThat(libro.total(cuenta)).isEqualByComparingTo("20000.00");
+        assertThat(r.totales().impuesto()).isEqualByComparingTo("19.73");
+        assertThat(r.totales().interes().subtract(r.totales().impuesto())).isEqualByComparingTo("177.53");
+    }
+
+    @Test
+    @DisplayName(
             "Dados una suscripcion y una liquidacion aplicadas en el libro · Cuando se informa · Entonces todas las lineas quedan CONCILIADAS y el reporte cuadra con el libro")
     void cuadraConElLibro() {
-        dpfLiquidado();
+        conSaldo("20000.00");
+        UUID posicion = fondo("1000.00", "100.000000");
+        aliado.rescateFondoInmediato(true).valorCuotaAplicado("100.000000"); // sin ganancia: todo es capital
+        cu124.solicitar(pedir(posicion, null), ctx);
 
         var r = cu128.reporte(DESDE, HASTA, ctx);
 
         assertThat(r.lineas()).extracting(l -> l.estadoEnLibro()).containsOnly("CONCILIADA");
         var c = r.conciliacion();
         assertThat(c.debitadoEnLibro())
-                .isEqualByComparingTo("10000.00")
+                .isEqualByComparingTo("1000.00")
                 .isEqualByComparingTo(c.debitadoSegunComprobantes());
         assertThat(c.acreditadoEnLibro())
-                .isEqualByComparingTo("10177.53")
+                .isEqualByComparingTo("1000.00")
                 .isEqualByComparingTo(c.acreditadoSegunComprobantes());
         assertThat(c.lineasPendientesEnLibro()).isZero();
         assertThat(c.lineasConDiferencia()).isZero();
-        // Lo que el libro mueve de verdad: sale 10000,00 y vuelven 10177,53.
-        assertThat(libro.total(cuenta)).isEqualByComparingTo("20177.53");
-        assertThat(r.totales().impuesto()).isEqualByComparingTo("19.73");
-        assertThat(r.totales().interes().subtract(r.totales().impuesto())).isEqualByComparingTo("177.53");
+        assertThat(libro.total(cuenta)).isEqualByComparingTo("20000.00");
     }
 
     @Test

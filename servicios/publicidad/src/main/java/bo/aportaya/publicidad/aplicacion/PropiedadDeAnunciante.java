@@ -28,8 +28,13 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class PropiedadDeAnunciante {
 
-    /** El permiso que identifica a backoffice (alta y verificacion de anunciantes) frente al usuario anunciante. */
+    /**
+     * Los permisos que identifican a backoffice frente al usuario anunciante. {@code PUBLICIDAD_ADMINISTRAR} opera la
+     * publicidad de cualquiera, pero no da de alta anunciantes ni socios.
+     */
     public static final String PERMISO_DE_BACKOFFICE = "PUBLICIDAD_ANUNCIANTES";
+
+    public static final String PERMISO_DE_ADMINISTRACION = "PUBLICIDAD_ADMINISTRAR";
 
     private final Datos datos;
     private final PropiedadRepositorio propiedad;
@@ -79,9 +84,13 @@ public class PropiedadDeAnunciante {
      * usuario anunciante no las opera; solo backoffice. Sin recurso del cual deducir un duenio, se deniega.
      */
     public void exigirBackoffice(Set<String> permisos) {
-        if (!permisos.contains(PERMISO_DE_BACKOFFICE)) {
+        if (!esBackoffice(permisos)) {
             throw new AccessDeniedException("operacion de backoffice");
         }
+    }
+
+    private static boolean esBackoffice(Set<String> permisos) {
+        return permisos.contains(PERMISO_DE_BACKOFFICE) || permisos.contains(PERMISO_DE_ADMINISTRACION);
     }
 
     private void exigir(
@@ -89,7 +98,7 @@ public class PropiedadDeAnunciante {
             ContextoSesion ctx,
             Set<String> permisos,
             BiFunction<DSLContext, UUID, Optional<UUID>> duenoDelRecurso) {
-        if (permisos.contains(PERMISO_DE_BACKOFFICE)) {
+        if (esBackoffice(permisos)) {
             return;
         }
         // La pregunta «de quien es esto» se hace con el contexto de SISTEMA: impresion_anuncio y clic_anuncio tienen

@@ -208,7 +208,7 @@ class CU65Test extends BaseDeCU65 {
                         new EntradaRetiro(
                                 participante,
                                 "lo saco yo",
-                                false,
+                                java.time.OffsetDateTime.now(),
                                 Dinero.de("500.00", BOB),
                                 Dinero.de("0.00", BOB),
                                 Dinero.de("0.00", BOB)),
