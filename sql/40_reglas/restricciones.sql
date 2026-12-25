@@ -610,9 +610,8 @@ GRANT EXECUTE ON FUNCTION aportes.fn_webhook_mantener_particiones(DATE, INT, INT
 -- R-TAR-23 · la clave es de quien cotiza: otra cuenta con la misma referencia y la misma clave tiene SU cotizacion, no
 -- recibe la ajena ni la traba. El indice anterior no miraba la cuenta.
 DROP INDEX IF EXISTS tarifas.uq_cotizacion_idem;
-CREATE UNIQUE INDEX IF NOT EXISTS uq_cotizacion_idem_por_cuenta ON cotizacion_comision (
-    COALESCE(cotizada_por, '00000000-0000-0000-0000-000000000000'::uuid),
-    referencia_id, clave_idempotencia);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cotizacion_idem_por_cuenta
+  ON cotizacion_comision (cotizada_por, referencia_id, clave_idempotencia) NULLS NOT DISTINCT;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_token_verificacion_idem ON token_verificacion (
     COALESCE(usuario_id, '00000000-0000-0000-0000-000000000000'::uuid),
     clave_idempotencia);

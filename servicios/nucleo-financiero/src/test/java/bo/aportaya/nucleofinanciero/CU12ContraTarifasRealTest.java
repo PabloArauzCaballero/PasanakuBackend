@@ -6,9 +6,12 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Callable;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -26,6 +29,10 @@ class CU12ContraTarifasRealTest extends BaseDeNegocioPorQr {
 
     private static final HttpClient HTTP = HttpClient.newHttpClient();
 
+    private final Set<String> clavesUsadas = ConcurrentHashMap.newKeySet();
+    private String tarifaDeCompra;
+    private String tarifaDeRetiro;
+
     @BeforeAll
     static void levantar() throws Exception {
         TarifasReal.levantar();
@@ -38,10 +45,12 @@ class CU12ContraTarifasRealTest extends BaseDeNegocioPorQr {
 
     @BeforeEach
     void reenviar() {
-        String compra = TarifasReal.tarifario(dslFixtura, "COMPRA_A_ALIADO", "0.05");
-        String retiro = TarifasReal.tarifario(dslFixtura, "RETIRO_ACREDITADO", "0.03");
+        tarifaDeCompra = TarifasReal.tarifario(dslFixtura, "COMPRA_A_ALIADO", "0.05");
+        tarifaDeRetiro = TarifasReal.tarifario(dslFixtura, "RETIRO_ACREDITADO", "0.03");
+        clavesUsadas.clear();
         otros.tarifasReal = (ruta, clave, cuerpo) -> {
-            String codigo = cuerpo.contains("RETIRO_ACREDITADO") ? retiro : compra;
+            clavesUsadas.add(String.valueOf(clave));
+            String codigo = cuerpo.contains("RETIRO_ACREDITADO") ? tarifaDeRetiro : tarifaDeCompra;
             var pedido = HttpRequest.newBuilder(URI.create(TarifasReal.url() + ruta))
                     .header("Authorization", "Bearer " + TarifasReal.token(persona, "PARTICIPANTE", "BILLETERA_OPERAR"))
                     .header("Content-Type", "application/json")
@@ -151,5 +160,69 @@ class CU12ContraTarifasRealTest extends BaseDeNegocioPorQr {
 
         assertThat(ordenes).containsOnly(ordenes.get(0));
         assertThat(saldos(billetera)).isEqualTo("900.00/100.00");
+    }
+
+    /** Otra cuenta le pide a tarifas, directo, un precio por Bs 1 con la referencia y la clave de la operacion legitima. */
+    private void plantar(String codigo, String hecho, String tipo, UUID referencia, UUID clave) throws Exception {
+        var pedido = HttpRequest.newBuilder(URI.create(TarifasReal.url() + "/comisiones/cotizaciones"))
+                .header(
+                        "Authorization",
+                        "Bearer " + TarifasReal.token(UUID.randomUUID(), "PARTICIPANTE", "BILLETERA_OPERAR"))
+                .header("Content-Type", "application/json")
+                .header("Idempotency-Key", clave.toString())
+                .POST(HttpRequest.BodyPublishers.ofString(
+                        """
+                        {"codigoTarifario":"%s","hechoGenerador":"%s","referenciaTipo":"%s","referenciaId":"%s",
+                         "montoBase":{"monto":"1.00","moneda":"BOB"}}"""
+                                .formatted(codigo, hecho, tipo, referencia)))
+                .build();
+        var r = HTTP.send(pedido, HttpResponse.BodyHandlers.ofString());
+        assertThat(r.statusCode()).as(r.body()).isEqualTo(201);
+    }
+
+    private static UUID v3(String texto) {
+        return UUID.nameUUIDFromBytes(texto.getBytes(StandardCharsets.UTF_8));
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · R-TAR-23: otra cuenta cotizo antes por Bs 1; pagar 120 por QR le deja 114 al negocio, no 119,95")
+    void cotizacionAjenaEnElQr() throws Exception {
+        String contenido = qr("120.00");
+        UUID clave = UUID.randomUUID();
+        UUID pago = v3("pago-qr-negocio|" + persona + "|" + clave);
+        plantar(tarifaDeCompra, "COMPRA_A_ALIADO", "TRANSACCION_BILLETERA", pago, v3("comision:" + pago));
+
+        var pagado = pagar(persona, billetera, contenido, "120.00", clave);
+
+        assertThat(clavesUsadas).contains(v3("comision:" + pago).toString());
+        assertThat(pagado.estado()).as(pagado.crudo()).isEqualTo(201);
+        assertThat(saldos(cuentaDelNegocio())).isEqualTo("114.00/0.00");
+        System.out.println(
+                "E1 R-TAR-23 QR: plantada por 1.00; pago de 120.00 -> negocio " + saldos(cuentaDelNegocio()));
+    }
+
+    @Test
+    @DisplayName("rechaza · R-TAR-23: otra cuenta cotizo antes por Bs 1; retirar 100 cuesta 3 y deja 97, no 99,97")
+    void cotizacionAjenaEnElRetiro() throws Exception {
+        UUID clave = UUID.randomUUID();
+        var cien = EscenarioDeRetiro.bob("100.00");
+        UUID deTarifas = v3("cotizacion|RETIRO_ACREDITADO|" + billetera + "|" + cien + "|" + clave);
+        plantar(tarifaDeRetiro, "RETIRO_ACREDITADO", "ORDEN_RETIRO", billetera, deTarifas);
+
+        var vista = enviar(
+                persona,
+                "/billetera/cotizaciones",
+                clave,
+                """
+                {"operacion":"RETIRO","cuentaBilleteraId":"%s","monto":{"monto":"100.00","moneda":"BOB"}}"""
+                        .formatted(billetera));
+
+        assertThat(clavesUsadas).contains(deTarifas.toString());
+        assertThat(vista.estado()).as(vista.crudo()).isEqualTo(200);
+        assertThat(vista.json().at("/costoTotal/monto").asText()).isEqualTo("3.00");
+        assertThat(vista.json().at("/neto/monto").asText()).isEqualTo("97.00");
+        System.out.println("E1 R-TAR-23 retiro: plantada por 1.00; retiro de 100.00 -> neto "
+                + vista.json().at("/neto/monto").asText());
     }
 }

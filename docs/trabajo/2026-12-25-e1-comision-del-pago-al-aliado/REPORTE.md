@@ -1,9 +1,9 @@
-> **AVANCE: 12 / 12 — 100,0 %.**
+> **AVANCE: 13 / 13 — 100,0 %.**
 
 # Reporte — Lo que tarifas rechazaba: el negocio cobra su venta y la cuota emite su QR
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e1-dinero-servidor-20261225-h5`
-- Peldaño de evidencia alcanzado: `TESTED`. Cada consumidor se probó contra la `tarifas` real, como proceso aparte. E4 recorrió la compra con cinco servicios reales sobre `b029a5846`, un commit anterior a la corrección de R1.
+- Peldaño de evidencia alcanzado: `TESTED`. Cada consumidor se probó contra la `tarifas` real, como proceso aparte. E4 y T2 recorrieron la compra con servicios reales sobre `b029a5846`, un commit anterior a la corrección de R1.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -16,6 +16,7 @@
 | H1.S2.M1 | Fallo reproducido: con `aportes` y `tarifas` reales no se podía emitir ninguna orden de cobro de cuota | `:servicios:aportes:integrationTest --tests '*CU21ContraTarifasReal*'` | FAIL antes del arreglo · `evidencia/pruebas.txt` |
 | H1.S2.M2 | La orden se emite con su comisión; repetirla o tocar seis veces a la vez da la misma orden y una sola cotización | idem | PASS · `evidencia/pruebas.txt` |
 | H1.S2.M3 | La cotización es de la cuenta que la pide: la de otra, con la misma referencia y clave, no cambia ni traba la comisión (R-TAR-23) | `--tests '*ContraTarifasReal*' --tests '*CU30*'` | PASS · `evidencia/pruebas.txt` |
+| H1.S2.M5 | Nadie acepta la cotización de otra cuenta. Las semillas de dev y de volumen se siembran dos veces en una base nueva y la segunda no inserta nada | `--tests '*CU30CotizacionAjena*'`, `sembrar_dev.sql`, `sembrar_volumen.sql` | PASS · `evidencia/pruebas.txt` |
 | H1.S2.M4 | Una cotización vencida sin orden emitida no traba esa clave | `--tests '*CU21CotizacionVencida*'` | PASS · `evidencia/pruebas.txt` |
 | H1.S3.M2 | PR #991 abierto; R1 encontró un P1 y un P2, corregidos | — | Falta su nueva revisión |
 | H1.S3.M3 | Recorrido real de E4, con identidad, publicidad, nucleo, tarifas y conversaciones: compra de 45,00 = 43,50 del comercio + 1,50 de comisión; con `tarifas` apagado, se paga sola al volver; una en `PAGO_FALLIDO` se paga sola con el trabajo de E3 | Informe de E4 a esta sesión | PASS sobre `b029a5846` |
@@ -56,7 +57,7 @@ No se perdió nada: el saldo de la persona sigue retenido y marcado, sin vencer.
 `evidencia/pruebas.txt`. Artifact de capturas: ninguno, sin cambio visual.
 
 ## No cubierto
-- Los servicios corriendo juntos con el commit final: E4 recorrió el anterior. La emisión del QR de la cuota no se recorrió con todos juntos. La identidad de las pruebas contra `tarifas` real es un doble: los tokens los firma la prueba.
+- Los servicios corriendo juntos con el commit final: E4 recorrió el anterior. T2 pagó tres cuotas de punta a punta, sin comisión. La identidad de las pruebas contra `tarifas` real es un doble: los tokens los firma la prueba.
 - El pago del QR de la cuota por un proveedor real.
 - El servidor de TEST: no se tocó.
 
@@ -66,6 +67,8 @@ No se perdió nada: el saldo de la persona sigue retenido y marcado, sin vencer.
 - La orquestadora pidió que las compras trabadas se completen solas. Eso vive en `publicidad`, ajena a esta sesión: lo hace E3 con el diseño que le pasé.
 
 ## Riesgos residuales
+- **Nombres que no coinciden** (lo halló T2): `nucleo-financiero` cotiza `RETIRO_ACREDITADO` y `RECARGA`; el catálogo de `tarifas` tiene `RETIRO_EJECUTADO` y `RECARGA_ACREDITADA`, y `COMPRA_A_ALIADO` no existe ahí. Hoy es gratuito y no se pierde nada, pero cuando se les ponga precio no se cobraría, porque «sin concepto» se lee como gratis. Queda para el PR siguiente.
+- Una compra cuya comisión resultó inválida (AP-CU13-06, por una tarifa mal cargada) no se retoma sola al corregir la tarifa: a decidir con E3.
 - Si `tarifas` se cae justo después de cotizar y antes de guardar su respuesta, esa clave queda «en proceso» hasta 24 horas y ese pago espera. No se paga dos veces ni se pierde: sale en un reintento posterior.
 
 ## Decisiones y ambigüedades

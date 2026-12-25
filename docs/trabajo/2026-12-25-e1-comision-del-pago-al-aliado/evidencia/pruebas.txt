@@ -47,12 +47,32 @@ IDEMPOTENCIA | trabada, 8 reintentos juntos con claves distintas -> 1 asiento
 R-TAR-23 | plantada por Bs 1,00; compra de 120,00 paga comision=6.00 aliado=114.00
 R-TAR-23 | plantada por Bs 1,00; orden de 500,00 lleva comision=12.50
 
-# Esquema (regla 97.7), en una base descartable PostgreSQL 16
-base desde cero con el SQL de dev: rc=0, indice uq_cotizacion_idem
-encima, el SQL de esta rama: rc=0; segunda corrida: rc=0
-indice unico: uq_cotizacion_idem_por_cuenta (COALESCE(cotizada_por, 0...0), referencia_id, clave_idempotencia)
-columnas nuevas: cotizada_por uuid NULL, huella_pedido char(64) NULL
-deriva con el codigo: las pruebas de integracion arman la base desde cero con este SQL y escriben y leen las dos columnas
+# Esquema y semillas (regla 97.7), PostgreSQL 16 descartable
+# Base nueva, con el SQL de esta rama
+aplicar.sql rc=0 · filas en toda la base: 0
+sembrar.sql rc=0 · filas en toda la base: 1314
+sembrar.sql rc=0 · filas en toda la base: 1314
+sembrar_dev.sql rc=0 · filas en toda la base: 2093
+sembrar_dev.sql rc=0 · filas en toda la base: 2093
+sembrar_volumen.sql rc=0 · filas en toda la base: 8528
+sembrar_volumen.sql rc=0 · filas en toda la base: 8528
+prueba_humo.sql rc=0 · lineas FALLA: 0
+cotizaciones sembradas: 13
+
+# Base con el SQL y las semillas de dev, y encima esta rama
+aplicar.sql dos veces, sembrar.sql y sembrar_dev.sql dos veces: rc=0; la cotizacion que ya estaba sigue siendo 1
+CREATE UNIQUE INDEX uq_cotizacion_idem_por_cuenta ON tarifas.cotizacion_comision USING btree (cotizada_por, referencia_id, clave_idempotencia) NULLS NOT DISTINCT
+
+# Ultima corrida de tarifas, con la aceptacion por cuenta
+$ ./gradlew :servicios:tarifas:{check,testBarrido,webTest,integrationTest,jacocoTestCoverageVerification}
+BUILD SUCCESSFUL
+tarifas/build/test-results/test -> 83 pruebas, 0 fallas, 0 omitidas
+tarifas/build/test-results/webTest -> 107 pruebas, 0 fallas, 0 omitidas
+tarifas/build/test-results/testBarrido -> 2 pruebas, 0 fallas, 0 omitidas
+  CU30CompraAAliadoRolRealTest: 6 pruebas, 0 fallas
+  CU30CotizacionAjenaTest: 2 pruebas, 0 fallas
+  CU30Test: 8 pruebas, 0 fallas
+tarifas/build/test-results/integrationTest -> 223 pruebas, 0 fallas, 0 omitidas
 
 # Verificadores
 $ python3 scripts/verificar_boveda.py
