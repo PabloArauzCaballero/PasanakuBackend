@@ -68187,7 +68187,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Saldo de una cuenta de billetera",
-    "explicacionNegocio": "El saldo NO se guarda: se deriva del libro. Esta operacion existe en el borrador porque los trece servicios necesitan saber que la forma del saldo es Dinero, no un number.",
+    "explicacionNegocio": "El saldo NO se guarda: se deriva del libro. Esta operacion existe en el borrador porque los trece servicios necesitan saber que la forma del saldo es Dinero, no un number. Con `soloLibro=true` contesta solo lo que dice el libro y OMITE `comprometidoEnPozos` y `gastable`: es lo que pregunta quien va a cobrar (3.24.0).",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `consultarSaldo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",
@@ -68229,6 +68229,13 @@
           "requerido": true,
           "validacion": "Ubicación: path",
           "descripcion": "Parámetro cuentaId"
+        },
+        {
+          "nombre": "soloLibro",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "No pregunta a grupos ni a aportes. Sin el, el servicio hace una llamada por cada grupo de la persona."
         }
       ]
     },
@@ -68287,7 +68294,8 @@
       ]
     },
     "payloadEjemplo": {
-      "cuentaId": "ejemplo-uuid"
+      "cuentaId": "ejemplo-uuid",
+      "soloLibro": "1"
     },
     "payloadRespuesta": {
       "cuentaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",

@@ -106,9 +106,17 @@
               "value": "{{cuentaId}}",
               "description": "Identificador; se encadena desde una peticion anterior."
             }
+          ],
+          "query": [
+            {
+              "key": "soloLibro",
+              "value": "True",
+              "description": "No pregunta a grupos ni a aportes. Sin el, el servicio hace una llamada por cada grupo de la persona.",
+              "disabled": true
+            }
           ]
         },
-        "description": "## Saldo de una cuenta de billetera\n\nEl saldo NO se guarda: se deriva del libro. Esta operacion existe en el borrador porque los trece servicios necesitan saber que la forma del saldo es Dinero, no un number.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `consultarSaldo` |\n| **Ruta** | `GET /api/v1/billetera/{cuentaId}/saldo` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Saldo de una cuenta de billetera\n\nEl saldo NO se guarda: se deriva del libro. Esta operacion existe en el borrador porque los trece servicios necesitan saber que la forma del saldo es Dinero, no un number. Con `soloLibro=true` contesta solo lo que dice el libro y OMITE `comprometidoEnPozos` y `gastable`: es lo que pregunta quien va a cobrar (3.24.0).\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `consultarSaldo` |\n| **Ruta** | `GET /api/v1/billetera/{cuentaId}/saldo` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

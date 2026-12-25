@@ -313,6 +313,14 @@
                   "value": "{{cuentaId}}",
                   "description": "Identificador; se encadena desde una peticion anterior."
                 }
+              ],
+              "query": [
+                {
+                  "key": "soloLibro",
+                  "value": "True",
+                  "description": "No pregunta a grupos ni a aportes. Sin el, el servicio hace una llamada por cada grupo de la persona.",
+                  "disabled": false
+                }
               ]
             }
           },
@@ -398,6 +406,14 @@
                   "key": "cuentaId",
                   "value": "{{cuentaId}}",
                   "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ],
+              "query": [
+                {
+                  "key": "soloLibro",
+                  "value": "True",
+                  "description": "No pregunta a grupos ni a aportes. Sin el, el servicio hace una llamada por cada grupo de la persona.",
+                  "disabled": false
                 }
               ]
             }
