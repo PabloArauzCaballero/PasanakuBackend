@@ -50,7 +50,7 @@ class CU09CambiarClaveRolRealTest extends BaseDeCuentaDeOperador {
                         Reloj.delSistema()),
                 datos,
                 new UsuarioRepositorio(),
-                new BitacoraDeCuenta(outbox),
+                new BitacoraDeCuenta(Avisos.deIdentidad()),
                 Reloj.delSistema(),
                 10,
                 5);
