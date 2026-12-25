@@ -43,9 +43,10 @@ for (const v of VIEWPORTS) {
       await expect(page.locator('.desplazable').getByText('relaciones institucionales')).toBeVisible()
       await expect(page.locator('.desviacion.sobre')).toHaveCount(1)
       await expect(page.locator('.desviacion.sobre')).toContainText('0,01')
-      // En tablet las siete columnas no entran (P3 conocido): la tabla se desplaza dentro de su marco y se llega a la última.
+      // El último dato de cada fila se ve sin desplazar la tabla, en los tres anchos.
       const marco = page.locator('.desplazable')
-      if (v.nombre !== 'tablet') expect(await marco.evaluate((m) => m.scrollWidth - m.clientWidth), 'los importes entran en la tabla').toBeLessThanOrEqual(0)
+      expect(await marco.evaluate((m) => m.scrollWidth - m.clientWidth), 'los importes entran en la tabla').toBeLessThanOrEqual(0)
+      await expect(marco.getByText('Gastos del ejercicio 2026 · octubre 2026')).toHaveCount(PARTIDAS.length)
       await foto(page, 'datos')
       const ultima = marco.getByText('Borrador', { exact: true })
       await ultima.scrollIntoViewIfNeeded()
