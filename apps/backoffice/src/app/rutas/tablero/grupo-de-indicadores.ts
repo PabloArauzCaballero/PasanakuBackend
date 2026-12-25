@@ -79,7 +79,7 @@ export class GrupoDeIndicadores {
   readonly tarjetas = input.required<readonly Tarjeta[]>()
   private readonly sesion = inject(Sesion)
   protected readonly seDibuja = seDibuja
-  protected readonly TONO = { falta: 'error', sobra: 'aviso', cuadra: 'ok' } as const
+  protected readonly TONO = { falta: 'error', sobra: 'aviso', negativo: 'error', cuadra: 'ok' } as const
   protected readonly icono = computed(() => ICONO_DE_GRUPO[this.nombre()] ?? 'grafico')
 
   /** Solo si esta sesión puede abrirla: ver el número no da permiso para ver el detalle. */

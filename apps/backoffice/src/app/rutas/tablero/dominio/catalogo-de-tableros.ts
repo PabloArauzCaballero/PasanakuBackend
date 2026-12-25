@@ -20,7 +20,13 @@ export const ICONO_DE_GRUPO: Readonly<Record<string, NombreDeIcono>> = {
 }
 
 /** Lo que cada tablero espera ver, en su orden. Un código que no llegó se muestra «sin datos», nunca como cero. */
-export type Esperado = { codigo: string; nombre: string; grupo: string }
+export type Esperado = {
+  codigo: string
+  nombre: string
+  grupo: string
+  /** Un problema que solo ocupa lugar cuando existe: en cero o sin datos no se dibuja. */
+  soloSiHay?: true
+}
 
 export const ESPERADOS_FINANCIERO: readonly Esperado[] = [
   { codigo: 'DINERO_DE_CLIENTES', nombre: 'Dinero de clientes', grupo: 'Dinero de clientes' },
@@ -30,6 +36,11 @@ export const ESPERADOS_FINANCIERO: readonly Esperado[] = [
   { codigo: 'DINERO_DE_NEGOCIOS', nombre: 'Dinero de negocios', grupo: 'Dinero de clientes' },
   { codigo: 'COMISIONES_RETENIDAS', nombre: 'Comisiones e impuestos retenidos', grupo: 'Dinero de clientes' },
   { codigo: 'DEUDA_AL_FONDO', nombre: 'Lo que los morosos le deben al fondo', grupo: 'Dinero de clientes' },
+  { codigo: 'NEGATIVO_PERSONAS', nombre: 'Personas, en negativo', grupo: 'Dinero de clientes', soloSiHay: true },
+  { codigo: 'NEGATIVO_GRUPOS', nombre: 'Grupos, en negativo', grupo: 'Dinero de clientes', soloSiHay: true },
+  { codigo: 'NEGATIVO_FONDO', nombre: 'Fondo de garantía, en negativo', grupo: 'Dinero de clientes', soloSiHay: true },
+  { codigo: 'NEGATIVO_SIN_IDENTIFICAR', nombre: 'Dinero sin identificar, en negativo', grupo: 'Dinero de clientes', soloSiHay: true },
+  { codigo: 'NEGATIVO_NEGOCIOS', nombre: 'Negocios, en negativo', grupo: 'Dinero de clientes', soloSiHay: true },
   { codigo: 'COBERTURA_DE_CUSTODIA', nombre: 'Cobertura con lo ya en custodia', grupo: 'Dinero de clientes' },
   { codigo: 'DIFERENCIA_DE_CUSTODIA', nombre: 'Sin explicar, con lo ya en custodia', grupo: 'Dinero de clientes' },
   { codigo: 'COBERTURA_CON_LO_EN_CAMINO', nombre: 'Cobertura contando lo que está en camino', grupo: 'Dinero de clientes' },

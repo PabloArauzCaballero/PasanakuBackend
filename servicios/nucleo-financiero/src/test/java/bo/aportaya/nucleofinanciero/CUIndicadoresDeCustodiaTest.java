@@ -133,6 +133,49 @@ class CUIndicadoresDeCustodiaTest extends BaseDeIndicadoresDeTesoreria {
         });
     }
 
+    @Test
+    @DisplayName("cuadre: el fondo de garantía en negativo no tapa lo que les falta a las personas")
+    void unNegativoNoCompensa() {
+        transaccion.executeWithoutResult(t -> {
+            t.setRollbackOnly();
+            asiento("1892-05-01", "1.1.01", "2.1.01", "1000.00", null);
+            asiento("1892-05-02", "2.1.01", "1.1.01", "0.01", null);
+            assertThat(contandoElCamino("1892-05-02")).isEqualByComparingTo("0");
+
+            asiento("1892-05-03", "2.1.03", "1.1.01", "0.01", null);
+            var c = calcular("1892-05-03");
+            assertThat(valor(c, "DIFERENCIA_CON_LO_EN_CAMINO"))
+                    .as("se deben 999,99 y hay 999,98")
+                    .isEqualByComparingTo("-0.01");
+            assertThat(valor(c, "DINERO_DE_CLIENTES")).isEqualByComparingTo("999.99");
+            assertThat(valor(c, "NEGATIVO_FONDO")).as("cuál y por cuánto").isEqualByComparingTo("-0.01");
+            assertThat(valor(c, "NEGATIVO_PERSONAS")).isEqualByComparingTo("0");
+        });
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre: con custodia de sobra no falta plata, pero el negativo se ve; la custodia en negativo empeora el faltante")
+    void elNegativoSeVeAunqueNoFalte() {
+        transaccion.executeWithoutResult(t -> {
+            t.setRollbackOnly();
+            asiento("1892-06-01", "1.1.01", "2.1.01", "100.00", null);
+            asiento("1892-06-02", "2.1.03", "2.1.02", "30.00", null);
+            crearSiFalta(new FixturaDeNucleoFinanciero(dsl), "3.9.99", "PATRIMONIO", "ACREEDORA");
+            asiento("1892-06-03", "1.1.01", "3.9.99", "50.00", null);
+            var c = calcular("1892-06-03");
+            assertThat(valor(c, "DIFERENCIA_CON_LO_EN_CAMINO"))
+                    .as("se deben 130 y hay 150")
+                    .isEqualByComparingTo("20.00");
+            assertThat(valor(c, "NEGATIVO_FONDO")).isEqualByComparingTo("-30.00");
+
+            asiento("1892-06-04", "3.9.99", "1.1.01", "160.00", null);
+            assertThat(contandoElCamino("1892-06-04"))
+                    .as("la custodia queda en -10 y se deben 130")
+                    .isEqualByComparingTo("-140.00");
+        });
+    }
+
     private BigDecimal contandoElCamino(String dia) {
         return valor(calcular(dia), "DIFERENCIA_CON_LO_EN_CAMINO");
     }

@@ -67,6 +67,7 @@ export const textosTablero = {
     diferencia: {
       falta: { titulo: 'Falta plata', explicacion: 'Hay menos de lo que tendría que haber.' },
       sobra: { titulo: 'Sobra plata', explicacion: 'Hay que explicarla: puede tapar un faltante del mismo tamaño.' },
+      negativo: { titulo: 'En negativo', explicacion: 'Salió de esta cuenta más de lo que tenía. No paga lo que se debe en otra.' },
       cuadra: { titulo: 'Cuadra', explicacion: 'Hay exactamente lo que tendría que haber.' },
     },
     suprimido: 'Oculto por privacidad',

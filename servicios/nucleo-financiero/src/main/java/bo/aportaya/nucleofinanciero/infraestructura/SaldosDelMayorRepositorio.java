@@ -40,6 +40,25 @@ public class SaldosDelMayorRepositorio {
     }
 
     /**
+     * Lo que se debe en esas cuentas, cada una por separado y nunca menos de cero: un fondo de garantia en negativo no paga lo que se
+     * les debe a las personas, y restarlo taparia un faltante.
+     */
+    public Saldo debido(DSLContext dsl, LocalDate dia, Moneda moneda, String... cuentas) {
+        Dinero total = Dinero.cero(moneda);
+        for (String cuenta : cuentas) {
+            Dinero saldo = al(dsl, dia, moneda, cuenta).monto();
+            total = saldo.monto().signum() > 0 ? total.mas(saldo) : total;
+        }
+        return new Saldo(total, al(dsl, dia, moneda, cuentas).asientos());
+    }
+
+    /** Por cuanto quedo en negativo esa cuenta; cero si no lo esta. */
+    public Saldo negativo(DSLContext dsl, LocalDate dia, Moneda moneda, String cuenta) {
+        Saldo s = al(dsl, dia, moneda, cuenta);
+        return s.monto().monto().signum() < 0 ? s : new Saldo(Dinero.cero(moneda), s.asientos());
+    }
+
+    /**
      * Lo que salio de la custodia hacia los beneficiarios en los asientos de entrega: el neto, sin ninguna deduccion. Un
      * contra-asiento resta el dia en que ocurre.
      */

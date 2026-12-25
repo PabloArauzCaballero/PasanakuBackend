@@ -64,6 +64,26 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
      */
     private static final String DEUDA_AL_FONDO = "1.2.02";
 
+    /**
+     * Cada cuenta ajena, por su nombre, para decir cual quedo en negativo: un fondo sobregirado se arregla distinto que un faltante en
+     * el banco.
+     */
+    private enum Ajena {
+        PERSONAS("2.1.01", "Personas, en negativo"),
+        GRUPOS("2.1.02", "Grupos, en negativo"),
+        FONDO("2.1.03", "Fondo de garantía, en negativo"),
+        SIN_IDENTIFICAR("2.1.04", "Dinero sin identificar, en negativo"),
+        NEGOCIOS("2.3.02", "Negocios, en negativo");
+
+        private final String cuenta;
+        private final String nombre;
+
+        Ajena(String cuenta, String nombre) {
+            this.cuenta = cuenta;
+            this.nombre = nombre;
+        }
+    }
+
     private final SaldosDelMayorRepositorio saldos;
     private final Reloj reloj;
 
@@ -77,13 +97,18 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
         LocalDate cierre = periodo.rango().fin();
         var calculados = new ArrayList<Calculado>();
         for (Moneda moneda : Moneda.values()) {
-            calculados.add(saldo(dsl, periodo, moneda, "DINERO_DE_CLIENTES", "Dinero de clientes", DE_CLIENTES));
+            calculados.add(soloLibro(
+                    "DINERO_DE_CLIENTES", "Dinero de clientes", saldos.debido(dsl, cierre, moneda, DE_CLIENTES)));
             calculados.add(saldo(dsl, periodo, moneda, "DINERO_EN_CUSTODIA", "Dinero en custodia", CUSTODIA));
             calculados.add(saldo(dsl, periodo, moneda, "DINERO_POR_LIQUIDAR", "Dinero por liquidar", POR_LIQUIDAR));
             calculados.add(saldo(dsl, periodo, moneda, "DINERO_DE_NEGOCIOS", "Dinero de negocios", NEGOCIOS));
             calculados.add(retenido(dsl, periodo, moneda));
             calculados.add(saldo(
                     dsl, periodo, moneda, "DEUDA_AL_FONDO", "Lo que los morosos le deben al fondo", DEUDA_AL_FONDO));
+            for (Ajena ajena : Ajena.values()) {
+                calculados.add(soloLibro(
+                        "NEGATIVO_" + ajena.name(), ajena.nombre, saldos.negativo(dsl, cierre, moneda, ajena.cuenta)));
+            }
             calculados.add(entregado(dsl, periodo, moneda));
             calculados.add(diferencia(
                     dsl, periodo, moneda, "DIFERENCIA_DE_CUSTODIA", "Sin explicar, con lo ya en custodia", CUSTODIA));
@@ -115,7 +140,10 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
 
     private Calculado saldo(
             DSLContext dsl, PeriodoDeTablero periodo, Moneda moneda, String codigo, String nombre, String... cuentas) {
-        Saldo s = saldos.al(dsl, periodo.rango().fin(), moneda, cuentas);
+        return soloLibro(codigo, nombre, saldos.al(dsl, periodo.rango().fin(), moneda, cuentas));
+    }
+
+    private static Calculado soloLibro(String codigo, String nombre, Saldo s) {
         return Calculado.reconstruible(
                         Indicador.publicar(
                                 new Definicion(codigo, Unidad.DINERO, 0, false),
@@ -146,14 +174,15 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
         var definicion = new Definicion(codigo, Unidad.RAZON, 0, false);
         LocalDate cierre = periodo.rango().fin();
         List<Moneda> conDeuda = Arrays.stream(Moneda.values())
-                .filter(m -> !saldos.al(dsl, cierre, m, AJENO).monto().esCero())
+                .filter(m -> !saldos.debido(dsl, cierre, m, AJENO).monto().esCero())
                 .toList();
         if (conDeuda.size() != 1) {
             Motivo motivo = conDeuda.isEmpty() ? Motivo.SIN_DATOS : Motivo.NO_IMPLEMENTADO;
-            return Calculado.reconstruible(Indicador.sinValor(definicion, motivo), nombre);
+            return Calculado.reconstruible(Indicador.sinValor(definicion, motivo), nombre)
+                    .soloParaElLibro();
         }
         Moneda moneda = conDeuda.getFirst();
-        Saldo deuda = saldos.al(dsl, cierre, moneda, AJENO);
+        Saldo deuda = saldos.debido(dsl, cierre, moneda, AJENO);
         BigDecimal hay = saldos.al(dsl, cierre, moneda, respaldo).monto().monto();
         return Calculado.reconstruible(
                         Indicador.publicar(
@@ -187,7 +216,7 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
             DSLContext dsl, PeriodoDeTablero periodo, Moneda moneda, String codigo, String nombre, String... respaldo) {
         LocalDate cierre = periodo.rango().fin();
         Saldo hay = saldos.al(dsl, cierre, moneda, respaldo);
-        Saldo deuda = saldos.al(dsl, cierre, moneda, AJENO);
+        Saldo deuda = saldos.debido(dsl, cierre, moneda, AJENO);
         Saldo retenido = retenidoAl(dsl, cierre, moneda);
         Saldo noEntro = saldos.al(dsl, cierre, moneda, DEUDA_AL_FONDO);
         return Calculado.reconstruible(

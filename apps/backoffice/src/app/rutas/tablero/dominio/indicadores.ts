@@ -3,6 +3,7 @@ import { inject, type Signal } from '@angular/core'
 import type { Indicador, SalidaTablero } from 'clientes/angular/auditoria'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { EMBUDO, type Esperado } from './catalogo-de-tableros'
+import { diferencia, variacion } from './con-signo'
 import { evolucion, PERIODOS_ANTERIORES, type Evolucion } from './evolucion'
 
 /**
@@ -61,26 +62,20 @@ export type Tarjeta = {
   evolucion?: Evolucion
   /** El dueño recalculó el período después de publicarlo. */
   corregido?: boolean
-  diferencia?: 'falta' | 'sobra' | 'cuadra'
+  diferencia?: 'falta' | 'sobra' | 'cuadra' | 'negativo'
 }
 
 export type MotivoOculto = `${NonNullable<IndicadorPublicado['motivoOculto']>}`
 export type MotivoSinValor = NonNullable<SalidaTablero['sinValor']>[number]['motivo']
 
 const MONEDAS = new Set(['BOB', 'USD'])
-const TIENEN_QUE_DAR_CERO = new Set(['DIFERENCIA_DE_CUSTODIA', 'DIFERENCIA_CON_LO_EN_CAMINO'])
-
-/** Que sobre tampoco está bien: por eso las dos se marcan. Se mira el texto, sin pasar por `number`. */
-function diferencia(i: IndicadorPublicado): Tarjeta['diferencia'] {
-  if (!TIENEN_QUE_DAR_CERO.has(i.codigo)) return undefined
-  return !/[1-9]/.test(i.valor!) ? 'cuadra' : i.valor!.startsWith('-') ? 'falta' : 'sobra'
-}
 
 export function tarjetas(salida: SalidaTablero | undefined, esperados: readonly Esperado[]): Tarjeta[] {
   const motivos = new Map((salida?.sinValor ?? []).map((s) => [s.codigo, s]))
   return esperados.flatMap((e) => {
     // Un importe trae una entrada por moneda: una tarjeta cada una, nunca una suma.
-    const suyos = (salida?.indicadores ?? []).filter((i) => i.codigo === e.codigo)
+    const suyos = (salida?.indicadores ?? []).filter((i) => i.codigo === e.codigo && (!e.soloSiHay || /[1-9]/.test(i.valor ?? '')))
+    if (!suyos.length && e.soloSiHay) return []
     if (!suyos.length) return [{ codigo: e.codigo, nombre: e.nombre, grupo: e.grupo, estado: 'sinDatos' as const, motivo: motivos.get(e.codigo)?.motivo, corregido: motivos.get(e.codigo)?.corregido || undefined }]
     return suyos.map((i) => tarjeta(i, e, salida!.periodo))
   })
@@ -98,6 +93,7 @@ function tarjeta(i: IndicadorPublicado, e: Esperado, periodo: string): Tarjeta {
       moneda: MONEDAS.has(i.unidad) ? i.unidad : undefined,
     }
   }
+  const suEvolucion = evolucion(i, periodo)
   const esDinero = MONEDAS.has(i.unidad)
   const exacto = esDinero ? montoExacto(i.valor) : undefined
   return {
@@ -110,9 +106,9 @@ function tarjeta(i: IndicadorPublicado, e: Esperado, periodo: string): Tarjeta {
     // (regla 91): se muestra como texto con la moneda al lado.
     moneda: exacto ? i.unidad : undefined,
     texto: exacto ? undefined : esDinero ? `${decimal(i.valor)} ${i.unidad}` : conUnidad(i.valor, i.unidad),
-    variacion: variacionEnPalabras(i.variacionPeriodoAnterior),
+    variacion: variacion(i, suEvolucion, periodo),
     casos: i.casos,
-    evolucion: evolucion(i, periodo),
+    evolucion: suEvolucion,
     corregido: i.corregido || undefined,
     diferencia: diferencia(i),
   }
@@ -133,8 +129,8 @@ export function montoExacto(valor: string): string | undefined {
 /** Un valor como se lee fuera de una tarjeta: «Bs 1.500,00», «USD 20,00», «23,33 %». */
 export function textoDelValor(valor: string, unidad: string): string {
   if (!MONEDAS.has(unidad)) return conUnidad(valor, unidad)
-  const [entero, centavos] = (montoExacto(valor) ?? valor).split('.')
-  return `${unidad === 'BOB' ? 'Bs' : unidad} ${decimal(entero!)}${centavos ? `,${centavos}` : ''}`
+  const [entero, centavos] = (montoExacto(valor) ?? valor).replace('-', '').split('.')
+  return `${valor.startsWith('-') ? '-' : ''}${unidad === 'BOB' ? 'Bs' : unidad} ${decimal(entero!)}${centavos ? `,${centavos}` : ''}`
 }
 
 /** Decimal con coma de Bolivia, sin pasar por `number` para no perder exactitud. */

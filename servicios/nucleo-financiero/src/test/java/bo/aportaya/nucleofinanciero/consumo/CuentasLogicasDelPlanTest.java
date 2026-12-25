@@ -66,6 +66,22 @@ class CuentasLogicasDelPlanTest {
         assertThat(defectos(configuracion, plan())).isEmpty();
     }
 
+    /**
+     * Una cuenta contable es de una sola moneda (R-CTB-10), y la custodia se controla por codigo: 1.1.01, 1.1.02 y las 2.x son de
+     * bolivianos. El dia que haya cuentas en dolares tendran otro codigo y ni el tablero (IndicadoresDeTesoreria) ni la alarma las
+     * miraran. Si esto falla, sumalas alla antes de tocar esta prueba.
+     */
+    @Test
+    @DisplayName("limite · ninguna cuenta del plan ni del mapeo es en dolares: el control de custodia no las veria")
+    void sinCuentasEnDolares() throws IOException {
+        assertThat(leer(RAIZ.resolve("sql/60_semillas/01-plan-de-cuentas.sql"))).doesNotContain("USD");
+        assertThat(MAPEO.matcher(leer(Path.of("src/main/resources/application.yml")))
+                        .results()
+                        .filter(m -> "USD".equals(m.group(2)))
+                        .map(m -> m.group(1) + " -> " + m.group(3)))
+                .isEmpty();
+    }
+
     @Test
     @DisplayName("invalido · un titulo y una cuenta inexistente se detectan")
     void detectaTituloEInexistente() throws IOException {

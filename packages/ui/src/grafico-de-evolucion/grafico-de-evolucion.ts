@@ -85,7 +85,7 @@ const ALTO = 40
     th, td { padding: var(--s1) var(--s2); border-bottom: var(--borde-fino) solid var(--border); text-align: left; font-weight: 400; color: var(--text); }
     thead th { color: var(--text-2); font-weight: 600; }
     td, thead th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-    .oculto { position: absolute; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .oculto { position: absolute; left: 0; max-width: 100%; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   `,
 })
 export class GraficoDeEvolucion {

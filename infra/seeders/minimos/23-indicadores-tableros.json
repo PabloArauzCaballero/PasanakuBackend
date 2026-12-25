@@ -574,6 +574,61 @@
           "vigente_desde": "2025-01-01T00:00:00-04:00"
         },
         {
+          "codigo": "NEGATIVO_PERSONAS",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "Saldo al cierre del período de la cuenta 2.1.01, solo si quedó en negativo; si no, cero",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "NEGATIVO_GRUPOS",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "Saldo al cierre del período de la cuenta 2.1.02, solo si quedó en negativo; si no, cero",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "NEGATIVO_FONDO",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "Saldo al cierre del período de la cuenta 2.1.03, solo si quedó en negativo; si no, cero",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "NEGATIVO_SIN_IDENTIFICAR",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "Saldo al cierre del período de la cuenta 2.1.04, solo si quedó en negativo; si no, cero",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "NEGATIVO_NEGOCIOS",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "Saldo al cierre del período de la cuenta 2.3.02, solo si quedó en negativo; si no, cero",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
           "codigo": "DEUDA_AL_FONDO",
           "version": "v1",
           "familia": "FINANZAS",
@@ -601,7 +656,7 @@
           "familia": "FINANZAS",
           "dueno_familia": "Tesorería",
           "sentido_meta": "MAYOR_ES_MEJOR",
-          "formula": "Lo que ya está en custodia (1.1.01) menos todo lo ajeno al cierre (2.1.01 a 2.1.04 y 2.3.02) y menos lo cobrado que sigue ahí (COMISIONES_RETENIDAS), más lo que los morosos le deben al fondo y no entró (DEUDA_AL_FONDO). Es lo que queda sin explicar: negativo falta; positivo sobra y hay que explicarlo, porque puede tapar un faltante",
+          "formula": "Lo que ya está en custodia (1.1.01) menos todo lo ajeno al cierre (2.1.01 a 2.1.04 y 2.3.02) y menos lo cobrado que sigue ahí (COMISIONES_RETENIDAS), más lo que los morosos le deben al fondo y no entró (DEUDA_AL_FONDO). Una cuenta ajena en negativo cuenta como cero. Es lo que queda sin explicar: negativo falta; positivo sobra y puede tapar un faltante",
           "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
           "minimo_casos": 5,
           "vigente_desde": "2025-01-01T00:00:00-04:00"
@@ -612,7 +667,7 @@
           "familia": "FINANZAS",
           "dueno_familia": "Tesorería",
           "sentido_meta": "MAYOR_ES_MEJOR",
-          "formula": "Lo que ya está en custodia más lo que va en camino (1.1.01 y 1.1.02) menos todo lo ajeno al cierre (2.1.01 a 2.1.04 y 2.3.02) y menos lo cobrado que sigue ahí (COMISIONES_RETENIDAS), más lo que los morosos le deben al fondo y no entró (DEUDA_AL_FONDO). Es lo que queda sin explicar: negativo falta; positivo sobra y hay que explicarlo, porque puede tapar un faltante",
+          "formula": "Lo que ya está en custodia más lo que va en camino (1.1.01 y 1.1.02) menos todo lo ajeno al cierre (2.1.01 a 2.1.04 y 2.3.02) y menos lo cobrado que sigue ahí (COMISIONES_RETENIDAS), más lo que los morosos le deben al fondo y no entró (DEUDA_AL_FONDO). Una cuenta ajena en negativo cuenta como cero. Es lo que queda sin explicar: negativo falta; positivo sobra y puede tapar un faltante",
           "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
           "minimo_casos": 5,
           "vigente_desde": "2025-01-01T00:00:00-04:00"
