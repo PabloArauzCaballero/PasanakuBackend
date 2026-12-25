@@ -47,7 +47,7 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
     }
 
     @Test
-    @DisplayName("feliz · la persona lee el motivo claro y los hechos escritos para ella, nunca las notas ni quien decidio")
+    @DisplayName("cuadre · la persona lee el motivo claro y los hechos escritos para ella, nunca las notas ni quien decidio")
     void leeLoSuyo() {
         UUID analista = persona();
         UUID ana = persona();
@@ -74,7 +74,7 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
     }
 
     @Test
-    @DisplayName("limite · con relacion con Cumplimiento, sin saberlo o sin clasificar, la persona lee exactamente lo mismo")
+    @DisplayName("cuadre · con relacion con Cumplimiento, sin saberlo o sin clasificar, la persona lee exactamente lo mismo")
     void losTresSeLeenIgual() {
         UUID analista = persona();
         UUID conRelacion = persona();
@@ -133,7 +133,7 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
     }
 
     @Test
-    @DisplayName("limite · una aclaracion no edita: suma un texto, reinicia el plazo y lo ya contestado no la responde")
+    @DisplayName("cuadre · una aclaracion no edita: suma un texto, reinicia el plazo y lo ya contestado no la responde")
     void unaAclaracionReiniciaElPlazo() {
         UUID analista = persona();
         UUID ana = persona();
@@ -162,7 +162,7 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
     }
 
     @Test
-    @DisplayName("idempotencia · escribir dos veces lo mismo deja un solo texto; otro distinto espera su turno")
+    @DisplayName("reintento · escribir dos veces lo mismo deja un solo texto; otro distinto espera su turno")
     void escribirDosVeces() {
         UUID analista = persona();
         UUID id = cautelar(analista, persona());
@@ -177,7 +177,7 @@ class CU134TextosParaLaPersonaTest extends EscenarioDeCU134 {
     }
 
     @Test
-    @DisplayName("limite · un expediente viejo, avisado sin textos, no se confirma hasta completarlo y avisar de nuevo")
+    @DisplayName("rechaza · un expediente viejo, avisado sin textos, no se confirma hasta completarlo y avisar de nuevo")
     void expedienteViejo() {
         UUID analista = persona();
         UUID ana = persona();
