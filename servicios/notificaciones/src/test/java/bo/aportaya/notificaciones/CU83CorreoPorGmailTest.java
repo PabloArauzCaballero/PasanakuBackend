@@ -3,42 +3,14 @@ package bo.aportaya.notificaciones;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote;
-import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.EntradaLote;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.SalidaLote;
-import bo.aportaya.notificaciones.aplicacion.RespaldoDeCanales;
-import bo.aportaya.notificaciones.infraestructura.EnvioRepositorio;
-import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.notificaciones.infraestructura.ProveedorRepositorio;
 import bo.aportaya.notificaciones.infraestructura.correo.ContenidoDelEnvio;
 import bo.aportaya.notificaciones.infraestructura.correo.CorreoPorGmail;
 import bo.aportaya.notificaciones.infraestructura.correo.EnrutadorDeCorreo;
-import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.ComoElServicio;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
-import java.io.IOException;
-import java.math.BigDecimal;
-import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
-import java.time.Clock;
-import java.time.Duration;
-import java.util.Base64;
-import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.CopyOnWriteArrayList;
-import org.jooq.SQLDialect;
-import org.jooq.impl.DSL;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 
 /**
  * L4 · CU-83 end to end with the REAL e-mail chain: a CORREO envio in {@code cola_envio} (real PostgreSQL), routed to
@@ -47,117 +19,7 @@ import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
  * credentials here). Correct, boundary (switch off; other channel) and invalid (Gmail down, then retried with the same
  * Message-ID). Synthetic data only.
  */
-class CU83CorreoPorGmailTest extends BaseDeNotificaciones {
-
-    private static final ObjectMapper JSON = new ObjectMapper();
-    private static final BigDecimal GRATIS = new BigDecimal("0.00");
-    private static final String DESTINO = "persona.sintetica@ejemplo.invalid";
-
-    private HttpServer gmailDoble;
-    private final List<String> mensajes = new CopyOnWriteArrayList<>();
-    private volatile int estadoDelEnvio = 200;
-
-    @BeforeEach
-    void levantarGmail() throws IOException {
-        adaptador.reiniciar();
-        gmailDoble = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        gmailDoble.createContext("/token", e -> responder(e, 200, "{\"access_token\":\"a\",\"expires_in\":3599}"));
-        gmailDoble.createContext("/gmail/v1/users/me/messages/send", e -> {
-            String raw = JSON.readTree(e.getRequestBody()).path("raw").asText();
-            mensajes.add(new String(Base64.getUrlDecoder().decode(raw), StandardCharsets.UTF_8));
-            responder(e, estadoDelEnvio, estadoDelEnvio == 200 ? "{\"id\":\"gmail-" + mensajes.size() + "\"}" : "{}");
-        });
-        gmailDoble.start();
-    }
-
-    @AfterEach
-    void bajar() {
-        gmailDoble.stop(0);
-        fixtura.limpiar();
-    }
-
-    /** A CU-83 wired like production: push is not involved, so the e-mail router sits right in front of the spy. */
-    private CU83DespacharLote lote(boolean correoHabilitado) {
-        var fuente = ComoElServicio.conRol("svc_notificaciones");
-        var gestor = new DataSourceTransactionManager(fuente);
-        var datos = new Datos(DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES));
-        String base = "http://127.0.0.1:" + gmailDoble.getAddress().getPort();
-        var gmail = new CorreoPorGmail(
-                base,
-                base + "/token",
-                "cliente",
-                "secreto",
-                "refresco",
-                "avisos@aportaya.example",
-                Duration.ofSeconds(1),
-                Clock.systemUTC());
-        var enrutador = new EnrutadorDeCorreo(adaptador, Optional.of(gmail), new ContenidoDelEnvio(datos, gestor));
-        var notificaciones = new NotificacionRepositorio();
-        return new CU83DespacharLote(
-                datos,
-                new EnvioRepositorio(),
-                new ProveedorRepositorio(correoHabilitado),
-                new Outbox("notificaciones"),
-                Reloj.delSistema(),
-                UMBRAL_DE_SALUD,
-                Duration.ofMinutes(60),
-                Duration.ofMinutes(2),
-                Duration.ofSeconds(2),
-                enrutador,
-                gestor,
-                new RespaldoDeCanales(notificaciones, despachoCU, Reloj.delSistema()));
-    }
-
-    /** An envio ready to go, with its queue row; the catalog row is seeded INACTIVE, as in the real catalog. */
-    private UUID envioEnCola(String canal, UUID proveedorId, String cuerpo) {
-        UUID evento = fixtura.evento(
-                "correo.prueba." + UUID.randomUUID().toString().substring(0, 8), "SEGURIDAD", true, "ALTA");
-        UUID version = fixtura.plantilla("PL-" + UUID.randomUUID().toString().substring(0, 6), evento, canal, cuerpo);
-        dslFixtura.execute(
-                "UPDATE notificaciones.version_plantilla SET asunto = 'Aviso de AportaYa — seguridad' WHERE id = ?",
-                version);
-        UUID notificacion = UUID.randomUUID();
-        dslFixtura.execute(
-                """
-                INSERT INTO notificaciones.notificacion
-                    (id, usuario_id, evento_id, prioridad, contexto, clave_deduplicacion, estado,
-                     programada_para, creada_en, correlation_id)
-                VALUES (?, ?, ?, 'ALTA', '{}'::jsonb, ?, 'EN_COLA', now(), now(), gen_random_uuid())
-                """,
-                notificacion,
-                fixtura.usuario(),
-                evento,
-                "dedupe-" + notificacion);
-        UUID envio = UUID.randomUUID();
-        dslFixtura.execute(
-                """
-                INSERT INTO notificaciones.envio_notificacion
-                    (id, notificacion_id, proveedor_id, version_plantilla_id, canal, destinatario,
-                     clave_idempotencia, encolado_en, contenido_enviado, estado, orden, intentos,
-                     max_intentos, costo, moneda)
-                VALUES (?, ?, ?, ?, ?, ?, ?, now(), ?, 'PENDIENTE', 1, 0, 3, 0.00, 'BOB')
-                """,
-                envio,
-                notificacion,
-                proveedorId,
-                version,
-                canal,
-                "CORREO".equals(canal) ? DESTINO : "app:destino",
-                "idem-" + envio,
-                cuerpo);
-        dslFixtura.execute(
-                """
-                INSERT INTO notificaciones.cola_envio (id, envio_id, particion, disponible_en, intentos)
-                VALUES (gen_random_uuid(), ?, 'OBLIGATORIO', now() - interval '1 minute', 0)
-                """,
-                envio);
-        return envio;
-    }
-
-    private SalidaLote despachar(CU83DespacharLote lote) {
-        ContextoSesion ctx = contexto();
-        return lote.ejecutar(new EntradaLote("OBLIGATORIO", 10), ctx);
-    }
+class CU83CorreoPorGmailTest extends BaseDeCorreoPorGmail {
 
     @Test
     @DisplayName(
@@ -242,31 +104,5 @@ class CU83CorreoPorGmailTest extends BaseDeNotificaciones {
 
         assertThat(mensajes).hasSize(2);
         assertThat(idDelMensaje(mensajes.get(0))).isEqualTo(idDelMensaje(mensajes.get(1)));
-    }
-
-    private static String asunto(String mime) {
-        String linea =
-                mime.lines().filter(l -> l.startsWith("Subject: ")).findFirst().orElseThrow();
-        String b64 = linea.substring("Subject: =?UTF-8?B?".length(), linea.length() - 2);
-        return new String(Base64.getDecoder().decode(b64), StandardCharsets.UTF_8);
-    }
-
-    private static String cuerpo(String mime) {
-        return new String(
-                Base64.getMimeDecoder().decode(mime.substring(mime.indexOf("\r\n\r\n") + 4)), StandardCharsets.UTF_8);
-    }
-
-    private static String idDelMensaje(String mime) {
-        return mime.lines()
-                .filter(l -> l.startsWith("Message-ID: "))
-                .findFirst()
-                .orElseThrow();
-    }
-
-    private static void responder(HttpExchange e, int estado, String cuerpo) throws IOException {
-        byte[] b = cuerpo.getBytes(StandardCharsets.UTF_8);
-        e.sendResponseHeaders(estado, b.length);
-        e.getResponseBody().write(b);
-        e.close();
     }
 }

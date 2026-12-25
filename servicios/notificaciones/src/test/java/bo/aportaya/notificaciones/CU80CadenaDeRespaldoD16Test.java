@@ -121,10 +121,32 @@ class CU80CadenaDeRespaldoD16Test extends BaseDeAvisosConsultados {
         assertThat(canalDeLaBandeja(u)).isEqualTo("IN_APP");
     }
 
+    /** Por correo sale solo lo obligatorio (PrioridadDelCorreo): estas pruebas miran la cadena, no esa regla. */
+    private void obligatorio() {
+        dslFixtura.execute(
+                "UPDATE notificaciones.evento_notificable SET es_obligatorio = true WHERE tipo = 'GRUPO_COMPLETO'");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un integrante sin push y con CORREO verificado · Cuando llega GRUPO_COMPLETO, que no es obligatorio · Entonces queda en la app y no gasta un correo")
+    void loNoObligatorioNoVaPorCorreo() {
+        UUID u = fixtura.usuario();
+        UUID p = UUID.randomUUID();
+        correoVerificado(u);
+        proveedoresActivos();
+
+        assertThat(iniciar(UUID.randomUUID(), grupoDeUno(u, p), p)).isEqualTo(Resultado.AVISADO);
+
+        assertThat(externos(u)).isEmpty();
+        assertThat(filasDeBandeja(u)).isEqualTo(1);
+    }
+
     @Test
     @DisplayName(
             "Dado un integrante SIN push verificado y con CORREO verificado · Cuando llega GRUPO_COMPLETO · Entonces el hecho cae al siguiente de la cadena y sale por CORREO (un solo externo)")
     void sinPushCaeAlCorreo() {
+        obligatorio();
         UUID u = fixtura.usuario();
         UUID p = UUID.randomUUID();
         correoVerificado(u);
@@ -141,6 +163,7 @@ class CU80CadenaDeRespaldoD16Test extends BaseDeAvisosConsultados {
     @DisplayName(
             "Dado un GRUPO_COMPLETO que salió por PUSH con el CORREO de respaldo · Cuando el envío PUSH va a la cola muerta · Entonces sale el CORREO y la bandeja sigue con UNA fila")
     void elPushFallidoCaeAlCorreo() {
+        obligatorio();
         UUID u = fixtura.usuario();
         UUID p = UUID.randomUUID();
         correoVerificado(u);
