@@ -1,15 +1,15 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 18:42 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 18:43 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 37 |
 | 2. Aprobada, esperando CI y fusión | 25 |
-| 3. Todavía sin aprobar | 42: 33 en revisión, 0 en trabajo y 9 esperando al usuario |
+| 3. Todavía sin aprobar | 43: 33 en revisión, 1 en trabajo y 9 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 11 |
-| **Total** | **115** |
+| **Total** | **116** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -136,7 +136,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 
 **En trabajo** (no encontré su PR; le pregunté a cada dueña):
 
-
+- **194** · Tope único de duración en el servidor para cada salida de dinero (TEST); consultar y cerrar una operación por su clave, con respuesta exacta (PRODUCCIÓN)
 
 ## 4. Se cierran en el servidor o en la pasada final
 

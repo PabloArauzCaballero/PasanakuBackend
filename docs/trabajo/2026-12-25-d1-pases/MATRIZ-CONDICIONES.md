@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 197: 1 cerrada, 25 preparadas, 171 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 198: 1 cerrada, 25 preparadas, 172 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -206,6 +206,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 191 | Las búsquedas de personas y la ubicación en el catálogo viajan en el cuerpo, nunca en la dirección ni en los registros de acceso | Abierta | Los registros de los tres sitios y de Kong: `claude/d1-pases-20261225-h25` (fcdcf09bd), probado; R4 aprobó 046165af9 y falta que confirme lo agregado; entra en TEST. La ubicación queda cubierta con esto: la app ya la redondea a cerca de 1 km (E4, por mensaje). Las búsquedas de personas, E17 y E13 | E17, E13, D1 | Producción |
 | 192 | La app dice «Tu turno está en proceso» cuando el cobro se atrasa, exista o no la entrega, sin motivo interno | Abierta | No lo reproduje | E4 | Producción |
 | 193 | Un pago a proveedor cargado con un dato equivocado se corrige entre dos personas, sin perder rastro ni duplicar el comprobante; requisito para encender esos pagos | Abierta | No lo reproduje | E14 | Producción |
+| 194 | Tope único de duración en el servidor para cada salida de dinero (TEST); consultar y cerrar una operación por su clave, con respuesta exacta (PRODUCCIÓN) | Abierta | No lo reproduje. En el pase a TEST alcanza con el tope | E1, con E2, E3 y E9 | TEST y producción |
 
 ## Fuera de la lista, y también frena
 
