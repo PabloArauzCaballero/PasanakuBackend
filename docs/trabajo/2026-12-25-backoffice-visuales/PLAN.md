@@ -40,21 +40,21 @@
 **CA:** Dado un operador en Sistemas, cuando abre Despliegues, Roles internos o el detalle de un usuario interno,
 entonces cada bloque tiene la misma cabecera de sección que el resto del backoffice, con su `aria-labelledby` intacto.
 **DoD:** typecheck 0 · specs de las pantallas tocadas en verde · `verificar_frontend.py backoffice` OK · capturas.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Migración visual (equivale a cierre-backoffice H2.S1.M2)
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Historial de despliegues con `ap-cabecera-de-seccion` | `h2#titulo-historial` sale de la primitiva | `ng test` del spec de despliegues | TODO |
-| H1.S1.M2 | Panel de solicitudes de rol con la primitiva | `h2#titulo-solicitudes` sale de la primitiva | `ng test` de roles-internos | TODO |
-| H1.S1.M3 | Detalle de usuario interno: dos secciones con la primitiva | `#titulo-roles`, `#titulo-permisos` vía primitiva | `ng test` de usuarios-internos | TODO |
-| H1.S1.M4 | Regresión del frontend + verificador | suite y verificador verdes | `ng test` + `verificar_frontend.py backoffice` | TODO |
+| H1.S1.M1 | Historial de despliegues con `ap-cabecera-de-seccion` | `h2#titulo-historial` sale de la primitiva | `ng test` del spec de despliegues | HECHO |
+| H1.S1.M2 | Panel de solicitudes de rol con la primitiva | `h2#titulo-solicitudes` sale de la primitiva | `ng test` de roles-internos | HECHO |
+| H1.S1.M3 | Detalle de usuario interno: dos secciones con la primitiva | `#titulo-roles`, `#titulo-permisos` vía primitiva | `ng test` de usuarios-internos | HECHO |
+| H1.S1.M4 | Regresión del frontend + verificador | suite y verificador verdes | `ng test` + `verificar_frontend.py backoffice` | HECHO |
 
 ### H1.S2 — Pendientes chicos (equivale a cierre-backoffice H2.S1.M3)
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Guía única enlazada desde tutoriales | el backoffice configura `guia` del centro de ayuda hacia `/ayuda/procedimientos` | grep + spec del centro de ayuda | TODO |
-| H1.S2.M2 | Código muerto retirado | 0 apariciones de `obtenerEvidenciaAtada` y `ap-vista-como-funciona` fuera de specs | `grep -rn` | TODO |
+| H1.S2.M1 | Guía única enlazada desde tutoriales | el backoffice configura `guia` del centro de ayuda hacia `/ayuda/procedimientos` | grep + spec del centro de ayuda | HECHO |
+| H1.S2.M2 | Código muerto retirado | 0 apariciones de `obtenerEvidenciaAtada` y `ap-vista-como-funciona` fuera de specs | `grep -rn` | HECHO |
 
 ## H2 — Prueba visual de Mensajería (L11 H3.S4.M1)
 **CA:** Mensajería, Revisar, Nueva plantilla y Alta de proveedor se ven sin recortes ni desborde en 390/768/1280 px,
@@ -64,13 +64,18 @@ claro y oscuro.
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Columna «Activa» sin recorte a 1280 px | texto completo visible en la celda | captura 1280 claro/oscuro | TODO |
-| H2.S1.M2 | Capturas 3 viewports × 2 temas de las cuatro vistas, versionado el script (no las imágenes) | 24 capturas miradas; consola sin errores | `playwright test` del script | TODO |
-| H2.S1.M3 | Artifact de CI con las capturas | job sube artifact `backoffice-capturas` que incluye L11 | revisión del workflow + run | TODO |
-| H2.S1.M4 | Cerrar la fila en el PLAN/REPORTE de L11 | estado y evidencia actualizados | lectura del archivo | TODO |
+| H2.S1.M1 | Columna «Activa» sin recorte a 1280 px | sin desplazar, «Activa» termina antes de «Acciones» a 1280 px | E2E `columnaActivaEntera` + captura 1280 claro/oscuro | HECHO |
+| H2.S1.M2 | Capturas 3 viewports × 2 temas de las cuatro vistas, versionado el script (no las imágenes) | 24 capturas miradas; consola sin errores | `playwright test` del script | HECHO |
+| H2.S1.M3 | Artifact de CI con las capturas | job sube artifact `backoffice-capturas` que incluye L11 | revisión del workflow + run | EN CURSO — el paso f6b ya sube `docs/trabajo/**/evidencia/**/*.png`, donde escribe `capturar`; falta ver el run del PR #969 |
+| H2.S1.M4 | Cerrar la fila en el PLAN/REPORTE de L11 | estado y evidencia actualizados | lectura del archivo | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
 | Clientes generados ausentes (typecheck falla) | no compila el front | `./gradlew generateOpenApiClients` un worker |
 | Sin backend real en el contenedor | prueba visual contra dobles | regla 65: dobles del proyecto, declarado; real en TEST |
+
+## Registro de avance
+- 2026-12-25: H1 cerrado (evidencia `H1-dirigidos.txt`, `H1.S1.M4-regresion.txt`). H2.S1.M1, M2 y M4 cerrados
+  (`H2-visual-l11.txt`). Desvío: la comprobación de «Activa» se fija a 1280 px; a 768 px el menú deja ~318 px de datos
+  antes de «Acciones» y ningún orden evita el desplazamiento (patrón de la tabla compartida). PR #969.
