@@ -135,7 +135,8 @@ abstract class BaseDeSelloDesdeElMayor extends BaseDeTransparencia {
     }
 
     protected OffsetDateTime desdeDelBloque(UUID grupo, int posicion) {
-        return dsl.fetch(
+        return dslFixtura
+                .fetch(
                         "SELECT periodo_cubierto_desde FROM transparencia.bloque_transparencia WHERE grupo_id = ? ORDER BY numero_bloque",
                         grupo)
                 .get(posicion)
@@ -143,7 +144,8 @@ abstract class BaseDeSelloDesdeElMayor extends BaseDeTransparencia {
     }
 
     protected OffsetDateTime hastaDelBloque(UUID grupo, int posicion) {
-        return dsl.fetch(
+        return dslFixtura
+                .fetch(
                         "SELECT periodo_cubierto_hasta FROM transparencia.bloque_transparencia WHERE grupo_id = ? ORDER BY numero_bloque",
                         grupo)
                 .get(posicion)

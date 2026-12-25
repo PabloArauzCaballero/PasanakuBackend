@@ -19,7 +19,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Duration;
 import java.util.Optional;
@@ -30,7 +30,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -42,6 +41,7 @@ abstract class BaseDeAportes {
     protected static DSLContext dsl;
     protected static DSLContext dslFixtura;
     protected static TransactionTemplate transaccion;
+    protected static TransactionTemplate transaccionDelDueno;
     protected static FixturaDeAportes fixtura;
     protected static Consumidos consumidos;
 
@@ -54,28 +54,13 @@ abstract class BaseDeAportes {
     /** El mismo secreto que firma el doble de la pasarela en los tests (Q-02). */
     protected static final String SECRETO_DE_PRUEBA = "secreto-webhook-de-prueba-para-tests";
 
-    /**
-     * La base de la corrida: la del contenedor compartido o, si esta {@code APORTAYA_TEST_DB_URL}, una
-     * PostgreSQL ya armada con {@code sql/aplicar.sql} (el mismo gancho que {@code BaseDeCU04} de identidad,
-     * para correr sin Docker).
-     */
-    private static DataSource fuente() {
-        String urlExterna = System.getenv("APORTAYA_TEST_DB_URL");
-        if (urlExterna != null && !urlExterna.isBlank()) {
-            return new DriverManagerDataSource(
-                    urlExterna,
-                    System.getenv().getOrDefault("APORTAYA_TEST_DB_USER", "pasanaku"),
-                    System.getenv().getOrDefault("APORTAYA_TEST_DB_PASSWORD", ""));
-        }
-        var contenedor = BaseDePrueba.contenedor();
-        return new DriverManagerDataSource(contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
-    }
-
     @BeforeAll
     static void armar() {
-        DataSource fuente = fuente();
+        DataSource fuente = ComoElServicio.conRol("svc_aportes");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        DataSource dueno = ComoElServicio.dueno();
+        dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
+        transaccionDelDueno = new TransactionTemplate(new DataSourceTransactionManager(dueno));
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         fixtura = new FixturaDeAportes(dslFixtura);
         consumidos = new Consumidos("aportes");
@@ -121,7 +106,7 @@ abstract class BaseDeAportes {
     }
 
     protected int contar(String consulta, Object... parametros) {
-        return ((Number) dsl.fetchOne(consulta, parametros).get(0)).intValue();
+        return ((Number) dslFixtura.fetchOne(consulta, parametros).get(0)).intValue();
     }
 
     protected String raizDe(Throwable e) {
@@ -134,8 +119,8 @@ abstract class BaseDeAportes {
 
     protected String rechazaLaBase(String sql) {
         try {
-            transaccion.execute(estado -> {
-                dsl.execute(sql);
+            transaccionDelDueno.execute(estado -> {
+                dslFixtura.execute(sql);
                 estado.setRollbackOnly();
                 return null;
             });
