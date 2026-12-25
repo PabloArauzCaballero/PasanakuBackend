@@ -33,3 +33,11 @@ nucleo-financiero/build/test-results/integrationTest -> 902 pruebas, 0 fallas, 0
 
 # Esquema: aplicado dos veces sobre una base con el esquema anterior -> rc=0 y rc=0
 # Verificadores del repositorio: rc=0 · clientes Dart y simulado sin desfase
+
+# Cambio posterior: el maximo de cuentas se avisa al preparar (pedido de E2). entregas completo de nuevo
+BUILD SUCCESSFUL in 3m 1s
+entregas/build/test-results/test -> 92 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/testBarrido -> 2 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/integrationTest -> 273 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/webTest -> 121 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/contractTest -> 6 pruebas, 0 fallas, 0 omitidas

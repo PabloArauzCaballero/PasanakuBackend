@@ -209,6 +209,20 @@ class CU18CuentaConfirmadaTest extends BaseDeEntregas {
     }
 
     @Test
+    @DisplayName("rechaza · con el máximo de cuentas se avisa al preparar (AP-CU18-06), antes de pedir el código")
+    void maximoDeCuentas() {
+        for (int i = 0; i < MAXIMO_DE_CUENTAS; i++) {
+            registrada("407778880" + i);
+        }
+        rechaza("AP-CU18-06", () -> confirmadas.prepararRegistro(cuenta("4077788899", "Banco"), de(persona)));
+        // Una que ya esta no ocupa otro lugar.
+        assertThat(confirmadas
+                        .prepararRegistro(cuenta("4077788800", "Banco"), de(persona))
+                        .hayQueConfirmar())
+                .isFalse();
+    }
+
+    @Test
     @DisplayName("rechaza · volver a pedir una cuenta rechazada también se confirma")
     void rechazada() {
         UUID id = registrada("4077788899");

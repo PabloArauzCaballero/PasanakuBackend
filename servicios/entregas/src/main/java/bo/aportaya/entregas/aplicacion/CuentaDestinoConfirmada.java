@@ -76,10 +76,15 @@ public class CuentaDestinoConfirmada {
     public PorConfirmar prepararRegistro(EntradaRegistro entrada, ContextoSesion ctx) {
         var numero = CuentaEnmascarada.de(entrada.numeroEnClaro(), pimienta, versionLlave);
         // Una rechazada se puede volver a pedir: cambia de estado, asi que tambien se confirma.
-        boolean yaEsta = transaccion.execute(
-                t -> datos.conContexto(ctx, dsl -> cuentas.porHash(dsl, ctx.usuarioId(), numero.hash())
-                        .filter(c -> !"RECHAZADA".equals(c.estadoVerificacion()))
-                        .isPresent()));
+        boolean yaEsta = Boolean.TRUE.equals(transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
+            var previa = cuentas.porHash(dsl, ctx.usuarioId(), numero.hash());
+            if (previa.isEmpty()) {
+                // Se dice ahora: despues de escribir el codigo seria tarde.
+                cu18.exigirLugar(dsl, ctx.usuarioId());
+            }
+            return previa.filter(c -> !"RECHAZADA".equals(c.estadoVerificacion()))
+                    .isPresent();
+        })));
         return new PorConfirmar(
                 numero.enmascarado(),
                 !yaEsta,

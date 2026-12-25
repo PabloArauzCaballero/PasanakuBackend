@@ -13,7 +13,7 @@
 | H1.S1.M3 | Elegir la principal también se confirma. Si mientras tanto la principal cambió, hay que confirmar de nuevo | `CU18CuentaConfirmadaTest` | PASS |
 | H1.S1.M4 | Contrato `entregas` 6.0.0. La app de hoy recibe un 422 que le pide actualizarse, y un pedido sin cuerpo no cae en 415 | `CuentaPorConfirmarWebTest`, `CuentasBancariasControllerWebTest` | PASS |
 | H1.S1.M5 | Apagar la confirmación fuera de un perfil de prueba impide arrancar | `GuardiaDeConfirmacionDeCuentaTest` | PASS |
-| H1.S1.M6 | Regresión: `entregas` 493 pruebas, `identidad` 1.027, `nucleo-financiero` 1.276 (lee el mismo pacto) y `auditoria` 315, 0 fallas | los cinco corredores | PASS |
+| H1.S1.M6 | Regresión: `entregas` 494 pruebas, `identidad` 1.027, `nucleo-financiero` 1.276 (lee el mismo pacto) y `auditoria` 315, 0 fallas | los cinco corredores | PASS |
 
 Salida: `evidencia/pruebas.txt`.
 
@@ -43,10 +43,11 @@ El `CHECK` de `identidad.desafio_step_up.proposito` admite un valor más. Aplica
 - El número de versión de `identidad` (2.9.0) es provisorio: lo fija quien integra.
 
 ## No cubierto
-- `identidad` y `entregas` reales juntos, ni la app.
+- El commit final con la app: E2 recorrió la versión anterior (`b45d09093`, mismo contrato) con su app y los servicios reales, con código correcto, incorrecto, repetido y vencido, cortes y la espera de 24 h. Funcionó.
 - Que la espera de 24 h tras recuperar el acceso bloquee este propósito: es de E17, y se prueba al unir su rama.
 
 ## Desvíos del plan
+- El máximo de cuentas (AP-CU18-06) se avisa al preparar, antes de pedir el código: lo pidió E2.
 - Se hizo primero sobre las otras ramas de E1 (-h15) y se rehízo desde `dev` para que entre suelta.
 - La prueba web se partió en dos archivos por el límite de líneas.
 - Aparte de lo previsto, se cuidó el pedido sin cuerpo de una app anterior: con el contrato nuevo respondía 415 en vez del motivo.
