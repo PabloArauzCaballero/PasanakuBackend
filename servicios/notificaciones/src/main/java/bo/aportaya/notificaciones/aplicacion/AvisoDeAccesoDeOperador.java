@@ -53,7 +53,9 @@ public class AvisoDeAccesoDeOperador {
 
     static final String CANAL_DE_LA_CLAVE = "IN_APP";
     private static final List<String> CANALES_DE_LA_CLAVE = List.of("IN_APP", "PUSH", "CORREO");
-    private static final String DESDE_DONDE = "la app, con un código enviado a tu correo";
+    private static final Map<String, String> DESDE_DONDE = Map.of(
+            "CLAVE_RECUPERADA", "la app, con un código enviado a tu correo",
+            "CLAVE_CAMBIADA", "la app, con tu contraseña anterior");
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     static final String CONSUMIDOR = "notificaciones.aviso_de_acceso";
     /** El proceso del sistema que actua: el consumidor del aviso de acceso (B-06). */
@@ -173,7 +175,11 @@ public class AvisoDeAccesoDeOperador {
                                 destinatario,
                                 canal,
                                 EVENTO_CLAVE + "_" + canal,
-                                Map.of("fecha_hora", cuando, "dispositivo", DESDE_DONDE),
+                                Map.of(
+                                        "fecha_hora",
+                                        cuando,
+                                        "dispositivo",
+                                        DESDE_DONDE.getOrDefault(aviso.accion(), "la app")),
                                 true,
                                 eventoId + ":" + destinatario + ":" + canal),
                         ctx);

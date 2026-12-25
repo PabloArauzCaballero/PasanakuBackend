@@ -14,6 +14,7 @@ class EstadoClaveOlvidada {
     this.paso = PasoDeClaveOlvidada.quien,
     this.identificador = '',
     this.pedidoId,
+    this.pedidosAnteriores = const [],
     this.reenviarDesde,
     this.minutosDeVigencia = 15,
     this.enviando = false,
@@ -27,6 +28,9 @@ class EstadoClaveOlvidada {
   final PasoDeClaveOlvidada paso;
   final String identificador;
   final String? pedidoId;
+
+  /// Los de antes de reenviar, del más nuevo al más viejo: su código puede seguir sirviendo.
+  final List<String> pedidosAnteriores;
 
   /// Antes de esta hora el servidor no manda otro código: el botón espera con un reloj.
   final DateTime? reenviarDesde;
@@ -68,6 +72,7 @@ class ClaveOlvidadaNotifier extends Notifier<EstadoClaveOlvidada> {
       paso: previo.paso,
       identificador: identificador,
       pedidoId: previo.pedidoId,
+      pedidosAnteriores: previo.pedidosAnteriores,
       reenviarDesde: previo.reenviarDesde,
       minutosDeVigencia: previo.minutosDeVigencia,
       enviando: true,
@@ -82,6 +87,9 @@ class ClaveOlvidadaNotifier extends Notifier<EstadoClaveOlvidada> {
         paso: PasoDeClaveOlvidada.codigo,
         identificador: identificador,
         pedidoId: pedidoId,
+        pedidosAnteriores: [
+          if (reenvio) ...[?previo.pedidoId, ...previo.pedidosAnteriores],
+        ].take(2).toList(),
         reenviarDesde: DateTime.now().add(pedido.espera),
         minutosDeVigencia: pedido.vigencia.inMinutes,
         reenviado: reenvio,
@@ -92,6 +100,7 @@ class ClaveOlvidadaNotifier extends Notifier<EstadoClaveOlvidada> {
         paso: previo.paso,
         identificador: identificador,
         pedidoId: previo.pedidoId,
+        pedidosAnteriores: previo.pedidosAnteriores,
         reenviarDesde: previo.reenviarDesde,
         minutosDeVigencia: previo.minutosDeVigencia,
         error: _mensaje(e),
@@ -116,6 +125,7 @@ class ClaveOlvidadaNotifier extends Notifier<EstadoClaveOlvidada> {
       paso: previo.paso,
       identificador: previo.identificador,
       pedidoId: pedidoId,
+      pedidosAnteriores: previo.pedidosAnteriores,
       reenviarDesde: previo.reenviarDesde,
       minutosDeVigencia: previo.minutosDeVigencia,
       enviando: enviando,
@@ -127,8 +137,9 @@ class ClaveOlvidadaNotifier extends Notifier<EstadoClaveOlvidada> {
     try {
       final desde = await ref
           .read(claveOlvidadaProvider)
-          .confirmar(
+          .confirmarConAlguno(
             pedidoId: pedidoId,
+            anteriores: previo.pedidosAnteriores,
             codigo: codigo,
             claveNueva: claveNueva,
           );

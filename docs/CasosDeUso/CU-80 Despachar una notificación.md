@@ -313,6 +313,10 @@ Y su bandeja tiene una sola fila
 Dada una persona que recuperó su clave sin teléfono ni correo vinculados
 Cuando notificaciones recibe el aviso
 Entonces queda en su bandeja
+
+Dada una persona que cambió su clave con la sesión abierta
+Cuando notificaciones recibe el aviso
+Entonces su bandeja dice que la cambió con la contraseña anterior
 ```
 
 ## Ver también

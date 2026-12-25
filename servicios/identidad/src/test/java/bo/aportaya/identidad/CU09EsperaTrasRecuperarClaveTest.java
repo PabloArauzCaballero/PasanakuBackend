@@ -19,7 +19,7 @@ class CU09EsperaTrasRecuperarClaveTest extends BaseDeClaveOlvidada {
     void elPlazo() {
         Persona ana = persona();
         fixtura.factor(ana.id(), "TOTP", true, true);
-        UUID pedido = pedirCodigo(ana.telefono(), "x");
+        UUID pedido = pedirCodigo(ana.telefono(), CONOCIDO);
         OffsetDateTime habilitado =
                 confirmar(pedido, correo.ultimo().codigo(), CLAVE_NUEVA).retirosDesde();
 
@@ -27,7 +27,7 @@ class CU09EsperaTrasRecuperarClaveTest extends BaseDeClaveOlvidada {
             avanzar(paso);
             for (String proposito : new String[] {"RETIRO", "CAMBIO_CUENTA"}) {
                 assertThatThrownBy(() -> abrir(ana, proposito)).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {
-                    assertThat(e.codigo().valor()).isEqualTo("AP-CU09-13");
+                    assertThat(e.codigo().valor()).isEqualTo("AP-CU09-14");
                     assertThat(OffsetDateTime.parse(
                                     e.detalle().get("habilitadoDesde").toString()))
                             .isEqualTo(habilitado);
@@ -44,11 +44,63 @@ class CU09EsperaTrasRecuperarClaveTest extends BaseDeClaveOlvidada {
     void pedirNoFrena() {
         Persona ana = persona();
         fixtura.factor(ana.id(), "TOTP", true, true);
-        pedirCodigo(ana.telefono(), "x");
+        pedirCodigo(ana.telefono(), CONOCIDO);
         assertThat(abrir(ana, "RETIRO")).isNotNull();
     }
 
     private Object abrir(Persona quien, String proposito) {
         return servicio.execute(t -> stepUp.abrir(proposito, como(quien.id())));
+    }
+
+    @Test
+    @DisplayName("rechaza · dentro del plazo no enrola un autenticador nuevo (CUENTA_EN_ESPERA); despues si")
+    void elAutenticadorTambienEspera() {
+        Persona ana = persona();
+        UUID pedido = pedirCodigo(ana.telefono(), CONOCIDO);
+        confirmar(pedido, correo.ultimo().codigo(), CLAVE_NUEVA);
+        var llaves = new bo.aportaya.identidad.infraestructura.LlavesDeFactor(
+                "1:llave-sintetica-de-integracion-32-caracteres", "1");
+        var factores = new bo.aportaya.identidad.infraestructura.FactorTotpRepositorio();
+        var datos = new bo.aportaya.plataforma.datos.Datos(dsl);
+        var enrolar = new bo.aportaya.identidad.aplicacion.EnrolarTotp(
+                datos,
+                factores,
+                llaves,
+                new bo.aportaya.identidad.infraestructura.VerificadorTotp(
+                        datos, factores, llaves, reloj, transaccion.getTransactionManager()),
+                new bo.aportaya.plataforma.mensajeria.Outbox("identidad"),
+                reloj);
+        conEspera(enrolar);
+
+        avanzar(Duration.ofHours(23));
+        assertThatThrownBy(() -> servicio.execute(t -> enrolar.iniciar(como(ana.id()))))
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU09-14"));
+        avanzar(Duration.ofHours(1));
+        assertThat(servicio.execute(t -> enrolar.iniciar(como(ana.id()))).factorId())
+                .isNotNull();
+    }
+
+    /** Lo que Spring hace al armar el bean. */
+    private void conEspera(bo.aportaya.identidad.aplicacion.EnrolarTotp enrolar) {
+        var espera = new bo.aportaya.identidad.aplicacion.EsperaTrasRecuperarClave(
+                new bo.aportaya.identidad.infraestructura.AccesoRepositorio(), reloj, ESPERA);
+        org.springframework.test.util.ReflectionTestUtils.invokeMethod(enrolar, "conEspera", espera);
+    }
+
+    @Test
+    @DisplayName("rechaza · un desafio abierto antes de recuperar no firma nada despues (CUENTA_EN_ESPERA)")
+    void elDesafioDeAntesNoSirve() {
+        Persona ana = persona();
+        fixtura.factor(ana.id(), "TOTP", true, true);
+        UUID desafio =
+                servicio.execute(t -> stepUp.abrir("RETIRO", como(ana.id()))).id();
+        UUID pedido = pedirCodigo(ana.telefono(), CONOCIDO);
+        confirmar(pedido, correo.ultimo().codigo(), CLAVE_NUEVA);
+        assertThatThrownBy(() -> servicio.execute(t -> stepUp.verificar(desafio, "000000", como(ana.id()))))
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU09-14"));
     }
 }

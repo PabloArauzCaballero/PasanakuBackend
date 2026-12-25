@@ -11,14 +11,15 @@ import org.springframework.stereotype.Component;
 public class PersonaQueRecuperaRepositorio {
 
     /**
-     * El dispositivo de esa persona con esa huella, si ya lo uso con su clave (la fila nace despues de acertarla). Los
-     * pedidos hechos desde el tienen su propio cupo: quien pide desde otro lado no se lo gasta.
+     * El dispositivo de esa persona con esa huella, si ya ABRIO una sesion desde el y nadie lo revoco. Es el segundo dato que
+     * se le pide a quien recupera: el correo solo no alcanza (ADR-099).
      */
     public Optional<UUID> dispositivoConocido(DSLContext dsl, UUID usuarioId, String huella) {
         return dsl.fetchOptional(
                         """
-                        SELECT id FROM identidad.dispositivo
-                        WHERE usuario_id = ? AND huella = ? AND revocado_en IS NULL
+                        SELECT d.id FROM identidad.dispositivo d
+                        WHERE d.usuario_id = ? AND d.huella = ? AND d.revocado_en IS NULL
+                          AND EXISTS (SELECT 1 FROM identidad.sesion s WHERE s.dispositivo_id = d.id)
                         """,
                         usuarioId,
                         huella)

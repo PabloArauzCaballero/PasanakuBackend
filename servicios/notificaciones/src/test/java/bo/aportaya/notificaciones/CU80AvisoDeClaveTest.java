@@ -85,6 +85,22 @@ class CU80AvisoDeClaveTest extends BaseDeNotificaciones {
     }
 
     @Test
+    @DisplayName(
+            "Dada una persona que cambió su clave con la sesión abierta · Cuando notificaciones recibe el aviso · Entonces su bandeja dice que la cambió con la contraseña anterior")
+    void cambioPropio() {
+        enTransaccionQueSeDeshace(() -> {
+            UUID persona = fixtura.usuario();
+            comoServicio(() -> avisos.registrar(UUID.randomUUID(), aviso(persona, "CLAVE_CAMBIADA")));
+            assertThat(dsl.fetch("SELECT resumen FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", persona)
+                            .getValues("resumen", String.class))
+                    .singleElement()
+                    .asString()
+                    .contains("con tu contraseña anterior")
+                    .doesNotContain("código");
+        });
+    }
+
+    @Test
     @DisplayName("rechaza · el aviso de clave con el canal de otro aviso se rechaza sin consumir")
     void conCanalAjeno() {
         UUID persona = UUID.randomUUID();
@@ -94,8 +110,11 @@ class CU80AvisoDeClaveTest extends BaseDeNotificaciones {
     }
 
     private static Aviso aviso(UUID persona) {
-        return Aviso.deV1(
-                "1", "CONTRASENA_CAMBIADA", "IN_APP", "CLAVE_RECUPERADA", persona, List.of(persona), UUID.randomUUID());
+        return aviso(persona, "CLAVE_RECUPERADA");
+    }
+
+    private static Aviso aviso(UUID persona, String accion) {
+        return Aviso.deV1("1", "CONTRASENA_CAMBIADA", "IN_APP", accion, persona, List.of(persona), UUID.randomUUID());
     }
 
     private static List<String> canales(UUID persona) {

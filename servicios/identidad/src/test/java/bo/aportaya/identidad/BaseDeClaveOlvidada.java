@@ -51,6 +51,10 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
 
     static final String PEPPER = "pepper-de-prueba-de-al-menos-32-caracteres";
     static final Duration ESPERA = Duration.ofHours(24);
+    /** La huella de un telefono donde la persona ya habia ingresado. */
+    static final String CONOCIDO = "telefono-conocido";
+
+    static final int ERRORES_POR_DIA = 6;
     static final String CLAVE_VIEJA = "la-de-siempre-2026";
     static final String CLAVE_NUEVA = "otra-bien-distinta-9";
 
@@ -129,6 +133,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
                 codigos,
                 new EnvioDeClaveOlvidada(correo, codigos, datos, servicio, reloj, ejecutor),
                 reloj,
+                ERRORES_POR_DIA,
                 0);
         confirmar = new CU09ConfirmarClaveOlvidada(
                 datos,
@@ -145,6 +150,7 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
                 8,
                 5,
                 ESPERA,
+                ERRORES_POR_DIA,
                 0);
     }
 
@@ -176,7 +182,22 @@ abstract class BaseDeClaveOlvidada extends BaseDeCU09 {
         String direccion = "p" + telefono.substring(4) + "@ejemplo.test";
         fixtura.correoConfirmadoEnAlta(
                 id, direccion, new ProteccionDeVerificacionCorreo(PEPPER).huellaDestino(direccion));
+        yaIngresoDesde(id, CONOCIDO);
         return new Persona(id, telefono, direccion);
+    }
+
+    /** Un dispositivo con una sesion ya terminada: lo que queda de un ingreso correcto anterior. */
+    protected void yaIngresoDesde(UUID persona, String huella) {
+        UUID dispositivo = fixtura.dispositivoConfiable(persona, huella);
+        dsl.execute(
+                """
+                INSERT INTO identidad.sesion (id, usuario_id, dispositivo_id, iniciada_en, ultima_actividad_en, expira_en,
+                                              ip_origen, revocada_en, motivo_revocacion)
+                VALUES (gen_random_uuid(), ?, ?, now() - interval '3 days', now() - interval '3 days',
+                        now() - interval '2 days', '127.0.0.1', now() - interval '2 days', 'prueba')
+                """,
+                persona,
+                dispositivo);
     }
 
     protected UUID pedirCodigo(String identificador, String huella) {

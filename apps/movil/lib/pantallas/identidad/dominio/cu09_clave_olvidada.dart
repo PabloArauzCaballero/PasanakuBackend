@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../dominio/cliente.dart';
-import '../../../dominio/errores.dart' show ErrorDeRed;
+import '../../../dominio/errores.dart' show ErrorDeApi, ErrorDeRed;
 import '../../../proveedores/huella_de_dispositivo.dart';
 
 /// Lo que el servidor dice al recibir el pedido. Es igual exista o no la cuenta: la app
@@ -51,6 +51,28 @@ class ClaveOlvidada {
       );
     } on DioException catch (e) {
       throw errorDeDominio(e);
+    }
+  }
+
+  /// Prueba el código con el último pedido y después con los [anteriores]: un reenvío que el
+  /// servidor no atendió no dice nada, y el código que ya había llegado sigue sirviendo.
+  Future<DateTime> confirmarConAlguno({
+    required String pedidoId,
+    required List<String> anteriores,
+    required String codigo,
+    required String claveNueva,
+  }) async {
+    final quedan = [pedidoId, ...anteriores];
+    while (true) {
+      try {
+        return await confirmar(
+          pedidoId: quedan.removeAt(0),
+          codigo: codigo,
+          claveNueva: claveNueva,
+        );
+      } on ErrorDeApi catch (e) {
+        if (e.codigo != 'AP-CU09-04' || quedan.isEmpty) rethrow;
+      }
     }
   }
 

@@ -51,7 +51,6 @@ class PasoQuien extends StatelessWidget {
     required this.estado,
     required this.onChanged,
   });
-
   final IdentificadorDeIngreso identificador;
   final EstadoClaveOlvidada estado;
   final VoidCallback onChanged;
@@ -75,7 +74,20 @@ class PasoQuien extends StatelessWidget {
           onChanged: onChanged,
         ),
       ),
+      const SizedBox(height: Espacio.s4),
+      const _SinCodigo(),
     ],
+  );
+}
+
+/// La salida de quien no puede recibir el código. Está en los dos pasos: así no lo espera en vano.
+class _SinCodigo extends StatelessWidget {
+  const _SinCodigo();
+
+  @override
+  Widget build(BuildContext context) => Text(
+    TextosDeClaveOlvidada.sinCorreo,
+    style: Tipo.cuerpoChico.copyWith(color: Tokens.of(context).text2),
   );
 }
 
@@ -101,94 +113,88 @@ class PasoCodigoYClave extends StatelessWidget {
   final VoidCallback onOtroDato;
 
   @override
-  Widget build(BuildContext context) {
-    final t = Tokens.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        IntroDePantalla(
-          icono: IconosDeMarca.correo,
-          titulo: TextosDeClaveOlvidada.codigoTitulo,
-          explicacion: TextosDeClaveOlvidada.codigoExplicacion(
-            estado.minutosDeVigencia,
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      IntroDePantalla(
+        icono: IconosDeMarca.correo,
+        titulo: TextosDeClaveOlvidada.codigoTitulo,
+        explicacion: TextosDeClaveOlvidada.codigoExplicacion(
+          estado.minutosDeVigencia,
+        ),
+      ),
+      _Aviso(estado),
+      if (estado.reenviado) ...[
+        Semantics(
+          liveRegion: true,
+          child: const Alerta(
+            tono: Tono.info,
+            titulo: TextosDeClaveOlvidada.reenviado,
           ),
         ),
-        _Aviso(estado),
-        if (estado.reenviado) ...[
-          Semantics(
-            liveRegion: true,
-            child: const Alerta(
-              tono: Tono.info,
-              titulo: TextosDeClaveOlvidada.reenviado,
-            ),
-          ),
-          const SizedBox(height: Espacio.s4),
-        ],
-        Tarjeta(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Campo(
-                key: const Key('campo-codigo-de-clave'),
-                etiqueta: TextosDeClaveOlvidada.codigo,
-                ayuda: TextosDeClaveOlvidada.codigoAyuda,
-                ejemplo: TextosDeClaveOlvidada.codigoEjemplo,
-                icono: IconosDeMarca.correo,
-                controlador: codigo,
-                habilitado: !estado.enviando,
-                tipoDeTeclado: TextInputType.number,
-                accionDeTeclado: TextInputAction.next,
-                autocorreccion: false,
-                sugerenciasDeAutocompletado: const [AutofillHints.oneTimeCode],
-                formateadores: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(8),
-                ],
-                onChanged: (_) => onChanged(),
-              ),
-              const SizedBox(height: Espacio.s3),
-              CampoContrasena(
-                etiqueta: TextosDeClaveOlvidada.claveNueva,
-                ayuda: TextosDelAlta.claveAyuda,
-                controlador: clave,
-                fortaleza: fortalezaContrasena(clave.text),
-                error:
-                    estado.errorDeClave ??
-                    (clave.text.isEmpty ? null : errorContrasena(clave.text)),
-                onChanged: (_) => onChanged(),
-              ),
-              const SizedBox(height: Espacio.s3),
-              CampoContrasena(
-                etiqueta: TextosDeClaveOlvidada.claveRepetida,
-                queMuestraElOjo: TextosDelAlta.claveRepetidaOjo,
-                controlador: repetida,
-                error: repetida.text.isEmpty
-                    ? null
-                    : errorDeClaveRepetida(clave.text, repetida.text),
-                onChanged: (_) => onChanged(),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: Espacio.s3),
-        ReenvioConEspera(
-          desde: estado.reenviarDesde,
-          habilitado: !estado.enviando,
-          onReenviar: onReenviar,
-        ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(
-            onPressed: estado.enviando ? null : onOtroDato,
-            child: const Text(TextosDeClaveOlvidada.otroDato),
-          ),
-        ),
-        const SizedBox(height: Espacio.s2),
-        Text(
-          TextosDeClaveOlvidada.sinCorreo,
-          style: Tipo.cuerpoChico.copyWith(color: t.text2),
-        ),
+        const SizedBox(height: Espacio.s4),
       ],
-    );
-  }
+      Tarjeta(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Campo(
+              key: const Key('campo-codigo-de-clave'),
+              etiqueta: TextosDeClaveOlvidada.codigo,
+              ayuda: TextosDeClaveOlvidada.codigoAyuda,
+              ejemplo: TextosDeClaveOlvidada.codigoEjemplo,
+              icono: IconosDeMarca.correo,
+              controlador: codigo,
+              habilitado: !estado.enviando,
+              tipoDeTeclado: TextInputType.number,
+              accionDeTeclado: TextInputAction.next,
+              autocorreccion: false,
+              sugerenciasDeAutocompletado: const [AutofillHints.oneTimeCode],
+              formateadores: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(8),
+              ],
+              onChanged: (_) => onChanged(),
+            ),
+            const SizedBox(height: Espacio.s3),
+            CampoContrasena(
+              etiqueta: TextosDeClaveOlvidada.claveNueva,
+              ayuda: TextosDelAlta.claveAyuda,
+              controlador: clave,
+              fortaleza: fortalezaContrasena(clave.text),
+              error:
+                  estado.errorDeClave ??
+                  (clave.text.isEmpty ? null : errorContrasena(clave.text)),
+              onChanged: (_) => onChanged(),
+            ),
+            const SizedBox(height: Espacio.s3),
+            CampoContrasena(
+              etiqueta: TextosDeClaveOlvidada.claveRepetida,
+              queMuestraElOjo: TextosDelAlta.claveRepetidaOjo,
+              controlador: repetida,
+              error: repetida.text.isEmpty
+                  ? null
+                  : errorDeClaveRepetida(clave.text, repetida.text),
+              onChanged: (_) => onChanged(),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: Espacio.s3),
+      ReenvioConEspera(
+        desde: estado.reenviarDesde,
+        habilitado: !estado.enviando,
+        onReenviar: onReenviar,
+      ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton(
+          onPressed: estado.enviando ? null : onOtroDato,
+          child: const Text(TextosDeClaveOlvidada.otroDato),
+        ),
+      ),
+      const SizedBox(height: Espacio.s2),
+      const _SinCodigo(),
+    ],
+  );
 }

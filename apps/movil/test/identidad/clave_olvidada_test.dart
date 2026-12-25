@@ -278,6 +278,22 @@ void main() {
     );
   });
 
+  testWidgets(
+    'límite: si el reenvío no se atendió, el código que ya había llegado sirve',
+    (tester) async {
+      await montar(tester);
+      servidor.espera = 0;
+      await pedirCodigo(tester);
+      await tocar(tester, 'Pedir otro código');
+      await completar(tester);
+      servidor.proximas.add('AP-CU09-04');
+      await tocar(tester, 'Cambiar mi contraseña');
+      final ids = servidor.pedidos.map((p) => p.cuerpo['pedidoId']).toList();
+      expect(ids, [ids[0], ids[1], ids[1], ids[0]]);
+      expect(find.text('Tu contraseña cambió'), findsOneWidget);
+    },
+  );
+
   testWidgets('volver desde el código regresa al primer paso, no afuera', (
     tester,
   ) async {

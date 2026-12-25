@@ -34043,7 +34043,7 @@
     "modulo": "Cuenta",
     "cu": null,
     "proposito": "Pedir el codigo para elegir una clave nueva (la persona, sin sesion)",
-    "explicacionNegocio": "Publica. Exactamente uno de `telefonoE164` o `correo`; ninguno o los dos es 400 AP-VAL-02. Responde 202 con el MISMO cuerpo exista o no la cuenta, tenga o no un correo confirmado, sea o no de personal interno y se haya o no llegado al tope. Si corresponde, manda un codigo de un solo uso al correo que la cuenta ya habia confirmado; nunca a uno que escriba quien pide. `pedidoId` lo genera el cliente: repetir el mismo no manda otro codigo.",
+    "explicacionNegocio": "Publica. Exactamente uno de `telefonoE164` o `correo`; ninguno o los dos es 400 AP-VAL-02. Responde 202 con el MISMO cuerpo exista o no la cuenta, tenga o no un correo confirmado, sea o no de personal interno y se haya o no llegado al tope. Manda un codigo de un solo uso al correo que la cuenta ya habia confirmado SOLO si `huellaDispositivo` es de un dispositivo donde esa persona ya habia ingresado; desde otro corresponde la via asistida. Un codigo nuevo invalida el anterior. `pedidoId` lo genera el cliente: repetir el mismo no manda otro codigo.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `pedirClaveOlvidada`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -34112,7 +34112,7 @@
           "nombre": "huellaDispositivo",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 128",
+          "validacion": "@NotNull / Requerido; Patrón: ^[A-Za-z0-9._:-]+$; Máx: 128",
           "descripcion": "Campo huellaDispositivo de la operación"
         }
       ]

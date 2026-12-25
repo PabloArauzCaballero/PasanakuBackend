@@ -20,7 +20,7 @@ class CU09ClaveOlvidadaConfirmacionTest extends BaseDeClaveOlvidada {
         Persona ana = persona();
         fixtura.sesionAbierta(ana.id());
         fixtura.sesionAbierta(ana.id());
-        UUID pedido = pedirCodigo(ana.telefono(), "x");
+        UUID pedido = pedirCodigo(ana.telefono(), CONOCIDO);
 
         var resultado = confirmar(pedido, correo.ultimo().codigo(), CLAVE_NUEVA);
 
@@ -60,7 +60,7 @@ class CU09ClaveOlvidadaConfirmacionTest extends BaseDeClaveOlvidada {
             ingresar(ana.telefono(), "equivocada-" + i, "x");
         }
         assertThat(ingresar(ana.telefono(), CLAVE_VIEJA, "x").exitoso()).isFalse();
-        UUID pedido = pedirCodigo(ana.telefono(), "x");
+        UUID pedido = pedirCodigo(ana.telefono(), CONOCIDO);
         assertThat(confirmar(pedido, correo.ultimo().codigo(), CLAVE_NUEVA).exito())
                 .isTrue();
         avanzar(Duration.ofSeconds(1));
@@ -74,13 +74,13 @@ class CU09ClaveOlvidadaConfirmacionTest extends BaseDeClaveOlvidada {
             "rechaza · un codigo errado, vencido, usado, ajeno o de un pedido inexistente da el MISMO TOKEN_INVALIDO")
     void unSoloRechazo() {
         Persona ana = persona();
-        UUID errado = pedirCodigo(ana.telefono(), "x");
+        UUID errado = pedirCodigo(ana.telefono(), CONOCIDO);
         String bueno = correo.ultimo().codigo();
         Persona beto = persona();
-        UUID deBeto = pedirCodigo(beto.telefono(), "x");
+        UUID deBeto = pedirCodigo(beto.telefono(), CONOCIDO);
         String codigoDeBeto = correo.ultimo().codigo();
         Persona caro = persona();
-        UUID vencido = pedirCodigo(caro.telefono(), "x");
+        UUID vencido = pedirCodigo(caro.telefono(), CONOCIDO);
         String codigoVencido = correo.ultimo().codigo();
 
         var rechazos = new java.util.ArrayList<String>();
@@ -103,13 +103,13 @@ class CU09ClaveOlvidadaConfirmacionTest extends BaseDeClaveOlvidada {
             "rechaza · al tercer error el codigo muere aunque despues se acierte; al segundo antes de vencer todavia sirve")
     void losBordes() {
         Persona ana = persona();
-        UUID justo = pedirCodigo(ana.telefono(), "x");
+        UUID justo = pedirCodigo(ana.telefono(), CONOCIDO);
         String codigo = correo.ultimo().codigo();
         avanzar(Duration.ofMinutes(15).minusSeconds(1));
         assertThat(confirmar(justo, codigo, CLAVE_NUEVA).exito()).isTrue();
 
         Persona beto = persona();
-        UUID pedido = pedirCodigo(beto.telefono(), "x");
+        UUID pedido = pedirCodigo(beto.telefono(), CONOCIDO);
         String bueno = correo.ultimo().codigo();
         for (int i = 0; i < 3; i++) {
             assertThat(confirmar(pedido, otroQue(bueno), CLAVE_NUEVA).exito()).isFalse();
@@ -126,11 +126,11 @@ class CU09ClaveOlvidadaConfirmacionTest extends BaseDeClaveOlvidada {
     @DisplayName("rechaza · una clave debil o ya usada se explica y NO gasta el codigo")
     void laClaveDebilNoGastaElCodigo() {
         Persona ana = persona();
-        UUID primero = pedirCodigo(ana.telefono(), "x");
+        UUID primero = pedirCodigo(ana.telefono(), CONOCIDO);
         assertThat(confirmar(primero, correo.ultimo().codigo(), CLAVE_NUEVA).exito())
                 .isTrue();
         avanzar(Duration.ofMinutes(3));
-        UUID pedido = pedirCodigo(ana.telefono(), "x");
+        UUID pedido = pedirCodigo(ana.telefono(), CONOCIDO);
         String codigo = correo.ultimo().codigo();
 
         assertThat(texto(confirmar(pedido, codigo, "corta"))).startsWith("AP-CU09-02 ");
@@ -144,7 +144,7 @@ class CU09ClaveOlvidadaConfirmacionTest extends BaseDeClaveOlvidada {
     @DisplayName("rechaza · si entre el pedido y el codigo la cuenta quedo frenada por otro motivo, la clave no cambia")
     void laCuentaCambioEnElMedio() {
         Persona ana = persona();
-        UUID pedido = pedirCodigo(ana.telefono(), "x");
+        UUID pedido = pedirCodigo(ana.telefono(), CONOCIDO);
         dsl.execute(
                 """
                 INSERT INTO identidad.bloqueo_cuenta (id, usuario_id, motivo, bloqueada_en)
@@ -161,7 +161,7 @@ class CU09ClaveOlvidadaConfirmacionTest extends BaseDeClaveOlvidada {
     @DisplayName("reintento · repetir la confirmacion ya hecha responde lo mismo y no repite el efecto")
     void repetirNoRepiteElEfecto() {
         Persona ana = persona();
-        UUID pedido = pedirCodigo(ana.telefono(), "x");
+        UUID pedido = pedirCodigo(ana.telefono(), CONOCIDO);
         String codigo = correo.ultimo().codigo();
         var primera = confirmar(pedido, codigo, CLAVE_NUEVA);
         String hash = hashDe(ana.id());
@@ -179,31 +179,26 @@ class CU09ClaveOlvidadaConfirmacionTest extends BaseDeClaveOlvidada {
     }
 
     @Test
-    @DisplayName("concurrencia: dos codigos distintos de la misma persona a la vez cambian la clave UNA sola vez")
+    @DisplayName("concurrencia: el mismo codigo a la vez con dos claves distintas cambia la clave UNA sola vez")
     void dosALaVez() throws Exception {
         for (int vuelta = 0; vuelta < 5; vuelta++) {
             Persona ana = persona();
-            UUID uno = pedirCodigo(ana.telefono(), "x");
-            String codigoUno = correo.ultimo().codigo();
-            avanzar(Duration.ofMinutes(3));
-            UUID dos = pedirCodigo(ana.telefono(), "x");
-            String codigoDos = correo.ultimo().codigo();
+            UUID pedido = pedirCodigo(ana.telefono(), CONOCIDO);
+            String codigo = correo.ultimo().codigo();
+            var claves = java.util.List.of("la-clave-del-primero", "la-clave-del-segundo");
             var largada = new CyclicBarrier(2);
             try (var hilos = Executors.newFixedThreadPool(2)) {
-                Callable<Boolean> a = () -> {
-                    largada.await();
-                    return confirmar(uno, codigoUno, "la-clave-del-primero").exito();
-                };
-                Callable<Boolean> b = () -> {
-                    largada.await();
-                    return confirmar(dos, codigoDos, "la-clave-del-segundo").exito();
-                };
-                var resultados = hilos.invokeAll(java.util.List.of(a, b));
-                assertThat(resultados.get(0).get() ^ resultados.get(1).get())
+                var resultados = hilos.invokeAll(claves.stream()
+                        .map(clave -> (Callable<Boolean>) () -> {
+                            largada.await();
+                            return confirmar(pedido, codigo, clave).exito();
+                        })
+                        .toList());
+                boolean primero = resultados.get(0).get();
+                assertThat(primero ^ resultados.get(1).get())
                         .as("gana uno solo")
                         .isTrue();
-                String ganadora = resultados.get(0).get() ? "la-clave-del-primero" : "la-clave-del-segundo";
-                assertThat(hasheador.coincide(ganadora.toCharArray(), hashDe(ana.id())))
+                assertThat(hasheador.coincide(claves.get(primero ? 0 : 1).toCharArray(), hashDe(ana.id())))
                         .isTrue();
             }
             assertThat(historialDe(ana.id())).isEqualTo(1);

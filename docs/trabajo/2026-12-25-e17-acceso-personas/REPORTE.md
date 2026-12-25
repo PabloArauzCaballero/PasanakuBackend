@@ -10,18 +10,18 @@
 
 | ID | Qué se logró | Comando de verificación | Resultado |
 |---|---|---|---|
-| H1.S1.M1 a M5 | Una persona pide un código a su correo confirmado y elige una clave nueva. La respuesta no dice si la cuenta existe, el código es de un solo uso y se cierran todas las sesiones | `./gradlew :servicios:identidad:integrationTest --tests '*CU09ClaveOlvidada*'` | PASS, 17 pruebas con el rol `svc_identidad` |
-| H1.S1.M6 | Por 24 horas no se firma un retiro, un cambio de cuenta de cobro ni una transferencia, y se dice desde cuándo | `… --tests '*CU09EsperaTras*'` | PASS, 2 pruebas |
-| H1.S1.M7 | El aviso sale por bandeja, teléfono y correo, una vez por canal; queda en la bitácora | `… :notificaciones:integrationTest --tests '*CU80AvisoDeClave*'` | PASS, 3 pruebas |
-| H1.S1.M8 | Kong, Postman, catálogos, esquemas y criterios al día | verificadores del CI | PASS |
-| H1.S2.M1 | Pantallas de pedido, código con clave nueva y cierre | `flutter test test/identidad/clave_olvidada_test.dart` | PASS, 8 pruebas |
-| H1.S2.M4 | Circuito entero con servicios reales | [recorrido](./evidencia/h1-recorrido-servidor.txt) y `test/e2e_local/clave_olvidada_backend_test.dart` | PASS, 14 de 14 y 1 de 1 |
+| H1.S1.M1 a M5 | Una persona pide, desde un teléfono donde ya había ingresado, un código a su correo confirmado y elige una clave nueva. La respuesta no dice si la cuenta existe, el código es de un solo uso y se cierran todas las sesiones | `./gradlew :servicios:identidad:integrationTest --tests '*CU09ClaveOlvidada*'` | PASS, 22 pruebas con el rol `svc_identidad` |
+| H1.S1.M6 | Por 24 horas no se firma ningún acto de la persona con segundo factor (retiro, transferencia, QR, compra, cambio de cuenta de cobro), ni se enrola otro autenticador, y se dice desde cuándo | `… --tests '*CU09EsperaTras*'` | PASS, 4 pruebas |
+| H1.S1.M7 | El aviso sale por bandeja, teléfono y correo, una vez por canal; queda en la bitácora | `… :notificaciones:integrationTest --tests '*CU80AvisoDeClave*'` | PASS, 4 pruebas |
+| H1.S1.M8 | Kong, Postman, catálogos, esquemas y criterios al día | verificadores del CI | PASS, salvo uno: ver Riesgos |
+| H1.S2.M1 | Pantallas de pedido, código con clave nueva y cierre | `flutter test test/identidad/clave_olvidada_test.dart` | PASS, 9 pruebas |
+| H1.S2.M4 | Circuito entero con servicios reales | [recorrido](./evidencia/h1-recorrido-servidor.txt) y `test/e2e_local/clave_olvidada_backend_test.dart` | PASS, 16 de 16 y 1 de 1 |
 | H1.S3.M1 | Decidida la vía asistida | ADR-099, punto 7 | Escrito |
 
 ## A medias
 
 ### H1.S2.M2 — El retiro en espera dice desde cuándo se puede
-- Qué anda: el servidor responde `AP-CU09-13` con `detalle.habilitadoDesde`; la pantalla final de la recuperación muestra la fecha.
+- Qué anda: el servidor responde `AP-CU09-14` con `detalle.habilitadoDesde`; la pantalla final de la recuperación muestra la fecha.
 - Qué no anda: la pantalla de retiro muestra un texto genérico ante ese código.
 - Qué falta exactamente: sumar el código a `fallaDelSegundoFactor` en billetera. Es de E2 y se le pidió; su rama `-h3` ya lee ese campo para otro caso.
 - Dónde quedó: `apps/movil/lib/dominio/cu11_estado_del_segundo_factor.dart`, sin tocar.
@@ -58,11 +58,12 @@ PASS 13 bitacora de auditoria por Kafka, uno por cambio · 2
 
 - Amenaza considerada: tomar una cuenta por la recuperación, averiguar qué cuentas existen, agotar los pedidos de otra persona.
 - Controles: `CU09PedirClaveOlvidada`, `CU09ConfirmarClaveOlvidada`, `ClaveOlvidadaRepositorio`, `EsperaTrasRecuperarClave`.
-- Pruebas negativas: respuesta única, rechazo único, código ajeno, cupos, cuenta interna y cuenta frenada.
-- Riesgo residual: quien controla el correo de una persona puede cambiarle la clave. Lo contienen la espera, el segundo factor intacto y los avisos.
+- Pruebas negativas: respuesta única, rechazo único, código ajeno, teléfono desconocido, revocado o ajeno, tope diario de errores, cuenta interna y cuenta frenada.
+- Riesgo residual: quien tiene a la vez el teléfono desbloqueado y el correo de una persona puede cambiarle la clave. Lo contienen la espera, el segundo factor intacto y los avisos.
 
 ## No cubierto
 
+- Transferir, pagar un QR y comprar durante la espera: ese segundo factor llega con #1006. Se prueba al integrarlo. Invertir y activar el pago automático no piden esa firma: lo tienen que exigir sus servicios (E1, E3).
 - El envío real por Gmail: el canal de correo fue un doble en el recorrido. El texto del correo no se vio en un cliente real.
 - El recorrido por Kong: se llamó a identidad directo. Las rutas y su límite están generados y verificados, no ejercitados.
 - La app en un teléfono físico o emulador.
@@ -70,16 +71,20 @@ PASS 13 bitacora de auditoria por Kafka, uno por cambio · 2
 
 ## Desvíos del plan
 
+- El diseño cambió después de la primera versión: un solo canal nunca alcanza. Desde un teléfono nuevo no sale código y corresponde la vía asistida; un código nuevo invalida el anterior.
+- El cambio de clave con la sesión abierta también avisa por todos los canales.
 - El plan no preveía tocar `notificaciones` ni `auditoria` más allá del aviso: se sumó la bitácora, que CU-09 exige.
 - El recorrido encontró que, si un tema de Kafka no existe al arrancar, auditoría tarda en descubrirlo. En los despliegues los temas se crean antes.
 
 ## Riesgos residuales
 
+- `verificar_boveda.py` queda en rojo por «códigos correlativos» de CU-09: `AP-CU09-13` lo trae #993 y acá se usa el 14. Se resuelve al integrar #993; si esto entra antes, hay que renumerar.
+- Hasta que exista la vía asistida, quien cambió de teléfono o reinstaló la app solo tiene soporte.
 - El plazo de 24 horas se calcula al consultar: bajarlo acorta también las esperas en curso.
 - Un reinicio con correos en cola los pierde; el código vence y la persona pide otro.
 
 ## Decisiones y ambigüedades
 
 - Las 24 horas usan el parámetro que ya existía para el factor reinscrito. Confirmar con Cumplimiento.
-- Pagar una cuota queda fuera de la espera, para no llevar a mora a quien solo olvidó su clave. Confirmar con el usuario.
+- En la espera se frena toda salida de dinero; quedan habilitadas la recarga y la cuota propia, para no llevar a mora a quien solo olvidó su clave. Provisorio, a confirmar con el usuario, también si alcanza a pagarle a un negocio.
 - La recuperación funciona solo con correo confirmado: es el único canal que hoy se verifica.

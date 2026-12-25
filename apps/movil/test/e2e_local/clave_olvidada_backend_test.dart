@@ -13,7 +13,7 @@ import '../comun.dart';
 
 /// CU-09 §4-§5 con la lógica de la app contra una `identidad` REAL en esta máquina. Se saltea si
 /// falta el entorno: la dirección del servicio, el celular de una persona sintética con el correo
-/// confirmado, y el archivo donde el doble del canal de correo anota lo que habría mandado.
+/// confirmado y la clave `Clave-Primera-1`, y el archivo donde el doble del canal de correo anota lo que habría mandado.
 void main() {
   final e = Platform.environment;
   final base = e['CLAVE_OLVIDADA_BASE_URL'];
@@ -38,11 +38,23 @@ void main() {
       final oyente = contenedor.listen(estadoClaveOlvidadaProvider, (_, _) {});
       final n = contenedor.read(estadoClaveOlvidadaProvider.notifier);
 
-      await n.pedir(celular!);
+      // Un teléfono donde nunca ingresó no recibe nada: primero entra.
+      final yaHabia = _correosDe(correos!, celular!).length;
+      expect(
+        await contenedor
+            .read(autenticacionProvider)
+            .conCredenciales(
+              identificador: celular,
+              credencial: 'Clave-Primera-1',
+            ),
+        ResultadoDeAutenticacion.entro,
+      );
+
+      await n.pedir(celular);
       expect(oyente.read().paso, PasoDeClaveOlvidada.codigo);
       expect(oyente.read().minutosDeVigencia, 15);
 
-      final codigo = await _codigo(correos!, celular);
+      final codigo = await _codigo(correos, celular, yaHabia);
       final malo = codigo == '00000000' ? '00000001' : '00000000';
       await n.confirmar(codigo: malo, claveNueva: 'Turno4821Meta');
       expect(oyente.read().paso, PasoDeClaveOlvidada.codigo);
@@ -73,13 +85,15 @@ void main() {
   );
 }
 
-Future<String> _codigo(String archivo, String celular) async {
-  final cuenta = 'p${celular.substring(4)}@';
+List<String> _correosDe(String archivo, String celular) => File(archivo)
+    .readAsLinesSync()
+    .where((l) => l.startsWith('CLAVE p${celular.substring(4)}@'))
+    .toList();
+
+Future<String> _codigo(String archivo, String celular, int yaHabia) async {
   for (var i = 0; i < 50; i += 1) {
-    final lineas = File(
-      archivo,
-    ).readAsLinesSync().where((l) => l.startsWith('CLAVE $cuenta'));
-    if (lineas.isNotEmpty) return lineas.last.split(' ').last;
+    final lineas = _correosDe(archivo, celular);
+    if (lineas.length > yaHabia) return lineas.last.split(' ').last;
     await Future<void>.delayed(const Duration(milliseconds: 100));
   }
   throw StateError('no llegó el correo del ensayo');

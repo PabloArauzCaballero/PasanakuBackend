@@ -17,6 +17,8 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import org.jooq.DSLContext;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -25,12 +27,16 @@ import org.springframework.transaction.support.TransactionTemplate;
  * CU-09 §4 · la PERSONA que olvido su clave pide un codigo de un solo uso a su correo ya confirmado (ADR-099). El personal
  * interno no pasa por aca: lo suyo es a cuatro ojos ({@link RecuperacionesDeAcceso}).
  *
- * <p>El pedido no dice nada: responde lo mismo exista o no la cuenta, y tarda lo mismo, porque el correo sale despues,
- * fuera de la respuesta. Los pedidos no se anulan entre si, y los hechos desde un dispositivo de la persona tienen cupo
- * propio: pedir codigos para una cuenta ajena no deja a su duena sin los suyos.
+ * <p><b>El correo solo no alcanza.</b> El codigo sale unicamente si el pedido viene de un telefono donde esa persona ya
+ * habia ingresado; desde otro va por la via asistida. Ademas, asi nadie gasta el cupo ni manda correos a otra persona.
+ *
+ * <p><b>El pedido no dice nada:</b> responde lo mismo exista o no la cuenta, sea o no un telefono conocido, y tarda lo
+ * mismo, porque el correo sale despues, fuera de la respuesta.
  */
 @Service
 public class CU09PedirClaveOlvidada {
+
+    private static final Logger LOG = LoggerFactory.getLogger(CU09PedirClaveOlvidada.class);
 
     /** El proceso del sistema que actua: todavia no hay sesion de nadie. */
     static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000906");
@@ -45,6 +51,7 @@ public class CU09PedirClaveOlvidada {
     private final ClaveOlvidadaRepositorio codigos;
     private final EnvioDeClaveOlvidada envio;
     private final Reloj reloj;
+    private final int erroresPorDia;
     private final PisoDeRespuesta piso;
     private final SecureRandom azar = new SecureRandom();
 
@@ -58,6 +65,7 @@ public class CU09PedirClaveOlvidada {
             ClaveOlvidadaRepositorio codigos,
             EnvioDeClaveOlvidada envio,
             Reloj reloj,
+            @Value("${aportaya.acceso.recuperacion.errores-por-dia:6}") int erroresPorDia,
             @Value("${aportaya.identidad.sin-enumeracion.piso-ms:0}") long pisoMs) {
         this.datos = datos;
         this.transaccion = transaccion;
@@ -69,6 +77,7 @@ public class CU09PedirClaveOlvidada {
         this.codigos = codigos;
         this.envio = envio;
         this.reloj = reloj;
+        this.erroresPorDia = erroresPorDia;
         this.piso = new PisoDeRespuesta(pisoMs);
     }
 
@@ -92,9 +101,17 @@ public class CU09PedirClaveOlvidada {
             ContextoSesion ctx = ContextoSesion.deSistema(PROCESO, origen.traza());
             OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
             Politica politica = enTransaccion(ctx, dsl -> codigos.politica(dsl, ahora));
-            Optional<PorEnviar> porEnviar =
-                    enTransaccion(ctx, dsl -> emitirSiCorresponde(dsl, pedido, politica, origen, ctx, ahora));
-            porEnviar.ifPresent(envio::mandar);
+            try {
+                enTransaccion(ctx, dsl -> emitirSiCorresponde(dsl, pedido, politica, origen, ctx, ahora))
+                        .ifPresent(envio::mandar);
+            } catch (RuntimeException fallo) {
+                // Solo se llega hasta aca con una cuenta que existe: contestar distinto lo diria. Sin el mensaje, que
+                // puede
+                // traer datos del pedido.
+                LOG.error(
+                        "clave-olvidada: no se pudo emitir el codigo ({})",
+                        fallo.getClass().getSimpleName());
+            }
             return new Recibido(politica.vigenciaSegundos(), politica.esperaEntrePedidosSegundos());
         } finally {
             piso.completar(inicio);
@@ -127,7 +144,9 @@ public class CU09PedirClaveOlvidada {
             return Optional.empty();
         }
         Optional<UUID> dispositivo = dispositivos.dispositivoConocido(dsl, usuario, pedido.huella());
-        if (!codigos.hayCupo(dsl, usuario, dispositivo, politica, ahora)) {
+        if (dispositivo.isEmpty()
+                || !codigos.hayCupo(dsl, usuario, politica, ahora)
+                || codigos.erroresDelDia(dsl, usuario, ahora) >= erroresPorDia) {
             return Optional.empty();
         }
         String codigo = nuevoCodigo(politica.digitos());
@@ -136,7 +155,7 @@ public class CU09PedirClaveOlvidada {
                 new ClaveOlvidadaRepositorio.Nuevo(
                         pedido.pedidoId(),
                         usuario,
-                        dispositivo,
+                        dispositivo.get(),
                         codigo,
                         correo.get(),
                         origen.ip(),
@@ -144,6 +163,9 @@ public class CU09PedirClaveOlvidada {
                         UUID.fromString(origen.traza().id())),
                 politica,
                 ahora);
+        if (emitido) {
+            codigos.invalidarAnteriores(dsl, usuario, pedido.pedidoId(), ahora);
+        }
         return emitido
                 ? Optional.of(new PorEnviar(
                         pedido.pedidoId(), correo.get(), codigo, Duration.ofSeconds(politica.vigenciaSegundos()), ctx))

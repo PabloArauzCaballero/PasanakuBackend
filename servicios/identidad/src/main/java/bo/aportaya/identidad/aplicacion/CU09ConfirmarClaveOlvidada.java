@@ -51,6 +51,7 @@ public class CU09ConfirmarClaveOlvidada {
     private final Reloj reloj;
     private final ReglasDeClaveNueva reglas;
     private final Duration espera;
+    private final int erroresPorDia;
     private final PisoDeRespuesta piso;
 
     public CU09ConfirmarClaveOlvidada(
@@ -69,6 +70,7 @@ public class CU09ConfirmarClaveOlvidada {
             @Value("${identidad.clave.no-se-repiten:5}") int clavesQueNoSeRepiten,
             // El mismo plazo que frena sacar plata tras reinscribir el factor (ADR-038 §5).
             @Value("${aportaya.acceso.recuperacion.enfriamiento-factor:PT24H}") Duration espera,
+            @Value("${aportaya.acceso.recuperacion.errores-por-dia:6}") int erroresPorDia,
             @Value("${aportaya.identidad.sin-enumeracion.piso-ms:0}") long pisoMs) {
         this.datos = datos;
         this.transaccion = transaccion;
@@ -85,6 +87,7 @@ public class CU09ConfirmarClaveOlvidada {
         this.reglas = new ReglasDeClaveNueva(
                 new PoliticaDeClave(largoMinimoDeClave, clavesQueNoSeRepiten), credenciales, hasheador);
         this.espera = espera;
+        this.erroresPorDia = erroresPorDia;
         this.piso = new PisoDeRespuesta(pisoMs);
     }
 
@@ -130,7 +133,7 @@ public class CU09ConfirmarClaveOlvidada {
         if (!emitido.expiraEn().isAfter(ahora)) {
             return fallo(dsl, emitido, "EXPIRADO", origen, ahora);
         }
-        if (!emitido.admiteIntentos()) {
+        if (!emitido.admiteIntentos() || codigos.erroresDelDia(dsl, usuario, ahora) >= erroresPorDia) {
             return fallo(dsl, emitido, "BLOQUEADO_POR_INTENTOS", origen, ahora);
         }
         if (!codigos.coincide(emitido, entrada.codigo())) {

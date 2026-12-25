@@ -84,6 +84,20 @@ class ClaveOlvidadaWebTest {
     }
 
     @Test
+    @DisplayName(
+            "invalido: una huella con caracteres de control es 400 y no llega al caso de uso, exista o no la cuenta")
+    void pedirConHuellaImposible() throws Exception {
+        for (String huella : List.of("a\\u0000b", "a b", "")) {
+            mvc.perform(post("/cuenta/clave-olvidada")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"pedidoId\":\"" + SOLICITUD + "\",\"telefonoE164\":\"+59170000001\","
+                                    + "\"huellaDispositivo\":\"" + huella + "\"}"))
+                    .andExpect(status().isBadRequest());
+        }
+        org.mockito.Mockito.verifyNoInteractions(pedirClaveOlvidada);
+    }
+
+    @Test
     @DisplayName("correcto e invalido: confirmar devuelve desde cuando se retira; el rechazo es 422 AP-CU09-04")
     void confirmarClaveOlvidada() throws Exception {
         String cuerpo =

@@ -66,6 +66,15 @@ public class RastroDeClaveOlvidada {
                                 "sesionesCerradas",
                                 sesionesCerradas),
                         correlacion));
+        avisar(dsl, persona, ACCION, HECHO, correlacion);
+    }
+
+    /** «Tu contraseña cambio», tambien cuando la cambia la persona con su sesion abierta (CU-09 §3). */
+    void avisarCambioPropio(DSLContext dsl, UUID persona, UUID correlacion) {
+        avisar(dsl, persona, "CLAVE_CAMBIADA", "identidad.credencial_cambiada", correlacion);
+    }
+
+    private void avisar(DSLContext dsl, UUID persona, String accion, String origen, UUID correlacion) {
         outbox.emitir(
                 dsl,
                 new EventoDominio(
@@ -75,8 +84,8 @@ public class RastroDeClaveOlvidada {
                         Map.of(
                                 "version", VERSION,
                                 "eventoNotificable", EVENTO_NOTIFICABLE,
-                                "eventoOrigen", HECHO,
-                                "accion", ACCION,
+                                "eventoOrigen", origen,
+                                "accion", accion,
                                 "afectadoId", persona.toString(),
                                 "canal", CANAL,
                                 "destinatarios", List.of(persona.toString())),

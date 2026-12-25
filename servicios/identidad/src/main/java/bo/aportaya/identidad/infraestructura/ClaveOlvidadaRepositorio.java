@@ -64,7 +64,7 @@ public class ClaveOlvidadaRepositorio {
     public record Nuevo(
             UUID pedidoId,
             UUID usuarioId,
-            Optional<UUID> dispositivo,
+            UUID dispositivoId,
             String codigo,
             String correo,
             String ip,
@@ -102,9 +102,8 @@ public class ClaveOlvidadaRepositorio {
                 fila.get("por_dia", Integer.class));
     }
 
-    /** ¿Entra un pedido mas en el cupo (espera, hora y dia) de ese dispositivo, o del resto si no es conocido? */
-    public boolean hayCupo(
-            DSLContext dsl, UUID usuarioId, Optional<UUID> dispositivo, Politica politica, OffsetDateTime ahora) {
+    /** ¿Entra un pedido mas en el cupo de la persona (espera, hora y dia)? */
+    public boolean hayCupo(DSLContext dsl, UUID usuarioId, Politica politica, OffsetDateTime ahora) {
         var cuenta = dsl.fetchOne(
                 """
                 SELECT count(*)::int AS dia,
@@ -112,7 +111,6 @@ public class ClaveOlvidadaRepositorio {
                        count(*) FILTER (WHERE emitido_en > ?::timestamptz)::int AS recien
                   FROM identidad.token_verificacion
                  WHERE usuario_id = ? AND proposito = ? AND emitido_en > ?::timestamptz
-                   AND dispositivo_id IS NOT DISTINCT FROM ?::uuid
                    AND motivo_invalidacion IS DISTINCT FROM ?
                 """,
                 ahora.minusHours(1),
@@ -120,7 +118,6 @@ public class ClaveOlvidadaRepositorio {
                 usuarioId,
                 PROPOSITO,
                 ahora.minusDays(1),
-                dispositivo.orElse(null),
                 CANAL_NO_ENTREGO);
         return cuenta.get("dia", Integer.class) < politica.porDia()
                 && cuenta.get("hora", Integer.class) < politica.porHora()
@@ -137,14 +134,14 @@ public class ClaveOlvidadaRepositorio {
                         proposito, hash_token, algoritmo_hash, canal_entrega, destino_enmascarado, estado, emitido_en,
                         expira_en, intentos_fallidos, max_intentos, reenvios, ip_origen, agente_usuario, correlation_id,
                         clave_idempotencia, longitud, uso_unico, clicks)
-                        VALUES (?, ?, ?, ?::uuid, 'OTP', ?, ?, 'HMAC-SHA256', 'CORREO', ?, 'EMITIDO', ?::timestamptz,
+                        VALUES (?, ?, ?, ?, 'OTP', ?, ?, 'HMAC-SHA256', 'CORREO', ?, 'EMITIDO', ?::timestamptz,
                         ?::timestamptz, 0, ?, 0, ?::inet, ?, ?, ?, ?, true, 0)
                         ON CONFLICT DO NOTHING
                         """,
                         pedidoId,
                         usuarioId,
                         politica.id(),
-                        nuevo.dispositivo().orElse(null),
+                        nuevo.dispositivoId(),
                         PROPOSITO,
                         huella(pedidoId, usuarioId, nuevo.codigo()),
                         TextoDeVerificacion.enmascarar(nuevo.correo()),
@@ -157,6 +154,33 @@ public class ClaveOlvidadaRepositorio {
                         "CLAVE:" + pedidoId,
                         politica.digitos())
                 == 1;
+    }
+
+    /** Uno nuevo invalida los anteriores: hay un solo codigo vivo por persona. */
+    public void invalidarAnteriores(DSLContext dsl, UUID usuarioId, UUID salvoEste, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                UPDATE identidad.token_verificacion SET estado = 'INVALIDADO', invalidado_en = ?::timestamptz,
+                motivo_invalidacion = 'REEMPLAZADO_POR_UNO_NUEVO'
+                WHERE usuario_id = ? AND proposito = ? AND id <> ? AND estado IN ('EMITIDO','ENVIADO')
+                """,
+                ahora,
+                usuarioId,
+                PROPOSITO,
+                salvoEste);
+    }
+
+    /** Los errores de la persona en las ultimas 24 horas, sumando TODOS sus codigos: pedir otro no los borra. */
+    public int erroresDelDia(DSLContext dsl, UUID usuarioId, OffsetDateTime ahora) {
+        return ((Number) dsl.fetchValue(
+                        """
+                        SELECT COALESCE(sum(intentos_fallidos), 0) FROM identidad.token_verificacion
+                        WHERE usuario_id = ? AND proposito = ? AND emitido_en > ?::timestamptz
+                        """,
+                        usuarioId,
+                        PROPOSITO,
+                        ahora.minusDays(1)))
+                .intValue();
     }
 
     public void marcarEntregado(DSLContext dsl, UUID pedidoId, OffsetDateTime ahora) {

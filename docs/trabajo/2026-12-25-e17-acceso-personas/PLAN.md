@@ -9,9 +9,9 @@
 - IN: `servicios/identidad` (recuperación, alta, intentos), aviso en `servicios/notificaciones`, `apps/movil` pantalla de ingreso, backoffice de la vía asistida, ADR-099.
 - OUT: segundo factor de operadores (E12), roles (E13), dinero (E1), navegación general de la app (E2).
 - Ambigüedades registradas:
-  - La clave la recupera quien controla el **correo** verificado: es el único canal que hoy se verifica. SMS y WhatsApp no están disponibles.
+  - Un solo canal nunca alcanza: hace falta el teléfono conocido y el **correo** verificado. Desde un teléfono nuevo, vía asistida. SMS y WhatsApp no están disponibles.
   - La espera de 24 h usa el parámetro hermano que ya existe, `aportaya.acceso.recuperacion.enfriamiento-factor`. Confirmar con Cumplimiento.
-  - La espera frena retirar, cambiar la cuenta de cobro y transferir a otra persona. Pagar una cuota sigue disponible. Confirmar con el usuario.
+  - La espera frena toda salida de dinero. Recargar y pagar la cuota propia siguen disponibles. Confirmar con el usuario.
 
 ## Hallazgos
 
@@ -100,7 +100,7 @@
 - OWASP, Forgot Password: misma respuesta y mismo tiempo, tope por cuenta, no abrir sesión sola, cerrar las demás, no bloquear la cuenta por el pedido.
 - OWASP, Device Cookies: los clientes conocidos se cuentan aparte de los desconocidos.
 
-Cómo cambió el diseño: el identificador del pedido lo genera la app y el servidor lo devuelve igual, así un reintento no revela nada; los pedidos no se anulan entre sí; y el envío del correo ocurre fuera de la respuesta.
+Cómo cambió el diseño: el código sale solo desde un teléfono conocido; el identificador del pedido lo genera la app y el servidor lo devuelve igual, así un reintento no revela nada; un código nuevo invalida el anterior; y el envío del correo ocurre fuera de la respuesta.
 
 ## Riesgos y bloqueos previstos
 

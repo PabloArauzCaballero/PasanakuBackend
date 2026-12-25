@@ -26,8 +26,8 @@ import org.springframework.http.ResponseEntity;
 abstract class RutasDeClaveOlvidada implements CuentaApi {
 
     static final String MENSAJE =
-            "Si ese dato tiene una cuenta con el correo confirmado, te mandamos un codigo a ese correo. Revisa tambien"
-                    + " la carpeta de no deseados.";
+            "Si ese dato tiene una cuenta y ya entraste desde este telefono, te mandamos un codigo al correo confirmado."
+                    + " Revisa tambien la carpeta de no deseados.";
 
     private CU09PedirClaveOlvidada pedidoDeClave;
     private CU09ConfirmarClaveOlvidada confirmacionDeClave;

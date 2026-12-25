@@ -1,18 +1,20 @@
 # Recorrido con identidad, notificaciones y auditoria reales (PostgreSQL 16 con roles svc_*, Kafka 7.7.1).
 # Doble declarado: solo el canal de correo, que escribe en un archivo local lo que habria mandado. Datos sinteticos.
-PASS 1 pedir responde 202 · {'mensaje': 'Si ese dato tiene una cuenta con el correo confirmado, te mandamos un codigo a ese correo. Revisa tambien la carpeta de no deseados.', 'vigenciaSegundos': 900, 'esperaParaReenviarSegundos': 120}
-PASS 2 confirmar cambia la clave · {'sesionesCerradas': 0, 'retirosDesde': '2026-12-26T05:56:49.819075Z'}
+PASS 0 desde un telefono desconocido: misma respuesta y ningun correo
+PASS 1 pedir responde 202 · {'mensaje': 'Si ese dato tiene una cuenta y ya entraste desde este telefono, te mandamos un codigo al correo confirmado. Revisa tambien la carpeta de no deseados.', 'vigenc
+PASS 2 confirmar cambia la clave · {'sesionesCerradas': 0, 'retirosDesde': '2026-12-26T06:29:18.976072Z'}
 PASS 3 entra con la clave nueva
-PASS 4 el retiro queda en espera · (422, {'codigo': 'AP-CU09-13', 'mensaje': 'Cambiaste tu clave hace poco. Por seguridad, sacar plata de tu cuenta se habilita pasado el plazo.', 'detalle': {'habilitadoDesde': '2026-12-26T05:56:49.819075Z'
+PASS 4 el retiro queda en espera · (422, {'codigo': 'AP-CU09-14', 'mensaje': 'Cambiaste tu clave hace poco. Por seguridad, esto se habilita pasado el plazo.', 'detalle': {'habilitadoDesde': '2026-12-2
+PASS 4b el autenticador nuevo tambien espera · (422, 'AP-CU09-14')
 PASS 5 errado e inexistente: mismo rechazo · (422, 'AP-CU09-04', 'Ese codigo no es correcto o ya no sirve. Revisalo o pedi uno nuevo.')
 PASS 6 diez confirmaciones iguales a la vez: todas 200, un solo cambio · [200]
 PASS 7 la clave anterior no entra
 PASS 8 la sesion anterior no se renueva · 401
 PASS 9 la nueva si entra
 PASS 10 misma respuesta exista o no la cuenta
-   tiempo medio ms · existe 811 · no existe 810
+   tiempo medio ms · telefono conocido 808 · desconocido 808 · cuenta inexistente 807
 PASS 11 sin telefono ni correo es 400 · AP-VAL-02
 PASS 12 aviso en la bandeja por Kafka, uno por cambio · 2
 PASS 13 bitacora de auditoria por Kafka, uno por cambio · 2
-   Cambiaste la contraseña el 25/12/2026 01:56 desde la app, con un código enviado a tu correo. Si no fuiste vos, recuperá el acceso ahora.
+   Cambiaste la contraseña el 25/12/2026 02:29 desde la app, con un código enviado a tu correo. Si no fuiste vos, recuperá el acceso ahora.
 PASS 14 ni el correo, ni el telefono, ni el codigo en el log

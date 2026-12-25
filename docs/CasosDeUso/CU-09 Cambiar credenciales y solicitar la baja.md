@@ -51,7 +51,8 @@ normas: [ASFI Seguridad de la Información, ASFI Consumidor Financiero, Protecci
    [[intento_validacion_token]]; agotados los intentos, el token muere.
    **Construido el 2026-12-25** ([[ADR-099 Recuperación de clave de la persona]]): `POST /cuenta/clave-olvidada` pide el
    código y `POST /cuenta/clave-olvidada/confirmacion` lo presenta con la clave nueva. El canal es el correo confirmado en
-   el alta. La respuesta del pedido es la misma exista o no la cuenta; un código errado, vencido, usado o inexistente da un
+   el alta y **no alcanza solo**: el código sale únicamente si se pide desde un teléfono donde esa persona ya había
+   ingresado. Desde otro corresponde la vía asistida (4b). La respuesta del pedido es la misma exista o no la cuenta; un código errado, vencido, usado o inexistente da un
    solo rechazo (`TOKEN_INVALIDO`); una clave que no cumple la política no gasta el código.
 5. Tras recuperar, la cuenta entra en **ventana de enfriamiento**: durante las horas
    que fija [[politica_billetera]] no se puede retirar ni cambiar el instrumento de
@@ -237,7 +238,7 @@ export const ErroresCU09 = {
   FACTOR_EN_ENFRIAMIENTO:          'AP-CU09-10',
   SOLICITUD_NO_ENCONTRADA:         'AP-CU09-11',
   SOLICITUD_NO_DECIDIBLE:          'AP-CU09-12',
-  CUENTA_EN_ESPERA:                'AP-CU09-13',
+  CUENTA_EN_ESPERA:                'AP-CU09-14',
 } as const
 ```
 
@@ -254,7 +255,7 @@ export const ErroresCU09 = {
 | `APROBACION_REQUERIDA` | Falta la aprobación de otra identidad con `SEGURIDAD_ACCESO_RESTABLECER`, o la intentó el titular |
 | `SOLICITUD_NO_ENCONTRADA` | La solicitud de recuperación no existe |
 | `SOLICITUD_NO_DECIDIBLE` | La solicitud ya fue decidida, emitida o venció |
-| `CUENTA_EN_ESPERA` | La persona recuperó su clave hace menos del plazo y quiere retirar, cambiar la cuenta de cobro o transferir a otra persona; `detalle.habilitadoDesde` dice desde cuándo |
+| `CUENTA_EN_ESPERA` | La persona recuperó su clave hace menos del plazo y quiere firmar un acto suyo con segundo factor (retirar, transferir, pagar un QR, comprar, cambiar la cuenta de cobro), o enrolar o rotar el autenticador. Pagar la cuota propia sigue disponible; `detalle.habilitadoDesde` dice desde cuándo |
 | `FACTOR_EN_ENFRIAMIENTO` | El operador reenroló su factor y la acción exige `requiere_mfa`; se responde con el tiempo restante |
 
 ## Descomposición atómica
@@ -413,10 +414,10 @@ Cuando alguien pide el código
 Entonces la respuesta es la misma que para una cuenta que sí puede
 Y no sale ningún correo
 
-Dada una persona para la que otros agotaron el cupo de pedidos
-Cuando presenta el código que pidió desde su propio teléfono
-Entonces sirve
-Y los pedidos ajenos no lo anularon
+Dada una persona que ya usaba su cuenta en su teléfono
+Cuando otros piden códigos para ella desde teléfonos donde nunca ingresó
+Entonces no sale ningún correo
+Y ella pide el suyo y le sirve
 ```
 
 ## Ver también

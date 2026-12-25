@@ -6,7 +6,7 @@ abstract final class TextosDeClaveOlvidada {
   static const quienTitulo = 'Te mandamos un código';
   static const quienExplicacion =
       'Decinos con qué celular o correo abriste tu cuenta. El código llega al '
-      'correo que confirmaste al abrirla.';
+      'correo que confirmaste, si ya habías entrado desde este teléfono.';
   static const usarCorreo = 'Usar mi correo';
   static const usarCelular = 'Usar mi celular';
   static const pedirCodigo = 'Pedir el código';
@@ -15,8 +15,9 @@ abstract final class TextosDeClaveOlvidada {
 
   static const codigoTitulo = 'Revisá tu correo';
   static String codigoExplicacion(int minutos) =>
-      'Si ese dato tiene una cuenta con el correo confirmado, te llega un código '
-      'de 8 dígitos. Mirá también en Spam. Sirve por $minutos minutos.';
+      'Si ese dato tiene una cuenta y ya habías entrado desde este teléfono, te '
+      'llega un código de 8 dígitos. Mirá también en Spam. Sirve por $minutos '
+      'minutos.';
   static const codigo = 'Código de 8 dígitos';
   static const codigoAyuda = 'Son 8 números. Podés pegarlo.';
   static const codigoEjemplo = '12345678';
@@ -32,14 +33,15 @@ abstract final class TextosDeClaveOlvidada {
       'Pedimos otro código. Usá el último correo que te llegue.';
   static const otroDato = 'Usar otro celular o correo';
   static const sinCorreo =
-      '¿Ya no tenés ese correo? Comunicate con soporte de AportaYa.';
+      '¿Es un teléfono nuevo, reinstalaste la app o ya no tenés ese correo? Por '
+      'seguridad no te va a llegar el código: comunicate con soporte de AportaYa.';
 
   static const listaTitulo = 'Tu contraseña cambió';
   static const listaExplicacion =
       'Cerramos tu cuenta en todos los teléfonos. Entrá con la contraseña nueva.';
-  static const esperaTitulo = 'Retiros en pausa por seguridad';
+  static const esperaTitulo = 'Salidas de dinero en pausa por seguridad';
   static String esperaDetalle(String cuando) =>
-      'Vas a poder retirar desde el $cuando. Mientras tanto podés recargar y pagar '
-      'tus cuotas.';
+      'Vas a poder retirar, transferir, pagar con QR y comprar desde el $cuando. '
+      'Mientras tanto podés recargar y pagar tus cuotas.';
   static const irAIngresar = 'Ingresar';
 }

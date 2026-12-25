@@ -97,16 +97,16 @@ const Map<String, String> recargaPorQr = {
 };
 
 /// Los catálogos por caso de uso que `errores.dart` suma a su mapa principal.
-/// CU-09 · la clave de la cuenta. `-13` es la espera para sacar plata tras recuperarla.
+/// CU-09 · la clave de la cuenta. `-14` es la espera para sacar plata tras recuperarla.
 const Map<String, String> claveDeLaCuenta = {
   'AP-CU09-02':
       'Esa contraseña no sirve: es muy corta o usa tu celular. Elegí otra.',
   'AP-CU09-03': 'Ya usaste esa contraseña antes. Elegí una nueva.',
   'AP-CU09-04':
       'Ese código no es correcto o ya no sirve. Revisalo o pedí otro.',
-  'AP-CU09-13':
-      'Cambiaste tu contraseña hace poco. Por seguridad, vas a poder sacar plata '
-      '24 horas después del cambio.',
+  'AP-CU09-14':
+      'Cambiaste tu contraseña hace poco. Por seguridad, vas a poder sacar plata y '
+      'cambiar tu autenticador 24 horas después del cambio.',
 };
 
 const Map<String, String> catalogadosPorCaso = {

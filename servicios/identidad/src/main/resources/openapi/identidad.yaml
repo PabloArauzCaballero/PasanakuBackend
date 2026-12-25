@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.8.0   # 2.8.0 = E17 (aditivo): `pedirClaveOlvidada` y `confirmarClaveOlvidada` (CU-09 §4-§5, la persona recupera su clave con un codigo a su correo verificado); abrirDesafioDeStepUp puede responder AP-CU09-13 (espera tras recuperar). 2.7.0 reservada a #1006. 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.8.0   # 2.8.0 = E17 (aditivo): `pedirClaveOlvidada` y `confirmarClaveOlvidada` (CU-09 §4-§5, la persona recupera su clave con un codigo a su correo verificado); abrirDesafioDeStepUp y el enrolamiento o rotacion del TOTP pueden responder AP-CU09-14 (espera tras recuperar). 2.7.0 reservada a #1006. 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -260,7 +260,7 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaInicioEnrolamientoTotp' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-          # AP-CU04-09 FACTOR_YA_ENROLADO
+          # AP-CU04-09 FACTOR_YA_ENROLADO · AP-CU09-14 CUENTA_EN_ESPERA
 
     get:
       operationId: consultarFactorTotp          # CU-04 (L2)
@@ -312,6 +312,7 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU04-04 CODIGO_INVALIDO · AP-CU04-06 FACTOR_NO_ENROLADO
           # AP-CU04-11 FACTOR_EN_ENFRIAMIENTO · AP-CU04-02 CUENTA_BLOQUEADA · AP-CU04-05 DEMASIADOS_INTENTOS
+          # AP-CU09-14 CUENTA_EN_ESPERA (la clave se recupero hace poco)
 
   /sesion/factores/totp/{factorId}/confirmacion:
     post:
@@ -457,8 +458,9 @@ paths:
       description: >-
         Publica. Exactamente uno de `telefonoE164` o `correo`; ninguno o los dos es 400 AP-VAL-02. Responde 202 con el
         MISMO cuerpo exista o no la cuenta, tenga o no un correo confirmado, sea o no de personal interno y se haya o no
-        llegado al tope. Si corresponde, manda un codigo de un solo uso al correo que la cuenta ya habia confirmado; nunca
-        a uno que escriba quien pide. `pedidoId` lo genera el cliente: repetir el mismo no manda otro codigo.
+        llegado al tope. Manda un codigo de un solo uso al correo que la cuenta ya habia confirmado SOLO si
+        `huellaDispositivo` es de un dispositivo donde esa persona ya habia ingresado; desde otro corresponde la via
+        asistida. Un codigo nuevo invalida el anterior. `pedidoId` lo genera el cliente: repetir el mismo no manda otro codigo.
       security: []
       tags: [Cuenta]
       requestBody:
@@ -640,7 +642,7 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU04-06 FACTOR_NO_ENROLADO · AP-CU04-12 ATADURA_INVALIDA (step-up v2)
-          # AP-CU09-13 CUENTA_EN_ESPERA (la clave se recupero hace menos de lo que pide el plazo; detalle.habilitadoDesde)
+          # AP-CU09-14 CUENTA_EN_ESPERA (la clave se recupero hace menos de lo que pide el plazo; detalle.habilitadoDesde)
 
   /sesiones/desafios/{desafioId}/verificacion:
     post:
@@ -2354,7 +2356,7 @@ components:
         pedidoId:          { type: string, format: uuid, description: 'Aleatorio, del cliente. Un codigo nuevo lleva uno nuevo.' }
         telefonoE164:      { type: string, pattern: '^\+591\d{8}$' }
         correo:            { type: string, format: email, maxLength: 150 }
-        huellaDispositivo: { type: string, minLength: 1, maxLength: 128 }
+        huellaDispositivo: { type: string, minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9._:-]+$' }
     SalidaPedidoDeClaveOlvidada:
       type: object
       additionalProperties: false
