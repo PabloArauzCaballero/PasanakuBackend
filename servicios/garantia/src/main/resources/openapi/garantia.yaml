@@ -100,7 +100,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 5.4.0
+  version: 5.5.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -140,8 +140,8 @@ info:
     cobertura la aplica el sistema con el fondo del grupo (modelo A); `AP-CU23-14` queda reservado. `ejecutarAval` y
     `devolverFondo` siguen `deprecated` con 410 (1.1.0).
 
-    5.4.0 (2026-12-25) · `consultarRestriccion` contesta solo a la propia persona; por otra, 403. Los consumidores del monorepo
-    (app y `grupos`) ya preguntaban solo por la persona de la sesion. 5.3.0 es de la condicion 182.
+    5.5.0 (2026-12-25) · `consultarRestriccion` contesta solo a la propia persona; por otra, 403. Los consumidores del monorepo
+    (app y `grupos`) ya preguntaban solo por la persona de la sesion.
 
     5.0.0 (2026-12-10) · H3.S1.M1 (dec9 lote5; decision de Pablo de que cada cifra la afirma su dueno, a confirmar con
     Pablo), INCOMPATIBLE (96.4.1): `EntradaDeclaracion` pierde `montoInvolucrado` y `diasMora`. `garantia` los lee de
