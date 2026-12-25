@@ -1071,6 +1071,12 @@ def paso7_periodo2(prep: dict) -> None:
                 f"[CONTRA DOBLE solo del reloj: calendario corrido entero]")
 
 
+def renovar_sesiones(prep: dict) -> None:
+    """El token dura 15 minutos y una entrega puede tardar mas: cada persona vuelve a ingresar, como lo haria la app."""
+    CTX["miembros"] = [(nombre, ingresar(CTX["personas"][uid]["tel"], prep["clave"], prep["huella"], etiqueta=f"vuelve a ingresar {nombre}")[0], uid)
+                       for nombre, _, uid in CTX["miembros"]]
+
+
 def cuenta_de_destino(uid: str, tk: str) -> bool:
     """CU-18: la cuenta de la persona, registrada y validada (validacion SIMULADA, solo de prueba)."""
     persona = CTX["personas"][uid]
@@ -1106,6 +1112,7 @@ def paso8_ciclo_completo(prep: dict) -> None:
     DOBLE DECLARADO (regla 65), solo del reloj, como en P7. El trabajo del cierre corre con el cron que fija el stack."""
     B.linea("\n## P8 · los turnos 2 y 3, y el cierre del ciclo")
     gid = CTX["grupo"]
+    renovar_sesiones(prep)
     for nombre, tk, uid in CTX["miembros"]:
         if not cuenta_de_destino(uid, tk):
             B.veredicto("P8·cuentas", "FAIL", f"{nombre} no tiene cuenta de destino")
@@ -1132,6 +1139,7 @@ def paso8_ciclo_completo(prep: dict) -> None:
             esperar(f"SELECT estado FROM grupos.periodo WHERE id = '{periodo_id}'", lambda v: v == "ABIERTO", 150)
         esperar(f"SELECT count(*) FROM aportes.obligacion_aporte WHERE periodo_id = '{periodo_id}'",
                 lambda v: v is not None and int(v) >= len(CTX["miembros"]), 90)
+        renovar_sesiones(prep)
         obls = dict(sql(f"SELECT participante_id, id FROM aportes.obligacion_aporte WHERE periodo_id = '{periodo_id}' "
                         "AND tipo = 'APORTE_PERIODICO' AND estado <> 'PAGADO'"))
         for nombre, tk, uid in CTX["miembros"]:
@@ -1187,6 +1195,7 @@ def paso8_alguien_se_va(prep: dict) -> None:
     sigue, su turno cierra sin entrega al pasar su fecha, el grupo termina y RECIEN AHI se anuncia su devolucion."""
     B.linea("\n## P8 · alguien se va a mitad de ciclo")
     gid = CTX["grupo"]
+    renovar_sesiones(prep)
     t3, _, cupo3, per3 = CTX["turnos"][2]
     part3, uid3 = sql(f"SELECT p.id, p.usuario_id FROM grupos.cupo c JOIN grupos.participante p ON p.id = c.participante_id WHERE c.id = '{cupo3}'")[0]
     tk3 = next(tk for _, tk, u in CTX["miembros"] if u == uid3)

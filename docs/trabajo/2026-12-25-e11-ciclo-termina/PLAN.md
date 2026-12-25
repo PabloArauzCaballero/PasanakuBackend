@@ -23,39 +23,39 @@
 
 ## H1 — El ciclo termina
 **CA:** Dado un grupo de tres con sus tres entregas acreditadas, cuando corre el cierre, entonces el grupo queda FINALIZADO una vez.
-**DoD:** pruebas con PostgreSQL y rol real, y el recorrido con servicios reales. **Estado:** TODO
+**DoD:** pruebas con PostgreSQL y rol real, y el recorrido con servicios reales. **Estado:** HECHO
 
 ### H1.S0 — Reproducir
-**CA:** se ve el hueco con servicios reales. **DoD:** salida del recorrido. **Estado:** TODO
+**CA:** se ve el hueco con servicios reales. **DoD:** salida del recorrido. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S0.M1 | Ciclo de tres personas hasta el final en `dev` | El grupo no termina | `ciclo_central_recorrido.py` y consulta | TODO |
+| H1.S0.M1 | Ciclo de tres personas hasta el final en `dev` | El grupo no termina | `ciclo_central_recorrido.py` y consulta | HECHO |
 
 ### H1.S1 — Marcar lo cobrado
-**CA:** repetido, tardío o de otro grupo, el aviso no deja un estado falso. **DoD:** `integrationTest` de `grupos` y `entregas`. **Estado:** TODO
+**CA:** repetido, tardío o de otro grupo, el aviso no deja un estado falso. **DoD:** `integrationTest` de `grupos` y `entregas`. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | El aviso de `entregas` lleva turno y período (aditivo) | Pacto y esquema al día | `*CU28*`, `*Pacto*` | TODO |
-| H1.S1.M2 | `grupos` marca turno COBRADO y período LIQUIDADO, una sola vez | Repetido no cambia nada | `*TurnoCobrado*` | TODO |
-| H1.S1.M3 | Quien ya cobró y debe cuotas no se retira | 422 `AP-CU65-02` | `*CU65*` | TODO |
-| H1.S1.M6 | «Arrancó» sale de los períodos, no del nombre del estado; el cierre acepta los tres estados en curso | Retirarse a mitad de ciclo no es inmediato | `*CU65*`, `*CierreDelCiclo*` | TODO |
-| H1.S1.M4 | Una cuota atrasada se puede pagar aunque el período esté liquidado | 201 | `*PeriodoAdmitePago*` | TODO |
-| H1.S1.M5 | El período de un turno sin dueño cierra al pasar su fecha | CERRADO, sin entrega | `*TurnoSinDueno*` | TODO |
+| H1.S1.M1 | El aviso de `entregas` lleva turno y período (aditivo) | Pacto y esquema al día | `*CU28*`, `*Pacto*` | HECHO |
+| H1.S1.M2 | `grupos` marca turno COBRADO y período LIQUIDADO, una sola vez | Repetido no cambia nada | `*TurnoCobrado*` | HECHO |
+| H1.S1.M3 | Quien ya cobró y debe cuotas no se retira | 422 `AP-CU65-02` | `*CU65*` | HECHO |
+| H1.S1.M6 | «Arrancó» sale de los períodos, no del nombre del estado; el cierre acepta los tres estados en curso | Retirarse a mitad de ciclo no es inmediato | `*CU65*`, `*CierreDelCiclo*` | HECHO |
+| H1.S1.M4 | Una cuota atrasada se puede pagar aunque el período esté liquidado | 201 | `*PeriodoAdmitePago*` | HECHO |
+| H1.S1.M5 | El período de un turno sin dueño cierra al pasar su fecha | CERRADO, sin entrega | `*TurnoSinDueno*` | HECHO |
 
 ### H1.S2 — Lo ya pasado
-**CA:** los grupos con entregas hechas quedan al día sin que nadie escriba en la base. **DoD:** pruebas y consulta. **Estado:** TODO
+**CA:** los grupos con entregas hechas quedan al día sin que nadie escriba en la base. **DoD:** pruebas y consulta. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Consulta para D1: entregas acreditadas con turno sin marcar | Solo lectura | `evidencia/antes-de-desplegar.sql` | TODO |
-| H1.S2.M2 | Completado, apagado por omisión | Encendido marca; repetido, nada | prueba | TODO |
+| H1.S2.M1 | Consulta para D1: entregas acreditadas con turno sin marcar | Solo lectura | `evidencia/antes-de-desplegar.sql` | HECHO |
+| H1.S2.M2 | Completado, apagado por omisión | Encendido marca; repetido, nada | prueba | HECHO |
 
 ### H1.S3 — Entrega
-**CA:** nada se rompe y se sabe qué despierta el cierre. **DoD:** regresión, recorrido y PR. **Estado:** TODO
+**CA:** nada se rompe y se sabe qué despierta el cierre. **DoD:** regresión, recorrido y PR. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Lista de lo que se dispara al cerrar un grupo | Acordada con E6 y E12 | REPORTE | TODO |
-| H1.S3.M2 | Recorrido real hasta FINALIZADO | Tres entregas, un cierre | recorrido | TODO |
-| H1.S3.M3 | Regresión, controles y PR | 0 fallos | suites y URL | TODO |
+| H1.S3.M1 | Lista de lo que se dispara al cerrar un grupo | Acordada con E6 y E12 | REPORTE | HECHO |
+| H1.S3.M2 | Recorrido real hasta FINALIZADO | Tres entregas, un cierre | recorrido | HECHO |
+| H1.S3.M3 | Regresión, controles y PR | 0 fallos | suites y URL | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
