@@ -67,3 +67,33 @@ La partición se destraba sola al existir la DLT: el mensaje fallido entra en el
 - No reprocesar en bucle: cada corrida se detiene en el offset final que encontró al empezar, y cada mensaje tiene tope
   de 3 reprocesos; un estacionado se mira a mano.
 - No copiar cuerpos de mensajes a chats o tickets (pueden llevar importes y personas).
+
+## Caso: grupos sin sellar (CU-72, 2026-12-25)
+
+Hasta el arreglo, el primer sello de **todo** grupo fallaba y su aviso quedaba en la cola muerta. Recuperarlos:
+
+1. Desplegar primero `nucleo-financiero` (trae `GET /contabilidad/grupos/{id}/hechos/primero`) y después `transparencia`.
+   Al revés no se pierde nada: los avisos esperan en la cola muerta.
+2. Reprocesar, en este orden, con la imagen de `transparencia` (comando de la sección anterior):
+   `aportaya.aportes.periodo_recaudado`, `aportaya.entregas.desembolso_acreditado`, `aportaya.garantia.disolucion_cerrada`.
+3. **Esos tópicos los escuchan también otros servicios.** Reprocesar les vuelve a entregar el aviso y lo descartan por
+   `event_id`. No hace falta pararlos.
+4. Comprobar que cada grupo con pagos tiene bloque. Esta consulta lista los que no; es normal que aparezca un grupo
+   que todavía no completó su primer período:
+   ```sql
+   select a.grupo_id, min(a.fecha) as primer_asiento, count(*) as asientos
+     from nucleo_financiero.asiento_contable a
+    where a.grupo_id is not null and a.estado <> 'BORRADOR' and a.origen_tipo in ('PAGO', 'ENTREGA', 'COBERTURA')
+      and not exists (select 1 from transparencia.bloque_transparencia b where b.grupo_id = a.grupo_id)
+    group by a.grupo_id;
+   ```
+   Se corre a mano con un usuario de solo lectura; ningún servicio lee el esquema de otro.
+5. Verificar la cadena de un grupo con `GET /publico/grupos/{grupoId}/verificacion`.
+
+Reprocesar más de una vez no repite bloques: la marca se toma por período, entrega o disolución, y una ventana ya sellada se
+rechaza. Los avisos de un grupo pueden sellarse fuera de orden: el más nuevo cubre todo lo anterior y los viejos quedan
+como «ya cubierto».
+
+**Un aviso que vuelve a la cola muerta con `HechosRechazados`** no se arregla reprocesando: el código dice qué rechazó el
+núcleo o aportes. **Con «bloque vacío»** el mayor todavía no tiene asientos en esa ventana: revisar primero que el núcleo
+haya consumido los avisos de ese grupo.

@@ -1376,6 +1376,32 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /contabilidad/grupos/{grupoId}/hechos/primero:
+    get:
+      operationId: consultarPrimerHechoDelGrupo   # CU-72 de transparencia · lectura de servicio
+      summary: Cuando ocurrio el primer hecho sellable de un grupo
+      description: >-
+        Lectura de SOLO servicio para `transparencia`: el primer bloque de un grupo arranca aca. Mira los mismos asientos
+        que `/hechos` (no borrador, de origen PAGO, ENTREGA o COBERTURA). Sin asientos, `ocurridoEn` es nulo.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El instante del primer hecho, o nulo si todavia no hay ninguno
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PrimerHechoDelGrupo' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_TRANSPARENCIA
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU72-07 SOLO_SERVICIO (defensa en profundidad)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /contabilidad/grupos/{grupoId}/masa:
     get:
       operationId: consultarMasaDelGrupo   # CU-67 de garantia · lectura de servicio (dec8, decision de Pablo 2026-12-10)
@@ -2548,6 +2574,13 @@ components:
           type: array
           maxItems: 5000
           items: { $ref: '#/components/schemas/HechoDelMayor' }
+    PrimerHechoDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId]
+      properties:
+        grupoId: { type: string, format: uuid }
+        ocurridoEn: { type: [string, 'null'], format: date-time, description: Nulo si el grupo todavia no tiene ninguno }
     HechoDelMayor:
       type: object
       additionalProperties: false

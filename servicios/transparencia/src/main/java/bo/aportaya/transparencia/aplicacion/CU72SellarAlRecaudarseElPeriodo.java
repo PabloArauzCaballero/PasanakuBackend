@@ -5,9 +5,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.transparencia.infraestructura.CadenaRepositorio;
-import java.time.Instant;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
  * CU72SellarDesdeElMayor}).
  *
  * <p><b>Ventana.</b> El bloque cubre {@code [fin del ultimo bloque del grupo, ocurridoEn)} (el primero arranca en el
- * inicio de los tiempos): las ventanas son contiguas y el intervalo del mayor es {@code [desde, hasta)}, asi que nada se
+ * primer hecho que el mayor tiene del grupo): las ventanas son contiguas y el intervalo del mayor es {@code [desde, hasta)}, asi que nada se
  * sella dos veces ni queda un hueco; un asiento que llega tarde cae en el bloque siguiente.
  *
  * <p><b>Idempotente por periodo, no por evento.</b> La marca ({@code evento_consumido}) se toma con el id del
@@ -41,7 +39,6 @@ public class CU72SellarAlRecaudarseElPeriodo {
 
     static final String MOTIVO_DISOLUCION = "DISOLUCION";
     private static final UUID PROCESO = UUID.fromString("00000000-0000-0000-0000-00000000a5e7");
-    private static final OffsetDateTime INICIO_DE_LOS_TIEMPOS = Instant.EPOCH.atOffset(ZoneOffset.UTC);
 
     private final Datos datos;
     private final CadenaRepositorio cadenas;
@@ -89,12 +86,14 @@ public class CU72SellarAlRecaudarseElPeriodo {
         if (!nuevo) {
             return new Salida(Resultado.DUPLICADO, null);
         }
-        OffsetDateTime desde = datos.conContexto(ctx, dsl -> cadenas.hastaDelUltimoBloque(dsl, grupoId))
-                .orElse(INICIO_DE_LOS_TIEMPOS);
-        if (!hasta.isAfter(desde)) {
+        var ultimo = datos.conContexto(ctx, dsl -> cadenas.hastaDelUltimoBloque(dsl, grupoId));
+        if (ultimo.isPresent() && !hasta.isAfter(ultimo.get())) {
             // Ya cubierto por un bloque posterior (eventos fuera de orden): no hay ventana que sellar.
             return new Salida(Resultado.YA_CUBIERTO, null);
         }
+        OffsetDateTime desde = ultimo.or(() -> sello.inicioDe(grupoId))
+                .filter(hasta::isAfter)
+                .orElseThrow(CU72SellarDesdeElMayor::sinHechos);
         var bloque = sello.sellar(grupoId, motivo, desde, hasta, ctx);
         return new Salida(Resultado.SELLADO, bloque.bloqueId());
     }

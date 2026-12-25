@@ -57713,6 +57713,105 @@
     }
   },
   {
+    "id": "nucleo-financiero-consultarPrimerHechoDelGrupo",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/contabilidad/grupos/{grupoId}/hechos/primero",
+    "operationId": "consultarPrimerHechoDelGrupo",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Cuando ocurrio el primer hecho sellable de un grupo",
+    "explicacionNegocio": "Lectura de SOLO servicio para `transparencia`: el primer bloque de un grupo arranca aca. Mira los mismos asientos que `/hechos` (no borrador, de origen PAGO, ENTREGA o COBERTURA). Sin asientos, `ocurridoEn` es nulo.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `consultarPrimerHechoDelGrupo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarPrimerHechoDelGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PrimerHechoDelGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "ocurridoEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Nulo si el grupo todavia no tiene ninguno"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "ocurridoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El instante del primer hecho, o nulo si todavia no hay ninguno",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin la identidad de servicio SERVICIO_TRANSPARENCIA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "nucleo-financiero-consultarMasaDelGrupo",
     "servicio": "nucleo-financiero",
     "metodo": "GET",
@@ -77263,7 +77362,7 @@
     "modulo": "transparencia",
     "cu": null,
     "proposito": "Sellar el bloque de transparencia con los hechos del mayor",
-    "explicacionNegocio": "El cuerpo solo dice QUE grupo y QUE periodo: los hechos los lee transparencia de `nucleo-financiero` (asientos del grupo en `[desde, hasta)`) y las excepciones de conciliacion abiertas de `aportes`, con su identidad de servicio. Con excepciones abiertas NO se sella (R-BIL-12) y un periodo sin asientos tampoco (AP-CU72-06). Si un dueno no responde, 503 reintentable (AP-CU72-05): la cadena no avanza y nada se sella a ciegas. Un hecho ya sellado no se reescribe (regla 91.1.3). Exige CADENA_SELLAR.",
+    "explicacionNegocio": "El cuerpo solo dice QUE grupo y QUE periodo: los hechos los lee transparencia de `nucleo-financiero` (asientos del grupo en `[desde, hasta)`) y las excepciones de conciliacion abiertas de `aportes`, con su identidad de servicio. Con excepciones abiertas NO se sella (R-BIL-12) y un periodo sin asientos tampoco (AP-CU72-06). Si un dueno no responde, 503 reintentable (AP-CU72-05); si rechaza el pedido, 422 (AP-CU72-04). Con cualquiera de los dos la cadena no avanza y nada se sella a ciegas. Un hecho ya sellado no se reescribe (regla 91.1.3). Exige CADENA_SELLAR.",
     "explicacionSistema": "Servicio `transparencia`; contrato `servicios/transparencia/src/main/resources/openapi/transparencia.yaml`, operación `sellarBloqueDesdeElMayor`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",

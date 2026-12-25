@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,6 +44,16 @@ public class ConsultarHechosDelGrupo {
                     CodigoError.de(72, 8), "El periodo debe ser un intervalo positivo de a lo sumo 366 dias.");
         }
         return datos.conContexto(ctx, dsl -> hechos.deLosAsientos(dsl, grupoId, desde, hasta));
+    }
+
+    /**
+     * Desde cuando hay algo que sellar en el grupo. Sin esto, quien sella el primer bloque no tiene de donde arrancar: el
+     * periodo de {@link #de} es acotado y «desde siempre» se rechaza.
+     */
+    @Transactional(readOnly = true)
+    public Optional<OffsetDateTime> primero(UUID grupoId, ContextoSesion ctx) {
+        ReglasDeEjecucion.exigirServicio(ctx, SERVICIO_TRANSPARENCIA, CodigoError.de(72, 7));
+        return datos.conContexto(ctx, dsl -> hechos.primero(dsl, grupoId));
     }
 
     /** Un asiento del grupo con sus importes por moneda; el repositorio lo arma y la web lo publica. */

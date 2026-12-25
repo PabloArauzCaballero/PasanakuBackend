@@ -12,6 +12,7 @@ import bo.aportaya.plataforma.dominio.Traza;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.DisplayName;
@@ -213,6 +214,29 @@ class HechosDelGrupoRepositorioTest extends BaseDeBilletera {
                 .isInstanceOf(ErrorDeNegocio.class);
         assertThatThrownBy(
                         () -> transaccion.execute(t -> consulta.de(grupo, DESDE, DESDE.plusDays(367), transparencia())))
+                .isInstanceOf(ErrorDeNegocio.class);
+    }
+
+    @Test
+    @DisplayName("primer hecho: el mas viejo de los sellables; vacio sin asientos; otra identidad se rechaza")
+    void primero() {
+        UUID grupo = grupo();
+        Optional<OffsetDateTime> ninguno = transaccion.execute(t -> consulta.primero(grupo, transparencia()));
+        assertThat(ninguno).isEmpty();
+        UUID caja = contable.cuentaDeMovimiento(codigo(), "ACTIVO", "DEUDORA");
+        UUID pasivo = contable.cuentaDeMovimiento(codigo(), "PASIVO", "ACREEDORA");
+        asiento(grupo, DESDE.plusDays(5), "CONFIRMADO", caja, pasivo, "1.00", "BOB");
+        asiento(grupo, DESDE.plusDays(2), "CONFIRMADO", caja, pasivo, "1.00", "BOB");
+        asiento(grupo, DESDE.plusDays(1), "BORRADOR", caja, pasivo, "1.00", "BOB");
+        asientoDe("AJUSTE", grupo, DESDE, "CONFIRMADO", null, new Pata(caja, pasivo, "1.00", "BOB"));
+        asiento(grupo(), DESDE.minusDays(9), "CONFIRMADO", caja, pasivo, "1.00", "BOB");
+
+        Optional<OffsetDateTime> primero = transaccion.execute(t -> consulta.primero(grupo, transparencia()));
+        assertThat(primero).hasValueSatisfying(f -> assertThat(f.toInstant())
+                .isEqualTo(DESDE.plusDays(2).toInstant()));
+        var erp = ContextoSesion.de(
+                UUID.randomUUID(), "SERVICIO_ERP", new Traza(UUID.randomUUID().toString()));
+        assertThatThrownBy(() -> transaccion.execute(t -> consulta.primero(grupo, erp)))
                 .isInstanceOf(ErrorDeNegocio.class);
     }
 }

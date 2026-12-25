@@ -1,0 +1,37 @@
+# Plan — Los grupos nuevos vuelven a sellar su historia (E10)
+
+- Fecha: 2026-12-25 · Servicios: `transparencia`, `nucleo-financiero` (una lectura nueva) · Predecesor: hallazgo P1 de T2
+- Resultado observable: al recaudarse el primer período de un grupo, aparece su primer bloque y la cadena se verifica.
+- Kill-test: un grupo sin bloques, el núcleo real y el aviso de período recaudado: hoy da `AP-CU72-05` y cero bloques.
+
+## Hechos
+- Sin bloque previo, `CU72SellarAlRecaudarseElPeriodo` pide desde 1970; `ConsultarHechosDelGrupo` (núcleo) y `ConsultarExcepcionesDelGrupo` (aportes) no aceptan más de 366 días.
+- `HechosDelMayorPorHttp` convierte cualquier 4xx en «no contestó», y sale como 503 «reintentá».
+- Las pruebas usaban servidores dobles que aceptan cualquier ventana.
+- La fecha de un asiento es el reloj del núcleo al registrarlo (`CU24RegistrarAsiento`): no hay asientos con fecha anterior al registro.
+- El sello ordena los hechos por número de asiento; la verificación, por fecha y después por id del registro.
+
+## Alcance
+- IN: lo de arriba, el procedimiento para la cola muerta y sus pruebas.
+- OUT: el tope del núcleo y el de aportes (no se tocan), los consumidores (E12), el servidor de TEST.
+- Decisión: el inicio lo da el mayor (fecha del primer asiento) y no `grupos` (creación). Es la respuesta exacta a «desde cuándo hay algo que sellar», no deja afuera ningún asiento por diferencia de relojes y no suma otro servicio al que esperar.
+
+## H1 — Un grupo nuevo se sella
+**CA:** Dado un grupo sin bloques, cuando se recauda un período, entonces queda un bloque con todos sus asientos y la cadena verifica.
+**DoD:** prueba con los procesos reales de núcleo y aportes, PostgreSQL real y `svc_*`; suites de los dos servicios.
+**Estado:** TODO
+
+### H1.S1 — Ventana y tramos
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Reproducir en rojo contra el núcleo real | Falla con `AP-CU72-05` | `integrationTest` | TODO |
+| H1.S1.M2 | El núcleo dice la fecha del primer asiento | 200 con fecha, sin asientos vacío, otra identidad 403 | pacto, web y repositorio | TODO |
+| H1.S1.M3 | Ventana en tramos contiguos de hasta 366 días, un solo bloque | Más de un año: todos los asientos, una vez cada uno | prueba con el núcleo real | TODO |
+| H1.S1.M4 | Repetido y dos a la vez | Un bloque por hecho, sin asientos repetidos | prueba con el núcleo real | TODO |
+| H1.S1.M5 | Lo sellado se verifica, aun con asientos del mismo instante | `CU73` da íntegra | prueba | TODO |
+
+### H1.S2 — Errores y recuperación
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | Un pedido rechazado se dice como tal y no se reintenta | 4xx del dueño: 422 con su código y directo a la cola muerta | prueba con Kafka | TODO |
+| H1.S2.M2 | Los eventos que ya cayeron se reprocesan sin repetir bloques, con procedimiento escrito | Reproceso dos veces: un bloque | prueba y runbook | TODO |
