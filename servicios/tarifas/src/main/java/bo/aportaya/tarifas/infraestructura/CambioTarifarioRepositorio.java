@@ -179,15 +179,6 @@ public class CambioTarifarioRepositorio {
                 == 1;
     }
 
-    /** A cuantas personas alcanza el cambio, segun la simulacion que se guardo al publicarlo. */
-    public int impactados(DSLContext dsl, UUID tarifarioId) {
-        return dsl.select(DSL.coalesce(DSL.max(DSL.field("usuarios_impactados", Integer.class)), 0))
-                .from(DSL.table(DSL.name("tarifas", "simulacion_tarifa")))
-                .where(DSL.field("tarifario_id", UUID.class).eq(tarifarioId))
-                .fetchSingle()
-                .value1();
-    }
-
     /** Solo para mas tarde: la gente ya leyo una fecha y no puede encontrarse el precio nuevo antes. */
     public void correrVigencia(DSLContext dsl, UUID tarifarioId, OffsetDateTime desde) {
         dsl.update(DSL.table(DSL.name("catalogo", "tarifario")))

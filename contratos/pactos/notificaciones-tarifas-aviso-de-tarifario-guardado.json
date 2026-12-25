@@ -2,7 +2,7 @@
  "productor": "notificaciones",
  "consumidor": "tarifas",
  "version": 1,
- "descripcion": "CU-34 y R-TAR-08. notificaciones avisa UNA vez, cuando el aviso de un precio nuevo quedo guardado en la bandeja de la ultima persona. tarifas cuenta el preaviso desde guardadoEn, que es la hora de esa ultima persona, en UTC. Todos los valores son texto. Cantidades, nunca personas. La clave del mensaje es tarifarioId. No sale si falta alguien, ni para un cambio sin preaviso.",
+ "descripcion": "CU-34 y R-TAR-08. notificaciones avisa UNA vez, cuando el aviso de un precio nuevo quedo guardado en la bandeja de la ultima persona. tarifas cuenta el preaviso desde guardadoEn, que es la hora de esa ultima persona, en UTC. Todos los valores son texto. Cantidades, nunca personas; destinatarios es mayor que cero y guardados es el mismo numero. La clave del mensaje es tarifarioId. No sale si falta alguien, ni para un cambio sin preaviso.",
  "topico": "aportaya.notificaciones.aviso_de_tarifario_guardado",
  "tipo": "notificaciones.aviso_de_tarifario_guardado",
  "agregado": "tarifario",

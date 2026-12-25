@@ -51,7 +51,7 @@ normas: [ASFI Consumidor Financiero — transparencia y preaviso]
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 4a | Se intenta activar sin cumplir el preaviso | La transición a `VIGENTE` se rechaza |
-| 5b | El envío falla o no llegó a todos | El preaviso no empieza: el tarifario nuevo no puede pasar a `VIGENTE` |
+| 5b | El envío falla, no llegó a todos o no tuvo a quién llegar | El preaviso no empieza: el tarifario nuevo no puede pasar a `VIGENTE` |
 | 4b | Reducción de comisiones | Puede entrar en vigencia sin preaviso, pero igual se publica y se registra |
 | 5a | El cambio habilita rescisión sin costo | `permite_rescision_sin_costo=true`; el usuario puede cerrar su cuenta sin cargos ([[CU-16 Cerrar billetera y devolver saldo]]) |
 | 7a | Se detecta un error después de publicar | No se edita: se emite la versión N+2 con la corrección |

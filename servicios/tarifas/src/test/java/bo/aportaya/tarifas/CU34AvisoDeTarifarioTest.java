@@ -176,16 +176,12 @@ class CU34AvisoDeTarifarioTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName(
-            "rechaza 0 avisados si el cambio alcanza a alguien; si no alcanza a nadie corre igual, y una reduccion no espera")
+    @DisplayName("rechaza 0 avisados aunque quien publico no diga a cuantos alcanza; una reduccion no espera aviso")
     void bordes() {
-        assertThatThrownBy(() -> avisar(nuevo, ahora(), 0))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("alcanza a personas");
-        assertThat(fechaDelAviso()).isNull();
-
         nuevo = publicado("INCREMENTO", DIAS, 0);
-        assertThat(avisar(nuevo, ahora(), 0)).isEqualTo(Resultado.ANOTADO);
+        assertThatThrownBy(() -> avisar(nuevo, ahora(), 0)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(fechaDelAviso()).isNull();
+        assertThat(avisar(nuevo, ahora(), 1)).isEqualTo(Resultado.ANOTADO);
 
         UUID reduccion = publicado("REDUCCION", 0, 340);
         assertThat(avisar(reduccion, ahora(), 5)).isEqualTo(Resultado.SIN_PREAVISO);

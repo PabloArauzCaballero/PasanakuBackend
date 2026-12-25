@@ -59,6 +59,7 @@ class ConsumidorDeAvisoDeTarifarioKafkaTest {
         "guardadoEn, 2026-12-28T14:00:00",
         "destinatarios, muchos",
         "destinatarios, -1",
+        "destinatarios, 0",
         "guardados, 1199",
         "guardados, 1201",
         "guardados, ''"

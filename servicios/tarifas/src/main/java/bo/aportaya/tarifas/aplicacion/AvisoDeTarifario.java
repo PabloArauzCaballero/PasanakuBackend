@@ -40,8 +40,10 @@ public class AvisoDeTarifario {
             UUID tarifarioId, OffsetDateTime guardadoEn, int destinatarios, int guardados, UUID correlacionId) {
 
         public AvisoGuardado {
-            if (destinatarios < 0 || guardados != destinatarios) {
-                throw new IllegalArgumentException("El aviso no llego a todos los que tenia que llegar");
+            // «0 de 0» es una lista mal armada: el precio subiria sin que nadie se entere. Si de verdad no hay a quien
+            // avisar, lo mira una persona.
+            if (destinatarios <= 0 || guardados != destinatarios) {
+                throw new IllegalArgumentException("El aviso no llego a nadie, o no a todos los que tenia que llegar");
             }
         }
     }
@@ -65,10 +67,6 @@ public class AvisoDeTarifario {
                     || aviso.guardadoEn().isBefore(cambio.publicadoEn())
                     || aviso.guardadoEn().toInstant().isAfter(reloj.ahora())) {
                 throw new IllegalArgumentException("La fecha del aviso no es posible para ese tarifario");
-            }
-            // «Avisados 0 de 0» con gente alcanzada es una lista mal armada: el precio subiria sin que nadie se entere.
-            if (aviso.destinatarios() == 0 && tarifarios.impactados(dsl, aviso.tarifarioId()) > 0) {
-                throw new IllegalArgumentException("El aviso no tuvo destinatarios y el cambio alcanza a personas");
             }
             if (!tarifarios.anotarAvisoGuardado(dsl, cambio.id(), aviso.guardados(), aviso.guardadoEn())) {
                 return Resultado.YA_ANOTADO;
