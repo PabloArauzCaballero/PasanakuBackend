@@ -1,13 +1,13 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 11:37 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 11:57 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
-| 1. Ya fusionada en `dev` | 12 |
-| 2. Aprobada, esperando CI y fusión | 24 |
-| 3. Todavía sin aprobar | 43: 32 en revisión, 3 en trabajo y 8 esperando al usuario |
+| 1. Ya fusionada en `dev` | 16 |
+| 2. Aprobada, esperando CI y fusión | 21 |
+| 3. Todavía sin aprobar | 42: 31 en revisión, 3 en trabajo y 8 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 9 |
 | **Total** | **88** |
 
@@ -23,9 +23,13 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **17** · Fondo de garantía: reverso antes que recargo (#1002)
 - **20** · Datos personales de la semilla (#994)
 - **31** · Tras una entrega, la billetera del grupo coincide con el mayor (#1043)
+- **51** · Un grupo llega a su fin de verdad, y quien ya cobró no puede retirarse como si no (#1048)
 - **67** · Dos operaciones cruzadas sobre las mismas cuentas del libro no se traban (#1053)
+- **73** · A quien se retiró del grupo nunca se le paga el pozo; la plata de su turno queda retenida (#1048)
+- **77** · El personal de todos los departamentos, Comercial y Ejecutivo incluidos, puede usar su segundo factor (#1072)
 - **90** · Repetir un retiro en proceso devuelve el mismo retiro, sin error y sin saldo apartado de más (#1063)
 - **91** · El portal muestra la cuenta para retirar (#1063)
+- **101** · Los hallazgos viejos del escaneo de secretos están revisados uno por uno (#1077)
 - **109** · El chat en vivo funciona con el rol real de la base (#1084)
 
 ## 2. Aprobada, esperando CI y fusión
@@ -43,16 +47,13 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **45** · Un reverso que dejaría a alguien en negativo queda pendiente y visible en Tesorería (#1041 y #1042)
 - **46** · Alarma si no queda ningún superusuario a quien avisar (#1026)
 - **49** · El pago automático de cuotas funciona de punta a punta, o no se puede activar (#1040)
-- **51** · Un grupo llega a su fin de verdad, y quien ya cobró no puede retirarse como si no (#1048)
 - **55** · El cierre de mes nunca sella un total distinto al del libro, y el sistema rechaza cerrar un mes hasta que E15 `-h3` esté en la misma versión (#1029 y #1075)
 - **57** · Desplegado, un servicio no arranca sin su cuenta de servicio y dice qué variable falta (#1099 y #1051)
 - **62** · Quien espera cobrar recibe un aviso cuando falta un aporte (#1097)
 - **72** · Un interruptor de dinero o seguridad mal escrito no deja arrancar, y nunca apaga una protección en silencio (#1054)
-- **73** · A quien se retiró del grupo nunca se le paga el pozo; la plata de su turno queda retenida (#1048)
 - **79** · Una transferencia no acepta decir que paga una cuota (#1057)
 - **80** · La persona recibe aviso si su cobro, retiro o recarga se rechaza, y si se carga o cambia su cuenta de cobro (#1097)
 - **83** · No se puede transferir a un grupo sin decir qué cuota: se rechaza y lleva a pagarla (#1057)
-- **101** · Los hallazgos viejos del escaneo de secretos están revisados uno por uno (#1077)
 - **103** · El correo se reparte por prioridad y con tope diario antes de prender los avisos de seguridad (#1083, dentro de #1097)
 
 ## 3. Todavía sin aprobar
@@ -75,7 +76,6 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **64-A** · Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos; exigen expediente firme y personas distintas, y el backoffice muestra los grupos trabados (E7, sin PR)
 - **66-A** · A quien se le abre un expediente le llega el aviso con la fecha límite; sin aviso guardado, el plazo no corre ni queda firme (#1065)
 - **70** · Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado (#1065)
-- **77** · El personal de todos los departamentos, Comercial y Ejecutivo incluidos, puede usar su segundo factor (#1072)
 - **78** · Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar (#1074 y E13 `-h13`; quedan 83 tareas que no cierran)
 - **88** · Una operación que cruza un umbral acumulado se completa y queda registrada para evaluar (E18, sin PR)
 - **93** · Acreditar y conciliar piden permisos distintos (#1082)

@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 127: 1 cerrada, 19 preparadas, 107 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 127: 1 cerrada, 23 preparadas, 103 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -59,7 +59,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 48 | Dar de alta a personal con permisos críticos pide una segunda persona | Abierta | Aprobada por R6 en `576f65b6f`; falta que entre a `dev` | E13 | TEST |
 | 49 | El pago automático de cuotas funciona de punta a punta, o no se puede activar | Abierta | #1040 lo apaga y avisa. La consulta ya está en la guía | E1 | TEST |
 | 50 | El fondo de garantía de un grupo terminado con atraso, o que no arrancó, se devuelve o queda pendiente y visible | Abierta | No lo reproduje | E6 | Antes de encender el fondo de garantía |
-| 51 | Un grupo llega a su fin de verdad, y quien ya cobró no puede retirarse como si no | Abierta | PR #1048 de E11. No lo reproduje. Consultas y paso 8-C en la guía | E11 | TEST |
+| 51 | Un grupo llega a su fin de verdad, y quien ya cobró no puede retirarse como si no | Preparada | #1048 está en `dev` (`9839f7553`). Tiene que ir con el paquete de E11. No lo reproduje. Consultas y paso 8-C en la guía | E11 | TEST |
 | 52 | A quien se retira se le anulan las cuotas futuras y no cae en mora por ellas | Abierta | No lo reproduje. Consulta en la guía | E11 | TEST |
 | 53 | Si se deshace el pago de una compra, el negocio deja de verla cobrada | Abierta | No lo reproduje | E3 | TEST |
 | 54 | Si `tarifas` se corta al cotizar, el cobro al negocio se retoma solo | Abierta | No lo reproduje | E3 | TEST |
@@ -83,11 +83,11 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 70 | Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado | Abierta | No lo reproduje | E4, E17 | TEST |
 | 71 | Responder un requerimiento de una autoridad exige dos personas distintas y muestra su plazo | Abierta | No lo reproduje | E13 | Producción |
 | 72 | Un interruptor de dinero o seguridad mal escrito no deja arrancar, y nunca apaga una protección en silencio | Preparada | Los 17 servicios reales arrancados con ocho valores: 136 corridas, 0 mal (`evidencia/interruptores.txt`). #1054, aprobado por R4. Convive con lo de E6 en #1032 | D1, E6 | TEST |
-| 73 | A quien se retiró del grupo nunca se le paga el pozo; la plata de su turno queda retenida | Abierta | #1048, sin aprobar. No lo reproduje | E11 | TEST |
+| 73 | A quien se retiró del grupo nunca se le paga el pozo; la plata de su turno queda retenida | Preparada | #1048 está en `dev` (`9839f7553`). Tiene que ir con el paquete de E11. No lo reproduje | E11 | TEST |
 | 74 | Un pago QR confirmado que llega tarde, o con la cuota ya pagada, se registra siempre con su asiento | Abierta | No lo reproduje | E6, avisos E12 | Producción, antes de cualquier pasarela real; deseable en TEST |
 | 75 | Avisos obligatorios con constancia: fuga de datos, sanciones, medidas de cuenta, restricciones, reclamos y bloqueos | Abierta | No lo reproduje. En TEST esos flujos no se usan con gente | E12 | Producción |
 | 76 | La sanción al organizador pasa por descargo antes de regir | Abierta | No lo reproduje | E4 | Producción |
-| 77 | El personal de todos los departamentos, Comercial y Ejecutivo incluidos, puede usar su segundo factor | Abierta | No lo reproduje | E17 | TEST |
+| 77 | El personal de todos los departamentos, Comercial y Ejecutivo incluidos, puede usar su segundo factor | Preparada | #1072 está en `dev` (`a236a7b30`). No lo reproduje | E17 | TEST |
 | 78 | Cada rol sembrado puede terminar las tareas de su cargo en el backoffice, y no hay tarea que ningún rol pueda terminar | Abierta | No lo reproduje | E13, E14 | TEST |
 | 79 | Una transferencia no acepta decir que paga una cuota | Abierta | No lo reproduje | E1 | TEST |
 | 80 | La persona recibe aviso si su cobro, retiro o recarga se rechaza, y si se carga o cambia su cuenta de cobro | Abierta | #1097 (E12), con el visto bueno de R3 al commit; falta confirmar la unión y el CI. Para no repetir cada día un aviso falta también E1 `-h13`. No lo reproduje | E12 | TEST |
@@ -111,7 +111,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 98 | Una operación sin tarifa definida se rechaza y queda avisada | Abierta | Lo pidió E1; no lo reproduje | E1 | Producción |
 | 99 | Corrida de CI completa y lanzada a mano, sin controles salteados, sobre el commit exacto que pasa | Abierta | `ci.yml` admite `workflow_dispatch` y ahí no filtra por cambios. La guía la comprueba primero | F1, orquestadora | TEST y producción |
 | 100 | La cotización del Banco Central avisa antes de vencer | Abierta | `CotizacionOficialDiaria` avisa cuando una vuelta falla; no encontré un aviso de «vence pronto». Vale 5 días, valor propuesto sin confirmar por negocio | E18 o E6; el usuario confirma los días | TEST |
-| 101 | Los hallazgos viejos del escaneo de secretos están revisados uno por uno | Abierta | Lo lleva R4; no lo reproduje | R4, F1 | TEST y producción |
+| 101 | Los hallazgos viejos del escaneo de secretos están revisados uno por uno | Preparada | #1077 está en `dev` (`c94359af6`). Según F1, R4 revisó los 102 avisos viejos y ninguno es una credencial real | R4, F1 | TEST y producción |
 | 102 | La cotización de bolivianos a dólares que usa el control de umbrales se carga cada día con su fuente, y avisa si queda vieja | Abierta | Control a comprobar antes de producción; el detalle se lo pasé a la orquestadora | E18; Cumplimiento confirma la fuente y los días | Producción |
 | 103 | El correo se reparte por prioridad y con tope diario antes de prender los avisos de seguridad | Abierta | Lo está haciendo E12; sin eso no se carga `CONTACTO_LLAVES` | E12 | TEST |
 | 104 | La liquidación de publicidad cubre solo meses terminados, y todo consumo queda facturado o pendiente | Abierta | Lo lleva E14, con #998; la guía cuenta antes los comprobantes repetidos | E14, E8 | TEST |

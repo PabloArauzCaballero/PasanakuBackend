@@ -26,6 +26,7 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 
 - [ ] **Lo primero: la corrida completa del CI**, abajo, dice `SEGUIR`. El verde normal de `dev` no alcanza, porque saltea lo que no cambió.
 - [ ] La comprobación «piezas del segundo factor», abajo, dice `SEGUIR`.
+- [ ] El paquete de E11 (`-h9`, `-h12` y `-h14`, en un solo PR) está en el pase. #1048 ya está en `dev`, y sin ese paquete cada retiro de un integrante deja plata en la billetera del grupo. Si falta, no empezar.
 - [ ] La rama `-h4` de E2 está en el pase (ver el aviso de arriba).
 - [ ] #1037 (código para transferir y comprar) y #1049 (aviso de versión nueva) están **los dos** en el pase, y el APK nuevo se puede descargar. Si falta uno, no empezar.
 - [ ] La orquestadora confirmó que las condiciones de TEST están cerradas y que el PR del pase tiene el CI en verde.
@@ -699,7 +700,7 @@ Tiene que salir: seis líneas `igual`. Si alguna difiere, repetir el paso 4-C co
 Tarda: construye los 17 servicios y los sitios, de a uno. Tiene que terminar en `listo en <código>`. El orden entre servicios
 ya lo pone el despliegue, no hay que hacer nada. Por eso no importa que cada cambio pida su propio orden: el esquema va siempre primero y los
 servicios se reemplazan todos juntos, con la entrada cerrada. **No desplegar servicios sueltos a mano desde Coolify**: ahí sí el orden importa
-(`entregas` antes que `nucleo-financiero`; `aportes` y `nucleo-financiero` juntos; `identidad` antes que `nucleo-financiero`, y `publicidad` al final; todo después del esquema).
+(`entregas` antes que `nucleo-financiero`; `aportes` y `nucleo-financiero` juntos; `identidad` antes que `nucleo-financiero`, `cumplimiento` antes que `publicidad`, y `publicidad` al final; todo después del esquema).
 
 Si dice `SIN DESPLEGAR` y `faltan en Coolify variables de cuentas de servicio`, no se tocó nada: cargar en Coolify las que nombra y repetir el comando.
 Si no se puede resolver en el momento, reabrir como estaba: `docker start $(docker ps -aq --filter name='^gateway-' | head -1)`, y seguir con el paso 8 para volver a
@@ -957,10 +958,10 @@ Mirar antes la lista de la consulta 2 de E11: **esos grupos van a terminar** al 
 **No es parte del corte.** Mientras esté apagada nadie cobra su turno, y quien espera cobrar tampoco recibe el aviso de que falta un aporte (condición 62). En producción sigue apagada. Hacen falta las tres cosas; si falta una, no encender:
 
 1. El visto bueno del usuario, que **está pedido y todavía no llegó**. Encenderla en TEST es una decisión provisoria de la orquestadora, no del usuario. Quien ejecuta este paso puede decir que no.
-2. #978 y #1048 en lo que corre. Tiene que salir `2`:
+2. #978 y #1048 en lo que corre. Tienen que salir dos líneas `adentro`:
 
 ```bash
-git -C repo fetch -q origin test; git -C repo log --format=%s origin/test | grep -oE '^Merge pull request #(978|1048) ' | sort -u | wc -l
+git -C repo fetch -q origin test; for c in 9dba9bd29 36d15ce6a; do git -C repo merge-base --is-ancestor $c "$(cat ultimo-construido)" && echo "adentro $c" || echo "FALTA $c"; done
 ```
 
 3. El cuadre en verde: asientos descuadrados en `0` (paso 3), y ninguna fila en la comparación de grupos contra el libro (paso 6).

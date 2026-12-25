@@ -3,13 +3,13 @@ import re, pathlib, datetime
 D = pathlib.Path(__file__).resolve().parent.parent
 p = D / 'MATRIZ-CONDICIONES.md'; m = p.read_text()
 test = {l.split('|')[1].strip(): l.split('|')[2].strip() for l in m.split('\n') if re.match(r'^\| \d+(-[AB])? \|', l) and l.split('|')[-2].strip().startswith('TEST')}
-FUSIONADA = {'4': '#982', '5': '#996', '6': '#1034', '9': '#1007', '10': '#1034 y #1036', '17': '#1002', '20': '#994', '31': '#1043', '67': '#1053', '90': '#1063', '91': '#1063', '109': '#1084'}
+FUSIONADA = {'4': '#982', '5': '#996', '6': '#1034', '9': '#1007', '10': '#1034 y #1036', '17': '#1002', '20': '#994', '31': '#1043', '67': '#1053', '90': '#1063', '91': '#1063', '109': '#1084', '51': '#1048', '73': '#1048', '77': '#1072', '101': '#1077'}
 APROBADA = {'1': '#1033, #1056 y #977', '11': '#1070', '15': '#1070', '18': '#995', '29': '#1075', '36': '#979 y #1026', '40': '#1052', '43': '#1069', '44': '#1045', '45': '#1041 y #1042', '46': '#1026',
-            '49': '#1040', '51': '#1048', '55': '#1029 y #1075', '73': '#1048', '79': '#1057', '83': '#1057', '101': '#1077', '103': '#1083, dentro de #1097', '62': '#1097', '80': '#1097', '57': '#1099 y #1051', '72': '#1054', '32': '#1074, que incluye #1013'}
+            '49': '#1040', '55': '#1029 y #1075', '79': '#1057', '83': '#1057', '103': '#1083, dentro de #1097', '62': '#1097', '80': '#1097', '57': '#1099 y #1051', '72': '#1054', '32': '#1074, que incluye #1013'}
 SERVIDOR = {'2': 'cargar las dos variables', '3': 'recorrido de T2', '19': 'mirar la variable', '22': 'pasada final de A1 y T2', '23': 'crear el portal en Coolify', '27': 'asignar los roles', '41': 'mirar el permiso',
             '59': 'cargar las dos variables', '99': 'lanzar la corrida completa'}
 SIN = {k: '' for k in test if k not in FUSIONADA and k not in APROBADA and k not in SERVIDOR}
-ENVIADAS = {'7': '#977', '16': '#977', '33': '#1080', '48': '#1068', '58': '#1018', '65': '#1073, falta la app', '66-A': '#1065', '70': '#1065', '77': '#1072', '93': '#1082', '96': '#1089',
+ENVIADAS = {'7': '#977', '16': '#977', '33': '#1080', '48': '#1068', '58': '#1018', '65': '#1073, falta la app', '66-A': '#1065', '70': '#1065', '93': '#1082', '96': '#1089',
             '104': '#998, falta E14', '105': '#1088', '106': '#1081', '8': '#1076', '110': '#1090', '28': 'E15 `-h2`, sin PR', '30': 'E15 `-h6`, sin PR', '39': '#1075', '78': '#1074 y E13 `-h13`; quedan 83 tareas que no cierran', '88': 'E18, sin PR', '94': 'E14 `-h7`, sin PR', '100': '#1092', '113': '#998', '115': '#1091', '116': 'E13 `-h16` y E7, sin PR', '64-A': 'E7, sin PR', '119': '#1095', '34': '#1098', '118': '#1101', '42': 'E11 `-h12`, sin PR', '52': 'E11 `-h9`, sin PR', '56': 'E13 `-h9`, sin PR'}
 SIN.update({k: v for k, v in ENVIADAS.items() if k in SIN})
 USUARIO = {'120': 'E7, rama nueva', '53': 'E3 `-h2`', '54': 'E3 `-h2`', '97': 'E3 `-h2`', '63': 'E8 `-h5`', '65': 'E2 `-h7`; el servidor es #1073, aprobado', '111': 'E9, rama de fotos sin subir; el commit va a cambiar', '38': 'E15 `-h7`: falta decidir si la plata vuelve al saldo o al banco'}

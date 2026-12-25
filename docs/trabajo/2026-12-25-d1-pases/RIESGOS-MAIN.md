@@ -18,7 +18,7 @@ Lo que sigue siendo falso o de ejemplo en lo publicado:
 | 99 casos de uso, 305 tablas, 14 servicios | En `dev` hay 135, 384 y 17 |
 | Marisol, Las Comadres, saldos y hashes | Son de ejemplo y la página no lo dice |
 
-**En curso: PR #1010 a `dev`**, que hace esto. No publica ni despublica nada:
+**Ya en `dev` (#1010, `8a2ab6df6`)**, que hace esto. No publica ni despublica nada:
 1. saque el correo y los botones que dependen de él, o ponga una casilla real que dé el usuario;
 2. saque la promesa de aviso y la frase del tarifario;
 3. rotule la pantalla y la cadena como «Ejemplo»;
