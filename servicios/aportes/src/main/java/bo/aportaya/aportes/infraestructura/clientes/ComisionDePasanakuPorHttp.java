@@ -6,6 +6,7 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
@@ -70,9 +71,9 @@ public class ComisionDePasanakuPorHttp implements ComisionDePasanaku {
         cuerpo.put("referenciaId", pedido.periodoId());
         cuerpo.put(
                 "montoBase",
-                Map.of(
-                        "monto", pedido.cuota().monto().toPlainString(),
-                        "moneda", pedido.cuota().moneda().name()));
+                new Importe(
+                        pedido.cuota().monto().toPlainString(),
+                        pedido.cuota().moneda().name()));
         cuerpo.put("grupoId", pedido.grupoId());
         String idempotencia = claveParaTarifas(pedido.clave());
         try {
@@ -94,7 +95,9 @@ public class ComisionDePasanakuPorHttp implements ComisionDePasanaku {
         return UUID.nameUUIDFromBytes(clave.getBytes(StandardCharsets.UTF_8)).toString();
     }
 
+    /** En orden fijo: {@code tarifas} resume los bytes del cuerpo, y con otro orden un reintento recibe 409. */
     @JsonIgnoreProperties(ignoreUnknown = true)
+    @JsonPropertyOrder({"monto", "moneda"})
     private record Importe(String monto, String moneda) {
         Dinero aDinero() {
             return Dinero.de(new BigDecimal(monto), Moneda.valueOf(moneda));

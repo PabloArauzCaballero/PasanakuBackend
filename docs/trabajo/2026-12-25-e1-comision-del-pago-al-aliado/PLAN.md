@@ -60,6 +60,7 @@ RFC 9562 §5.3 (UUID por nombre): la clave se deriva del id de la operación, as
 | H1.S3.M1 | Regresión de `tarifas`, `nucleo-financiero` y `aportes`, y verificadores | 0 fallas propias | `check`, `integrationTest`, cobertura y `scripts/verificar_*.py` | HECHO (`evidencia/pruebas.txt`) |
 | H1.S3.M2 | PR a `dev` y revisión de R1 | PR abierto | #991 | HECHO (la aprobación es de R1) |
 | H1.S3.M3 | Recorrido con servicios reales sobre el commit | Compra `PAGADA`, debe = haber | Lo repite E4 | HECHO sobre `b029a5846` (ver REPORTE) |
+| H1.S3.M4 | Reintentar un cobro después de un reinicio (P1 de T2): el cuerpo que va a `tarifas` sale siempre con los mismos bytes | Cinco arranques de Java contra la `tarifas` real reciben la misma cotización | `:servicios:nucleo-financiero:integrationTest --tests '*CU13ContraTarifasReal*'`, `:servicios:nucleo-financiero:test --tests '*CotizadorPorHttpTest*'` y `:servicios:aportes:test --tests '*ComisionDePasanakuPorHttp*'` PASS | HECHO (`evidencia/reinicio.txt`) |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
