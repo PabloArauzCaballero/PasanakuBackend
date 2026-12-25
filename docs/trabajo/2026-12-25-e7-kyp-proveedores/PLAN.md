@@ -231,3 +231,9 @@ tiene su propio caso, no decide hasta que otra persona lo resuelva con el docume
 |---|---|---|
 | E3 cambia productos y portal en paralelo | Conflictos | La base exige los topes; la interfaz se publica pronto |
 | La rama de E3 (#977) se incluye en esta | El PR trae sus cambios hasta que se fusione el suyo | Fusionar #977 primero |
+
+## Para la unión con #977 y con los permisos de E13 (acordado, sin hacer)
+- `pedirDatosDeCribado` pasa a `CRIBADO_RESOLVER` y va en `rutas-convertidas.txt`, con los cargos que ganan acceso marcados con `*`.
+- `liberarCribado` sigue con el cargo `OFICIAL_CUMPLIMIENTO` hasta que Cumplimiento diga quién libera, y va en `rutas-por-rol.txt`.
+- Corregir 8 fallas de `cumplimiento:webTest`: `CribadosDecisionWebTest` (2) y `PermisosDeCumplimientoWebTest` (6, falta el doble de `CU143DecidirCoincidencia`).
+- Publicidad 7.0.0 provisoria. Traer de la condición 116 el arreglo del 500 al abrir un documento, y renumerar `AP-CU143-16` a `-18`.
