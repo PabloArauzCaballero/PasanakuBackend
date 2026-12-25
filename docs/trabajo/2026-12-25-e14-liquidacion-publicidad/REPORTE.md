@@ -1,9 +1,9 @@
 # Reporte — Liquidación de publicidad: nada consumido queda sin cobrar (condición 104)
 
-> **AVANCE: 9 / 9 — 100 %.** Falta la revisión de R6 y R1 y el recorrido con los dos servicios levantados.
+> **AVANCE: 11 / 11 — 100 %.** Falta la revisión de R5 y R1.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-liquidacion-publicidad-20261225`, apilada sobre #998
-- Peldaño de evidencia alcanzado: `TESTED` (base real y rol del servicio; la pantalla, con red simulada)
+- Peldaño de evidencia alcanzado: `VERIFIED` en los servicios (procesos, base y Kafka reales); `TESTED` en la pantalla, con red simulada
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -17,6 +17,8 @@
 | H1.S2.M3 | Control diario con métrica por hallazgo | `CU114ConsumoTardioTest` | PASS |
 | H1.S3.M1 | La pantalla muestra lo que falta facturar y el total que se va a cobrar | vitest, 1934 | PASS |
 | H1.S3.M2 | 3 anchos × 2 temas, cuatro estados | `visual-liquidacion.e2e.ts`, 18 | PASS, capturas miradas |
+| H1.S4.M1 | Con los tres servicios y Kafka reales: el aviso repetido no abre otra cuenta; con ERP apagado la factura sale y la cuenta se abre al volver; con núcleo apagado se factura y se cobra | [salida](./evidencia/servicios-reales.txt) | PASS: 182,50 consumido, facturado y por cobrar |
+| H1.S4.M2 | Dos millones de vistas y 60.000 clics de un año: 2,6 s la lista de todas las cuentas, 0,7 s liquidar una | [tiempos](./evidencia/tiempos-un-anio.txt) | PASS |
 
 ## A medias
 ninguna
@@ -40,8 +42,9 @@ Reversa: la factura no se edita ni se borra. Redondeo: una vez, sobre el total; 
 - Artifact de capturas: ninguno publicado todavía; se adjuntan al abrir el PR.
 
 ## No cubierto
-- Los dos servicios levantados con Kafka y la pantalla contra el servidor real. El contrato del evento no cambió.
-- Tiempo de respuesta con volumen: la consulta recorre todo el historial de vistas y clics de la cuenta.
+- La pantalla contra el servidor real.
+- El cobro en el libro: en esta rama núcleo no consume el cobro del ERP. Con núcleo apagado se probó que facturar y cobrar no
+  dependen de él, no que el asiento llegue después (0 asientos).
 - El disparo programado del control; se probó la corrida, no la hora.
 
 ## Desvíos del plan
@@ -49,7 +52,13 @@ Reversa: la factura no se edita ni se borra. Redondeo: una vez, sobre el total; 
 - Las reglas se numeraron 43 a 45, después 44 a 46, y quedaron 50 a 52, el rango asignado.
 - Las pruebas de CU-114 consumían en el mes vigente y adelantaban el reloj: ahora consumen en un mes terminado.
 
+- Se cambió la política de fila de `impresion_anuncio` y `clic_anuncio`: la misma condición, evaluada una vez por consulta y no
+  una por fila. La lista tardaba 12 s con un año de datos. Prueba: `CU113CU114RolRealTest.soloElSistemaVeLasVistas`.
+
 ## Riesgos residuales
+- La consulta recorre todo el historial: el tiempo crece con las vistas acumuladas. Con varios años habrá que guardar
+  el consumo por mes.
+- Si ERP muere de golpe, Kafka espera unos 45 s antes de darle el tema al proceso nuevo. La cuenta se abre después; no se pierde.
 - Que la cuenta por cobrar sea del mismo anunciante no se compara: publicidad y erp no comparten su identidad.
 - Las cuentas viejas que no coinciden con su factura no se listan solas; la consulta está en la evidencia.
 - `presupuesto_consumido` guarda dos decimales y los costos, cuatro. El control lo tolera, pero una vista de menos de medio

@@ -2311,6 +2311,10 @@ BEGIN
     ELSIF r.esq = 'publicidad' AND r.t = 'compra_a_aliado' THEN
       -- El titular es quien compro, no la billetera: el duenio de una cuenta se resolveria leyendo nucleo_financiero.
       cond := 'comprada_por = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema()';
+    ELSIF r.esq = 'publicidad' AND r.t IN ('impresion_anuncio', 'clic_anuncio') THEN
+      -- La misma condición que «denegar por omisión», escrita para que se evalúe una vez por consulta y no una por fila:
+      -- liquidar suma todas las vistas de la cuenta, y con millones de filas eso era casi todo el tiempo.
+      cond := '(SELECT fn_seg_rol_privilegiado()) OR (SELECT fn_seg_es_sistema())';
     ELSIF NOT (r.t = ANY (visibles_por_titular) OR r.t = ANY (lectura_por_titular)) THEN
       cond := 'fn_seg_rol_privilegiado() OR fn_seg_es_sistema()';  -- denegar por omisión
     ELSIF r.por_usuario THEN

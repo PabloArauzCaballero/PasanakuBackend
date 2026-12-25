@@ -15,7 +15,7 @@
 **CA:** Dado un mes liquidado que recibe consumo después, cuando se liquida el siguiente, entonces ese consumo se cobra en su
 propia línea y la factura anterior queda igual.
 **DoD:** suites de publicidad y erp en verde · esquema aplicado dos veces sobre una base con liquidaciones viejas · prueba visual.
-**Estado:** A MEDIAS — falta el recorrido con los dos servicios levantados y la revisión de R6 y R1
+**Estado:** A MEDIAS — falta la revisión de R5 y R1
 
 ### H1.S1 — Base
 | ID | Microtarea | CA (binario) | DoD | Estado |
@@ -37,6 +37,12 @@ propia línea y la factura anterior queda igual.
 |---|---|---|---|---|
 | H1.S3.M1 | Meses por facturar, y el total que se va a cobrar | Lo que se confirma es lo que se factura | vitest de publicidad | HECHO |
 | H1.S3.M2 | Prueba visual | 3 anchos × 2 temas, con sus cuatro estados, miradas | `visual-liquidacion.e2e.ts` | HECHO |
+
+### H1.S4 — Servicios reales (pedido de la orquestadora)
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S4.M1 | Recorrido con publicidad, erp, núcleo y Kafka reales | Aviso repetido, ERP apagado y núcleo apagado: una cuenta por factura y todo cuadra | `evidencia/servicios-reales.txt` | HECHO |
+| H1.S4.M2 | Tiempo con un año de datos sintéticos | La lista de meses responde en menos de 3 s con dos millones de vistas | `evidencia/tiempos-un-anio.txt` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

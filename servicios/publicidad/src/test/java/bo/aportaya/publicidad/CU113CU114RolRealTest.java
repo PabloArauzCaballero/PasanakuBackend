@@ -156,4 +156,27 @@ class CU113CU114RolRealTest extends EscenarioDeCampana {
                         factura.facturaPublicidadId().toString()))
                 .isEqualTo(1);
     }
+
+    @Test
+    @DisplayName("rls · CU-114 · las vistas y los clics solo los ve el sistema: ni el espectador ni otra persona")
+    void soloElSistemaVeLasVistas() {
+        campanaEnAire("500.00", "50.00", "3.00", "CPC");
+        UUID espectador = fixtura.usuario();
+        var vista = comoServicio(() -> entregaCU.entregar(new Entrada(espacioId, espectador), operaciones));
+        comoServicio(() -> entregaCU.registrarClic(vista.impresionId(), "c-" + UUID.randomUUID(), operaciones));
+
+        for (UUID quien : new UUID[] {espectador, fixtura.usuario()}) {
+            assertThat(comoServicio(() -> vistasYClics(quien.toString(), "PARTICIPANTE")))
+                    .isZero();
+        }
+        assertThat(comoServicio(() -> vistasYClics("", ""))).as("sin sesion").isZero();
+        assertThat(comoServicio(() -> vistasYClics(espectador.toString(), "sistema")))
+                .isPositive();
+    }
+
+    private int vistasYClics(String usuario, String rol) {
+        dsl.execute("SELECT set_config('app.usuario_id', ?, true), set_config('app.rol', ?, true)", usuario, rol);
+        return contar(
+                "SELECT ((SELECT count(*) FROM publicidad.impresion_anuncio) + (SELECT count(*) FROM publicidad.clic_anuncio))::int");
+    }
 }
