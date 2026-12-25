@@ -43,6 +43,19 @@ class AvisosDeEntregaRepositorioTest extends BaseDeMovimientos {
     }
 
     @Test
+    @DisplayName("si «se pidio el pago» llega antes, «en espera» ya no sale")
+    void enOtroOrden() {
+        UUID persona = fixtura.usuario();
+        UUID periodo = UUID.randomUUID();
+
+        llega(ORDENADO, UUID.randomUUID(), UUID.randomUUID(), DE_NOCHE, cuerpo(periodo, persona));
+
+        assertThat(llega(EN_ESPERA, UUID.randomUUID(), periodo, DE_NOCHE, cuerpo(periodo, persona)))
+                .isEqualTo(Resultado.SUPERADO);
+        assertThat(bandeja(persona)).isEmpty();
+    }
+
+    @Test
     @DisplayName("quien nunca espero no recibe el segundo; un pedido anterior al pacto no avisa ni falla")
     void sinEsperaPrevia() {
         UUID persona = fixtura.usuario();

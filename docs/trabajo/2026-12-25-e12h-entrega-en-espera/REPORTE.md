@@ -25,8 +25,8 @@ ninguna
 ```text
 servicio pruebas fallos errores salteadas
 entregas 477 0 0 0
-aportes 637 0 0 0
-notificaciones 458 0 0 0
+aportes 638 0 0 0
+notificaciones 459 0 0 0
 semilla 1 rc=0 61|190|204
 semilla 2 rc=0 61|190|204
 ```
@@ -43,6 +43,8 @@ semilla 2 rc=0 61|190|204
 
 ## Desvíos del plan
 - El trabajo corre cada hora de 9:20 a 19:20, no una vez por día: así un pago que estaba en camino se vuelve a mirar pronto.
+- R3 encontró dos defectos y se corrigieron: un período con datos rotos frenaba a todos (ahora hay una transacción por período), y
+  «en espera» podía salir después de pedido el pago si los mensajes llegaban en otro orden.
 - La primera consulta comparaba una fecha con un texto y PostgreSQL la rechazó; lo encontró la prueba.
 
 ## Riesgos residuales

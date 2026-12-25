@@ -37,6 +37,10 @@ public class AvisosDeMovimientos {
     static final String CONSUMIDOR = "notificaciones.movimientos";
     private static final String SEGURIDAD = "SEGURIDAD";
     private static final String VENTA_NUEVA = "VENTA_NUEVA";
+    private static final String ENTREGA_EN_ESPERA = "ENTREGA_EN_ESPERA";
+    /** La marca, por periodo, de que el pago ya se pidio. */
+    private static final String PAGO_YA_PEDIDO = "notificaciones.pago-de-la-entrega";
+
     private static final String ENTREGA_DESTRABADA = "ENTREGA_DESTRABADA";
     /** Quien compro siempre recibe uno de estos cuando la compra deja de estar por entregarse. */
     private static final List<String> FINALES_DE_UNA_COMPRA =
@@ -107,8 +111,13 @@ public class AvisosDeMovimientos {
      */
     private boolean superado(DSLContext dsl, Movimiento movimiento) {
         if (movimiento.avisos().stream().allMatch(a -> ENTREGA_DESTRABADA.equals(a.tipo()))) {
+            // Son dos temas: queda anotado por si «en espera» todavia viene en camino.
+            consumidos.registrar(dsl, movimiento.agregadoId(), PAGO_YA_PEDIDO);
             // A quien nunca se le dijo que esperaba no se le dice que dejo de esperar.
-            return !previos.hayAlguno(dsl, movimiento.agregadoId(), List.of("ENTREGA_EN_ESPERA"));
+            return !previos.hayAlguno(dsl, movimiento.agregadoId(), List.of(ENTREGA_EN_ESPERA));
+        }
+        if (movimiento.avisos().stream().allMatch(a -> ENTREGA_EN_ESPERA.equals(a.tipo()))) {
+            return previos.anotado(dsl, movimiento.agregadoId(), PAGO_YA_PEDIDO);
         }
         return movimiento.avisos().stream().allMatch(a -> VENTA_NUEVA.equals(a.tipo()))
                 && previos.hayAlguno(dsl, movimiento.agregadoId(), FINALES_DE_UNA_COMPRA);
