@@ -152,6 +152,10 @@ COLUMNAS_AGREGADAS = {
     ("ticket_atencion", "referencia_verificada"),
     # El vencimiento que ya se le aviso al equipo; NULL si ninguno. Los vencidos de antes se avisan una vez.
     ("ticket_atencion", "vencimiento_avisado"),
+    # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
+    # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
+    ("cotizacion_comision", "cotizada_por"),
+    ("cotizacion_comision", "huella_pedido"),
     # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
     # filas de antes: no existia flujo de rechazo, ninguna quedo RECHAZADA.
     ("version_parametro", "rechazado_por"),
