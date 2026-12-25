@@ -1,0 +1,85 @@
+package bo.aportaya.conversaciones.aplicacion.soporte;
+
+import java.io.InputStream;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.UUID;
+
+/** Lo que devuelven CU-160 y CU-161. La vista de la persona no tiene prioridad, responsable ni version (ADR-075 §4). */
+public final class VistasDeSoporte {
+
+    private VistasDeSoporte() {}
+
+    public record Referencia(String tipo, UUID id) {}
+
+    public record VistaTicket(
+            UUID id,
+            String codigo,
+            String categoria,
+            String asunto,
+            String estado,
+            Referencia referencia,
+            long ultimaSecuencia,
+            long noLeidos,
+            OffsetDateTime abiertoEn,
+            OffsetDateTime ultimoMovimientoEn,
+            OffsetDateTime resueltoEn,
+            OffsetDateTime cerradoEn,
+            boolean repetido) {}
+
+    public record VistaOperador(UUID id, String alias, boolean soyYo) {}
+
+    /** {@code comun}: lo mismo que ve la persona; el resto es solo del backoffice. */
+    public record VistaEnAtencion(
+            VistaTicket comun,
+            UUID personaId,
+            String prioridad,
+            VistaOperador operador,
+            long version,
+            OffsetDateTime vencePrimeraRespuestaEn,
+            OffsetDateTime primeraRespuestaEn,
+            OffsetDateTime venceResolucionEn,
+            OffsetDateTime proximoVencimientoEn,
+            boolean vencido) {}
+
+    public record VistaAdjunto(UUID id, String tipoDetectado, long bytes) {}
+
+    public record VistaMensaje(
+            UUID id,
+            UUID ticketId,
+            long secuencia,
+            String lado,
+            boolean esMio,
+            UUID idCliente,
+            String texto,
+            VistaAdjunto adjunto,
+            OffsetDateTime enviadoEn,
+            boolean repetido) {}
+
+    public record PaginaDeMensajes(List<VistaMensaje> elementos, boolean hayAnteriores, boolean hayPosteriores) {}
+
+    public record VistaNota(UUID id, String texto, VistaOperador autor, OffsetDateTime creadaEn, boolean repetida) {}
+
+    public record VistaEvento(
+            long version,
+            String tipo,
+            VistaOperador actor,
+            boolean porLaPersona,
+            String de,
+            String a,
+            String motivo,
+            OffsetDateTime ocurridoEn) {}
+
+    public record Pagina<T>(List<T> elementos, String proximoCursor) {}
+
+    /** Los bytes de una foto; el tipo es el que se detecto al subirla, no el que diga el almacen. */
+    public record FotoDelTicket(InputStream datos, long bytes, String tipo) {}
+
+    public record Atencion(
+            List<java.time.DayOfWeek> dias,
+            java.time.LocalTime desde,
+            java.time.LocalTime hasta,
+            String zona,
+            boolean abiertoAhora,
+            int primeraRespuestaMinutos) {}
+}

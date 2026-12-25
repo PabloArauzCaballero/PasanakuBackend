@@ -189,6 +189,7 @@ REVOKE UPDATE, DELETE ON erp.estado_financiero_generado FROM svc_erp;
 REVOKE UPDATE, DELETE ON conversaciones.evento_conversacion FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON transparencia.evento_reputacion FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON cumplimiento.evento_riesgo_operativo FROM svc_cumplimiento;
+REVOKE UPDATE, DELETE ON conversaciones.evento_ticket FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON identidad.evidencia_medida_cuenta FROM svc_identidad;
 REVOKE UPDATE, DELETE ON nucleo_financiero.evidencia_mfa_consumida FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON identidad.evidencia_step_up_consumida FROM svc_identidad;
@@ -206,10 +207,12 @@ REVOKE UPDATE, DELETE ON publicidad.impresion_anuncio FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON auditoria.indicador_kpi FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON identidad.intento_validacion_token FROM svc_identidad;
 REVOKE UPDATE, DELETE ON transparencia.logro_de_grupo FROM svc_transparencia;
+REVOKE UPDATE, DELETE ON conversaciones.mensaje_ticket FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_billetera FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_custodia FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON garantia.movimiento_fondo FROM svc_garantia;
+REVOKE UPDATE, DELETE ON conversaciones.nota_ticket FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON aportes.pago FROM svc_aportes;
 REVOKE UPDATE, DELETE ON erp.pago_a_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON tarifas.parametro_congelado_grupo FROM svc_tarifas;
@@ -257,6 +260,8 @@ REVOKE DELETE ON transparencia.puntaje_reputacion FROM svc_transparencia;  -- R-
 REVOKE DELETE ON identidad.rol_permiso FROM svc_identidad;  -- D3 (Pablo, 2026-12-08): revocar un permiso cierra su vigencia (`vigente_hasta`), nunca se borra la fila
 -- EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83): cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta.
 GRANT DELETE ON notificaciones.cola_envio TO svc_notificaciones;
+-- ReaccionRepositorio.quitar (CU-154): la reacción vigente: ponerla y quitarla queda en evento_conversacion, que es append-only.
+GRANT DELETE ON conversaciones.reaccion_chat TO svc_conversaciones;
 
 -- ADR-029 · catalogo: lo lee todo el mundo (SELECT ya otorgado), pero
 --   la escritura en caliente la tiene solo el servicio dueño del ciclo

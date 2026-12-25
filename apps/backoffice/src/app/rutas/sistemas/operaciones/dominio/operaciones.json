@@ -9416,7 +9416,7 @@
       {
         "codigo": "HTTP_429",
         "http": 429,
-        "condicion": "AP-CU152-05 LIMITE_DE_ENVIO — demasiados envios por minuto; reintentar despues de Retry-After",
+        "condicion": "AP-CU152-05 LIMITE_DE_ENVIO (AP-CU160-04 en soporte) — demasiados envios por minuto; reintentar despues de Retry-After",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -9695,7 +9695,7 @@
       {
         "codigo": "HTTP_429",
         "http": 429,
-        "condicion": "AP-CU152-05 LIMITE_DE_ENVIO — demasiados envios por minuto; reintentar despues de Retry-After",
+        "condicion": "AP-CU152-05 LIMITE_DE_ENVIO (AP-CU160-04 en soporte) — demasiados envios por minuto; reintentar despues de Retry-After",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -11602,7 +11602,7 @@
       {
         "codigo": "HTTP_429",
         "http": 429,
-        "condicion": "AP-CU152-05 LIMITE_DE_ENVIO — demasiados envios por minuto; reintentar despues de Retry-After",
+        "condicion": "AP-CU152-05 LIMITE_DE_ENVIO (AP-CU160-04 en soporte) — demasiados envios por minuto; reintentar despues de Retry-After",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -12421,6 +12421,4693 @@
         "codigo": "HTTP_409",
         "http": 409,
         "condicion": "AP-CU158-03 DENUNCIA_YA_RESUELTA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-consultarAtencion",
+    "servicio": "conversaciones",
+    "metodo": "GET",
+    "ruta": "/conversaciones/soporte/horario",
+    "operationId": "consultarAtencion",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Horario de atencion y tiempo de primera respuesta vigentes",
+    "explicacionNegocio": "Horario de atencion y tiempo de primera respuesta vigentes",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `consultarAtencion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conversacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operador_soporte` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "AtencionDeSoporte",
+      "campos": [
+        {
+          "nombre": "dias",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo dias de la operación"
+        },
+        {
+          "nombre": "desde",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\d{2}:\\d{2}$",
+          "descripcion": "Campo desde de la operación"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^\\d{2}:\\d{2}$",
+          "descripcion": "Campo hasta de la operación"
+        },
+        {
+          "nombre": "zonaHoraria",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 40",
+          "descripcion": "Campo zonaHoraria de la operación"
+        },
+        {
+          "nombre": "abiertoAhora",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo abiertoAhora de la operación"
+        },
+        {
+          "nombre": "primeraRespuestaMinutos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "El tiempo mas largo entre prioridades"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "dias": [
+        "LUNES"
+      ],
+      "desde": "Ejemplo de texto",
+      "hasta": "Ejemplo de texto",
+      "zonaHoraria": "Ejemplo de texto",
+      "abiertoAhora": true,
+      "primeraRespuestaMinutos": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Horario vigente",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin rol de participante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-abrirTicket",
+    "servicio": "conversaciones",
+    "metodo": "POST",
+    "ruta": "/conversaciones/soporte/tickets",
+    "operationId": "abrirTicket",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Abre un ticket; idempotente por idCliente",
+    "explicacionNegocio": "Abre un ticket; idempotente por idCliente",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `abrirTicket`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `abrirTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operador_soporte` al invocar `abrirTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaTicket",
+      "campos": [
+        {
+          "nombre": "idCliente",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo idCliente de la operación"
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "CategoriaDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACCESO, SEGURIDAD, PAGOS, GRUPO",
+          "descripcion": "Campo categoria de la operación"
+        },
+        {
+          "nombre": "asunto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo asunto de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 4000",
+          "descripcion": "Campo descripcion de la operación"
+        },
+        {
+          "nombre": "referencia",
+          "tipo": "ReferenciaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Ticket",
+      "campos": [
+        {
+          "nombre": "ticketId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ticketId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 12",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "CategoriaDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACCESO, SEGURIDAD, PAGOS, GRUPO",
+          "descripcion": "Campo categoria de la operación"
+        },
+        {
+          "nombre": "asunto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo asunto de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "EstadoDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ABIERTO, EN_ATENCION, ESPERANDO_PERSONA, RESUELTO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "referencia",
+          "tipo": "ReferenciaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+        },
+        {
+          "nombre": "ultimaSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaSecuencia de la operación"
+        },
+        {
+          "nombre": "noLeidos",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo noLeidos de la operación"
+        },
+        {
+          "nombre": "abiertoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo abiertoEn de la operación"
+        },
+        {
+          "nombre": "ultimoMovimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ultimoMovimientoEn de la operación"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "cerradoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo cerradoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "idCliente": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "categoria": "ACCESO",
+      "asunto": "Ejemplo de texto",
+      "descripcion": "Ejemplo de texto",
+      "referencia": {
+        "tipo": {},
+        "id": {}
+      }
+    },
+    "payloadRespuesta": {
+      "ticketId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "categoria": "ACCESO",
+      "asunto": "Ejemplo de texto",
+      "estado": "ABIERTO",
+      "referencia": {
+        "tipo": {},
+        "id": {}
+      },
+      "ultimaSecuencia": 0,
+      "noLeidos": 0,
+      "abiertoEn": "2026-10-20T14:30:00Z",
+      "ultimoMovimientoEn": "2026-10-20T14:30:00Z",
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "cerradoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Reintento del mismo idCliente; es el mismo ticket",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Abierto",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin rol de participante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU160-01 DEMASIADOS_TICKETS_ABIERTOS",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_429",
+        "http": 429,
+        "condicion": "AP-CU152-05 LIMITE_DE_ENVIO (AP-CU160-04 en soporte) — demasiados envios por minuto; reintentar despues de Retry-After",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-listarMisTickets",
+    "servicio": "conversaciones",
+    "metodo": "GET",
+    "ruta": "/conversaciones/soporte/tickets",
+    "operationId": "listarMisTickets",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Los tickets de la persona, el movido mas recientemente primero",
+    "explicacionNegocio": "Los tickets de la persona, el movido mas recientemente primero",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `listarMisTickets`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conversacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operador_soporte` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarMisTickets",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeTickets",
+      "campos": [
+        {
+          "nombre": "elementos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo elementos de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo proximoCursor de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "elementos": [
+        {}
+      ],
+      "proximoCursor": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-02 · filtro o cursor invalido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin rol de participante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-verMiTicket",
+    "servicio": "conversaciones",
+    "metodo": "GET",
+    "ruta": "/conversaciones/soporte/tickets/{ticketId}",
+    "operationId": "verMiTicket",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Un ticket propio",
+    "explicacionNegocio": "Un ticket propio",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `verMiTicket`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conversacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operador_soporte` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verMiTicket",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Ticket",
+      "campos": [
+        {
+          "nombre": "ticketId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ticketId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 12",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "CategoriaDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACCESO, SEGURIDAD, PAGOS, GRUPO",
+          "descripcion": "Campo categoria de la operación"
+        },
+        {
+          "nombre": "asunto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo asunto de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "EstadoDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ABIERTO, EN_ATENCION, ESPERANDO_PERSONA, RESUELTO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "referencia",
+          "tipo": "ReferenciaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+        },
+        {
+          "nombre": "ultimaSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaSecuencia de la operación"
+        },
+        {
+          "nombre": "noLeidos",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo noLeidos de la operación"
+        },
+        {
+          "nombre": "abiertoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo abiertoEn de la operación"
+        },
+        {
+          "nombre": "ultimoMovimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ultimoMovimientoEn de la operación"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "cerradoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo cerradoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "ticketId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "categoria": "ACCESO",
+      "asunto": "Ejemplo de texto",
+      "estado": "ABIERTO",
+      "referencia": {
+        "tipo": {},
+        "id": {}
+      },
+      "ultimaSecuencia": 0,
+      "noLeidos": 0,
+      "abiertoEn": "2026-10-20T14:30:00Z",
+      "ultimoMovimientoEn": "2026-10-20T14:30:00Z",
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "cerradoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El ticket",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin rol de participante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-escribirEnMiTicket",
+    "servicio": "conversaciones",
+    "metodo": "POST",
+    "ruta": "/conversaciones/soporte/tickets/{ticketId}/mensajes",
+    "operationId": "escribirEnMiTicket",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Escribe en el hilo; idempotente por idCliente",
+    "explicacionNegocio": "Escribe en el hilo; idempotente por idCliente",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `escribirEnMiTicket`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `escribirEnMiTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operador_soporte` al invocar `escribirEnMiTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaMensajeDeTicket",
+      "campos": [
+        {
+          "nombre": "idCliente",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo idCliente de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4000",
+          "descripcion": "Campo texto de la operación"
+        },
+        {
+          "nombre": "adjuntoId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo adjuntoId de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "MensajeDeTicket",
+      "campos": [
+        {
+          "nombre": "mensajeId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo mensajeId de la operación"
+        },
+        {
+          "nombre": "ticketId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ticketId de la operación"
+        },
+        {
+          "nombre": "secuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo secuencia de la operación"
+        },
+        {
+          "nombre": "lado",
+          "tipo": "LadoDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PERSONA, SOPORTE",
+          "descripcion": "Campo lado de la operación"
+        },
+        {
+          "nombre": "esMio",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo esMio de la operación"
+        },
+        {
+          "nombre": "idCliente",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo en los mensajes propios"
+        },
+        {
+          "nombre": "texto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4000",
+          "descripcion": "Campo texto de la operación"
+        },
+        {
+          "nombre": "adjunto",
+          "tipo": "AdjuntoDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo adjunto de la operación"
+        },
+        {
+          "nombre": "enviadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo enviadoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "idCliente": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "texto": "Ejemplo de texto",
+      "adjuntoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": {
+      "mensajeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "ticketId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "secuencia": 1,
+      "lado": "PERSONA",
+      "esMio": true,
+      "idCliente": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "texto": "Ejemplo de texto",
+      "adjunto": {
+        "adjuntoId": {},
+        "tipoDetectado": {},
+        "bytes": {}
+      },
+      "enviadoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Reintento del mismo idCliente",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Enviado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin rol de participante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU160-03 TICKET_CERRADO · AP-CU160-06 ADJUNTO_NO_DISPONIBLE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_429",
+        "http": 429,
+        "condicion": "AP-CU152-05 LIMITE_DE_ENVIO (AP-CU160-04 en soporte) — demasiados envios por minuto; reintentar despues de Retry-After",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-listarMensajesDeMiTicket",
+    "servicio": "conversaciones",
+    "metodo": "GET",
+    "ruta": "/conversaciones/soporte/tickets/{ticketId}/mensajes",
+    "operationId": "listarMensajesDeMiTicket",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Mensajes del hilo por secuencia (nunca notas internas)",
+    "explicacionNegocio": "Mensajes del hilo por secuencia (nunca notas internas)",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `listarMensajesDeMiTicket`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conversacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operador_soporte` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarMensajesDeMiTicket",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "antesDeSecuencia",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeSecuencia"
+        },
+        {
+          "nombre": "despuesDeSecuencia",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeSecuencia"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeMensajesDeTicket",
+      "campos": [
+        {
+          "nombre": "elementos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo elementos de la operación"
+        },
+        {
+          "nombre": "hayAnteriores",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hayAnteriores de la operación"
+        },
+        {
+          "nombre": "hayPosteriores",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hayPosteriores de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "antesDeSecuencia": "1",
+      "despuesDeSecuencia": "1"
+    },
+    "payloadRespuesta": {
+      "elementos": [
+        {}
+      ],
+      "hayAnteriores": true,
+      "hayPosteriores": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina en orden de secuencia",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-02 · antes y despues juntos",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin rol de participante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-subirAdjuntoAMiTicket",
+    "servicio": "conversaciones",
+    "metodo": "POST",
+    "ruta": "/conversaciones/soporte/tickets/{ticketId}/adjuntos",
+    "operationId": "subirAdjuntoAMiTicket",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Sube una foto (JPEG, PNG o WebP) para un mensaje posterior",
+    "explicacionNegocio": "El tipo se decide por los primeros bytes; se guarda con clave opaca (ADR-034).",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `subirAdjuntoAMiTicket`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `subirAdjuntoAMiTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operador_soporte` al invocar `subirAdjuntoAMiTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "RequestPayload",
+      "campos": []
+    },
+    "dtoSalida": {
+      "nombre": "AdjuntoDeTicket",
+      "campos": [
+        {
+          "nombre": "adjuntoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo adjuntoId de la operación"
+        },
+        {
+          "nombre": "tipoDetectado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: image/jpeg, image/png, image/webp",
+          "descripcion": "Campo tipoDetectado de la operación"
+        },
+        {
+          "nombre": "bytes",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo bytes de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": "Ejemplo de texto",
+    "payloadRespuesta": {
+      "adjuntoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "tipoDetectado": "image/jpeg",
+      "bytes": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Guardada, PENDIENTE",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin rol de participante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU160-03 TICKET_CERRADO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_429",
+        "http": 429,
+        "condicion": "AP-CU152-05 LIMITE_DE_ENVIO (AP-CU160-04 en soporte) — demasiados envios por minuto; reintentar despues de Retry-After",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Un servicio o almacen del que depende no respondio a tiempo; no se escribio nada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-verAdjuntoDeMiTicket",
+    "servicio": "conversaciones",
+    "metodo": "GET",
+    "ruta": "/conversaciones/soporte/tickets/{ticketId}/adjuntos/{adjuntoId}",
+    "operationId": "verAdjuntoDeMiTicket",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro",
+    "explicacionNegocio": "El binario y no un enlace (ADR-034): el almacen vive en la red interna y una URL prefirmada contra el no abre en un telefono ni en un navegador. Se valida la sesion y el permiso en cada pedido. Content-Type es el detectado al subir, siempre una imagen, y la respuesta no se guarda en ninguna cache.",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `verAdjuntoDeMiTicket`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conversacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operador_soporte` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verAdjuntoDeMiTicket",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La foto",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin rol de participante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Un servicio o almacen del que depende no respondio a tiempo; no se escribio nada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-marcarLeidoMiTicket",
+    "servicio": "conversaciones",
+    "metodo": "POST",
+    "ruta": "/conversaciones/soporte/tickets/{ticketId}/lectura",
+    "operationId": "marcarLeidoMiTicket",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Avanza la lectura de ese lado (nunca retrocede)",
+    "explicacionNegocio": "Avanza la lectura de ese lado (nunca retrocede)",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `marcarLeidoMiTicket`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `marcarLeidoMiTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operador_soporte` al invocar `marcarLeidoMiTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaLectura",
+      "campos": [
+        {
+          "nombre": "hastaSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo hastaSecuencia de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "hastaSecuencia": 0
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Leido",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin rol de participante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-cerrarMiTicket",
+    "servicio": "conversaciones",
+    "metodo": "POST",
+    "ruta": "/conversaciones/soporte/tickets/{ticketId}/cierre",
+    "operationId": "cerrarMiTicket",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "La persona da por terminado su ticket (idempotente)",
+    "explicacionNegocio": "La persona da por terminado su ticket (idempotente)",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `cerrarMiTicket`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `cerrarMiTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operador_soporte` al invocar `cerrarMiTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_cerrarMiTicket",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Ticket",
+      "campos": [
+        {
+          "nombre": "ticketId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ticketId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 12",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "CategoriaDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACCESO, SEGURIDAD, PAGOS, GRUPO",
+          "descripcion": "Campo categoria de la operación"
+        },
+        {
+          "nombre": "asunto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo asunto de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "EstadoDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ABIERTO, EN_ATENCION, ESPERANDO_PERSONA, RESUELTO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "referencia",
+          "tipo": "ReferenciaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+        },
+        {
+          "nombre": "ultimaSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaSecuencia de la operación"
+        },
+        {
+          "nombre": "noLeidos",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo noLeidos de la operación"
+        },
+        {
+          "nombre": "abiertoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo abiertoEn de la operación"
+        },
+        {
+          "nombre": "ultimoMovimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ultimoMovimientoEn de la operación"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "cerradoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo cerradoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "ticketId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "categoria": "ACCESO",
+      "asunto": "Ejemplo de texto",
+      "estado": "ABIERTO",
+      "referencia": {
+        "tipo": {},
+        "id": {}
+      },
+      "ultimaSecuencia": 0,
+      "noLeidos": 0,
+      "abiertoEn": "2026-10-20T14:30:00Z",
+      "ultimoMovimientoEn": "2026-10-20T14:30:00Z",
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "cerradoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Cerrado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin rol de participante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-emitirBoletoDeSoporte",
+    "servicio": "conversaciones",
+    "metodo": "POST",
+    "ruta": "/conversaciones/soporte/tiempo-real/boletos",
+    "operationId": "emitirBoletoDeSoporte",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Boleto de un uso para el WebSocket, con ambito de soporte",
+    "explicacionNegocio": "El socket solo avisa (marco novedad_soporte); el contenido se lee por REST.",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `emitirBoletoDeSoporte`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `emitirBoletoDeSoporte`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "boleto_tiempo_real",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `boleto_tiempo_real` al invocar `emitirBoletoDeSoporte`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operador_soporte` al invocar `emitirBoletoDeSoporte`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "BoletoDeTiempoReal",
+      "campos": [
+        {
+          "nombre": "boleto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 64",
+          "descripcion": "Opaco"
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceEn de la operación"
+        },
+        {
+          "nombre": "ruta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: /api/v1/conversaciones/tiempo-real",
+          "descripcion": "Campo ruta de la operación"
+        },
+        {
+          "nombre": "subprotocolo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: aportaya.chat.v1",
+          "descripcion": "Campo subprotocolo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "boleto": "Ejemplo de texto",
+      "venceEn": "2026-10-20T14:30:00Z",
+      "ruta": "/api/v1/conversaciones/tiempo-real",
+      "subprotocolo": "aportaya.chat.v1"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Boleto emitido",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin rol de participante",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_429",
+        "http": 429,
+        "condicion": "AP-CU152-05 LIMITE_DE_ENVIO (AP-CU160-04 en soporte) — demasiados envios por minuto; reintentar despues de Retry-After",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-listarBandejaDeSoporte",
+    "servicio": "conversaciones",
+    "metodo": "GET",
+    "ruta": "/conversaciones/soporte/atencion/tickets",
+    "operationId": "listarBandejaDeSoporte",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "La bandeja, ordenada por lo que vence antes",
+    "explicacionNegocio": "La bandeja, ordenada por lo que vence antes",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `listarBandejaDeSoporte`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conversacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ticket_atencion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operador_soporte` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarBandejaDeSoporte",
+      "campos": [
+        {
+          "nombre": "estados",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Sin el parametro, los que no estan cerrados."
+        },
+        {
+          "nombre": "prioridad",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro prioridad"
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro categoria"
+        },
+        {
+          "nombre": "asignacion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Sin el parametro, todos."
+        },
+        {
+          "nombre": "soloVencidos",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro soloVencidos"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeBandeja",
+      "campos": [
+        {
+          "nombre": "elementos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo elementos de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo proximoCursor de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "estados": "1",
+      "prioridad": "1",
+      "categoria": "1",
+      "asignacion": "1",
+      "soloVencidos": "1",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "elementos": [
+        {}
+      ],
+      "proximoCursor": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-02 · filtro o cursor invalido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-verTicketEnAtencion",
+    "servicio": "conversaciones",
+    "metodo": "GET",
+    "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}",
+    "operationId": "verTicketEnAtencion",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "La ficha del ticket para quien atiende",
+    "explicacionNegocio": "La ficha del ticket para quien atiende",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `verTicketEnAtencion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conversacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ticket_atencion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operador_soporte` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verTicketEnAtencion",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "TicketEnAtencion",
+      "campos": [
+        {
+          "nombre": "ticketId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ticketId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 12",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "personaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Para abrir su ficha en Participantes; aca no viaja ningun otro dato suyo"
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "CategoriaDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACCESO, SEGURIDAD, PAGOS, GRUPO",
+          "descripcion": "Campo categoria de la operación"
+        },
+        {
+          "nombre": "asunto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo asunto de la operación"
+        },
+        {
+          "nombre": "prioridad",
+          "tipo": "PrioridadDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BAJA, MEDIA, ALTA, URGENTE",
+          "descripcion": "Campo prioridad de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "EstadoDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ABIERTO, EN_ATENCION, ESPERANDO_PERSONA, RESUELTO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "asignadoAMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo asignadoAMi de la operación"
+        },
+        {
+          "nombre": "operador",
+          "tipo": "OperadorDeSoporte",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo operador de la operación"
+        },
+        {
+          "nombre": "referencia",
+          "tipo": "ReferenciaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+        },
+        {
+          "nombre": "ultimaSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaSecuencia de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "noLeidos",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo noLeidos de la operación"
+        },
+        {
+          "nombre": "abiertoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo abiertoEn de la operación"
+        },
+        {
+          "nombre": "ultimoMovimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ultimoMovimientoEn de la operación"
+        },
+        {
+          "nombre": "vencePrimeraRespuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vencePrimeraRespuestaEn de la operación"
+        },
+        {
+          "nombre": "primeraRespuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo primeraRespuestaEn de la operación"
+        },
+        {
+          "nombre": "venceResolucionEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceResolucionEn de la operación"
+        },
+        {
+          "nombre": "proximoVencimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente en pausa"
+        },
+        {
+          "nombre": "vencido",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vencido de la operación"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "cerradoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo cerradoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "ticketId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "personaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "categoria": "ACCESO",
+      "asunto": "Ejemplo de texto",
+      "prioridad": "BAJA",
+      "estado": "ABIERTO",
+      "asignadoAMi": true,
+      "operador": {
+        "operadorId": {},
+        "alias": {},
+        "soyYo": {}
+      },
+      "referencia": {
+        "tipo": {},
+        "id": {}
+      },
+      "ultimaSecuencia": 0,
+      "version": 0,
+      "noLeidos": 0,
+      "abiertoEn": "2026-10-20T14:30:00Z",
+      "ultimoMovimientoEn": "2026-10-20T14:30:00Z",
+      "vencePrimeraRespuestaEn": "2026-10-20T14:30:00Z",
+      "primeraRespuestaEn": "2026-10-20T14:30:00Z",
+      "venceResolucionEn": "2026-10-20T14:30:00Z",
+      "proximoVencimientoEn": "2026-10-20T14:30:00Z",
+      "vencido": true,
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "cerradoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La ficha",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-responderTicket",
+    "servicio": "conversaciones",
+    "metodo": "POST",
+    "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/mensajes",
+    "operationId": "responderTicket",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Escribe en el hilo; idempotente por idCliente",
+    "explicacionNegocio": "Escribe en el hilo; idempotente por idCliente",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `responderTicket`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `responderTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `ticket_atencion` al invocar `responderTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operador_soporte` al invocar `responderTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaMensajeDeTicket",
+      "campos": [
+        {
+          "nombre": "idCliente",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo idCliente de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4000",
+          "descripcion": "Campo texto de la operación"
+        },
+        {
+          "nombre": "adjuntoId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo adjuntoId de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "MensajeDeTicket",
+      "campos": [
+        {
+          "nombre": "mensajeId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo mensajeId de la operación"
+        },
+        {
+          "nombre": "ticketId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ticketId de la operación"
+        },
+        {
+          "nombre": "secuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo secuencia de la operación"
+        },
+        {
+          "nombre": "lado",
+          "tipo": "LadoDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PERSONA, SOPORTE",
+          "descripcion": "Campo lado de la operación"
+        },
+        {
+          "nombre": "esMio",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo esMio de la operación"
+        },
+        {
+          "nombre": "idCliente",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo en los mensajes propios"
+        },
+        {
+          "nombre": "texto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4000",
+          "descripcion": "Campo texto de la operación"
+        },
+        {
+          "nombre": "adjunto",
+          "tipo": "AdjuntoDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo adjunto de la operación"
+        },
+        {
+          "nombre": "enviadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo enviadoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "idCliente": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "texto": "Ejemplo de texto",
+      "adjuntoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": {
+      "mensajeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "ticketId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "secuencia": 1,
+      "lado": "PERSONA",
+      "esMio": true,
+      "idCliente": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "texto": "Ejemplo de texto",
+      "adjunto": {
+        "adjuntoId": {},
+        "tipoDetectado": {},
+        "bytes": {}
+      },
+      "enviadoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Reintento del mismo idCliente",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Enviado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU160-03 TICKET_CERRADO · AP-CU160-06 ADJUNTO_NO_DISPONIBLE · AP-CU161-02 TICKET_DE_OTRO_OPERADOR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_429",
+        "http": 429,
+        "condicion": "AP-CU152-05 LIMITE_DE_ENVIO (AP-CU160-04 en soporte) — demasiados envios por minuto; reintentar despues de Retry-After",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-listarMensajesEnAtencion",
+    "servicio": "conversaciones",
+    "metodo": "GET",
+    "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/mensajes",
+    "operationId": "listarMensajesEnAtencion",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Mensajes del hilo por secuencia (nunca notas internas)",
+    "explicacionNegocio": "Cada lectura queda en registro_acceso_datos (regla 90.2.7).",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `listarMensajesEnAtencion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conversacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ticket_atencion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operador_soporte` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarMensajesEnAtencion",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "antesDeSecuencia",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeSecuencia"
+        },
+        {
+          "nombre": "despuesDeSecuencia",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeSecuencia"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeMensajesDeTicket",
+      "campos": [
+        {
+          "nombre": "elementos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo elementos de la operación"
+        },
+        {
+          "nombre": "hayAnteriores",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hayAnteriores de la operación"
+        },
+        {
+          "nombre": "hayPosteriores",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hayPosteriores de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "antesDeSecuencia": "1",
+      "despuesDeSecuencia": "1"
+    },
+    "payloadRespuesta": {
+      "elementos": [
+        {}
+      ],
+      "hayAnteriores": true,
+      "hayPosteriores": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina en orden de secuencia",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-02 · antes y despues juntos",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-subirAdjuntoEnAtencion",
+    "servicio": "conversaciones",
+    "metodo": "POST",
+    "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/adjuntos",
+    "operationId": "subirAdjuntoEnAtencion",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Sube una foto (JPEG, PNG o WebP) para un mensaje posterior",
+    "explicacionNegocio": "El tipo se decide por los primeros bytes; se guarda con clave opaca (ADR-034).",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `subirAdjuntoEnAtencion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `subirAdjuntoEnAtencion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `ticket_atencion` al invocar `subirAdjuntoEnAtencion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operador_soporte` al invocar `subirAdjuntoEnAtencion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "RequestPayload",
+      "campos": []
+    },
+    "dtoSalida": {
+      "nombre": "AdjuntoDeTicket",
+      "campos": [
+        {
+          "nombre": "adjuntoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo adjuntoId de la operación"
+        },
+        {
+          "nombre": "tipoDetectado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: image/jpeg, image/png, image/webp",
+          "descripcion": "Campo tipoDetectado de la operación"
+        },
+        {
+          "nombre": "bytes",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo bytes de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": "Ejemplo de texto",
+    "payloadRespuesta": {
+      "adjuntoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "tipoDetectado": "image/jpeg",
+      "bytes": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Guardada, PENDIENTE",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU160-03 TICKET_CERRADO · AP-CU161-02 TICKET_DE_OTRO_OPERADOR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_429",
+        "http": 429,
+        "condicion": "AP-CU152-05 LIMITE_DE_ENVIO (AP-CU160-04 en soporte) — demasiados envios por minuto; reintentar despues de Retry-After",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Un servicio o almacen del que depende no respondio a tiempo; no se escribio nada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-verAdjuntoEnAtencion",
+    "servicio": "conversaciones",
+    "metodo": "GET",
+    "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/adjuntos/{adjuntoId}",
+    "operationId": "verAdjuntoEnAtencion",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro",
+    "explicacionNegocio": "El binario y no un enlace (ADR-034): el almacen vive en la red interna y una URL prefirmada contra el no abre en un telefono ni en un navegador. Se valida la sesion y el permiso en cada pedido. Content-Type es el detectado al subir, siempre una imagen, y la respuesta no se guarda en ninguna cache.",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `verAdjuntoEnAtencion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conversacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ticket_atencion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operador_soporte` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verAdjuntoEnAtencion",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La foto",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "Un servicio o almacen del que depende no respondio a tiempo; no se escribio nada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-marcarLeidoEnAtencion",
+    "servicio": "conversaciones",
+    "metodo": "POST",
+    "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/lectura",
+    "operationId": "marcarLeidoEnAtencion",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Avanza la lectura de ese lado (nunca retrocede)",
+    "explicacionNegocio": "Avanza la lectura de ese lado (nunca retrocede)",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `marcarLeidoEnAtencion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `marcarLeidoEnAtencion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `ticket_atencion` al invocar `marcarLeidoEnAtencion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operador_soporte` al invocar `marcarLeidoEnAtencion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaLectura",
+      "campos": [
+        {
+          "nombre": "hastaSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo hastaSecuencia de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "hastaSecuencia": 0
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Leido",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-tomarTicket",
+    "servicio": "conversaciones",
+    "metodo": "POST",
+    "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/toma",
+    "operationId": "tomarTicket",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Toma un ticket sin asignar (idempotente para quien ya lo tiene)",
+    "explicacionNegocio": "Toma un ticket sin asignar (idempotente para quien ya lo tiene)",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `tomarTicket`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `tomarTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `ticket_atencion` al invocar `tomarTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operador_soporte` al invocar `tomarTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_tomarTicket",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "TicketEnAtencion",
+      "campos": [
+        {
+          "nombre": "ticketId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ticketId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 12",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "personaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Para abrir su ficha en Participantes; aca no viaja ningun otro dato suyo"
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "CategoriaDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACCESO, SEGURIDAD, PAGOS, GRUPO",
+          "descripcion": "Campo categoria de la operación"
+        },
+        {
+          "nombre": "asunto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo asunto de la operación"
+        },
+        {
+          "nombre": "prioridad",
+          "tipo": "PrioridadDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BAJA, MEDIA, ALTA, URGENTE",
+          "descripcion": "Campo prioridad de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "EstadoDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ABIERTO, EN_ATENCION, ESPERANDO_PERSONA, RESUELTO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "asignadoAMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo asignadoAMi de la operación"
+        },
+        {
+          "nombre": "operador",
+          "tipo": "OperadorDeSoporte",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo operador de la operación"
+        },
+        {
+          "nombre": "referencia",
+          "tipo": "ReferenciaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+        },
+        {
+          "nombre": "ultimaSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaSecuencia de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "noLeidos",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo noLeidos de la operación"
+        },
+        {
+          "nombre": "abiertoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo abiertoEn de la operación"
+        },
+        {
+          "nombre": "ultimoMovimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ultimoMovimientoEn de la operación"
+        },
+        {
+          "nombre": "vencePrimeraRespuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vencePrimeraRespuestaEn de la operación"
+        },
+        {
+          "nombre": "primeraRespuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo primeraRespuestaEn de la operación"
+        },
+        {
+          "nombre": "venceResolucionEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceResolucionEn de la operación"
+        },
+        {
+          "nombre": "proximoVencimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente en pausa"
+        },
+        {
+          "nombre": "vencido",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vencido de la operación"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "cerradoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo cerradoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "ticketId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "personaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "categoria": "ACCESO",
+      "asunto": "Ejemplo de texto",
+      "prioridad": "BAJA",
+      "estado": "ABIERTO",
+      "asignadoAMi": true,
+      "operador": {
+        "operadorId": {},
+        "alias": {},
+        "soyYo": {}
+      },
+      "referencia": {
+        "tipo": {},
+        "id": {}
+      },
+      "ultimaSecuencia": 0,
+      "version": 0,
+      "noLeidos": 0,
+      "abiertoEn": "2026-10-20T14:30:00Z",
+      "ultimoMovimientoEn": "2026-10-20T14:30:00Z",
+      "vencePrimeraRespuestaEn": "2026-10-20T14:30:00Z",
+      "primeraRespuestaEn": "2026-10-20T14:30:00Z",
+      "venceResolucionEn": "2026-10-20T14:30:00Z",
+      "proximoVencimientoEn": "2026-10-20T14:30:00Z",
+      "vencido": true,
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "cerradoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Tomado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU161-01 TICKET_YA_TOMADO · AP-CU161-03 TRANSICION_NO_ADMITIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-reasignarTicket",
+    "servicio": "conversaciones",
+    "metodo": "POST",
+    "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/reasignacion",
+    "operationId": "reasignarTicket",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Pasa el ticket a otro operador, con motivo",
+    "explicacionNegocio": "Pasa el ticket a otro operador, con motivo",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `reasignarTicket`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `reasignarTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `ticket_atencion` al invocar `reasignarTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operador_soporte` al invocar `reasignarTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaReasignacion",
+      "campos": [
+        {
+          "nombre": "operadorId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo operadorId de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "TicketEnAtencion",
+      "campos": [
+        {
+          "nombre": "ticketId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ticketId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 12",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "personaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Para abrir su ficha en Participantes; aca no viaja ningun otro dato suyo"
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "CategoriaDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACCESO, SEGURIDAD, PAGOS, GRUPO",
+          "descripcion": "Campo categoria de la operación"
+        },
+        {
+          "nombre": "asunto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo asunto de la operación"
+        },
+        {
+          "nombre": "prioridad",
+          "tipo": "PrioridadDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BAJA, MEDIA, ALTA, URGENTE",
+          "descripcion": "Campo prioridad de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "EstadoDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ABIERTO, EN_ATENCION, ESPERANDO_PERSONA, RESUELTO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "asignadoAMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo asignadoAMi de la operación"
+        },
+        {
+          "nombre": "operador",
+          "tipo": "OperadorDeSoporte",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo operador de la operación"
+        },
+        {
+          "nombre": "referencia",
+          "tipo": "ReferenciaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+        },
+        {
+          "nombre": "ultimaSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaSecuencia de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "noLeidos",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo noLeidos de la operación"
+        },
+        {
+          "nombre": "abiertoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo abiertoEn de la operación"
+        },
+        {
+          "nombre": "ultimoMovimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ultimoMovimientoEn de la operación"
+        },
+        {
+          "nombre": "vencePrimeraRespuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vencePrimeraRespuestaEn de la operación"
+        },
+        {
+          "nombre": "primeraRespuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo primeraRespuestaEn de la operación"
+        },
+        {
+          "nombre": "venceResolucionEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceResolucionEn de la operación"
+        },
+        {
+          "nombre": "proximoVencimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente en pausa"
+        },
+        {
+          "nombre": "vencido",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vencido de la operación"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "cerradoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo cerradoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "operadorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "ticketId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "personaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "categoria": "ACCESO",
+      "asunto": "Ejemplo de texto",
+      "prioridad": "BAJA",
+      "estado": "ABIERTO",
+      "asignadoAMi": true,
+      "operador": {
+        "operadorId": {},
+        "alias": {},
+        "soyYo": {}
+      },
+      "referencia": {
+        "tipo": {},
+        "id": {}
+      },
+      "ultimaSecuencia": 0,
+      "version": 0,
+      "noLeidos": 0,
+      "abiertoEn": "2026-10-20T14:30:00Z",
+      "ultimoMovimientoEn": "2026-10-20T14:30:00Z",
+      "vencePrimeraRespuestaEn": "2026-10-20T14:30:00Z",
+      "primeraRespuestaEn": "2026-10-20T14:30:00Z",
+      "venceResolucionEn": "2026-10-20T14:30:00Z",
+      "proximoVencimientoEn": "2026-10-20T14:30:00Z",
+      "vencido": true,
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "cerradoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Reasignado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU161-03 TRANSICION_NO_ADMITIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-cambiarPrioridadDeTicket",
+    "servicio": "conversaciones",
+    "metodo": "POST",
+    "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/prioridad",
+    "operationId": "cambiarPrioridadDeTicket",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Cambia la prioridad y corre los vencimientos, con motivo",
+    "explicacionNegocio": "Los vencimientos se mueven por la diferencia entre los dos plazos: lo ya consumido, el tiempo en pausa y el plazo nuevo de una reapertura se conservan.",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `cambiarPrioridadDeTicket`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `cambiarPrioridadDeTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `ticket_atencion` al invocar `cambiarPrioridadDeTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operador_soporte` al invocar `cambiarPrioridadDeTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPrioridad",
+      "campos": [
+        {
+          "nombre": "prioridad",
+          "tipo": "PrioridadDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BAJA, MEDIA, ALTA, URGENTE",
+          "descripcion": "Campo prioridad de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "TicketEnAtencion",
+      "campos": [
+        {
+          "nombre": "ticketId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ticketId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 12",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "personaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Para abrir su ficha en Participantes; aca no viaja ningun otro dato suyo"
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "CategoriaDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACCESO, SEGURIDAD, PAGOS, GRUPO",
+          "descripcion": "Campo categoria de la operación"
+        },
+        {
+          "nombre": "asunto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo asunto de la operación"
+        },
+        {
+          "nombre": "prioridad",
+          "tipo": "PrioridadDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BAJA, MEDIA, ALTA, URGENTE",
+          "descripcion": "Campo prioridad de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "EstadoDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ABIERTO, EN_ATENCION, ESPERANDO_PERSONA, RESUELTO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "asignadoAMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo asignadoAMi de la operación"
+        },
+        {
+          "nombre": "operador",
+          "tipo": "OperadorDeSoporte",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo operador de la operación"
+        },
+        {
+          "nombre": "referencia",
+          "tipo": "ReferenciaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+        },
+        {
+          "nombre": "ultimaSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaSecuencia de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "noLeidos",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo noLeidos de la operación"
+        },
+        {
+          "nombre": "abiertoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo abiertoEn de la operación"
+        },
+        {
+          "nombre": "ultimoMovimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ultimoMovimientoEn de la operación"
+        },
+        {
+          "nombre": "vencePrimeraRespuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vencePrimeraRespuestaEn de la operación"
+        },
+        {
+          "nombre": "primeraRespuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo primeraRespuestaEn de la operación"
+        },
+        {
+          "nombre": "venceResolucionEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceResolucionEn de la operación"
+        },
+        {
+          "nombre": "proximoVencimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente en pausa"
+        },
+        {
+          "nombre": "vencido",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vencido de la operación"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "cerradoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo cerradoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "prioridad": "BAJA",
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "ticketId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "personaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "categoria": "ACCESO",
+      "asunto": "Ejemplo de texto",
+      "prioridad": "BAJA",
+      "estado": "ABIERTO",
+      "asignadoAMi": true,
+      "operador": {
+        "operadorId": {},
+        "alias": {},
+        "soyYo": {}
+      },
+      "referencia": {
+        "tipo": {},
+        "id": {}
+      },
+      "ultimaSecuencia": 0,
+      "version": 0,
+      "noLeidos": 0,
+      "abiertoEn": "2026-10-20T14:30:00Z",
+      "ultimoMovimientoEn": "2026-10-20T14:30:00Z",
+      "vencePrimeraRespuestaEn": "2026-10-20T14:30:00Z",
+      "primeraRespuestaEn": "2026-10-20T14:30:00Z",
+      "venceResolucionEn": "2026-10-20T14:30:00Z",
+      "proximoVencimientoEn": "2026-10-20T14:30:00Z",
+      "vencido": true,
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "cerradoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Cambiada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU161-03 TRANSICION_NO_ADMITIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-cambiarEstadoDeTicket",
+    "servicio": "conversaciones",
+    "metodo": "POST",
+    "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/estado",
+    "operationId": "cambiarEstadoDeTicket",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Espera a la persona, retoma, resuelve o cierra",
+    "explicacionNegocio": "El mensaje va al hilo de la persona. RESUELTO lo exige siempre; ESPERANDO_PERSONA lo exige si lo ultimo del hilo lo escribio la persona (sin una respuesta, el plazo no se pausa). Si falta, 422 AP-CU160-02. Repetir el estado vigente no cambia nada.",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `cambiarEstadoDeTicket`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `cambiarEstadoDeTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `ticket_atencion` al invocar `cambiarEstadoDeTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operador_soporte` al invocar `cambiarEstadoDeTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaEstado",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: EN_ATENCION, ESPERANDO_PERSONA, RESUELTO, CERRADO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "mensaje",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4000",
+          "descripcion": "Obligatorio al resolver y al esperar sin haber respondido; lo recibe la persona"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "TicketEnAtencion",
+      "campos": [
+        {
+          "nombre": "ticketId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ticketId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 12",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "personaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Para abrir su ficha en Participantes; aca no viaja ningun otro dato suyo"
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "CategoriaDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACCESO, SEGURIDAD, PAGOS, GRUPO",
+          "descripcion": "Campo categoria de la operación"
+        },
+        {
+          "nombre": "asunto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo asunto de la operación"
+        },
+        {
+          "nombre": "prioridad",
+          "tipo": "PrioridadDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BAJA, MEDIA, ALTA, URGENTE",
+          "descripcion": "Campo prioridad de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "EstadoDeTicket",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ABIERTO, EN_ATENCION, ESPERANDO_PERSONA, RESUELTO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "asignadoAMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo asignadoAMi de la operación"
+        },
+        {
+          "nombre": "operador",
+          "tipo": "OperadorDeSoporte",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo operador de la operación"
+        },
+        {
+          "nombre": "referencia",
+          "tipo": "ReferenciaDeTicket",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La operacion desde la que se pidio ayuda. Es lo que declaro la app; quien atiende la verifica en el servicio dueno de esa operacion."
+        },
+        {
+          "nombre": "ultimaSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaSecuencia de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "noLeidos",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo noLeidos de la operación"
+        },
+        {
+          "nombre": "abiertoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo abiertoEn de la operación"
+        },
+        {
+          "nombre": "ultimoMovimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo ultimoMovimientoEn de la operación"
+        },
+        {
+          "nombre": "vencePrimeraRespuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vencePrimeraRespuestaEn de la operación"
+        },
+        {
+          "nombre": "primeraRespuestaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo primeraRespuestaEn de la operación"
+        },
+        {
+          "nombre": "venceResolucionEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceResolucionEn de la operación"
+        },
+        {
+          "nombre": "proximoVencimientoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente en pausa"
+        },
+        {
+          "nombre": "vencido",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vencido de la operación"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltoEn de la operación"
+        },
+        {
+          "nombre": "cerradoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo cerradoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "estado": "EN_ATENCION",
+      "mensaje": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "ticketId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "personaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "categoria": "ACCESO",
+      "asunto": "Ejemplo de texto",
+      "prioridad": "BAJA",
+      "estado": "ABIERTO",
+      "asignadoAMi": true,
+      "operador": {
+        "operadorId": {},
+        "alias": {},
+        "soyYo": {}
+      },
+      "referencia": {
+        "tipo": {},
+        "id": {}
+      },
+      "ultimaSecuencia": 0,
+      "version": 0,
+      "noLeidos": 0,
+      "abiertoEn": "2026-10-20T14:30:00Z",
+      "ultimoMovimientoEn": "2026-10-20T14:30:00Z",
+      "vencePrimeraRespuestaEn": "2026-10-20T14:30:00Z",
+      "primeraRespuestaEn": "2026-10-20T14:30:00Z",
+      "venceResolucionEn": "2026-10-20T14:30:00Z",
+      "proximoVencimientoEn": "2026-10-20T14:30:00Z",
+      "vencido": true,
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "cerradoEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Cambiado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU161-02 TICKET_DE_OTRO_OPERADOR · AP-CU161-03 TRANSICION_NO_ADMITIDA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-listarNotasDeTicket",
+    "servicio": "conversaciones",
+    "metodo": "GET",
+    "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/notas",
+    "operationId": "listarNotasDeTicket",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Notas internas; la persona no tiene ninguna ruta que las devuelva",
+    "explicacionNegocio": "Notas internas; la persona no tiene ninguna ruta que las devuelva",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `listarNotasDeTicket`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conversacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ticket_atencion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operador_soporte` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarNotasDeTicket",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeNotas",
+      "campos": [
+        {
+          "nombre": "elementos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo elementos de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo proximoCursor de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "elementos": [
+        {}
+      ],
+      "proximoCursor": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Notas en orden",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-02 · filtro o cursor invalido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-anotarTicket",
+    "servicio": "conversaciones",
+    "metodo": "POST",
+    "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/notas",
+    "operationId": "anotarTicket",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Agrega una nota interna; idempotente por idCliente",
+    "explicacionNegocio": "Agrega una nota interna; idempotente por idCliente",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `anotarTicket`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `anotarTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `ticket_atencion` al invocar `anotarTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operador_soporte` al invocar `anotarTicket`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaNota",
+      "campos": [
+        {
+          "nombre": "idCliente",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo idCliente de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 2000",
+          "descripcion": "Campo texto de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "NotaDeTicket",
+      "campos": [
+        {
+          "nombre": "notaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo notaId de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 2000",
+          "descripcion": "Campo texto de la operación"
+        },
+        {
+          "nombre": "autor",
+          "tipo": "OperadorDeSoporte",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo autor de la operación"
+        },
+        {
+          "nombre": "esMia",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo esMia de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "idCliente": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "texto": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "notaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "texto": "Ejemplo de texto",
+      "autor": {
+        "operadorId": {},
+        "alias": {},
+        "soyYo": {}
+      },
+      "esMia": true,
+      "creadaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Reintento del mismo idCliente",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Anotada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-listarHistorialDeTicket",
+    "servicio": "conversaciones",
+    "metodo": "GET",
+    "ruta": "/conversaciones/soporte/atencion/tickets/{ticketId}/historial",
+    "operationId": "listarHistorialDeTicket",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Quien hizo que y cuando, lo ultimo primero",
+    "explicacionNegocio": "Quien hizo que y cuando, lo ultimo primero",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `listarHistorialDeTicket`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conversacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ticket_atencion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operador_soporte` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarHistorialDeTicket",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeHistorial",
+      "campos": [
+        {
+          "nombre": "elementos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo elementos de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo proximoCursor de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "elementos": [
+        {}
+      ],
+      "proximoCursor": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-02 · filtro o cursor invalido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El ticket no existe o no es de quien pide (BOLA)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-listarOperadoresDeSoporte",
+    "servicio": "conversaciones",
+    "metodo": "GET",
+    "ruta": "/conversaciones/soporte/atencion/operadores",
+    "operationId": "listarOperadoresDeSoporte",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Operadores con actividad reciente, para reasignar",
+    "explicacionNegocio": "Operadores con actividad reciente, para reasignar",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `listarOperadoresDeSoporte`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `conversacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `ticket_atencion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operador_soporte` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "ListaDeOperadores",
+      "campos": [
+        {
+          "nombre": "elementos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo elementos de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "elementos": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Operadores",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-presentarmeComoOperador",
+    "servicio": "conversaciones",
+    "metodo": "PUT",
+    "ruta": "/conversaciones/soporte/atencion/operadores/yo",
+    "operationId": "presentarmeComoOperador",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "El alias con el que me ven mis companeros (la persona no lo ve)",
+    "explicacionNegocio": "El alias con el que me ven mis companeros (la persona no lo ve)",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `presentarmeComoOperador`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `presentarmeComoOperador`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `ticket_atencion` al invocar `presentarmeComoOperador`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "operador_soporte",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `operador_soporte` al invocar `presentarmeComoOperador`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaOperador",
+      "campos": [
+        {
+          "nombre": "alias",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 40",
+          "descripcion": "Campo alias de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "OperadorDeSoporte",
+      "campos": [
+        {
+          "nombre": "operadorId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo operadorId de la operación"
+        },
+        {
+          "nombre": "alias",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 40",
+          "descripcion": "Campo alias de la operación"
+        },
+        {
+          "nombre": "soyYo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo soyYo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "alias": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "operadorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "alias": "Ejemplo de texto",
+      "soyYo": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Vigente",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": null
+  },
+  {
+    "id": "conversaciones-emitirBoletoDeAtencion",
+    "servicio": "conversaciones",
+    "metodo": "POST",
+    "ruta": "/conversaciones/soporte/atencion/tiempo-real/boletos",
+    "operationId": "emitirBoletoDeAtencion",
+    "modulo": "conversaciones",
+    "cu": null,
+    "proposito": "Boleto de un uso para el WebSocket, con ambito de soporte",
+    "explicacionNegocio": "El socket solo avisa (marco novedad_soporte); el contenido se lee por REST.",
+    "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `emitirBoletoDeAtencion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "conversaciones",
+        "tabla": "conversacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `conversacion` al invocar `emitirBoletoDeAtencion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "boleto_tiempo_real",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `boleto_tiempo_real` al invocar `emitirBoletoDeAtencion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "ticket_atencion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `ticket_atencion` al invocar `emitirBoletoDeAtencion`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "conversaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "BoletoDeTiempoReal",
+      "campos": [
+        {
+          "nombre": "boleto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 64",
+          "descripcion": "Opaco"
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceEn de la operación"
+        },
+        {
+          "nombre": "ruta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: /api/v1/conversaciones/tiempo-real",
+          "descripcion": "Campo ruta de la operación"
+        },
+        {
+          "nombre": "subprotocolo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: aportaya.chat.v1",
+          "descripcion": "Campo subprotocolo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "boleto": "Ejemplo de texto",
+      "venceEn": "2026-10-20T14:30:00Z",
+      "ruta": "/api/v1/conversaciones/tiempo-real",
+      "subprotocolo": "aportaya.chat.v1"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Boleto emitido",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso TICKET_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_429",
+        "http": 429,
+        "condicion": "AP-CU152-05 LIMITE_DE_ENVIO (AP-CU160-04 en soporte) — demasiados envios por minuto; reintentar despues de Retry-After",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

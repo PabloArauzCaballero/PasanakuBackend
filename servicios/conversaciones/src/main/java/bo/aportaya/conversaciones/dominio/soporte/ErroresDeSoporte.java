@@ -1,0 +1,76 @@
+package bo.aportaya.conversaciones.dominio.soporte;
+
+import bo.aportaya.conversaciones.dominio.chat.ErroresDelChat.Conflicto;
+import bo.aportaya.conversaciones.dominio.chat.ErroresDelChat.LimiteDeEnvio;
+import bo.aportaya.conversaciones.dominio.chat.ErroresDelChat.NoDisponible;
+import bo.aportaya.conversaciones.dominio.chat.ErroresDelChat.NoEncontrado;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.time.Duration;
+
+/**
+ * Los desenlaces de CU-160 y CU-161. Reusa las formas del chat (404, 409, 422, 429, 503), que
+ * {@code web/chat/ErroresDelChatHttp} ya traduce. Ningun mensaje lleva texto de la persona ni quien atiende.
+ */
+public final class ErroresDeSoporte {
+
+    private ErroresDeSoporte() {}
+
+    /** No existe, es de otra persona o es del propio operador: 404 igual en los tres casos. */
+    public static NoEncontrado noEncontrado() {
+        return new NoEncontrado();
+    }
+
+    public static Conflicto demasiadosAbiertos() {
+        return new Conflicto(
+                CodigoError.de(160, 1),
+                "Ya tenes varios tickets sin cerrar. Segui por uno de ellos o cerra el que ya no uses.");
+    }
+
+    public static ErrorDeNegocio mensajeVacio(String que) {
+        return new ErrorDeNegocio(CodigoError.de(160, 2), que);
+    }
+
+    public static Conflicto cerrado() {
+        return new Conflicto(
+                CodigoError.de(160, 3), "Este ticket esta cerrado. Abri uno nuevo si todavia necesitas ayuda.");
+    }
+
+    public static LimiteDeEnvio limite(Duration reintentarEn) {
+        return new LimiteDeEnvio(CodigoError.de(160, 4), reintentarEn);
+    }
+
+    public static ErrorDeNegocio adjuntoNoAdmitido(String que) {
+        return new ErrorDeNegocio(CodigoError.de(160, 5), "Ese archivo no se puede enviar: " + que + ".");
+    }
+
+    public static Conflicto adjuntoNoDisponible() {
+        return new Conflicto(CodigoError.de(160, 6), "Ese adjunto ya no se puede usar. Subilo de nuevo.");
+    }
+
+    public static NoDisponible almacenNoDisponible() {
+        return new NoDisponible(
+                CodigoError.de(160, 7), "No pudimos guardar o leer el archivo en este momento. Intenta de nuevo.");
+    }
+
+    public static ErrorDeNegocio idClienteYaUsado() {
+        return new ErrorDeNegocio(CodigoError.de(160, 8), "Ese identificador ya se uso en otro ticket.");
+    }
+
+    public static Conflicto yaTomado() {
+        return new Conflicto(CodigoError.de(161, 1), "Otro operador ya tomo este ticket.");
+    }
+
+    public static Conflicto deOtroOperador() {
+        return new Conflicto(
+                CodigoError.de(161, 2), "Este ticket no esta a tu nombre. Tomalo o pedi que te lo reasignen.");
+    }
+
+    public static Conflicto transicionNoAdmitida() {
+        return new Conflicto(CodigoError.de(161, 3), "El estado actual del ticket no admite ese cambio.");
+    }
+
+    public static ErrorDeNegocio operadorNoDisponible() {
+        return new ErrorDeNegocio(CodigoError.de(161, 4), "Esa persona no esta disponible para atender este ticket.");
+    }
+}

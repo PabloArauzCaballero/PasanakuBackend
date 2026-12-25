@@ -163,17 +163,6 @@ class TextosPasanaku {
       'La cadena no verifica desde el bloque señalado. Es un hallazgo, se escaló.';
   static const verificarCadena = 'Verificar la cadena';
 
-  // Reclamo (CU-52/53)
-  static const tituloReclamo = 'Hacer un reclamo';
-  static const numeroDeReclamo = 'Reclamo número';
-  static const fechaLimiteReclamo = 'Fecha límite de respuesta';
-  static const segundaInstanciaDisponible =
-      'Si no estás conforme con la respuesta, podés pedir una segunda instancia, y después acudir a la ASFI.';
-  static const enviarReclamo = 'Enviar reclamo';
-  static const motivoDelReclamo = 'Contanos qué pasó';
-  static const contratoPendienteHueco =
-      'Todavía no podemos enviar tu reclamo: el contrato de esta operación no está publicado. Contactá a soporte.';
-
   // Mercado / D-20
   static const topeDelMercado =
       'Este grupo está a punto de superar el 5 % del mercado permitido.';

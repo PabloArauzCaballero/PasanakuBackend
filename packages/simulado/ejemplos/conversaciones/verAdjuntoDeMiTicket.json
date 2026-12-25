@@ -1,0 +1,29 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "verAdjuntoDeMiTicket",
+  "metodo": "get",
+  "ruta": "/conversaciones/soporte/tickets/{ticketId}/adjuntos/{adjuntoId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU160-01",
+        "mensaje": "Demasiados tickets abiertos",
+        "detalle": {},
+        "trazaId": "traza-verAdjuntoDeMiTicket-rechazo"
+      }
+    }
+  }
+}
