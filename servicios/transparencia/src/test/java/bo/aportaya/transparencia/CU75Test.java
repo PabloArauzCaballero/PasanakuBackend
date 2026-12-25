@@ -78,7 +78,7 @@ class CU75Test extends BaseDeTransparencia {
     void criterio3() {
         Caso c = caso();
         var emitido = transaccion.execute(t -> certificadoCU.emitir(entrada(c, Set.of("puntaje")), c.ctx()));
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE transparencia.certificado_reputacion SET expira_en = now() - interval '1 day' WHERE id = ?",
                 emitido.certificadoId());
 

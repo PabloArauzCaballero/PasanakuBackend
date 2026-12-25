@@ -51,7 +51,7 @@ class CU72Test extends BaseDeTransparencia {
         // Se recomputa desde sus componentes con el mismo atomo que sella. Aca son
         // cinco y no tres: el periodo cubierto entra al hash porque, si no, se podria
         // mover que periodo cubre un bloque sin que su hash cambie (HUECO H-4).
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 """
                 SELECT numero_bloque, hash_bloque_anterior, raiz_merkle, hash_bloque,
                        periodo_cubierto_desde, periodo_cubierto_hasta
@@ -264,7 +264,7 @@ class CU72Test extends BaseDeTransparencia {
         var salida = transaccion.execute(t -> bloqueCU.sellar(
                 new EntradaBloque(grupo, "CIERRE_PERIODO", hechos, hasta.minusDays(30), hasta, 0), sistema()));
 
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 """
                 SELECT numero_bloque, hash_bloque_anterior, raiz_merkle, hash_bloque,
                        periodo_cubierto_desde, periodo_cubierto_hasta

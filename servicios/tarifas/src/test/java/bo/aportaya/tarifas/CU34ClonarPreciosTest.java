@@ -2,7 +2,7 @@ package bo.aportaya.tarifas;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.tarifas.infraestructura.CambioTarifarioRepositorio;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -13,29 +13,20 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Real database, synthetic prices, rollback after every assertion. */
+/** Real database, synthetic prices, the clone is rolled back. */
 class CU34ClonarPreciosTest {
     private static DSLContext dsl;
+    private static DSLContext dslFixtura;
     private static TransactionTemplate transaccion;
 
     @BeforeAll
     static void preparar() {
-        String externa = System.getenv("APORTAYA_TEST_DB_URL");
-        DataSource fuente;
-        if (externa != null && !externa.isBlank()) {
-            fuente = new DriverManagerDataSource(
-                    externa,
-                    System.getenv().getOrDefault("APORTAYA_TEST_DB_USER", "pasanaku"),
-                    System.getenv().getOrDefault("APORTAYA_TEST_DB_PASSWORD", ""));
-        } else {
-            var pg = BaseDePrueba.contenedor();
-            fuente = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
-        }
+        DataSource fuente = ComoElServicio.conRol("svc_tarifas");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
     }
 
@@ -43,14 +34,14 @@ class CU34ClonarPreciosTest {
     void laVersionNuevaConservaPreciosYReglasConIdentificadoresNuevos() {
         transaccion.execute(estado -> {
             estado.setRollbackOnly();
-            var f = new FixturaDeTarifas(dsl);
+            var f = new FixturaDeTarifas(dslFixtura);
             String sufijo = UUID.randomUUID().toString().substring(0, 8);
             UUID anterior = f.tarifarioVigente("CLON-" + sufijo);
             UUID hecho = f.hechoGenerador("HECHO-" + sufijo);
             UUID redondeo = f.politicaDeRedondeo("RED-" + sufijo, "0.01", "BANCARIO");
             UUID concepto = f.conceptoPorcentual(
                     anterior, hecho, redondeo, null, "PRECIO-1", "0.0030", "1.25", "50.00", false, false);
-            dsl.execute(
+            dslFixtura.execute(
                     """
                     INSERT INTO tarifas.regla_tarifa (concepto_tarifa_id, orden, condicion,
                         monto_base_desde, monto_base_hasta, valor_porcentual, vigente_desde)

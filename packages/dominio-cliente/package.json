@@ -9,7 +9,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./configuracion": "./src/configuracion.ts",
-    "./posiciones": "./src/posiciones.ts"
+    "./posiciones": "./src/posiciones.ts",
+    "./version-nueva": "./src/version-nueva.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

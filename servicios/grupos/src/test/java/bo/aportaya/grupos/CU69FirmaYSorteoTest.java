@@ -41,8 +41,8 @@ class CU69FirmaYSorteoTest extends BaseDeCU60 {
         firma = new CU69FirmarReglamento(new Datos(dsl), Reloj.delSistema());
         detalle = new ConsultarDetalleDelGrupo(new Datos(dsl));
         grupo = fixtura.grupoConformado(3);
-        dsl.execute("UPDATE grupos.grupo SET estado = 'ABIERTO_A_INSCRIPCION' WHERE id = ?", grupo);
-        dsl.execute(
+        dslFixtura.execute("UPDATE grupos.grupo SET estado = 'ABIERTO_A_INSCRIPCION' WHERE id = ?", grupo);
+        dslFixtura.execute(
                 """
                 INSERT INTO grupos.reglamento_grupo
                   (grupo_id, version, contenido, hash_contenido, clausulas_mora, clausulas_abandono, vigente_desde,
@@ -57,7 +57,7 @@ class CU69FirmaYSorteoTest extends BaseDeCU60 {
         for (int numero = 1; numero <= 3; numero++) {
             UUID usuario = numero == 1 ? organizador : fixtura.usuario();
             UUID participante = UUID.randomUUID();
-            dsl.execute(
+            dslFixtura.execute(
                     """
                     INSERT INTO grupos.participante
                       (id, grupo_id, usuario_id, alias, estado, es_organizador, fecha_ingreso,
@@ -69,7 +69,7 @@ class CU69FirmaYSorteoTest extends BaseDeCU60 {
                     usuario,
                     nombres[numero - 1],
                     numero == 1);
-            dsl.execute(
+            dslFixtura.execute(
                     """
                     INSERT INTO grupos.cupo (id, grupo_id, numero, participante_id, estado, fraccion, asignado_en)
                     VALUES (gen_random_uuid(), ?, ?, ?, 'RESERVADO', 1.00, now())
@@ -91,7 +91,8 @@ class CU69FirmaYSorteoTest extends BaseDeCU60 {
     }
 
     private int periodos() {
-        return dsl.fetchOne("SELECT count(*)::int FROM grupos.periodo WHERE grupo_id = ?", grupo)
+        return dslFixtura
+                .fetchOne("SELECT count(*)::int FROM grupos.periodo WHERE grupo_id = ?", grupo)
                 .get(0, Integer.class);
     }
 
@@ -131,7 +132,8 @@ class CU69FirmaYSorteoTest extends BaseDeCU60 {
         assertThat(d.inicio().reservados()).isZero();
         // Repetir la firma no repite nada.
         firmar(usuarios.get(0));
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT count(*)::int FROM grupos.aceptacion_reglamento a JOIN grupos.participante p ON p.id = a.participante_id WHERE p.grupo_id = ?",
                                 grupo)
                         .get(0, Integer.class))
@@ -174,7 +176,8 @@ class CU69FirmaYSorteoTest extends BaseDeCU60 {
         assertThat(d.ordenDeCobro().criterio()).isEqualTo("CALIFICACION");
         // P-19: el inicio deja revelado el sorteo verificable que desempata a quienes no tienen historial.
         assertThat(d.sorteoId())
-                .isEqualTo(dsl.fetchOne(
+                .isEqualTo(dslFixtura
+                        .fetchOne(
                                 "SELECT id FROM grupos.sorteo_turnos WHERE grupo_id = ? AND estado = 'REVELADO'", grupo)
                         .get(0, UUID.class));
         assertThat(d.sorteoEstado()).isEqualTo("REVELADO");

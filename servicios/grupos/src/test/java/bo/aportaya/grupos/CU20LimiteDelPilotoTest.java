@@ -16,7 +16,8 @@ import org.junit.jupiter.api.Test;
 class CU20LimiteDelPilotoTest extends BaseDeCU20 {
 
     private int vivosEnLaPlataforma() {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         """
                         SELECT count(*)::int FROM grupos.grupo
                          WHERE estado NOT IN ('FINALIZADO','CANCELADO','DISUELTO_ANTICIPADAMENTE')
@@ -69,7 +70,8 @@ class CU20LimiteDelPilotoTest extends BaseDeCU20 {
         dobles.publicarTarifario(tarifa);
         var existente = transaccion.execute(tx -> crearGrupo.ejecutar(entrada(tarifa, true, true), contexto()));
         int antes = vivosEnLaPlataforma();
-        String estadoAntes = dsl.fetchOne("SELECT estado FROM grupos.grupo WHERE id=?", existente.grupoId())
+        String estadoAntes = dslFixtura
+                .fetchOne("SELECT estado FROM grupos.grupo WHERE id=?", existente.grupoId())
                 .get(0, String.class);
         var pausado = crearGrupoConTope(0);
 
@@ -79,7 +81,8 @@ class CU20LimiteDelPilotoTest extends BaseDeCU20 {
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU20-09"));
 
         assertThat(vivosEnLaPlataforma()).isEqualTo(antes);
-        assertThat(dsl.fetchOne("SELECT estado FROM grupos.grupo WHERE id=?", existente.grupoId())
+        assertThat(dslFixtura
+                        .fetchOne("SELECT estado FROM grupos.grupo WHERE id=?", existente.grupoId())
                         .get(0, String.class))
                 .isEqualTo(estadoAntes);
         assertThatThrownBy(() -> crearGrupoConTope(-1))

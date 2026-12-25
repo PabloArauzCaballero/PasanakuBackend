@@ -1,0 +1,23 @@
+import com.sun.net.httpserver.HttpServer;
+import java.net.*; import java.net.http.*; import java.time.Duration; import java.util.concurrent.*;
+/** Una peticion que bloquea dentro de synchronized (lo que haga cualquier libreria) y, a la vez, otra trivial. */
+public class Portador {
+    static final Object CANDADO = new Object();
+    public static void main(String[] args) throws Exception {
+        boolean virtuales = args[0].equals("virtual");
+        var servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        servidor.setExecutor(virtuales ? Executors.newVirtualThreadPerTaskExecutor() : Executors.newFixedThreadPool(50));
+        servidor.createContext("/fija", x -> { synchronized (CANDADO) { try { Thread.sleep(8000); } catch (InterruptedException e) {} } x.sendResponseHeaders(200, -1); x.close(); });
+        servidor.createContext("/ping", x -> { x.sendResponseHeaders(200, -1); x.close(); });
+        servidor.start();
+        var http = HttpClient.newHttpClient();
+        String base = "http://127.0.0.1:" + servidor.getAddress().getPort();
+        http.sendAsync(HttpRequest.newBuilder(URI.create(base + "/fija")).build(), HttpResponse.BodyHandlers.discarding());
+        Thread.sleep(1000);
+        try {
+            var r = http.send(HttpRequest.newBuilder(URI.create(base + "/ping")).timeout(Duration.ofSeconds(2)).build(), HttpResponse.BodyHandlers.discarding());
+            System.out.println(args[0] + ": /ping " + r.statusCode());
+        } catch (java.net.http.HttpTimeoutException e) { System.out.println(args[0] + ": /ping SIN RESPUESTA en 2 s"); }
+        System.exit(0);
+    }
+}

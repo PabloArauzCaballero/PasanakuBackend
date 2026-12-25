@@ -32,7 +32,7 @@ class CU21RotuloDelPeriodoTest extends BaseDeInicio {
 
     private UUID iniciado(String nombre) {
         UUID grupo = grupoAbierto(4, del1Al(3), Set.of());
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE grupos.grupo SET fecha_inicio = ?, nombre = ? WHERE id = ?", LocalDate.now(), nombre, grupo);
         transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_grupos");
@@ -42,12 +42,14 @@ class CU21RotuloDelPeriodoTest extends BaseDeInicio {
     }
 
     private UUID periodo(UUID grupo, int numero) {
-        return dsl.fetchOne("SELECT id FROM grupos.periodo WHERE grupo_id = ? AND numero = ?", grupo, (short) numero)
+        return dslFixtura
+                .fetchOne("SELECT id FROM grupos.periodo WHERE grupo_id = ? AND numero = ?", grupo, (short) numero)
                 .get(0, UUID.class);
     }
 
     private UUID delOrganizador(UUID grupo) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         "SELECT id FROM grupos.participante WHERE grupo_id = ? AND usuario_id = ?", grupo, organizador)
                 .get(0, UUID.class);
     }

@@ -50,6 +50,19 @@ class ConsumidorDeReversosKafkaTest {
     }
 
     @Test
+    @DisplayName("límite: el origen de la original se lee si viene; si falta, no se rechaza (puede ser de un recargo)")
+    void origenOpcional() {
+        String ids = "{\"transaccionOriginalId\":\"%s\",\"transaccionReversoId\":\"%s\""
+                .formatted(UUID.randomUUID(), UUID.randomUUID());
+
+        assertThat(ConsumidorDeReversosKafka.leer(registro(ids + ",\"origenTipo\":\"RECARGA\"}"))
+                        .origenTipo())
+                .contains("RECARGA");
+        assertThat(ConsumidorDeReversosKafka.leer(registro(ids + "}")).origenTipo())
+                .isEmpty();
+    }
+
+    @Test
     @DisplayName("inválido: sin la transaccion de reverso no se lee")
     void sinReverso() {
         assertThatThrownBy(() -> ConsumidorDeReversosKafka.leer(

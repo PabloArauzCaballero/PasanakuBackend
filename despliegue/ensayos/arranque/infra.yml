@@ -139,8 +139,18 @@ services:
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
     healthcheck:
-      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server kafka:9092 >/dev/null 2>&1"]
-      interval: 10s
-      timeout: 10s
-      retries: 20
-      start_period: 30s
+      # Liviano: pide ApiVersions por /dev/tcp de bash (no levanta una JVM). Un broker colgado acepta la
+      # conexion pero no contesta, y cae por el `timeout`. Costo medido: docs/trabajo/2026-12-24-vigia-host/.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/kafka/9092 &&
+          printf '\x00\x00\x00\x0c\x00\x12\x00\x00\x00\x00\x00\x07\x00\x02hc' >&3 &&
+          r=$$(timeout 5 head -c 10 <&3 | od -An -tx1 | tr -d ' \n') &&
+          [ "$${r:8:12}" = 000000070000 ]
+      interval: 15s
+      timeout: 8s
+      retries: 4
+      start_period: 40s
