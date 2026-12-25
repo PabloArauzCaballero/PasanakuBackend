@@ -27,7 +27,7 @@ Base: `dev` + #991 + #976 + #1006 + #1007 + libro de E11. Plan de cuentas: el qu
 | 4 | **Compra en la tienda y retiro del negocio** | El código existe, pero `CONSUMO_DE_SOCIOS_HABILITADO` viene en `false` en `docker-compose.coolify.yml`. Falta mirar el valor real de TEST | L |
 | 5 | **Transferencia entre personas y a un grupo** | Sin asiento. Hacia un grupo, además, 2.1.01 queda de más y 2.1.02 de menos | L; E11 lo ejecutó |
 | 6 | **Inversión y rescate** | Sin asiento y sin cuenta en el plan | L; E11 lo ejecutó |
-| 7 | **Reembolso de cuota pagada por QR** | Se descarta (`CANAL_SIN_BILLETERA`): la plata sale y el mayor no se entera | L |
+| 7 | **Reembolso de cuota pagada por QR** | Se descarta (`CANAL_SIN_BILLETERA`). `aportes` lo da por EJECUTADO, pero nadie devuelve la plata: queda en la billetera del grupo | L |
 | 8 | **Publicidad facturada y cobrada** | Ningún consumidor | L |
 | 9 | **Factura y pago a proveedor, cuenta por cobrar y su cobro, depreciación** | Eventos sin consumidor y sin asiento propuesto | L |
 | 10 | **Entrega con deducción** (7 tipos sin cuenta) | Se rechaza la entrega ENTERA, no solo la deducción. Hoy el código solo escribe la de reposición, que sí entra | E |
@@ -44,9 +44,10 @@ Cobertura, deuda abonada, recargo del fondo y castigo: su asiento entra y cuadra
 | # | Problema | |
 |---|---|---|
 | A | **Los períodos cerrados no se respetan.** Todo asiento automático nace sin período y la base lo acepta con fecha dentro de uno cerrado | E |
-| B | **La línea no dice de quién es la plata.** 2.1.01 es un total: no hay auxiliar por persona, y sin él el extracto no puede salir del mayor | E (esquema) |
+| B | **La línea no dice de quién es la plata.** El auxiliar por persona es `movimiento_billetera`, y nada comprueba cada día que su suma sea la de 2.1.01 | E (esquema) |
 | C | **No hay fecha valor**, solo la de registro | E (esquema) |
-| D | **La entrega baja el mayor, pero no la billetera del grupo.** Nadie escribe `ENTREGA_DE_FONDO`: después de cada entrega los dos números discrepan | L |
+| D | **La entrega baja el mayor, pero no la billetera del grupo.** Consecuencia, reproducida: cuota de 500, entrega de 500 y un reembolso de 200 que se paga con plata que ya salió | E |
+| E | **El cierre y el balance suman por período**, y todo asiento automático nace sin él: hoy no suman ninguno | L |
 
 ## 4. Extracto actual (CU-15), leído
 

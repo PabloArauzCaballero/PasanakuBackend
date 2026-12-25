@@ -5,6 +5,11 @@
 - Resultado observable: todo movimiento de plata deja su asiento solo; si falta uno, Contabilidad se entera ese día; y la persona descarga de la app o la web un extracto como el de un banco, que cierra al centavo con su saldo.
 - Kill-test: mover plata de una persona a otra y mirar si hay asiento; pedir el extracto y sumar sus líneas.
 
+## Cambios de rumbo
+- 2026-12-25: la orquestadora ordenó dos pases y PR chicos, uno por hecho. R1 subió la entrega a primer lugar: es un P0, reproducido.
+- La transferencia entre personas la escribió E11; se toma su versión y se descarta la propia.
+- El PDF y el CSV los arma una pieza común de E16.
+
 ## Alcance
 - IN: matriz de cobertura; reglas contables por hecho en datos; asientos que faltan; control diario con alarma y caso; extracto (servidor, app, web, backoffice); diario, mayor y sumas y saldos descargables.
 - OUT: tasas, impuestos y reconocimiento de ingresos sin definición de Contabilidad; el libro en pantalla (E11); el ERP y sus pantallas (E14); fusionar; servidores y TEST.
@@ -13,10 +18,10 @@
 ## H1 — Saber qué hecho tiene asiento y cuál no
 **CA:** Dado cualquier hecho económico del sistema, cuando se consulta la matriz, entonces dice si hoy asienta, con qué cuentas y si cuadra, comprobado al ejecutarlo.
 **DoD:** prueba de la matriz ejecutada contra PostgreSQL y el plan de cuentas real; `MATRIZ.md` enviada a la orquestadora.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — Descubrimiento y matriz
-**CA:** cada fila tiene resultado ejecutado o dice «leído, sin ejecutar». **DoD:** salida en `evidencia/`. **Estado:** EN CURSO
+**CA:** cada fila tiene resultado ejecutado o dice «leído, sin ejecutar». **DoD:** salida en `evidencia/`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -24,28 +29,40 @@
 | H1.S1.M2 | Ejecutar cada hecho contra el plan real | Cada evento o caso de uso da REGISTRADO, rechazo o nada | `integrationTest --tests '*CU24MatrizContableTest'` → salida pegada | HECHO |
 | H1.S1.M3 | `MATRIZ.md` con huecos y dudas | Enviada a la orquestadora | mensaje entregado | HECHO |
 
-## H2 — Ningún hecho de plata sin asiento
-**CA:** Dado un hecho de la matriz sin asiento, cuando ocurre, entonces nace su asiento en la misma transacción o por evento, una sola vez.
-**DoD:** los cinco puntos de la regla 91.6 por hecho; regresión del módulo.
-**Estado:** TODO
+## H2 — Primer pase: plata de clientes sin registro
+**CA:** Dado un hecho con plata de clientes, cuando ocurre, entonces mayor y billetera dicen lo mismo, una sola vez.
+**DoD:** los cinco puntos de la regla 91.6 por hecho; revisión de R1; un PR por hecho.
+**Estado:** EN CURSO
 
-### H2.S1 — Motor de reglas en datos
-**CA:** las cuentas de cada hecho se leen de datos versionados, no del código. **DoD:** pruebas del motor y verificación de deriva. **Estado:** TODO
-
-| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
-|---|---|---|---|---|
-| H2.S1.M1 | ADR-097 | Registra motor, auxiliar, fecha valor y control | `python3 scripts/verificar_boveda.py` → 0 errores | TODO |
-| H2.S1.M2 | Fecha valor en el asiento y auxiliar en la línea | La base los guarda y rechaza una línea de pasivo con personas sin auxiliar | `integrationTest --tests '*AuxiliarContable*'` | TODO |
-| H2.S1.M3 | Reglas por hecho en datos | Cambiar la regla cambia el asiento sin tocar código | `integrationTest --tests '*ReglaContable*'` | TODO |
-
-### H2.S2 — Asientos que faltan
-**CA:** cada hueco de la matriz queda cerrado, o frenado como provisorio con su duda. **DoD:** la prueba de la matriz sin huecos sin explicar. **Estado:** TODO
+### H2.S1 — Un PR chico por hecho
+**CA:** cada uno se aprueba y se fusiona solo. **DoD:** abajo. **Estado:** EN CURSO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | Transferencia entre personas y a grupo | Un asiento entre auxiliares; dos envíos, uno | `integrationTest --tests '*AsientoDeTransferencia*'` | TODO |
-| H2.S2.M2 | Comisión devengada entra al mayor | El evento real de `tarifas` queda REGISTRADO con el plan real | `integrationTest --tests '*CU24MatrizContableTest'` | TODO |
-| H2.S2.M3 | Los demás huecos, uno por fila al cerrar la matriz | — | se parte al cerrar H1 | TODO |
+| H2.S1.M1 | `-h2` · Comisión devengada entra al mayor | El evento real de `tarifas` queda REGISTRADO con el plan sembrado, y devuelto deja cero | `integrationTest --tests '*Comision*' --tests '*Matriz*'` | EN CURSO |
+| H2.S1.M2 | `-h4` · La entrega baja la billetera del grupo | Cuota, entrega y reembolso: no se paga con plata entregada | `integrationTest --tests '*EntregaEnBilletera*'` | EN CURSO |
+| H2.S1.M3 | `-h4` · Entregas viejas completadas sin editar | Una entrega con asiento y sin movimiento se completa una vez | la misma | EN CURSO |
+| H2.S1.M4 | `-h3` · Período puesto por la base; un mes cerrado no recibe nada | Prueba con cierre simultáneo, en los dos órdenes | `integrationTest --tests '*CU24Periodo*'` | EN CURSO |
+| H2.S1.M5 | `-h3` · Cierre y balance suman los asientos viejos; no se cierra con huecos | Totales por fecha y R-CTB-13 | la misma, y `:servicios:erp:integrationTest` | EN CURSO |
+| H2.S1.M6 | `-h6` · Asientos de negocios encendidos, o el servicio no arranca | Guardia y compose | `test --tests '*GuardiaDeAsientosDeSocios*'` | EN CURSO |
+| H2.S1.M7 | `-h7` · La cuota por QR reembolsada vuelve al saldo de la persona | Asiento y movimiento, una vez | `integrationTest --tests '*Reembolso*'` | EN CURSO |
+| H2.S1.M8 | `aportes` dice EJECUTADO solo cuando la plata se movió | Aprobado sin devolver no figura ejecutado | pruebas de `aportes` y `nucleo-financiero` | TODO |
+| H2.S1.M9 | Transferencia entre personas, sobre la versión de E11 | Un asiento por transferencia, con auxiliar | `integrationTest --tests '*Transferencia*'` | TODO |
+
+## H2b — Segundo pase: motor de reglas en datos
+**CA:** Dado un hecho económico, cuando llega, entonces sus cuentas salen de datos versionados y no del código.
+**DoD:** hechos del ERP y publicidad asentados contra el contrato de E14. **Estado:** TODO
+
+### H2b.S1 — Motor
+**CA:** cambiar la regla cambia el asiento sin tocar código. **DoD:** abajo. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H2b.S1.M1 | ADR-097 | Motor, auxiliar, fecha valor, control | `python3 scripts/verificar_boveda.py` → 0 errores | TODO |
+| H2b.S1.M2 | Fecha valor en el asiento | Se guarda la del hecho | `integrationTest --tests '*FechaValor*'` | TODO |
+| H2b.S1.M3 | Reglas por hecho en una tabla | Regla provisoria frenada en producción | `integrationTest --tests '*ReglaContable*'` | TODO |
+| H2b.S1.M4 | Hechos del ERP (contrato de E14) | Detalle que no suma TOTAL, rechazado; anulación adelantada, espera | `integrationTest --tests '*HechoContable*'` | TODO |
+| H2b.S1.M5 | Publicidad, comisión cobrada e incobrable, costo del proveedor, ajustes | Provisorios, según D1 a D10 | la misma | TODO |
 
 ## H3 — Si falta un asiento, alguien se entera
 **CA:** Dado un hecho sin asiento o un descuadre, cuando corre el control diario, entonces hay métrica, alarma y caso para Contabilidad.
