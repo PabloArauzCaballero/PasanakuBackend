@@ -690,7 +690,12 @@ linea no se refrescan (la semilla de la cuenta `CUSTODIA_INVERSION` violaba el `
 referencia descartable, y por cada columna que le falta a una tabla real emite
 `ADD COLUMN`, y por cada `CHECK` cuya definicion cambio lo reemplaza. Es derivado y aditivo (ver
 el comentario del script); sobre una base vacia no hace nada; sin permiso para `CREATE DATABASE`
-avisa y sigue como antes. Una columna `NOT NULL` sin `DEFAULT` entra opcional.
+**frena** antes de tocar nada, porque no tendria con que comparar. Una columna `NOT NULL` sin `DEFAULT` entra opcional.
+
+**Entra todo o nada.** La expansion, `aplicar.sql`, los `CHECK` nuevos y la comparacion de tipos van en una sola transaccion: si
+algo no entra, la base queda como estaba y el registro nombra todo lo que falta, sin mostrar filas. Una columna de texto o
+numero que quedo mas chica que en el modelo se ensancha; cualquier otra diferencia de tipo frena. La columna obligatoria que
+entro opcional se cierra despues de las semillas, si no tiene filas vacias; si las tiene, avisa.
 
 Medido contra una base con los datos de `59370bbd` (402 tablas, 11 usuarios, 25 movimientos):
 esquema `exit 0`, 436 tablas, **0 tablas pierden filas**, y una segunda corrida no agrega nada.

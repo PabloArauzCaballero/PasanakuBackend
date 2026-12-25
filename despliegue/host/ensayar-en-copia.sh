@@ -9,6 +9,8 @@
 # La copia va en un PostgreSQL TEMPORAL y no en otra base del mismo: el esquema hace ALTER ROLE ... SET search_path, y los
 # roles son de todo el servidor de base; ensayar ahi cambiaria a los servicios que estan corriendo. No publica puertos, no usa
 # la red de los servicios y su volumen se borra con el, tambien si algo falla. No imprime filas ni valores.
+# Lo unico que no puede limpiar es que lo maten con kill -9 o se apague el servidor: queda la copia, con datos reales. Por eso
+# lo primero que hace es buscar una y, si la hay, no sigue hasta que se borre con la orden que muestra.
 set -uo pipefail
 [ $# = 3 ] || { sed -n '2,5p' "$0"; exit 2; }
 PG=$1 BASE=$2 CODIGO=$3
@@ -24,6 +26,9 @@ trap limpiar EXIT
 trap 'exit 130' INT TERM
 parar() { echo "PARAR: $*"; exit 1; }
 tardo() { echo "  $1: $(($(date +%s) - $2)) s"; }
+
+VIEJAS=$(docker ps -aq --filter 'name=^ensayo-esquema-') || parar "Docker no responde"
+[ -z "$VIEJAS" ] || parar "hay una copia con datos reales de un ensayo que no termino. Si no hay otro corriendo, borrarla con: docker rm -f -v $(echo $VIEJAS)"
 
 ADMIN=$(docker exec "$PG" printenv POSTGRES_USER) || parar "no encuentro el contenedor $PG"
 vivo() { docker exec "$PG" psql -U "$ADMIN" -d "$BASE" -X -tAc "$1"; }
@@ -98,22 +103,34 @@ for vuelta in primera segunda; do
   if ! docker run --rm --network "$N" --env-file "$T/esquema.env" "$IMAGEN" > "$T/log" 2>&1; then
     # Solo la linea del error: el DETAIL de PostgreSQL trae valores de la fila.
     grep -oE 'ERROR: .*' "$T/log" | grep -v 'Failing row' | head -3 | sed 's/^/  /'
-    grep -E '^esquema: (FRENADO|la expansion|hay filas)' "$T/log" | sed 's/^/  /'
+    grep -E '^esquema: (FRENADO|NO ENTRA)' "$T/log" | sort -u | sed 's/^/  /'
     echo "filas en falta, contadas antes de las correcciones que trae el esquema:"
     contar_en_falta
     parar "el esquema nuevo no entra en esta base (vuelta $vuelta). La base viva no se toco"
   fi
   tardo "$vuelta vuelta" "$D"
+  grep -hE '^esquema:   \+ tipo ensanchado' "$T/log" | sed 's/^esquema:   + /  /'
 done
 
 filas > "$T/despues" || parar "no pude contar las filas despues"
 MENOS=$(LC_ALL=C join "$T/antes" "$T/despues" | awk '$3 < $2 {print "  " $1 ": " $2 " -> " $3}')
 [ -z "$MENOS" ] || { echo "tablas con menos filas que antes:"; echo "$MENOS"; }
-# Una tabla que ya no esta: el codigo la quita a proposito (un contract_*.sql la nombra) o es una perdida.
+grep -hE '^esquema: AVISO' "$T/log" | sed 's/^esquema: /  /'
+# Una tabla que ya no esta: el codigo la quita a proposito (un contract_*.sql la borra, con SU esquema) o es una perdida.
+# Los contract nombran la tabla entera ('garantia.x') o la lista de nombres con un DROP TABLE del esquema ('x' y garantia.%I).
+la_quita() { # esquema.tabla
+  local f
+  for f in "$CODIGO"/sql/15_infra/contract_*.sql; do
+    grep -q 'DROP TABLE' "$f" || continue
+    grep -qF "'$1'" "$f" && return 0
+    grep -qF "'${1#*.}'" "$f" && grep -qE "DROP TABLE (IF EXISTS )?${1%%.*}\.%I" "$f" && return 0
+  done
+  return 1
+}
 PERDIDAS=""
 while read -r tabla n; do
   [ -n "$tabla" ] || continue
-  if grep -qE "'${tabla#*.}'|\\.${tabla#*.}\\b" "$CODIGO"/sql/15_infra/contract_*.sql 2>/dev/null; then
+  if la_quita "$tabla"; then
     echo "  se quita a proposito: $tabla ($n filas)"
   else
     PERDIDAS="$PERDIDAS $tabla($n)"
