@@ -128,11 +128,21 @@ class CatalogoDeAliados extends AsyncNotifier<EstadoDelCatalogo>
               },
             },
           );
+      if (f.zona != null) _exigirCercania(r.data!);
       return sumarPagina(previo, r.data!);
     } catch (e) {
       throw errorDeLaTienda(e);
     }
   }
+}
+
+/// Un servidor anterior a 3.0.0 ignora `lat` y `lon` y devuelve todo. Mostrar eso bajo «Hasta
+/// 10 km» sería mentir: si ninguna oferta trae la cercanía, el filtro no está disponible.
+void _exigirCercania(Json pagina) {
+  final items = pagina['items'] as List<Object?>;
+  if (items.isEmpty) return;
+  if (items.any((i) => (i! as Json)['cercania'] != null)) return;
+  throw const ErrorDeLaTienda(mensaje: mensajeNoDisponible, estado: 501);
 }
 
 final catalogoDeAliadosProvider =

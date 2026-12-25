@@ -251,6 +251,8 @@ void main() {
       (t) async {
         await tocar(t, 'tienda-ubicacion');
         await tocar(t, 'ubicacion-gps');
+        await t.ensureVisible(find.text('Ver resultados'));
+        await _asentar(t);
         await t.tap(find.text('Ver resultados'));
         await _asentar(t);
       },

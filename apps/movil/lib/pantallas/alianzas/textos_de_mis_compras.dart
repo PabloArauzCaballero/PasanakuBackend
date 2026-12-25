@@ -57,7 +57,7 @@ abstract final class TextosDeMisCompras {
 
   // Cancelar
   static const cancelar = 'Cancelar la compra';
-  static const cancelarTitulo = '¿Cancelás esta compra?';
+  static const cancelarTitulo = '¿Querés cancelar esta compra?';
   static String cancelarDetalle(String importe) =>
       'Te devolvemos $importe a tu saldo disponible. El comercio deja de guardarte el producto.';
   static const cancelarConfirmar = 'Sí, cancelar la compra';

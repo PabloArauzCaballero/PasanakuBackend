@@ -24,7 +24,7 @@
 | El servidor del chat ya recibe `publicacionId` y devuelve `publicacionOrigenId`; la app lo ignora | `conversaciones.yaml` (`Conversacion`), `conversaciones/dominio/lectura_json.dart` |
 | `POST /publicidad/compras/{id}/cancelacion` existe y la app no lo llama | `publicidad.yaml` (`cancelarCompra`, AP-CU139-06) |
 | Confirma la entrega **el negocio**, no quien compra; vence a los 7 días y la plata vuelve sola | `publicidad.yaml` (`confirmarEntregaDeCompra`) |
-| El contrato 2.0.0 no tiene fotos múltiples, sucursales, distancia, guardados ni código de retiro | `publicidad.yaml` |
+| El contrato 2.0.0 de `dev` no tiene fotos múltiples, sucursales, distancia, guardados ni código; el 3.0.0 de E3 sí | `publicidad.yaml` en las dos ramas |
 
 ## Estándares y fuentes oficiales, y qué cambió en el diseño
 | Fuente | Qué dice | Qué cambió |
@@ -53,93 +53,119 @@ vacía, 501/404) e inválido (coordenada imposible, código en una compra cerrad
 **CA:** Dado un teléfono de 360 dp, cuando abro la tienda con ofertas, entonces veo dos columnas con foto cuadrada y precio
 primero, y buscador, categorías y filtros sin tener que desplazar.
 **DoD:** `flutter test test/alianzas` y goldens en verde; capturas en tres anchos y dos temas miradas.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — Grilla y tarjeta
-**CA:** 2/3/4 columnas por ancho; perezosa. **DoD:** `flutter test test/alianzas/grilla_test.dart`. **Estado:** TODO
+**CA:** 2/3/4 columnas por ancho; perezosa. **DoD:** `flutter test test/alianzas/grilla_test.dart`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Columnas por ancho y tamaño de letra | 320–599→2, 600→3, 840→4; letra 2×→1 en teléfono | `flutter test test/alianzas/grilla_test.dart` | TODO |
-| H1.S1.M2 | Tarjeta: foto cuadrada, precio, título, distancia o lugar | El precio está encima del título y la foto es 1:1 | ídem | TODO |
-| H1.S1.M3 | Grilla perezosa con carga automática de la página siguiente | Al llegar al final pide la página; un fallo conserva lo cargado y ofrece reintentar | `flutter test test/alianzas/tienda_test.dart` | TODO |
-| H1.S1.M4 | Foto progresiva: hueco estable, decodificada al ancho, con respaldo | El alto no cambia al cargar; sin imagen se ve el respaldo | `flutter test test/alianzas/fotos_test.dart` | TODO |
+| H1.S1.M1 | Columnas por ancho y tamaño de letra | 320–599→2, 600→3, 840→4; letra 2×→1 en teléfono | `flutter test test/alianzas/grilla_test.dart` | HECHO |
+| H1.S1.M2 | Tarjeta: foto cuadrada, precio, título, distancia o lugar | El precio está encima del título y la foto es 1:1 | ídem | HECHO |
+| H1.S1.M3 | Grilla perezosa con carga automática de la página siguiente | Al llegar al final pide la página; un fallo conserva lo cargado y ofrece reintentar | `flutter test test/alianzas/tienda_test.dart` | HECHO |
+| H1.S1.M4 | Foto progresiva: hueco estable, decodificada al ancho, con respaldo | El alto no cambia al cargar; sin imagen se ve el respaldo | `flutter test test/alianzas/fotos_test.dart` | HECHO |
 
 ### H1.S2 — Encabezado y filtros
-**CA:** buscador, ubicación, categoría y precio al alcance. **DoD:** `flutter test test/alianzas/tienda_filtros_test.dart`. **Estado:** TODO
+**CA:** buscador, ubicación, categoría y precio al alcance. **DoD:** `flutter test test/alianzas/tienda_filtros_test.dart`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Encabezado compacto con mensajes, guardados y mis compras | Sin párrafo de introducción; tres accesos con nombre accesible | `flutter test test/alianzas/tienda_test.dart` | TODO |
-| H1.S2.M2 | Fila de filtros deslizable con «Precio» propio | Precio se cambia en dos toques; vuelve al subir | `flutter test test/alianzas/tienda_filtros_test.dart` | TODO |
-| H1.S2.M3 | Filtro de ubicación | Manda la posición redondeada; sin permiso ofrece elegir ciudad o dice por qué | `flutter test test/alianzas/ubicacion_test.dart` | TODO |
+| H1.S2.M1 | Encabezado compacto con mensajes, guardados y mis compras | Sin párrafo de introducción; tres accesos con nombre accesible | `flutter test test/alianzas/tienda_test.dart` | HECHO |
+| H1.S2.M2 | Fila de filtros deslizable con «Precio» propio | Precio se cambia en dos toques; vuelve al subir | `flutter test test/alianzas/tienda_filtros_test.dart` | HECHO |
+| H1.S2.M3 | Filtro de ubicación | Manda la posición redondeada; sin permiso ofrece elegir ciudad o dice por qué | `flutter test test/alianzas/guardados_test.dart` | HECHO |
 
 ## H2 — Ficha de la oferta
 **CA:** Dada una oferta, cuando la abro, entonces puedo ver sus fotos, quién vende, dónde retirar, y escribir o comprar sin desplazar.
-**DoD:** `flutter test test/alianzas/ficha_test.dart`. **Estado:** TODO
+**DoD:** `flutter test test/alianzas/ficha_test.dart`. **Estado:** HECHO
 
 ### H2.S1 — Contenido y acciones
-**CA:** ídem hito. **DoD:** ídem. **Estado:** TODO
+**CA:** ídem hito. **DoD:** ídem. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Galería deslizable con contador y botones | Se pasa de foto con el dedo y con botón; el lector dice «Foto 2 de 3» | `flutter test test/alianzas/ficha_test.dart` | TODO |
-| H2.S1.M2 | Tarjeta del vendedor con enlace a su perfil | Tocarla abre su página | ídem | TODO |
-| H2.S1.M3 | Barra fija «Enviar mensaje» y «Comprar con saldo» | Las dos visibles sin desplazar a 360×640 | ídem | TODO |
-| H2.S1.M4 | Compra protegida: explicación antes y dentro de la confirmación | Dice que la plata queda apartada, cuándo se paga y cuándo vuelve; el botón dice el importe | `flutter test test/alianzas/compra_test.dart` | TODO |
-| H2.S1.M5 | Sucursales con mapa y horario | Lista, un mapa, horario de hoy; sin sucursales lo dice | `flutter test test/alianzas/sucursales_test.dart` | TODO |
-| H2.S1.M6 | Guardar una oferta y lista de guardados | Se marca al tocar y se revierte si falla | `flutter test test/alianzas/guardados_test.dart` | TODO |
+| H2.S1.M1 | Galería deslizable con contador y botones | Se pasa de foto con el dedo y con botón; el lector dice «Foto 2 de 3» | `flutter test test/alianzas/ficha_test.dart` | HECHO |
+| H2.S1.M2 | Tarjeta del vendedor con enlace a su perfil | Tocarla abre su página | ídem | HECHO |
+| H2.S1.M3 | Barra fija «Enviar mensaje» y «Comprar con saldo» | Las dos visibles sin desplazar a 360×640 | ídem | HECHO |
+| H2.S1.M4 | Compra protegida: explicación antes y dentro de la confirmación | Dice que la plata queda apartada, cuándo se paga y cuándo vuelve; el botón dice el importe | `flutter test test/alianzas/compra_test.dart` | HECHO |
+| H2.S1.M5 | Sucursales con mapa y horario | Lista, un mapa, horario de hoy; sin sucursales lo dice | `flutter test test/alianzas/ficha_test.dart` | HECHO |
+| H2.S1.M6 | Guardar una oferta y lista de guardados | Se marca al tocar y se revierte si falla | `flutter test test/alianzas/guardados_test.dart` | HECHO |
 
 ## H3 — Chat con el vendedor
 **CA:** Dada una ficha, cuando toco «Enviar mensaje», entonces se abre el hilo con ese producto arriba y un primer mensaje sugerido sin enviar.
-**DoD:** `flutter test test/conversaciones test/alianzas`. **Estado:** TODO
+**DoD:** `flutter test test/conversaciones test/alianzas`. **Estado:** HECHO
 
 ### H3.S1 — Conexión
-**CA:** ídem hito. **DoD:** ídem. **Estado:** TODO
+**CA:** ídem hito. **DoD:** ídem. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Botón en la ficha, el perfil y la compra | Inicia con `publicacionId` y navega al hilo | `flutter test test/alianzas/mensaje_test.dart` | TODO |
-| H3.S1.M2 | Primer mensaje sugerido, editable | Queda en el borrador si estaba vacío; nunca se manda solo ni pisa lo escrito | `flutter test test/conversaciones/widget/contexto_test.dart` | TODO |
-| H3.S1.M3 | Producto como contexto arriba del hilo | Foto, precio y título; tocarlo vuelve a la ficha | ídem | TODO |
-| H3.S1.M4 | Bandeja desde la tienda con no leídos | El botón lleva a `/conversaciones` y dice cuántos hay | `flutter test test/alianzas/tienda_test.dart` | TODO |
+| H3.S1.M1 | Botón en la ficha, el perfil y la compra | Inicia con `publicacionId` y navega al hilo | `flutter test test/alianzas/ficha_test.dart` | HECHO |
+| H3.S1.M2 | Primer mensaje sugerido, editable | Queda en el borrador si estaba vacío; nunca se manda solo ni pisa lo escrito | `flutter test test/conversaciones/widget/contexto_test.dart` | HECHO |
+| H3.S1.M3 | Producto como contexto arriba del hilo | Foto, precio y título; tocarlo vuelve a la ficha | ídem | HECHO |
+| H3.S1.M4 | Bandeja desde la tienda con no leídos | El botón lleva a `/conversaciones` y dice cuántos hay | `flutter test test/alianzas/guardados_test.dart` | HECHO |
 
 ## H4 — Mis compras
 **CA:** Dada una compra retenida, cuando la abro, entonces veo en qué está, dónde y con qué código retirarla, y puedo cancelarla.
-**DoD:** `flutter test test/alianzas/pedido_test.dart`. **Estado:** TODO
+**DoD:** `flutter test test/alianzas/pedido_test.dart`. **Estado:** HECHO
 
 ### H4.S1 — Pedido
+**CA:** ídem hito. **DoD:** ídem. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Lista con foto y estado, y detalle del pedido por pasos | Cada estado del contrato tiene su texto | `flutter test test/alianzas/pedido_test.dart` | HECHO |
+| H4.S1.M2 | Cancelar con confirmación e idempotencia | Dos toques, un pedido; el reintento tras un corte reusa la clave | `flutter test test/alianzas/pedido_test.dart` | HECHO |
+| H4.S1.M3 | Código y QR de retiro, y sucursal | Solo en una compra retenida; nunca en logs ni URL | `flutter test test/alianzas/pedido_test.dart` | HECHO |
+
+## H5 — Calidad y cierre
+**CA:** gates en verde y dos vueltas de diseño registradas. **DoD:** abajo. **Estado:** HECHO
+
+### H5.S1 — Gates
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | Contrato de E3 integrado (o doble declarado) | Los nombres de campo coinciden con su YAML | `git diff` contra su rama + pruebas | HECHO |
+| H5.S1.M2 | Dos vueltas de diseño con capturas miradas | Hallazgos y correcciones en el REPORTE | capturas × 3 anchos × 2 temas | HECHO |
+| H5.S1.M3 | Formato, análisis, reglas propias, a11y, regresión y goldens | Todo en 0 | `yarn workspace @aportaya/movil lint typecheck test:front test:a11y test:goldens` | HECHO |
+| H5.S1.M4 | REPORTE y PR a `dev` sin fusionar | PR abierto con capturas enlazadas | URL del PR | HECHO |
+
+## H6 — Compra confirmada y servidor real (agregado el 2026-12-25, después de abrir el PR #975)
+**CA:** Dada una compra, cuando toco «Comprar», entonces la app pide siempre una segunda confirmación; y el recorrido completo
+anda contra el servidor de E3.
+**DoD:** pruebas dirigidas y el recorrido con su salida en `evidencia/`. **Estado:** TODO
+
+Origen: decisión del usuario del 2026-12-25 (toda compra pide segunda confirmación, sin importar el monto), transmitida por la
+orquestadora, y la renumeración del contrato de E3. Va en un PR aparte.
+
+### H6.S1 — Cierre
 **CA:** ídem hito. **DoD:** ídem. **Estado:** TODO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Lista con foto y estado, y detalle del pedido por pasos | Cada estado del contrato tiene su texto | `flutter test test/alianzas/pedido_test.dart` | TODO |
-| H4.S1.M2 | Cancelar con confirmación e idempotencia | Dos toques, un pedido; el reintento tras un corte reusa la clave | `flutter test test/alianzas/cancelar_test.dart` | TODO |
-| H4.S1.M3 | Código y QR de retiro, y sucursal | Solo en una compra retenida; nunca en logs ni URL | `flutter test test/alianzas/pedido_test.dart` | TODO |
+| H6.S1.M1 | Segunda confirmación al comprar, con el componente común de E2 | Cancelar, equivocarse o que venza no compra ni pierde lo elegido | `flutter test test/alianzas/compra_test.dart` | TODO |
+| H6.S1.M2 | Adaptar a publicidad 4.0.0 (CU-167/168/169 y sus errores) | Ningún `AP-CU160/161/162` en la app; campos comparados con el YAML | `git grep AP-CU16` + `evidencia/contrato-e3.txt` | TODO |
+| H6.S1.M3 | Recorrido de compra, chat y entrega contra el servidor real | La compra llega a PAGADA con el código | recorrido con su salida en `evidencia/` | TODO |
 
-## H5 — Calidad y cierre
-**CA:** gates en verde y dos vueltas de diseño registradas. **DoD:** abajo. **Estado:** TODO
-
-### H5.S1 — Gates
-**CA:** ídem. **DoD:** ídem. **Estado:** TODO
-
-| ID | Microtarea | CA (binario) | DoD | Estado |
-|---|---|---|---|---|
-| H5.S1.M1 | Contrato de E3 integrado (o doble declarado) | Los nombres de campo coinciden con su YAML | `git diff` contra su rama + pruebas | TODO |
-| H5.S1.M2 | Dos vueltas de diseño con capturas miradas | Hallazgos y correcciones en el REPORTE | capturas × 3 anchos × 2 temas | TODO |
-| H5.S1.M3 | Formato, análisis, reglas propias, a11y, regresión y goldens | Todo en 0 | `yarn workspace @aportaya/movil lint typecheck test:front test:a11y test:goldens` | TODO |
-| H5.S1.M4 | REPORTE y PR a `dev` sin fusionar | PR abierto con capturas enlazadas | URL del PR | TODO |
+Dependen de: E2 (componente), E1 (contrato de la confirmación para la compra) y E3 (4.0.0 con la numeración nueva).
 
 ## Ambigüedades registradas
 | # | Pregunta | Supuesto | A quién |
 |---|---|---|---|
-| A1 | ¿Quién confirma la entrega? El contrato dice el negocio | Se explica así: «se le paga cuando el comercio confirma que te entregó» | Usuario / E3 |
-| A2 | ¿Precisión de la ubicación que se manda? | Redondeada a ~1 km (regla 90.2: el importe mínimo de dato) | Usuario |
+| A1 | ¿Quién confirma la entrega? El contrato 3.0.0 dice: el negocio, con el código que le muestra quien compró | Así se explica en la ficha, en la compra y en el seguimiento | Usuario / E3 |
+| A2 | ¿Precisión de la ubicación que se manda? | Redondeada a ~1 km (regla 90.2; el contrato 3.0.0 exige lo mismo) | Usuario |
+| A4 | Una compra sin sucursal, ¿se permite? | Sí: la entrega se acuerda por mensaje (es la decisión D2 de E3) | Usuario |
 | A3 | ¿Se puede cancelar en cualquier momento mientras está retenida? | Sí, es lo que hace `cancelarCompra` | Usuario |
 
 ## Cambios al plan
 - `packages/diseno_flutter/lib/moviles/hoja_de_confirmacion.dart`: se suma `textoCancelar` (opcional, por omisión «Cancelar»).
   En la hoja que cancela una compra, dos botones «Cancelar compra» y «Cancelar» dicen lo mismo con efectos opuestos.
+
+- `packages/diseno_flutter/lib/atomos/chip_elegible.dart`: el chip con «quitar» medía 64 dp y sus vecinos 48. Su único
+  uso con cierre es la tienda. Golden del catálogo regenerado y mirado.
+- H1.S1.M2: la tarjeta deja de tener el enlace al comercio (dos destinos en 160 dp); se llega desde la ficha.
+- H1.S2.M3: no se ofrece elegir ciudad: el contrato filtra por punto y radio. Sin permiso, se toca el mapa.
+- H2.S1.M3 y H3.S1.M3: ver «Defectos propios» en el REPORTE (el pie que se iba con letra grande, `push` sobre el shell).
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

@@ -195,6 +195,26 @@ void main() {
       },
     );
 
+    testWidgets(
+      'inválido: un servidor que ignora la ubicación no se muestra como filtrado',
+      (t) async {
+        await abrir(t);
+        catalogo();
+        await t.tap(find.byKey(const ValueKey('ubicacion-gps')));
+        await asentar(t);
+        await t.tap(find.text('Ver resultados'));
+        await asentar(t);
+        expect(
+          find.textContaining('todavía no está disponible'),
+          findsOneWidget,
+        );
+        expect(find.byKey(ValueKey('publicacion-${idDe(1)}')), findsNothing);
+        await t.tap(find.byKey(const ValueKey('tienda-ver-toda')));
+        await asentar(t);
+        expect(find.byKey(ValueKey('publicacion-${idDe(1)}')), findsOneWidget);
+      },
+    );
+
     testWidgets('límite: sin elegir un punto no se busca y dice qué falta', (
       t,
     ) async {

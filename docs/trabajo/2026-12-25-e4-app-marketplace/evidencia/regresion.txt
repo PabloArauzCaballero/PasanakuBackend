@@ -1,0 +1,38 @@
+Regresión final de E4 (2026-12-25, Flutter 3.44.8, contenedor Linux)
+
+== movil test:front
+04:03 +1696: All tests passed!
+== movil inventario de capturas + conversaciones
+00:24 +281: All tests passed!
+== movil test:a11y
+00:07 +32: All tests passed!
+== movil test:goldens
+01:26 +492: All tests passed!
+== diseno test:front
+01:08 +457: All tests passed!
+== diseno test:goldens
+00:09 +56: All tests passed!
+== diseno test:a11y
+00:02 +16: All tests passed!
+== movil lint
+  OK    · el shell tiene dominio/cliente.dart
+  OK    · el shell tiene proveedores/sesion.dart
+
+TODO OK
+== movil typecheck
+No issues found!
+== diseno lint / typecheck: exit 0 / exit 0
+
+Después de esa corrida cambió solo el filtro de ubicación (detecta un servidor que lo ignora) y se fusionó origin/dev
+(backoffice y docs). Se repitió lo dirigido, no la suite completa:
+== flutter test test/alianzas test/conversaciones test/widget/tienda_en_la_barra_test.dart test/unidad/textos_en_espanol_test.dart
+00:49 +421: All tests passed!
+== verificar_frontend.py movil: TODO OK · dart analyze lib test: No issues found!
+
+Suite completa del móvil repetida sobre la punta del PR #975 (d34ab24de):
+movil lint exit=0 
+movil typecheck exit=0 
+movil test:front exit=0 04:54 +1697: All tests passed!
+movil test:a11y exit=0 00:08 +32: All tests passed!
+movil test:goldens exit=0 01:28 +492: All tests passed!
+inventario+conversaciones exit=0 00:24 +281: All tests passed!
