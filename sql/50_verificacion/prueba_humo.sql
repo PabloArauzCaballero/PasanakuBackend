@@ -194,9 +194,10 @@ $q$);
 -- 75 → 81 al sellar erp.enlace_asiento_documento, erp.aprobacion_factura_proveedor, erp.reconfirmacion_de_autor,
 -- erp.anulacion_de_documento, erp.resolucion_de_anulacion y erp.ejecucion_presupuestaria (ADR-096, 2026-12-25).
 -- 81 → 82 al sellar nucleo_financiero.hecho_contable_recibido (R-CTB-23, 2026-12-25).
-SELECT CASE WHEN count(*) = 82
-            THEN 'OK    · R-AUD-01 las 82 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 82 tablas selladas' END
+-- 82 → 83 al sellar nucleo_financiero.devolucion_de_movimiento (R-BIL-51, 2026-12-25).
+SELECT CASE WHEN count(*) = 83
+            THEN 'OK    · R-AUD-01 las 83 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 83 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
