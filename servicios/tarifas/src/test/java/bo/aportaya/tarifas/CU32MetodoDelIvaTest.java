@@ -1,0 +1,138 @@
+package bo.aportaya.tarifas;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import bo.aportaya.tarifas.aplicacion.CU32EmitirFactura.EntradaFactura;
+import bo.aportaya.tarifas.aplicacion.ConsultarImpuestos;
+import bo.aportaya.tarifas.dominio.ImpuestosDelImporte.Resultado;
+import bo.aportaya.tarifas.infraestructura.TarifarioRepositorio;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Condicion 155 · una ley cambia el metodo del IVA a partir de una fecha. Cada factura usa el que regia el dia que nacio la
+ * comision, y una nota de credito el de la factura original. Fechas sinteticas.
+ */
+class CU32MetodoDelIvaTest extends BaseDeTarifas {
+
+    private static final LocalDate ULTIMO_POR_DENTRO = LocalDate.of(2026, 5, 31);
+    private static final LocalDate PRIMERO_POR_FUERA = LocalDate.of(2026, 6, 1);
+
+    private UUID tarifario;
+    private UUID concepto;
+    private UUID usuario;
+    private ContextoSesion contadora;
+
+    @BeforeEach
+    void preparar() {
+        fixtura.limpiar();
+        facturacion.impuesto("IVA", "0.13", "INCLUIDO_EN_PRECIO", "2026-01-01", ULTIMO_POR_DENTRO.toString());
+        facturacion.impuesto("IVA", "0.13", "SOBRE_PRECIO", PRIMERO_POR_FUERA.toString(), null);
+        String unico = UUID.randomUUID().toString().substring(0, 8);
+        tarifario = fixtura.tarifarioVigente("TAR-" + unico);
+        concepto = fixtura.conceptoPorcentual(
+                tarifario,
+                fixtura.hechoGenerador("HECHO-" + unico),
+                fixtura.politicaDeRedondeo("CENT-" + unico, "0.01", "BANCARIO"),
+                facturacion.cuentaDeIngreso(),
+                "COM-SERV",
+                "0.0030",
+                null,
+                null,
+                true,
+                true);
+        fixtura.activar(tarifario);
+        usuario = fixtura.usuario();
+        facturacion.datosDeFacturacion(usuario);
+        contadora = ComoElServicio.operador(contextoDe(usuario));
+    }
+
+    @AfterEach
+    void limpiar() {
+        fixtura.limpiar();
+    }
+
+    private static Dinero bob(String monto) {
+        return Dinero.de(monto, Moneda.BOB);
+    }
+
+    private UUID comisionDel(String momentoEnLaPaz) {
+        UUID devengo = facturacion.devengoCobrado(concepto, tarifario, usuario, "10.50", "2026-05");
+        // Se escribe como duena: el devengo es append-only para el servicio.
+        dslFixtura.execute("ALTER TABLE tarifas.devengo_comision DISABLE TRIGGER USER");
+        dslFixtura.execute(
+                "UPDATE tarifas.devengo_comision SET fecha_devengo = ?::timestamptz WHERE id = ?",
+                momentoEnLaPaz,
+                devengo);
+        dslFixtura.execute("ALTER TABLE tarifas.devengo_comision ENABLE TRIGGER USER");
+        return devengo;
+    }
+
+    private BigDecimal ivaFacturado(UUID devengo, String informado) {
+        var consulta = facturaCU.consultarAlServicio();
+        var salida = transaccion.execute(t -> facturaCU.emitir(
+                new EntradaFactura(devengo, informado == null ? null : bob(informado), "https://f.test/x.pdf"),
+                consulta,
+                contadora));
+        return dslFixtura
+                .fetchOne("SELECT monto_iva FROM tarifas.factura_electronica WHERE id = ?", salida.facturaId())
+                .get(0, BigDecimal.class);
+    }
+
+    private Resultado impuestosDe(String importe, LocalDate fecha) {
+        var consulta = new ConsultarImpuestos(new Datos(dsl), new TarifarioRepositorio());
+        return transaccion.execute(t -> consulta.de(bob(importe), true, fecha, contadora));
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre: la ultima factura por dentro lleva 1,37 y la primera por fuera 1,21, aunque se emitan el mismo dia")
+    void aLosDosLados() {
+        // 23:59 del 31 en La Paz ya es 1 de junio en UTC: manda el dia de Bolivia.
+        assertThat(ivaFacturado(comisionDel("2026-05-31 23:59:00-04"), null)).isEqualByComparingTo("1.37");
+        assertThat(ivaFacturado(comisionDel("2026-06-01 00:00:00-04"), null)).isEqualByComparingTo("1.21");
+    }
+
+    @Test
+    @DisplayName("compensa: la nota de credito de una factura vieja usa el metodo de esa factura, no el de hoy")
+    void notaDeCredito() {
+        assertThat(impuestosDe("10.50", ULTIMO_POR_DENTRO).impuestos()).isEqualTo(bob("1.37"));
+        assertThat(impuestosDe("10.50", PRIMERO_POR_FUERA).impuestos()).isEqualTo(bob("1.21"));
+    }
+
+    @Test
+    @DisplayName("rechaza: un IVA informado que no es el de esa fecha, y una fecha sin impuestos cargados")
+    void rechazos() {
+        UUID vieja = comisionDel("2026-05-31 12:00:00-04");
+        assertThatThrownBy(() -> ivaFacturado(vieja, "1.21"))
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU32-05"));
+        assertThat(ivaFacturado(vieja, "1.37")).isEqualByComparingTo("1.37");
+
+        assertThatThrownBy(() -> impuestosDe("10.50", LocalDate.of(2025, 12, 31)))
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU32-06"));
+    }
+
+    @Test
+    @DisplayName("rechaza cobrarlo dos veces: si dos versiones se pisan, manda la mas nueva")
+    void versionesQueSePisan() {
+        facturacion.impuesto("IVA", "0.13", "SOBRE_PRECIO", "2026-07-01", null);
+
+        assertThat(impuestosDe("10.50", LocalDate.of(2026, 7, 2)).lineas()).hasSize(1);
+    }
+}

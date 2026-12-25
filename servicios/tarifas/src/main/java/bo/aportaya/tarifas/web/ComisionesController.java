@@ -1,24 +1,35 @@
 package bo.aportaya.tarifas.web;
 
 import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.web.seguridad.ActorAutenticado;
 import bo.aportaya.plataforma.web.seguridad.CuatroOjos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
+import bo.aportaya.plataforma.web.seguridad.Publico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.tarifas.aplicacion.CU30CotizarComision;
 import bo.aportaya.tarifas.aplicacion.CU33DevolverComision;
+import bo.aportaya.tarifas.aplicacion.SimularCosto;
+import bo.aportaya.tarifas.dominio.CalculoDeComision;
 import bo.aportaya.tarifas.web.generado.ComisionesApi;
 import bo.aportaya.tarifas.web.generado.modelo.AceptarCotizacion200Response;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaCotizacion;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaDevolucion;
+import bo.aportaya.tarifas.web.generado.modelo.HechoSimulable;
 import bo.aportaya.tarifas.web.generado.modelo.LineaDesglose;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaCotizacion;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaDevolucion;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaSolicitudDevolucion;
+import bo.aportaya.tarifas.web.generado.modelo.SimulacionDeCosto;
+import java.time.Duration;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -42,13 +53,52 @@ public class ComisionesController implements ComisionesApi {
     private final CU33DevolverComision cu33;
     private final SesionDeLaPeticion sesion;
     private final CuatroOjos cuatroOjos;
+    private final ObjectProvider<SimularCosto> simulacion;
 
     public ComisionesController(
-            CU30CotizarComision cu30, CU33DevolverComision cu33, SesionDeLaPeticion sesion, CuatroOjos cuatroOjos) {
+            CU30CotizarComision cu30,
+            CU33DevolverComision cu33,
+            SesionDeLaPeticion sesion,
+            CuatroOjos cuatroOjos,
+            ObjectProvider<SimularCosto> simulacion) {
         this.cu30 = cu30;
         this.cu33 = cu33;
         this.sesion = sesion;
         this.cuatroOjos = cuatroOjos;
+        this.simulacion = simulacion;
+    }
+
+    @Override
+    @Publico(
+            "CU-30: el precio se puede saber antes de tener cuenta; solo lectura, sin datos de nadie, con limite en Kong")
+    public ResponseEntity<SimulacionDeCosto> consultarCostoDeOperacion(
+            HechoSimulable hecho, String monto, String moneda) {
+        Traza.marcarCasoDeUso("CU-30", "simulacion");
+        var costo = simulacion
+                .getObject()
+                .simular(hecho.getValue(), Dinero.de(monto, Moneda.valueOf(moneda)), Traza.actual());
+        var respuesta = new SimulacionDeCosto();
+        respuesta.setHecho(hecho);
+        respuesta.setMonto(MapeoDeTarifas.dinero(costo.importe()));
+        respuesta.setMontoComision(MapeoDeTarifas.dinero(costo.comision()));
+        respuesta.setMontoImpuesto(MapeoDeTarifas.dinero(costo.impuesto()));
+        respuesta.setMontoTotal(MapeoDeTarifas.dinero(costo.total()));
+        respuesta.setDesglose(desglose(costo.desglose()));
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic())
+                .body(respuesta);
+    }
+
+    private static List<LineaDesglose> desglose(List<CalculoDeComision.LineaDesglose> lineas) {
+        return lineas.stream()
+                .map(l -> {
+                    var linea = new LineaDesglose();
+                    linea.setConcepto(l.concepto());
+                    linea.setDetalle(l.detalle());
+                    linea.setMonto(MapeoDeTarifas.dinero(l.monto()));
+                    return linea;
+                })
+                .toList();
     }
 
     /**
@@ -80,15 +130,7 @@ public class ComisionesController implements ComisionesApi {
         respuesta.setMontoComision(MapeoDeTarifas.dinero(salida.montoComision()));
         respuesta.setMontoImpuesto(MapeoDeTarifas.dinero(salida.montoImpuesto()));
         respuesta.setMontoTotal(MapeoDeTarifas.dinero(salida.montoTotal()));
-        respuesta.setDesglose(salida.desglose().stream()
-                .map(l -> {
-                    var linea = new LineaDesglose();
-                    linea.setConcepto(l.concepto());
-                    linea.setDetalle(l.detalle());
-                    linea.setMonto(MapeoDeTarifas.dinero(l.monto()));
-                    return linea;
-                })
-                .toList());
+        respuesta.setDesglose(desglose(salida.desglose()));
         respuesta.setValidaHasta(salida.validaHasta());
         respuesta.setEsNueva(salida.esNueva());
 

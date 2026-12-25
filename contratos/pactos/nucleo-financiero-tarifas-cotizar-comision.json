@@ -1,9 +1,9 @@
 {
   "consumidor": "nucleo-financiero",
   "productor": "tarifas",
-  "version": 1,
+  "version": 2,
   "estado": "VIGENTE en dev. Consumidor: CotizadorPorHttp.costoDe, llamado por CU13PagarAlAliado. Productor: cotizarComision en tarifas.yaml (CU-30). Pruebas: CU13PactoTarifasTest (nucleo-financiero: manda exactamente esto) y CotizarComisionDeNucleoPactoWebTest (tarifas: el controlador real responde exactamente esto); con el rol svc_tarifas y PostgreSQL real, CU30CompraAAliadoRolRealTest.",
-  "descripcion": "Al pagarle a un aliado una compra entregada, nucleo-financiero le pide a tarifas la comision. La peticion viaja con el token de SERVICIO de publicidad, que nucleo reenvia: no hay persona. La Idempotency-Key es un UUID v3 derivado de la retencion, el mismo en cada reintento. Si tarifas no contesta o rechaza, no se paga (AP-CU13-11) y la retencion sigue vigente.",
+  "descripcion": "Al pagarle a un aliado una compra entregada, nucleo-financiero le pide a tarifas la comision. La peticion viaja con el token de SERVICIO de publicidad, que nucleo reenvia: no hay persona. La Idempotency-Key es un UUID v3 derivado de la retencion, el mismo en cada reintento. Si tarifas no contesta o rechaza, no se paga (AP-CU13-11) y la retencion sigue vigente. VERSION 2 (2026-12-25, tarifas 6.0.0): sin concepto ya no es gratuita. Lo gratuito es un concepto que cotiza 0.00; si falta, tarifas responde AP-CU30-01 y nucleo-financiero no paga.",
   "identidades": {
     "SERVICIO_PUBLICIDAD": "Bearer <token de la cuenta de servicio de publicidad>, reenviado por nucleo; trae el permiso SERVICIO_PUBLICIDAD y NO BILLETERA_OPERAR. Solo cotiza COMPRA_A_ALIADO.",
     "PERSONA_CON_BILLETERA": "Bearer <token de la persona>, con BILLETERA_OPERAR"
@@ -67,6 +67,55 @@
       }
     },
     {
+      "id": "gratuita",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/comisiones/cotizaciones",
+        "identidad": "SERVICIO_PUBLICIDAD",
+        "cabeceras": [
+          "Authorization",
+          "Idempotency-Key"
+        ],
+        "claveIdempotencia": "d5100000-0000-4000-8000-0000000000ff",
+        "cuerpo": {
+          "codigoTarifario": "GENERAL",
+          "hechoGenerador": "COMPRA_A_ALIADO",
+          "referenciaTipo": "TRANSACCION_BILLETERA",
+          "referenciaId": "d5100000-0000-4000-8000-0000000000a1",
+          "montoBase": {
+            "monto": "120.00",
+            "moneda": "BOB"
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 201,
+        "ejemplo": {
+          "cotizacionId": "d5100000-0000-4000-8000-0000000000a4",
+          "montoBase": {
+            "monto": "120.00",
+            "moneda": "BOB"
+          },
+          "montoComision": {
+            "monto": "0.00",
+            "moneda": "BOB"
+          },
+          "montoImpuesto": {
+            "monto": "0.00",
+            "moneda": "BOB"
+          },
+          "montoTotal": {
+            "monto": "0.00",
+            "moneda": "BOB"
+          },
+          "desglose": [],
+          "validaHasta": "2026-12-25T12:15:00Z",
+          "esNueva": true
+        },
+        "efectoEnElConsumidor": "la comision es 0: el aliado recibe el precio entero"
+      }
+    },
+    {
       "id": "sin-concepto",
       "peticion": {
         "metodo": "POST",
@@ -91,7 +140,7 @@
       "respuesta": {
         "estado": 422,
         "codigo": "AP-CU30-01",
-        "efectoEnElConsumidor": "la comision es 0: el aliado recibe el precio entero"
+        "efectoEnElConsumidor": "falta la tarifa: no se paga (AP-CU13-11), la retencion sigue vigente y se reintenta"
       }
     },
     {
@@ -135,7 +184,7 @@
         "claveIdempotencia": "d5100000-0000-4000-8000-0000000000ff",
         "cuerpo": {
           "codigoTarifario": "GENERAL",
-          "hechoGenerador": "RETIRO_ACREDITADO",
+          "hechoGenerador": "RETIRO_EJECUTADO",
           "referenciaTipo": "ORDEN_RETIRO",
           "referenciaId": "d5100000-0000-4000-8000-0000000000a1",
           "montoBase": {

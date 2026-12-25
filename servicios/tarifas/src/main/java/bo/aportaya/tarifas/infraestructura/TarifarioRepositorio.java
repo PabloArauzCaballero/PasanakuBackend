@@ -1,6 +1,7 @@
 package bo.aportaya.tarifas.infraestructura;
 
 import bo.aportaya.tarifas.dominio.CalculoDeComision;
+import bo.aportaya.tarifas.dominio.ImpuestosDelImporte;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -47,8 +48,8 @@ public class TarifarioRepositorio {
     /**
      * El concepto aplicable a un hecho generador dentro de un tarifario.
      *
-     * <p>Devuelve vacio cuando no hay ninguno: eso no es un error, es que la operacion
-     * es gratuita. Inventar un concepto por omision cobraria algo que nadie publico.
+     * <p>Devuelve vacio cuando no hay ninguno: a esa operacion le falta su tarifa. Lo gratuito tiene su concepto, con metodo
+     * GRATUITO. No se inventa uno por omision: cobraria algo que nadie publico.
      */
     public Optional<Concepto> concepto(DSLContext dsl, UUID tarifarioId, String hechoGenerador) {
         return dsl.select(
@@ -141,9 +142,17 @@ public class TarifarioRepositorio {
                         f.get("monto_maximo", BigDecimal.class)));
     }
 
-    /** Los impuestos vigentes del catalogo. Nunca constantes (invariante 10). */
-    public List<CalculoDeComision.Impuesto> impuestosVigentes(DSLContext dsl, java.time.LocalDate fecha) {
-        return dsl.select(DSL.field("codigo", String.class), DSL.field("alicuota", BigDecimal.class))
+    /**
+     * Los impuestos que regian ese dia, uno por codigo: si dos versiones se pisan manda la mas nueva, para no cobrarlo dos veces.
+     * Nunca constantes (invariante 10).
+     */
+    public List<ImpuestosDelImporte.Vigente> impuestosVigentes(DSLContext dsl, java.time.LocalDate fecha) {
+        return dsl.select(
+                        DSL.field("id", UUID.class),
+                        DSL.field("codigo", String.class),
+                        DSL.field("alicuota", BigDecimal.class),
+                        DSL.field("tipo_calculo", String.class))
+                .distinctOn(DSL.field("codigo"))
                 .from(DSL.table(DSL.name("catalogo", "impuesto")))
                 .where(DSL.field("vigente_desde", java.time.LocalDate.class)
                         .le(fecha)
@@ -151,8 +160,12 @@ public class TarifarioRepositorio {
                                 .isNull()
                                 .or(DSL.field("vigente_hasta", java.time.LocalDate.class)
                                         .ge(fecha))))
-                .fetch(f -> new CalculoDeComision.Impuesto(
-                        f.get("codigo", String.class), f.get("alicuota", BigDecimal.class)));
+                .orderBy(DSL.field("codigo"), DSL.field("vigente_desde").desc())
+                .fetch(f -> new ImpuestosDelImporte.Vigente(
+                        f.get("id", UUID.class),
+                        f.get("codigo", String.class),
+                        f.get("alicuota", BigDecimal.class),
+                        ImpuestosDelImporte.Metodo.valueOf(f.get("tipo_calculo", String.class))));
     }
 
     /** La politica de redondeo de un concepto, si tiene una. */

@@ -40,7 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p><b>Nada lo dicta quien llama.</b> No lleva cuerpo: el importe es exactamente lo retenido (el precio que
  * {@code publicidad} fijo del lado del servidor al comprar) y la comision la informa {@code tarifas} por su contrato
- * (hecho generador {@code COMPRA_A_ALIADO}; hoy no tiene concepto y responde gratuita = 0, decision de Pablo del
+ * (hecho generador {@code COMPRA_A_ALIADO}; hoy su concepto es GRATUITO, decision de Pablo del
  * 2026-12-04). Si {@code tarifas} no contesta, NO se paga (AP-CU13-11, falla cerrado): pagar sin saber el reparto es
  * adivinar de quien es la plata. A quien de los aliados le corresponde lo lleva {@code publicidad} en la compra: el
  * libro acredita UNA obligacion con aliados por moneda (R-BIL-25), sin preguntarle de vuelta a publicidad (eso seria

@@ -151,7 +151,7 @@ class CotizarComisionDeNucleoPactoWebTest {
     }
 
     @Test
-    @DisplayName("pacto · limite: sin concepto para la compra responde 422 AP-CU30-01, que nucleo lee como comision 0")
+    @DisplayName("pacto · limite: sin concepto para la compra responde 422 AP-CU30-01, que nucleo no lee como precio")
     void sinConcepto() throws Exception {
         JsonNode i = interaccion("sin-concepto");
         when(cu30.cotizar(any(), any()))
@@ -175,7 +175,14 @@ class CotizarComisionDeNucleoPactoWebTest {
 
     @ParameterizedTest(name = "hecho {0}")
     @ValueSource(
-            strings = {"RETIRO_ACREDITADO", "RECARGA", "APORTE_ACREDITADO", "COBRO_POR_QR", "compra_a_aliado", "OTRO"})
+            strings = {
+                "RETIRO_EJECUTADO",
+                "RECARGA_ACREDITADA",
+                "APORTE_ACREDITADO",
+                "COBRO_POR_QR",
+                "compra_a_aliado",
+                "OTRO"
+            })
     @DisplayName("autorizacion: el servicio publicidad no cotiza ningun hecho que no sea COMPRA_A_ALIADO (403)")
     void elServicioSoloCotizaLaCompra(String hecho) throws Exception {
         var peticion = (ObjectNode)
@@ -239,8 +246,9 @@ class CotizarComisionDeNucleoPactoWebTest {
     }
 
     @Test
-    @DisplayName("autorizacion: en todo tarifas, cotizarComision es la unica ruta que nombra a SERVICIO_PUBLICIDAD")
-    void ningunaOtraRutaLoNombra() {
+    @DisplayName(
+            "autorizacion: SERVICIO_PUBLICIDAD solo cotiza y consulta impuestos (condicion 155); ninguna otra ruta de tarifas lo nombra")
+    void soloEsasDosRutasLoNombran() {
         var abiertas = new ClassFileImporter()
                 .importPackagesOf(ComisionesController.class).stream()
                         .flatMap(c -> c.getMethods().stream())
@@ -252,6 +260,8 @@ class CotizarComisionDeNucleoPactoWebTest {
                                         .orElse(false))
                         .map(m -> m.getOwner().getSimpleName() + "." + m.getName())
                         .toList();
-        assertThat(abiertas).containsExactly("ComisionesController.cotizarComision");
+        assertThat(abiertas)
+                .containsExactlyInAnyOrder(
+                        "ComisionesController.cotizarComision", "FacturasController.calcularImpuestos");
     }
 }

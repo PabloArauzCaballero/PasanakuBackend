@@ -2,8 +2,8 @@ package bo.aportaya.tarifas.dominio;
 
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.tarifas.dominio.ImpuestosDelImporte.Vigente;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,9 +33,6 @@ public final class CalculoDeComision {
             boolean gravadoIt,
             boolean precioIncluyeImpuesto) {}
 
-    /** Un impuesto vigente del catalogo. Nunca una constante (invariante 10). */
-    public record Impuesto(String codigo, BigDecimal alicuota) {}
-
     /** Una linea de lo que se le muestra al usuario. */
     public record LineaDesglose(String concepto, String detalle, Dinero monto) {}
 
@@ -53,7 +50,7 @@ public final class CalculoDeComision {
      * el calculo ya no los recibe.
      */
     public static Resultado calcular(
-            Dinero base, Concepto concepto, List<Impuesto> impuestos, PoliticaDeRedondeo redondeo) {
+            Dinero base, Concepto concepto, List<Vigente> impuestos, PoliticaDeRedondeo redondeo) {
 
         Moneda moneda = base.moneda();
         PoliticaDeRedondeo politica = redondeo == null ? PoliticaDeRedondeo.alCentavo() : redondeo;
@@ -75,28 +72,21 @@ public final class CalculoDeComision {
         Dinero comision = Dinero.de(politica.aplicar(bruto), moneda);
         desglose.add(new LineaDesglose(concepto.codigo(), explicar(concepto, piso, techo), comision));
 
-        Dinero neta = comision;
-        Dinero impuesto = Dinero.cero(moneda);
-        for (Impuesto tributo : impuestos) {
-            if (!aplica(concepto, tributo)) {
-                continue;
-            }
-            BigDecimal montoDelTributo = concepto.precioIncluyeImpuesto()
-                    // Si el precio ya lo incluye, el impuesto se EXTRAE del total, no
-                    // se suma encima: sumarlo cobraria el impuesto dos veces (R-TAR-12).
-                    ? neta.monto()
-                            .multiply(tributo.alicuota())
-                            .divide(BigDecimal.ONE.add(tributo.alicuota()), 2, RoundingMode.HALF_EVEN)
-                    : neta.monto().multiply(tributo.alicuota()).setScale(2, RoundingMode.HALF_EVEN);
-            Dinero linea = Dinero.de(montoDelTributo, moneda);
-            impuesto = impuesto.mas(linea);
+        // Si el precio ya lo incluye, el impuesto se EXTRAE del total, no se suma encima: sumarlo cobraria el impuesto
+        // dos
+        // veces (R-TAR-12). Con que metodo, lo dice cada impuesto segun la fecha.
+        var tributos = impuestos.stream().filter(i -> aplica(concepto, i)).toList();
+        var conImpuestos = concepto.precioIncluyeImpuesto()
+                ? ImpuestosDelImporte.contenidosEn(comision, tributos)
+                : ImpuestosDelImporte.sumadosA(comision, tributos);
+        for (var linea : conImpuestos.lineas()) {
             desglose.add(new LineaDesglose(
-                    tributo.codigo(),
+                    linea.impuesto().codigo(),
                     concepto.precioIncluyeImpuesto() ? "Incluido en el precio" : "Se suma al precio",
-                    linea));
+                    linea.monto()));
         }
-
-        Dinero total = concepto.precioIncluyeImpuesto() ? neta : neta.mas(impuesto);
+        Dinero impuesto = conImpuestos.impuestos();
+        Dinero total = conImpuestos.total();
         return new Resultado(base, comision, impuesto, total, List.copyOf(desglose), piso, techo);
     }
 
@@ -119,7 +109,7 @@ public final class CalculoDeComision {
         return valor == null ? BigDecimal.ZERO : valor;
     }
 
-    private static boolean aplica(Concepto concepto, Impuesto tributo) {
+    private static boolean aplica(Concepto concepto, Vigente tributo) {
         return switch (tributo.codigo()) {
             case "IVA" -> concepto.gravadoIva();
             case "IT" -> concepto.gravadoIt();

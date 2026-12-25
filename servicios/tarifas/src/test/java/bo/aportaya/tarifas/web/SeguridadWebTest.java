@@ -45,6 +45,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private CU32EmitirFactura cu32EmitirFactura;
 
     @MockitoBean
+    private bo.aportaya.tarifas.aplicacion.ConsultarImpuestos consultarImpuestos;
+
+    @MockitoBean
     private CU33DevolverComision cu33DevolverComision;
 
     @MockitoBean

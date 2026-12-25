@@ -52,6 +52,42 @@ class FacturasControllerWebTest {
     @MockitoBean
     private CU32EmitirFactura cu32;
 
+    @MockitoBean
+    private bo.aportaya.tarifas.aplicacion.ConsultarImpuestos impuestos;
+
+    @Test
+    @DisplayName(
+            "los impuestos los consulta contabilidad y publicidad; una persona 403, y un importe o fecha mal escritos 400")
+    void consultarImpuestos() throws Exception {
+        var iva = new bo.aportaya.tarifas.dominio.ImpuestosDelImporte.Vigente(
+                FACTURA,
+                "IVA",
+                new java.math.BigDecimal("0.1300"),
+                bo.aportaya.tarifas.dominio.ImpuestosDelImporte.Metodo.INCLUIDO_EN_PRECIO);
+        when(impuestos.de(any(), org.mockito.ArgumentMatchers.eq(true), any(), any()))
+                .thenReturn(bo.aportaya.tarifas.dominio.ImpuestosDelImporte.contenidosEn(
+                        bo.aportaya.plataforma.dominio.Dinero.de("10.50", bo.aportaya.plataforma.dominio.Moneda.BOB),
+                        java.util.List.of(iva)));
+        String ruta = "/facturas/impuestos?fecha=2026-05-31&monto=10.50&moneda=BOB&incluidos=true";
+        for (String permiso : new String[] {"CONTABILIDAD", "SERVICIO_PUBLICIDAD"}) {
+            mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(ruta)
+                            .with(Sesiones.como(permiso, permiso)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.neto.monto").value("9.13"))
+                    .andExpect(jsonPath("$.impuestos[0].monto.monto").value("1.37"))
+                    .andExpect(jsonPath("$.impuestos[0].alicuota").value("0.1300"))
+                    .andExpect(jsonPath("$.impuestos[0].metodo").value("INCLUIDO_EN_PRECIO"));
+        }
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(ruta)
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isForbidden());
+        for (String mala : new String[] {ruta.replace("10.50", "-1.00"), ruta.replace("05-31", "13-01")}) {
+            mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(mala)
+                            .with(Sesiones.como("CONTABILIDAD", "CONTABILIDAD")))
+                    .andExpect(status().isBadRequest());
+        }
+    }
+
     private org.springframework.test.web.servlet.ResultActions emitir(String cuerpo) throws Exception {
         return mvc.perform(post("/facturas")
                 .with(Sesiones.como("CONTABILIDAD"))
@@ -119,10 +155,19 @@ class FacturasControllerWebTest {
     }
 
     @Test
-    @DisplayName("CU-32 · 400: sin el IVA, que el contrato exige")
-    void faltaElIva() throws Exception {
-        emitir("{\"devengoId\":\"b6000000-0000-4000-8000-000000000002\"}").andExpect(status().isBadRequest());
-        verifyNoInteractions(cu32);
+    @DisplayName("CU-32 · sin el IVA tambien se factura, porque lo calcula el servidor; sin el devengo, 400")
+    void elIvaLoPoneElServidor() throws Exception {
+        when(cu32.consultarAlServicio()).thenReturn(new CU32EmitirFactura.ConsultaFiscal("CUFD-123", false));
+        when(cu32.emitir(any(), any(), any()))
+                .thenReturn(new CU32EmitirFactura.SalidaFactura(FACTURA, "CUF-ABC123", 4521L, "VALIDADA", null));
+
+        emitir("{\"devengoId\":\"" + DEVENGO + "\"}").andExpect(status().isCreated());
+        var entrada = ArgumentCaptor.forClass(CU32EmitirFactura.EntradaFactura.class);
+        verify(cu32).emitir(entrada.capture(), any(), any());
+        org.assertj.core.api.Assertions.assertThat(entrada.getValue().montoIva())
+                .isNull();
+
+        emitir("{}").andExpect(status().isBadRequest());
     }
 
     @Test

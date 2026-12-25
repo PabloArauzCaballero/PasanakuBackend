@@ -15,6 +15,8 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.locks.LockSupport;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -28,10 +30,9 @@ import org.springframework.web.client.RestClientResponseException;
  * que se cotiza es lo que se cobra, asi que la operacion que se autoriza despues queda
  * atada a un precio que alguien puede volver a mirar.
  *
- * <p>Cuando el tarifario no tiene concepto para el hecho, {@code tarifas} responde
- * {@code AP-CU30-01} con {@code gratuita=true}. Eso <b>no</b> es una falla: es el
- * catalogo diciendo que la operacion no cobra. Cualquier otra respuesta —incluida la
- * ausencia de respuesta— se traduce a vacio, y quien pregunta rechaza.
+ * <p>Gratis es lo que el tarifario dice que es gratis: un concepto que cotiza cero. Si a la operacion le falta su concepto
+ * ({@code AP-CU30-01}) no hay precio. Eso, y cualquier otra respuesta —incluida la ausencia de respuesta—, se traduce a
+ * vacio, y quien pregunta rechaza.
  *
  * <p><b>H4.S2.M4 — cliente resiliente.</b> Los tiempos de conexion/lectura ya estan
  * acotados globalmente (`ConfiguracionDeClientes`, `comun-web`); lo que faltaba era
@@ -39,7 +40,7 @@ import org.springframework.web.client.RestClientResponseException;
  * veces con espera creciente (`@Retry`), y despues de varios fallos SEGUIDOS dejar de
  * insistir por un rato (`@CircuitBreaker`) — un `tarifas` caido no puede convertirse en
  * cientos de retiros colgados esperando cada uno su propio timeout de 1s+lectura. La
- * excepcion de transporte (todo lo que NO es la respuesta de negocio "gratuita") ahora
+ * excepcion de transporte (todo lo que NO es una respuesta de negocio) ahora
  * se deja propagar hasta las anotaciones en vez de tragarse adentro del método — sin
  * eso, resilience4j nunca ve una falla y el circuito nunca se abre. El resultado hacia
  * quien llama no cambia: {@link #costoDeFallback} devuelve el mismo {@code Optional
@@ -52,6 +53,8 @@ import org.springframework.web.client.RestClientResponseException;
  */
 @Component
 public class CotizadorPorHttp implements CotizadorDeComision {
+
+    private static final Logger BITACORA = LoggerFactory.getLogger(CotizadorPorHttp.class);
 
     private static final String SIN_CONCEPTO = "AP-CU30-01";
     private static final String EN_PROCESO = "AP-CU00-02";
@@ -89,9 +92,14 @@ public class CotizadorPorHttp implements CotizadorDeComision {
     public Optional<Dinero> costoDe(
             String hechoGenerador, UUID referenciaId, Dinero montoBase, String claveIdempotencia) {
         var moneda = montoBase.moneda();
-        return Optional.of(pedirEsperandoLaIgual(hechoGenerador, referenciaId, montoBase, claveIdempotencia)
-                .map(r -> Dinero.de(new BigDecimal(r.montoTotal().monto()), moneda))
-                .orElseGet(() -> Dinero.cero(moneda)));
+        try {
+            return Optional.of(pedirEsperandoLaIgual(hechoGenerador, referenciaId, montoBase, claveIdempotencia)
+                    .map(r -> Dinero.de(new BigDecimal(r.montoTotal().monto()), moneda))
+                    .orElseGet(() -> Dinero.cero(moneda)));
+        } catch (SinTarifa falta) {
+            // tarifas contesto: reintentar no sirve, y contarlo como caida abriria el circuito para lo demas.
+            return Optional.empty();
+        }
     }
 
     /**
@@ -142,9 +150,8 @@ public class CotizadorPorHttp implements CotizadorDeComision {
     }
 
     /**
-     * Le pregunta a {@code tarifas}. Vacio significa que el tarifario dice que no hay concepto para
-     * el hecho (la operacion es gratuita: una RESPUESTA de negocio, no una falla). Cualquier otra
-     * respuesta de error, un cuerpo ausente o una falla de transporte se deja propagar.
+     * Le pregunta a {@code tarifas}. Vacio significa que el tarifario dice que es gratuita (cotiza cero). Cualquier respuesta
+     * de error, un cuerpo ausente o una falla de transporte se deja propagar.
      */
     private Optional<Respuesta> pedir(
             String hechoGenerador, UUID referenciaId, Dinero montoBase, String claveIdempotencia) {
@@ -167,10 +174,15 @@ public class CotizadorPorHttp implements CotizadorDeComision {
                 throw new IllegalStateException("tarifas respondio sin cuerpo");
             }
             exigirQueSeaDeEsteImporte(salida, montoBase);
-            return Optional.of(salida);
+            // Un concepto GRATUITO contesta 0: no hay precio que aceptar.
+            return new BigDecimal(salida.montoTotal().monto()).signum() == 0 ? Optional.empty() : Optional.of(salida);
         } catch (RestClientResponseException respondio) {
-            if (esGratuita(respondio)) {
-                return Optional.empty();
+            if (respondio.getResponseBodyAsString().contains(SIN_CONCEPTO)) {
+                BITACORA.error(
+                        "SIN TARIFA para {}: se rechaza la operacion. Falta su concepto en el tarifario {}.",
+                        hechoGenerador,
+                        codigoTarifario);
+                throw new SinTarifa();
             }
             throw respondio;
         }
@@ -224,8 +236,8 @@ public class CotizadorPorHttp implements CotizadorDeComision {
     /** Cada hecho generador se cotiza contra el tipo de referencia del contrato que le corresponde. */
     static String referenciaTipoDe(String hechoGenerador) {
         return switch (hechoGenerador) {
-            case "RECARGA" -> "ORDEN_RECARGA";
-            case "RETIRO_ACREDITADO" -> "ORDEN_RETIRO";
+            case "RECARGA_ACREDITADA" -> "ORDEN_RECARGA";
+            case "RETIRO_EJECUTADO" -> "ORDEN_RETIRO";
             default -> "TRANSACCION_BILLETERA";
         };
     }
@@ -242,10 +254,9 @@ public class CotizadorPorHttp implements CotizadorDeComision {
                 false);
     }
 
-    /** «No hay concepto para ese hecho» es un precio, no un error de transporte. */
-    private boolean esGratuita(RestClientResponseException respondio) {
-        String cuerpo = respondio.getResponseBodyAsString();
-        return cuerpo.contains(SIN_CONCEPTO) && cuerpo.contains("\"gratuita\"");
+    /** {@code tarifas} contesto que a esa operacion le falta su tarifa. */
+    private static final class SinTarifa extends RuntimeException {
+        private static final long serialVersionUID = 1L;
     }
 
     /**
