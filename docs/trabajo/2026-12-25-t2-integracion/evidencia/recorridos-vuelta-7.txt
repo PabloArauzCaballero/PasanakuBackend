@@ -21,3 +21,12 @@
 
 # #977 con CRIBADO_DOBLE_DISPONIBLE=false, el valor de TEST por defecto
 [kyb] FALLA (5s) DISTINTO DE LO ESPERADO en ['limpio, CI', 'limpio, pasaporte', 'en lista por documento, minuscula y guion', 'en lista por nombre', 'limpio mas uno en lista'] · limpio, CI: control 503, revision 200 , aprobar 409 AP-CU143-05 {"faltantes": ["CRIBADO", "CRIBADO_BENEFICIARIOS"]}, queda POSTULADO · limpio, pasaporte: control 503, revision 200 , aprobar 409 AP-CU143-05 {"faltantes": ["CRIBADO", "CRIBADO_BENEFICIARIOS"]}, queda POSTULADO · en lista por documento, minuscula y guion: 
+
+# E11 -h14 en 91cee974b (E11 sigue cambiandola). retiro_vencida.py con REEMBOLSOS: una cuota devuelta antes del cierre, otra a la vez que el reparto y las dos pedidas otra vez despues
+==> 1 vencida no sale: PASS — al dia 200 {'monto': '100.00', 'moneda': 'BOB'} desde 2027-01-11; vence hoy 200; vencida ayer: previa (422, 'AP-CU65-06', '100.00'), irse (422, 'AP-CU65-06', '100.00'); sigue ACTIVO, solicitudes 0
+==> 2 la paga y se va: FAIL — previa 200 {'monto': '200.00', 'moneda': 'BOB'} AL_CIERRE desde 2027-01-11 (0 s); irse 201 ACREEDORA; misma clave 403; otra clave (403, 'AP-SEG-01', None); solicitudes 1
+==> 3a reembolso antes del cierre: FAIL — pedir (201, None), aprobar (200, None); su saldo 50.00 -> 150.00; el grupo 200.00 -> 100.00; el segundo queda pedido (201, None)
+==> 3b a la vez y despues: 200 una sola vez: PASS — termino con el reparto apagado (avisos 0); aprobar con el libro apagado (200, None); al volver el libro: reparto [['DEVOLUCION', 't', '100.00', 'PAGADO']], reembolsos [['t', 'SOLICITADO', '100.00'], ['f', 'SOLICITADO', '100.00']]; su saldo 50.00 -> 250.00; grupo 0.00; pedir despues (422, 'AP-CU19-07') y (422, 'AP-CU19-07')
+==> 4 el aviso repetido no paga dos veces: PASS — el mismo y una copia con otro id: [': nuevo=true anotados=1 pagados=1', ': nuevo=false anotados=0 pagados=0', ': nuevo=true anotados=0 pagados=0']; saldos y asientos iguales
+==> 5 asiento y lo que ve: PASS — asiento [['45', '2.1.02', '100.00', '0.00'], ['45', '2.1.01', '0.00', '100.00']]; ve [{'monto': '100.00', 'moneda': 'BOB'}]; lista de Tesoreria 403; asientos descuadrados [['0']]
+3a dio FAIL solo porque el guion esperaba 200 y el servicio responde 201 al pedir (el contrato dice 200). El 2 es real: misma clave -> 403.

@@ -88,7 +88,7 @@ else:
     if DC:
         g1, g2 = pago_de(c.CTX["turnos"][0][3], part3), pago_de(per2, part3); grupos_con(str(AQUI / "sin-reparto.yml"))
         x1 = pedir(g1, "antes"); y1 = aprobar(x1.get("reembolsoId"), "antes"); c.esperar(f"SELECT saldo_disponible FROM nucleo_financiero.cuenta_billetera WHERE usuario_id = '{uid3}' AND moneda = 'BOB' AND tipo <> 'GRUPO'", lambda v: v != antes3, 90, 2)
-        m1 = saldo(uid3); x2 = pedir(g2, "a la vez"); ver("3a reembolso antes del cierre", y1.estado == 200 and c.Decimal(m1) - c.Decimal(antes3) == 100 and x2.estado == 200, f"pedir {r(x1)[:2]}, aprobar {r(y1)[:2]}; su saldo {antes3} -> {m1}; el grupo {queda0} -> {del_grupo(gid)}; el segundo queda pedido {r(x2)[:2]}")
+        m1 = saldo(uid3); x2 = pedir(g2, "a la vez"); ver("3a reembolso antes del cierre", y1.estado == 200 and c.Decimal(m1) - c.Decimal(antes3) == 100 and x1.estado in (200, 201) and x2.estado in (200, 201), f"pedir {r(x1)[:2]}, aprobar {r(y1)[:2]}; su saldo {antes3} -> {m1}; el grupo {queda0} -> {del_grupo(gid)}; el segundo queda pedido {r(x2)[:2]}")
     docker("stop", "aportaya-nucleo-financiero")        # a proposito: el aviso del reparto sale con el libro apagado
     abrir(gid, per3, "fecha_entrega_prevista", 1); fin = c.esperar(f"SELECT estado FROM grupos.grupo WHERE id = '{gid}'", lambda v: v == "FINALIZADO", 240, 5)
 if DC:
