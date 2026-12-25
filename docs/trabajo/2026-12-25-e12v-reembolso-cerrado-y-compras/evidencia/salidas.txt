@@ -1,0 +1,8 @@
+$ ./gradlew :servicios:notificaciones:check :servicios:notificaciones:integrationTest
+BUILD SUCCESSFUL · notificaciones 648 pruebas, 0 fallos
+
+$ esquema y semillas dos veces sobre una base sembrada, comparado con una nueva
+base origin/dev: 0 0 | esta rama dos veces: 0 0 0 0 | nueva: 0 0 | diferencia: 0
+base origin/test: 0 0 | esta rama dos veces: 0 0 0 0 | nueva: 0 0 | diferencia: 0
+
+$ scripts/verificar_*.py y test_listar_topicos.py · en rojo:[]
