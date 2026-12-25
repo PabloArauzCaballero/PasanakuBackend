@@ -51,7 +51,7 @@ class CU28RechazosTest extends BaseDeEntregas {
         if (verificada) {
             fixtura.verificadaPorElVerificador(cuenta.cuentaId());
             if (fueraDeEnfriamiento) {
-                dsl.execute(
+                dslFixtura.execute(
                         """
                         UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour'
                         WHERE id = ?""",
@@ -115,7 +115,7 @@ class CU28RechazosTest extends BaseDeEntregas {
         Caso c = caso(true, true);
         SalidaOrden orden = emitir(c, "bil-01");
 
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 """
                 SELECT o.monto AS ordenado, e.monto_neto_a_entregar AS neto
                   FROM entregas.orden_desembolso o

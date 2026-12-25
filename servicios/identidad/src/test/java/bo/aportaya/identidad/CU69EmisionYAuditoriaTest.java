@@ -31,8 +31,7 @@ class CU69EmisionYAuditoriaTest extends BaseDeEmisionDeInvitacion {
         // Un reintento idéntico NO cuenta como emisión nueva: devuelve el mismo enlace.
         assertThat(emitirMismo(claves.get(0), primeras.get(0))).isEqualTo(primeras.get(0));
         // El tope es por emisor: otra persona emite normalmente.
-        var otro = fixtura.usuario(
-                "+591" + String.format("%08d", Math.abs(UUID.randomUUID().hashCode() % 100000000)));
+        var otro = fixtura.usuario(TelefonosDePrueba.unico());
         assertThat(tx.<EmitirTokenDeInvitacion.Emitido>execute(
                         s -> emitir.ejecutar(entrada(UUID.randomUUID(), UUID.randomUUID(), telefono), ctx(otro))))
                 .isNotNull();
@@ -77,8 +76,7 @@ class CU69EmisionYAuditoriaTest extends BaseDeEmisionDeInvitacion {
     @Test
     void reemisionConPoliticaQueInvalidaRevocaSoloLasVivasDeEseGrupoYTelefono() {
         var otroGrupo = emitir(UUID.randomUUID(), UUID.randomUUID(), telefono);
-        String otroTelefono =
-                "+591" + String.format("%08d", Math.abs(UUID.randomUUID().hashCode() % 100000000));
+        String otroTelefono = TelefonosDePrueba.unico();
         var otroDestino = emitir(UUID.randomUUID(), grupo, otroTelefono);
         var vieja = emitir(UUID.randomUUID(), grupo, telefono);
         AHORA.set(BASE.plusSeconds(86400L * 401));

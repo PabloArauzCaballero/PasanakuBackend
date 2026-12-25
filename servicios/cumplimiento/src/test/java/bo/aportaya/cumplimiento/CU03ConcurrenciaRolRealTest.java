@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.cumplimiento.infraestructura.DeclaracionPepRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.DiligenciaRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
@@ -128,8 +129,8 @@ class CU03ConcurrenciaRolRealTest extends EscenarioDeConcurrenciaPep {
         // Antes: `elevarTipo` reetiquetaba TODAS sus diligencias; la vieja COMPLETA de un revisor violaba R-UIF-10 →
         // 500.
         var primero = analista();
-        var salida =
-                comoServicio(() -> diligenciaCU.ejecutar(elevacion(persona, "REFORZADA", PAPELES_REFORZADA), primero));
+        var salida = comoServicio(() -> diligenciaCU.ejecutar(
+                elevacion(persona, "REFORZADA", PAPELES_REFORZADA), ComoElServicio.operador(primero)));
 
         // dec6: un PEP queda esperando a OTRA persona; la primera firma es la del token del analista.
         assertThat(salida.estado()).isEqualTo("PENDIENTE_2DA");

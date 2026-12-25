@@ -201,7 +201,7 @@ class CU69IngresoCerradoTest extends BaseDeCU68 {
             + "Cuando el invitado la acepta por el enlace de invitacion · "
             + "Entonces recibe AP-CU69-17, nadie entra y la invitacion sigue ENVIADA")
     void aceptarPorEnlaceDeInvitacion() {
-        UUID token = (UUID) dsl.fetchValue("SELECT token_id FROM grupos.invitacion WHERE id = ?", invitacion);
+        UUID token = (UUID) dslFixtura.fetchValue("SELECT token_id FROM grupos.invitacion WHERE id = ?", invitacion);
         UUID invitado = fixtura.usuario();
 
         cerrado(() -> transaccion.execute(

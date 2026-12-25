@@ -1,0 +1,13 @@
+ArranqueHilosKafkaTest > un portador y ocho oyentes: HTTP y salud siguen respondiendo > spring.threads.virtual.enabled=true FAILED
+    java.lang.AssertionError: timeout esperando: el servicio arranco (maximo PT1M30S)
+          java.base/sun.nio.ch.EPollSelectorImpl.doSelect(EPollSelectorImpl.java:121)
+          java.base/sun.nio.ch.SelectorImpl.lockAndDoSelect(SelectorImpl.java:130)
+          java.base/sun.nio.ch.SelectorImpl.select(SelectorImpl.java:142)
+ArranqueSinKafkaTest > sin resolver `kafka`: levanta y guarda; al aparecer consume todo una vez; un corte no pierde nada FAILED
+    org.opentest4j.AssertionFailedError: [2026-12-25T01:44:46.385Z  INFO 14614 --- [           main] o.a.k.c.t.i.KafkaMetricsCollector        : initializing Kafka metrics collector
+    2026-12-25T01:44:46.466Z  WARN 14614 --- [           main] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.Appl
+    org.springframework.context.ApplicationContextException: Failed to start bean 'org.springframework.kafka.config.internalKafkaListenerEndpointRegistry'
+    Caused by: org.apache.kafka.common.config.ConfigException: No resolvable bootstrap urls given in bootstrap.servers
+3 tests completed, 2 failed
+> Task :plataforma:comun-mensajeria:integrationTest FAILED
+BUILD FAILED in 2m 31s

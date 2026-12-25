@@ -118,7 +118,7 @@ class CU99RechazosTest extends BaseDeAportes {
                 VALUES (gen_random_uuid(), '%s', '%s', 100.00, 'BOB', 0, 100.00, 'BILLETERA_MOVIL',
                         '%s', 'ref-repetida', 'ACREDITADO', now(), now())
                 """;
-        dsl.execute(insertar.formatted(obligacion.id(), "clave-a", proveedor));
+        dslFixtura.execute(insertar.formatted(obligacion.id(), "clave-a", proveedor));
 
         assertThat(rechazaLaBase(insertar.formatted(obligacion.id(), "clave-b", proveedor)))
                 .contains("uq_pago_proveedor_id_referencia_proveedor");

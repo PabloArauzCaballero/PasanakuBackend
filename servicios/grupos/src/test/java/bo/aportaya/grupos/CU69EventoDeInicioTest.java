@@ -25,7 +25,8 @@ class CU69EventoDeInicioTest extends BaseDeInicio {
     }
 
     private String carga(UUID grupo, String ruta) {
-        return (String) dsl.fetchOne(
+        return (String) dslFixtura
+                .fetchOne(
                         "SELECT payload #>> ? FROM grupos.evento_dominio WHERE agregado_id = ? AND tipo = ? LIMIT 1",
                         (Object) ruta.split("\\."),
                         grupo,
@@ -48,7 +49,8 @@ class CU69EventoDeInicioTest extends BaseDeInicio {
         assertThat(carga(grupo, "moneda")).isEqualTo("BOB");
         assertThat(carga(grupo, "cuposTotales")).isEqualTo("8");
         assertThat(carga(grupo, "iniciadoEn")).isNotBlank();
-        UUID periodoUno = (UUID) dsl.fetchOne("SELECT id FROM grupos.periodo WHERE grupo_id = ? AND numero = 1", grupo)
+        UUID periodoUno = (UUID) dslFixtura
+                .fetchOne("SELECT id FROM grupos.periodo WHERE grupo_id = ? AND numero = 1", grupo)
                 .get(0);
         assertThat(carga(grupo, "periodo.periodoId")).isEqualTo(periodoUno.toString());
         assertThat(carga(grupo, "periodo.numero")).isEqualTo("1");

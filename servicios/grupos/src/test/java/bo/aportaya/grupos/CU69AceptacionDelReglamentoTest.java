@@ -25,8 +25,8 @@ class CU69AceptacionDelReglamentoTest extends BaseDeReglamentoAlIniciar {
         iniciarConElRolDelServicio(grupo, UUID.randomUUID());
         UUID juan = usuarioDelCupo(grupo, 2);
         String hash = hashVigente(grupo);
-        var cupoAntes = dsl.fetchOne(
-                        "SELECT id, estado, numero FROM grupos.cupo WHERE grupo_id = ? AND numero = 2", grupo)
+        var cupoAntes = dslFixtura
+                .fetchOne("SELECT id, estado, numero FROM grupos.cupo WHERE grupo_id = ? AND numero = 2", grupo)
                 .intoMap();
 
         var primera = aceptarConElRolDelServicio(grupo, hash, juan);
@@ -43,7 +43,8 @@ class CU69AceptacionDelReglamentoTest extends BaseDeReglamentoAlIniciar {
                         grupo,
                         primera.participanteId()))
                 .isEqualTo(1);
-        assertThat(dsl.fetchOne("SELECT id, estado, numero FROM grupos.cupo WHERE grupo_id = ? AND numero = 2", grupo)
+        assertThat(dslFixtura
+                        .fetchOne("SELECT id, estado, numero FROM grupos.cupo WHERE grupo_id = ? AND numero = 2", grupo)
                         .intoMap())
                 .isEqualTo(cupoAntes);
         assertThat(detalleDe(grupo, juan).reglamentoPendienteDeAceptar()).isFalse();

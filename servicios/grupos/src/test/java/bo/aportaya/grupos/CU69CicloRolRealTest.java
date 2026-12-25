@@ -60,8 +60,8 @@ class CU69CicloRolRealTest extends BaseDeCU60 {
                 10);
         detalle = new ConsultarDetalleDelGrupo(new Datos(dsl));
         grupo = fixtura.grupoConformado(3);
-        dsl.execute("UPDATE grupos.grupo SET estado = 'ABIERTO_A_INSCRIPCION' WHERE id = ?", grupo);
-        dsl.execute(
+        dslFixtura.execute("UPDATE grupos.grupo SET estado = 'ABIERTO_A_INSCRIPCION' WHERE id = ?", grupo);
+        dslFixtura.execute(
                 """
                 INSERT INTO grupos.reglamento_grupo
                   (grupo_id, version, contenido, hash_contenido, clausulas_mora, clausulas_abandono, vigente_desde,
@@ -75,7 +75,7 @@ class CU69CicloRolRealTest extends BaseDeCU60 {
         for (int numero = 1; numero <= 3; numero++) {
             UUID usuario = numero == 1 ? organizador : fixtura.usuario();
             UUID participante = UUID.randomUUID();
-            dsl.execute(
+            dslFixtura.execute(
                     """
                     INSERT INTO grupos.participante
                       (id, grupo_id, usuario_id, alias, estado, es_organizador, fecha_ingreso,
@@ -87,7 +87,7 @@ class CU69CicloRolRealTest extends BaseDeCU60 {
                     usuario,
                     "Integrante " + numero,
                     numero == 1);
-            dsl.execute(
+            dslFixtura.execute(
                     """
                     INSERT INTO grupos.cupo (id, grupo_id, numero, participante_id, estado, fraccion, asignado_en)
                     VALUES (gen_random_uuid(), ?, ?, ?, 'RESERVADO', 1.00, now())
@@ -125,7 +125,7 @@ class CU69CicloRolRealTest extends BaseDeCU60 {
         // Si esto diera 3, el rol no estaria aplicando RLS y el resto de la clase no probaria nada.
         assertThat(comoServicio(() -> dsl.fetchOne(consulta, grupo).get(0, Integer.class)))
                 .isZero();
-        assertThat(dsl.fetchOne(consulta, grupo).get(0, Integer.class)).isEqualTo(3);
+        assertThat(dslFixtura.fetchOne(consulta, grupo).get(0, Integer.class)).isEqualTo(3);
         // REV-6 R6-06.1: y el rol con el que corre es de verdad el del servicio, sin privilegio que saltee la RLS.
         assertThat(comoServicio(() -> dsl.fetchOne(
                                 """
@@ -148,7 +148,8 @@ class CU69CicloRolRealTest extends BaseDeCU60 {
         var iniciado = comoServicio(() -> inicio.iniciar(grupo, UUID.randomUUID(), organizadorComoTal()));
 
         assertThat(iniciado.estado()).isEqualTo("CONFORMADO");
-        assertThat(dsl.fetchOne("SELECT count(*)::int FROM grupos.periodo WHERE grupo_id = ?", grupo)
+        assertThat(dslFixtura
+                        .fetchOne("SELECT count(*)::int FROM grupos.periodo WHERE grupo_id = ?", grupo)
                         .get(0, Integer.class))
                 .isEqualTo(3);
     }
@@ -166,7 +167,8 @@ class CU69CicloRolRealTest extends BaseDeCU60 {
 
         assertThat(turnosDe(grupo)).isEqualTo(3);
         // P-19: sin historial, desempata el sorteo verificable, que queda REVELADO.
-        UUID desempate = dsl.fetchOne("SELECT id FROM grupos.sorteo_turnos WHERE grupo_id = ?", grupo)
+        UUID desempate = dslFixtura
+                .fetchOne("SELECT id FROM grupos.sorteo_turnos WHERE grupo_id = ?", grupo)
                 .get(0, UUID.class);
         assertThat(estadoDelSorteo(desempate)).isEqualTo("REVELADO");
         // Un integrante que NO creo el grupo ve las tres filas del ciclo, no solo la suya: la politica de fila le deja

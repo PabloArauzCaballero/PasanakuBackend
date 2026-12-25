@@ -25,8 +25,9 @@ class CU71SnapshotTitularRolRealTest extends BaseDeTransparencia {
     private final SnapshotRepositorio snapshots = new SnapshotRepositorio();
 
     private UUID fotoDe(UUID titular) {
-        return transaccion.execute(t -> snapshots.tomarSnapshot(
-                dsl,
+        // La foto la toma soporte o el sistema; aca es la preparacion, no lo que se prueba.
+        return transaccionDelDueno.execute(t -> snapshots.tomarSnapshot(
+                dslFixtura,
                 titular,
                 new BigDecimal("71.50"),
                 "MEDIO",
@@ -117,7 +118,8 @@ class CU71SnapshotTitularRolRealTest extends BaseDeTransparencia {
             }
             assertThat(error).as(rol).contains("permission denied for table snapshot_reputacion");
         }
-        assertThat(dsl.fetchValue("SELECT puntaje::text FROM transparencia.snapshot_reputacion WHERE id = ?", foto))
+        assertThat(dslFixtura.fetchValue(
+                        "SELECT puntaje::text FROM transparencia.snapshot_reputacion WHERE id = ?", foto))
                 .isEqualTo("71.50");
     }
 
