@@ -1,5 +1,7 @@
 {
  "informativos": {
+  "garantia.disolucion_cancelada": "Rastro de quién canceló una disolución que solo estaba calculada (CU-67): no movió plata y nadie tiene que actuar.",
+  "garantia.reemplazo_cancelado": "Rastro de quién canceló un reemplazo sin ejecutar (CU-66): el cupo no cambió y nadie tiene que actuar.",
   "notificaciones.campana_push_actualizada": "Rastro de quién cambió el estado de una campaña (CU-180). El envío lo hace el trabajo del propio servicio leyendo su tabla (CU-181), no este evento.",
   "notificaciones.politica_de_avisos_cambiada": "Rastro de quién propuso, aprobó o rechazó la política de avisos (CU-181). La política se lee de la base en cada envío; nadie tiene que actuar.",
   "grupos.cupo_traspasado": "El efecto en otros servicios viaja por grupos.turnos_asignados, que entregas escucha (CU64TraspasarCupo).",
@@ -308,8 +310,6 @@
   "erp.tercero_dado_de_alta",
   "garantia.apelacion_presentada",
   "garantia.descargo_presentado",
-  "garantia.disolucion_cancelada",
-  "garantia.reemplazo_cancelado",
   "garantia.reemplazo_ejecutado",
   "garantia.reemplazo_propuesto",
   "grupos.acuerdo_propuesto",
