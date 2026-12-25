@@ -53,3 +53,8 @@ $ integrationTest --tests '*CU113Topes*'   12 de 12. Las carreras largan todas j
 Base que ya existe (dev 9046448f5 y test e74ddb1b6) con dos toques cobrados de la misma vista: esquema dos veces, 0 errores. Humo: 164 OK, 0 FALLA.
 Desde este cambio TODA la integración de publicidad corre con svc_publicidad, no con el dueño de la base (pedido de T1).
 publicidad: integrationTest 395 · test 132 · testBarrido 2 · webTest 202 · contractTest 17. 0 fallas, 0 salteadas.
+
+--- Unión de ffa998e24 con #977 bca126579 (sin conflictos, sin cambios de esquema) ---
+publicidad: integrationTest 398 · test 133 · testBarrido 2 · webTest 202 · contractTest 17 = 752. erp: 212. cumplimiento: 615.
+contractTest de todos los servicios, barrido de plataforma, controles de documentos y generadores: sin fallas.
+Backoffice: 1963 pruebas y tipos. Total: 0 fallas, 0 salteadas.

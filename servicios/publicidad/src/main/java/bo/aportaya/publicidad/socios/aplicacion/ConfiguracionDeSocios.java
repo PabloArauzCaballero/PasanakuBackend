@@ -3,6 +3,8 @@ package bo.aportaya.publicidad.socios.aplicacion;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -19,6 +21,10 @@ public class ConfiguracionDeSocios {
 
     private static final Set<String> DOCUMENTOS = Set.of("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE", "OTRO");
     private static final List<String> NIVELES = List.of("NINGUNO", "BASICO", "INTERMEDIO", "COMPLETO");
+    /** El mas alto que da kyc al aprobar documento, fotos y revision; ningun proceso otorga los siguientes. */
+    private static final String NIVEL_QUE_OTORGA_KYC = "BASICO";
+
+    private static final Logger REGISTRO = LoggerFactory.getLogger(ConfiguracionDeSocios.class);
 
     private final List<String> documentosObligatorios;
     private final String nivelKycMinimo;
@@ -40,6 +46,13 @@ public class ConfiguracionDeSocios {
         if (!NIVELES.contains(nivelKycMinimo)) {
             throw new IllegalStateException(
                     "aportaya.socios.kyb.nivel-kyc-minimo: nivel desconocido " + nivelKycMinimo);
+        }
+        if (NIVELES.indexOf(nivelKycMinimo) > NIVELES.indexOf(NIVEL_QUE_OTORGA_KYC)) {
+            REGISTRO.warn(
+                    "SOCIOS_KYB_NIVEL_KYC_MINIMO pide {} y kyc otorga hasta {}: nadie puede ser representante legal y ningun negocio nuevo se aprueba. Poner {}.",
+                    nivelKycMinimo,
+                    NIVEL_QUE_OTORGA_KYC,
+                    NIVEL_QUE_OTORGA_KYC);
         }
         this.documentosObligatorios =
                 documentosObligatorios.stream().map(String::trim).toList();
