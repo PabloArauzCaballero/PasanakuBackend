@@ -13,6 +13,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
@@ -57,7 +58,7 @@ class CU27FirmezaTest extends BaseDeGarantia {
                         "Vencido y sin pago",
                         null,
                         null),
-                gestor));
+                ComoElServicio.operador(gestor)));
         RELOJ.desplazar(Duration.ZERO);
         return new Caso(usuario, expediente.expedienteId(), contextoDe(usuario), gestor);
     }
@@ -65,7 +66,7 @@ class CU27FirmezaTest extends BaseDeGarantia {
     private void restringir(Caso c) {
         transaccion.execute(t -> restriccionCU.restringir(
                 new EntradaRestriccion(c.expedienteId(), "LIMITADO", "Cuota impaga firme", Optional.empty()),
-                c.gestor()));
+                ComoElServicio.operador(c.gestor())));
     }
 
     private void noSePuedeRestringir(Caso c) {
@@ -99,7 +100,8 @@ class CU27FirmezaTest extends BaseDeGarantia {
         transaccion.execute(t -> expedienteCU.presentarDescargo(
                 new EntradaDescargo(c.expedienteId(), "Pague por otro medio", "[]"), c.suyo()));
         transaccion.execute(t -> expedienteCU.resolverDescargo(
-                new EntradaResolucion(c.expedienteId(), false, "El comprobante no coincide"), c.gestor()));
+                new EntradaResolucion(c.expedienteId(), false, "El comprobante no coincide"),
+                ComoElServicio.operador(c.gestor())));
     }
 
     @Test
@@ -169,8 +171,9 @@ class CU27FirmezaTest extends BaseDeGarantia {
         transaccion.execute(t -> apelacionCU.apelar(new EntradaApelacion(c.expedienteId(), "Error"), c.suyo()));
 
         ContextoSesion otro = contextoDe(fixtura.usuario());
-        var salida = transaccion.execute(t ->
-                apelacionCU.resolver(new EntradaResolucionDeApelacion(c.expedienteId(), true, "Asiste razon"), otro));
+        var salida = transaccion.execute(t -> apelacionCU.resolver(
+                new EntradaResolucionDeApelacion(c.expedienteId(), true, "Asiste razon"),
+                ComoElServicio.operador(otro)));
         assertThat(salida.estadoDelExpediente()).isEqualTo("SUBSANADO");
 
         RELOJ.desplazar(Duration.ofDays(90));
@@ -188,7 +191,8 @@ class CU27FirmezaTest extends BaseDeGarantia {
 
         ContextoSesion otro = contextoDe(fixtura.usuario());
         transaccion.execute(t -> apelacionCU.resolver(
-                new EntradaResolucionDeApelacion(c.expedienteId(), false, "No hay prueba nueva"), otro));
+                new EntradaResolucionDeApelacion(c.expedienteId(), false, "No hay prueba nueva"),
+                ComoElServicio.operador(otro)));
 
         seRestringe(c);
         assertThat(contar(

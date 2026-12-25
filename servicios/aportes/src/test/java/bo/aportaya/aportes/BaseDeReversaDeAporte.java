@@ -86,7 +86,8 @@ abstract class BaseDeReversaDeAporte extends BaseDeCompensacion {
     }
 
     protected LocalDate finDeGraciaDe(UUID obligacion) {
-        return dsl.fetchOne("SELECT fecha_fin_gracia FROM aportes.obligacion_aporte WHERE id = ?", obligacion)
+        return dslFixtura
+                .fetchOne("SELECT fecha_fin_gracia FROM aportes.obligacion_aporte WHERE id = ?", obligacion)
                 .get(0, LocalDate.class);
     }
 

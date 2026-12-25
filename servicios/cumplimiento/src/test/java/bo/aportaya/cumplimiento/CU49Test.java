@@ -29,9 +29,9 @@ class CU49Test extends BaseDeCumplimiento {
     void escenario() {
         // uq_oficial_titular_activo es un indice unico parcial sobre una constante: hay
         // un titular activo en toda la base o no hay ninguno. Cada prueba arranca limpia.
-        dsl.execute("DELETE FROM cumplimiento.oficial_cumplimiento");
+        dslFixtura.execute("DELETE FROM cumplimiento.oficial_cumplimiento");
         ctx = ContextoSesion.de(
-                fixtura.usuario(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+                fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
         hoy = LocalDate.now(ZoneOffset.UTC);
     }
 

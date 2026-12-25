@@ -60,7 +60,8 @@ class CU56Test extends BaseDeCumplimiento {
             "Dado un plan cuya proxima_prueba venció · Cuando corre el control diario · Entonces existe un hallazgo_auditoria abierto")
     void criterio2() {
         // Se envejece la proxima prueba: es lo que hace el paso del tiempo.
-        dsl.execute("UPDATE cumplimiento.plan_continuidad SET proxima_prueba = current_date - 10 WHERE id = ?", planId);
+        dslFixtura.execute(
+                "UPDATE cumplimiento.plan_continuidad SET proxima_prueba = current_date - 10 WHERE id = ?", planId);
 
         // Una prueba que no alcanza los objetivos abre hallazgo con el proceso por
         // nombre: un hallazgo que no dice cual proceso fallo no se asigna a nadie.
@@ -181,14 +182,14 @@ class CU56Test extends BaseDeCumplimiento {
         // Solo una prueba que salio bien corre la fecha de la proxima: correrla igual
         // seria darse por probado sin haberlo estado.
         transaccion.execute(t -> continuidadCU.registrar(prueba(45, 10, acta, false), ctx));
-        var despuesDeExitosa = dsl.fetchOne(
-                        "SELECT proxima_prueba FROM cumplimiento.plan_continuidad WHERE id = ?", planId)
+        var despuesDeExitosa = dslFixtura
+                .fetchOne("SELECT proxima_prueba FROM cumplimiento.plan_continuidad WHERE id = ?", planId)
                 .get(0, LocalDate.class);
         assertThat(despuesDeExitosa).isEqualTo(hoy.plusMonths(6));
 
         transaccion.execute(t -> continuidadCU.registrar(prueba(120, 60, null, false), ctx));
-        var despuesDeFallida = dsl.fetchOne(
-                        "SELECT proxima_prueba FROM cumplimiento.plan_continuidad WHERE id = ?", planId)
+        var despuesDeFallida = dslFixtura
+                .fetchOne("SELECT proxima_prueba FROM cumplimiento.plan_continuidad WHERE id = ?", planId)
                 .get(0, LocalDate.class);
         assertThat(despuesDeFallida).isEqualTo(despuesDeExitosa);
     }

@@ -197,7 +197,7 @@ class CU34Test extends BaseDeTarifas {
         SalidaPublicacion salida =
                 transaccion.execute(t -> tarifarioCU.publicar(publicacion(b, "INCREMENTO", 30), b.ctx()));
 
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 "SELECT delta_ingreso_estimado, usuarios_impactados FROM tarifas.simulacion_tarifa WHERE tarifario_id = ?",
                 salida.tarifarioNuevoId());
         assertThat(fila.get(0, BigDecimal.class)).isEqualByComparingTo(new BigDecimal("1200.00"));

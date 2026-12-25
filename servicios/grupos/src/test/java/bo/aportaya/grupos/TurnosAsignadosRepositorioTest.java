@@ -26,13 +26,13 @@ class TurnosAsignadosRepositorioTest extends BaseDeCU64 {
     void delGrupo() {
         Escenario e = escenarioConTurno();
 
-        List<TurnoAsignado> turnos = repositorio.delGrupo(dsl, e.grupo());
+        List<TurnoAsignado> turnos = comoSistema(d -> repositorio.delGrupo(d, e.grupo()));
 
         assertThat(turnos).hasSize(3);
         assertThat(turnos).extracting(TurnoAsignado::numero).containsExactly(1, 2, 3);
         assertThat(turnos).extracting(TurnoAsignado::version).containsOnly(1L);
         for (TurnoAsignado t : turnos) {
-            var fila = dsl.fetchOne(
+            var fila = dslFixtura.fetchOne(
                     """
                     SELECT tu.periodo_id, tu.cupo_id, cu.participante_id, pa.usuario_id
                       FROM grupos.turno tu JOIN grupos.cupo cu ON cu.id = tu.cupo_id
@@ -54,8 +54,11 @@ class TurnosAsignadosRepositorioTest extends BaseDeCU64 {
         fixtura.participantesConCupo(grupo, 3);
         fixtura.periodos(grupo, 3, new BigDecimal("1500.00"));
 
-        assertThat(repositorio.delGrupo(dsl, grupo)).isEmpty();
-        assertThat(repositorio.delCupo(dsl, cuposDe(grupo).get(0))).isEmpty();
+        assertThat(BaseDeCU64.<List<TurnoAsignado>>comoSistema(d -> repositorio.delGrupo(d, grupo)))
+                .isEmpty();
+        assertThat(BaseDeCU64.<List<TurnoAsignado>>comoSistema(
+                        d -> repositorio.delCupo(d, cuposDe(grupo).get(0))))
+                .isEmpty();
     }
 
     @Test
@@ -64,9 +67,10 @@ class TurnosAsignadosRepositorioTest extends BaseDeCU64 {
         Escenario e = escenarioConTurno();
         dslFixtura.execute("UPDATE grupos.cupo SET participante_id = NULL WHERE id = ?", e.cupo());
 
-        assertThatThrownBy(() -> repositorio.delGrupo(dsl, e.grupo()))
+        assertThatThrownBy(() -> comoSistema(d -> repositorio.delGrupo(d, e.grupo())))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("no tiene titular");
-        assertThatThrownBy(() -> repositorio.delCupo(dsl, e.cupo())).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> comoSistema(d -> repositorio.delCupo(d, e.cupo())))
+                .isInstanceOf(IllegalStateException.class);
     }
 }

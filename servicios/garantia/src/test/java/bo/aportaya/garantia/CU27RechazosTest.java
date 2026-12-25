@@ -11,6 +11,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -64,7 +65,7 @@ class CU27RechazosTest extends BaseDeGarantia {
                         "Sin pago",
                         null,
                         null),
-                gestor));
+                ComoElServicio.operador(gestor)));
         fixturaDeDeudor.cubiertoPorElFondo(expediente.expedienteId(), "800.00", gestor.usuarioId(), true);
         return new Caso(usuario, expediente.expedienteId(), contextoDe(usuario), gestor);
     }
@@ -72,7 +73,7 @@ class CU27RechazosTest extends BaseDeGarantia {
     private SalidaRestriccion restringir(Caso c, String nivel) {
         return transaccion.execute(t -> restriccionCU.restringir(
                 new EntradaRestriccion(c.expedienteId(), nivel, "Deuda sin regularizar", Optional.empty()),
-                c.gestor()));
+                ComoElServicio.operador(c.gestor())));
     }
 
     @Test
@@ -136,8 +137,8 @@ class CU27RechazosTest extends BaseDeGarantia {
                         c.usuario()))
                 .isEqualTo(1);
 
-        assertThatThrownBy(() ->
-                        transaccion.execute(t -> restriccionCU.levantar(primera.restriccionId(), "   ", c.gestor())))
+        assertThatThrownBy(() -> transaccion.execute(t ->
+                        restriccionCU.levantar(primera.restriccionId(), "   ", ComoElServicio.operador(c.gestor()))))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("sin motivo escrito");
         assertThat(contar(
@@ -186,7 +187,7 @@ class CU27RechazosTest extends BaseDeGarantia {
 
         assertThatThrownBy(() -> transaccion.execute(t -> restriccionCU.restringir(
                         new EntradaRestriccion(c.expedienteId(), "LIMITADO", "Me restrinjo", Optional.empty()),
-                        c.suyo())))
+                        ComoElServicio.operador(c.suyo()))))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no puede ser el restringido");
         assertThat(contar(

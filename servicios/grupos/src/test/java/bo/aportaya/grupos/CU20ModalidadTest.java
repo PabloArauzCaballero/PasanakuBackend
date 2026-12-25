@@ -16,7 +16,8 @@ class CU20ModalidadTest extends BaseDeCU20 {
     void naceConOrdenPorCalificacion() {
         SalidaCreacion salida = crear(UUID.randomUUID());
 
-        assertThat(dsl.fetchOne("SELECT modalidad_turnos FROM grupos.grupo WHERE id = ?", salida.grupoId())
+        assertThat(dslFixtura
+                        .fetchOne("SELECT modalidad_turnos FROM grupos.grupo WHERE id = ?", salida.grupoId())
                         .get(0, String.class))
                 .isEqualTo("POR_REPUTACION");
     }
