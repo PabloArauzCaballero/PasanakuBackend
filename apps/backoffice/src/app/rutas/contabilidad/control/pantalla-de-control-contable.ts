@@ -52,7 +52,7 @@ const diaLegible = (iso: string) => iso.split('-').map(Number).reverse().join('/
         <h2>{{ t.rotos.titulo }}</h2>
         <ap-estados-de-paginas [titulo]="t.rotos.titulo" [paginas]="rotos" [textoCargando]="t.rotos.cargando" [textoError]="t.rotos.error">
           <ap-tabla-de-asientos [titulo]="t.rotos.titulo" [filas]="rotos.filas()" />
-          <ap-estado-vacio vacio [titulo]="t.rotos.vacio" />
+          <ap-estado-vacio vacio [titulo]="t.rotos.vacio" [explicacion]="t.rotos.vacioAyuda" />
         </ap-estados-de-paginas>
         <ap-entregas-sin-asiento />
       }

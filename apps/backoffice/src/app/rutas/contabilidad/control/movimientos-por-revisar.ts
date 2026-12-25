@@ -41,7 +41,7 @@ const COLUMNAS: Columna<MovimientoContable>[] = [
           }
         </ng-template>
       </ap-tabla-de-datos>
-      <ap-estado-vacio vacio [titulo]="t.vacio" />
+      <ap-estado-vacio vacio [titulo]="t.vacio" [explicacion]="t.vacioAyuda" />
     </ap-estados-de-paginas>
   `,
   styleUrl: '../asientos/enlace.css',

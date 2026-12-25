@@ -41,21 +41,22 @@
 **CA:** aditivo. **DoD:** compila la interfaz generada y `verificar_boveda.py`. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Pactar con E1 el contrato y los archivos | Respuesta de E1 registrada | mensaje + nota en este plan | EN CURSO: propuesta enviada, falta respuesta |
-| H1.S1.M2 | OpenAPI de operación, control y exportación | Solo agrega | `:servicios:nucleo-financiero:compileJava` exit 0 | TODO |
-| H1.S1.M3 | CU-192, CU-193 y ADR-091 | Criterios escritos | `python3 scripts/verificar_boveda.py` exit 0 | TODO |
+| H1.S1.M1 | Pactar con E1 el contrato y los archivos | Respuesta de E1 registrada | mensaje + nota en este plan | HECHO (E1 cedió los archivos; E5, el menú) |
+| H1.S1.M2 | OpenAPI de operación, control y exportación | Solo agrega | `:servicios:nucleo-financiero:compileJava` exit 0 | HECHO (exit 0; contrato 3.1.0) |
+| H1.S1.M3 | CU-192, CU-193 y ADR-091 | Criterios escritos | `python3 scripts/verificar_boveda.py` exit 0 | HECHO («TODO OK») |
 
 ### H1.S2 — Consultas
 **CA:** ninguna escribe en el mayor. **DoD:** `integrationTest --tests '*CU192*' --tests '*CU193*'`. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Operación → asiento, por los tres caminos de D6 | Cada camino encuentra el suyo; sin asiento dice por qué | `integrationTest --tests '*CU192Operacion*'` PASS | TODO |
-| H1.S2.M2 | Control: movimientos sin asiento | Aparece la transferencia y no la recarga | `integrationTest --tests '*CU192Control*'` PASS | TODO |
-| H1.S2.M3 | Control: asientos que no cuadran | Aparecen sin líneas, descuadrado y con dos monedas | ídem | TODO |
-| H1.S2.M4 | Filtros por moneda, situación y tipo de operación; `cuadra` y operación en el asiento | Cada filtro trae solo lo suyo; un asiento sin líneas no rompe la página | `integrationTest --tests '*LibroDeAsientos*'` PASS | TODO |
-| H1.S2.M5 | Exportación CSV con tope, totales y rastro `EXPORTACION` | Total = mayor; pasado el tope, 422 | `integrationTest --tests '*CU193*'` PASS | TODO |
-| H1.S2.M6 | Matriz negativa por ruta | Sin sesión 401, sin permiso 403, sin leer nada | `webTest --tests '*ControlContable*'` PASS | TODO |
-| H1.S2.M7 | Plan de las consultas con volumen | Sin recorrido completo por fila | `EXPLAIN ANALYZE` en `evidencia/` | TODO |
+| H1.S2.M1 | Operación → asiento, por los tres caminos de D6 | Cada camino encuentra el suyo; sin asiento dice por qué | `integrationTest --tests '*CU192Operacion*'` PASS | HECHO (`evidencia/servidor-integracion.txt`) |
+| H1.S2.M2 | Control: movimientos sin asiento | Aparece la transferencia y no la recarga | `integrationTest --tests '*CU192Control*'` PASS | HECHO (ídem) |
+| H1.S2.M3 | Control: asientos que no cuadran | Aparecen sin líneas, descuadrado y con dos monedas | ídem | HECHO (ídem) |
+| H1.S2.M4 | Filtros por moneda, situación y tipo de operación; `cuadra` y operación en el asiento | Cada filtro trae solo lo suyo; un asiento sin líneas no rompe la página | `integrationTest --tests '*LibroDeAsientos*'` PASS | HECHO (ídem) |
+| H1.S2.M5 | Exportación CSV con tope, totales y rastro `EXPORTACION` | Total = mayor; pasado el tope, 422 | `integrationTest --tests '*CU193*'` PASS | HECHO (ídem) |
+| H1.S2.M6 | Matriz negativa por ruta | Sin sesión 401, sin permiso 403, sin leer nada | `webTest --tests '*ControlContable*'` PASS | HECHO (webTest exit 0; matriz negativa: 0 huecos) |
+| H1.S2.M7 | Plan de las consultas con volumen | Sin recorrido completo por fila | `EXPLAIN ANALYZE` en `evidencia/` | HECHO (`evidencia/plan-de-consultas.txt`) |
+| H1.S2.M8 | (agregada, revisión de R1) El control encuentra el asiento de otro importe o moneda, y el rastro sin persona conocida lo dice | Aparece el de 50 para un movimiento de 100 y no el que coincide | `integrationTest --tests '*CU192*'` PASS | HECHO (15 pruebas, 0 fallos) |
 
 ## H2 — Backoffice
 **CA:** Dada una persona de Contabilidad, cuando entra a Contabilidad, entonces recorre libro, asiento, operación y control sin ayuda.
@@ -65,14 +66,14 @@
 **CA:** cuatro estados en cada una. **DoD:** `yarn workspace @aportaya/backoffice test`. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Libro con filtros en la URL | Pegar el enlace reproduce el listado | `test --include '**/asientos/**'` PASS | TODO |
-| H2.S1.M2 | Detalle con debe, haber, cuadre y reversa en los dos sentidos | Original y contra-asiento se enlazan | ídem | TODO |
-| H2.S1.M3 | Ficha contable de la operación | Sin asiento lo dice y explica | ídem | TODO |
-| H2.S1.M4 | Control, con el cruce de entregas acreditadas | Muestra las tres clases de problema | `test --include '**/control/**'` PASS | TODO |
-| H2.S1.M5 | Exportar lo filtrado | Sin permiso no aparece; el tope se explica | ídem | TODO |
-| H2.S1.M6 | Enlaces desde recarga, desembolso y reverso | Llevan a su asiento | pruebas de esas pantallas PASS | TODO |
-| H2.S1.M7 | Rutas y menú (con permiso de E5) | Guardia y menú coinciden | `test --include '**/menu*'` PASS | TODO |
-| H2.S1.M8 | Capturas en 3 anchos y 2 temas | Miradas, consola limpia | Playwright | TODO |
+| H2.S1.M1 | Libro con filtros en la URL | Pegar el enlace reproduce el listado | `test --include '**/asientos/**'` PASS | HECHO (`evidencia/backoffice.txt`) |
+| H2.S1.M2 | Detalle con debe, haber, cuadre y reversa en los dos sentidos | Original y contra-asiento se enlazan | ídem | HECHO (ídem) |
+| H2.S1.M3 | Ficha contable de la operación | Sin asiento lo dice y explica | ídem | HECHO (ídem) |
+| H2.S1.M4 | Control, con el cruce de entregas acreditadas | Muestra las tres clases de problema | `test --include '**/control/**'` PASS | A MEDIAS: probado; dos vacíos corregidos sin repetir la suite |
+| H2.S1.M5 | Exportar lo filtrado | Sin permiso no aparece; el tope se explica | ídem | HECHO (ídem) |
+| H2.S1.M6 | Enlaces desde recarga, desembolso y reverso | Llevan a su asiento | pruebas de esas pantallas PASS | HECHO (ídem) |
+| H2.S1.M7 | Rutas y menú (con permiso de E5) | Guardia y menú coinciden | `test --include '**/menu*'` PASS | HECHO (ídem) |
+| H2.S1.M8 | Capturas en 3 anchos y 2 temas | Miradas, consola limpia | Playwright | A MEDIAS: 42 capturas pasan; falta repetirlas con los arreglos |
 
 ## H3 — Entrega
 **CA:** nada existente se rompe. **DoD:** gates del CI corridos acá. **Estado:** TODO
@@ -80,9 +81,9 @@
 **CA:** verde. **DoD:** salidas pegadas. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Generados al día | Sin deriva | scripts `--verificar` | TODO |
-| H3.S1.M2 | Regresión de `nucleo-financiero` y backoffice | 0 fallos | `check test webTest integrationTest`, `test`, `test:a11y` | TODO |
-| H3.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL | TODO |
+| H3.S1.M1 | Generados al día | Sin deriva | scripts `--verificar` | A MEDIAS: al día con #976 en da4e1bb2; se repite al integrar su corrección |
+| H3.S1.M2 | Regresión de `nucleo-financiero` y backoffice | 0 fallos | `check test webTest integrationTest`, `test`, `test:a11y` | A MEDIAS: accesibilidad 111/111; backoffice 1847/1848 con la falla corregida; Java corriendo |
+| H3.S1.M3 | REPORTE, PR a `dev` y aviso | PR abierto | URL | A MEDIAS: reporte escrito; el PR espera la corrección de #976 |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
