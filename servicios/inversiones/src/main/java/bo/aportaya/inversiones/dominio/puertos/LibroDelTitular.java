@@ -32,8 +32,12 @@ public interface LibroDelTitular {
      */
     UUID debitarInversion(UUID retencionId, Dinero monto, String claveIdempotencia);
 
-    /** Acredita al titular lo que el aliado pago. Devuelve el id de la transaccion. */
-    UUID acreditarRescate(UUID cuentaId, Dinero monto, String claveIdempotencia, UUID referenciaRescate);
+    /**
+     * Devuelve al titular CAPITAL de su inversion, hasta lo que queda de esa orden en la custodia (R-BIL-39). El rendimiento no
+     * se pide por aca: el libro no tiene como registrar que el aliado lo entrego (ADR-094). Devuelve el id de la transaccion.
+     */
+    UUID acreditarRescate(
+            UUID cuentaId, Dinero monto, String claveIdempotencia, UUID referenciaRescate, UUID ordenInversionId);
 
     /**
      * @param titularId de quien es la cuenta: se compara con la sesion, no se confia en el id que mando el cliente
@@ -54,6 +58,13 @@ public interface LibroDelTitular {
     class SaldoInsuficiente extends RuntimeException {
         public SaldoInsuficiente() {
             super("saldo insuficiente");
+        }
+    }
+
+    /** El libro rechazo devolver mas que lo que queda del capital de esa orden en la custodia (R-BIL-39). */
+    class SobreElCapital extends RuntimeException {
+        public SobreElCapital() {
+            super("supera el capital propio de la orden");
         }
     }
 

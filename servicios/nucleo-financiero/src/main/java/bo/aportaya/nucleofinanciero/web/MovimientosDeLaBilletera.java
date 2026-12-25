@@ -84,7 +84,8 @@ class MovimientosDeLaBilletera {
                         claveIdempotencia.toString(),
                         cuerpo.getCuentaBilleteraId(),
                         MapeoDeBilletera.dinero(cuerpo.getMonto()),
-                        cuerpo.getReferenciaId()),
+                        cuerpo.getReferenciaId(),
+                        Optional.ofNullable(cuerpo.getOrdenInversionId())),
                 ctx);
         var respuesta = new SalidaAcreditacionRescate();
         respuesta.setTransaccionId(salida.transaccionId());

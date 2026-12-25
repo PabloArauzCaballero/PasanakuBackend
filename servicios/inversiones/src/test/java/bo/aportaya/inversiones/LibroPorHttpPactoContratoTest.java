@@ -177,7 +177,7 @@ class LibroPorHttpPactoContratoTest {
                 .isEqualTo(id("retencion"));
         assertThat(libro.debitarInversion(id("retencion"), bob("300.00"), "DEBITAR:o1"))
                 .isEqualTo(id("debito"));
-        assertThat(libro.acreditarRescate(id("cuenta"), bob("300.00"), "ACREDITAR:r1", id("rescate")))
+        assertThat(libro.acreditarRescate(id("cuenta"), bob("300.00"), "ACREDITAR:r1", id("rescate"), id("orden")))
                 .isEqualTo(id("acreditacion"));
         assertThat(libro.retener(id("cuenta"), bob("150.00"), "RETENER:o2", id("orden2")))
                 .isEqualTo(id("retencion2"));
@@ -222,7 +222,7 @@ class LibroPorHttpPactoContratoTest {
         var libro = libro();
         libro.retener(id("cuenta"), bob("300.00"), "RETENER:o1", id("orden"));
         libro.debitarInversion(id("retencion"), bob("300.00"), "DEBITAR:o1");
-        libro.acreditarRescate(id("cuenta"), bob("300.00"), "ACREDITAR:r1", id("rescate"));
+        libro.acreditarRescate(id("cuenta"), bob("300.00"), "ACREDITAR:r1", id("rescate"), id("orden"));
 
         assertThat(vistos)
                 .extracting(Visto::interaccion, Visto::identidad)
