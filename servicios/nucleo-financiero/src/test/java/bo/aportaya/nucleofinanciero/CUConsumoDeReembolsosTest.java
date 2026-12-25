@@ -48,6 +48,7 @@ class CUConsumoDeReembolsosTest extends BaseDeAportes {
                         Reloj.delSistema()),
                 new AsientoRepositorio(),
                 new CuentaContableRepositorio(),
+                (l, m) -> java.util.Optional.ofNullable(MAPEO.get(l + "." + m.name())),
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema());
     }
@@ -152,7 +153,7 @@ class CUConsumoDeReembolsosTest extends BaseDeAportes {
 
     @Test
     @DisplayName(
-            "Limite: reembolsar el aporte entero en dos partes deja el grupo en 0 y la billetera como al inicio; un canal sin billetera se marca y no mueve nada")
+            "Limite: reembolsar el aporte entero en dos partes deja el grupo en 0 y la billetera como al inicio; un canal que no conocemos se marca y no mueve nada")
     void bordes() {
         var a = aporte("1000.00");
         var cobro = cobrado(a, "500.00");
@@ -164,12 +165,55 @@ class CUConsumoDeReembolsosTest extends BaseDeAportes {
         assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("0.00");
 
         var otro = aporte("100.00");
-        var cobroQr = cobrado(otro, "50.00", "BOB", "QR_INTEROPERABLE");
-        var porQr = reembolso(cobroQr, "50.00");
-        var s = reembolsar(porQr);
+        var cobroAjeno = cobrado(otro, "50.00", "BOB", "TRANSFERENCIA_BANCARIA");
+        var ajeno = reembolso(cobroAjeno, "50.00");
+        var s = reembolsar(ajeno);
         assertThat(s.resultado()).isEqualTo(Resultado.CANAL_SIN_BILLETERA);
-        assertThat(marcas(porQr.eventoId())).isEqualTo(1);
+        assertThat(marcas(ajeno.eventoId())).isEqualTo(1);
         assertThat(saldoDelLibro(otro.billetera())).isEqualByComparingTo("100.00");
+    }
+
+    @Test
+    @DisplayName(
+            "Cuota pagada por QR: la plata vuelve al saldo de la persona, D grupos / H usuarios, una vez, y la custodia no se mueve")
+    void laCuotaPorQrVuelveAlSaldo() {
+        var a = aporte("0.00");
+        var cobro = cobrado(a, "500.00", "BOB", "QR_INTEROPERABLE");
+        procesar(cobro);
+        BigDecimal custodia = saldoDelLibro(puente);
+        BigDecimal usuarios = saldoDelMayor(MAPEO.get("SALDO_USUARIOS.BOB"));
+        BigDecimal grupos = saldoDelMayor(MAPEO.get("SALDO_GRUPOS.BOB"));
+        var e = reembolso(cobro, "500.00");
+
+        var primera = reembolsar(e);
+        assertThat(reembolsar(e).resultado()).isEqualTo(Resultado.DUPLICADO);
+
+        assertThat(primera.resultado()).isEqualTo(Resultado.APLICADO);
+        assertThat(saldoDelLibro(a.billetera())).isEqualByComparingTo("500.00");
+        assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("0.00");
+        assertThat(saldoDelLibro(puente)).isEqualByComparingTo(custodia);
+        assertThat(saldoDelMayor(MAPEO.get("SALDO_USUARIOS.BOB")).subtract(usuarios))
+                .isEqualByComparingTo("500.00");
+        assertThat(saldoDelMayor(MAPEO.get("SALDO_GRUPOS.BOB")).subtract(grupos))
+                .isEqualByComparingTo("-500.00");
+        assertThat(contar(
+                        "SELECT count(*) FROM nucleo_financiero.movimiento_contable WHERE asiento_id = ? AND (debe = 500 OR haber = 500)",
+                        primera.asientoId().orElseThrow()))
+                .isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("Cuota por QR que todavia no se aplico: se rechaza sin marcar, y el reintento la devuelve")
+    void porQrAntesQueElCobro() {
+        var a = aporte("0.00");
+        var cobro = cobrado(a, "80.00", "BOB", "QR_INTEROPERABLE");
+        var e = reembolso(cobro, "80.00");
+        assertThat(codigo(org.assertj.core.api.Assertions.catchThrowable(() -> reembolsar(e))))
+                .isEqualTo("AP-CU24-06");
+        assertThat(marcas(e.eventoId())).isZero();
+        procesar(cobro);
+        assertThat(reembolsar(e).resultado()).isEqualTo(Resultado.APLICADO);
+        assertThat(saldoDelLibro(a.billetera())).isEqualByComparingTo("80.00");
     }
 
     @Test
