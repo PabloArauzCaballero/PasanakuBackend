@@ -6,7 +6,7 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
-import { CABECERAS_DE_SEGURIDAD, PLAZO_DEL_GATEWAY_MS, cabecerasParaElGateway } from './seguridad-del-servidor';
+import { CABECERAS_DE_SEGURIDAD, PLAZO_DEL_GATEWAY_MS, cabecerasParaElGateway, guardadoDe } from './seguridad-del-servidor';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -36,7 +36,8 @@ app.use((_req, res, next) => {
  */
 app.use(
   express.static(browserDistFolder, {
-    maxAge: '1y',
+    // La duración sale del nombre del archivo (`guardadoDe`), no es una sola para todos.
+    setHeaders: (res, ruta) => res.setHeader('Cache-Control', guardadoDe(ruta)),
     index: false,
     redirect: false,
   }),

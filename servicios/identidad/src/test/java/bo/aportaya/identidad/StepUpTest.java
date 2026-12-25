@@ -11,7 +11,6 @@ import bo.aportaya.identidad.aplicacion.CU04StepUp;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
-import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -23,7 +22,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Function;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -47,15 +45,12 @@ class StepUpTest {
 
     @BeforeEach
     @org.junit.jupiter.api.Timeout(60) // primer uso de Mockito en final class: la inicializacion agota 5 s
-    @SuppressWarnings("unchecked")
     void armar() {
         emisor = emisorCompartido;
         factor = mock(DesafioDeFactor.class);
         when(factor.emitir(eq(usuario), any())).thenReturn(UUID.randomUUID());
         when(factor.validar(eq(usuario), any(), eq(CODIGO))).thenReturn(true);
-        var datos = mock(Datos.class);
-        when(datos.conContexto(any(), any()))
-                .thenAnswer(i -> ((Function<Object, Object>) i.getArgument(1)).apply(null));
+        var datos = ContextoSinBase.datos();
         var accesos = mock(AccesoRepositorio.class);
         when(accesos.factorActivo(any(), eq(usuario))).thenReturn(Optional.of("TOTP"));
         stepUp = new CU04StepUp(
