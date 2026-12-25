@@ -29,6 +29,7 @@ import { textosTablero } from './textos'
             @switch (k.estado) {
               @case ('valor') {
                 <ap-tarjeta-kpi [etiqueta]="k.nombre" [valor]="k.moneda ? k.valor! : k.texto!" [moneda]="k.moneda" [variacion]="k.variacion" [icono]="icono()" />
+                @if (k.diferencia; as d) { <p class="diferencia"><ap-chip-estado [tono]="TONO[d]">{{ t.diferencia[d].titulo }}</ap-chip-estado> {{ t.diferencia[d].explicacion }}</p> }
                 @if (k.casos !== undefined) { <p class="casos">{{ t.casos(k.casos) }}</p> }
                 @if (k.corregido) { <p class="casos">{{ t.corregido }}</p> }
                 @if (k.evolucion?.haceUnAnio) { <p class="casos">{{ t.haceUnAnio(k.evolucion!.haceUnAnio!) }}</p> }
@@ -68,6 +69,7 @@ import { textosTablero } from './textos'
     .lista { display: inline-flex; align-items: center; min-height: var(--area-tactil); color: var(--text); font-weight: 600; }
     .lista:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
     ap-grafico-de-evolucion { margin-top: var(--s2); }
+    .diferencia { margin: var(--s2) 0 0; color: var(--text-2); font-size: .85em; }
     .casos { margin-top: var(--s1); font-size: .85em; }
   `,
 })
@@ -77,6 +79,7 @@ export class GrupoDeIndicadores {
   readonly tarjetas = input.required<readonly Tarjeta[]>()
   private readonly sesion = inject(Sesion)
   protected readonly seDibuja = seDibuja
+  protected readonly TONO = { falta: 'error', sobra: 'aviso', cuadra: 'ok' } as const
   protected readonly icono = computed(() => ICONO_DE_GRUPO[this.nombre()] ?? 'grafico')
 
   /** Solo si esta sesión puede abrirla: ver el número no da permiso para ver el detalle. */

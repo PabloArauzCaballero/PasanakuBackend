@@ -67,6 +67,14 @@ describe('tarjetas · null no es cero', () => {
     expect(t!.variacion).toBe('12,5 % más que el período anterior')
   })
 
+  it('límite: lo que tiene que dar cero dice si falta, si sobra o si cuadra; los demás importes, nada', () => {
+    const que = (codigo: string, valor: string) => tarjetas(salida(indicador(codigo, { valor })), [{ codigo, nombre: codigo, grupo: 'g' }])[0]!.diferencia
+    expect(que('DIFERENCIA_DE_CUSTODIA', '-0.0100')).toBe('falta')
+    expect(que('DIFERENCIA_DE_CUSTODIA', '100.0000')).toBe('sobra')
+    expect(que('DIFERENCIA_CON_LO_EN_CAMINO', '0.0000')).toBe('cuadra')
+    expect(que('SALDO_CARGADO', '-100.0000')).toBeUndefined()
+  })
+
   it('límite: un código que no llegó se muestra «sin datos», nunca como cero', () => {
     const [t] = tarjetas(salida(), ESPERADOS_FINANCIERO.filter((e) => e.codigo === 'SALDO_CARGADO'))
     expect(t).toMatchObject({ codigo: 'SALDO_CARGADO', estado: 'sinDatos' })

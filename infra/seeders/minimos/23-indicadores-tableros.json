@@ -513,7 +513,40 @@
           "familia": "FINANZAS",
           "dueno_familia": "Tesorería",
           "sentido_meta": "MAYOR_ES_MEJOR",
-          "formula": "Lo que hay en custodia y por liquidar (1.1.01 y 1.1.02) sobre todo lo ajeno al cierre: personas, grupos, fondo de garantía, saldos sin identificar y negocios (2.1.01 a 2.1.04 y 2.3.02). En veces: 1 es que hay exactamente lo que se debe",
+          "formula": "Lo que ya está en custodia (1.1.01) sobre todo lo ajeno al cierre: personas, grupos, fondo de garantía, saldos sin identificar y negocios (2.1.01 a 2.1.04 y 2.3.02). En veces: 1 es que hay exactamente lo que se debe",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "COBERTURA_CON_LO_EN_CAMINO",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "Lo que ya está en custodia más lo cobrado que va en camino (1.1.01 y 1.1.02) sobre todo lo ajeno al cierre: personas, grupos, fondo de garantía, saldos sin identificar y negocios (2.1.01 a 2.1.04 y 2.3.02). En veces: 1 es que hay exactamente lo que se debe",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "DIFERENCIA_DE_CUSTODIA",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "Lo que ya está en custodia (1.1.01) menos todo lo ajeno al cierre: personas, grupos, fondo de garantía, saldos sin identificar y negocios (2.1.01 a 2.1.04 y 2.3.02). Negativo falta; positivo sobra y hay que explicarlo, porque puede tapar un faltante",
+          "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
+          "minimo_casos": 5,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
+          "codigo": "DIFERENCIA_CON_LO_EN_CAMINO",
+          "version": "v1",
+          "familia": "FINANZAS",
+          "dueno_familia": "Tesorería",
+          "sentido_meta": "MAYOR_ES_MEJOR",
+          "formula": "Lo que ya está en custodia más lo que va en camino (1.1.01 y 1.1.02) menos todo lo ajeno al cierre: personas, grupos, fondo de garantía, saldos sin identificar y negocios (2.1.01 a 2.1.04 y 2.3.02). Negativo falta; positivo sobra y hay que explicarlo, porque puede tapar un faltante",
           "fuente": "nucleo-financiero · nucleo_financiero.asiento_contable + movimiento_contable",
           "minimo_casos": 5,
           "vigente_desde": "2025-01-01T00:00:00-04:00"

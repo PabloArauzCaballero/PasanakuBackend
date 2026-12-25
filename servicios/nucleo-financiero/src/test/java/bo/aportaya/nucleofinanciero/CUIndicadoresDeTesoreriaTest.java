@@ -165,8 +165,22 @@ class CUIndicadoresDeTesoreriaTest extends BaseDeAportes {
 
         asiento("1890-02-05", "1.1.02", "2.1.03", "500.00", null);
         assertThat(cobertura("1890-02-05"))
-                .as("lo cobrado que va en camino respalda: 1500 de 1800")
+                .as("con lo ya en custodia: 1000 de 1800")
+                .isEqualByComparingTo("0.5556");
+        assertThat(valor(calcular("1890-02-05"), "COBERTURA_CON_LO_EN_CAMINO"))
+                .as("contando lo que está en camino: 1500 de 1800")
                 .isEqualByComparingTo("0.8333");
+        assertThat(valor(calcular("1890-02-05"), "DIFERENCIA_DE_CUSTODIA")).isEqualByComparingTo("-800.00");
+        assertThat(valor(calcular("1890-02-05"), "DIFERENCIA_CON_LO_EN_CAMINO")).isEqualByComparingTo("-300.00");
+        assertThat(valor(calcular("1890-02-02"), "DIFERENCIA_DE_CUSTODIA"))
+                .as("cuadra: es un cero de verdad")
+                .isEqualByComparingTo("0");
+
+        // El caso de R2: el fondo cubrio y despues pago quien debia. Entra plata y nadie pasa a ser acreedor.
+        asiento("1890-02-07", "1.1.01", "5.9.99", "900.00", null);
+        assertThat(valor(calcular("1890-02-07"), "DIFERENCIA_DE_CUSTODIA"))
+                .as("lo que sobra tambien se ve")
+                .isEqualByComparingTo("100.00");
         assertThat(valor(calcular("1890-02-05"), "DINERO_POR_LIQUIDAR")).isEqualByComparingTo("500.00");
         assertThat(valor(calcular("1890-02-05"), "DINERO_EN_CUSTODIA")).isEqualByComparingTo("1000.00");
     }
@@ -231,8 +245,11 @@ class CUIndicadoresDeTesoreriaTest extends BaseDeAportes {
                         "DINERO_POR_LIQUIDAR",
                         "DINERO_DE_NEGOCIOS",
                         "ENTREGADO_A_PARTICIPANTES",
-                        "COBERTURA_DE_CUSTODIA")
-                .hasSize(11);
+                        "DIFERENCIA_DE_CUSTODIA",
+                        "DIFERENCIA_CON_LO_EN_CAMINO",
+                        "COBERTURA_DE_CUSTODIA",
+                        "COBERTURA_CON_LO_EN_CAMINO")
+                .hasSize(16);
     }
 
     /** El asiento de CU-23 (o su contra-asiento): del grupo salen 500, 430 a quien le toca, 50 al fondo y 20 de otra deduccion. */

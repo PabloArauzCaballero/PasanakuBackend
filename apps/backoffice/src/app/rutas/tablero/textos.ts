@@ -64,6 +64,11 @@ export const textosTablero = {
       SIN_HISTORIA: 'Es una foto del momento y no se tomó al cerrar el período. No se puede reconstruir.',
     },
     corregido: 'Corregido después de publicarse.',
+    diferencia: {
+      falta: { titulo: 'Falta plata', explicacion: 'No alcanza para cubrir lo que se debe.' },
+      sobra: { titulo: 'Sobra plata', explicacion: 'Hay que explicarla: puede tapar un faltante del mismo tamaño.' },
+      cuadra: { titulo: 'Cuadra', explicacion: 'Hay exactamente lo que se debe.' },
+    },
     suprimido: 'Oculto por privacidad',
     ocultoPor: {
       POCAS_PERSONAS: (minimo?: number) =>

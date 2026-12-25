@@ -43,7 +43,11 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
      */
     private static final String[] AJENO = {"2.1.01", "2.1.02", "2.1.03", "2.1.04", NEGOCIOS};
 
-    private static final String[] RESPALDO = {CUSTODIA, POR_LIQUIDAR};
+    /**
+     * Falta que Contabilidad diga si lo que va en camino respalda. Mientras tanto se dan las dos cuentas, cada una con su
+     * nombre, y ninguna supone la respuesta.
+     */
+    private static final String[] CON_LO_EN_CAMINO = {CUSTODIA, POR_LIQUIDAR};
 
     private final SaldosDelMayorRepositorio saldos;
     private final Reloj reloj;
@@ -63,8 +67,23 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
             calculados.add(saldo(dsl, periodo, moneda, "DINERO_POR_LIQUIDAR", "Dinero por liquidar", POR_LIQUIDAR));
             calculados.add(saldo(dsl, periodo, moneda, "DINERO_DE_NEGOCIOS", "Dinero de negocios", NEGOCIOS));
             calculados.add(entregado(dsl, periodo, moneda));
+            calculados.add(diferencia(
+                    dsl, periodo, moneda, "DIFERENCIA_DE_CUSTODIA", "Diferencia con lo ya en custodia", CUSTODIA));
+            calculados.add(diferencia(
+                    dsl,
+                    periodo,
+                    moneda,
+                    "DIFERENCIA_CON_LO_EN_CAMINO",
+                    "Diferencia contando lo que está en camino",
+                    CON_LO_EN_CAMINO));
         }
-        calculados.add(cobertura(dsl, periodo));
+        calculados.add(cobertura(dsl, periodo, "COBERTURA_DE_CUSTODIA", "Cobertura con lo ya en custodia", CUSTODIA));
+        calculados.add(cobertura(
+                dsl,
+                periodo,
+                "COBERTURA_CON_LO_EN_CAMINO",
+                "Cobertura contando lo que está en camino",
+                CON_LO_EN_CAMINO));
         calculados.add(retirosPendientes(dsl, cierre));
         calculados.add(new Calculado(
                 Indicador.publicar(
@@ -99,26 +118,44 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
                 .soloParaElLibro();
     }
 
-    /** En veces: 1 es que hay exactamente lo que se debe. Con deuda en mas de una moneda no hay un solo numero honesto. */
-    private Calculado cobertura(DSLContext dsl, PeriodoDeTablero periodo) {
-        var definicion = new Definicion("COBERTURA_DE_CUSTODIA", Unidad.RAZON, 0, false);
+    /**
+     * En veces: 1 es que hay exactamente lo que se debe. Con deuda en mas de una moneda no hay un solo numero honesto: ahi queda
+     * la diferencia, que si va por moneda.
+     */
+    private Calculado cobertura(
+            DSLContext dsl, PeriodoDeTablero periodo, String codigo, String nombre, String... respaldo) {
+        var definicion = new Definicion(codigo, Unidad.RAZON, 0, false);
         LocalDate cierre = periodo.rango().fin();
         List<Moneda> conDeuda = Arrays.stream(Moneda.values())
                 .filter(m -> !saldos.al(dsl, cierre, m, AJENO).monto().esCero())
                 .toList();
         if (conDeuda.size() != 1) {
             Motivo motivo = conDeuda.isEmpty() ? Motivo.SIN_DATOS : Motivo.NO_IMPLEMENTADO;
-            return Calculado.reconstruible(Indicador.sinValor(definicion, motivo), "Cobertura de custodia");
+            return Calculado.reconstruible(Indicador.sinValor(definicion, motivo), nombre);
         }
         Moneda moneda = conDeuda.getFirst();
         Saldo deuda = saldos.al(dsl, cierre, moneda, AJENO);
-        BigDecimal respaldo = saldos.al(dsl, cierre, moneda, RESPALDO).monto().monto();
+        BigDecimal hay = saldos.al(dsl, cierre, moneda, respaldo).monto().monto();
         return Calculado.reconstruible(
                         Indicador.publicar(
-                                definicion,
-                                new Medicion(respaldo, deuda.monto().monto(), null, deuda.asientos()),
+                                definicion, new Medicion(hay, deuda.monto().monto(), null, deuda.asientos()), null),
+                        nombre)
+                .soloParaElLibro();
+    }
+
+    /** Lo que hay menos lo que se debe. Lo que sobra tampoco esta bien: puede tapar un faltante del mismo tamaño. */
+    private Calculado diferencia(
+            DSLContext dsl, PeriodoDeTablero periodo, Moneda moneda, String codigo, String nombre, String... respaldo) {
+        LocalDate cierre = periodo.rango().fin();
+        Saldo hay = saldos.al(dsl, cierre, moneda, respaldo);
+        Saldo deuda = saldos.al(dsl, cierre, moneda, AJENO);
+        return Calculado.reconstruible(
+                        Indicador.publicar(
+                                new Definicion(codigo, Unidad.DINERO, 0, false),
+                                Medicion.de(
+                                        hay.monto().menos(deuda.monto()), Math.max(hay.asientos(), deuda.asientos())),
                                 null),
-                        "Cobertura de custodia")
+                        nombre)
                 .soloParaElLibro();
     }
 

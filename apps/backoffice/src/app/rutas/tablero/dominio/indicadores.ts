@@ -61,12 +61,20 @@ export type Tarjeta = {
   evolucion?: Evolucion
   /** El dueño recalculó el período después de publicarlo. */
   corregido?: boolean
+  diferencia?: 'falta' | 'sobra' | 'cuadra'
 }
 
 export type MotivoOculto = `${NonNullable<IndicadorPublicado['motivoOculto']>}`
 export type MotivoSinValor = NonNullable<SalidaTablero['sinValor']>[number]['motivo']
 
 const MONEDAS = new Set(['BOB', 'USD'])
+const TIENEN_QUE_DAR_CERO = new Set(['DIFERENCIA_DE_CUSTODIA', 'DIFERENCIA_CON_LO_EN_CAMINO'])
+
+/** Que sobre tampoco está bien: por eso las dos se marcan. Se mira el texto, sin pasar por `number`. */
+function diferencia(i: IndicadorPublicado): Tarjeta['diferencia'] {
+  if (!TIENEN_QUE_DAR_CERO.has(i.codigo)) return undefined
+  return !/[1-9]/.test(i.valor!) ? 'cuadra' : i.valor!.startsWith('-') ? 'falta' : 'sobra'
+}
 
 export function tarjetas(salida: SalidaTablero | undefined, esperados: readonly Esperado[]): Tarjeta[] {
   const motivos = new Map((salida?.sinValor ?? []).map((s) => [s.codigo, s]))
@@ -106,6 +114,7 @@ function tarjeta(i: IndicadorPublicado, e: Esperado, periodo: string): Tarjeta {
     casos: i.casos,
     evolucion: evolucion(i, periodo),
     corregido: i.corregido || undefined,
+    diferencia: diferencia(i),
   }
 }
 
