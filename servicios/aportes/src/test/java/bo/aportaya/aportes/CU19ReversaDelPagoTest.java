@@ -68,7 +68,6 @@ class CU19ReversaDelPagoTest extends BaseDeReversaDeAporte {
                 .isEqualByComparingTo(pagosVigentes(c.obligacion()));
         assertThat(eventos("aportes.aporte_revertido", c.obligacion())).isEqualTo(1);
         for (UUID reembolso : cerrados) {
-            // Quien lo mire ve por que se cerro.
             assertThat(contar(
                             "SELECT count(*)::int FROM aportes.historial_estado_reembolso WHERE reembolso_id = ? AND estado_nuevo = 'RECHAZADO' AND motivo IN ('Atendido por el reverso de la cuota', 'Esa plata ya se devolvio por otra via')",
                             reembolso))
@@ -93,7 +92,6 @@ class CU19ReversaDelPagoTest extends BaseDeReversaDeAporte {
         quedoDevueltaUnaVez(c, uno, otro);
         assertThat(eventos(AVISO, uno)).isEqualTo(1);
         assertThat(eventos(AVISO, otro)).isEqualTo(1);
-        // El aviso va a quien pago, no a quien pidio el reembolso.
         assertThat(contar(
                         "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = ? AND agregado_id = ? AND payload->>'usuarioId' = ?",
                         AVISO,
@@ -175,7 +173,6 @@ class CU19ReversaDelPagoTest extends BaseDeReversaDeAporte {
         assertThat(estadoDelPago(segundo)).isEqualTo("ACREDITADO");
         assertThat(estadoDelReembolso(delSegundo)).isEqualTo("SOLICITADO");
         assertThat(pagadoDe(cuota.id())).isEqualByComparingTo("250.00");
-        // El mismo pago en otro aviso: ya no esta en pie, y no se toca el que queda.
         assertThat(revertir(reversoDelPago(primero, cuota.id(), "250.00")).resultado())
                 .isEqualTo(Resultado.SIN_PAGO_QUE_COINCIDA);
         assertThat(estadoDelPago(segundo)).isEqualTo("ACREDITADO");
@@ -223,12 +220,78 @@ class CU19ReversaDelPagoTest extends BaseDeReversaDeAporte {
                                 r.monto(),
                                 r.pagoId()))
                         .resultado())
-                .isEqualTo(Resultado.OBLIGACION_INEXISTENTE);
+                .isEqualTo(Resultado.REEMBOLSO_DESHECHO);
 
         assertThat(estadoDelReembolso(reembolso)).isEqualTo("RECHAZADO");
         assertThat(estadoDe(c.obligacion())).isEqualTo("PAGADO");
         assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("500.00");
         aprobar(pedir(c, "500.00"));
         assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("0.00");
+    }
+
+    @Test
+    @DisplayName(
+            "fuera de orden · se reversaron el reembolso y despues el pago, y los avisos llegan al reves: sin caso falso para operaciones")
+    void losDosReversosAlReves() {
+        Caso c = pagado("500.00", 10);
+        UUID reembolso = pedir(c, "500.00");
+        aprobar(reembolso);
+        revertir(reversoDelPago(c.pago(), c.obligacion(), "500.00"));
+        var delReembolso = reverso(reembolso, "500.00");
+
+        assertThat(revertir(delReembolso).resultado()).isEqualTo(Resultado.REEMBOLSO_DESHECHO);
+
+        quedoDevueltaUnaVez(c, reembolso);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad = 'transaccion_reversada' AND entidad_id = ?",
+                        delReembolso.transaccionOriginalId()))
+                .isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · el reverso de un reverso, de un libro de antes: la cuota no cambia y queda una fila para operaciones")
+    void reversoDeUnReverso() {
+        Caso c = pagado("500.00", 10);
+        var r = reversoDelPago(c.pago(), c.obligacion(), "500.00");
+        revertir(r);
+        var deshecho = new TransaccionReversada(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                "AJUSTE",
+                r.transaccionOriginalId(),
+                bob("500.00"),
+                java.util.Optional.empty());
+
+        assertThat(revertir(deshecho).resultado()).isEqualTo(Resultado.REVERSO_DE_UN_REVERSO);
+
+        quedoDevueltaUnaVez(c);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad = 'transaccion_reversada' AND entidad_id = ? AND valor_nuevo->>'resultado' = 'REVERSO_DE_UN_REVERSO'",
+                        deshecho.transaccionOriginalId()))
+                .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · quien aprobo un reembolso que cerro la reversa y lo reintenta no vuelve a ver que se ejecuto")
+    void quienAproboYReintenta() {
+        Caso c = pagado("500.00", 10);
+        UUID reembolso = pedir(c, "200.00");
+        var aprueba = contextoDe(fixtura.usuario());
+        transaccion.execute(t -> reembolsoCU.aprobar(reembolso, aprueba));
+        assertThat(transaccion
+                        .execute(t -> reembolsoCU.aprobar(reembolso, aprueba))
+                        .estado())
+                .isEqualTo("EJECUTADO");
+        revertir(reversoDelPago(c.pago(), c.obligacion(), "500.00"));
+
+        assertThat(catchThrowableOfType(
+                                ErrorDeNegocio.class,
+                                () -> transaccion.execute(t -> reembolsoCU.aprobar(reembolso, aprueba)))
+                        .codigo()
+                        .toString())
+                .isEqualTo("AP-CU19-01");
     }
 }

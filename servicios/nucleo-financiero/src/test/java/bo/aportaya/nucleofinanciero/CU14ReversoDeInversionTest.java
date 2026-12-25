@@ -35,14 +35,18 @@ class CU14ReversoDeInversionTest extends BaseDeRescatesReales {
                 .get(0, UUID.class);
     }
 
-    private String solicitar(UUID original) throws Exception {
-        var r = hacer(
+    private Http pedir(UUID original) throws Exception {
+        return hacer(
                 fixtura.usuario(),
                 post("/billetera/reversos"),
                 """
                 {"transaccionOriginalId":"%s","tipo":"ERROR_OPERATIVO","motivo":"Se registro por error, se deshace a pedido"}"""
                         .formatted(original),
                 "REVERSO_AUTORIZAR");
+    }
+
+    private String solicitar(UUID original) throws Exception {
+        var r = pedir(original);
         assertThat(r.estado()).as(r.crudo()).isEqualTo(201);
         return r.json().path("solicitudId").asText();
     }
@@ -145,7 +149,7 @@ class CU14ReversoDeInversionTest extends BaseDeRescatesReales {
 
     @Test
     @DisplayName(
-            "rechaza · reversar el reverso de un rescate no paga de nuevo si ese capital ya se volvió a rescatar (AP-CU14-07)")
+            "rechaza · reversar el reverso de un rescate no paga de nuevo ese capital, que ya se volvió a rescatar (R-BIL-53)")
     void reversoDelReverso() throws Exception {
         rescatar(billetera, "1000.00", ordenDePersona);
         UUID primero = rescate(ordenDePersona);
@@ -157,7 +161,7 @@ class CU14ReversoDeInversionTest extends BaseDeRescatesReales {
                         primero)
                 .get(0, UUID.class);
 
-        assertThat(reversar(reverso).codigo()).isEqualTo("AP-CU14-07");
+        assertThat(pedir(reverso).codigo()).isEqualTo("AP-CU14-01");
         assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
     }
 
