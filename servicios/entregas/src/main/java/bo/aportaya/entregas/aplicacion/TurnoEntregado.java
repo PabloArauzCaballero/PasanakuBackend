@@ -13,7 +13,8 @@ import org.jooq.DSLContext;
  * cobrado y el periodo liquidado (pacto {@code entregas-grupos-turno-entregado.json}).
  *
  * <p>Va aparte de {@code entregas.desembolso_acreditado} a proposito: aquel lleva el asiento que escribe el mayor, y completar
- * lo ya pasado ({@link CompletarTurnosEntregados}) repitiendolo podria asentar dos veces. Este no lleva importes ni personas.
+ * lo ya pasado ({@link CompletarTurnosEntregados}) repitiendolo podria asentar dos veces. Este no lleva importes;
+ * de la persona, solo su participante: con el, {@code grupos} no le anuncia ademas la devolucion a quien ya cobro.
  */
 final class TurnoEntregado {
 
@@ -33,6 +34,7 @@ final class TurnoEntregado {
                                 "grupoId", entrega.grupoId().toString(),
                                 "periodoId", entrega.periodoId().toString(),
                                 "turnoId", entrega.turnoId().toString(),
+                                "participanteId", entrega.participanteId().toString(),
                                 "entregadoEn", entregadoEn.toString()),
                         correlacion));
     }

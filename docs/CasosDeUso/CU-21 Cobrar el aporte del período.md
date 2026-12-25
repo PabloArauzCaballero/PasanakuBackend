@@ -458,6 +458,10 @@ Entonces la cuota queda en lo que pagó, y esa plata sigue contando en el recaud
 Dado un retiro que se procesa antes que la apertura del período
 Cuando llega la apertura con esa persona adentro
 Entonces su cuota nace anulada y las demás no
+
+Dada una cuota de Bs 500 con Bs 200 pagados
+Cuando otro servicio pregunta cuánto le falta aportar a esa persona
+Entonces la respuesta es Bs 300, y no figura como deuda vencida
 ```
 
 ## Ver también

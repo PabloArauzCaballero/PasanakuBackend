@@ -195,19 +195,6 @@ public class ConsultasRepositorio {
                 fila.get("cupos_libres", Integer.class)));
     }
 
-    /** Si ya cobro su turno. Cambia de que lado queda al retirarse. */
-    public boolean yaCobroSuTurno(DSLContext dsl, UUID participanteId) {
-        var fila = dsl.fetchOne(
-                """
-                SELECT COUNT(*)::int AS cobrados
-                  FROM grupos.turno t
-                  JOIN grupos.cupo c ON c.id = t.cupo_id
-                 WHERE c.participante_id = ? AND t.estado = 'COBRADO'
-                """,
-                participanteId);
-        return fila != null && fila.get("cobrados", Integer.class) > 0;
-    }
-
     /** Si ese usuario ya esta en el grupo. Invitar a quien ya entro es ruido. */
     public boolean yaEsParticipante(DSLContext dsl, UUID grupoId, UUID usuarioId) {
         return dsl.fetchExists(org.jooq

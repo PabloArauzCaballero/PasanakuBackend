@@ -186,11 +186,28 @@ public class CalendarioDelGrupoRepositorio {
      * @return los grupos cuyo ciclo cerro esta vuelta
      */
     public List<CicloCerrado> cerrarLosCiclosTerminados(DSLContext dsl) {
+        // Toma SOLO los que terminaron: tomarlos a todos frenaba a cualquier grupo en curso mientras dura la vuelta. La
+        // segunda
+        // sentencia vuelve a mirar los periodos con las filas ya tomadas.
+        UUID[] terminados = dsl.fetch(
+                        """
+                        SELECT g.id FROM grupos.grupo g
+                         WHERE g.estado IN ('CONFORMADO', 'ACTIVO', 'EN_CURSO')
+                           AND EXISTS (SELECT 1 FROM grupos.periodo u
+                                        WHERE u.grupo_id = g.id AND u.numero = g.num_periodos
+                                          AND u.estado IN ('CERRADO', 'LIQUIDADO'))
+                           AND NOT EXISTS (SELECT 1 FROM grupos.periodo v
+                                            WHERE v.grupo_id = g.id
+                                              AND v.estado NOT IN ('CERRADO', 'LIQUIDADO', 'CANCELADO'))
+                         ORDER BY g.id FOR UPDATE OF g
+                        """)
+                .map(f -> f.get(0, UUID.class))
+                .toArray(UUID[]::new);
         return dsl.fetch(
                         """
                         UPDATE grupos.grupo g SET estado = 'FINALIZADO'
                           FROM (SELECT id, estado FROM grupos.grupo
-                                 WHERE estado IN ('CONFORMADO', 'ACTIVO', 'EN_CURSO') FOR UPDATE) antes
+                                 WHERE id = ANY (?::uuid[])) antes
                          WHERE g.id = antes.id AND g.estado IN ('CONFORMADO', 'ACTIVO', 'EN_CURSO')
                            AND EXISTS (SELECT 1 FROM grupos.periodo u
                                         WHERE u.grupo_id = g.id AND u.numero = g.num_periodos
@@ -199,7 +216,8 @@ public class CalendarioDelGrupoRepositorio {
                                             WHERE v.grupo_id = g.id
                                               AND v.estado NOT IN ('CERRADO', 'LIQUIDADO', 'CANCELADO'))
                         RETURNING g.id, antes.estado
-                        """)
+                        """,
+                        (Object) terminados)
                 .map(f -> new CicloCerrado(f.get(0, UUID.class), f.get(1, String.class)));
     }
 

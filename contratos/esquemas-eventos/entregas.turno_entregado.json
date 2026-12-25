@@ -13,6 +13,9 @@
     "grupoId": {
       "type": "string"
     },
+    "participanteId": {
+      "type": "string"
+    },
     "periodoId": {
       "type": "string"
     },
@@ -24,6 +27,7 @@
     "entregaId",
     "entregadoEn",
     "grupoId",
+    "participanteId",
     "periodoId",
     "turnoId"
   ],

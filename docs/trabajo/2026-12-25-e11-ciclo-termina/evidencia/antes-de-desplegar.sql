@@ -50,3 +50,16 @@ SELECT o.participante_id, o.grupo_id, count(*) AS cuotas_vivas, count(*) FILTER 
   FROM aportes.obligacion_aporte o JOIN grupos.participante p ON p.id = o.participante_id
  WHERE p.estado = 'RETIRADO' AND o.tipo = 'APORTE_PERIODICO' AND o.estado NOT IN ('PAGADO', 'ANULADO')
    AND o.fecha_vencimiento > p.fecha_salida::date GROUP BY 1, 2 ORDER BY 2, 1;
+
+-- 9. Turnos YA ENTREGADOS cuyo dueño después se fue: el cierre los daría por «sin dueño» (turno ANULADO, período CERRADO)
+-- hasta que llegue el aviso del completado. Si da filas, desplegar con el cierre detenido (ver «Para desplegar»).
+SELECT t.id AS turno_id, t.grupo_id, t.periodo_id
+  FROM grupos.turno t JOIN grupos.cupo c ON c.id = t.cupo_id JOIN entregas.entrega_fondo e ON e.turno_id = t.id
+ WHERE e.estado = 'ENTREGADA' AND t.estado <> 'COBRADO' AND c.estado = 'LIBRE' ORDER BY 2, 1;
+
+-- 10. Entregas SIN TERMINAR a nombre de quien ya no es dueño del turno: el código nuevo no las ordena. Las que tengan una
+-- orden viva hay que mirarlas antes de que el banco las confirme.
+SELECT e.id AS entrega_id, e.grupo_id, e.estado, o.id AS orden_id, o.estado AS estado_de_la_orden
+  FROM entregas.entrega_fondo e JOIN grupos.participante p ON p.id = e.beneficiario_participante_id
+  LEFT JOIN entregas.orden_desembolso o ON o.entrega_id = e.id
+ WHERE e.estado <> 'ENTREGADA' AND p.estado IN ('RETIRADO', 'EXPULSADO', 'REEMPLAZADO') ORDER BY 2, 1;
