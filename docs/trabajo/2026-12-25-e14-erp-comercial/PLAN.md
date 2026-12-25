@@ -49,7 +49,7 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S2.M4 | Impedir que quien crea una orden la apruebe | Mismo usuario → 422 | `--tests '*CU102*'` → verde | HECHO |
 | H2.S2.M5 | Listar y buscar proveedores con paginación | Página con cursor; sin permiso → 403 | `:servicios:erp:webTest` → verde | TODO |
 | H2.S2.M6 | Guardar el número de operación bancaria del pago | Pago sin comprobante → 422; comprobante repetido con otra clave → rechazo | `--tests '*CU103*'` → verde | HECHO |
-| H2.S2.M7 | Anular una factura con un documento de anulación | Factura con pagos → rechazo; sin pagos → anulada, sin editar la original | mismo comando → verde | TODO |
+| H2.S2.M7 | Anular una factura con un documento de anulación | Factura con pagos → rechazo; sin pagos → anulada, sin editar la original | mismo comando → verde | HECHO |
 | H2.S2.M11 | Comparar normalizados el número de factura, el documento del proveedor y el comprobante | Mismo número escrito distinto → rechazo por la base | mismo comando → verde | TODO |
 | H2.S2.M12 | Pedir una firma extra por encima del tope configurable | Sin tope cargado → siempre se pide | mismo comando → verde | TODO |
 | H2.S2.M13 | Cerrar el mes en tres pasos: dejar de recibir asientos, leer los totales y sellarlos | Asiento durante el cierre → rechazado, y lo sellado coincide con el libro | `--tests '*CU100*'` → verde | HECHO |
@@ -57,8 +57,10 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S2.M15 | Bloquear lo que no dice quién lo cargó hasta que otra persona lo reconfirme | Factura, orden o proveedor de antes → no se aprueba ni se paga; reconfirmado, sí, y no por quien reconfirmó | `--tests '*CU102ReconfirmarAutor*'` → verde | HECHO |
 | H2.S2.M16 | Cargar y aprobar una factura cuyo mes ya cerró, con su fecha original, en el primer mes abierto | Lo sellado no cambia; sin mes abierto → 422 | mismo comando → verde | HECHO |
 | H2.S2.M17 | Retomar un pago o un cobro que se cortó a la mitad | El reintento no duplica y la pantalla dice «no sabemos si se registró» | prueba de corte → verde; espera #977 en `dev` | TODO |
-| H2.S2.M9 | Anular un pago con un documento de anulación | Dos anulaciones simultáneas → entra una; la factura recupera su saldo | mismo comando → verde | TODO |
-| H2.S2.M10 | Volver a cargar una factura anulada con el mismo número | Con la anterior vigente → rechazo; anulada → corrección | mismo comando → verde | TODO |
+| H2.S2.M18 | Anular una cuenta por cobrar mal abierta | Con cobros → rechazo; confirmada por otra persona → no se cobra más | `--tests '*CU210*'` → verde | HECHO |
+| H2.S2.M19 | Comparar el fin del mes con el reloj de la base, no con la fecha que escribe el servicio | Sellar con una fecha futura → rechazo | `--tests '*CU100*'` → verde | TODO |
+| H2.S2.M9 | Anular un pago con un documento de anulación | Dos anulaciones simultáneas → entra una; la factura recupera su saldo | mismo comando → verde | HECHO |
+| H2.S2.M10 | Volver a cargar una factura anulada con el mismo número | Con la anterior vigente → rechazo; anulada → corrección | mismo comando → verde | HECHO |
 | H2.S2.M8 | Enlazar documento y asiento en los dos sentidos | El mismo aviso dos veces deja un enlace | prueba del consumidor → verde | HECHO |
 
 ### H2.S3 — Pantallas
@@ -71,6 +73,7 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S3.M3 | Nueva orden de compra | Se elige el proveedor por nombre | prueba de la pantalla → verde | TODO |
 | H2.S3.M4 | Registrar factura desde una orden | Muestra cuánto queda de la orden | prueba de la pantalla → verde | TODO |
 | H2.S3.M5 | Ficha de la factura con su asiento | Muestra «Todavía sin asiento» o el enlace al asiento | prueba de la pantalla → verde | TODO |
+| H2.S3.M6 | Pedir y confirmar una anulación desde la pantalla | Factura, pago y cuenta por cobrar; la cola dice qué espera a otra persona | prueba de la pantalla → verde | TODO |
 
 ### H2.S4 — Cierre
 **CA:** el recorrido completo cuadra. **DoD:** REPORTE con la regla 91.6. **Estado:** TODO

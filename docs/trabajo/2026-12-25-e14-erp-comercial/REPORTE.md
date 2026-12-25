@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 14 / 27 — 51,9 %.**
+> **AVANCE: 18 / 30 — 60,0 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -22,6 +22,7 @@
 | H2.S2.M13 | El mes deja de recibir asientos antes de sellar sus totales, y se cierra después de su último día (R-CTB-17) | mismo comando | PASS **contra un doble del libro**, misma evidencia |
 | H2.S2.M15 | Lo que no dice quién lo cargó se bloquea hasta que otra persona responda por ello, con su pantalla | `:servicios:erp:integrationTest` y vitest | PASS: [autor-conocido.txt](./evidencia/autor-conocido.txt) |
 | H2.S2.M16 | La factura de un mes cerrado se carga y se aprueba en el primer mes abierto, con su fecha original | mismo comando | PASS **contra un doble del libro**, misma evidencia |
+| H2.S2.M7, M9, M10 y M18 | Una factura, un pago o una cuenta por cobrar se anula entre dos personas, sin borrar; una factura anulada se vuelve a cargar como corrección (CU-210, R-CTB-18) | `:servicios:erp:integrationTest` | PASS en el servidor: [anulaciones.txt](./evidencia/anulaciones.txt). Sin pantalla todavía |
 
 ## A medias
 ninguna
@@ -29,13 +30,13 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Resto de H2.S2, H2.S3 y H2.S4 (13 microtareas) | TODO | H2.S2: nada, se sigue programando. H2.S3: el menú, de E5, y que entre el PR del libro de E11. H2.S4: el motor de E15 |
+| Resto de H2.S2, H2.S3 y H2.S4 (12 microtareas) | TODO | H2.S2: nada, se sigue programando. H2.S3: el menú, de E5, y que entre el PR del libro de E11. H2.S4: el motor de E15 |
 | Entregas 2 a 7 | Sin descomponer: no cuentan en el total | Terminar la entrega 1 y las respuestas del usuario |
 
 ## Evidencia
 PR: [#1013](https://github.com/PabloArauzCaballero/PasanakuBackend/pull/1013), con los tres controles de compra. Depende de #989.
 Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
-- Rama `claude/e14-erp-comercial-20261225-h3`, commit `6e7f08fda`, sin PR todavía.
+- Rama `claude/e14-erp-comercial-20261225-h3`, commit `e789eed2b`, sin PR todavía.
 - Artifact de capturas: ninguno todavía. Se sacaron 36 (tres anchos y dos temas) y se miraron las representativas; se publican con el CI del PR
 
 ## No cubierto
@@ -57,6 +58,9 @@ Se agregaron H2.S2.M15 a M17: salieron de la revisión de R6 y de la orquestador
 Una función de la base que usa el pago no la veía el servicio desplegado. Se corrigió antes de publicar un PR, y las pruebas de `erp` corren ahora con la ruta de esquemas real.
 
 ## Riesgos residuales
+**Nadie puede cerrar un mes real antes de que entre el cambio de E15.** Sin él, los asientos automáticos nacen sin período y el mes se sellaría en cero, sin vuelta atrás. #1029 y ese cambio entran juntos.
+La base no compara el total sellado con el del libro: son de servicios distintos. Lo controla `erp` al cerrar, pidiéndole los totales al libro.
+Los contra-asientos esperan el motor de E15: `erp` ya informa la anulación, pero nadie la escucha todavía. Las cuentas por cobrar aún no informan su apertura al libro, así que anularlas no genera contra-asiento.
 Si un cierre de mes no termina porque el libro no responde, los asientos que entraron mientras tanto quedan en el mes siguiente. No se pierden; Contabilidad tiene que saberlo.
 Las órdenes en borrador anteriores a este cambio no dicen quién las creó y no se pueden aprobar: hay que cargarlas de nuevo.
 
