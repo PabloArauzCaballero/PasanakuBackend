@@ -1,0 +1,80 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "consultarAvisoALosAfectados",
+  "metodo": "get",
+  "ruta": "/cumplimiento/seguridad/incidentes/{incidenteId}/afectados",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "incidenteId": "e106aa7d-a313-457b-8215-df06841a1ff8",
+        "codigo": "codigo",
+        "situacion": "NO_CORRESPONDE",
+        "afectados": 1,
+        "avisados": 1,
+        "enCamino": 1,
+        "sinEntregar": 1,
+        "notificadoEn": "2026-01-15T10:30:00Z",
+        "sePuedeCerrar": true,
+        "listaPorConfirmar": {
+          "listaId": "dc65652a-028d-41c4-8ee8-c4eedef306ee",
+          "cantidad": 1,
+          "cargadaPor": "9926372a-a000-401e-8926-273439264748",
+          "cargadaEn": "2026-01-15T10:30:00Z",
+          "laPuedeConfirmar": true
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "incidenteId": "e106aa7d-a313-457b-8215-df06841a1ff8",
+        "codigo": "codigo",
+        "situacion": "NO_CORRESPONDE",
+        "afectados": 0,
+        "avisados": 0,
+        "enCamino": 0,
+        "sinEntregar": 0,
+        "notificadoEn": "2026-01-15T10:30:00Z",
+        "sePuedeCerrar": false,
+        "listaPorConfirmar": {
+          "listaId": "dc65652a-028d-41c4-8ee8-c4eedef306ee",
+          "cantidad": 0,
+          "cargadaPor": "9926372a-a000-401e-8926-273439264748",
+          "cargadaEn": "2026-01-15T10:30:00Z",
+          "laPuedeConfirmar": false
+        }
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "incidenteId": "e106aa7d-a313-457b-8215-df06841a1ff8",
+        "codigo": "codigo",
+        "situacion": "NO_CORRESPONDE",
+        "afectados": 1,
+        "avisados": 1,
+        "enCamino": 1,
+        "sinEntregar": 1,
+        "notificadoEn": "2026-01-15T10:30:00Z",
+        "sePuedeCerrar": true,
+        "listaPorConfirmar": {
+          "listaId": "dc65652a-028d-41c4-8ee8-c4eedef306ee",
+          "cantidad": 1,
+          "cargadaPor": "9926372a-a000-401e-8926-273439264748",
+          "cargadaEn": "2026-01-15T10:30:00Z",
+          "laPuedeConfirmar": true
+        }
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU55-03",
+        "mensaje": "Cierre sin notificar",
+        "detalle": {},
+        "trazaId": "traza-consultarAvisoALosAfectados-rechazo"
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+import type { SituacionDelAviso } from 'clientes/angular/cumplimiento'
+import type { Tono } from '@aportaya/ui/tono/tono'
+
+/** CU-55 · el aviso a las personas afectadas por un incidente (condición 137), en voz de marca. */
+export const situaciones: Readonly<Record<SituacionDelAviso, { corto: string; tono: Tono; explicacion: string }>> = {
+  NO_CORRESPONDE: { corto: 'No corresponde', tono: 'neutro', explicacion: 'El incidente no tocó datos personales: no hay a quién avisar.' },
+  SIN_LISTA: { corto: 'Falta la lista', tono: 'aviso', explicacion: 'Todavía no se cargó a quiénes afectó. Nadie recibió un aviso.' },
+  POR_CONFIRMAR: { corto: 'Lista por confirmar', tono: 'aviso', explicacion: 'La lista está cargada y falta que otra persona la confirme. Nadie recibió un aviso.' },
+  AVISANDO: { corto: 'Avisando', tono: 'info', explicacion: 'La lista está confirmada y los avisos están saliendo. Actualizá para ver el conteo.' },
+  AVISADO: { corto: 'Avisados todos', tono: 'ok', explicacion: 'A todas las personas de la lista les quedó guardado el aviso.' },
+  CON_FALLIDOS: { corto: 'A alguien no le llegó', tono: 'error', explicacion: 'Pasó el tiempo de espera y hay personas sin constancia de aviso. Buscá otra forma de avisarles.' },
+  SIN_CONSTANCIA: { corto: 'Sin constancia de aviso', tono: 'error', explicacion: 'Se marcó como notificado sin decir a quién: no hay prueba de que alguien se haya enterado. Cargá la lista para avisar.' },
+}
+
+export const textosDeIncidente = {
+  volver: 'Volver a incidentes',
+  titulo: 'Aviso a las personas afectadas',
+  proposito: 'A quiénes afectó el incidente y a cuántos les llegó el aviso. La lista la carga una persona y la confirma otra.',
+  cargando: 'Cargando el aviso',
+  errorTitulo: 'No pudimos cargar el aviso',
+  sinPermiso: 'No tenés acceso al aviso de este incidente.',
+  sinPermisoExplicacion: 'Lo ven el responsable de seguridad y el oficial de cumplimiento.',
+  noExiste: 'Ese incidente no existe.',
+  noExisteExplicacion: 'Volvé a la lista y abrí el incidente desde ahí.',
+  actualizar: 'Actualizar',
+  conteo: { afectados: 'Afectados', avisados: 'Les llegó', enCamino: 'En camino', sinEntregar: 'No les llegó' },
+  notificadoEl: (fecha: string) => `Marcado como notificado el ${fecha}.`,
+  lista: {
+    titulo: 'Lista por confirmar',
+    detalle: (cantidad: number, fecha: string) => `${cantidad === 1 ? 'Una persona' : `${cantidad} personas`}, cargada el ${fecha}. Todavía no se avisó a nadie.`,
+    propia: 'La cargaste vos: la tiene que confirmar otra persona.',
+    confirmar: 'Confirmar y avisar',
+    descartar: 'Descartar la lista',
+    preguntaConfirmar: (n: number) => `¿Avisar a ${n === 1 ? 'esta persona' : `estas ${n} personas`}?`,
+    consecuenciaConfirmar: 'Sale un aviso a cada una y no se puede deshacer. Quedás registrado como quien confirmó.',
+    preguntaDescartar: '¿Descartar esta lista?',
+    consecuenciaDescartar: 'No se avisa a nadie. Después se puede cargar otra.',
+    confirmada: 'Lista confirmada. Los avisos están saliendo.',
+    descartada: 'Lista descartada. No se avisó a nadie.',
+  },
+  carga: {
+    titulo: 'Cargar a quiénes afectó',
+    explicacion: 'Solo identificadores de persona, uno por renglón. No pegues nombres, documentos ni teléfonos.',
+    campo: 'Identificadores de persona',
+    ayuda: 'Hasta 2000 por lista. Si aparecen más afectados, se carga otra.',
+    enviar: 'Cargar la lista',
+    enviando: 'Cargando la lista…',
+    cargada: 'Lista cargada. Falta que otra persona la confirme.',
+    vacia: 'Pegá al menos un identificador.',
+    ilegible: (renglones: string) => `No es un identificador de persona: renglón ${renglones}.`,
+    repetida: (renglones: string) => `Está repetido: renglón ${renglones}.`,
+    demasiados: (n: number) => `Son ${n} y el máximo por lista es 2000. Dividila en dos.`,
+  },
+  personas: {
+    ver: 'Ver identificadores',
+    rastro: 'Cada persona que mires queda registrada en la auditoría.',
+    mas: 'Ver más',
+    cargando: 'Cargando identificadores',
+    vacio: 'No hay nadie en esta situación.',
+    error: 'No pudimos cargar los identificadores',
+  },
+  fallidos: 'Personas a las que no les llegó',
+  cerrar: {
+    accion: 'Cerrar con los que faltan',
+    pregunta: (n: number) => `¿Cerrar la notificación con ${n === 1 ? 'una persona' : `${n} personas`} sin avisar?`,
+    consecuencia: 'El incidente queda como notificado y el número de personas sin avisar sigue a la vista. Si más tarde les llega, se actualiza solo.',
+    hecho: 'Notificación cerrada. Las personas sin avisar siguen a la vista.',
+  },
+  cancelar: 'Cancelar',
+  sinConfirmar: 'No sabemos si quedó guardado: no hubo respuesta. Actualizá antes de repetir.',
+} as const

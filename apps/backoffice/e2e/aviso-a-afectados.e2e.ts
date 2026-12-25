@@ -1,0 +1,113 @@
+import { expect, test, type Page } from '@playwright/test'
+import { iniciarSesionDePrueba } from './apoyo/sesion-e2e'
+
+/**
+ * CU-55 · el aviso a los afectados por un incidente (condición 137) · **UI contra DOBLE** (`page.route`, datos SINTÉTICOS) del
+ * contrato real de `cumplimiento.yaml` 2.5.0. No prueba el servicio corriendo. Capturas solo con `CAPTURAS_DIR`.
+ */
+const ID = 'ea000000-0000-4000-8000-000000000500'
+const LISTA = 'ea000000-0000-4000-8000-000000000510'
+const persona = (n: number) => `ea000000-0000-4000-8000-0000000006${String(n).padStart(2, '0')}`
+const BASE = `**/cumplimiento/seguridad/incidentes`
+const aviso = (sobre: object = {}) => ({ incidenteId: ID, codigo: 'INC-20261225-A1B2C3', situacion: 'SIN_LISTA', afectados: 0, avisados: 0, enCamino: 0, sinEntregar: 0, sePuedeCerrar: false, ...sobre })
+const lista = (laPuedeConfirmar: boolean) => ({ listaId: LISTA, cantidad: 2, cargadaPor: persona(9), cargadaEn: '2026-12-25T14:00:00Z', laPuedeConfirmar })
+
+async function capturar(page: Page, nombre: string): Promise<void> {
+  for (const [ancho, alto] of [[390, 844], [768, 1024], [1440, 900]] as const) {
+    for (const tema of ['light', 'dark'] as const) {
+      await page.setViewportSize({ width: ancho, height: alto })
+      await page.emulateMedia({ colorScheme: tema })
+      // El menú lateral se pliega con una transición: se espera la condición, no un tiempo.
+      const desborde = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      await expect.poll(desborde, `${nombre} ${ancho} ${tema}: sin desplazamiento horizontal`).toBeLessThanOrEqual(0)
+      const carpeta = process.env['CAPTURAS_DIR']
+      if (carpeta) await page.screenshot({ path: `${carpeta}/${nombre}-${ancho}-${tema}.png`, fullPage: true, animations: 'disabled' })
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 900 })
+}
+
+/** El detalle, respondiendo cada estado en orden: la pantalla vuelve a leer después de cada acción. */
+async function abrir(page: Page, ...estados: object[]): Promise<void> {
+  let i = 0
+  await page.route(`${BASE}/${ID}/afectados`, (r) =>
+    r.request().method() === 'POST' ? r.fulfill({ status: 201, json: lista(false) }) : r.fulfill({ json: estados[Math.min(i++, estados.length - 1)] }))
+  await iniciarSesionDePrueba(page, ['ver:cumplimiento'], 'RESPONSABLE_SEGURIDAD')
+  await ir(page, `/cumplimiento/seguridad/incidentes/${ID}`)
+}
+
+async function ir(page: Page, ruta: string): Promise<void> {
+  await page.evaluate((destino) => {
+    history.pushState({}, '', destino)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+  }, ruta)
+}
+
+test('de la cola al incidente: la cola dice cómo va el aviso y «Ver» abre el detalle', async ({ page }) => {
+  await page.route(`${BASE}?*`, (r) => r.fulfill({ json: { items: ['SIN_CONSTANCIA', 'CON_FALLIDOS', 'AVISADO'].map((a, n) => ({
+    incidenteId: n === 0 ? ID : persona(n), codigo: `INC-2026122${n}-A1B2C3`, tipo: 'FUGA_DE_DATOS', severidad: 'ALTA', datosPersonalesAfectados: true, usuariosAfectados: 3,
+    detectadoEn: '2026-12-20T12:00:00Z', plazoReporte: '2026-12-22T12:00:00Z', aviso: a, estado: 'CONTENIDO' })) } }))
+  await abrir(page, aviso({ situacion: 'SIN_CONSTANCIA', notificadoEn: '2026-11-01T15:00:00Z' }))
+  await ir(page, '/cumplimiento/seguridad/incidentes')
+  await expect(page.getByText('Sin constancia de aviso').first()).toBeVisible()
+  await capturar(page, 'cola')
+  await page.getByRole('button', { name: /Ver .*INC-20261220/ }).click()
+  await expect(page.getByText('no hay prueba de que alguien se haya enterado')).toBeVisible()
+  await capturar(page, 'sin-constancia')
+})
+
+test('cargar: el error va al campo sin repetir lo escrito; bien cargada, la tiene que confirmar otra persona', async ({ page }) => {
+  await abrir(page, aviso(), aviso({ situacion: 'POR_CONFIRMAR', listaPorConfirmar: lista(false) }))
+  const campo = page.getByLabel('Identificadores de persona')
+  await campo.fill(`${persona(1)}\nAna Pérez`)
+  await page.getByRole('button', { name: 'Cargar la lista' }).click()
+  await expect(campo).toHaveAccessibleDescription(/No es un identificador de persona: renglón 2/)
+  await capturar(page, 'error-de-carga')
+  await campo.fill(`${persona(1)}\n${persona(2)}`)
+  await page.getByRole('button', { name: 'Cargar la lista' }).click()
+  await expect(page.getByText('Lista cargada. Falta que otra persona la confirme.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Confirmar y avisar' })).toHaveCount(0)
+  await capturar(page, 'por-confirmar-propia')
+})
+
+test('confirmar: pregunta antes de avisar, con teclado se puede cancelar, y después muestra el conteo', async ({ page }) => {
+  await page.route(`${BASE}/${ID}/afectados/${LISTA}/resolucion`, (r) => r.fulfill({ status: 204 }))
+  await abrir(page, aviso({ situacion: 'POR_CONFIRMAR', listaPorConfirmar: lista(true) }), aviso({ situacion: 'AVISANDO', afectados: 2, avisados: 1, enCamino: 1 }))
+  const confirmar = page.getByRole('button', { name: 'Confirmar y avisar' })
+  await confirmar.click()
+  await expect(page.getByRole('dialog')).toContainText('¿Avisar a estas 2 personas?')
+  await capturar(page, 'confirmacion')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(confirmar).toBeFocused()
+  await confirmar.click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirmar y avisar' }).click()
+  await expect(page.getByText('Lista confirmada. Los avisos están saliendo.')).toBeVisible()
+  await capturar(page, 'avisando')
+})
+
+test('fallidos: se ven a pedido y se puede cerrar con ellos a la vista', async ({ page }) => {
+  const con = aviso({ situacion: 'CON_FALLIDOS', afectados: 10, avisados: 8, sinEntregar: 2, sePuedeCerrar: true })
+  await page.route(`${BASE}/${ID}/afectados/personas?*`, (r) => r.fulfill({ json: { items: [{ usuarioId: persona(1) }, { usuarioId: persona(2) }] } }))
+  await page.route(`${BASE}/${ID}/notificaciones`, (r) => r.fulfill({ status: 204 }))
+  await abrir(page, con, { ...con, sePuedeCerrar: false, notificadoEn: '2026-12-26T15:00:00Z' })
+  await page.getByRole('button', { name: 'Ver identificadores' }).click()
+  await expect(page.getByText(persona(2))).toBeVisible()
+  await capturar(page, 'con-fallidos')
+  await page.getByRole('button', { name: 'Cerrar con los que faltan' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Cerrar con los que faltan' }).click()
+  await expect(page.getByText('Notificación cerrada.')).toBeVisible()
+  await expect(page.getByText('A alguien no le llegó')).toBeVisible()
+})
+
+test('error y sin acceso: dicen qué pasó', async ({ page }) => {
+  let estado = 503
+  await page.route(`${BASE}/${ID}/afectados`, (r) => r.fulfill({ status: estado, json: {} }))
+  await iniciarSesionDePrueba(page, ['ver:cumplimiento'], 'OFICIAL_CUMPLIMIENTO')
+  await ir(page, `/cumplimiento/seguridad/incidentes/${ID}`)
+  await expect(page.getByText('No pudimos cargar el aviso')).toBeVisible()
+  await capturar(page, 'error')
+  estado = 403
+  await page.getByRole('button', { name: /Volver a intentar/ }).click()
+  await expect(page.getByText('No tenés acceso al aviso de este incidente.')).toBeVisible()
+})

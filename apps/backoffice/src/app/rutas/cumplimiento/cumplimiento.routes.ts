@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router'
 import { aterrizaje } from '../../nucleo/permisos'
-import { requiereAlguno } from './compartido/acceso'
+import { requiereAlguno, VEN_AFECTADOS } from './compartido/acceso'
 import { ENTRADAS_DE_CUMPLIMIENTO } from './compartido/navegacion'
 
 /** La guardia de una bandeja: los códigos de su entrada en `ENTRADAS_DE_CUMPLIMIENTO`, la misma lista que usa el menú. */
@@ -147,9 +147,17 @@ export const rutasCumplimiento: Routes = [
   },
   {
     path: 'seguridad/incidentes',
+    pathMatch: 'full',
     canMatch: [guardiaDe('seguridad/incidentes')],
     loadComponent: () => import('./colas/pantalla-de-incidentes').then((m) => m.PantallaDeIncidentes),
     title: 'Incidentes de seguridad · AportaYa',
+  },
+  {
+    // CU-55 · a quiénes afectó (condición 137): los códigos de `consultarAvisoALosAfectados`, sin Auditoría.
+    path: 'seguridad/incidentes/:incidenteId',
+    canMatch: [requiereAlguno(...VEN_AFECTADOS)],
+    loadComponent: () => import('./incidentes/pantalla-de-incidente').then((m) => m.PantallaDeIncidente),
+    title: 'Aviso a las personas afectadas · AportaYa',
   },
   {
     path: 'reclamos/:reclamoId',

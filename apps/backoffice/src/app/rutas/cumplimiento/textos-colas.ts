@@ -54,7 +54,7 @@ export const textosColas = {
     proposito: 'Tres relojes por incidente: contener, reportar al organismo y avisar a los titulares. Los plazos son los guardados al abrirlo.',
     tabla: 'Incidentes de seguridad',
     vacio: 'No hay incidentes en estos estados.',
-    columnas: { codigo: 'Código', tipo: 'Tipo', severidad: 'Severidad', detectadoEn: 'Detectado', plazoReporte: 'Plazo de reporte', reportadoAlOrganismoEn: 'Reportado', estado: 'Estado' },
+    columnas: { codigo: 'Código', tipo: 'Tipo', severidad: 'Severidad', detectadoEn: 'Detectado', plazoReporte: 'Plazo de reporte', reportadoAlOrganismoEn: 'Reportado', aviso: 'Aviso a afectados', estado: 'Estado' },
     sinReportar: 'Sin reportar',
   },
   severidades: { CRITICA: 'Crítica', ALTA: 'Alta', MEDIA: 'Media', BAJA: 'Baja' } as Record<string, string>,

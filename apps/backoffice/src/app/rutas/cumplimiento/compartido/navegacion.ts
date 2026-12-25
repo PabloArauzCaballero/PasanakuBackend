@@ -19,7 +19,7 @@ export const ENTRADAS_DE_CUMPLIMIENTO: readonly { ruta: string; texto: string; c
   { ruta: '/cumplimiento/continuidad', texto: 'Continuidad', codigos: ['RESPONSABLE_RIESGOS', 'AUDITORIA_LEER'] },
   { ruta: '/cumplimiento/actas', texto: 'Actas de comité', codigos: ['OFICIAL_CUMPLIMIENTO', 'AUDITORIA_LEER'] },
   { ruta: '/cumplimiento/riesgos/eventos', texto: 'Eventos de riesgo', codigos: ['RESPONSABLE_RIESGOS', 'AUDITORIA_LEER'] },
-  { ruta: '/cumplimiento/seguridad/incidentes', texto: 'Incidentes', codigos: ['RESPONSABLE_SEGURIDAD', 'AUDITORIA_LEER'] },
+  { ruta: '/cumplimiento/seguridad/incidentes', texto: 'Incidentes', codigos: ['RESPONSABLE_SEGURIDAD', 'OFICIAL_CUMPLIMIENTO', 'AUDITORIA_LEER'] },
 ]
 
 @Component({
