@@ -1,0 +1,3 @@
+:plataforma:comun-archivos:check y testBarrido -> BUILD SUCCESSFUL, 39 pruebas, 0 fallas (rama -h3)
+Candidata a PDF, sin agregar: org.apache.pdfbox:pdfbox 3.0.8 (con pdfbox-io, fontbox y commons-logging), 3,8 MB en total.
+OSV consultado el 2026-12-25: sin vulnerabilidades listadas para 3.0.8.

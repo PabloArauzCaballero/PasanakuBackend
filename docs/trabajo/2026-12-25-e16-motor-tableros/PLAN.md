@@ -114,7 +114,9 @@
 | H3.S1.M6 | Comercial | Coincide con la consulta directa | pruebas de `grupos` | TODO |
 | H3.S1.M7 | Sistemas y Dirección | Dirección ve de todas las áreas | prueba web | TODO |
 | H3.S1.M8 | Descarga en CSV y PDF | Lo oculto en pantalla sale oculto | prueba del archivo | TODO |
-| H3.S1.M9 | CU-58 genera y entrega el archivo, con permiso, rastro y vencimiento | El archivo trae lo mismo que la pantalla y vence | prueba de integración, con la pieza que se acuerde con E15 | TODO |
+| H3.S1.M9 | CU-58 genera y entrega el archivo, con permiso, rastro y vencimiento | El archivo trae lo mismo que la pantalla y vence | prueba de integración | TODO |
+| H3.S1.M10 | Pieza común de documentos en `comun-archivos`: modelo y CSV (pedida por E15) | Miles de filas sin juntarlas, fórmulas neutralizadas, filas, bytes y huella | `:plataforma:comun-archivos:check` → `evidencia/h3-documento-csv.txt` | HECHO |
+| H3.S1.M11 | La misma pieza en PDF: encabezado por página, número de página, totales, código y QR | Cada página repite el encabezado y los totales van al final | `:plataforma:comun-archivos:check` y páginas miradas | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

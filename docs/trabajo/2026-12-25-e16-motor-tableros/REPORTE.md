@@ -1,6 +1,6 @@
 # Reporte — Motor de tableros del negocio (E16)
 
-> **AVANCE: 8 / 35 — 22,9 %.**
+> **AVANCE: 9 / 37 — 24,3 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md)
 - Ramas: `claude/e16-motor-tableros-20261225` (documentos) y `-h2` (código, commit `a3e3e6940`, sin PR)
@@ -16,6 +16,7 @@
 | H1.S1.M3 | No se comparan versiones distintas | ídem | ídem |
 | H1.S1.M5 | Un mes ya no se compara con un día | ídem | ídem |
 | H1.S1.M6 | La pantalla de reportes no promete un archivo | `visual-reportes.e2e.ts` | 12 de 12, capturas miradas |
+| H3.S1.M10 | Pieza común de documentos, en CSV (rama `-h3`) | `:plataforma:comun-archivos:check` | 39 pruebas, PASS |
 | H1.S2.M1 | ADR-098 con los diez puntos de R6 | lectura | escrito, en revisión |
 
 ## A medias
@@ -26,7 +27,8 @@ ninguna
 |---|---|---|
 | H1.S1.M4, áreas por cargo | TODO | Los permisos de E13 en `dev`. Es obligatorio antes de producción |
 | H1.S2.M2 a M9 | TODO | Visto de R6 al ADR-098: define el esquema |
-| H1.S3, H2, H3 | TODO | Lo anterior; el PDF lo define E15 |
+| H3.S1.M11, PDF | TODO | Permiso para sumar PDFBox al catálogo de versiones |
+| H1.S3, H2 y el resto de H3 | TODO | Lo anterior |
 
 ## Evidencia
 `evidencia/h1-s1-rojo.txt` (siete pruebas fallando antes del arreglo) y `evidencia/h1-s1-verde.txt`.
