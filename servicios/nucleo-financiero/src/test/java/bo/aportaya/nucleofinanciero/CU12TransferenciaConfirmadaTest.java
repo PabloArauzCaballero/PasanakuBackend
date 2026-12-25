@@ -16,62 +16,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /** CU-12 · transferir entre personas pide siempre segundo factor. Por HTTP, con el rol real y el validador real. */
-class CU12TransferenciaConfirmadaTest extends BaseConRolReal {
-
-    private static final String ALIAS = "/grupos/participantes/resolver-alias";
-
-    private UUID suBilletera;
-
-    @BeforeEach
-    void destinatario() {
-        UUID recibe = fixtura.usuario();
-        suBilletera = fixtura.billetera(recibe, "ESTANDAR", BigDecimal.ZERO);
-        aliasDe(recibe);
-    }
-
-    private void aliasDe(UUID quien) {
-        otros.contesta(ALIAS, 200, "{\"existe\":true,\"usuarioId\":\"" + quien + "\"}");
-    }
-
-    private Http transferir(String monto, UUID clave, String evidencia) {
-        String mfa = evidencia == null ? "" : ",\"evidenciaMfa\":\"" + evidencia + "\"";
-        return enviar(
-                persona,
-                post("/billetera/transferencias"),
-                clave,
-                """
-                {"cuentaOrigenId":"%s","destino":{"tipo":"ALIAS","valor":"ana.qr"},
-                 "monto":{"monto":"%s","moneda":"BOB"},"concepto":"Almuerzo"%s}"""
-                        .formatted(billetera, monto, mfa));
-    }
-
-    private String evidencia(UUID destino, String monto, UUID clave, UUID jti) {
-        return identidad.ligada(
-                "TRANSFERENCIA",
-                persona,
-                jti,
-                new LigaduraDeRetiro(
-                                Proposito.TRANSFERENCIA,
-                                billetera,
-                                destino,
-                                EscenarioDeRetiro.bob(monto),
-                                clave.toString())
-                        .huella());
-    }
-
-    private UUID destino() {
-        var r = enviar(
-                persona, post("/billetera/transferencias/destino"), null, "{\"tipo\":\"ALIAS\",\"valor\":\"ana.qr\"}");
-        assertThat(r.estado()).as(r.crudo()).isEqualTo(200);
-        assertThat(r.json().path("destinatario").asText()).startsWith("****").hasSize(8);
-        return UUID.fromString(r.json().path("destinoDeConfirmacion").asText());
-    }
-
-    private int consumidas() {
-        return contar(
-                "SELECT count(*)::int FROM nucleo_financiero.evidencia_mfa_consumida WHERE usuario_id = ? AND proposito = 'TRANSFERENCIA'",
-                persona);
-    }
+class CU12TransferenciaConfirmadaTest extends BaseDeTransferenciaConfirmada {
 
     @Test
     @DisplayName(

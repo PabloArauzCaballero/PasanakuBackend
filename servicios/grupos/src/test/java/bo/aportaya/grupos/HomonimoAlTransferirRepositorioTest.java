@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.infraestructura.CalendarioDeAportesRepositorio;
 import bo.aportaya.grupos.infraestructura.ConsultasRepositorio;
+import bo.aportaya.grupos.infraestructura.NombreVisible;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -137,6 +138,62 @@ class HomonimoAlTransferirRepositorioTest extends BaseDeCU60 {
 
         for (String nombre : List.of("", " ", "null", "Ana")) {
             assertThat(buscar(nombre)).as("«" + nombre + "»").isEmpty();
+        }
+    }
+
+    private void conCupo(UUID participante, int numero) {
+        dslFixtura.execute(
+                """
+                INSERT INTO grupos.cupo (id, grupo_id, numero, participante_id, estado, fraccion, asignado_en)
+                VALUES (gen_random_uuid(), ?, ?, ?, 'OCUPADO', 1.00, now())
+                """,
+                grupo,
+                (short) numero,
+                participante);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza · cuentan todas las que la lista muestra, tambien la que falta firmar o esta en mora; sola, todavia no es destino")
+    void lasQueTodaviaNoReciben() {
+        participante(grupo, fixtura.usuario(), REPETIDO, "ACTIVO");
+        int numero = 1;
+        for (String estado : List.of("ACEPTADO_PENDIENTE_FIRMA", "EN_MORA", "SUSPENDIDO")) {
+            UUID otra = participante(grupo, fixtura.usuario(), REPETIDO, estado);
+            conCupo(otra, numero++);
+            assertThatThrownBy(() -> buscar(REPETIDO)).as(estado).hasMessageContaining("mas de una persona");
+            dslFixtura.execute("UPDATE grupos.participante SET alias = 'Beto' WHERE id = ?", otra);
+            assertThat(buscar("Beto")).as(estado).isEmpty();
+            dslFixtura.execute("UPDATE grupos.participante SET alias = 'Otro' WHERE id = ?", otra);
+        }
+    }
+
+    @Test
+    @DisplayName(
+            "limite · la comparacion no depende de como se creo la base: con --locale=C, «Ángel» y «Angel» son el mismo")
+    void baseConLocaleC() throws Exception {
+        var pg = bo.aportaya.plataforma.pruebas.BaseDePrueba.contenedor();
+        String url = pg.getJdbcUrl();
+        try (var c = java.sql.DriverManager.getConnection(url, pg.getUsername(), pg.getPassword());
+                var s = c.createStatement()) {
+            s.execute("DROP DATABASE IF EXISTS con_locale_c");
+            s.execute("CREATE DATABASE con_locale_c ENCODING 'UTF8' LOCALE 'C' TEMPLATE template0");
+        }
+        try (var c = java.sql.DriverManager.getConnection(
+                        url.replaceFirst("/[^/?]+(\\?|$)", "/con_locale_c$1"), pg.getUsername(), pg.getPassword());
+                var s = c.prepareStatement("SELECT " + NombreVisible.comparable("?::text") + ", lower('Á')")) {
+            for (var caso : java.util.Map.of(
+                            "Ángel", "angel", "ANGEL", "angel", "PEÑA", "pena", "Peña", "pena", "Bjørn Łuk", "bjornluk")
+                    .entrySet()) {
+                s.setString(1, caso.getKey());
+                try (var r = s.executeQuery()) {
+                    r.next();
+                    assertThat(r.getString(1)).as(caso.getKey()).isEqualTo(caso.getValue());
+                    assertThat(r.getString(2))
+                            .as("de verdad es una base con locale C")
+                            .isEqualTo("Á");
+                }
+            }
         }
     }
 }

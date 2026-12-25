@@ -43,6 +43,7 @@
 #   AP-CU13-12  SEGUNDO_FACTOR_REQUERIDO · retenerSaldo de una compra sin evidenciaMfa (3.0.0)
 #   AP-CU13-13  SEGUNDO_FACTOR_INVALIDO · idem, vencida, usada o de otra cosa: no se aparta saldo (3.0.0)
 #   AP-CU12-14  REPARTO_NO_VERIFICABLE · tarifas no informo la comision del pago al negocio y no hay un pago hecho con esa clave (2.2.0).
+#   AP-CU12-21  DESTINO_SIN_CONFIRMAR   · 503: grupos no contesto a quien va; se repite con la misma clave (3.21.0)
 #                                            No afirma que no se cobro: reintentar con la MISMA clave devuelve el comprobante si ya se hizo
 #   AP-CU10-09  RECARGA_NO_ENCONTRADA · 404 de verRecarga: la orden no existe o no es de quien pregunta (1.11.0)
 #   AP-CU10-10  CURSOR_INCOMPLETO    · listarRecargas: despuesDeFecha y despuesDeId van juntos o ninguno (1.12.0)
@@ -50,11 +51,16 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.11.0
+  version: 3.21.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    3.21.0 (2026-12-25) · ADITIVO: transferir y ver el destino contestan 503 AP-CU12-21 si `grupos` no responde: no es un rechazo, se
+    repite con la misma clave. Repetir una transferencia hecha con la misma clave devuelve su comprobante sin volver a
+    resolver el nombre ni compararlo: `destinatarioId` es quien la recibio.
+    AP-CU12-02 en un alias es que no hay una sola persona con ese nombre entre los companeros de quien envia.
 
     3.1.1 (2026-12-25) · CORRECCION. `SalidaRetiro.estado` suma EN_PROCESO y REVERSADA: repetir con la misma clave un retiro que
     ya habia avanzado respondia 500, y ahora devuelve su recibo. `BilleteraDeSocio.cuentaBancaria`, prometida desde 1.10.0,
@@ -999,6 +1005,13 @@ paths:
           # AP-CU12-01 SALDO_INSUFICIENTE          · AP-CU12-02 DESTINO_INEXISTENTE
           # AP-CU12-03 CUENTA_DESTINO_NO_OPERATIVA · AP-CU12-04 LIMITE_EXCEDIDO
           # AP-CU12-05 P2P_NO_HABILITADO · AP-CU12-15 SEGUNDO_FACTOR_REQUERIDO · AP-CU12-16 SEGUNDO_FACTOR_INVALIDO
+        '503':
+          description: >-
+            `grupos` no respondio y no se sabe a quien va (AP-CU12-21). No es un rechazo ni se movio nada en este intento:
+            repetir con la misma `Idempotency-Key` (cabecera Retry-After).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1023,6 +1036,13 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU12-02 DESTINO_INEXISTENTE
+        '503':
+          description: >-
+            `grupos` no respondio y no se sabe a quien va (AP-CU12-21). No es un rechazo ni se movio nada en este intento:
+            repetir con la misma `Idempotency-Key` (cabecera Retry-After).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
 

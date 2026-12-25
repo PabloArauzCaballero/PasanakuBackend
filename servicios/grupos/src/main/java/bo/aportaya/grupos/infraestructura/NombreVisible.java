@@ -17,13 +17,14 @@ public final class NombreVisible {
 
     /**
      * Para comparar: «Ana», «ANA», « ana » y «Aná» son el mismo nombre. Solo letras y numeros, sin tildes; si no queda ninguno,
-     * el texto como esta. {@code expresion} es SQL escrito en el codigo, nunca lo que escribio una persona.
+     * el texto como esta. No depende de como se creo la base: con {@code --locale=C}, {@code lower} deja «Á» como esta, y por eso
+     * primero se separa la tilde de la letra. {@code expresion} es SQL escrito en el codigo, nunca lo que escribio una persona.
      */
     public static String comparable(String expresion) {
         return """
-                (SELECT coalesce(nullif(regexp_replace(translate(lower(normalize(n.texto, NFKC)),
-                                 'áàäâãåéèëêíìïîóòöôõúùüûñç', 'aaaaaaeeeeiiiiooooouuuunc'), '[^a-z0-9]', '', 'g'), ''),
-                                 lower(btrim(n.texto)))
+                (SELECT coalesce(nullif(lower(regexp_replace(
+                                 translate(normalize(n.texto, NFKD), 'øØłŁđĐı', 'oOlLdDi'), '[^A-Za-z0-9]', '', 'g')), ''),
+                                 btrim(n.texto))
                    FROM (SELECT %s AS texto) n)"""
                 .formatted(expresion);
     }
