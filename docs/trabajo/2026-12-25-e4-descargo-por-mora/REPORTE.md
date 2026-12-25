@@ -3,7 +3,7 @@
 # Reporte — Defenderse de un expediente por mora, desde la app (E4, condición 66)
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e4-app-marketplace-20261225-h4`
-- Peldaño: `VERIFIED` en el recorrido de la defensa. No es `REGRESSION_VERIFIED`: falta el CI (con iOS) y que R5, R2, R3 y R4 confirmen la punta única `7a59f0c80a`.
+- Peldaño: `VERIFIED` en el recorrido de la defensa. No es `REGRESSION_VERIFIED`: falta el CI (con iOS). R5, R3 y R4 confirmaron `7a59f0c80a`; R5 y R4 miran además lo que sumó la punta final.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
