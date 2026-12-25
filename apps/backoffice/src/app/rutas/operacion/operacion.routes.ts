@@ -106,6 +106,13 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('AUDITORIA_LEER')],
   },
   {
+    // Condición 102 · la cotización del dólar: tarifas exige TESORERIA_OPERAR para verla, pedirla y resolverla.
+    path: 'cotizacion-del-dolar',
+    loadComponent: () => import('./cotizacion/pantalla-de-cotizacion-del-dolar').then((m) => m.PantallaDeCotizacionDelDolar),
+    title: 'Cotización del dólar · AportaYa',
+    canMatch: [requierePermiso('TESORERIA_OPERAR')],
+  },
+  {
     // CU-51 · `listarCierresDiarios` exige AUDITORIA_LEER; cerrar (`ejecutarCierreDiario`) exige el rol CONTABILIDAD.
     path: 'cierres-diarios',
     loadComponent: () => import('./cierres/pantalla-de-cierres').then((m) => m.PantallaDeCierres),

@@ -34,7 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CargarCotizacionManual {
 
     static final String FUENTE = "MANUAL";
-    private static final CodigoError CLAVE_DE_OTRO_PEDIDO = CodigoError.de(30, 7);
+    private static final CodigoError REINTENTO_DISTINTO = CodigoError.de(30, 7);
     private static final CodigoError YA_HAY_OFICIAL = CodigoError.de(30, 8);
     private static final CodigoError FECHA_NO_ADMITIDA = CodigoError.de(30, 9);
     private static final CodigoError MISMA_PERSONA = CodigoError.de(30, 10);
@@ -74,7 +74,7 @@ public class CargarCotizacionManual {
     }
 
     @Transactional
-    public CotizacionManual pedir(Pedido pedido, UUID clave, ContextoSesion ctx) {
+    public CotizacionManual solicitar(Pedido pedido, UUID clave, ContextoSesion ctx) {
         var nueva = new CotizacionManual(
                 UUID.randomUUID(),
                 pedido.fecha(),
@@ -99,7 +99,7 @@ public class CargarCotizacionManual {
                         "Solo se carga la cotizacion de hoy o de los ultimos " + vigenciaEnDias + " dias.");
             }
             exigirSinOficial(dsl, nueva.fecha());
-            if (manuales.pedir(dsl, nueva, clave)) {
+            if (manuales.agregar(dsl, nueva, clave)) {
                 return nueva;
             }
             // Entre la lectura y la escritura entro otro: el mismo pedido repetido, o el de otra persona para ese dia.
@@ -188,7 +188,7 @@ public class CargarCotizacionManual {
 
     private static CotizacionManual laMisma(CotizacionManual previa, CotizacionManual nueva) {
         if (!previa.esElMismoPedido(nueva)) {
-            throw new ErrorDeNegocio(CLAVE_DE_OTRO_PEDIDO, "Esa clave ya identifica otro pedido.");
+            throw new ErrorDeNegocio(REINTENTO_DISTINTO, "Esa clave ya identifica otro pedido.");
         }
         return previa;
     }

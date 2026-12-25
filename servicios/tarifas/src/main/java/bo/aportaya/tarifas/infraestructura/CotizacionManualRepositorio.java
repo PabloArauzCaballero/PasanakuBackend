@@ -17,7 +17,7 @@ import org.springframework.stereotype.Repository;
 public class CotizacionManualRepositorio {
 
     /** Agrega el pedido, o nada si ese dia ya tiene uno vivo o la clave ya se uso: quien llama mira cual de los dos fue. */
-    public boolean pedir(DSLContext dsl, CotizacionManual c, UUID clave) {
+    public boolean agregar(DSLContext dsl, CotizacionManual c, UUID clave) {
         return dsl.insertInto(COTIZACION_MANUAL)
                         .set(COTIZACION_MANUAL.ID, c.id())
                         .set(COTIZACION_MANUAL.FECHA, c.fecha())

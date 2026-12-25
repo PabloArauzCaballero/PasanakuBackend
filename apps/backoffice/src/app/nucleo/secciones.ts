@@ -34,6 +34,7 @@ export const PERMISOS_POR_SECCION: Readonly<Record<string, readonly string[]>> =
     // (`@Permiso("TESORERIA")`, `@Permiso("CONTABILIDAD")`); el token trae esos códigos (EmitirAcceso: permisos + roles vigentes).
     // AUDITORIA_LEER NO se agrega: abriría Operación al administrador de plataforma (ver secciones.spec y AMB-B4 del plan).
     'TESORERIA',
+    'TESORERIA_OPERAR',
     'CONTABILIDAD',
   ],
   // Verificación de identidad, alertas, casos, actas, habilitación de organizadores.

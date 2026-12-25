@@ -74,7 +74,9 @@ export const MENU: readonly Grupo[] = [
           { ruta: '/operacion/reclamos', texto: 'Reclamos', icono: 'mensaje', requiere: [OPERACION, p('RECLAMO_VER')] },
           // Custodia y cierre diario siguen en Operación: los abre `ver:operacion` (TESORERIA, CONTABILIDAD). En la entrada
           // Contabilidad le mostraban esa sección a roles sin `ver:contabilidad` (el administrador de plataforma).
-          { ruta: '/operacion/custodia', texto: 'Conciliación de custodia', icono: 'banco', requiere: [OPERACION, p('AUDITORIA_LEER')] },
+          { ruta: '/operacion/custodia', texto: 'Custodia y cotización', icono: 'banco', grupo: [ // Agrupadas: máx. ocho pestañas.
+              { ruta: '/operacion/custodia', texto: 'Conciliación de custodia', icono: 'banco', requiere: [OPERACION, p('AUDITORIA_LEER')] },
+              { ruta: '/operacion/cotizacion-del-dolar', texto: 'Cotización del dólar', icono: 'moneda', requiere: [OPERACION, p('TESORERIA_OPERAR')] }] },
           { ruta: '/operacion/cierres-diarios', texto: 'Cierres diarios', icono: 'reloj', requiere: [OPERACION, p('AUDITORIA_LEER')] },
           // Los grupos y quién entra: a un grupo (CU-68). Agrupadas para no pasar de ocho pestañas.
           { ruta: '/admisiones', texto: 'Grupos y admisiones', icono: 'grupo', grupo: [

@@ -11427,6 +11427,8 @@ Que las tres vías cuelguen del mismo devengo es lo que permite cambiar la forma
 
 **Por qué existe.** Un valor cargado a mano decide qué se informa. Por eso lo pide una persona y lo autoriza otra, y queda quién, cuándo y de dónde salió.
 
+**Casos de uso que la nombran.** CU-30 Cotizar la comisión antes de operar (`cotizarOperacion`, `cotizarComision`, `aceptarCotizacion`)
+
 **Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: `ck_cotizacion_manual_dos_personas`, `ck_cotizacion_manual_fuente`, `ck_cotizacion_manual_resuelta`, `uq_cotizacion_manual_viva`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |

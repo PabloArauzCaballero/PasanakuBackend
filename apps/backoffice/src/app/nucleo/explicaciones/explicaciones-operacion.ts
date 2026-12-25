@@ -43,6 +43,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
       negocio:
         'La prueba máxima de honestidad de AportaYa. Todos los días a primera hora, se compara el dinero que los usuarios tienen en su app contra el dinero que está en la cuenta protegida del banco. Si falta un solo peso, la plataforma frena desembolsos inmediatamente hasta encontrar el error.',
     },
+    '/operacion/cotizacion-del-dolar': {
+      sistemas:
+        'Cotización del dólar para el control de umbrales (CU-30, CU-41, CU-42). Lee la oficial que `tarifas` descarga cada día y las cargas manuales (`GET /tarifas/cotizaciones-del-dolar`). Pedir y resolver exigen `TESORERIA_OPERAR` y dos personas distintas; una autorizada queda en el catálogo con fuente MANUAL y convive con la oficial, que es la que rige.',
+      negocio:
+        'Cuántos bolivianos vale un dólar para medir las operaciones. Casi siempre se carga sola con el valor del Banco Central. Si un día no llega, una persona de Tesorería la pide mostrando de dónde sale y otra la confirma: así nadie puede poner un número por su cuenta.',
+    },
     '/operacion/cierres-diarios': {
       sistemas:
         'Cierre contable de la jornada (CU-51). Ejecuta el cuadre de todos los asientos de partida doble generados en las últimas 24 horas, congela la ventana transaccional y genera el snapshot inmutable de balances para auditoría. Exige rol `CONTABILIDAD`.',

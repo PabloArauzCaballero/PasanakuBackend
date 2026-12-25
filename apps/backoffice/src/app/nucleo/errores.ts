@@ -24,6 +24,12 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU04-16': 'Hay mucha gente entrando a la vez. Esperá unos segundos y probá de nuevo.',
   // CU-68 · admisión y sustitución de administrador. Algunos números los reutilizan operaciones distintas del
   // servidor (06, 08, 09 y 10): el texto cubre ambos sentidos y dice qué hacer en cada uno.
+  'AP-CU30-07': 'Ese pedido ya se había enviado con otros datos. Actualizá la página y volvé a cargarlo.',
+  'AP-CU30-08': 'Ese día ya tiene la cotización oficial: no hace falta cargarla.',
+  'AP-CU30-09': 'Solo se puede cargar la de hoy o la de los últimos días.',
+  'AP-CU30-10': 'La pediste vos: la tiene que resolver otra persona de Tesorería.',
+  'AP-CU30-11': 'Otra persona ya resolvió ese pedido. Actualizamos la lista.',
+  'AP-CU30-12': 'Ese día ya tiene una cotización pedida o autorizada. Mirá la lista.',
   'AP-CU34-01': 'Todavía no se cumple el preaviso de este tarifario. Podrás ponerlo en vigencia cuando venza.',
   'AP-CU34-02': 'Este tarifario ya no se puede poner en vigencia: no existe, ya está vigente o fue sustituido. Actualizá la lista.',
   'AP-CU34-03': 'Este tarifario no tiene expediente de cambio aprobado: no se puede poner en vigencia.',

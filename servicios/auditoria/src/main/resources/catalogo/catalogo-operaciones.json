@@ -91544,7 +91544,7 @@
     "riesgo": "MEDIO",
     "sensible": false,
     "pideSesion": true,
-    "idempotencia": false,
+    "idempotencia": true,
     "tablasImpactadas": [
       {
         "esquema": "tarifas",
@@ -91572,6 +91572,13 @@
           "requerido": true,
           "validacion": "Ubicación: path",
           "descripcion": "Parámetro cotizacionId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
         }
       ]
     },
@@ -91668,7 +91675,8 @@
       ]
     },
     "payloadEjemplo": {
-      "cotizacionId": "ejemplo-uuid"
+      "cotizacionId": "ejemplo-uuid",
+      "null": "1"
     },
     "payloadRespuesta": {
       "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -91734,7 +91742,7 @@
     "riesgo": "CRITICO",
     "sensible": true,
     "pideSesion": true,
-    "idempotencia": false,
+    "idempotencia": true,
     "tablasImpactadas": [
       {
         "esquema": "tarifas",

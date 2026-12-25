@@ -94397,7 +94397,32 @@
     "secretos": 0,
     "derivados": 0
    },
-   "operaciones": []
+   "operaciones": [
+    {
+     "casoDeUso": "CU-30",
+     "titulo": "Cotizar la comisión antes de operar",
+     "endpoints": [
+      {
+       "servicio": "nucleo-financiero",
+       "metodo": "POST",
+       "ruta": "/billetera/cotizaciones",
+       "operationId": "cotizarOperacion"
+      },
+      {
+       "servicio": "tarifas",
+       "metodo": "POST",
+       "ruta": "/comisiones/cotizaciones",
+       "operationId": "cotizarComision"
+      },
+      {
+       "servicio": "tarifas",
+       "metodo": "POST",
+       "ruta": "/comisiones/cotizaciones/{cotizacionId}/aceptacion",
+       "operationId": "aceptarCotizacion"
+      }
+     ]
+    }
+   ]
   },
   {
    "tabla": "cuenta_por_cobrar_comision",

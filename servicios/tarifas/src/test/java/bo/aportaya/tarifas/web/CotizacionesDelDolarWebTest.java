@@ -118,7 +118,7 @@ class CotizacionesDelDolarWebTest {
     @Test
     @DisplayName("Correcto · pedir contesta 201 con el valor como cadena decimal")
     void pide() throws Exception {
-        when(cargar.pedir(any(), any(), any())).thenReturn(cotizacion("PEDIDA"));
+        when(cargar.solicitar(any(), any(), any())).thenReturn(cotizacion("PEDIDA"));
         pedir(tesoreria(Sesiones.USUARIO), CUERPO)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.bolivianosPorDolar").value("6.970000"))
@@ -136,7 +136,7 @@ class CotizacionesDelDolarWebTest {
                 CUERPO.replace("{\"fecha\"", "{\"pedidaPor\":\"" + ID + "\",\"fecha\""))) {
             pedir(tesoreria(Sesiones.USUARIO), malo).andExpect(status().isBadRequest());
         }
-        verify(cargar, never()).pedir(any(), any(), any());
+        verify(cargar, never()).solicitar(any(), any(), any());
     }
 
     @Test
