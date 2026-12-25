@@ -352,6 +352,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 204 | TEST y PRODUCCIÓN | Pasos previos del pase, con freno si fallan: topics de Kafka declarados creados antes de arrancar, cuentas de servicio resincronizadas y autenticando, eventos sin publicar bajando a cero, y el evaluador de alarmas programado y probado con una alarma real | D1, A1, E6, T1 |
 | 205 | TEST | #1160 no llega a TEST sin la app que maneja AP-CU11-25 (segundo retiro igual con el primero en camino) | E2, E11, F1 |
 | 206 | Previa a encender los retiros de negocios, en cualquier ambiente | `SOCIOS_RETIROS_HABILITADOS` queda en false hasta que el retiro de un negocio tenga el mismo control de repetición que el de una persona, en portal y servidor, con el visto de R7 | E1, E3, R7, D1 |
+| 207 | PRODUCCIÓN | Si `alarmas` y `notificaciones` caen a la vez, una persona de guardia se entera por un canal que no depende de ninguna de las dos ni del mismo servidor, probado apagándolas | E6, D1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
