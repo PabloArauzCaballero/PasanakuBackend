@@ -133,9 +133,16 @@ public class CU125LiquidarRescate {
 
     public VistaRescate ver(UUID rescateId, ContextoSesion ctx) {
         Rescate r = propio(rescateId, ctx);
-        Optional<BigDecimal> neto = tx.en(() -> datos.conContexto(ctx, dsl -> comprobantes.deOrigen(dsl, rescateId)))
-                .map(c -> c.d().neto());
-        return VistaRescate.de(r, neto.orElse(null));
+        return tx.en(() -> datos.conContexto(
+                ctx,
+                dsl -> VistaRescate.de(
+                        r,
+                        comprobantes
+                                .deOrigen(dsl, rescateId)
+                                .map(c -> c.d().neto())
+                                .orElse(null),
+                        instrucciones.deOrigen(dsl, rescateId, "ACREDITAR").filter(i -> "APLICADA".equals(i.estado())),
+                        instrucciones.deOrigen(dsl, rescateId, AplicadorDeInstrucciones.RENDIR))));
     }
 
     /** Lo usa tambien CU-124 justo despues de pedir el rescate. */
@@ -232,7 +239,23 @@ public class CU125LiquidarRescate {
             distribucion.registrar(dsl, r, p, c, d, calculo.diasDelPeriodo(r, c, op), ahora, ctx);
         }
         UUID cuenta = cuentaDeLaOrden(dsl, p);
-        instrucciones.crear(dsl, "RESCATE", r.id(), "ACREDITAR", p.usuarioId(), cuenta, d.neto(), p.moneda(), ahora);
+        // El capital vuelve ya; la ganancia espera a que el aliado la entregue (ADR-094). Con perdida, todo es capital.
+        BigDecimal capital = d.neto().min(d.principal());
+        BigDecimal rendimiento = d.neto().subtract(capital);
+        instrucciones.crear(dsl, "RESCATE", r.id(), "ACREDITAR", p.usuarioId(), cuenta, capital, p.moneda(), ahora);
+        if (rendimiento.signum() > 0) {
+            UUID pendiente = instrucciones.crear(
+                    dsl,
+                    "RESCATE",
+                    r.id(),
+                    AplicadorDeInstrucciones.RENDIR,
+                    p.usuarioId(),
+                    cuenta,
+                    rendimiento,
+                    p.moneda(),
+                    ahora);
+            instrucciones.registrarIntento(dsl, pendiente, AplicadorDeInstrucciones.RENDIMIENTO_NO_RECIBIDO);
+        }
         rescates.pasar(
                 dsl,
                 r.id(),

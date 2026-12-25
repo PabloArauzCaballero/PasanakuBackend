@@ -47,7 +47,7 @@ public class LecturaDelBeneficiarioRepositorio {
     public Optional<MiCuenta> miCuenta(DSLContext dsl, UUID usuarioId) {
         return dsl.fetchOptional(
                         """
-                        SELECT id, numero_enmascarado, entidad_financiera, estado_verificacion, bloqueada_hasta
+                        SELECT id, numero_enmascarado, entidad_financiera, estado_verificacion, moneda, bloqueada_hasta
                           FROM entregas.cuenta_bancaria_beneficiario
                          WHERE usuario_id = ?
                          ORDER BY es_principal DESC, verificada_en DESC NULLS LAST, id DESC
@@ -58,6 +58,7 @@ public class LecturaDelBeneficiarioRepositorio {
                         r.get("numero_enmascarado", String.class),
                         r.get("entidad_financiera", String.class),
                         r.get("estado_verificacion", String.class),
+                        r.get("moneda", String.class).strip(),
                         r.get("bloqueada_hasta", OffsetDateTime.class)));
     }
 

@@ -86,7 +86,7 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 5.1.0
+  version: 5.2.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -275,6 +275,9 @@ info:
     `production` con esa propiedad el proceso no arranca. Nunca escribe en `verificacion_cuenta_destino` (esa fila es
     la decision de un operador, P-25): VERIFICADA guarda el fin del enfriamiento (regla 91.3.3) y la cuenta pasa a
     ser la principal; un numero terminado en la terminacion rechazada configurada queda RECHAZADA.
+
+    5.2.0 (2026-12-25) · COMPATIBLE (solo se agrega): `MiCuentaDeCobro.cuenta` suma `moneda`. La lee nucleo-financiero
+    al retirar saldo (CU-11): el destino de un retiro es esta misma cuenta de cobro.
 
 servers:
   - url: /api/v1
@@ -1212,6 +1215,7 @@ components:
             numeroEnmascarado: { type: string, maxLength: 30, description: lo unico que se muestra del numero }
             entidadFinanciera: { type: [string, 'null'], maxLength: 60 }
             estado:            { type: string, enum: [PENDIENTE, VERIFICADA, RECHAZADA, EN_REVISION] }
+            moneda:            { type: string, enum: [BOB, USD], description: 5.2.0 · la moneda de la cuenta (nucleo-financiero la compara al retirar) }
             disponibleDesde:   { type: [string, 'null'], format: date-time }
     SalidaVerificacionDePrueba:
       type: object

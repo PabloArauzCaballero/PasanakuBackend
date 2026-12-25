@@ -61,6 +61,7 @@ normas: [Ley 393 (conservación e integridad), ASFI riesgo operativo]
 | 2b | Quien pidió intenta autorizar su propia solicitud | `AP-CU14-02`; nada se mueve (`R-BIL-27`) |
 | 2c | Se autoriza dos veces la misma solicitud | `AP-CU14-05`; el reverso existe una sola vez |
 | 2d | El asiento ya tiene un contra-asiento que no es su inverso exacto | `AP-CU14-06`; nada se escribe |
+| 2e | Se reversa una inversión que ya se rescató, entera o en parte | `AP-CU14-07`; no se paga dos veces el mismo capital (`R-BIL-39`). Primero se reversa el rescate. Reversar un rescate devuelve ese capital a su orden y se puede volver a rescatar |
 | 1a | Se intenta reversar dos veces | Rechazo por unicidad (`R-BIL-15`) |
 | — | Se reversa un débito de inversión, un rescate o el pago de una compra del mercado | Es el mismo espejo: cada pata vuelve en sentido contrario (la custodia de inversión o el vendedor devuelven lo recibido), la original queda íntegra y, si la contraparte ya gastó, se genera la obligación de restitución. Probado en `CU13InversionTest`, `CU13MercadoTest` y `CU12RescateTest` (casos `compensa`) |
 | — | Contracargo del proveedor | Además del reverso, se abre disputa y se evalúa cargo al usuario según contrato |
@@ -98,6 +99,7 @@ export const ErroresCU14 = {
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU14-04',
   SOLICITUD_NO_PENDIENTE: 'AP-CU14-05',
   CONTRA_ASIENTO_NO_INVERSO: 'AP-CU14-06',
+  INVERSION_YA_RESCATADA: 'AP-CU14-07',
 } as const
 ```
 
@@ -109,6 +111,7 @@ export const ErroresCU14 = {
 | `FILTRO_DE_LISTADO_INVALIDO` | El listado recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
 | `SOLICITUD_NO_PENDIENTE` | La solicitud no existe o ya fue resuelta: autorizarla de nuevo no ejecuta otra vez |
 | `CONTRA_ASIENTO_NO_INVERSO` | El asiento ya tiene un contra-asiento (escrito por otro camino) que no es su inverso exacto: no se adopta, nada se escribe y la solicitud sigue pendiente hasta que se corrija el mayor (R7-18) |
+| `INVERSION_YA_RESCATADA` | Esa inversión ya se rescató: devolverla otra vez saldría del capital de otra persona |
 
 **Listado de reversos (backoffice carril A · H8).** `GET /contabilidad/reversos` (`listarReversos`,
 `AUDITORIA_LEER`) filtra por `estados` (sin filtro: todos) y pagina por `(solicitadaEn, id)` del más
@@ -139,7 +142,7 @@ A-7 del carril).
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-03` · `R-AUD-06` · `R-AUD-15` · `R-BIL-33` · `R-BIL-02` · `R-BIL-15` · `R-BIL-27` · `R-SEG-04`
+`R-AUD-01` · `R-AUD-03` · `R-AUD-06` · `R-AUD-15` · `R-BIL-33` · `R-BIL-02` · `R-BIL-15` · `R-BIL-27` · `R-BIL-39` · `R-SEG-04`
 
 ## Evidencia que deja
 
@@ -149,6 +152,14 @@ A-7 del carril).
 ## Criterios de aceptación
 
 ```gherkin
+Dada una inversión de 1000 ya rescatada
+Cuando dos personas la reversan
+Entonces se rechaza con AP-CU14-07 y la custodia conserva lo ajeno
+
+Dado un rescate de 1000 reversado por error
+Cuando se vuelve a rescatar
+Entonces se acreditan los 1000 y ni un centavo más
+
 Dada una transacción aplicada por Bs 300
 Cuando se reversa
 Entonces existe una nueva transaccion_billetera de tipo REVERSO por Bs 300
