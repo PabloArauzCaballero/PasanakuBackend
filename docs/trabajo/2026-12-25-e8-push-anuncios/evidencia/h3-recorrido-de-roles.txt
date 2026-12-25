@@ -42,3 +42,30 @@ malas: 0
 publicidad completo, junto con #977: integrationTest 298 · test 124 · testBarrido 2 · webTest 192. Una falla, por una prueba que esperaba
 aprobar con quien creó; corregida, CU111 y CU112 en verde.
 Esquema y semillas dos veces sobre una base creada con dev 37de3ef7e: 0 errores. Humo sobre base nueva sembrada: 167 OK, 0 FALLA.
+
+--- La misma vuelta, con las pantallas del backoffice (Chromium) contra el servicio real ---
+Tres personas: ADMIN_PLATAFORMA crea, MODERADOR_CONTENIDO revisa la imagen, APROBADOR_PUBLICIDAD aprueba. Consola sin errores, capturas miradas.
+Dobles: el ingreso (sesión abierta por la prueba), el almacén de archivos y los demás servicios (simulado). Un intermediario local pone el token del rol.
+ok  201 (se espera 201) · OPERADOR_PUBLICIDAD · da de alta al anunciante
+    200 GET /publicidad/campanas · ADMIN_PLATAFORMA 
+    200 GET /publicidad/anunciantes · ADMIN_PLATAFORMA 
+    200 GET /anuncios/lugares · ADMIN_PLATAFORMA 
+    200 GET /anuncios/publicos · ADMIN_PLATAFORMA 
+    200 GET /anuncios/imagenes · ADMIN_PLATAFORMA 
+    201 POST /anuncios/imagenes · ADMIN_PLATAFORMA 
+    200 GET /publicidad/piezas-creativas · MODERADOR_CONTENIDO 
+    200 GET /anuncios/imagenes/d6cc244d-ebcf-3013-a4c9-12528b52ee0b/contenido · MODERADOR_CONTENIDO 
+    201 POST /publicidad/piezas-creativas/d6cc244d-ebcf-3013-a4c9-12528b52ee0b/revision · MODERADOR_CONTENIDO 
+    200 GET /anuncios/publicos · ADMIN_PLATAFORMA 
+    200 GET /publicidad/anunciantes · ADMIN_PLATAFORMA 
+    200 GET /anuncios/lugares · ADMIN_PLATAFORMA 
+    200 GET /anuncios/imagenes · ADMIN_PLATAFORMA 
+    201 POST /anuncios/campanas · ADMIN_PLATAFORMA 
+    200 GET /anuncios/campanas/33551e7b-2010-3681-9b26-d9ad8cd26bd4 · ADMIN_PLATAFORMA 
+    200 GET /anuncios/campanas · APROBADOR_PUBLICIDAD 
+    200 GET /anuncios/campanas/33551e7b-2010-3681-9b26-d9ad8cd26bd4 · APROBADOR_PUBLICIDAD 
+    200 POST /publicidad/campanas/33551e7b-2010-3681-9b26-d9ad8cd26bd4/aprobacion · APROBADOR_PUBLICIDAD 
+    200 GET /anuncios/campanas/33551e7b-2010-3681-9b26-d9ad8cd26bd4 · APROBADOR_PUBLICIDAD 
+  1 passed (45.6s)
+ok  200 (se espera 200) · PARTICIPANTE · la persona ve el anuncio en Inicio
+malas: 0
