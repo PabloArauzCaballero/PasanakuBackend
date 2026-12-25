@@ -1,4 +1,4 @@
-> **AVANCE: 34 / 37 — 91,9 %.**
+> **AVANCE: 39 / 42 — 92,9 %.**
 
 # Reporte — Revisión R6: roles, ERP comercial y tableros
 
@@ -37,6 +37,11 @@
 | H3.S1.M28 | E13, 4cdd55acf | `probar_duenio_del_esquema.sh` y 24 dirigidas | 0 fallas; aprobado |
 | H3.S1.M29 | E13, 9e6462d82 y 86f5a577f | `:servicios:identidad` completa | 1.029 pruebas de identidad sin fallas; esperan integrar #993 |
 | H3.S1.M30 | E14, d28ad8ad3 | `:servicios:erp` y recorrido real en pantalla | 269 pruebas sin fallas; tres hallazgos enviados a su dueña |
+| H3.S1.M31 | #1038, repaso de 8179b88fa | `integrationTest` de arranque, doce servicios | 3 de 5 fallan en nucleo-financiero por falta de una cuenta sintética; los otros once sin fallas. Se retiró la aprobación |
+| H3.S1.M32 | #1051, 8400a3777 | Pruebas dirigidas | Aprobado con una mejora |
+| H3.S1.M33 | #1055, 36202e55c | El guion, ejecutado | Aprobado con una mejora |
+| H3.S1.M34 | E13, f5978bd1a, d9c0e0bac y 76f36c433 | Dirigidas de identidad y `testBarrido` | Lo propio sin fallas; esperan integrar #993 |
+| H3.S1.M35 | E16, 734fc2559 | `:plataforma:comun-documentos:test` | 75 pruebas, 0 fallas; aprobado con una mejora |
 
 ## A medias
 ninguna
@@ -53,7 +58,7 @@ La salida literal no se publica: el repositorio es público y hay correcciones e
 La rama base de T1 (#989), la suite completa de identidad, servicios completos levantados, gateway, pantallas, correos y tableros.
 
 ## Desvíos del plan
-Se agregaron H1.S1.M4, y H3.S1.M4 a M30. La aprobación de M19 se retiró en M20. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
+Se agregaron H1.S1.M4, y H3.S1.M4 a M35. La aprobación de M19 se retiró en M20, y la de M26 en M31: no se habían ejecutado las pruebas de arranque de los servicios. La orquestadora pasó a R5 las partes 6 y 7 de E16. En M22, M23 y M24 la base local quedó con un esquema de otro commit: solo afecta a la generación de clases jOOQ; M23 y M25 se repitieron con el esquema correcto, M22 no depende de él y M24 no usa base. La primera corrida ejecutó toda la suite de identidad por un filtro mal puesto.
 
 ## Riesgos residuales
 Hay hallazgos sin corregir en `dev`, comunicados a la orquestadora. El detalle se agrega cuando estén corregidos.

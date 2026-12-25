@@ -73,6 +73,11 @@ HECHO significa ataque ejecutado, no defensa correcta. El detalle se comparte so
 | H3.S1.M28 | E13, 4cdd55acf | Veredicto enviado | Prueba del guion y dirigidas → aprobado | HECHO |
 | H3.S1.M29 | E13, 9e6462d82 y 86f5a577f | Veredicto enviado | Suite forzada y ataques → en espera de una base nueva | HECHO |
 | H3.S1.M30 | E14, d28ad8ad3 | Veredicto enviado | Servidor, base y Kafka reales → no aprobado, detalle reservado | HECHO |
+| H3.S1.M31 | #1038, repaso de 8179b88fa | Aprobación retirada | Pruebas de arranque de doce servicios → tres fallas en nucleo-financiero | HECHO |
+| H3.S1.M32 | #1051, 8400a3777 | Veredicto enviado | Pruebas dirigidas → aprobado | HECHO |
+| H3.S1.M33 | #1055, 36202e55c | Veredicto enviado | Guion ejecutado → aprobado | HECHO |
+| H3.S1.M34 | E13, f5978bd1a, d9c0e0bac y 76f36c433 | Veredicto enviado | Dirigidas y barridos → en espera de una base nueva | HECHO |
+| H3.S1.M35 | E16, 734fc2559 | Veredicto enviado | Suite de documentos y descargas trabadas → aprobado | HECHO |
 | H3.S1.M1 | Ejecutar el resto de E13 | Veredicto enviado | Suite de ataques de roles, padrón y correos | BLOQUEADO |
 | H3.S1.M2 | Ejecutar el resto de E14 | Veredicto enviado | Suite de ataques del ERP | BLOQUEADO |
 | H3.S1.M3 | Ejecutar el resto de E16 | Veredicto enviado | Suite de ataques de tableros | BLOQUEADO |
