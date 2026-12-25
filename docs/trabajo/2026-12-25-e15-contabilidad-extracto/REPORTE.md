@@ -1,4 +1,4 @@
-> **AVANCE: 22 / 43 — 51,2 %.**
+> **AVANCE: 23 / 43 — 53,5 %.**
 
 # Reporte — Contabilidad automática completa y extracto bancario (E15)
 
@@ -27,6 +27,7 @@
 | H2b.S1.M6 | Una factura aprobada en el ERP termina enlazada a su asiento, con Kafka real | recorrido de E14 | PASS · `evidencia/condicion-121.txt`, punto 8 |
 | H3.S1.M5 | Una entrega adelantada no impide leer su cobertura (`-h15`) | `*EntregaAdelantada*`, broker real | PASS · `evidencia/entrega-adelantada.txt` · en revisión |
 | H4.S1.M11 | La constancia no guarda el nombre; el código se lee con cualquier guion | `*CU15*` y unitarias | PASS · en revisión |
+| H4.S1.M10 | El extracto de una cuenta suspendida, detrás de un interruptor apagado (`-h12-union`, 78135a7f4) | `*ExtractosController*` y `*ExtractoDeCuentaSuspendida*` | PASS en los dos estados · `evidencia/cuenta-suspendida.txt` · en revisión |
 | H4.S2.M3 | Descarga desde el backoffice, con motivo | `yarn test:front` 1.828 · `test:a11y` 107 | PASS |
 | H4.S2.M2 | Página web que comprueba un extracto | `yarn test:front` · `test:a11y` | PASS |
 
@@ -75,7 +76,6 @@ Todas están subidas, con pruebas dirigidas en verde. Ninguna está en dev.
 | H2.S1.M8 | TODO | Nada: `aportes` marca EJECUTADO al aprobar; tiene que esperar el aviso `reembolso_aplicado` de E6 |
 | H2b.S1 | TODO | Nada para el motor. Las cuentas, D1 a D10 de la matriz: Contabilidad |
 | H3.S1 | TODO | El PR del libro de E11 |
-| H4.S1.M10 | BLOQUEADO | La respuesta del usuario (decisión de negocio). El cambio está escrito y probado en `-h12`, 22c36cbff |
 | H4.S1.M9 | TODO | Nada: los P3 de R1 y R2 van después del pase |
 | H5.S1 | TODO | El PR del libro de E11 |
 | H6.S1 | TODO | Lo anterior |
@@ -93,6 +93,7 @@ dev hoy: cuota 500, entrega 500, reembolso 200 -> la billetera del grupo quedo e
 - La cola muerta. Con los servicios juntos se recorrió el extracto, no los demás arreglos.
 - Android e iOS: el código que guarda el archivo no se compiló.
 - El extracto abierto en Excel.
+- `-h12-union`: la suite entera de núcleo no se corrió en esa punta; tampoco se miró en la app qué pantallas alcanza una cuenta suspendida.
 - TEST: nadie corrió ahí las consultas ni confirmó `CONSUMO_DE_SOCIOS_HABILITADO`.
 - Las filas marcadas «L» en la matriz están leídas, no ejecutadas.
 
@@ -104,6 +105,8 @@ dev hoy: cuota 500, entrega 500, reembolso 200 -> la billetera del grupo quedo e
 ## Riesgos residuales
 - Un asiento con fecha de un mes sellado y sin ningún mes abierto después se sumaría en ese mes. Hoy no puede pasar; es condición para encender el consumidor de hechos del ERP.
 - El nombre impreso queda en una tabla que no se edita ni se borra. R4 pidió sacarlo; está hecho en `-h8-siguiente` (1eb6af4d8), en revisión.
+- `docs/Seguridad.md` dice 233 restricciones y con el extracto son 234: `verificar_seguridad.py` falla en `-h8-union` hasta que se una con dev.
+- E1 agrega en su rama un interruptor dentro de `@PermitidoEnRestriccion`. Al juntarse, el del extracto puede pasar a ese mecanismo solo si conserva el mensaje que manda a Soporte.
 - Antes de desplegar `-h13` hay que correr `saldos_contables_distintos_del_mayor.sql`: con una diferencia el esquema no se aplica.
 - Los pagos a proveedores y los cobros no se asientan hasta confirmar el banco propio de la empresa. Quedan en espera.
 - Un grupo que ya volvió a gastar plata entregada no se puede completar solo. La consulta lo lista; la alarma falta (H3).
@@ -118,5 +121,5 @@ dev hoy: cuota 500, entrega 500, reembolso 200 -> la billetera del grupo quedo e
 | Cuentas de compras y publicidad, y 1.1.04 «Bancos — recursos propios» | Provisorias; el banco propio, apagado | Contabilidad |
 | Hecho de un mes ya cerrado | Va al primer período abierto | Contabilidad |
 | Extracto con días sin cerrar: se emite con una leyenda | Sí, provisorio | El usuario |
-| Una persona con la cuenta suspendida baja su extracto | Hoy no; se recomienda que sí | La orquestadora |
+| Una persona con la cuenta suspendida baja su extracto | No: se le dice que lo pida a Soporte. Encenderlo es un interruptor; se recomienda que sí | El usuario |
 | D1 a D5, D7 y D8 de la matriz | Sin implementar | Contabilidad |

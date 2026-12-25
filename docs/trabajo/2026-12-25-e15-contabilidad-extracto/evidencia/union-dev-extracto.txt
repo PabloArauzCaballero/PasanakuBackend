@@ -6,3 +6,8 @@ testClasses de todo el repositorio: verde
 #1075 en f010979ba (sobre #977 9f85a84bc): erp 7 · 52 · 138, nucleo 172 · 189 · 933 · 16: 1.507, 0 fallas.
 Esquema desde test y desde dev, dos veces: contra una base nueva solo cambia el orden de columnas (0 diferencias ordenando lineas)
 NO probado: compilar Android e iOS; Excel; un telefono real.
+
+Ensayo local de #1075 con el tramo 1 (f010979ba + 175ac9ab8), sin #998, #999 ni lo de E4 · 2026-12-25
+erp 7 · 52 · 138, nucleo 172 · 189 · 984 · 16: 1.558, 0 fallas. BUILD SUCCESSFUL in 16m 58s
+Esquema sobre test y sobre dev b5a47bbe8, dos veces: 0 diferencias ordenando lineas. Con una tabla de mas, la comparacion da 21
+R5 aprobo la web del extracto en dabc32f69
