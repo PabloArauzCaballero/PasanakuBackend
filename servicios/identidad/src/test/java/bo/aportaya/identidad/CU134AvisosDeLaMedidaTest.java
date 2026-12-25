@@ -235,7 +235,8 @@ class CU134AvisosDeLaMedidaTest extends EscenarioDeCU134 {
     }
 
     @Test
-    @DisplayName("rechaza · R-SEG-22: la base no guarda dos veces el mismo hecho ni un rechazo sin decir de donde salio")
+    @DisplayName(
+            "rechaza · R-SEG-22: la base no guarda dos veces el mismo hecho ni un rechazo sin decir de donde salio")
     void laBaseNoLoRepite() {
         UUID id = lista(persona(), persona());
         UUID mensaje = UUID.randomUUID();

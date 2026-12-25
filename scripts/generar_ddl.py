@@ -95,6 +95,8 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · condicion 199 (CU-134): que aviso hizo correr el plazo. NULL en las medidas de antes y en las que esperan.
+    ("expediente_medida_cuenta", "avisada_por"),
     # 2026-12-25 · de que hecho nacio el incidente (alarmas de E6): el mismo hecho no abre dos. NULL en los de antes y en los
     # que abre una persona.
     ("incidente_operativo", "origen_evento"),

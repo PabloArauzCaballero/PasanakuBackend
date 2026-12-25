@@ -55,6 +55,9 @@ python despliegue/alertas/evaluar_alarmas.py --psql "<comando psql>" --registro 
 # ALR-05 RESUELTA cuando baja del porcentaje
 ```
 
+**Al cambiar un tope** (`IDENTIDAD_CORREO_*` o `NOTIFICACIONES_CORREO_TOPE_DIARIO`), cambiar también el mismo valor en
+`parametros` de `despliegue/alertas/reglas.yml`: la alarma no lee las variables del entorno.
+
 ## Escalamiento
 
 - Google ya cortó (`codigo_error = 'CUOTA_AGOTADA'` en envíos de seguridad): avisar a `RESPONSABLE_SEGURIDAD`; hay personas
