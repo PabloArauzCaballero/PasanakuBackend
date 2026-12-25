@@ -17,7 +17,8 @@
 ### H1.S1.M6 — CI completo de #972 con el arreglo
 - Qué anda: #973 abierto a dev; #972 integra ese commit (9375d26a = dev + 11 líneas de `sin_capturas.sh`). Al 01:40 UTC hay 12 checks en success, entre ellos «Detectar impacto», «Formato», «Los cinco corredores», «Portal del socio» y «Contratos» (`evidencia/H1.S1.M6-ci-9375d26a-0140.txt`).
 - Qué no anda: OSV-Scanner en rojo. Las versiones son las mismas del OSV verde de #960, pero las 4 excepciones de `.github/osv-scanner.toml` vencieron el 2026-12-21 y el 21–22 de diciembre se publicaron avisos nuevos: 235 vulnerabilidades en total. Le pega a dev igual; resolverlo es una decisión de seguridad. Además, #973 no está en dev, así que el árbol de #972 difiere de dev en un archivo. Quedan jobs corriendo.
-- Qué falta exactamente: que entren a dev #973 (este arreglo) y #974 (la orquestadora renueva las excepciones de OSV/Trivy hasta 2027-01-24 y sube Tomcat a 10.1.62, por decisión del usuario según la orquestadora). Después: mergear dev en la rama de #972, comprobar que su árbol vuelve a ser igual al de dev y leer el CI completo.
+- Actualización 02:33 UTC: #974 y #973 ya están en dev (c5175224); #972 mergeó dev y su HEAD 576a385be vuelve a tener exactamente el árbol de dev (`git diff --quiet origin/dev HEAD` → 0). El CI nuevo está corriendo.
+- (antes) Qué faltaba: que entraran a dev #973 (este arreglo) y #974 (la orquestadora renueva las excepciones de OSV/Trivy hasta 2027-01-24 y sube Tomcat a 10.1.62, por decisión del usuario según la orquestadora). Después: mergear dev en la rama de #972, comprobar que su árbol vuelve a ser igual al de dev y leer el CI completo.
 - Dónde quedó: ramas `claude/promocion-dev-a-main-20261225` (9375d26a) y `claude/sin-capturas-promocion-20261225` (19899620).
 
 ## Pendiente
