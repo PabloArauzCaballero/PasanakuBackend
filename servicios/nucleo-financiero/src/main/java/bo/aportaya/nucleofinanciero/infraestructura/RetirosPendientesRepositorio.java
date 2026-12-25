@@ -1,5 +1,7 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.nucleofinanciero.dominio.RetiroPendiente;
+import bo.aportaya.nucleofinanciero.dominio.RetiroPendiente.Cursor;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
@@ -42,14 +44,4 @@ public class RetirosPendientesRepositorio {
                         f.get("solicitada_en", OffsetDateTime.class),
                         Optional.ofNullable(f.get("ventana_enfriamiento_hasta", OffsetDateTime.class))));
     }
-
-    public record Cursor(OffsetDateTime solicitadoEn, UUID ordenId) {}
-
-    public record RetiroPendiente(
-            UUID ordenId,
-            boolean deNegocio,
-            String estado,
-            Dinero neto,
-            OffsetDateTime solicitadoEn,
-            Optional<OffsetDateTime> noAntesDe) {}
 }

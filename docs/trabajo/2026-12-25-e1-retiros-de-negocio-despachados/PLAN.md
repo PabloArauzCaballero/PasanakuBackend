@@ -21,13 +21,13 @@
 - Ambigüedades: ninguna.
 
 ## H1 — Ningún retiro queda olvidado
-**CA:** Dado un retiro de un negocio autorizado, cuando corre el despacho, entonces sale con las mismas reglas que el de una persona. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** Dado un retiro de un negocio autorizado, cuando corre el despacho, entonces sale con las mismas reglas que el de una persona. **DoD:** los de abajo. **Estado:** HECHO
 
 ### H1.S1 — Los cambios
-**CA:** apagada la bandera no sale ninguno. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** apagada la bandera no sale ninguno. **DoD:** los de abajo. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Despachar los de negocio | Encendida sale; apagada, en enfriamiento o frenado, espera | `*CU149Despacho*` | TODO |
-| H1.S1.M2 | La lista para Tesorería | Orden, antigüedad, páginas y 403 sin permiso | `*RetirosPendientes*` | TODO |
-| H1.S1.M3 | Terminarlo en TEST | El ADMIN sí; otro rol u otro negocio, no; en producción no existe | `*CU149Despacho*` | TODO |
-| H1.S1.M4 | Regresión | 0 fallas | cinco corredores y `testBarrido` | TODO |
+| H1.S1.M1 | Despachar los de negocio | Encendida sale; apagada, en enfriamiento o frenado, espera | `*CU149Despacho*` | HECHO |
+| H1.S1.M2 | La lista para Tesorería | Orden, antigüedad, páginas y 403 sin permiso | `*RetirosPendientes*` | HECHO |
+| H1.S1.M3 | Terminarlo en TEST | El ADMIN sí; otro rol u otro negocio, no; en producción no existe | `*CU149Despacho*` | HECHO |
+| H1.S1.M4 | Regresión | 0 fallas | cinco corredores y `testBarrido` | HECHO |

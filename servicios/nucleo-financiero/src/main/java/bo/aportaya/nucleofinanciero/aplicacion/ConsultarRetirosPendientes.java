@@ -1,8 +1,8 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.RetiroPendiente;
+import bo.aportaya.nucleofinanciero.dominio.RetiroPendiente.Cursor;
 import bo.aportaya.nucleofinanciero.infraestructura.RetirosPendientesRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.RetirosPendientesRepositorio.Cursor;
-import bo.aportaya.nucleofinanciero.infraestructura.RetirosPendientesRepositorio.RetiroPendiente;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
