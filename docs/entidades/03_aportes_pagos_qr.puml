@@ -809,6 +809,15 @@ entity "intento_pago" as intento {
   clave_idempotencia : VARCHAR(80)
 }
 
+entity "clave_de_pago_cerrada" as clavepagocerrada {
+  * id : UUID <<PK>>
+  --
+  # obligacion_id : UUID <<FK>>
+  clave_idempotencia : VARCHAR(100)
+  cerrada_por : UUID <<polimorfica>>
+  cerrada_en : TIMESTAMPTZ
+}
+
 entity "pago" as pago {
   * id : UUID <<PK>>
   --

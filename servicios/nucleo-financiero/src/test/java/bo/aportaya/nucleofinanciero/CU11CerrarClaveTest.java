@@ -12,6 +12,7 @@ import java.util.concurrent.Executors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 
 /** Condicion 194 · que paso con lo que no contesto, por HTTP y con el rol real de la base. */
 class CU11CerrarClaveTest extends BaseDeTransferenciaConfirmada {
@@ -148,7 +149,7 @@ class CU11CerrarClaveTest extends BaseDeTransferenciaConfirmada {
                                 clave,
                                 "{\"operacion\":\"RETIRO\"}")
                         .estado())
-                .isEqualTo(404);
+                .isEqualTo(HttpStatus.NOT_FOUND.value());
         assertThat(resultado(cerrar("RETIRO"))).isEqualTo("HECHA");
     }
 

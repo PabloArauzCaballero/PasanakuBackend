@@ -5,6 +5,24 @@
 
 ## Esquema `aportes`
 
+### `clave_de_pago_cerrada`
+
+**Qué es.** La constancia de que un pedido de pagar una cuota no se hizo y ya no se puede hacer.
+
+**Para qué sirve.** Quien no recibió respuesta pregunta y le contestan algo definitivo, así no paga dos veces la misma cuota.
+
+**Por qué existe.** El pedido demorado puede llegar después de haber dicho «no se hizo».
+
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `obligacion_aporte`. Reglas nombradas: `uq_clave_de_pago_cerrada`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `obligacion_id` | UUID | Referencia por clave foránea a la entidad `obligacion_aporte`. | UUID, obligatoria, referencia a `obligacion_aporte`. | NINGUNA |
+| `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria. | NINGUNA |
+| `cerrada_por` | UUID | Atributo que representa cerrada por en el modelo de `clave_de_pago_cerrada`. | UUID, obligatoria. | NINGUNA |
+| `cerrada_en` | TIMESTAMPTZ | Marca temporal o fecha de cerrada en `clave_de_pago_cerrada`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `conciliacion`
 
 **Qué es.** El cruce entre un pago del sistema y un movimiento del banco.
@@ -363,7 +381,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 
 **Casos de uso que la nombran.** CU-12 Transferir saldo entre billeteras (`resolverAlias`, `resolverAliasPorCuerpo`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-16 Cerrar billetera y devolver saldo (`consultarActividad`, `solicitarCierreBilletera`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-23 Cubrir un incumplimiento con el fondo · CU-25 Declarar el incumplimiento con descargo y evidencia (`listarDescargosPendientes`, `declararIncumplimiento`, `consultarExpediente`, `presentarDescargo`, `resolverApelacion`, `resolverDescargo`, `consultarTitularDelParticipante`) · CU-29 Devolver los aportes del fondo de garantía · CU-31 Devengar y cobrar la comisión · CU-60 Sortear los turnos (`consultarPrimeraCuota`) · CU-64 Traspasar un cupo (`listarAcuerdos`, `traspasarCupo`) · CU-72 Sellar el bloque de transparencia (`consultarExcepcionesDelGrupo`, `consultarHechosDelGrupo`, `listarBloques`, `sellarBloque`, `sellarBloqueDesdeElMayor`) · CU-81 Programar recordatorios de aporte
 
-**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.cupo`, `grupos.grupo`, `grupos.participante`, `grupos.periodo`, `obligacion_aporte`, `plan_regularizacion`, `politica_mora`. La referencian `garantia.cobertura_incumplimiento`, `garantia.registro_incumplimiento`, `nucleo_financiero.transferencia_p2p`, `obligacion_aporte`, `orden_cobro`, `pago`, `tarifas.cargo_comision`. Reglas nombradas: `uq_obligacion_periodo_cupo`.
+**Sistema.** Vive en el esquema `aportes`; la escribe y la lee solo el servicio `aportes` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.cupo`, `grupos.grupo`, `grupos.participante`, `grupos.periodo`, `obligacion_aporte`, `plan_regularizacion`, `politica_mora`. La referencian `clave_de_pago_cerrada`, `garantia.cobertura_incumplimiento`, `garantia.registro_incumplimiento`, `nucleo_financiero.transferencia_p2p`, `obligacion_aporte`, `orden_cobro`, `pago`, `tarifas.cargo_comision`. Reglas nombradas: `uq_obligacion_periodo_cupo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

@@ -1,12 +1,14 @@
 package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.dominio.SaldoDeLaObligacion;
+import bo.aportaya.aportes.infraestructura.ClaveDePagoRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoEnProcesoRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
 import bo.aportaya.aportes.infraestructura.RecaudoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ConflictoDeEstado;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -47,6 +49,7 @@ public class CU21CobrarAporte {
     private final RecargoDeLasVencidas recargos;
     private final PagoEnProcesoRepositorio enProceso = new PagoEnProcesoRepositorio();
     private final RegistroDelPago registro;
+    private final ClaveDePagoRepositorio claves = new ClaveDePagoRepositorio();
 
     public CU21CobrarAporte(
             Datos datos,
@@ -92,6 +95,11 @@ public class CU21CobrarAporte {
             var repetidoTrasElCandado = repeticion(dsl, entrada);
             if (repetidoTrasElCandado.isPresent()) {
                 return repetidoTrasElCandado.get();
+            }
+            // R-BIL-59 · quien pregunto por esta clave ya sabe que no se hizo: no se puede hacer ahora.
+            if (claves.estaCerrada(dsl, obligacion.id(), entrada.claveIdempotencia())) {
+                throw new ConflictoDeEstado(
+                        CodigoError.de(0, 5), "Ese pago se cerro sin hacerse. Si todavia lo queres, pedilo de nuevo.");
             }
 
             // AP-CU21-01.

@@ -40,8 +40,8 @@
 **CA:** ídem. **DoD:** ídem. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Pagar una cuota | Ídem en `aportes` | `*CerrarClaveDeCuota*` | TODO |
-| H1.S2.M2 | El corte de 20 segundos en la cuota (R7) | Vencido, no queda pago; repetir lo hace una vez | `*CU21TopeDeDuracion*` | TODO |
+| H1.S2.M1 | Pagar una cuota | Ídem en `aportes` | `*CU21CerrarClave*` | TODO |
+| H1.S2.M2 | El corte de 20 segundos en la cuota (R7) | Vencido, no queda pago; repetir lo hace una vez | `*CU21TopeDeDuracion*` | DESCARTADO: esta rama no tiene el tope (#1170); va en una propia, encima de él |
 | H1.S2.M3 | Los códigos, escritos | 02, 03, 04 y 05 en el ADR-046 | `git grep AP-CU00-05` | TODO |
 | H1.S2.M4 | Regresión | 0 fallas | `nucleo-financiero`, `aportes`, `auditoria`, `testBarrido` | TODO |
 

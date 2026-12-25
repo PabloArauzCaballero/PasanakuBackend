@@ -24,11 +24,11 @@
   {
    "nombre": "aportes",
    "descripcion": "Aportes, Pagos QR y Conciliación. Que \"pagué\" signifique \"el banco lo confirmó\".",
-   "tablas": 26,
-   "tablasDeNegocio": 22,
-   "columnas": 252,
-   "relaciones": 40,
-   "appendOnly": 6,
+   "tablas": 27,
+   "tablasDeNegocio": 23,
+   "columnas": 257,
+   "relaciones": 41,
+   "appendOnly": 7,
    "conDatosPersonales": 1,
    "servicio": "aportes"
   },
@@ -230,6 +230,101 @@
   }
  ],
  "tablas": [
+  {
+   "tabla": "clave_de_pago_cerrada",
+   "esquema": "aportes",
+   "tipo": "NEGOCIO",
+   "modulo": "03",
+   "nombreModulo": "Aportes, Pagos QR y Conciliación",
+   "servicio": "aportes",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "La constancia de que un pedido de pagar una cuota no se hizo y ya no se puede hacer.",
+    "negocio": "Quien no recibió respuesta pregunta y le contestan algo definitivo, así no paga dos veces la misma cuota.",
+    "porQue": "El pedido demorado puede llegar después de haber dicho «no se hizo»."
+   },
+   "notaDeSistema": "Una por cuota y clave (R-BIL-59). Se anota con la cuota bloqueada, igual que el pago, y un disparador impide que entre un pago con la clave cerrada. No se edita, no se borra ni se purga.",
+   "reglas": [
+    "uq_clave_de_pago_cerrada"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "obligacion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "obligacion_aporte",
+     "negocio": "Referencia por clave foránea a la entidad obligacion_aporte.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a obligacion_aporte.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "aportes"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cerrada_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa cerrada por en el modelo de clave_de_pago_cerrada.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cerrada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de cerrada en clave_de_pago_cerrada.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "obligacion_id",
+      "tabla": "obligacion_aporte",
+      "esquema": "aportes",
+      "columnaDestino": "id",
+      "restriccion": "fk_clave_de_pago_cerrada_obligacion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de obligacion_aporte. Reglas nombradas: uq_clave_de_pago_cerrada.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
   {
    "tabla": "conciliacion",
    "esquema": "aportes",
@@ -2874,6 +2969,16 @@
      },
      {
       "columna": "obligacion_id",
+      "tabla": "clave_de_pago_cerrada",
+      "esquema": "aportes",
+      "columnaDestino": "id",
+      "restriccion": "fk_clave_de_pago_cerrada_obligacion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "obligacion_id",
       "tabla": "pago",
       "esquema": "aportes",
       "columnaDestino": "id",
@@ -2924,7 +3029,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.cupo, grupos.grupo, grupos.participante, grupos.periodo, obligacion_aporte, plan_regularizacion, politica_mora. La referencian garantia.cobertura_incumplimiento, garantia.registro_incumplimiento, nucleo_financiero.transferencia_p2p, obligacion_aporte, orden_cobro, pago, tarifas.cargo_comision. Reglas nombradas: uq_obligacion_periodo_cupo.",
+   "sistema": "Vive en el esquema aportes; la escribe y la lee solo el servicio aportes (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.cupo, grupos.grupo, grupos.participante, grupos.periodo, obligacion_aporte, plan_regularizacion, politica_mora. La referencian clave_de_pago_cerrada, garantia.cobertura_incumplimiento, garantia.registro_incumplimiento, nucleo_financiero.transferencia_p2p, obligacion_aporte, orden_cobro, pago, tarifas.cargo_comision. Reglas nombradas: uq_obligacion_periodo_cupo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 6,

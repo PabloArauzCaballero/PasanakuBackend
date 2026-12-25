@@ -222,6 +222,153 @@
     }
   },
   {
+    "id": "aportes-cerrarClaveDePagoDeCuota",
+    "servicio": "aportes",
+    "metodo": "POST",
+    "ruta": "/aportes/obligaciones/{obligacionId}/pago-con-saldo/claves/cierre",
+    "operationId": "cerrarClaveDePagoDeCuota",
+    "modulo": "aportes",
+    "cu": null,
+    "proposito": "Que paso con el pago de una cuota que no contesto",
+    "explicacionNegocio": "`Idempotency-Key` es la del pago original, no una nueva. PREGUNTAR CIERRA: si no se hizo, ya no se puede hacer. Por eso se pregunta recien pasados 60 segundos del ultimo envio. No mueve plata. Repetirla contesta lo mismo.",
+    "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `cerrarClaveDePagoDeCuota`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "preferencia_pago_automatico",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `preferencia_pago_automatico` al invocar `cerrarClaveDePagoDeCuota`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "proveedor_pago",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `proveedor_pago` al invocar `cerrarClaveDePagoDeCuota`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "enlace_pago_rapido",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `enlace_pago_rapido` al invocar `cerrarClaveDePagoDeCuota`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_cerrarClaveDePagoDeCuota",
+      "campos": [
+        {
+          "nombre": "obligacionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro obligacionId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CierreDeClaveDePago",
+      "campos": [
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: HECHA, CERRADA",
+          "descripcion": "Campo resultado de la operación"
+        },
+        {
+          "nombre": "pagoId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo pagoId de la operación"
+        },
+        {
+          "nombre": "estadoPago",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El de `SalidaCobro.estadoPago`; solo si HECHA"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo monto de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "obligacionId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "resultado": "HECHA",
+      "pagoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estadoPago": "valor",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "HECHA: el pago existe, y `estadoPago` dice como esta (EN_PROCESO: falta el debito; RECHAZADO: no se cobro nada). CERRADA: no se hizo y ya no se va a hacer; el mismo pedido, si llega despues, se rechaza con 409 AP-CU00-05.",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU00-02 · la cuota se esta procesando ahora. No se cerro nada; preguntar de nuevo en unos segundos",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "aportes-solicitarReembolso",
     "servicio": "aportes",
     "metodo": "POST",
@@ -2215,7 +2362,7 @@
       {
         "codigo": "AP-CU21-06",
         "http": null,
-        "condicion": "OBLIGACION_AJENA · AP-CU21-07 NO_VERIFICABLE",
+        "condicion": "OBLIGACION_AJENA · AP-CU21-07 NO_VERIFICABLE: no se cerro nada",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -2541,6 +2688,14 @@
     "pideSesion": true,
     "idempotencia": false,
     "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "clave_de_pago_cerrada",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `clave_de_pago_cerrada` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
       {
         "esquema": "aportes",
         "tabla": "conciliacion",

@@ -491,6 +491,7 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
 | R-BIL-51 | Por cada movimiento original, lo devuelto por todas las vías juntas (reembolso, reverso, cierre del grupo y las que se agreguen) nunca supera su importe; lo que se devolvió al cierre no admite ninguna otra devolución | Lo devuelto de más saldría de la plata de otra persona (CU-14, CU-19, CU-215) | [[CU-14 Reversar una transacción]] |
 | R-BIL-52 | Un grupo que terminó tiene un solo cierre, y lo que queda en su billetera sin dueño figura con su importe | Ninguna plata se queda en un grupo terminado sin que se vea (CU-215) | [[CU-215 Repartir lo que queda al terminar el grupo]] |
 | R-BIL-58 | Una clave de idempotencia cerrada no admite ninguna operación después, y no se cierra la de una operación que ya existe | «No se hizo» tiene que seguir siendo cierto cuando llega el pedido demorado: si no, la persona pide otro y salen dos | [[CU-11 Retirar saldo]] |
+| R-BIL-59 | Una clave cerrada no admite después ningún pago de esa cuota, y no se cierra la de un pago que ya existe | Lo mismo que R-BIL-58, para la cuota: si no, la persona paga dos veces | [[CU-21 Cobrar el aporte del período]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -3965,6 +3966,40 @@ END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
 CREATE TRIGGER tg_clave_cerrada_sin_usar
   BEFORE INSERT ON clave_cerrada
   FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_clave_sin_usar();
+
+-- R-BIL-59 · lo mismo que R-BIL-58, para el pago de una cuota. La carrera la decide el bloqueo de la obligacion, que toman las dos
+-- puntas; el disparador cubre cualquier camino que no lo tomara.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_clave_de_pago_cerrada ON clave_de_pago_cerrada (obligacion_id, clave_idempotencia);
+ALTER TABLE clave_de_pago_cerrada ENABLE ROW LEVEL SECURITY;
+ALTER TABLE clave_de_pago_cerrada FORCE ROW LEVEL SECURITY;
+CREATE POLICY pol_clave_de_pago_cerrada_lectura ON clave_de_pago_cerrada
+  FOR SELECT TO rol_aplicacion USING (true);
+CREATE POLICY pol_clave_de_pago_cerrada_alta ON clave_de_pago_cerrada
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
+CREATE OR REPLACE FUNCTION aportes.fn_apo_clave_abierta() RETURNS trigger AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM aportes.clave_de_pago_cerrada c
+              WHERE c.obligacion_id = NEW.obligacion_id AND c.clave_idempotencia = NEW.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-BIL-59: esa clave se cerro, el pago ya no se hace' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+CREATE TRIGGER tg_pago_clave_abierta
+  BEFORE INSERT ON pago
+  FOR EACH ROW EXECUTE FUNCTION aportes.fn_apo_clave_abierta();
+
+CREATE OR REPLACE FUNCTION aportes.fn_apo_clave_sin_usar() RETURNS trigger AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM aportes.pago p
+              WHERE p.obligacion_id = NEW.obligacion_id AND p.clave_idempotencia = NEW.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-BIL-59: ese pago ya existe, su clave no se cierra' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+CREATE TRIGGER tg_clave_de_pago_cerrada_sin_usar
+  BEFORE INSERT ON clave_de_pago_cerrada
+  FOR EACH ROW EXECUTE FUNCTION aportes.fn_apo_clave_sin_usar();
 
 -- R-BIL-51 · lo devuelto de un movimiento, por todas las vias juntas, nunca supera su importe
 --

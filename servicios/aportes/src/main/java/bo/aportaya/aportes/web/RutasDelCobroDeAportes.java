@@ -1,10 +1,12 @@
 package bo.aportaya.aportes.web;
 
+import bo.aportaya.aportes.aplicacion.CU21CerrarClave;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
 import bo.aportaya.aportes.aplicacion.CU21PagarConSaldo;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
 import bo.aportaya.aportes.aplicacion.SaldoParaLaCuota;
 import bo.aportaya.aportes.web.generado.AportesApi;
+import bo.aportaya.aportes.web.generado.modelo.CierreDeClaveDePago;
 import bo.aportaya.aportes.web.generado.modelo.SalidaCobro;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -39,6 +41,9 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
     @Autowired
     private ObjectProvider<SaldoParaLaCuota> saldos;
 
+    @Autowired
+    private ObjectProvider<CU21CerrarClave> cierres;
+
     protected RutasDelCobroDeAportes(
             CU21CobrarAporte cu21, SesionDeLaPeticion sesion, HechosDeGrupos grupos, CU21PagarConSaldo conSaldo) {
         this.cu21 = cu21;
@@ -69,6 +74,27 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
                 admisible.periodoAbierto(),
                 admisible.rotulo(),
                 ctx));
+    }
+
+    /** Condicion 194. Como pagar: tambien con la sesion restringida, y solo sobre una cuota propia. */
+    @Override
+    @Permiso("BILLETERA_OPERAR")
+    @PermitidoEnRestriccion
+    public ResponseEntity<CierreDeClaveDePago> cerrarClaveDePagoDeCuota(UUID obligacionId, UUID idempotencyKey) {
+        Traza.marcarCasoDeUso("CU-21", obligacionId.toString());
+        admisible(obligacionId);
+        var salida = new CierreDeClaveDePago();
+        cierres.getObject()
+                .cerrar(obligacionId, idempotencyKey.toString(), sesion.actual())
+                .ifPresentOrElse(
+                        hecho -> {
+                            salida.setResultado(CierreDeClaveDePago.ResultadoEnum.HECHA);
+                            salida.setPagoId(hecho.pagoId());
+                            salida.setEstadoPago(hecho.estado());
+                            salida.setMonto(MapeoDeAportes.dinero(hecho.monto()));
+                        },
+                        () -> salida.setResultado(CierreDeClaveDePago.ResultadoEnum.CERRADA));
+        return ResponseEntity.ok(salida);
     }
 
     /** D28: la ruta del cobro por cuerpo se retiro; 410 sin leer nada ni tocar la obligacion (regla 91.3). */

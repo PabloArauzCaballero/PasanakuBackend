@@ -3980,6 +3980,44 @@ CREATE TRIGGER tg_clave_cerrada_sin_usar
   BEFORE INSERT ON clave_cerrada
   FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_clave_sin_usar();
 
+-- R-BIL-59 · lo mismo que R-BIL-58, para el pago de una cuota. La carrera la decide el bloqueo de la obligacion, que toman las dos
+-- puntas; el disparador cubre cualquier camino que no lo tomara.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_clave_de_pago_cerrada ON clave_de_pago_cerrada (obligacion_id, clave_idempotencia);
+ALTER TABLE clave_de_pago_cerrada ENABLE ROW LEVEL SECURITY;
+ALTER TABLE clave_de_pago_cerrada FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_clave_de_pago_cerrada_lectura ON clave_de_pago_cerrada;
+CREATE POLICY pol_clave_de_pago_cerrada_lectura ON clave_de_pago_cerrada
+  FOR SELECT TO rol_aplicacion USING (true);
+DROP POLICY IF EXISTS pol_clave_de_pago_cerrada_alta ON clave_de_pago_cerrada;
+CREATE POLICY pol_clave_de_pago_cerrada_alta ON clave_de_pago_cerrada
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
+
+CREATE OR REPLACE FUNCTION aportes.fn_apo_clave_abierta() RETURNS trigger AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM aportes.clave_de_pago_cerrada c
+              WHERE c.obligacion_id = NEW.obligacion_id AND c.clave_idempotencia = NEW.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-BIL-59: esa clave se cerro, el pago ya no se hace' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_pago_clave_abierta ON pago;
+CREATE TRIGGER tg_pago_clave_abierta
+  BEFORE INSERT ON pago
+  FOR EACH ROW EXECUTE FUNCTION aportes.fn_apo_clave_abierta();
+
+CREATE OR REPLACE FUNCTION aportes.fn_apo_clave_sin_usar() RETURNS trigger AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM aportes.pago p
+              WHERE p.obligacion_id = NEW.obligacion_id AND p.clave_idempotencia = NEW.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-BIL-59: ese pago ya existe, su clave no se cierra' USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+DROP TRIGGER IF EXISTS tg_clave_de_pago_cerrada_sin_usar ON clave_de_pago_cerrada;
+CREATE TRIGGER tg_clave_de_pago_cerrada_sin_usar
+  BEFORE INSERT ON clave_de_pago_cerrada
+  FOR EACH ROW EXECUTE FUNCTION aportes.fn_apo_clave_sin_usar();
+
 -- R-BIL-51 · lo devuelto de un movimiento, por todas las vias juntas, nunca supera su importe
 --
 -- `devolucion_de_movimiento` es el unico lugar donde se anota que un movimiento volvio: por un reembolso (CU-19), por un reverso

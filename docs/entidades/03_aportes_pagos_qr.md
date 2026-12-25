@@ -323,6 +323,19 @@ Trigger: la suma de pagos acreditados por obligación no puede superar
 
 ---
 
+### `ClaveDePagoCerrada` / `clave_de_pago_cerrada`
+
+**Qué es.** La constancia de que un pedido de pagar una cuota no se hizo y ya no se puede hacer.
+
+**Para qué sirve (negocio).** Quien no recibió respuesta pregunta y le contestan algo definitivo, así no paga dos veces la misma cuota.
+
+**Por qué debe existir.** El pedido demorado puede llegar después de haber dicho «no se hizo».
+
+**A nivel de sistema.** Una por cuota y clave (`R-BIL-59`). Se anota con la cuota bloqueada, igual que el pago, y un disparador impide que
+entre un pago con la clave cerrada. No se edita, no se borra ni se purga.
+
+---
+
 ### `ConstanciaPago` / `constancia_pago`
 
 **Qué es.** El comprobante que la plataforma emite, con código de verificación

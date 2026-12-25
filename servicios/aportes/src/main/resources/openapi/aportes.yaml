@@ -71,10 +71,14 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 3.1.0
+  version: 4.5.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    4.5.0 (2026-12-25, compatible) · `cerrarClaveDePagoDeCuota` (condicion 194): quien no recibio respuesta pregunta con la misma
+    `Idempotency-Key`. Se hizo, o no se hizo y ya no se va a hacer. Pagar con una clave cerrada responde 409 AP-CU00-05, y ese
+    rechazo es definitivo: se paga con una clave nueva.
 
     3.1.0 (2026-12-25, compatible) · `consultarEstadoDelParticipante` suma `vencido`: lo que ya paso su fecha, tambien en gracia; y
     `pagoEnProceso`.
@@ -181,6 +185,35 @@ paths:
         # AP-CU21-06 OBLIGACION_AJENA · AP-CU21-07 NO_VERIFICABLE
         # AP-CU21-03 SALDO_INSUFICIENTE · AP-CU21-15 SALDO_NO_VERIFICABLE: no se registro ningun pago
         # AP-CU21-18 PAGO_EN_PROCESO · AP-CU21-19 SALDO_COMPROMETIDO: tampoco
+
+  /aportes/obligaciones/{obligacionId}/pago-con-saldo/claves/cierre:
+    post:
+      operationId: cerrarClaveDePagoDeCuota    # CU-21 (4.5.0)
+      summary: Que paso con el pago de una cuota que no contesto
+      description: >-
+        `Idempotency-Key` es la del pago original, no una nueva. PREGUNTAR CIERRA: si no se hizo, ya no se puede hacer. Por eso se
+        pregunta recien pasados 60 segundos del ultimo envio. No mueve plata. Repetirla contesta lo mismo.
+      parameters:
+        - name: obligacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: >-
+            HECHA: el pago existe, y `estadoPago` dice como esta (EN_PROCESO: falta el debito; RECHAZADO: no se cobro nada). CERRADA: no
+            se hizo y ya no se va a hacer; el mismo pedido, si llega despues, se rechaza con 409 AP-CU00-05.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CierreDeClaveDePago' }
+        '409':
+          description: AP-CU00-02 · la cuota se esta procesando ahora. No se cerro nada; preguntar de nuevo en unos segundos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU21-01 no existe · AP-CU21-06 OBLIGACION_AJENA · AP-CU21-07 NO_VERIFICABLE: no se cerro nada
 
   /pagos/{pagoId}/reembolsos:
     post:
@@ -1388,6 +1421,17 @@ components:
           description: >-
             3.0.0 · Viene siempre; no figura como obligatorio para no romper a los clientes ya generados. EN_PROCESO: falta el debito, no digas que esta pagada. ACREDITADO: pagada. RECHAZADO: no se cobro nada.
             Los demas son posteriores a un pago que ya valio.
+    CierreDeClaveDePago:
+      type: object
+      additionalProperties: false
+      required: [resultado]
+      properties:
+        resultado: { type: string, enum: [HECHA, CERRADA] }
+        pagoId: { type: [string, 'null'], format: uuid }
+        estadoPago:
+          type: [string, 'null']
+          description: El de `SalidaCobro.estadoPago`; solo si HECHA
+        monto: { $ref: '#/components/schemas/Dinero' }
     EntradaReembolso:
       type: object
       additionalProperties: false

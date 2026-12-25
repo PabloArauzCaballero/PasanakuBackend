@@ -556,6 +556,8 @@ APPEND_ONLY = {
     "devolucion_de_movimiento",
     # R-BIL-58 · «no se hizo y ya no se va a hacer»: borrarla o editarla dejaria entrar el pedido que se dijo que no.
     "clave_cerrada",
+    # R-BIL-59 · lo mismo para el pago de una cuota.
+    "clave_de_pago_cerrada",
     # H2.S2.M2 (carril PR2): el jti de la evidencia step-up se consume una sola vez
     # (INSERT ... ON CONFLICT DO NOTHING); un UPDATE la convertiria en reusable.
     "evidencia_mfa_consumida",

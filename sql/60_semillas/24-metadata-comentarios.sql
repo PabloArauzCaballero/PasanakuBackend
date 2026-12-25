@@ -1024,6 +1024,12 @@ COMMENT ON COLUMN aportes.intento_pago.estado IS '[NEGOCIO] Estado operativo o f
 COMMENT ON COLUMN aportes.intento_pago.codigo_error IS '[NEGOCIO] Código normalizado o mnemotécnico de error. [SISTEMA] varchar(40), opcional.';
 COMMENT ON COLUMN aportes.intento_pago.mensaje_proveedor IS '[NEGOCIO] Atributo que representa mensaje proveedor en el modelo de `intento_pago`. [SISTEMA] varchar(255), opcional.';
 COMMENT ON COLUMN aportes.intento_pago.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(80), obligatoria (NOT NULL).';
+COMMENT ON TABLE aportes.clave_de_pago_cerrada IS '[NEGOCIO] La constancia de que un pedido de pagar una cuota no se hizo y ya no se puede hacer.. Quien no recibió respuesta pregunta y le contestan algo definitivo, así no paga dos veces la misma cuota. [SISTEMA] Esquema `aportes`, tabla inmutable append-only (UPDATE/DELETE prohibidos), servicio dueño `aportes`.';
+COMMENT ON COLUMN aportes.clave_de_pago_cerrada.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN aportes.clave_de_pago_cerrada.obligacion_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `obligacion_aporte`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `obligacion_aporte`.';
+COMMENT ON COLUMN aportes.clave_de_pago_cerrada.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(100), obligatoria (NOT NULL).';
+COMMENT ON COLUMN aportes.clave_de_pago_cerrada.cerrada_por IS '[NEGOCIO] Atributo que representa cerrada por en el modelo de `clave_de_pago_cerrada`. [SISTEMA] uuid, obligatoria (NOT NULL).';
+COMMENT ON COLUMN aportes.clave_de_pago_cerrada.cerrada_en IS '[NEGOCIO] Marca temporal o fecha de cerrada en `clave_de_pago_cerrada`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE aportes.pago IS '[NEGOCIO] Plata que efectivamente se movió. El hecho económico.. Es el registro que respalda que alguien cumplió. Varios campos merecen explicación:
 
 - `montoComisionProveedor` y `montoNetoAcreditado`: **lo que el participante paga no es lo que llega a la bolsa.** La pasarela se queda con su comisión. Si esa diferencia no se modela explícitamente, la bolsa nunca cuadra y nadie entiende por qué faltan Bs 3,50.
