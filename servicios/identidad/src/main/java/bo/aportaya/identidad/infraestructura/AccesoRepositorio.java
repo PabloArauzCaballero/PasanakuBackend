@@ -228,6 +228,12 @@ public class AccesoRepositorio {
         return new SesionAbierta(id, expira);
     }
 
+    /** Una medida de seguridad (CU-134) frena la cuenta. Se mira en la base: un acceso emitido antes no lo sabe. */
+    public boolean cuentaSuspendida(DSLContext dsl, UUID usuarioId) {
+        return dsl.fetchExists(
+                dsl.selectOne().from("identidad.usuario").where("id = ? AND estado = 'SUSPENDIDO'", usuarioId));
+    }
+
     public void bloquear(DSLContext dsl, UUID usuarioId, Duration duracion, OffsetDateTime ahora) {
         dsl.insertInto(BLOQUEO_CUENTA)
                 .set(BLOQUEO_CUENTA.USUARIO_ID, usuarioId)

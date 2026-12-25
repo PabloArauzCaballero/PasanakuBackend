@@ -182,4 +182,20 @@ class ObligacionesDelParticipanteWebTest {
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(obligaciones);
     }
+
+    @Test
+    @DisplayName("CU-134 · con la cuenta suspendida ve sus cuotas; las de otra persona siguen sin existir")
+    void cuentaSuspendida() throws Exception {
+        var suspendida = Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER");
+        when(obligaciones.una(eq(OBLIGACION), any())).thenReturn(Optional.of(obligacion(OBLIGACION, "425.00", 0)));
+        when(obligaciones.abiertas(eq(PARTICIPANTE), org.mockito.ArgumentMatchers.anyInt(), any(), any(), any()))
+                .thenReturn(Optional.empty());
+        mvc.perform(get("/aportes/obligaciones/{id}", OBLIGACION).with(suspendida))
+                .andExpect(status().isOk());
+        mvc.perform(get("/aportes/obligaciones/{id}", UUID.randomUUID()).with(suspendida))
+                .andExpect(status().isNotFound());
+        mvc.perform(get("/aportes/participantes/{id}/obligaciones-abiertas", PARTICIPANTE)
+                        .with(suspendida))
+                .andExpect(status().isNotFound());
+    }
 }

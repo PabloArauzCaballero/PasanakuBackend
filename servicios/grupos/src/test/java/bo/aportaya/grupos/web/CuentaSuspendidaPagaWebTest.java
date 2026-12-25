@@ -34,7 +34,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 
 /**
  * CU-134 (D-6, D-10): la cuenta suspendida sigue pagando su cuota. Aportes pregunta aca con la sesion de quien paga: esa
- * lectura, y ninguna otra de grupos, admite la sesion restringida. El consumidor lo prueba {@code PagoConSaldoWebTest}.
+ * lectura y la de sus propias participaciones, y ninguna otra de grupos, admiten la sesion restringida. El consumidor lo prueba {@code PagoConSaldoWebTest}.
  */
 @PruebaWeb(
         value = GruposController.class,
@@ -133,14 +133,14 @@ class CuentaSuspendidaPagaWebTest {
     }
 
     @Test
-    @DisplayName("CU-134 · es la unica ruta de este controlador abierta a una cuenta bajo medida")
-    void esLaUnica() {
+    @DisplayName("CU-134 · una cuenta bajo medida solo llega a sus participaciones y a si puede pagar su cuota")
+    void nadaMas() {
         assertThat(rutas.getHandlerMethods().values().stream()
                         .filter(m -> m.hasMethodAnnotation(PermitidoEnRestriccion.class)
                                 || m.getBeanType().isAnnotationPresent(PermitidoEnRestriccion.class))
                         .map(HandlerMethod::getMethod)
                         .map(java.lang.reflect.Method::getName))
-                .containsExactly("consultarAdmisibilidadDePago");
+                .containsExactlyInAnyOrder("consultarAdmisibilidadDePago", "listarMisParticipaciones");
     }
 
     private static org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder admisibilidad() {

@@ -69,6 +69,7 @@ public class EsperaTrasRecuperarClave {
         return datos.conContexto(
                 ctx,
                 dsl -> Datos.comoSistema(dsl, () -> {
+                    SoloSuCuota.exigir(dsl, accesos, ctx.usuarioId(), proposito);
                     if (CON_MARCA.contains(proposito)) {
                         return accesos.primeraRecuperacionDeClaveDesde(
                                         dsl,

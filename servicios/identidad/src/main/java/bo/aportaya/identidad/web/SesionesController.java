@@ -126,7 +126,9 @@ public class SesionesController implements SesionesApi {
         return respuesta.header(HttpHeaders.CACHE_CONTROL, "no-store").body(salida);
     }
 
+    /** Tambien con la cuenta suspendida, solo para pagar su cuota: lo decide el caso de uso (CU-134, D-10). */
     @Override
+    @bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion
     @bo.aportaya.plataforma.web.seguridad.Permiso("PARTICIPANTE")
     @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo({"BACKOFFICE", "OPERADOR", "PORTAL_SOCIO"})
     public ResponseEntity<bo.aportaya.identidad.web.generado.modelo.SalidaDesafioDeStepUp> abrirDesafioDeStepUp(
@@ -176,7 +178,9 @@ public class SesionesController implements SesionesApi {
                 .body(salida);
     }
 
+    /** Tambien con la cuenta suspendida, solo para pagar su cuota: lo decide el caso de uso (CU-134, D-10). */
     @Override
+    @bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion
     @bo.aportaya.plataforma.web.seguridad.Permiso("PARTICIPANTE")
     @bo.aportaya.plataforma.web.seguridad.PermisoAlternativo({"BACKOFFICE", "OPERADOR", "PORTAL_SOCIO"})
     public ResponseEntity<bo.aportaya.identidad.web.generado.modelo.SalidaEvidenciaDeStepUp> verificarDesafioDeStepUp(
