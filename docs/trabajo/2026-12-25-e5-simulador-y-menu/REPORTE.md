@@ -12,7 +12,7 @@
 | H1.S1.M2 | «Pagos simulados» está en Operación › Recargas y desaparece si el servidor contesta 404, 403 o 500 | `ng test` y Playwright | PASS |
 | H1.S1.M3 | El operador acredita una recarga y da por pagado o rechaza un retiro | `ng test` | PASS contra doble |
 | H1.S1.M4 | Capturas en tres anchos y dos temas | `playwright test visual-pagos-simulados` | 42 de 42 |
-| H1.S1.M6 | Entrar al backoffice no deja errores 404 en la consola, tampoco en producción | todos los E2E; `:servicios:aportes:{check,integrationTest}` | PASS |
+| H1.S1.M6 | Entrar al backoffice no deja errores 404 en la consola, tampoco en producción | todos los E2E; `:servicios:aportes:{check,integrationTest}`; con el rol `svc_aportes`, `CU100SimuladorDePagosRolRealTest` | PASS |
 | H2.S1.M1 | El guion de TestFlight regenera siempre los clientes Dart | alterar un cliente y correr el paso de Gradle | el archivo volvió a su contenido |
 
 ## A medias
