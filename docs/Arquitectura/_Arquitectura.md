@@ -105,6 +105,7 @@ está en [[Stack]]. El motivo por el que son catorce y no uno está en
 | [[ADR-092 Primer autenticador, códigos de respaldo e invitaciones\|092]] | Cómo activa su autenticador un operador que todavía no puede abrir sesión, y qué pasa si pierde el teléfono | **Permiso opaco de un uso** (no una sesión) tras clave y código al correo · diez códigos de respaldo de 120 bits con hash · recuperación que el dueño puede frenar · siembra por invitación. Propuesta |
 | [[ADR-093 Las pruebas corren con el rol real de la base\|093]] | Con qué rol de base corren las pruebas de integración | **El código bajo prueba con `svc_*` y la sesión real** (`ComoElServicio`); el dueño solo para fixturas · la persona lee y el servicio escribe como sistema tras validar · sin `FOR UPDATE` en append-only · control en CI por operación (`verificar_rol_real.py`) | — |
 | [[ADR-094 El rescate de una inversión devuelve capital propio\|094]] | Con qué plata se paga un rescate | **Solo el capital de esa orden** (`R-BIL-39`, en la base) · el rendimiento queda pendiente hasta que conste recibido · invertir viene apagado · *cuenta y reconocimiento, a decidir por Contabilidad* | — |
+| [[ADR-099 Recuperación de clave de la persona\|099]] | Cómo vuelve a entrar quien olvidó su clave, sin abrirle la puerta a otro | **Código de un solo uso al correo ya confirmado**, respuesta que no dice si la cuenta existe, aviso por todos los canales y 24 h sin sacar plata; sin correo, vía asistida con dos personas |
 
 ## Decisiones superadas
 

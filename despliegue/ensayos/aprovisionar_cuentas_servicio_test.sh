@@ -55,7 +55,7 @@
 #
 # Fuera de TEST no sirve ni debe correrse: aborta si identidad no corre con el perfil `local`.
 
-POR_OMISION=(grupos entregas inversiones garantia kyc organizador nucleo-financiero erp cumplimiento publicidad transparencia)
+POR_OMISION=(grupos entregas inversiones garantia kyc organizador nucleo-financiero erp cumplimiento publicidad transparencia aportes notificaciones)
 
 # servicio -> codigo publico (<= 12) · telefono SINTETICO NO ASIGNABLE (en Bolivia ningun numero empieza con 0 despues
 # del +591; cumple el patron ^\+591\d{8}$ del login) · prefijo de variables · rol.
@@ -81,6 +81,11 @@ cuenta_de() {
     # F4.L5.M52 (CU-72): transparencia le pide al mayor los hechos de un grupo y a aportes sus excepciones de
     # conciliacion abiertas. Siguiente telefono libre del rango sintetico.
     transparencia) echo "SVCTRANSPAR +59100009011 TRANSPARENCIA SERVICIO_TRANSPARENCIA" ;;
+    # aportes le pide al mayor el saldo del pozo. La exige #1038: sin ella no arranca, y sin aportes no se paga ninguna cuota.
+    # El 09012 es de alarmas (E6).
+    aportes)     echo "SVCAPORTES +59100009013 APORTES SERVICIO_APORTES" ;;
+    # ADR-086: antes de mandar un aviso comercial le pregunta a identidad quien lo permite hoy. Sin ella no sale ninguno.
+    notificaciones) echo "SVCNOTIFICA +59100009014 NOTIFICACIONES SERVICIO_NOTIFICACIONES" ;;
     *) return 1 ;;
   esac
 }
@@ -90,7 +95,7 @@ OTORGANTE_TELEFONO=+59100009000
 uso() {
   echo "uso: ssh <host> 'bash -s [-- SERVICIO ...]' < aprovisionar_cuentas_servicio_test.sh   crea o completa (idempotente)"
   echo "     ssh <host> 'bash -s -- --estado'      < aprovisionar_cuentas_servicio_test.sh   informa, no escribe"
-  echo "     SERVICIO: grupos | entregas | inversiones | garantia | kyc | organizador | nucleo-financiero | transparencia"
+  echo "     SERVICIO: grupos | entregas | inversiones | garantia | kyc | organizador | nucleo-financiero | erp | cumplimiento | publicidad | transparencia | aportes"
 }
 
 # Genera o reusa clave y semilla, y produce el hash y el cifrado. Todo entra por ENTORNO y sale por stdout como

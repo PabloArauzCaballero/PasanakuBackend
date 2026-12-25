@@ -145,4 +145,11 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     // El listado paginado de personal interno tiene su caso de uso desde GU-17 (2026-11-24).
     @MockitoBean
     private bo.aportaya.identidad.aplicacion.ListarUsuariosInternos listarUsuariosInternos;
+
+    // CU-09 §4-§5: la persona que olvido su clave.
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU09PedirClaveOlvidada pedirClaveOlvidada;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU09ConfirmarClaveOlvidada confirmarClaveOlvidada;
 }

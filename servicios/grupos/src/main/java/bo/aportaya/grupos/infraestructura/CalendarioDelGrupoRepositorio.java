@@ -1,5 +1,8 @@
 package bo.aportaya.grupos.infraestructura;
 
+import static bo.aportaya.grupos.generado.Tables.PARTICIPANTE;
+
+import bo.aportaya.grupos.dominio.EstadoDeParticipante;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -238,6 +241,20 @@ public class CalendarioDelGrupoRepositorio {
                 motivo,
                 ahora,
                 cerrado.grupoId());
+    }
+
+    /**
+     * Los usuarios que siguen en el grupo, cada uno una vez y en orden estable: a quienes se avisa que termino. Los
+     * estados salen del dominio; quien se retiro, fue expulsado o fue reemplazado no esta.
+     */
+    public List<UUID> usuariosVinculados(DSLContext dsl, UUID grupoId) {
+        return dsl.selectDistinct(PARTICIPANTE.USUARIO_ID)
+                .from(PARTICIPANTE)
+                .where(PARTICIPANTE.GRUPO_ID.eq(grupoId))
+                .and(PARTICIPANTE.ESTADO.in(
+                        EstadoDeParticipante.VINCULADOS.stream().map(Enum::name).toList()))
+                .orderBy(PARTICIPANTE.USUARIO_ID)
+                .fetch(PARTICIPANTE.USUARIO_ID);
     }
 
     /** Si el periodo sigue {@code ABIERTO}: se lee con la fila tomada, para que el re-aviso no salga de uno que se cerro. */

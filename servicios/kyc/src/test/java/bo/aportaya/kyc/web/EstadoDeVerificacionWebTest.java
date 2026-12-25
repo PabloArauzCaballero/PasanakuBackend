@@ -76,7 +76,7 @@ class EstadoDeVerificacionWebTest {
                 .thenReturn(new ExpedienteDeIdentidad(
                         VERIFICACION,
                         USUARIO,
-                        "Pablo Arauz",
+                        "Bruno Prueba",
                         "CI SC",
                         estado,
                         OffsetDateTime.now(),

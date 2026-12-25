@@ -34,7 +34,7 @@ const CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     }
   `,
   styles: `
-    :host { display: grid; gap: var(--s3); }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
     .titulo { font: var(--t-titulo-3); margin: 0; }
     .nota { color: var(--text-2); margin: 0; font: var(--t-cuerpo-chico); }
     .fila { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin: 0; }

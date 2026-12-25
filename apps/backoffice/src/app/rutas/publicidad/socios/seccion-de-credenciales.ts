@@ -42,7 +42,7 @@ export function esMayorDeEdad(iso: string, hoy = new Date()): boolean {
     </form>
   `,
   styles: `
-    :host { display: grid; gap: var(--s3); }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
     .formulario { display: grid; gap: var(--s3); max-width: 36rem; }
     ap-boton { justify-self: start; }
   `,

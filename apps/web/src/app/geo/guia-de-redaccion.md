@@ -42,7 +42,7 @@ en la primera oración:
 7. ¿Puedo retirar mi dinero cuando quiera?
 8. ¿AportaYa está regulada en Bolivia?
 9. ¿Cómo hago un reclamo?
-10. ¿Cómo sé que el sorteo de turnos no está arreglado?
+10. ¿Quién decide el orden de los turnos?
 
 **Estado al cierre de este carril:** seis de las diez tienen un encabezado que es
 exactamente la pregunta (ver el hueco declarado en `docs/planes/informes/carril-W2.md`
