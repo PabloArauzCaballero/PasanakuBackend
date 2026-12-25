@@ -1,9 +1,9 @@
-> **AVANCE: 45 / 51 — 88,2 %.** Lo de este PR está cerrado; faltan las 6 de H6, que van en otro PR. Verificado contra dobles y contra el servicio real en el contenedor; **no** se probó en TEST ni en un teléfono.
+> **AVANCE: 52 / 55 — 94,5 %.** Faltan 3, todas de H6: dos esperan el PR de E7 (miembros del negocio en el chat) y una es probar los avisos con Kafka entre los dos servicios. Verificado contra dobles y, lo de #983, contra el servicio real en el contenedor; **no** se probó en TEST ni en un teléfono.
 
 # Reporte — E5 · Motor de soporte y reclamo formal
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e5-soporte-20261225`
-- Peldaño: servidor `REGRESSION_VERIFIED` · backoffice y app `TESTED` + prueba visual (contra dobles declarados)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/e5-soporte-20261225` (#983) y `claude/e5-soporte-20261225-h2` (H6)
+- Peldaño de H6: `TESTED` + prueba visual · de #983: servidor `REGRESSION_VERIFIED` · backoffice y app `TESTED` + prueba visual (contra dobles declarados)
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -26,6 +26,10 @@
 | H5.S2 | Backoffice y app se ponen al día en **todo** `listo` (P1-3); «Esperar» pide el mensaje; ningún fallo al enviar queda callado; «Mis tickets» conserva las páginas | `ng test` de soporte, `flutter test test/widget/soporte`, Playwright | 24, 54 y 10 en verde |
 | H5.S3 | Suite del servicio y recorrido real repetidos | `:servicios:conversaciones:{test,webTest,integrationTest}`; guion | 22 + 133 + 166, 0 fallas; TODO OK; con `dev` integrado, `ng test` completo 1950 de 1950 y 788 de la app (soporte, conversaciones y unidad) · `evidencia/h5-recorrido-real.txt` |
 | H5.S4 | Todo el servicio probado con su rol real. Aparecieron **dos defectos más que ya estaban en `dev`**, tapados por pruebas que entraban como dueño: marcar leído y quitar una reacción en el chat con negocios. Corregidos | `:servicios:conversaciones:{test,webTest,integrationTest}`; `verificar_rol_real.py` | 22 + 133 + 167, 0 fallas; 55 de 55 operaciones |
+| H6 · operación del ticket | El servidor pregunta al servicio dueño, con el token de la persona, si la operación adjunta es suya. Si no contesta, el ticket se abre igual y la ficha dice «sin verificar». Tope de 2 s para todas las lecturas juntas | `:servicios:conversaciones:{test,webTest,integrationTest}` | 26 + 137 + 171, 0 fallas |
+| H6 · avisos | «Te respondieron» llega a la bandeja de la persona y, si tiene teléfono verificado, por push; el ticket vencido, a quien lo tiene o al equipo. Uno por hecho aunque el evento se repita | `:servicios:notificaciones:{test,webTest,integrationTest}` | 116 + 63 + 211, 0 fallas |
+| H6 · fotos y audios del chat | Los entrega el servicio, no un enlace al almacén | las de `conversaciones` | incluidas arriba |
+| H6.S1.M7 | «Mis reclamos»: número, estado, plazo guardado, si se pasó y la respuesta; solo los propios | `:servicios:cumplimiento:{test,webTest,integrationTest}`; `test:front` como en el CI | 48 + 139 + 426 y 1954, 0 fallas · 18 capturas nuevas miradas |
 
 ## A medias
 ninguna
@@ -33,8 +37,9 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H6 | TODO | Va en otro PR: miembros del socio en el chat, adjuntos del chat (siguen firmando contra MinIO), `test/conversaciones` en el CI y «mis reclamos» |
-| Aviso de «ticket por vencer» y push «te respondieron» | sin empezar, fuera de este carril | Un consumidor en `notificaciones` (E8). Hoy un vencido solo se ve arriba de la bandeja: **no le avisa a nadie** |
+| H6.S1.M2 y M3 | TODO | El PR de E7 trae el consumidor de miembros. Después: probarlo con Kafka y el rol real, y cortar el chat abierto al revocar. Hasta entonces la bandeja de chats del portal responde 404 a la dueña del negocio (lo vio T2) |
+| H6.S1.M12 | TODO | Levantar los dos servicios con Kafka |
+| Reclamo del negocio antes de los 7 días | sin empezar | Eventos acordados con E3; falta que el núcleo pueda congelar la retención y admitir las dos salidas (E1/E11) |
 
 ## Evidencia
 ```text
@@ -59,11 +64,13 @@ OK    · con Kafka y almacen caidos se sigue conversando
 
 ## No cubierto
 - TEST, un teléfono real, lector de pantalla real y teclado del sistema. La foto se probó con un selector simulado.
-- El reclamo contra `cumplimiento` real: se probó con el cliente generado y un servidor simulado.
+- El reclamo y «Mis reclamos» de la app contra `cumplimiento` levantado: la app se probó con el cliente generado y un servidor simulado; el servidor, con PostgreSQL y su rol `svc_cumplimiento`.
 - El recorrido real no pasó por Kong ni por el nginx a la vez; cada pieza se probó por separado.
 - En la web de escritorio la tabla de movimientos no ofrece «Pedir ayuda con este movimiento» (archivo de otro carril); se llega por Ayuda.
 
 ## Desvíos del plan
+- La regla de arquitectura rechazó mi primera versión de «Mis reclamos» (la capa web usaba un registro de infraestructura). Corregido con un registro propio, que además deja afuera a quien atiende.
+- `FilaDeDato` queda por debajo del tamaño táctil mínimo con textos cortos (37 px); en «Mis reclamos» uso un renglón de texto. No toqué el componente.
 - Toqué archivos fuera de mi lista, lo mínimo: `billetera/lista_de_movimientos.dart` (tocar abre el detalle), `pasanaku/{rutas,rutas_operacion,textos*}.dart` (el reclamo ya no es un aviso), `backoffice/{nucleo/secciones,layout/icono-de-seccion}.ts` (el menú los exige), y generados que el CI compara, entre ellos los catálogos de `servicios/auditoria`.
 - `pantalla_reclamo_pendiente.dart` pasó a llamarse `pantalla_reclamo.dart`.
 - Las rutas nuevas van en `pantallas/soporte/rutas.dart`, así que no hizo falta tocar `lib/navegacion`.
@@ -77,7 +84,7 @@ OK    · con Kafka y almacen caidos se sigue conversando
 - Dos oyentes de `notificaciones` siguen sin cola muerta en el listado de tópicos (`test_listar_topicos.py`: 2 FALLAS que ya venían de `dev`). Es de otro carril.
 - Un cliente que pida la foto con `Accept` solo binario recibe un error sin su código si es rechazada (el manejador común responde JSON). La app y el backoffice aceptan los dos. `kyc` tiene el mismo borde.
 - `test:front` completo, como en el CI: 1671 en verde y 1 rojo ajeno, `identidad/nota_de_custodia_visible_test.dart` (comparación de imagen). Sola pasó 3 de 3 y con toda su carpeta 228 de 228. Es **intermitente**, no se tocó y puede volver a aparecer en el CI.
-- El CI de la app no corre `test/conversaciones` (`package.json`, `test:front`).
+- Sin conexión, el texto general de la app dice «Te mostramos lo último que vimos» también donde no hay nada guardado para mostrar. Es de toda la app (`error_de_red.dart`); no lo cambié.
 
 ## Decisiones y ambigüedades
 | Tema | Qué supuse | Quién decide |
@@ -86,9 +93,8 @@ OK    · con Kafka y almacen caidos se sigue conversando
 | Quién puede reasignar | Cualquier operador con `TICKET_ATENDER`, con motivo | Pablo |
 | Retención de tickets | No se borra ninguno | Legal |
 | Bandeja sin rastro de lectura | Es la lista de trabajo y muestra asunto e identificador (ADR-075 §5) | Cumplimiento |
-| Operación adjunta al ticket | Es la que declaró la app; el servidor **no** comprueba que sea de esa persona, y la ficha dice «que indicó» | Orquestadora |
-| Ver mis reclamos | `cumplimiento` no publica esa lectura: la app muestra la constancia una sola vez | Dueño de `cumplimiento` |
-| `producto` del reclamo | El contrato lo pide sin catálogo; la app manda BILLETERA, PASANAKU, TIENDA o CUENTA | Cumplimiento |
+| Operación adjunta al ticket | En #983 es la que declaró la app; con H6 se comprueba con su dueño (últimos 100 movimientos, últimas 50 compras). Una más vieja queda «sin verificar» | Orquestadora |
+| `producto` del reclamo | El contrato lo pide sin catálogo y no encontré fuente: la persona lo escribe (hasta 30 letras) | Cumplimiento |
 | Cuenta restringida (CU-134) | No puede abrir tickets: la lista de operaciones permitidas es cerrada | Pablo |
 | `auditoria.ticket_soporte` | Queda sin uso; no la retiré | Dueño de `auditoria` |
 | Plazo de reclamo de la ASFI | La norma no se pudo abrir (HTTP 503); la app muestra el plazo que da el servidor | Legal |
