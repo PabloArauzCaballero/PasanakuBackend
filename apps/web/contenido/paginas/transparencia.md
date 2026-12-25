@@ -1,20 +1,22 @@
 ---
 ruta: /transparencia
 titulo: "Transparencia: cómo se sella y se verifica"
-bajada: "El sorteo de turnos y la historia de cada grupo se pueden comprobar por tu cuenta, sin creernos."
-descripcion: "Cómo AportaYa hace verificable el sorteo de turnos y la historia de cada grupo: compromiso, revelación y bloques encadenados por hash."
+bajada: "Cómo se decide el orden de los turnos, y cómo comprobar la historia de cada grupo por tu cuenta."
+descripcion: "Cómo se decide el orden de los turnos y cómo se comprueba la historia de cada grupo: períodos sellados, encadenados por hash."
 indexable: true
-actualizado: 2026-09-09
+actualizado: 2026-12-25
 ---
 
-## El sorteo, en dos actos
+## Cómo se decide el orden de los turnos
 
-El orden de turnos de un grupo se decide con un sorteo en dos fases:
+Cobra primero quien tiene mejor calificación. El orden se calcula cuando el grupo arranca y queda fijo: no lo cambia el organizador ni lo cambiamos nosotros. Todos ven el orden completo; el puntaje de cada persona lo ve solo ella, con los factores que lo explican.
 
-1. **Compromiso.** Antes de sortear, se publica el hash de una semilla secreta (más las entropías que aportó cada participante). Nadie puede probar semillas hasta que salga el orden que le convenga, porque el hash ya quedó publicado.
-2. **Revelación.** Se publica la semilla real. Cualquiera puede recomputar `SHA-256(semilla + entropías)` y comprobar que coincide con el hash comprometido, y recomputar el barajado (Fisher-Yates determinista) para comprobar que el orden publicado es el que sale de esa semilla.
+Quien todavía no tiene historial va al final. Entre esas personas decide un sorteo que cualquiera puede volver a calcular:
 
-Cada grupo tiene su página pública de verificación del sorteo, en `/publico/sorteos/:id`, con el paquete completo en JSON para verificarlo con tu propio código.
+1. **Compromiso.** Se guarda el hash de una semilla al azar, junto con la lista de participantes y las reglas del grupo. Desde ese momento no se puede cambiar.
+2. **Revelación.** Se publica la semilla. Cualquiera puede recalcular el hash y el barajado (Fisher-Yates determinista) y comprobar que el resultado es el mismo.
+
+El sorteo de un grupo se verifica en `/publico/sorteos/:id`, con el paquete completo en JSON para hacerlo con tu propio código. Lo que este método no evita es que la semilla la genere la plataforma: evita que se cambie después.
 
 ## La historia del grupo, en bloques encadenados
 
