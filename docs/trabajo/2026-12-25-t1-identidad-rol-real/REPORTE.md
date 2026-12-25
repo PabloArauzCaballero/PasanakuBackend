@@ -17,8 +17,8 @@
 | Causa | Cuántas | Qué se hizo |
 |---|---|---|
 | Comprueban una restricción de la base con una escritura directa | 28 | La escritura directa corre como el dueño: así llega a la restricción |
-| Llaman a un repositorio suelto, sin la sesión que le abre su caso de uso | 19 | Se le abre la sesión de quien opera |
-| Preparan o leen datos dentro de la transacción del servicio | 5 | Lo hace el dueño |
+| Llaman a un repositorio suelto, sin la sesión que le abre su caso de uso | 18 | Se le abre la sesión de quien opera |
+| Preparan o leen datos dentro de la transacción del servicio | 6 | Lo hace el dueño |
 
 ## A medias
 Ninguna.
