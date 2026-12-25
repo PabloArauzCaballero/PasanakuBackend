@@ -80,6 +80,13 @@ describe('TableroPorRol · los cuatro estados y null no es cero', () => {
     expect(html.querySelector('[data-indicador="SALDO_RETIRADO"] ap-tarjeta-kpi')).toBeNull()
   })
 
+  it('correcto: lo que no sale del libro lo dice en su tarjeta, y lo del libro no lleva la marca', async () => {
+    const fixture = await montar('financiero')
+    await responder(fixture, salida(indicador('SALDO_CARGADO'), indicador('DINERO_EN_MORA'), indicador('SALDO_INVERTIDO')))
+    const marcadas = [...(fixture.nativeElement as HTMLElement).querySelectorAll('[data-indicador]')].filter((e) => e.textContent!.includes('Dato operativo, no contable.'))
+    expect(marcadas.map((e) => e.getAttribute('data-indicador')).sort()).toEqual(['DINERO_EN_MORA', 'SALDO_INVERTIDO'])
+  })
+
   it('límite: un indicador suprimido por privacidad no muestra valor y dice el mínimo de casos', async () => {
     const fixture = await montar('financiero')
     await responder(fixture, salida(indicador('TASA_MORA', { valor: undefined, suprimidoPorPrivacidad: true, minimoCasos: 20 })))

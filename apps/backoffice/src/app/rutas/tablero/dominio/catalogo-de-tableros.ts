@@ -28,6 +28,22 @@ export type Esperado = {
   soloSiHay?: true
 }
 
+/**
+ * Dinero que calcula otro servicio con sus propios registros (aportes, garantía, inversiones, grupos): no sale del libro
+ * contable, y la tarjeta lo dice. Una tarjeta es de un solo indicador, así que nunca se suma ni se compara con uno del libro.
+ */
+export const FUERA_DEL_LIBRO: ReadonlySet<string> = new Set([
+  'DINERO_EN_MORA',
+  'TASA_MORA',
+  'PENDIENTES_COBRADOS_PROPIO',
+  'PENDIENTES_COBRADOS_RECUPERADO',
+  'IMPAGOS_CUBIERTOS',
+  'RECUPERACION_CUBIERTO',
+  'COBERTURA_FONDO',
+  'SALDO_INVERTIDO',
+  'VOLUMEN_COMPROMETIDO',
+])
+
 export const ESPERADOS_FINANCIERO: readonly Esperado[] = [
   { codigo: 'DINERO_DE_CLIENTES', nombre: 'Dinero de clientes', grupo: 'Dinero de clientes' },
   { codigo: 'DINERO_EN_CUSTODIA', nombre: 'Dinero en custodia', grupo: 'Dinero de clientes' },

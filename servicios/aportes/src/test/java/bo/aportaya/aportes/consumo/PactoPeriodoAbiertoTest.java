@@ -82,6 +82,21 @@ class PactoPeriodoAbiertoTest {
     }
 
     @Test
+    @DisplayName("un usuarioId mal formado no frena las cuotas: el cupo se lee igual, sin decir de quien es")
+    void usuarioIdMalFormado() throws IOException {
+        ObjectNode malo = pacto().get("ejemplo").deepCopy();
+        ((ObjectNode) malo.get("cupos").get(0)).put("usuarioId", "no-es-un-uuid");
+
+        var cupos = ConsumidorDePeriodoAbiertoKafka.leer(registro(malo, true))
+                .periodo()
+                .cupos();
+
+        assertThat(cupos).hasSize(malo.get("cupos").size());
+        assertThat(cupos.get(0).usuarioId()).isEmpty();
+        assertThat(cupos.get(0).montoEsperado().monto()).isEqualByComparingTo("500.00");
+    }
+
+    @Test
     @DisplayName("un mensaje sin cabeceras, sin cupos o con un importe ilegible se rechaza en el borde")
     void rechazosDelBorde() throws IOException {
         JsonNode ejemplo = pacto().get("ejemplo");

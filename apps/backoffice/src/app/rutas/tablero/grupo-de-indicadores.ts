@@ -4,7 +4,7 @@ import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { GraficoDeEvolucion } from '@aportaya/ui/grafico-de-evolucion/grafico-de-evolucion'
 import { Icono } from '@aportaya/ui/icono/icono'
 import { TarjetaKPI } from '@aportaya/ui/tarjeta-kpi/tarjeta-kpi'
-import { ICONO_DE_GRUPO } from './dominio/catalogo-de-tableros'
+import { FUERA_DEL_LIBRO, ICONO_DE_GRUPO } from './dominio/catalogo-de-tableros'
 import { Sesion } from '../../nucleo/sesion'
 import { seDibuja } from './dominio/evolucion'
 import type { Tarjeta } from './dominio/indicadores'
@@ -32,6 +32,7 @@ import { textosTablero } from './textos'
               @case ('valor') {
                 <div class="tarjeta" [id]="id(k)" tabindex="-1">
                   <ap-tarjeta-kpi [etiqueta]="k.nombre" [valor]="k.moneda ? k.valor! : k.texto!" [moneda]="k.moneda" [variacion]="k.variacion" [icono]="icono()" [tono]="k.diferencia ? TONO[k.diferencia] : 'neutro'" />
+                  @if (FUERA_DEL_LIBRO.has(k.codigo)) { <p class="casos">{{ t.fueraDelLibro }}</p> }
                   @if (k.diferencia; as d) { <p class="diferencia"><ap-chip-estado [tono]="TONO[d]">{{ t.diferencia[d].titulo }}</ap-chip-estado> {{ t.diferencia[d].explicacion }}</p> }
                   @if (k.casos !== undefined) { <p class="casos">{{ t.casos(k.casos) }}</p> }
                   @if (k.corregido) { <p class="casos">{{ t.corregido }}</p> }
@@ -94,6 +95,7 @@ export class GrupoDeIndicadores {
   readonly tarjetas = input.required<readonly Tarjeta[]>()
   private readonly sesion = inject(Sesion)
   protected readonly seDibuja = seDibuja
+  protected readonly FUERA_DEL_LIBRO = FUERA_DEL_LIBRO
   protected readonly TONO = TONO_DE_DIFERENCIA
   protected readonly id = idDeTarjeta
   protected readonly FORMA = { CIFRA: 'linea', LINEA: 'linea', BARRAS: 'barras', TABLA: 'tabla' } as const

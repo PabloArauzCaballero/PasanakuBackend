@@ -32,7 +32,7 @@ export const textosTablero = {
   porRol: {
     financiero: {
       titulo: 'Tablero financiero',
-      proposito: 'Lo que entró, lo que salió, la mora y el fondo de garantía, calculado desde el mayor y cada servicio dueño.',
+      proposito: 'Lo que entró, lo que salió, la mora y el fondo de garantía, calculado desde el libro contable. Lo que sale de otro registro lo dice en su tarjeta.',
     },
     sistemas: {
       titulo: 'Tablero de sistemas',
@@ -65,6 +65,7 @@ export const textosTablero = {
       FUENTE_NO_CONFIGURADA: 'La fuente de este dato no está disponible.',
       SIN_HISTORIA: 'Es una foto del momento y no se tomó al cerrar el período. No se puede reconstruir.',
     },
+    fueraDelLibro: 'Dato operativo, no contable.',
     corregido: 'Corregido después de publicarse.',
     diferencia: {
       falta: { titulo: 'Falta plata', explicacion: 'Hay menos de lo que tendría que haber.' },

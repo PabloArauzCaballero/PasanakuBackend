@@ -80,7 +80,7 @@ export class CompartirTablero {
 
   /** No comparte sola: primero se ve cómo quedó. */
   protected copiarSinEsas(area: Area, copia: Borrador): Promise<void> {
-    return this.hacer(async () => this.copiado.emit(await this.remoto.crear(copia, `${this.intento}-${area}-${this.tablero().version}`)))
+    return this.hacer(async () => this.copiado.emit(await this.remoto.crear(copia, `${this.intento}-${this.tablero().id}-${area}-${this.tablero().version}`)))
   }
 
   private async hacer(que: () => Promise<void>): Promise<void> {
