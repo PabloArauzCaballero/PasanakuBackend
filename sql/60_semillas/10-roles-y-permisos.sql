@@ -162,8 +162,9 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('DILIGENCIA_ELEVAR', 'Elevar la debida diligencia de una persona', 'debida_diligencia', 'ELEVAR', FALSE, 'ALTO', FALSE),
   ('DILIGENCIA_CONFIRMAR', 'Confirmar como segunda persona una debida diligencia elevada', 'debida_diligencia', 'CONFIRMAR', FALSE, 'ALTO', FALSE),
   ('REQUERIMIENTO_AUTORIDAD_VER', 'Ver los requerimientos de una autoridad (CU-45)', 'requerimiento_autoridad', 'LEER', FALSE, 'ALTO', FALSE),
-  ('REQUERIMIENTO_AUTORIDAD_GESTIONAR', 'Registrar y responder un requerimiento de una autoridad (CU-45)', 'requerimiento_autoridad', 'GESTIONAR', TRUE, 'CRITICO', TRUE),
-  ('INCIDENTE_TITULARES_NOTIFICAR', 'Avisar a las personas afectadas por un incidente de seguridad', 'incidente_seguridad', 'NOTIFICAR_TITULARES', TRUE, 'CRITICO', TRUE)
+  ('REQUERIMIENTO_AUTORIDAD_GESTIONAR', 'Registrar un requerimiento de una autoridad y preparar su respuesta; otra persona la aprueba (CU-45, R-UIF-15)', 'requerimiento_autoridad', 'GESTIONAR', TRUE, 'CRITICO', TRUE),
+  ('INCIDENTE_TITULARES_NOTIFICAR', 'Avisar a las personas afectadas por un incidente de seguridad', 'incidente_seguridad', 'NOTIFICAR_TITULARES', TRUE, 'CRITICO', TRUE),
+  ('REQUERIMIENTO_AUTORIDAD_APROBAR', 'Ver y aprobar la respuesta a una autoridad que preparó otra persona (CU-45, R-UIF-15)', 'requerimiento_autoridad', 'APROBAR', TRUE, 'CRITICO', TRUE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
 
@@ -491,7 +492,10 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CRIBADO_RESOLVER')),
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'REQUERIMIENTO_AUTORIDAD_VER')),
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'DILIGENCIA_ELEVAR')),
-  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'DILIGENCIA_CONFIRMAR'))
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'DILIGENCIA_CONFIRMAR')),
+  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'REQUERIMIENTO_AUTORIDAD_APROBAR')),
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'REQUERIMIENTO_AUTORIDAD_GESTIONAR')),
+  ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'REQUERIMIENTO_AUTORIDAD_APROBAR'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).

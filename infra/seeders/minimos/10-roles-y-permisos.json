@@ -1378,7 +1378,7 @@
         },
         {
           "codigo": "REQUERIMIENTO_AUTORIDAD_GESTIONAR",
-          "descripcion": "Registrar y responder un requerimiento de una autoridad (CU-45)",
+          "descripcion": "Registrar un requerimiento de una autoridad y preparar su respuesta; otra persona la aprueba (CU-45, R-UIF-15)",
           "recurso": "requerimiento_autoridad",
           "accion": "GESTIONAR",
           "requiere_mfa": true,
@@ -1390,6 +1390,15 @@
           "descripcion": "Avisar a las personas afectadas por un incidente de seguridad",
           "recurso": "incidente_seguridad",
           "accion": "NOTIFICAR_TITULARES",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": true
+        },
+        {
+          "codigo": "REQUERIMIENTO_AUTORIDAD_APROBAR",
+          "descripcion": "Ver y aprobar la respuesta a una autoridad que preparó otra persona (CU-45, R-UIF-15)",
+          "recurso": "requerimiento_autoridad",
+          "accion": "APROBAR",
           "requiere_mfa": true,
           "nivel_riesgo": "CRITICO",
           "exige_motivo": true
@@ -4633,6 +4642,36 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "DILIGENCIA_CONFIRMAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "OFICIAL_CUMPLIMIENTO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REQUERIMIENTO_AUTORIDAD_APROBAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REQUERIMIENTO_AUTORIDAD_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REQUERIMIENTO_AUTORIDAD_APROBAR"
           }
         }
       ]

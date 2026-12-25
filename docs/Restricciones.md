@@ -1722,6 +1722,7 @@ ALTER TABLE tipo_cambio
 | R-UIF-11 | Una sola calificación de riesgo vigente por cliente | UIF | [[CU-02 Elevar nivel de debida diligencia]] |
 | R-UIF-12 | Un solo oficial de cumplimiento titular activo | UIF designación | [[CU-49 Designar al oficial de cumplimiento y capacitar]] |
 | R-UIF-14 | Un cribado de contraparte resuelto lleva quién y cuándo lo resolvió, el de una persona natural dice quién es, SIN_COINCIDENCIA equivale a cero coincidencias, y solo una coincidencia potencial se resuelve (una vez): lo resuelto o limpio no cambia más | UIF debida diligencia · cuatro ojos | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
+| R-UIF-15 | La respuesta a un requerimiento de autoridad la prepara una persona y la aprueba otra; lo aprobado es lo que se preparó y ya no cambia | Reserva de la información del cliente · segregación de funciones | [[CU-45 Atender un requerimiento de autoridad]] |
 
 ```sql
 -- R-UIF-01 · umbrales versionados con su cita normativa
@@ -1959,6 +1960,66 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_ddd_pep
   BEFORE INSERT OR UPDATE ON debida_diligencia
   FOR EACH ROW EXECUTE FUNCTION fn_uif_validar_pep();
+
+-- R-UIF-15 · la respuesta a una autoridad lleva informacion reservada de un cliente: una persona la prepara y OTRA la aprueba, en dos
+-- escrituras. Cada una firma con la identidad de su sesion. Un oficio anterior a la regla, sin quien lo registro, tambien pasa por las dos.
+CREATE OR REPLACE FUNCTION fn_uif_respuesta_con_dos_personas() RETURNS trigger AS $$
+DECLARE
+  v_actor UUID := fn_seg_usuario_actual();
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.registrado_por IS NULL OR (v_actor IS NOT NULL AND NEW.registrado_por <> v_actor) THEN
+      RAISE EXCEPTION 'R-UIF-15: un requerimiento guarda quien lo registro';
+    END IF;
+    IF NEW.estado = 'RESPONDIDO' OR NEW.preparada_por IS NOT NULL OR NEW.respondido_por IS NOT NULL THEN
+      RAISE EXCEPTION 'R-UIF-15: un requerimiento no nace respondido';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.registrado_por IS DISTINCT FROM OLD.registrado_por THEN
+    RAISE EXCEPTION 'R-UIF-15: quien registro el requerimiento no cambia';
+  END IF;
+  IF OLD.estado = 'RESPONDIDO' THEN
+    IF (NEW.estado, NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en, NEW.respondido_por, NEW.respondido_en)
+       IS DISTINCT FROM
+       (OLD.estado, OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en, OLD.respondido_por, OLD.respondido_en) THEN
+      RAISE EXCEPTION 'R-UIF-15: una respuesta aprobada no cambia';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.estado = 'RESPONDIDO' THEN
+    IF OLD.preparada_por IS NULL OR OLD.respuesta_url IS NULL THEN
+      RAISE EXCEPTION 'R-UIF-15: no hay una respuesta preparada que aprobar';
+    END IF;
+    IF (NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en)
+       IS DISTINCT FROM (OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en) THEN
+      RAISE EXCEPTION 'R-UIF-15: se aprueba la respuesta que se preparo, no otra';
+    END IF;
+    IF NEW.respondido_por IS NULL OR NEW.respondido_en IS NULL
+       OR NEW.respondido_por = OLD.preparada_por
+       OR (v_actor IS NOT NULL AND NEW.respondido_por <> v_actor) THEN
+      RAISE EXCEPTION 'R-UIF-15: la respuesta la aprueba una persona distinta de quien la preparo';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF NEW.respondido_por IS NOT NULL OR NEW.respondido_en IS NOT NULL THEN
+    RAISE EXCEPTION 'R-UIF-15: solo una respuesta aprobada tiene quien respondio';
+  END IF;
+  IF (NEW.respuesta_url, NEW.preparada_por, NEW.preparada_en)
+     IS DISTINCT FROM (OLD.respuesta_url, OLD.preparada_por, OLD.preparada_en)
+     AND (NEW.respuesta_url IS NULL OR NEW.preparada_por IS NULL OR NEW.preparada_en IS NULL
+          OR (v_actor IS NOT NULL AND NEW.preparada_por <> v_actor)) THEN
+    RAISE EXCEPTION 'R-UIF-15: una respuesta preparada dice quien la preparo y cuando';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_requerimiento_dos_personas
+  BEFORE INSERT OR UPDATE ON requerimiento_autoridad
+  FOR EACH ROW EXECUTE FUNCTION fn_uif_respuesta_con_dos_personas();
 
 -- R-UIF-10 (cuatro ojos reales, dec6): quien da la segunda revision es OTRA persona que quien
 -- aprobo primero, para cualquier diligencia (no solo la de un PEP), y una diligencia que espera la

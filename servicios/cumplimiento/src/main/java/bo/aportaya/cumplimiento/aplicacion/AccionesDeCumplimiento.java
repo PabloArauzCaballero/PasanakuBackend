@@ -10,6 +10,7 @@ import bo.aportaya.cumplimiento.aplicacion.CU56EjecutarPruebaDeContinuidad.Salid
 import bo.aportaya.cumplimiento.aplicacion.CU94ElevarAlComite.EntradaSesion;
 import bo.aportaya.cumplimiento.aplicacion.CU94ElevarAlComite.SalidaActa;
 import bo.aportaya.cumplimiento.infraestructura.AccionesDeCumplimientoRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.AccionesDeCumplimientoRepositorio.OficioGuardado;
 import bo.aportaya.cumplimiento.infraestructura.GobiernoRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.ReporteRegulatorioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -114,19 +115,63 @@ public class AccionesDeCumplimiento {
         return new Resultado<>(cu45.registrar(entrada, ctx).requerimientoId(), true);
     }
 
-    /** CU-45 · se responde con el plazo y el numero GUARDADOS; el mismo respondedor con la misma respuesta es reintento. */
+    /** CU-45 · prepara la respuesta con el plazo y el numero GUARDADOS; la misma persona con la misma respuesta es reintento. */
     @Transactional
-    public Resultado<UUID> responderRequerimiento(UUID requerimientoId, String respuestaUrl, ContextoSesion ctx) {
-        var oficio = datos.conContexto(ctx, dsl -> guardado.oficio(dsl, requerimientoId))
-                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(45, 1), "Ese requerimiento no existe."));
+    public Resultado<UUID> prepararRespuesta(UUID requerimientoId, String respuestaUrl, ContextoSesion ctx) {
+        var oficio = oficio(requerimientoId, ctx);
+        if (!oficio.cerrado()
+                && ctx.usuarioId().equals(oficio.preparadaPor())
+                && respuestaUrl.equals(oficio.respuestaUrl())) {
+            return new Resultado<>(oficio.id(), false);
+        }
+        cu45.preparar(respuesta(oficio, respuestaUrl), ctx);
+        return new Resultado<>(oficio.id(), true);
+    }
+
+    /** CU-45 · la aprueba OTRA persona (R-UIF-15). Los rechazos dicen cual de las tres cosas paso; la base decide igual. */
+    @Transactional
+    public Resultado<UUID> aprobarRespuesta(UUID requerimientoId, String respuestaUrl, ContextoSesion ctx) {
+        var oficio = oficio(requerimientoId, ctx);
         if ("RESPONDIDO".equals(oficio.estado())
                 && ctx.usuarioId().equals(oficio.respondidoPor())
                 && respuestaUrl.equals(oficio.respuestaUrl())) {
             return new Resultado<>(oficio.id(), false);
         }
-        cu45.responder(
-                new EntradaRespuesta(oficio.id(), oficio.numeroOficio(), oficio.plazoRespuesta(), respuestaUrl), ctx);
+        if (oficio.cerrado()) {
+            throw new ErrorDeNegocio(CodigoError.de(45, 1), "Ese requerimiento ya fue respondido o archivado.");
+        }
+        if (oficio.preparadaPor() == null) {
+            throw new ErrorDeNegocio(CodigoError.de(45, 7), "Todavia no hay una respuesta preparada que aprobar.");
+        }
+        if (ctx.usuarioId().equals(oficio.preparadaPor())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(45, 6), "Vos preparaste esta respuesta: la tiene que aprobar otra persona.");
+        }
+        cu45.aprobar(respuesta(oficio, respuestaUrl), ctx);
         return new Resultado<>(oficio.id(), true);
+    }
+
+    /** CU-45 · lo que hace falta leer para aprobar. Lleva informacion reservada: cada lectura queda en la bitacora. */
+    @Transactional
+    public OficioGuardado respuestaPreparada(UUID requerimientoId, ContextoSesion ctx) {
+        var oficio = oficio(requerimientoId, ctx);
+        if (oficio.preparadaPor() == null) {
+            throw new ErrorDeNegocio(CodigoError.de(45, 7), "Todavia no hay una respuesta preparada que aprobar.");
+        }
+        datos.conContexto(ctx, dsl -> {
+            guardado.anotarLectura(dsl, requerimientoId, ctx);
+            return null;
+        });
+        return oficio;
+    }
+
+    private OficioGuardado oficio(UUID requerimientoId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> guardado.oficio(dsl, requerimientoId))
+                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(45, 1), "Ese requerimiento no existe."));
+    }
+
+    private static EntradaRespuesta respuesta(OficioGuardado oficio, String respuestaUrl) {
+        return new EntradaRespuesta(oficio.id(), oficio.numeroOficio(), oficio.plazoRespuesta(), respuestaUrl);
     }
 
     /** CU-56 · la misma prueba (plan, fecha, tipo, quien la ejecuto) registrada dos veces es una sola. */

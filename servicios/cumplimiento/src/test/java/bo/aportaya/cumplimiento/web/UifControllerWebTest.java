@@ -96,6 +96,9 @@ class UifControllerWebTest {
                 Optional.empty(),
                 true,
                 Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
                 Optional.empty());
         when(tablero.requerimientos(any(), any(), any(), anyInt(), any()))
                 .thenReturn(new Pagina<>(List.of(fila), Optional.of(EN), Optional.of(ID)));

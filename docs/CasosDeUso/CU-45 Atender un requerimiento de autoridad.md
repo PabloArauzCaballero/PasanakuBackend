@@ -34,15 +34,18 @@ normas: [UIF, requerimientos judiciales y fiscales, secreto financiero]
 3. Se extrae la información. **Cada consulta a datos del afectado queda en
    [[registro_acceso_datos]]** con la justificación = número de oficio (`R-SEG-02`).
 4. Si el oficio ordena inmovilizar fondos → [[CU-17 Bloquear saldo por orden de autoridad]].
-5. Se responde por el canal indicado; se guardan `respuesta_url`,
-   `respondido_en` y `respondido_por`.
-6. Se conserva todo el expediente por el plazo legal.
+5. Una persona prepara la respuesta: quedan `respuesta_url`, `preparada_por` y `preparada_en`. Todavía no sale.
+6. **Otra persona la revisa y la aprueba** (`R-UIF-15`): quedan `respondido_por` y `respondido_en`, y recién ahí se entrega por el canal
+   indicado. Un oficio anterior a esta regla, sin `registrado_por`, también necesita las dos firmas.
+7. Se conserva todo el expediente por el plazo legal.
 
 ## Flujos alternativos
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 2a | El alcance es ambiguo o excesivo | Se pide aclaración por escrito y se registra; el plazo se gestiona con la autoridad |
+| 6a | Cambiaron la respuesta después de que la vio quien aprueba | `AP-CU45-08`: se vuelve a abrir antes de aprobar |
+| — | El plazo está por vencer y falta una firma | Avisa la alarma ALR-19 al oficial de cumplimiento |
 | 5a | El plazo vence sin responder | Queda vencido y visible; escala a [[hallazgo_auditoria]] y potencialmente a [[observacion_regulatoria]] |
 | 3a | Se solicita información de un no cliente | Se responde formalmente que no existe relación, sin exponer datos de terceros |
 | — | El oficio impone reserva | No se notifica al titular; el sistema no dispara comunicación en este flujo |
@@ -78,6 +81,9 @@ export const ErroresCU45 = {
   ALCANCE_AMBIGUO: 'AP-CU45-03',
   PLAZO_VENCIDO: 'AP-CU45-04',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU45-05',
+  APROBADOR_ES_QUIEN_PREPARO: 'AP-CU45-06',
+  SIN_RESPUESTA_PREPARADA: 'AP-CU45-07',
+  RESPUESTA_CAMBIO: 'AP-CU45-08',
 } as const
 ```
 
@@ -87,14 +93,19 @@ export const ErroresCU45 = {
 | `SIN_DOCUMENTO` | No se actúa sin el oficio y su hash |
 | `ALCANCE_AMBIGUO` | Se pide aclaración antes de entregar información |
 | `PLAZO_VENCIDO` | Se responde igual y se abre hallazgo |
+| `APROBADOR_ES_QUIEN_PREPARO` | Quien preparó la respuesta intentó aprobarla |
+| `SIN_RESPUESTA_PREPARADA` | Se quiso ver o aprobar una respuesta que nadie preparó |
+| `RESPUESTA_CAMBIO` | La respuesta ya no es la que vio quien aprueba |
 | `FILTRO_DE_LISTADO_INVALIDO` | La cola recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
 
-**Cola del backoffice (carril A · H9).** `GET /uif/requerimientos` (`listarRequerimientosDeAutoridad`, el rol OFICIAL_CUMPLIMIENTO, con `AUDITORIA_LEER` como
+**Cola del backoffice (carril A · H9).** `GET /uif/requerimientos` (`listarRequerimientosDeAutoridad`, `REQUERIMIENTO_AUTORIDAD_VER`, con `AUDITORIA_LEER` como
 alternativa) pagina por cursor de la más reciente a la más antigua y devuelve autoridad, oficio, plazo, estado y si hay bloqueo de saldo; sin alcance ni enlace al documento.
 
 **Acciones desde el backoffice (carril A · H9).** `POST /uif/requerimientos`
 (`registrarRequerimientoDeAutoridad`) y `POST /uif/requerimientos/{requerimientoId}/respuesta`
-(`responderRequerimientoDeAutoridad`), con el rol `OFICIAL_CUMPLIMIENTO` e `Idempotency-Key`. La respuesta
+(`prepararRespuestaDeRequerimiento`) piden `REQUERIMIENTO_AUTORIDAD_GESTIONAR`. `GET .../respuesta`
+(`consultarRespuestaDeRequerimiento`, cada lectura queda en la bitácora) y `POST .../respuesta/aprobacion`
+(`aprobarRespuestaDeRequerimiento`) piden `REQUERIMIENTO_AUTORIDAD_APROBAR`. Las escrituras llevan `Idempotency-Key`. La respuesta
 usa el **plazo y el número de oficio guardados**: el cliente solo manda la URL de la respuesta (un plazo en
 el cuerpo es 400), así un plazo falso no puede evitar el hallazgo por respuesta tardía. El mismo oficio
 con el mismo hash es un reintento (200); con otro documento, `AP-CU45-01`.
@@ -123,7 +134,7 @@ con el mismo hash es un reintento (200); con otro documento, `AP-CU45-01`.
 
 ## Restricciones aplicables
 
-`R-SEG-02` · `R-BIL-14` · `R-AUD-08` · `R-UIF-08`
+`R-SEG-02` · `R-BIL-14` · `R-AUD-08` · `R-UIF-08` · `R-UIF-15`
 
 ## Evidencia que deja
 
@@ -152,8 +163,45 @@ Entonces ve los dos, del recibido más reciente al más antiguo, sin el alcance 
 
 # Acciones desde el backoffice (carril A)
 Dado un oficio registrado con plazo vencido
-Cuando el oficial responde desde el backoffice
+Cuando una persona prepara la respuesta y otra la aprueba desde el backoffice
 Entonces se usa el plazo guardado y se abre el hallazgo aunque el cliente no mande plazo
+
+# Dos personas (R-UIF-15)
+Dada una respuesta preparada
+Cuando la aprueba otra persona
+Entonces sale, y queda quien registro, quien preparo y quien aprobo
+
+Dada una respuesta
+Cuando la aprueba quien la preparo
+Entonces AP-CU45-06 y no sale
+
+Dado un oficio sin respuesta
+Cuando se aprueba o se consulta
+Entonces AP-CU45-07
+
+Dada una respuesta vista
+Cuando la reemplazan antes de aprobarla
+Entonces AP-CU45-08, y quien la reemplazo no aprueba la suya
+
+Dada una respuesta aprobada
+Cuando se quiere preparar o aprobar otra
+Entonces AP-CU45-01
+
+Dado un oficio de antes de la regla, sin quien lo registro
+Cuando se responde
+Entonces tambien necesita dos personas
+
+Dada una respuesta preparada
+Cuando se la consulta
+Entonces queda en la bitacora quien la abrio
+
+Dado el rol del servicio
+Cuando escribe directo en la base salteando el caso de uso
+Entonces R-UIF-15 lo rechaza
+
+Dado un oficio que vence manana y otro en cinco dias
+Cuando corre la alarma
+Entonces cuenta solo el primero, hasta que sale
 ```
 
 ## Ver también

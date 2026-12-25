@@ -1391,6 +1391,8 @@ entity "requerimiento_autoridad" as requaut {
   --
   # usuario_afectado_id : UUID <<FK, NULL, M1>>
   # bloqueo_saldo_id : UUID <<FK, NULL, M10>>
+  # registrado_por : UUID <<FK, NULL>>
+  # preparada_por : UUID <<FK, NULL>>
   # respondido_por : UUID <<FK, NULL>>
   autoridad : VARCHAR(15) <<CK, IDX>>
   numero_oficio : VARCHAR(60) <<UQ>>
@@ -1401,6 +1403,7 @@ entity "requerimiento_autoridad" as requaut {
   hash_documento : VARCHAR(64)
   estado : VARCHAR(15) <<CK, IDX>>
   respuesta_url : VARCHAR(255) <<NULL>>
+  preparada_en : TIMESTAMPTZ <<NULL>>
   respondido_en : TIMESTAMPTZ <<NULL>>
 }
 

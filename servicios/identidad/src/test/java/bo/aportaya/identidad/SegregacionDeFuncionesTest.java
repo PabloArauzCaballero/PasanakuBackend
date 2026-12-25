@@ -137,10 +137,7 @@ class SegregacionDeFuncionesTest {
                     "ORGANIZADOR_SANCION_APLICAR",
                     "ORGANIZADOR_APELACION_RESOLVER",
                     "AUTOMATIZACION_REGLA_DEFINIR",
-                    "AUTOMATIZACION_REGLA_ACTIVAR"),
-            // Registrar y responder un oficio los puede hacer la misma persona: no se suma a nadie mas hasta separarlo.
-            "COMPLIANCE_MANAGER",
-            Set.of("REQUERIMIENTO_AUTORIDAD_GESTIONAR"));
+                    "AUTOMATIZACION_REGLA_ACTIVAR"));
 
     @ParameterizedTest(name = "D6 · {0} hereda los permisos de {1}")
     @CsvSource({
