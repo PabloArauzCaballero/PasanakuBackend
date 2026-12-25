@@ -27,7 +27,7 @@ import '../conversaciones/apoyo/sinteticos.dart';
 import '../conversaciones/apoyo/dispositivo_falso.dart';
 import 'ayudas_de_captura.dart';
 
-/// E4 · la tienda como marketplace, en 360×800, 768×1024 y 1280×800, claro y oscuro, dentro del
+/// E4 · la tienda como marketplace, en 360×800, 412×915, 768×1024 y 1280×800, claro y oscuro, dentro del
 /// shell real y con las fuentes reales. Escribe a evidencia/ (gitignored): se miran, no se
 /// comparan. Doble declarado de publicidad 3.0.0; datos SINTÉTICOS. Las «fotos» son los íconos
 /// 3D del paquete de diseño y el mapa va sin teselas (sin red).
@@ -36,6 +36,7 @@ const _salida =
 
 const _tamanos = {
   'movil': Size(360, 800),
+  'grande': Size(412, 915),
   'tablet': Size(768, 1024),
   'escritorio': Size(1280, 800),
 };
