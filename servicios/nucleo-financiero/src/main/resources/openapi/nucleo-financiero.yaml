@@ -1572,7 +1572,7 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaLiberacionDeRetiros' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU11-23 RETIRO_NO_LIBERABLE: alguno no existe, ya salio o no necesita liberarse
+          # AP-CU11-23 RETIRO_NO_LIBERABLE: alguno no existe, ya salio o no necesita liberarse · AP-CU11-24 si quien firma lo pidio
         '403':
           description: Sin TESORERIA_OPERAR
         '401':
@@ -1600,7 +1600,7 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaLiberacionDeRetiros' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU11-23 RETIRO_NO_LIBERABLE (o falta la primera firma) · AP-CU11-24 MISMA_PERSONA
+          # AP-CU11-23 RETIRO_NO_LIBERABLE (o falta la primera firma) · AP-CU11-24 MISMA_PERSONA: puso la primera firma, o lo pidio
         '403':
           description: Sin TESORERIA_OPERAR
         '401':

@@ -120,7 +120,15 @@ final class FlujosDePrueba {
         return new RetirosConProveedor(
                 TransaccionalDePrueba.conTransaccion(
                         new CU11InstruirRetiro(
-                                new Datos(dsl), new OrdenRetiroRepositorio(), frenos, Reloj.delSistema()),
+                                new Datos(dsl),
+                                new OrdenRetiroRepositorio(),
+                                frenos,
+                                new bo.aportaya.nucleofinanciero.aplicacion.LiberarRetiros(
+                                        new Datos(dsl),
+                                        new bo.aportaya.nucleofinanciero.infraestructura.RetirosPendientesRepositorio(),
+                                        new bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio(
+                                                false)),
+                                Reloj.delSistema()),
                         manager),
                 TransaccionalDePrueba.conTransaccion(BaseDeBilletera.retiroCU, manager),
                 proveedor,

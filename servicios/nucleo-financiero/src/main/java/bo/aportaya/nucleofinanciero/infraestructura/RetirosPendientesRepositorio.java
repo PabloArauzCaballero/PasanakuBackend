@@ -45,7 +45,7 @@ public class RetirosPendientesRepositorio {
                         """
                         SELECT o.id, c.tipo = 'SOCIO_COMERCIAL' AS de_negocio, o.estado, o.monto_neto, o.moneda,
                                o.solicitada_en, o.ventana_enfriamiento_hasta,
-                               o.liberacion_propuesta_por, o.liberada_por
+                               o.liberacion_propuesta_por, o.liberada_por, o.solicitada_por
                           FROM nucleo_financiero.orden_retiro o
                           JOIN nucleo_financiero.cuenta_billetera c ON c.id = o.cuenta_billetera_id
                          WHERE o.id = ANY (?)
@@ -53,7 +53,10 @@ public class RetirosPendientesRepositorio {
                            FOR UPDATE OF o
                         """,
                         (Object) ordenes.toArray(UUID[]::new))
-                .map(f -> new Firmado(fila(f), Optional.ofNullable(f.get("liberacion_propuesta_por", UUID.class))));
+                .map(f -> new Firmado(
+                        fila(f),
+                        Optional.ofNullable(f.get("liberacion_propuesta_por", UUID.class)),
+                        Optional.ofNullable(f.get("solicitada_por", UUID.class))));
     }
 
     /** La primera firma. La precondicion va en la escritura: solo si nadie la propuso y todavia no salio. */
@@ -82,7 +85,7 @@ public class RetirosPendientesRepositorio {
     }
 
     /** @param propuestaPor quien puso la primera firma. */
-    public record Firmado(RetiroPendiente retiro, Optional<UUID> propuestaPor) {}
+    public record Firmado(RetiroPendiente retiro, Optional<UUID> propuestaPor, Optional<UUID> pedidoPor) {}
 
     private static RetiroPendiente fila(Record f) {
         return new RetiroPendiente(
