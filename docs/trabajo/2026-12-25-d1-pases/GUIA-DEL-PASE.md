@@ -167,6 +167,7 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 - **`PUBLICIDAD_ENTREGA_PEPPER`** 🔒: al azar, de 32 caracteres o más. **Sin ella `publicidad` no arranca.** Va antes de desplegar, junto con `SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO`.
 - **`CRIBADO_PERSONAS_HABILITADO`** no se carga: queda en `false` hasta que lo diga la orquestadora.
 - **`CRIBADO_HUELLA_CLAVE`** 🔒, si el pase trae la condición 125 (E18): propia de cada ambiente y distinta de las demás, de 32 caracteres o más. Más corta, `cumplimiento` no arranca; vacía, arranca y vuelve a revisar todo.
+- **`DOCUMENTO_HUELLA_CLAVE`** 🔒, si el pase trae la condición 125 (E18): propia de cada ambiente, de 32 caracteres o más, una sola carga que leen `identidad` y `kyc`. **Tiene que estar antes de desplegar:** vacía los servicios arrancan, pero los documentos que se carguen mientras tanto no se comparan nunca. `kyc` se despliega antes que `identidad`.
 - **`NOTIFICACIONES_CAMPANAS_HABILITADO` no se carga.** Los avisos comerciales siguen apagados hasta probar la cuenta de servicio de
   `notificaciones` y un envío real por Firebase y por Apple.
 

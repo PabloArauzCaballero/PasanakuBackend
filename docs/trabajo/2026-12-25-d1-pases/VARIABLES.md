@@ -38,6 +38,7 @@ Sale de comparar `docker-compose.coolify.yml` entre `test` (5b391ffd8) y `dev` (
 | `REVERSO_DE_PAGO_CON_QR_HABILITADO` | no | E5 `-h14` | Nada: lo decide el usuario | Queda en `false` |
 | `CUENTA_SUSPENDIDA_PIDE_SOPORTE` | no | E5 `-h15` | Nada: lo decide el usuario | Queda apagada |
 | `CRIBADO_HUELLA_CLAVE` 🔒 | 🔒 | E18, condición 125 | Propia, de 32 caracteres o más | Arranca y revisa todo de nuevo. Con menos de 32, `cumplimiento` no arranca |
+| `DOCUMENTO_HUELLA_CLAVE` 🔒 | 🔒 | E18, condición 125 (dicho por E18; el código todavía no está en GitHub) | Propia de cada ambiente, de 32 caracteres o más, y **la misma en `identidad` y en `kyc`**. Cargarla antes de desplegar | Arrancan, pero cada documento cargado mientras tanto queda sin comparar, y no se completa después. Con menos de 32, no arrancan |
 | `CRIBADO_PERSONAS_HABILITADO` | no | E18 | Nada: `false` en todos los ambientes, hasta que lo diga la orquestadora | Queda en `false`; en producción suena `ALR-42` a propósito |
 | `IDENTIDAD_INGRESOS_A_LA_VEZ` y `IDENTIDAD_INGRESOS_DE_SERVICIOS` | no | #1143 (incluye #1136) | Nada: 4 y 1 | Valen 4 y 1. Un valor que no entra en la memoria o en las conexiones no deja arrancar |
 | `NOTIFICACIONES_CORREO_TOPE_DIARIO` y `NOTIFICACIONES_CORREO_RESERVADO` | no | #1097, en `dev` | Nada: 500 y 200 | Valen 500 y 200 |
