@@ -84,7 +84,7 @@ void main() {
     expect(find.textContaining('21 dic 2026, 11:30 (La Paz)'), findsOneWidget);
     // El importe de un retiro que espera es el máximo, no una promesa; la fecha no se corre un día.
     expect(find.text('Hasta Bs 240,00'), findsOneWidget);
-    expect(find.textContaining('no antes del 1 feb 2027'), findsOneWidget);
+    expect(find.textContaining('previsto para el 1 feb 2027'), findsOneWidget);
     expect(find.textContaining('nunca mayor'), findsOneWidget);
   });
 

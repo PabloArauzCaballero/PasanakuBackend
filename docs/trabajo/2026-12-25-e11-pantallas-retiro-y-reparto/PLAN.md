@@ -24,6 +24,7 @@
 | H1.S1.M1 | El rechazo trae el importe del servidor y un texto propio por código | Siete códigos con texto; importe mal formado, sin importe | `test/unidad/errores_del_retiro_test.dart` | HECHO |
 | H1.S1.M2 | La pantalla muestra el aviso, pagar y soporte | Los dos botones abren su ruta | `test/pasanaku/retiro_con_cuota_vencida_test.dart` | HECHO |
 | H1.S1.M3 | El resultado de un grupo no aparece en otro | Al volver a abrir, está limpia | la misma | HECHO |
+| H1.S1.M4 | Antes de confirmar ve cuánto se le devolvería, por qué concepto y desde cuándo, sin prometer un día | Sin esa cuenta no se puede pedir | `test/pasanaku/retiro_con_cuota_vencida_test.dart` | HECHO |
 
 ## H2 — Cada uno ve lo que le corresponde al terminar el grupo
 **CA:** Dado un grupo que terminó, cuando la persona abre la pantalla, entonces ve importe, motivo y estado de cada cosa, solo suya.

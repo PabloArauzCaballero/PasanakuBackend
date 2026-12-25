@@ -51,7 +51,6 @@ class TextosPasanaku {
   // Retiro (CU-65)
   static const tituloRetiro = 'Retirarme del grupo';
   static const motivoRetiro = 'Contanos por qué (obligatorio)';
-  static const aceptoPlanDePago = 'Acepto un plan de pago si quedo debiendo';
   static const pedirRetiro = 'Solicitar el retiro';
   static const enviandoRetiro = 'Calculando tu posición…';
   static const posicionAcreedora =

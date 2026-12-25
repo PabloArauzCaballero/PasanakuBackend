@@ -90,27 +90,51 @@ void _falla(DioAdapter a) {
   );
 }
 
-void _debe(DioAdapter a) => a.onGet(
-  '/aportes/participantes/$_yo/obligaciones-abiertas',
+void _puedeIrse(DioAdapter a) => a.onGet(
+  '/grupos/$_g/retiros/previa',
   (s) => s.reply(200, {
-    'items': [
-      {
-        'obligacionId': 'c6900000-0000-4000-8000-000000000201',
-        'grupoId': _g,
-        'periodoId': 'c6900000-0000-4000-8000-000000000301',
-        'tipo': 'APORTE_PERIODICO',
-        'pendiente': {'monto': '500.00', 'moneda': 'BOB'},
-        'estado': 'EN_MORA',
-        'vence': '2026-12-20',
-      },
-    ],
+    'posicion': 'ACREEDORA',
+    'momento': 'AL_CIERRE',
+    'montoADevolver': {'monto': '1500.00', 'moneda': 'BOB'},
+    'desde': '2027-02-01',
   }),
 );
+
+void _debe(DioAdapter a) => a
+  ..onGet(
+    '/grupos/$_g/retiros/previa',
+    (s) => s.reply(422, {
+      'codigo': 'AP-CU65-06',
+      'trazaId': 'T-0002',
+      'detalle': {'monto': '500.00', 'moneda': 'BOB'},
+    }),
+  )
+  ..onGet(
+    '/aportes/participantes/$_yo/obligaciones-abiertas',
+    (s) => s.reply(200, {
+      'items': [
+        {
+          'obligacionId': 'c6900000-0000-4000-8000-000000000201',
+          'grupoId': _g,
+          'periodoId': 'c6900000-0000-4000-8000-000000000301',
+          'tipo': 'APORTE_PERIODICO',
+          'pendiente': {'monto': '500.00', 'moneda': 'BOB'},
+          'estado': 'EN_MORA',
+          'vence': '2026-12-20',
+        },
+      ],
+    }),
+  );
 
 void main() {
   setUpAll(cargarFuentesReales);
   const reparto = PantallaLoQueMeCorresponde();
   final escenas = <String, (void Function(DioAdapter), Widget, double)>{
+    'retiro-como-quedarias': (
+      _puedeIrse,
+      const PantallaRetiro(grupoId: _g, participanteId: _yo),
+      1,
+    ),
     'retiro-con-cuota-vencida': (
       _debe,
       const PantallaRetiro(grupoId: _g, participanteId: _yo),

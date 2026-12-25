@@ -11,8 +11,6 @@ import '../../dominio/errores.dart';
 import '../../dominio/errores_del_retiro_del_grupo.dart';
 import '../soporte/tickets/accesos_a_soporte.dart';
 import 'aporte/acceso_al_aporte.dart';
-import 'aporte/dominio/obligacion_abierta.dart';
-import 'aporte/dominio/totales_por_moneda.dart';
 import 'textos_de_tramites_del_grupo.dart';
 
 /// Por qué la persona todavía no puede salir del grupo, con el importe ya escrito.
@@ -26,7 +24,7 @@ class Impedimento {
   final String detalle;
   final bool porCuotaVencida;
 
-  /// Lo que contestó el servidor al pedir el retiro. Su importe manda: incluye lo que venció y
+  /// Lo que contestó el servidor al mirar cómo quedaría o al pedir el retiro. Su importe manda: incluye lo que venció y
   /// todavía está en su plazo de gracia, que la app no distingue por el estado de la cuota.
   static Impedimento? delRechazo(Object? error) {
     if (error is! ErrorDeApi) return null;
@@ -42,21 +40,6 @@ class Impedimento {
       ),
       _ => null,
     };
-  }
-
-  /// Antes de pedirlo: si el servidor ya marca una cuota vencida, no se le hace llenar el
-  /// formulario para después rechazarlo.
-  static Impedimento? deLasCuotas(List<ObligacionAbierta>? abiertas) {
-    final vencidas = [
-      for (final o in abiertas ?? const <ObligacionAbierta>[])
-        if (o.vencida) o,
-    ];
-    if (vencidas.isEmpty) return null;
-    return _porCuota(
-      totalesPorMoneda(vencidas)
-          .map((x) => formatearMonto(monto: x.monto, moneda: x.moneda))
-          .join(' + '),
-    );
   }
 
   static Impedimento _porCuota(String? importe) => Impedimento(
