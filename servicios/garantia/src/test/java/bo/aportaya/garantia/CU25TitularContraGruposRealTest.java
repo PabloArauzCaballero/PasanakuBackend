@@ -3,7 +3,6 @@ package bo.aportaya.garantia;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente;
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.CuotaEnMora;
 import bo.aportaya.garantia.aplicacion.AperturaAutomaticaDelExpediente.Resultado;
 import bo.aportaya.garantia.aplicacion.ExpedientePorCuotaEnMora;
@@ -84,10 +83,10 @@ class CU25TitularContraGruposRealTest extends BaseDeGarantia {
     }
 
     private Resultado procesar(CuotaEnMora cuota, TitularDelParticipantePorHttp titulares) {
-        var apertura = new AperturaAutomaticaDelExpediente(new Datos(dsl), expedienteCU);
+        var apertura = aperturaDelExpediente(new Datos(dsl));
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_garantia");
-            return new ExpedientePorCuotaEnMora(titulares, apertura).procesar(cuota);
+            return new ExpedientePorCuotaEnMora(titulares, sigueDebiendo(cuota), apertura).procesar(cuota);
         });
     }
 
