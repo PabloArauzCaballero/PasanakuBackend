@@ -1,5 +1,6 @@
 package bo.aportaya.kyc.aplicacion;
 
+import bo.aportaya.kyc.dominio.AprobadaVigente;
 import bo.aportaya.kyc.infraestructura.ResolucionRepositorio.Resolucion;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
@@ -67,6 +68,6 @@ public final class AvisoDeVerificacionResuelta {
         if (!"APROBADA".equals(r.estado())) {
             return "NINGUNO";
         }
-        return "AVANZADO".equals(r.nivelSolicitado()) ? "COMPLETO" : r.nivelSolicitado();
+        return AprobadaVigente.nivelOtorgado(r.nivelSolicitado());
     }
 }
