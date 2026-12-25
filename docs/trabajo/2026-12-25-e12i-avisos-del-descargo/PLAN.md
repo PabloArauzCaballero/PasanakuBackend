@@ -49,6 +49,8 @@
 | H1.S2.M7 | Con la cuenta restringida la constancia sale recién al aceptarse el correo o el push; `identidad` dice qué cuentas lo están (condición de la orquestadora) | sin envío aceptado, ninguna constancia | `AvisosDeCuentaRestringidaRepositorioTest` y `CuentasRestringidasRepositorioTest` → verde | HECHO |
 | H1.S2.M8 | Los avisos entran en la bandeja con los datos más largos (error encontrado por E4 con servicios reales) | ninguno pasa de 300 caracteres | `AvisoEntraEnLaBandejaTest` → verde | HECHO |
 | H1.S2.M9 | Bloqueada por seguridad: sin aviso con plazo ni constancia, y aviso nuevo al recuperar el acceso (hallazgo de R3) | cero constancias mientras no pueda entrar | `AvisosDeCuentaRestringidaRepositorioTest` → verde | HECHO |
+| H1.S2.M10 | «Por vencer» y «firme» salen una vez por cada plazo, no una por expediente (P2 de R5) | misma fecha dos veces, un aviso; fecha nueva, otro | `AvisosDelExpedienteRepositorioTest.unaVezPorPlazo` → verde | HECHO |
+| H1.S2.M11 | La apelación rechazada deja su constancia al recuperar el acceso (pregunta de R5) | una constancia `APELACION_RESUELTA`, recién al volver | `AvisosAlRecuperarElAccesoRepositorioTest` → verde | HECHO |
 
 ## H2 — Aporte que no se pudo cobrar, con un solo texto
 **CA:** el texto no depende del motivo. **DoD:** prueba del aviso. **Estado:** HECHO
