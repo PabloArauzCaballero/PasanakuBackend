@@ -9,7 +9,6 @@ import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados;
 import bo.aportaya.publicidad.aplicacion.CU140ExplorarLaTienda;
 import bo.aportaya.publicidad.aplicacion.CU140ExplorarLaTienda.Consulta;
 import bo.aportaya.publicidad.aplicacion.CU140ExplorarLaTienda.FiltroInvalido;
-import bo.aportaya.publicidad.web.generado.PublicidadApi;
 import bo.aportaya.publicidad.web.generado.modelo.ListaDeCategorias;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDeCatalogo;
 import bo.aportaya.publicidad.web.generado.modelo.PerfilPublicoDeSocio;
@@ -32,7 +31,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
  * de negocio): lo traduce el manejador de esta clase, que Spring prioriza sobre el global solo para este controlador.
  * Un socio que no existe o no esta ACTIVO es 404 igual en los dos casos, sin contar por que.
  */
-abstract class RutasDeLaTienda implements PublicidadApi {
+abstract class RutasDeLaTienda extends RutasDeGuardadosEImagenes {
 
     private SesionDeLaPeticion sesionDeLaTienda;
     private ObjectProvider<CU138ConsultarCatalogoDeAliados> cu138;
@@ -51,7 +50,7 @@ abstract class RutasDeLaTienda implements PublicidadApi {
 
     /**
      * Tienda de aliados (CORR-C H4) con los filtros de CU-140. Sin ningun filtro nuevo (y con el orden por omision)
-     * responde como en 1.1.0, por CU-138. La firma (12 parametros) la fija el contrato.
+     * responde como en 1.1.0, por CU-138. La firma (15 parametros) la fija el contrato.
      */
     @SuppressWarnings("java:S107")
     @Override
@@ -68,7 +67,10 @@ abstract class RutasDeLaTienda implements PublicidadApi {
             Integer entregaMaxDias,
             Integer calificacionMin,
             String orden,
-            String cursor) {
+            String cursor,
+            String lat,
+            String lon,
+            Integer radioKm) {
         boolean usaFiltrosDeLaOla1 = q != null
                 || categoria != null
                 || socio != null
@@ -77,6 +79,9 @@ abstract class RutasDeLaTienda implements PublicidadApi {
                 || entregaMaxDias != null
                 || calificacionMin != null
                 || cursor != null
+                || lat != null
+                || lon != null
+                || radioKm != null
                 || (orden != null && !"RECIENTES".equals(orden));
         if (!usaFiltrosDeLaOla1) {
             return ResponseEntity.ok(
@@ -94,6 +99,9 @@ abstract class RutasDeLaTienda implements PublicidadApi {
                 Optional.ofNullable(cursor),
                 Optional.ofNullable(fecha),
                 Optional.ofNullable(id),
+                Optional.ofNullable(lat),
+                Optional.ofNullable(lon),
+                Optional.ofNullable(radioKm),
                 limite);
         return ResponseEntity.ok(CatalogoDeAliadosWeb.tienda(cu140.getObject(), consulta, sesionDeLaTienda.actual()));
     }
@@ -118,7 +126,7 @@ abstract class RutasDeLaTienda implements PublicidadApi {
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
-    // La firma (10 parametros) la fija la interfaz generada del contrato.
+    // La firma (13 parametros) la fija la interfaz generada del contrato.
     @SuppressWarnings("java:S107")
     @Override
     @Permiso("PARTICIPANTE")
@@ -132,7 +140,10 @@ abstract class RutasDeLaTienda implements PublicidadApi {
             Integer entregaMaxDias,
             Integer calificacionMin,
             String orden,
-            String cursor) {
+            String cursor,
+            String lat,
+            String lon,
+            Integer radioKm) {
         var consulta = new Consulta(
                 Optional.ofNullable(q),
                 Optional.ofNullable(categoria),
@@ -145,13 +156,16 @@ abstract class RutasDeLaTienda implements PublicidadApi {
                 Optional.ofNullable(cursor),
                 Optional.empty(),
                 Optional.empty(),
+                Optional.ofNullable(lat),
+                Optional.ofNullable(lon),
+                Optional.ofNullable(radioKm),
                 limite);
         return CatalogoDeAliadosWeb.delSocio(cu140.getObject(), socioId, consulta, sesionDeLaTienda.actual())
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
-    /** AP-CU140-01..05 · 400 del contrato 1.3.0, con el mensaje para la persona y la traza; nada de SQL ni entrada. */
+    /** AP-CU140-01..06 · 400 del contrato 1.3.0, con el mensaje para la persona y la traza; nada de SQL ni entrada. */
     @ExceptionHandler(FiltroInvalido.class)
     ResponseEntity<ErrorApi> filtroInvalido(FiltroInvalido e) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)

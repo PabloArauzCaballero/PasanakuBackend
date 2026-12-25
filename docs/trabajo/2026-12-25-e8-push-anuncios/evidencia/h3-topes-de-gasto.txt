@@ -1,0 +1,69 @@
+# H3 · Topes de gasto del anunciante (condición 113). 2026-12-25, rama -h3.
+
+Qué fallaba, también en dev:
+- lo gastado se guardaba con 2 decimales y una vista cuesta 4: tres de 0,0040 sumaban 0,00
+- el límite mensual de la cuenta no se aplicaba: nada escribía saldo_consumido_mes
+- con un resto que no pagaba una vista, la campaña seguía ganando el lugar y cada pedido respondía 422
+- con cobro por toque, el tope del día no frenaba nada
+Las seis primeras pruebas se escribieron antes del arreglo, en la rama de anuncios: 5 de 6 en rojo.
+
+$ integrationTest --tests '*TopesDeGasto*'   8 de 8. Incluye ocho vistas simultáneas de dos campañas de la misma cuenta: entra una.
+publicidad: integrationTest 391 · test 132 · testBarrido 2 · webTest 202 · contractTest 17. erp 212. 0 fallas.
+(La última corrida completa tenía 1 falla de tamaño de archivo; corregida, se repitieron testBarrido y las 8 de topes.)
+Esquema y semillas dos veces sobre una base creada con test e74ddb1b6: 0 errores. Humo: 164 OK, 0 FALLA en esa y en una nueva.
+
+Cuadre: límite 0,05, vistas de 0,0150 → vistas 0,0450 = consumido de la campaña 0,0450 = consumido del mes 0,0450 → factura 0,05.
+Redondeo: uno solo, al facturar (mitad hacia arriba). El límite tiene 2 decimales, así que la factura de un mes no lo puede pasar.
+Asientos y reversa: este cambio no genera ninguno.
+Límite: una campaña que cruza varios meses redondea una vez por mes; lo resuelve E14 en su rama.
+(El tope del día con cobro por toque se corrigió después: ver «Revisión de R5».)
+
+--- Bases que ya existen: sql/15_infra/correccion_topes_de_publicidad.sql ---
+Corre una vez (la marca es que la columna tenga 2 decimales). Recalcula lo gastado desde los cargos, que no se tocan.
+Probado sobre bases creadas con dev 9046448f5 y con test e74ddb1b6, con datos sintéticos; esquema y semillas dos veces, 0 errores:
+  cuenta con límite 10 que ya gastó 12 este mes   → queda en 10,0000 del mes: no gasta más
+  campaña de 1,00 con cargos por 1,0450           → queda en 1,0000
+  cuenta sin límite, 0,0450 este mes y 1,00 antes → 0,0450 del mes
+  segunda corrida: nada cambia
+  NOTICE: 1 campanas habian pasado su presupuesto y 1 cuentas su limite de este mes; quedan en el tope
+Con un dueño que no ve todos los cargos (política de fila): ERROR y ninguna fila cambia. La primera versión daba cero y borraba lo gastado.
+Humo sobre base nueva: 164 OK, 0 FALLA. CU-111, CU-113 topes y CU-114: 53 pruebas, 0 fallas.
+Lo ya cobrado por encima del límite antes del cambio sale en la factura de ese mes: si se cobra o se perdona lo decide Contabilidad.
+
+--- Revisión de R1 (P3) y pedido de F1 ---
+- El mes de la cuenta no retrocede: un cargo del mes anterior que llega tarde no entra (antes borraba lo contado del mes nuevo).
+  integrationTest --tests '*TopesDeGasto*': 9 de 9.
+- Consulta de solo lectura de quiénes se pasaron y por cuánto: docs/operacion/facturacion-de-publicidad.md, punto 3. Probada sobre una base
+  creada con test e74ddb1b6 y datos sintéticos; da lo mismo antes y después de aplicar el esquema:
+  LIMITE_DEL_MES · 2026-12 · acordado 10,00 · gastado 12,0000 · exceso 2,0000
+  PRESUPUESTO_DE_CAMPANA · acordado 1,00 · gastado 1,0450 · exceso 0,0450
+  Con un usuario que no ve todos los cargos: ERROR.
+
+--- Revisión de R5 sobre a44d5900c: NO APROBADO ---
+- P1 (reproducido por R5): 5,00 por día y toque a 5,00; 6 vistas, 6 toques, 30,00 cobrados el mismo día. Ahora el toque mira lo que queda
+  del día con el conjunto bloqueado: si no alcanza se guarda con costo cero. Prueba: seis toques simultáneos, los seis guardados, 5,00 cobrado.
+  Un toque cuenta en el día en que se toca, el mismo que usa la factura; antes contaba en el de la vista.
+- P2, el mes retrocede: ya corregido por la revisión de R1.
+- P2, varios toques sobre la misma vista: decidido, se cobra uno (R-PUB-44). El servidor deja en cero los siguientes y la base lo impide con
+  el índice único uq_clic_anuncio_vista_cobrada. Los toques ya cobrados antes no se tocan.
+$ integrationTest --tests '*CU113Topes*'   12 de 12. Las carreras largan todas juntas, con 40 hilos y PostgreSQL real:
+  120 toques de 1,00 con 50,00 por día      → 120 guardados, 50 cobrados, 50,00 en la campaña y en el mes
+  20 toques sobre la misma vista            → 20 guardados, 1 cobrado; un segundo cargo escrito a mano: lo rechaza la base
+  30 s antes y 30 s después de medianoche en La Paz → cada toque cuenta en el día en que se toca
+Base que ya existe (dev 9046448f5 y test e74ddb1b6) con dos toques cobrados de la misma vista: esquema dos veces, 0 errores. Humo: 164 OK, 0 FALLA.
+Desde este cambio TODA la integración de publicidad corre con svc_publicidad, no con el dueño de la base (pedido de T1).
+publicidad: integrationTest 395 · test 132 · testBarrido 2 · webTest 202 · contractTest 17. 0 fallas, 0 salteadas.
+
+--- Unión de ffa998e24 con #977 bca126579 (sin conflictos, sin cambios de esquema) ---
+publicidad: integrationTest 398 · test 133 · testBarrido 2 · webTest 202 · contractTest 17 = 752. erp: 212. cumplimiento: 615.
+contractTest de todos los servicios, barrido de plataforma, controles de documentos y generadores: sin fallas.
+Backoffice: 1963 pruebas y tipos. Total: 0 fallas, 0 salteadas.
+
+--- Revisión de R5 sobre ffa998e24: APROBADO, con un P2 ---
+- P2: con el límite del mes o el total agotado, el toque daba 422 y la persona no llegaba al anuncio. Ahora se guarda con costo cero, igual
+  que con el del día. Se decide con el conjunto, la campaña y la cuenta bloqueados, en el orden del cargo.
+- Tres pruebas nuevas, en rojo antes del arreglo: tres toques a la vez con límite del mes 5,00 y toque a 3,00 → 3 guardados, 1 cobrado;
+  lo mismo con el total; un toque del mes anterior que llega tarde se guarda sin costo.
+- Dos pruebas de F1.L5.M29 esperaban el 422 y se actualizaron por esta decisión: siguen exigiendo que el consumido no pase el total.
+- Una vista que no entra en un tope sigue respondiendo 422 y no se muestra.
+publicidad: integrationTest 400 · test 133 · testBarrido 2 · webTest 202 · contractTest 17 = 754. 0 fallas, 0 salteadas.

@@ -1,0 +1,13 @@
+# nucleo-financiero y cumplimiento reales (jar), PostgreSQL con sus roles. Persona e identificadores sintéticos.
+# ANTES · lo que sale hoy
+GET /billetera/{id}/extracto?desde=2026-12-01%2000:00:00.000&hasta=2026-12-24%2000:00:00.000   [400] AP-VAL-02
+GET /billetera/{id}/extracto?desde=2026-12-01T00:00:00.000&hasta=2026-12-24T00:00:00.000       [400] AP-VAL-02   (con T tampoco: espera un día)
+GET /billetera/{id}/extracto?desde=2026-12-01&hasta=2026-12-24                                 [422] AP-CU15-03  (acepta la fecha; esa billetera no existe)
+GET /reclamos/propios?despuesDeFecha=2026-12-25%2004:00:00.123456Z&despuesDeId=…               [400] AP-VAL-02
+GET /reclamos/propios?despuesDeFecha=2026-12-25T04:00:00.123456Z&despuesDeId=…                 [200]
+GET /reclamos/propios?despuesDeFecha=2026-12-25T04:00:00.123456%2B00:00&despuesDeId=…          [200]
+GET /reclamos/propios?despuesDeFecha=2026-12-25T04:00:00.123456+00:00&despuesDeId=…            [400] AP-VAL-02   (el + sin codificar es un espacio)
+
+# DESPUÉS · con el cliente Dart generado
+extracto            -> 422 AP-CU15-03   desde=2026-12-01&hasta=2026-12-24
+bandeja de reclamos -> 200              limite=25&despuesDeLimite=2026-12-25T04%3A00%3A00.123456Z&despuesDeId=…

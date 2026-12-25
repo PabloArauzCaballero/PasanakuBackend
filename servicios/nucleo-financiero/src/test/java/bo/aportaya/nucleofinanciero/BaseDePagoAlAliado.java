@@ -36,7 +36,11 @@ abstract class BaseDePagoAlAliado extends BaseDeInversiones {
     /** El doble de tarifas: lo que «responde» en esta prueba. Vacio = no respondio. */
     static final AtomicReference<Optional<Dinero>> TARIFA = new AtomicReference<>();
 
-    static final CotizadorDeComision TARIFAS_DOBLE = (hecho, ref, base, clave) -> TARIFA.get();
+    /** Como la tarifas real, no acepta una clave que no sea UUID: un doble mas permisivo tapo el P0 del 2026-12-25. */
+    static final CotizadorDeComision TARIFAS_DOBLE = (hecho, ref, base, clave) -> {
+        UUID.fromString(clave);
+        return TARIFA.get();
+    };
 
     UUID usuario;
     UUID cuenta;
@@ -60,7 +64,36 @@ abstract class BaseDePagoAlAliado extends BaseDeInversiones {
         pagoCU = pagoCon(Reloj.delSistema());
     }
 
+    /**
+     * El cliente HTTP con el JSON de produccion ({@code fail-on-unknown-properties: true}). El de {@code
+     * RestClient.builder()} a secas es permisivo y tapaba que la respuesta de tarifas no se podia leer.
+     */
+    static org.springframework.web.client.RestClient.Builder clienteEstricto() {
+        var json = new com.fasterxml.jackson.databind.ObjectMapper()
+                .findAndRegisterModules()
+                .enable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+        return org.springframework.web.client.RestClient.builder().messageConverters(convertidores -> {
+            convertidores.clear();
+            convertidores.add(new org.springframework.http.converter.json.MappingJackson2HttpMessageConverter(json));
+        });
+    }
+
+    /** Lo que en produccion hace el respaldo de {@code @Retry} (los aspectos de Spring no estan aca): sin precio, vacio. */
+    static CotizadorDeComision conRespaldo(CotizadorDeComision real) {
+        return (hecho, ref, base, clave) -> {
+            try {
+                return real.costoDe(hecho, ref, base, clave);
+            } catch (org.springframework.web.client.RestClientException sinPrecio) {
+                return Optional.empty();
+            }
+        };
+    }
+
     CU13PagarAlAliado pagoCon(Reloj reloj) {
+        return pagoCon(reloj, TARIFAS_DOBLE);
+    }
+
+    CU13PagarAlAliado pagoCon(Reloj reloj, CotizadorDeComision tarifas) {
         return new CU13PagarAlAliado(
                 new Datos(dsl),
                 new CuentaBilleteraRepositorio(),
@@ -69,7 +102,7 @@ abstract class BaseDePagoAlAliado extends BaseDeInversiones {
                 retencionCU,
                 new LibroDeBilletera(),
                 new bo.aportaya.nucleofinanciero.infraestructura.MovimientoBilleteraRepositorio(),
-                TARIFAS_DOBLE,
+                tarifas,
                 new Outbox("nucleo_financiero"),
                 reloj);
     }

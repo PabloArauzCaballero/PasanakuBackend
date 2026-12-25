@@ -168,6 +168,7 @@ package "Tokens de Verificacion y Credenciales" {
     INVITACION_OPERADOR
     RECUPERACION_OPERADOR_CLAVE
     REINSCRIPCION_FACTOR
+    ENROLAMIENTO_FACTOR
   }
 
   enum EstadoToken {
@@ -1342,7 +1343,7 @@ entity "desafio_step_up" as desstep {
   * id : UUID <<PK>>
   --
   # usuario_id : UUID <<FK, IDX>>
-  proposito : VARCHAR(20) <<CK: RETIRO|CAMBIO_CUENTA|ADMIN>>
+  proposito : VARCHAR(20) <<CK: RETIRO|PAGO_QR|TRANSFERENCIA|COMPRA|CAMBIO_CUENTA|ADMIN>>
   tipo_factor : VARCHAR(20)
   emitido_en : TIMESTAMPTZ
   expira_en : TIMESTAMPTZ <<IDX>>

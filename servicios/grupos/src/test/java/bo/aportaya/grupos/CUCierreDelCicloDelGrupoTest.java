@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.grupos.aplicacion.CierreDelCicloDelGrupo;
 import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
+import bo.aportaya.grupos.infraestructura.TurnoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
@@ -40,7 +41,11 @@ class CUCierreDelCicloDelGrupoTest extends BaseDeInicio {
     @BeforeEach
     void prepararCierre() {
         cierre = new CierreDelCicloDelGrupo(
-                new Datos(dsl), new CalendarioDelGrupoRepositorio(), Reloj.delSistema(), new Outbox("grupos"));
+                new Datos(dsl),
+                new CalendarioDelGrupoRepositorio(),
+                new TurnoRepositorio(),
+                Reloj.delSistema(),
+                new Outbox("grupos"));
     }
 
     @Test
@@ -97,15 +102,16 @@ class CUCierreDelCicloDelGrupoTest extends BaseDeInicio {
         UUID sinCerrarElUltimo = enCursoConPeriodos("LIQUIDADO", "LIQUIDADO", "ABIERTO");
         UUID suspendido = enCursoConPeriodos("LIQUIDADO", "LIQUIDADO", "LIQUIDADO");
         dslFixtura.execute("UPDATE grupos.grupo SET estado = 'SUSPENDIDO' WHERE id = ?", suspendido);
-        UUID conformado = enCursoConPeriodos("LIQUIDADO", "LIQUIDADO", "LIQUIDADO");
-        dslFixtura.execute("UPDATE grupos.grupo SET estado = 'CONFORMADO' WHERE id = ?", conformado);
+        // CONFORMADO si esta en curso (es donde lo deja el inicio): lo cubre CU65CicloCompletoTest.
+        UUID abierto = enCursoConPeriodos("LIQUIDADO", "LIQUIDADO", "LIQUIDADO");
+        dslFixtura.execute("UPDATE grupos.grupo SET estado = 'ABIERTO_A_INSCRIPCION' WHERE id = ?", abierto);
 
         List<UUID> cerrados = cerrarConRolReal();
 
-        assertThat(cerrados).doesNotContain(sinCerrarElUltimo, suspendido, conformado);
+        assertThat(cerrados).doesNotContain(sinCerrarElUltimo, suspendido, abierto);
         assertThat(estado(suspendido)).isEqualTo("SUSPENDIDO");
-        assertThat(estado(conformado)).isEqualTo("CONFORMADO");
-        assertThat(eventos(sinCerrarElUltimo) + eventos(suspendido) + eventos(conformado))
+        assertThat(estado(abierto)).isEqualTo("ABIERTO_A_INSCRIPCION");
+        assertThat(eventos(sinCerrarElUltimo) + eventos(suspendido) + eventos(abierto))
                 .isZero();
     }
 

@@ -17,8 +17,10 @@ const CATALOGO: Readonly<Record<string, string>> = {
   // El backend usa el mismo código para un código equivocado y uno vencido (CU04Autenticar).
   'AP-CU04-04': 'Ese código no sirve: revisalo o pedí uno nuevo.',
   'AP-CU04-05': 'Demasiados intentos. Esperá unos minutos antes de volver a probar.',
-  'AP-CU04-07': 'Ese segundo factor no está permitido para operadores.',
-  'AP-CU04-06': 'Tu segundo factor no está enrolado. Pedí el enrolamiento a otra persona con permiso.',
+  'AP-CU04-07': 'Tu cuenta no puede entrar con ese factor, o su correo no está comprobado. Pedí ayuda a quien administra los accesos.',
+  'AP-CU04-06': 'Tu autenticador no está activo y no podés activarlo desde acá. Elegí «No puedo entrar» para pedir el cambio.',
+  'AP-CU04-14': 'Te enviamos un código a tu correo para activar tu autenticador.',
+  'AP-CU04-15': 'No pudimos enviarte el correo. Esperá un momento y volvé a intentar.',
   // CU-68 · admisión y sustitución de administrador. Algunos números los reutilizan operaciones distintas del
   // servidor (06, 08, 09 y 10): el texto cubre ambos sentidos y dice qué hacer en cada uno.
   'AP-CU34-01': 'Todavía no se cumple el preaviso de este tarifario. Podrás ponerlo en vigencia cuando venza.',
@@ -70,13 +72,22 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU102-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU103-06': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU104-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
+  'AP-CU104-05': 'Esa factura de publicidad ya tiene su cuenta por cobrar. Buscala en la lista de cobros.',
   'AP-CU105-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU110-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU111-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
+  'AP-CU113-04': 'El anunciante llegó a su límite de gasto del mes.',
+  'AP-CU111-05': 'La campaña está en una moneda distinta a la de su cuenta publicitaria. Tiene que ir en la misma.',
   'AP-CU112-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU112-01': 'Esta pieza ya fue revisada por otra persona. Actualizá la cola.',
   'AP-CU112-02': 'El rechazo exige un motivo escrito.',
   'AP-CU112-03': 'Quien subió esta pieza no puede moderarla. La tiene que revisar otra persona.',
+  'AP-CU114-04': 'Ese mes todavía no terminó. Se factura cuando cierra, para no dejar consumo sin cobrar.',
+  'AP-CU114-05': 'Ese mes no existe. Revisá el período.',
+  'AP-CU114-06': 'Hay consumo en otra moneda que la de la cuenta. No se puede facturar junto: avisale a Contabilidad.',
+  'AP-CU114-07': 'La cuenta por cobrar se abre sola al emitir la factura. No hace falta indicarla.',
+  'AP-CU114-08': 'Ese comprobante fiscal ya se usó en otra factura. Indicá el que corresponde a este mes.',
+  'AP-CU114-09': 'El comprobante fiscal no corresponde a esta factura. Revisá su importe, su moneda y que no esté anulado.',
   'AP-CU130-01': 'Otra persona guardó esta ficha antes que vos. Recargá la página para ver lo último; tu borrador sigue acá.',
   'AP-CU130-02': 'Esa tabla ya no está en el catálogo de datos. Volvé a la lista y buscala de nuevo.',
   'AP-CU130-03': 'Esa política de retención ya no existe. Elegí otra de la lista.',
@@ -97,6 +108,10 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU09-09': 'No podés decidir tu propia solicitud. La tiene que decidir otra persona con este mismo permiso.',
   'AP-CU09-11': 'Esa solicitud ya no existe. Actualizá la bandeja.',
   'AP-CU09-12': 'Esa solicitud ya fue decidida por otra persona. Actualizá la bandeja para ver cómo quedó.',
+  'AP-CU09-13': 'Hay otra recuperación en curso o reciente. Por seguridad, la clave y el autenticador no se restablecen juntos: esperá a que pasen 72 horas.',
+  // CU-197 · invitación del operador.
+  'AP-CU08-17': 'Esta persona ya definió su clave. Si no puede entrar, tiene que pedir la recuperación desde el ingreso.',
+  'AP-CU08-18': 'Ya se mandó una invitación hace poco o se llegó al máximo del día. Esperá antes de mandar otra.',
 }
 
 export function mensajeDe(codigo: string | undefined, estado: number): string {

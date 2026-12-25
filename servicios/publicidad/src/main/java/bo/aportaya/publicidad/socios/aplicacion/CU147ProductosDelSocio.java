@@ -7,9 +7,9 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
 import bo.aportaya.publicidad.socios.dominio.Cursor;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ProductoDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ProductoDelSocio.Datos;
-import bo.aportaya.publicidad.socios.dominio.TipoRealDeArchivo;
 import bo.aportaya.publicidad.socios.dominio.ValidadorDeFila;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ImportacionesRepositorio;
@@ -37,8 +37,6 @@ import org.springframework.stereotype.Service;
 public class CU147ProductosDelSocio {
 
     public static final int IMAGEN_MAXIMA = 5 * 1024 * 1024;
-    private static final Set<String> IMAGENES =
-            Set.of(TipoRealDeArchivo.JPEG, TipoRealDeArchivo.PNG, TipoRealDeArchivo.WEBP);
     private static final ZoneId LA_PAZ = ZoneId.of("America/La_Paz");
     private static final Map<String, List<String>> ACCIONES = Map.of(
             "PUBLICAR", List.of("BORRADOR"),
@@ -47,6 +45,8 @@ public class CU147ProductosDelSocio {
             "RETIRAR", List.of("BORRADOR", "PUBLICADA", "PAUSADA"));
     private static final Map<String, String> DESTINO =
             Map.of("PUBLICAR", "PUBLICADA", "PAUSAR", "PAUSADA", "REANUDAR", "PUBLICADA", "RETIRAR", "RETIRADA");
+
+    private static final String SIN_PERMISO = "AP-CU147-04";
 
     private final TransaccionDeSocios tx;
     private final RolesDelSocio roles;
@@ -83,7 +83,7 @@ public class CU147ProductosDelSocio {
         int n = Cursor.limite(limite, 20, 100);
         Optional<Cursor> desde = Cursor.leer(cursor);
         return tx.en(ctx, dsl -> {
-            gestiona(dsl, socioId, ctx, op);
+            roles.exigir(dsl, socioId, ctx, op, PermisoDelSocio.PRODUCTOS_VER, SIN_PERMISO);
             var filas = productos.listar(
                     dsl,
                     socioId,
@@ -106,7 +106,7 @@ public class CU147ProductosDelSocio {
         UUID publicacion = UUID.nameUUIDFromBytes(("producto-socio:" + clave).getBytes(StandardCharsets.UTF_8));
         UUID pieza = UUID.nameUUIDFromBytes(("pieza-socio:" + clave).getBytes(StandardCharsets.UTF_8));
         return tx.en(ctx, dsl -> {
-            gestiona(dsl, socioId, ctx, op);
+            roles.exigir(dsl, socioId, ctx, op, PermisoDelSocio.PRODUCTOS_EDITAR, SIN_PERMISO);
             var previo = productos.deSocio(dsl, socioId, publicacion);
             if (previo.isPresent()) {
                 return previo.get(); // la misma clave: el mismo producto
@@ -133,7 +133,7 @@ public class CU147ProductosDelSocio {
     public ProductoDelSocio editar(UUID socioId, UUID publicacionId, Datos d, ContextoSesion ctx, boolean op) {
         validarEdicion(d);
         return tx.en(ctx, dsl -> {
-            gestiona(dsl, socioId, ctx, op);
+            roles.exigir(dsl, socioId, ctx, op, PermisoDelSocio.PRODUCTOS_EDITAR, SIN_PERMISO);
             ProductoDelSocio p = productos.deSocio(dsl, socioId, publicacionId).orElseThrow(ErrorDeSocio::noEncontrado);
             if ("RETIRADA".equals(p.estado())) {
                 throw transicionNoAdmitida();
@@ -159,23 +159,17 @@ public class CU147ProductosDelSocio {
 
     public ProductoDelSocio imagen(UUID socioId, UUID publicacionId, byte[] datos, ContextoSesion ctx, boolean op) {
         tx.en(ctx, dsl -> {
-            gestiona(dsl, socioId, ctx, op);
+            roles.exigir(dsl, socioId, ctx, op, PermisoDelSocio.PRODUCTOS_EDITAR, SIN_PERMISO);
             ProductoDelSocio p = productos.deSocio(dsl, socioId, publicacionId).orElseThrow(ErrorDeSocio::noEncontrado);
             if ("RETIRADA".equals(p.estado())) {
                 throw transicionNoAdmitida();
             }
             return p;
         });
-        if (datos != null && datos.length > IMAGEN_MAXIMA) {
-            throw new ErrorDeSocio(413, "AP-VAL-02", "La imagen pasa de 5 MB.", Map.of("campo", "archivo"));
-        }
-        String tipo = TipoRealDeArchivo.de(datos)
-                .filter(IMAGENES::contains)
-                .orElseThrow(
-                        () -> new ErrorDeNegocio(CodigoError.de(147, 5), "La imagen tiene que ser JPEG, PNG o WebP."));
+        FotosDelProducto.Archivo archivo = FotosDelProducto.admitida(datos);
         String clave;
         try {
-            clave = almacen.guardar("socios/" + socioId + "/productos", datos, tipo);
+            clave = almacen.guardar("socios/" + socioId + "/productos", archivo.datos(), archivo.tipo());
         } catch (AlmacenDelSocio.AlmacenNoDisponible caido) {
             throw CU143AltaDeSocioConKyb.dependenciaCaida();
         }
@@ -193,7 +187,7 @@ public class CU147ProductosDelSocio {
             throw new ErrorDeSocio(400, "AP-VAL-01", "Accion desconocida.", Map.of("campo", "accion"));
         }
         return tx.en(ctx, dsl -> {
-            gestiona(dsl, socioId, ctx, op);
+            roles.exigir(dsl, socioId, ctx, op, PermisoDelSocio.PRODUCTOS_PUBLICAR, SIN_PERMISO);
             ProductoDelSocio p = productos.deSocio(dsl, socioId, publicacionId).orElseThrow(ErrorDeSocio::noEncontrado);
             if (!ACCIONES.get(accion).contains(p.estado())) {
                 throw transicionNoAdmitida();
@@ -216,12 +210,6 @@ public class CU147ProductosDelSocio {
     }
 
     // ------------------------------------------------------------------ apoyo
-
-    private void gestiona(DSLContext dsl, UUID socioId, ContextoSesion ctx, boolean op) {
-        if (!roles.resolver(dsl, socioId, ctx, op).gestionaProductos()) {
-            throw ErrorDeSocio.rolInsuficiente("AP-CU147-04");
-        }
-    }
 
     private UUID categoria(DSLContext dsl, String codigo) {
         return productos

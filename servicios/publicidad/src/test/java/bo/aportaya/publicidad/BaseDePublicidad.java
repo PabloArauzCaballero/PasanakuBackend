@@ -6,7 +6,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.publicidad.aplicacion.CU110AltaDeAnunciante;
 import bo.aportaya.publicidad.aplicacion.CU111CrearCampana;
 import bo.aportaya.publicidad.aplicacion.CU112ModerarPieza;
@@ -14,9 +14,12 @@ import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio;
 import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
 import bo.aportaya.publicidad.infraestructura.AnuncianteRepositorio;
 import bo.aportaya.publicidad.infraestructura.CampanaRepositorio;
+import bo.aportaya.publicidad.infraestructura.CandidatosRepositorio;
 import bo.aportaya.publicidad.infraestructura.CreativaRepositorio;
 import bo.aportaya.publicidad.infraestructura.EntregaRepositorio;
 import bo.aportaya.publicidad.infraestructura.FacturacionRepositorio;
+import java.time.Instant;
+import java.time.YearMonth;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -24,12 +27,19 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** El armado del carril de publicidad, con las piezas construidas a mano. */
 abstract class BaseDePublicidad {
+
+    /** Se liquida un mes terminado: estas pruebas consumen hoy y liquidan como si ya fuera el mes que viene. */
+    static final Instant MES_CERRADO = YearMonth.now(Reloj.ZONA)
+            .plusMonths(1)
+            .atDay(1)
+            .atStartOfDay(Reloj.ZONA)
+            .plusHours(2)
+            .toInstant();
 
     static DSLContext dsl;
     static DSLContext dslFixtura;
@@ -46,11 +56,9 @@ abstract class BaseDePublicidad {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_publicidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         fixtura = new FixturaDePublicidad(dslFixtura);
         consumidos = new Consumidos("publicidad");
@@ -60,7 +68,6 @@ abstract class BaseDePublicidad {
         var anunciantes = new AnuncianteRepositorio();
         var campanas = new CampanaRepositorio();
         var creativas = new CreativaRepositorio();
-        var entregas = new EntregaRepositorio();
         var facturacion = new FacturacionRepositorio();
 
         // D25 (2026-12-10): publicidad ya no consulta a `organizador`; el duenio del anunciante es su `usuario_id`.
@@ -75,11 +82,22 @@ abstract class BaseDePublicidad {
                 transaccion.getTransactionManager(),
                 creadores,
                 creadores);
-        campanaCU = new CU111CrearCampana(datos, campanas, anunciantes, outbox);
+        campanaCU = new CU111CrearCampana(datos, campanas, anunciantes, outbox, Reloj.delSistema());
         moderacionCU = new CU112ModerarPieza(
                 datos, creativas, outbox, Reloj.delSistema(), transaccion.getTransactionManager());
-        entregaCU = new CU113EntregarAnuncio(datos, entregas, campanas, outbox, Reloj.delSistema());
-        liquidacionCU = new CU114LiquidarPublicidad(datos, facturacion, anunciantes, outbox, Reloj.delSistema());
+        entregaCU = entregaCon(Reloj.delSistema());
+        liquidacionCU = new CU114LiquidarPublicidad(datos, facturacion, anunciantes, outbox, Reloj.fijo(MES_CERRADO));
+    }
+
+    /** La entrega con otro reloj, para los bordes del dia. */
+    static CU113EntregarAnuncio entregaCon(Reloj reloj) {
+        var datos = new Datos(dsl);
+        var entregas = new EntregaRepositorio();
+        var campanas = new CampanaRepositorio();
+        var anunciantes = new AnuncianteRepositorio();
+        var outbox = new Outbox("publicidad");
+        return new CU113EntregarAnuncio(
+                datos, entregas, new CandidatosRepositorio(), campanas, anunciantes, outbox, reloj);
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {
@@ -88,7 +106,7 @@ abstract class BaseDePublicidad {
     }
 
     protected int contar(String consulta, Object... parametros) {
-        return ((Number) dsl.fetchOne(consulta, parametros).get(0)).intValue();
+        return ((Number) dslFixtura.fetchOne(consulta, parametros).get(0)).intValue();
     }
 
     protected String raizDe(Throwable e) {
@@ -99,17 +117,23 @@ abstract class BaseDePublicidad {
         return String.valueOf(raiz.getMessage());
     }
 
-    /** Devuelve el mensaje con que la BASE rechaza, o vacio si no rechazo. */
+    /** Devuelve el mensaje con que la BASE rechaza, o vacio si no rechazo. Como dueno: rechaza la regla, no la RLS. */
     protected String rechazaLaBase(String sql, Object... parametros) {
         try {
-            transaccion.execute(estado -> {
-                dsl.execute(sql, parametros);
-                estado.setRollbackOnly();
-                return null;
+            dslFixtura.transaction(t -> {
+                t.dsl().execute(sql, parametros);
+                throw new Deshacer();
             });
+            return "";
+        } catch (Deshacer sinRechazo) {
             return "";
         } catch (RuntimeException e) {
             return raizDe(e);
         }
+    }
+
+    /** Para deshacer lo que la base si admitio. */
+    private static final class Deshacer extends RuntimeException {
+        private static final long serialVersionUID = 1L;
     }
 }

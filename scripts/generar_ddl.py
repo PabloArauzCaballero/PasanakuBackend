@@ -94,6 +94,27 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 COLUMNAS_AGREGADAS = {
     # ADR-086 · el permiso de avisos comerciales es por canal; lo ya guardado no tiene canal y queda NULL.
     ("consentimiento", "canal"),
+    # R-PUB-02 · de que mes es saldo_consumido_mes: con otro mes, lo consumido es cero. NULL en las cuentas de antes.
+    ("cuenta_publicitaria", "mes_consumido"),
+    # R-PUB-44 · la vista que ese toque cobro. NULL en los toques sin costo y en los de antes, que podian repetirse.
+    ("clic_anuncio", "vista_cobrada"),
+    # 2026-12-25 · E3 (CU-139, CU-167): donde se retira la compra y quien confirmo la entrega. NULL en las de antes: no habia
+    # sucursales, y ninguna se confirmo con codigo.
+    ("compra_a_aliado", "sucursal_socio_id"),
+    ("compra_a_aliado", "entregada_en"),
+    ("compra_a_aliado", "entregada_por"),
+    # 2026-12-25 · E3 (CU-139): la cancelacion pedida y los reintentos de una compra a medias. NULL en las de antes: ninguna
+    # tenia una cancelacion en curso ni intentos contados.
+    ("compra_a_aliado", "cancelacion_pedida_en"),
+    ("compra_a_aliado", "intentos_de_cierre"),
+    ("compra_a_aliado", "proximo_intento_en"),
+    # 2026-12-25 · R-BIL-39 (ADR-094): de que inversion es un rescate, para que salga de su propio capital. NULL en todo lo que
+    # no es un rescate y en los rescates de antes.
+    ("transaccion_billetera", "orden_inversion_id"),
+    # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
+    # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
+    ("cotizacion_comision", "cotizada_por"),
+    ("cotizacion_comision", "huella_pedido"),
     # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
     # filas de antes: no existia flujo de rechazo, ninguna quedo RECHAZADA.
     ("version_parametro", "rechazado_por"),
@@ -197,6 +218,11 @@ COLUMNAS_AGREGADAS = {
     ("socio_comercial", "domicilio_legal"),
     ("socio_comercial", "representante_legal_id"),
     ("representante_socio_comercial", "rol"),
+    # 2026-12-25 · E7 (CU-143/145): version de la fila (NULL = 0) contra la edicion simultanea, y el alcance por
+    # sucursal del usuario (NULL = TODAS, lo que tenian los de antes).
+    ("representante_socio_comercial", "alcance_sucursales"),
+    ("representante_socio_comercial", "version"),
+    ("expediente_kyb_socio", "version"),
     ("cuenta_billetera", "socio_comercial_id"),
     ("retencion_saldo", "socio_comercial_id"),
     ("instrumento_fondeo", "socio_comercial_id"),
@@ -934,6 +960,7 @@ def generar():
     escribir_convergencia(opcionales)
     escribir_correccion_gu17()
     escribir_correccion_r1014()
+    escribir_correccion_topes_de_publicidad()
     escribir_migracion_h4s5m6()
     escribir_migracion_h4s3m3()
     escribir_contract_l2s1m2()
@@ -1549,6 +1576,76 @@ def escribir_correccion_gu17():
     d = OUT / "15_infra"
     d.mkdir(parents=True, exist_ok=True)
     (d / "correccion_gu17_fecha_ficticia.sql").write_text("\n".join(L), encoding="utf-8")
+
+
+def escribir_correccion_topes_de_publicidad():
+    """R-PUB-02 y R-PUB-03 en una base que ya existe: 4 decimales y lo gastado contado de verdad."""
+    sql = """-- R-PUB-02 / R-PUB-03 · lo gastado por quien anuncia, con 4 decimales y contado desde los cargos.
+-- Generado por scripts/generar_ddl.py — no editar a mano.
+--
+-- Una vista cuesta 4 decimales y se guardaba con 2; y nada escribia lo gastado del mes, asi que el limite mensual no regia.
+-- Se corrige UNA vez: la marca es que la columna todavia tenga 2 decimales. En una base nueva no hace nada.
+--
+-- Quien ya paso un tope queda EN el tope (LEAST): no gasta mas, y no se le perdona ni se le agrega nada. Los cargos
+-- (impresion_anuncio, clic_anuncio) no se tocan: de ahi sale la factura. Los que estaban pasados salen por NOTICE, contados.
+-- REVERSA: volver a NUMERIC(14,2) pierde decimales; se recalcula igual desde los cargos.
+
+DO $topes$
+DECLARE
+  v_mes TEXT := to_char(now() AT TIME ZONE 'America/La_Paz', 'YYYY-MM');
+  v_campanas INT;
+  v_cuentas INT;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns
+                  WHERE table_schema = 'publicidad' AND table_name = 'campana_publicitaria'
+                    AND column_name = 'presupuesto_consumido' AND numeric_scale < 4) THEN
+    RETURN;
+  END IF;
+  -- Los cargos llevan politica de fila. Si quien aplica el esquema no los ve todos, esto da ERROR: sin el, la suma daria
+  -- de menos y se borraria lo gastado.
+  PERFORM set_config('row_security', 'off', true);
+  LOCK TABLE publicidad.cuenta_publicitaria, publicidad.campana_publicitaria IN ACCESS EXCLUSIVE MODE;
+  ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN presupuesto_consumido TYPE NUMERIC(16,4);
+  ALTER TABLE publicidad.cuenta_publicitaria ALTER COLUMN saldo_consumido_mes TYPE NUMERIC(16,4);
+
+  CREATE TEMP TABLE cargo_de_publicidad ON COMMIT DROP AS
+    SELECT cj.campana_publicitaria_id AS campana_id, x.costo, x.cuando
+      FROM (SELECT anuncio_id, costo, mostrada_en AS cuando FROM publicidad.impresion_anuncio WHERE costo > 0
+            UNION ALL
+            SELECT i.anuncio_id, cl.costo, cl.clic_en
+              FROM publicidad.clic_anuncio cl
+              JOIN publicidad.impresion_anuncio i ON i.id = cl.impresion_id
+             WHERE cl.costo > 0) x
+      JOIN publicidad.anuncio a ON a.id = x.anuncio_id
+      JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id;
+
+  SELECT count(*) INTO v_campanas
+    FROM publicidad.campana_publicitaria c
+   WHERE c.presupuesto_total < (SELECT COALESCE(SUM(g.costo), 0) FROM cargo_de_publicidad g WHERE g.campana_id = c.id);
+  UPDATE publicidad.campana_publicitaria c
+     SET presupuesto_consumido = LEAST(c.presupuesto_total,
+           (SELECT COALESCE(SUM(g.costo), 0) FROM cargo_de_publicidad g WHERE g.campana_id = c.id));
+
+  WITH gastado AS (
+    SELECT c.cuenta_publicitaria_id AS cuenta_id, SUM(g.costo) AS monto
+      FROM cargo_de_publicidad g
+      JOIN publicidad.campana_publicitaria c ON c.id = g.campana_id
+     WHERE to_char(g.cuando AT TIME ZONE 'America/La_Paz', 'YYYY-MM') = v_mes
+     GROUP BY 1
+  ), corregidas AS (
+    UPDATE publicidad.cuenta_publicitaria cta
+       SET mes_consumido = v_mes, saldo_consumido_mes = LEAST(g.monto, cta.limite_gasto_mensual)
+      FROM gastado g
+     WHERE g.cuenta_id = cta.id
+    RETURNING g.monto > cta.limite_gasto_mensual AS pasada
+  )
+  SELECT count(*) FILTER (WHERE pasada) INTO v_cuentas FROM corregidas;
+
+  RAISE NOTICE 'R-PUB-02/03: % campanas habian pasado su presupuesto y % cuentas su limite de este mes; quedan en el tope',
+    v_campanas, v_cuentas;
+END $topes$;
+"""
+    (OUT / "15_infra" / "correccion_topes_de_publicidad.sql").write_text(sql, encoding="utf-8")
 
 
 def escribir_correccion_r1014():
@@ -2570,6 +2667,8 @@ def escribir_orquestador(mods):
           "\\ir 15_infra/correccion_gu17_fecha_ficticia.sql"]
     L += ["", "-- 2c'') R10-14: cuentas destino autodeclaradas vuelven a PENDIENTE, con rastro (idempotente).",
           "\\ir 15_infra/correccion_r1014_cuentas_autodeclaradas.sql"]
+    L += ["", "-- 2c''-bis) R-PUB-02/03: lo gastado en publicidad, con 4 decimales y contado desde los cargos (una sola vez).",
+          "\\ir 15_infra/correccion_topes_de_publicidad.sql"]
     L += ["", "-- 2c\'\'\') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).",
           "\\ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql"]
     if CONTRAER_H4S5M6:

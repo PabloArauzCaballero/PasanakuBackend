@@ -50,6 +50,9 @@ class EnrolamientoTotpWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.CU195RegenerarRespaldos regenerarRespaldos;
+
+    @MockitoBean
     private RenovarSesion renovarSesion;
 
     @MockitoBean
@@ -157,7 +160,7 @@ class EnrolamientoTotpWebTest {
     void confirmar() throws Exception {
         OffsetDateTime cuando = OffsetDateTime.of(2026, 11, 21, 12, 0, 0, 0, ZoneOffset.UTC);
         when(enrolarTotp.confirmar(eq(FACTOR), eq("287082"), any()))
-                .thenReturn(new EnrolarTotp.Confirmacion(FACTOR, cuando));
+                .thenReturn(new EnrolarTotp.Confirmacion(FACTOR, cuando, java.util.List.of()));
         mvc.perform(post("/sesion/factores/totp/{id}/confirmacion", FACTOR)
                         .with(token(TITULAR, "PARTICIPANTE"))
                         .contentType(MediaType.APPLICATION_JSON)

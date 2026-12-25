@@ -137,6 +137,11 @@ jobs:
       - name: 3b · testBarrido — las reglas propias sobre cada modulo
         run: ./gradlew testBarrido
 
+      # Una prueba que lee el codigo de un servicio, un pacto o el SQL sin declararlo queda UP-TO-DATE con el verde de
+      # antes: con una ruta sin @Permiso recien agregada, `contractTest` contestaba verde sin mirarla.
+      - name: 3c · test_entradas_de_pruebas.py — cada prueba vuelve a correr cuando cambia lo que lee
+        run: python3 -I scripts/test_entradas_de_pruebas.py
+
       - name: 4 · compileJava (invariante 1)
         run: ./gradlew compileJava
 
@@ -206,6 +211,10 @@ jobs:
         run: |
           python3 -I scripts/test_catalogo_de_servicios.py
           python3 -I scripts/catalogo_de_servicios.py --verificar
+
+      # Un oyente de Kafka sin su cola de fallos se detiene entero al primer mensaje que no puede procesar.
+      - name: 6l · test_listar_topicos.py — cada oyente de Kafka con su cola de fallos
+        run: python3 -I scripts/test_listar_topicos.py
 
       # ADR-060: la config de Kong (despliegue/kong/*.yml) y la colección de humo (postman/kong/) se generan de
       # scripts/modelo.py. Un prefijo nuevo sin regenerar dejaría a Kong sin su route; `kong config parse` valida
@@ -566,7 +575,7 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ -z "$BASE_SHA" ] || [ "${BASE_SHA//0/}" = "" ]; then
             echo "correr=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          if git diff --name-only "$BASE_SHA" "$GITHUB_SHA" | grep -qE '^(apps/portal-socios/|packages/(ui|tokens|simulado|dominio-cliente)/|servicios/(publicidad|nucleo-financiero|identidad)/src/main/resources/openapi/|yarn\.lock|\.github/workflows/ci\.yml)'; then
+          if git diff --name-only "$BASE_SHA" "$GITHUB_SHA" | grep -qE '^(apps/portal-socios/|packages/(ui|tokens|simulado|dominio-cliente|chat-socios)/|servicios/(publicidad|nucleo-financiero|identidad)/src/main/resources/openapi/|yarn\.lock|\.github/workflows/ci\.yml)'; then
             echo "correr=true" >> "$GITHUB_OUTPUT"
           else
             echo "correr=false" >> "$GITHUB_OUTPUT"; echo "Nada que alimente al portal cambió."

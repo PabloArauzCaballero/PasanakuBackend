@@ -118,7 +118,6 @@ final class MapeoDePublicidad {
         respuesta.setMontoTotal(monto(salida.montoTotal()));
         respuesta.setMoneda(SalidaLiquidacion.MonedaEnum.fromValue(salida.moneda()));
         respuesta.setEstado(SalidaLiquidacion.EstadoEnum.fromValue(salida.estado()));
-        respuesta.setCuentaPorCobrarId(salida.cuentaPorCobrarId());
         return respuesta;
     }
 

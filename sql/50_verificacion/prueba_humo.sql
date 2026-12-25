@@ -180,10 +180,13 @@ $q$);
 -- 63 → 66 al sellar aceptacion_contrato, intento_validacion_token y envio_regulatorio (F1.L4.M24, R-AUD-16).
 -- 66 → 67 al sellar kyc.foto_expediente (F1.L4.M20).
 -- 67 → 69 al sellar auditoria.despliegue_registrado y auditoria.respaldo_registrado (L6, 2026-12-12).
--- 69 → 70 al sellar notificaciones.politica_marketing (ADR-086, 2026-12-25).
-SELECT CASE WHEN count(*) = 70
-            THEN 'OK    · R-AUD-01 las 70 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 70 tablas selladas' END
+-- 69 → 70 al sellar garantia.reverso_sin_recargo (R-GAR-19, 2026-12-25).
+-- 70 → 71 al sellar publicidad.actuacion_expediente_kyb (E7, 2026-12-25).
+-- 71 → 72 al sellar publicidad.linea_factura_publicidad (CU-114, 2026-12-25).
+-- 72 → 73 al sellar notificaciones.politica_marketing (ADR-086, 2026-12-25).
+SELECT CASE WHEN count(*) = 73
+            THEN 'OK    · R-AUD-01 las 73 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 73 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -490,6 +493,19 @@ SELECT pg_temp.debe_fallar('R-CTB-06 cuenta por cobrar sobrecobrada', $q$
   VALUES ('OTRO', gen_random_uuid(), 100, 'BOB', 500, '2999-03-01', 'PENDIENTE')
 $q$);
 
+-- R-CTB-30 · una factura de publicidad, una cuenta por cobrar
+SELECT pg_temp.debe_pasar('alta de la cuenta por cobrar de una factura de publicidad', $q$
+  INSERT INTO cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda,
+      monto_cobrado, fecha_vencimiento, estado)
+  VALUES ('FACTURA_PUBLICIDAD', 'bb000000-0000-0000-0000-000000000081', 100, 'BOB', 0, '2999-03-01', 'PENDIENTE')
+$q$);
+
+SELECT pg_temp.debe_fallar('R-CTB-30 segunda cuenta por cobrar de la misma factura', $q$
+  INSERT INTO cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda,
+      monto_cobrado, fecha_vencimiento, estado)
+  VALUES ('FACTURA_PUBLICIDAD', 'bb000000-0000-0000-0000-000000000081', 100, 'BOB', 0, '2999-03-01', 'PENDIENTE')
+$q$);
+
 -- R-CTB-07 · una depreciación por activo y período
 SELECT pg_temp.debe_fallar('R-CTB-07 activo con residual mayor al costo', $q$
   INSERT INTO activo_fijo (categoria_activo_fijo_id, codigo_inventario,
@@ -633,13 +649,24 @@ SELECT pg_temp.debe_fallar('R-PUB-05 revisión que rechaza sin motivo', $q$
           'cc000000-0000-0000-0000-00000000000a', 'RECHAZADA', now())
 $q$);
 
+-- R-PUB-40 · las líneas de una factura suman su total (control diferido: se adelanta para verlo acá)
+SELECT pg_temp.debe_fallar('R-PUB-40 factura de publicidad sin líneas que la expliquen', $q$
+  INSERT INTO factura_publicidad (cuenta_publicitaria_id, periodo,
+      monto_total, moneda, estado, generada_en)
+  VALUES ('bb000000-0000-0000-0000-000000000020', '2999-02', 100, 'BOB',
+          'GENERADA', now());
+  SET CONSTRAINTS tg_factura_publicidad_cuadra IMMEDIATE
+$q$);
+
 -- R-PUB-06 · un período de facturación por cuenta publicitaria
 SELECT pg_temp.debe_pasar('alta de factura de publicidad', $q$
   INSERT INTO factura_publicidad (id, cuenta_publicitaria_id, periodo,
       monto_total, moneda, estado, generada_en)
   VALUES ('bb000000-0000-0000-0000-000000000080',
           'bb000000-0000-0000-0000-000000000020', '2999-01', 100, 'BOB',
-          'GENERADA', now())
+          'GENERADA', now());
+  INSERT INTO linea_factura_publicidad (factura_publicidad_id, campana_publicitaria_id, consumo, monto, moneda)
+  VALUES ('bb000000-0000-0000-0000-000000000080', 'bb000000-0000-0000-0000-000000000040', 100, 100, 'BOB')
 $q$);
 
 SELECT pg_temp.debe_fallar('R-PUB-06 segunda factura del mismo período', $q$
@@ -647,6 +674,14 @@ SELECT pg_temp.debe_fallar('R-PUB-06 segunda factura del mismo período', $q$
       monto_total, moneda, estado, generada_en)
   VALUES ('bb000000-0000-0000-0000-000000000020', '2999-01', 200, 'BOB',
           'GENERADA', now())
+$q$);
+
+-- R-PUB-42 · un comprobante que no se puede comparar no respalda una factura
+SELECT pg_temp.debe_fallar('R-PUB-42 factura de publicidad con un comprobante que no corresponde', $q$
+  INSERT INTO factura_publicidad (cuenta_publicitaria_id, periodo,
+      monto_total, moneda, factura_electronica_id, estado, generada_en)
+  VALUES ('bb000000-0000-0000-0000-000000000020', '2999-03', 100, 'BOB',
+          gen_random_uuid(), 'FACTURADA', now())
 $q$);
 
 -- =====================================================================
@@ -840,6 +875,7 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-PUB-03 ck_campana_pub_consumo',        'ck_campana_pub_consumo'),
       ('R-PUB-04 tg_anuncio_creativa_aprobada',  'tg_anuncio_creativa_aprobada'),
       ('R-PUB-05 tg_revision_creativa_moderador','tg_revision_creativa_moderador'),
+      ('R-PUB-44 uq_clic_anuncio_vista_cobrada','uq_clic_anuncio_vista_cobrada'),
       ('R-PUB-06 uq_factura_publicidad_cuenta_periodo','uq_factura_publicidad_cuenta_periodo')
 )
 SELECT CASE WHEN EXISTS (SELECT 1 FROM pg_constraint WHERE conname = objeto)

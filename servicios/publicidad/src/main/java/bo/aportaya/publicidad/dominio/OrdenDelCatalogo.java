@@ -6,7 +6,7 @@ import java.util.Arrays;
 
 /**
  * CU-140 · el orden del catalogo como LISTA BLANCA (regla 96.6.3): lo que pide la persona se compara contra estos
- * cuatro nombres y nunca se interpola en la consulta. Cada orden declara cuantas claves lleva su cursor; el desempate
+ * cinco nombres y nunca se interpola en la consulta. Cada orden declara cuantas claves lleva su cursor; el desempate
  * por {@code id} va siempre al final (regla 96.6.2), asi dos ofertas con el mismo precio no se repiten ni se pierden
  * entre paginas.
  */
@@ -18,7 +18,9 @@ public enum OrdenDelCatalogo {
     /** {@code precio DESC, id DESC}. */
     PRECIO_DESC(2),
     /** {@code promedio DESC, cantidad DESC, id DESC}; las ofertas sin resenas van al final. */
-    MEJOR_CALIFICADOS(3);
+    MEJOR_CALIFICADOS(3),
+    /** {@code metros ASC, id ASC} hasta la sucursal activa mas cercana (4.0.0); exige ubicacion. */
+    CERCANIA(2);
 
     /** AP-CU140-01 · ORDEN_NO_ADMITIDO. */
     public static final CodigoError NO_ADMITIDO = CodigoError.de(140, 1);
@@ -47,6 +49,6 @@ public enum OrdenDelCatalogo {
                 .findFirst()
                 .orElseThrow(() -> new ErrorDeNegocio(
                         NO_ADMITIDO,
-                        "Ese orden no existe. Usa RECIENTES, PRECIO_ASC, PRECIO_DESC o MEJOR_CALIFICADOS."));
+                        "Ese orden no existe. Usa RECIENTES, PRECIO_ASC, PRECIO_DESC, MEJOR_CALIFICADOS o CERCANIA."));
     }
 }
