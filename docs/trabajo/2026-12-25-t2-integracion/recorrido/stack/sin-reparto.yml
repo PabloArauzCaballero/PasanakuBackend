@@ -1,0 +1,4 @@
+services:
+  grupos:
+    environment:
+      APORTAYA_GRUPOS_TRABAJOS_REPARTO_DEL_CIERRE_CRON: "-"

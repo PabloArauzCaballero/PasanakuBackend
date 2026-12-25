@@ -4,9 +4,13 @@ Hasta la primera entrega usa los pasos de scripts/ciclo_central_recorrido.py; de
 
     retiro_vencida.py <TMP del stack> [grupo ya terminado] [usuario que se retiro]     con esos dos, solo el reparto; sale 0 solo si todo da lo esperado
 
+REEMBOLSOS=<guion que llama a docker compose con sus archivos, y acepta EXTRA=otro archivo>: ademas, a quien se fue le devuelven una cuota ANTES del
+cierre, la otra A LA VEZ que el reparto (los dos avisos esperan con el libro apagado) y la pide otra vez DESPUES; y el grupo termina con el reparto
+apagado, que se enciende luego. En total tiene que recibir sus 200 una sola vez.
+
 DOBLES DECLARADOS: el reloj (fechas de los periodos y vencimiento de UNA cuota), y la repeticion del aviso del cierre, que se hace
 sobre la bandeja de salida de `grupos` (la misma fila otra vez, y una copia con otro identificador)."""
-import pathlib, subprocess, sys, time
+import os, pathlib, subprocess, sys, time
 RAIZ = pathlib.Path(__file__).resolve().parents[4]; sys.path.insert(0, str(RAIZ / "scripts"))
 import ciclo_central_recorrido as c  # noqa: E402
 TMP = pathlib.Path(sys.argv[1]); c.PYLIB, c.SECRETOS = TMP / "pylib", TMP / "secretos"
@@ -24,6 +28,16 @@ def sano(s):
 def abrir(gid, per, hasta="fecha_inicio", mas=0):
     c.sql(f"""UPDATE grupos.periodo p SET fecha_inicio = p.fecha_inicio - d.n, fecha_limite_pago = p.fecha_limite_pago - d.n, fecha_fin_gracia = p.fecha_fin_gracia - d.n,
       fecha_entrega_prevista = p.fecha_entrega_prevista - d.n FROM (SELECT {hasta} - (now() AT TIME ZONE 'America/La_Paz')::date + {mas} AS n FROM grupos.periodo WHERE id = '{per}') d WHERE p.grupo_id = '{gid}'""")
+DC = os.environ.get("REEMBOLSOS"); AQUI = pathlib.Path(__file__).resolve().parent / "stack"
+def grupos_con(extra=""): subprocess.run([DC, "up", "-d", "--no-build", "--no-deps", "grupos"], check=True, capture_output=True, env={**os.environ, "EXTRA": extra}); sano("aportaya-grupos")
+def pago_de(per, part): return c.uno(f"SELECT g.id FROM aportes.pago g JOIN aportes.obligacion_aporte o ON o.id = g.obligacion_id WHERE o.periodo_id = '{per}' AND o.participante_id = '{part}' AND o.tipo = 'APORTE_PERIODICO' ORDER BY g.fecha_hora_pago DESC LIMIT 1")
+def pedir(pago, q): return c.http("POST", f"/pagos/{pago}/reembolsos", token=c.ingresar(c.CTX["personas"][uid3]["tel"], prep["clave"], prep["huella"], etiqueta="sesion para pedir")[0], idem=True, cuerpo={"monto": {"monto": "100.00", "moneda": "BOB"}, "motivo": "ERROR_MONTO"}, etiqueta="pedir reembolso " + q)
+def aprobar(rid, q):
+    for quien in ("admin", "tesoreria", "riesgos", "cumplimiento"):
+        tel, sem = prep["ops"][quien]
+        z = c.http("POST", f"/pagos/reembolsos/{rid}/aprobacion", token=c.ingresar(tel, prep["clave"], prep["huella"], sem, etiqueta="sesion " + quien)[0], idem=True, etiqueta="aprobar reembolso " + q)
+        if z.estado != 403: return z
+    return z
 def saldo(uid): return c.uno(f"SELECT saldo_disponible FROM nucleo_financiero.cuenta_billetera WHERE usuario_id = '{uid}' AND moneda = 'BOB' AND tipo <> 'GRUPO'")
 def del_grupo(gid): return c.uno(f"SELECT saldo_total FROM nucleo_financiero.cuenta_billetera WHERE grupo_id = '{gid}'")
 
@@ -71,13 +85,26 @@ else:
     e2 = c.esperar(f"SELECT estado FROM entregas.entrega_fondo WHERE turno_id = '{t2}'", lambda v: v == "ENTREGADA", 600, 5); bolsa = c.uno(f"SELECT monto_bolsa_bruto FROM entregas.entrega_fondo WHERE turno_id = '{t2}'")
     abrir(gid, per3); c.esperar(f"SELECT count(*) FROM aportes.obligacion_aporte WHERE periodo_id = '{per3}'", lambda v: v and int(v) >= 2, 150); c.renovar_sesiones(prep); pagan(per3)
     c.esperar(f"SELECT datos->>'retenida' FROM entregas.estado_saga WHERE clave_negocio = '{per3}'", tope_s=180, cada=3); queda0 = del_grupo(gid)
+    if DC:
+        g1, g2 = pago_de(c.CTX["turnos"][0][3], part3), pago_de(per2, part3); grupos_con(str(AQUI / "sin-reparto.yml"))
+        x1 = pedir(g1, "antes"); y1 = aprobar(x1.get("reembolsoId"), "antes"); c.esperar(f"SELECT saldo_disponible FROM nucleo_financiero.cuenta_billetera WHERE usuario_id = '{uid3}' AND moneda = 'BOB' AND tipo <> 'GRUPO'", lambda v: v != antes3, 90, 2)
+        m1 = saldo(uid3); x2 = pedir(g2, "a la vez"); ver("3a reembolso antes del cierre", y1.estado == 200 and c.Decimal(m1) - c.Decimal(antes3) == 100 and x2.estado == 200, f"pedir {r(x1)[:2]}, aprobar {r(y1)[:2]}; su saldo {antes3} -> {m1}; el grupo {queda0} -> {del_grupo(gid)}; el segundo queda pedido {r(x2)[:2]}")
     docker("stop", "aportaya-nucleo-financiero")        # a proposito: el aviso del reparto sale con el libro apagado
     abrir(gid, per3, "fecha_entrega_prevista", 1); fin = c.esperar(f"SELECT estado FROM grupos.grupo WHERE id = '{gid}'", lambda v: v == "FINALIZADO", 240, 5)
+if DC:
+    time.sleep(70); sin = c.uno(f"SELECT count(*) {AVISO()}"); grupos_con()      # termino con el reparto apagado; recien ahora se enciende
 c.esperar(f"SELECT count(*) {AVISO()} AND estado = 'PUBLICADO'", lambda v: v == "1", 660, 3); sin_libro = (antes3, del_grupo(gid)); time.sleep(5)
+if DC: y2 = aprobar(x2.get("reembolsoId"), "a la vez"); time.sleep(8)
 docker("start", "aportaya-nucleo-financiero"); sano("aportaya-nucleo-financiero"); t0 = time.time()
 c.esperar(f"SELECT count(*) FROM nucleo_financiero.reparto_del_cierre WHERE grupo_id = '{gid}' AND estado = 'PAGADO'", lambda v: v and int(v) >= 1, 300, 3); tardo = time.time() - t0
 f1, q1, s1 = filas(), del_grupo(gid), saldo(uid3)
-ver("3 cobra al cierre y el grupo queda en 0", e2 == "ENTREGADA" and bolsa == "300.00" and fin == "FINALIZADO" and f1 == [["DEVOLUCION", "t", "200.00", "PAGADO"]] and q1 == "0.00" and c.Decimal(s1) - c.Decimal(antes3) == 200,
+if DC:
+    while time.time() - t0 < 90 and not (del_grupo(gid) == "0.00" and c.Decimal(saldo(uid3)) - c.Decimal(antes3) == 200): time.sleep(3)
+    time.sleep(20); f1, q1, s1 = filas(), del_grupo(gid), saldo(uid3); x3, x4 = pedir(g1, "despues"), pedir(g2, "despues"); time.sleep(5)
+    est = c.sql(f"SELECT g.id = '{g1}', e.estado, e.monto FROM aportes.reembolso e JOIN aportes.pago g ON g.id = e.pago_id WHERE g.id IN ('{g1}', '{g2}') ORDER BY e.fecha_solicitud")
+    ver("3b a la vez y despues: 200 una sola vez", sin == "0" and fin == "FINALIZADO" and q1 == "0.00" and c.Decimal(s1) - c.Decimal(antes3) == 200 and x3.estado >= 400 and x4.estado >= 400 and saldo(uid3) == s1,
+        f"termino con el reparto apagado (avisos {sin}); aprobar con el libro apagado {r(y2)[:2]}; al volver el libro: reparto {f1}, reembolsos {est}; su saldo {antes3} -> {s1}; grupo {q1}; pedir despues {r(x3)[:2]} y {r(x4)[:2]}")
+else: ver("3 cobra al cierre y el grupo queda en 0", e2 == "ENTREGADA" and bolsa == "300.00" and fin == "FINALIZADO" and f1 == [["DEVOLUCION", "t", "200.00", "PAGADO"]] and q1 == "0.00" and c.Decimal(s1) - c.Decimal(antes3) == 200,
     f"turno 2 {e2} bolsa {bolsa}; grupo {fin} con el libro apagado y {sin_libro[1]} adentro (antes {queda0}); al volver, {tardo:.0f} s: {f1}; grupo {q1}; su saldo {antes3} -> {s1}")
 n0 = c.uno("SELECT max(numero) FROM nucleo_financiero.asiento_contable"); ev = c.uno(f"SELECT id FROM grupos.evento_dominio WHERE tipo = 'grupos.reparto_del_cierre' AND payload->>'grupoId' = '{gid}'")
 c.sql(f"UPDATE grupos.evento_dominio SET estado = 'PENDIENTE', publicado_en = NULL WHERE id = '{ev}'")
@@ -94,5 +121,5 @@ lin = c.sql(f"SELECT a.numero, k.codigo, m.debe, m.haber FROM nucleo_financiero.
 tel3 = c.CTX["personas"][uid3]["tel"] if "personas" in c.CTX and uid3 in c.CTX["personas"] else c.uno(f"SELECT telefono_e164 FROM identidad.usuario WHERE id = '{uid3}'"); tk3 = c.ingresar(tel3, prep["clave"], prep["huella"], etiqueta="quien se fue vuelve a entrar")[0]
 mio = [m.get("monto") for m in c.http("GET", "/billetera/repartos", token=tk3, etiqueta="lo que recibi").get("items") or [] if m.get("grupoId") == gid]; otro = c.http("GET", "/contabilidad/repartos", token=tk3, etiqueta="INVALIDO lista de Tesoreria")
 des = c.sql("SELECT count(*) FROM (SELECT asiento_id FROM nucleo_financiero.movimiento_contable GROUP BY 1 HAVING sum(debe) <> sum(haber)) x")
-ver("5 asiento y lo que ve", len(lin) == 2 and mio and mio[0]["monto"] == "200.00" and otro.estado == 403 and des == [["0"]], f"asiento {lin}; ve {mio}; lista de Tesoreria {otro.estado}; asientos descuadrados {des}")
+ver("5 asiento y lo que ve", (DC or len(lin) == 2 and mio and mio[0]["monto"] == "200.00") and otro.estado == 403 and des == [["0"]], f"asiento {lin}; ve {mio}; lista de Tesoreria {otro.estado}; asientos descuadrados {des}")
 print("RESULTADO:", "FALLA " + str(MAL) if MAL or prev else "PASA"); sys.exit(bool(MAL or prev))
