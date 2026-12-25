@@ -68,7 +68,7 @@ Las tres ramas juntas, en `evidencia/union.txt`: chocaron solo cifras y las suit
 
 ## Riesgos residuales
 - Recorrido real de los tres casos que faltaban (`evidencia/freno-recorrido-real.txt`): menos días al volver, apelación rechazada durante el freno y demora mayor a seis reintentos.
-- Si el aviso de que una cuenta **volvió** cae en la cola muerta, el caso sigue frenado y la persona sin avisar hasta que operaciones lo reprocese: `identidad` repite cada día las cuentas restringidas, no las que volvieron.
+- Si el aviso de que una cuenta **volvió** cae en la cola muerta, se corrige solo con la repetición diaria de `identidad` (E17, hasta 7 días). Pasados 7 días sin que llegue ninguna, hay que reprocesar la cola.
 - Si el que se pierde es el de la **suspensión**, el plazo corre hasta la repetición diaria (hasta 24 horas).
 - El procedimiento de reproceso no arranca tal como está escrito (sobra `SPRING_MAIN_WEB_APPLICATION_TYPE=none`). No es de esta rama.
 - `garantia` no puede restringir a nadie con los permisos de hoy: su cuenta de servicio no tiene `RECLAMO_VER` y `cumplimiento` la rechaza. Se niega, no deja pasar de más. Decisión de seguridad abierta.

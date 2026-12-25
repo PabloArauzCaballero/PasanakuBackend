@@ -33,3 +33,11 @@ Restringir directo en la base durante el freno: mi intento fallo antes, por una 
 
 D. ULTIMO DIA PARA PAGAR (E6, #1102) — se comparaba con la hora de deteccion, ahora con el dia entero de Bolivia
    CU25PlazoFrenadoTest: con el codigo anterior 7 pruebas, 1 falla (la nueva); corregido, 0 fallas. Commit 55e786b227.
+
+E. EL AVISO DEL REGRESO SE PIERDE Y NADIE TOCA LA COLA MUERTA — PASS (con c28aa4612 de E17)
+   Misma falla de C, con la base de garantia cortada. Para no esperar 5 minutos, reintentos en 0 solo en este ensayo.
+   aviso a la cola muerta: 2 -> 3 · la cuenta ya esta ACTIVA y el caso sigue frenado
+   identidad repite (aca, reiniciandola; en el repo, cada 24 h durante 7 dias): el freno termina, sale UN aviso y su constancia vale
+   segunda repeticion: ni otro aviso ni otra constancia · otra persona que ya habia vuelto: nada cambia
+   El freno queda cerrado con la hora de la repeticion y no con la del regreso: a favor de la persona.
+   Suites con los tres cambios unidos: identidad 1036, garantia 554, 0 fallas; testBarrido PASS.
