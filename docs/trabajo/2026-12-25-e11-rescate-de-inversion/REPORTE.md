@@ -2,7 +2,7 @@
 
 # Reporte — El rescate de una inversión no se paga con capital de otra persona (E11, P0)
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e11-libro-asientos-20261225-h4`, desde `dev` (`d3d7f9ca5`)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e11-libro-asientos-20261225-h4`, apilada sobre #1002 (`43a7399c2`), que trae #989
 - Peldaño: `TESTED`. PostgreSQL real en los dos servicios. Falta verlos juntos en un ambiente, con un aliado que confirme.
 
 ## Qué pasaba
@@ -75,9 +75,11 @@ inversiones integrationTest 163 fallos 0 salteadas 0
 - **Libro caído o que rechaza:** la instrucción queda pendiente. Un rechazo por tope no abre el cortacircuitos.
 - **Versiones cruzadas:** un `inversiones` viejo contra el libro nuevo no acredita nada y reintenta. No se pierde ni se duplica.
 
+- Con #989 y #1002 integrados se repitió la regresión completa de los dos servicios: 0 fallas. `inversiones` corre ahora con su
+  rol real, `svc_inversiones`, y `verificar_rol_real.py` no marca huecos.
+
 ## No cubierto
 - Los dos servicios corriendo juntos: cada lado se probó con PostgreSQL real y un doble del otro, unidos por el pacto. El aliado siempre fue un doble.
-- `inversiones` con su rol de base `svc_inversiones`: sus pruebas usan el rol dueño. No cambié permisos ni sumé tablas.
 - TEST y la app: no se tocaron. El mensaje nuevo llega en el campo que la app ya recibe, pero no lo miré en pantalla.
 
 ## Desvíos del plan
