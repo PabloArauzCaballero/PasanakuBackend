@@ -9,6 +9,7 @@ llegaba a identidad como `2026-12-15 00:00:00 +0000 UTC` y el servicio no arranc
 
 import datetime
 import pathlib
+import re
 import subprocess
 import sys
 import unittest
@@ -187,6 +188,16 @@ class InfraDelHostTest(unittest.TestCase):
             for variable, valor in (servicio.get("environment") or {}).items():
                 if any(t in variable for t in ("PASSWORD", "CLAVE", "SECRET", "TOKEN", "USER")) and variable != "AUTH_QUERY":
                     self.assertRegex(valor, r"^\$\{[A-Z_]+:\?.*\}$", f"{nombre}.{variable}")
+
+    def test_el_vigia_vigila_exactamente_los_servicios_permanentes_del_compose_desplegado(self):
+        guion = (RAIZ / "despliegue/host/vigia.sh").read_text(encoding="utf-8")
+        lista = re.search(r"SERVICIOS=\$\{VIGIA_SERVICIOS:-([^}]*)\}", guion).group(1).split()
+        publicado = self._leer(RAIZ / "docker-compose.coolify.yml")["services"]
+        permanentes = {n for n, v in publicado.items() if v.get("restart") == "unless-stopped"}
+        no_vigilados = permanentes - set(lista)
+        fronts = {"backoffice", "web", "movil-web", "portal-socios"}
+        self.assertEqual(no_vigilados - fronts, set())
+        self.assertEqual(set(lista) - permanentes, set())
 
     def test_el_healthcheck_de_kafka_es_el_mismo_en_los_tres_archivos_y_no_levanta_una_jvm(self):
         rutas = ("despliegue/compose/base.yml", "despliegue/ensayos/arranque/infra.yml", "despliegue/host/infra-compose.yml")
