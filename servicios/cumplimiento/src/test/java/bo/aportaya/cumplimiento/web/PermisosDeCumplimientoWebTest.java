@@ -140,15 +140,20 @@ class PermisosDeCumplimientoWebTest {
     @DisplayName("preparar no es aprobar, y la respuesta es reservada: con el permiso de auditoria no se la ve")
     void laRespuestaEsReservada() throws Exception {
         String respuesta = "{\"respuestaUrl\":\"https://oficios.example/r/1\"}";
-        for (String codigo :
-                List.of("REQUERIMIENTO_AUTORIDAD_GESTIONAR", "REQUERIMIENTO_AUTORIDAD_VER", "AUDITORIA_LEER")) {
-            mvc.perform(get("/uif/requerimientos/" + ID + "/respuesta").with(Sesiones.como(codigo)))
+        for (String codigo : List.of("REQUERIMIENTO_AUTORIDAD_GESTIONAR", "REQUERIMIENTO_AUTORIDAD_VER", "AUDITORIA_LEER")) {
+            mvc.perform(get("/uif/requerimientos/{id}/respuesta", ID).with(Sesiones.como(codigo)))
                     .andExpect(status().isForbidden());
-            mvc.perform(escribir("/uif/requerimientos/" + ID + "/respuesta/aprobacion", respuesta)
+            mvc.perform(post("/uif/requerimientos/{id}/respuesta/aprobacion", ID)
+                            .header("Idempotency-Key", ID.toString())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(respuesta)
                             .with(Sesiones.como(codigo)))
                     .andExpect(status().isForbidden());
         }
-        mvc.perform(escribir("/uif/requerimientos/" + ID + "/respuesta", respuesta)
+        mvc.perform(post("/uif/requerimientos/{id}/respuesta", ID)
+                        .header("Idempotency-Key", ID.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(respuesta)
                         .with(Sesiones.como("REQUERIMIENTO_AUTORIDAD_APROBAR")))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(acciones, tablero);
