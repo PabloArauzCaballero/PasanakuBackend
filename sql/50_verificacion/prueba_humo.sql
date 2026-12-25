@@ -28,7 +28,12 @@ BEGIN
   BEGIN
     EXECUTE p_sql;
   EXCEPTION WHEN others THEN
-    RETURN 'OK    · ' || p_caso || ' → rechazado';
+    -- Rechazado por una REGLA: CHECK, UNIQUE, EXCLUDE, trigger, columna generada o permiso. Cualquier otro motivo (una
+    -- columna que no existe, un dato obligatorio que falta) es el caso mal escrito, y la regla quedó sin probar.
+    IF SQLSTATE IN ('23514','23505','23P01','P0001','428C9','42501') THEN
+      RETURN 'OK    · ' || p_caso || ' → rechazado';
+    END IF;
+    RETURN 'FALLA · ' || p_caso || ' → rechazado por otro motivo: ' || left(SQLERRM, 90);
   END;
   RETURN 'FALLA · ' || p_caso || ' → la base lo permitió';
 END $$ LANGUAGE plpgsql;
@@ -301,7 +306,7 @@ $q$);
 SELECT pg_temp.debe_fallar('R-UIF-07 alerta descartada sin conclusión', $q$
   INSERT INTO alerta_monitoreo_lft (regla_monitoreo_id, usuario_id,
       monto_involucrado, detalle, severidad, estado, detectada_en)
-  VALUES (NULL, NULL, 0, '{}'::jsonb, 'ALTA', 'DESCARTADA', now())
+  VALUES (gen_random_uuid(), gen_random_uuid(), 0, '{}'::jsonb, 'ALTA', 'DESCARTADA', now())
 $q$);
 
 -- --- R-LIM-01 · denegar por omisión y respeto del techo ---------------

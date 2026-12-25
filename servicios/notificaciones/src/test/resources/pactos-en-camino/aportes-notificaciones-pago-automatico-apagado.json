@@ -1,0 +1,10 @@
+{
+ "estado": "DOBLE DECLARADO (regla 65): acordado entre E12 y E1 el 2026-12-25; todavia no esta en dev. Se borra cuando llegue contratos/pactos/aportes-notificaciones-pago-automatico-apagado.json.",
+ "topico": "aportaya.aportes.pago_automatico_apagado",
+ "ejemplo": {
+  "participanteId": "ea000000-0000-4000-8000-000000000321",
+  "grupoId": "ea000000-0000-4000-8000-000000000322",
+  "usuarioId": "ea000000-0000-4000-8000-000000000323",
+  "motivo": "NO_DISPONIBLE"
+ }
+}
