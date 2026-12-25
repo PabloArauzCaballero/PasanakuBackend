@@ -349,7 +349,7 @@
             }
           ]
         },
-        "description": "## Un expediente propio, con sus plazos, su descargo y su apelacion\n\nUno ajeno y uno inexistente responden igual: 404 AP-CU25-02. Admite la sesion restringida de una cuenta suspendida (CU-134).\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `consultarMiExpediente` |\n| **Ruta** | `GET /api/v1/incumplimientos/mios/{expedienteId}` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `401`, `403`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Un expediente propio, con sus plazos, su descargo y su apelacion\n\nUno ajeno y uno inexistente responden igual: 404 AP-CU25-02. Admite la sesion restringida de una cuenta suspendida (CU-134). Si no constaba que la persona recibio el aviso, abrirlo deja la constancia y desde ahi corre su plazo entero (R-GAR-21); volver a abrirlo no lo mueve.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `consultarMiExpediente` |\n| **Ruta** | `GET /api/v1/incumplimientos/mios/{expedienteId}` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `401`, `403`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

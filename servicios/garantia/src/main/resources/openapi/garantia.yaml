@@ -267,7 +267,8 @@ paths:
       summary: Un expediente propio, con sus plazos, su descargo y su apelacion
       description: >-
         Uno ajeno y uno inexistente responden igual: 404 AP-CU25-02. Admite la sesion restringida de una cuenta
-        suspendida (CU-134).
+        suspendida (CU-134). Si no constaba que la persona recibio el aviso, abrirlo deja la constancia y desde ahi corre
+        su plazo entero (R-GAR-21); volver a abrirlo no lo mueve.
       parameters:
         - name: expedienteId
           in: path

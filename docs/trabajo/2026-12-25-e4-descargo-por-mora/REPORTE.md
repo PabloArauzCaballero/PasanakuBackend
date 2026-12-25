@@ -1,4 +1,4 @@
-> **AVANCE: 19 / 21 — 90,5 %.**
+> **AVANCE: 20 / 22 — 90,9 %.**
 
 # Reporte — Defenderse de un expediente por mora, desde la app (E4, condición 66)
 
@@ -16,6 +16,7 @@
 | H2.S1.M1 a M5 | Sin constancia del aviso no hay plazo, firmeza ni restricción | `check integrationTest contractTest` | PASS, `evidencia/suites.txt` |
 | H2.S2.M1 y M2 | Los abiertos sin aviso se avisan otra vez; los vencidos se listan y una persona puede pedirlo | ídem | PASS, §4 |
 | H2.S2.M3 | «Expedientes sin aviso» en el backoffice, con «Avisar de nuevo» y confirmación | `yarn workspace @aportaya/backoffice test:front`, `test:a11y`, E2E contra doble | PASS, 1828 y 107; E2E 1. Mirada en 390, 768 y 1440 px, en los dos temas |
+| H2.S2.M5 | Abrir el caso en la app prueba que la persona se enteró: desde ahí corre su plazo entero | `CU25MisExpedientesTest` | PASS |
 | H2.S3.M1 | Tocar el aviso abre «Tus casos», probado contra un doble de la unión con #978 | `ruta_del_aviso_test.dart` y `:servicios:notificaciones:test` | PASS, 43 y suite completa; `evidencia/destino-del-aviso.txt` |
 
 ## A medias

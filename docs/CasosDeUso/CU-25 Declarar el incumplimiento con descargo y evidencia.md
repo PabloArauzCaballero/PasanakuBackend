@@ -324,6 +324,14 @@ Entonces no se avisa ni se restringe y aparece en la lista para que lo revise un
 Dado un expediente vencido sin constancia de su aviso
 Cuando una persona de Riesgos pide avisar de nuevo dos veces el mismo dia
 Entonces se publica una sola vez, queda quien lo pidio y el plazo corre entero desde la constancia nueva
+
+Dado un expediente sin constancia de su aviso
+Cuando la persona abre su detalle en la app, dos veces a la vez y otra vez mas tarde
+Entonces queda una sola constancia y el plazo corre entero desde la primera
+
+Dado un descargo rechazado sin constancia de su aviso
+Cuando la persona abre su expediente en la app
+Entonces el plazo para apelar corre entero desde ahi
 ```
 
 ## Ver también

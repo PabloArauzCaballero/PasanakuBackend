@@ -25299,7 +25299,7 @@
     "modulo": "garantia",
     "cu": "CU-134",
     "proposito": "Un expediente propio, con sus plazos, su descargo y su apelacion",
-    "explicacionNegocio": "Uno ajeno y uno inexistente responden igual: 404 AP-CU25-02. Admite la sesion restringida de una cuenta suspendida (CU-134).",
+    "explicacionNegocio": "Uno ajeno y uno inexistente responden igual: 404 AP-CU25-02. Admite la sesion restringida de una cuenta suspendida (CU-134). Si no constaba que la persona recibio el aviso, abrirlo deja la constancia y desde ahi corre su plazo entero (R-GAR-21); volver a abrirlo no lo mueve.",
     "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `consultarMiExpediente`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",

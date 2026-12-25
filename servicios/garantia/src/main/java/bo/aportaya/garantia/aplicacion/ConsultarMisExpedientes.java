@@ -36,18 +36,21 @@ public class ConsultarMisExpedientes {
     private final LecturaDeExpedientes lecturas;
     private final FirmezaDelExpediente firmeza;
     private final Reloj reloj;
+    private final VistoEnLaApp visto;
 
     public ConsultarMisExpedientes(
             Datos datos,
             LecturaDeMisExpedientes propios,
             LecturaDeExpedientes lecturas,
             FirmezaDelExpediente firmeza,
-            Reloj reloj) {
+            Reloj reloj,
+            VistoEnLaApp visto) {
         this.datos = datos;
         this.propios = propios;
         this.lecturas = lecturas;
         this.firmeza = firmeza;
         this.reloj = reloj;
+        this.visto = visto;
     }
 
     @Transactional(readOnly = true)
@@ -63,12 +66,15 @@ public class ConsultarMisExpedientes {
         });
     }
 
-    @Transactional(readOnly = true)
+    /** Escribe solo la primera vez que hace falta: abrirlo deja constancia de que se entero ({@link VistoEnLaApp}). */
+    @Transactional
     public MiCaso uno(UUID expedienteId, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             var mio = propios.uno(dsl, expedienteId, ctx.usuarioId()).orElseThrow(ExpedienteNoEncontrado::new);
-            return Datos.comoSistema(dsl, () -> completar(dsl, mio, ahora));
+            return Datos.comoSistema(dsl, () -> {
+                visto.anotar(dsl, mio, ctx);
+                return completar(dsl, mio, reloj.ahora().atOffset(ZoneOffset.UTC));
+            });
         });
     }
 
