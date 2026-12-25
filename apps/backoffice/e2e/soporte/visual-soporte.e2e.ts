@@ -60,6 +60,11 @@ for (const v of VIEWPORTS) {
       await page.getByRole('dialog').getByRole('button', { name: 'Reasignar' }).click()
       await expect(page.getByRole('dialog').getByText('Elegí a quién se lo pasás.')).toBeVisible()
       await foto('6-reasignar')
+      await page.keyboard.press('Escape')
+      await page.getByRole('button', { name: 'Esperar a la persona' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Esperar a la persona' }).click()
+      await expect(page.getByRole('dialog').getByText('Contale a la persona qué necesitás de ella.')).toBeVisible()
+      await foto('7-esperar')
       expect(errores).toEqual([])
     })
   }

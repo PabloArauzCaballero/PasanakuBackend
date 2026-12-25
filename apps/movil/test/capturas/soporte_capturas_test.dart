@@ -35,18 +35,18 @@ ApiFalsa _api() => ApiFalsa()
     mensajeDePrueba(4, mio: false, texto: 'Gracias. Encontramos tu pago: en unos minutos lo vas a ver acreditado.'),
   ];
 
-Future<ImageProvider> _comprobante() async {
+Future<Uint8List> _comprobante() async {
   final r = ui.PictureRecorder();
   Canvas(r)
     ..drawColor(const Color(0xFFE8EEF4), BlendMode.src)
     ..drawRect(const Rect.fromLTWH(60, 40, 200, 30), Paint()..color = const Color(0xFF6B7C8F))
     ..drawRect(const Rect.fromLTWH(60, 90, 280, 16), Paint()..color = const Color(0xFFB4C0CC));
   final png = await (await r.endRecording().toImage(400, 300)).toByteData(format: ui.ImageByteFormat.png);
-  return MemoryImage(Uint8List.view(png!.buffer));
+  return Uint8List.view(png!.buffer);
 }
 
 void main() {
-  late ImageProvider imagen;
+  late Uint8List imagen;
   setUpAll(() async {
     await cargarFuentesDeAplicacion();
     imagen = await _comprobante();
@@ -109,7 +109,7 @@ void main() {
       vistas.forEach((vista, v) {
         testWidgets('$vista · $nombre · ${brillo.name}', (t) async {
           tamano(t, s);
-          await t.pumpWidget(montarSoporte(v.$1, api: v.$2(), brillo: brillo, imagen: imagen));
+          await t.pumpWidget(montarSoporte(v.$1, api: v.$2()..foto = imagen, brillo: brillo));
           await t.pumpAndSettle();
           await v.$3?.call(t);
           await t.pumpAndSettle();

@@ -138,6 +138,13 @@ public class CU160Conversar {
                 .orElseThrow(ErroresDeSoporte::noEncontrado);
     }
 
+    /** Si lo ultimo del hilo lo dijo soporte: la persona ya tiene algo que contestar. */
+    boolean respondido(DSLContext dsl, UUID ticketId) {
+        return hilo.ultimoLado(dsl, ticketId)
+                .filter(Lado.SOPORTE.name()::equals)
+                .isPresent();
+    }
+
     static void exigirQuePuedaEscribir(TicketAtencionRecord t, Lado lado, UUID quien) {
         if ("CERRADO".equals(t.getEstado())) {
             throw ErroresDeSoporte.cerrado();

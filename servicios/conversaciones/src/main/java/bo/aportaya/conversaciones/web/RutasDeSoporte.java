@@ -20,7 +20,6 @@ import bo.aportaya.conversaciones.web.generado.modelo.MensajeDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeMensajesDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeTickets;
 import bo.aportaya.conversaciones.web.generado.modelo.Ticket;
-import bo.aportaya.conversaciones.web.generado.modelo.UrlTemporal;
 import bo.aportaya.conversaciones.web.soporte.MapeoDeSoporte;
 import bo.aportaya.conversaciones.web.tiempo_real.RutaDelSocket;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -28,6 +27,7 @@ import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
@@ -125,7 +125,7 @@ abstract class RutasDeSoporte extends RutasDeTiempoReal {
 
     @Override
     @Permiso("PARTICIPANTE")
-    public ResponseEntity<UrlTemporal> verAdjuntoDeMiTicket(UUID ticketId, UUID adjuntoId) {
+    public ResponseEntity<Resource> verAdjuntoDeMiTicket(UUID ticketId, UUID adjuntoId) {
         Traza.marcarCasoDeUso("CU-160", ticketId.toString());
         return verAdjunto(ticketId, adjuntoId, Lado.PERSONA);
     }
@@ -174,9 +174,9 @@ abstract class RutasDeSoporte extends RutasDeTiempoReal {
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeSoporte.adjunto(v));
     }
 
-    final ResponseEntity<UrlTemporal> verAdjunto(UUID ticketId, UUID adjuntoId, Lado lado) {
-        return ResponseEntity.ok(MapeoDeSoporte.url(
-                adjuntosDeTicket.getObject().ver(ticketId, adjuntoId, lado, ipDeLaPeticion(), sesion().actual())));
+    final ResponseEntity<Resource> verAdjunto(UUID ticketId, UUID adjuntoId, Lado lado) {
+        return MapeoDeSoporte.foto(
+                adjuntosDeTicket.getObject().ver(ticketId, adjuntoId, lado, ipDeLaPeticion(), sesion().actual()));
     }
 
     final ResponseEntity<Void> leer(UUID ticketId, Lado lado, EntradaLectura e) {

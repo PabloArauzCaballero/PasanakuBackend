@@ -1017,16 +1017,20 @@ paths:
   /conversaciones/soporte/tickets/{ticketId}/adjuntos/{adjuntoId}:
     get:
       operationId: verAdjuntoDeMiTicket  # CU-160
-      summary: URL temporal de un adjunto; la lectura deja rastro
+      summary: Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro
+      description: >-
+        El binario y no un enlace (ADR-034): el almacen vive en la red interna y una URL prefirmada contra el no abre en
+        un telefono ni en un navegador. Se valida la sesion y el permiso en cada pedido. Content-Type es el detectado al
+        subir, siempre una imagen, y la respuesta no se guarda en ninguna cache.
       parameters:
         - $ref: '#/components/parameters/TicketId'
         - $ref: '#/components/parameters/AdjuntoId'
       responses:
         '200':
-          description: URL temporal
+          description: La foto
           content:
-            application/json:
-              schema: { $ref: '#/components/schemas/UrlTemporal' }
+            application/octet-stream:
+              schema: { type: string, format: binary }
         '404':
           description: El ticket no existe o no es de quien pide (BOLA)
         '503':
@@ -1256,16 +1260,20 @@ paths:
   /conversaciones/soporte/atencion/tickets/{ticketId}/adjuntos/{adjuntoId}:
     get:
       operationId: verAdjuntoEnAtencion  # CU-161
-      summary: URL temporal de un adjunto; la lectura deja rastro
+      summary: Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro
+      description: >-
+        El binario y no un enlace (ADR-034): el almacen vive en la red interna y una URL prefirmada contra el no abre en
+        un telefono ni en un navegador. Se valida la sesion y el permiso en cada pedido. Content-Type es el detectado al
+        subir, siempre una imagen, y la respuesta no se guarda en ninguna cache.
       parameters:
         - $ref: '#/components/parameters/TicketId'
         - $ref: '#/components/parameters/AdjuntoId'
       responses:
         '200':
-          description: URL temporal
+          description: La foto
           content:
-            application/json:
-              schema: { $ref: '#/components/schemas/UrlTemporal' }
+            application/octet-stream:
+              schema: { type: string, format: binary }
         '404':
           description: El ticket no existe o no es de quien pide (BOLA)
         '503':
@@ -1354,7 +1362,10 @@ paths:
   /conversaciones/soporte/atencion/tickets/{ticketId}/prioridad:
     post:
       operationId: cambiarPrioridadDeTicket  # CU-161
-      summary: Cambia la prioridad y recalcula los vencimientos, con motivo
+      summary: Cambia la prioridad y corre los vencimientos, con motivo
+      description: >-
+        Los vencimientos se mueven por la diferencia entre los dos plazos: lo ya consumido, el tiempo en pausa y el plazo
+        nuevo de una reapertura se conservan.
       parameters:
         - $ref: '#/components/parameters/TicketId'
       requestBody:
@@ -1384,7 +1395,10 @@ paths:
     post:
       operationId: cambiarEstadoDeTicket  # CU-161
       summary: Espera a la persona, retoma, resuelve o cierra
-      description: RESUELTO exige mensaje, que va al hilo de la persona. Repetir el estado vigente no cambia nada.
+      description: >-
+        El mensaje va al hilo de la persona. RESUELTO lo exige siempre; ESPERANDO_PERSONA lo exige si lo ultimo del hilo
+        lo escribio la persona (sin una respuesta, el plazo no se pausa). Si falta, 422 AP-CU160-02. Repetir el estado
+        vigente no cambia nada.
       parameters:
         - $ref: '#/components/parameters/TicketId'
       requestBody:
@@ -1759,7 +1773,7 @@ components:
       required: [estado]
       properties:
         estado: { type: string, enum: [EN_ATENCION, ESPERANDO_PERSONA, RESUELTO, CERRADO] }
-        mensaje: { type: string, minLength: 1, maxLength: 4000, description: Obligatorio al resolver; lo recibe la persona }
+        mensaje: { type: string, minLength: 1, maxLength: 4000, description: Obligatorio al resolver y al esperar sin haber respondido; lo recibe la persona }
     EntradaNota:
       type: object
       additionalProperties: false

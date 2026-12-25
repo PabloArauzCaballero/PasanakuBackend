@@ -20,9 +20,13 @@ import bo.aportaya.conversaciones.web.generado.modelo.PrioridadDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.ReferenciaDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.Ticket;
 import bo.aportaya.conversaciones.web.generado.modelo.TicketEnAtencion;
-import bo.aportaya.conversaciones.web.generado.modelo.UrlTemporal;
 import java.time.DayOfWeek;
 import java.util.List;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 
 /** Traduce las vistas de soporte al contrato 0.2.0. No decide nada: lo que la persona no ve ya no viene en su vista. */
 public final class MapeoDeSoporte {
@@ -119,11 +123,14 @@ public final class MapeoDeSoporte {
         return a;
     }
 
-    public static UrlTemporal url(VistasDeSoporte.UrlDeAdjunto u) {
-        var salida = new UrlTemporal();
-        salida.setUrl(u.url());
-        salida.setVenceEn(u.venceEn());
-        return salida;
+    /** Sin cache en ningun lado y sin que el navegador adivine otro tipo: es una foto de una persona. */
+    public static ResponseEntity<Resource> foto(VistasDeSoporte.FotoDelTicket f) {
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(f.tipo()))
+                .contentLength(f.bytes())
+                .cacheControl(CacheControl.noStore())
+                .header("X-Content-Type-Options", "nosniff")
+                .body(new InputStreamResource(f.datos()));
     }
 
     public static NotaDeTicket nota(VistasDeSoporte.VistaNota v) {

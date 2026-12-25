@@ -94,6 +94,24 @@ describe('PantallaDeBandejaDeSoporte · CU-161', () => {
     expect(texto(f)).not.toContain('Hay cambios en la bandeja.')
   })
 
+  it('en vivo · al conectar compara: un ticket abierto antes de la conexión se ofrece; sin cambios no dice nada', async () => {
+    for (const nuevo of [true, false]) {
+      TestBed.resetTestingModule()
+      const { http, lista } = preparar()
+      const f = await montar(PantallaDeBandejaDeSoporte)
+      http.expectOne(`${A}/tiempo-real/boletos`).flush({ boleto: 'b', ruta: '/r', subprotocolo: 's' })
+      await esperar(f)
+      SocketDePrueba.ultimo!.marco({ tipo: 'listo' })
+      await esperar(f)
+      lista().flush({ elementos: [ticket()] })
+      await esperar(f)
+      lista().flush({ elementos: nuevo ? [ticket({ ticketId: 'n', asunto: 'Entró recién' }), ticket()] : [ticket()] })
+      await esperar(f)
+      expect(texto(f).includes('Hay cambios en la bandeja.')).toBe(nuevo)
+      expect(texto(f)).not.toContain('Entró recién')
+    }
+  })
+
   it('inválido · 500: error accionable y el reintento vuelve a pedir', async () => {
     const { lista } = preparar()
     const f = await montar(PantallaDeBandejaDeSoporte)

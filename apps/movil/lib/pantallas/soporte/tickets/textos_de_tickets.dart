@@ -59,6 +59,8 @@ abstract final class TextosDeTickets {
   static const adjuntar = 'Adjuntar una foto';
   static const enviar = 'Enviar mensaje';
   static const enviando = 'Enviando';
+  static const fotosNoDisponibles =
+      'No pudimos abrir tus fotos. Revisá que la app tenga permiso para verlas.';
   static const fotoLista = 'Foto lista para enviar';
   static const quitarFoto = 'Quitar la foto';
   static const foto = 'Foto';

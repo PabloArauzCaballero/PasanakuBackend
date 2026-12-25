@@ -5,8 +5,8 @@ import '../../../dominio/puertos/canal_en_vivo.dart';
 import '../../conversaciones/dominio/automata_de_conexion.dart';
 import '../../conversaciones/dominio/fallos.dart' show ConEstadoHttp;
 
-/// `ticketId: null` = se recuperó la conexión: puede haber cambiado cualquiera, y lo
-/// que pasó durante el corte no se repite.
+/// `ticketId: null` = la conexión quedó lista, por primera vez o tras un corte: pudo
+/// cambiar cualquiera, y lo que pasó antes de conectar no se repite.
 typedef Novedad = ({String? ticketId, int secuencia});
 
 /// Los avisos de soporte (ADR-075 §3) sobre el mismo socket y el mismo autómata del
@@ -32,7 +32,6 @@ class AvisosDeSoporte {
 
   final _novedades = StreamController<Novedad>.broadcast();
   ConexionEnVivo? _conexion;
-  bool _yaConecto = false;
   bool _cerrado = false;
 
   Stream<Novedad> get novedades => _novedades.stream;
@@ -127,8 +126,7 @@ class AvisosDeSoporte {
         conexion.enviar(jsonEncode({'tipo': 'pong', 'n': n}));
       case {'tipo': 'listo'}:
         _ejecutar(_automata.listoRecibido());
-        if (_yaConecto) _novedades.add((ticketId: null, secuencia: 0));
-        _yaConecto = true;
+        _novedades.add((ticketId: null, secuencia: 0));
       case {
         'tipo': 'novedad_soporte',
         'ticketId': final String id,

@@ -131,6 +131,8 @@ export async function instalarDoble(page: Page, e: Estado = estadoInicial()): Pr
         t.prioridad = cuerpo['prioridad']!
         return json(route, 200, t)
       case 'POST /tickets/:id/estado':
+        // Igual que el servidor: resolver exige mensaje, y esperar también si lo último lo dijo la persona.
+        if (!cuerpo['mensaje'] && (cuerpo['estado'] === 'RESUELTO' || (cuerpo['estado'] === 'ESPERANDO_PERSONA' && e.mensajes.get(t.ticketId)!.at(-1)?.lado !== 'SOPORTE'))) return error(route, 422, 'AP-CU160-02')
         cambio('ESTADO', { de: t.estado, a: cuerpo['estado'] })
         t.estado = cuerpo['estado']!
         if (cuerpo['mensaje']) e.mensajes.get(t.ticketId)!.push(mensaje(++t.ultimaSecuencia, 'SOPORTE', cuerpo['mensaje'], t.ticketId))

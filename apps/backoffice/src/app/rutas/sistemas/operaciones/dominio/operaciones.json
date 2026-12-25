@@ -13480,8 +13480,8 @@
     "operationId": "verAdjuntoDeMiTicket",
     "modulo": "conversaciones",
     "cu": null,
-    "proposito": "URL temporal de un adjunto; la lectura deja rastro",
-    "explicacionNegocio": "URL temporal de un adjunto; la lectura deja rastro",
+    "proposito": "Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro",
+    "explicacionNegocio": "El binario y no un enlace (ADR-034): el almacen vive en la red interna y una URL prefirmada contra el no abre en un telefono ni en un navegador. Se valida la sesion y el permiso en cada pedido. Content-Type es el detectado al subir, siempre una imagen, y la respuesta no se guarda en ninguna cache.",
     "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `verAdjuntoDeMiTicket`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -13526,36 +13526,18 @@
       ]
     },
     "dtoSalida": {
-      "nombre": "UrlTemporal",
-      "campos": [
-        {
-          "nombre": "url",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 2000",
-          "descripcion": "Campo url de la operación"
-        },
-        {
-          "nombre": "venceEn",
-          "tipo": "string (date-time)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo venceEn de la operación"
-        }
-      ]
+      "nombre": "ResponsePayload",
+      "campos": []
     },
     "payloadEjemplo": {
       "null": "1"
     },
-    "payloadRespuesta": {
-      "url": "Ejemplo de texto",
-      "venceEn": "2026-10-20T14:30:00Z"
-    },
+    "payloadRespuesta": "Ejemplo de texto",
     "decisiones": [
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "URL temporal",
+        "condicion": "La foto",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -14923,8 +14905,8 @@
     "operationId": "verAdjuntoEnAtencion",
     "modulo": "conversaciones",
     "cu": null,
-    "proposito": "URL temporal de un adjunto; la lectura deja rastro",
-    "explicacionNegocio": "URL temporal de un adjunto; la lectura deja rastro",
+    "proposito": "Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro",
+    "explicacionNegocio": "El binario y no un enlace (ADR-034): el almacen vive en la red interna y una URL prefirmada contra el no abre en un telefono ni en un navegador. Se valida la sesion y el permiso en cada pedido. Content-Type es el detectado al subir, siempre una imagen, y la respuesta no se guarda en ninguna cache.",
     "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `verAdjuntoEnAtencion`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -14977,36 +14959,18 @@
       ]
     },
     "dtoSalida": {
-      "nombre": "UrlTemporal",
-      "campos": [
-        {
-          "nombre": "url",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 2000",
-          "descripcion": "Campo url de la operación"
-        },
-        {
-          "nombre": "venceEn",
-          "tipo": "string (date-time)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo venceEn de la operación"
-        }
-      ]
+      "nombre": "ResponsePayload",
+      "campos": []
     },
     "payloadEjemplo": {
       "null": "1"
     },
-    "payloadRespuesta": {
-      "url": "Ejemplo de texto",
-      "venceEn": "2026-10-20T14:30:00Z"
-    },
+    "payloadRespuesta": "Ejemplo de texto",
     "decisiones": [
       {
         "codigo": "EXITO",
         "http": 200,
-        "condicion": "URL temporal",
+        "condicion": "La foto",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -15731,8 +15695,8 @@
     "operationId": "cambiarPrioridadDeTicket",
     "modulo": "conversaciones",
     "cu": null,
-    "proposito": "Cambia la prioridad y recalcula los vencimientos, con motivo",
-    "explicacionNegocio": "Cambia la prioridad y recalcula los vencimientos, con motivo",
+    "proposito": "Cambia la prioridad y corre los vencimientos, con motivo",
+    "explicacionNegocio": "Los vencimientos se mueven por la diferencia entre los dos plazos: lo ya consumido, el tiempo en pausa y el plazo nuevo de una reapertura se conservan.",
     "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `cambiarPrioridadDeTicket`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -16029,7 +15993,7 @@
     "modulo": "conversaciones",
     "cu": null,
     "proposito": "Espera a la persona, retoma, resuelve o cierra",
-    "explicacionNegocio": "RESUELTO exige mensaje, que va al hilo de la persona. Repetir el estado vigente no cambia nada.",
+    "explicacionNegocio": "El mensaje va al hilo de la persona. RESUELTO lo exige siempre; ESPERANDO_PERSONA lo exige si lo ultimo del hilo lo escribio la persona (sin una respuesta, el plazo no se pausa). Si falta, 422 AP-CU160-02. Repetir el estado vigente no cambia nada.",
     "explicacionSistema": "Servicio `conversaciones`; contrato `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml`, operación `cambiarEstadoDeTicket`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -16085,7 +16049,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Máx: 4000",
-          "descripcion": "Obligatorio al resolver; lo recibe la persona"
+          "descripcion": "Obligatorio al resolver y al esperar sin haber respondido; lo recibe la persona"
         }
       ]
     },

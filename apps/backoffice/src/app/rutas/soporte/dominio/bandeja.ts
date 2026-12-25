@@ -32,6 +32,7 @@ export function bandejaDeSoporte() {
   const errorDeMas = signal<ErrorTraducido | null>(null)
   let consulta: Consulta = { asignacion: 'SIN_ASIGNAR', soloVencidos: false }
   let vuelta = 0
+  let enCurso: Promise<void> = Promise.resolve()
 
   const pedir = (cursor?: string) => {
     const estado = enumDe(EstadoDeTicket, consulta.estado)
@@ -68,6 +69,23 @@ export function bandejaDeSoporte() {
     }
   }
 
+  const leer = (silencioso: boolean): void => tareas.run(() => (enCurso = primero(silencioso)))
+
+  /** Si la primera página del servidor ya no es la que se ve. No mueve la lista: solo dice si hay que ofrecer actualizar. */
+  async function hayCambios(): Promise<boolean> {
+    await enCurso
+    if (carga().tipo !== 'lista') return false
+    const yo = vuelta
+    const huella = (ts: readonly Ticket[]) => ts.map((t) => `${t.ticketId}:${t.version}`).join()
+    try {
+      const p = await pedir()
+      return yo === vuelta && huella(p.elementos) !== huella(filas().slice(0, LOTE))
+    } catch {
+      // Sin poder comparar, se ofrece actualizar: es peor callar un ticket nuevo.
+      return yo === vuelta
+    }
+  }
+
   async function mas(): Promise<void> {
     const cursor = siguiente()
     if (!cursor || cargandoMas()) return
@@ -95,10 +113,11 @@ export function bandejaDeSoporte() {
     errorDeMas: errorDeMas.asReadonly(),
     consultar(nueva: Consulta): void {
       consulta = nueva
-      void tareas.run(() => primero(false))
+      leer(false)
     },
-    recargar: (): void => void tareas.run(() => primero(false)),
-    refrescar: (): void => void tareas.run(() => primero(true)),
+    recargar: (): void => leer(false),
+    refrescar: (): void => leer(true),
+    hayCambios,
     cargarMas: (): void => void tareas.run(mas),
   }
 }

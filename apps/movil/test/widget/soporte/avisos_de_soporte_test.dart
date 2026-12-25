@@ -42,7 +42,7 @@ void main() {
       final s = await servidor.siguiente();
       expect(s.uri.toString(), isNot(contains('boleto')));
       expect(await leer(s), {'tipo': 'autenticar', 'boleto': 'boleto-1'});
-      final aviso = avisos.novedades.first;
+      final dos = avisos.novedades.take(2).toList();
       s
         ..mandar('{"tipo":"listo","servidor":"x"}')
         ..mandar('{"tipo":"ping","n":7}')
@@ -50,7 +50,11 @@ void main() {
         ..mandar('{"tipo":"evento","conversacionId":"c"}')
         ..mandar('{"tipo":"novedad_soporte","ticketId":"t1","secuencia":4}');
       expect(await leer(s), {'tipo': 'pong', 'n': 7});
-      expect(await aviso, (ticketId: 't1', secuencia: 4));
+      expect(await dos, [
+        // El primer «listo» también avisa: lo escrito antes de conectar no se repite.
+        (ticketId: null, secuencia: 0),
+        (ticketId: 't1', secuencia: 4),
+      ]);
     },
   );
 
@@ -60,7 +64,9 @@ void main() {
       avisos = nuevo()..iniciar();
       final uno = await servidor.siguiente();
       await leer(uno);
+      final primero = avisos.novedades.first;
       uno.mandar('{"tipo":"listo"}');
+      await primero;
       final alDia = avisos.novedades.first;
       await uno.cerrar(1001);
       final dos = await servidor.siguiente();

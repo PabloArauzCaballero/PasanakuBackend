@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:aportaya_movil/pantallas/soporte/tickets/avisos_de_soporte.dart';
+import 'package:aportaya_movil/pantallas/soporte/tickets/fallo_de_soporte.dart';
 import 'package:aportaya_movil/pantallas/soporte/tickets/textos_de_tickets.dart';
 import 'package:aportaya_movil/pantallas/soporte/tickets/ticket.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'apoyo.dart';
@@ -169,6 +171,38 @@ void main() {
       expect(find.text('borrador'), findsOneWidget);
     },
   );
+
+  testWidgets('un fallo que no vino del servidor también se dice y conserva', (
+    t,
+  ) async {
+    await abrir(t, '/soporte/tickets/$idTicket');
+    await t.enterText(find.byType(TextField), 'Sigue sin aparecer');
+    await t.pump();
+    api.fallas['escribir'] = const FormatException('respuesta ilegible');
+    await t.tap(find.byTooltip(TextosDeTickets.enviar));
+    await t.pumpAndSettle();
+    expect(find.text(FalloDeSoporte.noSalio), findsOneWidget);
+    expect(find.text('Sigue sin aparecer'), findsOneWidget);
+    expect(find.byTooltip(TextosDeTickets.enviar), findsOneWidget);
+  });
+
+  testWidgets('sin permiso para las fotos: lo dice y se puede seguir', (
+    t,
+  ) async {
+    tamano(t, const Size(360, 800));
+    await t.pumpWidget(
+      montarSoporte(
+        '/soporte/tickets/$idTicket',
+        api: api,
+        fallaDeCamara: PlatformException(code: 'photo_access_denied'),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(TextosDeTickets.adjuntar));
+    await t.pumpAndSettle();
+    expect(find.text(TextosDeTickets.fotosNoDisponibles), findsOneWidget);
+    expect(find.byTooltip(TextosDeTickets.adjuntar), findsOneWidget);
+  });
 
   testWidgets('foto: se elige, se puede quitar y se manda sin texto', (
     t,

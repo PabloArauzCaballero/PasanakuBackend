@@ -72,7 +72,7 @@ class BurbujaDeSoporte extends StatelessWidget {
 }
 
 /// Alto estable (no empuja el hilo al cargar), texto alternativo y respaldo si falla:
-/// la URL es temporal, así que tocar pide otra.
+/// tocar la pide de nuevo.
 class _Foto extends ConsumerWidget {
   const _Foto({required this.ticketId, required this.adjuntoId});
   final String ticketId;
@@ -85,7 +85,7 @@ class _Foto extends ConsumerWidget {
     Widget respaldo() => Semantics(
       button: true,
       child: InkWell(
-        onTap: () => ref.invalidate(urlDeFotoProvider(clave)),
+        onTap: () => ref.invalidate(fotoDeSoporteProvider(clave)),
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(Espacio.s3),
@@ -105,15 +105,15 @@ class _Foto extends ConsumerWidget {
         child: ColoredBox(
           color: t.surface,
           child: ref
-              .watch(urlDeFotoProvider(clave))
+              .watch(fotoDeSoporteProvider(clave))
               .when(
                 loading: () => Semantics(
                   label: TextosDeTickets.foto,
                   child: const SizedBox.expand(),
                 ),
                 error: (_, _) => respaldo(),
-                data: (u) => Image(
-                  image: ref.watch(imagenDeFotoProvider)(u),
+                data: (bytes) => Image.memory(
+                  bytes,
                   fit: BoxFit.contain,
                   semanticLabel: TextosDeTickets.foto,
                   errorBuilder: (_, _, _) => respaldo(),

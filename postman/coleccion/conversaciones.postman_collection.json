@@ -2731,7 +2731,7 @@
       ]
     },
     {
-      "name": "verAdjuntoDeMiTicket · URL temporal de un adjunto; la lectura deja rastro",
+      "name": "verAdjuntoDeMiTicket · Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro",
       "request": {
         "method": "GET",
         "header": [
@@ -2766,7 +2766,7 @@
             }
           ]
         },
-        "description": "## URL temporal de un adjunto; la lectura deja rastro\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `verAdjuntoDeMiTicket` |\n| **Ruta** | `GET /api/v1/conversaciones/soporte/tickets/{ticketId}/adjuntos/{adjuntoId}` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `404`, `503`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro\n\nEl binario y no un enlace (ADR-034): el almacen vive en la red interna y una URL prefirmada contra el no abre en un telefono ni en un navegador. Se valida la sesion y el permiso en cada pedido. Content-Type es el detectado al subir, siempre una imagen, y la respuesta no se guarda en ninguna cache.\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `verAdjuntoDeMiTicket` |\n| **Ruta** | `GET /api/v1/conversaciones/soporte/tickets/{ticketId}/adjuntos/{adjuntoId}` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `404`, `503`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -3473,7 +3473,7 @@
       ]
     },
     {
-      "name": "verAdjuntoEnAtencion · URL temporal de un adjunto; la lectura deja rastro",
+      "name": "verAdjuntoEnAtencion · Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro",
       "request": {
         "method": "GET",
         "header": [
@@ -3509,7 +3509,7 @@
             }
           ]
         },
-        "description": "## URL temporal de un adjunto; la lectura deja rastro\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `verAdjuntoEnAtencion` |\n| **Ruta** | `GET /api/v1/conversaciones/soporte/atencion/tickets/{ticketId}/adjuntos/{adjuntoId}` |\n| **Permiso** | `TICKET_ATENDER` |\n| **Respuestas** | `200`, `404`, `503`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Los bytes de un adjunto, servidos por el servicio dueno; la lectura deja rastro\n\nEl binario y no un enlace (ADR-034): el almacen vive en la red interna y una URL prefirmada contra el no abre en un telefono ni en un navegador. Se valida la sesion y el permiso en cada pedido. Content-Type es el detectado al subir, siempre una imagen, y la respuesta no se guarda en ninguna cache.\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `verAdjuntoEnAtencion` |\n| **Ruta** | `GET /api/v1/conversaciones/soporte/atencion/tickets/{ticketId}/adjuntos/{adjuntoId}` |\n| **Permiso** | `TICKET_ATENDER` |\n| **Respuestas** | `200`, `404`, `503`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -3809,7 +3809,7 @@
       ]
     },
     {
-      "name": "cambiarPrioridadDeTicket · Cambia la prioridad y recalcula los vencimientos, con motivo",
+      "name": "cambiarPrioridadDeTicket · Cambia la prioridad y corre los vencimientos, con motivo",
       "request": {
         "method": "POST",
         "header": [
@@ -3843,7 +3843,7 @@
             }
           ]
         },
-        "description": "## Cambia la prioridad y recalcula los vencimientos, con motivo\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `cambiarPrioridadDeTicket` |\n| **Ruta** | `POST /api/v1/conversaciones/soporte/atencion/tickets/{ticketId}/prioridad` |\n| **Permiso** | `TICKET_ATENDER` |\n| **Respuestas** | `200`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU161-03` | Transicion no admitida |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Cambia la prioridad y corre los vencimientos, con motivo\n\nLos vencimientos se mueven por la diferencia entre los dos plazos: lo ya consumido, el tiempo en pausa y el plazo nuevo de una reapertura se conservan.\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `cambiarPrioridadDeTicket` |\n| **Ruta** | `POST /api/v1/conversaciones/soporte/atencion/tickets/{ticketId}/prioridad` |\n| **Permiso** | `TICKET_ATENDER` |\n| **Respuestas** | `200`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU161-03` | Transicion no admitida |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"prioridad\": \"BAJA\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
@@ -3932,7 +3932,7 @@
             }
           ]
         },
-        "description": "## Espera a la persona, retoma, resuelve o cierra\n\nRESUELTO exige mensaje, que va al hilo de la persona. Repetir el estado vigente no cambia nada.\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `cambiarEstadoDeTicket` |\n| **Ruta** | `POST /api/v1/conversaciones/soporte/atencion/tickets/{ticketId}/estado` |\n| **Permiso** | `TICKET_ATENDER` |\n| **Respuestas** | `200`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU161-02` | Ticket de otro operador |\n| `AP-CU161-03` | Transicion no admitida |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Espera a la persona, retoma, resuelve o cierra\n\nEl mensaje va al hilo de la persona. RESUELTO lo exige siempre; ESPERANDO_PERSONA lo exige si lo ultimo del hilo lo escribio la persona (sin una respuesta, el plazo no se pausa). Si falta, 422 AP-CU160-02. Repetir el estado vigente no cambia nada.\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `cambiarEstadoDeTicket` |\n| **Ruta** | `POST /api/v1/conversaciones/soporte/atencion/tickets/{ticketId}/estado` |\n| **Permiso** | `TICKET_ATENDER` |\n| **Respuestas** | `200`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU161-02` | Ticket de otro operador |\n| `AP-CU161-03` | Transicion no admitida |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"estado\": \"EN_ATENCION\",\n  \"mensaje\": \"mensaje-de-prueba\"\n}",

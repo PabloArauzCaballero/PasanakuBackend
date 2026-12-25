@@ -58,6 +58,6 @@
         <ap-panel-interno [notas]="ficha.notas()" [historial]="ficha.historial()" [hayMas]="ficha.hayMasHistorial()" [anotar]="anotar" (mas)="hacer('historial', ficha.masHistorial)" />
       </div>
     </div>
-    <ap-dialogo-de-acto [operadores]="equipo.operadores()" [asignadoA]="k.operador?.operadorId" [prioridadActual]="k.prioridad" [traerEquipo]="equipo.cargar" [ejecutar]="ejecutar" />
+    <ap-dialogo-de-acto [operadores]="equipo.operadores()" [asignadoA]="k.operador?.operadorId" [prioridadActual]="k.prioridad" [debeRespuesta]="debeRespuesta()" [traerEquipo]="equipo.cargar" [ejecutar]="ejecutar" />
   }
 </section>

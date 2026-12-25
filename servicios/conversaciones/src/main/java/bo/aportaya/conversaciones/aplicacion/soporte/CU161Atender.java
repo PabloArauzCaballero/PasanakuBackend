@@ -103,7 +103,7 @@ public class CU161Atender {
         });
     }
 
-    /** Los vencimientos se recalculan desde la apertura: subir la prioridad no regala tiempo. */
+    /** Subir la prioridad no regala tiempo, y ningun cambio borra lo que el plazo estuvo en pausa. */
     public VistaEnAtencion priorizar(UUID ticketId, String prioridad, String motivo, ContextoSesion ctx) {
         return conElTicket(ticketId, ctx, (dsl, t) -> {
             if (prioridad.equals(t.getPrioridad())) {
@@ -113,8 +113,7 @@ public class CU161Atender {
                 throw ErroresDeSoporte.transicionNoAdmitida();
             }
             var datos = Map.of("de", t.getPrioridad(), "a", prioridad, "motivo", motivo.strip());
-            t.setPrioridad(prioridad);
-            plazos.fijar(t, t.getAbiertoEn());
+            plazos.cambiarPrioridad(t, prioridad);
             registrar(dsl, t, "PRIORIDAD", datos, false, ctx);
         });
     }
@@ -135,6 +134,10 @@ public class CU161Atender {
             }
             if (destino == EstadoDeTicket.RESUELTO && texto == null) {
                 throw ErroresDeSoporte.mensajeVacio("Contale a la persona como se resolvio.");
+            }
+            if (destino == EstadoDeTicket.ESPERANDO_PERSONA && texto == null && !conversar.respondido(dsl, ticketId)) {
+                // Sin una respuesta, pausar el plazo solo esconderia el ticket: la persona no sabe que la esperan.
+                throw ErroresDeSoporte.mensajeVacio("Contale a la persona que necesitas de ella.");
             }
             var ahora = tx.ahora();
             if (texto != null) {

@@ -113,6 +113,48 @@
 | H4.S1.M2 | Gates del repo | verdes | scripts del CI | HECHO |
 | H4.S1.M3 | REPORTE y PR | PR abierto | enlace | HECHO |
 
+## H5 — Correcciones de la revisión R3 sobre el PR #983
+**CA:** los tres P1 y los P2 de R3 no se reproducen más. **DoD:** cada uno con una prueba que falla sin el arreglo; suites, E2E y recorrido real de nuevo en verde. **Estado:** HECHO
+### H5.S1 — Servidor
+**CA:** el plazo no se esconde ni se pierde. **DoD:** `:servicios:conversaciones:{test,webTest,integrationTest}`. **Estado:** HECHO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | P1-1 · esperar exige haberle escrito | sin respuesta, 422 y el plazo sigue corriendo | `*CU161PlazosTest*` | HECHO |
+| H5.S1.M2 | P1-2 · cambiar prioridad conserva pausa y reapertura | subir y bajar, con pausa y reabierto | ídem | HECHO |
+| H5.S1.M3 | P2-1 · mismo orden de candados al subir foto y escribir | 25 vueltas en paralelo sin interbloqueo | ídem | HECHO |
+| H5.S1.M4 | P2-2 · rastro de lectura en ficha, notas e historial | una fila por lectura; la bandeja, decidida en ADR-075 §5 | `*CU161AtenderTest*` | HECHO |
+| H5.S1.M5 | La foto la sirve el servicio, no un enlace a MinIO | bytes, permiso en cada pedido, sin caché | `*SoporteWebTest* *AtencionWebTest*` | HECHO |
+### H5.S2 — Clientes
+**CA:** lo escrito antes de conectar aparece solo. **DoD:** specs, `flutter test`, E2E y capturas. **Estado:** HECHO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H5.S2.M1 | P1-3 · backoffice se pone al día en cada `listo` | aparece una vez, sin pisarse con otra lectura | `ng test` | HECHO |
+| H5.S2.M2 | P1-3 · app se pone al día en cada `listo` | ídem | `flutter test test/widget/soporte` | HECHO |
+| H5.S2.M3 | «Esperar a la persona» pide el mensaje | obligatorio si lo último lo dijo la persona | `ng test` y E2E | HECHO |
+| H5.S2.M4 | P2-5 · ningún fallo al enviar queda callado | se dice y se conserva lo escrito | `flutter test test/widget/soporte` | HECHO |
+| H5.S2.M5 | P3 · «Mis tickets» no pierde las páginas abiertas con cada aviso | conserva páginas | ídem | HECHO |
+### H5.S3 — Cierre
+**CA:** todo vuelve a pasar junto. **DoD:** recorrido real y gates. **Estado:** HECHO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H5.S3.M1 | Recorrido real con los tres P1 y la foto | TODO OK | guion | HECHO |
+| H5.S3.M2 | Avisos de vencimiento y «te respondieron» | declarados con dueño (P2-3) | REPORTE | HECHO |
+| H5.S3.M3 | Gates y PR al día | verdes | scripts del CI | HECHO |
+
+## H6 — Chat del negocio sin depender de publicidad (PR aparte, después del #983)
+**CA:** Dado un miembro dado de alta o revocado en un socio, cuando `publicidad` lo publica, entonces entra o sale del chat, y revocarlo corta la conexión abierta. **DoD:** Kafka real y rol `svc_conversaciones`. **Estado:** TODO
+### H6.S1 — Consumidor
+**CA:** idempotente y sin volver atrás. **DoD:** pruebas de integración. **Estado:** TODO
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | Acordar el evento con E7 | esquema escrito | mensaje y contrato | TODO |
+| H6.S1.M2 | Consumidor de miembros que alimenta `miembro_socio_chat` | duplicado y versión vieja no aplican | integración con Kafka | TODO |
+| H6.S1.M3 | Revocar corta el chat abierto | el socket se cierra | ídem | TODO |
+| H6.S1.M4 | Chat cliente-negocio con el rol real | abrir, listar y escribir | integración con `svc_conversaciones` | TODO |
+| H6.S1.M6 | El CI de la app corre `test/conversaciones` | el job lo muestra | run de CI | TODO |
+| H6.S1.M7 | «Mis reclamos»: lectura solo de los propios en `cumplimiento` y su pantalla | ajeno no se ve | webTest e integración | TODO |
+| H6.S1.M5 | Los adjuntos del chat también se sirven por el servicio | ídem H5.S1.M5 | webTest | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

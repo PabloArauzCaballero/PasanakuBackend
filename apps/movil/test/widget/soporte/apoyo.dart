@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
@@ -74,8 +75,16 @@ class ApiFalsa implements ApiDeSoporte {
   final llamadas = <String>[];
   final idsDeCliente = <String>[];
   int subidas = 0;
+
+  /// Por omisión no es una imagen: se ve el respaldo.
+  Uint8List foto = Uint8List.fromList([0, 1, 2]);
   Json? abierto;
   Completer<void>? freno;
+  List<Ticket> masTickets = [];
+
+  /// Se llaman con la respuesta ya armada: lo que cambien llega «después».
+  void Function()? alListarMensajes;
+  void Function()? alListarTickets;
 
   Future<void> _paso(String que) async {
     llamadas.add(que);
@@ -118,10 +127,12 @@ class ApiFalsa implements ApiDeSoporte {
   @override
   Future<PaginaDeTickets> listarMisTickets({String? cursor}) async {
     await _paso('listar');
-    return (
-      elementos: tickets,
+    final pagina = (
+      elementos: cursor == null ? tickets : masTickets,
       proximoCursor: cursor == null ? this.cursor : null,
     );
+    alListarTickets?.call();
+    return pagina;
   }
 
   @override
@@ -143,11 +154,13 @@ class ApiFalsa implements ApiDeSoporte {
               m.secuencia > (despues ?? 0) && m.secuencia < (antes ?? 1 << 30),
         )
         .toList();
-    return (
+    final pagina = (
       elementos: todos.take(porPagina).toList(),
       hayAnteriores: antes == null && hayAnteriores,
       hayPosteriores: todos.length > porPagina,
     );
+    alListarMensajes?.call();
+    return pagina;
   }
 
   @override
@@ -169,15 +182,15 @@ class ApiFalsa implements ApiDeSoporte {
   }
 
   @override
-  Future<String> subirFoto(String id, List<int> bytes, String nombre) async {
+  Future<String> subirFoto(String id, List<int> bytes) async {
     await _paso('subir');
     return 'adj-${++subidas}';
   }
 
   @override
-  Future<Uri> verFoto(String id, String adjuntoId) async {
+  Future<Uint8List> verFoto(String id, String adjuntoId) async {
     await _paso('verFoto');
-    return Uri.parse('https://almacen.aportaya.test/$adjuntoId');
+    return foto;
   }
 
   @override
@@ -194,11 +207,16 @@ class ApiFalsa implements ApiDeSoporte {
 }
 
 class CamaraDePrueba implements Camara {
+  CamaraDePrueba({this.falla});
+  final Object? falla;
   String? ruta = '/tmp/sintetica/foto.jpg';
   @override
   Future<String?> capturar({required bool esDocumento}) async => ruta;
   @override
-  Future<String?> elegirDeLasFotos() async => ruta;
+  Future<String?> elegirDeLasFotos() async {
+    if (falla case final f?) throw f;
+    return ruta;
+  }
 }
 
 /// Las rutas reales de soporte y el reclamo, con el tema real. Sin socket: los avisos los
@@ -210,7 +228,7 @@ Widget montarSoporte(
   Brightness brillo = Brightness.light,
   double escala = 1,
   List<int> bytes = const [1, 2, 3],
-  ImageProvider? imagen,
+  Object? fallaDeCamara,
   Dio? dio,
 }) => ProviderScope(
   retry: (_, _) => null,
@@ -218,9 +236,8 @@ Widget montarSoporte(
     almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
     apiDeSoporteProvider.overrideWithValue(api),
     avisosDeSoporteProvider.overrideWithValue(avisos),
-    camaraProvider.overrideWithValue(CamaraDePrueba()),
+    camaraProvider.overrideWithValue(CamaraDePrueba(falla: fallaDeCamara)),
     leerFotoProvider.overrideWithValue((_) async => bytes),
-    if (imagen != null) imagenDeFotoProvider.overrideWithValue((_) => imagen),
     if (dio != null) dioProvider.overrideWithValue(dio),
   ],
   child: MaterialApp.router(

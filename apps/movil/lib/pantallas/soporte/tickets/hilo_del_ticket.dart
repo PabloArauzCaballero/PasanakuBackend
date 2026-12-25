@@ -57,6 +57,9 @@ class HiloDelTicket extends AsyncNotifier<EstadoDelHiloDeSoporte> {
   Future<void>? _refrescando;
   bool _otraVuelta = false;
 
+  /// Avisos recibidos durante la primera carga: lo leído pudo quedar viejo.
+  int _avisosAlCargar = 0;
+
   /// La foto ya subida: si después falla el mensaje, el reintento no la sube de nuevo.
   ({String ruta, String adjuntoId})? _subida;
 
@@ -64,14 +67,23 @@ class HiloDelTicket extends AsyncNotifier<EstadoDelHiloDeSoporte> {
   Future<EstadoDelHiloDeSoporte> build() async {
     ref.watch(generacionDeSesionProvider);
     final escucha = ref.watch(avisosDeSoporteProvider).listen((n) {
-      if (n.ticketId == null || n.ticketId == id) {
+      if (n.ticketId != null && n.ticketId != id) return;
+      if (state.value == null) {
+        _avisosAlCargar++;
+      } else {
         unawaited(refrescar().catchError((Object _) {}));
       }
     });
     ref.onDispose(escucha.cancel);
     final api = ref.watch(apiDeSoporteProvider);
-    final ticket = await api.verMiTicket(id);
-    final pagina = await api.listarMensajes(id);
+    Ticket ticket;
+    PaginaDelHilo pagina;
+    int vistos;
+    do {
+      vistos = _avisosAlCargar;
+      ticket = await api.verMiTicket(id);
+      pagina = await api.listarMensajes(id);
+    } while (vistos != _avisosAlCargar);
     final s = EstadoDelHiloDeSoporte(
       ticket,
       const [],
@@ -160,7 +172,7 @@ class HiloDelTicket extends AsyncNotifier<EstadoDelHiloDeSoporte> {
       );
     }
     // Nunca la ruta ni el nombre del teléfono: el servidor mira los primeros bytes.
-    final adjuntoId = await _api.subirFoto(id, bytes, 'foto');
+    final adjuntoId = await _api.subirFoto(id, bytes);
     _subida = (ruta: ruta, adjuntoId: adjuntoId);
     return adjuntoId;
   }

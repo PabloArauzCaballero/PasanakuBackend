@@ -27,7 +27,6 @@ import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeMensajesDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeNotas;
 import bo.aportaya.conversaciones.web.generado.modelo.PrioridadDeTicket;
 import bo.aportaya.conversaciones.web.generado.modelo.TicketEnAtencion;
-import bo.aportaya.conversaciones.web.generado.modelo.UrlTemporal;
 import bo.aportaya.conversaciones.web.soporte.MapeoDeSoporte;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -35,6 +34,7 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
@@ -84,7 +84,8 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
     @Permiso("TICKET_ATENDER")
     public ResponseEntity<TicketEnAtencion> verTicketEnAtencion(UUID ticketId) {
         Traza.marcarCasoDeUso("CU-161", ticketId.toString());
-        return ResponseEntity.ok(MapeoDeSoporte.enAtencion(bandeja.getObject().ver(ticketId, sesion().actual())));
+        return ResponseEntity.ok(
+                MapeoDeSoporte.enAtencion(bandeja.getObject().ver(ticketId, ipDeLaPeticion(), sesion().actual())));
     }
 
     @Override
@@ -111,7 +112,7 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
 
     @Override
     @Permiso("TICKET_ATENDER")
-    public ResponseEntity<UrlTemporal> verAdjuntoEnAtencion(UUID ticketId, UUID adjuntoId) {
+    public ResponseEntity<Resource> verAdjuntoEnAtencion(UUID ticketId, UUID adjuntoId) {
         Traza.marcarCasoDeUso("CU-161", ticketId.toString());
         return verAdjunto(ticketId, adjuntoId, Lado.SOPORTE);
     }
@@ -158,8 +159,8 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
     @Permiso("TICKET_ATENDER")
     public ResponseEntity<PaginaDeNotas> listarNotasDeTicket(UUID ticketId, Integer limite, String cursor) {
         Traza.marcarCasoDeUso("CU-161", ticketId.toString());
-        return ResponseEntity.ok(
-                MapeoDeSoporte.notas(bandeja.getObject().notas(ticketId, limite, cursor, sesion().actual())));
+        return ResponseEntity.ok(MapeoDeSoporte.notas(
+                bandeja.getObject().notas(ticketId, limite, cursor, ipDeLaPeticion(), sesion().actual())));
     }
 
     @Override
@@ -175,8 +176,8 @@ abstract class RutasDeAtencion extends RutasDeSoporte {
     @Permiso("TICKET_ATENDER")
     public ResponseEntity<PaginaDeHistorial> listarHistorialDeTicket(UUID ticketId, Integer limite, String cursor) {
         Traza.marcarCasoDeUso("CU-161", ticketId.toString());
-        return ResponseEntity.ok(
-                MapeoDeSoporte.historial(bandeja.getObject().historial(ticketId, limite, cursor, sesion().actual())));
+        return ResponseEntity.ok(MapeoDeSoporte.historial(
+                bandeja.getObject().historial(ticketId, limite, cursor, ipDeLaPeticion(), sesion().actual())));
     }
 
     @Override

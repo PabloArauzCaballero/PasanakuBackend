@@ -9,9 +9,10 @@ const tic = () => new Promise((r) => setTimeout(r, 0))
 const vigentes = () => esperas.filter((e) => !e.cancelada)
 
 describe('AvisosDeSoporte · ADR-075', () => {
-  async function conectado() {
+  async function conectado(alConectar?: (x: { primera: boolean }) => void) {
     const http = configurar(undefined, [AvisosDeSoporte])
     const s = TestBed.inject(AvisosDeSoporte)
+    if (alConectar) s.conectado.subscribe(alConectar)
     s.iniciar()
     http.expectOne(BOLETO).flush(boleto(1))
     await tic()
@@ -36,10 +37,10 @@ describe('AvisosDeSoporte · ADR-075', () => {
     expect(recibidas).toEqual([{ ticketId: 't', secuencia: 3, version: 9 }])
   })
 
-  it('límite · tras un corte pide OTRO boleto y al volver avisa que reconectó', async () => {
-    const { http, s, socket } = await conectado()
-    let reconexiones = 0
-    s.reconectado.subscribe(() => reconexiones++)
+  it('límite · cada «listo» avisa, también el primero; tras un corte pide OTRO boleto', async () => {
+    const conexiones: boolean[] = []
+    const { http, s, socket } = await conectado((x) => conexiones.push(x.primera))
+    expect(conexiones).toEqual([true])
     socket.onclose!({ code: 1006 })
     expect(s.estado()).toBe('reintentando')
     expect(vigentes().at(-1)!.ms).toBe(500)
@@ -50,7 +51,7 @@ describe('AvisosDeSoporte · ADR-075', () => {
     nuevo.onopen!()
     expect(JSON.parse(nuevo.enviados[0]!).boleto).toBe('b2')
     nuevo.marco({ tipo: 'listo' })
-    expect(reconexiones).toBe(1)
+    expect(conexiones).toEqual([true, false])
   })
 
   it('límite · sin ningún marco por un minuto se da por caído', async () => {

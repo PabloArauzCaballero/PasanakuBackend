@@ -71,7 +71,7 @@ class CU161AtenderTest extends BaseDeSoporte {
                         "%" + secreto + "%"))
                 .as("la nota no viaja en ningun evento")
                 .isZero();
-        assertThat(bandeja.notas(t, 20, null, como(operador)).elementos())
+        assertThat(bandeja.notas(t, 20, null, IP, como(operador)).elementos())
                 .singleElement()
                 .satisfies(n -> assertThat(n.texto()).isEqualTo(secreto));
     }
@@ -87,9 +87,9 @@ class CU161AtenderTest extends BaseDeSoporte {
         assertThat(bandeja.listar(TODO, 50, null, como(yo)).elementos())
                 .noneMatch(x -> x.comun().id().equals(t));
         List<Runnable> intentos = List.of(
-                () -> bandeja.ver(t, como(yo)),
-                () -> bandeja.notas(t, 20, null, como(yo)),
-                () -> bandeja.historial(t, 20, null, como(yo)),
+                () -> bandeja.ver(t, IP, como(yo)),
+                () -> bandeja.notas(t, 20, null, IP, como(yo)),
+                () -> bandeja.historial(t, 20, null, IP, como(yo)),
                 () -> conversar.listar(t, Lado.SOPORTE, null, null, 20, IP, como(yo)),
                 () -> atender.tomar(t, como(yo)),
                 () -> atender.anotar(t, UUID.randomUUID(), "x", como(yo)),
@@ -119,7 +119,7 @@ class CU161AtenderTest extends BaseDeSoporte {
                 "AP-CU161-02");
         var m = escribe(t, Lado.SOPORTE, duenio, "ya lo miro");
         assertThat(m.lado()).isEqualTo("SOPORTE");
-        assertThat(bandeja.ver(t, como(otro)).primeraRespuestaEn()).isNotNull();
+        assertThat(bandeja.ver(t, IP, como(otro)).primeraRespuestaEn()).isNotNull();
     }
 
     @Test
@@ -142,7 +142,7 @@ class CU161AtenderTest extends BaseDeSoporte {
         CU160PedirAyudaTest.rechaza(() -> atender.priorizar(t, "BAJA", "motivo", como(op)), "AP-CU161-03");
 
         escribe(t, Lado.PERSONA, persona, "Sigue sin aparecer");
-        var reabierto = bandeja.ver(t, como(op));
+        var reabierto = bandeja.ver(t, IP, como(op));
         assertThat(reabierto.comun().estado()).isEqualTo("EN_ATENCION");
         assertThat(reabierto.comun().resueltoEn()).isNull();
 
@@ -167,12 +167,12 @@ class CU161AtenderTest extends BaseDeSoporte {
 
         assertThat(v.operador().alias()).isEqualTo("Beto");
         assertThat(v.comun().estado()).isEqualTo("EN_ATENCION");
-        var eventos = bandeja.historial(t, 2, null, como(b));
+        var eventos = bandeja.historial(t, 2, null, IP, como(b));
         VistaEvento ultimo = eventos.elementos().getFirst();
         assertThat(ultimo.tipo()).isEqualTo("REASIGNADO");
         assertThat(ultimo.a()).isEqualTo("Beto");
         assertThat(ultimo.motivo()).isEqualTo("es del turno tarde");
-        assertThat(bandeja.historial(t, 2, eventos.proximoCursor(), como(b)).elementos())
+        assertThat(bandeja.historial(t, 2, eventos.proximoCursor(), IP, como(b)).elementos())
                 .extracting(VistaEvento::tipo)
                 .as("la segunda pagina sigue donde quedo")
                 .containsExactly("ABIERTO");
@@ -189,7 +189,7 @@ class CU161AtenderTest extends BaseDeSoporte {
             reloj.avanzar(Duration.ofMinutes(1));
         }
         atender.priorizar(mios.get(3), "URGENTE", "motivo", como(op));
-        atender.cambiarEstado(mios.get(0), "ESPERANDO_PERSONA", null, como(op));
+        atender.cambiarEstado(mios.get(0), "ESPERANDO_PERSONA", "¿Tenés el comprobante?", como(op));
         var filtro = new FiltroDeBandeja(List.of(), null, null, "MIOS", false);
 
         List<UUID> vistos = new ArrayList<>();
@@ -221,16 +221,16 @@ class CU161AtenderTest extends BaseDeSoporte {
         atender.cambiarEstado(vence, "RESUELTO", "listo", como(op));
         atender.cambiarEstado(reabierto, "RESUELTO", "listo", como(op));
         mantenimiento.cerrarResueltos();
-        assertThat(bandeja.ver(vence, como(op)).comun().estado()).isEqualTo("RESUELTO");
+        assertThat(bandeja.ver(vence, IP, como(op)).comun().estado()).isEqualTo("RESUELTO");
 
         reloj.avanzar(Duration.ofDays(8));
         escribe(reabierto, Lado.PERSONA, persona, "no quedo");
         mantenimiento.cerrarResueltos();
         mantenimiento.cerrarResueltos();
 
-        assertThat(bandeja.ver(vence, como(op)).comun().estado()).isEqualTo("CERRADO");
-        assertThat(bandeja.ver(reabierto, como(op)).comun().estado()).isEqualTo("EN_ATENCION");
-        assertThat(bandeja.historial(vence, 1, null, como(op))
+        assertThat(bandeja.ver(vence, IP, como(op)).comun().estado()).isEqualTo("CERRADO");
+        assertThat(bandeja.ver(reabierto, IP, como(op)).comun().estado()).isEqualTo("EN_ATENCION");
+        assertThat(bandeja.historial(vence, 1, null, IP, como(op))
                         .elementos()
                         .getFirst()
                         .actor())
@@ -251,6 +251,15 @@ class CU161AtenderTest extends BaseDeSoporte {
                         op,
                         persona))
                 .isEqualTo(1);
+        bandeja.ver(t, IP, como(op));
+        bandeja.notas(t, 20, null, IP, como(op));
+        bandeja.historial(t, 20, null, IP, como(op));
+        assertThat(contar(
+                        "SELECT count(DISTINCT justificacion) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
+                        op,
+                        persona))
+                .as("hilo, ficha, notas e historial")
+                .isEqualTo(4);
         for (String tabla : List.of("mensaje_ticket", "nota_ticket", "evento_ticket")) {
             assertThat(contar(
                             "SELECT (has_table_privilege('svc_conversaciones', ?, 'INSERT') AND NOT has_table_privilege('svc_conversaciones', ?, 'UPDATE') AND NOT has_table_privilege('svc_conversaciones', ?, 'DELETE'))::int",

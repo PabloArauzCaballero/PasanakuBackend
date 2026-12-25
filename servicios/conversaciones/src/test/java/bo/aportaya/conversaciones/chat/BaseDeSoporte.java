@@ -74,7 +74,7 @@ abstract class BaseDeSoporte extends BaseDelChat {
         pedir = new CU160PedirAyuda(tx, tickets, hilo, limites, plazos, avance, vistas, p);
         conversar = new CU160Conversar(tx, tickets, hilo, limites, plazos, avance, vistas, new RastroDeLecturas());
         atender = new CU161Atender(tx, tickets, historial, operadores, conversar, plazos, avance, vistas, p);
-        bandeja = new CU161Bandeja(tx, tickets, historial, operadores, vistas, p);
+        bandeja = new CU161Bandeja(tx, tickets, historial, operadores, vistas, p, new RastroDeLecturas());
         fotos = new AdjuntosDelTicket(
                 tx,
                 conversar,
@@ -82,8 +82,7 @@ abstract class BaseDeSoporte extends BaseDelChat {
                 limites,
                 new RastroDeLecturas(),
                 AlmacenDeEnsayo.proveedor(almacen),
-                10L * 1024 * 1024,
-                Duration.ofMinutes(5));
+                10L * 1024 * 1024);
         mantenimiento = new MantenimientoDeSoporte(
                 tx, tickets, hilo, avance, p, AlmacenDeEnsayo.proveedor(almacen), Duration.ofHours(24), 50);
     }

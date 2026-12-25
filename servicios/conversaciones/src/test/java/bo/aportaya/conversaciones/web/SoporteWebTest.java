@@ -20,6 +20,7 @@ import bo.aportaya.conversaciones.aplicacion.soporte.CU160Conversar;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU160Conversar.Lado;
 import bo.aportaya.conversaciones.aplicacion.soporte.CU160PedirAyuda;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.Atencion;
+import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.FotoDelTicket;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.Pagina;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaMensaje;
 import bo.aportaya.conversaciones.aplicacion.soporte.VistasDeSoporte.VistaTicket;
@@ -28,6 +29,7 @@ import bo.aportaya.conversaciones.dominio.soporte.ErroresDeSoporte;
 import bo.aportaya.conversaciones.dominio.tiempo_real.AmbitoDeBoleto;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
+import java.io.ByteArrayInputStream;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalTime;
@@ -85,6 +87,25 @@ class SoporteWebTest {
             """
             {"idCliente":"c1600000-0000-4000-8000-0000000000b1","categoria":"PAGOS","asunto":"No veo mi pago",
              "descripcion":"Pague ayer"}""";
+
+    @Test
+    @DisplayName("la foto la sirve este servicio: bytes, tipo de imagen y sin cache; nunca un enlace al almacen")
+    void foto() throws Exception {
+        byte[] bytes = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1};
+        when(adjuntos.ver(eq(T), eq(A), eq(Lado.PERSONA), any(), any()))
+                .thenReturn(new FotoDelTicket(new ByteArrayInputStream(bytes), bytes.length, "image/jpeg"))
+                .thenThrow(ErroresDeSoporte.noEncontrado());
+        var pedido = get("/conversaciones/soporte/tickets/" + T + "/adjuntos/" + A)
+                .with(persona())
+                .accept(MediaType.APPLICATION_OCTET_STREAM, MediaType.APPLICATION_JSON);
+        mvc.perform(pedido)
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("image/jpeg"))
+                .andExpect(content().bytes(bytes))
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"));
+        mvc.perform(pedido).andExpect(status().isNotFound());
+    }
 
     @Test
     @DisplayName("abrir: 201; el reintento 200; tope 409; un campo de mas o una categoria inventada 400")

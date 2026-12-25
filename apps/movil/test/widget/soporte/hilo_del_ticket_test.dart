@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:aportaya_movil/pantallas/soporte/tickets/avisos_de_soporte.dart';
 import 'package:aportaya_movil/pantallas/soporte/tickets/fallo_de_soporte.dart';
@@ -17,6 +18,7 @@ void main() {
   late StreamController<Novedad> avisos;
   late ProviderContainer c;
   var bytes = <int>[1, 2, 3];
+  var leer = () => bytes;
   final proveedor = hiloDelTicketProvider(idTicket);
 
   Future<HiloDelTicket> abrir() async {
@@ -26,7 +28,7 @@ void main() {
         almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
         apiDeSoporteProvider.overrideWithValue(api),
         avisosDeSoporteProvider.overrideWithValue(avisos.stream),
-        leerFotoProvider.overrideWithValue((_) async => bytes),
+        leerFotoProvider.overrideWithValue((_) async => leer()),
       ],
     )..listen(proveedor, (_, _) {});
     addTearDown(c.dispose);
@@ -42,6 +44,7 @@ void main() {
     api = ApiFalsa();
     avisos = StreamController.broadcast();
     bytes = [1, 2, 3];
+    leer = () => bytes;
   });
 
   test('correcto: un aviso trae solo lo que falta y marca leído', () async {
@@ -60,6 +63,21 @@ void main() {
     await pumpEventQueue();
     expect(api.llamadas, hasLength(antes));
   });
+
+  test(
+    'límite: lo escrito entre la primera lectura y la conexión no se pierde',
+    () async {
+      api.alListarMensajes = () {
+        api.alListarMensajes = null;
+        // Ya se respondió la página, y recién ahora queda lista la conexión.
+        api.mensajes = [...api.mensajes, mensajeDePrueba(2, mio: false)];
+        avisos.add((ticketId: null, secuencia: 0));
+      };
+      await abrir();
+      await pumpEventQueue();
+      expect(secuencias(), [1, 2]);
+    },
+  );
 
   test('límite: al reconectar trae TODAS las páginas perdidas', () async {
     await abrir();
@@ -117,6 +135,16 @@ void main() {
       ),
     );
     expect(api.llamadas, isNot(contains('subir')));
+  });
+
+  test('inválido: la foto ya no está en el teléfono: se dice', () async {
+    final hilo = await abrir();
+    leer = () => throw const FileSystemException('no existe');
+    await expectLater(
+      hilo.enviar(texto: 'hola', rutaDeFoto: '/tmp/x.jpg'),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(api.llamadas, isNot(contains('escribir')));
   });
 
   test('inválido: que falle marcar leído no rompe el hilo', () async {

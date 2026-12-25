@@ -1,7 +1,6 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/chip_estado.dart';
-import 'package:aportaya_diseno/errores.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_accion.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
@@ -15,6 +14,7 @@ import 'package:go_router/go_router.dart';
 
 import 'accesos_a_soporte.dart';
 import 'burbuja_de_soporte.dart';
+import 'fallo_de_soporte.dart';
 import 'hilo_del_ticket.dart';
 import 'pantalla_mis_tickets.dart' show tonoDe;
 import 'proveedores.dart';
@@ -83,8 +83,10 @@ class PantallaTicket extends ConsumerWidget {
   ) async {
     try {
       await acto();
-    } on ErrorPresentable catch (e) {
-      if (context.mounted) mostrarSnackbar(context, e.mensaje);
+    } on Object catch (e) {
+      if (context.mounted) {
+        mostrarSnackbar(context, FalloDeSoporte.de(e).mensaje);
+      }
     }
   }
 

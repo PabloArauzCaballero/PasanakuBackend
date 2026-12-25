@@ -68,7 +68,11 @@ export class PantallaDeBandejaDeSoporte {
       const visto = this.bandeja.filas().find((f) => f.ticketId === n.ticketId)
       if (!visto || visto.version < n.version) this.hayNovedades.set(true)
     })
-    this.avisos.reconectado.pipe(takeUntilDestroyed()).subscribe(() => this.hayNovedades.set(true))
+    this.avisos.conectado.pipe(takeUntilDestroyed()).subscribe(({ primera }) => {
+      if (!primera) return this.hayNovedades.set(true)
+      // Entre la primera lectura y la conexión pudo entrar un ticket que nadie va a avisar.
+      void this.bandeja.hayCambios().then((si) => si && this.hayNovedades.set(true))
+    })
     this.avisos.iniciar()
     // El alias es accesorio: si no se puede leer, la bandeja sirve igual y no se ofrece cambiarlo.
     void this.equipo.cargar().catch(() => undefined)

@@ -38,7 +38,8 @@ const SILENCIO_MS = 60_000
 /**
  * Los avisos de soporte (ADR-075 §3): un boleto nuevo por intento —nunca el token en la URL—, `autenticar` como primer
  * marco, `pong` a cada `ping` y reintento con espera creciente. **Solo avisa** que un ticket cambió: el contenido se pide
- * por REST. Tras reconectar emite `reconectado`, porque lo que pasó durante el corte no se repite.
+ * por REST. En cada `listo` emite `conectado`, también en el primero: lo que pasó entre la lectura REST y la conexión, o
+ * durante un corte, no se repite, y quien mira tiene que volver a leer.
  */
 @Injectable()
 export class AvisosDeSoporte {
@@ -47,7 +48,7 @@ export class AvisosDeSoporte {
   private readonly programador = inject(PROGRAMADOR)
   readonly estado = signal<EstadoDelCanal>('apagado')
   readonly novedades = new Subject<Novedad>()
-  readonly reconectado = new Subject<void>()
+  readonly conectado = new Subject<{ primera: boolean }>()
   private socket: SocketMinimo | null = null
   private cancelar: (() => void) | null = null
   private intentos = 0
@@ -114,8 +115,9 @@ export class AvisosDeSoporte {
     else if (marco['tipo'] === 'listo') {
       this.estado.set('en-vivo')
       this.intentos = 0
-      if (this.yaConecto) this.reconectado.next()
+      const primera = !this.yaConecto
       this.yaConecto = true
+      this.conectado.next({ primera })
     } else if (marco['tipo'] === 'novedad_soporte') {
       this.novedades.next({ ticketId: String(marco['ticketId']), secuencia: Number(marco['secuencia']), version: Number(marco['version'] ?? 0) })
     }
