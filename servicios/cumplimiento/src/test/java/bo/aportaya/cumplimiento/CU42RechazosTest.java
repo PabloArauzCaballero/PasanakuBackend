@@ -30,7 +30,7 @@ class CU42RechazosTest extends BaseDeCumplimiento {
         cuenta = uif.cuentaBilletera(usuario, "USD");
         umbralId = uif.umbral("ROG-01", "EFECTIVO", false, "0.00", null);
         ctx = ContextoSesion.de(
-                usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+                usuario, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     private EntradaUmbral retiro(String monto, BigDecimal tipoDeCambio, String moneda) {
@@ -94,12 +94,14 @@ class CU42RechazosTest extends BaseDeCumplimiento {
     void rechazaRUIF02() {
         // La clasificacion del concepto es la de la boveda, no una interpretacion
         // propia: si difirieran, el mismo hecho iria a dos formularios distintos.
-        var esperado = dsl.fetchOne("SELECT fn_uif_concepto('RETIRO')").get(0, String.class);
+        var esperado = dslFixtura.fetchOne("SELECT fn_uif_concepto('RETIRO')").get(0, String.class);
         assertThat(ConceptoRog.de("RETIRO")).isEqualTo(esperado);
         assertThat(ConceptoRog.de("RECARGA"))
-                .isEqualTo(dsl.fetchOne("SELECT fn_uif_concepto('RECARGA')").get(0, String.class));
+                .isEqualTo(
+                        dslFixtura.fetchOne("SELECT fn_uif_concepto('RECARGA')").get(0, String.class));
         assertThat(ConceptoRog.de("TRANSFERENCIA_P2P"))
-                .isEqualTo(dsl.fetchOne("SELECT fn_uif_concepto('TRANSFERENCIA_P2P')")
+                .isEqualTo(dslFixtura
+                        .fetchOne("SELECT fn_uif_concepto('TRANSFERENCIA_P2P')")
                         .get(0, String.class));
     }
 

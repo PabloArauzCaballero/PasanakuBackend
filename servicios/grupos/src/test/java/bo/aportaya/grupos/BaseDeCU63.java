@@ -10,7 +10,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Optional;
@@ -21,7 +21,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -29,7 +28,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 abstract class BaseDeCU63 {
 
     protected static DSLContext dsl;
+    protected static DSLContext dslFixtura;
     protected static TransactionTemplate transaccion;
+    protected static TransactionTemplate transaccionDelDueno;
     protected static CU63Acordar acordar;
     protected static FixturaDeGrupos fixtura;
     protected static Consumidos consumidos;
@@ -37,11 +38,11 @@ abstract class BaseDeCU63 {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_grupos");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        DSLContext dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        DataSource dueno = ComoElServicio.dueno();
+        dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
+        transaccionDelDueno = new TransactionTemplate(new DataSourceTransactionManager(dueno));
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         acordar = new CU63Acordar(new Datos(dsl), new AcuerdoRepositorio(), new Outbox("grupos"), Reloj.delSistema());
         fixtura = new FixturaDeGrupos(dslFixtura);
@@ -69,8 +70,8 @@ abstract class BaseDeCU63 {
 
     /** Empuja el plazo al pasado, para probar el cierre por vencimiento. */
     protected void vencer(UUID acuerdo) {
-        transaccion.execute(estado -> {
-            dsl.execute("UPDATE grupos.acuerdo SET cierra_en = now() - interval '1 day' WHERE id = ?", acuerdo);
+        transaccionDelDueno.execute(estado -> {
+            dslFixtura.execute("UPDATE grupos.acuerdo SET cierra_en = now() - interval '1 day' WHERE id = ?", acuerdo);
             return null;
         });
     }
@@ -80,7 +81,8 @@ abstract class BaseDeCU63 {
     }
 
     protected BigDecimal pesoDelVoto(UUID acuerdo, UUID participante) {
-        return (BigDecimal) dsl.fetchOne(
+        return (BigDecimal) dslFixtura
+                .fetchOne(
                         "SELECT peso FROM grupos.voto_participante WHERE acuerdo_id = ? AND participante_id = ?",
                         acuerdo,
                         participante)
@@ -88,13 +90,14 @@ abstract class BaseDeCU63 {
     }
 
     protected String estadoDelAcuerdo(UUID acuerdo) {
-        return String.valueOf(dsl.fetchOne("SELECT estado FROM grupos.acuerdo WHERE id = ?", acuerdo)
+        return String.valueOf(dslFixtura
+                .fetchOne("SELECT estado FROM grupos.acuerdo WHERE id = ?", acuerdo)
                 .get(0));
     }
 
     protected void dejarUnaFilaEnLaBitacora() {
-        transaccion.execute(estado -> {
-            dsl.execute(
+        transaccionDelDueno.execute(estado -> {
+            dslFixtura.execute(
                     """
                     INSERT INTO comun.bitacora_evento
                         (id, secuencia, entidad, entidad_id, accion, origen, correlation_id,
@@ -110,8 +113,8 @@ abstract class BaseDeCU63 {
 
     protected String rechazaLaBase(String sql) {
         try {
-            transaccion.execute(estado -> {
-                dsl.execute(sql);
+            transaccionDelDueno.execute(estado -> {
+                dslFixtura.execute(sql);
                 estado.setRollbackOnly();
                 return null;
             });

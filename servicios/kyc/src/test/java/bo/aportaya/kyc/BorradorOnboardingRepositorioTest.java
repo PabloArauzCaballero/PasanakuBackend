@@ -7,7 +7,7 @@ import bo.aportaya.kyc.infraestructura.BorradorOnboardingRepositorio;
 import bo.aportaya.kyc.infraestructura.RegistroRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -17,7 +17,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -34,24 +33,26 @@ class BorradorOnboardingRepositorioTest {
     private static final OffsetDateTime AHORA = OffsetDateTime.parse("2026-10-21T12:00:00Z");
 
     private static DSLContext dsl;
+    private static DSLContext dslFixtura;
     private static TransactionTemplate tx;
     private static BorradorOnboardingRepositorio repositorio;
     private static BorradoresDelAlta borradores;
 
     @BeforeAll
     static void preparar() {
-        var pg = BaseDePrueba.contenedor();
-        var ds = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
+        var ds = ComoElServicio.conRol("svc_kyc");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(ds), SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         tx = new TransactionTemplate(TransaccionesDePrueba.gestor(ds));
         repositorio = new BorradorOnboardingRepositorio();
         borradores = new BorradoresDelAlta(
                 repositorio, new RegistroRepositorio(), new Datos(dsl), Reloj.fijo(AHORA.toInstant()));
-        ExpedientesDePrueba.usar(dsl);
+        ExpedientesDePrueba.usar(dslFixtura);
     }
 
     private static int borradoresDe(String correo) {
-        return (Integer) dsl.fetchValue("SELECT count(*)::int FROM kyc.borrador_onboarding WHERE correo = ?", correo);
+        return (Integer)
+                dslFixtura.fetchValue("SELECT count(*)::int FROM kyc.borrador_onboarding WHERE correo = ?", correo);
     }
 
     @Test
@@ -67,7 +68,7 @@ class BorradorOnboardingRepositorioTest {
     @DisplayName("consultar · con borrador vigente devuelve los datos")
     void conBorradorDevuelveLosDatos() {
         String correoUnico = "borrador-" + UUID.randomUUID() + "@example.com";
-        dsl.execute(
+        dslFixtura.execute(
                 "INSERT INTO kyc.borrador_onboarding (correo, telefono_e164, nombres, apellidos, fecha_nacimiento, paso_pendiente, actualizado_en, expira_en) VALUES (?, ?, ?, ?, ?, ?, ?::timestamptz, ?::timestamptz)",
                 correoUnico,
                 "+59171111111",
@@ -90,7 +91,7 @@ class BorradorOnboardingRepositorioTest {
     @DisplayName("consultar · borrador expirado no se devuelve (expira_en en el pasado)")
     void borradorExpiradoNoSeDevuelve() {
         String correoUnico = "expirado-" + UUID.randomUUID() + "@example.com";
-        dsl.execute(
+        dslFixtura.execute(
                 "INSERT INTO kyc.borrador_onboarding (correo, telefono_e164, nombres, apellidos, fecha_nacimiento, paso_pendiente, actualizado_en, expira_en) VALUES (?, ?, 'Viejo', 'Borrador', DATE '1990-01-01', 'datos', ?::timestamptz, ?::timestamptz)",
                 correoUnico,
                 "+59179999999",
@@ -107,7 +108,7 @@ class BorradorOnboardingRepositorioTest {
     void documentoDeLaCuentaIncompleta() {
         UUID usuario = UUID.randomUUID();
         ExpedientesDePrueba.expediente(usuario, "EN_REVISION", true);
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE kyc.documento_identidad SET fecha_expiracion = DATE '2031-01-31' WHERE usuario_id = ?",
                 usuario);
 
@@ -123,7 +124,7 @@ class BorradorOnboardingRepositorioTest {
     @DisplayName("eliminar · borra el borrador de la base de datos, y repetirlo no es un error")
     void eliminarBorraBorrador() {
         String correoUnico = "eliminar-" + UUID.randomUUID() + "@example.com";
-        dsl.execute(
+        dslFixtura.execute(
                 "INSERT INTO kyc.borrador_onboarding (correo, telefono_e164, nombres, apellidos, fecha_nacimiento, paso_pendiente, actualizado_en, expira_en) VALUES (?, '+59179000000', 'A', 'B', DATE '2000-01-01', 'datos', now(), now() + interval '7 days')",
                 correoUnico);
 

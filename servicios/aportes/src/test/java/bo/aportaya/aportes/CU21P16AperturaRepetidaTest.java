@@ -33,8 +33,8 @@ class CU21P16AperturaRepetidaTest extends BaseDeMoraAlAbrir {
     void graciaQueVenceHoyNoEsMora() {
         var g = grupoConPeriodoUnoGenerado(1);
         UUID cuota = cuotasDelUno(g).get(0);
-        LocalDate finDeGracia = dsl.fetchOne(
-                        "SELECT fecha_fin_gracia FROM aportes.obligacion_aporte WHERE id = ?", cuota)
+        LocalDate finDeGracia = dslFixtura
+                .fetchOne("SELECT fecha_fin_gracia FROM aportes.obligacion_aporte WHERE id = ?", cuota)
                 .get(0, LocalDate.class);
 
         var salida = procesar(evento(g.dos()), el(finDeGracia));

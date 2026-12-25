@@ -190,7 +190,7 @@ class CU95Test extends BaseDeOrganizador {
         assertThat(bo.aportaya.organizador.dominio.AccionSensible.EXIGEN_CONFIRMACION)
                 .doesNotContainAnyElementsOf(bo.aportaya.organizador.dominio.AccionSensible.AUTOMATICAS);
         // Y son exactamente las que la base admite.
-        var admitidas = dsl
+        var admitidas = dslFixtura
                 .fetch(
                         "SELECT unnest(enum_o_check) AS accion FROM (SELECT ARRAY['APLICAR_MORA','EJECUTAR_ENTREGA','ENVIAR_RECORDATORIO','ESCALAR_COBRANZA','GENERAR_COBROS','LIQUIDAR_PERIODO'] AS enum_o_check) t")
                 .stream()

@@ -12,6 +12,7 @@ import bo.aportaya.cumplimiento.dominio.PeriodicidadDeRevision;
 import bo.aportaya.plataforma.dominio.ClaveIdempotencia;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -28,7 +29,7 @@ class CU02Test extends BaseDeCumplimiento {
         return transaccion.execute(e -> diligenciaCU.ejecutar(
                 new EntradaDiligencia(
                         ClaveIdempotencia.deHecho("diligencia", UUID.randomUUID()), sujeto, destino, documentos),
-                actor));
+                ComoElServicio.operador(actor)));
     }
 
     private SalidaDiligencia elevar(ContextoSesion ctx, String destino, List<String> documentos) {

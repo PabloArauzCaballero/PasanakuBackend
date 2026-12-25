@@ -3,6 +3,7 @@ package bo.aportaya.cumplimiento;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
@@ -98,7 +99,8 @@ class CU03EsperaDelCandadoRolRealTest extends EscenarioDeConcurrenciaPep {
                 "MEDIO",
                 "ESTANDAR",
                 () -> comoServicio(() -> diligenciaCU.ejecutar(
-                        elevacion(persona.usuarioId(), "AMPLIADA", PAPELES_AMPLIADA), analista())));
+                        elevacion(persona.usuarioId(), "AMPLIADA", PAPELES_AMPLIADA),
+                        ComoElServicio.operador(analista()))));
 
         assertThat(falla).isNull();
         assertThat(vigente(persona.usuarioId())).isEqualTo("MEDIO/AMPLIADA");
