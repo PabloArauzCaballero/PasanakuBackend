@@ -485,7 +485,7 @@ package "Gobernanza del Grupo" {
     - votosAFavor: Integer
     - votosEnContra: Integer
     - abstenciones: Integer
-    - estado: String <<ABIERTO | APROBADO | RECHAZADO | EXPIRADO | EJECUTADO>>
+    - estado: String <<ABIERTO | APROBADO | RECHAZADO | EXPIRADO | EJECUTADO | CANCELADO>>
     - referenciaAfectadaId: UUID
     - abiertoEn: DateTime
     - cierraEn: DateTime

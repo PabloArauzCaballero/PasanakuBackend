@@ -114,6 +114,12 @@ aportaya:
         telefono: ${GRUPOS_SERVICIO_TELEFONO:}
         clave: ${GRUPOS_SERVICIO_CLAVE:}
         factor-totp-semilla: ${GRUPOS_SERVICIO_TOTP_SEMILLA:}
+    reemplazo-y-disolucion:
+      # CU-63: votar una disolucion. APAGADO hasta que disolver le pague a cada integrante (InterruptoresDeGrupos).
+      habilitado: ${REEMPLAZO_Y_DISOLUCION_HABILITADO:false}
+    traspaso-de-cupo:
+      # CU-64: ceder el cupo a otro integrante. APAGADO hasta recorrerlo contra los servicios que le pagan al nuevo titular.
+      habilitado: ${TRASPASO_DE_CUPO_HABILITADO:false}
     sustitucion:
       # DECISION PENDIENTE (negocio y cumplimiento): al revocarse la habilitacion del organizador, sustituye al
       # administrador una PERSONA de backoffice (false, supuesto vigente) o el proceso con una regla sintetica (true)?

@@ -6,6 +6,7 @@ import bo.aportaya.grupos.aplicacion.CU137AsignarOrdenPorCalificacion;
 import bo.aportaya.grupos.aplicacion.CU69FirmarReglamento;
 import bo.aportaya.grupos.aplicacion.CU69IniciarGrupo;
 import bo.aportaya.grupos.aplicacion.ConsultarDetalleDelGrupo;
+import bo.aportaya.grupos.aplicacion.InterruptoresDeGrupos;
 import bo.aportaya.grupos.infraestructura.AdmisionRepositorio;
 import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
 import bo.aportaya.grupos.infraestructura.SorteoRepositorio;
@@ -58,7 +59,7 @@ class CU69CicloRolRealTest extends BaseDeCU60 {
                 new DobleDeCalificaciones(),
                 new CU137AsignarOrdenPorCalificacion(new Outbox("grupos"), new SorteoRepositorio(), Ids.seguros()),
                 10);
-        detalle = new ConsultarDetalleDelGrupo(new Datos(dsl));
+        detalle = new ConsultarDetalleDelGrupo(new Datos(dsl), new InterruptoresDeGrupos("true", "true"));
         grupo = fixtura.grupoConformado(3);
         dslFixtura.execute("UPDATE grupos.grupo SET estado = 'ABIERTO_A_INSCRIPCION' WHERE id = ?", grupo);
         dslFixtura.execute(
