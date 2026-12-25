@@ -78,6 +78,12 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
   PantallaDeCaptura('entrada', 'portada', '/portada', sesion: _anonima),
   PantallaDeCaptura('entrada', 'tour', '/tour', sesion: _anonima),
   PantallaDeCaptura('entrada', 'ingreso', '/ingreso', sesion: _anonima),
+  PantallaDeCaptura(
+    'entrada',
+    'clave-olvidada',
+    '/ingreso/clave-olvidada',
+    sesion: _anonima,
+  ),
   PantallaDeCaptura('entrada', 'mfa', '/identidad/mfa', sesion: _anonima),
   // Alta y KYC
   PantallaDeCaptura(
