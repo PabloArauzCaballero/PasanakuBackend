@@ -25,8 +25,8 @@ class CU40RechazosTest extends BaseDeCumplimiento {
         cuenta = uif.cuentaBilletera(usuario, "BOB");
         ctx = ContextoSesion.de(
                 usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
-        dsl.execute("DELETE FROM nucleo_financiero.consumo_limite");
-        dsl.execute("DELETE FROM catalogo.limite_operativo_billetera WHERE concepto = 'RETIRO'");
+        dslFixtura.execute("DELETE FROM nucleo_financiero.consumo_limite");
+        dslFixtura.execute("DELETE FROM catalogo.limite_operativo_billetera WHERE concepto = 'RETIRO'");
     }
 
     @Test

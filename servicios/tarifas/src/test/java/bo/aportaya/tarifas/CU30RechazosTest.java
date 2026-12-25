@@ -131,7 +131,7 @@ class CU30RechazosTest extends BaseDeTarifas {
                     (id, grupo_id, tarifario_id, snapshot_conceptos, hash_snapshot, congelada_en)
                 VALUES (gen_random_uuid(), '%s', '%s', '[]'::jsonb, repeat('c', 64), now())
                 """;
-        dsl.execute(insertar.formatted(grupo, tarifario));
+        dslFixtura.execute(insertar.formatted(grupo, tarifario));
 
         assertThat(rechazaLaBase(insertar.formatted(grupo, tarifario))).contains("uq_tarifa_congelada_grupo");
     }

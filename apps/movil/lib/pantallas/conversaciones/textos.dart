@@ -5,12 +5,18 @@ import 'dominio/catalogos.dart';
 /// servidor llega a la pantalla: los fallos se traducen por motivo.
 abstract final class TextosDelChat {
   static const titulo = 'Mensajes';
+  static String abrirMensajes(int sinLeer) => switch (sinLeer) {
+    0 => 'Mensajes',
+    1 => 'Mensajes, 1 sin leer',
+    _ => 'Mensajes, $sinLeer sin leer',
+  };
   static const cargando = 'Cargando tus mensajes';
-  static const tituloVacio = 'Todavía no hablaste con ningún socio';
+  static const tituloVacio = 'Todavía no hablaste con ningún comercio';
   static const vacio =
-      'Cuando escribas a un socio desde su página o un producto, la conversación aparece acá.';
+      'Cuando le escribas a un comercio desde una oferta o desde su página, la conversación aparece acá.';
   static const irATienda = 'Ir a la tienda';
-  static const escribirAlSocio = 'Escribir al socio';
+  static const escribirAlSocio = 'Enviar mensaje';
+  static const verElProducto = 'Ver la oferta';
   static const abriendo = 'Abriendo la conversación';
   static const foto = 'Foto';
   static const instantanea = 'Instantánea';

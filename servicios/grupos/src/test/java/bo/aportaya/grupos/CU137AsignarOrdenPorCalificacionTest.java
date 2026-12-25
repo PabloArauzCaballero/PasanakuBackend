@@ -43,7 +43,8 @@ class CU137AsignarOrdenPorCalificacionTest extends BaseDeCU137 {
                         """,
                         grupo))
                 .isEqualTo(4);
-        assertThat(dsl.fetchOne("SELECT modalidad_turnos FROM grupos.grupo WHERE id = ?", grupo)
+        assertThat(dslFixtura
+                        .fetchOne("SELECT modalidad_turnos FROM grupos.grupo WHERE id = ?", grupo)
                         .get(0, String.class))
                 .isEqualTo("POR_REPUTACION");
         assertThat(calificaciones.vecesPreguntado()).isEqualTo(1);
@@ -90,7 +91,8 @@ class CU137AsignarOrdenPorCalificacionTest extends BaseDeCU137 {
         List<String> orden = ordenDeCobro(grupo);
         assertThat(orden.subList(0, 2)).containsExactlyElementsOf(enOrden("REPUTACION", u.get(0), u.get(2)));
         // P-19: entre los sin historial (cupos 2 y 4) manda la permutacion publicada, no la fecha de ingreso.
-        List<String> sinHistorialEnElSorteo = dsl.fetch(
+        List<String> sinHistorialEnElSorteo = dslFixtura
+                .fetch(
                         """
                         SELECT p.usuario_id FROM grupos.sorteo_turnos st,
                                jsonb_array_elements_text(st.resultado) WITH ORDINALITY AS x(c, i)
@@ -145,7 +147,7 @@ class CU137AsignarOrdenPorCalificacionTest extends BaseDeCU137 {
                     return dsl.execute("DELETE FROM grupos.calificacion_turno WHERE grupo_id = ?", grupo);
                 }))
                 .hasMessageContaining("calificacion_turno");
-        var foto = dsl.fetchOne(
+        var foto = dslFixtura.fetchOne(
                 """
                 SELECT ct.orden_asignado, ct.puntaje, ct.modelo_version, ct.factores::text AS factores
                   FROM grupos.calificacion_turno ct JOIN grupos.participante p ON p.id = ct.participante_id

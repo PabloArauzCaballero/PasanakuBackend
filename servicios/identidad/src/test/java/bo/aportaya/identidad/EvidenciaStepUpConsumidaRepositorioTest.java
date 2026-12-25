@@ -6,7 +6,6 @@ import bo.aportaya.identidad.infraestructura.EvidenciaStepUpConsumidaRepositorio
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.time.OffsetDateTime;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
@@ -41,7 +40,7 @@ class EvidenciaStepUpConsumidaRepositorioTest {
     @Test
     @DisplayName("doble uso: la misma evidencia en dos replicas se acepta una vez y la tabla tiene una sola fila")
     void dobleUsoEntreReplicas() {
-        UUID actor = fixtura.usuario("+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999));
+        UUID actor = fixtura.usuario(TelefonosDePrueba.unico());
         UUID jti = UUID.randomUUID();
         OffsetDateTime ahora = OffsetDateTime.now();
         var replicaA = new EvidenciaStepUpConsumidaRepositorio(dsl);
@@ -59,7 +58,7 @@ class EvidenciaStepUpConsumidaRepositorioTest {
     @Test
     @DisplayName("rechaza: la evidencia consumida no se borra ni se renueva (append-only)")
     void noSeRenueva() {
-        UUID actor = fixtura.usuario("+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999));
+        UUID actor = fixtura.usuario(TelefonosDePrueba.unico());
         UUID jti = UUID.randomUUID();
         OffsetDateTime ahora = OffsetDateTime.now();
         transaccion.execute(e -> new EvidenciaStepUpConsumidaRepositorio(dsl)
@@ -86,7 +85,7 @@ class EvidenciaStepUpConsumidaRepositorioTest {
     @DisplayName(
             "GU-F4 · con el rol real del servicio, consumir SIN contexto de sesion lo rechaza la politica de fila (42501)")
     void sinContextoLaPoliticaDeFilaRechaza() {
-        UUID actor = fixtura.usuario("+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999));
+        UUID actor = fixtura.usuario(TelefonosDePrueba.unico());
         OffsetDateTime ahora = OffsetDateTime.now();
 
         String sqlState = "";
@@ -110,7 +109,7 @@ class EvidenciaStepUpConsumidaRepositorioTest {
     @Test
     @DisplayName("GU-F4 · con el rol real del servicio y el contexto del operador fijado ANTES, consumir funciona")
     void conContextoDelOperadorConsume() {
-        UUID actor = fixtura.usuario("+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999));
+        UUID actor = fixtura.usuario(TelefonosDePrueba.unico());
         UUID jti = UUID.randomUUID();
         OffsetDateTime ahora = OffsetDateTime.now();
 

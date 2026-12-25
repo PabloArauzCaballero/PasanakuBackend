@@ -33,7 +33,8 @@ class CU28RecaudoVigenteTest extends EscenarioDeDesembolso {
     }
 
     private int ordenesDe(UUID entregaId) {
-        return dsl.fetchOne("SELECT count(*) FROM entregas.orden_desembolso WHERE entrega_id = ?", entregaId)
+        return dslFixtura
+                .fetchOne("SELECT count(*) FROM entregas.orden_desembolso WHERE entrega_id = ?", entregaId)
                 .get(0, Integer.class);
     }
 
@@ -56,7 +57,8 @@ class CU28RecaudoVigenteTest extends EscenarioDeDesembolso {
 
         assertThat(orden.esNueva()).isTrue();
         assertThat(aportesDoble.consultas.get()).as("una consulta al dueño").isEqualTo(antes + 1);
-        assertThat(dsl.fetchOne("SELECT monto::text FROM entregas.orden_desembolso WHERE id = ?", orden.ordenId())
+        assertThat(dslFixtura
+                        .fetchOne("SELECT monto::text FROM entregas.orden_desembolso WHERE id = ?", orden.ordenId())
                         .get(0, String.class))
                 .isEqualTo("6000.00");
     }

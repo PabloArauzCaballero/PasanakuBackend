@@ -1,6 +1,7 @@
 /// Los textos del buscador, el carrusel y los filtros de la tienda (CU-140).
 abstract final class TextosDeFiltros {
   static const buscar = 'Buscar en la tienda';
+  static const borrarBusqueda = 'Borrar búsqueda';
   static const categorias = 'Categorías';
   static const categoriasFallo =
       'No pudimos traer las categorías. Podés buscar igual o probar de nuevo.';
@@ -29,6 +30,26 @@ abstract final class TextosDeFiltros {
   static const precioAsc = 'Menor precio';
   static const precioDesc = 'Mayor precio';
   static const mejorCalificados = 'Mejor calificadas';
+  static const masCerca = 'Más cerca';
+  static const precioCorto = 'Precio';
+
+  // Ubicación
+  static const ubicacion = 'Ubicación';
+  static String aKm(int km) => 'Hasta $km km';
+  static String km(int n) => '$n km';
+  static const ubicacionTitulo = '¿Cerca de dónde buscás?';
+  static const ubicacionPrivada =
+      'Tocá el mapa o usá tu ubicación. Buscamos por zona, con un punto aproximado de 1 km: tu '
+      'posición exacta no sale del teléfono.';
+  static const usarMiUbicacion = 'Usar mi ubicación';
+  static const radio = 'A qué distancia';
+  static const faltaPunto =
+      'Tocá el mapa para elegir una zona, o usá tu ubicación.';
+  static const sinPermiso =
+      'No tenemos permiso para usar tu ubicación. Podés darlo en los ajustes del teléfono, o '
+      'tocar el mapa.';
+  static const sinGps =
+      'No pudimos encontrar tu ubicación. Tocá el mapa para elegir la zona.';
 
   // Chips activos
   static String chipPrecio(String? min, String? max) => switch ((min, max)) {
@@ -41,6 +62,6 @@ abstract final class TextosDeFiltros {
   // Vacío con filtros (CU-140 3a: la app dice qué filtro quitar)
   static const sinResultadosTitulo = 'No encontramos ofertas con esos filtros';
   static const sinResultadosDetalle =
-      'Probá con otra palabra, otra categoría o quitá algún filtro de arriba.';
+      'Probá con otra palabra, una zona más grande u otra categoría.';
   static const noDisponibleAccion = 'Ver toda la tienda';
 }

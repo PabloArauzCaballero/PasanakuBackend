@@ -46,7 +46,8 @@ class CU29TitularesTest extends BaseDeGarantia {
 
     @SuppressWarnings("unchecked")
     private List<Map<String, Object>> devolucionesDelEvento(UUID fondoId) throws Exception {
-        String json = dsl.fetchOne(
+        String json = dslFixtura
+                .fetchOne(
                         "SELECT payload::text FROM garantia.evento_dominio WHERE tipo = 'garantia.fondo_devuelto' AND agregado_id = ?",
                         fondoId)
                 .get(0, String.class);
@@ -135,7 +136,8 @@ class CU29TitularesTest extends BaseDeGarantia {
                         "SELECT count(*)::int FROM garantia.evento_dominio WHERE tipo = 'garantia.fondo_devuelto' AND agregado_id = ?",
                         c.fondoId()))
                 .isZero();
-        assertThat(dsl.fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", c.fondoId())
+        assertThat(dslFixtura
+                        .fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", c.fondoId())
                         .get("saldo_disponible", BigDecimal.class))
                 .isPositive();
     }
