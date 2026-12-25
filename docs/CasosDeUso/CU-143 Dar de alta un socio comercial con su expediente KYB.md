@@ -100,7 +100,7 @@ Publicidad 1.4.0, prefijo `/socios`: `abrirExpedienteDeSocio`, `listarExpediente
 `verExpedienteDeSocio`, `subirDocumentoDeSocio`, `descargarDocumentoDeSocio`,
 `designarRepresentanteLegal`, `solicitarCribadoDeSocio`, `resolverExpedienteDeSocio`
 (`PUBLICIDAD_ANUNCIANTES`). Publicidad 3.0.0 (E7) suma `editarExpedienteDeSocio`,
-`declararBeneficiariosFinales` y `enviarExpedienteARevision`, todos con la `version` leída. `listarCoincidenciasDeSocios` y `verCoincidenciaDeSocio` (`OFICIAL_CUMPLIMIENTO`); `listarPosiblesVinculos` y `resolverPosibleVinculo` (también `SUPERVISOR_CUMPLIMIENTO`).
+`declararBeneficiariosFinales` y `enviarExpedienteARevision`, todos con la `version` leída. `listarCoincidenciasDeSocios` y `verCoincidenciaDeSocio` (`OFICIAL_CUMPLIMIENTO`); `listarPosiblesVinculos` y `resolverPosibleVinculo` (también `SUPERVISOR_CUMPLIMIENTO`). `consultarFrenoDelSocio` (`SERVICIO_NUCLEO_FINANCIERO`).
 Cumplimiento 3.0.0, prefijo `/cribados`: `cribarContraparte` (`SERVICIO_PUBLICIDAD`), `consultarCribado`,
 `resolverCribado`, `pedirDatosDeCribado` y `liberarCribado` (`OFICIAL_CUMPLIMIENTO`). Sus pruebas viven en ese servicio (`CU143DecidirCoincidenciaTest`):
 un oficial ajeno al expediente descarta y queda quién, cuándo, por qué y con qué evidencia; si pide datos, la
@@ -180,7 +180,7 @@ export const ErroresCU143 = {
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| `publicidad.socio_comercial_activado` (outbox) · `cumplimiento.cribado_resuelto`, `cumplimiento.cribado_liberado` y `cumplimiento.cribado_datos_pedidos` (outbox, los consume publicidad idempotente) | Alerta de cumplimiento ante coincidencia (CU-44) | `PUBLICIDAD_ANUNCIANTES` · `SERVICIO_PUBLICIDAD` · `OFICIAL_CUMPLIMIENTO` |
+| `publicidad.socio_comercial_activado`, `publicidad.socio_frenado` y `publicidad.socio_liberado` (outbox) · `cumplimiento.cribado_resuelto`, `cumplimiento.cribado_liberado` y `cumplimiento.cribado_datos_pedidos` (outbox, los consume publicidad idempotente) | Alerta de cumplimiento ante coincidencia (CU-44) | `PUBLICIDAD_ANUNCIANTES` · `SERVICIO_PUBLICIDAD` · `OFICIAL_CUMPLIMIENTO` |
 
 ## Interfaz
 

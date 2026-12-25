@@ -23,12 +23,12 @@ class CU143FrenoPorCoincidenciaTest extends BaseDeSocios {
     private static final String DUENA_CON_COINCIDENCIA = "3000019";
 
     private final ConsumidorDeCribadosKafka resueltos =
-            new ConsumidorDeCribadosKafka(datos, controlesRepo, transacciones, Reloj.delSistema());
+            new ConsumidorDeCribadosKafka(datos, controlesRepo, frenoRepo, transacciones, Reloj.delSistema());
     private final ConsumidorDeCribadosLiberadosKafka liberados =
-            new ConsumidorDeCribadosLiberadosKafka(datos, controlesRepo, transacciones, Reloj.delSistema());
+            new ConsumidorDeCribadosLiberadosKafka(datos, controlesRepo, frenoRepo, transacciones, Reloj.delSistema());
 
     private CoincidenciasDeSocio coincidencias() {
-        return new CoincidenciasDeSocio(tx, new CoincidenciasRepositorio(), partes);
+        return new CoincidenciasDeSocio(tx, new CoincidenciasRepositorio(), partes, frenoRepo);
     }
 
     private void aviso(UUID socio, UUID cribado, String resultado, UUID quien) {

@@ -73322,6 +73322,113 @@
     }
   },
   {
+    "id": "publicidad-consultarFrenoDelSocio",
+    "servicio": "publicidad",
+    "metodo": "GET",
+    "ruta": "/socios/interno/{socioId}/freno",
+    "operationId": "consultarFrenoDelSocio",
+    "modulo": "publicidad",
+    "cu": null,
+    "proposito": "[CONTRATO · SOLO SERVICIO] Si cumplimiento tiene frenado al negocio",
+    "explicacionNegocio": "Solo `SERVICIO_NUCLEO_FINANCIERO`: para saberlo de un negocio del que no llego ningun aviso, o para cotejar. Los avisos son `publicidad.socio_frenado` y `publicidad.socio_liberado` {socioId, version}; se queda con la `version` mas alta. No dice por que: es reservado y no se le muestra al negocio.",
+    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `consultarFrenoDelSocio`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "publicidad",
+        "tabla": "socio_comercial",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `socio_comercial` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarFrenoDelSocio",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "FrenoDelSocio",
+      "campos": [
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "frenado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo frenado de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Sube con cada freno y cada liberacion; 0 = nunca lo hubo"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "frenado": true,
+      "version": 0
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El freno, hoy",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "No es el servicio autorizado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "publicidad-y-campanas",
+      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "publicidad-verExpedienteDeSocio",
     "servicio": "publicidad",
     "metodo": "GET",
@@ -83602,6 +83709,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: POSTULADO, ACTIVO, SUSPENDIDO, DADO_DE_BAJA",
           "descripcion": "Campo estadoSocio de la operación"
+        },
+        {
+          "nombre": "frenado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Cumplimiento lo freno (R-PUB-35): no sale plata aunque tenga el permiso"
         }
       ]
     },
@@ -83619,7 +83733,8 @@
       "permisos": [
         {}
       ],
-      "estadoSocio": "POSTULADO"
+      "estadoSocio": "POSTULADO",
+      "frenado": true
     },
     "decisiones": [
       {

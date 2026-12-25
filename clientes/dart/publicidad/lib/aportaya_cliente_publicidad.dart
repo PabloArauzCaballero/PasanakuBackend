@@ -80,6 +80,7 @@ export 'package:aportaya_cliente_publicidad/src/model/fila_de_importacion.dart';
 export 'package:aportaya_cliente_publicidad/src/model/fila_de_importacion_datos.dart';
 export 'package:aportaya_cliente_publicidad/src/model/foto_de_la_tienda.dart';
 export 'package:aportaya_cliente_publicidad/src/model/foto_de_producto.dart';
+export 'package:aportaya_cliente_publicidad/src/model/freno_del_socio.dart';
 export 'package:aportaya_cliente_publicidad/src/model/guardado.dart';
 export 'package:aportaya_cliente_publicidad/src/model/importacion_de_catalogo.dart';
 export 'package:aportaya_cliente_publicidad/src/model/lista_de_categorias.dart';

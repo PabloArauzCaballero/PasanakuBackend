@@ -1,0 +1,41 @@
+{
+  "servicio": "publicidad",
+  "operacion": "consultarFrenoDelSocio",
+  "metodo": "get",
+  "ruta": "/socios/interno/{socioId}/freno",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "a13ceb20-7f51-4ef6-8e6d-45d6208e9a16",
+        "frenado": true,
+        "version": 0
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "a13ceb20-7f51-4ef6-8e6d-45d6208e9a16",
+        "frenado": false,
+        "version": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "a13ceb20-7f51-4ef6-8e6d-45d6208e9a16",
+        "frenado": true,
+        "version": 0
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU143-09",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-consultarFrenoDelSocio-rechazo"
+      }
+    }
+  }
+}

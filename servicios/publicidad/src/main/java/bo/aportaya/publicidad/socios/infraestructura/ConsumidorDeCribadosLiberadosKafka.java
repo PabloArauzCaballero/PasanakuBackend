@@ -34,14 +34,20 @@ public class ConsumidorDeCribadosLiberadosKafka {
 
     private final Datos datos;
     private final ControlesEnListasRepositorio controles;
+    private final FrenoDelNegocio freno;
     private final TransactionTemplate transaccion;
     private final Reloj reloj;
     private final Consumidos consumidos = new Consumidos("publicidad");
 
     public ConsumidorDeCribadosLiberadosKafka(
-            Datos datos, ControlesEnListasRepositorio controles, PlatformTransactionManager tx, Reloj reloj) {
+            Datos datos,
+            ControlesEnListasRepositorio controles,
+            FrenoDelNegocio freno,
+            PlatformTransactionManager tx,
+            Reloj reloj) {
         this.datos = datos;
         this.controles = controles;
+        this.freno = freno;
         this.transaccion = new TransactionTemplate(tx);
         this.reloj = reloj;
     }
@@ -67,7 +73,13 @@ public class ConsumidorDeCribadosLiberadosKafka {
             if (!consumidos.registrar(dsl, eventoId, CONSUMIDOR)) {
                 return false; // ya procesado
             }
-            if (controles.liberar(dsl, socioId, cribadoId, quien, reloj.ahora().atOffset(ZoneOffset.UTC)) == 0) {
+            int liberadas = freno.avisando(
+                    dsl,
+                    socioId,
+                    correlationId,
+                    () -> controles.liberar(
+                            dsl, socioId, cribadoId, quien, reloj.ahora().atOffset(ZoneOffset.UTC)));
+            if (liberadas == 0) {
                 throw new IllegalStateException(
                         "cribado_liberado de una coincidencia que todavia no figura confirmada");
             }

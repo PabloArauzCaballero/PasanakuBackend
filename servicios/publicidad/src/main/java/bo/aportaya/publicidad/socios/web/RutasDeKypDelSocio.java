@@ -18,6 +18,7 @@ import bo.aportaya.publicidad.web.generado.modelo.EntradaPaqueteDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaRepresentanteLegal;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaResolucionDeVinculo;
 import bo.aportaya.publicidad.web.generado.modelo.ExpedienteDeSocio;
+import bo.aportaya.publicidad.web.generado.modelo.FrenoDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.ListaDePaquetes;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDeCoincidencias;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDePosiblesVinculos;
@@ -104,6 +105,14 @@ public abstract class RutasDeKypDelSocio extends RutasDelPortalDelSocio {
         Traza.marcarCasoDeUso("CU-143", "participacion");
         return ResponseEntity.ok(new ParticipacionEnExpediente(
                 socioId, usuarioId, coincidencias.getObject().intervino(socioId, usuarioId, sesion.actual())));
+    }
+
+    @Override
+    @Permiso("SERVICIO_NUCLEO_FINANCIERO")
+    public ResponseEntity<FrenoDelSocio> consultarFrenoDelSocio(UUID socioId) {
+        Traza.marcarCasoDeUso("CU-143", "freno");
+        var f = coincidencias.getObject().freno(socioId, sesion.actual());
+        return ResponseEntity.ok(new FrenoDelSocio(socioId, f.frenado(), f.version()));
     }
 
     @Override

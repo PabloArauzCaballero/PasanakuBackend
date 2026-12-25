@@ -37,14 +37,20 @@ public class ConsumidorDeCribadosKafka {
 
     private final Datos datos;
     private final ControlesEnListasRepositorio controles;
+    private final FrenoDelNegocio freno;
     private final TransactionTemplate transaccion;
     private final Reloj reloj;
     private final Consumidos consumidos = new Consumidos("publicidad");
 
     public ConsumidorDeCribadosKafka(
-            Datos datos, ControlesEnListasRepositorio controles, PlatformTransactionManager tx, Reloj reloj) {
+            Datos datos,
+            ControlesEnListasRepositorio controles,
+            FrenoDelNegocio freno,
+            PlatformTransactionManager tx,
+            Reloj reloj) {
         this.datos = datos;
         this.controles = controles;
+        this.freno = freno;
         this.transaccion = new TransactionTemplate(tx);
         this.reloj = reloj;
     }
@@ -77,13 +83,17 @@ public class ConsumidorDeCribadosKafka {
             if (!consumidos.registrar(dsl, eventoId, CONSUMIDOR)) {
                 return false; // ya procesado
             }
-            return controles.resolver(
+            return freno.avisando(
                             dsl,
                             socioId,
-                            cribadoId,
-                            resultado,
-                            quien,
-                            reloj.ahora().atOffset(ZoneOffset.UTC))
+                            correlationId,
+                            () -> controles.resolver(
+                                    dsl,
+                                    socioId,
+                                    cribadoId,
+                                    resultado,
+                                    quien,
+                                    reloj.ahora().atOffset(ZoneOffset.UTC)))
                     > 0;
         }));
         BITACORA.info("cribado_resuelto {} cribado {} -> {}", eventoId, cribadoId, movio);

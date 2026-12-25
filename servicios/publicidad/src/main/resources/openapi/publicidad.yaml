@@ -112,7 +112,7 @@ info:
     dos representantes en silencio; una vieja responde 409 AP-CU143-13. Sin convivencia: el unico consumidor es el
     backoffice, que se publica junto. Aditivo: permiso `CUENTA_BANCARIA_GESTIONAR`, aparte de retirar, y la interna
     `consultarPermisosDeDinero`. Una coincidencia confirmada frena al negocio hasta que cumplimiento la libere (R-PUB-35):
-    `coincidencias` en `ExpedienteDeSocio`, dos `faltantes` nuevos y `frenan` en la bandeja. Quien del equipo se llama como un dueno tiene un caso (`listarPosiblesVinculos`, `resolverPosibleVinculo`). Los paquetes pasan a CU-175 (antes CU-165), con sus codigos AP-CU175-xx.
+    `coincidencias` en `ExpedienteDeSocio`, dos `faltantes` nuevos y `frenan` en la bandeja. Quien del equipo se llama como un dueno tiene un caso (`listarPosiblesVinculos`, `resolverPosibleVinculo`). Para quien mueve la plata: `consultarFrenoDelSocio`, `frenado` en `PermisosDeDinero` y los eventos `publicidad.socio_frenado` y `publicidad.socio_liberado`. Los paquetes pasan a CU-175 (antes CU-165), con sus codigos AP-CU175-xx.
 
 
     4.0.0 (2026-12-25) · MARKETPLACE E3 (CU-139, CU-140, CU-147, CU-167, CU-168, CU-169). INCOMPATIBLE en una operacion:
@@ -1621,6 +1621,26 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+        '401': { description: Sin token }
+
+  /socios/interno/{socioId}/freno:
+    get:
+      operationId: consultarFrenoDelSocio          # CU-143 / CU-149 (E7, interna)
+      summary: "[CONTRATO · SOLO SERVICIO] Si cumplimiento tiene frenado al negocio"
+      description: >-
+        Solo `SERVICIO_NUCLEO_FINANCIERO`: para saberlo de un negocio del que no llego ningun aviso, o para cotejar. Los avisos
+        son `publicidad.socio_frenado` y `publicidad.socio_liberado` {socioId, version}; se queda con la `version` mas alta. No dice
+        por que: es reservado y no se le muestra al negocio.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+      responses:
+        '200':
+          description: El freno, hoy
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FrenoDelSocio' }
+        '404': { description: No existe }
+        '403': { description: No es el servicio autorizado }
         '401': { description: Sin token }
 
   /socios/expedientes/{socioId}:
@@ -4195,6 +4215,14 @@ components:
         laConfirme: { type: boolean, description: true = quien consulta la confirmo y por eso no la libera }
         listasSimuladas: { type: boolean }
         desde: { type: string, format: date-time, description: Cuando se hizo el control }
+    FrenoDelSocio:
+      type: object
+      additionalProperties: false
+      required: [socioId, frenado, version]
+      properties:
+        socioId: { type: string, format: uuid }
+        frenado: { type: boolean }
+        version: { type: integer, format: int64, minimum: 0, description: 'Sube con cada freno y cada liberacion; 0 = nunca lo hubo' }
     PaginaDePosiblesVinculos:
       type: object
       additionalProperties: false
@@ -4537,7 +4565,7 @@ components:
     PermisosDeDinero:
       type: object
       additionalProperties: false
-      required: [socioId, usuarioId, permisos, todasLasSucursales, sucursalesPermitidas, estadoSocio]
+      required: [socioId, usuarioId, permisos, todasLasSucursales, sucursalesPermitidas, estadoSocio, frenado]
       properties:
         socioId: { type: string, format: uuid }
         usuarioId: { type: string, format: uuid }
@@ -4548,6 +4576,7 @@ components:
           description: 'De BILLETERA_VER, BILLETERA_RETIRAR y CUENTA_BANCARIA_GESTIONAR, los que tiene. Vacio: no ve dinero'
           items: { $ref: '#/components/schemas/PermisoDelSocio' }
         estadoSocio: { type: string, enum: [POSTULADO, ACTIVO, SUSPENDIDO, DADO_DE_BAJA] }
+        frenado: { type: boolean, description: 'Cumplimiento lo freno (R-PUB-35): no sale plata aunque tenga el permiso' }
     Representacion:
       type: object
       additionalProperties: false

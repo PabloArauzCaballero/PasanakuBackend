@@ -223,7 +223,8 @@ public class CU145UsuariosDelSocio {
             Set<PermisoDelSocio> permisosDeDinero,
             boolean todasLasSucursales,
             List<UUID> sucursalesPermitidas,
-            String estadoSocio) {}
+            String estadoSocio,
+            boolean frenado) {}
 
     public Representacion representacion(UUID socioId, UUID usuarioId, ContextoSesion ctx) {
         return tx.comoSistema(ctx, dsl -> {
@@ -239,7 +240,8 @@ public class CU145UsuariosDelSocio {
                     usuarios.sucursalesActivas(dsl, socioId).stream()
                             .filter(v.acceso()::alcanza)
                             .toList(),
-                    usuarios.estadoDelSocio(dsl, socioId).orElseThrow());
+                    usuarios.estadoDelSocio(dsl, socioId).orElseThrow(),
+                    usuarios.frenado(dsl, socioId));
         });
     }
 

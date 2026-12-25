@@ -222,7 +222,7 @@ tiene su propio caso, no decide hasta que otra persona lo resuelva con el docume
 | H5.S8.M2 | Comparación sin tildes, orden ni partículas, y con errores de tipeo | Igual frena hasta resolver; parecido solo abre el caso | `NombreDePersonaTest` | HECHO |
 | H5.S8.M3 | Lo resuelve otra persona, una vez, también en la base; el supervisor puede si no queda oficial libre | 403, 409 y R-PUB-35 | `CU143PosibleVinculoTest`, `CoincidenciasDeSocioWebTest` | HECHO |
 | H5.S8.M4 | Pantalla «Equipo y dueños de negocios», con aviso a quien es del caso | Tres anchos, dos temas | `bandeja-de-vinculos.spec.ts`, `e2e/vinculos.e2e.ts` | HECHO |
-| H5.S8.M5 | El freno llega a quien mueve plata: dos eventos y `frenado` en la consulta de permisos | Frenar y liberar avisan una vez, con versión creciente | `CU143FrenoParaElDineroTest` y pactos | TODO |
+| H5.S8.M5 | El freno llega a quien mueve plata: dos eventos y `frenado` en la consulta de permisos | Frenar y liberar avisan una vez, con versión creciente | `CU143FrenoParaElDineroTest` y pactos | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

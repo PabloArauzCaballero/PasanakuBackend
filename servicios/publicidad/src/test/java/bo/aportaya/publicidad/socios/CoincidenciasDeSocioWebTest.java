@@ -92,6 +92,26 @@ class CoincidenciasDeSocioWebTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    @DisplayName(
+            "freno: lo lee solo nucleo-financiero, sin el motivo; el resto 403, sin sesión 401, negocio inexistente 404")
+    void freno() throws Exception {
+        when(coincidencias.freno(any(), any())).thenReturn(new bo.aportaya.publicidad.socios.dominio.Freno(true, 3));
+        var nucleo = Sesiones.como("SERVICIO_NUCLEO_FINANCIERO", "SERVICIO_NUCLEO_FINANCIERO");
+        mvc.perform(get("/socios/interno/{socioId}/freno", SOCIO).with(nucleo))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(3))
+                .andExpect(jsonPath("$.frenado").value(true))
+                .andExpect(jsonPath("$.version").value(3));
+        for (String otro : List.of("OFICIAL_CUMPLIMIENTO", "SERVICIO_CUMPLIMIENTO", "PORTAL_SOCIO")) {
+            mvc.perform(get("/socios/interno/{socioId}/freno", SOCIO).with(Sesiones.como(otro, otro)))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(get("/socios/interno/{socioId}/freno", SOCIO)).andExpect(status().isUnauthorized());
+        when(coincidencias.freno(any(), any())).thenThrow(ErrorDeSocio.noEncontrado());
+        mvc.perform(get("/socios/interno/{socioId}/freno", SOCIO).with(nucleo)).andExpect(status().isNotFound());
+    }
+
     private static org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder conCuerpo(
             org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder pedido, String cuerpo) {
         return pedido.header("Idempotency-Key", UUID.randomUUID())

@@ -193,7 +193,7 @@ class UsuariosDelSocioWebTest {
         String ruta = "/socios/interno/" + SOCIO + "/representantes/" + usuario;
         when(cu145.representacion(eq(SOCIO), eq(usuario), any()))
                 .thenReturn(new CU145UsuariosDelSocio.Representacion(
-                        SOCIO, usuario, "ADMIN", java.util.Set.of(), true, java.util.List.of(), "ACTIVO"))
+                        SOCIO, usuario, "ADMIN", java.util.Set.of(), true, java.util.List.of(), "ACTIVO", false))
                 .thenThrow(ErrorDeSocio.noEncontrado());
         mvc.perform(get(ruta).with(Sesiones.como("SERVICIO_NUCLEO_FINANCIERO", "SERVICIO_NUCLEO_FINANCIERO")))
                 .andExpect(status().isOk())
@@ -225,10 +225,12 @@ class UsuariosDelSocioWebTest {
                                 bo.aportaya.publicidad.socios.dominio.PermisoDelSocio.BILLETERA_RETIRAR),
                         true,
                         java.util.List.of(SOCIO),
-                        "ACTIVO"))
+                        "ACTIVO",
+                        true))
                 .thenThrow(ErrorDeSocio.noEncontrado());
         mvc.perform(get(ruta).with(Sesiones.como("SERVICIO_NUCLEO_FINANCIERO", "SERVICIO_NUCLEO_FINANCIERO")))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.frenado").value(true))
                 .andExpect(jsonPath("$.permisos[0]").value("BILLETERA_VER"))
                 .andExpect(jsonPath("$.permisos[1]").value("BILLETERA_RETIRAR"))
                 .andExpect(jsonPath("$.permisos.length()").value(2))

@@ -4,7 +4,9 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.publicidad.socios.dominio.CoincidenciaDeSocio;
 import bo.aportaya.publicidad.socios.dominio.Cursor;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.Freno;
 import bo.aportaya.publicidad.socios.infraestructura.CoincidenciasRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.FrenoDelNegocio;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,12 +22,17 @@ public class CoincidenciasDeSocio {
     private final TransaccionDeSocios tx;
     private final CoincidenciasRepositorio coincidencias;
     private final PartesDelNegocio partes;
+    private final FrenoDelNegocio freno;
 
     public CoincidenciasDeSocio(
-            TransaccionDeSocios tx, CoincidenciasRepositorio coincidencias, PartesDelNegocio partes) {
+            TransaccionDeSocios tx,
+            CoincidenciasRepositorio coincidencias,
+            PartesDelNegocio partes,
+            FrenoDelNegocio freno) {
         this.tx = tx;
         this.coincidencias = coincidencias;
         this.partes = partes;
+        this.freno = freno;
     }
 
     public record Pagina(List<CoincidenciaDeSocio> items, Optional<String> proximoCursor) {}
@@ -61,5 +68,10 @@ public class CoincidenciasDeSocio {
         return tx.comoSistema(ctx, dsl -> coincidencias.intervino(dsl, socioId, usuarioId))
                         .orElseThrow(ErrorDeSocio::noEncontrado)
                 || partes.es(socioId, usuarioId, ctx);
+    }
+
+    /** Para quien mueve la plata del negocio: si esta frenado y desde que version del freno, sin el motivo. */
+    public Freno freno(UUID socioId, ContextoSesion ctx) {
+        return tx.comoSistema(ctx, dsl -> freno.estado(dsl, socioId)).orElseThrow(ErrorDeSocio::noEncontrado);
     }
 }

@@ -102,7 +102,8 @@ public final class MapeoDeUsuarios {
                         .sorted()
                         .map(p -> PermisoDelSocio.fromValue(p.name()))
                         .toList(),
-                PermisosDeDinero.EstadoSocioEnum.fromValue(r.estadoSocio()));
+                PermisosDeDinero.EstadoSocioEnum.fromValue(r.estadoSocio()),
+                r.frenado());
     }
 
     public static Representacion representacion(CU145UsuariosDelSocio.Representacion r) {

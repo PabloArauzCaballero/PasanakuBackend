@@ -261,6 +261,12 @@ public class UsuariosDelSocioRepositorio {
                 .map(r -> r.get(0, String.class));
     }
 
+    /** Frenado por cumplimiento (R-PUB-35). */
+    public boolean frenado(DSLContext dsl, UUID socioId) {
+        return dsl.fetchOne("SELECT publicidad.negocio_frenado(?::uuid) AS frenado", socioId)
+                .get("frenado", Boolean.class);
+    }
+
     private static VinculoDelSocio vinculo(DSLContext dsl, Record r) {
         return new VinculoDelSocio(
                 r.get("id", UUID.class),

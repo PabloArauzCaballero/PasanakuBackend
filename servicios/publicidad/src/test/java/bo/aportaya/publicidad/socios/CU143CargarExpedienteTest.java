@@ -220,7 +220,8 @@ class CU143CargarExpedienteTest extends BaseDeSocios {
         UUID cribado = UUID.fromString(uno(
                 "SELECT cribado_id FROM publicidad.beneficiario_final_socio WHERE documento = '3000009' AND socio_comercial_id = ? AND sustituido_en IS NULL",
                 socio));
-        var consumidor = new ConsumidorDeCribadosKafka(datos, controlesRepo, transacciones, Reloj.delSistema());
+        var consumidor =
+                new ConsumidorDeCribadosKafka(datos, controlesRepo, frenoRepo, transacciones, Reloj.delSistema());
         String cuerpo =
                 "{\"cribadoId\":\"" + cribado + "\",\"referenciaId\":\"" + socio + "\",\"resultado\":\"DESCARTADA\"}";
         UUID evento = UUID.randomUUID();

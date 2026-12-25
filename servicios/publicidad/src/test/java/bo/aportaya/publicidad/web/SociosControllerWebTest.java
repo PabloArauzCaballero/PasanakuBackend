@@ -108,7 +108,8 @@ class SociosControllerWebTest {
                         java.util.Set.of(),
                         true,
                         java.util.List.of(),
-                        "ACTIVO"));
+                        "ACTIVO",
+                        false));
         mvc.perform(
                         get("/socios/interno/00000000-0000-4000-8000-0000000000aa/representantes/aaaaaaaa-0000-4000-8000-000000000001")
                                 .with(Sesiones.como("SERVICIO_NUCLEO_FINANCIERO")))

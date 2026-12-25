@@ -1,4 +1,4 @@
-> **AVANCE: 66 / 68 — 97,1 %.**
+> **AVANCE: 67 / 68 — 98,5 %.**
 
 Describe toda la rama de E7, no solo lo que entró en #977.
 
