@@ -707,7 +707,7 @@ paths:
       operationId: postularSocioComercial
       summary: CU-110 · Postula un negocio externo como socio comercial
       description: >-
-        Exige PUBLICIDAD_ANUNCIANTES. Reintentar con el mismo documento devuelve el
+        Exige SOCIO_DIRECTO_POSTULAR, que ningún cargo tiene. Hoy el alta va por el expediente. Reintentar con el mismo documento devuelve el
         socio que ya hay.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -749,7 +749,7 @@ paths:
     post:
       operationId: verificarSocioComercial
       summary: CU-110 · Operaciones verifica al socio y lo deja ACTIVO
-      description: Exige PUBLICIDAD_ANUNCIANTES.
+      description: Exige SOCIO_DIRECTO_VERIFICAR, que ningún cargo tiene. Hoy se resuelve el expediente.
       parameters:
         - $ref: '#/components/parameters/SocioId'
         - $ref: '#/components/parameters/ClaveIdempotencia'

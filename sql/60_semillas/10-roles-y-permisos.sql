@@ -126,14 +126,14 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('MODERACION', 'Moderación de reseñas públicas entre participantes (CU-76)', 'resena', 'MODERAR', FALSE, 'MEDIO', FALSE),
   ('ORGANIZADORES_ADMINISTRAR', 'Habilitación, evaluación y seguimiento de organizadores de grupo (CU-90, CU-91, CU-92)', 'organizador', 'ADMINISTRAR', TRUE, 'ALTO', TRUE),
   ('ORGANIZADORES_SANCIONAR', 'Aplicación de sanciones y resolución de recursos a organizadores (CU-93)', 'organizador', 'SANCIONAR', TRUE, 'CRITICO', TRUE),
-  ('PAGO_REEMBOLSAR', 'Autorización y procesamiento de reembolsos de pagos (CU-19)', 'pago', 'REVERSAR', TRUE, 'CRITICO', TRUE),
+  ('PAGO_REEMBOLSAR', 'Sin asignar a propósito: reembolsar un pago pide REVERSO_AUTORIZAR; ninguna operación pide este (CU-19)', 'pago', 'REVERSAR', TRUE, 'CRITICO', TRUE),
   ('PROVEEDORES_ADMINISTRAR', 'Alta, parametrización y enrutamiento de pasarelas de pago (CU-99)', 'proveedor', 'ADMINISTRAR', TRUE, 'ALTO', TRUE),
   ('PUNTO_OPERAR', 'Operación de ventanilla en punto de reclamo y arqueos (CU-57)', 'punto_atencion', 'OPERAR', TRUE, 'ALTO', TRUE),
   ('REPUTACION_ADMINISTRAR', 'Otorgamiento y revocación de insignias de reputación verificable (CU-74)', 'insignia', 'ADMINISTRAR', TRUE, 'MEDIO', TRUE),
   ('RIESGOS_GESTIONAR', 'Gestión de señales de alerta temprana y mitigación de mora (CU-97)', 'riesgo', 'GESTIONAR', TRUE, 'ALTO', TRUE),
   ('TABLERO_VER', 'Visualización ejecutiva del tablero de indicadores y control (CU-98)', 'tablero_indicadores', 'LEER', FALSE, 'BAJO', FALSE),
   ('TARIFARIO_ADMINISTRAR', 'Configuración y segmentación del tarifario de comisiones (CU-36)', 'tarifario', 'ADMINISTRAR', TRUE, 'CRITICO', TRUE),
-  ('TESORERIA_OPERAR', 'Generación de órdenes de desembolso y conciliación de custodia bancaria (CU-28)', 'tesoreria', 'OPERAR', TRUE, 'CRITICO', TRUE),
+  ('TESORERIA_OPERAR', 'Sin asignar a propósito: ninguna operación lo pide; los desembolsos piden ENTREGA_EJECUTAR (CU-28)', 'tesoreria', 'OPERAR', TRUE, 'CRITICO', TRUE),
   ('INVERSION_OPERAR', 'Operación de inversión voluntaria y rescates de fondos (CU-121, CU-125)', 'inversion', 'OPERAR', TRUE, 'CRITICO', TRUE),
   ('PARTICIPANTES_MEDIDA_VIGENTE_LEER', 'Saber si un participante tiene una medida que retiene su entrega, sin datos de la persona (servicio a servicio, CU-134 D-11)', 'usuario', 'LEER', FALSE, 'BAJO', FALSE),
   ('PARTICIPANTES_LEER', 'Buscar participantes y abrir su ficha enmascarada con justificación (CU-134)', 'usuario', 'LEER', FALSE, 'MEDIO', TRUE),
@@ -153,7 +153,7 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('TABLERO_SOPORTE_VER', 'Ver el tablero de soporte y reclamos: solo totales agregados (ADR-098)', 'indicador_kpi', 'VER_SOPORTE', FALSE, 'BAJO', FALSE),
   ('TABLERO_MARKETING_VER', 'Ver el tablero de marketing, sin datos de personas: solo totales agregados (ADR-098)', 'indicador_kpi', 'VER_MARKETING', FALSE, 'BAJO', FALSE),
   ('TABLERO_COMPARTIR', 'Compartir un tablero con los cargos que ya pueden ver sus datos (ADR-098)', 'tablero', 'COMPARTIR', FALSE, 'BAJO', FALSE),
-  ('TABLERO_META_APROBAR', 'Aprobar la meta de un indicador; sin asignar hasta que lo decida la dirección (ADR-098)', 'tablero', 'APROBAR_META', FALSE, 'MEDIO', TRUE),
+  ('TABLERO_META_APROBAR', 'Sin asignar a propósito: aprobar la meta de un indicador; lo decide la dirección (ADR-098)', 'tablero', 'APROBAR_META', FALSE, 'MEDIO', TRUE),
   ('CIERRE_DIARIO_EJECUTAR', 'Cerrar un día operativo con el recaudo y la custodia conciliada (CU-51)', 'cierre_diario', 'EJECUTAR', TRUE, 'ALTO', FALSE),
   ('PUBLICIDAD_ADMINISTRAR', 'Ver y administrar campañas y anuncios, sin dar de alta anunciantes ni socios', 'campana_publicitaria', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('RIESGO_OPERATIVO_REGISTRAR', 'Registrar un evento de riesgo operativo y una prueba de continuidad (CU-55, CU-56)', 'evento_riesgo_operativo', 'REGISTRAR', FALSE, 'MEDIO', TRUE),
@@ -180,7 +180,17 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('INVERSIONES_SINCRONIZAR', 'Traer del aliado el catálogo de inversión y los valores de cuota', 'producto_inversion', 'SINCRONIZAR', FALSE, 'ALTO', FALSE),
   ('FACTURA_EMITIR', 'Emitir una factura (CU-38)', 'factura', 'EMITIR', TRUE, 'CRITICO', TRUE),
   ('LIQUIDACION_COMISIONES_CERRAR', 'Cerrar la liquidación de comisiones de un período', 'liquidacion_comision', 'CERRAR', TRUE, 'CRITICO', TRUE),
-  ('GRUPO_ADMINISTRADOR_SUSTITUIR', 'Sustituir al administrador de un grupo', 'grupo', 'SUSTITUIR_ADMINISTRADOR', TRUE, 'CRITICO', TRUE)
+  ('GRUPO_ADMINISTRADOR_SUSTITUIR', 'Sustituir al administrador de un grupo', 'grupo', 'SUSTITUIR_ADMINISTRADOR', TRUE, 'CRITICO', TRUE),
+  ('SOCIO_DIRECTO_POSTULAR', 'Sin asignar a propósito: lo reemplazó abrir el expediente del socio, con sus documentos (CU-143)', 'socio_comercial', 'POSTULAR', FALSE, 'MEDIO', TRUE),
+  ('SOCIO_DIRECTO_VERIFICAR', 'Sin asignar a propósito: lo reemplazó resolver el expediente, que exige a otra persona (CU-143)', 'socio_comercial', 'VERIFICAR', TRUE, 'ALTO', TRUE),
+  ('REPUTACION_EVENTO_REGISTRAR', 'Sin asignar a propósito: los eventos de reputación los registra el sistema (CU-70)', 'evento_reputacion', 'REGISTRAR', TRUE, 'ALTO', TRUE),
+  ('REPUTACION_PUNTAJE_RECALCULAR', 'Sin asignar a propósito: el puntaje lo recalcula el sistema (CU-70)', 'reputacion_usuario', 'RECALCULAR', TRUE, 'ALTO', TRUE),
+  ('REPUTACION_SNAPSHOT_TOMAR', 'Sin asignar a propósito: la foto del puntaje la toma el sistema (CU-71)', 'snapshot_reputacion', 'TOMAR', TRUE, 'ALTO', TRUE),
+  ('REPUTACION_INSIGNIAS_EVALUAR', 'Sin asignar a propósito: las insignias las evalúa el sistema (CU-74)', 'insignia_otorgada', 'EVALUAR', FALSE, 'MEDIO', TRUE),
+  ('RESENA_MODERAR', 'Sin asignar a propósito: las personas ya no escriben reseñas sobre otras; no hay qué moderar (CU-76)', 'resena', 'MODERAR_UNA', FALSE, 'MEDIO', TRUE),
+  ('RECARGA_CONFIRMAR', 'Sin asignar a propósito: confirmar una recarga acreditada a mano; falta decidir qué cargo confirma', 'recarga', 'CONFIRMAR', TRUE, 'CRITICO', TRUE),
+  ('DESEMBOLSO_RESPUESTA_CONFIRMAR', 'Sin asignar a propósito: confirmar la respuesta de un desembolso; falta decidir qué cargo confirma', 'orden_desembolso', 'CONFIRMAR', TRUE, 'CRITICO', TRUE),
+  ('COBRO_CONFIRMAR', 'Sin asignar a propósito: confirmar un cobro registrado a mano; falta decidir qué cargo confirma', 'cobro', 'CONFIRMAR', TRUE, 'CRITICO', TRUE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
 
@@ -337,7 +347,6 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'OPERATIONS_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'ORGANIZADORES_ADMINISTRAR')),
   ((SELECT id FROM rol WHERE codigo = 'OPERATIONS_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'ORGANIZADORES_ADMINISTRAR')),
   ((SELECT id FROM rol WHERE codigo = 'OPERATIONS_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'ORGANIZADORES_SANCIONAR')),
-  ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'PAGO_REEMBOLSAR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'PROVEEDORES_ADMINISTRAR')),
   ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'PROVEEDORES_ADMINISTRAR')),
   ((SELECT id FROM rol WHERE codigo = 'PUNTO_RECLAMO'), (SELECT id FROM permiso WHERE codigo = 'PUNTO_OPERAR')),
@@ -352,7 +361,6 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'OPERATIONS_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_VER')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_ADMINISTRAR')),
   ((SELECT id FROM rol WHERE codigo = 'COMERCIAL'), (SELECT id FROM permiso WHERE codigo = 'TARIFARIO_ADMINISTRAR')),
-  ((SELECT id FROM rol WHERE codigo = 'TESORERIA'), (SELECT id FROM permiso WHERE codigo = 'TESORERIA_OPERAR')),
   ((SELECT id FROM rol WHERE codigo = 'PARTICIPANTE'), (SELECT id FROM permiso WHERE codigo = 'INVERSION_OPERAR')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'INVERSION_OPERAR')),
   ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'CUMPLIMIENTO_CASOS')),
@@ -450,9 +458,7 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_COBRAR')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'TABLERO_FINANCIERO_VER')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'FONDO_ADMINISTRAR')),
-  ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'PAGO_REEMBOLSAR')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'PROVEEDORES_ADMINISTRAR')),
-  ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'TESORERIA_OPERAR')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RECARGA_VER')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'AUDITORIA_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'AUDITOR_READONLY'), (SELECT id FROM permiso WHERE codigo = 'BILLETERA_VER_TERCEROS')),
@@ -566,6 +572,16 @@ DELETE FROM rol_permiso
  WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'COLLECTIONS_MANAGER')
    AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER');
 
+-- ADR-095 (E13, 2026-12-25): lo que ningún cargo debe tener. `RETIRO_APROBAR` se retiró con la doble aprobación de retiros (ADR-049) y seguía concedido en las bases viejas; `PAGO_REEMBOLSAR` y `TESORERIA_OPERAR` no los pide ninguna operación. La siembra es DO NOTHING: estas sentencias corrigen una base ya sembrada y son re-ejecutables. La marca «Sin asignar a propósito» la vigila PermisosSinCargoContratoTest.
+DELETE FROM rol_permiso
+ WHERE permiso_id IN (SELECT id FROM permiso WHERE codigo IN ('RETIRO_APROBAR', 'PAGO_REEMBOLSAR', 'TESORERIA_OPERAR'));
+DELETE FROM par_incompatible
+ WHERE 'RETIRO_APROBAR' IN (SELECT codigo FROM permiso WHERE id IN (permiso_a_id, permiso_b_id));
+DELETE FROM permiso WHERE codigo = 'RETIRO_APROBAR';
+UPDATE permiso SET descripcion = 'Sin asignar a propósito: reembolsar un pago pide REVERSO_AUTORIZAR; ninguna operación pide este (CU-19)' WHERE codigo = 'PAGO_REEMBOLSAR' AND descripcion IS DISTINCT FROM 'Sin asignar a propósito: reembolsar un pago pide REVERSO_AUTORIZAR; ninguna operación pide este (CU-19)';
+UPDATE permiso SET descripcion = 'Sin asignar a propósito: ninguna operación lo pide; los desembolsos piden ENTREGA_EJECUTAR (CU-28)' WHERE codigo = 'TESORERIA_OPERAR' AND descripcion IS DISTINCT FROM 'Sin asignar a propósito: ninguna operación lo pide; los desembolsos piden ENTREGA_EJECUTAR (CU-28)';
+UPDATE permiso SET descripcion = 'Sin asignar a propósito: aprobar la meta de un indicador; lo decide la dirección (ADR-098)' WHERE codigo = 'TABLERO_META_APROBAR' AND descripcion IS DISTINCT FROM 'Sin asignar a propósito: aprobar la meta de un indicador; lo decide la dirección (ADR-098)';
+
 -- F1.L4.M11 (D-supuesto, a confirmar con Pablo): los pares de segregacion de funciones (R-SEG-04) son dato de catalogo con FK a `permiso`; esta es la lista cerrada de P-3 que antes estaba escrita en SegregacionDeFunciones. El orden canonico (a < b por id) lo exige ck_par_incompatible_orden. Los pares de entrega-y-aprobacion-de-retiro desaparecen con F2. Los actos de cuatro ojos de P-13 (reembolsos, reversos, cierre de billetera, PEP, LFT, UIF) son DOS ACTOS de DOS personas validados al actuar, no pares de permisos: no se inventan pares sin una definicion de negocio (97.5.2). Re-ejecutable: ON CONFLICT DO NOTHING. ADR-095 (E13, 2026-12-25): se suman los pares de «quien concilia no paga ni acredita» y de «quien verifica la identidad de una persona no aprueba su recuperacion», pedidos por el usuario de la sesion orquestadora; los demas pares propuestos esperan su decision.
 INSERT INTO par_incompatible (permiso_a_id, permiso_b_id, motivo)
 SELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo
@@ -582,6 +598,9 @@ SELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo
   ('CUSTODIA_CONCILIAR','ENTREGA_EJECUTAR','Quien concilia la custodia no ejecuta entregas (ADR-095).'),
   ('CUSTODIA_CONCILIAR','CONTABILIDAD_ERP_PAGAR','Quien concilia la custodia no paga a proveedores (ADR-095).'),
   ('CUSTODIA_CONCILIAR','PAGO_REEMBOLSAR','Quien concilia la custodia no reembolsa pagos (ADR-095).'),
+  ('RECARGA_ACREDITAR','RECARGA_CONFIRMAR','Quien acredita una recarga a mano no la confirma (ADR-095).'),
+  ('ENTREGA_EJECUTAR','DESEMBOLSO_RESPUESTA_CONFIRMAR','Quien anota la respuesta de un desembolso no la confirma (ADR-095).'),
+  ('CONTABILIDAD_ERP_COBRAR','COBRO_CONFIRMAR','Quien registra un cobro a mano no lo confirma (ADR-095).'),
   ('RECUPERACION_PERSONA_VERIFICAR','RECUPERACION_PERSONA_APROBAR','Quien verifica la identidad no aprueba la recuperacion (ADR-095).')
   ) AS v(a, b, motivo)
   JOIN permiso pa ON pa.codigo = v.a

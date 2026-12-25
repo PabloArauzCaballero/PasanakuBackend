@@ -102,7 +102,7 @@ public class PublicidadController extends RutasDeLaEntregaYLaLiquidacion impleme
     // ------------------------------------------------------------------ CU-110 --
 
     @Override
-    @Permiso("PUBLICIDAD_ANUNCIANTES")
+    @Permiso("SOCIO_DIRECTO_POSTULAR")
     public ResponseEntity<SalidaSocio> postularSocioComercial(UUID idempotencyKey, EntradaSocio cuerpo) {
         // Nunca el documento en la traza: los logs llevan identificadores, no contenidos (regla 90.2.1).
         Traza.marcarCasoDeUso("CU-110", "postulacion-socio");
@@ -120,7 +120,7 @@ public class PublicidadController extends RutasDeLaEntregaYLaLiquidacion impleme
     }
 
     @Override
-    @Permiso("PUBLICIDAD_ANUNCIANTES")
+    @Permiso("SOCIO_DIRECTO_VERIFICAR")
     public ResponseEntity<SalidaSocio> verificarSocioComercial(UUID socioId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-110", socioId.toString());
 

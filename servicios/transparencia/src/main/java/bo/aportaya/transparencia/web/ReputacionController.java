@@ -90,7 +90,7 @@ public class ReputacionController extends RutasDeEtapas {
     }
 
     @Override
-    @Permiso("SOPORTE")
+    @Permiso("REPUTACION_EVENTO_REGISTRAR")
     public ResponseEntity<SalidaEventoReputacion> registrarEventoReputacion(
             UUID idempotencyKey, EntradaEventoReputacion cuerpo) {
         Traza.marcarCasoDeUso("CU-70", cuerpo.getUsuarioId().toString());
@@ -110,7 +110,7 @@ public class ReputacionController extends RutasDeEtapas {
     }
 
     @Override
-    @Permiso("SOPORTE")
+    @Permiso("REPUTACION_PUNTAJE_RECALCULAR")
     public ResponseEntity<SalidaPuntaje> recalcularPuntaje(UUID idempotencyKey, EntradaRecalculo cuerpo) {
         Traza.marcarCasoDeUso("CU-71", cuerpo.getUsuarioId().toString());
 
@@ -132,7 +132,7 @@ public class ReputacionController extends RutasDeEtapas {
     }
 
     @Override
-    @Permiso("SOPORTE")
+    @Permiso("REPUTACION_SNAPSHOT_TOMAR")
     public ResponseEntity<SalidaSnapshot> tomarSnapshotReputacion(EntradaSnapshot cuerpo) {
         Traza.marcarCasoDeUso("CU-71", cuerpo.getUsuarioId().toString());
 
@@ -189,7 +189,7 @@ public class ReputacionController extends RutasDeEtapas {
     }
 
     @Override
-    @Permiso("SOPORTE")
+    @Permiso("REPUTACION_INSIGNIAS_EVALUAR")
     public ResponseEntity<java.util.List<SalidaInsignia>> evaluarInsignias(
             UUID idempotencyKey, bo.aportaya.transparencia.web.generado.modelo.EntradaEvaluacionInsignias cuerpo) {
         Traza.marcarCasoDeUso("CU-74", cuerpo.getUsuarioId().toString());
@@ -249,7 +249,7 @@ public class ReputacionController extends RutasDeEtapas {
     }
 
     @Override
-    @Permiso("MODERADOR_CONTENIDO")
+    @Permiso("RESENA_MODERAR")
     public ResponseEntity<SalidaResena> moderarResena(UUID resenaId, EntradaModeracion cuerpo) {
         Traza.marcarCasoDeUso("CU-76", resenaId.toString());
 

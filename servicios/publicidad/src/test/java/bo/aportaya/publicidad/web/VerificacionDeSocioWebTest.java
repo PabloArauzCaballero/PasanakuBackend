@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
+import bo.aportaya.plataforma.pruebas.web.SesionDeCargo;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import bo.aportaya.publicidad.aplicacion.CU110AltaDeAnunciante;
 import bo.aportaya.publicidad.aplicacion.CU111CrearCampana;
@@ -25,7 +26,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * H1.S1.M9 · {@code POST /publicidad/socios-comerciales/{socioId}/verificacion}: sin PUBLICIDAD_ANUNCIANTES es 403 (401 sin
+ * H1.S1.M9 · {@code POST /publicidad/socios-comerciales/{socioId}/verificacion}: sin SOCIO_DIRECTO_VERIFICAR es 403 (401 sin
  * sesión) y el caso de uso no se toca; un socio inexistente o que ya no está POSTULADO es una regla de negocio (422), no un 500.
  */
 @PruebaWeb(PublicidadController.class)
@@ -64,7 +65,7 @@ class VerificacionDeSocioWebTest {
 
     @Test
     @DisplayName(
-            "403 sin PUBLICIDAD_ANUNCIANTES (participante y rol inexistente) y 401 sin sesión; el caso de uso no se toca")
+            "403 sin SOCIO_DIRECTO_VERIFICAR (participante y rol inexistente) y 401 sin sesión; el caso de uso no se toca")
     void autorizacionNegativa() throws Exception {
         mvc.perform(post("/publicidad/socios-comerciales/{id}/verificacion", SOCIO)
                         .header(LLAVE, UUID.randomUUID().toString())
@@ -73,6 +74,11 @@ class VerificacionDeSocioWebTest {
         mvc.perform(post("/publicidad/socios-comerciales/{id}/verificacion", SOCIO)
                         .header(LLAVE, UUID.randomUUID().toString())
                         .with(Sesiones.como(Sesiones.ROL_SIN_NADA)))
+                .andExpect(status().isForbidden());
+        // Ningun cargo lo tiene (ADR-095): tampoco quien opera publicidad, que resuelve el expediente.
+        mvc.perform(post("/publicidad/socios-comerciales/{id}/verificacion", SOCIO)
+                        .header(LLAVE, UUID.randomUUID().toString())
+                        .with(SesionDeCargo.de("OPERADOR_PUBLICIDAD")))
                 .andExpect(status().isForbidden());
         mvc.perform(post("/publicidad/socios-comerciales/{id}/verificacion", SOCIO)
                         .header(LLAVE, UUID.randomUUID().toString()))
@@ -89,7 +95,7 @@ class VerificacionDeSocioWebTest {
 
         mvc.perform(post("/publicidad/socios-comerciales/{id}/verificacion", SOCIO)
                         .header(LLAVE, UUID.randomUUID().toString())
-                        .with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
+                        .with(Sesiones.como("BACKOFFICE", "SOCIO_DIRECTO_VERIFICAR")))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU110-03"));
     }
@@ -99,7 +105,7 @@ class VerificacionDeSocioWebTest {
     void identificadorInvalido() throws Exception {
         mvc.perform(post("/publicidad/socios-comerciales/no-es-uuid/verificacion")
                         .header(LLAVE, UUID.randomUUID().toString())
-                        .with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
+                        .with(Sesiones.como("BACKOFFICE", "SOCIO_DIRECTO_VERIFICAR")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(cu110);
     }

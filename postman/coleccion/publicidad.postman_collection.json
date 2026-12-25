@@ -1515,7 +1515,7 @@
           ],
           "variable": []
         },
-        "description": "## CU-110 · Postula un negocio externo como socio comercial\n\nExige PUBLICIDAD_ANUNCIANTES. Reintentar con el mismo documento devuelve el socio que ya hay.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `postularSocioComercial` |\n| **Ruta** | `POST /api/v1/publicidad/socios-comerciales` |\n| **Permiso** | `PUBLICIDAD_ANUNCIANTES` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## CU-110 · Postula un negocio externo como socio comercial\n\nExige SOCIO_DIRECTO_POSTULAR, que ningún cargo tiene. Hoy el alta va por el expediente. Reintentar con el mismo documento devuelve el socio que ya hay.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `postularSocioComercial` |\n| **Ruta** | `POST /api/v1/publicidad/socios-comerciales` |\n| **Permiso** | `SOCIO_DIRECTO_POSTULAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"razonSocial\": \"razonSocial-de-prueba\",\n  \"numeroDocumento\": \"numeroDocumento-de-prueba\",\n  \"rubro\": \"rubro-de-prueba\",\n  \"emailContacto\": \"emailContacto-de-prueba\"\n}",
@@ -1676,7 +1676,7 @@
             }
           ]
         },
-        "description": "## CU-110 · Operaciones verifica al socio y lo deja ACTIVO\n\nExige PUBLICIDAD_ANUNCIANTES.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `verificarSocioComercial` |\n| **Ruta** | `POST /api/v1/publicidad/socios-comerciales/{socioId}/verificacion` |\n| **Permiso** | `PUBLICIDAD_ANUNCIANTES` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## CU-110 · Operaciones verifica al socio y lo deja ACTIVO\n\nExige SOCIO_DIRECTO_VERIFICAR, que ningún cargo tiene. Hoy se resuelve el expediente.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `verificarSocioComercial` |\n| **Ruta** | `POST /api/v1/publicidad/socios-comerciales/{socioId}/verificacion` |\n| **Permiso** | `SOCIO_DIRECTO_VERIFICAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
