@@ -136,4 +136,50 @@ class CU01DatosDeLaPersonaTest extends BaseDeCU01 {
             e.setRollbackOnly();
         });
     }
+
+    @Test
+    @DisplayName("rechaza · nada: una cuenta vieja menor, con fecha futura, sin fecha o sin nombre admite cualquier otro cambio")
+    void laCuentaViejaNoSeTraba() {
+        transaccion.executeWithoutResult(e -> {
+            // Datos que ya estaban antes de las dos reglas (R-SEG-18 y R-SEG-31).
+            dsl.execute("ALTER TABLE identidad.usuario DISABLE TRIGGER tg_datos_de_la_persona");
+            dsl.execute("ALTER TABLE identidad.usuario DISABLE TRIGGER tg_fecha_nacimiento_obligatoria");
+            var viejas = List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
+            insertar(viejas.get(0), "Ana", "Quispe", HOY.minusYears(15));
+            insertar(viejas.get(1), "Ana", "Quispe", HOY.plusYears(1));
+            insertar(viejas.get(2), "Ana", "Quispe", null);
+            insertar(viejas.get(3), " ", "...", LocalDate.of(1990, 1, 1));
+            dsl.execute("ALTER TABLE identidad.usuario ENABLE TRIGGER tg_datos_de_la_persona");
+            dsl.execute("ALTER TABLE identidad.usuario ENABLE TRIGGER tg_fecha_nacimiento_obligatoria");
+            dsl.execute("SET CONSTRAINTS ALL IMMEDIATE");
+
+            for (UUID vieja : viejas) {
+                // Correo, telefono, bloqueo, conocimiento del cliente, ingreso y baja: todo lo que no es el dato mal cargado.
+                assertThat(dsl.execute(
+                                """
+                                UPDATE identidad.usuario
+                                   SET correo = ?, correo_verificado_en = now(), telefono_e164 = ?, estado = 'BLOQUEADO',
+                                       nivel_kyc = 'NINGUNO', ultimo_acceso_en = now(), version = version + 1
+                                 WHERE id = ?
+                                """,
+                                vieja + "@ejemplo.test",
+                                TelefonosDePrueba.unico(),
+                                vieja))
+                        .isEqualTo(1);
+                // La clave vive en otra tabla: se crea y se cambia igual.
+                fixtura.credencial(vieja, "hash-sintetico");
+                assertThat(dsl.execute(
+                                "UPDATE identidad.credencial_acceso SET hash_contrasena = 'otro', cambiada_en = now() WHERE usuario_id = ?",
+                                vieja))
+                        .isEqualTo(1);
+                // Y el dato malo se corrige.
+                assertThat(dsl.execute(
+                                "UPDATE identidad.usuario SET nombres = 'Ana', apellidos = 'Quispe', fecha_nacimiento = ? WHERE id = ?",
+                                HOY.minusYears(30),
+                                vieja))
+                        .isEqualTo(1);
+            }
+            e.setRollbackOnly();
+        });
+    }
 }
