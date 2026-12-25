@@ -6,8 +6,8 @@ tabla: devolucion_comision
 clase: DevolucionComision
 modulo: "11 — Tarifas, Comisiones, Impuestos y Facturación"
 clave_primaria: [id]
-columnas: 12
-fk_salientes: 4
+columnas: 14
+fk_salientes: 5
 fk_entrantes: 2
 append_only: false
 ---
@@ -24,7 +24,8 @@ append_only: false
 | `devengo_id` | UUID | FK IDX | no | FK, IDX |
 | `transaccion_id` | UUID | FK | sí | FK, NULL, M10 |
 | `reclamo_id` | UUID | FK | sí | FK, NULL, M12 |
-| `autorizada_por` | UUID | FK | no | FK |
+| `solicitada_por` | UUID | FK | sí | FK, NULL |
+| `autorizada_por` | UUID | FK | sí | FK, NULL |
 | `motivo` | VARCHAR(30) | — | no | CK |
 | `detalle` | VARCHAR(300) | — | no | — |
 | `monto_devuelto` | DECIMAL(12,2) | — | no | CK: > 0 |
@@ -32,14 +33,26 @@ append_only: false
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
 | `solicitada_en` | TIMESTAMPTZ | — | no | — |
 | `ejecutada_en` | TIMESTAMPTZ | — | sí | NULL |
+| `clave_idempotencia` | VARCHAR(100) | — | sí | NULL |
+
+## Reglas del catálogo
+
+> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
+
+| Regla | Tipo | Columnas |
+| --- | :-: | --- |
+| `ck_devolucion_comision_autorizante` | CHECK | `autorizada_por`, `estado` |
+| `ck_devolucion_comision_cuatro_ojos` | CHECK | `autorizada_por`, `solicitada_por` |
+| `uq_devolucion_comision_clave` | UNIQUE | `devengo_id`, `clave_idempotencia` |
 
 ## Claves foráneas salientes
 
 | Columna | Referencia a | Módulo | Opcional | Relación |
 | --- | --- | :-: | :-: | --- |
-| `autorizada_por` | [[usuario]] | ↗ 01 | no | [[devolucion_comision.autorizada_por → usuario]] |
+| `autorizada_por` | [[usuario]] | ↗ 01 | sí | [[devolucion_comision.autorizada_por → usuario]] |
 | `devengo_id` | [[devengo_comision]] | 11 | no | [[devolucion_comision.devengo_id → devengo_comision]] |
 | `reclamo_id` | [[reclamo_cliente]] | ↗ 12 | sí | [[devolucion_comision.reclamo_id → reclamo_cliente]] |
+| `solicitada_por` | [[usuario]] | ↗ 01 | sí | [[devolucion_comision.solicitada_por → usuario]] |
 | `transaccion_id` | [[transaccion_billetera]] | ↗ 10 | sí | [[devolucion_comision.transaccion_id → transaccion_billetera]] |
 
 ## Referenciada por

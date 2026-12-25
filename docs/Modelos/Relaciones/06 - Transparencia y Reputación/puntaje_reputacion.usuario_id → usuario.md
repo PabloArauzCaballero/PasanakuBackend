@@ -25,7 +25,7 @@ cardinalidad: "no declarada en el diagrama"
 | Columna | `usuario_id` — UUID |
 | Cardinalidad | no declarada en el diagrama |
 | Obligatoria | sí |
-| Uno a uno | sí (columna UNIQUE) |
+| Uno a uno | no |
 | Cruza módulos | sí ↗ |
 
 > [!info] Referencia entre módulos

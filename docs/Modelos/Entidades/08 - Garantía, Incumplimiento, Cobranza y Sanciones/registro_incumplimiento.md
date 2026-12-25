@@ -10,7 +10,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 30
 fk_salientes: 9
-fk_entrantes: 11
+fk_entrantes: 10
 append_only: true
 ---
 

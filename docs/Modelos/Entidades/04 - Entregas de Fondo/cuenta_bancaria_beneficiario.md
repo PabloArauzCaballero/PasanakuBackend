@@ -6,9 +6,9 @@ tabla: cuenta_bancaria_beneficiario
 clase: CuentaBancariaBeneficiario
 modulo: "04 — Entregas de Fondo"
 clave_primaria: [id]
-columnas: 16
+columnas: 17
 fk_salientes: 1
-fk_entrantes: 2
+fk_entrantes: 3
 append_only: false
 ---
 
@@ -35,6 +35,7 @@ append_only: false
 | `estado_verificacion` | VARCHAR(15) | — | no | CK |
 | `metodo_verificacion` | VARCHAR(20) | — | sí | NULL |
 | `verificada_en` | TIMESTAMPTZ | — | sí | NULL |
+| `verificacion_ref` | VARCHAR(120) | — | sí | NULL |
 | `bloqueada_hasta` | TIMESTAMPTZ | — | sí | NULL |
 
 ## Reglas del catálogo
@@ -47,6 +48,7 @@ append_only: false
 | `ck_cuenta_bancaria_version_llave` | CHECK | `version_llave` |
 | `ck_cuenta_benef_hash_completo` | CHECK | `hash_numero_cuenta` |
 | `ck_cuenta_benef_verificada` | CHECK | `estado_verificacion`, `verificada_en` |
+| `ck_cuenta_benef_verificada_ref` | CHECK | `estado_verificacion`, `verificacion_ref` |
 | `uq_cuenta_benef_hash` | UNIQUE | `usuario_id`, `hash_numero_cuenta` |
 | `uq_cuenta_benef_principal` | UNIQUE parcial | `usuario_id` |
 
@@ -62,10 +64,11 @@ append_only: false
 | --- | --- | :-: | --- |
 | [[entrega_fondo]] | `cuenta_destino_id` | 04 | [[entrega_fondo.cuenta_destino_id → cuenta_bancaria_beneficiario]] |
 | [[orden_desembolso]] | `cuenta_destino_id` | 04 | [[orden_desembolso.cuenta_destino_id → cuenta_bancaria_beneficiario]] |
+| [[verificacion_cuenta_destino]] | `cuenta_destino_id` | 04 | [[verificacion_cuenta_destino.cuenta_destino_id → cuenta_bancaria_beneficiario]] |
 
 ## Entidades vecinas
 
-[[entrega_fondo]] · [[orden_desembolso]] · [[usuario]]
+[[entrega_fondo]] · [[orden_desembolso]] · [[usuario]] · [[verificacion_cuenta_destino]]
 
 ## Notas del modelo
 

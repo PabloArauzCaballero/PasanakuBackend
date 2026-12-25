@@ -39,6 +39,7 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
+| `ck_limite_operativo_billetera_moneda` | CHECK | `moneda` |
 | `ex_limite_vigencia` | EXCLUDE | `concepto`, `nivel_debida_diligencia`, `ventana`, `vigente_desde`, `vigente_hasta` |
 
 ## Referenciada por

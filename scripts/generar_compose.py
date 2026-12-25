@@ -55,6 +55,8 @@ COMUNES = {
 # de aca. Ahi los pone el almacen de secretos, y el servicio no levanta sin ellos.
 DE_DESARROLLO = {
     "SEGURIDAD_PIMIENTA": "pimienta-local-no-es-la-de-produccion",
+    # PROVISORIO de T2 (integracion): E3 lo exige en publicidad y no lo declaro aca.
+    "PUBLICIDAD_ENTREGA_PEPPER": "pepper-local-de-entrega-no-es-el-de-produccion-0001",
     # nucleo-financiero · pimienta del HMAC del numero de cuenta de un negocio (CU-149, HuellaDeCuenta). Faltaba en todos
     # los compose (brecha B-L2-3): registrar la cuenta respondia 503 y ningun negocio se podia aprobar (E7, C12).
     "SOCIOS_CUENTAS_PIMIENTA": "pimienta-local-de-cuentas-de-socio-no-es-la-de-produccion",
@@ -406,6 +408,7 @@ DE_ENTORNO = {
     "SEGURIDAD_PIMIENTA": "${SEGURIDAD_PIMIENTA}",
     # Vacia = registrar la cuenta de un negocio responde 503 y no escribe (falla cerrado); el resto del servicio arranca.
     "SOCIOS_CUENTAS_PIMIENTA": "${SOCIOS_CUENTAS_PIMIENTA:-}",
+    "PUBLICIDAD_ENTREGA_PEPPER": "${PUBLICIDAD_ENTREGA_PEPPER:-}",
     # Llaves del secreto TOTP (identidad, F1.S3.M2). Se cargan en Coolify desde el almacen de
     # secretos; sin ellas identidad NO arranca (regla 90.3.4). Nunca un valor en el repositorio.
     "MFA_LLAVES": "${MFA_LLAVES}",

@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/08-garantia-incumplimiento-cobranza-y-sanciones
 modulo: "08 — Garantía, Incumplimiento, Cobranza y Sanciones"
-relaciones_fk: 117
+relaciones_fk: 87
 ---
 
 # 08 — Garantía, Incumplimiento, Cobranza y Sanciones · relaciones
 
-Las **117 claves foráneas** que salen de las tablas de este módulo.
+Las **87 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 

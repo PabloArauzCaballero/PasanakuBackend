@@ -9,7 +9,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 14
 fk_salientes: 2
-fk_entrantes: 12
+fk_entrantes: 13
 append_only: false
 ---
 
@@ -71,7 +71,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[actuacion_expediente_kyb]] · [[anunciante]] · [[beneficiario_final_socio]] · [[compra_a_aliado]] · [[documento_socio_comercial]] · [[expediente_kyb_socio]] · [[importacion_catalogo]] · [[paquete_asignado_socio]] · [[publicacion_comercial]] · [[representante_socio_comercial]] · [[resena_compra]] · [[sugerencia_socio]] · [[usuario]]
+[[actuacion_expediente_kyb]] · [[anunciante]] · [[beneficiario_final_socio]] · [[compra_a_aliado]] · [[documento_socio_comercial]] · [[expediente_kyb_socio]] · [[importacion_catalogo]] · [[paquete_asignado_socio]] · [[publicacion_comercial]] · [[representante_socio_comercial]] · [[resena_compra]] · [[sucursal_socio]] · [[sugerencia_socio]] · [[usuario]]
 
 ## Ver también
 

@@ -24,7 +24,7 @@ cardinalidad: "no declarada en el diagrama"
 | Columna | `asiento_reversa_id` — UUID |
 | Cardinalidad | no declarada en el diagrama |
 | Obligatoria | no (admite NULL) |
-| Uno a uno | no |
+| Uno a uno | sí (columna UNIQUE) |
 | Cruza módulos | no |
 
 > [!note] Opcional

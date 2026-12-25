@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/11-tarifas-comisiones-impuestos-y-facturacion
 modulo: "11 — Tarifas, Comisiones, Impuestos y Facturación"
-relaciones_fk: 63
+relaciones_fk: 64
 ---
 
 # 11 — Tarifas, Comisiones, Impuestos y Facturación · relaciones
 
-Las **63 claves foráneas** que salen de las tablas de este módulo.
+Las **64 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -51,9 +51,10 @@ Las **63 claves foráneas** que salen de las tablas de este módulo.
 | [[devengo_comision.participante_id → participante]] | [[participante]] | ↗ 02 | sí |
 | [[devengo_comision.tarifario_id → tarifario]] | [[tarifario]] | — | no |
 | [[devengo_comision.usuario_obligado_id → usuario]] | [[usuario]] | ↗ 01 | no |
-| [[devolucion_comision.autorizada_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[devolucion_comision.autorizada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[devolucion_comision.devengo_id → devengo_comision]] | [[devengo_comision]] | — | no |
 | [[devolucion_comision.reclamo_id → reclamo_cliente]] | [[reclamo_cliente]] | ↗ 12 | sí |
+| [[devolucion_comision.solicitada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[devolucion_comision.transaccion_id → transaccion_billetera]] | [[transaccion_billetera]] | ↗ 10 | sí |
 | [[evento_significativo_sin.registrado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[factura_electronica.datos_facturacion_id → datos_facturacion]] | [[datos_facturacion]] | — | no |

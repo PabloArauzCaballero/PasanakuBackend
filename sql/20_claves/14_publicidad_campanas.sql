@@ -369,6 +369,11 @@ ALTER TABLE publicidad.socio_comercial
   ADD CONSTRAINT fk_socio_comercial_verificado_por
   FOREIGN KEY (verificado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE publicidad.sucursal_socio DROP CONSTRAINT IF EXISTS fk_sucursal_socio_socio_comercial_id;
+ALTER TABLE publicidad.sucursal_socio
+  ADD CONSTRAINT fk_sucursal_socio_socio_comercial_id
+  FOREIGN KEY (socio_comercial_id) REFERENCES publicidad.socio_comercial (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE publicidad.sucursal_usuario_socio DROP CONSTRAINT IF EXISTS fk_sucursal_usuario_socio_otorgado_por;
 ALTER TABLE publicidad.sucursal_usuario_socio
   ADD CONSTRAINT fk_sucursal_usuario_socio_otorgado_por

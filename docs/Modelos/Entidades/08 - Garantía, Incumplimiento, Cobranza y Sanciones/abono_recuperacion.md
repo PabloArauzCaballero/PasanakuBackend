@@ -7,7 +7,7 @@ tabla: abono_recuperacion
 clase: AbonoRecuperacion
 modulo: "08 — Garantía, Incumplimiento, Cobranza y Sanciones"
 clave_primaria: [id]
-columnas: 13
+columnas: 14
 fk_salientes: 5
 fk_entrantes: 0
 append_only: true
@@ -34,6 +34,15 @@ append_only: true
 | `fecha` | TIMESTAMPTZ | IDX | no | IDX |
 | `registrado_por` | UUID | FK | sí | FK, NULL |
 | `revertido_en` | TIMESTAMPTZ | — | sí | NULL |
+| `clave_idempotencia` | VARCHAR(100) | — | sí | NULL |
+
+## Reglas del catálogo
+
+> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
+
+| Regla | Tipo | Columnas |
+| --- | :-: | --- |
+| `uq_abono_recuperacion_clave` | UNIQUE | `deuda_id`, `clave_idempotencia` |
 
 ## Claves foráneas salientes
 

@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/14-publicidad-y-campanas
 modulo: "14 — Publicidad y Campañas"
-relaciones_fk: 71
+relaciones_fk: 79
 ---
 
 # 14 — Publicidad y Campañas · relaciones
 
-Las **71 claves foráneas** que salen de las tablas de este módulo.
+Las **79 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -86,6 +86,7 @@ Las **71 claves foráneas** que salen de las tablas de este módulo.
 | [[segmento_audiencia.creado_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[socio_comercial.representante_legal_id → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[socio_comercial.verificado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[sucursal_socio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
 | [[sucursal_usuario_socio.otorgado_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[sucursal_usuario_socio.representante_socio_comercial_id → representante_socio_comercial]] | [[representante_socio_comercial]] | — | no |
 | [[sucursal_usuario_socio.revocado_por → usuario]] | [[usuario]] | ↗ 01 | sí |

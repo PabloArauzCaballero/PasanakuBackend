@@ -15,14 +15,14 @@ Las **28 tablas** de este módulo. Justificación de negocio en [[10_billetera_c
 | Tabla | Columnas | FK sal. | FK ent. |
 | --- | --: | --: | --: |
 | [[politica_billetera]] | 11 | 1 | 1 |
-| [[cuenta_billetera]] | 17 | 4 | 15 |
+| [[cuenta_billetera]] | 18 | 4 | 15 |
 | [[saldo_diario_billetera]] | 9 | 1 | 0 |
 | [[transaccion_billetera]] | 20 | 5 | 16 |
 | [[movimiento_billetera]] | 10 | 2 | 0 |
-| [[retencion_saldo]] | 12 | 3 | 2 |
+| [[retencion_saldo]] | 14 | 3 | 2 |
 | [[reverso_transaccion]] | 10 | 3 | 1 |
 | [[solicitud_reverso]] | 11 | 4 | 0 |
-| [[instrumento_fondeo]] | 16 | 1 | 2 |
+| [[instrumento_fondeo]] | 17 | 1 | 2 |
 | [[evidencia_mfa_consumida]] | 5 | 1 | 0 |
 | [[orden_recarga]] | 20 | 5 | 0 |
 | [[orden_retiro]] | 21 | 7 | 1 |

@@ -7,7 +7,7 @@ tabla: movimiento_fondo
 clase: MovimientoFondo
 modulo: "08 — Garantía, Incumplimiento, Cobranza y Sanciones"
 clave_primaria: [id]
-columnas: 11
+columnas: 12
 fk_salientes: 3
 fk_entrantes: 2
 append_only: true
@@ -32,6 +32,15 @@ append_only: true
 | `descripcion` | VARCHAR(200) | — | no | — |
 | `fecha` | TIMESTAMPTZ | IDX | no | IDX |
 | `registrado_por` | UUID | FK | sí | FK, NULL |
+| `clave_idempotencia` | VARCHAR(100) | — | sí | NULL |
+
+## Reglas del catálogo
+
+> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
+
+| Regla | Tipo | Columnas |
+| --- | :-: | --- |
+| `uq_movimiento_fondo_clave` | UNIQUE | `fondo_id`, `clave_idempotencia` |
 
 ## Claves foráneas salientes
 

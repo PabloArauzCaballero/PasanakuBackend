@@ -181,13 +181,11 @@ $q$);
 -- 66 → 67 al sellar kyc.foto_expediente (F1.L4.M20).
 -- 67 → 69 al sellar auditoria.despliegue_registrado y auditoria.respaldo_registrado (L6, 2026-12-12).
 -- 69 → 70 al sellar publicidad.actuacion_expediente_kyb (E7, 2026-12-25).
-SELECT CASE WHEN count(*) = 70
-            THEN 'OK    · R-AUD-01 las 70 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 70 tablas selladas' END
 -- 69 → 72 al sellar mensaje_ticket, nota_ticket y evento_ticket (ADR-075, 2026-12-25).
-SELECT CASE WHEN count(*) = 72
-            THEN 'OK    · R-AUD-01 las 72 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 72 tablas selladas' END
+-- T2: 74 con E5, E6 y E7 juntas (69 + 3 + 1 + 1).
+SELECT CASE WHEN count(*) = 74
+            THEN 'OK    · R-AUD-01 las 74 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 74 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'

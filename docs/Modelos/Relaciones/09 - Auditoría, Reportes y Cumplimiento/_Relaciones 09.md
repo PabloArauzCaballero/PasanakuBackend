@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/09-auditoria-reportes-y-cumplimiento
 modulo: "09 — Auditoría, Reportes y Cumplimiento"
-relaciones_fk: 18
+relaciones_fk: 20
 ---
 
 # 09 — Auditoría, Reportes y Cumplimiento · relaciones
 
-Las **18 claves foráneas** que salen de las tablas de este módulo.
+Las **20 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -20,6 +20,8 @@ Las **18 claves foráneas** que salen de las tablas de este módulo.
 | [[ejecucion_reporte.definicion_id → definicion_reporte]] | [[definicion_reporte]] | — | no |
 | [[ejecucion_reporte.grupo_id → grupo]] | [[grupo]] | ↗ 02 | sí |
 | [[ejecucion_reporte.solicitado_por → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[elemento_catalogo_operativo.actualizado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[elemento_catalogo_operativo.catalogo_operativo_id → catalogo_operativo]] | [[catalogo_operativo]] | — | no |
 | [[exportacion_reporte.ejecucion_id → ejecucion_reporte]] | [[ejecucion_reporte]] | — | no |
 | [[ficha_gobierno_tabla.politica_retencion_id → politica_retencion]] | [[politica_retencion]] | — | sí |
 | [[indicador_kpi.definicion_indicador_id → definicion_indicador]] | [[definicion_indicador]] | — | no |
