@@ -1106,6 +1106,203 @@
     }
   },
   {
+    "id": "aportes-listarRecargosPorDevolver",
+    "servicio": "aportes",
+    "metodo": "GET",
+    "ruta": "/pagos/recargos-por-devolver",
+    "operationId": "listarRecargosPorDevolver",
+    "modulo": "aportes",
+    "cu": null,
+    "proposito": "Los recargos por mora que se pagaron y no correspondian",
+    "explicacionNegocio": "A esa persona le aceptaron el descargo o la apelacion por ese atraso, y ya habia pagado el recargo. Del mas viejo al mas nuevo. Para la pagina siguiente, `despuesDe` con el ultimo `pagoId`. Sin nombre, documento ni cuenta de nadie.",
+    "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `listarRecargosPorDevolver`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "pago",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `pago` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarRecargosPorDevolver",
+      "campos": [
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "RecargosPorDevolver",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "despuesDe": "ejemplo-uuid",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Una pagina de recargos por devolver",
+        "siguiente": "Respuesta de la operación"
+      }
+    ],
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "aportes-pedirDevolucionDeRecargo",
+    "servicio": "aportes",
+    "metodo": "POST",
+    "ruta": "/pagos/recargos-por-devolver/{pagoId}/devolucion",
+    "operationId": "pedirDevolucionDeRecargo",
+    "modulo": "aportes",
+    "cu": null,
+    "proposito": "Pedir que se devuelva un recargo que no correspondia",
+    "explicacionNegocio": "Primer acto: no mueve nada. Pide el reembolso por todo lo que falta devolver de ese pago, con motivo DESCARGO_ACEPTADO. Lo ejecuta otra persona con `aprobarReembolso`: la plata vuelve a la billetera de quien pago.",
+    "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `pedirDevolucionDeRecargo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "pago",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pago` al invocar `pedirDevolucionDeRecargo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_pedirDevolucionDeRecargo",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "pagoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro pagoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaReembolso",
+      "campos": [
+        {
+          "nombre": "reembolsoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo reembolsoId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SOLICITADO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "disponibleRestante",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo disponibleRestante de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "pagoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "reembolsoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "SOLICITADO",
+      "disponibleRestante": {
+        "monto": {},
+        "moneda": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Devolucion pedida (o la misma, si la clave se repite)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "aportes-listarPagosSinAplicar",
     "servicio": "aportes",
     "metodo": "GET",

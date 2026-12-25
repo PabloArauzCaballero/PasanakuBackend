@@ -323,7 +323,7 @@ package "Ejecucion del Pago" {
     - id: UUID
     - pagoId: UUID
     - monto: Decimal
-    - motivo: String <<DUPLICADO | ERROR_MONTO | GRUPO_CANCELADO | DISPUTA>>
+    - motivo: String <<DUPLICADO | ERROR_MONTO | GRUPO_CANCELADO | DISPUTA | DESCARGO_ACEPTADO>>
     - estado: String <<SOLICITADO | APROBADO | EJECUTADO | RECHAZADO>>
     - referenciaProveedor: String
     - solicitadoPor: UUID

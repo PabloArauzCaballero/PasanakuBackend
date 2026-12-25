@@ -1,0 +1,60 @@
+{
+  "servicio": "aportes",
+  "operacion": "listarRecargosPorDevolver",
+  "metodo": "get",
+  "ruta": "/pagos/recargos-por-devolver",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "pagoId": "6c818f60-d7d1-4ada-8b50-25ba44533a3a",
+            "recargoId": "08979b52-d2fa-4dce-8a6d-369cdb924920",
+            "grupoId": "48f30d1c-3158-4a22-89ab-573e7a4b673e",
+            "monto": {
+              "monto": "444444.44",
+              "moneda": "BOB"
+            },
+            "pagadoEn": "2026-01-15T10:30:00Z",
+            "sePuedePedir": true,
+            "pedida": {
+              "reembolsoId": "1fd8c516-86bd-4356-8965-4640a696486c",
+              "pedidaPor": "2e42158d-b4e1-4205-8aa3-a788e323c792",
+              "pedidaEn": "2026-01-15T10:30:00Z"
+            }
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "pagoId": "6c818f60-d7d1-4ada-8b50-25ba44533a3a",
+            "recargoId": "08979b52-d2fa-4dce-8a6d-369cdb924920",
+            "grupoId": "48f30d1c-3158-4a22-89ab-573e7a4b673e",
+            "monto": {
+              "monto": "444444.44",
+              "moneda": "BOB"
+            },
+            "pagadoEn": "2026-01-15T10:30:00Z",
+            "sePuedePedir": true,
+            "pedida": {
+              "reembolsoId": "1fd8c516-86bd-4356-8965-4640a696486c",
+              "pedidaPor": "2e42158d-b4e1-4205-8aa3-a788e323c792",
+              "pedidaEn": "2026-01-15T10:30:00Z"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

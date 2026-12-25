@@ -159,6 +159,7 @@ export const ErroresCU25 = {
 | `incumplimiento.presunto` | Notificación con plazo y trabajo de vencimiento del descargo | — |
 | `incumplimiento.confirmado` | Cobertura del fondo, sanción, reputación y cobranza | `INCUMPLIMIENTO_RESOLVER` |
 | `incumplimiento.regularizado` | Cancela sanción y compensa la reputación | — |
+| `garantia.atraso_desestimado` | Al aceptarse el descargo o la apelación de un atraso: `aportes` anula el recargo impago o lo deja en la lista de Tesorería para devolverlo ([[CU-19 Reembolsar un pago y atender una disputa]]) | `INCUMPLIMIENTO_RESOLVER` |
 | — | Trabajo diario que cierra descargos vencidos y prescribe registros | — |
 
 ## Interfaz

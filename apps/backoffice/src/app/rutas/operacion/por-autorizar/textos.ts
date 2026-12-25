@@ -9,6 +9,7 @@ const MOTIVOS: Readonly<Record<string, string>> = {
   ERROR_DE_TARIFA: 'Error de tarifa',
   FALLA_DE_SERVICIO: 'Falla del servicio',
   RECLAMO_PROCEDENTE: 'Reclamo a favor de la persona',
+  DESCARGO_ACEPTADO: 'Recargo de un descargo aceptado',
   DISPUTA: 'Disputa',
   DUPLICADO: 'Pago duplicado',
   ERROR_MONTO: 'Importe equivocado',

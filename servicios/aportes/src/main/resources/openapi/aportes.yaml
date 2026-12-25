@@ -33,6 +33,7 @@
 #   AP-CU19-07  CUOTA_DEVUELTA_AL_CIERRE · vuelve con el reparto al terminar el grupo (R-BIL-51)
 #   AP-CU19-08  MOTIVO_INSUFICIENTE   · el rechazo no explica que paso
 #   AP-CU19-09  TIENE_PARTE           · quien pago la cuota, o es su titular, no decide su reembolso (R-BIL-57)
+#   AP-CU25-18  SIN_RECARGO_POR_DEVOLVER · ese pago no es de un recargo que haya que devolver
 #   AP-CU19-20  CANAL_SIN_REEMBOLSO   · el pago no salio de la billetera: no se pide ni se aprueba su reembolso
 #
 # CU-99 · Dar de alta un proveedor de pago y enrutar el cobro
@@ -80,10 +81,13 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 4.7.0
+  version: 4.10.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    4.10.0 (2026-12-25) · RECARGO DE UN DESCARGO ACEPTADO (CU-25, CU-19), aditivo: `listarRecargosPorDevolver` y
+    `pedirDevolucionDeRecargo`; `listarReembolsosPendientes` suma el motivo DESCARGO_ACEPTADO. Consumidor: backoffice.
 
     4.2.0 (2026-12-25) · NINGUN PAGO CONFIRMADO SE PIERDE (CU-173), aditivo. Una orden vencida se acredita igual si la cuota se
     sigue debiendo. Lo que no se puede acreditar queda registrado con su asiento: el webhook responde `SIN_APLICAR` en vez de
@@ -380,6 +384,49 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaProveedor' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /pagos/recargos-por-devolver:
+    get:
+      operationId: listarRecargosPorDevolver        # CU-19 · CU-25
+      summary: Los recargos por mora que se pagaron y no correspondian
+      description: >-
+        A esa persona le aceptaron el descargo o la apelacion por ese atraso, y ya habia pagado el recargo. Del mas viejo al mas
+        nuevo. Para la pagina siguiente, `despuesDe` con el ultimo `pagoId`. Sin nombre, documento ni cuenta de nadie.
+      parameters:
+        - name: despuesDe
+          in: query
+          schema: { type: string, format: uuid }
+        - name: limite
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      responses:
+        '200':
+          description: Una pagina de recargos por devolver
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecargosPorDevolver' }
+
+  /pagos/recargos-por-devolver/{pagoId}/devolucion:
+    post:
+      operationId: pedirDevolucionDeRecargo         # CU-19 · CU-25
+      summary: Pedir que se devuelva un recargo que no correspondia
+      description: >-
+        Primer acto: no mueve nada. Pide el reembolso por todo lo que falta devolver de ese pago, con motivo DESCARGO_ACEPTADO. Lo
+        ejecuta otra persona con `aprobarReembolso`: la plata vuelve a la billetera de quien pago.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: pagoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Devolucion pedida (o la misma, si la clave se repite)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaReembolso' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU19-02 (ya se pidio) · AP-CU19-20 (no se pago con saldo) · AP-CU25-18
 
   /pagos/sin-aplicar:
     get:
@@ -1567,7 +1614,7 @@ components:
       properties:
         reembolsoId: { type: string, format: uuid }
         pagoId: { type: string, format: uuid }
-        motivo: { type: string, enum: [DISPUTA, DUPLICADO, ERROR_MONTO, GRUPO_CANCELADO] }
+        motivo: { type: string, enum: [DESCARGO_ACEPTADO, DISPUTA, DUPLICADO, ERROR_MONTO, GRUPO_CANCELADO] }
         solicitadoPor: { type: string, format: uuid }
         solicitadoEn: { type: string, format: date-time }
         monto: { type: string, pattern: '^\d+\.\d{2}$', description: En la moneda de `moneda`, como los demas importes }
@@ -1586,7 +1633,7 @@ components:
         monto:  { $ref: '#/components/schemas/Importe' }
         motivo:
           type: string
-          # Los cuatro que admite ck_reembolso_motivo. El CU-19 nombra otros tres que
+          # DESCARGO_ACEPTADO no se ofrece aca: lo pone el servidor en `pedirDevolucionDeRecargo`. El CU-19 nombra otros tres que
           # la DDL no acepta: el desvio esta en docs/planes/informes/carril-3A.md.
           enum: [DISPUTA, DUPLICADO, ERROR_MONTO, GRUPO_CANCELADO]
     SalidaReembolso:
@@ -1725,6 +1772,36 @@ components:
           type: string
           enum: [REINTENTABLE, EN_VERIFICACION]
         puedeConsultarEstado: { type: boolean }
+    RecargosPorDevolver:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/RecargoPorDevolver' }
+    RecargoPorDevolver:
+      type: object
+      additionalProperties: false
+      required: [pagoId, recargoId, grupoId, monto, pagadoEn, sePuedePedir]
+      properties:
+        pagoId:    { type: string, format: uuid }
+        recargoId: { type: string, format: uuid }
+        grupoId:   { type: string, format: uuid }
+        monto:     { $ref: '#/components/schemas/Dinero' }
+        pagadoEn:  { type: string, format: date-time }
+        sePuedePedir: { type: boolean, description: Falso si no se pago con saldo de la billetera (AP-CU19-20) }
+        pedida:    { $ref: '#/components/schemas/DevolucionPedida' }
+    DevolucionPedida:
+      type: object
+      description: Ya se pidio y espera a la segunda persona. Ausente si todavia no se pidio.
+      additionalProperties: false
+      required: [reembolsoId, pedidaPor, pedidaEn]
+      properties:
+        reembolsoId: { type: string, format: uuid }
+        pedidaPor:   { type: string, format: uuid }
+        pedidaEn:    { type: string, format: date-time }
     PagosSinAplicar:
       type: object
       additionalProperties: false
