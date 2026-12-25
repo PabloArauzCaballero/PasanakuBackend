@@ -53,18 +53,26 @@ public final class EventoPrevio {
                 MAXIMO,
                 Duration.ofMillis(200),
                 esquema + " no consumio lo publicado antes de encenderse",
-                () -> contar("SELECT count(*) FROM " + esquema + ".evento_consumido WHERE id_evento = ?", id) == 1);
+                () -> contarEn(esquema, "SELECT count(*) FROM evento_consumido WHERE id_evento = ?", id) == 1);
     }
 
     public static int contar(String sql, Object... parametros) {
-        try (Connection c = BaseDePrueba.conexion();
-                PreparedStatement s = c.prepareStatement(sql)) {
-            for (int i = 0; i < parametros.length; i++) {
-                s.setObject(i + 1, parametros[i]);
+        return contarEn(null, sql, parametros);
+    }
+
+    private static int contarEn(String esquema, String sql, Object... parametros) {
+        try (Connection c = BaseDePrueba.conexion()) {
+            if (esquema != null) {
+                c.setSchema(esquema);
             }
-            try (ResultSet r = s.executeQuery()) {
-                r.next();
-                return r.getInt(1);
+            try (PreparedStatement s = c.prepareStatement(sql)) {
+                for (int i = 0; i < parametros.length; i++) {
+                    s.setObject(i + 1, parametros[i]);
+                }
+                try (ResultSet r = s.executeQuery()) {
+                    r.next();
+                    return r.getInt(1);
+                }
             }
         } catch (SQLException e) {
             throw new IllegalStateException(e);
