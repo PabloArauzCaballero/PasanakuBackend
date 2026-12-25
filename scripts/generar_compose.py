@@ -1139,6 +1139,12 @@ def recursos_de(servicio):
     return f"{int(cpu.group(1)) / 1000:.3f}".rstrip("0").rstrip("."), f"{memoria.group(1)}m"
 
 
+def tope_de_java(servicio):
+    """El porcentaje de la memoria que puede tomar Java, si el descriptor lo baja. JDK_JAVA_OPTIONS gana sobre el de la imagen."""
+    hallado = re.search(r"^  java_porcentaje:\s*(\d+)(?:\s+#.*)?\s*$", (SERVICIOS / servicio / "descriptor.yml").read_text(encoding="utf-8"), re.M)
+    return f"-XX:MaxRAMPercentage={hallado.group(1)}" if hallado else None
+
+
 # Arranque en OLAS de a cuatro, no los catorce a la vez. Arrancar una JVM de Spring es
 # CPU pura durante un par de minutos, y catorce juntas llevaron la carga de la máquina a
 # 73 —una máquina que además sostiene otro proyecto—. En olas, cada una espera a que la
@@ -1262,6 +1268,8 @@ def main():
             # de producción y sus pools siguen definidos por descriptor.yml/Kubernetes.
             lineas.append("      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: \"5\"")
             lineas.append("      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: \"0\"")
+            if tope_de_java(servicio):
+                lineas.append(f"      JDK_JAVA_OPTIONS: \"{tope_de_java(servicio)}\"")
             cpus, memoria = recursos_de(servicio)
             bloques.append(BLOQUE_DESPLEGADO.format(
                 nombre=servicio, ambiente="\n".join(lineas), dependencias=dependencias_de(servicio, servicios),
