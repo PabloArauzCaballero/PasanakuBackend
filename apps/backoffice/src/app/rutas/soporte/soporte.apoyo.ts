@@ -2,6 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing'
 import { configurar as base, GW } from '../publicidad/publicidad.apoyo'
 import { FABRICA_DE_SOCKET, PROGRAMADOR, type SocketMinimo } from './dominio/avisos-de-soporte'
 import type { Evento, Mensaje, Nota, Ticket } from './dominio/cu161-tickets'
+import type { Respuesta } from './dominio/respuestas'
 
 /** Datos SINTÉTICOS con la forma exacta de `conversaciones.yaml` 0.2.0. El backend es un doble declarado (regla 65). */
 export const ID = '00000000-0000-4000-8000-0000000000a1'
@@ -20,6 +21,8 @@ export const mio = (p: Partial<Record<keyof Ticket, unknown>> = {}) => ticket({ 
 export const mensaje = (secuencia: number, lado: 'PERSONA' | 'SOPORTE', texto: string): Mensaje =>
   ({ mensajeId: `m-${secuencia}`, ticketId: ID, secuencia, lado, esMio: lado === 'SOPORTE', texto, enviadoEn: '2026-12-21T13:00:00Z' }) as Mensaje
 export const nota = (texto: string): Nota => ({ notaId: `n-${texto}`, texto, autor: BETO, esMia: false, creadaEn: '2026-12-21T14:00:00Z' }) as Nota
+export const respuesta = (p: Partial<Record<keyof Respuesta, unknown>> = {}): Respuesta =>
+  ({ respuestaId: '00000000-0000-4000-8000-0000000000c1', titulo: 'Pago demorado', texto: 'Tu pago tarda hasta un día hábil.', categoria: 'PAGOS', version: 3, actualizadaPor: BETO, actualizadaEn: '2026-12-20T13:00:00Z', ...p }) as Respuesta
 export const evento = (version: number, p: Record<string, unknown>): Evento => ({ version, tipo: 'ABIERTO', porLaPersona: true, ocurridoEn: '2026-12-21T13:00:00Z', ...p }) as Evento
 
 export class SocketDePrueba implements SocketMinimo {

@@ -39,12 +39,16 @@
           <ap-hilo-del-ticket [mensajes]="ficha.mensajes()" [hayAnteriores]="ficha.hayAnteriores()" [cargandoAnteriores]="ocupado() === 'anteriores'" (anteriores)="hacer('anteriores', ficha.anteriores)" (verFoto)="verFoto($event)" />
           <div class="responder">
             @if (impedimento()) { <p class="suave">{{ impedimento() }}</p> }
-            @else { <ap-redactor-de-soporte [etiqueta]="t.responder" [ayuda]="t.ayudaResponder" [textoDelBoton]="t.enviar" falta="Escribí tu respuesta." [maximo]="maximo" [enviar]="responder" /> }
+            @else {
+              <ap-elegir-respuesta [tema]="k.categoria" (elegido)="usarRespuesta($event)" />
+              <ap-redactor-de-soporte [(texto)]="borrador" [etiqueta]="t.responder" [ayuda]="t.ayudaResponder" [textoDelBoton]="t.enviar" falta="Escribí tu respuesta." [maximo]="maximo" [enviar]="responder" />
+            }
           </div>
         </ap-tarjeta>
       </div>
       <div class="columna">
         @if (k.reclamoDeEntrega; as r) { <ap-reclamo-de-entrega [reclamo]="r" [esMio]="k.asignadoAMi" [ahora]="ahora()" (decidir)="abrir($event)" /> }
+        @if (k.encuesta; as e) { <ap-encuesta-del-ticket [encuesta]="e" /> }
         <ap-tarjeta titulo="Datos del ticket">
           <dl>
             <div><dt>Código</dt><dd><ap-codigo-copiable [valor]="k.codigo" nombre="código del ticket" /></dd></div>

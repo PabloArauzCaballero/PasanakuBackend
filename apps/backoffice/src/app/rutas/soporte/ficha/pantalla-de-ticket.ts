@@ -18,6 +18,8 @@ import { fichaDeTicket } from '../dominio/ficha'
 import { TEXTO_MAXIMO, traducir, type Prioridad } from '../dominio/cu161-tickets'
 import { CATEGORIAS, ESTADOS, PRIORIDADES, REFERENCIAS, textosDeSoporte } from '../textos'
 import { DialogoDeActo, type Acto, type DatosDelActo } from './dialogo-de-acto'
+import { ElegirRespuesta } from './elegir-respuesta'
+import { EncuestaDelTicket } from './encuesta-del-ticket'
 import { HiloDelTicket } from './hilo-del-ticket'
 import { PanelInterno } from './panel-interno'
 import { ReclamoDeEntrega } from './reclamo-de-entrega'
@@ -32,7 +34,7 @@ const MINUTO = 60_000
 @Component({
   selector: 'ap-pantalla-de-ticket',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, CodigoCopiable, DialogoDeActo, Esqueleto, EstadoDeError, Fecha, HiloDelTicket, PanelInterno, ReclamoDeEntrega, Redactor, RouterLink, Tarjeta, Vencimiento],
+  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, CodigoCopiable, DialogoDeActo, ElegirRespuesta, EncuestaDelTicket, Esqueleto, EstadoDeError, Fecha, HiloDelTicket, PanelInterno, ReclamoDeEntrega, Redactor, RouterLink, Tarjeta, Vencimiento],
   providers: [AvisosDeSoporte],
   templateUrl: './pantalla-de-ticket.html',
   styleUrl: './pantalla-de-ticket.css',
@@ -71,6 +73,8 @@ export class PantallaDeTicket {
   })
   /** Lo último lo dijo la persona: ponerla a esperar exige contestarle (el servidor lo vuelve a exigir). */
   protected readonly debeRespuesta = computed(() => this.ficha.mensajes().at(-1)?.lado !== 'SOPORTE')
+  /** Lo que se está escribiendo. Una respuesta guardada se suma: nunca pisa lo escrito ni se envía sola. */
+  protected readonly borrador = signal('')
   protected readonly responder = (texto: string, idCliente: string) => this.ficha.responder(texto, idCliente)
   protected readonly anotar = (texto: string, idCliente: string) => this.ficha.anotar(texto, idCliente)
   protected readonly ejecutar = (acto: Acto, d: DatosDelActo): Promise<unknown> => {
@@ -106,6 +110,13 @@ export class PantallaDeTicket {
   }
 
   protected readonly retomar = () => this.ficha.cambiarEstado('EN_ATENCION')
+
+  protected usarRespuesta(texto: string): void {
+    const junto = [this.borrador().trim(), texto].filter(Boolean).join('\n\n')
+    const entra = junto.length <= TEXTO_MAXIMO
+    this.fallo.set(entra ? null : textosDeSoporte.respuestas.noEntra)
+    if (entra) this.borrador.set(junto)
+  }
 
   protected abrir(acto: Acto): void {
     this.fallo.set(null)

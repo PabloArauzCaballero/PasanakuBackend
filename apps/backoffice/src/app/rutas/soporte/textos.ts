@@ -1,5 +1,6 @@
 import type { Tono } from '@aportaya/ui/tono/tono'
 import type { Categoria, Estado, Evento, Prioridad, Reclamo, Resolucion } from './dominio/cu161-tickets'
+import { textosDeRespuestas } from './respuestas/textos'
 
 /** Los textos de Soporte (CU-161). Ninguno nombra a la persona: el ticket se identifica por su código. */
 export const ESTADOS: Readonly<Record<Estado, { texto: string; tono: Tono }>> = {
@@ -92,6 +93,12 @@ export const textosDeSoporte = {
     guardar: 'Guardar nombre',
     cambiar: 'Cambiar nombre',
     falta: 'Escribí al menos 2 letras.',
+  },
+  respuestas: textosDeRespuestas,
+  encuesta: {
+    titulo: 'Cómo la atendimos',
+    etiqueta: 'Calificación de la persona',
+    deCinco: (n: number) => `${n} de 5`,
   },
   ficha: {
     volver: 'Volver a la bandeja',

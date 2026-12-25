@@ -1,0 +1,178 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "calificarMiTicket",
+  "metodo": "put",
+  "ruta": "/conversaciones/soporte/tickets/{ticketId}/encuesta",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "ticketId": "857bc2d8-4b76-4cb4-8e0d-4e6cd0f24f8c",
+        "codigo": "codigo",
+        "categoria": "ACCESO",
+        "asunto": "asunto",
+        "estado": "ABIERTO",
+        "referencia": {
+          "tipo": "MOVIMIENTO",
+          "id": "25d89bec-0b6d-4c26-8eb5-47ca31467812"
+        },
+        "ultimaSecuencia": 0,
+        "noLeidos": 0,
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "ultimoMovimientoEn": "2026-01-15T10:30:00Z",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "cerradoEn": "2026-01-15T10:30:00Z",
+        "reclamoDeEntrega": {
+          "reclamoId": "c4821529-cd58-4fef-89da-eac691db1518",
+          "socioId": "ab0a2607-929c-48c9-8996-3ece3da63ed0",
+          "motivo": "motivo",
+          "monto": "444444.44",
+          "moneda": "MMM",
+          "estado": "ESPERANDO_CLIENTE",
+          "venceRespuestaEn": "2026-01-15T10:30:00Z",
+          "respondidoEn": "2026-01-15T10:30:00Z",
+          "resolucion": "NEGOCIO",
+          "terminadoEn": "2026-01-15T10:30:00Z"
+        },
+        "encuesta": {
+          "puntaje": 1,
+          "comentario": "comentario",
+          "creadaEn": "2026-01-15T10:30:00Z"
+        },
+        "sePuedeCalificar": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "ticketId": "857bc2d8-4b76-4cb4-8e0d-4e6cd0f24f8c",
+        "codigo": "codigo",
+        "categoria": "ACCESO",
+        "asunto": "asunto",
+        "estado": "ABIERTO",
+        "referencia": {
+          "tipo": "MOVIMIENTO",
+          "id": "25d89bec-0b6d-4c26-8eb5-47ca31467812"
+        },
+        "ultimaSecuencia": 0,
+        "noLeidos": 0,
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "ultimoMovimientoEn": "2026-01-15T10:30:00Z",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "cerradoEn": "2026-01-15T10:30:00Z",
+        "reclamoDeEntrega": {
+          "reclamoId": "c4821529-cd58-4fef-89da-eac691db1518",
+          "socioId": "ab0a2607-929c-48c9-8996-3ece3da63ed0",
+          "motivo": "motivo",
+          "monto": "0.00",
+          "moneda": "AAA",
+          "estado": "ESPERANDO_CLIENTE",
+          "venceRespuestaEn": "2026-01-15T10:30:00Z",
+          "respondidoEn": "2026-01-15T10:30:00Z",
+          "resolucion": "NEGOCIO",
+          "terminadoEn": "2026-01-15T10:30:00Z"
+        },
+        "encuesta": {
+          "puntaje": 1,
+          "comentario": "comentario",
+          "creadaEn": "2026-01-15T10:30:00Z"
+        },
+        "sePuedeCalificar": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "ticketId": "857bc2d8-4b76-4cb4-8e0d-4e6cd0f24f8c",
+        "codigo": "codigo",
+        "categoria": "ACCESO",
+        "asunto": "asunto",
+        "estado": "ABIERTO",
+        "referencia": {
+          "tipo": "MOVIMIENTO",
+          "id": "25d89bec-0b6d-4c26-8eb5-47ca31467812"
+        },
+        "ultimaSecuencia": 0,
+        "noLeidos": 0,
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "ultimoMovimientoEn": "2026-01-15T10:30:00Z",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "cerradoEn": "2026-01-15T10:30:00Z",
+        "reclamoDeEntrega": {
+          "reclamoId": "c4821529-cd58-4fef-89da-eac691db1518",
+          "socioId": "ab0a2607-929c-48c9-8996-3ece3da63ed0",
+          "motivo": "motivo",
+          "monto": "444444.44",
+          "moneda": "MMM",
+          "estado": "ESPERANDO_CLIENTE",
+          "venceRespuestaEn": "2026-01-15T10:30:00Z",
+          "respondidoEn": "2026-01-15T10:30:00Z",
+          "resolucion": "NEGOCIO",
+          "terminadoEn": "2026-01-15T10:30:00Z"
+        },
+        "encuesta": {
+          "puntaje": 1,
+          "comentario": "comentario",
+          "creadaEn": "2026-01-15T10:30:00Z"
+        },
+        "sePuedeCalificar": true
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "ticketId": "857bc2d8-4b76-4cb4-8e0d-4e6cd0f24f8c",
+        "codigo": "codigo",
+        "categoria": "ACCESO",
+        "asunto": "asunto",
+        "estado": "ABIERTO",
+        "referencia": {
+          "tipo": "MOVIMIENTO",
+          "id": "25d89bec-0b6d-4c26-8eb5-47ca31467812"
+        },
+        "ultimaSecuencia": 0,
+        "noLeidos": 0,
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "ultimoMovimientoEn": "2026-01-15T10:30:00Z",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "cerradoEn": "2026-01-15T10:30:00Z",
+        "reclamoDeEntrega": {
+          "reclamoId": "c4821529-cd58-4fef-89da-eac691db1518",
+          "socioId": "ab0a2607-929c-48c9-8996-3ece3da63ed0",
+          "motivo": "motivo",
+          "monto": "444444.44",
+          "moneda": "MMM",
+          "estado": "ESPERANDO_CLIENTE",
+          "venceRespuestaEn": "2026-01-15T10:30:00Z",
+          "respondidoEn": "2026-01-15T10:30:00Z",
+          "resolucion": "NEGOCIO",
+          "terminadoEn": "2026-01-15T10:30:00Z"
+        },
+        "encuesta": {
+          "puntaje": 1,
+          "comentario": "comentario",
+          "creadaEn": "2026-01-15T10:30:00Z"
+        },
+        "sePuedeCalificar": true
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU160-09",
+        "mensaje": "La operación fue rechazada por la regla AP-CU160-09.",
+        "detalle": {},
+        "trazaId": "traza-calificarMiTicket-rechazo"
+      }
+    }
+  }
+}

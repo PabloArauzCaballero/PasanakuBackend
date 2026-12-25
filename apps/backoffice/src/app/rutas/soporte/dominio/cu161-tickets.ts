@@ -1,5 +1,6 @@
 import type { AdjuntoDeTicket } from 'clientes/angular/conversaciones/model/adjuntoDeTicket'
 import type { CategoriaDeTicket } from 'clientes/angular/conversaciones/model/categoriaDeTicket'
+import type { EncuestaDeTicket } from 'clientes/angular/conversaciones/model/encuestaDeTicket'
 import type { EstadoDeTicket } from 'clientes/angular/conversaciones/model/estadoDeTicket'
 import type { EventoDeTicket } from 'clientes/angular/conversaciones/model/eventoDeTicket'
 import type { MensajeDeTicket } from 'clientes/angular/conversaciones/model/mensajeDeTicket'
@@ -18,6 +19,7 @@ export type Evento = EventoDeTicket
 export type Operador = OperadorDeSoporte
 export type Adjunto = AdjuntoDeTicket
 export type Reclamo = ReclamoDeEntrega
+export type Encuesta = EncuestaDeTicket
 export type Resolucion = 'NEGOCIO' | 'CLIENTE'
 export type Estado = `${EstadoDeTicket}`
 export type Prioridad = `${PrioridadDeTicket}`
@@ -42,6 +44,9 @@ const ERRORES: Readonly<Record<string, string>> = {
   'AP-CU161-02': 'Este ticket ya no está a tu nombre. Actualizamos la ficha.',
   'AP-CU161-03': 'El ticket cambió de estado y ya no admite esa acción. Actualizamos la ficha.',
   'AP-CU161-04': 'Esa persona no está disponible para este ticket. Elegí a otra.',
+  'AP-CU161-05': 'Ya hay una respuesta guardada con ese título. Usá otro.',
+  'AP-CU161-06': 'Otra persona cambió o archivó esta respuesta mientras la editabas. Copiá lo tuyo, cerrá y volvé a abrirla.',
+  'AP-CU161-07': 'Ya no entran más respuestas guardadas. Archivá las que no se usen.',
   'AP-CU162-01': 'El cliente todavía está a tiempo de contestar. Esperá su respuesta o que se cumpla su plazo.',
   'AP-CU162-02': 'Este reclamo ya terminó. Actualizamos la ficha.',
   'AP-CU162-03': 'Sos parte de ese negocio: este reclamo lo tiene que resolver otra persona. Reasignalo.',
