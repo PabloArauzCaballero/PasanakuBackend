@@ -51,7 +51,6 @@ Reversa: la factura no se edita ni se borra. Redondeo: una vez, sobre el total; 
 - El plan se escribió después de los primeros cambios, no antes (regla 20).
 - Las reglas se numeraron 43 a 45, después 44 a 46, y quedaron 50 a 52, el rango asignado.
 - Las pruebas de CU-114 consumían en el mes vigente y adelantaban el reloj: ahora consumen en un mes terminado.
-
 - Se cambió la política de fila de `impresion_anuncio` y `clic_anuncio`: la misma condición, evaluada una vez por consulta y no
   una por fila. La lista tardaba 12 s con un año de datos. Prueba: `CU113CU114RolRealTest.soloElSistemaVeLasVistas`.
 
@@ -60,7 +59,8 @@ Reversa: la factura no se edita ni se borra. Redondeo: una vez, sobre el total; 
   el consumo por mes.
 - Si ERP muere de golpe, Kafka espera unos 45 s antes de darle el tema al proceso nuevo. La cuenta se abre después; no se pierde.
 - Que la cuenta por cobrar sea del mismo anunciante no se compara: publicidad y erp no comparten su identidad.
-- Las cuentas viejas que no coinciden con su factura no se listan solas; la consulta está en la evidencia.
+- El control diario avisa lo facturado de menos o de más, también lo viejo. No lista las cuentas por cobrar viejas que no
+  coinciden con su factura: se cuentan con [esta consulta](./evidencia/contar-datos-viejos.sql), de sólo lectura.
 - `presupuesto_consumido` guarda dos decimales y los costos, cuatro. El control lo tolera, pero una vista de menos de medio
   centavo no descuenta presupuesto. Es de CU-113 (E8).
 
