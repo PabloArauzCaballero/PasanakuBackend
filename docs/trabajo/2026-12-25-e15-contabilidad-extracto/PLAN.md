@@ -74,12 +74,21 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Comparar las cuatro cifras por día | Un faltante provocado aparece; un día sano, nada | `integrationTest --tests '*ControlDiario*'` | TODO |
-| H3.S1.M2 | Métrica y alarma, pactadas con E6 | La alarma salta con el faltante | `promtool test rules` | TODO |
-| H3.S1.M3 | Caso para Contabilidad | Un caso por hallazgo, sin duplicar | `integrationTest --tests '*CasoContable*'` | TODO |
+| H3.S1.M1 | `-h17` · Comparar el libro con las billeteras por masa, cada billetera con sus movimientos y la custodia con el banco (R-CTB-25) | Un faltante provocado aparece; un día sano, nada; sin conciliación, «sin dato» y nunca «igual» | `integrationTest --tests '*CU230Control*'` | EN CURSO |
+| H3.S1.M2 | ALR-47 (descuadre) y ALR-48 (no corrió), pactadas con E6 | La alarma salta con el faltante y si el control no corre | prueba de la función con `rol_alarmas` y evaluador de E6 | TODO |
+| H3.S1.M3 | Caso para Contabilidad: lo cierra otra persona distinta de quien lo explica (R-CTB-26) | Un caso por hallazgo, sin duplicar; la misma persona no cierra; con la diferencia en pie no se cierra | `integrationTest --tests '*CU230Caso*'` | TODO |
+| H3.S1.M7 | Endpoints del control y de los casos | Matriz negativa: sin token, sin permiso, misma persona | `webTest --tests '*ControlContable*'` | TODO |
+| H3.S1.M8 | Pantalla del backoffice | Cuatro estados, tres anchos, dos temas | `yarn test:front` y capturas miradas | TODO |
+| H3.S1.M9 | Notas de crédito de publicidad sin asentar: visibles, con cantidad y antigüedad, y frenan el cierre de su mes (después de la 121) | Una nota en espera impide cerrar su mes y no otro | `integrationTest --tests '*NotaDeCredito*'` | TODO |
 | H3.S1.M4 | Condición 68: el saldo contable avanza por línea y un control lo compara con el mayor | Asientos cruzados sin traba; una diferencia frena el cierre; el rol del servicio no escribe el saldo | `integrationTest --tests '*ControlDeSaldos*' --tests '*CarreraDeCuentas*'` | HECHO |
 | H3.S1.M5 | Cobertura y desembolso en oyentes separados, si se reproduce la espera que vio E6 | Una entrega adelantada no impide leer su cobertura | prueba con Kafka real | HECHO |
 | H3.S1.M6 | `tarifas`: el aviso de precio nuevo no consta como hecho hasta que el envío conste (con E12) | Sin envío, el aviso figura pendiente | `:servicios:tarifas:integrationTest` | A MEDIAS |
+
+### H3.S0 — Diseño (rama `-h17`, sobre #1123)
+- No repite lo que ya mira otra alarma: ALR-27 (saldo guardado contra el mayor), ALR-33/34 (libro contra libro) y ALR-01 (banco contra lo emitido).
+- Masas: 2.1.01 = USUARIO + CUSTODIA_INVERSION; 2.1.02 = GRUPO; 2.1.03 − 1.2.02 = FONDO_GARANTIA + FONDO_GRUPO; 2.1.04 = SUSPENSO_NO_IDENTIFICADO; 2.3.02 = SOCIO_COMERCIAL + OBLIGACION_ALIADOS. Provisorio, a confirmar con Contabilidad.
+- El asiento de algunos hechos llega por mensaje, después del movimiento. Por eso corre dos veces por noche y abre caso solo si la diferencia sigue en la segunda.
+- No corrige nada. El caso se explica, y lo cierra otra persona cuando el control ya da igual.
 
 ## H4 — Extracto como el de un banco
 **CA:** Dada una persona con movimientos, cuando descarga su extracto, entonces ve saldo inicial, cada movimiento con saldo corrido, totales y saldo final, que cierra al centavo con su saldo.

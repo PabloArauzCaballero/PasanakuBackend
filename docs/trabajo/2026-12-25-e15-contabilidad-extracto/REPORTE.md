@@ -1,4 +1,4 @@
-> **AVANCE: 23 / 43 — 53,5 %.**
+> **AVANCE: 23 / 46 — 50,0 %.**
 
 # Reporte — Contabilidad automática completa y extracto bancario (E15)
 
