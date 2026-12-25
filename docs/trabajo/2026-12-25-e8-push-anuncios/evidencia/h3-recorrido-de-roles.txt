@@ -69,3 +69,57 @@ ok  201 (se espera 201) · OPERADOR_PUBLICIDAD · da de alta al anunciante
   1 passed (45.6s)
 ok  200 (se espera 200) · PARTICIPANTE · la persona ve el anuncio en Inicio
 malas: 0
+
+--- Con MARKETING y MARKETING_MANAGER (semilla de E13, 6fa88d77b, todavía sin revisar), sobre una base nueva ---
+permisos de publicidad leidos de la base: {'OPERADOR_PUBLICIDAD': ['PUBLICIDAD_ANUNCIANTES', 'PUSH_CAMPANA_GESTIONAR', 'PUBLICIDAD_LIQUIDAR'], 'MARKETING': ['PUBLICIDAD_ADMINISTRAR'], 'MODERADOR_CONTENIDO': ['PUBLICIDAD_MODERAR'], 'MARKETING_MANAGER': ['PUBLICIDAD_APROBAR_CAMPANA']}
+ok  201 (se espera 201) · OPERADOR_PUBLICIDAD · da de alta al anunciante
+ok  200 (se espera 200) · MARKETING · lee /publicidad/anunciantes
+ok  200 (se espera 200) · MARKETING · lee /anuncios/lugares
+ok  200 (se espera 200) · MARKETING · lee /anuncios/publicos
+ok  200 (se espera 200) · MARKETING · lee /anuncios/imagenes
+ok  200 (se espera 200) · MARKETING · lee /publicidad/campanas
+ok  200 (se espera 200) · MARKETING · lee /anuncios/campanas
+ok  201 (se espera 201) · MARKETING · sube la imagen
+ok  403 (se espera 403) · MARKETING · no puede aprobar su imagen
+ok  200 (se espera 200) · MODERADOR_CONTENIDO · mira la cola de imagenes
+ok  201 (se espera 201) · MODERADOR_CONTENIDO · aprueba la imagen
+ok  403 (se espera 403) · MARKETING_MANAGER · no puede crear
+ok  201 (se espera 201) · MARKETING · crea la campana y la manda a aprobar
+   estado: EN_REVISION
+ok  204 · PARTICIPANTE · todavia no ve ESTE anuncio
+ok  403 (se espera 403) · MARKETING · no puede aprobarla
+ok  422 (se espera 422) · MARKETING_MANAGER · la misma persona, con el otro rol, tampoco aprueba lo suyo
+ok  200 (se espera 200) · MARKETING_MANAGER · ve la lista por aprobar
+   esta en la lista: True
+ok  200 (se espera 200) · MARKETING_MANAGER · ve la ficha
+ok  200 (se espera 200) · MARKETING_MANAGER · ve la imagen
+ok  200 (se espera 200) · MARKETING_MANAGER · aprueba
+ok  200 (se espera 200) · MARKETING · ve la ficha
+   estado: ACTIVA
+ok  200 (se espera 200) · PARTICIPANTE · la persona ve el anuncio en Inicio
+ok  200 (se espera 200) · PARTICIPANTE · la imagen se descarga
+ok  401 (se espera 401) · nadie · sin sesion no se lee
+malas: 0
+
+Y por pantalla, con los mismos roles:
+    200 GET /publicidad/campanas · MARKETING 
+    200 GET /publicidad/anunciantes · MARKETING 
+    200 GET /anuncios/publicos · MARKETING 
+    200 GET /anuncios/lugares · MARKETING 
+    200 GET /anuncios/imagenes · MARKETING 
+    201 POST /anuncios/imagenes · MARKETING 
+    200 GET /publicidad/piezas-creativas · MODERADOR_CONTENIDO 
+    200 GET /anuncios/imagenes/36aea4e4-bfae-3bd1-8263-7e31b3c8124d/contenido · MODERADOR_CONTENIDO 
+    201 POST /publicidad/piezas-creativas/36aea4e4-bfae-3bd1-8263-7e31b3c8124d/revision · MODERADOR_CONTENIDO 
+    200 GET /anuncios/lugares · MARKETING 
+    200 GET /anuncios/publicos · MARKETING 
+    200 GET /publicidad/anunciantes · MARKETING 
+    200 GET /anuncios/imagenes · MARKETING 
+    201 POST /anuncios/campanas · MARKETING 
+    200 GET /anuncios/campanas/f3837dec-a8d0-3063-8616-871d56e71fa7 · MARKETING 
+    200 GET /anuncios/campanas · MARKETING_MANAGER 
+    200 GET /anuncios/campanas/f3837dec-a8d0-3063-8616-871d56e71fa7 · MARKETING_MANAGER 
+    200 POST /publicidad/campanas/f3837dec-a8d0-3063-8616-871d56e71fa7/aprobacion · MARKETING_MANAGER 
+    200 GET /anuncios/campanas/f3837dec-a8d0-3063-8616-871d56e71fa7 · MARKETING_MANAGER 
+  1 passed (1.2m)
+malas: 0
