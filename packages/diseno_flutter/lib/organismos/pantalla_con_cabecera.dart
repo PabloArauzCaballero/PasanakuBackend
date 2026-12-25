@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../atomos/iconos_de_marca.dart';
 import '../atomos/heroe_de_texto.dart';
+import '../atomos/titulo_entero.dart';
 import '../moleculas/cabecera.dart';
 import '../tokens/tokens.dart';
 
@@ -43,12 +44,24 @@ class PantallaConCabecera extends StatelessWidget {
       builder: (context, limites) {
         // El alto del título grande depende del ancho y del tamaño de letra del
         // sistema: se mide para que un título largo baje de renglón sin recortarse.
+        final ancho = limites.maxWidth - Espacio.s4 * 2;
+        // La tipografía heredada también cuenta al medir; se usa solo el tamaño.
+        final estilo = Tipo.tituloPantalla.copyWith(
+          fontSize: estiloSinPartir(
+            titulo,
+            estilo: DefaultTextStyle.of(
+              context,
+            ).style.merge(Tipo.tituloPantalla),
+            escala: escala,
+            ancho: ancho,
+          ).fontSize,
+        );
         final medida = TextPainter(
-          text: TextSpan(text: titulo, style: Tipo.tituloPantalla),
+          text: TextSpan(text: titulo, style: estilo),
           textScaler: escala,
           textDirection: Directionality.of(context),
           maxLines: 3,
-        )..layout(maxWidth: limites.maxWidth - Espacio.s4 * 2);
+        )..layout(maxWidth: ancho);
         final altoDelTitulo = medida.height + Espacio.s3;
         medida.dispose();
         return NestedScrollView(
@@ -58,6 +71,7 @@ class PantallaConCabecera extends StatelessWidget {
               delegate: _Cabecera(
                 t: t,
                 titulo: titulo,
+                estilo: estilo,
                 accion: accion,
                 alVolver: alVolver,
                 conVolver: conVolver,

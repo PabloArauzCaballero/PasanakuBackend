@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../atomos/disco_de_estado.dart';
 import '../atomos/entrada_de_estado.dart';
 import '../atomos/iconos_de_marca.dart';
+import '../atomos/marco_de_estado.dart';
 import '../organismos/motivo_vacio.dart';
 import '../tokens/tokens.dart';
 
@@ -41,36 +41,26 @@ class EstadoVacio extends StatelessWidget {
           MotivoVacio.porPermiso => IconosDeMarca.porPermiso,
         };
     return EntradaDeEstado(
-      child: Padding(
-        padding: const EdgeInsets.all(Espacio.s5),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DiscoDeEstado(
-              icono: simbolo,
-              fondo: t.brandBg,
-              tinta: t.brandTexto,
-            ),
-            const SizedBox(height: Espacio.s4),
-            if (titulo != null) ...[
-              Text(
-                titulo!,
-                textAlign: TextAlign.center,
-                style: Tipo.titulo3.copyWith(color: t.text),
-              ),
-              const SizedBox(height: Espacio.s1),
-            ],
+      child: MarcoDeEstado(
+        icono: simbolo,
+        fondo: t.brandBg,
+        tinta: t.brandTexto,
+        textos: [
+          if (titulo != null) ...[
             Text(
-              mensaje,
+              titulo!,
               textAlign: TextAlign.center,
-              style: Tipo.cuerpo.copyWith(color: t.text2),
+              style: Tipo.titulo3.copyWith(color: t.text),
             ),
-            if (accion != null) ...[
-              const SizedBox(height: Espacio.s4),
-              accion!,
-            ],
+            const SizedBox(height: Espacio.s1),
           ],
-        ),
+          Text(
+            mensaje,
+            textAlign: TextAlign.center,
+            style: Tipo.cuerpo.copyWith(color: t.text2),
+          ),
+        ],
+        accion: accion,
       ),
     );
   }

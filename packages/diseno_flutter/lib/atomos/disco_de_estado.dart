@@ -10,11 +10,15 @@ class DiscoDeEstado extends StatelessWidget {
     required this.icono,
     required this.fondo,
     required this.tinta,
+    this.chico = false,
   });
 
   final IconData icono;
   final Color fondo;
   final Color tinta;
+
+  /// Donde el alto es justo, lo decide quien reparte el lugar (`MarcoDeEstado`).
+  final bool chico;
 
   /// Con la letra agrandada el dibujo vuelve a su tamaño chico, sin anillo: en 360 dp empujaba
   /// la acción fuera de la pantalla, y la acción importa más que el dibujo.
@@ -23,7 +27,7 @@ class DiscoDeEstado extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final compacto =
-        MediaQuery.textScalerOf(context).scale(1) > _escalaCompacta;
+        chico || MediaQuery.textScalerOf(context).scale(1) > _escalaCompacta;
     final adentro = compacto
         ? Tactil.minimo + Espacio.s5
         : Espacio.s7 + Espacio.s6;

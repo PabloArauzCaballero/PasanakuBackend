@@ -6,6 +6,7 @@ class _Cabecera extends SliverPersistentHeaderDelegate {
   _Cabecera({
     required this.t,
     required this.titulo,
+    required this.estilo,
     required this.accion,
     required this.alVolver,
     required this.conVolver,
@@ -17,6 +18,9 @@ class _Cabecera extends SliverPersistentHeaderDelegate {
   /// Del build de la pantalla: leídos acá no seguían al tema en caliente (R3-08).
   final Tokens t;
   final String titulo;
+
+  /// El del título grande, ya ajustado para no partir palabras.
+  final TextStyle estilo;
   final Widget? accion;
   final VoidCallback? alVolver;
   final bool conVolver;
@@ -119,18 +123,14 @@ class _Cabecera extends SliverPersistentHeaderDelegate {
                         child: heroe == null
                             ? Text(
                                 titulo,
-                                style: Tipo.tituloPantalla.copyWith(
-                                  color: t.text,
-                                ),
+                                style: estilo.copyWith(color: t.text),
                                 maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
                               )
                             : HeroeDeTexto(
                                 etiqueta: heroe!,
                                 texto: titulo,
-                                estilo: Tipo.tituloPantalla.copyWith(
-                                  color: t.text,
-                                ),
+                                estilo: estilo.copyWith(color: t.text),
                                 maxLineas: 3,
                               ),
                       ),
@@ -149,6 +149,7 @@ class _Cabecera extends SliverPersistentHeaderDelegate {
   bool shouldRebuild(_Cabecera viejo) =>
       viejo.t != t ||
       viejo.titulo != titulo ||
+      viejo.estilo != estilo ||
       viejo.accion != accion ||
       viejo.heroe != heroe ||
       viejo.conVolver != conVolver ||

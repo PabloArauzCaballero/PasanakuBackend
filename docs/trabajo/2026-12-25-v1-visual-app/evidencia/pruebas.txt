@@ -46,3 +46,10 @@ $ build de backoffice | web                                 -> 0 | 0
 $ python3 scripts/verificar_maqueta.py | paquetes_de_f2.sh  -> 0 | 0
 Omitidas: test/e2e_local/{clave_olvidada_backend,cliente_refresco_backend}_test.dart (piden servicio local; sin cambios desde 8c647da7f).
 La primera corrida de la etapa dio rojo porque faltaban clientes Angular generados en el contenedor; con los del CI de la rama de E4 dio verde.
+
+== Cuarta vuelta: vacios y errores con alto justo, titulos sin partir ==
+$ flutter test test/unidad test/widget test/a11y            (paquete)  01:09 +520: All tests passed!
+$ flutter test --update-goldens                             (paquete, todo; imagenes descartadas)  01:27 +636: All tests passed!
+$ flutter test --update-goldens ...                         (app; imagenes descartadas)  07:19 +2893 ~2: All other tests passed!
+$ yarn turbo run lint typecheck (app y paquete)             6 de 6
+Con el codigo anterior, las pruebas nuevas dan rojo (se comprobo apartando lib/ con git stash).
