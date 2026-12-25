@@ -1,0 +1,76 @@
+import { HttpClient } from '@angular/common/http'
+import { inject } from '@angular/core'
+import type { PaginaDeReembolsosPendientes } from 'clientes/angular/aportes/model/paginaDeReembolsosPendientes'
+import type { ReembolsoPendiente } from 'clientes/angular/aportes/model/reembolsoPendiente'
+import type { PaginaDeReversosPendientes } from 'clientes/angular/nucleo-financiero/model/paginaDeReversosPendientes'
+import type { ReversoPendiente } from 'clientes/angular/nucleo-financiero/model/reversoPendiente'
+import type { DevolucionPendiente } from 'clientes/angular/tarifas/model/devolucionPendiente'
+import type { PaginaDeDevolucionesPendientes } from 'clientes/angular/tarifas/model/paginaDeDevolucionesPendientes'
+import { firstValueFrom } from 'rxjs'
+import { GATEWAY } from '../../../../nucleo/gateway'
+import { cursorDe, pedirJson } from '../../dominio/bandeja-por-cursor'
+import { textosPorAutorizar as T, type Impedimento } from '../textos'
+
+/** Las tres cosas que esperan una segunda firma. Cada una vive en su servicio: si uno no contesta, las otras se ven igual. */
+export type Clase = 'reversos' | 'comisiones' | 'reembolsos'
+export type Linea = { readonly cuentaCodigo: string; readonly cuentaNombre: string; readonly debe: string; readonly haber: string }
+export type Pendiente = {
+  readonly id: string
+  readonly monto: string
+  readonly moneda: string
+  readonly motivo: string
+  readonly detalle?: string
+  readonly solicitadoPor?: string
+  readonly solicitadoEn: string
+  readonly sobre: { readonly nombre: string; readonly id: string }
+  readonly cifras: readonly { readonly nombre: string; readonly monto: string }[]
+  readonly impedimento?: Impedimento
+  readonly asiento?: readonly Linea[]
+  readonly dejaRestitucion?: boolean
+}
+export type Cursor = { a: string; b: string }
+export type Pagina = { readonly items: readonly Pendiente[]; readonly siguiente: Cursor | null }
+
+const deReverso = (r: ReversoPendiente): Pendiente => ({
+  id: r.solicitudId, monto: r.monto, moneda: r.moneda, motivo: T.motivos[r.tipo] ?? r.tipo, detalle: r.motivo, solicitadoPor: r.solicitadaPor, solicitadoEn: r.solicitadaEn,
+  sobre: { nombre: T.sobre.transaccion, id: r.transaccionOriginalId }, cifras: [], impedimento: r.impedimento, asiento: r.contraAsiento, dejaRestitucion: r.dejaRestitucion,
+})
+const deComision = (r: DevolucionPendiente): Pendiente => ({
+  id: r.devolucionId, monto: r.monto, moneda: r.moneda, motivo: T.motivos[r.motivo] ?? r.motivo, detalle: r.detalle, solicitadoPor: r.solicitadaPor, solicitadoEn: r.solicitadaEn,
+  sobre: { nombre: T.sobre.comision, id: r.devengoId }, impedimento: r.impedimento,
+  cifras: [{ nombre: T.cifras.cobrado, monto: r.cobrado }, { nombre: T.cifras.yaDevuelto, monto: r.yaDevuelto }, { nombre: T.cifras.sinEsta, monto: r.queda }],
+})
+const deReembolso = (r: ReembolsoPendiente): Pendiente => ({
+  id: r.reembolsoId, monto: r.monto, moneda: r.moneda, motivo: T.motivos[r.motivo] ?? r.motivo, solicitadoPor: r.solicitadoPor, solicitadoEn: r.solicitadoEn,
+  sobre: { nombre: T.sobre.pago, id: r.pagoId }, impedimento: r.impedimento,
+  cifras: [{ nombre: T.cifras.pago, monto: r.montoDelPago }, { nombre: T.cifras.otros, monto: r.otrosReembolsos }, { nombre: T.cifras.conEste, monto: r.queda }],
+})
+
+/** Cada ruta devuelve su propio tipo: la clase dice cuál. */
+const LEER: Record<Clase, (r: unknown) => Pendiente> = {
+  reversos: (r) => deReverso(r as ReversoPendiente),
+  comisiones: (r) => deComision(r as DevolucionPendiente),
+  reembolsos: (r) => deReembolso(r as ReembolsoPendiente),
+}
+const LISTAS: Record<Clase, string> = { reversos: '/billetera/reversos/pendientes', comisiones: '/comisiones/devoluciones/pendientes', reembolsos: '/pagos/reembolsos/pendientes' }
+const FIRMAS: Record<Clase, (id: string) => string> = {
+  reversos: (id) => `/billetera/reversos/${id}/autorizacion`,
+  comisiones: (id) => `/comisiones/devoluciones/${id}/autorizacion`,
+  reembolsos: (id) => `/pagos/reembolsos/${id}/aprobacion`,
+}
+
+/** Fábrica en contexto de inyección. CU-14, CU-19 y CU-33: leer lo pendiente, firmarlo y, solo el reverso, rechazarlo. */
+export function pendientesDe(clase: Clase) {
+  const http = inject(HttpClient)
+  const gateway = inject(GATEWAY)
+  return {
+    async pedir(cursor: Cursor | null): Promise<Pagina> {
+      type Respuesta = PaginaDeReversosPendientes | PaginaDeDevolucionesPendientes | PaginaDeReembolsosPendientes
+      const p = await pedirJson<Respuesta>(http, `${gateway}${LISTAS[clase]}`, { limite: 25, despuesDe: cursor?.a, despuesDeId: cursor?.b })
+      const items = p.items.map((r) => LEER[clase](r))
+      return { items, siguiente: cursorDe(items, p.proximoDespuesDe, p.proximoDespuesDeId) }
+    },
+    firmar: (id: string) => firstValueFrom(http.post<unknown>(`${gateway}${FIRMAS[clase](id)}`, null)),
+    rechazar: (id: string, motivo: string) => firstValueFrom(http.post<unknown>(`${gateway}/billetera/reversos/${id}/rechazo`, { motivo })),
+  }
+}
