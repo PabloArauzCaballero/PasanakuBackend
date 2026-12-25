@@ -1,0 +1,17 @@
+Parte 2, sobre dev a113bf50c más el contenido de #980 con PAGO_QR.
+$ dart format --set-exit-if-changed · dart analyze --fatal-infos · verificar_frontend.py movil   → sin cambios · No issues found! · TODO OK
+$ flutter test (las 13 carpetas de la regresión, accesibilidad incluida) --dart-define=PAGOS_DE_PRUEBA=true
+2080 ok 0 fallas
+$ flutter test test/goldens (Linux, sin --update-goldens)
+492 ok 0 fallas
+$ flutter test test/capturas/e2_dinero_capturas_test.dart --update-goldens   (23 escenas × 3 anchos × 2 temas)
+138 ok 0 fallas
+
+test/billetera/operacion_en_duda_test.dart — «cerrar la app» destruye árbol, proveedores y claves; queda solo el almacén:
+  el pago salió y se cortó → al volver «sí se hizo», 1 solo cobro, la consulta viaja sin evidencia
+  el pago no llegó         → al volver «no se hizo», se paga y queda 1 solo cobro
+  se cierra esperando      → ya estaba guardada, sin código ni evidencia
+  recién mandado           → «no la tengo» no alcanza hasta pasados 60 s
+  sigue sin red            → no deja pagar; a las 24 h ofrece seguir después de mirar los movimientos
+  otra persona             → no ve la duda ajena
+No cubierto: cerrar la app en un teléfono de verdad; servidor real.

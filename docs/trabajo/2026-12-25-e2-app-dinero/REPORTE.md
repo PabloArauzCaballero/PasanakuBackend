@@ -1,6 +1,6 @@
 # Reporte — E2: cargar, pagar, retirar e inicio rápido en la app
 
-> **AVANCE: 30 / 31 — 96,8 %.** El escaneo de secretos de #980 sigue en rojo: marca la clave de ejemplo pública del RFC 6455 en un commit viejo (no es un secreto). Se resuelve con una rama nueva sin ese commit, que espera permiso para subirse. Probado contra **dobles** del contrato, no contra el servidor. **Este cambio va después del de E1:** pagar por QR y retirar necesitan su nucleo-financiero 3.0.0. No se probó en un teléfono, con la cámara ni en TEST.
+> **AVANCE: 35 / 37 — 94,6 %.** El escaneo de secretos de #980 sigue en rojo: marca la clave de ejemplo pública del RFC 6455 en un commit viejo (no es un secreto). Se resuelve con una rama nueva sin ese commit, que espera permiso para subirse. Probado contra **dobles** del contrato, no contra el servidor. **Este cambio va después del de E1:** pagar por QR y retirar necesitan su nucleo-financiero 3.0.0. No se probó en un teléfono, con la cámara ni en TEST.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e2-app-dinero-20261225` (desde dev a1839f59)
 - Peldaño de evidencia: `TESTED` en la app (pruebas dirigidas, regresión, goldens y capturas miradas; servidor simulado). `VERIFIED` en el nginx (servidor real, gateway simulado) y en la bandera de la web (dos builds abiertas en Chromium). El trabajo queda en el más bajo: `TESTED`.
@@ -25,6 +25,11 @@
 | H6.S1.M6 | Prueba intermitente ajena, corregida: el logo se lee en diferido y cambia el alto de la banda (178 o 227 px), así que la primera captura salía de dos formas. Se precarga con el ayudante que ya existía; ninguna aserción cambió | `flutter test test/identidad/nota_de_custodia_visible_test.dart` ×3 | PASS |
 | H6.S1.M7 | P1 de la revisión: con un pago en duda, un 401, 403 o 409 hacía decir «El pago no se hizo» y soltaba la clave. Ahora la suelta solo una lista cerrada de códigos, en las cinco operaciones con plata | `flutter test test/unidad/clave_en_la_duda_test.dart test/billetera/pagar_con_qr_test.dart` | PASS (antes: 35 fallas) · tabla más abajo |
 | H6.S1.M4 | PR a `dev` | enlace en «PR» | abierto |
+| H7.S1.M1 | Confirmación común `confirmarOperacion`, lista para la compra de E4 | `flutter test test/billetera/confirmar_operacion_test.dart` | PASS |
+| H7.S1.M2 | El pago por QR manda `PAGO_QR`; el retiro sigue en `RETIRO` | `flutter test test/billetera/pagar_con_qr_test.dart` | PASS |
+| H7.S1.M3 | Transferir pide siempre el código, con la cuenta que recibe a la vista | `flutter test test/widget/pantalla_transferir_test.dart` | PASS |
+| H7.S1.M4 | Una operación en duda sobrevive al cierre de la app: al volver se comprueba antes de dejar mover plata | `flutter test test/billetera/operacion_en_duda_test.dart` | PASS |
+| H7.S1.M6 | Regresión, goldens y capturas de la parte 2 | `evidencia/gates-parte2.txt` | PASS |
 
 ## A medias
 ninguna
@@ -33,6 +38,7 @@ ninguna
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H6.S1.M8 — escaneo de secretos en verde | BLOQUEADO (`DECISION_REQUIRED`) | La línea ya genera la clave al azar, pero el escaneo recorre los commits. Decisión de la orquestadora: sin excepciones, rama nueva desde `dev` sin ese commit. El usuario tiene que autorizar subirla |
+| H7.S1.M5 — destinos de los avisos push | DESCARTADO | Cedido a E8, que lo lleva en su PR |
 
 Fuera del plan, y de otros:
 
@@ -114,7 +120,7 @@ Relevado en los contratos y en el código (`comun-web`, `aportes`, `publicidad`,
 - Alcance sumado al planificar: la app pedía el retiro sin cotización previa y el servidor lo rechaza con `AP-CU11-10`. Sin arreglarlo, retirar con costo no andaba.
 
 ## Riesgos residuales
-- **Doble pago si se mata la app con un pago en duda.** La clave de idempotencia está en memoria. Con un QR sin importe, volver a escanear y pagar es otro pago. Lo mitigan el código nuevo que se pide y mirar los movimientos; se cierra guardando la clave en el almacén seguro.
+- La operación en duda se guarda en el almacén seguro (cifrado) con el importe y el destino, sin código ni evidencia: hacen falta para repetir exactamente el mismo pedido. Si el almacén falla, la app no frena el pago y se pierde solo esa protección.
 - El logo de la banda de ingreso no reserva su alto y la pantalla salta al cargarlo (`logo_aporteo.dart`). Es del sistema de diseño: anotado, no tocado.
 - El nginx de la web no comprime: `main.dart.js` viaja entero. Fuera de lo pedido; conviene sumarlo.
 - Los retiros propios, `evidenciaMfa`, `pagadoEn` y `destinoDeConfirmacion` se leen o mandan a mano porque el cliente generado de esta rama no los trae; al fusionar E1 conviene pasar al generado.

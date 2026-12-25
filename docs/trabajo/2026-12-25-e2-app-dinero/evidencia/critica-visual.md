@@ -1,6 +1,6 @@
 # Crítica visual — E2
 
-Generador: `apps/movil/test/capturas/e2_dinero_capturas_test.dart` · 21 escenas × 360, 768 y 1280 px × claro y oscuro = 126 capturas, con la tipografía real y datos sintéticos. No se versionan (regla 40). Es la app dibujada por `flutter test`: no un teléfono, ni la cámara, ni TEST.
+Generador: `apps/movil/test/capturas/e2_dinero_capturas_test.dart` · 23 escenas × 360, 768 y 1280 px × claro y oscuro = 138 capturas, con la tipografía real y datos sintéticos. No se versionan (regla 40). Es la app dibujada por `flutter test`: no un teléfono, ni la cámara, ni TEST.
 
 | # | Lo que se vio | Gravedad | Qué se hizo |
 |---|---|---|---|
@@ -16,6 +16,7 @@ Generador: `apps/movil/test/capturas/e2_dinero_capturas_test.dart` · 21 escenas
 | 10 | En la escena 08 el doble acreditaba 50 con un neto cotizado de 49 | — (doble) | Se corrigió el doble; la app muestra lo que dice el servidor |
 | 11 | El golden de la lámina de la tienda (`aso_1_inicio`) salía con la tarjeta «Entorno de prueba» | P1 | Los goldens de Inicio se dibujan como los ve el público |
 | 12 | El paso del código del pago (contrato 3.0.0) se hizo con destinatario e importe arriba | — | Escena 21, en los tres anchos |
+| 13 | En Transferir a 360×740 la fila «, 0 ⌫» quedaba tapada: 25,50 se escribía 255 | P1 | Menos aire entre los campos; la prueba «todas las teclas se alcanzan» ahora incluye Transferir |
 
 **Quedan, P2:** en Inicio de escritorio sin billetera activa las cuatro acciones se separan mucho; la cabecera de «Pagar con QR» y de «Tu identidad» pone el título debajo de la flecha, como ya hacían esas pantallas.
 

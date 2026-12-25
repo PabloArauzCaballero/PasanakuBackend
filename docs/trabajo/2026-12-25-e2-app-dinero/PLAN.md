@@ -151,10 +151,10 @@ Simulación del contrato de E1 (regla 65), en tres niveles:
 
 ## H7 — Parte 2: una sola confirmación para todo lo que mueve dinero
 **CA:** Dado un pago, una transferencia o una compra, cuando la persona confirma, entonces siempre se le pide su segundo factor viendo a quién y cuánto; y dado un pago en duda, cuando la app se cierra y se vuelve a abrir, entonces se comprueba cómo terminó antes de dejar pagar otra vez.
-**DoD:** suites dirigidas, regresión y capturas · **Estado:** EN CURSO
+**DoD:** suites dirigidas, regresión y capturas · **Estado:** HECHO
 
 ### H7.S1 — Segundo factor común y operación en duda
-**CA:** ver H7 · **DoD:** ver filas · **Estado:** EN CURSO
+**CA:** ver H7 · **DoD:** ver filas · **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -163,7 +163,7 @@ Simulación del contrato de E1 (regla 65), en tres niveles:
 | H7.S1.M3 | Transferir pide siempre segundo factor, con el destinatario que devuelve el servidor | Sin código no se transfiere; un corte se comprueba con la misma clave | `flutter test test/widget/pantalla_transferir_test.dart` → PASS | HECHO |
 | H7.S1.M4 | La operación en duda sobrevive al cierre de la app | Al reabrir se consulta antes de dejar pagar; no se paga dos veces | `flutter test test/billetera/operacion_en_duda_test.dart` → PASS | HECHO |
 | H7.S1.M5 | Destinos nuevos de los avisos push | — | cedido a E8 (`ruta_del_aviso.dart`), avisado el 2026-12-25 | DESCARTADO |
-| H7.S1.M6 | Regresión, goldens y capturas de la parte 2 | En verde y miradas | `evidencia/gates-parte2.txt` | EN CURSO |
+| H7.S1.M6 | Regresión, goldens y capturas de la parte 2 | En verde y miradas | `evidencia/gates-parte2.txt` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
