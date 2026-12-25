@@ -112,10 +112,10 @@ pasos:
     actor: CONTABILIDAD   # exige CONTABILIDAD_ERP_REPORTES
     servicio: erp
     operacion: generarEstadoFinanciero
-    precondicion: Sin estado previo del mismo período y tipo; nucleo-financiero entrega saldos en una sola moneda.
+    precondicion: Sin estado previo del mismo período, tipo y situación (con el mes abierto es provisorio; cerrado, definitivo); nucleo-financiero entrega saldos en una sola moneda.
     exito: descargar-estado   # BALANCE_GENERAL o resultados, sellado con SHA-256
     errores:
-      - { codigo: AP-CU106-01, http: 422, significa: Ya hay un estado de ese período y tipo (R-CTB-08), siguiente: FIN }
+      - { codigo: AP-CU106-01, http: 422, significa: Ya hay un estado de ese período, tipo y situación (R-CTB-08), siguiente: FIN }
       - { codigo: AP-CU106-02, http: 422, significa: El período no existe o la ecuación contable no cierra, siguiente: FIN }
       - { codigo: AP-CU106-05, http: 422, significa: El libro no entregó saldos o cuentas, siguiente: FIN }
       - { codigo: AP-CU106-06, http: 422, significa: Saldos en más de una moneda, siguiente: FIN }

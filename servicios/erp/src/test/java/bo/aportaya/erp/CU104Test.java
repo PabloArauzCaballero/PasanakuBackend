@@ -18,12 +18,14 @@ class CU104Test extends BaseDeErp {
 
     private UUID cliente;
     private ContextoSesion ctx;
+    private ContextoSesion abre;
 
     @BeforeEach
     void escenario() {
         cliente = fixtura.tercero(
                 "CLIENTE", "NIT-104-" + UUID.randomUUID().toString().substring(0, 8));
         ctx = contextoDe(fixtura.usuario());
+        abre = contextoDe(fixtura.usuario());
     }
 
     private UUID cuenta(String monto) {
@@ -35,7 +37,7 @@ class CU104Test extends BaseDeErp {
                         new BigDecimal(monto),
                         "BOB",
                         LocalDate.now().plusDays(30)),
-                ctx));
+                abre));
     }
 
     @Test
@@ -44,8 +46,8 @@ class CU104Test extends BaseDeErp {
     void criterio1() {
         UUID cuentaId = cuenta("2500.00");
 
-        var salida = transaccion.execute(
-                t -> cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("2500.00"), "TRANSFERENCIA"), ctx));
+        var salida = transaccion.execute(t -> cobroCU.cobrar(
+                new EntradaCobro(cuentaId, new BigDecimal("2500.00"), "TRANSFERENCIA", UUID.randomUUID()), ctx));
 
         assertThat(salida.estado()).isEqualTo("COBRADA");
         assertThat(salida.saldoPendiente()).isEqualByComparingTo("0.00");
@@ -78,8 +80,8 @@ class CU104Test extends BaseDeErp {
 
         // Cobrar de mas es plata que el cliente va a reclamar y que ya no figura como
         // deuda: nadie la ve hasta que llama.
-        assertThatThrownBy(() -> transaccion.execute(
-                        t -> cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("800.00"), "QR"), ctx)))
+        assertThatThrownBy(() -> transaccion.execute(t -> cobroCU.cobrar(
+                        new EntradaCobro(cuentaId, new BigDecimal("800.00"), "QR", UUID.randomUUID()), ctx)))
                 .hasMessageContaining("excede el saldo pendiente");
         assertThat(contar(
                         "SELECT count(*)::int FROM erp.cobro_cuenta_por_cobrar WHERE cuenta_por_cobrar_id = ?",
@@ -101,8 +103,8 @@ class CU104Test extends BaseDeErp {
                         "UPDATE erp.cuenta_por_cobrar SET estado = 'INCOBRABLE' WHERE id = ?", cuenta("100.00")))
                 .contains("R-AUD-01");
 
-        assertThatThrownBy(() -> transaccion.execute(
-                        t -> cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("100.00"), "QR"), ctx)))
+        assertThatThrownBy(() -> transaccion.execute(t -> cobroCU.cobrar(
+                        new EntradaCobro(cuentaId, new BigDecimal("100.00"), "QR", UUID.randomUUID()), ctx)))
                 .hasMessageContaining("incobrable");
     }
 
@@ -110,11 +112,11 @@ class CU104Test extends BaseDeErp {
     @DisplayName("reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto")
     void reintento() {
         UUID cuentaId = cuenta("500.00");
-        var cobro = new EntradaCobro(cuentaId, new BigDecimal("500.00"), "TRANSFERENCIA");
+        var cobro = new EntradaCobro(cuentaId, new BigDecimal("500.00"), "TRANSFERENCIA", UUID.randomUUID());
 
-        transaccion.execute(t -> cobroCU.cobrar(cobro, ctx));
-        assertThatThrownBy(() -> transaccion.execute(t -> cobroCU.cobrar(cobro, ctx)))
-                .hasMessageContaining("excede el saldo pendiente");
+        var original = transaccion.execute(t -> cobroCU.cobrar(cobro, ctx));
+        var repetido = transaccion.execute(t -> cobroCU.cobrar(cobro, ctx));
+        assertThat(repetido).isEqualTo(original);
         assertThat(contar(
                         "SELECT count(*)::int FROM erp.cobro_cuenta_por_cobrar WHERE cuenta_por_cobrar_id = ?",
                         cuentaId))
@@ -125,14 +127,14 @@ class CU104Test extends BaseDeErp {
     @DisplayName("concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto")
     void concurrencia() throws Exception {
         UUID cuentaId = cuenta("500.00");
-        var cobro = new EntradaCobro(cuentaId, new BigDecimal("500.00"), "TRANSFERENCIA");
 
         var barrera = new java.util.concurrent.CyclicBarrier(2);
         var errores = java.util.Collections.synchronizedList(new java.util.ArrayList<Throwable>());
         Runnable intento = () -> {
             try {
                 barrera.await();
-                transaccion.execute(t -> cobroCU.cobrar(cobro, ctx));
+                transaccion.execute(t -> cobroCU.cobrar(
+                        new EntradaCobro(cuentaId, new BigDecimal("500.00"), "TRANSFERENCIA", UUID.randomUUID()), ctx));
             } catch (Exception e) {
                 errores.add(e);
             }
@@ -155,9 +157,10 @@ class CU104Test extends BaseDeErp {
     @DisplayName("cuadre: la suma de debitos iguala la de creditos, al centavo")
     void cuadre() {
         UUID cuentaId = cuenta("1000.00");
-        transaccion.execute(t -> cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("400.00"), "QR"), ctx));
-        var segundo = transaccion.execute(
-                t -> cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("600.00"), "EFECTIVO"), ctx));
+        transaccion.execute(t ->
+                cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("400.00"), "QR", UUID.randomUUID()), ctx));
+        var segundo = transaccion.execute(t -> cobroCU.cobrar(
+                new EntradaCobro(cuentaId, new BigDecimal("600.00"), "EFECTIVO", UUID.randomUUID()), ctx));
 
         // Lo cobrado mas el saldo iguala el monto, al centavo.
         assertThat(segundo.cobrado().add(segundo.saldoPendiente())).isEqualByComparingTo("1000.00");
@@ -173,8 +176,10 @@ class CU104Test extends BaseDeErp {
     @DisplayName("evento duplicado y fuera de orden: un solo efecto")
     void eventoDuplicadoYFueraDeOrden() {
         UUID cuentaId = cuenta("1000.00");
-        transaccion.execute(t -> cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("400.00"), "QR"), ctx));
-        transaccion.execute(t -> cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("600.00"), "QR"), ctx));
+        transaccion.execute(t ->
+                cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("400.00"), "QR", UUID.randomUUID()), ctx));
+        transaccion.execute(t ->
+                cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("600.00"), "QR", UUID.randomUUID()), ctx));
 
         // Dos cobros parciales son dos hechos distintos y dejan dos rastros: lo que no
         // puede pasar es que la suma pase del monto.
@@ -185,8 +190,8 @@ class CU104Test extends BaseDeErp {
                         """,
                         cuentaId.toString()))
                 .isEqualTo(2);
-        assertThatThrownBy(() -> transaccion.execute(
-                        t -> cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("0.01"), "QR"), ctx)))
+        assertThatThrownBy(() -> transaccion.execute(t -> cobroCU.cobrar(
+                        new EntradaCobro(cuentaId, new BigDecimal("0.01"), "QR", UUID.randomUUID()), ctx)))
                 .hasMessageContaining("excede el saldo");
     }
 
@@ -194,15 +199,15 @@ class CU104Test extends BaseDeErp {
     @DisplayName("compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado")
     void compensacion() {
         // Paso fallido: cobrar sobre una cuenta que no existe.
-        assertThatThrownBy(() -> transaccion.execute(
-                        t -> cobroCU.cobrar(new EntradaCobro(UUID.randomUUID(), new BigDecimal("100.00"), "QR"), ctx)))
+        assertThatThrownBy(() -> transaccion.execute(t -> cobroCU.cobrar(
+                        new EntradaCobro(UUID.randomUUID(), new BigDecimal("100.00"), "QR", UUID.randomUUID()), ctx)))
                 .hasMessageContaining("no existe");
 
         UUID cuentaId = cuenta("500.00");
 
         // Paso fallido: cobro por encima del saldo. No deja rastro parcial.
-        assertThatThrownBy(() -> transaccion.execute(
-                        t -> cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("600.00"), "QR"), ctx)))
+        assertThatThrownBy(() -> transaccion.execute(t -> cobroCU.cobrar(
+                        new EntradaCobro(cuentaId, new BigDecimal("600.00"), "QR", UUID.randomUUID()), ctx)))
                 .hasMessageContaining("excede el saldo");
         assertThat(contar(
                         "SELECT count(*)::int FROM erp.cobro_cuenta_por_cobrar WHERE cuenta_por_cobrar_id = ?",
@@ -210,8 +215,8 @@ class CU104Test extends BaseDeErp {
                 .isZero();
 
         // Con el monto correcto, el mismo camino cierra.
-        var buena = transaccion.execute(
-                t -> cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("500.00"), "QR"), ctx));
+        var buena = transaccion.execute(t ->
+                cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("500.00"), "QR", UUID.randomUUID()), ctx));
         assertThat(buena.estado()).isEqualTo("COBRADA");
     }
 }

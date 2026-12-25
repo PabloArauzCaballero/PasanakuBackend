@@ -18,12 +18,14 @@ class CU104RechazosTest extends BaseDeErp {
 
     private UUID cliente;
     private ContextoSesion ctx;
+    private ContextoSesion abre;
 
     @BeforeEach
     void escenario() {
         cliente = fixtura.tercero(
                 "CLIENTE", "NIT-104R-" + UUID.randomUUID().toString().substring(0, 8));
         ctx = contextoDe(fixtura.usuario());
+        abre = contextoDe(fixtura.usuario());
     }
 
     private UUID cuenta(String monto) {
@@ -35,15 +37,38 @@ class CU104RechazosTest extends BaseDeErp {
                         new BigDecimal(monto),
                         "BOB",
                         LocalDate.now().plusDays(30)),
-                ctx));
+                abre));
+    }
+
+    @Test
+    @DisplayName("rechaza por R-CTB-54 · la clave de un cobro no sirve para otro distinto, ni en la base")
+    void rechazaRCTB54() {
+        UUID cuentaId = cuenta("900.00");
+        UUID clave = UUID.randomUUID();
+        transaccion.execute(
+                t -> cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("100.00"), "TRANSFERENCIA", clave), ctx));
+
+        assertThatThrownBy(() -> transaccion.execute(t -> cobroCU.cobrar(
+                        new EntradaCobro(cuentaId, new BigDecimal("200.00"), "TRANSFERENCIA", clave), ctx)))
+                .hasMessageContaining("ya se uso para otro cobro");
+        assertThat(rechazaLaBase(
+                        """
+                        INSERT INTO erp.cobro_cuenta_por_cobrar
+                            (id, cuenta_por_cobrar_id, monto, moneda, fecha_cobro, forma_cobro, registrado_por, clave_idempotencia)
+                        SELECT gen_random_uuid(), cuenta_por_cobrar_id, monto, moneda, now(), forma_cobro, registrado_por,
+                               clave_idempotencia
+                          FROM erp.cobro_cuenta_por_cobrar WHERE cuenta_por_cobrar_id = ?
+                        """,
+                        cuentaId))
+                .contains("uq_cobro_cuenta_por_cobrar_clave");
     }
 
     @Test
     @DisplayName("rechaza por R-AUD-01")
     void rechazaRAUD01() {
         UUID cuentaId = cuenta("1800.00");
-        transaccion.execute(
-                t -> cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("600.00"), "TRANSFERENCIA"), ctx));
+        transaccion.execute(t -> cobroCU.cobrar(
+                new EntradaCobro(cuentaId, new BigDecimal("600.00"), "TRANSFERENCIA", UUID.randomUUID()), ctx));
 
         // Cuenta y cobro son append-only: el monto adeudado no se reescribe y un cobro
         // no se borra. Una cobranza corregible a mano no se puede auditar.
@@ -57,8 +82,8 @@ class CU104RechazosTest extends BaseDeErp {
     @DisplayName("rechaza por R-AUD-05")
     void rechazaRAUD05() {
         UUID cuentaId = cuenta("900.00");
-        var cobro = transaccion.execute(
-                t -> cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("900.00"), "TRANSFERENCIA"), ctx));
+        var cobro = transaccion.execute(t -> cobroCU.cobrar(
+                new EntradaCobro(cuentaId, new BigDecimal("900.00"), "TRANSFERENCIA", UUID.randomUUID()), ctx));
 
         // Apertura y cobro dejan su evento en la misma transaccion que la fila.
         assertThat(contar(
@@ -81,8 +106,8 @@ class CU104RechazosTest extends BaseDeErp {
     @DisplayName("rechaza por R-AUD-06")
     void rechazaRAUD06() {
         UUID cuentaId = cuenta("750.00");
-        var cobro = transaccion.execute(
-                t -> cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("750.00"), "TRANSFERENCIA"), ctx));
+        var cobro = transaccion.execute(t -> cobroCU.cobrar(
+                new EntradaCobro(cuentaId, new BigDecimal("750.00"), "TRANSFERENCIA", UUID.randomUUID()), ctx));
 
         // El cobro guarda su fecha y su forma: sin eso, conciliar contra el banco es
         // adivinar cual deposito corresponde a cual cuenta.
@@ -99,13 +124,13 @@ class CU104RechazosTest extends BaseDeErp {
     @DisplayName("rechaza por R-CTB-06")
     void rechazaRCTB06() {
         UUID cuentaId = cuenta("1000.00");
-        transaccion.execute(
-                t -> cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("400.00"), "TRANSFERENCIA"), ctx));
+        transaccion.execute(t -> cobroCU.cobrar(
+                new EntradaCobro(cuentaId, new BigDecimal("400.00"), "TRANSFERENCIA", UUID.randomUUID()), ctx));
 
         // No se cobra por encima del saldo: el excedente no es una cobranza, es dinero
         // que le pertenece al cliente y hay que devolverle.
-        assertThatThrownBy(() -> transaccion.execute(t ->
-                        cobroCU.cobrar(new EntradaCobro(cuentaId, new BigDecimal("700.00"), "TRANSFERENCIA"), ctx)))
+        assertThatThrownBy(() -> transaccion.execute(t -> cobroCU.cobrar(
+                        new EntradaCobro(cuentaId, new BigDecimal("700.00"), "TRANSFERENCIA", UUID.randomUUID()), ctx)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("excede el saldo pendiente"));
 
         // Y la base sostiene el limite aunque se escriba por fuera.
@@ -113,16 +138,18 @@ class CU104RechazosTest extends BaseDeErp {
                         """
                         INSERT INTO erp.cuenta_por_cobrar
                             (origen_tipo, origen_id, tercero_comercial_id, monto, moneda,
-                             monto_cobrado, fecha_vencimiento, estado)
-                        VALUES ('OTRO', gen_random_uuid(), ?, 100, 'BOB', 150, current_date + 10, 'PENDIENTE')
+                             monto_cobrado, fecha_vencimiento, estado, abierta_por)
+                        VALUES ('OTRO', gen_random_uuid(), ?, 100, 'BOB', 150, current_date + 10, 'PENDIENTE',
+                                gen_random_uuid())
                         """,
                         cliente))
                 .contains("ck_cxc_cobrado");
 
         // Una cuenta dada por incobrable no admite cobros.
         UUID incobrable = fixtura.cuentaIncobrable(cliente, "500.00");
-        assertThatThrownBy(() -> transaccion.execute(t ->
-                        cobroCU.cobrar(new EntradaCobro(incobrable, new BigDecimal("100.00"), "TRANSFERENCIA"), ctx)))
+        assertThatThrownBy(() -> transaccion.execute(t -> cobroCU.cobrar(
+                        new EntradaCobro(incobrable, new BigDecimal("100.00"), "TRANSFERENCIA", UUID.randomUUID()),
+                        ctx)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("incobrable"));
     }
 
@@ -132,8 +159,9 @@ class CU104RechazosTest extends BaseDeErp {
         String cuenta =
                 """
                 INSERT INTO erp.cuenta_por_cobrar
-                    (origen_tipo, origen_id, monto, moneda, monto_cobrado, fecha_vencimiento, estado)
-                VALUES (?, ?, 100, 'BOB', 0, current_date + 10, 'PENDIENTE')
+                    (origen_tipo, origen_id, monto, moneda, monto_cobrado, fecha_vencimiento, estado,
+                     abierta_por)
+                VALUES (?, ?, 100, 'BOB', 0, current_date + 10, 'PENDIENTE', gen_random_uuid())
                 """;
         UUID factura = UUID.randomUUID();
         dsl.execute(cuenta, "FACTURA_PUBLICIDAD", factura);

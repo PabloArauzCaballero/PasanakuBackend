@@ -1,6 +1,6 @@
 package bo.aportaya.nucleofinanciero.dominio;
 
-/** {@code ck_asiento_contable_origen_tipo} — no hay un décimo valor fuera de la base. */
+/** {@code ck_asiento_contable_origen_tipo} — no hay otro valor fuera de la base. */
 public enum OrigenAsiento {
     PAGO,
     ENTREGA,
@@ -10,5 +10,8 @@ public enum OrigenAsiento {
     AJUSTE,
     COBRO_CXC,
     DEPRECIACION_ACTIVO,
-    FACTURA_PROVEEDOR
+    FACTURA_PROVEEDOR,
+    PAGO_PROVEEDOR,
+    CUENTA_POR_COBRAR,
+    COBRO_ERP
 }

@@ -3,8 +3,10 @@ package bo.aportaya.nucleofinanciero.infraestructura;
 import static bo.aportaya.nucleofinanciero.generado.Tables.CUENTA_CONTABLE;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
@@ -37,6 +39,35 @@ public class CuentaContableRepositorio {
                 .where(CUENTA_CONTABLE.ID.eq(cuentaContableId))
                 .fetchOptional(CUENTA_CONTABLE.CODIGO);
     }
+
+    /** El codigo de una cuenta de gasto elegida en el ERP; vacio si no es de egreso, de movimiento y de esa moneda. */
+    public Optional<String> gastoDeMovimiento(DSLContext dsl, UUID id, String moneda) {
+        return dsl.select(CUENTA_CONTABLE.CODIGO)
+                .from(CUENTA_CONTABLE)
+                .where(CUENTA_CONTABLE.ID.eq(id))
+                .and(esGastoDeMovimiento(moneda))
+                .fetchOptional(CUENTA_CONTABLE.CODIGO);
+    }
+
+    /** Las que {@link #gastoDeMovimiento} acepta, por codigo: lo que el ERP ofrece es lo que despues se puede asentar. */
+    public List<Gasto> gastosDeMovimiento(DSLContext dsl, String moneda) {
+        return dsl.select(CUENTA_CONTABLE.ID, CUENTA_CONTABLE.CODIGO, CUENTA_CONTABLE.NOMBRE)
+                .from(CUENTA_CONTABLE)
+                .where(esGastoDeMovimiento(moneda))
+                .orderBy(CUENTA_CONTABLE.CODIGO)
+                .limit(200) // el maxItems del contrato
+                .fetch(r -> new Gasto(r.value1(), r.value2(), r.value3()));
+    }
+
+    private static Condition esGastoDeMovimiento(String moneda) {
+        return CUENTA_CONTABLE
+                .TIPO
+                .eq("EGRESO")
+                .and(CUENTA_CONTABLE.ES_CUENTA_DE_MOVIMIENTO.isTrue())
+                .and(CUENTA_CONTABLE.MONEDA.eq(moneda));
+    }
+
+    public record Gasto(UUID id, String codigo, String nombre) {}
 
     /**
      * Toma todas las cuentas de un asiento antes de su primera linea y siempre en el mismo orden. El motor recalcula el saldo

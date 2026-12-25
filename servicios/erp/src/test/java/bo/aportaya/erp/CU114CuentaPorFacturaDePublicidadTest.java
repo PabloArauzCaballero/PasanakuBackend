@@ -58,11 +58,22 @@ class CU114CuentaPorFacturaDePublicidadTest extends BaseDeErp {
     }
 
     @Test
-    @DisplayName("Correcto: abre la cuenta con el importe, la moneda y el plazo, y sin asiento (nace al cobrar)")
+    @DisplayName("Correcto: abre la cuenta con el importe, la moneda y el plazo, y la informa al libro una vez")
     void abre() {
         UUID factura = UUID.randomUUID();
         assertThat(abrir(UUID.randomUUID(), factura)).isEqualTo(Resultado.ABIERTA);
         assertThat(cuentas(factura)).isEqualTo(1);
+        assertThat(abrir(UUID.randomUUID(), factura)).isEqualTo(Resultado.YA_TIENE_CUENTA);
+        // R-CTB-52 y 53: la abrio el proceso, y su hecho contable sale en la misma transaccion, uno solo.
+        assertThat(contar(
+                        """
+                        SELECT count(*)::int FROM erp.cuenta_por_cobrar c
+                          JOIN erp.evento_dominio e ON e.agregado_id = c.id AND e.tipo = 'erp.hecho_contable'
+                         WHERE c.origen_id = ? AND c.abierta_por IS NOT NULL AND e.payload->>'hecho' = 'CUENTA_ABIERTA'
+                           AND e.payload->>'documentoId' = c.origen_id::text AND e.payload->>'conceptos' LIKE '%125.50%'
+                        """,
+                        factura))
+                .isEqualTo(1);
     }
 
     @Test

@@ -111,3 +111,42 @@ CREATE INDEX IF NOT EXISTS ix_linea_plantilla_asiento_cuenta_contable_id
 
 CREATE INDEX IF NOT EXISTS ix_estado_financiero_generado_periodo_contable_id
   ON erp.estado_financiero_generado (periodo_contable_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_aprobacion_factura_proveedor_factura_proveedor_id
+  ON erp.aprobacion_factura_proveedor (factura_proveedor_id);
+
+CREATE INDEX IF NOT EXISTS ix_aprobacion_factura_proveedor_aprobada_por
+  ON erp.aprobacion_factura_proveedor (aprobada_por);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reconfirmacion_de_autor_documento_id_documento_tipo
+  ON erp.reconfirmacion_de_autor (documento_id, documento_tipo);
+
+CREATE INDEX IF NOT EXISTS ix_reconfirmacion_de_autor_reconfirmada_por
+  ON erp.reconfirmacion_de_autor (reconfirmada_por);
+
+CREATE INDEX IF NOT EXISTS ix_anulacion_de_documento_documento_id
+  ON erp.anulacion_de_documento (documento_id);
+
+CREATE INDEX IF NOT EXISTS ix_anulacion_de_documento_solicitada_por
+  ON erp.anulacion_de_documento (solicitada_por);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_de_anulacion_anulacion_de_documento_id
+  ON erp.resolucion_de_anulacion (anulacion_de_documento_id);
+
+CREATE INDEX IF NOT EXISTS ix_resolucion_de_anulacion_resuelta_por
+  ON erp.resolucion_de_anulacion (resuelta_por);
+
+CREATE INDEX IF NOT EXISTS ix_ejecucion_presupuestaria_factura_proveedor_id
+  ON erp.ejecucion_presupuestaria (factura_proveedor_id);
+
+CREATE INDEX IF NOT EXISTS ix_ejecucion_presupuestaria_partida_presupuestaria_id
+  ON erp.ejecucion_presupuestaria (partida_presupuestaria_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_ejecucion_presupuestaria_factura_proveedor_id_parti_e83189
+  ON erp.ejecucion_presupuestaria (factura_proveedor_id, partida_presupuestaria_id, movimiento);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_enlace_asiento_documento_origen_id_hecho_origen_tipo
+  ON erp.enlace_asiento_documento (origen_id, hecho, origen_tipo);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_enlace_asiento_documento_asiento_contable_id
+  ON erp.enlace_asiento_documento (asiento_contable_id);

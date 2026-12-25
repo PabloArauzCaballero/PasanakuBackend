@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS erp.cobro_cuenta_por_cobrar (
   fecha_cobro                        TIMESTAMPTZ NOT NULL,
   forma_cobro                        VARCHAR(20) NOT NULL,
   asiento_contable_id                UUID,
+  registrado_por                     UUID,
+  clave_idempotencia                 UUID,
   CONSTRAINT pk_cobro_cuenta_por_cobrar PRIMARY KEY (id),
   CONSTRAINT ck_cobro_cuenta_por_cobrar_monto CHECK (monto > 0),
   CONSTRAINT ck_cobro_cuenta_por_cobrar_forma_cobro CHECK (forma_cobro IN ('EFECTIVO', 'QR', 'TARJETA', 'TRANSFERENCIA'))

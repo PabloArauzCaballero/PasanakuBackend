@@ -187,8 +187,8 @@ class CU114FacturaPorKafkaTest {
         dsl.execute(
                 """
                 INSERT INTO erp.cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda, monto_cobrado,
-                       fecha_vencimiento, estado)
-                VALUES ('FACTURA_PUBLICIDAD', ?, 1.00, 'USD', 0, current_date + 30, 'PENDIENTE')
+                       fecha_vencimiento, estado, abierta_por)
+                VALUES ('FACTURA_PUBLICIDAD', ?, 1.00, 'USD', 0, current_date + 30, 'PENDIENTE', gen_random_uuid())
                 """,
                 factura);
         UUID evento = UUID.randomUUID();
