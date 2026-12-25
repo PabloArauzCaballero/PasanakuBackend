@@ -161,6 +161,23 @@ Dado un grupo de tres con sus tres entregas confirmadas
 Cuando corre el cierre
 Entonces los turnos quedan COBRADO, los períodos LIQUIDADO y el grupo termina una sola vez
 
+# Las cuotas de quien se retira, en aportes
+Dado quien se retira con una cuota vencida y otra por vencer
+Cuando aportes recibe su retiro
+Entonces la vencida se sigue debiendo y la otra se anula sin caer en mora
+
+Dado un período al que solo le falta la cuota de quien se retira
+Cuando aportes recibe su retiro
+Entonces el período queda recaudado y avisa una sola vez
+
+Dado quien pagó una parte de la cuota y se retira
+Cuando aportes recibe su retiro
+Entonces la cuota queda en lo que pagó, y esa plata sigue contando en el recaudo
+
+Dado un retiro que se procesa antes que la apertura del período
+Cuando llega la apertura con esa persona adentro
+Entonces su cuota nace anulada y las demás no
+
 Dado un período ya entregado al que le falta una cuota atrasada
 Cuando se pregunta si admite el pago
 Entonces lo admite, y uno cancelado no

@@ -197,6 +197,7 @@ services:
       INDICADORES_RELLENO_MESES: "${INDICADORES_RELLENO_MESES:-13}"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
       KAFKA_URL: "kafka:9092"
+      PARTICIPANTE_RETIRADO_CONSUMO_HABILITADO: "${PARTICIPANTE_RETIRADO_CONSUMO_HABILITADO:-true}"
       URL_GRUPOS: "http://grupos:8080"
       URL_IDENTIDAD: "http://identidad:8080"
       URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
