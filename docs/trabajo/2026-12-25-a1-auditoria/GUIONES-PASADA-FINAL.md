@@ -1,0 +1,59 @@
+# Guiones de la pasada final — Dinero (D1–D13)
+
+Pedido de la orquestadora: dejar listos, para la pasada final, guiones que **se corren con un comando
+sobre una base nueva**, **uno por flujo de Dinero** de `MATRIZ.md`, cada uno con sus **tres escenarios**
+(feliz, peor, límite), salida **PASA/NO PASA** y el **cuadre al final**; **sin tocar tablas salvo adelantar
+relojes**, y declarado. Coordinado con T2 para usar el mismo ambiente y no repetir.
+
+Los guiones viven **fuera del repo** (scratchpad), por ser repo público y contener el método de prueba
+(regla 00.2/90.2). Acá queda el **contrato** y el **mapeo**; el REPORTE enlaza la salida PASA/NO PASA.
+
+## Contrato del harness común (un solo runner)
+
+1. **Un comando por flujo:** `guion_<flujo>.py <TMP> [--base-nueva]`. Con `--base-nueva` el runner
+   baja y reconstruye el stack (`ciclo_central_stack.sh --bajar` + build) antes de correr; sin la bandera,
+   usa el stack vivo (para iteración rápida).
+2. **Tres escenarios por flujo, obligatorios:** `feliz`, `peor`, `limite` (partición de equivalencia +
+   valores límite + adversario). Cada uno imprime `PASA`/`NO PASA` con el comando/observación que lo sostiene.
+3. **Cuadre al final, siempre:** descuadrados del mayor = 0 y billeteras negativas = 0 (consulta pegada).
+   Un flujo con cuadre ≠ 0/0 es `NO PASA` aunque los escenarios pasen.
+4. **Prohibido tocar tablas** salvo **adelantar relojes** (enfriamientos, plazos, ventanas), declarado
+   en la salida como perturbación sintética reversible. Nada de `UPDATE` sobre el mayor ni sobre estados.
+5. **Aislamiento:** personas y prefijo propios (`p1-`); no leer ni pisar lo de otra sesión.
+6. **Salida final del runner:** `RESULTADO <flujo>: {feliz: PASA/NO PASA, peor: …, limite: …, cuadre: 0/0}`.
+
+## Mapeo por flujo — dueña y reutilización
+
+A1 ya tiene lógica HTTP verificada para varios; T2 tiene los suyos. «Nuevo» = falta escribir el guion.
+
+| Flujo | Dueña (matriz) | Escenarios a cubrir (resumen) | Reutiliza | Estado |
+|---|---|---|---|---|
+| D1 · Cargar saldo | A1 | 8 pagos a la vez + matar núcleo + ajena; 0,00/0,01/1,005/−5/USD/tope/vencida | `umbral_http.py`, `carga_qr_cuota` | lógica base lista; falta harness + concurrencia/boundary |
+| D2 · Pagar QR a negocio | **T2** | 6 toques, red cortada, negocio suspendido, QR usado; exacto/+0,01/vencido/ajeno | — | de T2 |
+| D3 · Retirar | **T2** | matar núcleo, banco no responde/rechaza, cambio+retiro, ajena; costos/espera 24h | `retiro_uif.py` (A1 lo tiene) | coordinar: A1 ya cubrió suma/rechazo/reversa/concurrente |
+| D4 · Transferir | A1 | 10 a la vez, 40 cruzadas, matar núcleo, mover cuenta ajena; boundaries/concepto | `grupo_umbral` transferencia, `retiro_uif` concurrente | lógica base lista; falta harness |
+| D5 · Segunda confirmación (MFA) | A1 | 5 ops piden código; confirmación cruzada/reuso; vencido/intentos/reloj | step-up de `retiro_uif`/`transferir` | **nuevo** (consolidar) |
+| D6 · Pagar cuota | **T2** | doble toque, saldo+QR a la vez, webhook repetido/tarde/firma falsa | `cuota`/`carga_qr_cuota` (A1) | coordinar con T2 |
+| D7 · Entrega de la bolsa | **T2** | uno no pagó, matar entregas, banco 2 veces, asientos apagados | `entrega`/`ciclo`/`salida_automatica`/`crash_desembolso` (A1) | A1 ya cubrió entrega+retenida+crash; pasar a T2 |
+| D8 · Mora y recargo | A1 | reverso antes del recargo, recargo 2 veces, job 2 veces; calendario/feriado/tope | — | **nuevo** |
+| D9 · Fondo de garantía y disolución | A1 | 2 coberturas con fondo para 1, disolver con entrega en curso, dueño caído | — | **nuevo** |
+| D10 · Reversos | A1 | mismo operador, doble autorización, ya reversado, ana llama; plata gastada/período cerrado | `retiro_uif` reversa (CU-14) | lógica base lista; falta harness |
+| D11 · Libro y control de asientos | A1 | operación sin asiento (alarma), asiento tarde, rol Sistemas directo; 0/1/100k, CSV `=` | — | **nuevo** |
+| D12 · Inversiones | A1 | 2 invierten, rescate con ganancia, 2 rescates a la vez | — | **nuevo** |
+| D13 · Extracto, bloqueo y cierre | A1 | bloquear durante retiro, cerrar con plata, extracto ajeno; sin movimientos/5000/parcial | — | **nuevo** (parcial en celdas-dev) |
+
+## Orden propuesto por A1 (sujeto a lo que diga T2)
+
+1. Harness común + D1 (ya tengo la lógica; es el exemplar). 2. D4, D10 (lógica lista, solo harness).
+3. D5 (consolidar MFA). 4. D8, D9, D11, D12, D13 (nuevos). D2/D3/D6/D7 los cierra/coordina T2.
+
+## Coordinación con T2 (pendiente)
+
+Antes de escribir D3/D6/D7 (que la matriz le da a T2 y A1 ya tocó), confirmar con T2 qué ya tiene con
+guion para no duplicar y fijar el **mismo ambiente** (contenedor y prefijo). **Bloqueo declarado:** falta el
+session_id de T2; se lo pedí a la orquestadora.
+
+## Caveat
+
+El harness y D1 se validan primero sobre el stack vivo; el `--base-nueva` (ciclo completo sobre base limpia)
+se corre al final de cada flujo. Nada de esto se declara `HECHO` sin la salida PASA/NO PASA + cuadre pegada (regla 30/40).
