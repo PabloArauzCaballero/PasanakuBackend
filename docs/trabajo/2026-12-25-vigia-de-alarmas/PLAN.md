@@ -27,7 +27,7 @@ SIMULACION-65: la operación de correo de E13 no existe todavía. Contrato: un p
 | H1.S1.M2 | El vigía avisa a los 10 minutos y cuando vuelve | 9:59 calla, 10:00 avisa una vez por rol; dos réplicas no duplican | mismo comando → verde | TODO |
 | H1.S1.M3 | Queda quién vio cada aviso | el primero que lo marca queda, y nadie lo pisa | `integrationTest --tests '*AvisoInterno*'` → verde | TODO |
 | H1.S1.M4 | El evaluador deja la señal solo tras una vuelta completa | con una regla sin evaluar no la deja | `python3 -B test_avisos.py` → OK | TODO |
-| H1.S1.M5 | Alarma de prueba a pedido (ALR-41) | suena enseguida y se apaga sola | mismo comando → OK | TODO |
+| H1.S1.M5 | Alarma de prueba a pedido (ALR-43) | suena enseguida y se apaga sola | mismo comando → OK | TODO |
 | H1.S1.M6 | Las críticas de una misma vuelta van en un solo correo | ocho críticas, un pedido | mismo comando → OK | TODO |
 | H1.S1.M7 | Recorrido con procesos reales | evaluador apagado → aviso → vuelve → prueba vista por una persona | recorrido → salida pegada | TODO |
 

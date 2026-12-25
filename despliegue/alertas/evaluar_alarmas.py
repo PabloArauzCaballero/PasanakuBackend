@@ -237,7 +237,7 @@ def evaluar(psql, ruta_registro, prometheus=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--prueba", action="store_true", help="pide la alarma de prueba (ALR-41) al evaluador que esta corriendo")
+    ap.add_argument("--prueba", action="store_true", help="pide la alarma de prueba (ALR-43) al evaluador que esta corriendo")
     ap.add_argument("--psql", help="comando psql completo, p. ej. 'docker exec -i CT psql -U u -d d'")
     ap.add_argument("--registro", help="archivo JSON-por-linea donde queda constancia de cada alarma")
     ap.add_argument("--json", action="store_true", help="ademas, imprime las alarmas disparadas como JSON")
@@ -247,7 +247,7 @@ def main():
     args = ap.parse_args()
     if args.prueba:
         (pathlib.Path(args.estado) / "prueba").touch()
-        print("Pedida. En un minuto suena ALR-41 en la campana de Sistemas. Procedimiento: ALR-41.")
+        print("Pedida. En un minuto suena ALR-43 en la campana de Sistemas. Procedimiento: ALR-43.")
         return 0
     if not args.psql:
         ap.error("falta --psql")

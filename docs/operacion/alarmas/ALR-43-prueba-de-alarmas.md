@@ -1,6 +1,6 @@
-# ALR-41 · Prueba de las alarmas
+# ALR-43 · Prueba de las alarmas
 
-Regla: `despliegue/alertas/reglas.yml` (`ALR-41`, severidad CRITICA para que recorra también el correo). Responsable: rol `SYSTEMS_ADMIN`.
+Regla: `despliegue/alertas/reglas.yml` (`ALR-43`, severidad CRITICA para que recorra también el correo). Responsable: rol `SYSTEMS_ADMIN`.
 Escala a: `ADMIN_PLATAFORMA`. Los dos reciben el aviso en la campana del backoffice.
 
 ## Síntomas

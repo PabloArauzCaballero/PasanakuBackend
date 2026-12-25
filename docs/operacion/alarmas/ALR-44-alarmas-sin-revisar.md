@@ -1,4 +1,4 @@
-# ALR-42 · Las alarmas dejaron de revisarse
+# ALR-44 · Las alarmas dejaron de revisarse
 
 No está en `reglas.yml`: la da `notificaciones` (`VigilarAlarmas`), porque el evaluador no puede avisar que él mismo se cayó.
 Severidad CRITICA. Avisa a los roles `SYSTEMS_ADMIN` y `ADMIN_PLATAFORMA` en la campana del backoffice.
@@ -27,7 +27,7 @@ Severidad CRITICA. Avisa a los roles `SYSTEMS_ADMIN` y `ADMIN_PLATAFORMA` en la 
 
 ## Validación
 
-- Llega «Las alarmas volvieron a revisarse». Después, pedir la prueba (`ALR-41`).
+- Llega «Las alarmas volvieron a revisarse». Después, pedir la prueba (`ALR-43`).
 
 ## Escalamiento
 

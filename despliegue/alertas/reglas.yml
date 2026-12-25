@@ -635,7 +635,7 @@ reglas:
       SELECT sobran_con_en_camino, calculada_en FROM aportes.fn_ops_diferencia_de_custodia()
 
   # Condicion 173 · la unica que suena a pedido: recorre el mismo camino que las demas y comprueba que le llega a una persona.
-  - id: ALR-41
+  - id: ALR-43
     nombre: prueba_de_alarmas
     aviso: "Esto es una prueba: no pasó nada. Marcá este aviso como leído para dejar constancia de que te llegó."
     al_resolver: "Terminó la prueba de las alarmas."
@@ -646,7 +646,7 @@ reglas:
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: ADMIN_PLATAFORMA
     evento_notificable: OPERACION_PRUEBA_DE_ALARMAS
-    runbook: docs/operacion/alarmas/ALR-41-prueba-de-alarmas.md
+    runbook: docs/operacion/alarmas/ALR-43-prueba-de-alarmas.md
     fuente: prueba
     avisos: {vueltas_positivas: 1, de_las_ultimas: 1, vueltas_en_calma: 1, reapertura_minutos: 0, calma_tras_reapertura: 1}
     detector: prueba

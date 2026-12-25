@@ -395,7 +395,7 @@ class CampanaHttpTest(unittest.TestCase):
 
 class PruebaAPedidoTest(unittest.TestCase):
     def test_correcto_suena_en_la_primera_vuelta_y_se_apaga_sola(self):
-        regla = next(r for r in yaml.safe_load(ev.REGLAS.read_text(encoding="utf-8"))["reglas"] if r["id"] == "ALR-41")
+        regla = next(r for r in yaml.safe_load(ev.REGLAS.read_text(encoding="utf-8"))["reglas"] if r["id"] == "ALR-43")
         with tempfile.TemporaryDirectory() as d, unittest.mock.patch.dict(os.environ, {"ALARMAS_ESTADO": d}):
             contar = lambda: ev.contar(None, None, regla, {}, {})  # noqa: E731
             self.assertEqual(contar(), 0)
@@ -407,7 +407,7 @@ class PruebaAPedidoTest(unittest.TestCase):
             avisos.vuelta(config, estado, lambda r: contar(), campana, correo=True)
             self.assertEqual([a[0] for a in campana.recibidos], ["SYSTEMS_ADMIN", "ADMIN_PLATAFORMA"])
             self.assertIn("Esto es una prueba", campana.recibidos[0][2])
-            self.assertEqual(campana.correos[0][0], [("ALR-41", "DISPARADA")])
+            self.assertEqual(campana.correos[0][0], [("ALR-43", "DISPARADA")])
             os.utime(archivo, (0, 0))
             avisos.vuelta(config, estado, lambda r: contar(), campana, correo=True)
             self.assertEqual(campana.recibidos[2][1:3], ("Dejó de sonar: prueba de alarmas", "Terminó la prueba de las alarmas."))

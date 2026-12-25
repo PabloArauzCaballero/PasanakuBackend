@@ -88,7 +88,7 @@ public class VigilarAlarmas {
                         vez == 0 ? "Las alarmas dejaron de revisarse" : "Las alarmas siguen sin revisarse",
                         "Hace más de " + silencioMaximo.toMinutes()
                                 + " minutos que el evaluador de alarmas no termina bien una vuelta: puede pasar algo sin que avise."
-                                + " Severidad: critica. Procedimiento: ALR-42.",
+                                + " Severidad: critica. Procedimiento: ALR-44.",
                         ahora);
             }
             return null;
